@@ -11,7 +11,7 @@ import type { CreatureStep, FaceBox, LiveCreature, Slot } from "./creature/host"
 import { popFit } from "./fit-pop";
 import { creatureHostNow, loadCreatureHost, watchCreatureHost, type CreatureHost, type CreatureHostLoading } from "./creature-loader";
 import type { StageFrame } from "./creature/stage-frame";
-import { creatureFromSeed, withCandidates } from "./creature/catalogue";
+import { creatureFromSeed, withCandidates, type CreatureChoice } from "./creature/catalogue";
 import { useCreatureCandidates } from "./creature-variants";
 
 /** The creature host once it has loaded (null until then) and whether its last load failed (creature-loader.ts). A
@@ -98,6 +98,9 @@ export interface CharacterAvatarProps {
   pop?: boolean;
   /** The stage's framing (creature/stage-frame.ts): the creature on the scene stands where the stage's voice text needs it. */
   frame?: StageFrame;
+  /** A creature drawn as this choice rather than the one its seed rolls (the preview's creature editor). The preview's
+   *  VARIANTS picks are not put on it: it is drawn as given. */
+  choice?: CreatureChoice;
   /** Said for the avatar; without one it is decoration. */
   label?: string;
   className?: string;
@@ -125,7 +128,7 @@ export function CharacterAvatar(props: CharacterAvatarProps) {
 const FIGURE = { feet: 106 / 120, crown: 20 / 120 };
 
 /** A conversation's creature (creature/host.ts): live on the stage's scene, a still face elsewhere. */
-function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, hearLevel, live, liveFace = false, scene, frame, immediate = false, pop = false, label, className, ref }: CharacterAvatarProps & { seed: string }) {
+function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, hearLevel, live, liveFace = false, scene, frame, immediate = false, pop = false, choice: given, label, className, ref }: CharacterAvatarProps & { seed: string }) {
   const root = useRef<HTMLSpanElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const creature = useRef<LiveCreature | null>(null);
@@ -161,8 +164,11 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
   const mood = state.mood;
   // VARIANTS (sidevoice-web#643): what the preview's cards put on it, drawn as a creature of its own (keyed apart from
   // the one its conversation rolls, so neither's still faces stand in for the other's). Nothing by default.
-  const { picks, key: picked } = useCreatureCandidates();
-  const choice = useMemo(() => (picked ? withCandidates(creatureFromSeed(seed), picks, seed) : undefined), [seed, picked, picks]);
+  // A choice given (the creature editor) is drawn as it is, under a key of its own (still faces are kept by key).
+  const { picks, key: candidates } = useCreatureCandidates();
+  const givenKey = given ? "\u0002" + JSON.stringify(given) : "";
+  const picked = givenKey || candidates;
+  const choice = useMemo(() => (given ?? (picked ? withCandidates(creatureFromSeed(seed), picks, seed) : undefined)), [givenKey, seed, picked, picks]); // eslint-disable-line react-hooks/exhaustive-deps
   const drawSeed = picked ? seed + "\u0001" + picked : seed;
   // The host (three.js and the rig) loads the first time a creature is drawn; the room does not wait for it.
   const { host, failed } = useCreatureHost();
