@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { ConversationsToggle } from "../room/conversations-toggle";
 import { Alert } from "../../components/ui/Alert";
 import { UpdateNotice } from "../updates/UpdateNotice";
 import { Button } from "../../components/ui/Button";
@@ -204,6 +205,7 @@ export function CallStage() {
   if (!stage.threadId) {
     return (
       <section className="call-stage" aria-label={t("stage.label")}>
+        <ConversationsToggle place="stage" />
         <BootError />
         <UpdateNotice />
         <div ref={emptyRef} className="stage-tile stage-empty">
@@ -217,6 +219,7 @@ export function CallStage() {
   const tone = avatarColor(avatarFor(stage.threadId));
   return (
     <section className="call-stage" aria-label={t("stage.label")}>
+      <ConversationsToggle place="stage" />
         <BootError />
       {/* Named above the tile where the room has no header (a desktop), in place of the tile's own name. */}
       <StageName stage={stage} className="stage-title" tone={tone} voice={voice} />

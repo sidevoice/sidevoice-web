@@ -268,3 +268,21 @@
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row { border-color: transparent; background: none; box-shadow: none; }
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected] { background: var(--sv-accent-soft); }
 }
+
+/* ----- VARIANTS conversationsToggle (sidevoice-web#642): where the collapse/expand control sits. A phone has none of them. */
+@media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
+  /* B: a tab on the list's border, half way down, in the list and in the rail alike. */
+  .conversation-sidebar[data-toggle="edge"] { position: relative; }
+  .conversation-sidebar .conversations-toggle-edge { position: absolute; z-index: 2; top: 50%; inset-inline-end: 0; transform: translateY(-50%);
+    width: 16px; min-width: 16px; height: 56px; min-height: 56px; padding: 0; border: 1px solid var(--sv-border); border-inline-end: 0;
+    border-start-start-radius: var(--sv-radius-lg); border-end-start-radius: var(--sv-radius-lg); border-start-end-radius: 0; border-end-end-radius: 0;
+    background: var(--sv-surface); color: var(--sv-text-muted); box-shadow: var(--sv-shadow-sm); }
+  .conversation-sidebar .conversations-toggle-edge svg { width: 14px; height: 14px; }
+  .conversation-sidebar .conversations-toggle-edge .sidebar-count-badge { display: none; }
+  /* C: at the stage's top corner, level with the conversation's name, which steps aside for it. */
+  .call-stage > .conversations-toggle-stage { position: absolute; z-index: 3; top: calc(var(--sv-space-3) + 4px); inset-inline-start: var(--sv-space-3); }
+  .call-stage:has(> .conversations-toggle-stage) > .stage-title { padding-inline-start: calc(var(--sv-control-sm) + var(--sv-space-3)); }
+  /* D: a row at the list's foot, over Settings: named when the list is open, its icon alone in the rail. */
+  .sidebar-foot .conversations-toggle-foot { position: relative; justify-content: flex-start; }
+  .conversation-sidebar[data-collapsed] .sidebar-foot .conversations-toggle-foot { justify-content: center; }
+}
