@@ -9,6 +9,7 @@ import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { avatarFor, avatarTone } from "../avatar/avatar-spec";
 import { avatarColor } from "../avatar/bicho-draw";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
+import { CreatureEditorEntry } from "../avatar/creature-editor/CreatureEditor";
 import { StageBackdrop, useSceneScale, type PosterWords } from "../avatar/StageScene";
 import type { MouthLevel } from "../avatar/avatar-state";
 import { uiLanguage, translator, type Translate } from "../../i18n/translator";
@@ -283,6 +284,8 @@ export function StageTile({ card = false }: { card?: boolean }) {
         {!card && stage.mood === "working" && <p className="sr-only" role="status">{t("stage.working")}</p>}
         {/* The agent's harness, model and effort, at the tile's foot (it gives the stage its touch: operator, 2026-10-15). */}
         <div className="stage-tags"><AgentBadge stage={stage} /></div>
+        {/* VARIANTS (sidevoice-web#643): the creature editor's paint-brush, with the preview's card on. */}
+        {!card && <CreatureEditorEntry seed={stage.threadId} />}
         {/* What is said, under the creature: one turn's card at a time there, the newer sending the older away. Its own
             conversation's: another one on the stage starts with none of the replies before it. */}
         <StageVoice frame={frame} turn={avatar.mood === "speaking" || avatar.mood === "listening" ? avatar.mood : null} phone={narrow && !card} onGround={onGround}>

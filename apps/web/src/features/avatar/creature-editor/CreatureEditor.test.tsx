@@ -1,0 +1,56 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { CANDIDATE_EYES, CANDIDATE_SLOTS, creatureFromSeed } from "../creature/catalogue";
+import { VARIANTS_KEY } from "../../../lib/variants";
+import { coloursOf, isOn, optionsOf, pick } from "./editor-options";
+
+/* The preview's creature editor (sidevoice-web#643): behind its VARIANTS card, it offers every catalogue option with the
+ * candidates marked, combines them into one choice, and draws that choice live with the app's own creature. The creature
+ * host is mocked: what it is asked to draw is recorded. */
+
+const drawn = vi.hoisted(() => ({ lives: [] as Record<string, unknown>[], faces: 0 }));
+vi.mock("../creature/host", () => ({
+  creaturesDrawable: () => true,
+  onCreaturesChange: () => () => {},
+  mountCreature: (opts: Record<string, unknown>) => { drawn.lives.push(opts); return { setMood() {}, setMoving() {}, dispose() {} }; },
+  drawFace: () => { drawn.faces += 1; return () => {}; },
+  faceBox: () => null,
+}));
+
+const { CreatureEditorEntry } = await import("./CreatureEditor");
+
+afterEach(() => { localStorage.clear(); drawn.lives.length = 0; drawn.faces = 0; });
+
+test("every catalogue option is offered, the candidates marked, and picks combine (several on the face)", () => {
+  expect(optionsOf("ears").filter((o) => o.candidate).map((o) => o.label)).toEqual(CANDIDATE_SLOTS.ears.map(([label]) => label));
+  expect(optionsOf("eyes").filter((o) => o.candidate).map((o) => o.label)).toEqual(CANDIDATE_EYES.map(([label]) => label));
+  expect(optionsOf("ears")[0]).toEqual({ label: "none", candidate: false });
+  expect(coloursOf("color").some((c) => c.set === "brand")).toBe(true);
+  const base = { ...creatureFromSeed("editor-test"), face: "none" };
+  const cheeks = pick(base, "face", "rosy cheeks");
+  const both = pick(cheeks, "face", "freckles");
+  expect(both.face).toBe("rosy cheeks,freckles");
+  expect(isOn(both, "face", "freckles")).toBe(true);
+  expect(pick(both, "face", "rosy cheeks").face).toBe("freckles");
+  expect(pick(both, "face", "none").face).toBe("none");
+  expect(pick(pick(base, "ears", "bunny flop"), "eyes", "slit")).toMatchObject({ ears: "bunny flop", eyes: "slit" });
+});
+
+test("the paint-brush shows only with the card on; the editor draws the combined choice live", async () => {
+  const seed = "machine|thread-1";
+  const view = render(<CreatureEditorEntry seed={seed} />);
+  expect(view.container.querySelector(".creature-editor-open")).toBeNull();
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ creatureEditor: "on" }));
+  act(() => { window.dispatchEvent(new StorageEvent("storage", { key: VARIANTS_KEY })); });
+  fireEvent.click(screen.getByRole("button", { name: "Edit this creature" }));
+  await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+  fireEvent.click(screen.getByRole("button", { name: /bunny flop/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Eyes" }));
+  fireEvent.click(screen.getByRole("button", { name: /slit/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Speaking" }));
+  await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+  const last = drawn.lives.at(-1)!;
+  expect(last.choice).toMatchObject({ ears: "bunny flop", eyes: "slit", body: creatureFromSeed(seed).body });
+  expect(last.sharp).toBe(true);
+  expect(drawn.faces).toBeGreaterThan(5);
+});
