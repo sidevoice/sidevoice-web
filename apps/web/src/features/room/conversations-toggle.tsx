@@ -46,8 +46,10 @@ export function useConversationsRail() {
 export function ConversationsToggle({ place, count = 0 }: { place: ConversationsTogglePlace; count?: number }) {
   const t = translator();
   const chosen = useConversationsTogglePlace();
-  const { rail, toggle, narrow } = useConversationsRail();
-  if (narrow || chosen !== place) return null;
+  const { rail, toggle, narrow, compact, open } = useConversationsRail();
+  // C in a compact window: the open list covers the stage, so the control rides in the list's own header meanwhile.
+  const where: ConversationsTogglePlace = chosen === "stage" && compact && open ? "head" : chosen;
+  if (narrow || where !== place) return null;
   const label = rail ? t("sidebar.expand") : t("sidebar.collapse");
   const icon = rail ? <SidebarExpandIcon size={20} /> : <SidebarCollapseIcon size={20} />;
   const named = place === "foot" && !rail;
