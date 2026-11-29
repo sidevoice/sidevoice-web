@@ -39,6 +39,7 @@ const userRun = (live: LiveRow[]): RunView => ({ id: "you-" + JSON.stringify(liv
 
 const meta = {
   title: "Product/Duplicates/Round buttons",
+  parameters: { catalogue: { width: 430 } },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

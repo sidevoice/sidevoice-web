@@ -70,6 +70,7 @@ function Row({ name, note, children }: { name: string; note: string; children: R
 
 const meta = {
   title: "Product/Duplicates/Chips and badges",
+  parameters: { catalogue: { width: 440 } },
   // The transcript's never-played reply shows its "Not played" tag once opened, as a person opens it.
   play: async ({ canvasElement }) => { canvasElement.querySelectorAll<HTMLButtonElement>(".unheard-toggle").forEach((toggle) => toggle.click()); },
 } satisfies Meta;

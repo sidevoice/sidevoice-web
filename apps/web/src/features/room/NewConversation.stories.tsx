@@ -20,6 +20,7 @@ function Overlays({ children }: { children: ReactNode }) {
 
 const meta = {
   title: "Product/Room/NewConversation",
+  parameters: { catalogue: { width: 500 } },
   component: NewConversation,
   args: { rail: false, header: false },
   argTypes: { header: { control: false, description: "A phone's header trigger: styled only at a phone's width." } },

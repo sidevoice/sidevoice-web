@@ -57,6 +57,7 @@ function Row({ name, note, children }: { name: string; note: string; children: R
 
 const meta = {
   title: "Product/Duplicates/Voice bars",
+  parameters: { catalogue: { width: 590 } },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

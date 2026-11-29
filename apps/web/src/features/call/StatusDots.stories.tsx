@@ -65,7 +65,7 @@ function Row({ name, note, children }: { name: string; note: string; children: R
 
 const meta = {
   title: "Product/Duplicates/Status dots",
-  parameters: { layout: "padded" },
+  parameters: { layout: "padded", catalogue: { width: 380 } },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
