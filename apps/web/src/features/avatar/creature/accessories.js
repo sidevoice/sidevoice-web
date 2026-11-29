@@ -979,16 +979,24 @@ acc('daisy-crown', 'head', 'daisy crown', (ctx, k) => {
   k.part(mergeGeometries(hearts), C.yellow, { ol: 0.012 });
 }, { candidate: true });
 
+// Where a band or a tie under the mouth goes: its centre height and a size (1: as drawn, less when the room between the
+// mouth and the body's bottom is short, as on the slime, the wide body, the pill and the can), `h` being its height as drawn.
+function underMouth(f, h) {
+  const top = f.mouthY - 0.1, bottom = f.minY + 0.04, size = Math.max(0.55, Math.min(1, (top - bottom) / h));
+  return { size, y: Math.max(bottom + (h * size) / 2, top - (h * size) / 2) };
+}
+
 // Scarf: a knitted band round the body under the mouth, its two ends hanging at the front to one side. Accent colour,
 // with a darker stripe.
 acc('scarf', 'face', 'scarf', (ctx, k) => {
-  const f = ctx.face, y = Math.max(f.mouthY - 0.2, f.minY + 0.28), c = k.axisAt(y), dark = ctx.shade(ctx.accent, 0.18);
-  k.part(k.ribbon(k.hitBody, c, V(1, 0, 0), V(0, 0, 1), 0.0, 0.075, 0.05), ctx.accent, { ol: 0.022 });
-  k.part(k.ribbon(k.hitBody, c.clone().setY(y - 0.02), V(1, 0, 0), V(0, 0, 1), 0.035, 0.022, 0.03), dark, { ol: 0 });
+  // below the mouth and above the body's bottom, on a short body (slime, wide) a thinner band with shorter ends
+  const f = ctx.face, { y, size } = underMouth(f, 0.2), a = 0.075 * size, c = k.axisAt(y), dark = ctx.shade(ctx.accent, 0.18);
+  k.part(k.ribbon(k.hitBody, c, V(1, 0, 0), V(0, 0, 1), 0.0, a, 0.05 * Math.max(size, 0.7)), ctx.accent, { ol: 0.022 });
+  k.part(k.ribbon(k.hitBody, c.clone().setY(y - 0.02 * size), V(1, 0, 0), V(0, 0, 1), 0.035, 0.022 * size, 0.03), dark, { ol: 0 });
   const h = k.hitBody(V(f.fx0 + 0.3, y, 5), V(0, 0, -1)); if (!h) return;
-  const knot = h.p.clone().addScaledVector(h.n, 0.07);
-  k.part(blob(0.08, 0.07, 0.06), dark, { ol: 0.02 }).position.copy(knot);
-  for (const [dx, len, sw] of [[0.02, 0.32, 0.05], [0.1, 0.26, 0.12]]) {
+  const knot = h.p.clone().addScaledVector(h.n, 0.07), hang = Math.max(0.08, Math.min(1, (y - f.minY - 0.06) / 0.32));
+  k.part(blob(0.08 * size, 0.07 * size, 0.06 * size), dark, { ol: 0.02 }).position.copy(knot);
+  for (const [dx, len, sw] of [[0.02, 0.32 * hang, 0.05], [0.1, 0.26 * hang, 0.12]]) {
     const down = [knot.clone(), knot.clone().add(V(dx, -len * 0.5, 0.03)), knot.clone().add(V(dx + sw * 0.5, -len, 0.02))];
     k.part(flatTube(new X.CatmullRomCurve3(down), (t) => 0.06 - 0.01 * t, 0.45), ctx.accent, { ol: 0.02 });
   }
@@ -998,8 +1006,9 @@ function flatTube(curve, rf, zk) { const g = tube(curve, rf, 24, 12), c = curve.
 
 // Bow tie under the mouth: two puffy wings and a knot. Accent colour.
 acc('bow-tie', 'face', 'bow tie', (ctx, k) => {
-  const f = ctx.face, y = Math.max(f.mouthY - 0.2, f.minY + 0.25), h = k.hitBody(V(f.fx0, y, 5), V(0, 0, -1)); if (!h) return;
-  const g = new X.Group(); g.position.copy(h.p).addScaledVector(h.n, 0.05); g.lookAt(g.position.clone().add(h.n.clone().lerp(V(0, 0, 1), 0.6))); g.scale.setScalar(1.4); ctx.group.add(g);
+  // sized to the room between the mouth and the body's bottom, wholly inside the body's outline
+  const f = ctx.face, { y, size } = underMouth(f, 0.3), h = k.hitBody(V(f.fx0, y, 5), V(0, 0, -1)); if (!h) return;
+  const g = new X.Group(); g.position.copy(h.p).addScaledVector(h.n, 0.05); g.lookAt(g.position.clone().add(h.n.clone().lerp(V(0, 0, 1), 0.6))); g.scale.setScalar(1.4 * size); ctx.group.add(g);
   const wing = smooth2D([[0.03, 0.03], [0.16, 0.1], [0.21, 0.0], [0.16, -0.1], [0.03, -0.03]]);
   for (const sx of [1, -1]) k.part(puffy(wing.map(([x, yy]) => [sx * x, yy]), 0.04, 0.025), ctx.accent, { parent: g, ol: 0.018 });
   k.part(blob(0.045, 0.055, 0.04), ctx.shade(ctx.accent, 0.2), { parent: g, ol: 0.016 }).position.z = 0.03;
@@ -1008,22 +1017,33 @@ acc('bow-tie', 'face', 'bow tie', (ctx, k) => {
 
 // Soft spots on the skin under the eyes (rosy cheeks, freckles): flat discs a hair off the surface, no ink.
 function skinSpots(ctx, k, spots) {
+  const o = new X.Object3D(), dots = [];
   for (const [x, y, r, color, opts] of spots) {
     const h = k.hitBody(V(x, y, 5), V(0, 0, -1)); if (!h) continue;
-    const m = k.part(new X.CircleGeometry(r, 24), opts?.map ? new X.MeshBasicMaterial({ map: opts.map, transparent: true, depthWrite: false, opacity: 0.9 }) : color, { ol: 0, cast: false });
-    m.position.copy(h.p).addScaledVector(h.n, 0.006); m.lookAt(h.p.clone().add(h.n)); m.scale.set(1, opts?.sy ?? 1, 1);
-    if (m.material.polygonOffset !== undefined) { m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.polygonOffsetUnits = -2; }
+    o.position.copy(h.p).addScaledVector(h.n, 0.006); o.lookAt(h.p.clone().add(h.n)); o.scale.set(1, opts?.sy ?? 1, 1); o.updateMatrix();
+    const geo = new X.CircleGeometry(r, 24);
+    if (!opts?.map) { dots.push(geo.applyMatrix4(o.matrix)); continue; } // flat dots go into one mesh
+    const m = k.part(geo, new X.MeshBasicMaterial({ map: opts.map, transparent: true, depthWrite: false, opacity: 0.9 }), { ol: 0, cast: false });
+    m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
+    m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.polygonOffsetUnits = -2;
   }
+  if (!dots.length) return;
+  const m = k.part(mergeGeometries(dots), spots[0][3], { ol: 0, cast: false });
+  m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.polygonOffsetUnits = -2;
 }
-// under the eyes' lower edge, a little over the mouth's line
-const cheekY = (f) => Math.min(f.ey - f.eyeH - 0.04, f.mouthY + 0.08);
+// where the cheeks go: under the eyes' lower edge, a little over the mouth's line; on a body whose eyes come down close
+// to the mouth (the wide one) there is no skin there, so beside the eyes instead
+const cheekSpot = (f) => (f.ey - f.eyeH - f.mouthY < 0.2
+  ? { x: f.ex + f.eyeW + 0.1, y: f.ey - f.eyeH * 0.55 }
+  : { x: f.ex + 0.08, y: Math.min(f.ey - f.eyeH - 0.04, f.mouthY + 0.08) });
 acc('rosy-cheeks', 'face', 'rosy cheeks', (ctx, k) => {
   const f = ctx.face, map = ctx.canvasTex(128, 128, (g, W) => { const gr = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); gr.addColorStop(0, 'rgba(232,84,116,1)'); gr.addColorStop(0.5, 'rgba(232,84,116,.75)'); gr.addColorStop(1, 'rgba(236,104,128,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, W); });
-  skinSpots(ctx, k, [-1, 1].map((sx) => [f.fx0 + sx * (f.ex + 0.08), cheekY(f), 0.2, null, { map, sy: 0.6 }]));
+  const at = cheekSpot(f);
+  skinSpots(ctx, k, [-1, 1].map((sx) => [f.fx0 + sx * at.x, at.y, 0.2, null, { map, sy: 0.6 }]));
 }, { candidate: true });
 acc('freckles', 'face', 'freckles', (ctx, k) => {
-  const f = ctx.face, dot = ctx.mix(ctx.shade(ctx.fill, 0.5), '#8a4a2e', 0.45), y = cheekY(f);
-  skinSpots(ctx, k, [-1, 1].flatMap((sx) => [[0, 0.04, 0.036], [0.09, -0.01, 0.03], [-0.08, -0.02, 0.032], [0.02, -0.06, 0.028]].map(([dx, dy, r]) => [f.fx0 + sx * (f.ex + 0.08 + dx), y + dy, r, dot])));
+  const f = ctx.face, dot = ctx.mix(ctx.shade(ctx.fill, 0.5), '#8a4a2e', 0.45), at = cheekSpot(f);
+  skinSpots(ctx, k, [-1, 1].flatMap((sx) => [[0, 0.04, 0.036], [0.09, -0.01, 0.03], [-0.08, -0.02, 0.032], [0.02, -0.06, 0.028]].map(([dx, dy, r]) => [f.fx0 + sx * (at.x + dx), at.y + dy, r, dot])));
 }, { candidate: true });
 
 // Sunglasses: a dark lens over each eye in a thin frame, a bridge between them and a white glint across each lens.
@@ -1043,11 +1063,14 @@ acc('sunglasses', 'eyewear', 'sunglasses', (ctx, k) => {
   k.part(tube(new X.CatmullRomCurve3([mids[0], m, mids[1]]), () => 0.02, 16, 8), frame, { ol: 0, cast: false });
 }, { candidate: true });
 
-// Eye types. Button: a big glossy bead (the iris colour only as a thin ring round it), a plush toy's eye.
+// Eye types. Button: a big glossy bead of the iris colour in its deepest shade, a lit crescent of the iris below and a
+// small pupil in the middle (an all-black bead read as dazed), a plush toy's eye.
 style('button', 'button', (o, R) => {
-  const { g, cx, cy, iris, shade } = o;
-  disc(g, cx, cy, R * 1.12, shade(iris, 0.4)); disc(g, cx, cy, R * 1.02, DARK);
-  g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(cx, cy, R * 0.9, Math.PI * 0.15, Math.PI * 0.85); g.arc(cx, cy, R * 0.62, Math.PI * 0.85, Math.PI * 0.15, true); g.fill();
+  const { g, cx, cy, iris, shade, tint, pupil } = o;
+  disc(g, cx, cy, R * 1.12, shade(iris, 0.4)); disc(g, cx, cy, R * 1.02, shade(iris, 0.28));
+  g.fillStyle = iris; g.beginPath(); g.ellipse(cx, cy + R * 0.4, R * 0.74, R * 0.4, 0, 0, Math.PI); g.fill();
+  g.fillStyle = tint(iris, 0.35); g.beginPath(); g.ellipse(cx, cy + R * 0.62, R * 0.42, R * 0.17, 0, 0, Math.PI); g.fill();
+  disc(g, cx, cy - R * 0.04, R * (0.26 + 0.22 * pupil), DARK);
 }, { candidate: true });
 // Slit: a cat's vertical pupil that widens with the voice.
 style('slit', 'slit', (o, R) => {

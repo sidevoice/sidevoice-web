@@ -18,6 +18,7 @@ vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => bl
 
 import { ACCESSORY_BUILDERS, EYE_STYLES } from "./accessories.js";
 import { Stage, STATES3D } from "./rig.js";
+import type { Creature3D } from "./rig.js";
 import {
   CANDIDATE_COLOURS, CANDIDATE_EYES, CANDIDATE_SLOTS, IRIS, PAL, creatureFromSeed, harmonyAccent, partsOf, rigSpec, withCandidates,
   type CreatureChoice, type SlotKey,
@@ -67,9 +68,9 @@ test("the picks put an ear, eye type, accessory in its slot and a colour of a se
 });
 
 test("the rig builds and poses each candidate on several bodies without throwing; the ears answer the body's motion", () => {
-  type Built = { c: { root: { traverse(f: (o: { isMesh?: boolean }) => void): void }; swings?: unknown[] } };
+  type Built = { c: Creature3D };
   const stage = new Stage("paint", 256) as unknown as Stage & { add(spec: object, canvas: HTMLCanvasElement, opts: object): Built };
-  const meshes = (b: Built) => { let n = 0; b.c.root.traverse((o) => { if (o.isMesh) n += 1; }); return n; };
+  const meshes = (b: Built) => { let n = 0; b.c.root.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh) n += 1; }); return n; };
   for (const body of ["round", "slime"]) {
     const base = meshes(stage.add(rigSpec({ ...plain, body }), document.createElement("canvas"), { turn: 0, off: 0 }));
     const wear: Partial<CreatureChoice>[] = [

@@ -51,6 +51,8 @@ export class Creature3D {
   body: { geometry: { boundingBox: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } } };
   /** The layers that ended in the last frame. */
   ended: string[];
+  /** Parts that answer the body's motion (the candidate bunny ears), each run in pose. */
+  swings?: unknown[];
   layers: Record<string, ActLayer>;
   setAct(layer: string, name: string | null, opts?: { dur?: number; hold?: boolean } & Record<string, unknown>): ActLayer | null;
   act(layer: string): string | null;
