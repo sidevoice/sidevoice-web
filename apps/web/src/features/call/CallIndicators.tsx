@@ -35,7 +35,7 @@ export function SkipButton() {
   useBindings();
   return (
     <Tooltip action content={shortcutTip(t("toolbar.skip"), "skip")}>
-      <Button id="skip-reply" variant="ghost" className="call-button" disabled={!playing} aria-label={t("toolbar.skip")} aria-keyshortcuts={ariaKeyShortcuts("skip")}
+      <Button id="skip-reply" variant="ghost" size="icon" className="call-button" disabled={!playing} aria-label={t("toolbar.skip")} aria-keyshortcuts={ariaKeyShortcuts("skip")}
         onClick={() => window.sidevoiceActions?.skipReply()}>
         <SkipIcon size={22} />
       </Button>
@@ -52,7 +52,7 @@ export function CaptionsButton() {
   const label = t(on ? "toolbar.captionsHide" : "toolbar.captionsShow");
   return (
     <Tooltip action content={label}>
-      <Button id="captions-toggle" variant="ghost" className="call-button" aria-label={label} aria-pressed={on} onClick={() => setCaptions(!on)}>
+      <Button id="captions-toggle" variant="ghost" size="icon" className="call-button" aria-label={label} aria-pressed={on} onClick={() => setCaptions(!on)}>
         {on ? <CaptionsIcon size={22} /> : <CaptionsOffIcon size={22} />}
       </Button>
     </Tooltip>
@@ -88,7 +88,7 @@ export function MuteButton() {
   const hint = !silent && !mic.disabled && holdKey ? t("session.mic.holdHint", { key: "\u0000" }).split("\u0000").flatMap((part, index) => index ? [<Keys key="k" combo={holdKey} />, part] : [part]) : undefined;
   return (
     <Tooltip action content={shortcutTip(text, "mute", hint)}>
-      <Button id="mute" variant="ghost" className={cn("call-button", mic.holding && "holding")} aria-label={mic.label}
+      <Button id="mute" variant="ghost" size="icon" className={cn("call-button", mic.holding && "holding")} aria-label={mic.label}
         aria-description={silent ?? undefined} data-silent={silent ? true : undefined}
         aria-pressed={mic.pressed} disabled={mic.disabled} aria-keyshortcuts={keyShortcuts}
         onClick={() => window.sidevoiceActions?.toggleMic()}>
@@ -109,7 +109,7 @@ export function CallButton() {
   return (<span className="call-held">
     {listenOnly && <span id="connect-why" className="call-listen-note" role="status"><MicrophoneOffIcon size={14} />{t("call.listenOnly")}</span>}
     <Tooltip action content={call.label}>
-      <Button id="connect" variant="primary" className={cn("call-button", call.joined && "joined", call.busy && "reconnecting")}
+      <Button id="connect" variant="primary" size="icon" className={cn("call-button", call.joined && "joined", call.busy && "reconnecting")}
         aria-label={call.label} aria-describedby={listenOnly ? "connect-why" : undefined} onClick={() => void window.sidevoiceActions?.toggleCall()}>
         {call.joined ? <HangupIcon /> : <CallIcon />}
       </Button>

@@ -103,7 +103,6 @@
 /* Sizes: 32/40/48 high, 12/16/20 padding, radius 8/10/12, and a minimum width so "OK" never reads as an icon button. */
 .ui-button--md:not(.ui-button--icon) { min-width: 80px; }
 .ui-button--sm { min-height: var(--sv-control-sm); padding: 0 var(--sv-space-3); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
-.ui-button--sm:not(.ui-button--icon) { min-width: 64px; }
 .ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > svg:first-child) { padding-inline-start: calc(var(--sv-space-3) - 2px); }
 .ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-3) - 2px); }
 .ui-button--sm svg { width: 16px; height: 16px; }

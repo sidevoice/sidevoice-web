@@ -209,7 +209,7 @@
   /* Switch (ui.css): a sunken track, a white thumb with a hairline and a layered shadow. */
   --sv-switch-track-off: var(--sv-bg-sunken); --sv-switch-track-off-depth: inset 0 1px 2px rgb(42 26 64 / 10%);
   --sv-switch-track-on-edge: color-mix(in srgb, var(--sv-accent) 80%, black); --sv-switch-track-on-depth: inset 0 1px 2px rgb(0 0 0 / 18%);
-  --sv-switch-thumb-off: #ffffff; --sv-switch-thumb-on: #ffffff;
+  --sv-switch-thumb-off: #6f6a7d; --sv-switch-thumb-on: #ffffff;
   --sv-switch-thumb-shadow: 0 0 0 .5px rgb(42 26 64 / 18%), 0 1px 2px rgb(42 26 64 / 22%), 0 2px 4px -1px rgb(42 26 64 / 14%);
   --sv-switch-thumb-on-shadow: var(--sv-switch-thumb-shadow);
 }
@@ -300,4 +300,9 @@ body { font-size: var(--sv-font-body); }
 [data-sv-primary="brand"] {
   --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
   --sv-button-primary-active: var(--sv-accent-active); --sv-button-primary-edge: color-mix(in srgb, var(--sv-button-primary-bg) 80%, black);
+  --sv-button-highlight: rgb(255 255 255 / 18%); --sv-button-shade: rgb(0 0 0 / 12%); --sv-button-gloss: rgb(255 255 255 / 10%);
+}
+/* ...and in dark the lila fill takes dark's own gloss and highlight, not B's near-white ones. */
+[data-theme="dark"] [data-sv-primary="brand"], [data-theme="dark"][data-sv-primary="brand"] {
+  --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%); --sv-button-gloss: rgb(255 255 255 / 22%);
 }

@@ -257,7 +257,7 @@ function Prepare() {
   return <div className="ds-stack">
     <ModelPrepare status="absent" model="whisper-small" size={466e6} meta="English, Spanish and 4 more · good accuracy, fast" pickers={(locked) => <Pickers locked={locked} />} />
     {STATES.map((state) => <div className="ds-state" key={state.status}><code>{state.status}</code>
-      <ModelPrepare model="whisper-small" size={466e6} {...state} readyAction={<Button variant="secondary" size="sm">Try it</Button>} />
+      <ModelPrepare model="whisper-small" size={466e6} {...state} readyAction={<Button variant="tonal" size="sm">Try it</Button>} />
     </div>)}
   </div>;
 }
@@ -333,7 +333,7 @@ function SettingsExample({ open, onClose }: { open: boolean; onClose: () => void
               <Row label="Model" description="Pick a family, then one of its models." block>
                 <ModelPrepare id="ds-prepare" pending="Will switch when ready: whisper-base stays in use until then." status={status} model="whisper-small" size={466e6} fraction={fraction} meta="English, Spanish and 4 more · good accuracy, fast"
                   pickers={(locked) => <Pickers locked={locked} />} onDownload={() => { setFraction(0); setStatus("downloading"); }} onCancel={() => setStatus("absent")}
-                  readyAction={<Button variant="secondary" size="sm">Try it</Button>} />
+                  readyAction={<Button variant="tonal" size="sm">Try it</Button>} />
               </Row>
               <Row label="Language" htmlFor="ds-lang" description="What you speak; auto-detect when unsure.">
                 <Select id="ds-lang" defaultValue="" options={LANGUAGES} />

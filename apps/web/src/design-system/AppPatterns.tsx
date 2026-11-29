@@ -196,7 +196,7 @@ function DevicesPanel({ fixed = false, lost = false }: { fixed?: boolean; lost?:
 
 function StageEmpty() {
   const t = translator();
-  return <div className="pt-stage pt-stage--empty"><p>{t("stage.empty")}</p><Button variant="secondary">{t("stage.chooseConversation")}</Button></div>;
+  return <div className="pt-stage pt-stage--empty"><p>{t("stage.empty")}</p><Button variant="primary">{t("stage.chooseConversation")}</Button></div>;
 }
 
 function CallBar({ joined = false, muted = false, menu = false, transcript = false, phone = false }: { joined?: boolean; muted?: boolean; menu?: boolean; transcript?: boolean; phone?: boolean }) {

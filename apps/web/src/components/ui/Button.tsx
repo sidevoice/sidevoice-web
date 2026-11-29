@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
+import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
@@ -49,8 +49,24 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & Omit<Variant
   onBlocked?: () => void;
 };
 
+/** A spinner that appeared stays at least 400 ms, so a fast request doesn't flash it. */
+const MIN_SPINNER_MS = 400;
+function useHeldSpinner(loading: boolean) {
+  const [held, setHeld] = useState(false);
+  const since = useRef(0);
+  useEffect(() => {
+    if (loading) { since.current = Date.now(); setHeld(true); return; }
+    const left = MIN_SPINNER_MS - (Date.now() - since.current);
+    if (left <= 0) { setHeld(false); return; }
+    const timer = setTimeout(() => setHeld(false), left);
+    return () => clearTimeout(timer);
+  }, [loading]);
+  return loading || held;
+}
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant, tone, size, block, loading = false, blockedBy, onBlocked, className, type = "button", disabled, onClick, children, ...props }, ref) {
+  const spinning = useHeldSpinner(loading);
   const blocked = !!disabled && !!blockedBy;
   const unavailable = loading || blocked;
   // Only a button with something to do takes a click handler: a runtime may wire one itself (`onclick`), and React
@@ -62,9 +78,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <button ref={ref} type={type} {...props} className={cn(buttonVariants({ variant, tone, size, block }), className)}
       disabled={disabled && !blocked} aria-disabled={unavailable || undefined}
-      aria-describedby={blocked ? blockedBy : props["aria-describedby"]} aria-busy={loading || undefined} data-loading={loading || undefined}
+      aria-describedby={blocked ? blockedBy : props["aria-describedby"]} aria-busy={loading || undefined} data-loading={spinning || undefined}
       onClick={onClick || unavailable ? click : undefined}>
-      {loading && <span className="ui-spinner" aria-hidden />}
+      {spinning && <span className="ui-spinner" aria-hidden />}
       <span className="ui-button-content">{children}</span>
     </button>
   );
