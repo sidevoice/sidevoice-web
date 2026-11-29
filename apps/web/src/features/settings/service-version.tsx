@@ -1,8 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { CloseIcon } from "../../components/ui/Icons";
 import { Group } from "../../components/ui/Card";
 import { ProgressBar } from "../../components/ui/ProgressBar";
 import { Snippet } from "../../components/ui/Snippet";
@@ -96,7 +94,7 @@ export function ServiceNotice({ who, info, machine, command, onClosed, t }: { wh
   if (!notice || close.dismissed) return null;
   const closeNotice = () => { onClosed?.(); close.dismiss(); };
   return <Alert tone="warning" title={notice.title}
-    action={close.closable ? <Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("ui.closeNamed", { name: notice.title })} title={t("ui.close")} onClick={closeNotice}><CloseIcon size={14} /></Button> : undefined}
+    onDismiss={close.closable ? closeNotice : undefined} dismissLabel={t("ui.closeNamed", { name: notice.title })}
     footer={notice.command ? <Snippet text={notice.command} label={t("settings.updates.copyCommand", { machine: notice.machine })} /> : undefined}>{notice.body}</Alert>;
 }
 

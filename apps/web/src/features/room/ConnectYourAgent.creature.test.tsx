@@ -33,8 +33,9 @@ test("New conversation's panel draws its creature sharp, and lets it go when the
   expect(sharp()).toHaveLength(1);
   expect(sharp()[0].opts).toMatchObject({ framing: "face", sharp: true, whole: false, moving: false });
   expect(sharp()[0].disposed).toBe(false);
-  // Closed (Escape, as a click outside or the button again): the creature, and so its stage, goes.
-  fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+  // Closed (the button again, as Escape or a click outside): the creature, and so its stage, goes. (Escape from where focus
+  // landed first closes that control's own tooltip, the topmost layer, before the panel.)
+  fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
   await settle();
   expect(document.querySelector(".ui-popover")).toBeNull();
   expect(sharp().every((live) => live.disposed)).toBe(true);

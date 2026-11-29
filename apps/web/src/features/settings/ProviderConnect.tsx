@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { IconButton } from "../../components/ui/IconButton";
 import { createPortal } from "react-dom";
 import { useRoomStore } from "../../state/room-store";
 import { Badge } from "../../components/ui/Badge";
@@ -85,8 +86,8 @@ function KeyHelp({ provider, name, t }: { provider: string; name: string; t: Tra
 const KeyInput = forwardRef<HTMLInputElement, InputProps & { shown: boolean; onReveal: () => void; t: Translate }>(function KeyInput({ shown, onReveal, t, ...input }, ref) {
   return <div className="provider-key-input">
     <Input ref={ref} {...input} type={shown ? "text" : "password"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-    <Button variant="ghost" tone="neutral" size="icon-sm" className="provider-key-reveal" aria-label={t(shown ? "keys.hideKey" : "keys.showKey")}
-      title={t(shown ? "keys.hideKey" : "keys.showKey")} aria-pressed={shown} onClick={onReveal}>{shown ? <EyeOffIcon /> : <EyeIcon />}</Button>
+    <IconButton size="sm" className="provider-key-reveal" label={t(shown ? "keys.hideKey" : "keys.showKey")}
+      aria-pressed={shown} onClick={onReveal}>{shown ? <EyeOffIcon /> : <EyeIcon />}</IconButton>
   </div>;
 });
 

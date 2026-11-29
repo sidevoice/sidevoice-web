@@ -1,4 +1,6 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { StatusDot } from "../../components/ui/StatusDot";
+import { IconButton } from "../../components/ui/IconButton";
 import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -289,7 +291,7 @@ export function LogView({ rows, query, name, arrived, none, onClear }: { rows: L
             : rows.map((row) => <LogRow key={row.id} event={row} query={query} label={label(row.piece)} />)}
       </div>
     </div>
-    <button type="button" className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined} aria-hidden={!away || undefined}
-      tabIndex={away ? undefined : -1} aria-label={t("logs.toEnd")} title={t("logs.toEnd")} onClick={jump}><ToLatestArrowIcon /></button>
+    <IconButton shape="circle" variant="secondary" elevated tooltip={away} className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined} aria-hidden={!away || undefined}
+      tabIndex={away ? undefined : -1} label={t("logs.toEnd")} onClick={jump}><ToLatestArrowIcon />{away && fresh && <StatusDot kind="accent" size="sm" ring className="latest-jump-dot" />}</IconButton>
   </>;
 }

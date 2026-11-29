@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { IconButton } from "../../components/ui/IconButton";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { AddIcon, EditIcon, OtherMachineIcon, ThisComputerIcon } from "../../components/ui/Icons";
@@ -247,7 +248,7 @@ export function ThisComputerSettings() {
   const rename = () => store?.patch({ settingsSection: "general", settingsFocus: "device-name" });
   return (
     <Section id="this-computer" title={<span className="this-device-title">{name}
-      <Button variant="ghost" tone="neutral" size="icon-sm" className="this-device-rename" aria-label={t("hosts.renameDevice")} title={t("hosts.renameDevice")} onClick={rename}><EditIcon size={14} /></Button>
+      <IconButton size="sm" className="this-device-rename" label={t("hosts.renameDevice")} onClick={rename}><EditIcon size={14} /></IconButton>
     </span>}>
       {local && status.state !== "absent" && !preparing ? <HostDetail machine={local} name={machineName(local, t)} untitled />
         : <div className="this-computer-prepare">
@@ -288,8 +289,8 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
               <Button size="sm" variant="ghost" tone="neutral" onClick={() => setNaming(null)}>{t("hosts.cancel")}</Button>
             </div>
             : <h2 className="host-name">{name}
-              {machine.pairingId && <Button variant="ghost" tone="neutral" size="icon-sm" className="host-rename-open" aria-label={t("hosts.rename", { machine: name })} title={t("hosts.rename", { machine: name })}
-                onClick={() => setNaming(name)}><EditIcon size={14} /></Button>}
+              {machine.pairingId && <IconButton size="sm" className="host-rename-open" label={t("hosts.rename", { machine: name })}
+                onClick={() => setNaming(name)}><EditIcon size={14} /></IconButton>}
             </h2>}
           {/* Renamed here: whose name it really is, and the way back to it. */}
           {!untitled && machine.alias && naming === null && <p className="host-alias muted">{t("hosts.aliasOf", { name: machine.machineHost ?? "" })}

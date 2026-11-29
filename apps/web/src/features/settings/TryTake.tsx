@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { Button } from "../../components/ui/Button";
+import { IconButton } from "../../components/ui/IconButton";
 import { Tooltip } from "../../components/ui/Tooltip";
 import { PauseRecordingIcon, PlayRecordingIcon } from "../../components/ui/Icons";
 import type { VoiceTake } from "@sidevoice/voice";
@@ -150,9 +150,9 @@ export function TryTake({ take, id, turns = true, inline = false, t }: { take: V
   return <figure className="try-take" id={id} data-inline={inline || undefined}>
     <figcaption className={inline ? "sr-only" : "try-take-title"}>{t("take.title")}</figcaption>
     <div className="try-take-player">
-      <Button variant="secondary" size="icon-sm" className="try-take-play" id={id + "-play"} aria-label={t("take.play")} aria-pressed={playing} onClick={toggle}>
+      <IconButton variant="secondary" size="sm" className="try-take-play" id={id + "-play"} label={t("take.play")} aria-pressed={playing} onClick={toggle}>
         {playing ? <PauseRecordingIcon /> : <PlayRecordingIcon />}
-      </Button>
+      </IconButton>
       <div ref={wave} className="try-take-wave" id={id + "-wave"} role="slider" tabIndex={0} aria-label={t("take.position")} aria-describedby={described}
         aria-valuemin={0} aria-valuemax={valueOf(length)}
         onKeyDown={keyDown} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>

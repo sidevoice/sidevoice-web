@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { IconButton } from "./IconButton";
 import { CheckIcon, CopyIcon, WarningIcon } from "./Icons";
 import { translator } from "../../i18n/translator";
 
@@ -83,9 +84,9 @@ export function CopyButton({ text, label, feedback: pinned, target }: CopyProps 
   const name = label ?? t("ui.copy");
   const said = feedback === "copied" ? t("ui.copied") : feedback === "failed" ? t("ui.copyFailed") : "";
   return <>
-    <button type="button" className="ui-copy-button" data-state={feedback ?? undefined} aria-label={name} title={said || name} onClick={() => void copy()}>
+    <IconButton size="sm" variant="tonal" className="ui-copy-button" data-state={feedback ?? undefined} label={name} onClick={() => void copy()}>
       {feedback === "copied" ? <CheckIcon size={16} /> : feedback === "failed" ? <WarningIcon size={16} /> : <CopyIcon size={16} />}
-    </button>
+    </IconButton>
     {/* Failed, it says what to do in words by the button, not only as a warning sign. */}
     {feedback === "failed" && <span className="ui-copy-failed" aria-hidden="true">{said}</span>}
     <span className="ui-copy-live" role="status">{said}</span>

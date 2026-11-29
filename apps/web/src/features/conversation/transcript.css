@@ -130,13 +130,8 @@
 .chat-receipt[data-state="read"] { color: var(--tr-accent); }
 .chat-receipt[data-state="unconfirmed"] { color: var(--sv-disabled-text); }
 .chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-danger); }
-.listen-again {
-  appearance: none; position: relative; display: grid; flex: none; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--tr-play-bg); color: var(--tr-play-ink); cursor: pointer;
-}
-.listen-again:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-/* Small to the eye, not to a finger: its tap area reaches past what it draws. */
-.listen-again::after { content: ""; position: absolute; inset: -11px; }
+/* Replay: an IconButton xs, circle (ui.css); small to the eye, not to a finger: its tap area reaches past what it draws. */
+.listen-again::after { content: ""; position: absolute; inset: -10px; }
 .chat-audio-note { display: block; clear: both; padding-top: 4px; font-size: calc(12px * var(--sv-text-scale, 1)); line-height: calc(16px * var(--sv-line-k, 1)); color: var(--tr-time); white-space: normal; }
 
 /* Taking a written draft back: the person's round ×, its own line, at the end. */
@@ -214,25 +209,18 @@
 /* ----- the person's open turn, without STT streaming (today): a pill with the microphone and its bars, then
  * the same five bars blinking while it is transcribed (TurnPill), and the round × that takes it back, until it is sent. */
 .chat-bubble.turn-pill { display: flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
-.turn-cancel {
-  appearance: none; position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 9px;
-  padding: 0; border: 0; border-radius: 50%; background: var(--tr-cancel-bg); color: inherit; cursor: pointer;
-}
-.turn-cancel:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+/* An IconButton xs, circle, secondary (ui.css); only where it sits is here. */
+.turn-cancel { margin-left: 9px; }
 .turn-cancel::after { content: ""; position: absolute; inset: -6px; }
 
 /* ----- back to the latest (T38): barely there over what it floats on, filling in on hover; a dot when something new came */
-.latest-jump {
-  appearance: none; position: absolute; z-index: 2; left: 50%; bottom: 14px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
-  border: 1px solid var(--tr-jump-edge); border-radius: 50%; background: var(--tr-jump-bg); color: var(--tr-jump-ink); cursor: pointer;
-  opacity: 0; transform: translate(-50%, 8px) scale(.9); pointer-events: none; transition: opacity .2s, transform .2s;
-}
-.latest-jump[data-show] { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-@media (hover: hover) {
-  .latest-jump:hover { background: var(--tr-jump-hover-bg); border-color: var(--tr-jump-hover-edge); color: var(--tr-jump-hover-ink); box-shadow: 0 3px 10px rgb(42 26 64 / 14%); }
-}
-.latest-jump:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.latest-jump[data-new]::after { content: ""; position: absolute; top: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%; background: var(--tr-jump-dot); box-shadow: 0 0 0 2px var(--tr-panel); }
+/* An IconButton md, circle, secondary, elevated (ui.css), with a StatusDot when something new came. It rises in by translate and
+ * scale (its press is the button's own transform, so the two never fight). */
+.ui-button.latest-jump { position: absolute; z-index: 2; left: 50%; bottom: 14px;
+  opacity: 0; translate: -50% 8px; scale: .9; pointer-events: none; transition: opacity .2s var(--sv-ease-out), translate .2s var(--sv-ease-out), scale .2s var(--sv-ease-out); }
+.ui-button.latest-jump[data-show] { opacity: 1; translate: -50% 0; scale: 1; pointer-events: auto; }
+.latest-jump-dot { position: absolute; top: 1px; right: 1px; --dot-ring: var(--tr-panel); }
+@media (prefers-reduced-motion: reduce) { .ui-button.latest-jump { transition: opacity .12s; translate: -50% 0; scale: 1; } }
 
 /* ----- the text box, always there, under the messages: a rounded white field, Send an icon inside its end, waiting for
  * something to send. The runtime owns its value and its disabled state (Composer). */

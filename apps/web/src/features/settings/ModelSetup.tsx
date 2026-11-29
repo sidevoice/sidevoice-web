@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { IconButton } from "../../components/ui/IconButton";
 import { useRoomStore } from "../../state/room-store";
 import { createMicLevelChannel } from "../../state/mic-level";
 import { Button } from "../../components/ui/Button";
@@ -370,11 +371,11 @@ function TtsTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
               onKeyDown={(event) => { if ((event.key === "Enter" && !event.shiftKey) || event.key === "Escape") { event.preventDefault(); setEditing(false); } }} />
           : lit ? <TrySentence key={trial.attempt} text={trial.said || text} range={trial.range} sounding={sounding} done={!running} />
           : <button type="button" className="tts-try-said" aria-label={t("voiceTry.edit")} onClick={() => setEditing(true)}>{text}</button>}
-        {!running && !editing && <Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("voiceTry.edit")} title={t("voiceTry.edit")}
-          onClick={() => setEditing(true)}><EditIcon /></Button>}
+        {!running && !editing && <IconButton size="sm" label={t("voiceTry.edit")}
+          onClick={() => setEditing(true)}><EditIcon /></IconButton>}
         {/* Editing: a check to say it is done (pressed before the box loses focus, so the press is not lost). */}
-        {editing && !running && <Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("voiceTry.done")} title={t("voiceTry.done")}
-          onMouseDown={(event) => event.preventDefault()} onClick={() => setEditing(false)}><CheckIcon /></Button>}
+        {editing && !running && <IconButton size="sm" label={t("voiceTry.done")}
+          onMouseDown={(event) => event.preventDefault()} onClick={() => setEditing(false)}><CheckIcon /></IconButton>}
       </div>
     </div>
     <div className="stt-try-area tts-try-area">

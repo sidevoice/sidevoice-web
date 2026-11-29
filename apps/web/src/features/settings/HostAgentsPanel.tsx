@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { IconButton } from "../../components/ui/IconButton";
 import { Button } from "../../components/ui/Button";
 import { DisclosureButton } from "../../components/ui/DisclosureButton";
 import { cn } from "../../lib/cn";
@@ -313,10 +314,10 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
         {/* Not a live region: it changes every minute, and with each rescan while connecting by hand. */}
         <span className="host-agents-scanned" data-failed={failed || undefined}>{scanning ? t("agents.searching") : failed ? t("agents.searchFailed") : searchedAgo ? t("agents.searchedAgo", { time: searchedAgo }) : ""}</span>
         <Tooltip content={t("agents.searchAgain")}>
-          <Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("agents.searchAgain")} loading={scanning}
+          <IconButton size="sm" label={t("agents.searchAgain")} loading={scanning}
             onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}>
             <RefreshIcon size={16} />
-          </Button>
+          </IconButton>
         </Tooltip>
       </div>
       {/* The first search failed (the connector sends no agents): nothing was ever found, so no "last scan" to show. */}

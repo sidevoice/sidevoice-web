@@ -1,7 +1,7 @@
 import { useEffect, useState, type PropsWithChildren, type ReactNode, type RefObject } from "react";
+import { IconButton } from "./IconButton";
 import { cn } from "../../lib/cn";
 import { useDialogFocusReturn } from "../../lib/focus-return";
-import { Button } from "./Button";
 import { CloseIcon } from "./Icons";
 import { OverlayPortalProvider } from "./Tooltip";
 import { translator } from "../../i18n/translator";
@@ -40,8 +40,8 @@ export function DialogSurface({ titleId, title, eyebrow, leading, footer, closeI
           {eyebrow && <span className="ui-dialog-eyebrow">{eyebrow}</span>}
           <h2 className="ui-dialog-title" id={titleId} tabIndex={titleFocusable ? -1 : undefined}>{title}</h2>
         </div>
-        {(onClose || closeable) && <Button id={closeId} variant="ghost" size="icon" className="ui-dialog-close" aria-label={closeLabel ?? (typeof title === "string" ? t("ui.closeNamed", { name: title }) : t("ui.close"))}
-          title={t("ui.close")} onClick={onClose} tone="neutral"><CloseIcon /></Button>}
+        {(onClose || closeable) && <IconButton id={closeId} className="ui-dialog-close" label={closeLabel ?? (typeof title === "string" ? t("ui.closeNamed", { name: title }) : t("ui.close"))}
+          onClick={onClose}><CloseIcon /></IconButton>}
       </header>
       <div className={cn("ui-dialog-body", flush && "ui-dialog-body--flush")}>{children}</div>
       {footer && <footer className="ui-dialog-foot">{footer}</footer>}

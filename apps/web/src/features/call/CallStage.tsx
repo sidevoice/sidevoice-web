@@ -3,7 +3,7 @@ import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { UpdateNotice } from "../updates/UpdateNotice";
 import { Button } from "../../components/ui/Button";
-import { CloseIcon, HarnessIcon, MachinesIcon, StateGlyph } from "../../components/ui/Icons";
+import { HarnessIcon, MachinesIcon, StateGlyph } from "../../components/ui/Icons";
 import { NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
@@ -180,7 +180,7 @@ function BootError() {
   const store = useContext(RoomStoreContext);
   return <div id="error" className="stage-error" role="alert" hidden={!error}>
     {error && <Alert tone="danger" title={errorLine(error)} details={error.details}
-      action={<Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("ui.close")} onClick={() => store?.patch({ bootError: null })}><CloseIcon size={16} /></Button>} />}
+      onDismiss={() => store?.patch({ bootError: null })} dismissLabel={t("ui.close")} />}
   </div>;
 }
 

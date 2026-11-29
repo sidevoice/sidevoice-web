@@ -1,4 +1,4 @@
-import { Tooltip } from "../../components/ui/Tooltip";
+import { IconButton } from "../../components/ui/IconButton";
 import { PendingIcon, ReadIcon, ReadTicksIcon, SentIcon, SentTickIcon, TurnCancelIcon, UncertainIcon } from "../../components/ui/Icons";
 import type { ChatMessage } from "../../state/room-types";
 import { receiptView } from "../../state/room-session-state.js";
@@ -42,9 +42,7 @@ export function MessageTime({ time }: { time: number }) {
 /** The person's round × that takes their turn back, named for assistive tech and in its tooltip (T27). */
 export function CancelTurn() {
   const t = translator();
-  return <Tooltip action content={t("messages.cancel")}>
-    <button type="button" className="turn-cancel ui-state" aria-label={t("messages.cancel")} onClick={() => void window.sidevoiceActions?.cancelInput()}><TurnCancelIcon /></button>
-  </Tooltip>;
+  return <IconButton size="xs" shape="circle" variant="secondary" className="turn-cancel" label={t("messages.cancel")} onClick={() => void window.sidevoiceActions?.cancelInput()}><TurnCancelIcon /></IconButton>;
 }
 
 /* No sender's name on a bubble (2026-10-11): the side says who — the agent at the left, the person at the right —

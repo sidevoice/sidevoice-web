@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "./Button";
+import { IconButton } from "./IconButton";
 import { InfoIcon } from "./Icons";
 import { Tooltip } from "./Tooltip";
 
@@ -8,7 +8,7 @@ import { Tooltip } from "./Tooltip";
 export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Tooltip content={children}>
-      <Button variant="ghost" tone="neutral" size="icon-sm" className="ui-infotip" aria-label={label}><InfoIcon /></Button>
+      <IconButton size="sm" tooltip={false} className="ui-infotip" label={label}><InfoIcon /></IconButton>
     </Tooltip>
   );
 }
