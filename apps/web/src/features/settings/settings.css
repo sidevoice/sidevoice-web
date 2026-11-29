@@ -105,24 +105,25 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .providers-card-head { align-items: center; min-height: 32px; }
 .providers-card > .muted { margin: 0; font-size: var(--sv-font-sm); }
 .provider-row .provider-mark, .provider-card .provider-mark { width: 40px; height: 40px; border-radius: var(--sv-radius-md); }
-.provider-rows { display: grid; gap: var(--sv-space-2); }
-.provider-row { display: flex; align-items: flex-start; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); }
-.provider-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+/* Your providers: one group of rows divided by hue hairlines inset to the text (ds-polish/row.md), not a bordered box each.
+   Nested in the providers' card (radius 18, padded 20): the inner radius is --sv-radius-md. */
+.provider-rows { display: grid; overflow: clip; border-radius: var(--sv-radius-md); box-shadow: 0 0 0 1px var(--sv-hairline); }
+.provider-row { position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); }
+.provider-row + .provider-row::before { content: ""; position: absolute; top: 0; inset-inline: calc(var(--sv-space-4) + 40px + var(--sv-space-3)) 0; height: 1px; background: var(--sv-hairline); }
+.provider-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .provider-row-copy { display: grid; gap: 2px; flex: 1; min-width: 0; min-height: 40px; align-content: center; }
 /* Its pills are outline Badges (ui.css), as an agent's row says where it stands. */
 .provider-row-title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); }
 .provider-row-line, .provider-card-purpose { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.provider-row-problem { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); margin-top: var(--sv-space-2); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
-.provider-row-problem > svg { flex: none; color: var(--sv-warning); }
-.provider-row-problem p { flex: 1 1 14rem; margin: 0; }
-.provider-row-why { flex: 1 1 14rem; min-width: 0; }
-.provider-row[data-state="rejected"] .provider-row-problem > svg, .provider-row[data-state="unreadable"] .provider-row-problem > svg { color: var(--sv-danger); }
+/* What is wrong with its key: an Alert placed quiet, in the warning's or the danger's tone, its action at the end. */
+.provider-row-problem { margin-top: var(--sv-space-2); }
+.provider-row-problem .ui-alert-body { color: var(--sv-text); }
 .provider-key-detail { color: var(--sv-text-muted); }
 .provider-row-action { flex: none; margin-top: 4px; }
 /* As many across as fit with the name and Connect on one line (three where the column is wide), one on a phone. */
 .provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--sv-space-3); }
 /* A provider is one line, as a row of Your providers is: its mark, its name over what it offers, Connect at the end. */
-.provider-card { display: flex; align-items: center; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); }
+.provider-card { display: flex; align-items: center; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); border-radius: var(--sv-radius-md); box-shadow: 0 0 0 1px var(--sv-hairline); }
 .provider-card-copy { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .provider-card-action { flex: none; }
 .provider-search { position: relative; display: flex; align-items: center; flex: none; width: 14rem; }
@@ -165,7 +166,7 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .downloaded-model-title { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); min-width: 0; }
 .downloaded-model-size { margin-inline-start: auto; }
 .downloaded-remove-all { display: grid; gap: var(--sv-space-2); justify-items: start; margin-top: var(--sv-space-2); }
-.downloaded-models .downloaded-model + .downloaded-model { padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-border); }
+.downloaded-models .downloaded-model + .downloaded-model { padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-hairline); }
 
 
 /* ----- a phone: Settings as a menu of levels (settings-levels.tsx). One level shows at a time, in one place under the
@@ -196,23 +197,22 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
   /* A menu: one card of rows, a hairline between them from the label on. A row: its icon (with the "new" dot), its
      label over its line, its badge or its state's dot, and the chevron of a page of its own. The label never gives
      way; the line does first. */
-  .settings-menu { margin: 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface); }
+  .settings-menu { margin: 0; padding: 0; list-style: none; overflow: clip; border: 0; border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); }
+  [data-theme="dark"] .settings-menu { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
   .settings-menu > li { position: relative; }
-  .settings-menu > li + li::before { content: ""; position: absolute; z-index: 1; top: 0; inset-inline: calc(var(--sv-space-4) + 20px + var(--sv-space-3)) 0; border-top: 1px solid var(--sv-border); pointer-events: none; }
-  .settings-menu-row { display: flex; align-items: center; gap: var(--sv-space-3); width: 100%; min-height: 56px; margin: 0; padding: var(--sv-space-2) var(--sv-space-3) var(--sv-space-2) var(--sv-space-4);
-    border: 0; background: none; color: var(--sv-text); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .settings-menu > li + li::before { content: ""; position: absolute; z-index: 1; top: 0; inset-inline: calc(var(--sv-space-4) + 20px + var(--sv-space-3)) 0; border-top: 1px solid var(--sv-hairline); pointer-events: none; }
+  /* A ListRow: a 20px icon for its lead, 56px tall (64 with its line). */
+  .settings-menu-row.ui-list-row { --lead: 20px; min-height: 56px; padding: var(--sv-space-2) var(--sv-space-3) var(--sv-space-2) var(--sv-space-4); }
   .settings-menu-row[data-lines="2"] { min-height: 64px; }
-  .settings-menu-row:active { background: var(--sv-hover); }
-  .settings-menu-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
+  .settings-menu-row .ui-list-row-text { gap: 0; }
+  .settings-menu-row .ui-list-row-trail { flex: none; flex-wrap: nowrap; }
   .settings-menu-icon { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; color: var(--sv-text-muted); }
   .settings-menu-icon .new-on-icon { --new-ground: var(--sv-surface); }
   .settings-menu-text { display: grid; flex: 1; min-width: 0; }
   .settings-menu-label { font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-medium); color: var(--sv-text); overflow-wrap: anywhere; }
   .settings-menu-summary { min-height: 1.25rem; overflow: hidden; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); white-space: nowrap; text-overflow: ellipsis; }
   .settings-menu-summary .machine-state { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-  .settings-menu-row > .ui-badge { flex: none; }
-  .settings-menu-chevron { display: inline-grid; flex: none; color: var(--sv-text-subtle); }
-  .settings-menu-chevron svg:dir(rtl) { transform: scaleX(-1); }
+  .settings-menu-row .ui-badge { flex: none; }
 
   /* Machines' list and a machine's page, in the one place of the page they share. */
   .settings-sublevels { display: grid; min-width: 0; }
@@ -384,9 +384,9 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 
 /* The shortcut field (components/ui/ShortcutField.tsx): the whole field is the button; the keys as caps, a Default button
    and a round quiet x inside it, a clear margin from its right edge. */
-.shortcut-item + .shortcut-item { border-top: 1px solid var(--sv-border); }
+.shortcut-item + .shortcut-item { border-top: 1px solid var(--sv-hairline); }
 .shortcut-item > .ui-row { padding-bottom: 14px; }
-.shortcut-item > .ui-row + .ui-row { border-top: 0; }
+.shortcut-item > .ui-row + .ui-row::before { display: none; }
 .shortcut-note { margin: 0 var(--sv-space-5) 14px; }
 .shortcut-managed { margin: -6px var(--sv-space-5) 12px; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .ui-group-card > .shortcut-note { margin-top: 0; }

@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Button } from "./Button";
-import { Card, ChoiceCard, Group, Row, Section } from "./Card";
+import { Badge } from "./Badge";
+import { Card, ChoiceCard, Group, ListRow, Row, Section } from "./Card";
+import { IconButton } from "./IconButton";
+import { CloseIcon, OtherMachineIcon, ProviderLogo, ThisComputerIcon } from "./Icons";
 import { Switch } from "./Switch";
 
 /* The settings' building blocks: a Section holds Groups, a Group holds Rows. Card is a bordered surface (no product use
@@ -28,6 +31,19 @@ function Choices() {
 }
 export const ChoiceCards: Story = { render: () => <Choices /> };
 
+function Compact() {
+  const [level, setLevel] = useState("all");
+  return (
+    <div role="radiogroup" aria-label="Level" style={{ display: "grid", gap: 4, width: 300 }}>
+      {[["all", "All", 812], ["warn", "Warnings and errors", 38], ["error", "Errors", 4]].map(([value, label, count]) => (
+        <ChoiceCard key={value} compact selected={level === value} count={count as number} onSelect={() => setLevel(value as string)}>{label}</ChoiceCard>
+      ))}
+    </div>
+  );
+}
+/** `compact`: a 40px radio row for a popover's list (the logs' level): a radio dot at its start, a count at its end. */
+export const CompactChoices: Story = { render: () => <Compact /> };
+
 function SettingsBlock() {
   const [on, setOn] = useState(true);
   return (
@@ -44,3 +60,22 @@ function SettingsBlock() {
   );
 }
 export const SectionGroupRow: Story = { name: "Section, Group, Row", render: () => <SettingsBlock /> };
+
+const TILE = { display: "grid", placeItems: "center", width: 40, height: 40, borderRadius: 10, background: "var(--sv-accent-soft)", color: "var(--sv-accent-text)" } as const;
+
+/** ListRow: a lead (a 40px tile or a 24px icon when compact), a title over a line, a trailing part; a button with a chevron when
+ *  the whole row opens a page (hover wash, chevron nudge, no scale). Dividers are hue hairlines inset to where the text starts. */
+export const ListRows: Story = {
+  render: () => (
+    <div className="catalogue-stack" style={{ maxWidth: 560 }}>
+      <Group title="Machines">
+        <ListRow as="button" chevron lead={<span style={TILE}><ThisComputerIcon size={20} /></span>} title={<>MacBook <Badge tone="accent" size="sm">This device</Badge></>} sub="Version 0.4.0" trail={<Badge tone="positive" dot>Up to date</Badge>} />
+        <ListRow as="button" chevron lead={<span style={TILE}><OtherMachineIcon size={20} /></span>} title="NUC" sub="Version 0.3.9" trail={<Badge tone="warning" dot>Out of date</Badge>} />
+      </Group>
+      <Group title="Downloaded">
+        <ListRow size="compact" title="whisper-base" sub="148 MB" trail={<IconButton size="sm" label="Delete whisper-base"><CloseIcon /></IconButton>} />
+        <ListRow size="compact" lead={<ProviderLogo provider="openai" size={20} />} title="OpenAI" sub="Transcription · Voice" trail={<Badge appearance="outline" size="sm" tone="positive">Connected</Badge>} />
+      </Group>
+    </div>
+  ),
+};

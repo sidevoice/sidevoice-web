@@ -26,9 +26,8 @@
 .model-languages-list strong { font-weight: 600; }
 /* The language in use is not one of the model's: in the warning's colour and with its mark, so not by colour alone. Its
    region stays in the block, empty while there is nothing to say. */
-.model-prepare-notice { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-warning); }
+/* An Alert placed quiet, in the warning's tone (ui.css); the region stays, empty, while there is nothing to say. */
 .model-prepare-notice:empty { display: none; }
-.model-prepare-notice svg { flex: none; margin-top: 2px; }
 .model-prepare-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: 48px; min-width: 0; }
 .model-prepare-state { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; }
 .model-prepare-note { white-space: nowrap; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }

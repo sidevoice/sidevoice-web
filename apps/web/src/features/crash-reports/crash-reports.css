@@ -8,10 +8,7 @@
 .crash-row .ui-row-control .ui-segmented { max-width: 100%; }
 .crash-tip { margin: var(--sv-space-2) 0 0; }
 
-/* A line that goes with something and asks nothing: an icon and a quiet sentence, no fill, no border (a note the design system
-   has no piece for yet: PtHint with an icon). */
-.logs-note { display: flex; align-items: flex-start; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.logs-note > svg { flex: none; margin-top: 2px; color: var(--sv-accent-text); }
+/* A line that goes with something and asks nothing: an Alert placed quiet (ui.css). */
 .logs-offline { padding: var(--sv-space-3); border-radius: var(--sv-radius-md); background: var(--sv-bg-subtle); }
 
 /* ----- what a report holds */
@@ -102,7 +99,6 @@
 
 /* ----- the room's notices: the strip's close button sits at the top of a notice that may be taller than a line, and a link
    inside a notice's sentence takes the look of the provider key link, inline */
-.crash-notice .ui-alert-action { align-self: start; }
 .crash-link { display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sv-accent-text); font: inherit; font-weight: var(--sv-weight-semibold); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .crash-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-xs); }
 .service-failure-notices { display: grid; }

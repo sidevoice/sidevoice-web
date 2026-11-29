@@ -1,6 +1,4 @@
 import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { CloseIcon } from "../../components/ui/Icons";
 import { uiLocale } from "../../i18n/locale";
 import { translator, type MessageKey, type Translate } from "../../i18n/translator";
 import { useRoomStore } from "../../state/room-store";
@@ -43,9 +41,9 @@ export function ServiceFailureNotices() {
     {shown.map(({ latest: failure, count, ids }) => {
       const machine = failure.machine === null ? null : machines.find((entry) => entry.id === failure.machine) ?? null;
       const sentence = machine ? t(SENTENCE[failure.piece].machine, { name: machineName(machine, t) }) : t(SENTENCE[failure.piece].here);
-      return <Alert key={ids[ids.length - 1]} tone="danger" live className="crash-notice" details={failureDetails(failure, t)}
+      return <Alert key={ids[ids.length - 1]} tone="danger" placement="banner" live className="crash-notice" details={failureDetails(failure, t)}
         title={count > 1 ? <>{sentence} <span className="crash-count">{t("serviceFailure.repeat", { n: count })}</span></> : sentence}
-        action={<Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("crashReports.notice.close")} onClick={() => ids.forEach(dismissServiceFailure)}><CloseIcon size={16} /></Button>} />;
+        onDismiss={() => ids.forEach(dismissServiceFailure)} dismissLabel={t("crashReports.notice.close")} />;
     })}
   </div>;
 }

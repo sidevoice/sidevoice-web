@@ -1,7 +1,8 @@
 import { useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { DisclosureButton } from "../../components/ui/DisclosureButton";
 import { Group, Section } from "../../components/ui/Card";
-import { CheckIcon, InfoIcon } from "../../components/ui/Icons";
+import { CheckIcon } from "../../components/ui/Icons";
+import { Alert } from "../../components/ui/Alert";
 import { Segmented } from "../../components/ui/Tabs";
 import type { CrashReportsMode } from "../../host";
 import { chooseCrashReports, useCrashReports, useCrashReportsOffered } from "../../services/crash-reports";
@@ -72,7 +73,7 @@ export function CrashReportsSettings({ t }: { t: Translate }) {
             items={[{ value: "auto", label: t("crashReports.mode.auto"), disabled: !known }, { value: "never", label: t("crashReports.mode.never"), disabled: !known }]} />}
           panel={<ReportPreview t={t} mode={mode} />} />
         <DisclosureRow block label={t("logs.label")} description={t("logs.description")}
-          note={<p className="logs-note crash-tip"><InfoIcon size={16} /><span>{t("crashReports.tip")}</span></p>}
+          note={<Alert placement="quiet" className="logs-note crash-tip">{t("crashReports.tip")}</Alert>}
           toggle={t("logs.toggle")} open={open.logs} onToggle={() => setOpen((value) => ({ ...value, logs: !value.logs }))} panel={<LogsViewer />} />
       </Group>
     </Section>

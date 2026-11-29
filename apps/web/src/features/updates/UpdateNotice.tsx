@@ -1,7 +1,8 @@
 import { useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type RefObject } from "react";
 import { Button } from "../../components/ui/Button";
 import { ErrorText } from "../../components/ui/ErrorText";
-import { CloseIcon, UpdateIcon } from "../../components/ui/Icons";
+import { UpdateIcon } from "../../components/ui/Icons";
+import { Alert } from "../../components/ui/Alert";
 import { returnFocus } from "../../lib/focus-return";
 import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { RoomStoreContext } from "../../state/room-store";
@@ -131,16 +132,15 @@ function NoticeShown() {
   const lead = data.notices.find((each) => !hidden.includes(hideKey(each))) ?? null;
   const { notice, leaving } = useLeaving(lead, box);
   if (!notice) return null;
-  return <aside ref={box} className="update-notice" data-kind={notice.kind} data-leaving={leaving || undefined} inert={leaving} aria-label={t("updates.title")}>
-    <UpdateIcon size={16} className="update-notice-icon" />
+  return <Alert as="aside" placement="toast" ref={box as RefObject<HTMLDivElement>} className="update-notice" data-kind={notice.kind} data-leaving={leaving || undefined} inert={leaving}
+    aria-label={t("updates.title")} icon={<UpdateIcon size={16} className="update-notice-icon" />}
+    onDismiss={() => hideNotice(notice)} dismissLabel={t("updates.notice.hide")}>
     <NoticeLine key={notice.kind} notice={notice} data={data} />
-    <Button variant="ghost" tone="neutral" size="icon-sm" className="update-notice-hide" aria-label={t("updates.notice.hide")} title={t("updates.notice.hide")}
-      onClick={() => hideNotice(notice)}><CloseIcon size={16} /></Button>
-  </aside>;
+  </Alert>;
 }
 
 /** How long a notice takes to go. */
-const LEAVE_MS = 200;
+const LEAVE_MS = 150;
 const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
 /** `shown`, or the one just gone while it leaves (`leaving`, LEAVE_MS; at once under reduced motion). */

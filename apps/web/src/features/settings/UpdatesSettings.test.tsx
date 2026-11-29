@@ -107,10 +107,10 @@ const installed = () => {
 };
 /** Each machine's row as Updates says it: its name, its version line, its badge (where its service stands). */
 const machineRows = () => [...pane("updates").querySelectorAll<HTMLElement>("[data-machine-row]")].map((row) => [
-  row.querySelector(".svc-link-name")?.textContent, row.querySelector(".ui-row-description")?.textContent ?? null, row.querySelector(".svc-badge")?.textContent ?? null]);
+  row.querySelector(".svc-link-name")?.textContent, row.querySelector(".ui-list-row-sub")?.textContent ?? null, row.querySelector(".svc-badge")?.textContent ?? null]);
 /** The rows that say they are this device (the tag beside the name): the machine each belongs to, by its name. */
 const thisDeviceRows = () => [...pane("updates").querySelectorAll<HTMLElement>("[data-machine-row]")]
-  .filter((row) => row.querySelector(".ui-row-label > .ui-badge")?.textContent === "This device").map((row) => row.querySelector(".svc-link-name")?.textContent);
+  .filter((row) => row.querySelector(".ui-list-row-title > .ui-badge")?.textContent === "This device").map((row) => row.querySelector(".svc-link-name")?.textContent);
 const settle = () => act(async () => {});
 const inSpanish = () => {
   localStorage.setItem("sidevoice.settings", JSON.stringify({ ui_language: "es" }));
@@ -201,11 +201,11 @@ test("the machines' list says it is the Sidevoice service, and this device's row
   // This device alone has the tag, in its name's line; its service's standing is still the badge at the right.
   expect(thisDeviceRows()).toHaveLength(1);
   const row = pane("updates").querySelector<HTMLElement>("[data-machine-row=local]")!;
-  const tag = row.querySelector<HTMLElement>(".ui-row-label > .ui-badge")!;
+  const tag = row.querySelector<HTMLElement>(".ui-list-row-title > .ui-badge")!;
   expect(tag).toHaveTextContent(/^This device$/);
   expect(tag).toHaveAttribute("data-tone", "accent");
   expect(tag.previousElementSibling).toHaveClass("svc-link-name");
-  expect(row.querySelector(".ui-row-control .svc-badge")).toHaveTextContent(/^Out of date$/);
+  expect(row.querySelector(".ui-list-row-trail .svc-badge")).toHaveTextContent(/^Out of date$/);
   expect(row).toHaveAccessibleName(new RegExp("This device"));
   // The others' rows are as they were.
   for (const other of [...pane("updates").querySelectorAll<HTMLElement>("[data-machine-row]")].filter((entry) => entry !== row)) {
@@ -345,8 +345,8 @@ test("in Spanish: Actualizaciones, the app's row, the machines' rows with their 
   await settle();
   expect(entry()).toHaveTextContent(/^Actualizaciones$/);
   expect(groups()).toEqual(["Servicio de Sidevoice en tus máquinas"]);
-  expect(pane("updates").querySelectorAll("[data-machine-row] .ui-row-label > .ui-badge")).toHaveLength(1);
-  expect(pane("updates").querySelector("[data-machine-row=local] .ui-row-label > .ui-badge")).toHaveTextContent(/^Este dispositivo$/);
+  expect(pane("updates").querySelectorAll("[data-machine-row] .ui-list-row-title > .ui-badge")).toHaveLength(1);
+  expect(pane("updates").querySelector("[data-machine-row=local] .ui-list-row-title > .ui-badge")).toHaveTextContent(/^Este dispositivo$/);
   expect(updates().getByText("Sidevoice en este dispositivo y en tus máquinas: sus versiones y en qué punto está cada una.")).toBeInTheDocument();
   expect(installedLine()!.querySelector(".ui-row-label")).toHaveTextContent(/^App de Sidevoice$/);
   await waitFor(() => expect(installed()).toHaveTextContent(/^Versión 0\.9\.0 · Al día$/));

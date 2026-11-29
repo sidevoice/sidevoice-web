@@ -61,7 +61,7 @@
 .host-device-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); }
 .host-device-list:empty { display: none; }
 .host-device-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex-wrap: wrap; min-height: 56px; padding: var(--sv-space-3) var(--sv-space-5); }
-.host-device-row + .host-device-row { border-top: 1px solid var(--sv-border); }
+.host-device-row + .host-device-row { border-top: 1px solid var(--sv-hairline); }
 .host-device-copy { display: grid; gap: 2px; min-width: 0; }
 .host-device-copy .muted { font-size: var(--sv-font-sm); }
 .device-revoke-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }

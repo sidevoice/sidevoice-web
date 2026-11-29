@@ -4,7 +4,6 @@ import { Button } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
 import { Alert } from "../../components/ui/Alert";
-import { ErrorDetails } from "../../components/ui/ErrorText";
 import { Section } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
 import { CloseIcon, LinkIcon, ProviderLogo, SearchIcon, UnlinkIcon, WarningIcon } from "../../components/ui/Icons";
@@ -103,17 +102,13 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
         <span className="provider-row-title"><strong>{name}</strong>{pill}
           {inUse.length > 0 && <Badge appearance="outline" size="sm" tone="accent">{t("keys.inUseFor", { uses: listed(inUse) })}</Badge>}</span>
         <span className="provider-row-line">{usedFor(provider, catalog, t)}</span>
-        {problem && <div className="provider-row-problem">
-          <WarningIcon size={14} />
-          <div className="provider-row-why">
-            <p>{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
-              {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</p>
-            <ErrorDetails details={raw} />
-          </div>
-          {REPLACE_FOR.has(state)
+        {problem && <Alert placement="quiet" tone={state === "rejected" || state === "unreadable" ? "danger" : "warning"} className="provider-row-problem" details={raw}
+          action={REPLACE_FOR.has(state)
             ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}>{t("keys.replace")}</Button>
-            : <Button variant="ghost" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}>{t("keys.testAgain")}</Button>}
-        </div>}
+            : <Button variant="ghost" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}>{t("keys.testAgain")}</Button>}>
+          <p className="provider-row-why">{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
+            {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</p>
+        </Alert>}
       </div>
       <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
         onClick={(event) => show("disconnect", event.currentTarget)}><UnlinkIcon />{t("keys.disconnect")}</Button>

@@ -1,7 +1,8 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { CheckIcon, CopyIcon, FolderIcon, InfoIcon, OtherMachineIcon, ThisComputerIcon, ToLatestArrowIcon } from "../../components/ui/Icons";
+import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, ThisComputerIcon, ToLatestArrowIcon } from "../../components/ui/Icons";
 import { Select } from "../../components/ui/Select";
 import { COPY_FEEDBACK_MS } from "../../components/ui/Snippet";
 import { Tabs } from "../../components/ui/Tabs";
@@ -86,7 +87,7 @@ function PlaceLogs({ place, name, reach }: { place: LogPlace; name: string; reac
 
 /** A line of its own, an icon and a quiet sentence, asking for nothing. */
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="logs-note logs-offline"><InfoIcon size={16} />{children}</p>;
+  return <Alert placement="quiet" className="logs-note logs-offline">{children}</Alert>;
 }
 
 type Read = { status: "loading" | "ready" | "failed"; events: LogEvent[]; arrived: number; stalled: boolean };
@@ -214,9 +215,9 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
         </span>
       </div>}
       <span className="logs-status" role="status" aria-live="polite">{status}</span>
-      {ready && read.stalled && <p className="logs-note logs-stalled" role="status"><InfoIcon size={16} /><span>{t("logs.failed")}</span>
-        <Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button></p>}
-      {ready && <p className="logs-note"><InfoIcon size={16} /><span>{t("logs.redacted")}</span></p>}
+      {ready && read.stalled && <Alert placement="quiet" className="logs-note logs-stalled" role="status"
+        action={<Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button>}>{t("logs.failed")}</Alert>}
+      {ready && <Alert placement="quiet" className="logs-note">{t("logs.redacted")}</Alert>}
     </>
   );
 }

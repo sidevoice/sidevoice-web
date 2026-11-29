@@ -621,7 +621,7 @@ test("the remote machines are entries under Remote machines, Add a remote machin
  * machine's page shows that machine and nothing about the section. */
 /** The overview's rows: each machine's name, its version line and its badge. */
 const overviewRows = () => [...document.querySelectorAll<HTMLElement>("#machines [data-machine-row]")].map((row) => [
-  row.querySelector(".svc-link-name")?.textContent, row.querySelector(".ui-row-description")?.textContent ?? null, row.querySelector(".ui-badge")?.textContent ?? null]);
+  row.querySelector(".svc-link-name")?.textContent, row.querySelector(".ui-list-row-sub")?.textContent ?? null, row.querySelector(".ui-badge")?.textContent ?? null]);
 
 test("Remote machines opens its overview: each machine a row — name, version, where it stands — and Add a remote machine; no machine's page, no card", async () => {
   onTestFinished(() => localStorage.removeItem("sidevoice.service-last-seen"));

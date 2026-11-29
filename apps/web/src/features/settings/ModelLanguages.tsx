@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Popover } from "../../components/ui/Popover";
-import { WarningIcon } from "../../components/ui/Icons";
+import { Alert } from "../../components/ui/Alert";
 import { pluralKey, translator } from "../../i18n/translator";
 import { useUiLanguage } from "../../i18n/use-ui-language";
 import { languageName, languagePrimary, languageSupported, orderLanguages } from "./model-languages";
@@ -46,6 +46,6 @@ export function ModelLanguageNotice({ languages, chosen }: { languages: readonly
   const text = languageSupported(languages, inUse) ? "" : t("voice.languages.unsupported", { language: languageName(inUse) });
   // The language's name may start the sentence, and some languages write it in lower case ("español").
   return <div className="model-prepare-notice" aria-live="polite">
-    {text && <><WarningIcon size={16} /><span>{text.charAt(0).toLocaleUpperCase(ui) + text.slice(1)}</span></>}
+    {text && <Alert placement="quiet" tone="warning">{text.charAt(0).toLocaleUpperCase(ui) + text.slice(1)}</Alert>}
   </div>;
 }

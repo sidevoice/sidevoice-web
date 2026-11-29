@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { CheckIcon } from "./Icons";
+import { CheckIcon, OpenPageIcon } from "./Icons";
 
 /* A surface that groups things (ds-polish/card-dialog.md): a hue hairline ring and the lightest shadow; in Grafito a lighter
  * surface, a white hairline and a top highlight instead of a shadow. */
@@ -63,5 +63,39 @@ export function Row({ label, description, htmlFor, block = false, disabled = fal
       </div>
       {children && <div className="ui-row-control">{children}</div>}
     </div>
+  );
+}
+
+type ListRowOwn = {
+  /** A 40px tile (a logo), a 32px avatar, or a 24px icon when compact. */
+  lead?: ReactNode;
+  title: ReactNode;
+  sub?: ReactNode;
+  /** Badges, a meta line or an action at the end. */
+  trail?: ReactNode;
+  /** It navigates: a chevron at its end that nudges toward where it goes on hover. */
+  chevron?: boolean;
+  size?: "list" | "compact";
+  selected?: boolean;
+};
+
+/* A row of a list inside a Group (ds-polish/row.md): a lead, a title over a line, a trailing part. A \`button\` or a link when
+ * the whole row opens something (hover and pressed washes, no scale, focus inside); a \`div\` otherwise, whose actions are
+ * its own buttons. Its divider starts where its text does. */
+export function ListRow({ as = "div", lead, title, sub, trail, chevron = false, size = "list", selected = false, className, children, ...props }:
+  ListRowOwn & { as?: "div" | "button" | "a" } & Omit<HTMLAttributes<HTMLElement> & ButtonHTMLAttributes<HTMLElement> & { href?: string }, "title">) {
+  const Tag = as as "div";
+  return (
+    <Tag {...(as === "button" ? { type: "button" } : {})} className={cn("ui-list-row", className)} data-size={size} data-lead={lead ? "" : undefined} data-selected={selected || undefined} {...props}>
+      {lead && <span className="ui-list-row-lead">{lead}</span>}
+      <span className="ui-list-row-text">
+        <span className="ui-list-row-title">{title}</span>
+        {sub && <>{" "}<span className="ui-list-row-sub">{sub}</span></>}
+      </span>
+      {/* Spaces between the parts: its accessible name reads as words, not run together (flex lays them out apart anyway). */}
+      {trail && <>{" "}<span className="ui-list-row-trail">{trail}</span></>}
+      {chevron && <span className="ui-list-row-chevron" aria-hidden><OpenPageIcon /></span>}
+      {children}
+    </Tag>
   );
 }

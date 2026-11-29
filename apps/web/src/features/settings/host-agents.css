@@ -7,7 +7,7 @@
 .host-agents-scanned { flex: 1; min-width: 0; overflow: hidden; font-size: var(--sv-font-xs); color: var(--sv-text-subtle); white-space: nowrap; text-overflow: ellipsis; }
 .host-agent-rows { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-sm); overflow: hidden; }
 .host-agent-row { min-width: 0; }
-.host-agent-row + .host-agent-row { border-top: 1px solid var(--sv-border); }
+.host-agent-row + .host-agent-row { border-top: 1px solid var(--sv-hairline); }
 .host-agent-main { padding: 14px var(--sv-space-5); }
 .host-agent-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
 /* Its name with where it stands beside it, as a Badge outline (as a provider's row); under it, a line only when there is

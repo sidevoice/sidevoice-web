@@ -238,7 +238,7 @@ test("Machines is a list, each machine's state on its row; a machine is a page o
   expect(list.querySelector('[data-machine="fp-lab"]')).toHaveAccessibleName(/^Lab box ?Offline$/);
   expect(list.querySelector('[data-machine="fp-nuc"]')).toHaveAccessibleName(/^NUC ?, Online$/);
   // Each row opens a page, so each has its chevron; and no chips at the page's head.
-  expect(list.querySelector('[data-machine="fp-lab"] .svc-chevron')).not.toBeNull();
+  expect(list.querySelector('[data-machine="fp-lab"] .ui-list-row-chevron')).not.toBeNull();
   expect(document.querySelector(".machines-inline")).toBeNull();
   // Add a machine opens a dialog, not a page.
   await tap(within(list).getByRole("button", { name: "Add a machine" }));

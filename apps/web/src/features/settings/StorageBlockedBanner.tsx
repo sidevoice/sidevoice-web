@@ -10,6 +10,6 @@ export function StorageBlockedBanner() {
   const blocked = useRoomStore((state) => state.facts.storageBlocked);
   if (!blocked) return null;
   return <aside className="room-banner storage-blocked-banner" id="storage-blocked">
-    <Alert tone="warning" live title={t("storage.blockedTitle")}>{t("storage.blocked")}</Alert>
+    <Alert tone="warning" placement="banner" live title={t("storage.blockedTitle")}>{t("storage.blocked")}</Alert>
   </aside>;
 }
