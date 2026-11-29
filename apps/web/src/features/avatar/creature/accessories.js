@@ -15,7 +15,7 @@
 // checked first, so the reworked versions are used everywhere.
 import * as THREE from 'three';
 import { ACCESSORY_BUILDERS, EYE_STYLES } from './rig.js';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export { ACCESSORY_BUILDERS, EYE_STYLES };
@@ -317,8 +317,8 @@ function kit(ctx) {
   return { hitOn, hitBody, near, et, axisAt, seat, capGeo, rimRoll, ribbon, flat, crown, inFront, part, tilt };
 }
 
-function acc(name, slot, label, build) {
-  ACCESSORY_BUILDERS[name] = { slot, label, build: (ctx) => { X = ctx.THREE; build(ctx, kit(ctx)); } };
+function acc(name, slot, label, build, extra = {}) {
+  ACCESSORY_BUILDERS[name] = { slot, label, build: (ctx) => { X = ctx.THREE; build(ctx, kit(ctx)); }, ...extra };
 }
 
 // ---------- hats ----------
@@ -865,6 +865,217 @@ style('led', 'LED', (o, R) => {
   disc(g, cx, cy, R * (0.18 + 0.4 * pupil), mix(lit, '#ffffff', 0.25));
   disc(g, cx, cy, R * (0.08 + 0.18 * pupil), '#ffffff');
 });
+
+// ---------- candidates (product: VARIANTS for the operator to pick, night shift 2026-11-29, sidevoice-web#643) ----------
+// Not in the reference. Registered `candidate: true`: a creature can wear them (catalogue.ts CANDIDATE_SLOTS and
+// CANDIDATE_EYES name them), no conversation rolls them. Once picked, the chosen ones lose the mark and the rest go.
+
+// Bunny ears with volume: each ear is a flattened tube along a curve (its own taper, rounded tip) with an inner ear
+// inset on its front in a blush of the body colour, and a lighter rim along its outer edge. Each ear hangs from a pivot
+// at its root and answers the body's motion (product: rig.js runs `group.userData.swing` in pose): it lags the head's
+// tilt, droops out a little as the body squashes and perks up with the voice.
+// shape: { len, width(t), bend(t) → [x, y] offset of the spine, inner: 'plain' | 'fold', rest: splay (rad), lean }
+function bunnyEars(ctx, k, shape) {
+  const inner = ctx.mix(ctx.fill, '#f7a3b7', 0.74), deep = ctx.mix(ctx.fill, '#c94f70', 0.78), rim = ctx.tint(ctx.fill, 0.28);
+  const ears = [];
+  for (const sx of [-1, 1]) {
+    const s = ctx.onSurf(sx * (shape.at ?? 0.5), 0.86, 0.05); if (!s) continue;
+    const root = new X.Group(); root.position.copy(s.p); ctx.group.add(root);
+    root.quaternion.setFromUnitVectors(V(0, 1, 0), s.n.clone().lerp(V(0, 1, 0), shape.lean ?? 0.6).normalize());
+    const swing = new X.Group(); root.add(swing);
+    // the spine in the ear's plane (x out to its side, y up), sunk into the head at its root
+    const pts = (shape.points?.(sx) ?? Array.from({ length: 9 }, (_, i) => shape.bend(i / 8))).map(([x, y]) => V(sx * x, y - 0.08, 0));
+    const spine = new X.CatmullRomCurve3(pts);
+    // out to the ear's outer edge, in its plane, at t
+    const out = (t) => { const d = spine.getTangentAt(t); const n = V(d.y, -d.x, 0); return n.x * sx < 0 ? n.negate() : n; };
+    const flat = (geo, zk, dz = 0) => { geo.scale(1, 1, zk); geo.translate(0, 0, dz); geo.computeVertexNormals(); return geo; };
+    const R = (t) => shape.width(t);
+    k.part(flat(tube(spine, R, 48, 18), 0.48), ctx.fill, { parent: swing });
+    // the inner ear: a narrower strip standing just proud of the front face, from above the root to short of the tip
+    const sub = new X.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => spine.getPointAt(0.16 + (i / 8) * 0.7)));
+    k.part(flat(tube(sub, (t) => R(0.16 + t * 0.7) * 0.6, 40, 14), 0.3, R(0.5) * 0.36), inner, { parent: swing, ol: 0, cast: false });
+    if (shape.inner === 'fold') {
+      // a fold down its middle: a deeper crease in the inner ear and its lit edge
+      const crease = new X.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => spine.getPointAt(0.22 + (i / 8) * 0.56)));
+      k.part(flat(tube(crease, (t) => R(0.22 + t * 0.56) * 0.26, 32, 10), 0.3, R(0.5) * 0.52), deep, { parent: swing, ol: 0, cast: false });
+    }
+    // the rim light: a thin lighter strip along the outer edge of the front
+    const edge = new X.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const t = 0.12 + (i / 8) * 0.8; return spine.getPointAt(t).addScaledVector(out(t), R(t) * 0.72); }));
+    k.part(flat(tube(edge, () => 0.018, 32, 8), 0.6, R(0.5) * 0.2), rim, { parent: swing, ol: 0, cast: false });
+    swing.rotation.z = -sx * (shape.rest ?? 0.12);
+    ears.push({ swing, sx, rest: swing.rotation.z, twitch: shape.twitch ?? 1 });
+  }
+  ctx.group.userData.swing = (st, lvl) => {
+    const tilt = ((st.tilt || 0) * Math.PI) / 180, sq = st.squash || 0, br = st.breathe || 0, v = st.voice ? lvl : 0;
+    for (const e of ears) {
+      e.swing.rotation.z = e.rest + tilt * 0.45 - e.sx * (sq * 2.6 + br * 3) + e.sx * v * 0.1 * e.twitch;
+      e.swing.rotation.x = -br * 4 - v * 0.08 * e.twitch + (st.gy || 0) * 0.06;
+    }
+  };
+}
+// Tall, one of them folded over half way and flopped out to its side (asymmetric: the most personality).
+acc('bunny-flop', 'ears', 'bunny flop', (ctx, k) => bunnyEars(ctx, k, {
+  rest: 0.1, width: (t) => 0.115 + 0.075 * Math.sin(Math.PI * Math.min(1, t * 1.1)),
+  bend: (t) => [0.05 * t * t, 0.9 * t], twitch: 1.2,
+  points: (sx) => (sx > 0 ? [[0, 0], [0.01, 0.2], [0.04, 0.4], [0.12, 0.54], [0.25, 0.57], [0.37, 0.5], [0.45, 0.36], [0.5, 0.2]] : null),
+}), { candidate: true });
+// Short, wide paddles with round tips, set further out and splayed: plump and soft.
+acc('bunny-round', 'ears', 'bunny round', (ctx, k) => bunnyEars(ctx, k, {
+  at: 0.54, rest: 0.26, lean: 0.5, width: (t) => 0.14 + 0.1 * Math.sin(Math.PI * Math.min(1, t * 0.9)),
+  bend: (t) => [0.07 * t * t, 0.6 * t], twitch: 0.7,
+}), { candidate: true });
+// Tall and cupped, curving out at the tips, with a deep fold down the inner ear.
+acc('bunny-fold', 'ears', 'bunny fold', (ctx, k) => bunnyEars(ctx, k, {
+  rest: 0.08, inner: 'fold', width: (t) => 0.12 + 0.08 * Math.sin(Math.PI * Math.min(1, t * 1.05)),
+  bend: (t) => [0.2 * t * t * t, 0.92 * t], twitch: 1,
+}), { candidate: true });
+
+// Headset: a small padded cup on each side on a thin band over the head, and a boom from the left cup curving round
+// to the mouth with a foam tip (the voice is what Sidevoice is about). Accent shell, dark band and foam.
+acc('headset', 'head', 'headset', (ctx, k) => {
+  const yc = Math.max(ctx.face.ey - 0.05, ctx.face.minY + 0.35), c = k.axisAt(yc), dark = ctx.shade(ctx.accent, 0.55);
+  const r = 0.16, depth = 0.11, shell = profile([[0, 0], [r, 0, 0.025], [r, depth * 0.6, 0.05], [r * 0.6, depth, 0.05], [0, depth + 0.004]]);
+  const ends = [], cups = {};
+  for (const sx of [-1, 1]) {
+    const h = k.hitBody(V(sx * 5, yc, c.z), V(-sx, 0, 0)); if (!h) continue;
+    const n = h.n.clone().lerp(V(sx, 0, 0), 0.6).normalize();
+    const cup = new X.Group(); cup.position.copy(h.p).addScaledVector(n, 0.05); cup.quaternion.setFromUnitVectors(V(0, 1, 0), n); ctx.group.add(cup);
+    k.part(revolve(roundSeat(r), shell), ctx.accent, { parent: cup });
+    k.part(new X.TorusGeometry(r * 0.8, 0.045, 10, 32), dark, { parent: cup, ol: 0.018 }).rotation.x = Math.PI / 2;
+    cups[sx] = { p: h.p.clone().addScaledVector(n, 0.05 + depth), n };
+    ends.push(h.p.clone().addScaledVector(n, 0.08).add(V(0, r * 0.5, -r * 0.2)));
+  }
+  if (ends.length < 2) return;
+  const arch = [ends[0]], back = 0.3;
+  for (let i = 1; i < 12; i++) { const a = Math.PI - (i / 12) * Math.PI, d = V(Math.cos(a), Math.sin(a) * Math.cos(back), -Math.sin(a) * Math.sin(back)); const hh = k.hitBody(c.clone().addScaledVector(d, 5), d.clone().negate()); if (hh && hh.p.y > yc + r * 0.6) arch.push(hh.p.addScaledVector(d, 0.07)); }
+  arch.push(ends[1]);
+  k.part(tube(new X.CatmullRomCurve3(arch), () => 0.03, 64, 10), dark, { ol: 0.02 });
+  // the boom: from the left cup forward and down round the cheek to just off the mouth's corner
+  const L = cups[1] || cups[-1], sx = cups[1] ? 1 : -1, f = ctx.face;
+  const mouth = k.hitBody(V(f.fx0 + sx * 0.2, f.mouthY, 5), V(0, 0, -1)); if (!L || !mouth) return;
+  const tip = mouth.p.clone().addScaledVector(mouth.n, 0.1);
+  // two points between, each held off the cheek (aimed at the body from out along the line's own direction)
+  const via = [0.35, 0.7].map((t) => { const q = L.p.clone().lerp(tip, t), d = V(q.x, 0, q.z + 0.4).normalize(), h = k.hitBody(q.clone().addScaledVector(d, 5), d.clone().negate()); return h ? h.p.addScaledVector(h.n, 0.09) : q; });
+  k.part(tube(new X.CatmullRomCurve3([L.p.clone().addScaledVector(L.n, -0.02), ...via, tip]), () => 0.02, 40, 8), dark, { ol: 0.016 });
+  k.part(blob(0.07, 0.065, 0.065), dark, { ol: 0.018 }).position.copy(tip);
+}, { candidate: true });
+
+// Daisy crown: white daisies with yellow hearts on a thin green stem round the head above the eyes, each flower facing
+// out, on the front and sides only (behind the head they stood over it as ink blots).
+acc('daisy-crown', 'head', 'daisy crown', (ctx, k) => {
+  const st = k.seat(0.3, { n: 48 }), leaf = '#6fae5a', N = 7;
+  k.part(bandRing(st, st.rref - 0.01, st.rref + 0.035, -0.02, 0.025, 0.012), leaf, { ol: 0.014 });
+  // every petal in one mesh and every heart in another (two draws and their ink, not one per petal: it runs during calls)
+  const petals = [], hearts = [], f = new X.Object3D();
+  for (let i = 0; i < N; i++) {
+    const ph = -1.85 + (i / (N - 1)) * 3.7, j = Math.round(((ph + TAU) / TAU) * st.n) % st.n, R = st.rho[j] + 0.045;
+    f.position.set(st.c.x + Math.sin(ph) * R, st.y + 0.02, st.c.z + Math.cos(ph) * R);
+    f.lookAt(f.position.clone().add(V(Math.sin(ph), 0.45, Math.cos(ph)))); f.updateMatrix();
+    const s = (i % 3 === 1 ? 0.8 : 1) * 1.55;
+    for (let p = 0; p < 7; p++) { const g = blob(0.026 * s, 0.06 * s, 0.014 * s, 16, 10); g.translate(0, 0.06 * s, 0); g.rotateZ((p / 7) * TAU); petals.push(g.applyMatrix4(f.matrix)); }
+    const h = blob(0.03 * s, 0.03 * s, 0.022 * s, 16, 10); h.translate(0, 0, 0.014); hearts.push(h.applyMatrix4(f.matrix));
+  }
+  k.part(mergeGeometries(petals), C.white, { ol: 0.008 });
+  k.part(mergeGeometries(hearts), C.yellow, { ol: 0.012 });
+}, { candidate: true });
+
+// Scarf: a knitted band round the body under the mouth, its two ends hanging at the front to one side. Accent colour,
+// with a darker stripe.
+acc('scarf', 'face', 'scarf', (ctx, k) => {
+  const f = ctx.face, y = Math.max(f.mouthY - 0.2, f.minY + 0.28), c = k.axisAt(y), dark = ctx.shade(ctx.accent, 0.18);
+  k.part(k.ribbon(k.hitBody, c, V(1, 0, 0), V(0, 0, 1), 0.0, 0.075, 0.05), ctx.accent, { ol: 0.022 });
+  k.part(k.ribbon(k.hitBody, c.clone().setY(y - 0.02), V(1, 0, 0), V(0, 0, 1), 0.035, 0.022, 0.03), dark, { ol: 0 });
+  const h = k.hitBody(V(f.fx0 + 0.3, y, 5), V(0, 0, -1)); if (!h) return;
+  const knot = h.p.clone().addScaledVector(h.n, 0.07);
+  k.part(blob(0.08, 0.07, 0.06), dark, { ol: 0.02 }).position.copy(knot);
+  for (const [dx, len, sw] of [[0.02, 0.32, 0.05], [0.1, 0.26, 0.12]]) {
+    const down = [knot.clone(), knot.clone().add(V(dx, -len * 0.5, 0.03)), knot.clone().add(V(dx + sw * 0.5, -len, 0.02))];
+    k.part(flatTube(new X.CatmullRomCurve3(down), (t) => 0.06 - 0.01 * t, 0.45), ctx.accent, { ol: 0.02 });
+  }
+}, { candidate: true });
+// a tube flattened across the viewer's line (a strap, a scarf's end)
+function flatTube(curve, rf, zk) { const g = tube(curve, rf, 24, 12), c = curve.getPointAt(0.5); g.translate(-c.x, -c.y, -c.z); g.scale(1, 1, zk); g.translate(c.x, c.y, c.z); g.computeVertexNormals(); return g; }
+
+// Bow tie under the mouth: two puffy wings and a knot. Accent colour.
+acc('bow-tie', 'face', 'bow tie', (ctx, k) => {
+  const f = ctx.face, y = Math.max(f.mouthY - 0.2, f.minY + 0.25), h = k.hitBody(V(f.fx0, y, 5), V(0, 0, -1)); if (!h) return;
+  const g = new X.Group(); g.position.copy(h.p).addScaledVector(h.n, 0.05); g.lookAt(g.position.clone().add(h.n.clone().lerp(V(0, 0, 1), 0.6))); g.scale.setScalar(1.4); ctx.group.add(g);
+  const wing = smooth2D([[0.03, 0.03], [0.16, 0.1], [0.21, 0.0], [0.16, -0.1], [0.03, -0.03]]);
+  for (const sx of [1, -1]) k.part(puffy(wing.map(([x, yy]) => [sx * x, yy]), 0.04, 0.025), ctx.accent, { parent: g, ol: 0.018 });
+  k.part(blob(0.045, 0.055, 0.04), ctx.shade(ctx.accent, 0.2), { parent: g, ol: 0.016 }).position.z = 0.03;
+  k.inFront(g);
+}, { candidate: true });
+
+// Soft spots on the skin under the eyes (rosy cheeks, freckles): flat discs a hair off the surface, no ink.
+function skinSpots(ctx, k, spots) {
+  for (const [x, y, r, color, opts] of spots) {
+    const h = k.hitBody(V(x, y, 5), V(0, 0, -1)); if (!h) continue;
+    const m = k.part(new X.CircleGeometry(r, 24), opts?.map ? new X.MeshBasicMaterial({ map: opts.map, transparent: true, depthWrite: false, opacity: 0.9 }) : color, { ol: 0, cast: false });
+    m.position.copy(h.p).addScaledVector(h.n, 0.006); m.lookAt(h.p.clone().add(h.n)); m.scale.set(1, opts?.sy ?? 1, 1);
+    if (m.material.polygonOffset !== undefined) { m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.material.polygonOffsetUnits = -2; }
+  }
+}
+// under the eyes' lower edge, a little over the mouth's line
+const cheekY = (f) => Math.min(f.ey - f.eyeH - 0.04, f.mouthY + 0.08);
+acc('rosy-cheeks', 'face', 'rosy cheeks', (ctx, k) => {
+  const f = ctx.face, map = ctx.canvasTex(128, 128, (g, W) => { const gr = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); gr.addColorStop(0, 'rgba(232,84,116,1)'); gr.addColorStop(0.5, 'rgba(232,84,116,.75)'); gr.addColorStop(1, 'rgba(236,104,128,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, W); });
+  skinSpots(ctx, k, [-1, 1].map((sx) => [f.fx0 + sx * (f.ex + 0.08), cheekY(f), 0.2, null, { map, sy: 0.6 }]));
+}, { candidate: true });
+acc('freckles', 'face', 'freckles', (ctx, k) => {
+  const f = ctx.face, dot = ctx.mix(ctx.shade(ctx.fill, 0.5), '#8a4a2e', 0.45), y = cheekY(f);
+  skinSpots(ctx, k, [-1, 1].flatMap((sx) => [[0, 0.04, 0.036], [0.09, -0.01, 0.03], [-0.08, -0.02, 0.032], [0.02, -0.06, 0.028]].map(([dx, dy, r]) => [f.fx0 + sx * (f.ex + 0.08 + dx), y + dy, r, dot])));
+}, { candidate: true });
+
+// Sunglasses: a dark lens over each eye in a thin frame, a bridge between them and a white glint across each lens.
+// The lenses hang from the eyes' anchors (as the glasses' rims do), so they follow the face.
+acc('sunglasses', 'eyewear', 'sunglasses', (ctx, k) => {
+  const frame = '#2a2230', lens = ctx.mix('#1d1a26', ctx.accent, 0.22), mids = [];
+  for (const side of ['L', 'R']) {
+    const E = ctx.eyes[side], a = E.W * 1.08, b = E.H * 0.82, z = E.D * 0.98;
+    const pts = smooth2D([[-a, b * 0.7], [0, b * 0.95], [a, b * 0.7], [a * 0.95, -b * 0.55], [0, -b], [-a * 0.95, -b * 0.55]]);
+    k.part(puffy(pts, 0.02, 0.012), lens, { parent: E.anchor, ol: 0, cast: false, rough: 0.2, coat: 1 }).position.z = z;
+    k.part(new X.TubeGeometry(new X.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, z + 0.012)), true), 96, 0.024, 8, true), frame, { parent: E.anchor, ol: 0, cast: false });
+    const glint = k.part(new X.PlaneGeometry(a * 0.22, b * 1.1), new X.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 }), { parent: E.anchor, ol: 0, cast: false });
+    glint.position.set(-a * 0.35, b * 0.1, z + 0.03); glint.rotation.z = -0.6;
+    E.anchor.updateMatrixWorld(true); mids.push(E.anchor.localToWorld(V(side === 'L' ? -a : a, b * 0.3, z)));
+  }
+  const m = mids[0].clone().lerp(mids[1], 0.5).add(V(0, 0.04, 0.03));
+  k.part(tube(new X.CatmullRomCurve3([mids[0], m, mids[1]]), () => 0.02, 16, 8), frame, { ol: 0, cast: false });
+}, { candidate: true });
+
+// Eye types. Button: a big glossy bead (the iris colour only as a thin ring round it), a plush toy's eye.
+style('button', 'button', (o, R) => {
+  const { g, cx, cy, iris, shade } = o;
+  disc(g, cx, cy, R * 1.12, shade(iris, 0.4)); disc(g, cx, cy, R * 1.02, DARK);
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(cx, cy, R * 0.9, Math.PI * 0.15, Math.PI * 0.85); g.arc(cx, cy, R * 0.62, Math.PI * 0.85, Math.PI * 0.15, true); g.fill();
+}, { candidate: true });
+// Slit: a cat's vertical pupil that widens with the voice.
+style('slit', 'slit', (o, R) => {
+  const { g, cx, cy, pupil } = o;
+  irisBase(o, R);
+  const w = R * (0.12 + 0.32 * pupil);
+  g.fillStyle = DARK; g.beginPath(); g.ellipse(cx, cy, w, R * 0.8, 0, 0, TAU); g.fill();
+}, { candidate: true });
+// Petal: a flower round the pupil, its petals a light tint of the iris.
+style('petal', 'petal', (o, R) => {
+  const { g, cx, cy, iris, pupil, tint } = o;
+  irisBase(o, R);
+  g.fillStyle = tint(iris, 0.45);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU - Math.PI / 2; g.beginPath(); g.ellipse(cx + Math.cos(a) * R * 0.42, cy + Math.sin(a) * R * 0.42, R * 0.2, R * 0.11, a, 0, TAU); g.fill(); }
+  disc(g, cx, cy, R * (0.16 + 0.24 * pupil), DARK);
+}, { candidate: true });
+// Gem: a faceted iris, facets alternating light and shade round a small pupil.
+style('gem', 'gem', (o, R) => {
+  const { g, cx, cy, iris, pupil, shade, tint } = o;
+  disc(g, cx, cy, R, shade(iris, 0.55));
+  const k = 8, r = R * 0.88;
+  for (let i = 0; i < k; i++) {
+    const a0 = (i / k) * TAU - Math.PI / 2, a1 = a0 + TAU / k;
+    g.fillStyle = i % 2 ? tint(iris, 0.3) : iris; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r); g.lineTo(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r); g.closePath(); g.fill();
+  }
+  g.fillStyle = tint(iris, 0.6); g.beginPath(); for (let i = 0; i < k; i++) { const a = (i / k) * TAU - Math.PI / 2; g.lineTo(cx + Math.cos(a) * R * 0.42, cy + Math.sin(a) * R * 0.42); } g.closePath(); g.fill();
+  disc(g, cx, cy, R * (0.14 + 0.22 * pupil), DARK);
+}, { candidate: true });
 
 // geometry helpers, shared with acts.js (effects and props in the same style)
 export const geo = { grid, profile, revolve, roundSeat, tube, blob, puffy, starPts, smooth2D, strand, leafGeo, mergeVertices, RoundedBoxGeometry };
