@@ -168,6 +168,7 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
   const { picks, key: candidates } = useCreatureCandidates();
   const givenKey = given ? "\u0002" + JSON.stringify(given) : "";
   const picked = givenKey || candidates;
+  const pool = given ? "editor" as const : undefined; // the editor's tiles keep their faces apart from the app's
   const choice = useMemo(() => (given ?? (picked ? withCandidates(creatureFromSeed(seed), picks, seed) : undefined)), [givenKey, seed, picked, picks]); // eslint-disable-line react-hooks/exhaustive-deps
   const drawSeed = picked ? seed + "\u0001" + picked : seed;
   // The host (three.js and the rig) loads the first time a creature is drawn; the room does not wait for it.
@@ -216,9 +217,9 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
   useLayoutEffect(() => {
     const element = canvas.current;
     if (drawn || !element || !host) return;
-    const drawing = immediate || pop ? { now: immediate, drawn: (face: HTMLCanvasElement) => { if (immediate) setPainted(true); if (pop) setExtent(host.faceBox(face)); } } : undefined;
+    const drawing = immediate || pop || pool ? { now: immediate, pool, drawn: (face: HTMLCanvasElement) => { if (immediate) setPainted(true); if (pop) setExtent(host.faceBox(face)); } } : undefined;
     return host.drawFace(element, drawSeed, expr, choice, drawing);
-  }, [drawn, drawSeed, choice, expr, host, canDraw, immediate, pop]);
+  }, [drawn, drawSeed, choice, expr, host, canDraw, immediate, pop, pool]);
   const fit = pop && !drawn && extent ? popFit(extent) : null;
   // The state as the root says it, the same words as the engine's drawings (what it acts out, what it has on the go, its
   // entrance).

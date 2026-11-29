@@ -941,9 +941,16 @@ export function mountCreature(opts: LiveOptions): LiveCreature | null {
 // A face that does not move is one render, kept: the sidebar, the transcript and the header draw the same conversation
 // many times. Rendered a few per frame, so a long list does not hold the page up.
 const FACES = 48;
-const faces = new Map<string, HTMLCanvasElement>();
-const built = new Map<string, Item>();
-const queue: Array<{ key: string; seed: string; expr: string; choice?: CreatureChoice; done: Set<(face: HTMLCanvasElement | null) => void> }> = [];
+// The creature editor's tiles (a few dozen creatures, each drawn once) keep their faces and rigs in a pool of their own,
+// so they never push the app's own faces and rigs out of theirs.
+export type FacePool = "app" | "editor";
+interface Pool { faces: Map<string, HTMLCanvasElement>; built: Map<string, Item>; faceLimit: number; builtLimit: number }
+const pools: Record<FacePool, Pool> = {
+  app: { faces: new Map(), built: new Map(), faceLimit: FACES, builtLimit: 12 },
+  editor: { faces: new Map(), built: new Map(), faceLimit: 160, builtLimit: 4 },
+};
+const faces = pools.app.faces;
+const queue: Array<{ key: string; seed: string; expr: string; choice?: CreatureChoice; pool: FacePool; done: Set<(face: HTMLCanvasElement | null) => void> }> = [];
 let queued = 0;
 
 /** The faces waiting are not rendered (the face stage cannot draw): each is told so, with null. */
@@ -951,14 +958,15 @@ function dropFaces() {
   for (const job of queue.splice(0)) for (const done of job.done) done(null);
 }
 
-function renderFace(seed: string, expr: string, choice?: CreatureChoice): HTMLCanvasElement | null {
+function renderFace(seed: string, expr: string, choice: CreatureChoice | undefined, pool: Pool): HTMLCanvasElement | null {
+  const { built } = pool;
   const stage = stageOf("face");
   if (!stage) return null;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = FACE_PX;
   let item = built.get(seed);
   if (!item) {
-    if (built.size >= 12) { const [old, it] = built.entries().next().value!; built.delete(old); dispose(it, stage); }
+    if (built.size >= pool.builtLimit) { const [old, it] = built.entries().next().value!; built.delete(old); dispose(it, stage); }
     item = stage.add(rigSpec(choice ?? creatureFromSeed(seed)), canvas, { ...FACE, off: 0 });
     built.set(seed, item);
   }
@@ -978,13 +986,13 @@ function renderFace(seed: string, expr: string, choice?: CreatureChoice): HTMLCa
 }
 
 /** The face of `key`, kept once rendered (the oldest let go past FACES); null where its stage cannot draw. */
-function faceOf(key: string, seed: string, expr: string, choice?: CreatureChoice): HTMLCanvasElement | null {
-  const kept = faces.get(key);
+function faceOf(key: string, seed: string, expr: string, choice?: CreatureChoice, which: FacePool = "app"): HTMLCanvasElement | null {
+  const pool = pools[which], kept = pool.faces.get(key);
   if (kept) return kept;
-  const face = renderFace(seed, expr, choice);
+  const face = renderFace(seed, expr, choice, pool);
   if (!face) return null;
-  if (faces.size >= FACES) faces.delete(faces.keys().next().value!);
-  faces.set(key, face);
+  if (pool.faces.size >= pool.faceLimit) pool.faces.delete(pool.faces.keys().next().value!);
+  pool.faces.set(key, face);
   return face;
 }
 
@@ -995,7 +1003,7 @@ function drain() {
   const until = performance.now() + 12;
   while (queue.length && performance.now() < until) {
     const job = queue.shift()!;
-    const face = faceOf(job.key, job.seed, job.expr, job.choice);
+    const face = faceOf(job.key, job.seed, job.expr, job.choice, job.pool);
     if (!face) { for (const done of job.done) done(null); dropFaces(); return; }
     for (const done of job.done) done(face);
   }
@@ -1005,7 +1013,7 @@ function drain() {
 /** How a still face is drawn: `now`, rendered before drawFace returns when it is not yet (a face that must never show
  *  blank: the transcript's, T40), rather than with the faces queued a few a frame; `drawn`, told each time the canvas
  *  is painted with it. */
-export interface FaceDrawing { now?: boolean; drawn?: (face: HTMLCanvasElement) => void }
+export interface FaceDrawing { now?: boolean; drawn?: (face: HTMLCanvasElement) => void; pool?: FacePool }
 
 /** Where a still face's creature stands inside its FACE_PX square, in pixels of the render: the extent of what is drawn
  *  (hats and ears included; the floor shadow, which is translucent, is not: it would pull the creature off its centre and its feet
@@ -1032,7 +1040,7 @@ export function faceBox(face: HTMLCanvasElement): FaceBox | null {
 /** The still face of `seed` with `expr` (STILL_EXPR), drawn into `canvas` (a FACE_PX square) as soon as it is rendered:
  *  at once when it already is. The canvas keeps what it showed until then. Returns what cancels it. `choice`: a creature
  *  picked by hand, keyed by `seed`. */
-export function drawFace(canvas: HTMLCanvasElement, seed: string, expr: string, choice?: CreatureChoice, { now = false, drawn }: FaceDrawing = {}): () => void {
+export function drawFace(canvas: HTMLCanvasElement, seed: string, expr: string, choice?: CreatureChoice, { now = false, drawn, pool = "app" }: FaceDrawing = {}): () => void {
   const key = seed + "\u0000" + expr;
   const put = (face: HTMLCanvasElement | null) => {
     if (!face) return;
@@ -1043,17 +1051,17 @@ export function drawFace(canvas: HTMLCanvasElement, seed: string, expr: string, 
     g.drawImage(face, 0, 0);
     drawn?.(face);
   };
-  const ready = faces.get(key);
+  const ready = pools[pool].faces.get(key);
   if (ready) { put(ready); return () => {}; }
   if (!canDrawCreatures("face")) return () => {};
   // Asked for at once: rendered here, unless its stage's context is lost (it renders blank then: the face waits with the
   // queued ones for the context to be back).
   if (now && !seats.face.lost) {
-    const face = faceOf(key, seed, expr, choice);
+    const face = faceOf(key, seed, expr, choice, pool);
     if (face) { put(face); return () => {}; }
   }
-  let job = queue.find((x) => x.key === key);
-  if (!job) queue.push((job = { key, seed, expr, choice, done: new Set() }));
+  let job = queue.find((x) => x.key === key && x.pool === pool);
+  if (!job) queue.push((job = { key, seed, expr, choice, pool, done: new Set() }));
   job.done.add(put);
   if (!queued) queued = requestAnimationFrame(drain);
   return () => { job.done.delete(put); };
