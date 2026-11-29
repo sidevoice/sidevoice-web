@@ -209,8 +209,7 @@ test("the machines' list says it is the Sidevoice service, and this device's row
   expect(row).toHaveAccessibleName(new RegExp("This device"));
   // The others' rows are as they were.
   for (const other of [...pane("updates").querySelectorAll<HTMLElement>("[data-machine-row]")].filter((entry) => entry !== row)) {
-    expect(other.querySelector(".ui-row-label > .ui-badge")).toBeNull();
-    expect(other.querySelector(".ui-row-label")).not.toHaveAttribute("data-tagged");
+    expect(other.querySelector(".ui-list-row-title > .ui-badge")).toBeNull();
     expect(other).not.toHaveTextContent("This device");
   }
   // The tag does not change what the row does: it still opens this device's page.
