@@ -667,6 +667,8 @@ export class Creature3D {
       ext.build({ THREE, look: L, group: g, add, onSurf, T, width: side ? side.p.x : 0.9, fill, accent, line, gold,
         surface: (origin, dir) => surface(this.body, origin, dir), mat: (c, o) => mat(L, c, o), addOutline: (m, t) => addOutline(m, L, line, t),
         eyes: this.eyes, face: this.face, body: this.body, lathe, shade, tint, mix, canvasTex });
+      // product: a part that answers the body's motion (the candidate bunny ears, accessories.js) leaves how in its group
+      if (g.userData.swing) (this.swings ??= []).push(g.userData.swing);
       return;
     }
     switch (name) {
@@ -956,6 +958,7 @@ export class Creature3D {
     this.mouthLine.scale.set(1, sad ? -0.8 : happy ? 1.3 : 1, 1);
     this.mouthLine.position.y = sad ? -0.03 : 0;
     this.ring = st.ring || 0;
+    if (this.swings) for (const swing of this.swings) swing(st, lvl); // product: parts that answer the body's motion
   }
 }
 
