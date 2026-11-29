@@ -291,7 +291,7 @@ export function LogView({ rows, query, name, arrived, none, onClear }: { rows: L
             : rows.map((row) => <LogRow key={row.id} event={row} query={query} label={label(row.piece)} />)}
       </div>
     </div>
-    <IconButton shape="circle" variant="secondary" elevated tooltip={away} className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined} aria-hidden={!away || undefined}
+    <IconButton shape="circle" variant="secondary" elevated className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined} aria-hidden={!away || undefined}
       tabIndex={away ? undefined : -1} label={t("logs.toEnd")} onClick={jump}><ToLatestArrowIcon />{away && fresh && <StatusDot kind="accent" size="sm" ring className="latest-jump-dot" />}</IconButton>
   </>;
 }

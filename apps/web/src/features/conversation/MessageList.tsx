@@ -131,7 +131,7 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
           </div>
         </TextLayoutContext.Provider>
       </div>
-      <IconButton shape="circle" variant="secondary" elevated tooltip={away} className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined}
+      <IconButton shape="circle" variant="secondary" elevated className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined}
         aria-hidden={!away || undefined} tabIndex={away ? undefined : -1} label={t("messages.toLatest")} onClick={jump}>
         <ToLatestArrowIcon />{away && fresh && <StatusDot kind="accent" size="sm" ring className="latest-jump-dot" />}
       </IconButton>

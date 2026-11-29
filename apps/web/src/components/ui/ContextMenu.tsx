@@ -1,6 +1,6 @@
 import { collisionPadding } from "../../lib/safe-area";
 import * as ContextPrimitive from "@radix-ui/react-context-menu";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { prefersReducedMotion } from "./menu-motion";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
 
@@ -21,10 +21,14 @@ export function ContextMenu({ label, children, items }: { label: string; childre
 }
 
 export function ContextMenuItem({ children, danger = false, onSelect }: { children: ReactNode; danger?: boolean; onSelect?: () => void }) {
+  // One activation per open (the item unmounts with the menu): the blink window takes no second click, so no second Escape.
+  const activated = useRef(false);
   return <ContextPrimitive.Item className="ui-dropdown-item ui-menu-item" data-danger={danger || undefined} onSelect={(event) => {
     if (prefersReducedMotion()) { onSelect?.(); return; }
     // Kept open for the blink, then closed as Escape closes it (focus goes back to the row), and the choice is run.
     event.preventDefault();
+    if (activated.current) return;
+    activated.current = true;
     const item = event.currentTarget as HTMLElement;
     item.setAttribute("data-blink", "");
     window.setTimeout(() => {

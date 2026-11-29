@@ -313,12 +313,10 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
         <h4 id="host-agents-title" tabIndex={-1}>{t("agents.heading")}</h4>
         {/* Not a live region: it changes every minute, and with each rescan while connecting by hand. */}
         <span className="host-agents-scanned" data-failed={failed || undefined}>{scanning ? t("agents.searching") : failed ? t("agents.searchFailed") : searchedAgo ? t("agents.searchedAgo", { time: searchedAgo }) : ""}</span>
-        <Tooltip content={t("agents.searchAgain")}>
-          <IconButton size="sm" label={t("agents.searchAgain")} loading={scanning}
-            onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}>
-            <RefreshIcon size={16} />
-          </IconButton>
-        </Tooltip>
+        <IconButton size="sm" label={t("agents.searchAgain")} loading={scanning}
+          onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}>
+          <RefreshIcon size={16} />
+        </IconButton>
       </div>
       {/* The first search failed (the connector sends no agents): nothing was ever found, so no "last scan" to show. */}
       {scanFailed(value) && <p className="muted host-agents-stale" role="status">{t(firstScanFailed ? "agents.scanFailedFirst" : "agents.staleScan")}</p>}

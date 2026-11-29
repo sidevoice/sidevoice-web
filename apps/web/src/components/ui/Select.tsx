@@ -152,7 +152,7 @@ function Item({ option, value }: { option: SelectOption; value: string }) {
 export const SelectButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { open?: boolean; size?: "sm" | "md" }>(function SelectButton(
   { open = false, size = "md", className, children, ...props }, ref) {
   return (
-    <button ref={ref} type="button" className={cn("ui-select", size === "sm" && "ui-control--sm", className)} data-state={open ? "open" : "closed"} {...props}>
+    <button ref={ref} type="button" className={cn("ui-select", size === "sm" && "ui-control--sm", className)} aria-haspopup="listbox" aria-expanded={open} data-state={open ? "open" : "closed"} {...props}>
       <span className="ui-select-value-text">{children}</span>
       <span className="ui-select-chevron" aria-hidden><ChevronIcon size={size === "sm" ? 14 : 16} /></span>
     </button>
