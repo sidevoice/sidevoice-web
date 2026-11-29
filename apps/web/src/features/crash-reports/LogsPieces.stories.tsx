@@ -48,7 +48,7 @@ function Spec({ name, note, children }: { name: string; note: string; children: 
   </>;
 }
 
-const meta = { title: "Product/Duplicates/Logs viewer pieces" } satisfies Meta;
+const meta = { title: "Product/Duplicates/Logs viewer pieces", parameters: { catalogue: { width: 480 } } } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 

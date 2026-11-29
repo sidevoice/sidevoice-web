@@ -42,6 +42,7 @@ function Transcript({ live }: { live: LiveRow[] }) {
 
 const meta = {
   title: "Product/Conversation/TurnPill",
+  parameters: { catalogue: { width: 600 } },
   component: TurnPill,
   args: { phase: "listening", size: "inline" },
   argTypes: {

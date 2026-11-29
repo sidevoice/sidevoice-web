@@ -15,6 +15,7 @@ function Specimen({ name, width, children }: { name: string; width: number; chil
 
 const meta = {
   title: "Product/Room/ConnectYourAgent",
+  parameters: { catalogue: { width: 510 } },
   component: ConnectYourAgent,
   args: { why: true, titleAs: "p", compact: false },
   argTypes: { titleAs: { control: "inline-radio", options: ["p", "h3"] } },

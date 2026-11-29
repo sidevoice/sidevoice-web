@@ -35,11 +35,15 @@ const withRoom: Decorator = (Story, context) => {
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
-  const story = <Story key={language} />;
+  // A component with a natural width of its own (parameters.catalogue.width) keeps it in a narrow frame: the frame scrolls, the
+  // component is never squeezed.
+  const width = (context.parameters.catalogue as { width?: number } | undefined)?.width;
+  const room = (node: ReactNode) => (width ? <div style={{ minWidth: width }}>{node}</div> : node);
+  const story = room(<Story key={language} />);
   return (
     <TooltipProvider>
       {theme === "both"
-        ? <div className="catalogue-columns">{column("light", story)}{column("dark", <Story key={language + "-dark"} />)}</div>
+        ? <div className="catalogue-columns">{column("light", story)}{column("dark", room(<Story key={language + "-dark"} />))}</div>
         : column(theme, story)}
     </TooltipProvider>
   );

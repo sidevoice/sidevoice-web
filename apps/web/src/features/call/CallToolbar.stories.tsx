@@ -35,7 +35,7 @@ function Bar({ facts }: { facts: Record<string, unknown> }) {
 const meta = {
   title: "Product/Call/CallToolbar",
   component: CallToolbar,
-  parameters: { layout: "padded" },
+  parameters: { layout: "padded", catalogue: { width: 570 } },
 } satisfies Meta<typeof CallToolbar>;
 export default meta;
 type Story = StoryObj<typeof meta>;
