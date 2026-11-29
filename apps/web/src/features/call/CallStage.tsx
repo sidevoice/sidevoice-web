@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Alert } from "../../components/ui/Alert";
+import { Badge } from "../../components/ui/Badge";
 import { UpdateNotice } from "../updates/UpdateNotice";
 import { Button } from "../../components/ui/Button";
 import { CloseIcon, HarnessIcon, MachinesIcon, StateGlyph } from "../../components/ui/Icons";
@@ -109,10 +110,10 @@ function AgentBadge({ stage }: { stage: StageConversation }) {
   if (!stage.row?.harness && !stage.row?.model) return null;
   const words = [stage.row?.model, stage.row?.effort].filter(Boolean).join(" · ");
   return <Tooltip content={harnessName(stage.row?.harness) || words}>
-    <span className="stage-tag stage-badge" tabIndex={0}>
-      {stage.row?.harness && <HarnessIcon harness={stage.row.harness} size={12} />}
+    <Badge size="stage" appearance="glass" className="stage-tag stage-badge" tabIndex={0}
+      icon={stage.row?.harness ? <HarnessIcon harness={stage.row.harness} size={12} /> : undefined}>
       <span>{words || harnessName(stage.row?.harness)}</span>
-    </span>
+    </Badge>
   </Tooltip>;
 }
 

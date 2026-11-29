@@ -62,11 +62,8 @@
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-2); flex: none; min-height: 32px; padding-inline-start: var(--sv-space-2); }
 .sidebar-head h2 { display: flex; align-items: center; gap: var(--sv-space-2); flex: 1; min-width: 0; overflow: hidden; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); white-space: nowrap; text-overflow: ellipsis; }
 .sidebar-head h2 svg { flex: none; width: 16px; height: 16px; }
-/* The number of conversations, as the call card's switcher says it (call-card.css .card-conversations-button): tabular, in the muted weight.
-   One face in the list and in the rail (operator, 2026-11-07): the rail's expand button wears this same chip, at this size. */
-.sidebar-head .conversations-chip { display: inline-flex; align-items: center; gap: 3px; flex: none; min-height: 20px; padding: 0 6px; border-radius: 8px;
-  background: color-mix(in srgb, var(--sv-text) 8%, transparent); color: var(--sv-text-muted); font: 600 calc(12.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans, inherit); font-variant-numeric: tabular-nums; }
-.sidebar-head .conversations-chip svg { width: 14px; height: 14px; }
+/* The number of conversations: a Badge (neutral, sm, its icon). One face in the list and in the rail (operator,
+   2026-11-07): the rail's expand button wears this same badge, at this size. */
 .conversations-chip .conversations-count { font: inherit; color: inherit; }
 .conversations-count { flex: none; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
 .conversation-sidebar .sidebar-close { display: none; }
@@ -78,7 +75,7 @@
 /* The machine's connected mark (StateOnIcon) sits on its icon's corner, outside the icon's box: it is not cut like the name, and
    smaller, for an icon this small. */
 .sidebar-group-label .state-on-icon { overflow: visible; }
-.sidebar-group-label .state-on-icon-dot { width: 5px; height: 5px; border-width: 1.5px; bottom: -2px; inset-inline-end: -3px; }
+.sidebar-group-label .ui-dot.state-on-icon-dot { --dot: 5px; box-shadow: 0 0 0 1.5px var(--dot-ring); bottom: -2px; inset-inline-end: -3px; }
 .sidebar-rows { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
 .sidebar-empty { margin: 0; padding: var(--sv-space-5); border: 1px dashed var(--sv-border-strong); border-radius: var(--sv-radius-lg); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); text-align: center; color: var(--sv-text-muted); }
 

@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { Command } from "cmdk";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { Popover } from "../../components/ui/Popover";
 import { LanguagePicker } from "../../components/ui/LanguagePicker";
+import { SelectButton } from "../../components/ui/Select";
 import { translator } from "../../i18n/translator";
 import "./voice-picker.css";
 
@@ -38,9 +39,9 @@ export function VoicePicker({ id, value, automatic, voices, onValueChange }: Pro
   const changeOpen = (next: boolean) => { setOpen(next); if (!next) { setQuery(""); setLanguage(""); } };
 
   return <Popover label={t("voice.voice")} side="bottom" align="start" open={open} onOpenChange={changeOpen} className="voice-picker"
-    trigger={<button id={id} type="button" className="ui-select voice-picker-trigger" aria-haspopup="dialog" aria-expanded={open} data-value={value}>
-      <span className="ui-select-value-text">{(chosen?.name ?? chosen?.id ?? value) || automatic}</span><ChevronDown size={16} aria-hidden="true" />
-    </button>}>
+    trigger={<SelectButton id={id} open={open} className="voice-picker-trigger" aria-haspopup="dialog" aria-expanded={open} data-value={value}>
+      {(chosen?.name ?? chosen?.id ?? value) || automatic}
+    </SelectButton>}>
     <Command className="voice-picker-command" shouldFilter={false} loop label={t("voice.picker.search")}>
       <div className="voice-picker-tools">
         <div className="voice-picker-search"><Search size={17} aria-hidden="true" />

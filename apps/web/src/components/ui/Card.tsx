@@ -2,19 +2,22 @@ import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { CheckIcon } from "./Icons";
 
-/* A surface that groups things: a border and the lightest shadow, nothing more. */
+/* A surface that groups things (ds-polish/card-dialog.md): a hue hairline ring and the lightest shadow; in Grafito a lighter
+ * surface, a white hairline and a top highlight instead of a shadow. */
 export function Card({ className, padded = true, ...props }: HTMLAttributes<HTMLDivElement> & { padded?: boolean }) {
   return <div className={cn("ui-card", padded && "ui-card--padded", className)} {...props} />;
 }
 
-/* A whole card that is one choice of a few (inside a `role="radiogroup"`): selected, it is outlined in the accent and
- * carries a check, so the choice never rests on colour alone. */
-export function ChoiceCard({ selected, onSelect, className, children, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onSelect"> & { selected: boolean; onSelect: () => void }) {
+/* A whole card that is one choice of a few (inside a `role="radiogroup"`): selected, a 1.5px accent ring on the accent's
+ * tint and a check badge that scales in at its corner, so the choice never rests on colour alone. `compact`: a 40px
+ * radio row for a popover's list (a radio dot at its start, a `count` at its end). */
+export function ChoiceCard({ selected, onSelect, compact = false, count, className, children, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onSelect"> & { selected: boolean; onSelect: () => void; compact?: boolean; count?: number }) {
   return (
-    <button type="button" role="radio" aria-checked={selected} className={cn("ui-card ui-card--padded ui-card--interactive", className)} data-selected={selected || undefined}
+    <button type="button" role="radio" aria-checked={selected} className={cn("ui-card ui-card--interactive ui-choice", compact ? "ui-choice--compact" : "ui-card--padded", className)} data-selected={selected || undefined}
       onClick={onSelect} {...props}>
-      {selected && <span className="ui-card-check" aria-hidden><CheckIcon /></span>}
-      {children}
+      {compact ? <span className="ui-choice-radio" aria-hidden /> : <span className="ui-card-check" aria-hidden><CheckIcon /></span>}
+      {compact ? <span className="ui-choice-label">{children}</span> : children}
+      {compact && count !== undefined && <span className="ui-choice-count">{count}</span>}
     </button>
   );
 }

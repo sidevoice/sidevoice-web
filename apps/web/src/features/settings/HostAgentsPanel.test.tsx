@@ -293,7 +293,7 @@ test("foreign rows without host instructions stay read-only while an automatic c
 /** A row's state, as its tag beside the name says it: the words, Providers' tone, and whether it has a dot. */
 const tagOf = (row: HTMLElement) => {
   const tag = row.querySelector(".host-agent-title .host-agent-state.ui-badge") as HTMLElement;
-  return { text: tag.textContent, tone: tag.getAttribute("data-tone"), dot: !!tag.querySelector(".ui-badge-dot"), tag: tag.hasAttribute("data-tag") };
+  return { text: tag.textContent, tone: tag.getAttribute("data-tone"), dot: !!tag.querySelector(".ui-badge-dot"), tag: tag.getAttribute("data-appearance") === "outline" };
 };
 
 test("a row says where it stands in a tag beside its name: connecting reads Connecting…, then Connected with a moment of ready under the name; disconnecting, Not connected", () => {

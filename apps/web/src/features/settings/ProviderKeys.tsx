@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { Button } from "../../components/ui/Button";
+import { IconButton } from "../../components/ui/IconButton";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
 import { Alert } from "../../components/ui/Alert";
 import { ErrorDetails } from "../../components/ui/ErrorText";
@@ -92,15 +93,15 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
     if (after === "connected") { setNote(t("keys.tested")); row.current?.focus(); }
     else setNote(t(("keys.why." + after) as MessageKey, { provider: name, last4: last4 ?? "" }));
   }
-  const pill = testing || waiting ? <Badge tag tone="neutral">{t("keys.state.checking")}</Badge>
-    : state === "connected" ? <Badge tag tone="positive">{t("keys.state.connected")}</Badge>
-    : <Badge tag tone={TONE[state]} dot>{t(("keys.state." + state) as MessageKey)}</Badge>;
+  const pill = testing || waiting ? <Badge appearance="outline" size="sm" tone="neutral">{t("keys.state.checking")}</Badge>
+    : state === "connected" ? <Badge appearance="outline" size="sm" tone="positive">{t("keys.state.connected")}</Badge>
+    : <Badge appearance="outline" size="sm" tone={TONE[state]} dot>{t(("keys.state." + state) as MessageKey)}</Badge>;
   return (
     <div ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-row-copy">
         <span className="provider-row-title"><strong>{name}</strong>{pill}
-          {inUse.length > 0 && <Badge tag tone="accent">{t("keys.inUseFor", { uses: listed(inUse) })}</Badge>}</span>
+          {inUse.length > 0 && <Badge appearance="outline" size="sm" tone="accent">{t("keys.inUseFor", { uses: listed(inUse) })}</Badge>}</span>
         <span className="provider-row-line">{usedFor(provider, catalog, t)}</span>
         {problem && <div className="provider-row-problem">
           <WarningIcon size={14} />
@@ -160,11 +161,11 @@ function ProviderSearch({ query, onQuery, matches, t }: { query: string; onQuery
     if (event.key === "Escape" && query) { event.preventDefault(); event.stopPropagation(); onQuery(""); }
   };
   return <div className="provider-search">
-    <SearchIcon className="provider-search-icon" />
     <Input ref={field} type="search" size="sm" value={query} aria-label={t("keys.search.label")} placeholder={t("keys.search.label")}
-      autoComplete="off" spellCheck={false} onChange={(event) => onQuery(event.target.value)} onKeyDown={keys} />
-    {query && <Button className="provider-search-clear" variant="ghost" tone="neutral" size="icon-sm" aria-label={t("keys.search.clear")} title={t("keys.search.clear")}
-      onClick={() => { onQuery(""); field.current?.focus(); }}><CloseIcon /></Button>}
+      autoComplete="off" spellCheck={false} onChange={(event) => onQuery(event.target.value)} onKeyDown={keys}
+      leading={<SearchIcon />}
+      trailing={query ? <IconButton className="provider-search-clear" size="xs" shape="circle" label={t("keys.search.clear")}
+        onClick={() => { onQuery(""); field.current?.focus(); }}><CloseIcon size={14} /></IconButton> : null} />
     <p className="sr-only" role="status">{said}</p>
   </div>;
 }

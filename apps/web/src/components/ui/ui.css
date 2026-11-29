@@ -152,34 +152,56 @@
 .ui-field-error { color: var(--sv-danger); }
 .ui-field-error svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 
-/* ----- Input, Select, Textarea: one box. */
+/* ----- Input, Select, Textarea: one box (ds-polish/input.md). A 3:1 boundary (--sv-border-strong, WCAG 1.4.11), a hair of
+ * sunk inside; focus is one 2px ring over the border (offset -1px: the field's own shape, never border-gap-ring) and a soft
+ * halo outside, which is decoration only. Radius a quarter of the height: 8/10/12. */
 .ui-input, .ui-select, .ui-textarea {
   display: block; width: 100%; min-width: 0; margin: 0;
   border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-md); background-color: var(--sv-input-bg); color: var(--sv-text);
   font: var(--sv-weight-regular) var(--sv-font-md) / 1.5 var(--sv-font-sans);
-  transition: border-color var(--sv-dur-fast) var(--sv-ease);
+  box-shadow: inset 0 1px 2px rgb(42 26 64 / 6%); color-scheme: inherit;
+  transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease);
 }
+[data-theme="dark"] :is(.ui-input, .ui-select, .ui-textarea) { box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%); color-scheme: dark; }
 .ui-input, .ui-select { min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); }
 .ui-textarea { padding: 10px var(--sv-space-3); resize: none; overflow-y: hidden; }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--sv-text-subtle); opacity: 1; }
-@media (hover: hover) { .ui-input:hover, .ui-select:hover, .ui-textarea:hover { border-color: var(--sv-text-muted); } }
-.ui-input:focus-visible, .ui-select:focus-visible, .ui-textarea:focus-visible, .ui-input:focus, .ui-textarea:focus { outline: 2px solid var(--sv-focus); outline-offset: 1px; border-color: var(--sv-focus); }
+@media (hover: hover) { :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus, :disabled, [data-state="open"]) { border-color: var(--sv-text-muted); } }
+.ui-input:focus-visible, .ui-select:focus-visible, .ui-textarea:focus-visible, .ui-input:focus, .ui-textarea:focus, .ui-select[data-state="open"] {
+  outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent);
+}
 .ui-input[aria-invalid="true"], .ui-select[aria-invalid="true"], .ui-textarea[aria-invalid="true"] { border-color: var(--sv-danger); }
+:is(.ui-input, .ui-select, .ui-textarea)[aria-invalid="true"]:focus { outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
 .ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-border); }
-.ui-input:disabled, .ui-select:disabled, .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: var(--sv-border); color: var(--sv-disabled-text); cursor: not-allowed; }
+.ui-input:disabled, .ui-select:disabled, .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: var(--sv-border); color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
+/* The browser's autofill keeps the box's own colours, not its yellow. */
+.ui-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--sv-input-bg) inset; -webkit-text-fill-color: var(--sv-text); }
 /* The select's box: what is chosen (its icon, its label cut short), then the chevron, which turns while the list is open. */
 .ui-select { display: flex; align-items: center; gap: var(--sv-space-2); padding-inline-end: 10px; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ui-select[data-state="open"] { border-color: var(--sv-focus); }
 /* Radix's value span, which takes no class of its own, fills the box up to the chevron. */
 .ui-select > span:first-child { flex: 1; min-width: 0; }
 .ui-select-value { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; }
 .ui-select-value-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-select-placeholder { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sv-text-subtle); }
-.ui-select-chevron { display: flex; flex: none; color: var(--sv-text-muted); transition: transform var(--sv-dur-fast) var(--sv-ease); }
+.ui-select-chevron { display: flex; flex: none; color: var(--sv-text-muted); transition: transform 160ms var(--sv-ease); }
 .ui-select[data-state="open"] .ui-select-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .ui-select-chevron { transition: none; } }
 .ui-select:disabled .ui-select-chevron, .ui-select:disabled .ui-select-placeholder { color: var(--sv-disabled-text); }
-.ui-control--sm { min-height: var(--sv-control-sm); padding-inline-start: 10px; font-size: var(--sv-font-sm); }
+.ui-control--sm { min-height: var(--sv-control-sm); padding-inline-start: 10px; border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); }
+.ui-input.ui-control--sm { padding-inline-end: 10px; }
 .ui-select.ui-control--sm { padding-inline-end: var(--sv-space-2); gap: var(--sv-space-1-5); }
+.ui-control--lg { min-height: var(--sv-control-lg); padding-inline: 14px; border-radius: var(--sv-radius-control-lg); font-size: 15px; }
+/* Slots: an icon (16/18/20) inside the box at its start, an action at its end; the text starts after them. */
+.ui-input-box { --slot: 18px; --slot-inset: 10px; position: relative; display: block; min-width: 0; }
+.ui-input-box[data-size="sm"] { --slot: 16px; --slot-inset: 8px; }
+.ui-input-box[data-size="lg"] { --slot: 20px; --slot-inset: 12px; }
+.ui-input-box[data-leading] > .ui-input { padding-inline-start: calc(var(--slot-inset) + var(--slot) + 8px); }
+.ui-input-box[data-trailing] > .ui-input { padding-inline-end: calc(var(--slot-inset) + 28px); }
+.ui-input-leading { position: absolute; top: 50%; inset-inline-start: var(--slot-inset); display: grid; place-items: center; translate: 0 -50%; color: var(--sv-text-subtle); pointer-events: none; }
+.ui-input-leading svg { width: var(--slot); height: var(--slot); }
+.ui-input-trailing { position: absolute; top: 50%; inset-inline-end: calc(var(--slot-inset) - 6px); display: flex; align-items: center; translate: 0 -50%; }
+.ui-input-trailing > * { animation: ui-appear 120ms var(--sv-ease-out); }
 /* 16px is the floor of an input on a touch screen (below it iOS zooms the page on focus), and the body's size where that is
  * more: a phone's 17px, times the text scale. */
 @media (any-pointer: coarse) { .ui-input, .ui-select, .ui-textarea { font-size: max(16px, var(--sv-font-md)); } }
@@ -284,22 +306,139 @@
 /* The current one answers the pointer too, a step deeper in its own colour. */
 @media (hover: hover) { .ui-nav-item[aria-current="page"]:hover { background: var(--sv-accent-soft-hover); } }
 .ui-nav-item:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
-.ui-nav-dirty { width: 6px; height: 6px; margin-inline-start: auto; border-radius: 50%; background: var(--sv-accent); }
+.ui-nav-dirty { margin-inline-start: auto; }
 
-/* ----- Badge: the word carries the meaning; the colour repeats it. */
+/* ----- Badge (ds-polish/badge.md): a word or a count that says a status; the word carries the meaning, the colour repeats
+ * it. One label for what were a dozen hand-made ones. Soft (a tinted fill), outline (a hairline in its own colour), solid
+ * (a count on an icon), glass (the stage). Fill and ink shift together per tone, so every tone keeps the same contrast. */
 .ui-badge {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-1-5); flex: none;
-  min-height: 22px; padding: 0 var(--sv-space-2); border-radius: var(--sv-radius-pill);
-  font: 600 var(--sv-font-xs) / 1 var(--sv-font-sans); white-space: nowrap; font-variant-numeric: tabular-nums;
-  background: var(--sv-bg-sunken); color: var(--sv-text-muted);
+  --badge-h: 24px; --badge-px: 9px; --badge-gap: 6px; --badge-icon: 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--badge-gap); flex: none; box-sizing: border-box;
+  height: var(--badge-h); padding: 0 var(--badge-px); border: 0; border-radius: var(--sv-radius-pill);
+  font: var(--sv-weight-semibold) var(--sv-font-xs) / 1 var(--sv-font-sans); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums;
+  background: var(--badge-bg, var(--badge-soft)); color: var(--badge-ink);
+  --badge-soft: var(--sv-bg-sunken); --badge-ink: var(--sv-text-muted); --badge-solid: var(--sv-text); --badge-on-solid: var(--sv-bg);
 }
-.ui-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-/* A row's status beside its name: small and soft, a quiet border in its own colour, as a tag rather than a button. */
-.ui-badge[data-tag] { min-height: 20px; font-weight: 500; letter-spacing: .01em; border: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
-.ui-badge[data-tone="accent"] { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
-.ui-badge[data-tone="positive"] { background: var(--sv-positive-soft); color: var(--sv-positive); }
-.ui-badge[data-tone="warning"] { background: var(--sv-warning-soft); color: var(--sv-warning); }
-.ui-badge[data-tone="danger"] { background: var(--sv-danger-soft); color: var(--sv-danger); }
+.ui-badge > svg { flex: none; width: var(--badge-icon); height: var(--badge-icon); }
+/* Focus lands on a badge only from code (where an answer moved it, tabIndex -1): the ring follows the pill. */
+.ui-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+/* An icon at the start: 2px less padding on its side (optical balance). */
+.ui-badge[data-icon] { padding-inline-start: calc(var(--badge-px) - 2px); }
+.ui-badge[data-size="xs"] { --badge-h: 16px; --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: 10.5px; }
+.ui-badge[data-size="xs"] .ui-dot { --dot: 5px; }
+.ui-badge[data-size="sm"] { --badge-h: 20px; --badge-px: 7px; --badge-gap: 4px; --badge-icon: 12px; }
+.ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
+.ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
+.ui-badge[data-wrap] { height: auto; min-height: var(--badge-h); padding-block: 3px; line-height: 1.25; white-space: normal; text-align: start; }
+/* A count: as tall as wide while it is one digit. */
+.ui-badge[data-count] { min-width: var(--badge-h); padding-inline: 0; font-size: 11px; font-weight: 650; letter-spacing: 0; }
+.ui-badge[data-count="many"] { padding-inline: 5px; }
+.ui-badge[data-tone="accent"] { --badge-soft: var(--sv-accent-soft); --badge-ink: var(--sv-accent-text); --badge-solid: var(--sv-accent); --badge-on-solid: var(--sv-on-accent); }
+.ui-badge[data-tone="positive"] { --badge-soft: var(--sv-positive-soft); --badge-ink: var(--sv-positive); }
+.ui-badge[data-tone="warning"] { --badge-soft: var(--sv-warning-soft); --badge-ink: var(--sv-warning); }
+.ui-badge[data-tone="danger"] { --badge-soft: var(--sv-danger-soft); --badge-ink: var(--sv-danger); --badge-solid: var(--sv-danger-fill); --badge-on-solid: var(--sv-on-danger-fill); }
+.ui-badge[data-tone="voice"] { --badge-soft: var(--sv-voice-soft); --badge-ink: var(--sv-voice-text); --badge-solid: var(--sv-voice); --badge-on-solid: var(--sv-on-voice); }
+[data-theme="dark"] .ui-badge { --badge-soft: rgb(255 255 255 / 8%); --badge-ink: #b8b8c0; }
+[data-theme="dark"] .ui-badge:is([data-tone="accent"], [data-tone="positive"], [data-tone="warning"], [data-tone="danger"], [data-tone="voice"]) { --badge-soft: unset; --badge-ink: unset; }
+[data-theme="dark"] .ui-badge[data-tone="accent"] { --badge-soft: var(--sv-accent-soft); --badge-ink: var(--sv-accent-text); }
+[data-theme="dark"] .ui-badge[data-tone="positive"] { --badge-soft: var(--sv-positive-soft); --badge-ink: var(--sv-positive); }
+[data-theme="dark"] .ui-badge[data-tone="warning"] { --badge-soft: var(--sv-warning-soft); --badge-ink: var(--sv-warning); }
+[data-theme="dark"] .ui-badge[data-tone="danger"] { --badge-soft: var(--sv-danger-soft); --badge-ink: var(--sv-danger); }
+[data-theme="dark"] .ui-badge[data-tone="voice"] { --badge-soft: var(--sv-voice-soft); --badge-ink: var(--sv-voice-text); }
+/* Soft has no edge in light; in Grafito a 6% ring keeps it from dissolving into the surface. */
+[data-theme="dark"] .ui-badge[data-appearance="soft"] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%); }
+.ui-badge[data-appearance="outline"] { background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); }
+.ui-badge[data-appearance="solid"] { background: var(--badge-solid); color: var(--badge-on-solid); box-shadow: none; }
+.ui-badge[data-appearance="glass"] {
+  background: color-mix(in srgb, var(--sv-surface) 78%, transparent); color: var(--sv-text-muted);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-control);
+}
+/* A value that changes (a count, "In use" appearing) settles in; a badge never pulses (that is the StatusDot's, for live states). */
+.ui-badge[data-count], .ui-badge[data-animate] { animation: ui-badge-in 160ms var(--sv-ease-out); }
+@keyframes ui-badge-in { from { opacity: 0; scale: .9; } }
+@media (prefers-reduced-motion: reduce) { .ui-badge[data-count], .ui-badge[data-animate] { animation: none; } }
+
+/* ----- Chip (ds-polish/chip.md): a pressable pill — a filter on or off, or one applied that comes off. Raised at rest by a
+ * hue hairline and the control shadow (a chip is named by its words: no 3:1 boundary needed); on, flat in its hue, with a
+ * check that grows in. */
+.ui-chip {
+  --chip-h: 32px; --chip-px: 12px; --chip-icon: 16px; --chip-x: 24px;
+  position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; box-sizing: border-box;
+  height: var(--chip-h); padding: 0 var(--chip-px); margin: 0; border: 0; border-radius: var(--sv-radius-pill);
+  font: var(--sv-weight-medium) var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap;
+  background: var(--sv-surface); color: var(--sv-text-muted);
+  box-shadow: inset 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-control);
+  transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
+    box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out), padding var(--sv-dur-fast) var(--sv-ease-out);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+button.ui-chip { cursor: pointer; }
+.ui-chip[data-size="sm"] { --chip-h: 28px; --chip-px: 10px; --chip-icon: 14px; --chip-x: 20px; }
+@media (pointer: coarse) { .ui-chip { --chip-h: 40px; } .ui-chip[data-size="sm"] { --chip-h: 36px; } }
+.ui-chip > svg, .ui-chip-check svg { flex: none; width: var(--chip-icon); height: var(--chip-icon); }
+.ui-chip[data-icon] { padding-inline-start: calc(var(--chip-px) - 2px); }
+@media (hover: hover) { button.ui-chip:not(:disabled):hover { color: var(--sv-text); background-color: var(--sv-button-secondary-hover); } }
+button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
+.ui-chip:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+.ui-chip:is([aria-pressed="true"], [data-selected]) {
+  background: var(--sv-accent-soft); color: var(--sv-accent-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 45%, transparent);
+}
+@media (hover: hover) { button.ui-chip[aria-pressed="true"]:not(:disabled):hover { background-color: var(--sv-accent-soft-hover); color: var(--sv-accent-text); } }
+[data-theme="dark"] .ui-chip { background: rgb(255 255 255 / 4%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%), var(--sv-highlight-top); }
+[data-theme="dark"] .ui-chip:is([aria-pressed="true"], [data-selected]) { background: var(--sv-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 40%, transparent); }
+.ui-chip:disabled { background: var(--sv-disabled-bg); color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
+/* The check: its slot grows from nothing as the chip turns on (160ms, easing out), and shrinks away faster (110ms, easing in). */
+.ui-chip-check { display: inline-grid; place-items: center; flex: none; width: 0; margin-inline-end: -6px; overflow: hidden; opacity: 0; scale: .6;
+  transition: width 110ms var(--sv-ease-in), margin 110ms var(--sv-ease-in), opacity 110ms var(--sv-ease-in), scale 110ms var(--sv-ease-in); }
+.ui-chip[aria-pressed="true"] .ui-chip-check { width: var(--chip-icon); margin-inline-end: 0; opacity: 1; scale: 1;
+  transition-duration: 160ms; transition-timing-function: var(--sv-ease-out); }
+.ui-chip[aria-pressed="true"] { padding-inline-start: calc(var(--chip-px) - 2px); }
+.ui-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The count: after a hairline at 25% of its ink, tabular. */
+.ui-chip-count { padding-inline-start: 6px; border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1; }
+.ui-chip[aria-pressed="true"] .ui-chip-count { font-weight: 650; }
+/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 32 on touch. */
+.ui-chip[data-removable] { gap: 4px; padding-inline-end: calc((var(--chip-h) - var(--chip-x)) / 2); }
+.ui-chip-remove { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--chip-x); height: var(--chip-x); padding: 0; margin: 0;
+  border: 0; border-radius: 50%; background: transparent; color: color-mix(in srgb, currentColor 70%, transparent); cursor: pointer;
+  transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out); }
+.ui-chip-remove svg { width: calc(var(--chip-x) * .58); height: calc(var(--chip-x) * .58); }
+@media (hover: hover) { .ui-chip-remove:hover { background: var(--sv-hover); color: currentColor; } }
+.ui-chip-remove:hover:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: var(--sv-pressed); }
+.ui-chip-remove:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 1px; }
+@media (pointer: coarse) { .ui-chip-remove::after { content: ""; position: absolute; inset: -6px; } }
+@media (prefers-reduced-motion: reduce) { .ui-chip, .ui-chip-check, .ui-chip-remove { transition-duration: 0ms !important; } }
+
+/* ----- StatusDot (ds-polish/status-dot.md): 6/8/10/12, a ring in the ground behind it, blink or pulse for live states only. */
+.ui-dot { position: relative; display: inline-block; flex: none; width: var(--dot, 8px); height: var(--dot, 8px); border-radius: 50%;
+  background-color: var(--dot-color, currentColor); }
+.ui-dot[data-ring] { box-shadow: 0 0 0 2px var(--dot-ring, var(--sv-surface)); }
+.ui-dot[data-size="xs"] { --dot: 6px; } .ui-dot[data-size="sm"] { --dot: 8px; } .ui-dot[data-size="md"] { --dot: 10px; } .ui-dot[data-size="lg"] { --dot: 12px; }
+.ui-dot[data-kind="listening"] { --dot-color: var(--sv-state-listening); }
+.ui-dot[data-kind="speaking"] { --dot-color: var(--sv-state-speaking); }
+.ui-dot[data-kind="working"] { --dot-color: var(--sv-state-working); }
+.ui-dot[data-kind="attention"] { --dot-color: var(--sv-state-attention); }
+.ui-dot[data-kind="muted"] { --dot-color: var(--sv-state-muted); }
+.ui-dot[data-kind="idle"] { --dot-color: var(--sv-state-idle); }
+.ui-dot[data-kind="offline"] { --dot-color: var(--sv-state-offline); }
+.ui-dot[data-kind="positive"] { --dot-color: var(--sv-positive); }
+.ui-dot[data-kind="warning"] { --dot-color: var(--sv-warning); }
+.ui-dot[data-kind="danger"] { --dot-color: var(--sv-danger); }
+.ui-dot[data-kind="accent"] { --dot-color: var(--sv-accent); }
+.ui-dot[data-kind="current"] { --dot-color: currentColor; }
+/* 10–12px: a light from above makes a bead of a flat disc. */
+.ui-dot:is([data-size="md"], [data-size="lg"]) { background-image: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 28%), transparent 60%); }
+.ui-dot[data-live="blink"] { animation: sv-dot-blink 1.2s ease-in-out infinite; }
+@keyframes sv-dot-blink { 50% { opacity: .25; } }
+.ui-dot[data-live="pulse"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--dot-color, currentColor);
+  animation: sv-dot-pulse 1.6s var(--sv-ease-out) infinite; }
+@keyframes sv-dot-pulse { from { opacity: .45; scale: 1; } to { opacity: 0; scale: 2.4; } }
+@media (prefers-reduced-motion: reduce) { .ui-dot[data-live] { animation: none; } .ui-dot[data-live]::after { display: none; } }
+:root[data-motion="still"] .ui-dot[data-live] { animation: none; }
+:root[data-motion="still"] .ui-dot[data-live]::after { display: none; }
 
 /* ----- Switch (ds-polish/switch.md). A white thumb with its own depth on a sunken track that turns accent; the state is
  * position and fill, never colour alone (the off track's edge keeps 3:1). The default (A, "spring + stretch") moves the

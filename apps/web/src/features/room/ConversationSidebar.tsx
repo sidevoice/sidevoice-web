@@ -1,5 +1,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "../../components/ui/Button";
+import { Badge } from "../../components/ui/Badge";
+import { IconButton } from "../../components/ui/IconButton";
 import { DropdownMenu, DropdownMenuItem } from "../../components/ui/DropdownMenu";
 import { ContextMenu, ContextMenuItem } from "../../components/ui/ContextMenu";
 import { CloseIcon, CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SidebarCollapseIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon } from "../../components/ui/Icons";
@@ -17,7 +19,6 @@ import { translator } from "../../i18n/translator";
 import { ConversationAvatar } from "../call/ConversationAvatar";
 import { conversationState, hasUnread, isHolding, machineGroups, stateText } from "../call/conversation-state";
 import { selectInCall, useStageConversation } from "../call/stage-view";
-import { Tooltip } from "../../components/ui/Tooltip";
 import { ConversationRows } from "./ConversationRows";
 import { NewConversation } from "./NewConversation";
 import { openSettings } from "../settings/open-settings";
@@ -123,7 +124,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
   };
   const unread = (row: ParticipantView) => hasUnread(row, onStage);
   // The conversations' icon with their number: one face in the list's heading and on the rail's expand button.
-  const chip = <span className="conversations-chip" aria-hidden="true"><ConversationsIcon size={14} /><span className="conversations-count">{participants.length}</span></span>;
+  const chip = <Badge size="sm" icon={<ConversationsIcon size={12} />} className="conversations-chip" aria-hidden="true"><span className="conversations-count">{participants.length}</span></Badge>;
 
   return (
     <>
@@ -135,17 +136,14 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
           {/* Icon and count are one face, as the call card's switcher wears them (call-card.css .card-conversations-button);
               no chevron: the list is already open here. */}
           <h2>{blocked ? <ConversationsIcon /> : chip}{t("sidebar.title")}</h2>
-          <Tooltip action content={rail ? t("sidebar.expand") : t("sidebar.collapse")}>
-            <Button variant="ghost" tone="neutral" size="icon-sm" className="sidebar-collapse" aria-controls="conversations" aria-expanded={!rail}
-              aria-label={rail ? t("sidebar.expand") : t("sidebar.collapse")}
-              onClick={toggle}>
-              {/* The rail has no second button: the list's own chip is the one that expands it, at the same size (operator, 2026-11-07). */}
-              {rail ? (blocked ? <ConversationsIcon /> : chip) : <SidebarCollapseIcon />}
-            </Button>
-          </Tooltip>
-          <Button variant="ghost" tone="neutral" size="icon-sm" className="sidebar-close" aria-label={t("sidebar.close")} title={t("sidebar.close")} onClick={close}>
+          <IconButton size="sm" className="sidebar-collapse" aria-controls="conversations" aria-expanded={!rail}
+            label={rail ? t("sidebar.expand") : t("sidebar.collapse")} onClick={toggle}>
+            {/* The rail has no second button: the list's own chip is the one that expands it, at the same size (operator, 2026-11-07). */}
+            {rail ? (blocked ? <ConversationsIcon /> : chip) : <SidebarCollapseIcon />}
+          </IconButton>
+          <IconButton size="sm" className="sidebar-close" label={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />
-          </Button>
+          </IconButton>
         </div>
         <div id="participants" className="sidebar-body">
           {!blocked && machineGroups(participants).map((group) => {
@@ -175,7 +173,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
                   wrap={(row, node) => <ContextMenu label={t("sidebar.options", { title: row.title })}
                     items={<ContextMenuItem danger onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}><CloseIcon />{t("sidebar.removeConversation")}</ContextMenuItem>}>{node}</ContextMenu>}
                   aside={(row) => (
-                    <DropdownMenu label={t("sidebar.options", { title: row.title })} trigger={<Button variant="ghost" tone="neutral" size="icon-sm" className="participant-more" aria-label={t("sidebar.options", { title: row.title })}><MoreIcon /></Button>}>
+                    <DropdownMenu label={t("sidebar.options", { title: row.title })} trigger={<IconButton size="sm" tooltip={false} className="participant-more" label={t("sidebar.options", { title: row.title })}><MoreIcon /></IconButton>}>
                       <DropdownMenuItem danger onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}><CloseIcon />{t("sidebar.removeConversation")}</DropdownMenuItem>
                     </DropdownMenu>
                   )}

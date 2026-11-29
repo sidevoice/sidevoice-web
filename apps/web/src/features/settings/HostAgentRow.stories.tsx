@@ -149,9 +149,9 @@ export const InItsPanel: Story = {
 export const AtRest: Story = {
   render: () => (
     <Rows specimens={[
-      { name: "Not connected", note: "Badge tag neutral + dot · I’ll do it myself · Connect (secondary, Link)", agent: agent("codex") },
+      { name: "Not connected", note: "Badge outline neutral + dot · I’ll do it myself · Connect (secondary, Link)", agent: agent("codex") },
       { name: "Not connected · steps by hand open", note: "the disclosure pressed: the connector’s steps, each to copy", agent: agent("codex"), press: "howto" },
-      { name: "Connected", note: "Badge tag positive, no dot · I’ll do it myself (remove) · Disconnect (secondary, Unlink)", agent: agent("claude", { registration: "connected" }) },
+      { name: "Connected", note: "Badge outline positive, no dot · I’ll do it myself (remove) · Disconnect (secondary, Unlink)", agent: agent("claude", { registration: "connected" }) },
       { name: "Manual only", note: "the connector can’t add it: no Connect, “Connect it manually” under the name", agent: agent("codex", { can: { connect: false, update: false, disconnect: true } }) },
       { name: "Unknown (the connector’s)", note: "registration “unknown”: neutral + dot, no Connect; its disclosure opens nothing", agent: agent("codex", { registration: "unknown" }) },
       { name: "Unrecognised registration", note: "one this app doesn’t know (core#112): read as unknown, no steps by hand; Connect as the connector can",

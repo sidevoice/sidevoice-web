@@ -1,5 +1,4 @@
 .voice-picker-trigger { justify-content: space-between; }
-.voice-picker-trigger > svg { flex: none; color: var(--sv-text-muted); }
 .voice-picker { width: min(390px, calc(100vw - 24px)); padding: 0; gap: 0; overflow: hidden; }
 .voice-picker-command { min-width: 0; }
 .voice-picker-tools { padding: 10px; border-bottom: 1px solid var(--sv-border); }

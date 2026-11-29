@@ -140,10 +140,8 @@
 /* The harness and model, at the tile's foot; they step aside while the person's bubble is up. */
 .stage-tags { position: absolute; z-index: 2; left: 50%; bottom: var(--stage-inset); display: flex; justify-content: center; gap: .5em; max-width: calc(100% - 2 * var(--stage-inset)); transform: translateX(-50%);
   font-size: var(--chip-fs); }
-.stage-tag { display: inline-flex; align-items: center; gap: .5em; min-width: 0; height: max(24px, 2.1667em); padding: 0 1em;
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: color-mix(in srgb, var(--sv-surface) 80%, transparent);
-  font-size: 1em; font-weight: var(--sv-weight-semibold); white-space: nowrap; color: var(--sv-text-muted); }
-.stage-tag > svg { flex: none; width: 1em; height: 1em; }
+/* A Badge, size stage (em-based) and glass; it gives way to its words' ellipsis. */
+.stage-tag { flex: 0 1 auto; min-width: 0; }
 .stage-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .stage-tile:has(.person-bubble) .stage-tags { display: none; }
 
@@ -431,7 +429,6 @@
 /* The sheet: the window's height at its right edge, sliding in; a phone's from its foot, as tall as it needs. */
 @media (max-width: 899px) {
 }
-.stage-badge { background: color-mix(in srgb, var(--sv-surface) 84%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 
 /* The microphone and the speaker (AudioDevices): the devices' button at the microphone's left, in its pill, and the
  * small panel it opens right above it, its left edge on the pill's. The level and the chevron share the button's

@@ -39,7 +39,7 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
       description={t("perm.mic.why")}>
       <span className="perm-settings-control">
         {allowed
-          ? <span ref={badge} tabIndex={-1} className="perm-badge-focus"><MicrophoneBadge view={view} t={t} /></span>
+          ? <MicrophoneBadge view={view} t={t} focusRef={badge} />
           : <Button id={actionId} size="sm" variant="primary" loading={busy}
               aria-describedby={view.blocked ? helpId : undefined}
               onFocus={() => { hadFocus.current = true; }} onBlur={() => { hadFocus.current = false; }}

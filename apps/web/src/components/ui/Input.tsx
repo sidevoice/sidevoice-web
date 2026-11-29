@@ -1,10 +1,29 @@
-import { forwardRef, useCallback, useLayoutEffect, useRef, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { forwardRef, useCallback, useLayoutEffect, useRef, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 
-export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & { size?: "sm" | "md"; invalid?: boolean };
+export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
+  size?: "sm" | "md" | "lg";
+  invalid?: boolean;
+  /** Inside the box at its start, never taking the pointer (a search's magnifier). */
+  leading?: ReactNode;
+  /** Inside the box at its end (a search's clear ×: an IconButton xs, shown only while there is a value). */
+  trailing?: ReactNode;
+  /** The box's own class when it has slots (its layout in the page); `className` stays the input's. */
+  boxClassName?: string;
+};
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ className, size = "md", invalid, ...props }, ref) {
-  return <input ref={ref} className={cn("ui-input", size === "sm" && "ui-control--sm", className)} aria-invalid={invalid || undefined} {...props} />;
+/* One box for every field (ds-polish/input.md): 32/40/48 high, a 3:1 boundary, a hair of sunk inside; focus is one 2px ring
+ * on the border with a soft halo outside. Slots put an icon or an action inside it, the text making room for them. */
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ className, size = "md", invalid, leading, trailing, boxClassName, ...props }, ref) {
+  const input = <input ref={ref} className={cn("ui-input", size === "sm" && "ui-control--sm", size === "lg" && "ui-control--lg", className)} aria-invalid={invalid || undefined} {...props} />;
+  if (!leading && trailing === undefined) return input;
+  return (
+    <span className={cn("ui-input-box", boxClassName)} data-size={size} data-leading={leading ? "" : undefined} data-trailing={trailing !== undefined ? "" : undefined}>
+      {leading && <span className="ui-input-leading" aria-hidden>{leading}</span>}
+      {input}
+      {trailing !== undefined && <span className="ui-input-trailing">{trailing}</span>}
+    </span>
+  );
 });
 
 export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {

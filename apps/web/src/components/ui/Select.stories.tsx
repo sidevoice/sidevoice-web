@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Badge } from "./Badge";
 import { MachinesIcon, ProviderLogo } from "./Icons";
-import { Select, type SelectItems } from "./Select";
+import { Select, SelectButton, type SelectItems } from "./Select";
 
 const MODELS: SelectItems = [
   { label: "Whisper", options: [
@@ -34,3 +34,14 @@ export const Small: Story = { args: { size: "sm" } };
 export const Invalid: Story = { args: { invalid: true } };
 export const Disabled: Story = { args: { disabled: true } };
 export const Placeholder: Story = { args: { defaultValue: undefined, placeholder: "Choose a model" } };
+
+/** The same box for a list that is not a Select (the voice picker's searchable list in a Popover): SelectButton. */
+export const AsAButton: Story = {
+  render: () => (
+    <div className="catalogue-stack">
+      <SelectButton aria-haspopup="dialog">Automatic</SelectButton>
+      <SelectButton aria-haspopup="dialog" open>Rachel</SelectButton>
+      <SelectButton aria-haspopup="dialog" size="sm">Rachel</SelectButton>
+    </div>
+  ),
+};

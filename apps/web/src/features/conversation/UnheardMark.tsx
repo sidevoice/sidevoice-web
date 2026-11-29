@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Badge } from "../../components/ui/Badge";
 import { NotPlayedIcon, UnfoldIcon } from "../../components/ui/Icons";
 import { translator } from "../../i18n/translator";
 import type { ChatMessage } from "../../state/room-types";
@@ -23,7 +24,7 @@ export function UnheardMark({ message, position }: { message: ChatMessage; posit
       <button type="button" className="unheard-toggle" aria-expanded={open} aria-label={`${label} · ${action}`}>
         <NotPlayedIcon className="unheard-blocked" /><UnfoldIcon className="unheard-chevron" />
       </button>
-      {open && <span className="unheard-badge" aria-hidden="true">{label}</span>}
+      {open && <Badge size="sm" className="unheard-badge" aria-hidden="true">{label}</Badge>}
       <span className="unheard-snippet">{message.text}</span>
     </div>
     {open && <span className="chat-meta"><MessageTime time={message.time} />{replay && <ListenAgain message={message} />}</span>}

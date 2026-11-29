@@ -37,7 +37,7 @@ export function LocalMachineRow({ machine, name, thisDevice = false, isNew = 0, 
   const service = useLocalService();
   const local = useRoomStore((state) => state.facts.localHostStatus);
   return <LinkRow icon={<StateOnIcon icon={<ThisComputerIcon size={20} />} status={machineStatus(machine, local, true, t)} />} name={name}
-    tag={thisDevice ? <Badge tone="accent">{t("hosts.devices.thisDevice")}</Badge> : undefined} isNew={isNew} onOpen={onOpen} data-machine-row="local" data-machine={machine?.id}
+    tag={thisDevice ? <Badge tone="accent" wrap>{t("hosts.devices.thisDevice")}</Badge> : undefined} isNew={isNew} onOpen={onOpen} data-machine-row="local" data-machine={machine?.id}
     description={service.version ? t("settings.updates.version", { version: service.version }) : null}
     badge={service.kind === "unknown" ? null : <ServiceBadge kind={service.kind} t={t} />} />;
 }

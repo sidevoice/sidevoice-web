@@ -295,7 +295,7 @@ test("the voice detector comes first, is never deletable, and says why right by 
   expect(listed(list).map(([id]) => id)).toEqual(["silero-vad", "whisper-base", "kokoro-82m-v1.0", "whisper-small", "whisper-tiny"]);
   expect(screen.queryByRole("button", { name: "Delete silero-vad from this device" })).toBeNull();
   expect(list?.querySelector('[data-model="silero-vad"] .ui-infotip')).not.toBeNull();
-  const tags = (id: string) => [...list!.querySelector(`[data-model="${id}"] .downloaded-model-title`)!.children].map((tag) => tag.matches(".ui-infotip") ? "ui-infotip" : tag.className.split(" ")[0]);
+  const tags = (id: string) => [...list!.querySelector(`[data-model="${id}"] .downloaded-model-title`)!.children].map((tag) => tag.matches(".ui-infotip") ? "ui-infotip" : tag.matches(".model-purpose") ? "model-purpose" : tag.className.split(" ")[0]);
   expect(tags("silero-vad")).toEqual(["downloaded-model-name", "ui-infotip", "model-purpose", "ui-badge"]);
   expect(tags("whisper-base")).toEqual(["downloaded-model-name", "model-purpose", "ui-badge"]);
 });

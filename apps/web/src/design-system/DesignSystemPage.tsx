@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Alert } from "../components/ui/Alert";
 import { Badge } from "../components/ui/Badge";
+import { StatusDot } from "../components/ui/StatusDot";
 import { Button } from "../components/ui/Button";
 import { ChoiceCard, Group, Row, Section } from "../components/ui/Card";
 import { Dialog, DialogSurface } from "../components/ui/Dialog";
@@ -324,7 +325,7 @@ function SettingsExample({ open, onClose }: { open: boolean; onClose: () => void
       <div className="ds-settings">
         <nav className="ui-nav ds-settings-nav" aria-label="Settings sections">
           {NAV.map((item) => <button key={item.value} type="button" className="ui-nav-item" aria-current={item.value === "transcription" ? "page" : undefined}>
-            {item.icon}<span>{item.label}</span>{item.value === "transcription" && <span className="ui-nav-dirty" aria-hidden />}</button>)}
+            {item.icon}<span>{item.label}</span>{item.value === "transcription" && <StatusDot kind="accent" size="xs" className="ui-nav-dirty" />}</button>)}
         </nav>
         <div className="ds-settings-scroll"><div className="ds-settings-content">
           <Section title="Transcription" description="What turns your voice into text for the agent.">

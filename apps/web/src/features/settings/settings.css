@@ -74,7 +74,7 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 /* A section whose chosen model is not ready says so in the nav, in words. */
 .ui-nav-badge { margin-inline-start: auto; }
 /* Needs attention: the warning dot, as on the stage's title. */
-.settings-attention { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sv-warning); box-shadow: 0 0 0 2px var(--sv-surface); }
+.settings-attention { --dot-ring: var(--sv-surface); }
 /* This device's entry: a machine's (MachineEntryCopy), "This device" in the other sections' size, its state under it
    only where it is said in words (Not working); else one line, as any section. A
    phone's menu says it on its row's line (settings-levels.tsx). */
@@ -109,7 +109,7 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .provider-row { display: flex; align-items: flex-start; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); }
 .provider-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .provider-row-copy { display: grid; gap: 2px; flex: 1; min-width: 0; min-height: 40px; align-content: center; }
-/* Its pills are Badge tags (ui.css), as an agent's row says where it stands. */
+/* Its pills are outline Badges (ui.css), as an agent's row says where it stands. */
 .provider-row-title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); }
 .provider-row-line, .provider-card-purpose { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .provider-row-problem { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); margin-top: var(--sv-space-2); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
@@ -126,10 +126,8 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .provider-card-copy { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .provider-card-action { flex: none; }
 .provider-search { position: relative; display: flex; align-items: center; flex: none; width: 14rem; }
-.provider-search .ui-input { width: 100%; padding-inline: 32px; }
+.provider-search .ui-input-box { flex: 1; }
 .provider-search .ui-input::-webkit-search-cancel-button { appearance: none; }
-.provider-search-icon { position: absolute; inset-inline-start: 10px; color: var(--sv-text-subtle); pointer-events: none; }
-.provider-search-clear { position: absolute; inset-inline-end: 2px; }
 /* The key's dialog: the box with Show beside it; under it, where to get a key and where it is kept; the provider's own
  * words after a refusal, muted. */
 .provider-key-help { display: grid; justify-items: start; gap: 2px; }
@@ -166,8 +164,6 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .downloaded-model-copy { flex: 1 1 auto; justify-content: space-between; gap: var(--sv-space-3); }
 .downloaded-model-title { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); min-width: 0; }
 .downloaded-model-size { margin-inline-start: auto; }
-.model-purpose { display: inline-flex; align-items: center; gap: 4px; padding: 1px var(--sv-space-2); border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); color: var(--sv-text-muted); font-size: var(--sv-font-xs); line-height: calc(1.125rem * var(--sv-line-k, 1)); white-space: nowrap; }
-.model-purpose svg { width: 13px; height: 13px; }
 .downloaded-remove-all { display: grid; gap: var(--sv-space-2); justify-items: start; margin-top: var(--sv-space-2); }
 .downloaded-models .downloaded-model + .downloaded-model { padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-border); }
 

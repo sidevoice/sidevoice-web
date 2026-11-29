@@ -31,26 +31,11 @@
 /* ----- the logs: the places in a row, the controls, a tall log, its foot */
 .logs-viewer, .logs-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
 .logs-tabs { margin-inline: calc(-1 * var(--sv-space-1)); }
-.logs-tabs .state-on-icon-dot { border-color: var(--sv-bg); }
+.logs-tabs .state-on-icon-dot { --dot-ring: var(--sv-bg); }
 .logs-bar { display: grid; gap: var(--sv-space-2); }
 .logs-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }
-.logs-search { position: relative; flex: 1 1 14rem; min-width: 0; }
-.logs-search > svg { position: absolute; top: 50%; inset-inline-start: 11px; transform: translateY(-50%); color: var(--sv-text-muted); pointer-events: none; }
-.logs-search .ui-input { padding-inline: 34px 36px; }
-.logs-clear { position: absolute; top: 50%; inset-inline-end: 2px; transform: translateY(-50%); }
+.logs-search { flex: 1 1 14rem; }
 .logs-chips { gap: var(--sv-space-1-5); }
-
-/* A choice that can be on or off, a pill; one that is on says so with a check, not only with its colour. */
-.logs-chip { display: inline-flex; align-items: center; gap: var(--sv-space-1); min-height: 26px; padding: 0 10px; border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-pill); background: var(--sv-bg); color: var(--sv-text-muted);
-  font: var(--sv-weight-medium) var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap; }
-button.logs-chip { cursor: pointer; }
-.logs-chip svg { flex: none; }
-@media (hover: hover) { button.logs-chip:hover { color: var(--sv-text); border-color: var(--sv-text-muted); } }
-.logs-chip:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-button.logs-chip[aria-pressed="true"], .logs-chip--on { border-color: var(--sv-accent); background: var(--sv-accent-soft); color: var(--sv-accent-text); }
-.logs-chip--on { gap: var(--sv-space-1-5); padding-inline-end: 2px; }
-.logs-chip-x.ui-button { width: 22px; min-height: 22px; padding: 0; border-radius: 50%; }
-.logs-chip-n { margin-inline-start: var(--sv-space-1); padding-inline-start: var(--sv-space-1-5); border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent); font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; opacity: .85; }
 
 /* The filters' popover (the design system's Popover): a head, the level as cards with counts, the pieces as chips with counts,
    and what is left in sight. */
@@ -63,14 +48,6 @@ button.logs-chip[aria-pressed="true"], .logs-chip--on { border-color: var(--sv-a
 .logs-pop-chips { display: flex; flex-wrap: wrap; gap: var(--sv-space-1-5); }
 .ui-popover .logs-pop-hint, .ui-popover .logs-pop-foot { margin: 0; color: var(--sv-text-muted); }
 .logs-pop-foot { padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); font-variant-numeric: tabular-nums; }
-.logs-level-card { display: flex; align-items: center; gap: var(--sv-space-2); width: 100%; min-height: 40px; padding: 0 var(--sv-space-3) 0 var(--sv-space-2); border-radius: var(--sv-radius-md); box-shadow: none;
-  font: var(--sv-weight-medium) var(--sv-font-md) / 1.2 var(--sv-font-sans); color: var(--sv-text); }
-.logs-level-card[data-selected] { box-shadow: inset 0 0 0 1px var(--sv-accent); }
-.logs-level-check { display: grid; place-items: center; flex: none; width: 16px; color: var(--sv-accent-text); }
-.logs-level-name { flex: 1; min-width: 0; text-align: start; }
-.logs-level-count { flex: none; font-size: var(--sv-font-sm); font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
-.logs-level-card[data-selected] .logs-level-count { color: var(--sv-accent-text); font-weight: var(--sv-weight-semibold); }
-
 /* The log: the chat's way back to the latest floats over it (transcript.css `.latest-jump`, which takes its colours from the
    transcript's tokens: here too, over the log's own ground). */
 .logs-wrap { position: relative; }
@@ -102,8 +79,7 @@ button.logs-chip[aria-pressed="true"], .logs-chip--on { border-color: var(--sv-a
 .logview mark { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--sv-warning) 35%, transparent); color: inherit; }
 .logs-redacted { padding: 0 4px; border-radius: var(--sv-radius-xs); background: var(--sv-accent-soft); color: var(--sv-accent-text); }
 /* A line's piece, a small pill: its word is the meaning, the shape only helps the eye. */
-.logs-piece { display: inline-block; min-width: 5.7em; margin-top: 2px; padding: 0 6px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: var(--sv-bg); color: var(--sv-text-muted);
-  font: 600 calc(10.5px * var(--sv-text-scale, 1)) / 1.5 var(--sv-font-sans); text-align: center; white-space: nowrap; }
+.logs-piece { margin-top: 2px; }
 
 .logs-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-1) var(--sv-space-3); font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .logs-count { font-variant-numeric: tabular-nums; }

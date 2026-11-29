@@ -189,7 +189,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         <span className="host-agent-copy">
           <span className="host-agent-title">
             <span className="host-agent-name"><strong>{agent.label}</strong>{agent.version && <span className="muted"> {agent.version}</span>}</span>
-            <Badge tag className="host-agent-state" tone={state.tone} dot={state.dot} role="status">{state.text}</Badge>
+            <Badge appearance="outline" size="sm" className="host-agent-state" tone={state.tone} dot={state.dot} role="status">{state.text}</Badge>
             <NewMark id={`agent:${fp}:${agent.id}`} />
           </span>
           {(detail || failure || agent.readiness) && <span className="host-agent-status-line">

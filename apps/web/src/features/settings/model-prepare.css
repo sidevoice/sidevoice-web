@@ -32,9 +32,8 @@
 .model-prepare-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: 48px; min-width: 0; }
 .model-prepare-state { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; }
 .model-prepare-note { white-space: nowrap; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
-/* The hardware as a chip, in the spec sheet: the engine's pick for this device, in the accent's weight. It wraps rather
-   than overflow a narrow block. */
-.ui-badge.model-hardware { flex: 0 1 auto; max-width: 100%; height: auto; min-height: 22px; padding-block: 2px; border: 1px solid transparent; line-height: 1.2; white-space: normal; text-align: start; }
+/* The hardware as a Badge (wrap), in the spec sheet: it gives way in a narrow block. */
+.ui-badge.model-hardware { flex: 0 1 auto; max-width: 100%; }
 /* "both": the technical name after the class, lighter. */
 .model-hardware-name { font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); }
 .model-prepare-working { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }

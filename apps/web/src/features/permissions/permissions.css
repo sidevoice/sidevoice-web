@@ -2,8 +2,6 @@
  * state — the accent's until answered, positive once allowed, the warning's blocked or none found — and only ever
  * repeat what the words say. */
 
-.perm-badge { flex: none; gap: var(--sv-space-1); white-space: nowrap; }
-.perm-badge svg { width: 12px; height: 12px; }
 .perm-help { margin-top: var(--sv-space-1); }
 .wizard-body > section > p.perm-also, .perm-also { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 
@@ -26,8 +24,6 @@
 /* The setup's step: the microphone hero centred on top, the list of permissions under it (rows as in Settings). */
 .wizard-perm { display: grid; gap: var(--sv-space-3); }
 .wizard-perm > .perm-hero-figure { justify-self: center; }
-.perm-badge-focus { display: inline-flex; border-radius: var(--sv-radius-pill); }
-.perm-badge-focus:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 
 /* The step's row: the permission's plain icon (its state is the badge's to say). Laid out by the row's own width (no jump
  * between the window's breakpoints): one line at every size — the action, and once allowed the badge, always at the right;

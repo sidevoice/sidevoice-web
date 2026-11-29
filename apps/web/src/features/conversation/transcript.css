@@ -164,10 +164,9 @@
   .chat-bubble:hover .cut-point { opacity: 1; }
   .chat-bubble:hover .cut-rest { opacity: .85; }
 }
-.cut-tag {
-  display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; vertical-align: 1px;
-  font-size: calc(11.5px * var(--sv-text-scale, 1)); font-weight: 600; line-height: calc(18px * var(--sv-line-k, 1)); color: var(--tr-tag-ink); background: var(--tr-tag-bg); white-space: nowrap;
-}
+.cut-tag { margin-left: 6px; vertical-align: 1px; }
+/* The transcript's tags are neutral Badges on the transcript's own tag fill. */
+.transcript .ui-badge[data-tone="neutral"][data-appearance="soft"] { --badge-bg: var(--tr-tag-bg); }
 
 /* ----- a reply that never played ('bubble-badge', T49–T57): folded, a grey bubble with the struck circle and its first
  * line, nothing else; on hover the circle turns into the arrow (production's morph); opened, a muted bubble of its own,
@@ -200,10 +199,7 @@
 }
 /* Opened, down, hovered or not. */
 .chat-bubble.unheard[data-open] .unheard-chevron { transform: rotate(90deg); }
-.unheard-badge {
-  grid-column: 2; justify-self: start; padding: 0 7px; border-radius: 999px; font-size: calc(11.5px * var(--sv-text-scale, 1)); font-weight: 650; line-height: calc(18px * var(--sv-line-k, 1)); letter-spacing: .01em;
-  color: var(--tr-tag-ink); background: var(--tr-tag-bg); white-space: nowrap;
-}
+.unheard-badge { grid-column: 2; justify-self: start; }
 .unheard-snippet { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .unheard[data-open] .unheard-snippet { overflow: visible; white-space: pre-wrap; color: var(--tr-opened-ink); }
 .unheard[data-open] .chat-meta { float: none; display: flex; justify-content: flex-end; margin: 3px -5px -4px 0; }

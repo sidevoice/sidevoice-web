@@ -1,6 +1,6 @@
 import { collisionPadding } from "../../lib/safe-area";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { forwardRef, useId, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { CheckIcon, ChevronIcon, MoreAboveIcon, MoreBelowIcon } from "./Icons";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
@@ -146,3 +146,15 @@ function Item({ option, value }: { option: SelectOption; value: string }) {
     </SelectPrimitive.Item>
   );
 }
+
+/* The select's box for a list that is not a Select (a searchable picker in a Popover): the same box, value cut short,
+ * and the chevron that turns while it is open (ds-polish/input.md). */
+export const SelectButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { open?: boolean; size?: "sm" | "md" }>(function SelectButton(
+  { open = false, size = "md", className, children, ...props }, ref) {
+  return (
+    <button ref={ref} type="button" className={cn("ui-select", size === "sm" && "ui-control--sm", className)} data-state={open ? "open" : "closed"} {...props}>
+      <span className="ui-select-value-text">{children}</span>
+      <span className="ui-select-chevron" aria-hidden><ChevronIcon size={size === "sm" ? 14 : 16} /></span>
+    </button>
+  );
+});

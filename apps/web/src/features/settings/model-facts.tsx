@@ -80,7 +80,7 @@ function HardwareText({ label }: { label: { main: string; name: string } }) {
 export function HardwareChip({ build, t }: { build: ModelBuild; t: Translate }) {
   const label = hardwareLabel(build, t);
   if (!label) return null;
-  return <Badge tone="accent" className="model-hardware"><HardwareText label={label} /></Badge>;
+  return <Badge tone="accent" wrap className="model-hardware"><HardwareText label={label} /></Badge>;
 }
 
 /** Whether `build` stops working once the app is in the background: the engine's word (`stopsInBackground`: it runs

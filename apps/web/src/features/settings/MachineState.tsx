@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "../../components/ui/Badge";
+import { StatusDot } from "../../components/ui/StatusDot";
 import { NewAtEnd } from "../highlights/highlights";
 import type { Translate } from "../../i18n/translator";
 import type { MachineStatus } from "./machine-status";
@@ -22,8 +23,8 @@ const SERVICE = new Set(["unprepared", "starting", "failed", "stopped", "running
  *  said as it changes. */
 export function MachineState({ status, form = "short", live = false }: { status: MachineStatus; form?: "short" | "long"; live?: boolean }) {
   const words = form === "long" ? status.long : status.short;
-  // Connected wears the models' "Ready" badge (green, with its dot); the rest are words in their tone, not connected muted.
-  if (status.tone === "positive") return <Badge tone="positive" dot className="machine-state machine-state-badge" data-tone={status.tone} data-state={status.key}
+  // Connected wears a Badge (green, with its dot, size sm: its own size, not the line's); the rest are words in their tone.
+  if (status.tone === "positive") return <Badge tone="positive" dot size="sm" className="machine-state machine-state-badge" data-tone={status.tone} data-state={status.key}
     role={live ? "status" : undefined}>{words}</Badge>;
   return <span className="machine-state" data-tone={status.tone} data-state={status.key} role={live ? "status" : undefined}>{words}</span>;
 }
@@ -36,7 +37,7 @@ export function MachineEntryState({ status }: { status: MachineStatus | null }) 
 /** A machine's icon with the connected dot on its bottom corner while it is connected. */
 export function StateOnIcon({ icon, status }: { icon: ReactNode; status: MachineStatus | null }) {
   return <span className="state-on-icon">{icon}
-    {status?.tone === "positive" && <span className="state-on-icon-dot" data-state={status!.key} aria-hidden="true" />}
+    {status?.tone === "positive" && <StatusDot kind="positive" size="sm" ring className="state-on-icon-dot" data-state={status!.key} />}
   </span>;
 }
 

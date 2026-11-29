@@ -1,3 +1,4 @@
+import { Badge } from "../../components/ui/Badge";
 import { translator } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
 import type { ChatMessage } from "../../state/room-types";
@@ -44,6 +45,6 @@ export function CutText({ heard, rest }: { heard: string; rest: string }) {
   const t = translator();
   return <span className="cut-text">
     <span className="cut-heard">{heard}</span><span className="cut-point" aria-hidden="true" /><span className="cut-rest">{" " + rest}</span>
-    <span className="cut-tag">{t("messages.cut.interrupted")}</span>
+    <Badge size="sm" className="cut-tag">{t("messages.cut.interrupted")}</Badge>
   </span>;
 }

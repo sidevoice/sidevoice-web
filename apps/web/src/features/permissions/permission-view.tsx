@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore, type Ref } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -58,12 +58,11 @@ export function announcement(microphone: MicrophoneSnapshot, t: Translate) {
 }
 
 /** Where it stands, as a badge whose word says it (its colour only repeats it); a spinner while it is being read or
- *  asked. */
-export function MicrophoneBadge({ view, t }: { view: MicrophoneView; t: Translate }) {
+ *  asked. `focusRef`: where focus lands once it is allowed (programmatic only, never a tab stop). */
+export function MicrophoneBadge({ view, t, focusRef }: { view: MicrophoneView; t: Translate; focusRef?: Ref<HTMLSpanElement> }) {
   const tone = view.state === "granted" ? "positive" : view.state === "denied" || view.state === "missing" ? "warning" : "neutral";
-  return <Badge tone={tone} className="perm-badge">
-    {view.busy ? <span className="ui-spinner ui-spinner--inline" aria-hidden /> : view.state === "granted" ? <CheckIcon size={12} /> : null}{t(view.label)}
-  </Badge>;
+  const icon = view.busy ? <span className="ui-spinner ui-spinner--inline" aria-hidden /> : view.state === "granted" ? <CheckIcon size={12} /> : undefined;
+  return <Badge tone={tone} icon={icon} className={focusRef ? "perm-badge perm-badge-focus" : "perm-badge"} ref={focusRef} tabIndex={focusRef ? -1 : undefined}>{t(view.label)}</Badge>;
 }
 
 /** Blocked or none found: what to do, with the system settings where the app opens them. Blocked: how to allow it where this page runs — and, where the app can open them, the system's settings. */

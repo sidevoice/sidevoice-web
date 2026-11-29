@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useRoomStore } from "../../state/room-store";
 import { Button } from "../../components/ui/Button";
+import { IconButton } from "../../components/ui/IconButton";
 import { Select } from "../../components/ui/Select";
 import { Badge } from "../../components/ui/Badge";
 import { InfoTip } from "../../components/ui/InfoTip";
@@ -36,7 +37,7 @@ const PURPOSE_ICON: Record<ModelPurpose, ReactNode> = {
 
 function PurposeChip({ purpose, t }: { purpose: ModelPurpose; t: Translate }) {
   const label = PURPOSES.find((item) => item.purpose === purpose)!.chip;
-  return <span className="model-purpose" data-purpose={purpose}>{PURPOSE_ICON[purpose]}{t(label)}</span>;
+  return <Badge size="sm" icon={PURPOSE_ICON[purpose]} className="model-purpose" data-purpose={purpose}>{t(label)}</Badge>;
 }
 
 const PURPOSES: { purpose: ModelPurpose; label: MessageKey; chip: MessageKey }[] = [
@@ -110,12 +111,12 @@ function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: D
             {/* The voice detector: every call needs it, so it is never offered for deletion — said why, right by its name. */}
             {inUse && model.purpose === "every-call" && <InfoTip label={t("settings.advanced.vadInfoLabel")}>{t("settings.advanced.vadInfo")}</InfoTip>}
             {chip && <PurposeChip purpose={model.purpose} t={t} />}
-            {inUse && <Badge tone="accent">{t("settings.advanced.inUse")}</Badge>}
+            {inUse && <Badge tone="positive" size="sm" data-animate>{t("settings.advanced.inUse")}</Badge>}
             {!inUse && model.lastUsedAt ? <span className="downloaded-model-used">{ago(model.lastUsedAt, t)}</span> : null}</span>
           {/* Its size, then Delete as a quiet × at the far end, in a column kept for every row (empty where it cannot go):
               both always in the same place, whatever the row carries. */}
           <span className="downloaded-model-size">{size}</span>
-          <span className="downloaded-model-action">{removable && !inUse && !asking && <Button ref={deleteButton} variant="ghost" tone="neutral" size="icon-sm" aria-label={t("settings.advanced.deleteNamed", { model: model.id })} title={t("settings.advanced.deleteNamed", { model: model.id })} onClick={() => setAsking(true)}><CloseIcon /></Button>}</span>
+          <span className="downloaded-model-action">{removable && !inUse && !asking && <IconButton ref={deleteButton} size="sm" label={t("settings.advanced.deleteNamed", { model: model.id })} onClick={() => setAsking(true)}><CloseIcon /></IconButton>}</span>
         </span>
       </div>
       {asking && <div className="provider-remove" role="group" aria-label={t("settings.advanced.deleteNamed", { model: model.id })}>

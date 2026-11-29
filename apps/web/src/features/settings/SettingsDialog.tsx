@@ -1,6 +1,7 @@
 import { Fragment, memo, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { DialogSurface } from "../../components/ui/Dialog";
 import { OverlayPortalProvider, Tooltip } from "../../components/ui/Tooltip";
+import { StatusDot } from "../../components/ui/StatusDot";
 import { AdvancedIcon, ArrowLeftIcon, BackIcon, CallSettingsIcon, CheckIcon, CrashReportsIcon, DeveloperIcon, FloatingCardIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, ShortcutsIcon, PermissionsIcon, TranscriptionIcon, VoicesIcon, ThisComputerIcon, OtherMachineIcon, UpdateIcon, WarningIcon } from "../../components/ui/Icons";
 import { Button } from "../../components/ui/Button";
 import { Select } from "../../components/ui/Select";
@@ -370,7 +371,7 @@ export function SettingsDialog() {
   const attention = (id: string): MessageKey | null => (id === "transcription" && waits.stt) || (id === "voice" && waits.tts) || (id === "call" && waits.turn)
     ? "settings.section.waiting" : id === "permissions" && micBlocked ? "settings.call.micNotAllowed"
       : id === "permissions" && mediaBlocked ? (media.status?.capture === "restart" ? "settings.call.mediaRestartPending" : "settings.call.mediaPermissionMissing") : null;
-  const badge = (id: string) => { const why = attention(id); return why && <Tooltip content={t(why)}><span className="ui-nav-badge settings-attention" role="img" aria-label={t(why)} /></Tooltip>; };
+  const badge = (id: string) => { const why = attention(id); return why && <Tooltip content={t(why)}><StatusDot kind="warning" size="sm" ring className="ui-nav-badge settings-attention" role="img" aria-label={t(why)} aria-hidden={false} /></Tooltip>; };
   // A phone's header says where the person is: Settings on the list, the section on its page, the machine on its own.
   const shownMachine = useRoomStore((state) => state.machines.find((entry) => entry.id === machine) ?? null);
   const title = !phone || level === 1 ? t("settings.title") : level === 3 && shownMachine ? machineName(shownMachine, t) : label(current);
