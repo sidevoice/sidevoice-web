@@ -4,11 +4,13 @@ import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
+import {isHostPath} from './host-path.ts';
 import {withoutLost} from './audio-choice.ts';
 import {currentDeviceName} from '../state/device-name.ts';
 import {translator,setUiLanguage,onUiLanguage,uiLanguage,UI_LANGUAGES} from '../i18n/translator.ts';
 import {voiceFailure,roomFailure,worded,errorLine} from '../features/settings/error-message.ts';
 import {failureCode} from './failure-code.js';
+import {createReachLog,reachOutcome} from './reach-log.js';
 import {logCallEnd,logCallParked,logCallRejoin} from './call-end.js';
 import {carriedTurnEvents} from './carried-turns.js';
 import {probeSiteStorage} from './site-storage.js';
@@ -516,7 +518,7 @@ function leaveGoneViewed(){
  * proved itself is trusted for a few minutes. The call's machine is never moved by it while the call is on — only
  * its reconnection moves it (`move`). A reconnecting call (`hold`) keeps the address it had while that one's proof is
  * recent: the machine may be restarting, and the socket is the better probe. */
-const verified=new Map(),hostAgentBases=new Map();
+const verified=new Map(),hostAgentBases=new Map(),reachLog=createReachLog();
 let settingsAgentRequestId=0;
 let targetAbout=null,reachFailure=null;
 const inCallNow=()=>!!(state.ws||state.connecting||state.reconnecting);
@@ -535,19 +537,21 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
  const link=linkOf(fp),recent=base=>base!=null&&Date.now()-(verified.get(base)||0)<VERIFIED_FOR_MS;
  if(!fresh&&link.reach==='ok'&&recent(link.base)&&link.doubted!==link.base)return;
  const asked=++link.asked,deps={get:fetch},started=new Map();
- let found=null,reach='away';
+ let found=null,reach='away',searchFailed=false;
+ const outcomes=[];
  try{
   // The pairing's own addresses are asked while the target says what it is: its answer can only add one more.
   void firstProven(candidateBases(pairing,{origin:location.origin}),pairing,deps,started).catch(()=>{});
   const about=await describeTarget();
   if(about)targetAbout=about;
-  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,deps,started);
- }catch{}
+  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,{...deps,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
+ }catch{searchFailed=true}
  if(asked<link.applied||links.get(fp)!==link||pairings.list.find(p=>p.fp===fp)!==pairing)return;
  link.applied=asked;
  // The page follows the build of whoever serves it: a server of a kind this
  // version does not know yet serving this page says which, when it says it.
  if(target===''&&targetAbout?.kind==='unknown')followServedBuild(targetAbout.build);
+ if(found)reachLog.recovered(fp);else reachLog.located(fp,outcomes,searchFailed);
  if(found){
   verified.set(found.base,Date.now());hostAgentBases.set(fp,found.base);if(link.doubted===found.base)link.doubted=null;
   // A call keeps the address its socket is on.
@@ -567,6 +571,10 @@ function settleLink(fp,found,reach){
 function routed(path,fp){const url=routeUrl(path,target,linkBase(fp));if(url==null)throw worded(unreached(roomStore.getState().facts,fp));return url}
 // A request with the token is never redirected: the node base proved itself, wherever a redirect points did not.
 function withToken(options,token){return {...options,redirect:'error',headers:{...(options?.headers||{}),Authorization:'Bearer '+token}}}
+// The one answer that unpairs: the core says the device was removed, by key (a 401 body, a call socket's close reason).
+// Any other refusal (a restarting core, a proxy, an older core with no key) is a connection problem and keeps the pairing.
+const DEVICE_REMOVED='device.removed';
+const removedAnswer=async response=>(await response.clone().json().catch(()=>null))?.error===DEVICE_REMOVED;
 // Every request to a machine carries the token of that machine's pairing — never another's; one the machine refuses
 // means that pairing is gone. An address that stops answering is looked at again on the next beat.
 const request=async(path,options,fp=state.callNode)=>{
@@ -574,7 +582,7 @@ const request=async(path,options,fp=state.callNode)=>{
  const pairing=pairings.list.find(p=>p.fp===fp),link=links.get(fp),base=link?.base;if(!pairing||pairing.revoked)throw worded(noMachine());
  let response;
  try{response=await fetch(url,withToken(options,pairing.token))}catch(error){if(link&&link.base===base)link.doubted=base;throw error}
- if(response.status===401)void pairingRefused(fp,{token:pairing.token}).catch(()=>{});
+ if(response.status===401&&await removedAnswer(response))void pairingRefused(fp,{token:pairing.token}).catch(()=>{});
  return response;
 };
 // Which conversation this tab talks to is this tab's own state: the room routes, it never chooses for anyone. It is
@@ -675,8 +683,8 @@ function historyThreadId(){return viewedOf(state)}
 // A refusal is a sentence, or a key with its sentence (sidevoice-core's refusals): rejected with both, for `roomError`
 // to say by its key — the sentence, in whatever language it came, only behind Details.
 async function api(path,options,fp=state.callNode){const lived=state.sessionId,token=pairings.list.find(p=>p.fp===fp)?.token,r=await request(path,options,fp);
- // A 401 is the machine refusing this token, said at once, not once the pairing is saved as revoked; a pairing replaced meanwhile is not accused.
- if(r.status===401)throw worded(unreached(roomStore.getState().facts,fp,pairings.list.find(p=>p.fp===fp)?.token===token));const d=await r.json();if(!r.ok)throw refusedRequest(d.detail,fp,lived);return d}
+ // A 401 that says the device was removed is said at once, not once the pairing is saved as revoked (a pairing replaced meanwhile is not accused); any other is a machine that cannot be reached.
+ if(r.status===401)throw worded(unreached(roomStore.getState().facts,fp,pairings.list.find(p=>p.fp===fp)?.token===token&&await removedAnswer(r)));const d=await r.json();if(!r.ok)throw refusedRequest(d.detail,fp,lived);return d}
 // The room no longer has this device in the call (`room.browser_absent`): its session was dropped, the machine restarted
 // or the call moved to no conversation. The call is taken again the way a dropped socket's is, on a new session; what the
 // refused request says meanwhile is this page's own sentence, never the machine's.
@@ -764,7 +772,7 @@ function flushOutbox(socket=state.ws){
     // A start made for a session the room has replaced is never answered there: the room takes each message once
     // per device, so sent again it is only acknowledged. Its turn's end goes as words said while away.
     if(data.phase==='started'&&entry.session_id!==state.sessionId){outbox.remove(entry.id);continue}
-    const route=relay.route(data);
+    const route=relay.route(data,resendClock()-entry.created);
     if(route.hold)continue;
     if(route.drop){outbox.remove(entry.id);continue}
     data=route.send;
@@ -1024,7 +1032,7 @@ async function deliverText(entry){
   const abort=new AbortController(),timer=setTimeout(()=>{try{abort.abort()}catch{}},DIRECT_TEXT_MS);
   try{
    const r=await request('/api/presentation/text',{method:'POST',headers:{'Content-Type':'application/json'},signal:abort.signal,body:JSON.stringify({text,thread_id:thread,session_id:state.sessionId,binding_id:state.roomBinding.binding_id,message_id:entry.id})},entry.node);
-   return r.ok?'sent':r.status>=500||[408,409,429].includes(r.status)?'later':'refused';
+   return r.ok?'sent':r.status>=500||[401,408,409,429].includes(r.status)?'later':'refused';
   }finally{clearTimeout(timer)}
  }catch{return 'later'}
 }
@@ -1523,6 +1531,7 @@ function closePairing(){roomStore.patch({pairingOpen:false,pairingNote:''})}
 // its row, and asks nothing of a person who may be busy with another.
 // `token`: the credential that was refused — one a pairing made since has replaced is not this pairing's to lose.
 // Resolves true when it ended the call, false when it left the call alone (the caller of a refused call then ends it).
+// Only for the core's own word that the device was removed (DEVICE_REMOVED); callers check it.
 async function pairingRefused(fp,{call=false,token=null,asked=false}={}){
  const pairing=pairings.list.find(p=>p.fp===fp);if(!pairing||pairing.revoked||token!=null&&pairing.token!==token)return;
  let revoked=false;
@@ -1545,7 +1554,11 @@ async function pairingRefused(fp,{call=false,token=null,asked=false}={}){
 async function pairDevice(code,name,address='',{insecure=false}={}){
  const about=await describeTarget();if(about)targetAbout=about;
  const defaultName=currentDeviceName();
- const {pairing,base}=await redeemPairingCode(code,{name:name||defaultName,address,target,about,origin:location.origin,reach:pageHost().reach,get:fetch,insecure});
+ const outcomes=[];
+ let redeemed;
+ try{redeemed=await redeemPairingCode(code,{name:name||defaultName,address,target,about,origin:location.origin,reach:pageHost().reach,get:fetch,insecure,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}})}
+ catch(error){reachLog.pairing(outcomes,error);throw error}
+ const {pairing,base}=redeemed;
  if(localPairing?.fp===pairing.fp){
   try{await fetch(base.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token))}catch{}
   closePairing();return {host:localPairing.host};
@@ -1620,7 +1633,8 @@ async function localHostApi(path,options={}){
  if(!response.ok)throw Error('local-host-request-failed');
  return response;
 }
-async function hostApi(fp,path,options={}){
+// Where a paired machine is reached now, proved: its pairing and the base its requests go to.
+async function hostPlace(fp){
  const pairing=pairings.list.find(item=>item.fp===fp);
  if(!pairing||pairing.revoked)throw Object.assign(Error('unreachable'),{key:'unreachable'});
  let base=pairing.local?pairing.urls[0]:hostAgentBases.get(fp);
@@ -1639,6 +1653,22 @@ async function hostApi(fp,path,options={}){
  // The page's own origin is a valid, empty prefix. Keep it distinct from a missing base so a node
  // served by this page can be proved and its authenticated API can use root-relative paths.
  if(typeof base!=='string')throw Object.assign(Error('unreachable'),{key:'unreachable'});
+ return {pairing,base};
+}
+// A request to a paired machine with its token, as the machine answered it. The caller owns the timeout: a long poll holds
+// for longer than hostApi waits.
+async function hostFetch(fp,path,options={}){
+ // The token goes to the machine named by the base: a path that could name another host is never sent with it.
+ if(!isHostPath(path))throw Object.assign(Error('request_invalid'),{key:'request_invalid'});
+ const {pairing,base}=await hostPlace(fp);
+ let response;
+ try{response=await fetch(base+path,withToken({...options,redirect:'error'},pairing.token))}
+ catch(error){if(error?.name==='AbortError')throw error;throw Object.assign(Error('unreachable'),{key:'unreachable'})}
+ if(response.status===401)void pairingRefused(fp,{token:pairing.token,asked:true}).catch(()=>{});
+ return response;
+}
+async function hostApi(fp,path,options={}){
+ const {pairing,base}=await hostPlace(fp);
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),23000);
  let response;
  try{response=await fetch(base+path,withToken({...options,signal:abort.signal,redirect:'error'},pairing.token))}
@@ -1647,7 +1677,7 @@ async function hostApi(fp,path,options={}){
  let data=null;
  try{data=await response.json()}catch{}
  // Asked of the machine from its page — its agents, its devices, its card: the person's own act on it.
- if(response.status===401){void pairingRefused(fp,{token:pairing.token,asked:true}).catch(()=>{});throw Object.assign(Error('unreachable'),{key:'unreachable'})}
+ if(response.status===401){if(data?.error===DEVICE_REMOVED)void pairingRefused(fp,{token:pairing.token,asked:true}).catch(()=>{});throw Object.assign(Error('unreachable'),{key:'unreachable'})}
  if(!response.ok){
   const failure=data?.error&&typeof data.error==='object'?data.error:data;
   const key=typeof failure?.key==='string'&&/^[a-z0-9._-]+$/.test(failure.key)?failure.key:response.status===503?'no-connector':'request-failed';
@@ -2363,8 +2393,9 @@ function openSession(socket,hello={},fp=state.callNode,token=null){return new Pr
  // why: failing here would answer «no se pudo conectar» to a room that knows it is full.
  socket.onerror=()=>{broken=true};
  socket.onclose=event=>{clearTimeout(timer);timer=null;
-  // The machine no longer knows this device's token: final, and the pairing is what has to change.
-  if(event?.code===4401){void pairingRefused(fp,{call:true,token}).catch(()=>{});return fail({text:reachNote(state)||NO_MACHINE},true)}
+  // The machine refused this device's token: final either way (insisting would not change it). Only its word that the device
+  // was removed unpairs; any other refusal is said as a connection problem and the pairing stays.
+  if(event?.code===4401){const removed=event.reason===DEVICE_REMOVED;if(removed)void pairingRefused(fp,{call:true,token}).catch(()=>{});return fail({text:unreached(roomStore.getState().facts,fp,removed)},true)}
   // However the reason arrived — the close code, the frame's own name for it, the frame's sentence —
   // the person reads one sentence for one reason.
   // A room that answered and said no is not a room that is away: these are the refusals a reconnection
@@ -2674,7 +2705,7 @@ function sayCarriedTurns(carried,threadId){
 // end the call (2026-09-26, driving). Only the person hanging up, or the room refusing this browser, stops it.
 const RECONNECT_DELAYS_MS=[1000,2000,5000];
 
-function shouldReconnect(event){return ![1008,1013,4401].includes(event?.code)}   // refused by policy, full, or not paired: do not insist
+function shouldReconnect(event){return ![1008,1013].includes(event?.code)}   // refused by policy or full: do not insist
 // A room that answers and refuses this browser is not a room that is away: insisting would never end.
 function refusedForGood(error){return error?.refused===true}
 // The conversation this tab goes back to on a machine, by the room's own name for it: none of another machine's.
@@ -2732,7 +2763,7 @@ async function lostConnection(event,epoch,token=null){
  // Nothing the call is doing stops with its socket: the voice goes on hearing and speaking — a reply already here plays
  // to its end however long the room is away (#220) — and what it reports waits in the outbox. The room parks the
  // session meanwhile, so its turn and its history stay as they are here too.
- if(event?.code===4401){
+ if(event?.code===4401&&event.reason===DEVICE_REMOVED){
   // A refusal pairingRefused does not act on (a token a newer pairing replaced, a pairing already revoked or gone) would leave
   // a call with no socket and no reconnect: it ends here, with the same reason.
   void pairingRefused(state.callNode,{call:true,token}).catch(()=>false).then(ended=>{
@@ -3272,6 +3303,7 @@ window.sidevoiceActions={
  uninstallVoiceModel,
  setDeleteUnusedModels,
  loadHostAgents:(fp,options={})=>hostAgentsController.load(fp,options),
+ hostFetch,
  hostAgentAction:(fp,id,action)=>hostAgentsController.act(fp,id,action),
  openAgentSettings,
  showSettingsSection:settingsSection,
