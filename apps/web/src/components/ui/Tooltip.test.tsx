@@ -21,7 +21,7 @@ function chip() {
   return document.querySelector<HTMLElement>(".voice-chip")!;
 }
 /** Past the tooltip's delay. */
-const wait = () => act(() => new Promise((resolve) => setTimeout(resolve, 450)));
+const wait = () => act(() => new Promise((resolve) => setTimeout(resolve, 600)));
 
 test("focus a script puts on it opens no tooltip", async () => {
   const element = chip();

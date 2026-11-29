@@ -4,7 +4,16 @@ import { createContext, useContext, useRef, useState, type PropsWithChildren, ty
 
 const OverlayPortalContext = createContext<HTMLElement | null>(null);
 
-export const TooltipProvider = TooltipPrimitive.Provider;
+/** How long the pointer rests before a tooltip opens (ds-polish/tooltip-popover.md: Radix's 700 is long for a tool; M3's ~500). */
+const TOOLTIP_DELAY = 500;
+const Provided = createContext(false);
+
+/** The app's one provider: one tooltip open makes the next open at once (within 300ms), as along a toolbar. */
+export function TooltipProvider({ children }: PropsWithChildren) {
+  return <Provided.Provider value={true}>
+    <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY} skipDelayDuration={300} disableHoverableContent>{children}</TooltipPrimitive.Provider>
+  </Provided.Provider>;
+}
 
 export function OverlayPortalProvider({ container, children }: PropsWithChildren<{ container: HTMLElement | null }>) {
   return <OverlayPortalContext.Provider value={container}>{children}</OverlayPortalContext.Provider>;
@@ -49,13 +58,13 @@ export function Tooltip({ content, children, action }: TooltipProps) {
   const pressing = useRef(false);
   // Typed as Radix types its trigger; it is whatever element the tooltip is on.
   const trigger = useRef<HTMLButtonElement>(null);
+  const shared = useContext(Provided);
   if (!content) return children;
-  // A provider of its own, so a tooltip drawn outside the app's (a pattern page, a pane on its own) never throws; each
-  // tooltip keeps its own delay.
-  return (
+  // Under the app's provider, one shared delay (the next tooltip opens at once); outside it (a pattern page, a pane on its
+  // own) a provider of its own, so it never throws.
+  const tip = (
     // Nothing in a tooltip is to be pointed at: it closes as the pointer leaves what it explains.
-    <TooltipPrimitive.Provider delayDuration={350} disableHoverableContent>
-    <TooltipPrimitive.Root delayDuration={350} open={open}
+    <TooltipPrimitive.Root delayDuration={TOOLTIP_DELAY} open={open}
       // A press is ours to answer (onClick below): Radix's close on it is not taken.
       onOpenChange={(next) => { if (pressing.current) return; setOpen(next); }}>
       <TooltipPrimitive.Trigger asChild ref={trigger}
@@ -73,7 +82,7 @@ export function Tooltip({ content, children, action }: TooltipProps) {
           window.setTimeout(() => { pressing.current = false; }, 0);
         }}>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
-        <TooltipPrimitive.Content className="ui-tooltip" sideOffset={8} collisionPadding={collisionPadding()}
+        <TooltipPrimitive.Content className="ui-tooltip" sideOffset={6} collisionPadding={collisionPadding()}
           // A press on the trigger itself is its own toggle (onClick), not a press outside.
           onPointerDownOutside={(event) => { if (trigger.current?.contains(event.target as Node)) { event.preventDefault(); return; } setOpen(false); }}
           onEscapeKeyDown={() => setOpen(false)}>
@@ -82,6 +91,6 @@ export function Tooltip({ content, children, action }: TooltipProps) {
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
-    </TooltipPrimitive.Provider>
   );
+  return shared ? tip : <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY} skipDelayDuration={300} disableHoverableContent>{tip}</TooltipPrimitive.Provider>;
 }

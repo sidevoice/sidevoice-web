@@ -15,8 +15,9 @@ test("the secondary click on the row opens its options, and choosing one runs it
   const item = screen.getByRole("menuitem", { name: "Remove from this device" });
   expect(item).toHaveAttribute("data-danger");
   await act(async () => { fireEvent.click(item); });
-  expect(close).toHaveBeenCalledOnce();
-  expect(screen.queryByRole("menu")).toBeNull();
+  // It blinks once (120ms) before it closes and runs the choice.
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 });
 
 test("from the keyboard (Shift+F10 or the menu key reach the row's button as a context menu): it opens, Escape closes it, and focus goes back", async () => {

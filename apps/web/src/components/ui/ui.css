@@ -353,34 +353,55 @@
 .ui-error-details > summary { width: fit-content; padding-inline: var(--sv-space-1); margin-inline: calc(-1 * var(--sv-space-1)); cursor: pointer; border-radius: var(--sv-radius-sm); }
 .ui-error-details > pre { margin: var(--sv-space-1) 0 0; max-height: 8rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
 
-/* ----- Tabs (views of one thing) and Segmented (one value of a few). */
-.ui-tabs { display: flex; gap: var(--sv-space-1); min-width: 0; overflow-x: auto; border-bottom: 1px solid var(--sv-border); scrollbar-width: none; }
+/* ----- Tabs (views of one thing) and Segmented (one value of a few) (ds-polish/segmented-tabs.md). Each has one indicator
+ * that slides to the selected item (Tabs.tsx writes --ind-x / --ind-w): a calm 2px bar under tabs (navigation, no
+ * overshoot), a raised pill in the segmented control's well on the snappy spring. Positions jump under reduced motion. */
+.ui-tabs { position: relative; display: flex; gap: var(--sv-space-1); min-width: 0; overflow-x: auto; box-shadow: inset 0 -1px 0 var(--sv-hairline); scrollbar-width: none; }
 .ui-tab {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2); flex: none;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2); flex: none; isolation: isolate;
   min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); margin: 0; border: 0; border-radius: 0;
   background: transparent; color: var(--sv-text-muted); font: 600 var(--sv-font-md) / 1 var(--sv-font-sans); cursor: pointer; white-space: nowrap;
+  transition: color 160ms var(--sv-ease);
 }
 .ui-tab svg { width: 16px; height: 16px; }
-@media (hover: hover) { .ui-tab:hover:not(:disabled) { color: var(--sv-text); } }
-.ui-tab[aria-selected="true"] { color: var(--sv-text); box-shadow: inset 0 -2px 0 var(--sv-accent); }
+/* The pointer's wash: inside the tab, 4px in, radius 8. */
+.ui-tab::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: var(--sv-radius-sm); background: transparent; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
+@media (hover: hover) { .ui-tab:hover:not(:disabled) { color: var(--sv-text); } .ui-tab:hover:not(:disabled)::before { background: var(--sv-hover); } }
+.ui-tab:not(:disabled):active::before { background: var(--sv-pressed); }
+.ui-tab[aria-selected="true"] { color: var(--sv-text); }
+.ui-tabs-indicator { position: absolute; z-index: 1; left: 0; bottom: 0; width: var(--ind-w, 0); height: 2px; border-radius: 2px 2px 0 0; background: var(--sv-accent); translate: var(--ind-x, 0) 0; pointer-events: none; }
+.ui-tabs[data-ready] .ui-tabs-indicator { transition: translate var(--sv-spring-standard-dur) var(--sv-ease-out), width var(--sv-spring-standard-dur) var(--sv-ease-out);
+  transition-timing-function: var(--sv-spring-standard); }
 .ui-tab:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-tab:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
-.ui-segmented { display: inline-flex; align-items: stretch; max-width: 100%; min-height: var(--sv-control-md); padding: 3px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); }
+/* Segmented: a sunken well (a hue hairline and a hair of inner shade), pill segments inside a pill track (concentric). */
+.ui-segmented { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; box-sizing: border-box; max-width: 100%; min-height: var(--sv-control-md); padding: 3px;
+  border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 6%); }
+[data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%); }
+.ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: var(--sv-radius-pill);
+  background: var(--sv-surface); box-shadow: 0 0 0 .5px rgb(42 26 64 / 10%), 0 1px 2px rgb(42 26 64 / 10%), 0 2px 6px -2px rgb(42 26 64 / 12%); pointer-events: none; }
+[data-theme="dark"] .ui-segmented-indicator { background: var(--sv-surface-raised); box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
+.ui-segmented[data-ready] .ui-segmented-indicator { transition: translate var(--sv-spring-snappy-dur) var(--sv-ease-out), width var(--sv-spring-snappy-dur) var(--sv-ease-out);
+  transition-timing-function: var(--sv-spring-snappy); }
 .ui-segment {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-1-5); flex: 1 1 auto; min-width: 0;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-1-5); flex: 1 1 auto; min-width: 0;
   padding: 0 14px; margin: 0; border: 0; border-radius: var(--sv-radius-pill);
   background: transparent; color: var(--sv-text-muted); font: 600 var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap; cursor: pointer;
-  transition: background-color var(--sv-dur-base) var(--sv-ease), color var(--sv-dur-base) var(--sv-ease), box-shadow var(--sv-dur-base) var(--sv-ease);
+  transition: color 160ms var(--sv-ease), scale var(--sv-dur-fast) var(--sv-ease-out);
 }
 .ui-segment svg { width: 16px; height: 16px; }
 @media (hover: hover) { .ui-segment:hover:not(:disabled) { color: var(--sv-text); } }
-.ui-segment[aria-checked="true"] { background: var(--sv-surface); color: var(--sv-text); box-shadow: var(--sv-shadow-xs); }
-[data-theme="dark"] .ui-segment[aria-checked="true"] { background: var(--sv-surface-raised); }
+.ui-segment[aria-checked="true"] { color: var(--sv-text); }
+.ui-segment:not([aria-checked="true"]):not(:disabled):hover:active { scale: .97; transition-duration: var(--sv-dur-press); }
+/* Apple's detail: a hairline between two unselected segments, none beside the selected one. */
+.ui-segment + .ui-segment::before { content: ""; position: absolute; inset-inline-start: 0; top: 25%; bottom: 25%; width: 1px; background: var(--sv-hairline-strong); transition: opacity 160ms var(--sv-ease); }
+.ui-segment[aria-checked="true"]::before, .ui-segment[aria-checked="true"] + .ui-segment::before { opacity: 0; }
 .ui-segment:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
-.ui-tab:not(:disabled):active, .ui-segment:not(:disabled):active { color: var(--sv-text); background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-segment:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
 .ui-segmented--sm { min-height: var(--sv-control-sm); }
 .ui-segmented--sm .ui-segment { padding: 0 var(--sv-space-3); font-size: var(--sv-font-xs); }
+.ui-segmented--sm .ui-segment svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: reduce) { .ui-tabs-indicator, .ui-segmented-indicator { transition: none !important; } }
 
 /* ----- Navigation list: a page's sections beside its content. */
 .ui-nav { display: grid; align-content: start; gap: var(--sv-space-0-5); }
@@ -621,16 +642,39 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-dialog { padding: 0; border: 0; background: transparent; color: var(--sv-text); max-width: none; max-height: none; overflow: visible; }
 .ui-dialog[open] { display: flex; }
 .ui-dialog::backdrop { background: var(--sv-scrim); }
+/* Light: a 2px blur behind the scrim (behind a dark one it only muddies). */
+:root:not([data-theme="dark"]) .ui-dialog::backdrop { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+/* Motion (ds-polish/card-dialog.md), CSS only on the native dialog: in, 220ms decelerating — the surface fades and scales
+ * from .96 and 8px below, the scrim fades in 200ms linear; out, 150ms accelerating to .98 (about 70% of the way in). A
+ * phone's full-screen page slides 24px and fades, with no scale. Reduced motion: opacity only, 120ms. Without
+ * @starting-style it simply appears. */
+.ui-dialog[data-layout="dialog"] .ui-dialog-surface { transition: opacity 150ms var(--sv-ease-in), scale 150ms var(--sv-ease-in), translate 150ms var(--sv-ease-in); }
+.ui-dialog[data-layout="dialog"]:not([open]) .ui-dialog-surface { opacity: 0; scale: .98; }
+.ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { opacity: 1; scale: 1; translate: 0 0; transition-duration: 220ms; transition-timing-function: var(--sv-ease-decelerate); }
+@starting-style { .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { opacity: 0; scale: .96; translate: 0 8px; } }
+.ui-dialog { transition: display 150ms allow-discrete, overlay 150ms allow-discrete; }
+.ui-dialog::backdrop { transition: opacity 200ms linear, display 150ms allow-discrete, overlay 150ms allow-discrete; opacity: 0; }
+.ui-dialog[open]::backdrop { opacity: 1; }
+@starting-style { .ui-dialog[open]::backdrop { opacity: 0; } }
+@media (max-width: 599px) {
+  .ui-dialog[data-layout="dialog"]:not([open]) .ui-dialog-surface { scale: 1; translate: 0 24px; }
+  .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { transition-duration: 260ms; }
+}
+@media (max-width: 599px) { @starting-style { .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { scale: 1; translate: 0 24px; } } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-dialog[data-layout] .ui-dialog-surface { scale: none !important; translate: none !important; transition-duration: 120ms !important; }
+}
 .ui-dialog[data-layout="dialog"] { width: min(var(--ui-dialog-width, 560px), calc(100vw - 32px)); margin: auto; }
 .ui-dialog[data-size="sm"] { --ui-dialog-width: 440px; }
 .ui-dialog[data-size="lg"] { --ui-dialog-width: 640px; }
 .ui-dialog-surface { display: flex; flex-direction: column; width: 100%; min-height: 0; overflow: hidden; background: var(--sv-surface); color: var(--sv-text); }
 [data-theme="dark"] .ui-dialog-surface { background: var(--sv-surface-raised); }
+[data-theme="dark"] .ui-dialog[data-layout="dialog"] .ui-dialog-surface, [data-theme="dark"] .ui-dialog-surface--card { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-lg); }
 /* The card is as tall as what it holds, up to its cap, which it carries itself: never a percentage of the dialog
  * around it. A dialog's own height is the browser's fit-content, and WebKit up to Safari 26 (the macOS app's
  * WKWebView) resolves a child's `max-height: 100%` against it as 0: the card drew as a 2px line. */
 .ui-dialog[data-layout="dialog"] .ui-dialog-surface { max-height: min(85dvh, 760px); }
-.ui-dialog[data-layout="dialog"] .ui-dialog-surface, .ui-dialog-surface--card { border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl); box-shadow: var(--sv-shadow-lg); }
+.ui-dialog[data-layout="dialog"] .ui-dialog-surface, .ui-dialog-surface--card { border: 0; border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
 .ui-dialog[data-layout="page"] { position: fixed; inset: 0; width: auto; max-width: none; height: 100dvh; margin: 0; }
 .ui-dialog[data-layout="page"] .ui-dialog-surface { height: 100%; background: var(--sv-bg); }
 .ui-dialog[data-layout="page"] .ui-dialog-head { min-height: var(--sv-header-height); padding-block: var(--sv-space-3); border-bottom: 1px solid var(--sv-border); }
@@ -644,7 +688,7 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-dialog-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--sv-space-6) var(--sv-space-6); display: grid; align-content: start; gap: var(--sv-space-4); }
 .ui-dialog-body > p { margin: 0; }
 .ui-dialog-body--flush { padding: 0; display: block; overflow: hidden; }
-.ui-dialog-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--sv-space-2); flex: none; padding: var(--sv-space-4) var(--sv-space-6); border-top: 1px solid var(--sv-border); }
+.ui-dialog-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--sv-space-2); flex: none; padding: var(--sv-space-4) var(--sv-space-6); border-top: 1px solid var(--sv-hairline); }
 .ui-dialog-reason { margin: 0 auto 0 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 @media (max-width: 599px) {
   /* The whole screen: stretched between the screen's edges (`inset: 0`, `width: auto`), its head, body and footer a gutter in
@@ -660,11 +704,52 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 }
 
 
-/* ----- Popover: a small panel anchored to its trigger. */
-.ui-popover { z-index: 60; display: grid; gap: var(--sv-space-3); width: min(20rem, calc(100vw - 24px)); padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text); box-shadow: var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
+/* ----- Popover (level 2, ds-polish/tooltip-popover.md): radius 14, padding 16, the raised surface, a hairline ring and the
+ * menu's shadow; it scales in from its trigger's side (150ms) and fades out (100ms). */
+.ui-popover { z-index: 60; display: grid; gap: var(--sv-space-3); width: min(20rem, calc(100vw - 24px)); padding: var(--sv-space-4); border: 0; border-radius: var(--sv-radius-lg);
+  background: var(--sv-surface-raised); color: var(--sv-text); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
+  transform-origin: var(--radix-popover-content-transform-origin); }
+[data-theme="dark"] .ui-popover { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+.ui-popover[data-state="open"] { animation: ui-pop-in 150ms var(--sv-ease-out); }
+.ui-popover[data-state="closed"] { animation: ui-fade-out 100ms var(--sv-ease-in) forwards; }
 .ui-popover:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.ui-popover-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
+.ui-popover-title { margin: 0; font-size: var(--sv-font-md); font-weight: 650; line-height: calc(1.375rem * var(--sv-line-k, 1)); }
 .ui-popover p { margin: 0; color: var(--sv-text-muted); }
+@keyframes ui-pop-in { from { opacity: 0; scale: var(--pop-scale, .96); translate: 0 var(--pop-from, -4px); } }
+@keyframes ui-fade-out { to { opacity: 0; } }
+:is(.ui-popover, .ui-menu, .ui-select-content)[data-side="top"] { --pop-from: 4px; }
+:is(.ui-popover, .ui-menu, .ui-select-content)[data-side="left"], :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="right"] { --pop-from: 0px; }
+
+/* ----- Menu (ds-polish/menu.md): one surface and one item recipe for the dropdown, the context menu and the select's list.
+ * Radius 14, padding 6, items 36 high at radius 8 (14 − 6, concentric), one highlight token for all of them. It opens from
+ * its trigger in 140ms (scale .97, 4px toward its side) and fades out in 90ms; a context menu opens with no motion. */
+.ui-menu, .ui-select-content {
+  --sv-menu-highlight: var(--sv-accent-soft);
+  border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text);
+  box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);
+}
+[data-theme="dark"] :is(.ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+.ui-menu { z-index: 100; display: grid; min-width: 13rem; max-width: 28rem; padding: 6px; transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin)); }
+.ui-menu, .ui-select-content { --pop-scale: .97; }
+.ui-menu[data-state="open"] { animation: ui-pop-in 140ms var(--sv-ease-out); }
+.ui-menu[data-state="closed"] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; }
+.ui-menu[data-kind="context"][data-state="open"] { animation: none; }
+.ui-menu-item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: var(--sv-radius-sm); color: var(--sv-text); font-size: var(--sv-font-md); white-space: nowrap;
+  outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ui-menu-item svg { flex: none; width: 16px; height: 16px; color: var(--sv-text-muted); }
+/* The highlight follows the pointer and the keys as one, with no transition: it must feel instant. */
+.ui-menu-item[data-highlighted] { background: var(--sv-menu-highlight); }
+.ui-menu-item[data-highlighted] svg { color: var(--sv-text); }
+.ui-menu-item[data-danger], .ui-menu-item[data-danger] svg { color: var(--sv-danger); }
+.ui-menu-item[data-danger][data-highlighted] { background: var(--sv-danger-soft); }
+/* A finger gets no highlight before it lets go: pressed, the item says so at once. */
+.ui-menu-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+.ui-menu-item[data-disabled] { color: var(--sv-disabled-text); cursor: default; }
+/* The macOS selection blink: off and on once before the menu closes. */
+.ui-menu-item[data-blink] { animation: ui-menu-blink 120ms steps(1, end); }
+@keyframes ui-menu-blink { 0% { background: transparent; } 50% { background: var(--sv-menu-highlight); } }
+@media (pointer: coarse) { .ui-menu-item { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .ui-menu[data-state], .ui-popover[data-state] { animation-name: ui-appear; animation-duration: 90ms; } .ui-menu[data-state="closed"], .ui-popover[data-state="closed"] { animation: none; } }
 
 /* ----- Select's list: dropped from its box, at least as wide (wider for what its options say), up to 24rem tall and
  * never past the screen's edge; it goes up when there is no room below. Pointing at an option and moving to it with
@@ -673,20 +758,16 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   z-index: 90; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
   min-width: var(--radix-select-trigger-width); max-width: min(28rem, var(--radix-select-content-available-width, 28rem));
   max-height: min(24rem, var(--radix-select-content-available-height, 24rem));
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text); box-shadow: var(--sv-shadow-md);
   font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
-  transform-origin: var(--radix-select-content-transform-origin); animation: ui-select-in var(--sv-dur-fast) var(--sv-ease);
+  transform-origin: var(--radix-select-content-transform-origin); animation: ui-pop-in 140ms var(--sv-ease-out);
 }
-.ui-select-content[data-side="top"] { animation-name: ui-select-in-up; }
-@keyframes ui-select-in { from { opacity: 0; transform: translateY(-4px); } }
-@keyframes ui-select-in-up { from { opacity: 0; transform: translateY(4px); } }
-@media (prefers-reduced-motion: reduce) { .ui-select-content { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-select-content { animation: ui-appear 90ms; } }
 .ui-select-viewport { padding: var(--sv-space-1-5); }
 .ui-select-item {
   position: relative; display: flex; align-items: flex-start; gap: 10px; min-height: 36px; padding: 7px var(--sv-space-2) 7px 10px;
   border-radius: var(--sv-radius-sm); color: var(--sv-text); outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-.ui-select-item[data-highlighted] { background: var(--sv-accent-soft); }
+.ui-select-item[data-highlighted] { background: var(--sv-menu-highlight); }
 .ui-select-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-select:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-select-item[data-state="checked"] { font-weight: var(--sv-weight-medium); }
@@ -701,7 +782,7 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-select-item[data-disabled] .ui-select-icon { color: var(--sv-disabled-text); }
 .ui-select-item-check { justify-content: center; width: 16px; color: var(--sv-accent-text); }
 .ui-select-label { padding: var(--sv-space-2) 10px var(--sv-space-1); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-subtle); }
-.ui-select-separator { height: 1px; margin: var(--sv-space-1-5) calc(-1 * var(--sv-space-1-5)); background: var(--sv-border); }
+.ui-select-separator { height: 1px; margin: 6px -6px; background: var(--sv-hairline); }
 .ui-select-scroll { display: flex; flex: none; align-items: center; justify-content: center; height: 24px; color: var(--sv-text-muted); cursor: default; }
 .ui-select-content[data-size="sm"] { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-select-content[data-size="sm"] .ui-select-item { min-height: 32px; padding-block: 6px; }
@@ -747,9 +828,19 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-copy-failed { position: absolute; z-index: 1; inset-block-start: calc(100% + 4px); inset-inline-end: 0; padding: 2px var(--sv-space-2); border-radius: var(--sv-radius-sm); background: var(--sv-danger-soft); color: var(--sv-danger); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); white-space: nowrap; pointer-events: none; }
 .ui-copy-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
-/* ----- Tooltip: a few words more about what it points at, on hover or focus; never what one must know to act. */
-.ui-tooltip { z-index: 70; max-width: 300px; padding: 6px 10px; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); color: var(--sv-tooltip-text); border: 1px solid var(--sv-tooltip-border); font: var(--sv-weight-regular) var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans); box-shadow: var(--sv-tooltip-shadow); }
-.ui-tooltip-arrow { fill: var(--sv-tooltip-bg); }
+/* ----- Tooltip (ds-polish/tooltip-popover.md): a few words more about what it points at, on hover or focus; never what one
+ * must know to act. The soft brand look on a ring rather than a border, so the stem joins it with no seam (the stem drops
+ * the ring on its side); 280px at most (~40 characters a line). It opens after 500ms, scaling in from its trigger in 125ms;
+ * moving along a toolbar, the next opens at once with no animation; it leaves in 80ms, fading. */
+.ui-tooltip { z-index: 70; max-width: 280px; padding: 6px 10px; border: 0; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); color: var(--sv-tooltip-text);
+  font: var(--sv-weight-medium) var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans);
+  box-shadow: 0 0 0 1px var(--sv-tooltip-border), var(--sv-tooltip-shadow); transform-origin: var(--radix-tooltip-content-transform-origin); }
+.ui-tooltip[data-state="delayed-open"] { animation: ui-tip-in 125ms var(--sv-ease-out); }
+.ui-tooltip[data-state="instant-open"] { animation: none; }
+.ui-tooltip[data-state="closed"] { animation: ui-fade-out 80ms linear forwards; }
+@keyframes ui-tip-in { from { opacity: 0; scale: .97; } }
+@media (prefers-reduced-motion: reduce) { .ui-tooltip[data-state="delayed-open"] { animation-name: ui-appear; } }
+.ui-tooltip-arrow { fill: var(--sv-tooltip-bg); stroke: var(--sv-tooltip-border); stroke-width: 1px; paint-order: stroke; clip-path: inset(1px 0 0 0); margin-top: -1px; }
 .ui-infotip { width: 24px; height: 24px; color: var(--sv-text-subtle); vertical-align: middle; }
 .ui-infotip svg { width: 16px; height: 16px; }
 /* A row with a trailing badge (the Model list's size): the check sits next to the label and the badge stays alone at the far end. */

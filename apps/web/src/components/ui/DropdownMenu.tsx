@@ -21,7 +21,7 @@ export function DropdownMenu({ label, trigger, children, onCloseAutoFocus }: Dro
     <DropdownPrimitive.Root open={open} onOpenChange={setOpen}>
       <DropdownPrimitive.Trigger asChild aria-label={label} ref={anchor}>{trigger}</DropdownPrimitive.Trigger>
       <DropdownPrimitive.Portal container={overlayContainer(provided, anchor.current)}>
-        <DropdownPrimitive.Content className="ui-dropdown" sideOffset={8} collisionPadding={collisionPadding()} aria-label={label} onCloseAutoFocus={onCloseAutoFocus}>
+        <DropdownPrimitive.Content className="ui-dropdown ui-menu" sideOffset={6} collisionPadding={collisionPadding()} aria-label={label} onCloseAutoFocus={onCloseAutoFocus}>
           {children}
         </DropdownPrimitive.Content>
       </DropdownPrimitive.Portal>
@@ -30,5 +30,5 @@ export function DropdownMenu({ label, trigger, children, onCloseAutoFocus }: Dro
 }
 
 export function DropdownMenuItem({ children, danger = false, onSelect }: { children: ReactNode; danger?: boolean; onSelect?: () => void }) {
-  return <DropdownPrimitive.Item className="ui-dropdown-item" data-danger={danger || undefined} onSelect={onSelect}>{children}</DropdownPrimitive.Item>;
+  return <DropdownPrimitive.Item className="ui-dropdown-item ui-menu-item" data-danger={danger || undefined} onSelect={onSelect}>{children}</DropdownPrimitive.Item>;
 }

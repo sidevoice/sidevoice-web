@@ -10,7 +10,6 @@ const stories = import.meta.glob<string>("../**/*.stories.tsx", { query: "?raw",
 const NOT_IN_THE_CATALOGUE: Record<string, string> = {
   TooltipProvider: "a context: the catalogue's preview wraps every story in it",
   OverlayPortalProvider: "a context for where overlays draw, used by Dialog itself",
-  DialogFrame: "dead code with no product use; web#530 removes it",
 };
 
 const moduleName = (path: string) => path.replace(/^.*\//, "").replace(/\.tsx$/, "");

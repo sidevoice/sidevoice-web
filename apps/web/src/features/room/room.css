@@ -133,20 +133,6 @@
   .conversation-sidebar[data-collapsed] .person { flex: none; justify-content: center; padding-inline: var(--sv-space-1); }
 }
 
-/* ----- a row's options menu (components/ui/DropdownMenu.tsx: only these rows use it) */
-.ui-dropdown { --menu-hover: #f3eefa; z-index: 100; display: grid; min-width: 13rem; padding: 6px; border: 1px solid var(--sv-bubble-edge); border-radius: 14px; background: var(--sv-surface-raised);
-  box-shadow: 0 1px 2px rgb(42 26 64 / 10%), 0 10px 24px rgb(42 26 64 / 14%), 0 26px 50px -18px rgb(74 47 107 / 45%); animation: room-menu-in var(--sv-dur-fast) var(--sv-ease); }
-[data-theme="dark"] .ui-dropdown { --menu-hover: #2b2733; box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 24px rgb(0 0 0 / 45%), 0 26px 50px -18px rgb(0 0 0 / 70%); }
-.ui-dropdown-item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 9px; color: var(--sv-text); font-size: var(--sv-font-md); white-space: nowrap; outline: none; cursor: pointer; user-select: none; }
-.ui-dropdown-item svg { flex: none; width: 16px; height: 16px; color: var(--sv-text-muted); }
-.ui-dropdown-item[data-highlighted] { background: var(--menu-hover); }
-.ui-dropdown-item[data-danger], .ui-dropdown-item[data-danger] svg { color: var(--sv-danger); }
-.ui-dropdown-item[data-danger][data-highlighted] { background: var(--sv-danger-soft); }
-/* A finger gets no highlight before it lets go: pressed, the item says so at once. */
-.ui-dropdown-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-.ui-dropdown-item[data-disabled] { color: var(--sv-disabled-text); cursor: default; }
-@keyframes room-menu-in { from { opacity: 0; transform: translateY(-4px); } }
-
 /* ----- a phone */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
   /* The header keeps its place above the scrim while the list is down, and until the scrim has faded after. */
