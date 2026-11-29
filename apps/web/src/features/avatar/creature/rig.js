@@ -890,7 +890,7 @@ export class Creature3D {
       if (st['tilt' + side] != null) e.tilt = st['tilt' + side];
       if (st.bot != null && e.kind === 'oval') e.bot = st.bot;
       if (st.blink && e.kind === 'oval') e.kind = 'line';
-      if (this.spec.lidRest && e.kind === 'oval' && e.lid < this.spec.lidRest) e.lid = this.spec.lidRest;
+      if (this.spec.lidRest && e.kind === 'oval' && exName !== 'surprised' && e.lid < this.spec.lidRest) e.lid = this.spec.lidRest; // product: surprise opens sleepy eyes
       return e;
     };
     const T = TEMPERS[this.spec.temper] || null;

@@ -94,7 +94,7 @@ export const CANDIDATE_EYES: readonly (readonly [label: string, style: string | 
 /** Candidate colour sets: body colours that stay on the brand (its lila and mostaza, and soft and earthy tones round
  *  them), with irises for them. A set is what is offered together. */
 export const CANDIDATE_COLOURS: Readonly<Record<string, { body: readonly string[]; iris: readonly string[] }>> = {
-  brand: { body: ["#c9b6ec", "#e0a82e", "#8f72b8", "#f3eefa"], iris: ["#4a2f6b", "#6a4a9c"] },
+  brand: { body: ["#c9b6ec", "#e0a82e", "#8f72b8", "#bdb3d6"], iris: ["#4a2f6b", "#6a4a9c"] },
   soft: { body: ["#f4b89a", "#a9c9a4", "#9fcbe8", "#f3dc8a"], iris: ["#c98a1e", "#3f6f8f"] },
   earth: { body: ["#c9785a", "#a3a35c", "#d9bf94", "#8a6a58"], iris: ["#8a7a3a", "#2f6f6a"] },
 };
@@ -221,7 +221,8 @@ export function withCandidates(choice: CreatureChoice, picks: CandidatePicks, se
   if (picks.ears) out.ears = picks.ears;
   if (picks.eyes) out.eyes = picks.eyes;
   const slot = (Object.keys(CANDIDATE_SLOTS) as SlotKey[]).find((key) => CANDIDATE_SLOTS[key].some((o) => o[0] === picks.accessory));
-  if (slot) out[slot] = picks.accessory!;
+  // a multi slot (face) keeps what the creature has (its muzzle, its whiskers) and adds the pick
+  if (slot) out[slot] = SLOTS.find((s) => s[0] === slot)?.[3]?.multi ? [...new Set([...chosen(out, slot), picks.accessory!])].filter((v) => v !== "none").join(",") : picks.accessory!;
   const set = picks.colours ? CANDIDATE_COLOURS[picks.colours] : undefined;
   if (set) {
     const random = creatureStream("candidate-colours|" + seed), pick = <T,>(a: readonly T[]) => a[Math.floor(random() * a.length)];
