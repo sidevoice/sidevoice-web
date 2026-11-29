@@ -277,6 +277,8 @@
     width: 16px; min-width: 16px; height: 56px; min-height: 56px; padding: 0; border: 1px solid var(--sv-border); border-inline-end: 0;
     border-start-start-radius: var(--sv-radius-lg); border-end-start-radius: var(--sv-radius-lg); border-start-end-radius: 0; border-end-end-radius: 0;
     background: var(--sv-surface); color: var(--sv-text-muted); box-shadow: var(--sv-shadow-sm); }
+  /* The slim tab keeps a 26px hit area: it reaches 10px further into the list. */
+  .conversation-sidebar .conversations-toggle-edge::after { content: ""; position: absolute; inset-block: 0; inset-inline: -10px 0; }
   .conversation-sidebar .conversations-toggle-edge svg { width: 14px; height: 14px; }
   .conversation-sidebar .conversations-toggle-edge .sidebar-count-badge { display: none; }
   /* C: at the stage's top corner, level with the conversation's name, which steps aside for it. */
@@ -285,4 +287,13 @@
   /* D: a row at the list's foot, over Settings: named when the list is open, its icon alone in the rail. */
   .sidebar-foot .conversations-toggle-foot { position: relative; justify-content: flex-start; }
   .conversation-sidebar[data-collapsed] .sidebar-foot .conversations-toggle-foot { justify-content: center; }
+}
+
+@media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
+  /* A, collapsed: unmistakably the expand control: the panel glyph with its arrow, a wider button, the count beside it. */
+  .conversation-sidebar[data-collapsed] .sidebar-collapse { width: auto; min-width: 56px; gap: var(--sv-space-1); padding-inline: var(--sv-space-2); border: 1px solid var(--sv-border); }
+  .conversation-sidebar[data-collapsed] .sidebar-collapse .sidebar-count-badge { position: static; box-shadow: none; }
+  /* B, C, collapsed: the rail has no title, but keeps the count of conversations as the chip alone. */
+  .conversation-sidebar[data-collapsed]:not([data-toggle="head"]) .sidebar-head h2 { display: flex; justify-content: center; flex: none; font-size: 0; }
+  .conversation-sidebar[data-collapsed]:not([data-toggle="head"]) .sidebar-head h2 .conversations-chip { font-size: var(--sv-font-sm); }
 }
