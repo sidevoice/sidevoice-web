@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useEffect, useState, type ReactNode } from "react";
 import { LogsViewer } from "./LogsViewer";
 import { AppHost, desktopApp, LogSourcesHost, LogsRoom, drawn, typeInto } from "../../journeys/catalogue-kit";
-import type { FixtureOptions } from "../../journeys/log-fixtures";
+import { fixtureLogSources, type FixtureOptions } from "../../journeys/log-fixtures";
+import { installLogSources } from "./log-sources";
 import "../conversation/transcript.css";
 import "./crash-reports.css";
 
@@ -10,8 +12,8 @@ import "./crash-reports.css";
  * has them in a tall box that follows the end, and under it how many, how many to ask for, Copy and Open folder. Every part has
  * its own page under Crash reports (LogControls, LogView); this is the whole of it, over the sample logs the journeys' storyboard
  * uses (seeded: the same lines on every visit; nothing here is real) and a room with this device, the NUC (answering) and an old
- * laptop (not). Pending: web#629 (open) installs the real sources, the app's own log and each machine's core; it changes no
- * component, so every state here is already what it will draw. */
+ * laptop (not). Web#629 installs the real sources (the app's own log through the host, each machine's core over its pairing); it
+ * changes no component, so every state here is what it draws. */
 
 function Viewer({ logs = {} }: { logs?: FixtureOptions | "none" }) {
   return (
@@ -98,3 +100,22 @@ export const Loading: Story = { render: () => <Viewer logs={{ delayMs: 2 ** 31 -
 
 /** Where no log can be read from (a browser's own device tab): the tab says so. */
 export const NothingToReadFromHere: Story = { render: () => <Viewer logs="none" /> };
+
+/** Sources whose follow breaks at once, every time: what the viewer's own 1, 3 and 9 s restarts meet on a log that stopped answering. */
+function BrokenFollow({ children }: { children: ReactNode }) {
+  const [remove] = useState(() => {
+    const base = fixtureLogSources();
+    return installLogSources({ open: (place) => {
+      const source = base.open(place);
+      return source && { tail: source.tail, follow: (_since, _lines, onError) => { const timer = setTimeout(() => onError?.(new Error("The log stopped answering")), 50); return () => clearTimeout(timer); } };
+    } });
+  });
+  useEffect(() => () => remove(), [remove]);
+  return <>{children}</>;
+}
+
+/** A log that can be read but not followed: the lines stay and, once the restarts (1, 3 and 9 s) are spent, a note says the log
+ *  could not be read, with a way to try again. Open it and wait about 15 s. */
+export const FollowStalled: Story = {
+  render: () => <div style={{ maxWidth: 760 }}><AppHost members={desktopApp()}><LogsRoom><BrokenFollow><LogsViewer /></BrokenFollow></LogsRoom></AppHost></div>,
+};
