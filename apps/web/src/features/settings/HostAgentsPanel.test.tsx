@@ -378,7 +378,7 @@ test("a failed Update reads Couldn't update; an error from before actions were r
   expect(tagOf(row())).toEqual({ text: "Connecting…", tone: "neutral", dot: false, tag: true });
 });
 
-test("Connect, Update and Disconnect are a provider's buttons: secondary, Connect with its link, Disconnect with the link broken", async () => {
+test("Connect, Update and Disconnect are a provider's buttons: Connect and Update tonal, Disconnect a destructive entry; Connect with its link, Disconnect with the link broken", async () => {
   const store = createRoomStore();
   const hostAgentAction = vi.fn(async () => {});
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction });
@@ -389,11 +389,12 @@ test("Connect, Update and Disconnect are a provider's buttons: secondary, Connec
   const connect = screen.getByRole("button", { name: "Connect Codex to Sidevoice" });
   const disconnect = screen.getByRole("button", { name: "Disconnect cursor from Sidevoice" });
   const update = screen.getByRole("button", { name: "Update claude’s Sidevoice entry" });
-  for (const button of [connect, disconnect, update]) {
-    expect(button).toHaveClass("ui-button--secondary", "ui-button--sm");
+  for (const button of [connect, update]) {
+    expect(button).toHaveClass("ui-button--tonal", "ui-button--sm");
     expect(button).not.toHaveClass("ui-button--primary");
-    expect(button).not.toHaveClass("ui-button--ghost");
   }
+  expect(disconnect).toHaveClass("ui-button--ghost", "ui-button--danger-text", "ui-button--sm");
+  expect(disconnect).not.toHaveClass("ui-button--danger");
   expect(connect).toHaveTextContent(/^Connect$/);
   expect(connect.querySelector("svg")?.outerHTML).toBe(link);
   expect(disconnect).toHaveTextContent(/^Disconnect$/);
@@ -410,7 +411,7 @@ test("Connect, Update and Disconnect are a provider's buttons: secondary, Connec
   // Busy, the button keeps its look and says so.
   act(() => store.patch({ hostAgents: { fp: { ...ready([known("codex")]), busy: { codex: "connect" } } } }));
   const loading = screen.getByRole("button", { name: "Connect Codex to Sidevoice" });
-  expect(loading).toHaveClass("ui-button--secondary");
+  expect(loading).toHaveClass("ui-button--tonal");
   expect(loading).toHaveAttribute("aria-busy", "true");
 });
 

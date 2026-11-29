@@ -16,4 +16,4 @@ type Story = StoryObj<typeof meta>;
 
 export const Explains: Story = {};
 export const Action: Story = { args: { action: true } };
-export const LongContent: Story = { args: { content: "Plays while the agent works, so a silence never reads as a dropped call.", children: <Button>Hover me</Button> } };
+export const LongContent: Story = { args: { content: "Plays while the agent works, so a silence never reads as a dropped call.", children: <Button variant="secondary">Hover me</Button> } };

@@ -228,7 +228,7 @@ export function TryButton({ task, handle, id, again = false, reason = "", reason
   const running = handle.trial.phase === "running";
   const label = t(again || handle.trial.phase !== "idle" ? AGAIN[task] : FIRST[task]);
   const blocked = !running && !!reason;
-  return <Button size="sm" id={id} disabled={blocked} blockedBy={blocked ? reasonId : undefined} onClick={running ? handle.finish : handle.start}>
+  return <Button variant="tonal" size="sm" id={id} disabled={blocked} blockedBy={blocked ? reasonId : undefined} onClick={running ? handle.finish : handle.start}>
     {running ? t("try.stop") : label}
   </Button>;
 }

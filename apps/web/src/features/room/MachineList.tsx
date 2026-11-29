@@ -300,7 +300,7 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
           {state.hint && <p className="host-detail-hint muted">{state.hint}</p>}
           {/* No longer paired (the machine removed this device): pairing it again is a new code from it, in Add a
               machine; forgetting it is at the page's foot. */}
-          {state.key === "unpaired" && !machine.local && <Button size="sm" variant="secondary" className="host-pair-again"
+          {state.key === "unpaired" && !machine.local && <Button size="sm" variant="tonal" className="host-pair-again"
             onClick={() => window.sidevoiceActions?.openPairing()}>{t("hosts.machineState.unpaired.pair")}</Button>}
         </div>
       </header>
@@ -339,7 +339,7 @@ function ForgetMachine({ machine, name, onForget }: { machine: MachineView; name
             <Button variant="danger" size="sm" onClick={() => { onForget?.(); void window.sidevoiceActions?.forgetMachine(machine.pairingId!); }}>{t("hosts.forgetConfirm")}</Button>
           </div>
         </div>
-        : <Button ref={open} variant="danger" size="sm" onClick={() => setAsking(true)}>{t("hosts.forget", { machine: name })}</Button>}
+        : <Button ref={open} variant="ghost" tone="danger" size="sm" onClick={() => setAsking(true)}>{t("hosts.forget", { machine: name })}</Button>}
     </section>
   );
 }
@@ -535,7 +535,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
       {/* The list is read once as the page opens; reading it again is offered only when that failed. */}
       {!usable && <p className="muted" role="alert">{t("hosts.devices.unavailable")}</p>}
       {usable && error && !loading && <Alert tone="danger" live title={t("hosts.devices.loadFailed")}
-        action={<Button size="sm" onClick={() => void refresh()}>{t("hosts.retry")}</Button>} />}
+        action={<Button variant="secondary" size="sm" onClick={() => void refresh()}>{t("hosts.retry")}</Button>} />}
       {usable && deviceNote && <p className="muted" role="status">{deviceNote}</p>}
       {usable && !loading && !error && visibleDevices.length === 0 && <p className="muted">{t(local ? "hosts.devices.emptyOthers" : "hosts.devices.empty")}</p>}
       <ul className="host-device-list">
@@ -557,7 +557,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
                 <Button variant="danger" size="sm" disabled={loading} onClick={() => void revoke(device.device_id)}>{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>
                 <Button variant="ghost" size="sm" disabled={loading} onClick={() => setConfirmId(null)}>{t("hosts.cancel")}</Button>
               </span>
-            ) : <Button variant="ghost" size="sm" disabled={loading} onClick={() => setConfirmId(device.device_id)}>{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>)}
+            ) : <Button variant="ghost" tone="danger" size="sm" disabled={loading} onClick={() => setConfirmId(device.device_id)}>{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>)}
           </li>
         ))}
       </ul>

@@ -209,13 +209,13 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             </DisclosureButton>
           </Tooltip>}
           {connected ? can.disconnect !== false && <Tooltip content={t("agents.hint.disconnect", { agent: agent.label })}>
-              <Button ref={action} variant="secondary" size="sm" loading={busy === "disconnect"} disabled={busy === "connect" || confirming} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
+              <Button ref={action} variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect" || confirming} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
                 onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
             </Tooltip>
             // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
             // what it has, as a provider's Replace key: the same button, without Connect's link.
             : !readOnly && (outdated ? can.update ?? can.connect : can.connect) && <Tooltip content={t(outdated ? "agents.hint.update" : "agents.hint.connect", { agent: agent.label })}>
-              <Button ref={action} variant="secondary" size="sm" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
+              <Button ref={action} variant="tonal" size="sm" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
                 onClick={() => run("connect")}>{outdated ? t("agents.update") : <><LinkIcon />{t("agents.connect")}</>}</Button>
             </Tooltip>}
         </span>

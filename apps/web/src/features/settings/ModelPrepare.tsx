@@ -95,7 +95,7 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
     ? <span className="model-prepare-note">{sized ? t("voice.prepare.onDevice", { size: sized }) : t("voice.prepare.noDownload")}</span>
     : sized && <span className="model-prepare-note">{sized}</span>;
   // The pieces both layouts show: what to do, how far a download is, the work after it, and a failure.
-  const download = <Button size="sm" id={actionId("download")} onClick={onDownload}><DownloadsIcon />{t("voice.prepare.download")}</Button>;
+  const download = <Button variant="primary" size="sm" id={actionId("download")} onClick={onDownload}><DownloadsIcon />{t("voice.prepare.download")}</Button>;
   const cancel = <Button size="sm" variant="ghost" tone="neutral" id={actionId("cancel")} onClick={onCancel}>{t("voice.prepare.cancel")}</Button>;
   const downloading = percent == null ? t("voice.prepare.downloading") : t("voice.prepare.downloadingAt", { percent });
   const progress = stalled ? <span className="model-prepare-note model-prepare-stalled">{t("voice.prepare.stalled")}</span>
@@ -104,7 +104,7 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
   const working = <><span className="ui-spinner ui-spinner--inline" aria-hidden />
     <span className="model-prepare-working">{t(status === "verifying" ? "voice.prepare.verifying" : "voice.prepare.loading")}</span></>;
   const failed = <Alert tone="danger" live className="model-prepare-alert" title={t("voice.prepare.failed", { model })} details={errorDetails}
-    action={<Button size="sm" id={actionId("retry")} onClick={onRetry}>{t("voice.prepare.retry")}</Button>}>{error}</Alert>;
+    action={<Button variant="secondary" size="sm" id={actionId("retry")} onClick={onRetry}>{t("voice.prepare.retry")}</Button>}>{error}</Alert>;
   // In the sheet: its state — a failed download is still not downloaded — and what to do about it, at its foot.
   const sheetState = status === "ready" ? <Badge tone="positive" dot>{t("voice.prepare.badge.ready")}</Badge>
     : status === "downloading" ? <strong>{downloading}</strong>

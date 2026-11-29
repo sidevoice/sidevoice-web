@@ -196,7 +196,7 @@ function DevicesPanel({ fixed = false, lost = false }: { fixed?: boolean; lost?:
 
 function StageEmpty() {
   const t = translator();
-  return <div className="pt-stage pt-stage--empty"><p>{t("stage.empty")}</p><Button>{t("stage.chooseConversation")}</Button></div>;
+  return <div className="pt-stage pt-stage--empty"><p>{t("stage.empty")}</p><Button variant="secondary">{t("stage.chooseConversation")}</Button></div>;
 }
 
 function CallBar({ joined = false, muted = false, menu = false, transcript = false, phone = false }: { joined?: boolean; muted?: boolean; menu?: boolean; transcript?: boolean; phone?: boolean }) {
@@ -359,7 +359,7 @@ function PairAnotherDevice() {
         <output className="pt-code" aria-label="Pairing code">SV1.8F42-K7QD</output>
         <p className="pt-hint">{t("hosts.devices.codeExpires", { minutes: 10 })}</p>
         <Button variant="ghost" tone="neutral" size="sm" onClick={() => setCode(false)}>Done</Button>
-      </div> : <Button onClick={() => setCode(true)}>{t("hosts.devices.generateCode")}</Button>}
+      </div> : <Button variant="secondary" onClick={() => setCode(true)}>{t("hosts.devices.generateCode")}</Button>}
     </Row>
   );
 }
@@ -389,7 +389,7 @@ function MachineDetail() {
         <Row label={t("hosts.status.running")} description="Started 2 hours ago · 3 calls">
           {confirm
             ? <span className="pt-confirm"><Button variant="ghost" tone="neutral" size="sm" onClick={() => setConfirm(false)}>Cancel</Button><Button variant="danger" size="sm">{t("hosts.stop")}</Button></span>
-            : <span className="pt-confirm"><Button size="sm">{t("hosts.restart")}</Button><Button variant="ghost" tone="danger" size="sm" onClick={() => setConfirm(true)}>{t("hosts.stop")}</Button></span>}
+            : <span className="pt-confirm"><Button variant="secondary" size="sm">{t("hosts.restart")}</Button><Button variant="ghost" tone="danger" size="sm" onClick={() => setConfirm(true)}>{t("hosts.stop")}</Button></span>}
         </Row>
         {confirm && <div className="pt-row-note"><Alert tone="warning" title={t("hosts.stopConfirm")} /></div>}
         <Row label={t("hosts.startAtLogin")}><Switch checked onChange={() => {}} aria-label={t("hosts.startAtLogin")} /></Row>
@@ -435,7 +435,7 @@ function Providers() {
         <Row label={<span className="pt-provider-name"><span className="pt-provider-logo"><ProviderLogo provider="elevenlabs" /></span>ElevenLabs</span>} description="Voice" block>
           <div className="pt-key-form">
             <Field label={t("keys.label", { provider: "ElevenLabs" })} aside={<Badge>{t("keys.missing")}</Badge>}><Input type="password" placeholder={t("keys.placeholder.new")} /></Field>
-            <div className="pt-key-actions"><Button variant="ghost" tone="neutral" size="sm" disabled>{t("keys.remove")}</Button><Button size="sm">{t("keys.save")}</Button></div>
+            <div className="pt-key-actions"><Button variant="ghost" tone="neutral" size="sm" disabled>{t("keys.remove")}</Button><Button variant="secondary" size="sm">{t("keys.save")}</Button></div>
           </div>
         </Row>
       </Group>
@@ -473,7 +473,7 @@ function Banners() {
   return (
     <div className="pt-stack">
       <div className="pt-banner" data-tone="warning"><Alert tone="warning" title="Site data is blocked">{t("storage.blocked")}</Alert></div>
-      <div className="pt-banner" data-tone="danger"><Alert tone="danger" title={t("noMachine.retryBanner", { cause: "it stopped answering" })} action={<Button size="sm"><RefreshIcon />Retry</Button>} /></div>
+      <div className="pt-banner" data-tone="danger"><Alert tone="danger" title={t("noMachine.retryBanner", { cause: "it stopped answering" })} action={<Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>} /></div>
       <Alert tone="danger" live title="Couldn't join the call">The machine refused the connection. Try again in a moment.</Alert>
     </div>
   );
@@ -523,7 +523,7 @@ function EmptyStates() {
 function Stats() {
   return (
     <DialogSurface titleId="pt-stats-title" eyebrow="Call diagnostics" title="Connection and latency" onClose={() => {}}
-      footer={<><p className="ui-dialog-reason">Updated 11:04:12</p><Button><RefreshIcon />Refresh</Button></>}>
+      footer={<><p className="ui-dialog-reason">Updated 11:04:12</p><Button variant="secondary"><RefreshIcon />Refresh</Button></>}>
       <div className="pt-metrics">
         <div className="pt-metric"><span>End of turn → text</span><strong>412 ms</strong><small>Median · recognition on this device</small></div>
         <div className="pt-metric"><span>Text sent → reply</span><strong>2.8 s</strong><small>Median · first reply per turn</small></div>

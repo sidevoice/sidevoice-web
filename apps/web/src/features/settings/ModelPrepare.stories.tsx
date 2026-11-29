@@ -36,7 +36,7 @@ function stateProps(status: PrepareStatus) {
   return {
     status, fraction: status === "downloading" ? 0.42 : null,
     error: status === "failed" ? failure.text : undefined, errorDetails: status === "failed" ? failure.details : undefined,
-    readyAction: <Button size="sm">{t("try.tryIt")}</Button>,
+    readyAction: <Button variant="secondary" size="sm">{t("try.tryIt")}</Button>,
   };
 }
 
@@ -61,7 +61,7 @@ type Story = StoryObj<typeof meta>;
 
 /** With the pickers (they lock while it downloads) and the try once ready. */
 export const Playground: Story = {
-  render: (args) => <ModelPrepare {...args} pickers={(locked) => <Pickers locked={locked} />} readyAction={<Button size="sm">{translator()("try.tryIt")}</Button>} />,
+  render: (args) => <ModelPrepare {...args} pickers={(locked) => <Pickers locked={locked} />} readyAction={<Button variant="secondary" size="sm">{translator()("try.tryIt")}</Button>} />,
 };
 
 /** The status row (no build that runs here), in every status. */

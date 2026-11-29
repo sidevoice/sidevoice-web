@@ -194,8 +194,8 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
   // While it runs, the label it was pressed with (a first try is still one).
   const label = t(trial.attempt > (running ? 1 : 0) ? "turnTry.again" : "turnTry.try");
   // In the setup its footer is the one Stop: here a try running is only said (busy).
-  const button = running && handle ? <Button size="sm" id="turn-try" className="turn-try-button" loading>{label}</Button>
-    : <Button size="sm" id="turn-try" className="turn-try-button" disabled={!!reason} blockedBy={reason ? reasonId : undefined} onClick={running ? stop : start}>
+  const button = running && handle ? <Button variant="tonal" size="sm" id="turn-try" className="turn-try-button" loading>{label}</Button>
+    : <Button variant="tonal" size="sm" id="turn-try" className="turn-try-button" disabled={!!reason} blockedBy={reason ? reasonId : undefined} onClick={running ? stop : start}>
       {running ? t("try.stop") : label}
     </Button>;
   const said = trial.said ? t(trial.said.key, trial.said.ms != null ? { s: seconds(trial.said.ms) } : undefined) : "";

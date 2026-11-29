@@ -19,7 +19,7 @@ export function ConnectionStatsDialog() {
       <DialogSurface titleId="stats-title" eyebrow={t("stats.eyebrow")} title={t("stats.title")} closeId="stats-close" closeable closeLabel={t("stats.close")}
         footer={<>
           <p className="ui-dialog-reason stats-updated"><span>{t("stats.updated")}</span> <span id="stats-updated" /></p>
-          <Button id="stats-refresh"><RefreshIcon />{t("stats.refresh")}</Button>
+          <Button variant="secondary" id="stats-refresh"><RefreshIcon />{t("stats.refresh")}</Button>
         </>}>
         <p id="stats-status" className="stats-status" role="status">{t("stats.collecting")}</p>
         <div className="stats-metrics">
@@ -40,7 +40,7 @@ export function ConnectionStatsDialog() {
           <p className="stats-note" id="stats-aggregates-note">{t("stats.aggregatesNote")}</p>
           <div id="stats-aggregates" className="stats-aggregates" />
           <div className="stats-aggregates-actions">
-            <Button id="stats-aggregates-copy" size="sm"><CopyIcon />{t("stats.copyAggregates")}</Button>
+            <Button variant="secondary" id="stats-aggregates-copy" size="sm"><CopyIcon />{t("stats.copyAggregates")}</Button>
             <span id="stats-aggregates-copied" className="stats-note" role="status" />
           </div>
         </section>

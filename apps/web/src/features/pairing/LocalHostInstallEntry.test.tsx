@@ -191,7 +191,7 @@ test("connecting to another machine dismisses a settled failure without changing
   const controller = fakeController({ install: vi.fn(() => operation("failed-job", failed.promise)) });
   const openPairing = vi.fn();
   window.sidevoiceActions = { openPairing } as unknown as typeof window.sidevoiceActions;
-  render(<><Button onClick={() => window.sidevoiceActions?.openPairing()}>Remote pairing</Button>
+  render(<><Button variant="secondary" onClick={() => window.sidevoiceActions?.openPairing()}>Remote pairing</Button>
     <LocalHostInstallEntry showCta controller={controller} /></>);
 
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Use agents on this computer" })); });

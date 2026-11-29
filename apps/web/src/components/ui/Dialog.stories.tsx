@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>;
 export const Surface: Story = {
   render: (args) => (
     <div className="catalogue-dialog-preview">
-      <DialogSurface {...args} onClose={() => {}} footer={<><Button>Cancel</Button><Button variant="danger">Remove</Button></>} />
+      <DialogSurface {...args} onClose={() => {}} footer={<><Button variant="secondary">Cancel</Button><Button variant="danger">Remove</Button></>} />
     </div>
   ),
 };

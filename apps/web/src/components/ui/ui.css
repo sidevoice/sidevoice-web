@@ -1,41 +1,84 @@
 /* The shared components (components/ui), on the design tokens (styles/theme.css) alone. */
 
-/* ----- Button: soft solid. 10px corners like the fields beside it, medium weight, an inner highlight and a hairline
- * raise on fills, a neutral secondary, a 2% shrink on press. Content always centred. Hover only where there is a
- * pointer, so it never sticks on touch. */
+/* ----- Button: a hierarchy, not a default (ds-polish/button.md). Every call site names its role:
+ *   primary      the region's most likely next step, one per region: solid accent, a top-lit gloss, an inner highlight,
+ *                an edge a step darker than the fill and a hue-tinted shadow;
+ *   tonal        an affirmative action repeated per row or inside a dense card: the accent's soft fill, no depth;
+ *   secondary    a supporting action beside a primary, and an Alert's action: neutral surface, hue ring, control shadow;
+ *   ghost        tertiary: text only, a wash on hover (tone neutral for Cancel/Close/Back, accent for inline actions);
+ *   danger       only the confirming step of a destructive action. The entry that opens that step is ghost or
+ *                secondary with tone="danger": danger text, no fill;
+ *   link         inline text in a sentence.
+ * The look is a handful of custom properties each variant sets (--b-*), so states only swap values. Hover only where
+ * there is a pointer; the press scales .97 in 60ms and releases in 120ms on an ease-out (an asymmetric press reads as
+ * physical), gated on :hover:active so it never sticks while a finger scrolls. Radius is a quarter of the height. */
 .ui-button {
+  --b-bg: transparent; --b-fg: var(--sv-text); --b-ring: transparent; --b-shadow: 0 0 0 0 transparent; --b-gloss: linear-gradient(transparent, transparent);
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2);
   min-width: 0; min-height: var(--sv-control-md); padding: 0 var(--sv-space-4); margin: 0;
-  border: 1px solid transparent; border-radius: var(--sv-radius-md); background: transparent; box-shadow: none;
+  border: 0; border-radius: var(--sv-radius-md);
+  background: var(--b-gloss), var(--b-bg); color: var(--b-fg); box-shadow: var(--b-shadow), 0 0 0 1px var(--b-ring);
   font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); letter-spacing: -.005em; white-space: nowrap; text-align: center; text-decoration: none;
-  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--sv-dur-fast) var(--sv-ease), border-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
-    box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease);
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
+    box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out);
 }
 .ui-button-content { display: inline-flex; align-items: center; justify-content: center; gap: inherit; min-width: 0; }
 .ui-button svg { flex: none; width: 18px; height: 18px; }
-.ui-button:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.ui-button--primary { background: var(--sv-accent); color: var(--sv-on-accent); box-shadow: inset 0 1px 0 var(--sv-button-highlight), var(--sv-button-raise); }
-.ui-button--secondary { background: var(--sv-button-secondary-bg); border-color: var(--sv-button-border); color: var(--sv-text); box-shadow: inset 0 1px 0 var(--sv-button-highlight), var(--sv-button-raise); }
-.ui-button--ghost { color: var(--sv-accent-text); }
-.ui-button--ghost.ui-button--neutral { color: var(--sv-text-muted); }
-.ui-button--ghost.ui-button--danger-text { color: var(--sv-danger); }
-.ui-button--danger { background: var(--sv-danger-fill); color: var(--sv-on-danger-fill); box-shadow: inset 0 1px 0 var(--sv-button-highlight), var(--sv-button-raise); }
-@media (hover: hover) {
-  .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { background: var(--sv-accent-hover); }
-  .ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { background: var(--sv-button-secondary-hover); }
-  .ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { background: var(--sv-accent-soft); }
-  .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):hover { background: var(--sv-hover); color: var(--sv-text); }
-  .ui-button--ghost.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { background: var(--sv-danger-soft); }
-  .ui-button--danger:not(:disabled, [aria-disabled="true"]):hover { background: var(--sv-danger-fill-hover); }
+.ui-button:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
+/* An icon adds visual weight: the side that carries one gets 2px less padding. */
+.ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:first-child) { padding-inline-start: calc(var(--sv-space-4) - 2px); }
+.ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-4) - 2px); }
+
+/* Primary. Its fill and ink are tokens of their own (theme.css), so the A/B decision (berenjena everywhere, or ink in the
+ * product) is a scope that swaps them, not a second variant. */
+.ui-button--primary {
+  --b-bg: var(--sv-button-primary-bg); --b-fg: var(--sv-button-primary-fg);
+  --b-gloss: linear-gradient(180deg, var(--sv-button-gloss) 0%, transparent 55%);
+  --b-ring: var(--sv-button-primary-edge);
+  --b-shadow: inset 0 1px 0 var(--sv-button-highlight), inset 0 -1px 0 var(--sv-button-shade), var(--sv-button-primary-raise);
 }
-.ui-button:not(:disabled, [aria-disabled="true"]):active { transform: scale(.98); }
-.ui-button--primary:not(:disabled, [aria-disabled="true"]):active { background: var(--sv-accent-active); }
-.ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { background: var(--sv-button-secondary-active); }
-.ui-button--ghost:not(:disabled, [aria-disabled="true"]):active { background: var(--sv-accent-soft-hover); }
-.ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):active { background: var(--sv-pressed); color: var(--sv-text); }
-.ui-button--ghost.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { background: var(--sv-danger-soft); }
-.ui-button--danger:not(:disabled, [aria-disabled="true"]):active { background: var(--sv-danger-fill-hover); }
+/* Tonal: the accent's soft fill and its text (8.9:1 light, 8.0:1 dark). */
+.ui-button--tonal { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); }
+/* Secondary: neutral surface, a hue ring, the control shadow and a whisper of bottom shade (Grafito: a top highlight). */
+.ui-button--secondary {
+  --b-bg: var(--sv-button-secondary-bg); --b-fg: var(--sv-text); --b-ring: var(--sv-button-border);
+  --b-shadow: var(--sv-button-secondary-depth), var(--sv-shadow-control);
+}
+.ui-button--ghost { --b-fg: var(--sv-accent-text); }
+.ui-button--ghost.ui-button--neutral { --b-fg: var(--sv-text-muted); }
+.ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text { --b-fg: var(--sv-danger); }
+.ui-button--danger {
+  --b-bg: var(--sv-danger-fill); --b-fg: var(--sv-on-danger-fill);
+  --b-gloss: linear-gradient(180deg, rgb(255 255 255 / 10%) 0%, transparent 55%);
+  --b-ring: color-mix(in srgb, var(--sv-danger-fill) 80%, black);
+  --b-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 1px 2px rgb(100 20 15 / 22%);
+}
+/* Link: inline accent text; underlined on hover alone, and always inside a sentence. */
+.ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; }
+:is(p, li, span) > .ui-button--link { text-decoration-line: underline; }
+
+@media (hover: hover) {
+  .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-primary-hover); }
+  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); }
+  .ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-secondary-hover); --b-ring: var(--sv-button-border-hover); }
+  .ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft); }
+  .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); --b-fg: var(--sv-text); }
+  .ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-danger-soft); }
+  .ui-button--danger:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-danger-fill-hover); }
+  .ui-button--link:not(:disabled, [aria-disabled="true"]):hover { text-decoration-line: underline; }
+}
+/* Press: in 60ms, out in 120ms. Fills step to their active colour, the highlight goes and an inner shade comes. */
+.ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
+.ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.98); }
+@media (pointer: coarse) { .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
+.ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-primary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 22%); }
+.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); }
+.ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-shadow: var(--sv-shadow-sunken); }
+.ui-button--ghost:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-hover); }
+.ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); --b-fg: var(--sv-text); }
+.ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-soft) 80%, var(--sv-danger) 12%); }
+.ui-button--danger:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-danger-fill-hover); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 25%); }
 @media (prefers-reduced-motion: reduce) { .ui-button:active { transform: none !important; } }
 
 /* ----- States: one hover, one press, one focus for every control (operator, 2026-11-07: "every button changes colour a
@@ -47,26 +90,56 @@
 @media (hover: hover) { .ui-state:not(:disabled, [aria-disabled="true"]):hover { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); } }
 .ui-state:not(:disabled, [aria-disabled="true"]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-state:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { :is(.ui-button, .ui-state, .ui-switch, .ui-switch-thumb, .ui-nav-item) { transition-duration: 0s !important; } }
-/* On touch a small icon button reaches 44px, further than it shows (36px there, theme.css; the inset counts from inside
- * its 1px border). */
-@media (pointer: coarse) { .ui-button--icon.ui-button--sm::after { content: ""; position: absolute; inset: -5px; } }
+@media (prefers-reduced-motion: reduce) { :is(.ui-button, .ui-state, .ui-nav-item) { transition-duration: 0s !important; } }
+/* On touch a small icon button reaches 44px, further than it shows (36px there, theme.css). */
+@media (pointer: coarse) { .ui-button--icon.ui-button--sm::after { content: ""; position: absolute; inset: -4px; } }
+/* A small button reaches 44px on touch, further than it shows. */
+@media (pointer: coarse) { .ui-button--sm:not(.ui-button--icon)::after { content: ""; position: absolute; inset: -4px 0; } }
 /* Disabled says so in its colours, never by fading: no hover, no press, no raise. */
-.ui-button:is(:disabled, [aria-disabled="true"]):not([data-loading]) { background: var(--sv-disabled-bg); border-color: var(--sv-disabled-bg); color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
-.ui-button--ghost:is(:disabled, [aria-disabled="true"]):not([data-loading]) { background: transparent; border-color: transparent; }
+.ui-button:is(:disabled, [aria-disabled="true"]):not([data-loading]) { --b-bg: var(--sv-disabled-bg); --b-fg: var(--sv-disabled-text); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: 0 0 0 0 transparent; --b-ring: transparent; cursor: not-allowed; }
+.ui-button:is(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]):not([data-loading]) { --b-bg: transparent; }
 .ui-button[data-loading] { cursor: progress; }
 .ui-button[data-loading] .ui-button-content { visibility: hidden; }
-.ui-button--sm { min-height: var(--sv-control-sm); padding: 0 var(--sv-space-3); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); }
+/* Sizes: 32/40/48 high, 12/16/20 padding, radius 8/10/12, and a minimum width so "OK" never reads as an icon button. */
+.ui-button--md:not(.ui-button--icon) { min-width: 80px; }
+.ui-button--sm { min-height: var(--sv-control-sm); padding: 0 var(--sv-space-3); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
+.ui-button--sm:not(.ui-button--icon) { min-width: 64px; }
+.ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > svg:first-child) { padding-inline-start: calc(var(--sv-space-3) - 2px); }
+.ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-3) - 2px); }
 .ui-button--sm svg { width: 16px; height: 16px; }
-.ui-button--lg { min-height: var(--sv-control-lg); padding: 0 var(--sv-space-5); border-radius: var(--sv-radius-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); }
+.ui-button--lg { min-height: var(--sv-control-lg); min-width: 96px; padding: 0 var(--sv-space-5); border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); font-weight: 600; }
+.ui-button--lg:not(.ui-button--icon):has(> .ui-button-content > svg:first-child) { padding-inline-start: calc(var(--sv-space-5) - 2px); }
+.ui-button--lg:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-5) - 2px); }
 .ui-button--lg svg { width: 20px; height: 20px; }
-.ui-button--icon { width: var(--sv-control-md); padding: 0; }
+.ui-button--icon { width: var(--sv-control-md); min-width: 0; padding: 0; }
 .ui-button--icon.ui-button--sm { width: var(--sv-control-sm); }
+/* ----- IconButton: the Button's recipes on a square box (radius a quarter of it) or a circle. Small things need a larger
+ * relative press to be seen: .92 at xs/sm, .95 at md/lg. */
+.ui-button.ui-icon-button { flex: none; min-width: 0; padding: 0; }
+.ui-button.ui-icon-button--xs { width: 24px; min-height: 24px; height: 24px; border-radius: var(--sv-radius-xs); }
+.ui-button.ui-icon-button--xs svg { width: 14px; height: 14px; }
+.ui-button.ui-icon-button--sm { width: var(--sv-control-sm); min-height: var(--sv-control-sm); border-radius: var(--sv-radius-sm); }
+.ui-button.ui-icon-button--sm svg { width: 16px; height: 16px; }
+.ui-button.ui-icon-button--md { width: var(--sv-control-md); min-height: var(--sv-control-md); border-radius: var(--sv-radius-md); }
+.ui-button.ui-icon-button--lg { width: var(--sv-control-lg); min-height: var(--sv-control-lg); border-radius: var(--sv-radius-control-lg); }
+.ui-button.ui-icon-button--lg svg { width: 20px; height: 20px; }
+.ui-button.ui-icon-button--circle { border-radius: var(--sv-radius-pill); }
+.ui-button.ui-icon-button--elevated { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-md); --b-ring: var(--sv-hairline); }
+.ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
+.ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }
+@media (pointer: coarse) {
+  .ui-button.ui-icon-button--xs::after { content: ""; position: absolute; inset: -10px; }
+  .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):active { transform: scale(.92); }
+}
 /* A disclosure (DisclosureButton): its chevron points up while what it opens shows. */
 .ui-disclosure-chevron--open { transform: rotate(180deg); }
 .ui-button--block { display: flex; width: 100%; }
 .ui-spinner { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ui-spin .7s linear infinite; }
 .ui-spinner--inline { position: static; flex: none; margin: 0; }
+/* In a button the spinner shows only after 150ms, so a quick action never flashes one; 18px in a large button. */
+.ui-button > .ui-spinner { animation: ui-spin .7s linear infinite, ui-appear 0s 150ms both; }
+.ui-button--lg > .ui-spinner { width: 18px; height: 18px; }
+@keyframes ui-appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ui-spin { to { transform: rotate(360deg); } }
 
 /* ----- Field: label, control, error, hint. */
@@ -229,23 +302,78 @@
 .ui-badge[data-tone="warning"] { background: var(--sv-warning-soft); color: var(--sv-warning); }
 .ui-badge[data-tone="danger"] { background: var(--sv-danger-soft); color: var(--sv-danger); }
 
-/* ----- Switch. */
+/* ----- Switch (ds-polish/switch.md). A white thumb with its own depth on a sunken track that turns accent; the state is
+ * position and fill, never colour alone (the off track's edge keeps 3:1). The default (A, "spring + stretch") moves the
+ * thumb on a spring (260ms, 2.8% overshoot), stretches it toward its destination while pressed, squashes it in flight,
+ * and crossfades the track 160ms on / 120ms off. Same feel both ways; a transition, so a click mid-flight retargets.
+ * Reduced motion: the thumb jumps, the colours still fade. Two alternatives for the comparison, scoped by an ancestor's
+ * data-sv-switch: "grow" (B, Material 3's growing handle with a check) and "classic" (C, Radix Themes: a plain curve, no
+ * stretch). The scopes go with whichever options lose. */
 .ui-switch {
-  position: relative; flex: none; width: 40px; height: 24px; padding: 0; margin: 0; border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-pill);
-  background: var(--sv-bg-sunken); cursor: pointer; transition: background-color var(--sv-dur-base) var(--sv-ease), border-color var(--sv-dur-base) var(--sv-ease);
+  --sw-w: 40px; --sw-h: 24px; --sw-pad: 2px; --sw-thumb: 20px; --sw-stretch: 4px;
+  --sw-travel: calc(var(--sw-w) - var(--sw-thumb) - 2 * var(--sw-pad));
+  position: relative; flex: none; width: var(--sw-w); height: var(--sw-h); padding: 0; margin: 0; border: 0; border-radius: var(--sv-radius-pill);
+  background: var(--sv-switch-track-off); box-shadow: inset 0 0 0 1px var(--sv-border-strong), var(--sv-switch-track-off-depth);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color 120ms linear, box-shadow 120ms linear;
 }
-.ui-switch-thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--sv-text-subtle); transition: transform var(--sv-dur-base) var(--sv-ease), background-color var(--sv-dur-base) var(--sv-ease); }
-.ui-switch[aria-checked="true"] { background: var(--sv-accent); border-color: var(--sv-accent); }
-.ui-switch[aria-checked="true"] .ui-switch-thumb { transform: translateX(16px); background: var(--sv-on-accent); }
-.ui-switch:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+.ui-switch--sm { --sw-w: 32px; --sw-h: 20px; --sw-thumb: 16px; --sw-stretch: 3px; }
+.ui-switch[aria-checked="true"] {
+  background: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth);
+  transition-duration: 160ms;
+}
+.ui-switch-thumb {
+  position: absolute; top: var(--sw-pad); left: var(--sw-pad); display: grid; place-items: center;
+  width: var(--sw-thumb); height: var(--sw-thumb); border-radius: var(--sv-radius-pill);
+  background: var(--sv-switch-thumb-off); box-shadow: var(--sv-switch-thumb-shadow); color: var(--sv-accent);
+  translate: 0 0;
+  transition: translate var(--sv-spring-snappy-dur) var(--sv-ease-out), width 140ms var(--sv-ease-out), left 140ms var(--sv-ease-out),
+    scale 140ms var(--sv-ease-out), background-color 160ms linear;
+  transition-timing-function: var(--sv-spring-snappy), var(--sv-ease-out), var(--sv-ease-out), var(--sv-ease-out), linear;
+}
+.ui-switch-check { display: none; width: 12px; height: 12px; }
+.ui-switch[aria-checked="true"] .ui-switch-thumb { translate: var(--sw-travel) 0; background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-on-shadow); }
+/* Press and hold: the thumb widens toward where it will go (off: to the right; on: to the left, its left edge moving back). */
+.ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: calc(var(--sw-thumb) + var(--sw-stretch)); }
+.ui-switch[aria-checked="true"]:not(:disabled):hover:active .ui-switch-thumb { left: calc(var(--sw-pad) - var(--sw-stretch)); }
+@media (pointer: coarse) {
+  .ui-switch:not(:disabled):active .ui-switch-thumb { width: calc(var(--sw-thumb) + var(--sw-stretch)); }
+  .ui-switch[aria-checked="true"]:not(:disabled):active .ui-switch-thumb { left: calc(var(--sw-pad) - var(--sw-stretch)); }
+  /* 44px to touch: the row's label is clickable too. */
+  .ui-switch::after { content: ""; position: absolute; inset: -10px -2px; }
+}
+/* In flight: 18% wider and 8% shorter at 40% of the travel. One keyframe under two names, so each change restarts it;
+ * data-touched (Switch.tsx, on the first change) keeps it from playing on mount. */
+.ui-switch[data-touched][aria-checked="true"] .ui-switch-thumb { animation: ui-switch-squash-on var(--sv-spring-snappy-dur) var(--sv-ease-out); }
+.ui-switch[data-touched][aria-checked="false"] .ui-switch-thumb { animation: ui-switch-squash-off var(--sv-spring-snappy-dur) var(--sv-ease-out); }
+@keyframes ui-switch-squash-on { 0% { scale: 1 1; } 40% { scale: 1.18 .92; } 100% { scale: 1 1; } }
+@keyframes ui-switch-squash-off { 0% { scale: 1 1; } 40% { scale: 1.18 .92; } 100% { scale: 1 1; } }
+.ui-switch:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 @media (hover: hover) {
-  .ui-switch:not(:disabled):hover { border-color: var(--sv-text-subtle); background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); }
-  .ui-switch[aria-checked="true"]:not(:disabled):hover { border-color: var(--sv-accent-hover); background: var(--sv-accent-hover); }
+  .ui-switch:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--sv-text-muted), var(--sv-switch-track-off-depth); }
+  .ui-switch[aria-checked="true"]:not(:disabled):hover { background: var(--sv-accent-hover); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
 }
-.ui-switch:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-.ui-switch[aria-checked="true"]:not(:disabled):active { background: var(--sv-accent-active); }
-.ui-switch:disabled { background: var(--sv-disabled-bg); border-color: var(--sv-border); cursor: not-allowed; }
-.ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); }
+.ui-switch:disabled { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1px var(--sv-border); cursor: not-allowed; }
+.ui-switch[aria-checked="true"]:disabled { background: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); box-shadow: none; }
+.ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); box-shadow: none; }
+.ui-switch[aria-checked="true"]:disabled .ui-switch-thumb { background: var(--sv-disabled-bg); }
+
+/* B, "grow" (Material 3): a small outlined-looking handle off that grows on, with a check; 22px while pressed. Size is
+ * scale on the 20px thumb, so it stays on the compositor. */
+[data-sv-switch="grow"] .ui-switch .ui-switch-thumb { scale: .7; background: var(--sv-border-strong); box-shadow: none; animation: none; }
+[data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-thumb { scale: 1; background: var(--sv-on-accent); }
+[data-sv-switch="grow"] .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); scale: 1.1; }
+[data-sv-switch="grow"] .ui-switch-check { display: block; opacity: 0; scale: .6; transition: opacity 120ms linear, scale 120ms var(--sv-ease-out); }
+[data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-check { opacity: 1; scale: 1; }
+[data-sv-switch="grow"] .ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); }
+
+/* C, "classic" (Radix Themes): the same depth, a 140ms ease-in-out for the thumb, no spring, no stretch, no squash. */
+[data-sv-switch="classic"] .ui-switch .ui-switch-thumb { animation: none; transition: translate 140ms cubic-bezier(.45, .05, .55, .95), background-color 160ms linear; }
+[data-sv-switch="classic"] .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-switch .ui-switch-thumb, [data-sv-switch] .ui-switch .ui-switch-thumb { animation: none !important; transition: background-color 120ms linear !important; }
+}
 
 /* ----- Progress. */
 .ui-progress { position: relative; height: 6px; overflow: hidden; isolation: isolate; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); }
@@ -256,7 +384,7 @@
    edge, 100% / 35% = 285.7143%; the same path as its left, -35% to 100%, was). */
 .ui-progress[data-indeterminate] .ui-progress-fill { width: 35%; animation: ui-indeterminate 1.2s var(--sv-ease) infinite; }
 @keyframes ui-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(285.7143%); } }
-@media (prefers-reduced-motion: reduce) { .ui-progress[data-indeterminate] .ui-progress-fill { animation: none; left: 0; width: 100%; opacity: .35; } .ui-spinner { animation-duration: 2s; } }
+@media (prefers-reduced-motion: reduce) { .ui-progress[data-indeterminate] .ui-progress-fill { animation: none; left: 0; width: 100%; opacity: .35; } .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, 0s; } }
 
 /* ----- Dialog and the full-screen page: a head, a body that alone scrolls, a footer in sight. */
 .ui-dialog { padding: 0; border: 0; background: transparent; color: var(--sv-text); max-width: none; max-height: none; overflow: visible; }

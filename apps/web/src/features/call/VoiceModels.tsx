@@ -65,8 +65,8 @@ function SlotAction({ slot, t }: { slot: Slot; t: Translate }) {
   const store = useContext(RoomStoreContext);
   const settings = (where: string) => openSettings({ section: where }, store);
   if (slot.status === "downloading" || slot.status === "verifying" || slot.status === "loading") return null;
-  if (slot.status === "needsKey") return <Button size="sm" onClick={() => settings("providers")}>{t("voiceModels.addKey")}</Button>;
-  if (slot.status === "absent" || slot.status === "failed") return <Button size="sm" onClick={() => void window.sidevoiceActions?.installVoiceModel?.(slot.task as never)}>
+  if (slot.status === "needsKey") return <Button variant="tonal" size="sm" onClick={() => settings("providers")}>{t("voiceModels.addKey")}</Button>;
+  if (slot.status === "absent" || slot.status === "failed") return <Button variant="tonal" size="sm" onClick={() => void window.sidevoiceActions?.installVoiceModel?.(slot.task as never)}>
     {t(slot.status === "failed" ? "voiceModels.retry" : "voiceModels.download")}</Button>;
   return <Button size="sm" variant="secondary" onClick={() => settings(section)}>{t("voiceModels.openSettings")}</Button>;
 }

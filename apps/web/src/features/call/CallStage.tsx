@@ -208,7 +208,7 @@ export function CallStage() {
         <UpdateNotice />
         <div ref={emptyRef} className="stage-tile stage-empty">
           <p>{t("stage.empty")}</p>
-          <Button className="stage-choose" onClick={showConversations}>{t("stage.chooseConversation")}</Button>
+          <Button variant="primary" className="stage-choose" onClick={showConversations}>{t("stage.chooseConversation")}</Button>
           {narrow && <TranscriptEntry />}
         </div>
       </section>

@@ -16,8 +16,9 @@ import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translato
 
 type Theme = "light" | "dark" | "both";
 type Motion = "gpu" | "still";
+type Primary = "brand" | "ink";
 
-/* The toolbar's three switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
+/* The toolbar's switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
  * side by side. Language: the interface's (`setUiLanguage`), every catalogue the app ships. Motion: the page's own
  * decision (`data-motion`, lib/motion.ts) — "still" is what reduced motion and a machine without a GPU get. The media
  * query `prefers-reduced-motion` itself is the browser's: emulate it in the devtools (Rendering) to see those rules. */
@@ -25,13 +26,16 @@ const withRoom: Decorator = (Story, context) => {
   const theme = context.globals.theme as Theme;
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
+  const primary = context.globals.primary as Primary;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
     root.setAttribute("data-motion", motion);
-  }, [theme, motion]);
+    // The open primary decision (web#644): A berenjena everywhere (default), B ink in the product (theme.css scope).
+    if (primary === "ink") root.setAttribute("data-sv-primary", "ink"); else root.removeAttribute("data-sv-primary");
+  }, [theme, motion, primary]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -67,8 +71,15 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
+    primary: {
+      description: "Primary button colour (open decision, web#644)",
+      toolbar: { title: "Primary", icon: "paintbrush", dynamicTitle: true, items: [
+        { value: "brand", title: "A · berenjena (recommended)" },
+        { value: "ink", title: "B · ink in the product" },
+      ] },
+    },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

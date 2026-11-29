@@ -111,10 +111,10 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
           </div>
           {REPLACE_FOR.has(state)
             ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}>{t("keys.replace")}</Button>
-            : <Button variant="secondary" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}>{t("keys.testAgain")}</Button>}
+            : <Button variant="ghost" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}>{t("keys.testAgain")}</Button>}
         </div>}
       </div>
-      <Button className="provider-row-action" variant="secondary" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
+      <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
         onClick={(event) => show("disconnect", event.currentTarget)}><UnlinkIcon />{t("keys.disconnect")}</Button>
       {open === "replace" && <KeyDialog provider={provider} name={name} replacing={last4 ?? "····"}
         onDone={() => { setNote(t("keys.replaced", { provider: name })); setOpen(null); row.current?.focus(); }} onCancel={close} />}
@@ -137,7 +137,7 @@ function AvailableCard({ provider, name, catalog, onConnected }: ProviderProps &
         <strong>{name}</strong>
         <span className="provider-card-purpose">{usedFor(provider, catalog, t)}</span>
       </div>
-      <Button ref={connect} id={`provider-connect-${provider}`} className="provider-card-action" variant="secondary" size="sm"
+      <Button ref={connect} id={`provider-connect-${provider}`} className="provider-card-action" variant="tonal" size="sm"
         aria-label={t("keys.connectNamed", { provider: name })} aria-haspopup="dialog" onClick={() => setOpen(true)}><LinkIcon />{t("keys.connect")}</Button>
       {open && <KeyDialog provider={provider} name={name} replacing={null} onDone={() => { setOpen(false); onConnected(); }} onCancel={() => { setOpen(false); focusBack(); }} />}
     </div>
@@ -214,7 +214,7 @@ export function ProviderKeys() {
         {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <p className="muted" role="status" id="provider-keys-loading">{t("keys.loading")}</p> : null}
         {catalogue.state === "failed" ? (
           <div id="provider-keys-failed" role="alert"><Alert tone="danger" title={catalogue.error} details={catalogue.details}
-            action={<Button id="provider-keys-retry" size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}>{t("voice.retry")}</Button>} /></div>
+            action={<Button variant="secondary" id="provider-keys-retry" size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}>{t("voice.retry")}</Button>} /></div>
         ) : null}
         {catalogueShown(catalogue) && !providers.length ? <p className="muted" id="provider-keys-none">{t("keys.none")}</p> : null}
         {catalogueShown(catalogue) && providers.length > 0 && <section className="ui-card providers-card" aria-labelledby="providers-yours">

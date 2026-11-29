@@ -2,18 +2,26 @@ import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
-/* The one button (soft solid, ui.css), its content — a label, an icon, both — always centred. One primary per region (a dialog's
- * footer, a page's, a step); the rest secondary or ghost. A loading button keeps its width and shows a spinner over
- * its hidden label, so nothing around it moves. */
+/* The one button (ui.css), its content — a label, an icon, both — always centred. There is no default look: every call
+ * site names its role, so a main action can't end up white by omission.
+ *   primary    the region's most likely next step; one per region (a dialog's footer, a page's, a step, an empty state).
+ *   tonal      an affirmative action repeated per row or inside a dense card (Connect on each provider, Install, Try it).
+ *   secondary  a supporting action beside a primary, and an Alert's action (Retry, Copy details, Replace).
+ *   ghost      tertiary: Cancel, Close, Back (tone neutral), inline actions (accent).
+ *   danger     only the confirming step of a destructive action; the entry that opens it is ghost or secondary + tone danger.
+ *   link       inline text inside a sentence.
+ * A loading button keeps its width and shows a spinner over its hidden label, so nothing around it moves. */
 const buttonVariants = cva("ui-button", {
   variants: {
     variant: {
       primary: "ui-button--primary",
+      tonal: "ui-button--tonal",
       secondary: "ui-button--secondary",
       ghost: "ui-button--ghost",
       danger: "ui-button--danger",
+      link: "ui-button--link",
     },
-    /** A ghost's colour: the accent's (default), plain (close, back, cancel), or a destructive entry point's. */
+    /** A ghost's colour: the accent's (default), plain (close, back, cancel), or a destructive entry point's (ghost or secondary). */
     tone: { accent: "", neutral: "ui-button--neutral", danger: "ui-button--danger-text" },
     size: {
       sm: "ui-button--sm",
@@ -24,10 +32,15 @@ const buttonVariants = cva("ui-button", {
     },
     block: { true: "ui-button--block" },
   },
-  defaultVariants: { variant: "secondary", size: "md" },
+  defaultVariants: { size: "md" },
 });
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonVariants> & {
+type Variants = VariantProps<typeof buttonVariants>;
+export type ButtonVariant = NonNullable<Variants["variant"]>;
+
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & Omit<Variants, "variant"> & {
+  /** The button's role in its region: required, see above. */
+  variant: ButtonVariant;
   /** Busy: the button keeps its size, says so to assistive tech and cannot be pressed again. */
   loading?: boolean;
   /** Disabled for a reason shown on the page: the id of the text that says why. The button stays reachable, reads

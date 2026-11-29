@@ -62,7 +62,7 @@ function Buttons() {
   return <>
     <div className="ds-row">
       <Button variant="primary">Primary</Button>
-      <Button>Secondary</Button>
+      <Button variant="secondary">Secondary</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="ghost" tone="neutral">Ghost neutral</Button>
       <Button variant="ghost" tone="danger">Remove</Button>
@@ -74,13 +74,13 @@ function Buttons() {
       <Button variant="primary" size="sm">Small</Button>
       <Button size="icon" variant="ghost" tone="neutral" aria-label="Settings" title="Settings"><SettingsIcon /></Button>
       <Button size="icon-sm" variant="ghost" tone="neutral" aria-label="Close" title="Close"><CloseIcon /></Button>
-      <Button size="icon" aria-label="Copy" title="Copy"><CopyIcon /></Button>
+      <Button variant="secondary" size="icon" aria-label="Copy" title="Copy"><CopyIcon /></Button>
     </div>
     <div className="ds-row">
       <Button variant="primary"><AddIcon />Add machine</Button>
       <Button loading variant="primary">Saving</Button>
       <Button disabled variant="primary">Disabled</Button>
-      <Button disabled>Disabled</Button>
+      <Button variant="secondary" disabled>Disabled</Button>
     </div>
     <Button variant="primary" block>Block — fills its column (phone footers)</Button>
   </>;
@@ -192,7 +192,7 @@ function NewHighlights() {
 function Alerts() {
   return <div className="ds-stack">
     <Alert title="Storage is blocked" tone="warning">This browser won't keep settings. Allow site data to keep them.</Alert>
-    <Alert title="Couldn't reach the machine" tone="danger" action={<Button size="sm">Retry</Button>}>It stopped answering 2 minutes ago.</Alert>
+    <Alert title="Couldn't reach the machine" tone="danger" action={<Button variant="secondary" size="sm">Retry</Button>}>It stopped answering 2 minutes ago.</Alert>
     <Alert title="Paired" tone="positive">Office iMac is in the room.</Alert>
     <Alert title="One more step">Install the connector on the machine you want to add.</Alert>
   </div>;
@@ -257,7 +257,7 @@ function Prepare() {
   return <div className="ds-stack">
     <ModelPrepare status="absent" model="whisper-small" size={466e6} meta="English, Spanish and 4 more · good accuracy, fast" pickers={(locked) => <Pickers locked={locked} />} />
     {STATES.map((state) => <div className="ds-state" key={state.status}><code>{state.status}</code>
-      <ModelPrepare model="whisper-small" size={466e6} {...state} readyAction={<Button size="sm">Try it</Button>} />
+      <ModelPrepare model="whisper-small" size={466e6} {...state} readyAction={<Button variant="secondary" size="sm">Try it</Button>} />
     </div>)}
   </div>;
 }
@@ -273,8 +273,8 @@ function Dialogs({ onOpen }: { onOpen: (layout: "dialog" | "page") => void }) {
       </DialogSurface>
     </div>
     <div className="ds-row">
-      <Button onClick={() => onOpen("dialog")}>Open dialog</Button>
-      <Button onClick={() => onOpen("page")}>Open full-screen page</Button>
+      <Button variant="secondary" onClick={() => onOpen("dialog")}>Open dialog</Button>
+      <Button variant="secondary" onClick={() => onOpen("page")}>Open full-screen page</Button>
     </div>
   </div>;
 }
@@ -333,7 +333,7 @@ function SettingsExample({ open, onClose }: { open: boolean; onClose: () => void
               <Row label="Model" description="Pick a family, then one of its models." block>
                 <ModelPrepare id="ds-prepare" pending="Will switch when ready: whisper-base stays in use until then." status={status} model="whisper-small" size={466e6} fraction={fraction} meta="English, Spanish and 4 more · good accuracy, fast"
                   pickers={(locked) => <Pickers locked={locked} />} onDownload={() => { setFraction(0); setStatus("downloading"); }} onCancel={() => setStatus("absent")}
-                  readyAction={<Button size="sm">Try it</Button>} />
+                  readyAction={<Button variant="secondary" size="sm">Try it</Button>} />
               </Row>
               <Row label="Language" htmlFor="ds-lang" description="What you speak; auto-detect when unsure.">
                 <Select id="ds-lang" defaultValue="" options={LANGUAGES} />

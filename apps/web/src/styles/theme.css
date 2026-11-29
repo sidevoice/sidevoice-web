@@ -61,11 +61,13 @@
   --sv-space-12: 48px;
   --sv-space-16: 64px;
 
-  /* Shape: an inner radius is the outer one less its inset. */
+  /* Shape: an inner radius is the outer one less its inset, and a control's is a quarter of its height (32 → 8, 40 → 10,
+   * 48 → 12: the proportion Radix Themes steps its buttons by). 14 stays for menus, popovers and alerts. */
   --sv-radius-xs: 6px;
   --sv-radius-sm: 8px;
   --sv-radius-md: 10px;
   --sv-radius-lg: 14px;
+  --sv-radius-control-lg: 12px;
   --sv-radius-xl: 18px;
   --sv-radius-2xl: 24px;
   --sv-radius-pill: 999px;
@@ -77,11 +79,31 @@
   --sv-call-button: 48px;
   --sv-header-height: 64px;
 
-  /* Motion. Closing takes 70% of opening. */
+  /* Motion. Closing takes 70% of opening; UI motion stays under 300ms. Transitions, not keyframes, wherever a state can flip
+   * mid-flight (a transition retargets, a keyframe restarts). transform and opacity only. */
+  --sv-dur-press: 60ms;                                 /* into :active; the release uses --sv-dur-fast */
   --sv-dur-fast: 120ms;
   --sv-dur-base: 180ms;
   --sv-dur-slow: 260ms;
-  --sv-ease: cubic-bezier(.2, 0, 0, 1);
+  --sv-ease: cubic-bezier(.2, 0, 0, 1);                 /* M3 standard */
+  --sv-ease-out: cubic-bezier(.22, 1, .36, 1);          /* easeOutQuint: what enters, hover-in, a press's release */
+  --sv-ease-in: cubic-bezier(.3, 0, .8, .15);           /* M3 emphasized-accelerate: what leaves */
+  --sv-ease-decelerate: cubic-bezier(.05, .7, .1, 1);   /* M3 emphasized-decelerate: dialogs, toasts in */
+  /* Springs as linear(), sampled from a damped spring (mass 1), for spatial movement only (position, size); colour and
+   * opacity take a plain curve. An engine without linear() drops the declaration: give the cubic fallback first. */
+  /* snappy: damping .75, stiffness 900 → 260ms, 2.8% overshoot (switch thumb, sliding indicators). */
+  --sv-spring-snappy: linear(0, 0.026, 0.093, 0.184, 0.287, 0.394, 0.499, 0.596, 0.683, 0.76, 0.825, 0.878, 0.922, 0.955, 0.981, 1, 1.013, 1.021, 1.026, 1.028, 1.028, 1.027, 1.024, 1.022, 1.019, 1.016, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+  --sv-spring-snappy-dur: 260ms;
+  /* bouncy: damping .6, stiffness 800 (M3 Expressive fast spatial) → 350ms, 9.4% overshoot. Playful variants only. */
+  --sv-spring-bouncy: linear(0, 0.042, 0.147, 0.287, 0.44, 0.59, 0.726, 0.842, 0.934, 1.003, 1.05, 1.079, 1.092, 1.094, 1.088, 1.077, 1.063, 1.049, 1.035, 1.022, 1.012, 1.004, 0.998, 0.994, 0.992, 0.991, 0.991, 0.992, 0.993, 0.994, 0.996, 0.997, 1);
+  --sv-spring-bouncy-dur: 350ms;
+  /* standard: damping .9, stiffness 1400 (M3 standard fast spatial) → 160ms, no overshoot. */
+  --sv-spring-standard: linear(0, 0.016, 0.056, 0.113, 0.18, 0.252, 0.325, 0.398, 0.467, 0.533, 0.594, 0.649, 0.699, 0.743, 0.783, 0.817, 0.848, 0.874, 0.896, 0.915, 0.931, 0.945, 0.956, 0.965, 0.973, 0.979, 0.984, 0.989, 0.992, 0.994, 0.996, 0.998, 1);
+  --sv-spring-standard-dur: 160ms;
+
+  /* Focus: one ring for every control, 2px at a 2px offset (inside a field, -1px: over its border). 6.5:1 on white, 9.6:1 on Grafito. */
+  --sv-focus-ring: 2px solid var(--sv-focus);
+  --sv-focus-offset: 2px;
 }
 :root:lang(ja) { --sv-font-cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei"; }
 :root:lang(zh) { --sv-font-cjk: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", "Meiryo"; }
@@ -94,7 +116,11 @@
 @media (pointer: coarse) and (max-width: 767px), (pointer: coarse) and (max-height: 500px) and (max-width: 950px) {
   :root { --sv-font-xs-base: 13px; --sv-font-sm-base: 15px; --sv-font-md-base: 17px; --sv-font-body-base: 17px; --sv-line-step: 1.12; }
 }
-@media (prefers-reduced-motion: reduce) { :root { --sv-dur-base: var(--sv-dur-fast); --sv-dur-slow: var(--sv-dur-fast); } }
+/* Reduced motion: positions jump (springs and presses at 0), colours and opacity still fade, at 120ms or less. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --sv-dur-base: var(--sv-dur-fast); --sv-dur-slow: var(--sv-dur-fast); --sv-dur-press: 0ms;
+    --sv-spring-snappy-dur: 0ms; --sv-spring-bouncy-dur: 0ms; --sv-spring-standard-dur: 0ms; }
+}
 
 :root, [data-theme="light"] {
   color-scheme: light;
@@ -159,14 +185,33 @@
   --sv-chat-person-bg: #4a2f6b; --sv-chat-person-fg: #ffffff; --sv-chat-person-subtle: #d9cfe8;
   --sv-chat-person-mark: #ffffff; --sv-chat-person-quiet: #ab9bc8; --sv-chat-person-danger: #ffb4ab; --sv-chat-person-wash: rgb(255 255 255 / 14%); --sv-chat-person-wash-hover: rgb(255 255 255 / 20%); --sv-chat-person-wash-pressed: rgb(255 255 255 / 30%);
   --sv-stage-bg: radial-gradient(ellipse at 12% 0%, #eee4fa 0, transparent 50%), linear-gradient(145deg, #faf8fd, #f7f2e9);
+  /* Hairlines: semi-transparent in the brand's hue, so they read on any ground; drawn as a ring (box-shadow 0 0 0 1px) where
+   * they stack with elevation. A boundary that identifies a control keeps 3:1 (--sv-border-strong) instead. */
+  --sv-hairline: rgb(74 47 107 / 14%); --sv-hairline-strong: rgb(74 47 107 / 24%);
+  /* Elevation: layered shadows whose offsets roughly double, one light from above, tinted in the berenjena hue, never black. */
+  --sv-shadow-sunken: inset 0 1px 2px rgb(42 26 64 / 6%);
+  --sv-shadow-control: 0 1px 1px rgb(42 26 64 / 6%), 0 2px 4px -1px rgb(42 26 64 / 10%);
+  --sv-highlight-top: inset 0 0 0 0 transparent;
   --sv-shadow-xs: 0 1px 2px rgb(42 26 64 / 8%);
   --sv-shadow-sm: 0 1px 2px rgb(42 26 64 / 5%), 0 8px 20px -14px rgb(42 26 64 / 22%);
   --sv-shadow-md: 0 2px 6px rgb(42 26 64 / 6%), 0 16px 34px rgb(42 26 64 / 14%);
   --sv-shadow-lg: 0 8px 24px rgb(42 26 64 / 10%), 0 30px 70px -30px rgb(42 26 64 / 50%);
-  /* Buttons: a 1px inner highlight on fills, a hairline raise, and the secondary's own fill. */
-  --sv-button-highlight: rgb(255 255 255 / 16%);
+  /* Buttons (ui.css): a fill's top-lit gloss (10% white over 55% of the height; more reads as 2012), its 1px inner highlight
+   * and bottom shade, an edge a step darker than the fill, a hue-tinted raise; the secondary's surface, ring and depth. */
+  --sv-button-highlight: rgb(255 255 255 / 18%); --sv-button-shade: rgb(0 0 0 / 12%); --sv-button-gloss: rgb(255 255 255 / 10%);
   --sv-button-raise: 0 1px 2px rgb(42 26 64 / 10%);
-  --sv-button-secondary-bg: #ffffff; --sv-button-secondary-hover: #f7f4fb; --sv-button-secondary-active: #efe9f6; --sv-button-border: #d6cce3;
+  --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
+  --sv-button-primary-active: var(--sv-accent-active); --sv-button-primary-edge: color-mix(in srgb, var(--sv-button-primary-bg) 80%, black);
+  --sv-button-primary-raise: 0 1px 2px rgb(42 26 64 / 20%), 0 2px 6px -2px rgb(42 26 64 / 28%);
+  --sv-button-secondary-bg: #ffffff; --sv-button-secondary-hover: #f7f4fb; --sv-button-secondary-active: #efe9f6;
+  --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: rgb(74 47 107 / 32%);
+  --sv-button-secondary-depth: inset 0 -1px 0 rgb(42 26 64 / 5%);
+  /* Switch (ui.css): a sunken track, a white thumb with a hairline and a layered shadow. */
+  --sv-switch-track-off: var(--sv-bg-sunken); --sv-switch-track-off-depth: inset 0 1px 2px rgb(42 26 64 / 10%);
+  --sv-switch-track-on-edge: color-mix(in srgb, var(--sv-accent) 80%, black); --sv-switch-track-on-depth: inset 0 1px 2px rgb(0 0 0 / 18%);
+  --sv-switch-thumb-off: #ffffff; --sv-switch-thumb-on: #ffffff;
+  --sv-switch-thumb-shadow: 0 0 0 .5px rgb(42 26 64 / 18%), 0 1px 2px rgb(42 26 64 / 22%), 0 2px 4px -1px rgb(42 26 64 / 14%);
+  --sv-switch-thumb-on-shadow: var(--sv-switch-thumb-shadow);
 }
 
 /* Dark (Grafito): untinted greys and near-white text, so the brand's lila and mostaza are the only colours on screen.
@@ -191,12 +236,25 @@
   --sv-chat-person-bg: #46366a; --sv-chat-person-fg: #ffffff; --sv-chat-person-subtle: #d9cfe8;
   --sv-chat-person-mark: #ffffff; --sv-chat-person-quiet: #b3a4ce; --sv-chat-person-danger: #ffb4ab; --sv-chat-person-wash: rgb(255 255 255 / 14%); --sv-chat-person-wash-hover: rgb(255 255 255 / 20%); --sv-chat-person-wash-pressed: rgb(255 255 255 / 30%);
   --sv-stage-bg: radial-gradient(ellipse at 12% 0%, rgb(201 182 236 / 14%) 0, transparent 50%), linear-gradient(145deg, #161518, #111113);
+  /* Grafito lifts with lighter surfaces, a white hairline and a 1px top highlight; shadows only for what floats. */
+  --sv-hairline: rgb(255 255 255 / 10%); --sv-hairline-strong: rgb(255 255 255 / 16%);
+  --sv-shadow-sunken: inset 0 1px 2px rgb(0 0 0 / 40%); --sv-shadow-control: 0 1px 2px rgb(0 0 0 / 50%);
+  --sv-highlight-top: inset 0 1px 0 rgb(255 255 255 / 6%);
   --sv-shadow-xs: 0 1px 2px rgb(0 0 0 / 60%); --sv-shadow-sm: none; --sv-shadow-md: 0 16px 34px rgb(0 0 0 / 55%); --sv-shadow-lg: 0 30px 80px rgb(0 0 0 / 70%);
-  /* Buttons: a 1px inner highlight on fills, a hairline raise, and the secondary's own fill. */
-  --sv-button-highlight: rgb(255 255 255 / 12%);
+  /* Buttons: the lila fill takes a stronger gloss and highlight (it is light), a dark edge and a black raise. */
+  --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%); --sv-button-gloss: rgb(255 255 255 / 22%);
   --sv-button-raise: 0 1px 2px rgb(0 0 0 / 45%);
+  /* Re-declared, not inherited: a var() resolves where it is declared, so the light block's alias would carry the light accent in. */
+  --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
+  --sv-button-primary-active: var(--sv-accent-active);
+  --sv-button-primary-edge: rgb(0 0 0 / 35%); --sv-button-primary-raise: 0 1px 2px rgb(0 0 0 / 50%);
   --sv-button-secondary-bg: rgb(255 255 255 / 6%); --sv-button-secondary-hover: rgb(255 255 255 / 10%);
-  --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: rgb(255 255 255 / 14%);
+  --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: rgb(255 255 255 / 12%); --sv-button-border-hover: rgb(255 255 255 / 18%);
+  --sv-button-secondary-depth: inset 0 1px 0 rgb(255 255 255 / 6%);
+  --sv-switch-track-off: rgb(255 255 255 / 8%); --sv-switch-track-off-depth: inset 0 1px 2px rgb(0 0 0 / 40%);
+  --sv-switch-track-on-edge: rgb(0 0 0 / 25%); --sv-switch-track-on-depth: inset 0 1px 2px rgb(0 0 0 / 18%);
+  --sv-switch-thumb-off: #b8b8c0; --sv-switch-thumb-on: #2a1a40;
+  --sv-switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 60%); --sv-switch-thumb-on-shadow: 0 1px 2px rgb(0 0 0 / 35%);
 }
 
 /* What every themed box inherits: the theme's text, in the brand's type. */
@@ -224,3 +282,22 @@ body { font-size: var(--sv-font-body); }
 .sv-text-md { margin: 0; font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
 .sv-text-sm { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .sv-text-xs { margin: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: 600; color: var(--sv-text-subtle); }
+
+/* Open decision (web#644, ds-polish/button.md): B, an ink primary in the product, berenjena kept for onboarding and hero
+ * calls to action. Option A (berenjena / lila everywhere) is the default above; this scope exists so the catalogue can show
+ * B (toolbar "Primary") and is deleted with whichever option loses. In dark, B's primary is near-white. */
+[data-sv-primary="ink"], [data-sv-primary="ink"] [data-theme="light"] {
+  --sv-button-primary-bg: #1b1d24; --sv-button-primary-fg: #ffffff; --sv-button-primary-hover: #2c2f39; --sv-button-primary-active: #000000;
+  --sv-button-primary-edge: #000000; --sv-button-primary-raise: 0 1px 2px rgb(0 0 0 / 22%), 0 2px 6px -2px rgb(0 0 0 / 28%);
+  --sv-button-gloss: rgb(255 255 255 / 10%); --sv-button-highlight: rgb(255 255 255 / 14%); --sv-button-shade: rgb(0 0 0 / 20%);
+}
+[data-theme="dark"][data-sv-primary="ink"], [data-sv-primary="ink"] [data-theme="dark"], [data-theme="dark"] [data-sv-primary="ink"] {
+  --sv-button-primary-bg: #fafafa; --sv-button-primary-fg: #18181b; --sv-button-primary-hover: #e4e4e7; --sv-button-primary-active: #d4d4d8;
+  --sv-button-primary-edge: rgb(0 0 0 / 35%); --sv-button-primary-raise: 0 1px 2px rgb(0 0 0 / 50%);
+  --sv-button-gloss: rgb(255 255 255 / 30%); --sv-button-highlight: rgb(255 255 255 / 60%); --sv-button-shade: rgb(0 0 0 / 10%);
+}
+/* Under B, onboarding and hero calls to action keep the brand: a scope that puts option A's primary back. */
+[data-sv-primary="brand"] {
+  --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
+  --sv-button-primary-active: var(--sv-accent-active); --sv-button-primary-edge: color-mix(in srgb, var(--sv-button-primary-bg) 80%, black);
+}

@@ -816,13 +816,14 @@ test("only a remote machine's page has Forget at its foot; this device's page ne
   expect(screen.getAllByRole("button", { name: /^Forget/ }).map((button) => button.textContent)).toEqual(["Forget NUC"]);
 });
 
-test("Forget at a machine's foot is a danger button that asks first: the hint, then the online line; Yes forgets it", () => {
+test("Forget at a machine's foot is a destructive entry (danger text, no fill) that asks first: the hint, then the online line; Yes forgets it", () => {
   const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), forgetMachine: vi.fn(), loadHostAgents: vi.fn() };
   window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
   room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } },
     remoteHostStatus: { "fp-nuc": { state: "connected", checkedAt: 1_700_000_000_000 } } });
   const open = within(forgetFoot()!).getByRole("button", { name: "Forget NUC" });
-  expect(open).toHaveClass("ui-button--danger");
+  expect(open).toHaveClass("ui-button--ghost", "ui-button--danger-text");
+  expect(open).not.toHaveClass("ui-button--danger");
   fireEvent.click(open);
   const confirm = within(forgetFoot()!).getByRole("group", { name: "Forget NUC" });
   expect([...confirm.querySelectorAll("p")].map((line) => line.textContent)).toEqual([

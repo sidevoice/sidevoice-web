@@ -27,7 +27,7 @@ export const Tones: Story = {
 };
 
 export const WithActionAndDetails: Story = {
-  args: { tone: "danger", title: "The download failed", children: "Check the connection and try again.", details: "ECONNRESET: socket hang up (models.example)", action: <Button size="sm">Retry</Button> },
+  args: { tone: "danger", title: "The download failed", children: "Check the connection and try again.", details: "ECONNRESET: socket hang up (models.example)", action: <Button variant="secondary" size="sm">Retry</Button> },
 };
 
 export const BodyOnly: Story = { args: { title: undefined, children: "A single line, without a title." } };
