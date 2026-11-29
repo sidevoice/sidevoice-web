@@ -1,19 +1,15 @@
 /* The preview's creature editor (CreatureEditor.tsx, sidevoice-web#643): a character creator's three panes — the sections,
  * the creature large, the section's options as tiles — on the app's surfaces. */
 
-/* The paint-brush in the stage tile's corner: quiet at rest, full on hover, focus and while its editor is open. */
-.creature-editor-open { position: absolute; z-index: 3; top: var(--stage-inset); right: var(--stage-inset); opacity: .6; transition: opacity .15s ease; }
-.creature-editor-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
-
 .creature-editor-grid { display: grid; grid-template-columns: 168px minmax(280px, 1fr) minmax(320px, 1.15fr); gap: 16px; height: 100%; min-height: 0; padding: 16px; box-sizing: border-box; }
 
 .creature-editor-nav { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); }
 .creature-editor-section { padding: 10px 12px; border: 1px solid transparent; border-radius: var(--sv-radius-sm); background: none; font: inherit; font-weight: 600; text-align: left; color: var(--sv-text-muted, var(--sv-muted)); cursor: pointer; }
-.creature-editor-section:hover { background: var(--sv-primary-soft); color: var(--sv-text); }
-.creature-editor-section[aria-current] { border-color: var(--sv-primary-muted); background: var(--sv-primary-soft); color: var(--sv-text); }
+.creature-editor-section:hover { background: var(--sv-accent-soft); color: var(--sv-text); }
+.creature-editor-section[aria-current] { border-color: var(--sv-accent); background: var(--sv-accent-soft); color: var(--sv-accent-text); }
 
 .creature-editor-preview { display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 0; padding: 16px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md);
-  background: radial-gradient(ellipse at 50% 40%, var(--sv-primary-soft), var(--sv-surface) 70%); }
+  background: radial-gradient(ellipse at 50% 40%, var(--sv-accent-soft), var(--sv-surface) 70%); }
 .creature-editor-stage { display: grid; place-items: center; width: 100%; flex: 1; min-height: 240px; }
 .creature-editor-stage > .sv-avatar { width: min(100%, 560px); aspect-ratio: 1; height: auto; }
 .creature-editor-moods, .creature-editor-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -23,22 +19,25 @@
 .creature-editor-hint { font-size: 12px; font-weight: 400; color: var(--sv-text-muted, var(--sv-muted)); }
 .creature-editor-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .creature-editor-tile { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 6px 6px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); font: inherit; color: var(--sv-text); cursor: pointer; }
-.creature-editor-tile:hover { border-color: var(--sv-primary-muted); }
-.creature-editor-tile[aria-pressed="true"] { border-color: var(--sv-primary); box-shadow: 0 0 0 2px var(--sv-primary-soft); background: var(--sv-primary-soft); }
+.creature-editor-tile:hover { border-color: var(--sv-accent); }
+.creature-editor-tile[aria-pressed="true"] { border-color: var(--sv-accent); box-shadow: 0 0 0 1px var(--sv-accent); background: var(--sv-accent-soft); color: var(--sv-accent-text); font-weight: 600; }
 .creature-editor-tile > .sv-avatar { width: 64px; height: 64px; }
 .creature-editor-tile-label { font-size: 12px; line-height: 1.2; text-align: center; }
-.creature-editor-new { position: absolute; top: 4px; right: 4px; padding: 1px 6px; border-radius: var(--sv-radius-pill); background: var(--sv-primary); color: var(--sv-on-primary); font-size: 10px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.creature-editor-new { position: absolute; top: 4px; right: 4px; padding: 1px 6px; border-radius: var(--sv-radius-pill); background: var(--sv-accent); color: var(--sv-on-accent); font-size: 10px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
 
 .creature-editor-colours + .creature-editor-colours { margin-top: 16px; }
 .creature-editor-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 .creature-editor-swatch { position: relative; width: 32px; height: 32px; padding: 0; border: 2px solid var(--sv-surface); border-radius: 50%; box-shadow: 0 0 0 1px var(--sv-border); cursor: pointer; }
-.creature-editor-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sv-primary); }
-.creature-editor-swatch[data-candidate]::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border: 2px solid var(--sv-surface); border-radius: 50%; background: var(--sv-primary); }
+.creature-editor-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sv-accent); }
+.creature-editor-swatch[data-candidate]::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border: 2px solid var(--sv-surface); border-radius: 50%; background: var(--sv-accent); }
 
 /* A narrow window: the sections as a row of chips on top, then the creature, then the options. */
 @media (max-width: 860px) {
   .creature-editor-grid { grid-template-columns: 1fr; height: auto; }
   .creature-editor-nav { flex-direction: row; flex-wrap: wrap; }
-  .creature-editor-stage { min-height: 200px; }
-  .creature-editor-stage > .sv-avatar { width: min(100%, 260px); }
+  /* The creature stays in view while the options scroll under it. */
+  .creature-editor-preview { position: sticky; top: 0; z-index: 2; align-self: start; gap: 8px; padding: 8px; background: var(--sv-surface); }
+  .creature-editor-stage { flex: none; min-height: 0; }
+  .creature-editor-stage > .sv-avatar { width: min(100%, 150px); }
+  .creature-editor-moods, .creature-editor-actions { gap: 6px; }
 }

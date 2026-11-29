@@ -10,7 +10,7 @@ import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { avatarFor, avatarTone } from "../avatar/avatar-spec";
 import { avatarColor } from "../avatar/bicho-draw";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
-import { CreatureEditorEntry } from "../avatar/creature-editor/CreatureEditor";
+import { CreatureEditorEntry } from "../avatar/creature-editor/CreatureEditorEntry";
 import { StageBackdrop, useSceneScale, type PosterWords } from "../avatar/StageScene";
 import type { MouthLevel } from "../avatar/avatar-state";
 import { uiLanguage, translator, type Translate } from "../../i18n/translator";

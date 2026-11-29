@@ -1,0 +1,3 @@
+/* The paint-brush in the stage tile's corner: quiet at rest, full on hover, focus and while its editor is open. */
+.creature-editor-open { position: absolute; z-index: 3; top: var(--stage-inset); right: var(--stage-inset); opacity: .6; transition: opacity .15s ease; }
+.creature-editor-open:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }

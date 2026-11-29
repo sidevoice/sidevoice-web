@@ -55,3 +55,16 @@ export function pick(choice: CreatureChoice, section: Exclude<SectionId, "colour
   const next = worn.includes(label) ? worn.filter((v) => v !== label) : [...worn, label];
   return { ...choice, [section]: next.length ? next.join(",") : "none" };
 }
+
+/** A colour in words (its lightness, its hue family), for a swatch that is otherwise only a hex. */
+export function colourName(hex: string): string {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (d < 0.08) return l > 0.85 ? "white" : l < 0.2 ? "black" : l < 0.5 ? "dark grey" : "grey";
+  let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  const family = h < 15 || h >= 345 ? "red" : h < 40 ? "orange" : h < 65 ? "yellow" : h < 160 ? "green" : h < 195 ? "teal" : h < 255 ? "blue" : h < 290 ? "violet" : h < 330 ? "pink" : "rose";
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const tone = l > 0.75 ? "pale " : l < 0.32 ? "dark " : s < 0.35 ? "muted " : "";
+  return tone + family;
+}

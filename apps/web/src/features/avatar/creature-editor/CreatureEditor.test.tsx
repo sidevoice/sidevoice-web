@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { CANDIDATE_EYES, CANDIDATE_SLOTS, creatureFromSeed } from "../creature/catalogue";
 import { VARIANTS_KEY } from "../../../lib/variants";
-import { coloursOf, isOn, optionsOf, pick } from "./editor-options";
+import { colourName, coloursOf, isOn, optionsOf, pick } from "./editor-options";
 
 /* The preview's creature editor (sidevoice-web#643): behind its VARIANTS card, it offers every catalogue option with the
  * candidates marked, combines them into one choice, and draws that choice live with the app's own creature. The creature
@@ -17,7 +17,7 @@ vi.mock("../creature/host", () => ({
   faceBox: () => null,
 }));
 
-const { CreatureEditorEntry } = await import("./CreatureEditor");
+const { CreatureEditorEntry } = await import("./CreatureEditorEntry");
 
 afterEach(() => { localStorage.clear(); drawn.lives.length = 0; drawn.faces = 0; });
 
@@ -43,8 +43,8 @@ test("the paint-brush shows only with the card on; the editor draws the combined
   localStorage.setItem(VARIANTS_KEY, JSON.stringify({ creatureEditor: "on" }));
   act(() => { window.dispatchEvent(new StorageEvent("storage", { key: VARIANTS_KEY })); });
   fireEvent.click(screen.getByRole("button", { name: "Edit this creature" }));
-  await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
-  fireEvent.click(screen.getByRole("button", { name: /bunny flop/ }));
+  // the editor is a lazy chunk: loaded when first opened
+  fireEvent.click(await screen.findByRole("button", { name: /bunny flop/ }, { timeout: 30000 }));
   fireEvent.click(screen.getByRole("button", { name: "Eyes" }));
   fireEvent.click(screen.getByRole("button", { name: /slit/ }));
   fireEvent.click(screen.getByRole("button", { name: "Speaking" }));
@@ -53,4 +53,22 @@ test("the paint-brush shows only with the card on; the editor draws the combined
   expect(last.choice).toMatchObject({ ears: "bunny flop", eyes: "slit", body: creatureFromSeed(seed).body });
   expect(last.sharp).toBe(true);
   expect(drawn.faces).toBeGreaterThan(5);
-});
+}, 60000);
+
+test("it starts from the creature the stage shows (the cards' picks on it), swatches have colour names, tiles are drawn once under the editor's pool", async () => {
+  const seed = "machine|thread-2";
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ creatureEditor: "on", creatureEars: "bunny" }));
+  const view = render(<CreatureEditorEntry seed={seed} />);
+  fireEvent.click(screen.getByRole("button", { name: "Edit this creature" }));
+  await screen.findByRole("button", { name: /bunny flop/ }, { timeout: 30000 });
+  await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+  expect(drawn.lives.at(-1)!.choice).toMatchObject({ ears: "bunny" });
+  const before = drawn.faces;
+  fireEvent.click(screen.getByRole("button", { name: /bunny flop/ }));
+  await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+  expect(drawn.faces).toBe(before);
+  fireEvent.click(screen.getByRole("button", { name: "Colours" }));
+  expect(screen.getAllByRole("button").some((b) => /^(pale |dark |muted )?(red|orange|yellow|green|teal|blue|violet|pink|rose|grey|white|black)[a-z ]* #[0-9a-f]{6}/i.test(b.getAttribute("aria-label") ?? ""))).toBe(true);
+  expect(view.container).toBeTruthy();
+  expect(colourName("#ff0000")).toBe("red");
+}, 60000);
