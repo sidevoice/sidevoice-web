@@ -19,7 +19,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Dropdown: Story = {};
+/** Drawn open, so the menu shows without a press; the trigger closes and opens it again. */
+export const Dropdown: Story = { args: { defaultOpen: true }, render: (args) => <div style={{ minHeight: 200, paddingTop: 8 }}><DropdownMenu {...args} /></div> };
 export const Context: Story = {
   name: "Context menu (secondary click)",
   render: () => (

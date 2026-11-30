@@ -10,12 +10,14 @@ interface DropdownMenuProps {
   /** Once it has closed, as focus goes back to its trigger: where an item that opens something else opens it, so
    *  that focus going back does not land after it (and close a popover it opened). */
   onCloseAutoFocus?: (event: Event) => void;
+  /** Open when it first draws (the catalogue shows it open). */
+  defaultOpen?: boolean;
 }
 
-export function DropdownMenu({ label, trigger, children, onCloseAutoFocus }: DropdownMenuProps) {
+export function DropdownMenu({ label, trigger, children, onCloseAutoFocus, defaultOpen = false }: DropdownMenuProps) {
   const provided = useOverlayPortal();
   // Its own open state, so it renders as it opens and finds where it is drawn (overlayContainer) from its trigger.
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const anchor = useRef<HTMLButtonElement>(null);
   return (
     <DropdownPrimitive.Root open={open} onOpenChange={setOpen}>
