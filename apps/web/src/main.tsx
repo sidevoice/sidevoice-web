@@ -48,6 +48,8 @@ const root = createRoot(document.getElementById("root")!);
 
 // Decided variants: their stored choice is inert, and goes.
 forgetVariant("unrunnable-models");
+forgetVariant("conversationsToggle");
+forgetVariant("sidebarBrand");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";
