@@ -58,7 +58,7 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)))
 const hint = (provider: string, last4: string) => localStorage.setItem("sidevoice.provider-key-hint." + provider, JSON.stringify({ last4, addedAt: 1 }));
 
 
-test("connected providers are rows in Your providers — the name with Connected right after it, what it's for, Disconnect; the rest are cards to Connect in Add a provider", () => {
+test("connected providers are rows in Your providers — the name with Connected right after it and nothing else said, Disconnect; the rest are cards to Connect in Add a provider", () => {
   hint("elevenlabs", "9xyz");
   renderKeys();
   const eleven = row("elevenlabs")!;
@@ -66,7 +66,8 @@ test("connected providers are rows in Your providers — the name with Connected
   expect(within(eleven).getByText("Connected").closest(".provider-row-title")).toHaveTextContent(/^ElevenLabs\s*Connected/);
   // An outline Badge, the look an agent's row shares (HostAgentsPanel).
   expect(within(eleven).getByText("Connected")).toHaveAttribute("data-appearance", "outline");
-  expect(eleven.querySelector(".provider-row-line")).toHaveTextContent(/^Voice · Transcription$/);
+  expect(eleven.querySelector(".provider-row-line")).toBeNull();
+  expect(eleven.querySelector(".provider-row-title")).toHaveTextContent(/^ElevenLabs\s*Connected$/);
   expect(card("openai")!.querySelector(".provider-card-purpose")).toHaveTextContent(/^Transcription · Voice$/);
   expect(within(eleven).getByRole("button", { name: "Disconnect ElevenLabs" })).toHaveAttribute("aria-haspopup", "dialog");
   expect(row("openai")).toBeNull();
@@ -154,7 +155,7 @@ test("Disconnect asks first — what stops, that the key is forgotten, Cancel fo
   const settings = defaultVoiceSettings();
   const openai = { catalog: "openai", model: "whisper-1", language: null };
   const { actions } = renderKeys({ providerKeys: { openai: true, elevenlabs: true }, voiceSettings: { ...settings, stt: openai, tts: { ...settings.tts, catalog: "openai", model: "tts-1" } } });
-  expect(within(row("openai")!).getByText("In use: Transcription and Voice")).toBeInTheDocument();
+  expect(within(row("openai")!).queryByText(/In use/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Disconnect OpenAI" }));
   const question = screen.getByRole("dialog", { name: "Disconnect OpenAI?" });
   expect(document.activeElement).toBe(within(question).getByRole("button", { name: "Cancel" }));
