@@ -1,51 +1,95 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { ErrorDetails } from "./ErrorText";
+import { returnFocus } from "../../lib/focus-return";
+import { translator } from "../../i18n/translator";
 import { IconButton } from "./IconButton";
 import { CheckIcon, CloseIcon, InfoIcon, WarningIcon } from "./Icons";
 
 export type AlertTone = "neutral" | "accent" | "positive" | "warning" | "danger";
-/** inline: a box in the page's flow (default). banner: full width under the header, only its bottom edge. toast: a raised
- *  pill floating over the page (an update waiting). quiet: an icon and a sentence, no fill, no ring. */
-export type AlertPlacement = "inline" | "banner" | "toast" | "quiet";
+/** inline: a box in the page's flow, where what it says is (default) — a screen-wide notice is one too, at the top of the
+ *  content. quiet: an icon and a sentence, no fill and no ring, for a hint in a dense place (logs, a model's facts).
+ *  toast: the update notice's raised pill only, until it becomes its own Notification; nothing else uses it. */
+export type AlertPlacement = "inline" | "quiet" | "toast";
+
+/** A failure as a person reads it (AGENTS.md): a sentence in their language, never the raw text of what failed. What was
+ *  raw about it — its code, the engine's or the browser's own words — is kept, closed, behind "Details", for whoever has
+ *  to find out what happened; a provider's own words may follow the sentence, since that is the provider speaking. */
+export interface ErrorMessage {
+  /** The sentence, from a bundle: a known failure's own copy, or a generic line about what failed. */
+  text: string;
+  /** A provider's own words after it (why it refused a key, that it is out of credit), as it said them. */
+  said?: string;
+  /** What was raw about it, shown only behind "Details". */
+  details?: string;
+}
 
 type AlertOwn = {
   tone?: AlertTone;
   placement?: AlertPlacement;
   title?: ReactNode;
   children?: ReactNode;
+  /** A failure said by the alert: its sentence as the body, a provider's words after it, what was raw behind Details. */
+  failure?: ErrorMessage | null;
   details?: string;
+  /** At most one, a secondary sm Button with its icon (Retry carries RefreshIcon). */
   action?: ReactNode;
   footer?: ReactNode;
   live?: boolean;
-  /** Its own icon instead of the tone's (an update's, on a toast). */
+  /** Its own icon instead of the tone's (an update's). */
   icon?: ReactNode;
-  /** A × at its top end (an IconButton xs), named `dismissLabel`. */
+  /** A × at its end (an IconButton xs), named `dismissLabel` (by default "Close notice"). */
   onDismiss?: () => void;
   dismissLabel?: string;
   as?: "div" | "aside" | "section";
 };
 
-/* One message primitive in four placements (ds-polish/alert.md): an icon, a title, a line of why, and at most one action.
- * The icon and a hue ring carry the tone — no coloured stripe. `live` for a failure that just happened (read out at once);
- * a standing notice is not. A failure's raw text, when it has any, is `details`: closed behind "Details" under the rest
- * (ErrorText.tsx), never the title. `footer`: what goes under the words, in the message's own column (a command to copy). */
-export function Alert({ tone = "accent", placement = "inline", title, children, details, action, footer, live = false, icon, onDismiss, dismissLabel, as = "div", className, ...props }:
+/** What was raw about a failure, closed behind "Details": never the headline, never translated. An Alert's own part, and a
+ *  Field's error's (Field.tsx); nothing else draws it. */
+export function FailureDetails({ details, className }: { details?: string; className?: string }) {
+  if (!details) return null;
+  const t = translator();
+  return (
+    <details className={cn("ui-failure-details", className)}>
+      <summary className="ui-state">{t("ui.details")}</summary>
+      <pre translate="no">{details}</pre>
+    </details>
+  );
+}
+
+/* One message primitive (ds-polish/alert.md; R2 §13): an icon, a title, a body, its Details, at most one action and a ×.
+ * The icon and a hue ring carry the tone — no coloured stripe; red is for errors only, amber for what needs attention.
+ * The icon, the action and the × sit on the first line, whatever follows it: each in a box as tall as that line (the
+ * title's, else the body's), or as the action where it is taller, the text's first line centred in it (ui.css).
+ * `live` for a failure that just happened (read out at once); a standing notice is not. A failure's raw text is
+ * `details` (or `failure.details`): closed behind "Details" under the rest, never the title. `footer`: what goes under
+ * the words, in the message's own column (a command to copy). Put away by its ×, focus lost with it goes on to the
+ * page's main region rather than to nothing (lib/focus-return.ts). */
+export function Alert({ tone = "accent", placement = "inline", title, children, failure, details, action, footer, live = false, icon, onDismiss, dismissLabel, as = "div", className, ...props }:
   AlertOwn & Omit<ComponentPropsWithRef<"div">, keyof AlertOwn>) {
+  const t = translator();
   const Tone = tone === "positive" ? CheckIcon : tone === "accent" || tone === "neutral" ? InfoIcon : WarningIcon;
   const Tag = as as "div";
-  const dismiss = onDismiss && <IconButton size="xs" label={dismissLabel ?? ""} className="ui-alert-dismiss" onClick={onDismiss}><CloseIcon /></IconButton>;
+  const body = failure ? <>{failure.text}{failure.said && <span className="ui-alert-said" translate="no"> {failure.said}</span>}</> : children;
+  const raw = details ?? failure?.details;
+  const dismiss = onDismiss && <IconButton size="xs" label={dismissLabel ?? t("ui.closeNotice")} className="ui-alert-dismiss" onClick={() => {
+    onDismiss();
+    // Gone with its × (or made inert), the focus it held is lost to the page's body: it goes on to the main region.
+    requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) returnFocus(); });
+  }}><CloseIcon /></IconButton>;
   return (
-    <Tag className={cn("ui-alert", className)} data-tone={tone} data-placement={placement} role={live ? "alert" : undefined} {...props}>
-      {icon ?? <Tone />}
+    <Tag className={cn("ui-alert", className)} data-tone={tone} data-placement={placement} data-titled={title ? "" : undefined}
+      data-action={action ? "" : undefined} role={live ? "alert" : undefined} {...props}>
+      <span className="ui-alert-icon" aria-hidden="true">{icon ?? <Tone />}</span>
       <div className="ui-alert-content">
         {title && <p className="ui-alert-title">{title}</p>}
-        {children && <div className="ui-alert-body">{children}</div>}
-        <ErrorDetails details={details} />
+        {body && <div className="ui-alert-body">{body}</div>}
+        <FailureDetails details={raw} />
         {footer && <div className="ui-alert-footer">{footer}</div>}
       </div>
-      {action ? <div className="ui-alert-action">{action}</div> : !dismiss && placement !== "quiet" ? <span /> : null}
-      {dismiss}
+      {(action || dismiss) && <div className="ui-alert-end">
+        {action && <div className="ui-alert-action">{action}</div>}
+        {dismiss}
+      </div>}
     </Tag>
   );
 }

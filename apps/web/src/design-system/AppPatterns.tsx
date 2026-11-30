@@ -468,14 +468,15 @@ function HostAgents() {
   );
 }
 
-// ---------------------------------------------------------------- banners, menus, status, empty states, stats
+// ---------------------------------------------------------------- notices, menus, status, empty states, stats
 
-function Banners() {
+/** The room's notices, inline Alerts with their × (no banners: operator, 2026-11-30), and a failure that just happened. */
+function Notices() {
   const t = translator();
   return (
     <div className="pt-stack">
-      <div className="pt-banner" data-tone="warning"><Alert tone="warning" title="Site data is blocked">{t("storage.blocked")}</Alert></div>
-      <div className="pt-banner" data-tone="danger"><Alert tone="danger" title={t("noMachine.retryBanner", { cause: "it stopped answering" })} action={<Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>} /></div>
+      <Alert tone="warning" title="Site data is blocked" onDismiss={() => {}}>{t("storage.blocked")}</Alert>
+      <Alert tone="danger" title={t("noMachine.retryBanner", { cause: "it stopped answering" })} action={<Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>} onDismiss={() => {}} />
       <Alert tone="danger" live title="Couldn't join the call">The machine refused the connection. Try again in a moment.</Alert>
     </div>
   );
@@ -602,8 +603,8 @@ export function AppPatterns() {
       <Pattern title="Settings · agents on a machine" note="Connected, new (connect or not now), and one to connect by hand with its command.">
         <HostAgents />
       </Pattern>
-      <Pattern title="Banners and errors" note="Storage blocked, this computer unavailable (with retry), and a failure that just happened.">
-        <Banners />
+      <Pattern title="Notices and errors" note="Storage blocked, this computer unavailable (with retry), and a failure that just happened.">
+        <Notices />
       </Pattern>
       <Pattern title="Menus and tooltips"><Menus /></Pattern>
       <Pattern title="Status lines and toasts" note="Inline status after an action, a working line, and a toast — which the app does not have today; proposed for confirmations that have no place of their own.">

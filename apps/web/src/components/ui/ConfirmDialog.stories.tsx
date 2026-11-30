@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
+import { Alert } from "./Alert";
 import { Button } from "./Button";
 import { ConfirmDialog, ConfirmSurface } from "./ConfirmDialog";
 import { DeleteIcon, RestoreIcon, StopIcon, UnlinkIcon, WarningIcon } from "./Icons";
@@ -130,7 +131,7 @@ export const States: Story = {
       <Specimen name="Failed (said inside, still open)">
         <ConfirmSurface {...common} status={t("keys.disconnecting")}>
           {body}
-          <div className="provider-key-error" role="alert"><WarningIcon size={16} /><div>{t("keys.disconnectFailed", { provider })}</div></div>
+          <Alert tone="danger" live failure={{ text: t("keys.disconnectFailed", { provider }) }} />
         </ConfirmSurface>
       </Specimen>
     </div>;

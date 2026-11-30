@@ -7,7 +7,7 @@ import { cn } from "../../lib/cn";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
 import { ChevronIcon, ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon } from "../../components/ui/Icons";
 import { Snippet } from "../../components/ui/Snippet";
-import { ErrorDetails } from "../../components/ui/ErrorText";
+import { Alert } from "../../components/ui/Alert";
 import { Tooltip } from "../../components/ui/Tooltip";
 import type { AgentManualStep, DetectedAgent, HostAgentsListing, HostAgentsState } from "../../state/room-types";
 import { useRoomStore } from "../../state/room-store";
@@ -149,7 +149,6 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
   const run = (action: "connect" | "disconnect") =>
     void window.sidevoiceActions?.hostAgentAction?.(fp, agent.id, action);
   const failure = error ? translatedError(t, error.key, error.params) : null;
-  const errorText = failure?.text ?? null;
   const connected = agent.registration === "connected";
   // Its question is about a connected agent at rest: no longer that, it is not asked any more (nor again by itself later).
   useEffect(() => { if (!connected || busy) setConfirming(false); }, [connected, busy]);
@@ -173,10 +172,10 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
     : reason ? { text: t("agents.state.attention"), tone: "warning", dot: true }
     : unknown ? { text: t("agents.unknown"), tone: "neutral", dot: true }
     : { text: t("agents.state.notConnected"), tone: "neutral", dot: true };
-  // Under the name, only what there is more to say: what went wrong, else a moment of "ready" once connected, else why it
-  // needs attention (short; what it means and what to do, only in its (i)) or that it is connected by hand.
-  const detail: { text: string; tone: "ok" | "error" | "muted"; info?: string } | null = errorText ? { text: errorText, tone: "error" }
-    : justConnected && connected ? { text: t("agents.justConnected", { agent: agent.label }), tone: "ok" }
+  // Under the name, only what there is more to say: a moment of "ready" once connected, else why it needs attention
+  // (short; what it means and what to do, only in its (i)) or that it is connected by hand. What went wrong is an Alert
+  // under the row (as a provider's key problem): red for an action that failed, amber for a change not checked after.
+  const detail: { text: string; tone: "ok" | "muted"; info?: string } | null = justConnected && connected ? { text: t("agents.justConnected", { agent: agent.label }), tone: "ok" }
     : reason ? { text: t(reason), tone: "muted", info: t(`${reason}.info` as MessageKey, { agent: agent.label, file: agent.instructions?.file ?? "" }) }
     : !connected && !unknown && manualOnly ? { text: t("agents.manualOnly"), tone: "muted" }
     : null;
@@ -195,10 +194,9 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             <Badge appearance="outline" size="sm" className="host-agent-state" tone={state.tone} dot={state.dot} role="status">{state.text}</Badge>
             <NewMark id={`agent:${fp}:${agent.id}`} />
           </span>
-          {(detail || failure || agent.readiness) && <span className="host-agent-status-line">
-            {detail && <span className={cn("host-agent-status", detail.tone === "ok" && "host-agent-ok", detail.tone === "error" && "host-agent-error", detail.tone === "muted" && "muted")}
-              role={errorText ? "alert" : undefined} title={detail.text}>{detail.text}</span>}
-            {failure && <ErrorDetails details={failure.details} />}
+          {(detail || agent.readiness) && <span className="host-agent-status-line">
+            {detail && <span className={cn("host-agent-status", detail.tone === "ok" && "host-agent-ok", detail.tone === "muted" && "muted")}
+              title={detail.text}>{detail.text}</span>}
             {detail?.info && <InfoTip label={t("agents.statusInfo", { agent: agent.label })}>{detail.info}</InfoTip>}
             {agent.readiness && <AgentReadiness readiness={agent.readiness} id={readinessId} open={readinessOpen} onToggle={() => setReadinessOpen((value) => !value)} />}
           </span>}
@@ -223,6 +221,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             </Tooltip>}
         </span>
       </div>
+      {failure && <Alert tone={unchecked ? "warning" : "danger"} live className="host-agent-failure" failure={failure} />}
       {agent.readiness && readinessOpen && <AgentReadinessDetails readiness={agent.readiness} id={readinessId} />}
       {/* Disconnect asks first, in its question; it goes as the row stops being connected or starts something else. */}
       <ConfirmDialog open={confirming && connected && !busy} className="host-agent-dialog" title={t("agents.disconnectTitle", { agent: agent.label })}
@@ -273,10 +272,7 @@ function scanError(t: Translate, key: string, params?: Record<string, string | n
   return translatedError(t, key, params);
 }
 
-/** Why a search failed, quietly, with its Details. */
-function ScanError({ why }: { why: ErrorMessage }) {
-  return <div><p className="muted">{why.text}</p><ErrorDetails details={why.details} /></div>;
-}
+
 
 export function HostAgentsPanel({ fp }: { fp: string | null }) {
   const t = translator();
@@ -293,10 +289,9 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
   if (listing?.status === "failed" && !value) return (
     <section className="host-agents" aria-labelledby="host-agents-title">
       <div className="host-agents-heading"><h4 id="host-agents-title" tabIndex={-1}>{t("agents.heading")}</h4></div>
-      <div className="host-agent-problem-quiet">
-        <ScanError why={scanError(t, listing.error?.key ?? "unknown", listing.error?.params)} />
-        <Button size="sm" variant="secondary" onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}>{t("agents.refresh")}</Button>
-      </div>
+      {/* Why, with its Details, and Search again: a standing failure, not read out (it is what the panel opened on). */}
+      <Alert tone="danger" className="host-agent-problem-quiet" failure={scanError(t, listing.error?.key ?? "unknown", listing.error?.params)}
+        action={<Button size="sm" variant="secondary" onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}><RefreshIcon />{t("agents.refresh")}</Button>} />
     </section>
   );
   if (!value && (listing?.status === "loading" || !listing || listing.status === "idle")) return <p className="muted" role="status">{t("agents.scanning")}</p>;

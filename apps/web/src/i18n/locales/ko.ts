@@ -8,6 +8,7 @@ export const name = "한국어";
 export const messages: Messages = {
   "ui.close": "닫기",
   "ui.closeNamed": "{name} 닫기",
+  "ui.closeNotice": "알림 닫기",
   "ui.cancel": "취소",
   "ui.loading": "처리 중…",
   "ui.copy": "복사",
@@ -1594,7 +1595,6 @@ export const messages: Messages = {
   "logs.redacted": "로그는 만들어지는 곳에서 바로 민감한 정보가 가려져요. 토큰, 키, 페어링 코드, 대화 내용은 아예 기록되지 않아요.",
   "crashReports.notice": "Sidevoice는 오류를 고치는 데 도움이 되도록 오류 보고서를 보내요. {settings}에서 끌 수 있어요.",
   "crashReports.notice.settings": "설정",
-  "crashReports.notice.close": "알림 닫기",
   "serviceFailure.connector.here": "이 기기의 커넥터가 오류로 중단되어 다시 시작됐어요",
   "serviceFailure.core.here": "이 기기의 코어가 오류로 중단되어 다시 시작됐어요",
   "serviceFailure.connector.machine": "“{name}”의 커넥터가 오류로 중단되어 다시 시작됐어요",

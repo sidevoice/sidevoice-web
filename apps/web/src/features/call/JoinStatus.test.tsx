@@ -40,7 +40,7 @@ test("a step is one quiet line, and a failure takes its place as an alert", () =
     window.sidevoiceUI?.store?.patch({joinFailure:"Something went wrong with the machine.",joinFailureDetails:"TypeError\nFailed to fetch"});
   });
   const line = screen.getByRole("alert");
-  expect(line.querySelector("span")).toHaveTextContent(/^Something went wrong with the machine\.$/);
+  expect(line.querySelector(".ui-alert-body")).toHaveTextContent(/^Something went wrong with the machine\.$/);
   expect(line.querySelector("details:not([open]) > summary")).toHaveTextContent("Details");
   expect(line.querySelector("details > pre")!.textContent).toBe("TypeError\nFailed to fetch");
 });

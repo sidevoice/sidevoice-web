@@ -79,29 +79,35 @@ function RoomContent() {
 
   return (
     <>
-      <StorageBlockedBanner />
       <ResetReportNotice />
       <div className="room-shell" hidden={roomHidden} aria-hidden={roomHidden || undefined}>
         <RoomHeader blocked={blocked} />
-        <LocalHostBanner />
-        <ServiceFailureNotices />
-        <CrashReportsNotice />
         {/* The call: the conversations, the stage over its bar, and the transcript when it is open (2026-10-10). One layout
             whatever is set up (operator, 2026-10-16): the conversations' column and Settings always; only the call's own
             space says what is missing — what is missing — one at a time. */}
         <main className="call-layout">
           <ErrorBoundary area="participants"><ConversationSidebar blocked={blocked} /></ErrorBoundary>
-          {callBlocked && <div className="call-column call-column--waiting" data-waiting={waiting}>
-            {waiting === "machine" ? <NoMachineScreen source="no-machine" />
-              : waiting === "voice" ? <VoiceSetupCard rows={onboarding.voice.rows} />
-              : null}
-          </div>}
-          {/* The stage and its call bar share a column, so the bar centres under the stage and the conversations and
-              the transcript run the screen's whole height beside them. Kept in the page while the call's space waits (only
-              hidden): the runtime binds their controls as it starts. */}
-          <div className="call-column" hidden={callBlocked}>
-            <ErrorBoundary area="stage"><CallStage /></ErrorBoundary>
-            <ErrorBoundary area="toolbar"><CallToolbar /></ErrorBoundary>
+          <div className="call-main">
+            {/* The room's notices, inline Alerts stacked at the top of the content (operator, 2026-11-30: no banners):
+                over the stage or what the call's space waits on, beside the conversations, never over them. */}
+            <div className="room-notices">
+              <StorageBlockedBanner />
+              <LocalHostBanner />
+              <ServiceFailureNotices />
+              <CrashReportsNotice />
+            </div>
+            {callBlocked && <div className="call-column call-column--waiting" data-waiting={waiting}>
+              {waiting === "machine" ? <NoMachineScreen source="no-machine" />
+                : waiting === "voice" ? <VoiceSetupCard rows={onboarding.voice.rows} />
+                : null}
+            </div>}
+            {/* The stage and its call bar share a column, so the bar centres under the stage and the conversations and
+                the transcript run the screen's whole height beside them. Kept in the page while the call's space waits (only
+                hidden): the runtime binds their controls as it starts. */}
+            <div className="call-column" hidden={callBlocked}>
+              <ErrorBoundary area="stage"><CallStage /></ErrorBoundary>
+              <ErrorBoundary area="toolbar"><CallToolbar /></ErrorBoundary>
+            </div>
           </div>
           <ErrorBoundary area="transcript"><TranscriptPanel /></ErrorBoundary>
         </main>

@@ -9,6 +9,7 @@ export const messages: Messages = {
   // The shared components.
   "ui.close": "关闭",
   "ui.closeNamed": "关闭 {name}",
+  "ui.closeNotice": "关闭通知",
   "ui.cancel": "取消",
   "ui.loading": "正在处理…",
   "ui.copy": "复制",
@@ -1602,7 +1603,6 @@ export const messages: Messages = {
   "logs.redacted": "日志在源头就已脱敏：令牌、密钥、配对代码和你的对话内容都不会被写入。",
   "crashReports.notice": "Sidevoice 会发送崩溃报告，帮助我们修复错误。你可以在{settings}中关闭。",
   "crashReports.notice.settings": "设置",
-  "crashReports.notice.close": "关闭通知",
   "serviceFailure.connector.here": "此设备上的连接器出现故障并已重新启动",
   "serviceFailure.core.here": "此设备上的核心出现故障并已重新启动",
   "serviceFailure.connector.machine": "“{name}”上的连接器出现故障并已重新启动",

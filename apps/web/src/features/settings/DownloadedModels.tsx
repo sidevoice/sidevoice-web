@@ -8,7 +8,7 @@ import { Badge } from "../../components/ui/Badge";
 import { InfoTip } from "../../components/ui/InfoTip";
 import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon, DeleteIcon, VoiceDetectionIcon } from "../../components/ui/Icons";
 import { Row } from "../../components/ui/Card";
-import { ErrorText } from "../../components/ui/ErrorText";
+import { Alert } from "../../components/ui/Alert";
 import { LOCAL_CATALOG } from "../../services/model-catalogs.js";
 import { DELETE_UNUSED_DAYS, modelPurposes, staleModels, type ModelPurpose } from "../../services/model-housekeeping.js";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -89,7 +89,8 @@ async function deleteAll(ids: string[]) {
 function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: Downloaded; inUse: boolean; removable: boolean; chip?: boolean; t: Translate }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<ErrorMessage | null>(null);
+  // Why it was not deleted: in use (needs attention, amber) or a failure (red).
+  const [error, setError] = useState<{ failure: ErrorMessage; tone: "warning" | "danger" } | null>(null);
   const size = sizeText(model.bytes);
   async function remove() {
     setBusy(true); setError(null);
@@ -101,7 +102,8 @@ function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: D
     }
     catch (failure) {
       const code = (failure as { code?: string } | null)?.code;
-      setError(code === "model-in-use" ? { text: t("settings.advanced.deleteBusy", { model: model.id }) } : voiceFailure(failure, { what: "delete" }));
+      setError(code === "model-in-use" ? { failure: { text: t("settings.advanced.deleteBusy", { model: model.id }) }, tone: "warning" }
+        : { failure: voiceFailure(failure, { what: "delete" }), tone: "danger" });
       setAsking(false);
     } finally { setBusy(false); }
   }
@@ -126,7 +128,7 @@ function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: D
         onCancel={() => setAsking(false)} onConfirm={() => void remove()}>
         <p>{t("settings.advanced.deleteAgain")}</p>
       </ConfirmDialog>
-      {error && <ErrorText className="downloaded-model-error" role="alert" message={error} />}
+      {error && <Alert tone={error.tone} live className="downloaded-model-error" failure={error.failure} onDismiss={() => setError(null)} />}
     </div>
   );
 }
@@ -139,7 +141,7 @@ export function DownloadedModels() {
   const total = sizeText(models.reduce((sum, model) => sum + model.bytes, 0));
   const [askingAll, setAskingAll] = useState(false);
   const [busyAll, setBusyAll] = useState(false);
-  const [allNote, setAllNote] = useState<ErrorMessage | null>(null);
+  const [allNote, setAllNote] = useState<{ failure: ErrorMessage; tone: "warning" | "danger" } | null>(null);
   const inUse = (model: Downloaded) => purposes(model.id).length > 0;
   // One plain list: the voice detector first (every call needs it), then the rest in use by purpose, then those not in
   // use, the largest first, as storage lists are.
@@ -155,8 +157,8 @@ export function DownloadedModels() {
     setBusyAll(true); setAllNote(null);
     const { done, kept } = await deleteAll(unused.map((model) => model.id));
     setBusyAll(false); setAskingAll(false);
-    if (kept) setAllNote(kept.running ? { text: t("settings.advanced.deleteAllPartial", { done, count: unused.length, model: kept.id }) }
-      : { text: t("settings.advanced.deleteAllFailed", { done, count: unused.length, model: kept.id, reason: kept.why.text }), details: kept.why.details });
+    if (kept) setAllNote(kept.running ? { failure: { text: t("settings.advanced.deleteAllPartial", { done, count: unused.length, model: kept.id }) }, tone: "warning" }
+      : { failure: { text: t("settings.advanced.deleteAllFailed", { done, count: unused.length, model: kept.id, reason: kept.why.text }), details: kept.why.details }, tone: "danger" });
     // After its question has given the focus back to Remove all (gone, with nothing left to remove): the list.
     requestAnimationFrame(() => document.getElementById("downloaded-models")?.focus());
   }
@@ -170,7 +172,7 @@ export function DownloadedModels() {
       onCancel={() => setAskingAll(false)} onConfirm={() => void removeAll()}>
       <p>{t("settings.advanced.deleteAllAgain")}</p>
     </ConfirmDialog>
-    {allNote && <ErrorText className="downloaded-model-error" role="status" message={allNote} />}
+    {allNote && <Alert tone={allNote.tone} role="status" className="downloaded-model-error" failure={allNote.failure} onDismiss={() => setAllNote(null)} />}
   </div>;
   return (
     <Row block label={t("settings.advanced.downloaded")}

@@ -34,7 +34,6 @@ import { useSeeUpdates, useUpdateMark } from "../updates/update-mark";
 import { machineStatus, type MachineStatus } from "./machine-status";
 import { MachineEntryCopy, MachineEntryState, StateOnIcon, machineEntryName } from "./MachineState";
 import { Alert } from "../../components/ui/Alert";
-import { ErrorText } from "../../components/ui/ErrorText";
 import { Switch } from "../../components/ui/Switch";
 import { readCallPreferences, subscribeCallPreferences, writeCallPreferences, SPEAKING_STYLE_OPTIONS, type CallPreferences, type PresenceSound } from "../../services/call-preferences";
 import { languageName, translator, uiLanguage, UI_LANGUAGES, type MessageKey, type Translate } from "../../i18n/translator";
@@ -264,10 +263,14 @@ function useSummaries(t: Translate, thisDevice: MachineStatus | null): Record<st
   };
 }
 
-/** What failed while Settings was open (the store's `settingsError`): its sentence, what was raw about it behind Details. */
+/** What failed while Settings was open (the store's `settingsError`): an Alert, its sentence, what was raw about it behind
+ *  Details, and a × that puts it away. The live region stays in the page, so what appears in it is read out at once. */
 function SettingsError() {
   const error = useRoomStore((state) => state.facts.settingsError);
-  return <div id="settings-error" className="settings-error" role="alert">{error && <ErrorText message={error} />}</div>;
+  const store = useContext(RoomStoreContext);
+  return <div id="settings-error" className="settings-error" role="alert">
+    {error && <Alert tone="danger" failure={error} onDismiss={() => store?.patch({ settingsError: null })} />}
+  </div>;
 }
 
 export function SettingsDialog() {

@@ -9,6 +9,7 @@ export const messages: Messages = {
   // The shared components.
   "ui.close": "閉じる",
   "ui.closeNamed": "{name}を閉じる",
+  "ui.closeNotice": "通知を閉じる",
   "ui.cancel": "キャンセル",
   "ui.loading": "処理中…",
   "ui.copy": "コピー",
@@ -1603,7 +1604,6 @@ export const messages: Messages = {
   "logs.redacted": "ログは発生源でマスキングされます。トークン、キー、ペアリングコード、会話の内容がログに書き込まれることはありません。",
   "crashReports.notice": "Sidevoice は、エラーの修正に役立てるためクラッシュレポートを送信します。{settings}でオフにできます。",
   "crashReports.notice.settings": "設定",
-  "crashReports.notice.close": "通知を閉じる",
   "serviceFailure.connector.here": "このデバイスのコネクタで障害が発生し、再起動しました",
   "serviceFailure.core.here": "このデバイスのコアで障害が発生し、再起動しました",
   "serviceFailure.connector.machine": "「{name}」のコネクタで障害が発生し、再起動しました",

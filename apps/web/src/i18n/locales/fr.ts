@@ -9,6 +9,7 @@ export const messages: Messages = {
   // The shared components.
   "ui.close": "Fermer",
   "ui.closeNamed": "Fermer {name}",
+  "ui.closeNotice": "Fermer l’avis",
   "ui.cancel": "Annuler",
   "ui.loading": "En cours…",
   "ui.copy": "Copier",
@@ -1602,7 +1603,6 @@ export const messages: Messages = {
   "logs.redacted": "Les journaux sont expurgés à la source : les jetons, les clés, les codes d’association et le contenu de vos conversations ne sont jamais écrits.",
   "crashReports.notice": "Sidevoice envoie des rapports de plantage pour nous aider à corriger les erreurs. Vous pouvez le désactiver dans {settings}.",
   "crashReports.notice.settings": "Réglages",
-  "crashReports.notice.close": "Fermer l’avis",
   "serviceFailure.connector.here": "Le connecteur de cet appareil a planté et a redémarré",
   "serviceFailure.core.here": "Le cœur de cet appareil a planté et a redémarré",
   "serviceFailure.connector.machine": "Le connecteur de « {name} » a planté et a redémarré",

@@ -8,6 +8,7 @@ export const name = "Português (Brasil)";
 export const messages: Messages = {
   "ui.close": "Fechar",
   "ui.closeNamed": "Fechar {name}",
+  "ui.closeNotice": "Fechar aviso",
   "ui.cancel": "Cancelar",
   "ui.loading": "Processando…",
   "ui.copy": "Copiar",
@@ -1594,7 +1595,6 @@ export const messages: Messages = {
   "logs.redacted": "Os registros são filtrados na origem: tokens, chaves, códigos de pareamento e o conteúdo das suas conversas nunca chegam a ser gravados.",
   "crashReports.notice": "O Sidevoice envia relatórios de falhas para nos ajudar a corrigir erros. Você pode desativar isso em {settings}.",
   "crashReports.notice.settings": "Configurações",
-  "crashReports.notice.close": "Fechar aviso",
   "serviceFailure.connector.here": "O conector deste dispositivo falhou e foi reiniciado",
   "serviceFailure.core.here": "O núcleo deste dispositivo falhou e foi reiniciado",
   "serviceFailure.connector.machine": "O conector de “{name}” falhou e foi reiniciado",

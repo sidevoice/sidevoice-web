@@ -234,15 +234,11 @@
  * to the bar's own corner, loose under the stage. */
 .call-bar-end .transcript-entry { position: relative; width: var(--sv-call-button); height: var(--sv-call-button); }
 
-/* Centred, its mark inline with the first line however many lines it takes. */
+/* Centred, its dot inline with the first line however many lines it takes. */
 .join-status { grid-row: 1; align-self: end; max-width: min(100%, 30rem); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); text-align: center; color: var(--sv-text-muted); }
-.join-status > svg { display: inline-block; margin-inline-end: var(--sv-space-1-5); vertical-align: -3px; }
-.join-status[data-state="failed"] { color: var(--sv-danger); }
+/* A failure: an Alert in the line's place, its words as an Alert says them (start-aligned, regular weight). */
+.join-status[data-state="failed"] { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); text-align: start; }
 .join-status-dot { display: inline-block; width: 8px; height: 8px; margin-inline-end: var(--sv-space-1-5); vertical-align: 0; border-radius: 50%; background: var(--sv-accent); animation: call-join-pulse 1.4s ease-in-out infinite; }
-/* A failed join's raw text, closed under its line (ErrorText.tsx): quiet, and read from the start. */
-.join-status .ui-error-details { font-weight: var(--sv-weight-regular); }
-.join-status .ui-error-details > summary { margin-inline: auto; }
-.join-status .ui-error-details > pre { text-align: start; }
 @keyframes call-join-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
 /* The round buttons: the microphone, skip, the call, ⋮ and the transcript. */
@@ -450,10 +446,9 @@
  * screen above the call's controls, as the bar did. */
 .ui-popover.audio-devices { width: min(18rem, calc(100vw - 24px)); padding: var(--sv-space-3) var(--sv-space-4) var(--sv-space-4); border-radius: var(--sv-radius-xl); }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .ui-popover.audio-devices { width: calc(100vw - 24px); } }
-.audio-devices-note, .audio-devices-lost, .audio-devices-error { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.audio-devices-note, .audio-devices-lost { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .audio-devices-choice { display: grid; gap: var(--sv-space-1); min-width: 0; }
 .audio-devices-lost { color: var(--sv-text); }
-.audio-devices-error { flex-direction: column; align-items: flex-start; gap: 0; color: var(--sv-danger); }
 @media (prefers-reduced-motion: reduce) { .audio-devices-toggle, .audio-devices-toggle .audio-chevron, .mic-wave, .mic-wave i::before, .mic-wave i::after, .mic-wave b { transition: none; } }
 
 /* The microphone gives no sound though the person has not muted it (another app holds it): said above it, and the

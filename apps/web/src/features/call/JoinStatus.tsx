@@ -1,14 +1,13 @@
 import { useRoomStore } from "../../state/room-store";
-import { WarningIcon } from "../../components/ui/Icons";
-import { ErrorDetails } from "../../components/ui/ErrorText";
+import { Alert } from "../../components/ui/Alert";
 
 /**
  * The single line that accompanies a join: one step at a time, above the call controls, where the
  * person just tapped. It disappears the moment the call is up, and a failure stays in its place
  * with what to do about it. The download modal is a different thing: it belongs to the long steps.
  * Before any tap it can hold one standing note — no machine to talk to — which is not a step and
- * so has no progress dot. A failure carries a warning mark, so it does not rest on its colour alone.
- * A failure's raw text, when it has any, is behind its Details, after the line.
+ * so has no progress dot. A failure takes the line's place as an Alert (danger: the icon and the ring, not the colour
+ * alone), its raw text, when it has any, behind its Details; the line's region reads it out.
  */
 export function JoinStatus() {
   const join = useRoomStore((state) => state.join);
@@ -23,13 +22,11 @@ export function JoinStatus() {
       data-state={line?.state ?? ""}
       hidden={!line}
     >
-      {line ? (
-        <>
-          {line.state === "failed" ? <WarningIcon size={14} /> : line.state === "note" ? null : <i className="join-status-dot" aria-hidden="true" />}
+      {line ? line.state === "failed" ? <Alert tone="danger" failure={{ text: line.text, details: line.details }} />
+        : <>
+          {line.state === "note" ? null : <i className="join-status-dot" aria-hidden="true" />}
           <span>{line.text}</span>
-          {line.state === "failed" && <ErrorDetails details={line.details} />}
-        </>
-      ) : null}
+        </> : null}
     </div>
   );
 }

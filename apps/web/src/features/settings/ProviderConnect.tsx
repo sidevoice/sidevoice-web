@@ -10,7 +10,7 @@ import { Field } from "../../components/ui/Field";
 import { Input, type InputProps } from "../../components/ui/Input";
 import { Row } from "../../components/ui/Card";
 import { ExternalLinkIcon, EyeIcon, EyeOffIcon, ProviderLogo, UnlinkIcon, WarningIcon } from "../../components/ui/Icons";
-import { ErrorDetails } from "../../components/ui/ErrorText";
+import { Alert } from "../../components/ui/Alert";
 import { errorMessage, type ErrorMessage } from "./error-message";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
@@ -150,7 +150,7 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
         <Button variant="primary" disabled={!value.trim()} loading={testing} onClick={() => void submit()}>{t(replacing ? "keys.replace" : "keys.connect")}</Button>
       </>}>
       {replacing && <p className="provider-key-replacing">{t("keys.replacing", { last4: replacing })}</p>}
-      <Field label={t("keys.apiKey")} error={error ? <div>{error.text}{error.said && <span className="provider-key-detail" translate="no"> {error.said}</span>}<ErrorDetails details={error.details} /></div> : undefined}
+      <Field label={t("keys.apiKey")} error={error ? <>{error.text}{error.said && <span className="provider-key-detail" translate="no"> {error.said}</span>}</> : undefined} errorDetails={error?.details}
         hint={<KeyHelp provider={provider} name={name} t={t} />}>
         <KeyInput ref={field} shown={shown} onReveal={() => setShown(!shown)} t={t} value={value} readOnly={testing} placeholder={t("keys.placeholder.new")}
           onChange={(event) => { setValue(event.target.value); setError(null); }} onKeyDown={enter} />
@@ -190,7 +190,7 @@ export function DisconnectDialog({ provider, name, last4, inUse, onDone, onCance
         {t(inUse.length > 1 ? "keys.disconnectInUse.many" : "keys.disconnectInUse.one", { uses, provider: name })}</p>}
       <p>{last4 ? t("keys.disconnectForget", { last4, provider: name }) : t("keys.disconnectForgetPlain", { provider: name })}</p>
       <p className="muted">{t("keys.disconnectRevoke", { provider: name })}</p>
-      {error && <div className="provider-key-error" role="alert"><WarningIcon size={16} /><div>{error.text}<ErrorDetails details={error.details} /></div></div>}
+      {error && <Alert tone="danger" live className="provider-key-error" failure={error} />}
     </ConfirmDialog>
   );
 }
