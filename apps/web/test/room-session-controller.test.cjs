@@ -1059,10 +1059,11 @@ test('A machine is reached at the first of its addresses that proves it is that 
  // Within a few minutes a proven address is not asked to prove itself again.
  net.asked.length=0;await s.run('locate(__fp)');
  assert.equal(net.asked.length,0);
- // Once the machine answers directly, a fresh look prefers it: the contract's order, not the fastest.
+ // The address that worked last stays the one used while it proves itself, even when another now answers too (no flip-flop,
+ // and saving it as last_url did not drop the look that was under way).
  const direct=network({at:{'http://127.0.0.1:8768':node,'https://mac.example':node}});s.context.fetch=direct.get;
  await s.run('locate(__fp,{move:true,fresh:true})');
- assert.equal(s.run('linkBase(__fp)'),'http://127.0.0.1:8768');
+ assert.equal(s.run('linkBase(__fp)'),'https://mac.example');
  assert.equal(s.run('roomStore.getState().machines[0].state'),'connected');
  assert.equal(s.run('roomStore.getState().machines[0].reachLabel'),undefined,'normal host rows do not expose the route');
 });
@@ -3787,6 +3788,21 @@ test('A row of one machine is never another\'s, even under the same id',async()=
  const lit=s.run("SessionState.conversationView({...roomStore.getState().facts,viewedThread:'fp-pc|p'}).messages[0].karaoke");
  assert.equal(lit,null,'the reply sounding is the call machine\'s, not the other row');
  s.run('disconnect()');
+});
+test('A locate that resumes after its pairing was revoked writes nothing onto it',async()=>{
+ const node=await fakeNode();node.tokens.add('tok-1');
+ const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://mac.example']})]}});s.context.__fp=node.fp;
+ const net=network({at:{'https://mac.example':node}});
+ let open;const gate=new Promise(resolve=>{open=resolve});
+ s.context.fetch=(url,options)=>gate.then(()=>net.get(url,options));
+ const running=s.run('locate(__fp,{move:true,fresh:true})');
+ await settleSoon();
+ await s.run('pairingRefused(__fp)');
+ assert.equal(s.run('pairings.list[0].revoked'),true);
+ open();await running;await settleSoon();
+ assert.equal(s.run('state.machineLinks[__fp].reach'),'revoked','the link stays revoked');
+ assert.equal(s.run('hostAgentBases.has(__fp)'),false);
+ assert.equal(s.run('pairings.list[0].last_url'),undefined,'no address is written onto it');
 });
 test('A machine looked for again stays unreachable until it answers: picking it does not move the call',async()=>{
  const c=await callWithTwoMachines();const {s}=c;

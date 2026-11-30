@@ -12,7 +12,10 @@ export interface Pairing {
   fp: string;
   public_key: string;
   host: string | null;
+  /** All of the machine's addresses, at most MAX_PAIRING_URLS. */
   urls: string[];
+  /** The address that answered last: a reconnection asks it first. */
+  last_url?: string;
   device_id: string;
   token: string;
   /** Seconds since the epoch. */
@@ -34,6 +37,10 @@ export interface Pairings {
 export interface CandidateBase {
   base: string;
   via: "direct";
+  /** The page's own origin: preferred over every other address. */
+  own?: true;
+  /** The address that worked last: wins as soon as it proves itself. */
+  last?: true;
 }
 /** What the target's `GET /api/rendezvous` said it is. */
 export interface TargetAbout {
@@ -46,6 +53,11 @@ export interface IdentityDeps {
   subtle?: SubtleCrypto;
   nonce?: string;
   timeoutMs?: number;
+  signal?: AbortSignal;
+  /** `false`: do not abort the requests that lost (a caller sharing them with another `firstProven`). */
+  abort?: boolean;
+  /** How long a better-ranked address may still prove itself after the first one did (RACE_GRACE_MS). */
+  graceMs?: number;
   /** Told each candidate's outcome, in order, as `firstProven` reaches it (for the log; changes nothing). */
   observe?: (candidate: CandidateBase, proof: IdentityProof) => void;
 }
@@ -57,6 +69,9 @@ export const PAIRING_CODE_PREFIX: string;
 export const IDENTITY_PREFIX: string;
 export const VERIFIED_FOR_MS: number;
 export const IDENTITY_TIMEOUT_MS: number;
+export const RACE_GRACE_MS: number;
+export const MAX_PAIRING_URLS: number;
+export const DEFAULT_CORE_PORT: string;
 export const NO_WEBCRYPTO: string;
 
 /** Whether a pairing secret or a device token may be sent to `base`: https anywhere, plain http only to loopback. */
@@ -75,6 +90,8 @@ export const PAIRING_HTTP_BLOCKED: "pairing-http-blocked";
 /** A typed address as a base (device-pairing.js): https unless it says otherwise; http:// to a private-network address
  *  only once agreed to (`insecure`), and never from a host whose transport cannot send plain http (`reach`; the host's by
  *  default, or the page's `origin` judged as a browser does). */
+export interface TypedAddress { https: string | null; plain: string[]; probe: string[]; any: string | null }
+export function typedAddress(text: string, options?: { insecure?: boolean; origin?: string; reach?: { plainHttpPrivate: boolean }; code?: string }): TypedAddress;
 export function machineAddress(text: string, options?: { insecure?: boolean; origin?: string; reach?: { plainHttpPrivate: boolean } }): string | null;
 export function decodePairingCode(code: string, now?: number, options?: { address?: string | null }): PairingCodePayload;
 /** What a code says as it is pasted (device-pairing.js): whose, until when, whether another device can tell where its
@@ -92,7 +109,7 @@ export function newNonce(random?: (bytes: Uint8Array) => Uint8Array): string;
 export function verifyIdentitySignature(proof: { publicKey: string; nonce: string; signature: string }, subtle?: SubtleCrypto): Promise<boolean>;
 export function proveIdentity(base: string, expected: { fp: string; public_key?: string | null }, deps?: IdentityDeps):
   Promise<IdentityProof>;
-export function candidateBases(pairing: { fp: string; urls: string[]; insecure?: boolean },
+export function candidateBases(pairing: { fp: string; urls: string[]; last_url?: string; insecure?: boolean },
   context?: { target?: string; about?: TargetAbout | null; origin?: string }): CandidateBase[];
 export function firstProven(candidates: CandidateBase[], expected: { fp: string; public_key?: string | null }, deps?: IdentityDeps,
   started?: Map<string, Promise<unknown>>): Promise<(CandidateBase & { publicKey: string }) | null>;
@@ -101,5 +118,6 @@ export function redeemPairingCode(code: string, options?: { name?: string; addre
 export function projectPairings(stored: Pairings, localPairing: Pairing | null): Pairings;
 export function withPairing(pairings: Pairings, pairing: Pairing): Pairings;
 export function withoutPairing(pairings: Pairings, fp: string): Pairings;
+export function withLastUrl(pairings: Pairings, fp: string, url: string): Pairings;
 export function revokedPairing(pairings: Pairings, fp: string): Pairings;
 export function pairingSummary(pairing: Pairing): PairingSummary;

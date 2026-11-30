@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,displayTitle,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,withLastUrl,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -524,6 +524,9 @@ const verified=new Map(),hostAgentBases=new Map(),reachLog=createReachLog();
 let settingsAgentRequestId=0;
 let targetAbout=null,reachFailure=null;
 const inCallNow=()=>!!(state.ws||state.connecting||state.reconnecting);
+// A pairing is the same one across an update of its book (a saved last_url makes a new object): its device and token say so.
+// A revoked one is not: its device and token are kept, but nothing may be written onto it.
+const samePairing=(a,b)=>!!a&&!!b&&!a.revoked&&a.device_id===b.device_id&&a.token===b.token;
 async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,hold=false}={}){
  if(!move||fp==null)return;
  const pairing=pairings.list.find(p=>p.fp===fp);
@@ -538,17 +541,17 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
  }
  const link=linkOf(fp),recent=base=>base!=null&&Date.now()-(verified.get(base)||0)<VERIFIED_FOR_MS;
  if(!fresh&&link.reach==='ok'&&recent(link.base)&&link.doubted!==link.base)return;
- const asked=++link.asked,deps={get:fetch},started=new Map();
+ const asked=++link.asked,deps={get:fetch},started=new Map(),aborts=new Map();
  let found=null,reach='away',searchFailed=false;
  const outcomes=[];
  try{
   // The pairing's own addresses are asked while the target says what it is: its answer can only add one more.
-  void firstProven(candidateBases(pairing,{origin:location.origin}),pairing,deps,started).catch(()=>{});
+  void firstProven(candidateBases(pairing,{origin:location.origin}),pairing,{...deps,abort:false,aborts},started).catch(()=>{});
   const about=await describeTarget();
   if(about)targetAbout=about;
-  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,{...deps,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
+  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,{...deps,aborts,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
  }catch{searchFailed=true}
- if(asked<link.applied||links.get(fp)!==link||pairings.list.find(p=>p.fp===fp)!==pairing)return;
+ if(asked<link.applied||links.get(fp)!==link||!samePairing(pairings.list.find(p=>p.fp===fp),pairing))return;
  link.applied=asked;
  // The page follows the build of whoever serves it: a server of a kind this
  // version does not know yet serving this page says which, when it says it.
@@ -558,6 +561,8 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
   verified.set(found.base,Date.now());hostAgentBases.set(fp,found.base);if(link.doubted===found.base)link.doubted=null;
   // A call keeps the address its socket is on.
   if(!(fp===state.callNode&&state.ws)||found.base===link.base)settleLink(fp,found,'ok');
+  // The next reconnection asks the address that answered first.
+  if(found.base!==pairings.list.find(p=>p.fp===fp)?.last_url&&/^https?:\/\//.test(found.base))void keepPairings(current=>withLastUrl(current,fp,found.base)).catch(()=>{});
   return;
  }
  if(hold&&fp===state.callNode&&recent(link.base))return;
@@ -1649,7 +1654,7 @@ async function hostPlace(fp){
    base=place.base;verified.set(base,Date.now());hostAgentBases.set(fp,base);
    // A machine found here is found for its conversations too — one watched, still paired as it was asked, and not
    // the call's on another address.
-   if(linkBase(fp)==null&&liveMachines().includes(fp)&&pairings.list.find(p=>p.fp===fp)===pairing&&!(fp===state.callNode&&state.ws))settleLink(fp,place,'ok');
+   if(linkBase(fp)==null&&liveMachines().includes(fp)&&samePairing(pairings.list.find(p=>p.fp===fp),pairing)&&!(fp===state.callNode&&state.ws))settleLink(fp,place,'ok');
   }
  }
  // The page's own origin is a valid, empty prefix. Keep it distinct from a missing base so a node
