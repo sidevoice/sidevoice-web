@@ -278,12 +278,17 @@ export const JOURNEYS: Journey[] = [
         person("t-release", "Codex — release notes for 0.3 (gpt-6-astra)", { harness: "codex", engine: { model: "gpt-6-astra", effort: "medium" } }),
         person("t-review", "\"Review of PR #109: every language and the end-of-turn try\"", { harness: "claude-code" }), person("t-notes", "notes (Cursor)", { harness: "cursor", reach: { state: "holding" } })] } },
     { id: "conversations", caption: "A conversation on the stage; the others beside it (a phone: from the header).", facts: {} },
-    // VARIANTS conversationsToggle (sidevoice-web#645): the list open, and collapsed to its rail, the control in each place.
-    ...(["logo", "swap", "big", "title"] as const).flatMap((place) => [
-      { id: "conversations-open-" + place, caption: "The list open: the control to collapse it, placed " + place + ".",
-        views: ["desktop" as const], variants: { conversationsToggle: place }, after: (doc: Document) => { if (!doc.querySelector("#conversations[data-collapsed]")) return; doc.querySelector<HTMLElement>("[data-conversations-toggle]")?.click(); } },
-      { id: "conversations-rail-" + place, caption: "The list collapsed to its rail: the control to expand it, placed " + place + ".",
-        views: ["desktop" as const], variants: { conversationsToggle: place }, after: (doc: Document) => { if (doc.querySelector("#conversations[data-collapsed]")) return; doc.querySelector<HTMLElement>("[data-conversations-toggle]")?.click(); } }]),
+    // VARIANTS conversationsToggle (sidevoice-web#645) and sidebarBrand: the list open, and collapsed to its rail, the
+    // control in each place, then each brand's presence (with the default control).
+    ...([["swap", "current"], ["mark", "current"], ["edge", "current"], ["swap", "large"], ["swap", "lockup"]] as const).flatMap(([place, brand]) => {
+      const name = brand === "current" ? place : "brand-" + brand;
+      const variants = { conversationsToggle: place, sidebarBrand: brand };
+      return [
+        { id: "conversations-open-" + name, caption: "The list open: its control placed " + place + ", the brand " + brand + ".",
+          views: ["desktop" as const], variants, after: (doc: Document) => { if (!doc.querySelector("#conversations[data-collapsed]")) return; doc.querySelector<HTMLElement>("[data-conversations-toggle]")?.click(); } },
+        { id: "conversations-rail-" + name, caption: "The list collapsed to its rail: its control placed " + place + ", the brand " + brand + ".",
+          views: ["desktop" as const], variants, after: (doc: Document) => { if (doc.querySelector("#conversations[data-collapsed]")) return; doc.querySelector<HTMLElement>("[data-conversations-toggle]")?.click(); } }];
+    }),
     { id: "new-conversation", caption: "New conversation: the page cannot start one, so it says what to tell the agent, the phrase ready to copy.", after: openNewConversation },
     { id: "speaking", caption: "The agent speaking: its words as they are said.", facts: { botLive: true, karaokeState: { segment: "h-2", from: 0, to: 58 }, history: [
       ...(BASE_FACTS.history as unknown[]).slice(0, 1), { ...(BASE_FACTS.history as Record<string, unknown>[])[1], audio: "playing" }] } },

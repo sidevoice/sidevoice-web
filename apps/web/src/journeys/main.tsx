@@ -47,9 +47,11 @@ function renderShot(shot: Shot) {
   memory.set("sidevoice.onboarding", JSON.stringify(record));
   const repository = createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
   // The variants this shot shows, read by this frame alone: the frames share one storage, and each shows its own.
+  // `?variants={"name":"value"}` adds to them (a design check of combinations no shot names).
+  const asked = (() => { try { return JSON.parse(new URLSearchParams(location.search).get("variants") || "{}") ?? {}; } catch { return {}; } })();
   const getItem = Storage.prototype.getItem;
   Storage.prototype.getItem = function (key: string) {
-    return this === localStorage && key === "sidevoice.variants" ? JSON.stringify(shot.variants ?? {}) : getItem.call(this, key);
+    return this === localStorage && key === "sidevoice.variants" ? JSON.stringify({ ...shot.variants, ...asked }) : getItem.call(this, key);
   };
   if (shot.updater) {
     const { status, mode = "automatic" } = shot.updater;

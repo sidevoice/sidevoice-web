@@ -2,7 +2,7 @@ import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "../../components/ui/Button";
 import { DropdownMenu, DropdownMenuItem } from "../../components/ui/DropdownMenu";
 import { ContextMenu, ContextMenuItem } from "../../components/ui/ContextMenu";
-import { CloseIcon, CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon } from "../../components/ui/Icons";
+import { CloseIcon, CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, StateGlyph, ThisComputerIcon } from "../../components/ui/Icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
 import { isNarrow, useCallLayout } from "../../state/call-layout";
@@ -19,7 +19,7 @@ import { conversationState, hasUnread, isHolding, machineGroups, stateText } fro
 import { selectInCall, useStageConversation } from "../call/stage-view";
 import { Tooltip } from "../../components/ui/Tooltip";
 import { ConversationRows } from "./ConversationRows";
-import { ConversationsToggle, useConversationsRail, useConversationsTogglePlace } from "./conversations-toggle";
+import { ConversationsToggle, SidebarBrandMark, useConversationsRail, useConversationsTogglePlace, useSidebarBrand } from "./conversations-toggle";
 import { NewConversation } from "./NewConversation";
 import { openSettings } from "../settings/open-settings";
 import "./room.css";
@@ -48,6 +48,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
   const onStage = useStageConversation().threadId;
   const t = translator();
   const place = useConversationsTogglePlace();
+  const brand = useSidebarBrand();
   const participants = useRoomStore((state) => state.participants);
   const machines = useRoomStore((state) => state.machines);
   const localStatus = useRoomStore((state) => state.facts.localHostStatus);
@@ -110,17 +111,17 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
 
   return (
     <>
-      <aside id="conversations" ref={panel} className="conversation-sidebar" data-toggle={place} data-collapsed={rail || undefined} data-open={open || undefined}
+      <aside id="conversations" ref={panel} className="conversation-sidebar" data-toggle={place} data-brand={brand} data-collapsed={rail || undefined} data-open={open || undefined}
         role={modal ? "dialog" : undefined} aria-modal={modal || undefined} aria-label={t("sidebar.title")}>
         {/* The brand at the column's head, where the room has no header (VARIANTS layout "meet"); hidden otherwise. */}
-        <div className="sidebar-brand"><SidevoiceMark size={place === "big" ? 40 : 22} /><span translate="no">Sidevoice</span>
-          {/* E, F, G: the control rides in the logo row, right-aligned when open; E and G under the mark in the rail, F in its place. */}
+        <div className="sidebar-brand"><SidebarBrandMark /><span translate="no">Sidevoice</span>
+          {/* F, F1: the control rides in the logo row, right-aligned when open, in the logo's slot in the rail. */}
           <ConversationsToggle place="brand" />
         </div>
         <div className="sidebar-head">
           {/* Icon and count are one face, as the call card's switcher wears them (call-card.css .card-conversations-button);
               no chevron: the list is already open here. */}
-          <h2>{blocked ? <ConversationsIcon /> : <span className="conversations-chip" aria-hidden="true"><ConversationsIcon size={14} /><span className="conversations-count">{participants.length}</span></span>}{t("sidebar.title")}</h2>
+          <h2>{blocked ? <ConversationsIcon /> : <span className="conversations-chip" aria-hidden="true"><ConversationsIcon size={14} /><span className="conversations-count">{participants.length}</span></span>}<span className="sidebar-title-text">{t("sidebar.title")}</span></h2>
           <Button variant="ghost" tone="neutral" size="icon-sm" className="sidebar-close" aria-label={t("sidebar.close")} title={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />
           </Button>
@@ -171,6 +172,8 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
           <SidebarSettings rail={rail} onOpen={close} />
         </div>}
       </aside>
+      {/* F2: the control on the list's border, just after it (the list clips what overflows it). */}
+      <ConversationsToggle place="edge" />
       <div ref={scrim} className="conversations-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
     </>
   );

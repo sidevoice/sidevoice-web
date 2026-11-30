@@ -4,7 +4,7 @@ import { App } from "../../app/App";
 import { createRoomStore } from "../../state/room-store";
 import { VARIANTS_KEY } from "../../lib/variants";
 import { markSetUp } from "../../test/onboarding";
-import { CONVERSATIONS_TOGGLE, CONVERSATIONS_TOGGLE_NAME } from "./conversations-toggle";
+import { CONVERSATIONS_TOGGLE, CONVERSATIONS_TOGGLE_NAME, SIDEBAR_BRAND, SIDEBAR_BRAND_NAME } from "./conversations-toggle";
 
 beforeEach(() => { localStorage.clear(); markSetUp(); });
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -28,4 +28,22 @@ test.each(CONVERSATIONS_TOGGLE)("variant %s: the collapse/expand control is ther
   expect(expand.closest("[hidden], [inert], [aria-hidden=true]")).toBeNull();
   await act(async () => { fireEvent.click(expand); });
   expect(sidebar).not.toHaveAttribute("data-collapsed");
+});
+
+// The brand's presence at the sidebar's head (VARIANTS sidebarBrand): the variant is on the sidebar for its styles, any
+// unknown value is today's, and the mark and the wordmark are there in each.
+test.each([...SIDEBAR_BRAND, "gone"])("brand %s: the sidebar wears it, with the mark and the wordmark", (brand) => {
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ [SIDEBAR_BRAND_NAME]: brand }));
+  render(<App store={createRoomStore()} />);
+  const sidebar = document.getElementById("conversations")!;
+  expect(sidebar).toHaveAttribute("data-brand", brand === "gone" ? "current" : brand);
+  expect(sidebar.querySelector(".sidebar-brand > .sidebar-brand-mark svg")).not.toBeNull();
+  expect(sidebar.querySelector(".sidebar-brand > span[translate=no]")).toHaveTextContent("Sidevoice");
+});
+
+// A value of a variant that was dropped (E, G, H) is F's.
+test("a dropped placement stored falls back to F", () => {
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ [CONVERSATIONS_TOGGLE_NAME]: "title" }));
+  render(<App store={createRoomStore()} />);
+  expect(document.querySelector('[data-conversations-toggle="swap"]')).not.toBeNull();
 });
