@@ -812,9 +812,10 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-quote-text { min-width: 0; margin: 0; color: var(--sv-text); font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); line-height: 1.45; overflow-wrap: anywhere; cursor: text; user-select: all; -webkit-user-select: all; }
 .ui-quote .ui-copy-button { position: absolute; top: var(--sv-space-2); right: var(--sv-space-2); }
 /* The copy button: a ✓ once copied, a warning when the clipboard refused, then the copy button again. */
-/* An IconButton sm, tonal (above); how a copy went is its own: filled in the accent once copied, the danger's tint when refused. */
-.ui-button.ui-copy-button[data-state="copied"] { background: var(--sv-accent); color: var(--sv-on-accent); }
-.ui-button.ui-copy-button[data-state="failed"] { background: var(--sv-danger-soft); color: var(--sv-danger); box-shadow: inset 0 0 0 1px var(--sv-danger); }
+/* An IconButton sm, tonal (above); how a copy went changes only the icon (operator, 2026-11-30): a ✓ in the accent once copied,
+ * a warning in the danger's colour when refused. The button's surface stays as it was. */
+.ui-button.ui-copy-button[data-state="copied"] { color: var(--sv-accent); }
+.ui-button.ui-copy-button[data-state="failed"] { color: var(--sv-danger); }
 /* How visible it is waits on VARIANTS copy-button. Faint: low contrast until the pointer is over the snippet or the
  * focus is in it. Hover: not shown until then — but always on a touch screen, which has no pointer over anything. Never
  * while it says how a copy went; and keyboard focus (focus-within) always shows it, so it is only ever made transparent,
