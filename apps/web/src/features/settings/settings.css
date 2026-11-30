@@ -108,18 +108,18 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 /* Your providers: one group of rows divided by hue hairlines inset to the text (ds-polish/row.md), not a bordered box each.
    Nested in the providers' card (radius 18, padded 20): the inner radius is --sv-radius-md. */
 .provider-rows { display: grid; overflow: clip; border-radius: var(--sv-radius-md); box-shadow: 0 0 0 1px var(--sv-hairline); }
-.provider-row { position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); }
+.provider-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); }
 .provider-row + .provider-row::before { content: ""; position: absolute; top: 0; inset-inline: calc(var(--sv-space-4) + 40px + var(--sv-space-3)) 0; height: 1px; background: var(--sv-hairline); }
 .provider-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .provider-row-copy { display: grid; gap: 2px; flex: 1; min-width: 0; min-height: 40px; align-content: center; }
 /* Its pills are outline Badges (ui.css), as an agent's row says where it stands. */
 .provider-row-title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); }
-.provider-row-line, .provider-card-purpose { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-/* What is wrong with its key: an Alert placed quiet, in the warning's or the danger's tone, its action at the end. */
-.provider-row-problem { margin-top: var(--sv-space-2); }
-.provider-row-problem .ui-alert-body { color: var(--sv-text); }
+.provider-card-purpose { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+/* What is wrong with its key: an inline Alert under the whole row (its mark, name and Disconnect stay centred on one line),
+ * in the warning's or the danger's tone, its action at the end. */
+.provider-row-problem { flex: 1 0 100%; }
 .provider-key-detail { color: var(--sv-text-muted); }
-.provider-row-action { flex: none; margin-top: 4px; }
+.provider-row-action { flex: none; }
 /* As many across as fit with the name and Connect on one line (three where the column is wide), one on a phone. */
 .provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--sv-space-3); }
 /* A provider is one line, as a row of Your providers is: its mark, its name over what it offers, Connect at the end. */

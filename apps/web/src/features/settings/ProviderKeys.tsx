@@ -6,7 +6,7 @@ import { Badge, type BadgeTone } from "../../components/ui/Badge";
 import { Alert } from "../../components/ui/Alert";
 import { Section } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
-import { CloseIcon, LinkIcon, ProviderLogo, SearchIcon, UnlinkIcon, WarningIcon } from "../../components/ui/Icons";
+import { CloseIcon, LinkIcon, ProviderLogo, RefreshIcon, ReplaceKeyIcon, SearchIcon, UnlinkIcon, WarningIcon } from "../../components/ui/Icons";
 import { remoteProviders } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -99,19 +99,19 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
     <div ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-row-copy">
-        <span className="provider-row-title"><strong>{name}</strong>{pill}
-          {inUse.length > 0 && <Badge appearance="outline" size="sm" tone="accent">{t("keys.inUseFor", { uses: listed(inUse) })}</Badge>}</span>
-        <span className="provider-row-line">{usedFor(provider, catalog, t)}</span>
-        {problem && <Alert placement="quiet" tone={state === "rejected" || state === "unreadable" ? "danger" : "warning"} className="provider-row-problem" details={raw}
-          action={REPLACE_FOR.has(state)
-            ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}>{t("keys.replace")}</Button>
-            : <Button variant="ghost" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}>{t("keys.testAgain")}</Button>}>
-          <p className="provider-row-why">{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
-            {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</p>
-        </Alert>}
+        {/* Connected or not is all the row says (operator, 2026-11-30): what it is used for and what uses it now are not shown. */}
+        <span className="provider-row-title"><strong>{name}</strong>{pill}</span>
       </div>
       <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
         onClick={(event) => show("disconnect", event.currentTarget)}><UnlinkIcon />{t("keys.disconnect")}</Button>
+      {/* What is wrong with its key: the inline Alert every other place uses, under the whole row, its action with its icon. */}
+      {problem && <Alert tone={state === "rejected" || state === "unreadable" ? "danger" : "warning"} className="provider-row-problem" details={raw}
+        action={REPLACE_FOR.has(state)
+          ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}><ReplaceKeyIcon />{t("keys.replace")}</Button>
+          : <Button variant="secondary" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}><RefreshIcon />{t("keys.testAgain")}</Button>}>
+        <p className="provider-row-why">{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
+          {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</p>
+      </Alert>}
       {open === "replace" && <KeyDialog provider={provider} name={name} replacing={last4 ?? "····"}
         onDone={() => { setNote(t("keys.replaced", { provider: name })); setOpen(null); row.current?.focus(); }} onCancel={close} />}
       {open === "disconnect" && <DisconnectDialog provider={provider} name={name} last4={last4} inUse={inUse} onDone={() => { setOpen(null); onDisconnected(); }} onCancel={close} />}

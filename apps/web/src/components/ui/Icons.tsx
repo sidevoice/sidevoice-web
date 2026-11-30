@@ -207,6 +207,8 @@ export const ShortcutsIcon = mark(Keyboard, 16);
 /** What this device lets Sidevoice use (Settings › Permissions). */
 export const PermissionsIcon = mark(ShieldCheck, 16);
 export const IntegrationsIcon = mark(KeyRound, 16);
+/** Replace a provider's key. */
+export const ReplaceKeyIcon = mark(KeyRound, 18);
 export const AdvancedIcon = mark(Wrench, 16);
 /** What Sidevoice does when something fails, and what it writes down while it works (Settings › Crash reports). */
 export const CrashReportsIcon = mark(Activity, 16);
