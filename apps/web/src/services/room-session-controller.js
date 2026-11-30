@@ -991,8 +991,9 @@ function composerFor(){
 }
 const queuedTexts=()=>outbox.list().filter(entry=>entry.kind==='text');
 // Whether the room can take text now: the call is on it with this conversation chosen, its machine answers, and nothing older is waiting.
-function takesTextNow(viewed){return !!state.ws&&!!state.sessionId&&outboxReady&&targetId()===viewed&&linkBase(state.callNode)!=null&&!outbox.list().some(entry=>entry.kind==='text'||entry.kind==='user-turn')}
-function updateComposer(){const input=$('text-message'),send=$('text-send');if(!input||!send)return;const viewed=composerFor(),ready=!!viewed;input.disabled=!ready;send.disabled=!ready||state.textSending;const t=translator(),waits=ready&&(!takesTextNow(viewed)||roomStore.getState().participants.find(p=>p.threadId===viewed)?.reach==='offline');input.placeholder=t(!ready?'transcript.joinToWrite':waits?'transcript.placeholderWaits':'transcript.placeholder');}
+// `spokenToo` false leaves spoken turns out of what holds text back: the box's placeholder never changes for a message being said or transcribed.
+function takesTextNow(viewed,spokenToo=true){return !!state.ws&&!!state.sessionId&&outboxReady&&targetId()===viewed&&linkBase(state.callNode)!=null&&!outbox.list().some(entry=>entry.kind==='text'||(spokenToo&&entry.kind==='user-turn'))}
+function updateComposer(){const input=$('text-message'),send=$('text-send');if(!input||!send)return;const viewed=composerFor(),ready=!!viewed;input.disabled=!ready;send.disabled=!ready||state.textSending;const t=translator(),waits=ready&&(!takesTextNow(viewed,false)||roomStore.getState().participants.find(p=>p.threadId===viewed)?.reach==='offline');input.placeholder=t(!ready?'transcript.joinToWrite':waits?'transcript.placeholderWaits':'transcript.placeholder');}
 /* Text the room cannot take now waits in the outbox under the id it will go with, its bubble pending, and goes once the room is
  * back (`flushTexts`); a hang-up or a move first leaves it unsent (`failTexts`), the mark every message that never arrived has. */
 function queueText(viewed,text,id=crypto.randomUUID()){

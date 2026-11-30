@@ -5654,3 +5654,13 @@ test('The app aborting a rejoin (the person hung up meanwhile) ends the join and
  // With no rejoin under way it does nothing.
  next.run('window.sidevoiceActions.abortRejoin()');
 });
+test('The text box keeps its normal placeholder while a spoken message is being transcribed',()=>{
+ const s=setup();
+ s.run("outboxReady=true;ws={};roomBinding.binding_id='binding-a';updateComposer()");
+ const box=s.elements.get('text-message');
+ assert.equal(box.placeholder,'Send a message');
+ s.run("keepMessage('user-turn','voice-user-turn',{type:'voice-user-turn',data:{phase:'started',turn_id:'t1',revision:1,thread_id:'a',session_id:'s'}});updateComposer()");
+ assert.equal(s.run("outbox.list().some(entry=>entry.kind==='user-turn')"),true,'the spoken turn is held');
+ assert.equal(s.run("takesTextNow(composerFor())"),false,'typed text still queues behind it');
+ assert.equal(box.placeholder,'Send a message','but the placeholder is the same');
+});
