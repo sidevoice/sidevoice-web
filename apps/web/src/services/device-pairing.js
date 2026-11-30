@@ -321,9 +321,11 @@ function schemeAndHost(base) {
  *  is: the page's own origin (`own`), the last good address (`last`, which wins the moment it proves, own origin aside),
  *  then a LAN address over the others, then the list's order. Of one host asked over both https and plain http, http can
  *  win only once https has failed. The requests that lost are aborted (unless `deps.abort` is false: a caller sharing
- *  `started` with another). `started` lets a caller begin some of them before the list is complete. */
+ *  `started` with another). `started` lets a caller begin some of them before the list is complete; `deps.aborts` is shared the same way, so that the
+ *  last race aborts the losers of the early one too. Deliberate: a plain-http last good address of an `insecure` pairing may
+ *  win while https to the same host is still pending (`last` waits for nothing but the own origin). */
 export function firstProven(candidates, expected, deps = {}, started = new Map()) {
-    const aborts = new Map();
+    const aborts = deps.aborts ?? new Map();
     const ask = candidate => {
         if (!started.has(candidate.base)) {
             const controller = typeof AbortController === 'function' ? new AbortController() : null;

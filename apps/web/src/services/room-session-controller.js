@@ -525,7 +525,8 @@ let settingsAgentRequestId=0;
 let targetAbout=null,reachFailure=null;
 const inCallNow=()=>!!(state.ws||state.connecting||state.reconnecting);
 // A pairing is the same one across an update of its book (a saved last_url makes a new object): its device and token say so.
-const samePairing=(a,b)=>!!a&&!!b&&a.device_id===b.device_id&&a.token===b.token;
+// A revoked one is not: its device and token are kept, but nothing may be written onto it.
+const samePairing=(a,b)=>!!a&&!!b&&!a.revoked&&a.device_id===b.device_id&&a.token===b.token;
 async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,hold=false}={}){
  if(!move||fp==null)return;
  const pairing=pairings.list.find(p=>p.fp===fp);
@@ -540,15 +541,15 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
  }
  const link=linkOf(fp),recent=base=>base!=null&&Date.now()-(verified.get(base)||0)<VERIFIED_FOR_MS;
  if(!fresh&&link.reach==='ok'&&recent(link.base)&&link.doubted!==link.base)return;
- const asked=++link.asked,deps={get:fetch},started=new Map();
+ const asked=++link.asked,deps={get:fetch},started=new Map(),aborts=new Map();
  let found=null,reach='away',searchFailed=false;
  const outcomes=[];
  try{
   // The pairing's own addresses are asked while the target says what it is: its answer can only add one more.
-  void firstProven(candidateBases(pairing,{origin:location.origin}),pairing,{...deps,abort:false},started).catch(()=>{});
+  void firstProven(candidateBases(pairing,{origin:location.origin}),pairing,{...deps,abort:false,aborts},started).catch(()=>{});
   const about=await describeTarget();
   if(about)targetAbout=about;
-  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,{...deps,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
+  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,{...deps,aborts,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
  }catch{searchFailed=true}
  if(asked<link.applied||links.get(fp)!==link||!samePairing(pairings.list.find(p=>p.fp===fp),pairing))return;
  link.applied=asked;
