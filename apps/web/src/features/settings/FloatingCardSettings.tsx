@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Button } from "../../components/ui/Button";
 import { ChoiceCard, Group, Row, Section } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Tabs";
+import { Segmented } from "../../components/ui/Segmented";
 import { Switch } from "../../components/ui/Switch";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { stillAvatar } from "../avatar/avatar-state";

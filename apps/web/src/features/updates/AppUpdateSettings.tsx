@@ -2,7 +2,7 @@ import { useContext, useEffect, useId, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { ErrorText } from "../../components/ui/ErrorText";
 import { ProgressBar } from "../../components/ui/ProgressBar";
-import { Segmented } from "../../components/ui/Tabs";
+import { Segmented } from "../../components/ui/Segmented";
 import { host } from "../../host";
 import { RoomStoreContext } from "../../state/room-store";
 import { updaterFailure } from "../settings/error-message";

@@ -3,7 +3,7 @@ import { DisclosureButton } from "../../components/ui/DisclosureButton";
 import { Group, Section } from "../../components/ui/Card";
 import { CheckIcon } from "../../components/ui/Icons";
 import { Alert } from "../../components/ui/Alert";
-import { Segmented } from "../../components/ui/Tabs";
+import { Segmented } from "../../components/ui/Segmented";
 import type { CrashReportsMode } from "../../host";
 import { chooseCrashReports, useCrashReports, useCrashReportsOffered } from "../../services/crash-reports";
 import type { Translate } from "../../i18n/translator";

@@ -7,7 +7,7 @@ import { Button } from "../../components/ui/Button";
 import { Select } from "../../components/ui/Select";
 import { LanguagePicker } from "../../components/ui/LanguagePicker";
 import { Group, Row, Section } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Tabs";
+import { Segmented } from "../../components/ui/Segmented";
 import { MediaDuckRow } from "./MediaDuckRow";
 import { ThinkingSoundRows } from "./ThinkingSoundRows";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";

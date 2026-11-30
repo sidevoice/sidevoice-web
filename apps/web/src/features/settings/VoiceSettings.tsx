@@ -7,7 +7,7 @@ import { Field } from "../../components/ui/Field";
 import { Group, Row } from "../../components/ui/Card";
 import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
-import { Segmented } from "../../components/ui/Tabs";
+import { Segmented } from "../../components/ui/Segmented";
 import { voiceChoices, voiceSettingsToLoad, endOfTurnModel, endOfTurnModels, IDLE_UNLOAD_MINUTES, SPEED, type DeviceVoiceSettings as Settings, type Note } from "../../services/voice-settings.js";
 import { SPEECH_LANGUAGES } from "../../services/system-language.js";
 import { voicePreview } from "../../services/voice-preview";

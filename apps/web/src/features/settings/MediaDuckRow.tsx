@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { RefreshIcon, WarningIcon } from "../../components/ui/Icons";
 import { Group, Row } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Tabs";
+import { Segmented } from "../../components/ui/Segmented";
 import type { MediaDuckLevel, MediaDuckMode, MediaDuckStatus } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { AllowButton, neededPermission, RestartButton, useMediaActions, useMediaDuck } from "../permissions/media-permissions";

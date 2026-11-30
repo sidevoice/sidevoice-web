@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { GeneralIcon, OtherMachineIcon, ShortcutsIcon, ThisComputerIcon, VoicesIcon } from "./Icons";
-import { Segmented, Tabs } from "./Tabs";
+import { Tabs } from "./Tabs";
 
-/* Tabs switch which panel shows (the logs' devices, in Settings › Crash reports, is their first product use: a machine's mark in each tab, and a row that scrolls sideways when the machines do not fit); Segmented picks one of a few. */
+/* Tabs switch which panel shows (the logs' devices, in Settings › Crash reports, is their first product use: a machine's mark in each tab, and a row that scrolls sideways when the machines do not fit). Picking one value of a few is Segmented, its own primitive. */
 const meta = {
   title: "Primitives/Tabs",
-  component: Segmented,
-  args: { label: "Appearance", value: "system", onChange: () => {}, items: [{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }] },
-} satisfies Meta<typeof Segmented>;
+  component: Tabs,
+  args: { label: "Settings sections", value: "general", onChange: () => {}, items: [{ value: "general", label: "General" }, { value: "voice", label: "Voice" }] },
+} satisfies Meta<typeof Tabs>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -37,10 +37,3 @@ function ScrollingDemo() {
   );
 }
 export const TabsScrolling: Story = { name: "Tabs, scrolling", render: () => <ScrollingDemo /> };
-
-function SegmentedDemo({ size }: { size: "sm" | "md" }) {
-  const [theme, setTheme] = useState("system");
-  return <Segmented size={size} label="Appearance" value={theme} onChange={setTheme} items={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />;
-}
-export const SegmentedMedium: Story = { name: "Segmented", render: () => <SegmentedDemo size="md" /> };
-export const SegmentedSmall: Story = { name: "Segmented, small", render: () => <SegmentedDemo size="sm" /> };
