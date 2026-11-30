@@ -1,43 +1,88 @@
-/* The preview's creature editor (CreatureEditor.tsx, sidevoice-web#643): a character creator's three panes — the sections,
- * the creature large, the section's options as tiles — on the app's surfaces. */
+/* The preview's creature editor (CreatureEditor.tsx, sidevoice-web#643), after the original customiser's creator
+ * (sidevoice-playground#132): the sections, the creature large on its stage, the section's options as tiles — on the
+ * app's surfaces and tokens, light and dark. */
 
-.creature-editor-grid { display: grid; grid-template-columns: 168px minmax(280px, 1fr) minmax(320px, 1.15fr); gap: 16px; height: 100%; min-height: 0; padding: 16px; box-sizing: border-box; }
+.ce-grid { display: grid; grid-template-columns: 210px minmax(300px, 1fr) minmax(340px, 1.1fr); gap: 16px; height: 100%; min-height: 0; padding: 16px; box-sizing: border-box; }
 
-.creature-editor-nav { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); }
-.creature-editor-section { padding: 10px 12px; border: 1px solid transparent; border-radius: var(--sv-radius-sm); background: none; font: inherit; font-weight: 600; text-align: left; color: var(--sv-text-muted, var(--sv-muted)); cursor: pointer; }
-.creature-editor-section:hover { background: var(--sv-accent-soft); color: var(--sv-text); }
-.creature-editor-section[aria-current] { border-color: var(--sv-accent); background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+/* The sections */
+.ce-nav { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; padding: 10px 8px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); }
+.ce-nav-group { display: flex; flex-direction: column; gap: 2px; }
+.ce-nav-group + .ce-nav-group { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--sv-border); }
+.ce-nav-heading { padding: 0 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sv-text-subtle, var(--sv-text-muted)); }
+.ce-nav-item { display: grid; gap: 1px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--sv-radius-sm); background: none; font: inherit; text-align: left; color: var(--sv-text); cursor: pointer; }
+.ce-nav-item:hover { background: var(--sv-hover, var(--sv-accent-soft)); }
+.ce-nav-item[aria-current] { border-color: var(--sv-accent); background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+.ce-nav-item:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+.ce-nav-name { font-weight: 600; font-size: 14px; }
+.ce-nav-worn { overflow: hidden; font-size: 12px; color: var(--sv-text-muted); text-overflow: ellipsis; white-space: nowrap; }
+.ce-nav-worn::first-letter, .ce-tile-label::first-letter, .ce-swatch-set::first-letter, .ce-summary::first-letter { text-transform: uppercase; }
+.ce-nav-item[aria-current] .ce-nav-worn { color: inherit; opacity: .8; }
 
-.creature-editor-preview { display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 0; padding: 16px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md);
-  background: radial-gradient(ellipse at 50% 40%, var(--sv-accent-soft), var(--sv-surface) 70%); }
-.creature-editor-stage { display: grid; place-items: center; width: 100%; flex: 1; min-height: 240px; }
-.creature-editor-stage > .sv-avatar { width: min(100%, 560px); aspect-ratio: 1; height: auto; }
-.creature-editor-moods, .creature-editor-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* The creature on its stage */
+.ce-preview { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 0; overflow: hidden; padding: 14px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md);
+  background: radial-gradient(ellipse 70% 55% at 50% 58%, var(--sv-accent-soft), transparent 72%), linear-gradient(to bottom, var(--sv-surface), var(--sv-bg-subtle, var(--sv-surface)) 100%); }
+.ce-toolbar { z-index: 1; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: var(--sv-surface-raised); box-shadow: var(--sv-shadow-sm); }
+.ce-toolbar-rule { width: 1px; height: 20px; margin: 0 4px; background: var(--sv-border); }
+.ce-randomise { margin-left: 4px; border-radius: var(--sv-radius-pill); }
+.ce-stage { display: grid; place-items: center; width: 100%; flex: 1; min-height: 240px; }
+.ce-stage > .sv-avatar { width: min(100%, 560px); aspect-ratio: 1; height: auto; }
+.ce-stage-foot { display: grid; justify-items: center; gap: 8px; }
+.ce-summary { margin: 0; padding: 3px 10px; border-radius: var(--sv-radius-pill); background: var(--sv-surface-raised); font-size: 12px; color: var(--sv-text-muted); }
 
-.creature-editor-options { min-height: 0; overflow: auto; padding: 4px 4px 16px; }
-.creature-editor-heading { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 10px; font-size: 15px; }
-.creature-editor-hint { font-size: 12px; font-weight: 400; color: var(--sv-text-muted, var(--sv-muted)); }
-.creature-editor-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.creature-editor-tile { position: relative; display: grid; justify-items: center; gap: 4px; padding: 8px 6px 6px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); font: inherit; color: var(--sv-text); cursor: pointer; }
-.creature-editor-tile:hover { border-color: var(--sv-accent); }
-.creature-editor-tile[aria-pressed="true"] { border-color: var(--sv-accent); box-shadow: 0 0 0 1px var(--sv-accent); background: var(--sv-accent-soft); color: var(--sv-accent-text); font-weight: 600; }
-.creature-editor-tile > .sv-avatar { width: 64px; height: 64px; }
-.creature-editor-tile-label { font-size: 12px; line-height: 1.2; text-align: center; }
-.creature-editor-new { position: absolute; top: 4px; right: 4px; padding: 1px 6px; border-radius: var(--sv-radius-pill); background: var(--sv-accent); color: var(--sv-on-accent); font-size: 10px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+/* The options */
+.ce-options { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); }
+.ce-options-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 12px 12px 8px; }
+.ce-options-title { text-align: center; }
+.ce-options-title h3 { margin: 0; font-size: 17px; }
+.ce-options-title p { margin: 2px 0 0; font-size: 13px; color: var(--sv-text-muted); }
+.ce-options-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 14px 14px; }
+.ce-random-section { margin-bottom: 4px; border-radius: var(--sv-radius-pill); }
+.ce-groups { display: grid; gap: 14px; }
+.ce-group-title { margin: 8px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sv-text-subtle, var(--sv-text-muted)); }
+.ce-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.ce-tile { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 6px 8px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-subtle, var(--sv-surface-raised)); font: inherit; color: var(--sv-text); cursor: pointer; transition: border-color .12s ease, transform .12s ease; }
+.ce-tile:hover { border-color: var(--sv-accent); transform: translateY(-1px); }
+.ce-tile:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+.ce-tile[aria-pressed="true"] { border-color: var(--sv-accent); box-shadow: 0 0 0 1px var(--sv-accent); background: var(--sv-accent-soft); color: var(--sv-accent-text); font-weight: 600; }
+.ce-tile-art { display: grid; place-items: center; width: 100%; aspect-ratio: 1; }
+.ce-tile-art > .sv-avatar { width: 88%; height: 88%; }
+.ce-tile-label { font-size: 12.5px; line-height: 1.2; text-align: center; }
+.ce-tile-new { padding: 1px 6px; border-radius: var(--sv-radius-pill); background: var(--sv-voice-soft, var(--sv-accent-soft)); color: var(--sv-voice-text, var(--sv-accent-text)); font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.ce-tile > .ce-tile-new { position: absolute; top: 6px; left: 6px; }
+.ce-tile-check { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sv-accent); color: var(--sv-on-accent); }
+.ce-keys { margin: 0; padding: 8px 14px; border-top: 1px solid var(--sv-border); font-size: 12px; color: var(--sv-text-muted); }
+.ce-keys kbd { display: inline-block; min-width: 18px; margin-right: 2px; padding: 0 4px; border: 1px solid var(--sv-border); border-radius: 5px; background: var(--sv-surface-raised); font: 600 11px/18px inherit; text-align: center; }
 
-.creature-editor-colours + .creature-editor-colours { margin-top: 16px; }
-.creature-editor-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
-.creature-editor-swatch { position: relative; width: 32px; height: 32px; padding: 0; border: 2px solid var(--sv-surface); border-radius: 50%; box-shadow: 0 0 0 1px var(--sv-border); cursor: pointer; }
-.creature-editor-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sv-accent); }
-.creature-editor-swatch[data-candidate]::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border: 2px solid var(--sv-surface); border-radius: 50%; background: var(--sv-accent); }
+.ce-swatch-row { display: grid; gap: 6px; margin-bottom: 10px; }
+.ce-swatch-set { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sv-text-muted); }
+.ce-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.ce-swatch { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 3px solid var(--sv-surface); border-radius: 50%; box-shadow: 0 0 0 1px var(--sv-border); color: #fff; cursor: pointer; }
+.ce-swatch svg { filter: drop-shadow(0 0 2px rgb(0 0 0 / 70%)); }
+.ce-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sv-accent); }
+.ce-swatch:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 3px; }
 
-/* A narrow window: the sections as a row of chips on top, then the creature, then the options. */
+/* A middle width: the options pane under the creature's, the sections beside both. */
+@media (max-width: 1100px) and (min-width: 861px) {
+  .ce-grid { grid-template-columns: 190px 1fr 1fr; }
+  .ce-randomise-label { display: none; }
+}
+
+/* A phone: the sections as a row of chips, then the creature held in sight while the options scroll under it. */
 @media (max-width: 860px) {
-  .creature-editor-grid { grid-template-columns: 1fr; height: auto; }
-  .creature-editor-nav { flex-direction: row; flex-wrap: wrap; }
-  /* The creature stays in view while the options scroll under it. */
-  .creature-editor-preview { position: sticky; top: 0; z-index: 2; align-self: start; gap: 8px; padding: 8px; background: var(--sv-surface); }
-  .creature-editor-stage { flex: none; min-height: 0; }
-  .creature-editor-stage > .sv-avatar { width: min(100%, 150px); }
-  .creature-editor-moods, .creature-editor-actions { gap: 6px; }
+  .ce-grid { grid-template-columns: 1fr; gap: 10px; height: auto; padding: 10px; }
+  .ce-nav { flex-direction: row; gap: 6px; overflow-x: auto; padding: 6px; scrollbar-width: none; }
+  .ce-nav-group { flex-direction: row; gap: 6px; }
+  .ce-nav-group + .ce-nav-group { margin: 0; padding: 0; border: 0; }
+  .ce-nav-heading, .ce-nav-worn { display: none; }
+  .ce-nav-item { flex: none; padding: 6px 12px; border-color: var(--sv-border); border-radius: var(--sv-radius-pill); }
+  .ce-preview { position: sticky; top: 0; z-index: 2; align-self: start; padding: 8px; background: var(--sv-surface); }
+  .ce-toolbar { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); }
+  .ce-randomise-label { display: none; }
+  .ce-stage { flex: none; min-height: 0; padding-top: 38px; }
+  .ce-stage > .sv-avatar { width: min(100%, 150px); }
+  .ce-stage-foot { gap: 6px; }
+  .ce-summary { display: none; }
+  .ce-options-body { overflow: visible; }
+  .ce-tiles { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .ce-keys { display: none; }
 }
