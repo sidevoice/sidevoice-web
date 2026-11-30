@@ -113,21 +113,18 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
       <aside id="conversations" ref={panel} className="conversation-sidebar" data-toggle={place} data-collapsed={rail || undefined} data-open={open || undefined}
         role={modal ? "dialog" : undefined} aria-modal={modal || undefined} aria-label={t("sidebar.title")}>
         {/* The brand at the column's head, where the room has no header (VARIANTS layout "meet"); hidden otherwise. */}
-        <div className="sidebar-brand"><SidevoiceMark size={22} /><span translate="no">Sidevoice</span>
-          {/* E: the control rides in the logo row, right-aligned when open, under the mark in the rail. */}
-          <ConversationsToggle place="logo" />
+        <div className="sidebar-brand"><SidevoiceMark size={place === "big" ? 40 : 22} /><span translate="no">Sidevoice</span>
+          {/* E, F, G: the control rides in the logo row, right-aligned when open; E and G under the mark in the rail, F in its place. */}
+          <ConversationsToggle place="brand" />
         </div>
         <div className="sidebar-head">
           {/* Icon and count are one face, as the call card's switcher wears them (call-card.css .card-conversations-button);
               no chevron: the list is already open here. */}
           <h2>{blocked ? <ConversationsIcon /> : <span className="conversations-chip" aria-hidden="true"><ConversationsIcon size={14} /><span className="conversations-count">{participants.length}</span></span>}{t("sidebar.title")}</h2>
-          <ConversationsToggle place="head" count={blocked ? 0 : participants.length} />
           <Button variant="ghost" tone="neutral" size="icon-sm" className="sidebar-close" aria-label={t("sidebar.close")} title={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />
           </Button>
         </div>
-        {/* The border's handle: on the list's inner edge, half way down, in both states. */}
-        <ConversationsToggle place="edge" count={blocked ? 0 : participants.length} />
         <div id="participants" className="sidebar-body">
           {!blocked && machineGroups(participants).map((group) => {
             const machine = group.machine || t("sidebar.unknownMachine");
@@ -171,7 +168,6 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
         {/* Settings holds a desktop's foot (a phone has its gear in the header); what joins it later (notifications…)
             opens upward from here. A phone has no updates entry: its page picks up a new version when next opened. */}
         {!narrow && <div className="sidebar-foot">
-          <ConversationsToggle place="foot" count={blocked ? 0 : participants.length} />
           <SidebarSettings rail={rail} onOpen={close} />
         </div>}
       </aside>

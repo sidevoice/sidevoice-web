@@ -102,7 +102,7 @@ test("an update waiting: nothing by the brand, nothing at the conversations' foo
   const store = room();
   const foot = document.querySelector(".conversation-sidebar .sidebar-foot")!;
   const alone = () => {
-    expect(within(document.querySelector<HTMLElement>(".sidebar-brand")!).queryByRole("button")).toBeNull();
+    expect(document.querySelector(".sidebar-brand button:not([data-conversations-toggle])")).toBeNull();
     expect([...foot.children]).toHaveLength(1);
     expect(foot.firstElementChild).toHaveClass("sidebar-settings");
     expect(foot.firstElementChild).toHaveAccessibleName("Settings");
