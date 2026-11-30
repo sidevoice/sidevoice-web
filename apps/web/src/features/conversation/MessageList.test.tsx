@@ -1,9 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
 import { audioNote } from "../../state/room-session-state.js";
-import { dayLabel, MessageList } from "./MessageList";
+import { dayLabel, JUMP_SETTLE_MS, MessageList, PIN_MS } from "./MessageList";
 
 const base = 1_700_000_000_000;
 const message = (overrides: Partial<ChatMessage>): ChatMessage => ({ segment: crypto.randomUUID(), thread: "one", session: "call", role: "assistant", text: "Hola", name: "Agente", time: base, ...overrides });
@@ -232,6 +232,18 @@ test("at the end, the list stays there when the text box takes its height; scrol
   }
 });
 
+test("at the end, a scroll event of its own, arriving after the height grew, does not pass for the person scrolling away", () => {
+  const { container } = render(<MessageList conversation={view([message({ segment: "a" })])} />);
+  const list = container.querySelector<HTMLElement>("#messages")!;
+  Object.defineProperties(list, { scrollHeight: { configurable: true, value: 900 }, clientHeight: { configurable: true, value: 300 } });
+  const scrollTo = vi.fn();
+  Object.defineProperty(list, "scrollTo", { configurable: true, value: scrollTo });
+  // The text box grew (the list got shorter) before the event of the last scroll was delivered: scrollTop is where it was left.
+  fireEvent.scroll(list);
+  expect(scrollTo).toHaveBeenLastCalledWith({ top: 900, behavior: "instant" });
+  expect(screen.queryByRole("button", { name: "Go to the end of the conversation" })).toBeNull();
+});
+
 test("scrolling away keeps a neutral way back without announcing new messages", () => {
   const { container, rerender } = render(<MessageList conversation={view([message({ segment: "a" })])} />);
   const list = container.querySelector<HTMLElement>("#messages")!;
@@ -361,5 +373,62 @@ test("a reply nobody was there for opens with no 'No audio' subtitle, whatever t
     expect(mark.querySelector(".chat-meta .listen-again")).not.toBeNull();
     expect(mark.querySelector(".chat-audio-note")).toBeNull();
     expect(mark.textContent).not.toMatch(/No audio|not in the call/i);
+  }
+});
+
+/** jsdom has no layout: the list's scroll position and extent are set by hand, and scrollTo records without moving it. */
+function layout(list: HTMLElement, extent: { top: number; height: number; client?: number }) {
+  Object.defineProperties(list, {
+    scrollTop: { configurable: true, get: () => extent.top, set: (value: number) => { extent.top = value; } },
+    scrollHeight: { configurable: true, get: () => extent.height },
+    clientHeight: { configurable: true, get: () => extent.client ?? 300 },
+  });
+  const scrollTo = vi.fn();
+  Object.defineProperty(list, "scrollTo", { configurable: true, value: scrollTo });
+  return scrollTo;
+}
+const toLatest = () => screen.queryByRole("button", { name: "Go to the end of the conversation" });
+
+test("a real scroll away (the position changes) shows the way back and stops following what arrives", () => {
+  const { container, rerender } = render(<MessageList conversation={view([message({ segment: "a" })])} />);
+  const list = container.querySelector<HTMLElement>("#messages")!;
+  const extent = { top: 600, height: 900 };
+  const scrollTo = layout(list, extent);
+  fireEvent.scroll(list);
+  expect(toLatest()).toBeNull();
+  extent.top = 250;
+  fireEvent.scroll(list);
+  expect(toLatest()).not.toBeNull();
+  rerender(<MessageList conversation={view([message({ segment: "a" }), message({ segment: "b", text: "More" })])} />);
+  expect(scrollTo).not.toHaveBeenCalled();
+});
+
+test("the jump's smooth scroll settling, after the live turn grew during it, ends at the foot following, with no way back shown", () => {
+  vi.useFakeTimers();
+  try {
+    const first = message({ segment: "a" });
+    const { container, rerender } = render(<MessageList conversation={view([first])} />);
+    const list = container.querySelector<HTMLElement>("#messages")!;
+    const extent = { top: 100, height: 900 };
+    const scrollTo = layout(list, extent);
+    fireEvent.scroll(list);
+    expect(toLatest()).not.toBeNull();
+    fireEvent.click(toLatest()!);
+    expect(toLatest()).toBeNull();
+    // The turn grew while the smooth scroll ran: its last scroll event found the list short of the new foot.
+    extent.height = 1200;
+    extent.top = 700;
+    fireEvent.scroll(list);
+    act(() => { vi.advanceTimersByTime(JUMP_SETTLE_MS); });
+    // Settled: set at the foot, so nothing is away; and once the pin is over it still follows.
+    extent.top = 900;
+    act(() => { vi.advanceTimersByTime(PIN_MS); });
+    expect(toLatest()).toBeNull();
+    scrollTo.mockClear();
+    rerender(<MessageList conversation={view([first, message({ segment: "b", text: "More" })])} />);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 1200, behavior: "instant" });
+    expect(toLatest()).toBeNull();
+  } finally {
+    vi.useRealTimers();
   }
 });
