@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { COPY_FAILED_MS, COPY_FEEDBACK_MS, Quote, Snippet } from "./Snippet";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { COPY_FAILED_MS, COPY_FEEDBACK_MS } from "./CopyButton";
+import { Snippet } from "./Snippet";
 
 const previousClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
 function clipboard(writeText?: (text: string) => Promise<void>) {
@@ -17,17 +21,17 @@ afterEach(() => {
 
 const click = (name: string) => act(async () => { fireEvent.click(screen.getByRole("button", { name })); });
 
-test("a Snippet is a command or a file's lines in monospace, and a Quote a phrase between guillemets", () => {
+test("a Snippet is a command or a file's lines in monospace, with its copy button", () => {
   render(<>
     <Snippet text={'{\n  "mcpServers": {}\n}'} label="Copy the configuration" />
-    <Quote text="Connect to Sidevoice (use its voice_connect tool)" label="Copy the message" />
+    <Snippet text="npx sidevoice@latest install" label="Copy the command" />
   </>);
   // As it is, line breaks and all. Several lines may be selected in part (ui.css); one line, a tap selects whole.
   expect(document.querySelector(".ui-snippet pre code")?.textContent).toBe('{\n  "mcpServers": {}\n}');
   expect(document.querySelector(".ui-snippet pre")).toHaveAttribute("data-lines", "many");
-  expect(document.querySelector(".ui-quote blockquote")).toHaveTextContent("Connect to Sidevoice (use its voice_connect tool)");
+  expect(document.querySelectorAll(".ui-snippet pre")[1]).not.toHaveAttribute("data-lines");
   expect(screen.getByRole("button", { name: "Copy the configuration" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Copy the message" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Copy the command" })).toBeInTheDocument();
 });
 
 test("copied, the button itself turns into a check and says so out of sight, then is the copy button again", async () => {
@@ -74,7 +78,7 @@ test("when neither way copies, the text is selected and Select and copy shows by
   for (const refuse of [() => clipboard(vi.fn(async () => { throw new Error("denied"); })), () => clipboard()]) {
     refuse();
     legacy(false);
-    const view = render(<Quote text="Connect to Sidevoice" label="Copy the message" />);
+    const view = render(<Snippet text="Connect to Sidevoice" label="Copy the message" />);
     const button = screen.getByRole("button", { name: "Copy the message" });
     await click("Copy the message");
     expect(button).toHaveAttribute("data-state", "failed");
@@ -107,8 +111,29 @@ test("a second copy before the first has gone shows its own result for the whole
 });
 
 test("the design-system page can keep one in a state", () => {
-  render(<><Snippet text="a" label="Snippet" feedback="copied" /><Quote text="b" label="Quote" feedback="failed" /></>);
-  expect(screen.getByRole("button", { name: "Snippet" })).toHaveAttribute("data-state", "copied");
-  expect(screen.getByRole("button", { name: "Quote" })).toHaveAttribute("data-state", "failed");
+  render(<><Snippet text="a" label="Copied one" feedback="copied" /><Snippet text="b" label="Failed one" feedback="failed" /></>);
+  expect(screen.getByRole("button", { name: "Copied one" })).toHaveAttribute("data-state", "copied");
+  expect(screen.getByRole("button", { name: "Failed one" })).toHaveAttribute("data-state", "failed");
 });
 
+
+/** ui.css, comments out. */
+const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "ui.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const declarations = (selector: string) => css.match(new RegExp("(?:^|[}\\s])" + selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{([^}]*)\\}"))?.[1] ?? "";
+
+test("on several lines, or one long line wrapping, the copy button stays at the top right, as tall as the first line", () => {
+  const { container } = render(<Snippet text={"sidevoice pair \\\n  --machine studio.local \\\n  --name \"Studio\""} label="Copy the command" />);
+  const snippet = container.querySelector(".ui-snippet")!;
+  // The button follows the text in the row (the end, in either direction), and nothing else stands in the row's flow.
+  expect(snippet.firstElementChild).toHaveClass("ui-snippet-text");
+  expect(snippet.querySelector(":scope > .ui-copy-button")).toBe(screen.getByRole("button", { name: "Copy the command" }));
+  // A row from the top: the button never centres on a block; the text takes the rest, wraps and scrolls once tall.
+  expect(declarations(".ui-snippet")).toMatch(/display:\s*flex/);
+  expect(declarations(".ui-snippet")).toMatch(/align-items:\s*flex-start/);
+  expect(declarations(".ui-snippet-text")).toMatch(/flex:\s*1/);
+  expect(declarations(".ui-snippet-text")).toMatch(/white-space:\s*pre-wrap/);
+  expect(declarations(".ui-snippet-text")).toMatch(/overflow:\s*auto/);
+  // 6px above and below a 20px line: the first line stands as tall as the 32px button beside it.
+  expect(declarations(".ui-snippet-text")).toMatch(/padding:\s*6px 0/);
+  expect(declarations(".ui-snippet-text")).toMatch(/calc\(1\.25rem/);
+});

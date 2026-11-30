@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { Avatar } from "../../components/ui/Avatar";
 import { avatarFor } from "../avatar/avatar-spec";
 import { stillAvatar } from "../avatar/avatar-state";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
@@ -14,11 +13,11 @@ import type { LiveRow, RunView } from "./transcript-blocks";
 /** The agent's face in the transcript ('overflow', T37, T41): its whole creature, 44px, no frame, a soft drop shadow,
  *  floating over the foot left corner of its run's last message and taking no room. Drawn from its own render (the rig's
  *  still face, creature/host.ts drawFace), never cropped from the stage, and never blank (T40): asked for at once, its
- *  outline standing in until it is painted (CharacterAvatar immediate). A run from no known conversation keeps its
- *  initials. */
-function RunFace({ name, thread }: { name: string; thread: string | null }) {
+ *  outline standing in until it is painted (CharacterAvatar immediate). A run from no known conversation has no face:
+ *  the face takes no room, so its messages keep the same edge as every other run of the agent. */
+function RunFace({ thread }: { thread: string }) {
   return <span className="chat-face" aria-hidden="true">
-    {thread ? <CharacterAvatar spec={avatarFor(thread)} state={stillAvatar("present")} size="small" immediate /> : <Avatar name={name} decorative />}
+    <CharacterAvatar spec={avatarFor(thread)} state={stillAvatar("present")} size="small" immediate />
   </span>;
 }
 
@@ -47,7 +46,7 @@ export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; 
       {run.live.map((row, index) => (
         <div className="chat-message-row" key={"live-" + row.kind}><LiveRowView row={row} position={position(run.messages.length + index)} /></div>
       ))}
-      {run.role === "assistant" && <RunFace name={speakerName(run, t)} thread={run.thread} />}
+      {run.role === "assistant" && run.thread && <RunFace thread={run.thread} />}
     </section>
   );
 }, (before, after) => before.sig === after.sig);

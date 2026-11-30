@@ -11,7 +11,8 @@ import { ProgressBar } from "../components/ui/ProgressBar";
 import { Select, type SelectItems } from "../components/ui/Select";
 import { Tabs } from "../components/ui/Tabs";
 import { Segmented } from "../components/ui/Segmented";
-import { Quote, Snippet, type CopyFeedback } from "../components/ui/Snippet";
+import { Snippet } from "../components/ui/Snippet";
+import type { CopyFeedback } from "../components/ui/CopyButton";
 import { Switch } from "../components/ui/Switch";
 import { AddIcon, AdvancedIcon, CallSettingsIcon, CloseIcon, CopyIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, ProviderLogo, SettingsIcon, ShortcutsIcon, SidevoiceMark, TranscriptionIcon, VoicesIcon } from "../components/ui/Icons";
 import { translator } from "../i18n/translator";
@@ -214,7 +215,6 @@ function Copyables() {
   return <div className="ds-stack">
     {COPY_STATES.map(({ name, feedback }) => <div className="ds-state" key={name}><code>{name}</code>
       <Snippet text={CONNECTOR_INSTALL} label={t("noMachine.copyCommand")} feedback={feedback} />
-      <Quote text={t("connect.phrase")} label={t("sidebar.newCopy")} feedback={feedback} />
     </div>)}
     <div className="ds-state"><code>a file's lines</code><Snippet text={CONFIG} /></div>
   </div>;
@@ -292,7 +292,7 @@ function Showcase({ onOpen }: { onOpen: (layout: "dialog" | "page") => void }) {
     <Specimen title="Badge"><Badges /></Specimen>
     <Specimen title="New (highlights)"><NewHighlights /></Specimen>
     <Specimen title="Alert"><Alerts /></Specimen>
-    <Specimen title="Snippet · Quote" note="The only two ways to show something to copy. A Snippet is for a terminal or a file (monospace; it wraps, and scrolls once tall); a Quote is a phrase to say to an agent, between guillemets. A tap or click selects the whole text. The button turns into a ✓ once copied, or a warning when the clipboard refuses, said out of sight to a screen reader; nothing appears under it. The button is faint until the pointer or the keyboard is in the snippet, then solid."><Copyables /></Specimen>
+    <Specimen title="Snippet" note="Something to copy for a terminal or a file (monospace; it wraps, and scrolls once tall); the copy button stays at its top right. A tap or click selects a one-line text whole. The button turns into a ✓ once copied, its tooltip saying Copied, or a warning when the clipboard refuses, said out of sight to a screen reader too. The button is faint until the pointer or the keyboard is in the snippet, then solid."><Copyables /></Specimen>
     <Specimen title="Section · Group · Row · Choice card" note="Settings: a section, its groups as cards, rows label-left and control-right; stacked when narrow."><Cards /></Specimen>
     <Specimen title="Progress"><ProgressBar value={0.66} label="Example progress" /><ProgressBar value={null} label="Example indeterminate progress" /></Specimen>
     <Specimen title="Model · prepare" note="One block wherever a model is chosen, onboarding and Settings alike. Every state below. In Settings the one in use stays until a new one is ready (no Save); the setup's Continue waits for it."><Prepare /></Specimen>

@@ -804,8 +804,9 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   .ui-select-item, .ui-select-content[data-size="sm"] .ui-select-item { min-height: 44px; padding-block: 11px; }
 }
 
-/* ----- Snippet · Quote: something to copy as it is (Snippet.tsx). A Snippet in monospace, wrapping, scrolling once
- * tall; a Quote between guillemets, as the landing quotes it. The text is selected whole on a tap or a click. */
+/* ----- Snippet: a command or a file's lines to copy as it is (Snippet.tsx), in monospace, wrapping, scrolling once tall.
+ * One line is selected whole on a tap or a click. Its copy button stays at the top right however many lines it has
+ * (flex-start: it never centres on a block). */
 .ui-copy { position: relative; min-width: 0; }
 .ui-snippet { display: flex; align-items: flex-start; gap: var(--sv-space-2); padding: var(--sv-space-1) var(--sv-space-1) var(--sv-space-1) var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); }
 /* 6px above and below a 20px line: one line stands as tall as the button beside it. */
@@ -813,15 +814,9 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 /* Several lines: any part of them may be selected, as in any text (the button copies them whole). */
 .ui-snippet-text[data-lines="many"] { user-select: text; -webkit-user-select: text; }
 .ui-snippet-text code { font: inherit; }
-.ui-quote-box { display: flex; align-items: center; justify-content: center; gap: var(--sv-space-1); margin: 0; padding: var(--sv-space-5) 44px var(--sv-space-5) var(--sv-space-6);
-  border: 1px solid color-mix(in srgb, var(--sv-accent) 25%, var(--sv-border)); border-radius: var(--sv-radius-md); background: linear-gradient(120deg, color-mix(in srgb, var(--sv-accent-soft) 70%, var(--sv-surface-raised)), var(--sv-surface-raised) 75%);
-  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--sv-accent) 55%, transparent), var(--sv-shadow-xs); text-align: center; }
-.ui-quote-box::before, .ui-quote-box::after { flex: none; color: var(--sv-accent-text); font: 700 1.4rem / 1 Georgia, serif; pointer-events: none; }
-.ui-quote-box::before { content: "«"; }
-.ui-quote-box::after { content: "»"; }
-.ui-quote-text { min-width: 0; margin: 0; color: var(--sv-text); font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); line-height: 1.45; overflow-wrap: anywhere; cursor: text; user-select: all; -webkit-user-select: all; }
-.ui-quote .ui-copy-button { position: absolute; top: var(--sv-space-2); right: var(--sv-space-2); }
-/* The copy button: a ✓ once copied, a warning when the clipboard refused, then the copy button again. */
+
+/* ----- CopyButton (CopyButton.tsx): a ✓ once copied, a warning when the clipboard refused, then the copy button again.
+ * Copied, its tooltip says so over it (Tooltip `note`, below). */
 /* An IconButton sm, tonal (above); how a copy went changes only the icon (operator, 2026-11-30): a ✓ in the accent once copied,
  * a warning in the danger's colour when refused. The button's surface stays as it was. */
 /* Quiet at rest and on hover: no fill of its own, a neutral tint under the pointer (operator, 2026-11-30: the tonal fill and
@@ -859,6 +854,10 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-tooltip[data-state="closed"] { animation: ui-fade-out 80ms linear forwards; }
 @keyframes ui-tip-in { from { opacity: 0; scale: .97; } }
 @media (prefers-reduced-motion: reduce) { .ui-tooltip[data-state="delayed-open"] { animation-name: ui-appear; } }
+/* A note (what a press just did: Copied) scales in from its trigger however the tooltip was open before, so the words
+ * that change are seen to change; reduced motion, it fades in. It leaves as any tooltip does. */
+.ui-tooltip[data-note]:not([data-state="closed"]) { animation: ui-tip-in 125ms var(--sv-ease-out); }
+@media (prefers-reduced-motion: reduce) { .ui-tooltip[data-note]:not([data-state="closed"]) { animation-name: ui-appear; } }
 .ui-tooltip-arrow { fill: var(--sv-tooltip-bg); stroke: var(--sv-tooltip-border); stroke-width: 1px; paint-order: stroke; clip-path: inset(1px 0 0 0); margin-top: -1px; }
 .ui-infotip { width: 24px; height: 24px; color: var(--sv-text-subtle); vertical-align: middle; }
 .ui-infotip svg { width: 16px; height: 16px; }

@@ -1,10 +1,17 @@
-import { afterEach, expect, test } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NewConversation } from "./NewConversation";
 import { messages as en } from "../../i18n/locales/en";
 import { messages as es } from "../../i18n/locales/es";
 
-afterEach(cleanup);
+const previousClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  if (previousClipboard) Object.defineProperty(navigator, "clipboard", previousClipboard);
+  else Reflect.deleteProperty(navigator, "clipboard");
+  Reflect.deleteProperty(document, "execCommand");
+});
 
 /* A new conversation can't be started from the page yet: its button says what to tell the agent, ready to copy. */
 
@@ -37,8 +44,52 @@ test("the button opens a panel: its title, a creature waiting, where to say it, 
   expect(panel.querySelector(".agent-message blockquote")).toHaveTextContent(/^Connect this conversation to Sidevoice\.$/);
   expect(panel.querySelector(".agent-message button[aria-label='Copy the message for your agent']")).toBeInTheDocument();
   expect(panel.querySelector(".connect-agent-note")).toHaveTextContent("Starting a conversation from here isn't possible yet.");
-  // A phrase to say, not a command for a terminal (a Snippet), nor today's guillemets (a Quote).
-  expect(panel.querySelector(".ui-snippet, .ui-quote")).toBeNull();
+  // A phrase to say, not a command for a terminal (a Snippet).
+  expect(panel.querySelector(".ui-snippet")).toBeNull();
+});
+
+/** A press as a browser makes it: the pointer goes down, the button takes the focus, the pointer goes up, a click. */
+async function press(button: HTMLElement) {
+  await act(async () => {
+    fireEvent.pointerDown(button, { pointerType: "mouse", button: 0 });
+    fireEvent.mouseDown(button);
+    button.focus();
+    fireEvent.pointerUp(button, { pointerType: "mouse", button: 0 });
+    fireEvent.mouseUp(button);
+    fireEvent.click(button);
+  });
+}
+
+test("copying the phrase never closes the panel, either way it copies, and the focus stays on the copy button", async () => {
+  const ways = {
+    "the clipboard API": () => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn(async () => {}) } }),
+    // A page over plain http (a phone at a machine's address), or a clipboard that refuses: the older way, a hidden field
+    // selected and copied. A browser focuses the field as it selects it (jsdom does not: done here as Chromium does), and
+    // a popover closes when the focus goes out of it — so that field has to be in the panel, and the focus come back.
+    "the older way": () => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+      Object.defineProperty(document, "execCommand", { configurable: true, value: vi.fn(() => true) });
+      const select = HTMLTextAreaElement.prototype.select;
+      vi.spyOn(HTMLTextAreaElement.prototype, "select").mockImplementation(function (this: HTMLTextAreaElement) { this.focus(); select.call(this); });
+    },
+  };
+  for (const [way, use] of Object.entries(ways)) {
+    use();
+    const view = render(<NewConversation />);
+    fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
+    // Radix listens for a press outside from the next task on, as in a browser.
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    const copy = screen.getByRole("button", { name: "Copy the message for your agent" });
+    await press(copy);
+    expect(copy, way).toHaveAttribute("data-state", "copied");
+    expect(document.querySelector(".ui-popover"), way).toBeInTheDocument();
+    expect(copy, way).toHaveFocus();
+    // Pressed again while it says Copied: still open.
+    await press(copy);
+    expect(document.querySelector(".ui-popover"), way).toBeInTheDocument();
+    view.unmount();
+    vi.restoreAllMocks();
+  }
 });
 
 test("in the rail it is a + with its name for those who cannot see it", () => {

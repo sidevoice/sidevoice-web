@@ -6,7 +6,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, ThisComputerIcon, ToLatestArrowIcon } from "../../components/ui/Icons";
 import { Select } from "../../components/ui/Select";
-import { COPY_FEEDBACK_MS } from "../../components/ui/Snippet";
+import { COPY_FEEDBACK_MS } from "../../components/ui/CopyButton";
 import { Tabs } from "../../components/ui/Tabs";
 import { uiLocale } from "../../i18n/locale";
 import { pluralKey, translator, type Translate } from "../../i18n/translator";
