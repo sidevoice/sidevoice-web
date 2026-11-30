@@ -814,8 +814,19 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 /* The copy button: a ✓ once copied, a warning when the clipboard refused, then the copy button again. */
 /* An IconButton sm, tonal (above); how a copy went changes only the icon (operator, 2026-11-30): a ✓ in the accent once copied,
  * a warning in the danger's colour when refused. The button's surface stays as it was. */
-.ui-button.ui-copy-button[data-state="copied"] { color: var(--sv-accent); }
-.ui-button.ui-copy-button[data-state="failed"] { color: var(--sv-danger); }
+/* Quiet at rest and on hover: no fill of its own, a neutral tint under the pointer (operator, 2026-11-30: the tonal fill and
+ * hover read too strong). */
+.ui-button.ui-copy-button { --b-bg: transparent; --b-fg: var(--sv-text-muted); }
+@media (hover: hover) { .ui-button.ui-copy-button:not(:disabled):hover { --b-bg: var(--sv-bg-subtle); --b-fg: var(--sv-text); } }
+.ui-button.ui-copy-button[data-state="copied"] { --b-fg: var(--sv-accent-text); }
+.ui-button.ui-copy-button[data-state="failed"] { --b-fg: var(--sv-danger); }
+/* The icons stacked in one cell; the shown one is in focus, the others blurred out and a little smaller. */
+.ui-copy-icons { display: grid; place-items: center; }
+.ui-copy-icons > span { grid-area: 1 / 1; display: grid; opacity: 0; filter: blur(3px); transform: scale(.6);
+  transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform var(--sv-spring-standard-dur) var(--sv-spring-standard); }
+.ui-copy-icons[data-show="copy"] > [data-icon="copy"], .ui-copy-icons[data-show="copied"] > [data-icon="copied"], .ui-copy-icons[data-show="failed"] > [data-icon="failed"] { opacity: 1; filter: none; transform: none; }
+:root[data-motion="still"] .ui-copy-icons > span { transition: none; }
+@media (prefers-reduced-motion: reduce) { .ui-copy-icons > span { transition: none; } }
 /* How visible it is waits on VARIANTS copy-button. Faint: low contrast until the pointer is over the snippet or the
  * focus is in it. Hover: not shown until then — but always on a touch screen, which has no pointer over anything. Never
  * while it says how a copy went; and keyboard focus (focus-within) always shows it, so it is only ever made transparent,

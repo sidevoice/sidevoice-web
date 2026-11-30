@@ -85,7 +85,11 @@ export function CopyButton({ text, label, feedback: pinned, target }: CopyProps 
   const said = feedback === "copied" ? t("ui.copied") : feedback === "failed" ? t("ui.copyFailed") : "";
   return <>
     <IconButton size="sm" variant="tonal" className="ui-copy-button" data-state={feedback ?? undefined} label={name} onClick={() => void copy()}>
-      {feedback === "copied" ? <CheckIcon size={16} /> : feedback === "failed" ? <WarningIcon size={16} /> : <CopyIcon size={16} />}
+      {/* All three drawn on top of each other; the one that shows crossfades in with a little scale and blur, so the eye
+        * follows one icon turning into the next instead of a swap (reduced motion: no transition). */}
+      <span className="ui-copy-icons" data-show={feedback ?? "copy"}>
+        <span data-icon="copy"><CopyIcon size={16} /></span><span data-icon="copied"><CheckIcon size={16} /></span><span data-icon="failed"><WarningIcon size={16} /></span>
+      </span>
     </IconButton>
     {/* Failed, it says what to do in words by the button, not only as a warning sign. */}
     {feedback === "failed" && <span className="ui-copy-failed" aria-hidden="true">{said}</span>}
