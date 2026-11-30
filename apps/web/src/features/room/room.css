@@ -62,10 +62,11 @@
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-2); flex: none; min-height: 32px; padding-inline-start: var(--sv-space-2); }
 .sidebar-head h2 { display: flex; align-items: center; gap: var(--sv-space-2); flex: 1; min-width: 0; overflow: hidden; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); white-space: nowrap; text-overflow: ellipsis; }
 .sidebar-head h2 svg { flex: none; width: 16px; height: 16px; }
-/* The number of conversations, as the call card's switcher says it (call-card.css .card-conversations-button): tabular, in the muted weight. */
-.sidebar-head h2 .conversations-chip { display: inline-flex; align-items: center; gap: 3px; flex: none; min-height: 20px; padding: 0 6px; border-radius: 8px;
+/* The number of conversations, as the call card's switcher says it (call-card.css .card-conversations-button): tabular, in the muted weight.
+   One face in the list and in the rail (operator, 2026-11-07): the rail's expand button wears this same chip, at this size. */
+.sidebar-head .conversations-chip { display: inline-flex; align-items: center; gap: 3px; flex: none; min-height: 20px; padding: 0 6px; border-radius: 8px;
   background: color-mix(in srgb, var(--sv-text) 8%, transparent); color: var(--sv-text-muted); font: 600 calc(12.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans, inherit); font-variant-numeric: tabular-nums; }
-.sidebar-head h2 .conversations-chip svg { width: 14px; height: 14px; }
+.sidebar-head .conversations-chip svg { width: 14px; height: 14px; }
 .conversations-chip .conversations-count { font: inherit; color: inherit; }
 .conversations-count { flex: none; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
 .conversation-sidebar .sidebar-close { display: none; }
@@ -111,6 +112,7 @@
 .sidebar-rows .participant-row:is(:focus-within, [data-selected]) .participant-more, .sidebar-rows .participant-more[data-state="open"] { opacity: 1; }
 @media (hover: hover) { .sidebar-rows .participant-row:hover .participant-more { opacity: 1; } }
 @media (hover: hover) { .sidebar-rows .participant-row:not([data-selected]):hover { border-color: var(--sv-border-strong); } }
+@media (hover: hover) { .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); } }
 @media (hover: none), (pointer: coarse) { .sidebar-rows .participant-more { opacity: 1; } }
 
 /* The rail mirrors the open list row by row (operator, 2026-11-30): every row keeps the place and the height it has in
@@ -130,7 +132,8 @@
   .conversation-sidebar[data-collapsed] .participant-row, .conversation-sidebar[data-collapsed] .participant-row:has(.conversation-avatar[data-attention]) { border-color: transparent; background: none; box-shadow: none; }
   .conversation-sidebar[data-collapsed] .participant-row[data-selected] { background: var(--sv-accent-soft); }
   @media (hover: hover) { .conversation-sidebar[data-collapsed] .participant-row:not([data-selected]):hover { border-color: transparent; background: color-mix(in srgb, var(--sv-accent) 6%, transparent); } }
-  .conversation-sidebar[data-collapsed] .person { flex: none; justify-content: center; padding: var(--sv-space-2) var(--sv-space-1); }
+  /* The list's own vertical padding: each creature stays where it was in the list. */
+  .conversation-sidebar[data-collapsed] .person { flex: none; justify-content: center; padding-inline: var(--sv-space-1); }
 }
 
 /* ----- a row's options menu (components/ui/DropdownMenu.tsx: only these rows use it) */
@@ -265,6 +268,7 @@
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row { border-color: transparent; background: none; box-shadow: none; }
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected] { background: var(--sv-accent-soft); }
+  @media (hover: hover) { .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); } }
 }
 
 /* ----- the collapse/expand control (sidevoice-web#645), in the brand row; a phone has none. */

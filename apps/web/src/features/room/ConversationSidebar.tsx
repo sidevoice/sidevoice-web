@@ -17,7 +17,6 @@ import { translator } from "../../i18n/translator";
 import { ConversationAvatar } from "../call/ConversationAvatar";
 import { conversationState, hasUnread, isHolding, machineGroups, stateText } from "../call/conversation-state";
 import { selectInCall, useStageConversation } from "../call/stage-view";
-import { Tooltip } from "../../components/ui/Tooltip";
 import { ConversationRows } from "./ConversationRows";
 import { ConversationsToggle, useConversationsRail } from "./conversations-toggle";
 import { NewConversation } from "./NewConversation";
@@ -106,6 +105,8 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
     close();
   };
   const unread = (row: ParticipantView) => hasUnread(row, onStage);
+  // The conversations' icon with their number: the list's heading wears it, open and in the rail.
+  const chip = <span className="conversations-chip" aria-hidden="true"><ConversationsIcon size={14} /><span className="conversations-count">{participants.length}</span></span>;
 
   return (
     <>
@@ -119,7 +120,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
         <div className="sidebar-head">
           {/* Icon and count are one face, as the call card's switcher wears them (call-card.css .card-conversations-button);
               no chevron: the list is already open here. */}
-          <h2>{blocked ? <ConversationsIcon /> : <span className="conversations-chip" aria-hidden="true"><ConversationsIcon size={14} /><span className="conversations-count">{participants.length}</span></span>}<span className="sidebar-title-text">{t("sidebar.title")}</span></h2>
+          <h2>{blocked ? <ConversationsIcon /> : chip}<span className="sidebar-title-text">{t("sidebar.title")}</span></h2>
           <Button variant="ghost" tone="neutral" size="icon-sm" className="sidebar-close" aria-label={t("sidebar.close")} title={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />
           </Button>
@@ -133,7 +134,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
             return (
               <section className="sidebar-group" key={group.key} aria-label={state ? machineEntryName(machine, state, false, t) : machine}>
                 <h3 className="sidebar-group-label" aria-hidden={rail || undefined} title={state ? machineEntryTitle(machine, state) : undefined}>
-                  <StateOnIcon icon={view?.local ? <ThisComputerIcon size={14} /> : <OtherMachineIcon size={14} />} status={state} /><span translate="no">{machine}</span></h3>
+                  <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span translate="no">{machine}</span></h3>
                 <ConversationRows
                   className="sidebar-rows"
                   rows={group.rows.map((row) => row.threadId === onStage && !row.selected ? { ...row, selected: true } : row)}
