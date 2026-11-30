@@ -196,7 +196,6 @@ export const messages: Messages = {
   "transcript.close": "Zamknij transkrypcję",
   "transcript.message": "Wiadomość pisemna",
   "transcript.placeholder": "Wyślij wiadomość",
-  "transcript.placeholderWaits": "Wiadomości zostaną zachowane, dopóki agent nie wróci",
   "transcript.send": "Wyślij",
   "transcript.sendLabel": "Wyślij wiadomość",
 
@@ -221,7 +220,6 @@ export const messages: Messages = {
   "wave.listeningTitle": "Słucham…",
   "wave.transcribing": "Transkrypcja twojej wypowiedzi",
   "wave.transcribingTitle": "Transkrypcja…",
-  "transcript.joinToWrite": "Dołącz do połączenia, aby pisać",
   // The call diagnostics dialog.
   "stats.eyebrow": "Diagnostyka połączenia",
   "stats.title": "Łączność i opóźnienie",
