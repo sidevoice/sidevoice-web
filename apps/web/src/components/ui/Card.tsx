@@ -11,9 +11,11 @@ export function Card({ className, padded = true, ...props }: HTMLAttributes<HTML
 /* A whole card that is one choice of a few (inside a `role="radiogroup"`): selected, a 1.5px accent ring on the accent's
  * tint and a check badge that scales in at its corner, so the choice never rests on colour alone. `compact`: a 40px
  * radio row for a popover's list (a radio dot at its start, a `count` at its end). */
-export function ChoiceCard({ selected, onSelect, compact = false, count, className, children, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onSelect"> & { selected: boolean; onSelect: () => void; compact?: boolean; count?: number }) {
+/** `check`: where the selected mark sits — "float" (default) overhangs the corner, raised on its own shadow like the creature
+ *  beside a transcript bubble; "inset" is the earlier mark inside the corner (kept as an option, operator 2026-11-30). */
+export function ChoiceCard({ selected, onSelect, compact = false, count, check = "float", className, children, ...props }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onSelect"> & { selected: boolean; onSelect: () => void; compact?: boolean; count?: number; check?: "float" | "inset" }) {
   return (
-    <button type="button" role="radio" aria-checked={selected} className={cn("ui-card ui-card--interactive ui-choice", compact ? "ui-choice--compact" : "ui-card--padded", className)} data-selected={selected || undefined}
+    <button type="button" role="radio" aria-checked={selected} className={cn("ui-card ui-card--interactive ui-choice", compact ? "ui-choice--compact" : "ui-card--padded", className)} data-selected={selected || undefined} data-check={compact ? undefined : check}
       onClick={onSelect} {...props}>
       {compact ? <span className="ui-choice-radio" aria-hidden /> : <span className="ui-card-check" aria-hidden><CheckIcon /></span>}
       {compact ? <span className="ui-choice-label">{children}</span> : children}

@@ -225,6 +225,16 @@
   background: var(--sv-accent); color: var(--sv-on-accent); opacity: 0; scale: .6; transition: opacity 110ms var(--sv-ease-in), scale 110ms var(--sv-ease-in); }
 .ui-card-check svg { width: 12px; height: 12px; }
 .ui-card[data-selected] .ui-card-check { opacity: 1; scale: 1; transition-duration: 160ms; transition-timing-function: var(--sv-ease-out); }
+/* Float: the mark overhangs the corner on a ring of the page's surface, lifted by its own layered shadow and an inner top
+ * highlight; it pops in on the bouncy spring from a little lower and smaller, so the eye sees it arrive. */
+.ui-card[data-check="float"] .ui-card-check { top: -9px; inset-inline-end: -9px; width: 24px; height: 24px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sv-accent) 82%, white), var(--sv-accent));
+  box-shadow: 0 0 0 2.5px var(--sv-surface), inset 0 1px 0 rgb(255 255 255 / 35%), 0 2px 4px rgb(42 26 64 / 22%), 0 6px 14px -4px rgb(42 26 64 / 35%);
+  translate: 0 4px; scale: .5; transition: opacity 110ms var(--sv-ease-in), scale 110ms var(--sv-ease-in), translate 110ms var(--sv-ease-in); }
+.ui-card[data-check="float"] .ui-card-check svg { width: 14px; height: 14px; }
+.ui-card[data-selected][data-check="float"] .ui-card-check { opacity: 1; scale: 1; translate: 0 0;
+  transition: opacity 120ms var(--sv-ease-out), scale var(--sv-spring-bouncy-dur, 300ms) var(--sv-spring-bouncy, var(--sv-ease-out)), translate var(--sv-spring-bouncy-dur, 300ms) var(--sv-spring-bouncy, var(--sv-ease-out)); }
+:root[data-motion="still"] .ui-card-check { transition: none !important; }
 /* Compact: a 40px radio row in a popover's list — a 16px ring with an 8px dot, the label, a count at the end. Flat. */
 .ui-choice--compact { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 var(--sv-space-3); border-radius: var(--sv-radius-md); box-shadow: none;
   font: var(--sv-weight-medium) var(--sv-font-md) / 1.2 var(--sv-font-sans); }

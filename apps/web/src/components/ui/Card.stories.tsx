@@ -31,6 +31,23 @@ function Choices() {
 }
 export const ChoiceCards: Story = { render: () => <Choices /> };
 
+/** The selected mark, both options side by side: float (default, overhanging the corner) and inset (the earlier one). */
+function CheckOptions() {
+  const [chosen, setChosen] = useState("here");
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 32, maxWidth: 720, paddingTop: 12 }}>
+      {(["float", "inset"] as const).map((check) => (
+        <div key={check} className="catalogue-stack">
+          <p className="catalogue-label">check="{check}"</p>
+          <ChoiceCard check={check} selected={chosen === "here"} onSelect={() => setChosen("here")}><strong>This computer</strong><br />The agents run here.</ChoiceCard>
+          <ChoiceCard check={check} selected={chosen === "other"} onSelect={() => setChosen("other")}><strong>Another machine</strong><br />Pair it with a code.</ChoiceCard>
+        </div>
+      ))}
+    </div>
+  );
+}
+export const ChoiceCardCheck: Story = { name: "ChoiceCard check: float vs inset", render: () => <CheckOptions /> };
+
 function Compact() {
   const [level, setLevel] = useState("all");
   return (
