@@ -91,6 +91,8 @@ export const MoreBelowIcon = mark(ChevronDown, 14);
 /** The side panel, folding away (the chevron points into it) and coming back. */
 export const SidebarCollapseIcon = drawn(HAND.panel + '<path d="M16.4 9.4 13.8 12l2.6 2.6"/>', "0 0 24 24", 18, false, STROKE);
 export const SidebarExpandIcon = drawn(HAND.panel + '<path d="M13.8 9.4 16.4 12l-2.6 2.6"/>', "0 0 24 24", 18, false, STROKE);
+/** The chevron on the side panel's border: it points to where the panel goes (turned while it is folded). */
+export const SidebarEdgeIcon = drawn('<path d="M14.2 7.6 9.8 12l4.4 4.4"/>', "0 0 24 24", 14, false, STROKE);
 export const MoreIcon = drawn(HAND.dots, "0 0 24 24", 18, false, STROKE);
 export const MoreVerticalIcon = drawn('<path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3.4"/>', "0 0 24 24", 18, false, STROKE);
 export const CloseIcon = mark(X, 18);

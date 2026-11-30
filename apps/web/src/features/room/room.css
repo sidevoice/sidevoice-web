@@ -113,17 +113,16 @@
 @media (hover: hover) { .sidebar-rows .participant-row:not([data-selected]):hover { border-color: var(--sv-border-strong); } }
 @media (hover: none), (pointer: coarse) { .sidebar-rows .participant-more { opacity: 1; } }
 
-/* The rail: the same cards' creatures in a narrow column, and only the width changes: every row keeps the height it has
-   in the list (the machine's row by its icon alone, a card with the same padding), so what is where does not jump. Its
-   header is one button, the conversations' icon with their number as its badge: it expands the list. A card has no white
-   card and no border there: just the creature; the chosen one has a soft lilac rounded background and a hovered one a very
-   faint tint; one that needs the person says so by its burst alone. */
-.sidebar-count-badge { position: absolute; top: -5px; right: -7px; display: grid; place-items: center; min-width: 16px; min-height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px;
-  background: var(--sv-accent); color: var(--sv-on-accent); box-shadow: 0 0 0 2px var(--sv-bg-subtle); font: 700 calc(10.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans, inherit); font-variant-numeric: tabular-nums; pointer-events: none; }
+/* The rail mirrors the open list row by row (operator, 2026-11-30): every row keeps the place and the height it has in
+   the list, and only its words go. The brand row keeps its band (what stays in it is the toggle variant's call); the title
+   row keeps the conversations' chip, icon and count; a machine's row keeps its icon; a card keeps its padding, so its
+   creature stands where it stood. A card has no white card and no border there: just the creature; the chosen one has a
+   soft lilac rounded background and a hovered one a very faint tint; one that needs the person says so by its burst alone. */
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .conversation-sidebar[data-collapsed] { width: 84px; padding-inline: 6px; }
   .conversation-sidebar[data-collapsed] .sidebar-head { justify-content: center; padding: 0; }
-  .conversation-sidebar[data-collapsed] :is(.sidebar-head h2, .participant-copy, .participant-more, .sidebar-empty) { display: none; }
+  .conversation-sidebar[data-collapsed] :is(.sidebar-title-text, .participant-copy, .participant-more, .sidebar-empty) { display: none; }
+  .conversation-sidebar[data-collapsed] .sidebar-head h2 { flex: none; }
   .conversation-sidebar[data-collapsed] .sidebar-group-label { justify-content: center; padding-inline-start: 0; }
   .conversation-sidebar[data-collapsed] .sidebar-group-label > span[translate] { display: none; }
   .conversation-sidebar[data-collapsed] .sidebar-group { position: relative; }
@@ -131,7 +130,7 @@
   .conversation-sidebar[data-collapsed] .participant-row, .conversation-sidebar[data-collapsed] .participant-row:has(.conversation-avatar[data-attention]) { border-color: transparent; background: none; box-shadow: none; }
   .conversation-sidebar[data-collapsed] .participant-row[data-selected] { background: var(--sv-accent-soft); }
   @media (hover: hover) { .conversation-sidebar[data-collapsed] .participant-row:not([data-selected]):hover { border-color: transparent; background: color-mix(in srgb, var(--sv-accent) 6%, transparent); } }
-  .conversation-sidebar[data-collapsed] .person { flex: none; justify-content: center; padding: 16px 4px 8px; }
+  .conversation-sidebar[data-collapsed] .person { flex: none; justify-content: center; padding: var(--sv-space-2) var(--sv-space-1); }
 }
 
 /* ----- a row's options menu (components/ui/DropdownMenu.tsx: only these rows use it) */
@@ -255,7 +254,7 @@
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .room-shell > .room-header { display: none; }
   .room-shell .sidebar-brand { display: flex; align-items: center; gap: var(--sv-space-2); flex: none; min-height: 40px; padding-inline-start: var(--sv-space-2); font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--sv-text); }
-  .room-shell .sidebar-brand svg { flex: none; color: var(--sv-accent-text); }
+  .room-shell .sidebar-brand-mark { display: grid; place-items: center; flex: none; color: var(--sv-accent-text); }
   .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand { justify-content: center; padding: 0; }
   .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand > span[translate] { display: none; }
 }
@@ -266,29 +265,60 @@
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected] { background: var(--sv-accent-soft); }
 }
 
-/* ----- VARIANTS conversationsToggle (sidevoice-web#645): where the collapse/expand control sits. A phone has none of them.
- * E "logo", F "swap", G "big": in the brand row, right-aligned when open. H "title": at the stage header's far left. */
+/* ----- VARIANTS conversationsToggle (sidevoice-web#645): the collapse/expand control. A phone has none of them.
+ * F "swap", F1 "mark": in the brand row, right-aligned when open, in the logo's slot collapsed. F2 "edge": on the border. */
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
-  .room-shell .conversation-sidebar .sidebar-brand :is(.conversations-toggle-logo, .conversations-toggle-swap, .conversations-toggle-big, .conversations-toggle-title) { margin-inline-start: auto; margin-inline-end: var(--sv-space-1); }
+  .room-shell .conversation-sidebar .sidebar-brand :is(.conversations-toggle-swap, .conversations-toggle-mark) { margin-inline-start: auto; margin-inline-end: var(--sv-space-1); }
   .room-shell .conversation-sidebar .sidebar-brand .ui-button svg { color: inherit; }
-  /* The rail keeps no title row for E, F, G: the brand row is all its head. */
-  .room-shell .conversation-sidebar[data-collapsed]:not([data-toggle="title"]) .sidebar-head { display: none; }
-  /* E, G, collapsed: the control sits centred under the mark. */
-  .room-shell .conversation-sidebar[data-collapsed]:is([data-toggle="logo"], [data-toggle="big"]) .sidebar-brand { flex-direction: column; justify-content: flex-start; gap: var(--sv-space-1); }
   .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand .ui-button { margin: 0; }
-  /* F, collapsed: the control takes the logo's slot, in the same 40px band, so nothing below moves. */
-  .room-shell .conversation-sidebar[data-collapsed][data-toggle="swap"] .sidebar-brand > svg:first-child { display: none; }
-  /* G: the mark larger, the wordmark under it; the band the same height open and collapsed (the mark small over the control in the rail). */
-  .room-shell .conversation-sidebar[data-toggle="big"] .sidebar-brand { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: start; row-gap: 2px; height: 80px; padding-top: var(--sv-space-2); box-sizing: border-box; }
-  .room-shell .conversation-sidebar[data-toggle="big"] .sidebar-brand > svg:first-child { grid-area: 1 / 1; }
-  .room-shell .conversation-sidebar[data-toggle="big"] .sidebar-brand > span[translate] { grid-area: 2 / 1 / 3 / 3; }
-  .room-shell .conversation-sidebar[data-toggle="big"] .sidebar-brand .ui-button { grid-area: 1 / 2; }
-  .room-shell .conversation-sidebar[data-collapsed][data-toggle="big"] .sidebar-brand { display: flex; align-items: center; height: 80px; padding: var(--sv-space-1) 0 0; gap: 4px; }
-  .room-shell .conversation-sidebar[data-collapsed][data-toggle="big"] .sidebar-brand > svg:first-child { width: 28px; height: 28px; }
-  /* H, collapsed: the title row stays for the count of conversations alone. */
-  .conversation-sidebar[data-collapsed][data-toggle="title"] .sidebar-head h2 { display: flex; justify-content: center; flex: none; font-size: 0; }
-  .conversation-sidebar[data-collapsed][data-toggle="title"] .sidebar-head h2 .conversations-chip { font-size: var(--sv-font-sm); }
-  /* H: a borderless 32px ghost button at the stage header's far left; the title keeps clear of it. */
-  .call-stage > .conversations-toggle-title { position: absolute; z-index: 3; top: calc(var(--sv-space-3) + 4px); inset-inline-start: var(--sv-space-2); width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; }
-  .call-stage:has(> .conversations-toggle-title) > .stage-title { padding-inline-start: calc(32px + var(--sv-space-2) * 2); }
+  /* F, F1 collapsed: the control takes the logo's slot, in the same band, so nothing below moves. */
+  .room-shell .conversation-sidebar[data-collapsed]:not([data-toggle="edge"]) .sidebar-brand > .sidebar-brand-mark { display: none; }
+  /* F1 collapsed: the mark, crossfading into the expand icon under the pointer or the keyboard's focus. */
+  .room-shell .conversations-toggle-mark { position: relative; }
+  .room-shell .conversations-toggle-mark .toggle-face { position: absolute; inset: 0; display: grid; place-items: center;
+    transition: opacity var(--sv-dur-base) var(--sv-ease), transform var(--sv-dur-base) var(--sv-ease); }
+  .room-shell .conversations-toggle-mark .toggle-face[data-face="icon"] { opacity: 0; transform: scale(.8); }
+  .room-shell .conversations-toggle-mark:is(:hover, :focus-visible) .toggle-face[data-face="mark"] { opacity: 0; transform: scale(.8); }
+  .room-shell .conversations-toggle-mark:is(:hover, :focus-visible) .toggle-face[data-face="icon"] { opacity: 1; transform: none; }
+  .room-shell .conversations-toggle-mark .toggle-face[data-face="mark"] .sidebar-brand-mark svg { color: var(--sv-accent-text); }
+  /* The mark in the button is not the button's hover: it keeps its own colours (the button tints behind it). */
+  @media (prefers-reduced-motion: reduce) { .room-shell .conversations-toggle-mark .toggle-face { transform: none !important; } }
+
+  /* F2: a 24px round button on the list's right border, its centre on the border and level with the logo row. It follows
+     the list's width (a zero-width item just after it). Open, it shows while the list is pointed at or has the focus, and
+     whenever it has the keyboard's focus; collapsed, and on a touch screen, it always shows (the way back must be seen). */
+  .conversations-edge { --brand-band: 40px; position: relative; z-index: 32; flex: none; width: 0; transition: margin var(--sv-dur-slow) var(--sv-ease); }
+  .conversation-sidebar[data-brand="lockup"] + .conversations-edge { --brand-band: 48px; }
+  .conversations-edge-button { position: absolute; top: calc(var(--sv-space-3) + var(--brand-band) / 2 - 12px); left: -12px; display: grid; place-items: center;
+    width: 24px; height: 24px; padding: 0; border: 1px solid var(--sv-border); border-radius: 50%; background: var(--sv-surface); color: var(--sv-text-muted);
+    box-shadow: var(--sv-shadow-xs); cursor: pointer; opacity: 0; transform: scale(.85); -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--sv-dur-base) var(--sv-ease), transform var(--sv-dur-base) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease), border-color var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
+  /* A 36px target around the 24px face. */
+  .conversations-edge-button::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+  .conversations-edge-button svg { transition: transform var(--sv-dur-slow) var(--sv-ease); }
+  .conversations-edge[data-rail] .conversations-edge-button svg { transform: rotate(180deg); }
+  :is(.conversation-sidebar:hover, .conversation-sidebar:focus-within) + .conversations-edge .conversations-edge-button,
+  .conversations-edge[data-rail] .conversations-edge-button, .conversations-edge-button:is(:hover, :focus-visible) { opacity: 1; transform: none; }
+  .conversations-edge-button:hover { border-color: var(--sv-border-strong); color: var(--sv-text); background: var(--sv-surface-raised); }
+  .conversations-edge-button:active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+  .conversations-edge-button:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+  @media (hover: none) { .conversations-edge-button { opacity: 1; transform: none; } }
+}
+/* A compact window's open list lies over the stage (its margin gives its width back): the button rides its border there. */
+@media (min-width: 560px) and (max-width: 899px) and (pointer: fine) {
+  .conversation-sidebar[data-open] + .conversations-edge { margin-inline-start: calc(288px - 84px); }
+}
+
+/* ----- VARIANTS sidebarBrand: the brand's presence at the sidebar's head. The band keeps its height open and collapsed;
+ * collapsed, the mark alone at the rail's size (F hides it for its control, F1 wears it on its control). */
+@media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
+  .room-shell .conversation-sidebar[data-brand="large"] .sidebar-brand { gap: 10px; font-size: calc(1.25rem * var(--sv-text-scale, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.015em; }
+  .room-shell .conversation-sidebar[data-brand="large"] .sidebar-brand-mark svg { width: 28px; height: 28px; }
+  .room-shell .conversation-sidebar[data-brand="large"][data-collapsed] .sidebar-brand-mark svg { width: 24px; height: 24px; }
+  .room-shell .conversation-sidebar[data-brand="lockup"] .sidebar-brand { gap: var(--sv-space-3); min-height: 48px; padding-inline-start: var(--sv-space-1); font-size: calc(1.25rem * var(--sv-text-scale, 1)); letter-spacing: -.02em; }
+  .room-shell .conversation-sidebar[data-brand="lockup"] .sidebar-brand-mark { width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(160deg, var(--sv-accent-soft), color-mix(in srgb, var(--sv-accent-soft) 55%, var(--sv-bg-subtle))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 14%, transparent); }
+  .room-shell .conversation-sidebar[data-brand="lockup"] .sidebar-brand-mark svg { width: 24px; height: 24px; }
+  .room-shell .conversation-sidebar[data-brand="lockup"][data-collapsed] .sidebar-brand-mark { width: 36px; height: 36px; border-radius: 11px; }
+  .room-shell .conversation-sidebar[data-brand="lockup"][data-collapsed] .sidebar-brand-mark svg { width: 22px; height: 22px; }
 }
