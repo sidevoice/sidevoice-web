@@ -64,7 +64,9 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
     // loading) the list is further from its foot than we left it though nobody scrolled: at the foot, it is put back.
     const moved = node.scrollTop !== seenTop.current;
     seenTop.current = node.scrollTop;
-    if (!moved && following()) { toFoot(); return; }
+    // Nobody scrolled and it is following (at the foot, or pinned after the jump): it is at the foot, whatever the last
+    // scroll event of the smooth jump saw before the live turn grew.
+    if (!moved && following()) { toFoot(); atFoot.current = true; setAway(false); return; }
     const foot = node.scrollHeight - node.scrollTop - node.clientHeight < FOOT_PX;
     atFoot.current = foot;
     setAway(!foot);
