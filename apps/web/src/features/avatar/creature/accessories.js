@@ -870,41 +870,11 @@ style('led', 'LED', (o, R) => {
 // Not in the reference. Registered `candidate: true`: a creature can wear them (catalogue.ts CANDIDATE_SLOTS and
 // CANDIDATE_EYES name them), no conversation rolls them. Once picked, the chosen ones lose the mark and the rest go.
 
-// Bunny ears with volume: each ear is a flattened tube along a curve (its own taper, rounded tip) with an inner ear
-// inset on its front in a blush of the body colour, and a lighter rim along its outer edge. Each ear hangs from a pivot
-// at its root and answers the body's motion (product: rig.js runs `group.userData.swing` in pose): it lags the head's
-// tilt, droops out a little as the body squashes and perks up with the voice.
-// shape: { len, width(t), bend(t) → [x, y] offset of the spine, inner: 'plain' | 'fold', rest: splay (rad), lean }
-function bunnyEars(ctx, k, shape) {
-  const inner = ctx.mix(ctx.fill, '#f7a3b7', 0.74), deep = ctx.mix(ctx.fill, '#c94f70', 0.78), rim = ctx.tint(ctx.fill, 0.28);
-  const ears = [];
-  for (const sx of [-1, 1]) {
-    const s = ctx.onSurf(sx * (shape.at ?? 0.5), 0.86, 0.05); if (!s) continue;
-    const root = new X.Group(); root.position.copy(s.p); ctx.group.add(root);
-    root.quaternion.setFromUnitVectors(V(0, 1, 0), s.n.clone().lerp(V(0, 1, 0), shape.lean ?? 0.6).normalize());
-    const swing = new X.Group(); root.add(swing);
-    // the spine in the ear's plane (x out to its side, y up), sunk into the head at its root
-    const pts = (shape.points?.(sx) ?? Array.from({ length: 9 }, (_, i) => shape.bend(i / 8))).map(([x, y]) => V(sx * x, y - 0.08, 0));
-    const spine = new X.CatmullRomCurve3(pts);
-    // out to the ear's outer edge, in its plane, at t
-    const out = (t) => { const d = spine.getTangentAt(t); const n = V(d.y, -d.x, 0); return n.x * sx < 0 ? n.negate() : n; };
-    const flat = (geo, zk, dz = 0) => { geo.scale(1, 1, zk); geo.translate(0, 0, dz); geo.computeVertexNormals(); return geo; };
-    const R = (t) => shape.width(t);
-    k.part(flat(tube(spine, R, 48, 18), 0.48), ctx.fill, { parent: swing });
-    // the inner ear: a narrower strip standing just proud of the front face, from above the root to short of the tip
-    const sub = new X.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => spine.getPointAt(0.16 + (i / 8) * 0.7)));
-    k.part(flat(tube(sub, (t) => R(0.16 + t * 0.7) * 0.6, 40, 14), 0.3, R(0.5) * 0.36), inner, { parent: swing, ol: 0, cast: false });
-    if (shape.inner === 'fold') {
-      // a fold down its middle: a deeper crease in the inner ear and its lit edge
-      const crease = new X.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => spine.getPointAt(0.22 + (i / 8) * 0.56)));
-      k.part(flat(tube(crease, (t) => R(0.22 + t * 0.56) * 0.26, 32, 10), 0.3, R(0.5) * 0.52), deep, { parent: swing, ol: 0, cast: false });
-    }
-    // the rim light: a thin lighter strip along the outer edge of the front
-    const edge = new X.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const t = 0.12 + (i / 8) * 0.8; return spine.getPointAt(t).addScaledVector(out(t), R(t) * 0.72); }));
-    k.part(flat(tube(edge, () => 0.018, 32, 8), 0.6, R(0.5) * 0.2), rim, { parent: swing, ol: 0, cast: false });
-    swing.rotation.z = -sx * (shape.rest ?? 0.12);
-    ears.push({ swing, sx, rest: swing.rotation.z, twitch: shape.twitch ?? 1 });
-  }
+// Ears with volume (bunny and other families): each ear hangs from a pivot at its root and answers the body's motion
+// (product: rig.js runs `group.userData.swing` in pose): it lags the head's tilt, droops out a little as the body squashes
+// and breathes, and perks up with the voice. One mesh per piece (the ear, its inner, its rim or tip), as the reference's
+// ears: comparable to the hats in draws.
+function earSwing(ctx, ears) {
   ctx.group.userData.swing = (st, lvl) => {
     const tilt = ((st.tilt || 0) * Math.PI) / 180, sq = st.squash || 0, br = st.breathe || 0, v = st.voice ? lvl : 0;
     for (const e of ears) {
@@ -913,21 +883,158 @@ function bunnyEars(ctx, k, shape) {
     }
   };
 }
-// Tall, one of them folded over half way and flopped out to its side (asymmetric: the most personality).
-acc('bunny-flop', 'ears', 'bunny flop', (ctx, k) => bunnyEars(ctx, k, {
-  rest: 0.1, width: (t) => 0.115 + 0.075 * Math.sin(Math.PI * Math.min(1, t * 1.1)),
-  bend: (t) => [0.05 * t * t, 0.9 * t], twitch: 1.2,
+// The pivot an ear hangs from: on the head at (sx·at, y, z) (a direction from the body's centre), its up between the
+// surface's normal and straight up (`lean`: 1 straight up, 0 along the normal: out to the side for an elf's).
+function earRoot(ctx, sx, shape) {
+  const s = ctx.onSurf(sx * (shape.at ?? 0.5), shape.y ?? 0.86, shape.z ?? 0.05); if (!s) return null;
+  const root = new X.Group(); root.position.copy(s.p); ctx.group.add(root);
+  root.quaternion.setFromUnitVectors(V(0, 1, 0), s.n.clone().lerp(V(0, 1, 0), shape.lean ?? 0.6).normalize());
+  const swing = new X.Group(); root.add(swing);
+  return swing;
+}
+// A long ear: a flattened tube along a curve (its own taper, rounded tip) with an inner ear inset on its front in a blush
+// of the body colour, and a lighter rim along its outer edge.
+// shape: { len, width(t), bend(t) → [x, y] offset of the spine (x out to its side, y up), or points(sx) for an ear of its
+//   own on one side; inner: 'plain' | 'fold' | 'none' (innerColor: its colour); tip: { from, color } a darker tip; tuft:
+//   a strand of fur off the tip; rim: false for none; rest: splay (rad); lean; at/y/z: where on the head; zk: flatness }
+function longEars(ctx, k, shape) {
+  const inner = shape.innerColor?.(ctx) ?? ctx.mix(ctx.fill, '#f7a3b7', 0.74), deep = ctx.mix(ctx.fill, '#c94f70', 0.78), rim = ctx.tint(ctx.fill, 0.28);
+  const ears = [];
+  for (const sx of [-1, 1]) {
+    const swing = earRoot(ctx, sx, shape); if (!swing) continue;
+    // the spine in the ear's plane, sunk into the head at its root
+    const pts = (shape.points?.(sx) ?? Array.from({ length: 9 }, (_, i) => shape.bend(i / 8))).map(([x, y]) => V(sx * x, y - 0.08, 0));
+    const spine = new X.CatmullRomCurve3(pts);
+    // out to the ear's outer edge, in its plane, at t
+    const out = (t) => { const d = spine.getTangentAt(t); const n = V(d.y, -d.x, 0); return n.x * sx < 0 ? n.negate() : n; };
+    const zk = shape.zk ?? 0.48;
+    const flat = (geo, z, dz = 0) => { geo.scale(1, 1, z); geo.translate(0, 0, dz); geo.computeVertexNormals(); return geo; };
+    const R = (t) => shape.width(t);
+    // lift(t): how far off the spine (before flattening) a strip stands at t: a pointed ear's inner follows its front down to the tip
+    const along = (from, span, rf, seg, rad, z, dz, lift) => { const c = new X.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const t = from + (i / 8) * span; return spine.getPointAt(t).setZ(lift ? lift(t) / z : 0); })); return flat(tube(c, (t) => rf(from + t * span), seg, rad), z, dz); };
+    k.part(flat(tube(spine, R, 48, 18), zk), ctx.fill, { parent: swing });
+    if (shape.tip) {
+      // a darker tip (a fox's, a lynx's): a sleeve over the last stretch, a hair proud of the ear
+      const { from } = shape.tip;
+      k.part(along(from, 1 - from, (t) => R(t) * 1.06 + 0.006, 24, 18, zk * 1.08), shape.tip.color(ctx), { parent: swing, ol: 0, cast: false });
+    }
+    if (shape.inner !== 'none') {
+      // the inner ear: a narrower strip standing just proud of the front face, from above the root to short of the tip
+      const [a, b] = shape.innerSpan ?? [0.16, 0.7];
+      k.part(shape.taper ? along(a, b, (t) => R(t) * 0.6, 40, 14, 0.3, 0, (t) => R(t) * zk * 0.8) : along(a, b, (t) => R(t) * 0.6, 40, 14, 0.3, R(0.5) * zk * 0.75), inner, { parent: swing, ol: 0, cast: false });
+      // a fold down its middle: a deeper crease in the inner ear
+      if (shape.inner === 'fold') k.part(along(0.22, 0.56, (t) => R(t) * 0.26, 32, 10, 0.3, R(0.5) * zk * 1.08), deep, { parent: swing, ol: 0, cast: false });
+    }
+    if (shape.rim !== false) {
+      // the rim light: a thin lighter strip along the outer edge of the front
+      const edge = new X.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const t = 0.12 + (i / 8) * 0.8; return spine.getPointAt(t).addScaledVector(out(t), R(t) * 0.72); }));
+      k.part(flat(tube(edge, () => 0.018, 32, 8), 0.6, R(0.5) * zk * 0.42), rim, { parent: swing, ol: 0, cast: false });
+    }
+    if (shape.tuft) {
+      // a strand of fur off the tip, on along the spine's last direction, curling out a little
+      const p = spine.getPointAt(1), d = spine.getTangentAt(1), L = shape.tuft;
+      const strand = new X.CatmullRomCurve3([p.clone().addScaledVector(d, -0.03), p.clone().addScaledVector(d, L * 0.5).add(V(sx * 0.02, 0, 0)), p.clone().addScaledVector(d, L).add(V(sx * 0.06, 0, 0))]);
+      k.part(tube(strand, (t) => 0.026 * (1 - t) + 0.008, 16, 8), shape.tip?.color(ctx) ?? ctx.shade(ctx.fill, 0.5), { parent: swing, ol: 0.012 });
+    }
+    if (shape.bulb) {
+      // a ball on the tip (feelers)
+      k.part(blob(shape.bulb, shape.bulb, shape.bulb, 24, 16), ctx.accent, { parent: swing, ol: 0.018 }).position.copy(spine.getPointAt(1));
+    }
+    swing.rotation.z = -sx * ((typeof shape.rest === 'function' ? shape.rest(sx) : shape.rest) ?? 0.12);
+    ears.push({ swing, sx, rest: swing.rotation.z, twitch: shape.twitch ?? 1 });
+  }
+  earSwing(ctx, ears);
+}
+// A round ear (a mouse's, a teddy's): a thick disc standing on the head, an inner disc on its front; `fluffy`, a ring of
+// tufts round its edge, merged into the disc (one mesh).
+function roundEars(ctx, k, shape) {
+  const r = shape.r, d = shape.depth, inner = ctx.mix(ctx.fill, shape.innerTo ?? '#f7a3b7', shape.innerMix ?? 0.6), ears = [];
+  for (const sx of [-1, 1]) {
+    const swing = earRoot(ctx, sx, shape); if (!swing) continue;
+    const at = V(sx * (shape.out ?? 0), r * (shape.rise ?? 0.75), 0);
+    let geo = blob(r, r * (shape.sy ?? 1), d, 36, 22);
+    if (shape.fluffy) {
+      const tufts = [geo];
+      for (let i = 0; i < shape.fluffy; i++) { const a = (i / shape.fluffy) * TAU + 0.3; if (Math.sin(a) < -0.55) continue; const g = blob(r * 0.3, r * 0.3, d * 0.9, 16, 12); g.translate(Math.cos(a) * r * 0.86, Math.sin(a) * r * 0.86 * (shape.sy ?? 1), 0); tufts.push(g); }
+      geo = mergeVertices(mergeGeometries(tufts.map((g) => { g.deleteAttribute('uv'); return g; })), 1e-4); geo.computeVertexNormals();
+    }
+    geo.translate(at.x, at.y, at.z);
+    k.part(geo, ctx.fill, { parent: swing });
+    const disc = blob(r * 0.62, r * 0.62 * (shape.sy ?? 1), d * 0.3, 28, 14); disc.translate(at.x, at.y - r * 0.06, d * 0.82);
+    k.part(disc, inner, { parent: swing, ol: 0, cast: false });
+    swing.rotation.z = -sx * (shape.rest ?? 0.2);
+    ears.push({ swing, sx, rest: swing.rotation.z, twitch: shape.twitch ?? 0.6 });
+  }
+  earSwing(ctx, ears);
+}
+const taper = (base, tip, p = 1) => (t) => tip + (base - tip) * Math.pow(1 - t, p);
+const plump = (base, belly, k = 1.1) => (t) => base + belly * Math.sin(Math.PI * Math.min(1, t * k));
+// a lop's spine: up off the head, over, and down its side
+const LOP = [[0, 0], [0.08, 0.14], [0.26, 0.22], [0.46, 0.15], [0.6, -0.03], [0.68, -0.27], [0.7, -0.5]];
+const UP = (len, out = 0.04) => (t) => [out * t * t, len * t];
+
+// Bunny. Tall, one of them folded over half way and flopped out to its side (asymmetric: the most personality).
+acc('bunny-flop', 'ears', 'bunny flop', (ctx, k) => longEars(ctx, k, {
+  rest: 0.1, width: plump(0.115, 0.075), bend: UP(0.9, 0.05), twitch: 1.2,
   points: (sx) => (sx > 0 ? [[0, 0], [0.01, 0.2], [0.04, 0.4], [0.12, 0.54], [0.25, 0.57], [0.37, 0.5], [0.45, 0.36], [0.5, 0.2]] : null),
 }), { candidate: true });
 // Short, wide paddles with round tips, set further out and splayed: plump and soft.
-acc('bunny-round', 'ears', 'bunny round', (ctx, k) => bunnyEars(ctx, k, {
-  at: 0.54, rest: 0.26, lean: 0.5, width: (t) => 0.14 + 0.1 * Math.sin(Math.PI * Math.min(1, t * 0.9)),
-  bend: (t) => [0.07 * t * t, 0.6 * t], twitch: 0.7,
+acc('bunny-round', 'ears', 'bunny round', (ctx, k) => longEars(ctx, k, {
+  at: 0.54, rest: 0.26, lean: 0.5, width: plump(0.14, 0.1, 0.9), bend: UP(0.6, 0.07), twitch: 0.7,
 }), { candidate: true });
 // Tall and cupped, curving out at the tips, with a deep fold down the inner ear.
-acc('bunny-fold', 'ears', 'bunny fold', (ctx, k) => bunnyEars(ctx, k, {
-  rest: 0.08, inner: 'fold', width: (t) => 0.12 + 0.08 * Math.sin(Math.PI * Math.min(1, t * 1.05)),
-  bend: (t) => [0.2 * t * t * t, 0.92 * t], twitch: 1,
+acc('bunny-fold', 'ears', 'bunny fold', (ctx, k) => longEars(ctx, k, {
+  rest: 0.08, inner: 'fold', width: plump(0.12, 0.08, 1.05), bend: (t) => [0.2 * t * t * t, 0.92 * t], twitch: 1,
+}), { candidate: true });
+// Lop: both ears over the top and hanging down the sides, a lop rabbit's.
+acc('bunny-lop', 'ears', 'bunny lop', (ctx, k) => longEars(ctx, k, {
+  at: 0.42, lean: 1, rest: 0, width: plump(0.11, 0.08, 1), points: () => LOP, twitch: 0.8,
+}), { candidate: true });
+// Tall: long, narrow and straight up, alert.
+acc('bunny-tall', 'ears', 'bunny tall', (ctx, k) => longEars(ctx, k, {
+  at: 0.42, lean: 0.8, rest: 0.05, width: plump(0.095, 0.06, 1.05), bend: UP(1.15, 0.03), twitch: 1.3,
+}), { candidate: true });
+// Tipped: up, and both tips folded over outwards.
+acc('bunny-tipped', 'ears', 'bunny tipped', (ctx, k) => longEars(ctx, k, {
+  rest: 0.1, width: plump(0.11, 0.075), twitch: 1.1,
+  points: () => [[0, 0], [0.01, 0.22], [0.03, 0.45], [0.08, 0.62], [0.18, 0.7], [0.28, 0.66], [0.33, 0.56]],
+}), { candidate: true });
+// One up, one down: one ear straight up, the other a lop down its side.
+acc('bunny-one-up', 'ears', 'bunny one up', (ctx, k) => longEars(ctx, k, {
+  at: 0.44, lean: 0.85, rest: (sx) => (sx < 0 ? 0.06 : 0), width: plump(0.11, 0.075), twitch: 1.1,
+  points: (sx) => (sx < 0 ? [[0, 0], [0.01, 0.25], [0.03, 0.5], [0.06, 0.75], [0.1, 0.92]] : LOP),
+}), { candidate: true });
+// Tufted: short and stubby, a dark tuft off each tip.
+acc('bunny-tuft', 'ears', 'bunny tuft', (ctx, k) => longEars(ctx, k, {
+  at: 0.5, rest: 0.22, lean: 0.55, width: plump(0.12, 0.07, 0.95), bend: UP(0.42, 0.05), tuft: 0.24, tip: { from: 0.86, color: (c) => c.shade(c.fill, 0.45) }, twitch: 0.9,
+}), { candidate: true });
+
+// Other families.
+// Fox: tall, pointed, set wide, with a dark tip and a cream inner.
+acc('fox-ears', 'ears', 'fox', (ctx, k) => longEars(ctx, k, {
+  at: 0.55, lean: 0.4, rest: 0.2, zk: 0.42, taper: true, width: taper(0.22, 0.03, 1.1), bend: UP(0.74, 0.05), innerSpan: [0.06, 0.6], twitch: 0.8,
+  innerColor: (c) => c.mix(c.fill, '#fff4e4', 0.78), tip: { from: 0.68, color: (c) => c.mix(c.shade(c.fill, 0.7), '#2a2230', 0.5) }, rim: false,
+}), { candidate: true });
+// Lynx: a cat's pointed ears, taller, a dark strand of fur off each tip.
+acc('lynx-ears', 'ears', 'lynx', (ctx, k) => longEars(ctx, k, {
+  at: 0.5, lean: 0.45, rest: 0.14, zk: 0.42, taper: true, width: taper(0.2, 0.025, 1), bend: UP(0.56, 0.03), innerSpan: [0.06, 0.66], twitch: 0.8,
+  tip: { from: 0.8, color: (c) => c.mix(c.shade(c.fill, 0.7), '#2a2230', 0.5) }, tuft: 0.18, rim: false,
+}), { candidate: true });
+// Elf: long and pointed, out from the sides of the head and swept up.
+acc('elf-ears', 'ears', 'elf', (ctx, k) => longEars(ctx, k, {
+  at: 1, y: 0.5, z: 0.0, lean: 0.1, rest: 0, zk: 0.38, taper: true, width: taper(0.16, 0.022, 0.9), bend: (t) => [-0.34 * t * t, 0.74 * t], innerSpan: [0.06, 0.66], twitch: 0.7, rim: false,
+}), { candidate: true });
+// Feelers: two thin stalks curling out from the top, a bead of the accent colour on each, bobbing with the body.
+acc('feelers', 'ears', 'feelers', (ctx, k) => longEars(ctx, k, {
+  at: 0.32, lean: 0.75, rest: 0.18, zk: 1, width: () => 0.024, bend: (t) => [0.16 * t * t, 0.5 * t], inner: 'none', rim: false, bulb: 0.075, twitch: 1.8,
+}), { candidate: true });
+// Mouse: big, round and thin, standing on the head's sides.
+acc('mouse-ears', 'ears', 'mouse', (ctx, k) => roundEars(ctx, k, {
+  at: 0.62, y: 0.78, lean: 0.35, r: 0.3, depth: 0.065, rise: 0.7, rest: 0.25, twitch: 0.7,
+}), { candidate: true });
+// Teddy: small round ears with a fluffy edge (a teddy bear's, plusher than today's bear).
+acc('teddy-ears', 'ears', 'teddy', (ctx, k) => roundEars(ctx, k, {
+  at: 0.6, y: 0.8, lean: 0.25, r: 0.2, depth: 0.12, rise: 0.55, rest: 0.15, fluffy: 9, innerTo: '#fff1e2', innerMix: 0.5, twitch: 0.5,
 }), { candidate: true });
 
 // Headset: a small padded cup on each side on a thin band over the head, and a boom from the left cup curving round
