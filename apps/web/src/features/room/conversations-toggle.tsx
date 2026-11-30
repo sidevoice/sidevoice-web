@@ -9,7 +9,7 @@ import { COMPACT_QUERY, NARROW_QUERY, RAIL_WITH_TRANSCRIPT_QUERY, useCallLayout,
  * conversations' list into its rail, and expands it again, lives. It was in the list's header only, and the rail made
  * it a lone glyph that read as one more conversation. Each place shows it in both states; a phone has no rail (its
  * conversations drop from the header) and none of them. Once one is chosen, the others and `useVariant` go. */
-export const CONVERSATIONS_TOGGLE = ["head", "edge", "stage", "foot"] as const;
+export const CONVERSATIONS_TOGGLE = ["head", "edge", "stage", "foot", "logo"] as const;
 export type ConversationsTogglePlace = (typeof CONVERSATIONS_TOGGLE)[number];
 export const CONVERSATIONS_TOGGLE_NAME = "conversationsToggle";
 
@@ -55,12 +55,12 @@ export function ConversationsToggle({ place, count = 0 }: { place: Conversations
   const named = place === "foot" && !rail;
   return (
     <Tooltip action content={label}>
-      <Button variant="ghost" tone="neutral" size={named ? "md" : "icon-sm"} block={named} data-conversations-toggle={place}
+      <Button variant="ghost" tone="neutral" size={named ? "md" : place === "logo" && rail ? "icon" : "icon-sm"} block={named} data-conversations-toggle={place}
         className={place === "head" ? "sidebar-collapse" : "conversations-toggle-" + place}
         aria-controls="conversations" aria-expanded={!rail} aria-label={label} onClick={toggle}>
         {icon}{named && <span>{label}</span>}
         {/* In the rail the number of conversations rides on the control, as it did when the glyph was theirs. */}
-        {rail && count > 0 && place !== "stage" && <span className="sidebar-count-badge" aria-hidden="true">{count}</span>}
+        {rail && count > 0 && place !== "stage" && place !== "logo" && <span className="sidebar-count-badge" aria-hidden="true">{count}</span>}
       </Button>
     </Tooltip>
   );

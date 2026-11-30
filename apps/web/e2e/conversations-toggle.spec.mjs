@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
 const JOURNEYS = "http://127.0.0.1:4174/voice/journeys.html";
 
 for (const width of [1280, 720]) {
-  for (const place of ["head", "edge", "stage", "foot"]) {
+  for (const place of ["head", "edge", "stage", "foot", "logo"]) {
     for (const state of ["open", "rail"]) {
       test(`${place} at ${width}px, list ${state}: the control is hit where it is drawn`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
