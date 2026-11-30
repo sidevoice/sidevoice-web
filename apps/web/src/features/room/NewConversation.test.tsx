@@ -60,12 +60,12 @@ async function press(button: HTMLElement) {
   });
 }
 
-test("copying the phrase never closes the panel, either way it copies, and the focus stays on the copy button", async () => {
+test("copying the phrase never closes the panel, either way it copies, and moves no focus", async () => {
   const ways = {
     "the clipboard API": () => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn(async () => {}) } }),
-    // A page over plain http (a phone at a machine's address), or a clipboard that refuses: the older way, a hidden field
-    // selected and copied. A browser focuses the field as it selects it (jsdom does not: done here as Chromium does), and
-    // a popover closes when the focus goes out of it — so that field has to be in the panel, and the focus come back.
+    // A page over plain http (a phone at a machine's address), or a clipboard that refuses: the older way. It used to
+    // select a hidden field in the page's body, which a browser focuses as it selects it (jsdom does not: done here as
+    // Chromium does), and a popover closes when the focus goes out of it. No focus may move as it copies.
     "the older way": () => {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
       Object.defineProperty(document, "execCommand", { configurable: true, value: vi.fn(() => true) });
@@ -80,7 +80,13 @@ test("copying the phrase never closes the panel, either way it copies, and the f
     // Radix listens for a press outside from the next task on, as in a browser.
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
     const copy = screen.getByRole("button", { name: "Copy the message for your agent" });
+    // The press focuses the button (as Chromium does); nothing else may take the focus.
+    const moved: EventTarget[] = [];
+    const watch = (event: FocusEvent) => { if (event.target !== copy) moved.push(event.target!); };
+    document.addEventListener("focusin", watch);
     await press(copy);
+    document.removeEventListener("focusin", watch);
+    expect(moved, way).toEqual([]);
     expect(copy, way).toHaveAttribute("data-state", "copied");
     expect(document.querySelector(".ui-popover"), way).toBeInTheDocument();
     expect(copy, way).toHaveFocus();

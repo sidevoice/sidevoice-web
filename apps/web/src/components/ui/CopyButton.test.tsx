@@ -22,9 +22,26 @@ function Phrase({ feedback }: { feedback?: CopyFeedback }) {
     <CopyButton text="Connect this conversation to Sidevoice." label="Copy the message" feedback={feedback} target={target} /></div>;
 }
 const tooltip = () => document.querySelector<HTMLElement>(".ui-tooltip");
+const PHRASE = "Connect this conversation to Sidevoice.";
+
+/** Radix keeps a closing tooltip in the page while its exit animation runs; jsdom runs none and computes no style from
+ *  ui.css: a tooltip here says it fades out once closed (ui.css .ui-tooltip[data-state="closed"]), so it stays to be read. */
+function exitAnimations() {
+  const real = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+    const style = real(element, pseudo);
+    if (!(element instanceof HTMLElement) || !element.classList.contains("ui-tooltip")) return style;
+    return new Proxy(style, { get: (target, key) => {
+      if (key === "animationName") return element.dataset.state === "closed" ? "ui-fade-out" : "ui-tip-in";
+      const value = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    } });
+  });
+}
 
 test("copied, its tooltip says Copied over it while the check shows, then goes; the name stays what it does", async () => {
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn(async () => {}) } });
+  exitAnimations();
   render(<Phrase />);
   const button = screen.getByRole("button", { name: "Copy the message" });
   expect(tooltip()).toBeNull();
@@ -38,45 +55,87 @@ test("copied, its tooltip says Copied over it while the check shows, then goes; 
   expect(button).toHaveAccessibleName("Copy the message");
   act(() => { vi.advanceTimersByTime(COPY_FEEDBACK_MS); });
   expect(button).not.toHaveAttribute("data-state");
-  // On its way out it still says Copied (never the button's name), and is no longer a note.
-  expect(tooltip()?.textContent ?? "").not.toMatch(/Copy the message/);
-  expect(tooltip()?.hasAttribute("data-note") ?? false).toBe(false);
+  // On its way out (fading) it still says Copied, never the button's name, and is no longer a note.
+  expect(tooltip()).toHaveAttribute("data-state", "closed");
+  expect(tooltip()).toHaveTextContent(/^Copied/);
+  expect(tooltip()).not.toHaveTextContent(/Copy the message/);
+  expect(tooltip()).not.toHaveAttribute("data-note");
 });
 
-test("Escape puts the Copied tooltip away at once, and the next copy shows it again", async () => {
+test("Escape puts the Copied tooltip away at once; the next press shows it again, even while the check still shows", async () => {
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn(async () => {}) } });
   render(<Phrase />);
   const button = screen.getByRole("button", { name: "Copy the message" });
-  await act(async () => { fireEvent.click(button); });
-  expect(tooltip()).toHaveAttribute("data-note");
-  fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
-  expect(tooltip()?.hasAttribute("data-note") ?? false).toBe(false);
-  act(() => { vi.advanceTimersByTime(COPY_FEEDBACK_MS); });
+  for (const wait of [COPY_FEEDBACK_MS, 100]) {
+    await act(async () => { fireEvent.click(button); });
+    expect(tooltip()).toHaveAttribute("data-note");
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(tooltip()?.hasAttribute("data-note") ?? false).toBe(false);
+    act(() => { vi.advanceTimersByTime(wait); });
+  }
+  expect(button).toHaveAttribute("data-state", "copied");
   await act(async () => { fireEvent.click(button); });
   expect(tooltip()).toHaveAttribute("data-note");
 });
 
-test("the older way copies through a field beside the button, inside what holds it, and gives the focus back", async () => {
-  Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
-  // Where the field is, and what has the focus, as it copies.
-  const seen: { holder?: Element | null; focused?: Element | null } = {};
+/** The older way to copy (execCommand), answering `works`, and what it saw as it copied. */
+function legacy(works = true) {
+  const seen: { selected?: string; holder?: Element | null; focused?: Element | null } = {};
   Object.defineProperty(document, "execCommand", { configurable: true, value: vi.fn(() => {
-    seen.holder = document.querySelector("textarea")?.parentElement;
+    const selection = window.getSelection()!;
+    seen.selected = selection.toString();
+    // The node that holds what is selected (the hidden span), and what holds that.
+    const node = selection.rangeCount ? selection.getRangeAt(0).commonAncestorContainer : null;
+    seen.holder = (node instanceof Element ? node : node?.parentElement)?.parentElement;
     seen.focused = document.activeElement;
-    return true;
+    return works;
   }) });
-  // A browser focuses a field as it selects it; jsdom does not.
-  const select = HTMLTextAreaElement.prototype.select;
-  vi.spyOn(HTMLTextAreaElement.prototype, "select").mockImplementation(function (this: HTMLTextAreaElement) { this.focus(); select.call(this); });
+  return seen;
+}
+
+test("the older way copies the text selected beside the button, inside what holds it, moving no focus at all", async () => {
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+  const seen = legacy();
   render(<Phrase />);
   const button = screen.getByRole("button", { name: "Copy the message" });
-  button.focus();
+  act(() => button.focus());
+  // Something the person had selected is selected again once it has copied (set after the focus: jsdom puts a
+  // collapsed selection where an element takes the focus).
+  const own = document.createRange();
+  own.selectNodeContents(document.querySelector(".holder p")!.firstChild!);
+  own.setEnd(own.endContainer, 7);
+  window.getSelection()!.removeAllRanges();
+  window.getSelection()!.addRange(own);
+  expect(window.getSelection()!.toString()).toBe("Connect");
+  const moved: EventTarget[] = [];
+  const watch = (event: FocusEvent) => moved.push(event.target!);
+  document.addEventListener("focusin", watch);
   await act(async () => { fireEvent.click(button); });
+  document.removeEventListener("focusin", watch);
+  expect(seen.selected).toBe(PHRASE);
   expect(seen.holder).toHaveClass("holder");
-  expect(seen.focused?.tagName).toBe("TEXTAREA");
-  expect(document.querySelector("textarea")).toBeNull();
+  expect(seen.focused).toBe(button);
+  expect(moved).toEqual([]);
   expect(button).toHaveFocus();
+  // Nothing of it stays in the page, and the person's own selection is back.
+  expect(document.querySelectorAll(".holder span[aria-hidden]")).toHaveLength(0);
+  expect(window.getSelection()!.toString()).toBe("Connect");
   expect(button).toHaveAttribute("data-state", "copied");
+  window.getSelection()!.removeAllRanges();
+});
+
+test("a clipboard that refuses later (asynchronously) falls back the same way: no focus moves, no name tooltip opens", async () => {
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn(async () => { await Promise.resolve(); throw new Error("denied"); }) } });
+  const seen = legacy();
+  render(<Phrase />);
+  const button = screen.getByRole("button", { name: "Copy the message" });
+  act(() => button.focus());
+  await act(async () => { fireEvent.click(button); });
+  expect(seen.selected).toBe(PHRASE);
+  expect(button).toHaveFocus();
+  expect(tooltip()).toHaveTextContent(/^Copied/);
+  act(() => { vi.advanceTimersByTime(COPY_FEEDBACK_MS); });
+  expect(tooltip()).toBeNull();
 });
 
 test("failed, no Copied tooltip: Select and copy shows by the button instead", async () => {

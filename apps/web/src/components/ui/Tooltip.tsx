@@ -37,9 +37,10 @@ interface TooltipProps {
   /** The trigger is a button that does something (not an (i) that explains): a press does it and puts the tooltip away,
    *  on touch too, so it never stays open over what the press opened, nor takes the Escape that closes it. */
   action?: boolean;
-  /** What a press on the trigger just did, in a word or two ("Copied"): shown in the content's place and open, whatever
-   *  the pointer does, for as long as it is given; Escape puts it away until it is next given. A tooltip is not
-   *  announced: the caller says it in a live region too. */
+  /** What a press on the trigger just did, in a word or two: shown in the content's place and open, whatever the
+   *  pointer does, for as long as it is given, and hidden while its trigger is scrolled out of sight. Open, it is the
+   *  topmost layer, as any open tooltip: the first Escape puts it away (until the next press), the next reaches what
+   *  holds it (a popover, a dialog). A tooltip is not announced: the caller says it in a live region too. */
   note?: string;
 }
 
@@ -52,7 +53,7 @@ function focusVisible(element: Element) {
 /* A few words more about what it points at. On a desktop: on hover, and on keyboard focus — focus the browser shows
  * (`:focus-visible`), never focus a script put there (a dialog or a notice closing); a click keeps it open (Radix's own
  * closes it on a click, which is just what an (i) gets). On touch: a tap toggles it, a tap outside or Escape closes it.
- * A `note` (a copy button's Copied) takes its place and holds it open for a moment, scaling in from the trigger as a
+ * A `note` (what a press just did) takes its place and holds it open for a moment, scaling in from the trigger as a
  * tooltip opens. Drawn in a portal (the open dialog's, else the page's), so no scrolling box clips it. */
 export function Tooltip({ content, children, action, note }: TooltipProps) {
   const provided = useOverlayPortal();
@@ -64,7 +65,7 @@ export function Tooltip({ content, children, action, note }: TooltipProps) {
   // Typed as Radix types its trigger; it is whatever element the tooltip is on.
   const trigger = useRef<HTMLButtonElement>(null);
   const shared = useContext(Provided);
-  // A note put away by Escape stays away until the caller takes it back; the next one shows.
+  // A note put away by Escape stays away until the caller takes it back or the trigger is pressed again.
   const [hushed, setHushed] = useState(false);
   if (!note && hushed) setHushed(false);
   const noting = !!note && !hushed;
@@ -84,6 +85,7 @@ export function Tooltip({ content, children, action, note }: TooltipProps) {
         // Before Radix's own, which opens it on any focus: only on focus the browser shows.
         onFocus={(event) => { if (!focusVisible(event.currentTarget)) event.preventDefault(); }}
         onClick={(event) => {
+          if (hushed) setHushed(false);
           if (action) { setOpen(false); window.setTimeout(() => { pressing.current = false; }, 0); return; }
           // Before Radix's own handler, which would close it.
           event.preventDefault();
@@ -94,7 +96,7 @@ export function Tooltip({ content, children, action, note }: TooltipProps) {
           window.setTimeout(() => { pressing.current = false; }, 0);
         }}>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
-        <TooltipPrimitive.Content className="ui-tooltip" sideOffset={6} collisionPadding={collisionPadding()} data-note={noting || undefined}
+        <TooltipPrimitive.Content className="ui-tooltip" sideOffset={6} collisionPadding={collisionPadding()} data-note={noting || undefined} hideWhenDetached={noting}
           // A press on the trigger itself is its own toggle (onClick), not a press outside.
           onPointerDownOutside={(event) => { if (trigger.current?.contains(event.target as Node)) { event.preventDefault(); return; } setOpen(false); }}
           onEscapeKeyDown={() => { setOpen(false); if (noting) setHushed(true); }}>

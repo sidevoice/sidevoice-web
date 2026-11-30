@@ -9,31 +9,37 @@ import { translator } from "../../i18n/translator";
  * says Copied over it for as long, where the eye already is; the same word is said to a screen reader. Where the
  * clipboard API is not there (a page over plain http) the older way copies instead. If both fail, its target's text is
  * selected for the person to copy, and "Select and copy" shows by the button — in words, on a phone too — for about four
- * seconds. Copying never moves the focus off the button, nor closes what holds it (a popover). */
+ * seconds. Copying never moves the focus, either way, so it never closes what holds the button (a popover). */
 
 /** How long the button says how the copy went before it is the copy button again: a failure, longer — it asks for
  *  something. */
 export const COPY_FEEDBACK_MS = 1500;
 export const COPY_FAILED_MS = 4000;
 
-/** The older way to copy, where the clipboard API is not (a page over plain http): a hidden field, selected, copied.
- *  A browser focuses a field as it selects it, so the field goes beside the button that asked, inside whatever holds it:
- *  focus that left a popover closes it, and focus may not leave a modal dialog. Then the focus goes back where it was. */
+/** The older way to copy, where the clipboard API is not (a page over plain http): the text in a hidden span, selected
+ *  as a range and copied. Never a field: a browser focuses a field as it selects it, and focus that leaves a popover
+ *  closes it (the new conversation's panel did, on copy) — a range moves no focus at all. The span goes beside the button
+ *  that asked, inside whatever holds it: what lies outside a modal dialog is inert, and cannot be selected. Whatever the
+ *  person had selected is selected again after. */
 function legacyCopy(text: string, beside: HTMLElement | null) {
-  const field = document.createElement("textarea");
-  field.value = text;
-  field.setAttribute("readonly", "");
-  field.setAttribute("aria-hidden", "true");
-  field.tabIndex = -1;
-  // Where it is always in view, so focusing it scrolls nothing; 16px, so a phone does not zoom in on it.
-  Object.assign(field.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none", fontSize: "16px" });
-  const focused = document.activeElement;
-  (beside?.parentElement ?? document.querySelector("dialog[open]") ?? document.body).appendChild(field);
-  field.select();
+  const selection = window.getSelection();
+  if (!selection) return false;
+  const span = document.createElement("span");
+  span.textContent = text;
+  span.setAttribute("aria-hidden", "true");
+  // Out of sight and out of the flow, its lines kept as they are, selectable whatever its container says.
+  Object.assign(span.style, { position: "fixed", top: "0", left: "0", clipPath: "inset(50%)", whiteSpace: "pre", userSelect: "text", webkitUserSelect: "text", pointerEvents: "none" });
+  const before = Array.from({ length: selection.rangeCount }, (_, index) => selection.getRangeAt(index).cloneRange());
+  (beside?.parentElement ?? document.body).appendChild(span);
+  const range = document.createRange();
+  range.selectNodeContents(span);
+  selection.removeAllRanges();
+  selection.addRange(range);
   let done = false;
   try { done = document.execCommand("copy"); } catch { done = false; }
-  field.remove();
-  if (focused instanceof HTMLElement && focused.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
+  selection.removeAllRanges();
+  for (const kept of before) selection.addRange(kept);
+  span.remove();
   return done;
 }
 

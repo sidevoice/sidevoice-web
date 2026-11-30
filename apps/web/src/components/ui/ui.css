@@ -854,8 +854,8 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-tooltip[data-state="closed"] { animation: ui-fade-out 80ms linear forwards; }
 @keyframes ui-tip-in { from { opacity: 0; scale: .97; } }
 @media (prefers-reduced-motion: reduce) { .ui-tooltip[data-state="delayed-open"] { animation-name: ui-appear; } }
-/* A note (what a press just did: Copied) scales in from its trigger however the tooltip was open before, so the words
- * that change are seen to change; reduced motion, it fades in. It leaves as any tooltip does. */
+/* A note (what a press just did) scales in from its trigger however the tooltip was open before, so the words that
+ * change are seen to change; reduced motion, it fades in. It leaves as any tooltip does. */
 .ui-tooltip[data-note]:not([data-state="closed"]) { animation: ui-tip-in 125ms var(--sv-ease-out); }
 @media (prefers-reduced-motion: reduce) { .ui-tooltip[data-note]:not([data-state="closed"]) { animation-name: ui-appear; } }
 .ui-tooltip-arrow { fill: var(--sv-tooltip-bg); stroke: var(--sv-tooltip-border); stroke-width: 1px; paint-order: stroke; clip-path: inset(1px 0 0 0); margin-top: -1px; }
