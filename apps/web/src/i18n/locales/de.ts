@@ -1606,4 +1606,10 @@ export const messages: Messages = {
   "serviceFailure.detail.exit": "Prozessende",
   "serviceFailure.exitCode": "Code {code}",
   "serviceFailure.repeat": "×{n}",
+  "hosts.devices.pairNew": "Neues Gerät koppeln",
+  "hosts.devices.newCode": "Neuer Code",
+  "hosts.devices.codeExpired": "Dieser Code ist abgelaufen. Erstelle einen neuen, um ein Gerät zu koppeln.",
+  "hosts.devices.qrLabel": "QR-Code mit dem Kopplungscode",
+  "hosts.devices.scanOrType": "Scanne diesen QR-Code mit dem Gerät, das du koppelst, oder gib den Code ein.",
+  "hosts.devices.devicePaired": "{device} ist gekoppelt.",
 };
