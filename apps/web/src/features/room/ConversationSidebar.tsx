@@ -113,7 +113,10 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
       <aside id="conversations" ref={panel} className="conversation-sidebar" data-toggle={place} data-collapsed={rail || undefined} data-open={open || undefined}
         role={modal ? "dialog" : undefined} aria-modal={modal || undefined} aria-label={t("sidebar.title")}>
         {/* The brand at the column's head, where the room has no header (VARIANTS layout "meet"); hidden otherwise. */}
-        <div className="sidebar-brand"><SidevoiceMark size={22} /><span translate="no">Sidevoice</span></div>
+        <div className="sidebar-brand"><SidevoiceMark size={22} /><span translate="no">Sidevoice</span>
+          {/* E: the control rides in the logo row, right-aligned when open, under the mark in the rail. */}
+          <ConversationsToggle place="logo" />
+        </div>
         <div className="sidebar-head">
           {/* Icon and count are one face, as the call card's switcher wears them (call-card.css .card-conversations-button);
               no chevron: the list is already open here. */}

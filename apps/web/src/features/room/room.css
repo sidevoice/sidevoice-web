@@ -294,6 +294,15 @@
   .conversation-sidebar[data-collapsed] .sidebar-collapse { width: auto; min-width: 56px; gap: var(--sv-space-1); padding-inline: var(--sv-space-2); border: 1px solid var(--sv-border); }
   .conversation-sidebar[data-collapsed] .sidebar-collapse .sidebar-count-badge { position: static; box-shadow: none; }
   /* B, C, collapsed: the rail has no title, but keeps the count of conversations as the chip alone. */
-  .conversation-sidebar[data-collapsed]:not([data-toggle="head"]) .sidebar-head h2 { display: flex; justify-content: center; flex: none; font-size: 0; }
-  .conversation-sidebar[data-collapsed]:not([data-toggle="head"]) .sidebar-head h2 .conversations-chip { font-size: var(--sv-font-sm); }
+  .conversation-sidebar[data-collapsed]:not([data-toggle="head"], [data-toggle="logo"]) .sidebar-head h2 { display: flex; justify-content: center; flex: none; font-size: 0; }
+  .conversation-sidebar[data-collapsed]:not([data-toggle="head"], [data-toggle="logo"]) .sidebar-head h2 .conversations-chip { font-size: var(--sv-font-sm); }
+}
+
+@media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
+  /* E: in the logo row, right-aligned when open; centred under the mark in the rail, borderless, no count. */
+  .room-shell .conversation-sidebar .sidebar-brand .conversations-toggle-logo { margin-inline-start: auto; margin-inline-end: var(--sv-space-1); }
+  .room-shell .conversation-sidebar .sidebar-brand .conversations-toggle-logo svg { color: inherit; }
+  .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand:has(.conversations-toggle-logo) { flex-direction: column; justify-content: flex-start; gap: var(--sv-space-1); }
+  .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand .conversations-toggle-logo { margin: 0; }
+  .room-shell .conversation-sidebar[data-collapsed][data-toggle="logo"] .sidebar-head { display: none; }
 }

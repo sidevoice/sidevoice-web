@@ -279,7 +279,7 @@ export const JOURNEYS: Journey[] = [
         person("t-review", "\"Review of PR #109: every language and the end-of-turn try\"", { harness: "claude-code" }), person("t-notes", "notes (Cursor)", { harness: "cursor", reach: { state: "holding" } })] } },
     { id: "conversations", caption: "A conversation on the stage; the others beside it (a phone: from the header).", facts: {} },
     // VARIANTS conversationsToggle (sidevoice-web#642): the list open, and collapsed to its rail, the control in each place.
-    ...(["head", "edge", "stage", "foot"] as const).flatMap((place) => [
+    ...(["head", "edge", "stage", "foot", "logo"] as const).flatMap((place) => [
       { id: "conversations-open-" + place, caption: "The list open: the control to collapse it, placed " + place + ".",
         views: ["desktop" as const], variants: { conversationsToggle: place }, after: (doc: Document) => { if (!doc.querySelector("#conversations[data-collapsed]")) return; doc.querySelector<HTMLElement>("[data-conversations-toggle]")?.click(); } },
       { id: "conversations-rail-" + place, caption: "The list collapsed to its rail: the control to expand it, placed " + place + ".",
