@@ -103,8 +103,6 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   const [heard, setHeard] = useState("");
   const [now, setNow] = useState(() => Date.now());
   const [how, setHow] = useState(false);
-  // The address the code itself filled in, replaced when the code changes unless the person wrote their own.
-  const prefilled = useRef("");
   const focusAddress = useRef(false);
   const codeField = useRef<HTMLTextAreaElement>(null);
   const addressField = useRef<HTMLInputElement>(null);
@@ -149,18 +147,13 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
     // Agreeing to no encryption is for the code and the address it was asked about, and no other.
     if (alert?.kind === "httpPrivate") setAlert(null);
     setHeard(seen ? t("pairing.recognised", { host: named(seen.host, t), minutes: minutesLeft(seen, at) }) : "");
-    // The code's private address is ready for the HTTPS attempt, while the field remains available for an override.
-    const plain = seen && !seen.reachable ? seen.plain[0] ?? "" : "";
-    const replaced = !address.trim() || address === prefilled.current;
-    if (replaced) setAddress(plain);
-    prefilled.current = plain;
-    // What was said about the code, or about an address it needed or filled in, no longer stands.
-    if (fieldError && (fieldError.field === "code" || fieldError.key === "pairing.addressNeeded" || fieldError.key === "pairing.addressUnreached" || replaced)) setFieldError(null);
+    // What was said about the code, or about an address it needed, no longer stands. The code never writes in the address field.
+    if (fieldError && (fieldError.field === "code" || fieldError.key === "pairing.addressNeeded" || fieldError.key === "pairing.addressUnreached")) setFieldError(null);
   }
 
   function changeAddress(next: string) {
-    // The person writes host:port; an https:// pasted with it is said already. An http:// is meant: kept.
-    setAddress(next.replace(/^\s*https:\/\//i, ""));
+    // Kept as typed: a scheme written is meant (a bare host is tried over https and, on a private network, http).
+    setAddress(next);
     if (fieldError?.field === "address") setFieldError(null);
     if (alert?.kind === "httpPrivate") setAlert(null);
   }
@@ -191,10 +184,9 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
     let seen: PairingCodePreview;
     try { seen = previewPairingCode(code); } catch (reason) { refuse(failure(reason, t), "", ""); return; }
     const host = named(seen.host, t);
-    // A folded manual field uses the address embedded in this code, never a stale override from another code.
-    const typed = (addressShown || addressRequired) && address.trim() ? address.trim()
-      : !unreached && !seen.reachable ? seen.plain[0] ?? "" : "";
-    if (!seen.reachable && !typed) { refuse({ field: "address", key: "pairing.addressNeeded" }, host, ""); return; }
+    // A folded manual field is not used: only an address written in the open field is. The code's own addresses are always raced.
+    const typed = (addressShown || addressRequired) && address.trim() ? address.trim() : "";
+    if (!seen.reachable && !seen.plain.length && !typed) { refuse({ field: "address", key: "pairing.addressNeeded" }, host, ""); return; }
     if (addressRequired && !typed) { refuse({ field: "address", key: "pairing.addressUnreached" }, host, ""); return; }
     if (typed) {
       // http:// to a private-network address goes straight to agreeing to no encryption, with no https attempt; to any

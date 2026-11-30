@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,displayTitle,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,withLastUrl,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -11,12 +11,13 @@ import {translator,setUiLanguage,onUiLanguage,uiLanguage,UI_LANGUAGES} from '../
 import {voiceFailure,roomFailure,worded,errorLine} from '../features/settings/error-message.ts';
 import {failureCode} from './failure-code.js';
 import {createReachLog,reachOutcome} from './reach-log.js';
-import {logCallEnd,logCallParked} from './call-end.js';
+import {logCallEnd,logCallParked,logCallRejoin} from './call-end.js';
+import {carriedTurnEvents} from './carried-turns.js';
 import {probeSiteStorage} from './site-storage.js';
 import {tryTranscription,tryVoice,tryEndOfTurn} from './voice-trial.js';
 import {systemLanguage,SPEECH_LANGUAGES} from './system-language.js';
 import {createOutbox,resendDelay} from './outbox.js';
-import {readCallPreferences} from './call-preferences.ts';
+import {readCallPreferences,withSpeakingStyle,subscribeCallPreferences} from './call-preferences.ts';
 import {primeThinkingSound} from './thinking-sound.ts';
 import {clampDeviceName,deviceNameProblem} from './device-name-rules.js';
 import {readDeleteUnused,writeDeleteUnused,staleModels} from './model-housekeeping.js';
@@ -32,6 +33,8 @@ import {rememberServiceVersion} from './service-version.ts';
 import {watchAudioDeviceRefresh} from './audio-device-refresh.ts';
 import {createMicrophoneAccess} from './microphone-access.ts';
 import {audioDiagnostics} from './audio-diagnostics.ts';
+// `readyState` of an open call socket, a browser's or an app's (host `CallSocket`).
+const SOCKET_OPEN=1;
 // Always-on audio facts for sidevoice-web#341: it only watches getUserMedia, the audio contexts and devicechange.
 const audioLog=audioDiagnostics();
 let lastMicLevel=0,lastPlaybackLevel=0;
@@ -521,6 +524,9 @@ const verified=new Map(),hostAgentBases=new Map(),reachLog=createReachLog();
 let settingsAgentRequestId=0;
 let targetAbout=null,reachFailure=null;
 const inCallNow=()=>!!(state.ws||state.connecting||state.reconnecting);
+// A pairing is the same one across an update of its book (a saved last_url makes a new object): its device and token say so.
+// A revoked one is not: its device and token are kept, but nothing may be written onto it.
+const samePairing=(a,b)=>!!a&&!!b&&!a.revoked&&a.device_id===b.device_id&&a.token===b.token;
 async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,hold=false}={}){
  if(!move||fp==null)return;
  const pairing=pairings.list.find(p=>p.fp===fp);
@@ -535,17 +541,17 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
  }
  const link=linkOf(fp),recent=base=>base!=null&&Date.now()-(verified.get(base)||0)<VERIFIED_FOR_MS;
  if(!fresh&&link.reach==='ok'&&recent(link.base)&&link.doubted!==link.base)return;
- const asked=++link.asked,deps={get:fetch},started=new Map();
+ const asked=++link.asked,deps={get:fetch},started=new Map(),aborts=new Map();
  let found=null,reach='away',searchFailed=false;
  const outcomes=[];
  try{
   // The pairing's own addresses are asked while the target says what it is: its answer can only add one more.
-  void firstProven(candidateBases(pairing,{origin:location.origin}),pairing,deps,started).catch(()=>{});
+  void firstProven(candidateBases(pairing,{origin:location.origin}),pairing,{...deps,abort:false,aborts},started).catch(()=>{});
   const about=await describeTarget();
   if(about)targetAbout=about;
-  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,{...deps,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
+  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,{...deps,aborts,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
  }catch{searchFailed=true}
- if(asked<link.applied||links.get(fp)!==link||pairings.list.find(p=>p.fp===fp)!==pairing)return;
+ if(asked<link.applied||links.get(fp)!==link||!samePairing(pairings.list.find(p=>p.fp===fp),pairing))return;
  link.applied=asked;
  // The page follows the build of whoever serves it: a server of a kind this
  // version does not know yet serving this page says which, when it says it.
@@ -555,6 +561,8 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
   verified.set(found.base,Date.now());hostAgentBases.set(fp,found.base);if(link.doubted===found.base)link.doubted=null;
   // A call keeps the address its socket is on.
   if(!(fp===state.callNode&&state.ws)||found.base===link.base)settleLink(fp,found,'ok');
+  // The next reconnection asks the address that answered first.
+  if(found.base!==pairings.list.find(p=>p.fp===fp)?.last_url&&/^https?:\/\//.test(found.base))void keepPairings(current=>withLastUrl(current,fp,found.base)).catch(()=>{});
   return;
  }
  if(hold&&fp===state.callNode&&recent(link.base))return;
@@ -750,7 +758,7 @@ function keepMessage(kind,type,data,id=crypto.randomUUID()){
  * another machine is let go. */
 function flushOutbox(socket=state.ws){
  // A socket carries nothing until the room has answered its hello with the session it speaks for, nor before the outbox is back.
- if(!outboxReady||outboxHold||!socket||socket.readyState!==WebSocket.OPEN||!state.sessionId||socket.session!==state.sessionId)return;
+ if(!outboxReady||outboxHold||!socket||socket.readyState!==SOCKET_OPEN||!state.sessionId||socket.session!==state.sessionId)return;
  void flushTexts();
  const first=outbox.list().find(entry=>entry.sentOn===socket);
  const redo=!!first&&resendClock()>=first.resendAt,gone=new Set();
@@ -777,7 +785,7 @@ function flushOutbox(socket=state.ws){
     data=route.send;
     if(data.offline)nameOfflineRow(data.turn_id,state.sessionId+':user-turn:'+data.turn_id);
    }
-   try{socket.send(JSON.stringify({type:entry.payload.type,data:{...data,session_id:state.sessionId,client_msg_id:entry.id}}))}catch{return}
+   try{socket.send(JSON.stringify({type:entry.payload.type,data:{...(entry.kind==='user-turn'?withSpeakingStyle(data):data),session_id:state.sessionId,client_msg_id:entry.id}}))}catch{return}
    // Said again on the same socket: the relay knows it already, and a start it held was said as a message of its own.
    const again_=entry.sentOn===socket;
    entry.sentOn=socket;gone.add(entry.id);
@@ -1030,7 +1038,7 @@ async function deliverText(entry){
   // A request that hangs is stopped after DIRECT_TEXT_MS and tried again under the same id (the room takes each once).
   const abort=new AbortController(),timer=setTimeout(()=>{try{abort.abort()}catch{}},DIRECT_TEXT_MS);
   try{
-   const r=await request('/api/presentation/text',{method:'POST',headers:{'Content-Type':'application/json'},signal:abort.signal,body:JSON.stringify({text,thread_id:thread,session_id:state.sessionId,binding_id:state.roomBinding.binding_id,message_id:entry.id})},entry.node);
+   const r=await request('/api/presentation/text',{method:'POST',headers:{'Content-Type':'application/json'},signal:abort.signal,body:JSON.stringify(withSpeakingStyle({text,thread_id:thread,session_id:state.sessionId,binding_id:state.roomBinding.binding_id,message_id:entry.id}))},entry.node);
    return r.ok?'sent':r.status>=500||[401,408,409,429].includes(r.status)?'later':'refused';
   }finally{clearTimeout(timer)}
  }catch{return 'later'}
@@ -1052,7 +1060,7 @@ async function flushTexts(){
    if(removalFlights.has(entry.node))break;
    // A turn said before this text goes first, and is taken (acknowledged) before the text follows it.
    {const kept=outbox.list();if(kept.some((other,at)=>other.kind==='user-turn'&&at<kept.indexOf(entry)))break}
-   if(outboxHold||!socket||socket.readyState!==WebSocket.OPEN||socket.session!==state.sessionId||state.roomBinding?.thread_id!==entry.payload.data.thread)break;
+   if(outboxHold||!socket||socket.readyState!==SOCKET_OPEN||socket.session!==state.sessionId||state.roomBinding?.thread_id!==entry.payload.data.thread)break;
    const gen=textGen,answer=await deliverText(entry);
    if(answer==='later'){
     // An answer of an earlier session or socket (a hang-up, a move, a new socket meanwhile) arms nothing.
@@ -1074,7 +1082,7 @@ const kept=keepMessage('text','text',{thread:conversationOf(viewed).thread,text}
 if(!kept){state.textSending=false;updateComposer();setRoomError(bundled('room.failure.textNotSent').text);return}
 const direct={id:attempt.id,abort:new AbortController()};directBarrier.add(direct);direct.timer=setTimeout(()=>{direct.timedOut=true;try{direct.abort.abort()}catch{}
  // Should the request ignore the abort, the barrier is let go all the same a moment later.
- direct.fallback=setTimeout(()=>{if(directBarrier.delete(direct))flushOutbox()},DIRECT_ABORT_GRACE_MS)},DIRECT_TEXT_MS);updateComposer();setRoomError('');try{await post('/api/presentation/text',{text,thread_id:destination,session_id:state.sessionId,binding_id:state.roomBinding.binding_id,message_id:attempt.id},state.callNode,direct.abort.signal);if(input.value===text)input.value='';outbox.remove(attempt.id);if(textAttempt===attempt)textAttempt=null;await refreshHistory(state.callNode)}catch(e){
+ direct.fallback=setTimeout(()=>{if(directBarrier.delete(direct))flushOutbox()},DIRECT_ABORT_GRACE_MS)},DIRECT_TEXT_MS);updateComposer();setRoomError('');try{await post('/api/presentation/text',withSpeakingStyle({text,thread_id:destination,session_id:state.sessionId,binding_id:state.roomBinding.binding_id,message_id:attempt.id}),state.callNode,direct.abort.signal);if(input.value===text)input.value='';outbox.remove(attempt.id);if(textAttempt===attempt)textAttempt=null;await refreshHistory(state.callNode)}catch(e){
  // A request that hung past its time is stopped and the text kept: it goes from the queue under the very id it had (the room
  // takes each once), in its place, and its bubble waits as a queued text's does.
  if(direct.timedOut&&outbox.get(attempt.id)){add('user',text,null,viewed,{history_id:'queued:'+attempt.id,draft:false,delivery:'pending'});if(textAttempt===attempt)textAttempt=null;if(input.value===text)input.value=''}
@@ -1646,7 +1654,7 @@ async function hostPlace(fp){
    base=place.base;verified.set(base,Date.now());hostAgentBases.set(fp,base);
    // A machine found here is found for its conversations too — one watched, still paired as it was asked, and not
    // the call's on another address.
-   if(linkBase(fp)==null&&liveMachines().includes(fp)&&pairings.list.find(p=>p.fp===fp)===pairing&&!(fp===state.callNode&&state.ws))settleLink(fp,place,'ok');
+   if(linkBase(fp)==null&&liveMachines().includes(fp)&&samePairing(pairings.list.find(p=>p.fp===fp),pairing)&&!(fp===state.callNode&&state.ws))settleLink(fp,place,'ok');
   }
  }
  // The page's own origin is a valid, empty prefix. Keep it distinct from a missing base so a node
@@ -1911,7 +1919,7 @@ function reportClientError(report){
  const entry={kind:String(report?.kind||'error').slice(0,40),message:String(report?.message||'').slice(0,400),
   stack:String(report?.stack||'').slice(0,2000),component:String(report?.component||'').slice(0,1000),
   build:String(window.sidevoiceBuildId||'').slice(0,40)};
- if(state.ws?.readyState===WebSocket.OPEN&&state.sessionId){
+ if(state.ws?.readyState===SOCKET_OPEN&&state.sessionId){
   try{state.ws.send(JSON.stringify({type:'voice-client-error',data:{session_id:state.sessionId,...entry}}));return}catch{}
  }
  // Before the call exists, or once its socket is gone, a request that outlives the page still reaches the machine.
@@ -2034,6 +2042,8 @@ function recordMessage(raw, socket) {
     // socket up and its seat taken. The page keeps no clock of its own for this: a background
     // tab's timers are throttled, but the frame that arrives still wakes this handler, and a muted
     // browser sends no audio the room could have taken for an answer.
+    // Where an app holds the link (host `callLink`), it answers the ping itself and this page never sees one: it goes on
+    // while the system freezes the page.
     if (t === 'voice-ping') {
         const link = socket || state.ws;
         try { link?.send(JSON.stringify({ type: 'voice-pong', data: { session_id: d.session_id || state.sessionId } })); } catch { }
@@ -2284,6 +2294,9 @@ function voiceTurn(event,entry=null){
    add('user',turn.text,null,thread,{history_id:segment,turn_id:turn.turn_id,draft:false,time:Date.now(),delivery:takeReceipt(segment)||'pending'});
   }
  });
+ // A carried turn whose start the page that went had told (or that is older than the room's resume window) is only a local
+ // start: its end goes as words said while away, never a second start of the same turn.
+ if(turn.phase==='started'&&turn.local_only)return;
  const payload=turnMessage(turn,target);
  // A final turn frame cannot outrun the terminal playback evidence it caused. A turn that came to nothing caused none
  // to a reply held for it (no words, cancelled, or merged into the next): that reply goes on, and the frame goes now.
@@ -2413,6 +2426,7 @@ function openSession(socket,hello={},fp=state.callNode,token=null){return new Pr
 // `reason` is why the call ends, one of CALL_END_REASONS (call-end.js): one log line per end, whichever path it took.
 function disconnect(reason='unknown') {
     logCallEnd(reason);
+    dropCarriedTurns();
     audioLog.callEnded();
     clearLeaving();
     // A deliberate hang-up is this app's not-heard choice for replies still pending. Offer the
@@ -2586,10 +2600,13 @@ async function callMachine(epoch){
  if(pick()==null)await Promise.all(live.map(fp=>locate(fp,{move:true,fresh:true})));
  return epoch===connectEpoch?pick()??wanted??live[0]??null:null;
 }
-async function toggleCall(){if(state.ws||state.connecting||state.reconnecting){disconnect('user');return}
+// `rejoin`: the call is joined again after the page that held it was lost (`rejoinCall`): the same join, whose line says «reconnecting»
+// the whole way, and which never ends a call that is already on.
+async function toggleCall(options={}){const rejoin=options?.rejoin===true;if(state.ws||state.connecting||state.reconnecting){if(!rejoin)disconnect('user');return}
+ const step=(name,more)=>rejoin?joinStatus('reconnect'):joinStatus(name,more);
  // Nothing to join without a machine this device is paired with: the tap asks for a code instead.
- if(!pairings.list.some(p=>!p.revoked)){openPairing(pairings.list.length?reachNote(state):'');return}
- personSignal();primeNowPlaying();primeBreath();state.callEnded=null;state.connecting=true;const epoch=++connectEpoch;keepScreenAwake();sayCallError=null;setRoomError('');joinStatus('voice');
+ if(!pairings.list.some(p=>!p.revoked)){if(rejoin){logCallRejoin('failed');return}openPairing(pairings.list.length?reachNote(state):'');return}
+ personSignal();primeNowPlaying();primeBreath();state.callEnded=null;state.connecting=true;const epoch=++connectEpoch;keepScreenAwake();sayCallError=null;setRoomError('');step('voice');
  // Whether Smart's model is on disk is the catalogue's to say (voiceSettingsToLoad): read in the background, never waited
  // for (a remote provider's listing can take minutes). The call starts with the last catalogue known, and the settings
  // are corrected (`applyVoiceSettings`) once it has been read.
@@ -2611,15 +2628,84 @@ async function toggleCall(){if(state.ws||state.connecting||state.reconnecting){d
    * starting. It goes on as after a drop (`lostConnection`) — the join line says why, what is written meanwhile waits —
    * and joins the room when the machine is back. Only a room that answers and refuses this device ends the join. */
   let session=null;
-  if(linkBase(fp)!=null){joinStatus('room');try{session=await joinRoom(epoch,{resume:storedTicket(fp)})}catch(e){if(refusedForGood(e))throw e}}
+  if(linkBase(fp)!=null){step('room');try{session=await joinRoom(epoch,{resume:storedTicket(fp)})}catch(e){if(refusedForGood(e))throw e}}
   if(epoch!==connectEpoch)return;
   if(!session){clearJoinStatus();void lostConnection(null,epoch);return}
   updateMic();
-  const remembered=rememberedThread();if(rememberedOn(fp))joinStatus('conversation',{subject:conversationTitle(remembered)});
+  const remembered=rememberedThread();if(rememberedOn(fp))step('conversation',{subject:conversationTitle(remembered)});
   await refresh();await refreshPeople(fp);
-  if(epoch===connectEpoch){clearJoinStatus();flushOutbox()}
+  if(epoch===connectEpoch){clearJoinStatus();flushCarriedTurns();flushOutbox()}
  }catch(e){if(epoch===connectEpoch){const failed=state.joinStep;disconnect('join_failed');failJoin(joinError(failed,e))}}
  finally{if(epoch===connectEpoch){state.connecting=false;applyMicState()}}
+}
+/* ----- a call the page lost: joined again by itself -----
+ * The page can go while the person is in a call they did not end: it reloads, or the system ends the phone's web view. The
+ * app (sidevoice-desktop's `rejoin` command) says so to the page that loads next, with the conversation the call was on and
+ * the turns the person finished saying while no page heard them. The call is joined as `toggleCall` joins one, with the
+ * resume ticket this tab kept (`storedTicket`: inside the room's resume window it is the same session again, past it a new one
+ * on the same conversation), and its line says «reconnecting». The turns are then said to the room as turns of the person's,
+ * for the conversation they were said to. If the join fails the call is over as any failed join is, and the turns are not
+ * said (the log says how many, never what). */
+const REJOIN_PAIRINGS_WAIT_MS=10000;
+// The turns the app carried over that wait for the call to be on: handed over by `rejoinCall`, said once the join worked
+// (`flushCarriedTurns`, before anything new goes out) or, if the call is reconnecting, once it is back. Any end of the call
+// without it drops them, with their count in the log.
+let pendingCarried=null;
+function holdCarriedTurns(carried,threadId){
+ if(!carried.length)return;
+ const known=new Set((pendingCarried?.carried||[]).map(([started])=>started.turn_id));
+ pendingCarried={threadId:pendingCarried?.threadId??threadId,carried:[...(pendingCarried?.carried||[]),...carried.filter(([started])=>!known.has(started.turn_id))]};
+}
+function flushCarriedTurns(){
+ if(!pendingCarried||!state.ws||!state.sessionId)return;
+ const {carried,threadId}=pendingCarried;pendingCarried=null;sayCarriedTurns(carried,threadId);
+}
+function dropCarriedTurns(){
+ if(!pendingCarried)return;
+ const count=pendingCarried.carried.length;pendingCarried=null;logCallRejoin('turns_lost',count);
+}
+// The join this page is making of a call it lost, if one is under way: aborted by the app when the person hangs up meanwhile.
+let activeRejoin=null;
+function abortRejoin(){
+ const rejoin=activeRejoin;if(!rejoin||rejoin.aborted)return;
+ rejoin.aborted=true;
+ dropCarriedTurns();
+ if(state.ws||state.connecting||state.reconnecting)disconnect('user');
+}
+async function rejoinCall({threadId=null,turns=[]}={}){
+ const carried=carriedTurnEvents(turns);
+ logCallRejoin('started',carried.length);
+ // A call that is on already (the person joined by themselves meanwhile) is never touched. The turns are for the conversation
+ // they were said to: merged into the call when it is on that one, dropped (and counted) when it is not.
+ const mine={aborted:false};const aborted=()=>mine.aborted;
+ const merge=()=>{
+  if(!(state.ws||state.connecting||state.reconnecting))return false;
+  const on=state.callNode&&targetThread()?conversationKey(state.callNode,targetThread()):null;
+  if(threadId&&on&&on!==threadId){if(carried.length)logCallRejoin('turns_lost',carried.length);return true}
+  holdCarriedTurns(carried,threadId);flushCarriedTurns();return true;
+ };
+ if(merge())return;
+ activeRejoin=mine;
+ // A phone reads its pairings from the app before the page knows any machine: a join before then would ask for a code.
+ for(let waited=0;nativeData&&!nativePairingsReady&&waited<REJOIN_PAIRINGS_WAIT_MS;waited+=100)await new Promise(resolve=>setTimeout(resolve,100));
+ if(merge())return;
+ if(aborted())return;
+ if(typeof threadId==='string'&&threadId){rememberThread(threadId);state.viewedThread=threadId}
+ holdCarriedTurns(carried,threadId);
+ await toggleCall({rejoin:true});
+ if(aborted())return;
+ if(state.ws&&state.sessionId){logCallRejoin('joined',carried.length);flushCarriedTurns();return}
+ // A join whose room is away goes on as a reconnection: the turns wait for it (`lostConnection`), and are dropped if the call ends.
+ if(state.reconnecting||state.connecting){logCallRejoin('joined',carried.length);return}
+ logCallRejoin('failed',carried.length);dropCarriedTurns();
+}
+// The turns, as the call's own: a start and an end each, for the conversation the call is on now, when it is the one they were said to.
+function sayCarriedTurns(carried,threadId){
+ if(!carried.length)return;
+ const to=threadId?conversationOf(threadId):null,thread=targetThread();
+ if(!thread||(to&&(to.node!==state.callNode||to.thread!==thread))){logCallRejoin('turns_lost',carried.length);return}
+ const source={call:{id:'carried'},node:state.callNode,thread_id:thread,binding_id:state.roomBinding?.binding_id,generation:callGeneration};
+ for(const [started,finished] of carried){voiceTurn(started,source);voiceTurn(finished,source)}
 }
 // ----- the socket: opened on join, reopened by itself when the room goes away -----
 // A room restart or a network blip must not end the call: the microphone permission, the media stream
@@ -2635,7 +2721,9 @@ function refusedForGood(error){return error?.refused===true}
 function rememberedOn(fp){const wanted=conversationOf(rememberedThread());return wanted?.node===fp?wanted.thread:null}
 async function joinRoom(epoch,context){
  const fp=state.callNode,protocols=callProtocols(fp);
- const socket=new WebSocket(roomSocketUrl(fp),protocols);
+ // The host's link to the room: an app's where it holds it (it goes on while the system freezes this page), else this
+ // page's own websocket. Either is driven the same way, and the room sees the same protocol from both.
+ const socket=pageHost().callLink.open(roomSocketUrl(fp),protocols);
  // The credential this socket carries, to tell its refusal from one of a pairing made since.
  socket.token=protocols[1].slice('sidevoice.token.'.length);
  state.ws=socket;
@@ -2647,7 +2735,7 @@ async function joinRoom(epoch,context){
  catch(error){socket.onclose=socket.onmessage=socket.onerror=null;try{socket.close(1000)}catch{}if(state.ws===socket)state.ws=null;throw error}
  if(epoch!==connectEpoch){socket.close(1000);return null}
  socket.onerror=null;
- if(socket.readyState!==WebSocket.OPEN)throw worded(bundled('room.failure.dropped').text);
+ if(socket.readyState!==SOCKET_OPEN)throw worded(bundled('room.failure.dropped').text);
  socket.onclose=event=>{if(state.ws===socket)lostConnection(event,epoch,socket.token)};
  socket.onmessage=e=>{if(state.ws===socket)message(e.data,socket)};
  // Every session and every resume hands over a fresh single-use token: the newest is the one a drop will name.
@@ -2722,6 +2810,7 @@ async function lostConnection(event,epoch,token=null){
     hold=outboxHold={};
    }
    // The same session again: what waited in the outbox goes now, not at the next thing the voice says.
+   flushCarriedTurns();
    if(!hold)flushOutbox();
    void settleRejoin(epoch,hold);
    // Time spent in a tunnel is not time spent away: the idle clock starts again with the call.
@@ -2779,7 +2868,7 @@ async function drainOutbox(node,ms,mine){
  const owed=()=>outbox.list().some(entry=>entry.node===node)||replies.size>0;
  const until=Date.now()+ms;
  if(mine())flushOutbox();
- while(mine()&&owed()&&Date.now()<until&&state.ws?.readyState===WebSocket.OPEN){await new Promise(resolve=>setTimeout(resolve,50));if(mine())flushOutbox()}
+ while(mine()&&owed()&&Date.now()<until&&state.ws?.readyState===SOCKET_OPEN){await new Promise(resolve=>setTimeout(resolve,50));if(mine())flushOutbox()}
  if(!mine())return;
  failTexts(entry=>entry.node===node);
  const left=outbox.list().filter(entry=>entry.node===node);
@@ -3151,12 +3240,17 @@ function saveLanguage(chosen){
  // Automatic keeps no language: the system's is read again at each start.
  storePreferences(chosen?{ui_language:chosen}:{});
  const p={ui_language:systemLanguage(UI_LANGUAGES),...(chosen?{ui_language:chosen}:{})};setUiLanguage(p.ui_language);
- if(state.ws&&state.ws.readyState===WebSocket.OPEN&&state.sessionId)state.ws.send(JSON.stringify({type:'voice-settings',data:{session_id:state.sessionId,ui_language:p.ui_language}}));
+ if(state.ws&&state.ws.readyState===SOCKET_OPEN&&state.sessionId)state.ws.send(JSON.stringify({type:'voice-settings',data:{session_id:state.sessionId,ui_language:p.ui_language}}));
  roomStore.patch({uiLanguage:chosen,settingsSavedAt:Date.now()});
 }
 // Nothing to submit: every setting applies as it changes. Enter in a field submits nothing.
 $('language-form').onsubmit=e=>e.preventDefault();
 window.sidevoiceActions={
+ // The app gave up the call its page lost (the page kept going): it ended, as any call the room cannot keep.
+ callLost:()=>{callEndedBy('failed',bundled('room.failure.callNotResumed').text);logCallRejoin('failed')},
+ // The person ended the call (or the app gave it up) while this page was joining it again: the join stops, and a report of it
+ // that comes late is none (`abortRejoin`).
+ abortRejoin,
  cancelInput:cancelCurrentInput,
  skipReply,
  setSpeechOutput,
@@ -3181,6 +3275,8 @@ window.sidevoiceActions={
  holdEnd,
  oneTurn,
  toggleCall,
+ // The app tells the page that loads after one lost in a call to join it again, with the turns said meanwhile (`rejoinCall`).
+ rejoinCall,
  // A sign of the person: the desktop card's Keep on the idle warning (its `keep-alive`).
  keepVoiceOn:()=>personSignal(),
  // A conversation picked, by its key: looked at at once; the call goes to it when it can hear — on its machine, moving
@@ -3333,6 +3429,16 @@ setInterval(callBeat,1500);setInterval(machinesBeat,6000);
 window.addEventListener('online',machinesBeat);
 window.addEventListener('pageshow',machinesBeat);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){machinesBeat();if(state.ws)keepScreenAwake()}});
+// Choosing to keep the screen on, or not to, in the middle of a call takes effect at once.
+let keepAwakeChosen=readCallPreferences().keepAwake;
+function callPreferencesChanged(){
+ const chosen=readCallPreferences().keepAwake;
+ if(chosen===keepAwakeChosen)return;
+ keepAwakeChosen=chosen;
+ if(!(state.ws||state.connecting))return;
+ if(chosen)keepScreenAwake();else releaseScreenWakeLock();
+}
+subscribeCallPreferences(callPreferencesChanged);
 setupIdleWatch();
 
 // ----- a call nobody is using ends itself, for this browser only -----

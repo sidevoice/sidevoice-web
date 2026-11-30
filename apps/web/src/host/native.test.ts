@@ -364,6 +364,28 @@ describe("the host's message overlay", () => {
   });
 });
 
+describe("the screen kept on", () => {
+  const held = { supported: true, acquire: async () => "held", release: () => {}, onReleased: () => () => {} };
+  test("an app that holds the screen itself is the one the page asks", async () => {
+    withHost({ presence: { media: "app", screenAwake: held } });
+    const awake = host().presence.screenAwake!;
+    expect(awake.supported).toBe(true);
+    expect(await awake.acquire()).toBe("held");
+  });
+  test("an app without one, or with half of one, has none: the browser's lock does not hold in its web view", () => {
+    for (const presence of [{ media: "app" }, { media: "page" }, { media: "app", screenAwake: { acquire: held.acquire } }, { media: "app", screenAwake: "yes" }]) {
+      withHost({ presence });
+      expect(host().presence.screenAwake).toBeNull();
+    }
+    withHost({});
+    expect(host().presence.screenAwake).toBeNull();
+  });
+  test("a browser has its own", () => {
+    withHost(undefined);
+    expect(host().presence.screenAwake).not.toBeNull();
+  });
+});
+
 test("a member the app offers late is watched for a while, told once it is there, and never in a browser", () => {
   vi.useFakeTimers();
   try {
@@ -403,4 +425,24 @@ test("a member the app offers late is watched for a while, told once it is there
     vi.useRealTimers();
     Reflect.deleteProperty(window, "__sidevoiceHost");
   }
+});
+
+describe("the call link", () => {
+  test("is the page's own socket outside an app, and the app's where it holds the link", () => {
+    withHost(undefined);
+    expect(host().callLink.runs).toBe("page");
+    expect(nativeHost().callLink).toBeNull();
+    const socket = { readyState: 0 };
+    const open = vi.fn(() => socket);
+    withHost({ callLink: { open } });
+    const link = host().callLink;
+    expect(link.runs).toBe("app");
+    expect(link.open("wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"])).toBe(socket);
+    expect(open).toHaveBeenCalledWith("wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"]);
+  });
+
+  test("an app's member without `open` is no link: the page keeps its own", () => {
+    withHost({ callLink: {} });
+    expect(host().callLink.runs).toBe("page");
+  });
 });

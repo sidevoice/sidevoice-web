@@ -20,10 +20,19 @@ export default defineConfig({
     { name: "chromium", use: { browserName: "chromium" } },
     { name: "webkit", use: { browserName: "webkit" } },
   ],
-  webServer: {
-    command: "node test/serve-static-web.mjs",
-    url: "http://127.0.0.1:4173/voice/",
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  webServer: [
+    {
+      command: "node test/serve-static-web.mjs",
+      url: "http://127.0.0.1:4173/voice/",
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    // The journeys page (a dev server's alone) draws the real app in seeded states, for the specs that need one.
+    {
+      command: "vite --host 127.0.0.1 --port 4174 --strictPort",
+      url: "http://127.0.0.1:4174/voice/journeys.html",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  ],
 });

@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import {
   base64ToBytes, bytesToBase64url, machineAddress, candidateBases, decodePairingCode, fingerprintOf, firstProven,
   pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyIdentitySignature,
-  withPairing, withoutPairing, NO_WEBCRYPTO, type Pairing,
+  withPairing, withoutPairing, withLastUrl, typedAddress, NO_WEBCRYPTO, type Pairing,
   listeningPort, privateHost, previewPairingCode, PAIRING_HTTP_PRIVATE, PAIRING_HTTP_ONLY, PAIRING_HTTP_BLOCKED,
 } from "./device-pairing.js";
 import { PAIRINGS_KEY, pagePairings } from "../host/browser-storage";
@@ -103,9 +103,10 @@ test("an address in a code that cannot be used is left out, and the code keeps t
   expect(decode({ urls: ["ftp://mac", "https://mac.example/", 42, null, { url: "https://x" }, "nonsense"] }).urls).toEqual(["https://mac.example"]);
   // More addresses than a node writes: the first ones are probed, not the code refused.
   const many = Array.from({ length: 12 }, (_, i) => `https://m${i}.example`);
-  expect(decode({ urls: many }).urls).toEqual(many.slice(0, 8));
-  // Counted among the usable ones: the plain-http addresses left out do not use up the list.
-  expect(decode({ urls: [...Array.from({ length: 8 }, (_, i) => `http://10.0.0.${i + 1}:8768`), "https://mac.example"] }).urls).toEqual(["https://mac.example"]);
+  expect(decode({ urls: Array.from({ length: 20 }, (_, i) => `https://m${i}.example`) }).urls).toHaveLength(16);
+  expect(decode({ urls: many }).urls).toEqual(many);
+  // Counted among the usable ones: the public plain-http addresses left out do not use up the list.
+  expect(decode({ urls: [...Array.from({ length: 20 }, (_, i) => `http://203.0.113.${i + 1}:8768`), "https://mac.example"] }).urls).toEqual(["https://mac.example"]);
   // Previewed the same way.
   expect(previewPairingCode(codeFor(payload({ fp }, { urls: ["ftp://mac", "https://mac.example"] })), NOW))
     .toMatchObject({ reachable: true, plain: [] });
@@ -143,11 +144,14 @@ test("a code with one unusable address and one usable pairs through the usable o
   expect(asked.every((url) => / https:\/\/mac\.example\/api\//.test(url))).toBe(true);
 });
 
-test("a code's plain-http addresses off this machine are left out, and a code left with none is refused", () => {
+test("a code's plain-http addresses on a private network are kept for the person's agreement; public ones are left out, and a code left with none is refused", () => {
   const fp = "A".repeat(43);
   const decode = (extra: Record<string, unknown>) => decodePairingCode(codeFor(payload({ fp }, extra)), NOW);
-  for (const url of ["http://192.168.1.20:8768", "http://mac.lan", "http://node.voice.svc.cluster.local:8768"])
+  for (const url of ["http://mac.lan", "http://node.voice.svc.cluster:8768", "http://203.0.113.5:8768"])
     expect(decode({ urls: ["http://127.0.0.1:8768", url, "https://mac.example"] }).urls, url).toEqual(["http://127.0.0.1:8768", "https://mac.example"]);
+  // A LAN, Tailscale and .local address stays in the code's order, to be raced once the person agrees to no encryption.
+  expect(decode({ urls: ["http://100.64.0.9:10829", "http://192.168.1.20:10829", "http://mac.local:10829", "https://mac.example"] }).urls)
+    .toEqual(["http://100.64.0.9:10829", "http://192.168.1.20:10829", "http://mac.local:10829", "https://mac.example"]);
   expect(() => decode({ urls: ["http://mac.lan:8768"] })).toThrow(/solo lleva a la máquina por http/);
   // Loopback is this same machine: plain http stays.
   for (const url of ["http://127.0.0.1:8768", "http://localhost:8768", "http://[::1]:8768"]) expect(decode({ urls: [url] }).urls, url).toEqual([url]);
@@ -286,7 +290,7 @@ test("redeeming: the secret goes only where the code's node proved itself, and t
   expect(node.secrets).toEqual([{ secret: "c2VjcmV0LXNlY3JldC0xNg", name: "Mi portátil" }]);
   expect(base).toMatchObject({ base: "https://mac.example", via: "direct" });
   expect(pairing).toEqual({ fp: node.fp, public_key: node.public_key, host: "macbook", urls: ["http://127.0.0.1:8768", "https://mac.example"],
-    device_id: "dev-1", token: "tok-1", paired_at: NOW / 1000 });
+    device_id: "dev-1", token: "tok-1", paired_at: NOW / 1000, last_url: "https://mac.example" });
 });
 
 test("a typed address is https unless it says otherwise; plain http as is to this computer, to a private network only by consent", () => {
@@ -422,10 +426,10 @@ test("a bridge-owned local host wins over a duplicate stored code pairing", () =
 // ----- plain http, on a private network, by consent -----
 test("private-network hosts are told from public ones", () => {
   for (const host of ["10.0.0.5", "10.255.255.255", "172.16.0.1", "172.31.255.254", "192.168.1.20", "100.64.0.1", "100.127.255.255",
-    "127.0.0.1", "localhost", "::1", "[::1]", "fd12:3456::1", "fc00::1", "mac-mini.local", "nuc.local."])
+    "127.0.0.1", "localhost", "::1", "[::1]", "fd12:3456::1", "fc00::1", "fe80::1", "fd7a:115c:a1e0::1", "mac-mini.local", "nuc.local."])
     expect(privateHost(host), host).toBe(true);
   for (const host of ["8.8.8.8", "172.15.0.1", "172.32.0.1", "192.169.1.1", "100.63.0.1", "100.128.0.1", "11.0.0.1", "300.1.1.1",
-    "example.com", "local", "evil.local.example.com", "2001:db8::1", "fe80::1", ""])
+    "example.com", "local", "evil.local.example.com", "2001:db8::1", ""])
     expect(privateHost(host), host).toBe(false);
 });
 
@@ -474,17 +478,20 @@ test("a code for Core on HTTP's default port keeps port 80 after URL normalizati
   expect(result.base.base).toBe("http://192.168.1.20");
 });
 
-test("an explicit port survives private http consent, including an explicit https port 443", async () => {
+test("an explicit port survives private http consent; a typed https:// stays https", async () => {
   const node = await fakeNode("nuc");
   const code = codeFor(payload(node, { urls: ["http://127.0.0.1:45678"] }));
-  for (const address of ["192.168.1.20:9000", "https://192.168.1.20:9000", "http://192.168.1.20:9000"]) {
+  for (const address of ["192.168.1.20:9000", "http://192.168.1.20:9000"]) {
     const result = await redeemPairingCode(code, { address, get: network({ "http://192.168.1.20:9000": node }), subtle, now: NOW,
       origin: "http://localhost:5173", insecure: true });
     expect(result.base.base).toBe("http://192.168.1.20:9000");
   }
-  const result = await redeemPairingCode(code, { address: "https://192.168.1.20:443", get: network({ "http://192.168.1.20:443": node }),
+  // Typed with https://, it stays https: never rewritten to the plain http that happens to answer.
+  await expect(redeemPairingCode(code, { address: "https://192.168.1.20:9000", get: network({ "http://192.168.1.20:9000": node }),
+    subtle, now: NOW, origin: "http://localhost:5173", insecure: true })).rejects.toThrow(/No se pudo llegar/);
+  const result = await redeemPairingCode(code, { address: "https://192.168.1.20", get: network({ "https://192.168.1.20": node }),
     subtle, now: NOW, origin: "http://localhost:5173", insecure: true });
-  expect(result.base.base).toBe("http://192.168.1.20:443");
+  expect(result.base.base).toBe("https://192.168.1.20");
 });
 
 test("a public machine answering only over http is refused, consent or not; an https page is told where it can work", async () => {
@@ -531,4 +538,187 @@ test("an explicit default port survives: URL drops :80 from an http address, and
   expect(listeningPort(["http://127.0.0.1:80"])).toBe(80);
   expect(listeningPort(["http://192.168.1.20"])).toBe(80);
   expect(listeningPort(["https://192.168.1.20:443"])).toBeNull();
+});
+
+// ----- every address of a machine: typed scheme, ports, the race, what is kept -----
+const HERE = "http://localhost:5173";
+test("a typed scheme is kept; a bare host tries https and, on a private network, http on Core's ports", () => {
+  const typed = (text: string, options: Record<string, unknown> = {}) => typedAddress(text, { origin: HERE, ...options });
+  // https:// stays https: never turned into http, never stripped.
+  expect(typed("https://192.168.1.20", { insecure: true })).toMatchObject({ https: "https://192.168.1.20", plain: [] });
+  expect(typed("https://mac.example")).toMatchObject({ https: "https://mac.example", plain: [] });
+  // A bare host: https (443 unless written) and, private and agreed to, plain http on 10829 and 8080 — or the written port.
+  expect(typed("192.168.1.20", { insecure: true })).toMatchObject({ https: "https://192.168.1.20", plain: ["http://192.168.1.20:10829", "http://192.168.1.20:8080"] });
+  expect(typed("192.168.1.20:9000", { insecure: true })).toMatchObject({ https: "https://192.168.1.20:9000", plain: ["http://192.168.1.20:9000"] });
+  // Without agreement nothing plain is usable yet, but where it would be asked is known.
+  expect(typed("192.168.1.20")).toMatchObject({ https: "https://192.168.1.20", plain: [], probe: ["http://192.168.1.20:10829", "http://192.168.1.20:8080"] });
+  // A public bare host is https only: its plain http is never used.
+  expect(typed("mac.example", { insecure: true })).toMatchObject({ https: "https://mac.example", plain: [] });
+  // http:// typed is kept as http and never tried over https; a private one with no port tries both ports.
+  expect(typed("http://192.168.1.20", { insecure: true })).toMatchObject({ https: null, plain: ["http://192.168.1.20:10829", "http://192.168.1.20:8080"] });
+  expect(typed("http://192.168.1.20:9000", { insecure: true })).toMatchObject({ https: null, plain: ["http://192.168.1.20:9000"] });
+  expect(() => typed("http://192.168.1.20")).toThrow(PAIRING_HTTP_PRIVATE);
+  // Plain http to a public address is refused, whatever else is true.
+  expect(() => typed("http://203.0.113.5", { insecure: true })).toThrow("address-insecure");
+  expect(() => typed("http://mac.example:8080", { insecure: true })).toThrow("address-insecure");
+});
+
+/** Three addresses of one machine: Tailscale, LAN and a public https one; `live` says which of them answer. */
+const MACHINE = ["http://100.64.0.9:10829", "http://192.168.1.20:10829", "https://mac.example"];
+const lan = (node: Node, extra: Record<string, unknown> = {}) => codeFor(payload(node, { urls: ["http://127.0.0.1:10829", ...MACHINE], ...extra }));
+
+test("pairing races every address of the code, plain-http private ones included; only the one that proves itself gets the secret", async () => {
+  const node = await fakeNode(), squatter = await fakeNode("squatter"), asked: string[] = [];
+  // Tailscale is dead, the LAN address is somebody else's, the machine is on the public https one.
+  const get = network({ "http://192.168.1.20:10829": squatter, "https://mac.example": node }, asked);
+  const { pairing, base } = await redeemPairingCode(lan(node), { get, subtle, now: NOW, origin: HERE, insecure: true });
+  expect(base.base).toBe("https://mac.example");
+  expect(node.secrets).toHaveLength(1);
+  expect(squatter.secrets).toEqual([]);
+  expect(asked.filter((line) => line.startsWith("POST"))).toEqual(["POST https://mac.example/api/device/pair"]);
+  // Every private address was asked as well (all of them, not just the first).
+  for (const url of ["http://100.64.0.9:10829", "http://192.168.1.20:10829"]) expect(asked.some((line) => line.includes(url + "/api/device/identity"))).toBe(true);
+  expect(pairing.last_url).toBe("https://mac.example");
+});
+
+test("a LAN address that proves itself within the grace beats a faster public one; a dead one costs the others nothing", async () => {
+  const node = await fakeNode();
+  const base = network({ "http://192.168.1.20:10829": node, "https://mac.example": node, "http://100.64.0.9:10829": node });
+  const delayed = (ms: Record<string, number>) => (async (url: string, init?: RequestInit) => {
+    const wait = Object.entries(ms).find(([prefix]) => url.startsWith(prefix))?.[1] ?? 0;
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    return base(url, init);
+  }) as unknown as typeof fetch;
+  const candidates = MACHINE.map((url) => ({ base: url, via: "direct" as const }));
+  // The public address answers at once, the LAN one 100 ms later, Tailscale never: the LAN wins.
+  const start = Date.now();
+  const won = await firstProven(candidates, node, { get: delayed({ "http://192.168.1.20": 100, "http://100.64": 3000 }), subtle, graceMs: 300 });
+  expect(won?.base).toBe("http://192.168.1.20:10829");
+  expect(Date.now() - start).toBeLessThan(2000);
+  // Past the grace, the one that proved itself is used: the LAN one is not waited for.
+  const late = await firstProven(candidates, node, { get: delayed({ "http://192.168.1.20": 400, "http://100.64": 3000 }), subtle, graceMs: 50 });
+  expect(late?.base).toBe("https://mac.example");
+  // A dead address ahead of the list costs nothing: Tailscale first and silent, the public one wins in the grace, not after 4 s.
+  const quick = Date.now();
+  const rest = await firstProven([candidates[0], candidates[2]], node, { get: delayed({ "http://100.64": 3000 }), subtle, graceMs: 50 });
+  expect(rest?.base).toBe("https://mac.example");
+  expect(Date.now() - quick).toBeLessThan(1500);
+});
+
+test("the unencrypted consent is asked once for the machine, not per address; with it, all of its addresses are kept", async () => {
+  const node = await fakeNode("nuc"), asked: string[] = [];
+  // Only plain http private addresses answer: the LAN one.
+  const get = network({ "http://192.168.1.20:10829": node }, asked);
+  await expect(redeemPairingCode(lan(node, { urls: ["http://127.0.0.1:10829", "http://100.64.0.9:10829", "http://192.168.1.20:10829"] }), { get, subtle, now: NOW, origin: HERE }))
+    .rejects.toThrow(PAIRING_HTTP_PRIVATE);
+  expect(node.secrets).toEqual([]);
+  // One agreement (insecure) covers the Tailscale and the LAN address alike: no per-address question, all of them kept.
+  const code = lan(node, { urls: ["http://127.0.0.1:10829", "http://100.64.0.9:10829", "http://192.168.1.20:10829", "https://mac.example"] });
+  const { pairing, base } = await redeemPairingCode(code, { get, subtle, now: NOW, origin: HERE, insecure: true });
+  expect(base.base).toBe("http://192.168.1.20:10829");
+  expect(node.secrets).toHaveLength(1);
+  expect(pairing).toMatchObject({ insecure: true, last_url: "http://192.168.1.20:10829",
+    urls: ["http://127.0.0.1:10829", "http://100.64.0.9:10829", "http://192.168.1.20:10829", "https://mac.example"] });
+  // From a page served over https, no agreement helps: it is said so, nothing is sent.
+  await expect(redeemPairingCode(code, { get, subtle, now: NOW, origin: "https://room.example", insecure: true })).rejects.toThrow(/No se pudo llegar|pairing-http-blocked/);
+  await expect(redeemPairingCode(code, { get: network({}), subtle, now: NOW, origin: "https://room.example" })).rejects.toThrow(PAIRING_HTTP_BLOCKED);
+});
+
+test("a typed address is stored with all the code's addresses, the https form of a bare one and the plain port that answered", async () => {
+  const node = await fakeNode("nuc");
+  const code = lan(node);
+  const get = network({ "http://192.168.1.30:8080": node });
+  const { pairing } = await redeemPairingCode(code, { address: "192.168.1.30", get, subtle, now: NOW, origin: HERE, insecure: true });
+  expect(pairing.urls).toEqual(["https://192.168.1.30", "http://192.168.1.30:8080", "http://127.0.0.1:10829", ...MACHINE]);
+  expect(pairing).toMatchObject({ last_url: "http://192.168.1.30:8080", insecure: true });
+  // Never more than the apps' stores take.
+  const many = Array.from({ length: 20 }, (_, i) => `https://m${i}.example`);
+  const wide = await redeemPairingCode(codeFor(payload(node, { urls: many })), { get: network({ "https://m3.example": node }), subtle, now: NOW });
+  expect(wide.pairing.urls).toHaveLength(16);
+});
+
+test("reconnecting asks the address that worked last first, then races the rest", async () => {
+  const pairing = { fp: "x", urls: ["http://127.0.0.1:10829", ...MACHINE], last_url: "https://mac.example", insecure: true };
+  expect(candidateBases(pairing).map((c) => c.base)).toEqual(["https://mac.example", "http://127.0.0.1:10829", "http://100.64.0.9:10829", "http://192.168.1.20:10829"]);
+  // The last good one is no candidate once it is not one a token may go to.
+  expect(candidateBases({ ...pairing, insecure: false, last_url: "http://192.168.1.20:10829" }).map((c) => c.base)).toEqual(["http://127.0.0.1:10829", "https://mac.example"]);
+  // The book keeps it per pairing, and only for a real address.
+  const book = { list: [{ fp: "x", urls: [] }, { fp: "y", urls: [] }] } as unknown as { list: Pairing[] };
+  expect(withLastUrl(book, "x", "https://a.example").list.map((p) => p.last_url)).toEqual(["https://a.example", undefined]);
+  expect(withLastUrl(book, "x", "")).toBe(book);
+  const kept = withLastUrl(book, "x", "https://a.example");
+  expect(withLastUrl(kept, "x", "https://a.example")).toBe(kept);
+});
+
+// ----- who wins the race -----
+const delayedNet = (base: ReturnType<typeof network>, ms: Record<string, number>, started: string[] = []) => (async (url: string, init?: RequestInit) => {
+  started.push(url);
+  const wait = Object.entries(ms).find(([prefix]) => url.startsWith(prefix))?.[1] ?? 0;
+  if (wait) await new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, wait);
+    init?.signal?.addEventListener("abort", () => { clearTimeout(timer); reject(new DOMException("aborted", "AbortError")); });
+  });
+  return base(url, init);
+}) as unknown as typeof fetch;
+
+test("the last good address wins the moment it proves itself, without waiting for a LAN address ahead of it", async () => {
+  const node = await fakeNode();
+  const net = network({ "https://mac.example": node, "http://192.168.1.20:10829": node });
+  const pairing = { fp: node.fp, urls: ["http://192.168.1.20:10829", "https://mac.example"], last_url: "https://mac.example", insecure: true };
+  const candidates = candidateBases(pairing as unknown as Pairing);
+  const start = Date.now();
+  // The LAN address would prove itself within the grace, a dead one never: the last good one still wins at once.
+  const won = await firstProven(candidates, node, { get: delayedNet(net, { "http://192.168.1.20": 200 }), subtle, graceMs: 1000 });
+  expect(won?.base).toBe("https://mac.example");
+  expect(Date.now() - start).toBeLessThan(150);
+  const dead = await firstProven(candidates, node, { get: delayedNet(network({ "https://mac.example": node }), { "http://192.168.1.20": 3000 }), subtle, graceMs: 1000 });
+  expect(dead?.base).toBe("https://mac.example");
+  // A last good address that is gone costs the rest only the grace.
+  const gone = await firstProven(candidates, node, { get: delayedNet(network({ "http://192.168.1.20:10829": node }), { "https://mac.example": 3000 }), subtle, graceMs: 50 });
+  expect(gone?.base).toBe("http://192.168.1.20:10829");
+});
+
+test("the page's own origin beats the last good address, a LAN address and loopback", async () => {
+  const node = await fakeNode();
+  const others = network({ "http://127.0.0.1:10829": node, "http://192.168.1.20:10829": node, "https://mac.example": node });
+  const pairing = { fp: node.fp, urls: ["http://127.0.0.1:10829", "http://192.168.1.20:10829"], last_url: "https://mac.example", insecure: true };
+  const candidates = candidateBases(pairing as unknown as Pairing, { target: "", about: { kind: "node", fingerprint: node.fp }, origin: HERE });
+  expect(candidates[0]).toMatchObject({ base: "", own: true });
+  // The own origin (a relative base) answers last, 100 ms after the others: it still wins.
+  const get = (async (url: string, init?: RequestInit) => {
+    if (!url.startsWith("/api/")) return others(url, init);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const nonce = decodeURIComponent(url.split("nonce=")[1]);
+    return json(200, { fingerprint: node.fp, public_key: node.public_key, signature: await node.sign(nonce) });
+  }) as unknown as typeof fetch;
+  expect((await firstProven(candidates, node, { get, subtle, graceMs: 1000 }))?.base).toBe("");
+});
+
+test("a bare host is reached over https when it answers late; plain http wins only once https failed; losers are aborted", async () => {
+  const node = await fakeNode("nuc"), started: string[] = [];
+  const both = { "https://192.168.1.30": node, "http://192.168.1.30:8080": node };
+  const candidates = [{ base: "https://192.168.1.30", via: "direct" as const }, { base: "http://192.168.1.30:8080", via: "direct" as const }];
+  const late = await firstProven(candidates, node, { get: delayedNet(network(both), { "https://192.168.1.30": 500 }), subtle, graceMs: 50 });
+  expect(late?.base).toBe("https://192.168.1.30");
+  const failed = await firstProven(candidates, node, { get: delayedNet(network({ "http://192.168.1.30:8080": node }), {}), subtle, graceMs: 50 });
+  expect(failed?.base).toBe("http://192.168.1.30:8080");
+  // The request that lost is aborted once the winner proved.
+  let aborted = false;
+  const slow = (async (url: string, init?: RequestInit) => {
+    started.push(url);
+    if (url.startsWith("https://slow")) await new Promise((_, reject) => init?.signal?.addEventListener("abort", () => { aborted = true; reject(new DOMException("aborted", "AbortError")); }));
+    return network({ "https://fast.example": node })(url, init);
+  }) as unknown as typeof fetch;
+  const won = await firstProven([{ base: "https://slow.example", via: "direct" }, { base: "https://fast.example", via: "direct" }], node, { get: slow, subtle, graceMs: 20 });
+  expect(won?.base).toBe("https://fast.example");
+  expect(aborted).toBe(true);
+});
+
+test("a bare IPv6 address is accepted, link-local and Tailscale ones are private, and last_url is never empty", async () => {
+  expect(machineAddress("fd00::1", { origin: HERE, reach: { plainHttpPrivate: true } as never })).toBe("https://[fd00::1]");
+  expect(typedAddress("fd7a:115c:a1e0::1", { origin: HERE }).https).toBe("https://[fd7a:115c:a1e0::1]");
+  expect(() => machineAddress("::::", { origin: HERE })).toThrow();
+  expect(pairingSummary({ fp: "x", urls: ["http://192.168.1.20:10829", "https://a.example", "http://127.0.0.1:10829"], device_id: "d", token: "t" } as unknown as Pairing).urls)
+    .toEqual(["https://a.example", "http://127.0.0.1:10829"]);
+  expect(pairingSummary({ fp: "x", urls: ["http://192.168.1.20:10829"], insecure: true, device_id: "d", token: "t" } as unknown as Pairing).urls).toEqual(["http://192.168.1.20:10829"]);
 });

@@ -124,7 +124,7 @@ test("cards keep their width without scrollbar-gutter support", async ({ page })
 test("the overflowing rail keeps its avatars visible and the list scrolls from the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 400 });
   await openList(page);
-  await page.locator(".sidebar-collapse").click();
+  await page.locator("[data-conversations-toggle]").click();
   await expect(page.locator("#conversations")).toHaveAttribute("data-collapsed", "true");
   await expect.poll(() => page.locator("#participants").evaluate((el) => {
     const avatar = el.querySelector(".conversation-avatar").getBoundingClientRect();

@@ -11,6 +11,34 @@ export interface LogEvent {
   id: string;
   piece: LogPiece;
   text: string;
+  /** When the event was written (ms), as a merged stream orders it: its own time, or that of the line before it in its piece. */
+  at?: number;
+}
+
+const STAMP = /^\s*(\d{4}-\d{2}-\d{2}T\S+)/;
+/** The RFC3339 time a log line opens with, in ms; null for a line that does not open with one (a clock-only time, a backtrace's line). */
+export function stampOf(text: string): number | null {
+  const match = STAMP.exec(text);
+  const at = match ? Date.parse(match[1]) : NaN;
+  return Number.isNaN(at) ? null : at;
+}
+
+/** Orders by time what several pieces wrote: stable, so lines of one time keep their order. Events without `at` keep the order given. */
+export function sortByTime(events: readonly LogEvent[]): LogEvent[] {
+  return events.some((event) => event.at === undefined) ? [...events] : [...events].sort((a, b) => a.at! - b.at!);
+}
+
+/** `more`, which arrived after `before`, merged into it by time (both already ordered). */
+export function mergeEvents(before: readonly LogEvent[], more: readonly LogEvent[]): LogEvent[] {
+  const last = before[before.length - 1];
+  if (!last || last.at === undefined || more.every((event) => event.at === undefined || event.at >= last.at!)) return [...before, ...more];
+  const merged: LogEvent[] = [];
+  let i = 0, j = 0;
+  while (i < before.length && j < more.length) {
+    const a = before[i], b = more[j];
+    merged.push(b.at !== undefined && a.at !== undefined && b.at < a.at ? more[j++] : before[i++]);
+  }
+  return merged.concat(before.slice(i), more.slice(j));
 }
 
 export type LogLevel = "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR";

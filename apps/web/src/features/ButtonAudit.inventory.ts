@@ -51,15 +51,15 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/room/RoomHeader.tsx:53", label: "header.allConversations", params: { n: 3 }, variant: "ghost", tone: "neutral", size: "sm", icon: "ConversationsIcon", iconEnd: "ChevronIcon", iconOnly: true, note: "Shows the count between the icons" },
       { at: "features/room/RoomHeader.tsx:160", label: "header.settings", alt: ["settings.attention", "highlights.gear", "settings.updateAvailable"], variant: "ghost", tone: "neutral", size: "icon", icon: "SettingsIcon", iconOnly: true },
     ] },
-    { where: "Conversations sidebar · head", surface: "page", buttons: [
-      { at: "features/room/ConversationSidebar.tsx:139", label: "sidebar.collapse", alt: ["sidebar.expand"], variant: "ghost", tone: "neutral", icon: "SidebarCollapseIcon", iconButton: { size: "sm" } },
-      { at: "features/room/ConversationSidebar.tsx:144", label: "sidebar.close", variant: "ghost", tone: "neutral", icon: "CloseUpIcon", iconButton: { size: "sm" } },
-      { at: "features/room/ConversationSidebar.tsx:176", label: "sidebar.options", params: { title: "sidevoice-web" }, variant: "ghost", tone: "neutral", icon: "MoreIcon", iconButton: { size: "sm" } },
+    { where: "Conversations sidebar · logo row and head", surface: "page", buttons: [
+      { at: "features/room/conversations-toggle.tsx:42", label: "sidebar.collapse", alt: ["sidebar.expand"], variant: "ghost", tone: "neutral", icon: "SidebarCollapseIcon", iconButton: { size: "sm" }, note: "In the logo row (web#645); md with SidebarExpandIcon in the rail, in the logo's slot" },
+      { at: "features/room/ConversationSidebar.tsx:126", label: "sidebar.close", variant: "ghost", tone: "neutral", icon: "CloseUpIcon", iconButton: { size: "sm" } },
+      { at: "features/room/ConversationSidebar.tsx:158", label: "sidebar.options", params: { title: "sidevoice-web" }, variant: "ghost", tone: "neutral", icon: "MoreIcon", iconButton: { size: "sm" } },
       { at: "features/room/NewConversation.tsx:22", label: "sidebar.new", variant: "ghost", tone: "neutral", icon: "AddIcon", iconButton: { size: "md" }, when: "rail (collapsed)" },
     ] },
     { where: "Conversations sidebar · new conversation, settings", surface: "page", buttons: [
       { at: "features/room/NewConversation.tsx:23", label: "sidebar.new", variant: "secondary", block: true, icon: "AddIcon" },
-      { at: "features/room/ConversationSidebar.tsx:210", label: "header.settings", variant: "ghost", tone: "neutral", block: true, icon: "SettingsIcon", note: "size icon on the rail" },
+      { at: "features/room/ConversationSidebar.tsx:192", label: "header.settings", variant: "ghost", tone: "neutral", block: true, icon: "SettingsIcon", note: "size icon on the rail" },
     ] },
     { where: "Settings · a “New” mark", surface: "card", buttons: [
       { at: "features/highlights/highlights.tsx:202", label: "highlights.dismiss", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
@@ -441,15 +441,15 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/crash-reports/LogFilters.tsx:86", label: "logs.filters.reset", variant: "ghost", size: "sm" },
     ] },
     { where: "Logs · footer", surface: "card", buttons: [
-      { at: "features/crash-reports/LogsViewer.tsx:213", label: "ui.copy", alt: ["ui.copied", "logs.copy.failed"], variant: "ghost", tone: "neutral", size: "sm", icon: "CopyIcon" },
-      { at: "features/crash-reports/LogsViewer.tsx:216", label: "logs.folder", variant: "ghost", tone: "neutral", size: "sm", icon: "FolderIcon" },
+      { at: "features/crash-reports/LogsViewer.tsx:215", label: "ui.copy", alt: ["ui.copied", "logs.copy.failed"], variant: "ghost", tone: "neutral", size: "sm", icon: "CopyIcon" },
+      { at: "features/crash-reports/LogsViewer.tsx:218", label: "logs.folder", variant: "ghost", tone: "neutral", size: "sm", icon: "FolderIcon" },
     ] },
     { where: "Logs · failed to read, stalled", surface: "card", buttons: [
-      { at: "features/crash-reports/LogsViewer.tsx:203", label: "hosts.retry", variant: "secondary", size: "sm", also: ["features/crash-reports/LogsViewer.tsx:221"], note: "221: stalled, in a quiet alert" },
+      { at: "features/crash-reports/LogsViewer.tsx:205", label: "hosts.retry", variant: "secondary", size: "sm", also: ["features/crash-reports/LogsViewer.tsx:223", "features/crash-reports/LogsViewer.tsx:225"], note: "223: a piece that cannot be read (web#648), 225: stalled; both in a quiet alert" },
     ] },
     { where: "Logs · no line matches", surface: "card", buttons: [
-      { at: "features/crash-reports/LogsViewer.tsx:290", label: "logs.filters.clear", variant: "secondary", size: "sm" },
-      { at: "features/crash-reports/LogsViewer.tsx:294", label: "logs.toEnd", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true } },
+      { at: "features/crash-reports/LogsViewer.tsx:294", label: "logs.filters.clear", variant: "secondary", size: "sm" },
+      { at: "features/crash-reports/LogsViewer.tsx:298", label: "logs.toEnd", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true } },
     ] },
   ] },
   { screen: "Shared primitives (drawn wherever they are used)", rows: [

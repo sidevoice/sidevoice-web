@@ -192,12 +192,12 @@ test("a machine its code's addresses don't reach is asked for by its address, wh
   await connect();
   expect(pairDevice).toHaveBeenCalledTimes(1);
   expect(address()).toHaveAccessibleDescription("The code's addresses didn't reach the machine. Enter its address.");
-  // Typed as host:port; an https:// pasted with it goes.
+  // A typed https:// is kept, never stripped.
   fireEvent.change(address(), { target: { value: "https://192.168.1.20:8768" } });
-  expect(address().value).toBe("192.168.1.20:8768");
+  expect(address().value).toBe("https://192.168.1.20:8768");
   await connect();
-  expect(pairDevice).toHaveBeenLastCalledWith(pasted, expect.any(String), "192.168.1.20:8768");
-  expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach 192.168.1.20:8768 over https. Check the address and port.");
+  expect(pairDevice).toHaveBeenLastCalledWith(pasted, expect.any(String), "https://192.168.1.20:8768");
+  expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach https://192.168.1.20:8768. Check the address and port.");
   // Another code with its own reachable address closes the automatically opened manual field.
   paste(pairingCode({ host: "other" }));
   expect(disclosure()).toHaveAccessibleName(toggleOptional);
@@ -205,7 +205,7 @@ test("a machine its code's addresses don't reach is asked for by its address, wh
   noAddress();
 });
 
-test("a code without an address opens the field; an embedded private address stays collapsed and is used", async () => {
+test("a code without an address opens the field; an embedded private address leaves it collapsed and empty, and is raced with the rest", async () => {
   const pairDevice = vi.fn().mockResolvedValue({ host: "nuc" });
   dialog(pairDevice);
   paste(pairingCode({ urls: ["http://127.0.0.1:8768"] }));
@@ -216,14 +216,14 @@ test("a code without an address opens the field; an embedded private address sta
   expect(pairDevice).not.toHaveBeenCalled();
   expect(address()).toHaveAttribute("aria-invalid", "true");
   expect(document.activeElement).toBe(address());
-  // The next code carries its own private address. Its field is populated but the old automatic disclosure closes.
+  // The next code carries its own private address. The field is never filled from it; the code's addresses go on their own.
   const pasted = pairingCode({ urls: ["http://127.0.0.1:8768", "http://192.168.1.20:8768"] });
   paste(pasted);
   expect(disclosure()).toHaveAttribute("aria-expanded", "false");
   noAddress();
-  expect((document.getElementById("device-pairing-address") as HTMLInputElement).value).toBe("192.168.1.20:8768");
+  expect((document.getElementById("device-pairing-address") as HTMLInputElement).value).toBe("");
   await connect();
-  expect(pairDevice).toHaveBeenCalledWith(pasted, expect.any(String), "192.168.1.20:8768");
+  expect(pairDevice).toHaveBeenCalledWith(pasted, expect.any(String), "");
   // A person can still open the field and change the address explicitly.
   paste(pasted);
   fireEvent.click(disclosure());
@@ -240,15 +240,15 @@ test("an http:// address on a private network goes straight to agreeing to no en
   const pasted = pairingCode();
   paste(pasted);
   fireEvent.click(disclosure());
-  // https://, or no scheme, is https as always: the https:// goes.
+  // A typed scheme is kept: nothing strips the https://.
   fireEvent.change(address(), { target: { value: "https://192.168.1.20:8768" } });
-  expect(address().value).toBe("192.168.1.20:8768");
+  expect(address().value).toBe("https://192.168.1.20:8768");
   // http:// to a public address or a name: said under the address, and nothing is sent.
   for (const typed of ["http://203.0.113.5:8768", "http://mac.example:8768"]) {
     fireEvent.change(address(), { target: { value: typed } });
     expect(address().value).toBe(typed);
     await connect();
-    expect(address()).toHaveAccessibleDescription("Unencrypted http:// is only for addresses on a private network. Write this one without http:// to pair over HTTPS.");
+    expect(address()).toHaveAccessibleDescription("Unencrypted http:// is only for addresses on a private network. Over the internet, https is required: write this one with https://.");
     expect(document.activeElement).toBe(address());
   }
   expect(pairDevice).not.toHaveBeenCalled();
@@ -292,7 +292,7 @@ test("a machine on a private network that answers only without encryption is rea
   noAddress();
   submit().focus();
   await connect();
-  expect(pairDevice).toHaveBeenLastCalledWith(pasted, expect.any(String), "192.168.1.20:8768");
+  expect(pairDevice).toHaveBeenLastCalledWith(pasted, expect.any(String), "");
   const warning = document.querySelector<HTMLElement>(".pairing-consent")!;
   expect(warning).toHaveAttribute("data-tone", "warning");
   expect(warning).toHaveTextContent("This machine only answers without encryption. Anyone on this network could read the pairing code and this device's access token.");
@@ -301,7 +301,8 @@ test("a machine on a private network that answers only without encryption is rea
   expect(document.activeElement).toHaveAttribute("tabindex", "-1");
   const agree = within(warning).getByRole("button", { name: "Connect without encryption" });
   await act(async () => { agree.click(); });
-  expect(pairDevice).toHaveBeenLastCalledWith(pasted, expect.any(String), "192.168.1.20:8768", { insecure: true });
+  // Agreed to once for the machine, with no address typed: the code's own are all raced.
+  expect(pairDevice).toHaveBeenLastCalledWith(pasted, expect.any(String), "", { insecure: true });
   // Only this button is busy, saying so; Connect waits, the fields are read-only, and the warning stays.
   expect(agree).toHaveAttribute("aria-busy", "true");
   expect(agree).toHaveTextContent("Connecting without encryption…");
@@ -346,7 +347,7 @@ test("agreeing holds for that code and address only, Connect and Enter never go 
 
 // ----- the machine's address: a quiet link under the code, optional, with when it is worth entering beside it -----
 const before = (first: Element, second: Element) => !!(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
-const when = "Usually not needed: for an IP, a domain or a Tailscale address when the code's own doesn't reach the machine. It connects over https; http:// works only on a private network, and asks you first.";
+const when = "Usually not needed: for an IP, a domain or a Tailscale address when the addresses in the code don't reach the machine. Over the internet, https is required.";
 const tipButton = () => screen.getByRole("button", { name: "When to enter an address" });
 const tips = () => [...document.querySelectorAll("#device-pairing form .ui-infotip")];
 
@@ -394,7 +395,7 @@ test("the address is a quiet link with a chevron, folded: it opens its field, wi
   expect(document.activeElement).toBe(address());
   expect(address()).toHaveAccessibleName(fieldName);
   expect(address().closest(".pairing-address")!.querySelector(".ui-field-head label")).toHaveTextContent(fieldName);
-  expect(address()).toHaveAttribute("placeholder", "http://192.168.1.20:8768 or https://…");
+  expect(address()).toHaveAttribute("placeholder", "192.168.1.20 or https://mac.example");
   expect(address()).not.toHaveAttribute("aria-describedby");
   expect(address()).not.toBeRequired();
   expect(toggle).toHaveAccessibleName(toggleOptional);
@@ -448,7 +449,7 @@ test("the field's only hint is what a code that says nowhere needs; a code that 
   expect(before(address(), hint)).toBe(true);
   paste(pairingCode({ urls: ["http://127.0.0.1:8768", "http://192.168.1.20:8768"] }));
   expect(disclosure()).toHaveAttribute("aria-expanded", "false");
-  expect((document.getElementById("device-pairing-address") as HTMLInputElement).value).toBe("192.168.1.20:8768");
+  expect((document.getElementById("device-pairing-address") as HTMLInputElement).value).toBe("");
   expect(document.getElementById("device-pairing-address-hint")).toBeNull();
   expect(screen.queryByText(when)).toBeNull();
 });
@@ -459,11 +460,11 @@ test("in Spanish: the link, optional or needed, its tip, and the field's label a
   const toggle = screen.getByRole("button", { name: "Escribir la dirección de la máquina (opcional)" });
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cuándo escribir una dirección" })); });
-  expect(screen.getByRole("tooltip")).toHaveTextContent("Normalmente no hace falta: para una IP, un dominio o una dirección de Tailscale cuando la del código no llega a la máquina. Conecta por https; http:// solo funciona en una red privada, y te lo pregunta antes.");
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Normalmente no hace falta: para una IP, un dominio o una dirección de Tailscale cuando las del código no llegan a la máquina. Por internet se exige https.");
   fireEvent.click(toggle);
   const field = screen.getByRole("textbox", { name: "Dirección de la máquina" });
   expect(field).not.toBeRequired();
-  expect(field).toHaveAttribute("placeholder", "http://192.168.1.20:8768 o https://…");
+  expect(field).toHaveAttribute("placeholder", "192.168.1.20 o https://mac.example");
   fireEvent.change(document.getElementById("device-pairing-code")!, { target: { value: pairingCode({ urls: ["http://127.0.0.1:8768"] }) } });
   expect(screen.getByRole("button", { name: "Escribir la dirección de la máquina" })).toHaveAttribute("aria-expanded", "true");
   expect(field).toBeRequired();
@@ -554,4 +555,36 @@ test("a stale stored `pair-address` choice changes nothing: the link, folded, wh
     act(() => { storedPairAddress(stale); window.dispatchEvent(new StorageEvent("storage", { key: VARIANTS_KEY })); });
     unchanged();
   }
+});
+
+test("pasting a code never writes in the address field; what the person typed is sent as typed, scheme and all", async () => {
+  const pairDevice = vi.fn().mockResolvedValue({ host: "nuc" });
+  dialog(pairDevice);
+  const field = () => document.getElementById("device-pairing-address") as HTMLInputElement;
+  // A code listing private addresses over plain http leaves the field empty, and Connect goes without an address.
+  const plain = pairingCode({ urls: ["http://127.0.0.1:10829", "http://100.64.0.9:10829", "http://192.168.1.20:10829"] });
+  paste(plain);
+  expect(field().value).toBe("");
+  expect(disclosure()).toHaveAttribute("aria-expanded", "false");
+  await connect();
+  expect(pairDevice).toHaveBeenLastCalledWith(plain, expect.any(String), "");
+  // The field is the person's: a bare host goes as typed (the pairing tries https and http), http:// stays http://.
+  const reachable = pairingCode();
+  paste(reachable);
+  fireEvent.click(disclosure());
+  for (const typed of ["192.168.1.20", "https://mac.example"]) {
+    fireEvent.change(address(), { target: { value: typed } });
+    expect(address().value).toBe(typed);
+    paste(reachable);
+    expect(address().value).toBe(typed);
+    await connect();
+    expect(pairDevice).toHaveBeenLastCalledWith(reachable, expect.any(String), typed);
+  }
+  // http:// stays http://: asked about once, then sent as typed with the agreement.
+  paste(reachable);
+  fireEvent.change(address(), { target: { value: "http://192.168.1.20:8080" } });
+  await connect();
+  const warning = document.querySelector<HTMLElement>(".pairing-consent")!;
+  await act(async () => { within(warning).getByRole("button", { name: "Connect without encryption" }).click(); });
+  expect(pairDevice).toHaveBeenLastCalledWith(reachable, expect.any(String), "http://192.168.1.20:8080", { insecure: true });
 });
