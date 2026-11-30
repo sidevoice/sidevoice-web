@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+import { useMemo } from "react";
 import { translator } from "../../i18n/translator";
 
 /* The pairing code as a QR: the standard `qrcode` library makes the matrix at error correction H (30% of it may be
@@ -32,7 +33,7 @@ export function qrLayout(text: string): QrLayout {
 
 export function PairingQr({ code, className }: { code: string; className?: string }) {
   const t = translator();
-  const { total, modules, plate } = qrLayout(code);
+  const { total, modules, plate } = useMemo(() => qrLayout(code), [code]);
   let path = "";
   modules.forEach((row, y) => row.forEach((on, x) => { if (on) path += `M${x + QUIET} ${y + QUIET}h1v1h-1z`; }));
   const unit = plate.side / 5;

@@ -1124,6 +1124,7 @@ test("pressing it issues a code and shows it with its QR, a copy button and the 
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a new device" })); });
   expect(pairingCode).toHaveBeenCalledOnce();
   expect(screen.getByText("SV1.8F42-K7QD")).toBeInTheDocument();
+  await act(async () => { await vi.dynamicImportSettled(); });
   expect(screen.getByTestId("pairing-qr")).toBeInTheDocument();
   expect(screen.getByRole("timer")).toHaveTextContent("Expires in 1:30");
   await act(async () => { vi.advanceTimersByTime(5000); });
@@ -1187,4 +1188,68 @@ test.each(["dialog", "fullscreen"])("variant %s shows the code in a dialog; inli
   await act(async () => {});
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a new device" })); });
   expect(document.querySelector(`dialog[data-layout="${variant === "fullscreen" ? "page" : "dialog"}"]`)?.textContent).toContain("SV1.8F42-K7QD");
+});
+
+const existing = { device_id: "d-tablet", name: "Tablet", kind: "code" };
+const openCode = async () => { await act(async () => {}); await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a new device" })); }); };
+
+test("devices that were already there when the list failed to load are not a device that used the code", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  onTestFinished(() => { vi.useRealTimers(); });
+  const done = actions();
+  done.localHostDevices.mockRejectedValueOnce(new Error("load")).mockRejectedValueOnce(new Error("snapshot")).mockResolvedValue([existing]);
+  setBridge({ pairingCode: issueCode({ expires_in: 600 }) });
+  room([local]);
+  await openCode();
+  await act(async () => { vi.advanceTimersByTime(3100); });
+  await act(async () => { vi.advanceTimersByTime(3000); });
+  expect(screen.queryByText(/is paired\./)).toBeNull();
+  expect(screen.getByText("SV1.8F42-K7QD")).toBeInTheDocument();
+  done.localHostDevices.mockResolvedValue([existing, { device_id: "d-phone", name: "Pixel 8", kind: "code" }]);
+  await act(async () => { vi.advanceTimersByTime(3000); });
+  expect(screen.getByText("Pixel 8 is paired.")).toBeInTheDocument();
+});
+
+test("a device revoked while a code is live never counts as paired, even if a stale read still lists it", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  onTestFinished(() => { vi.useRealTimers(); });
+  const done = actions();
+  done.localHostDevices.mockResolvedValue([existing]);
+  setBridge({ pairingCode: issueCode({ expires_in: 600 }) });
+  room([local]);
+  await openCode();
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Revoke Tablet" })); });
+  await act(async () => { fireEvent.click(screen.getAllByRole("button", { name: "Revoke Tablet" })[0]); });
+  expect(done.revokeLocalHostDevice).toHaveBeenCalledWith("d-tablet");
+  // The revoked list is read, then a stale read that began before the revoke lands with the device back.
+  done.localHostDevices.mockResolvedValue([existing]);
+  await act(async () => { vi.advanceTimersByTime(3100); });
+  expect(screen.queryByText(/is paired\./)).toBeNull();
+  expect(screen.getByText("SV1.8F42-K7QD")).toBeInTheDocument();
+});
+
+test("the countdown starts when the code was asked for, not when the app answered", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  onTestFinished(() => { vi.useRealTimers(); });
+  actions();
+  const pairingCode = vi.fn(() => new Promise<LocalPairingCode>((resolve) => setTimeout(() => resolve({ code: "SV1.SLOW", expires_in: 60, reach: "direct" }), 20_000)));
+  setBridge({ pairingCode });
+  room([local]);
+  await openCode();
+  await act(async () => { vi.advanceTimersByTime(20_000); });
+  expect(screen.getByText("SV1.SLOW")).toBeInTheDocument();
+  expect(screen.getByRole("timer")).toHaveTextContent("Expires in 0:40");
+});
+
+test("the list is not read again while a read is still pending", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  onTestFinished(() => { vi.useRealTimers(); });
+  const done = actions();
+  setBridge({ pairingCode: issueCode({ expires_in: 600 }) });
+  room([local]);
+  await openCode();
+  done.localHostDevices.mockClear();
+  done.localHostDevices.mockImplementation(() => new Promise(() => {}));
+  await act(async () => { vi.advanceTimersByTime(15_000); });
+  expect(done.localHostDevices).toHaveBeenCalledOnce();
 });

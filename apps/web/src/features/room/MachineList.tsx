@@ -490,8 +490,11 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   const issueCode = local && usable ? bridge?.pairingCode?.bind(bridge) : undefined;
   const [pairingLive, setPairingLive] = useState(false);
   const [joined, setJoined] = useState<string | null>(null);
-  const knownIds = useRef<Set<string>>(new Set());
-  knownIds.current = new Set(devices.map((device) => device.device_id));
+  // The device ids there were when the code was issued (null: that read failed, the first poll takes it instead, counting
+  // nothing), and the ones revoked since: only an id outside both is a device that used the code.
+  const baseline = useRef<Set<string> | null>(null);
+  const revokedIds = useRef<Set<string>>(new Set());
+  const polling = useRef(false);
   const drop = (id: string) => local ? window.sidevoiceActions?.revokeLocalHostDevice?.(id) : window.sidevoiceActions?.revokeMachineDevice?.(machine.pairingId!, id);
   const pairingKey = machine.pairingId || "";
   // A machine's own Sidevoice (paired with itself) is never listed: on this computer's page that is this device itself.
@@ -523,17 +526,25 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   useEffect(() => {
     if (!pairingLive || !usable || !local) return;
     const id = setInterval(async () => {
+      if (polling.current) return;
+      polling.current = true;
+      const epoch = deviceEpoch.current;
       try {
         const next = await list() ?? [];
-        const added = next.find((device) => device.kind !== "local" && !knownIds.current.has(device.device_id));
+        // A read that began before a revoke or a reload may predate it: it says nothing.
+        if (deviceEpoch.current !== epoch) return;
+        if (!baseline.current) { baseline.current = new Set(next.map((device) => device.device_id));return; }
+        const added = next.find((device) => device.kind !== "local" && !baseline.current!.has(device.device_id) && !revokedIds.current.has(device.device_id));
         if (added) { setDevices(next);setDevicesFor(pairingKey);setJoined(shownName(added)); }
       } catch { /* the next read tries again */ }
+      finally { polling.current = false; }
     }, 3000);
     return () => clearInterval(id);
   }, [pairingLive, usable, local, pairingKey]); // eslint-disable-line react-hooks/exhaustive-deps
   async function revoke(id: string) {
     if (!usable || !(local ? window.sidevoiceActions?.revokeLocalHostDevice : window.sidevoiceActions?.revokeMachineDevice)) return;
     const epoch = ++deviceEpoch.current;
+    revokedIds.current.add(id);
     setLoading(true);setError(false);
     try {
       await drop(id);
@@ -549,7 +560,13 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
     <div className="host-devices-panel">
       <div className="host-devices-head">
         <h4>{t("hosts.tab.devices")}</h4>
-        {issueCode && <PairNewDevice issue={async () => { setJoined(null);return issueCode(); }} joined={joined} onLive={setPairingLive} />}
+        {issueCode && <PairNewDevice issue={async () => {
+          setJoined(null);baseline.current = null;revokedIds.current = new Set();
+          const [issued] = await Promise.all([issueCode(), (async () => {
+            try { const now = await list() ?? [];baseline.current ??= new Set(now.map((device) => device.device_id)); } catch { /* the first poll takes it */ }
+          })()]);
+          return issued;
+        }} joined={joined} onLive={setPairingLive} />}
       </div>
       {usable && loading && <p className="muted" role="status">{t("hosts.working")}</p>}
       {/* The list is read once as the page opens; reading it again is offered only when that failed. */}

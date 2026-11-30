@@ -1605,8 +1605,8 @@ export const messages: Messages = {
   "serviceFailure.repeat": "×{n}",
   "hosts.devices.pairNew": "配对新设备",
   "hosts.devices.newCode": "新代码",
-  "hosts.devices.codeExpired": "此代码已过期。请生成新代码以配对设备。",
-  "hosts.devices.qrLabel": "包含配对码的二维码",
+  "hosts.devices.codeExpired": "此代码已失效。请创建新代码以配对设备。",
+  "hosts.devices.qrLabel": "包含配对代码的二维码",
   "hosts.devices.scanOrType": "请用要配对的设备扫描此二维码，或手动输入代码。",
   "hosts.devices.devicePaired": "{device} 已配对。",
 };
