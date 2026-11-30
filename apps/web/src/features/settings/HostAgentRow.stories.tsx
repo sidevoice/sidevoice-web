@@ -14,7 +14,8 @@ import type { AgentManualStep, DetectedAgent, HostAgentsState } from "../../stat
  * `agent` the panel passes), and what the row reads from the store (`busy`, `actionErrors`). A failed action opens the
  * steps by hand under the row, as the page does. The buttons do nothing here (no `sidevoiceActions`). Two moments are
  * the row's own state, reached as a person reaches them: Connected a moment ago (the listing turning Connected; it lasts
- * 5 s, Replay draws it again) and Disconnect's question (the button pressed). */
+ * 5 s, Replay draws it again) and Disconnect's question (the button pressed): a modal (ConfirmDialog), shown on a page of
+ * its own (DisconnectAsked), not in the docs, where it would cover them. */
 
 const FP = "fp-nuc";
 const CONNECTOR = "/opt/sidevoice/bin/connector";
@@ -65,8 +66,8 @@ interface Specimen {
   note: string;
   agent: DetectedAgent;
   facts?: RowFacts;
-  /** What a person presses on it once it is drawn (the story's play): its disclosure, or Disconnect. */
-  press?: "howto" | "disconnect";
+  /** What a person presses on it once it is drawn (the story's play): its disclosure. */
+  press?: "howto";
 }
 
 function Labelled({ name, note, press, children }: { name: string; note: string; press?: Specimen["press"]; children: ReactNode }) {
@@ -111,10 +112,7 @@ function Replayed({ children }: { children: (round: number) => ReactNode }) {
 /** Presses what each specimen asks to be pressed, in every theme's copy; then a press elsewhere, as the person moves on,
  *  so the hint a click keeps open (Tooltip) goes. */
 async function press({ canvasElement }: { canvasElement: HTMLElement }) {
-  const pressed = [
-    ...canvasElement.querySelectorAll<HTMLButtonElement>("[data-press=howto] .host-agent-actions .ui-disclosure"),
-    ...canvasElement.querySelectorAll<HTMLButtonElement>("[data-press=disconnect] .host-agent-actions .ui-button:not(.ui-disclosure)"),
-  ];
+  const pressed = [...canvasElement.querySelectorAll<HTMLButtonElement>("[data-press=howto] .host-agent-actions .ui-disclosure")];
   if (!pressed.length) return;
   pressed.forEach((button) => button.click());
   await new Promise((resolve) => setTimeout(resolve, 50));
@@ -164,16 +162,28 @@ export const AtRest: Story = {
   ),
 };
 
-/** What it is doing meanwhile, in a neutral tag without a dot, the button it pressed loading; and Disconnect, which asks
- *  first. */
+/** What it is doing meanwhile, in a neutral tag without a dot, the button it pressed loading. Disconnect asks first, in its
+ *  question: DisconnectAsked. */
 export const Busy: Story = {
   render: () => (
     <Rows specimens={[
       { name: "Connecting…", note: "busy connect: Connect loading, the disclosure disabled", agent: agent("codex"), facts: { busy: { codex: "connect" } } },
       { name: "Disconnecting…", note: "busy disconnect: Disconnect loading", agent: agent("claude", { registration: "connected" }), facts: { busy: { claude: "disconnect" } } },
-      { name: "Disconnect asked first", note: "Disconnect pressed: what it does, Cancel and Remove (danger)", agent: agent("claude", { registration: "connected" }), press: "disconnect" },
     ]} />
   ),
+};
+
+/** Disconnect pressed: its question, a modal over the page (ConfirmDialog) — what it does, Cancel focused, then Remove
+ *  from the agent in danger with the link broken. Escape, the scrim or Cancel call it off. Pressed in the light copy only
+ *  (one modal at a time); not in the docs. */
+export const DisconnectAsked: Story = {
+  tags: ["!autodocs"],
+  render: () => <Rows specimens={[
+    { name: "Connected · Disconnect pressed", note: "ConfirmDialog: Disconnect Claude Code? · Cancel (ghost, focused) · Remove from Claude Code (danger, Unlink)", agent: agent("claude", { registration: "connected" }) },
+  ]} />,
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLButtonElement>(".host-agent-actions .ui-button--danger-text")?.click();
+  },
 };
 
 /** An action that failed: danger tag with its dot, why under the name (an alert, its Details where there are any), and the

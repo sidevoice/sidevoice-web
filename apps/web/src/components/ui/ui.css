@@ -654,8 +654,12 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-dialog { padding: 0; border: 0; background: transparent; color: var(--sv-text); max-width: none; max-height: none; overflow: visible; }
 .ui-dialog[open] { display: flex; }
 .ui-dialog::backdrop { background: var(--sv-scrim); }
-/* Light: a 2px blur behind the scrim (behind a dark one it only muddies). */
+/* Light: a 2px blur behind the scrim (behind a dark one it only muddies). Where the page holds still (data-motion="still":
+ * no GPU to trust, or reduced motion) no backdrop filter at all — it composites everything behind it on every frame —
+ * and the scrim ten points denser instead (best-practices §4.5). */
 :root:not([data-theme="dark"]) .ui-dialog::backdrop { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+:root[data-motion="still"] .ui-dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(27 18 40 / 55%); }
+:root[data-motion="still"][data-theme="dark"] .ui-dialog::backdrop { background: rgb(0 0 0 / 80%); }
 /* Motion (ds-polish/card-dialog.md), CSS only on the native dialog: in, 220ms decelerating — the surface fades and scales
  * from .96 and 8px below, the scrim fades in 200ms linear; out, 150ms accelerating to .98 (about 70% of the way in). A
  * phone's full-screen page slides 24px and fades, with no scale. Reduced motion: opacity only, 120ms. Without
@@ -702,6 +706,16 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-dialog-body--flush { padding: 0; display: block; overflow: hidden; }
 .ui-dialog-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--sv-space-2); flex: none; padding: var(--sv-space-4) var(--sv-space-6); border-top: 1px solid var(--sv-hairline); }
 .ui-dialog-reason { margin: 0 auto 0 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+/* A destructive action's question (ConfirmDialog): what follows it, a line or two, closer together than a dialog's
+ * blocks; a muted line for what it leaves alone. */
+.ui-confirm-body { display: grid; gap: var(--sv-space-2); }
+.ui-confirm-body > p { margin: 0; }
+/* Its status line, empty while nothing is under way, takes no room (a phone's footer would give it a row). */
+.ui-confirm .ui-dialog-reason:empty { flex: 0 0 0; }
+/* The same question drawn in place (ConfirmSurface, the catalogue's specimens): the card a small dialog is. */
+.ui-confirm-surface { width: min(440px, 100%); }
+.ui-confirm-surface > .ui-dialog-surface { border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
+[data-theme="dark"] .ui-confirm-surface > .ui-dialog-surface { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-lg); }
 @media (max-width: 599px) {
   /* The whole screen: stretched between the screen's edges (`inset: 0`, `width: auto`), its head, body and footer a gutter in
    * from each side (never less than the notch's or the rounded corners' inset when the screen is turned). */

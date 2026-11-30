@@ -10,6 +10,7 @@ import { createRoomStore } from "../../state/room-store";
 import { defaultVoiceSettings, editVoiceSettings } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
 import type { SidevoiceActions } from "../../state/room-types";
+import { chooseOption } from "../../test/select";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 afterEach(cleanup);
@@ -254,9 +255,12 @@ test("Advanced lists the models in one list, those in use first, by what they ar
   expect(screen.queryByRole("button", { name: "Delete whisper-base from this device" })).toBeNull();
   act(() => store.patch({ voiceSettings: { ...store.getState().facts.voiceSettings!, stt: openai } }));
   fireEvent.click(screen.getByRole("button", { name: "Delete whisper-base from this device" }));
-  expect(screen.getByRole("group", { name: "Delete whisper-base from this device" })).toHaveTextContent("whisper-base");
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
+  // Asked in its question: the model and what it frees, then that it downloads again if chosen.
+  const question = screen.getByRole("alertdialog", { name: "Delete whisper-base from this device and free 63 MB?" });
+  expect(question).toHaveAccessibleDescription("It downloads again if you choose it.");
+  await act(async () => fireEvent.click(within(question).getByRole("button", { name: "Delete" })));
   expect(uninstall).toHaveBeenCalledWith("whisper-base");
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 });
 
 test("a delete that fails says why in words: a model still downloading, or one that couldn't be deleted, its detail behind Details", async () => {
@@ -308,10 +312,60 @@ test("Remove all deletes every model not in use, asking first with how many and 
   fireEvent.click(document.getElementById("settings-advanced")!);
   fireEvent.click(screen.getByRole("button", { name: "Remove all not in use · 126 MB" }));
   expect(uninstall).not.toHaveBeenCalled();
-  expect(screen.getByRole("group", { name: "Remove all" })).toHaveTextContent("Delete 2 models not in use and free 126 MB?");
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete 2 models" })));
+  const question = screen.getByRole("alertdialog", { name: "Delete 2 models not in use and free 126 MB?" });
+  expect(question).toHaveAccessibleDescription("Each downloads again if you choose it.");
+  await act(async () => fireEvent.click(within(question).getByRole("button", { name: "Delete 2 models" })));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(uninstall.mock.calls.map(([id]) => id)).toEqual(["whisper-small", "whisper-tiny"]);
   expect(screen.getByText(/^Deleted 1 of 2\. whisper-tiny is running right now/).closest(".downloaded-model-error")).toHaveAttribute("role", "status");
+});
+
+test("Reset all settings asks first in its question: Cancel focused resets nothing and gives the focus back; Reset resets once", async () => {
+  open("whisper-base");
+  const resetSettings = vi.fn();
+  window.sidevoiceActions = { ...window.sidevoiceActions, resetSettings } as unknown as SidevoiceActions;
+  fireEvent.click(document.getElementById("settings-advanced")!);
+  const entry = document.getElementById("reset-settings")!;
+  expect(entry).toHaveAttribute("aria-haspopup", "dialog");
+  await act(async () => { entry.focus(); fireEvent.click(entry); });
+  const question = screen.getByRole("alertdialog", { name: "Reset all settings on this device?" });
+  expect(question).toHaveAccessibleDescription("The interface language and the voice settings go back to their defaults. Pairings, downloaded models and provider keys stay.");
+  expect(within(question).getByRole("button", { name: "Cancel" })).toHaveFocus();
+  expect(resetSettings).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.click(within(question).getByRole("button", { name: "Cancel" })); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(resetSettings).not.toHaveBeenCalled();
+  await waitFor(() => expect(entry).toHaveFocus());
+  await act(async () => { fireEvent.click(entry); });
+  const reset = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Reset" });
+  expect(reset).toHaveClass("ui-button--danger");
+  expect(reset.querySelector("svg")).not.toBeNull();
+  await act(async () => { fireEvent.click(reset); });
+  expect(resetSettings).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+});
+
+test("a period that deletes models at once asks first in its question, with what it frees; Cancel keeps the period as it was", async () => {
+  const old = (entry: ReturnType<typeof model>) => ({ ...entry, lastUsedAt: Date.now() - 40 * 86_400_000 });
+  const stale = [{ ...withUnused[0], models: (withUnused[0] as unknown as { models: ReturnType<typeof model>[] }).models.map((entry) => entry.id === "whisper-small" ? old(entry) : entry) }] as unknown as CatalogView[];
+  const store = open("whisper-base");
+  act(() => store.patch({ modelsRemovable: true, deleteUnusedDays: null, voiceCatalogue: { state: "ready", catalogs: stale, error: "" } }));
+  const setDeleteUnusedModels = vi.fn(async () => {});
+  window.sidevoiceActions = { ...window.sidevoiceActions, setDeleteUnusedModels } as unknown as SidevoiceActions;
+  fireEvent.click(document.getElementById("settings-advanced")!);
+  chooseOption("delete-unused-models", "30");
+  await act(async () => {});
+  const question = screen.getByRole("alertdialog", { name: "Delete unused models now?" });
+  expect(question).toHaveAccessibleDescription("This deletes 1 model now and frees 63 MB. After that, it happens on its own.");
+  expect(setDeleteUnusedModels).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.click(within(question).getByRole("button", { name: "Cancel" })); });
+  expect(setDeleteUnusedModels).not.toHaveBeenCalled();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  chooseOption("delete-unused-models", "30");
+  await act(async () => {});
+  await act(async () => { fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete and turn on" })); });
+  expect(setDeleteUnusedModels).toHaveBeenCalledExactlyOnceWith(30);
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 });
 
 test("where the engine can't delete models, they are listed without Delete, and it says so", () => {

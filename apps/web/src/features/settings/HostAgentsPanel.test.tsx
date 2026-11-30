@@ -254,9 +254,13 @@ test("foreign Codex manual replacement closes and confirms on connect, then stay
     expect(row).not.toHaveTextContent("Codex is ready for new conversations");
     fireEvent.click(within(row).getByRole("button", { name: /^Disconnect .* from Sidevoice$/ }));
     expect(hostAgentAction).not.toHaveBeenCalledWith("fp", "codex", "disconnect");
-    expect(within(row).getByRole("group", { name: /^Disconnect .* from Sidevoice$/ })).toHaveTextContent("MCP servers");
-    fireEvent.click(within(row).getByRole("button", { name: /^Remove from / }));
+    // Asked in its question, a modal drawn outside the row.
+    const question = screen.getByRole("alertdialog", { name: "Disconnect Codex?" });
+    expect(row.contains(question)).toBe(false);
+    expect(question).toHaveTextContent("MCP servers");
+    fireEvent.click(within(question).getByRole("button", { name: /^Remove from / }));
     expect(hostAgentAction).toHaveBeenCalledWith("fp", "codex", "disconnect");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
 
     const disconnected = known("codex", { registration: "not-connected", actionable: false });
     act(() => store.patch({ hostAgents: { fp: ready([disconnected]) } }));
@@ -405,8 +409,12 @@ test("Connect, Update and Disconnect are a provider's buttons: Connect and Updat
   // Each still does what it did: Connect runs the connector's connect; Disconnect asks first.
   await act(async () => { fireEvent.click(connect); });
   expect(hostAgentAction).toHaveBeenCalledWith("fp", "codex", "connect");
+  expect(disconnect).toHaveAttribute("aria-haspopup", "dialog");
   fireEvent.click(disconnect);
-  expect(screen.getByRole("group", { name: "Disconnect cursor from Sidevoice" })).toBeInTheDocument();
+  const question = screen.getByRole("alertdialog", { name: "Disconnect cursor?" });
+  const confirm = within(question).getByRole("button", { name: "Remove from cursor" });
+  expect(confirm).toHaveClass("ui-button--danger");
+  expect(confirm.querySelector("svg")?.outerHTML).toBe(unlink);
   expect(hostAgentAction).not.toHaveBeenCalledWith("fp", "cursor", "disconnect");
   // Busy, the button keeps its look and says so.
   act(() => store.patch({ hostAgents: { fp: { ...ready([known("codex")]), busy: { codex: "connect" } } } }));

@@ -3223,8 +3223,9 @@ $('settings-open').onclick=()=>{try{
 // Which section Settings shows is the page's (SettingsDialog): asked for here when Settings opens on the machines
 // (no machine yet) or on an agent waiting to be connected — that section's own page on a phone, not the list of them.
 function settingsSection(name){roomStore.patch({settingsSection:name,settingsLevel:'page'})}
-$('reset-settings').onclick=()=>{try{localStorage.removeItem(SETTINGS_KEY)}catch{}$('settings-open').onclick();saveLanguage('');
- roomStore.patch({voiceDraft:defaultVoiceSettings()});void applyVoiceSettings();$('reset-settings-note').textContent=translator()('session.settingsReset')};
+// Every setting back to its default: Settings › Advanced asks first (its question), then calls it (`resetSettings`).
+function resetSettings(){try{localStorage.removeItem(SETTINGS_KEY)}catch{}$('settings-open').onclick();saveLanguage('');
+ roomStore.patch({voiceDraft:defaultVoiceSettings()});void applyVoiceSettings();const note=$('reset-settings-note');if(note)note.textContent=translator()('session.settingsReset')}
 $('settings-close').onclick=()=>$('language-settings').close();
 // Every setting belongs to this device, and the room keeps no copy: what this browser saved wins over what its system
 // says. Only the settings of today's shape are read back.
@@ -3267,6 +3268,7 @@ window.sidevoiceActions={
   const query=new URLSearchParams(location.search);query.set('v',served);location.replace(location.pathname+'?'+query);
  },
  setInterfaceLanguage(value){saveLanguage(value||'')},
+ resetSettings,
  testProviderKey,
  loadVoiceCatalogue,
  replayReply,

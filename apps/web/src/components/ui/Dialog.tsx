@@ -1,4 +1,4 @@
-import { useEffect, useState, type PropsWithChildren, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PropsWithChildren, type ReactNode, type RefObject } from "react";
 import { IconButton } from "./IconButton";
 import { cn } from "../../lib/cn";
 import { useDialogFocusReturn } from "../../lib/focus-return";
@@ -58,10 +58,34 @@ interface DialogProps extends SurfaceProps {
   className?: string;
   /** What takes the focus as it opens (the field to type in, a question's Cancel) rather than the first thing in it. */
   initialFocus?: RefObject<HTMLElement | null>;
+  /** `alertdialog`: a question that interrupts what the person was doing (a destructive action's confirmation), read out
+   *  with what it says (`descriptionId`). */
+  role?: "dialog" | "alertdialog";
+  /** The id of what it says besides its title (a question's consequence): read out with the title as it opens. */
+  descriptionId?: string;
+  /** A press on the scrim around it closes it as its close would: for a question that a press outside only calls off.
+   *  Never where it has no close. */
+  closeOnScrim?: boolean;
 }
 
-export function Dialog({ id, open, layout = "dialog", size = "md", className, onClose, initialFocus, ...surface }: DialogProps) {
+/** The longest of a computed transition list ("0.15s, 150ms"), in ms. */
+function longest(durations: string) {
+  return Math.max(0, ...durations.split(",").map((value) => parseFloat(value) * (/ms\s*$/.test(value) ? 1 : 1000)).filter(Number.isFinite));
+}
+
+export function Dialog({ id, open, layout = "dialog", size = "md", className, onClose, initialFocus, role, descriptionId, closeOnScrim = false, ...surface }: DialogProps) {
   const [node, setNode] = useState<HTMLDialogElement | null>(null);
+  // Drawn while open, and as it closes for as long as its way out lasts (ui.css: the card fades and shrinks as the scrim
+  // fades), with what it said last: what it was about may be gone already (the device revoked). Where nothing moves (no
+  // transition: reduced to none, a test's DOM) it goes with the close.
+  const [drawn, setDrawn] = useState(open);
+  if (open && !drawn) setDrawn(true);
+  const said = useRef({ surface, onClose });
+  useLayoutEffect(() => { if (open) said.current = { surface, onClose }; });
+  // Where the press on the scrim started: a press that began in the card and ended outside it (selecting its text) is not one.
+  const pressed = useRef<EventTarget | null>(null);
+  // When it opened: the second press of a double one on what opened it lands on the scrim, and is not a press on it.
+  const openedAt = useRef(0);
   // Closed, or gone while open: focus back on what opened it (focus-return.ts).
   useDialogFocusReturn(node);
   useEffect(() => {
@@ -69,20 +93,45 @@ export function Dialog({ id, open, layout = "dialog", size = "md", className, on
     // Where a browser has no modal dialog (an old engine, a test's DOM), it is shown open all the same.
     if (open && !node.open) {
       typeof node.showModal === "function" ? node.showModal() : node.setAttribute("open", "");
+      openedAt.current = performance.now();
       initialFocus?.current?.focus();
     }
-    if (!open && node.open) typeof node.close === "function" ? node.close() : node.removeAttribute("open");
+    // Closed by the browser first (a close request it doesn't let be put off): nothing left to fade.
+    if (!open && !node.open) { setDrawn(false); return; }
+    if (!open && node.open) {
+      typeof node.close === "function" ? node.close() : node.removeAttribute("open");
+      // Only a card has a way out of its own (a page goes as it is): it stays while the dialog's own transition lasts.
+      const leaving = layout === "dialog" ? longest(getComputedStyle(node).transitionDuration || "0s") : 0;
+      if (!leaving) { setDrawn(false); return; }
+      const timer = window.setTimeout(() => setDrawn(false), leaving);
+      return () => window.clearTimeout(timer);
+    }
   }, [node, open]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-size={size} aria-labelledby={surface.titleId}
+      role={role === "alertdialog" ? role : undefined} aria-describedby={descriptionId}
+      // Closing, it is drawn a moment more but no longer pressed: its footer is the one it had, a second press on it a
+      // second confirm.
+      inert={!open || undefined}
       // Its own: a cancel doesn't bubble, but React carries it up through a portal to a dialog this one is drawn from
       // (the setup, which would put itself off).
       onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onClose?.(); }}
-      // With no close (a step to finish, something under way that can't be called off), Escape is stopped at the key:
-      // a browser closes a modal anyway after a few cancelled Escapes.
-      onKeyDown={(event) => { if (event.key === "Escape" && !onClose) event.preventDefault(); }}>
+      // Escape is this dialog's: React would carry its key up through a portal to whatever drew it (the setup, which
+      // stops every Escape at the key, and with it this dialog's own close). With no close (a step to finish, something
+      // under way that can't be called off), it is stopped at the key: a browser closes a modal anyway after a few
+      // cancelled Escapes.
+      onKeyDown={(event) => { if (event.key !== "Escape") return; event.stopPropagation(); if (!onClose) event.preventDefault(); }}
+      // The scrim is the dialog itself around its card: a press that starts and ends there.
+      onPointerDown={(event) => { pressed.current = event.target; }}
+      onClick={(event) => {
+        const scrim = event.target === event.currentTarget && pressed.current === event.currentTarget;
+        pressed.current = null;
+        // A pointer's press just after it opened is the second half of the press that opened it (a key's has no detail).
+        const settling = event.detail > 0 && performance.now() - openedAt.current < 300;
+        if (scrim && closeOnScrim && open && !settling) onClose?.();
+      }}>
       <OverlayPortalProvider container={node}>
-        {open && <DialogSurface {...surface} onClose={onClose} />}
+        {(open || drawn) && (open ? <DialogSurface {...surface} onClose={onClose} /> : <DialogSurface {...said.current.surface} onClose={said.current.onClose} />)}
       </OverlayPortalProvider>
     </dialog>
   );

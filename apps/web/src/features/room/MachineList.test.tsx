@@ -84,8 +84,9 @@ test("an unreachable remote machine only says Offline, and can still be forgotte
   // Its list can't be read, so no row of this device's: Forget is offered on its own, and never waits on the machine.
   expect(done.machineDevices).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Forget NUC" }));
-  expect(screen.getByRole("group", { name: "Forget NUC" })).toHaveTextContent("NUC is offline: it will be told when it’s back.");
-  fireEvent.click(screen.getByRole("button", { name: "Yes, forget" }));
+  const question = screen.getByRole("alertdialog", { name: "Forget NUC?" });
+  expect(question).toHaveTextContent("NUC is offline: it will be told when it’s back.");
+  fireEvent.click(within(question).getByRole("button", { name: "Yes, forget" }));
   expect(done.forgetMachine).toHaveBeenCalledWith("fp-nuc");
 });
 
@@ -257,16 +258,25 @@ test("stopping the local host while calls are active asks first, and Cancel leav
   actions();
   room([local], { localHostStatus: { ...running, calls: 1 } });
 
-  await act(async () => { screen.getByRole("button", { name: "Stop" }).click(); });
-  expect(screen.getByText("Stop the service on this computer? Active calls will end.")).toBeInTheDocument();
+  const entry = screen.getByRole("button", { name: "Stop" });
+  expect(entry).toHaveAttribute("aria-haspopup", "dialog");
+  await act(async () => { entry.click(); });
+  // Asked in its question, a modal: the question, what follows, Cancel focused, then Stop in danger with its icon.
+  const question = screen.getByRole("alertdialog", { name: "Stop the service on this computer?" });
+  expect(question).toHaveTextContent("Active calls will end.");
+  expect(within(question).getByRole("button", { name: "Cancel" })).toHaveFocus();
+  expect(within(question).getByRole("button", { name: "Stop" })).toHaveClass("ui-button--danger");
   expect(stop).not.toHaveBeenCalled();
-  await act(async () => { screen.getByRole("button", { name: "Cancel" }).click(); });
+  await act(async () => { within(question).getByRole("button", { name: "Cancel" }).click(); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(thisDevice().querySelector(".host-status-state")).toHaveTextContent("Running");
   expect(stop).not.toHaveBeenCalled();
 
-  await act(async () => { screen.getByRole("button", { name: "Stop" }).click(); });
-  await act(async () => { screen.getByRole("button", { name: "Stop" }).click(); });
+  await act(async () => { entry.click(); });
+  await act(async () => { within(screen.getByRole("alertdialog")).getByRole("button", { name: "Stop" }).click(); });
   expect(stop).toHaveBeenCalledOnce();
+  // Stopped: its question goes with it.
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 });
 
 test("with no active calls, Stop stops the local host without asking", async () => {
@@ -277,7 +287,7 @@ test("with no active calls, Stop stops the local host without asking", async () 
   await act(async () => {});
 
   await act(async () => { screen.getByRole("button", { name: "Stop" }).click(); });
-  expect(screen.queryByText("Stop the service on this computer? Active calls will end.")).toBeNull();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(stop).toHaveBeenCalledOnce();
 });
 
@@ -351,13 +361,14 @@ test("Devices clears cached contents on loss and refreshes them when native reac
   await act(async () => {});
   await waitFor(() => expect(screen.getByText("Phone")).toBeInTheDocument());
   await act(async () => { screen.getByRole("button", { name: "Revoke Phone" }).click(); });
-  expect(screen.getByRole("group", { name: "Revoke Phone" })).toBeInTheDocument();
+  expect(screen.getByRole("alertdialog", { name: "Revoke Phone?" })).toBeInTheDocument();
 
   act(() => { store.patch({ pairings: [], localHostStatus: { ...status, reachable: false } }); });
   await waitFor(() => expect(screen.queryByText("Phone")).toBeNull());
   expect(screen.queryByRole("textbox", { name: "Room address" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
-  expect(screen.queryByRole("group", { name: "Revoke Phone" })).toBeNull();
+  // Its device gone from the list, its question goes too.
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 
   act(() => { store.patch({ pairings: [local], localHostStatus: { ...status, reachable: true, state: "service-failed" } }); });
   await waitFor(() => expect(screen.getByText("Tablet")).toBeInTheDocument());
@@ -557,16 +568,18 @@ test("a remote machine's page has it all: how it is reached, its agents, its dev
   expect(screen.queryByRole("button", { name: /^Rename (Ana’s laptop|Phone)/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Revoke Phone" }));
-  const confirm = screen.getByRole("group", { name: "Revoke Phone" });
+  const confirm = screen.getByRole("alertdialog", { name: "Revoke Phone?" });
+  expect(confirm).toHaveTextContent("It will need a new pairing code.");
   await act(async () => { fireEvent.click(within(confirm).getByRole("button", { name: "Revoke Phone" })); });
   expect(done.revokeMachineDevice).toHaveBeenCalledWith("fp-nuc", "d-phone");
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   // Pairing goes from a device to the machine, never from here.
   expect(screen.queryByRole("button", { name: "Pair another device" })).toBeNull();
   // Its Sidevoice service's card is to read: it is run there.
   expect(screen.getByRole("heading", { name: "Sidevoice service" }).closest(".host-status-card")).toHaveAttribute("data-remote");
   expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Forget NUC" }));
-  fireEvent.click(screen.getByRole("button", { name: "Yes, forget" }));
+  fireEvent.click(within(screen.getByRole("alertdialog", { name: "Forget NUC?" })).getByRole("button", { name: "Yes, forget" }));
   expect(done.forgetMachine).toHaveBeenCalledWith("fp-nuc");
 });
 
@@ -831,7 +844,7 @@ test("only a remote machine's page has Forget at its foot; this device's page ne
   expect(screen.getAllByRole("button", { name: /^Forget/ }).map((button) => button.textContent)).toEqual(["Forget NUC"]);
 });
 
-test("Forget at a machine's foot is a destructive entry (danger text, no fill) that asks first: the hint, then the online line; Yes forgets it", () => {
+test("Forget at a machine's foot is a destructive entry (danger text, no fill) that asks first in its question: what it does; Yes forgets it", () => {
   const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), forgetMachine: vi.fn(), loadHostAgents: vi.fn() };
   window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
   room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } },
@@ -839,14 +852,22 @@ test("Forget at a machine's foot is a destructive entry (danger text, no fill) t
   const open = within(forgetFoot()!).getByRole("button", { name: "Forget NUC" });
   expect(open).toHaveClass("ui-button--ghost", "ui-button--danger-text");
   expect(open).not.toHaveClass("ui-button--danger");
+  expect(open).toHaveAttribute("aria-haspopup", "dialog");
   fireEvent.click(open);
-  const confirm = within(forgetFoot()!).getByRole("group", { name: "Forget NUC" });
-  expect([...confirm.querySelectorAll("p")].map((line) => line.textContent)).toEqual([
-    "Unpairs this device from NUC: its conversations and calls stop here until you pair it again with a new code.",
-    "Forget this machine? You will need a new code to use it again."]);
-  expect(within(confirm).getByRole("button", { name: "Cancel" })).toHaveFocus();
+  // A modal, never a line under the row: the question with the machine's name, what it does; Cancel first and focused.
+  const confirm = screen.getByRole("alertdialog", { name: "Forget NUC?" });
+  expect(forgetFoot()!.contains(confirm)).toBe(false);
+  expect(confirm).toHaveAccessibleDescription("Unpairs this device from NUC: its conversations and calls stop here until you pair it again with a new code.");
+  expect([...confirm.querySelectorAll(".ui-confirm-body p")].map((line) => line.textContent)).toEqual([
+    "Unpairs this device from NUC: its conversations and calls stop here until you pair it again with a new code."]);
+  const [cancel, yes] = within(confirm.querySelector("footer")!).getAllByRole("button");
+  expect(cancel).toHaveTextContent("Cancel");
+  expect(cancel).toHaveFocus();
+  expect(yes).toHaveTextContent("Yes, forget");
+  expect(yes).toHaveClass("ui-button--danger");
+  expect(yes.querySelector("svg")).not.toBeNull();
   expect(done.forgetMachine).not.toHaveBeenCalled();
-  fireEvent.click(within(confirm).getByRole("button", { name: "Yes, forget" }));
+  fireEvent.click(yes);
   expect(done.forgetMachine).toHaveBeenCalledExactlyOnceWith("fp-nuc");
 });
 
@@ -855,10 +876,10 @@ test("Forget asked of a machine that doesn't answer says it will be told when it
   window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
   room([paired()], { machineLinks: { "fp-nuc": { reach: "away", via: "" } } });
   fireEvent.click(within(forgetFoot()!).getByRole("button", { name: "Forget NUC" }));
-  const confirm = within(forgetFoot()!).getByRole("group", { name: "Forget NUC" });
-  expect([...confirm.querySelectorAll("p")].map((line) => line.textContent)).toEqual([
+  const confirm = screen.getByRole("alertdialog", { name: "Forget NUC?" });
+  expect([...confirm.querySelectorAll(".ui-confirm-body p")].map((line) => line.textContent)).toEqual([
     "Unpairs this device from NUC: its conversations and calls stop here until you pair it again with a new code.",
-    "Forget this machine? You will need a new code to use it again. NUC is offline: it will be told when it’s back."]);
+    "NUC is offline: it will be told when it’s back."]);
   fireEvent.click(within(confirm).getByRole("button", { name: "Yes, forget" }));
   expect(done.forgetMachine).toHaveBeenCalledExactlyOnceWith("fp-nuc");
   expect(done.machineDevices).not.toHaveBeenCalled();
@@ -868,10 +889,33 @@ test("Cancel closes Forget's question without forgetting, and the focus goes bac
   const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), forgetMachine: vi.fn(), loadHostAgents: vi.fn() };
   window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
   room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } } });
-  fireEvent.click(within(forgetFoot()!).getByRole("button", { name: "Forget NUC" }));
-  fireEvent.click(within(forgetFoot()!).getByRole("button", { name: "Cancel" }));
-  expect(within(forgetFoot()!).queryByRole("group")).toBeNull();
+  const open = within(forgetFoot()!).getByRole("button", { name: "Forget NUC" });
+  // A press, as a browser does it: focus on what was pressed, then the click; each press a moment of its own.
+  await act(async () => { open.focus(); fireEvent.click(open); });
+  await act(async () => { fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" })); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   await waitFor(() => expect(within(forgetFoot()!).getByRole("button", { name: "Forget NUC" })).toHaveFocus());
+  expect(done.forgetMachine).not.toHaveBeenCalled();
+});
+
+test("Forget's question is called off by Escape and by a press on the scrim, never forgetting; the focus goes back to Forget", async () => {
+  const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), forgetMachine: vi.fn(), loadHostAgents: vi.fn() };
+  window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
+  room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } } });
+  const open = within(forgetFoot()!).getByRole("button", { name: "Forget NUC" });
+  await act(async () => { open.focus(); fireEvent.click(open); });
+  // Escape: the browser's cancel on the modal.
+  await act(async () => { fireEvent(screen.getByRole("alertdialog"), new Event("cancel", { cancelable: true })); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  await waitFor(() => expect(open).toHaveFocus());
+  // The scrim: a press that starts and ends on the dialog itself, around its card. One that starts in the card is not.
+  await act(async () => { fireEvent.click(open); });
+  const question = screen.getByRole("alertdialog");
+  await act(async () => { fireEvent.pointerDown(within(question).getByText(/Unpairs this device/)); fireEvent.click(question); });
+  expect(screen.getByRole("alertdialog")).toBe(question);
+  await act(async () => { fireEvent.pointerDown(question); fireEvent.click(question); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  await waitFor(() => expect(open).toHaveFocus());
   expect(done.forgetMachine).not.toHaveBeenCalled();
 });
 

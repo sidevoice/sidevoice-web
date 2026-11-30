@@ -4,6 +4,7 @@ import { OverlayPortalProvider, Tooltip } from "../../components/ui/Tooltip";
 import { StatusDot } from "../../components/ui/StatusDot";
 import { AdvancedIcon, ArrowLeftIcon, RestoreIcon, BackIcon, CallSettingsIcon, CheckIcon, CrashReportsIcon, DeveloperIcon, FloatingCardIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, ShortcutsIcon, PermissionsIcon, TranscriptionIcon, VoicesIcon, ThisComputerIcon, OtherMachineIcon, UpdateIcon, WarningIcon } from "../../components/ui/Icons";
 import { Button } from "../../components/ui/Button";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Select } from "../../components/ui/Select";
 import { LanguagePicker } from "../../components/ui/LanguagePicker";
 import { Group, Row, Section } from "../../components/ui/Card";
@@ -173,9 +174,7 @@ function AdvancedSettings({ t }: { t: Translate }) {
   return <Section id="advanced" title={t("settings.section.advanced")} description={t("settings.advanced.description")}>
     {draft && <Group title={t("settings.advanced.models")}><IdleUnloadChoice draft={draft} /><DeleteUnusedChoice /><DownloadedModels /></Group>}
     <Group title={t("settings.general.device")}>
-      <Row label={t("settings.general.reset")} description={<>{t("settings.general.deviceHint")} <span id="reset-settings-note" role="status" /></>}>
-        <Button id="reset-settings" variant="secondary" tone="danger" size="sm" aria-label={t("settings.general.reset")}><RestoreIcon />{t("settings.general.resetShort")}</Button>
-      </Row>
+      <ResetSettingsRow t={t} />
       <Row label={t("settings.general.build")}>
         {isNightlyBuild()
           ? <button type="button" className="settings-build settings-build-gesture" {...developer.props}><code id="build-id">{build}</code></button>
@@ -186,6 +185,20 @@ function AdvancedSettings({ t }: { t: Translate }) {
     {/* Last, in red: deleting Sidevoice's data or Sidevoice itself. */}
     <DangerZone />
   </Section>;
+}
+
+/** Every setting of this device back to its default: asked first, in its question (operator, ask C option 1), then
+ *  done by the runtime, which says so in the row's note. */
+function ResetSettingsRow({ t }: { t: Translate }) {
+  const [asking, setAsking] = useState(false);
+  return <Row label={t("settings.general.reset")} description={<>{t("settings.general.deviceHint")} <span id="reset-settings-note" role="status" /></>}>
+    <Button id="reset-settings" variant="secondary" tone="danger" size="sm" aria-label={t("settings.general.reset")} aria-haspopup="dialog"
+      onClick={() => setAsking(true)}><RestoreIcon />{t("settings.general.resetShort")}</Button>
+    <ConfirmDialog open={asking} className="reset-settings-dialog" title={t("settings.general.resetTitle")} confirm={t("settings.general.resetShort")}
+      icon={<RestoreIcon />} onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); window.sidevoiceActions?.resetSettings?.(); }}>
+      <p>{t("settings.general.resetConsequence")}</p>
+    </ConfirmDialog>
+  </Row>;
 }
 
 /** "Saved", for a moment after a setting is kept: settings apply as they change, with no Save to press. */

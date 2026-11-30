@@ -5,6 +5,7 @@ import { useRoomStore } from "../../state/room-store";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Field } from "../../components/ui/Field";
 import { Input, type InputProps } from "../../components/ui/Input";
 import { Row } from "../../components/ui/Card";
@@ -157,17 +158,15 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
     </Dialog>, document.body);
 }
 
-/** Disconnecting, asked first in a small dialog with Cancel focused: what stops working (where the provider is in use),
- *  that the key is forgotten here, and that it still works at the provider. The host forgets it, and the page its last
- *  four. A failure says so and stays. */
+/** Disconnecting, asked first in its question (ConfirmDialog, Cancel focused): what stops working (where the provider is
+ *  in use), that the key is forgotten here, and that it still works at the provider. The host forgets it, and the page
+ *  its last four. A failure says so and stays. */
 export function DisconnectDialog({ provider, name, last4, inUse, onDone, onCancel }: {
   provider: string; name: string; last4: string | null; inUse: string[]; onDone: () => void; onCancel: () => void;
 }) {
   const t = translator();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorMessage | null>(null);
-  const cancel = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
   async function disconnect() {
     if (busy) return;
     setBusy(true); setError(null);
@@ -184,20 +183,16 @@ export function DisconnectDialog({ provider, name, last4, inUse, onDone, onCance
     onDone();
   }
   const uses = listed(inUse);
-  return createPortal(
-    <Dialog open size="sm" className="provider-disconnect-dialog" titleId={titleId} title={t("keys.disconnectTitle", { provider: name })} initialFocus={cancel}
-      onClose={busy ? undefined : onCancel}
-      footer={<>
-        <p className="ui-dialog-reason" role="status">{busy ? t("keys.disconnecting") : ""}</p>
-        <Button ref={cancel} variant="ghost" tone="neutral" disabled={busy} onClick={onCancel}>{t("hosts.cancel")}</Button>
-        <Button variant="danger" loading={busy} onClick={() => void disconnect()}><UnlinkIcon />{t("keys.disconnect")}</Button>
-      </>}>
+  return (
+    <ConfirmDialog open className="provider-disconnect-dialog" title={t("keys.disconnectTitle", { provider: name })} confirm={t("keys.disconnect")}
+      icon={<UnlinkIcon />} busy={busy} status={t("keys.disconnecting")} onCancel={onCancel} onConfirm={() => void disconnect()}>
       {inUse.length > 0 && <p className="provider-disconnect-in-use"><WarningIcon size={16} />
         {t(inUse.length > 1 ? "keys.disconnectInUse.many" : "keys.disconnectInUse.one", { uses, provider: name })}</p>}
       <p>{last4 ? t("keys.disconnectForget", { last4, provider: name }) : t("keys.disconnectForgetPlain", { provider: name })}</p>
       <p className="muted">{t("keys.disconnectRevoke", { provider: name })}</p>
       {error && <div className="provider-key-error" role="alert"><WarningIcon size={16} /><div>{error.text}<ErrorDetails details={error.details} /></div></div>}
-    </Dialog>, document.body);
+    </ConfirmDialog>
+  );
 }
 
 /** Section names as one phrase ("Transcription and Voice"), in the page's language. */

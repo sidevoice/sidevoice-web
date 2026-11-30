@@ -27,9 +27,6 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .provider-mark:empty { display: none; }
 /* A voice slot's provider without its key (ProviderConnect.tsx): the badge, then Connect. */
 .provider-key-needed .ui-row-control { gap: var(--sv-space-3); flex-wrap: wrap; }
-.provider-key-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--sv-space-2); }
-.provider-key-actions [role="status"] { margin: 0 auto 0 0; font-size: var(--sv-font-sm); }
-.provider-key-actions [role="status"]:empty { visibility: hidden; }
 
 /* A voice slot: the model's block under its row, its try in it (model-prepare.css); the speed with its value. */
 .ui-row--block .model-prepare { margin-top: var(--sv-space-3); }
@@ -59,7 +56,6 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .thinking-sound-try .ui-progress-fill { transition: none; }
 
 
-.provider-remove { margin: 0 0 0 48px; padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
 .provider-key-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); justify-self: start; font-size: var(--sv-font-sm); font-weight: 600; color: var(--sv-accent-text); text-decoration: none; }
 @media (hover: hover) { .provider-key-link:hover { text-decoration: underline; } }
 /* The eye sits inside the box at its end; the box leaves it room. */
@@ -67,10 +63,6 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .provider-key-input .ui-input { flex: 1; padding-inline-end: 40px; }
 .provider-key-reveal { position: absolute; inset-inline-end: 4px; }
 .provider-key-cost, .provider-key-replacing { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.provider-remove p { margin: 0 0 var(--sv-space-3); font-size: var(--sv-font-sm); }
-@media (max-width: 767px) {
-  .provider-remove { margin-inline-start: 0; }
-}
 /* A section whose chosen model is not ready says so in the nav, in words. */
 .ui-nav-badge { margin-inline-start: auto; }
 /* Needs attention: the warning dot, as on the stage's title. */
@@ -89,7 +81,6 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .downloaded-model-copy { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); min-width: 0; }
 .downloaded-model-name { font-size: var(--sv-font-sm); overflow-wrap: anywhere; }
 .downloaded-model-size { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
-.downloaded-model .provider-remove { margin: 0; }
 .downloaded-model-error { margin: 0; font-size: var(--sv-font-sm); color: var(--sv-danger); }
 
 /* Settings › Providers, as a catalogue of connections: where keys are kept in one line, then "Your providers" — a row
@@ -135,8 +126,7 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .provider-key-help .provider-key-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
 .provider-key-error { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-danger); }
 .provider-key-error svg { flex: none; margin-top: 2px; }
-.provider-key-dialog .ui-dialog-reason:empty, .provider-disconnect-dialog .ui-dialog-reason:empty { flex: 0 0 0; }
-.provider-disconnect-dialog p { margin: 0 0 var(--sv-space-3); }
+.provider-key-dialog .ui-dialog-reason:empty { flex: 0 0 0; }
 .provider-disconnect-in-use { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); }
 .provider-disconnect-in-use svg { flex: none; margin-top: 3px; color: var(--sv-warning); }
 @media (max-width: 599px) {
@@ -157,7 +147,6 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 /* A control pointed at (what's new's Set up): its row lit for a moment. */
 .ui-row.settings-highlight { border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); box-shadow: 0 0 0 2px var(--sv-accent); transition: background-color var(--sv-dur-slow) var(--sv-ease); }
 @media (prefers-reduced-motion: reduce) { .ui-row.settings-highlight { transition: none; } }
-.downloaded-unused-confirm { margin: 0 0 var(--sv-space-2); }
 /* A downloaded model is one line: its name with its tags right after it (what it is for, a quiet chip with its icon,
    then In use), its size at the end, and Delete. On a narrow screen the size
    wraps under the name. */
