@@ -1,0 +1,32 @@
+/* The button audit board (ButtonAudit.stories.tsx): catalogue-only, painted with the tokens. One column per primary option
+ * (--audit-options, set by the story); a screen's rows are the same in each, so they line up across the columns. */
+.audit { display: grid; gap: 32px; }
+.audit-cols { display: grid; grid-template-columns: repeat(var(--audit-options, 3), minmax(0, 1fr)); column-gap: 20px; }
+.audit-head { position: sticky; top: 0; z-index: 3; padding: 12px 0; border-bottom: 1px solid var(--sv-hairline); background: var(--sv-bg); }
+.audit-option strong { display: block; font: var(--sv-weight-bold) var(--sv-font-md) / 1.3 var(--sv-font-sans); }
+.audit-option span { font-size: var(--sv-font-xs); color: var(--sv-text-subtle); }
+.audit-screen > h2 { margin: 0 0 12px; font: var(--sv-weight-bold) var(--sv-font-lg) / 1.3 var(--sv-font-sans); }
+.audit-col { display: grid; align-content: start; gap: 14px; min-width: 0; }
+.audit-where { margin: 0 0 6px; font: var(--sv-weight-semibold) var(--sv-font-xs) / 1.35 var(--sv-font-sans); color: var(--sv-text-muted); }
+
+/* The buttons of a row, as they stand together on the screen, each with its caption under it. */
+.audit-buttons { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 14px; }
+.audit-specimen { display: grid; justify-items: start; gap: 5px; min-width: 0; margin: 0; }
+.audit-specimen--block { flex: 1 1 100%; justify-items: stretch; }
+.audit-specimen figcaption { font: 500 10.5px / 1.35 var(--sv-font-mono); color: var(--sv-text-subtle); white-space: nowrap; }
+.audit-specimen figcaption b { font-weight: 700; color: var(--sv-text-muted); }
+
+/* What the buttons sit on. The page is the theme's background, outlined only so its edge shows here. */
+.audit-surface { padding: 14px 16px; border-radius: var(--sv-radius-xl); }
+.audit-surface[data-surface="page"] { background: var(--sv-bg); box-shadow: inset 0 0 0 1px var(--sv-hairline); }
+.audit-surface[data-surface="popover"] { border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); }
+.audit-surface[data-surface="call"] { width: fit-content; max-width: 100%; padding: 8px 10px; border: 1px solid var(--sv-border); background: var(--sv-surface); box-shadow: var(--sv-shadow-md); }
+.audit-surface[data-surface="call"] .audit-buttons { flex-wrap: nowrap; justify-items: center; gap: 10px; }
+.audit-surface[data-surface="call"] .audit-specimen { justify-items: center; }
+.audit-dialog { padding: 16px; }
+.audit-dialog .ui-dialog-surface { padding: 14px 16px; }
+.audit-dialog .audit-buttons { justify-content: flex-end; }
+
+/* Hierarchy: one row per option. */
+.audit-ladder { display: grid; gap: 16px; }
+.audit-ladder-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 16px; }

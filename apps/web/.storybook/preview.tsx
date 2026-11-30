@@ -16,7 +16,7 @@ import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translato
 
 type Theme = "light" | "dark" | "both";
 type Motion = "gpu" | "still";
-type Primary = "brand" | "ink";
+type Primary = "brand" | "ink" | "white" | "plum" | "mustard" | "petrol";
 
 /* The toolbar's switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
  * side by side. Language: the interface's (`setUiLanguage`), every catalogue the app ships. Motion: the page's own
@@ -27,15 +27,18 @@ const withRoom: Decorator = (Story, context) => {
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
   const primary = context.globals.primary as Primary;
+  const roles = context.globals.roles === "on";
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
     root.setAttribute("data-motion", motion);
-    // The open primary decision (web#644): A berenjena everywhere (default), B ink in the product (theme.css scope).
-    if (primary === "ink") root.setAttribute("data-sv-primary", "ink"); else root.removeAttribute("data-sv-primary");
-  }, [theme, motion, primary]);
+    // The open primary decision (web#644): A berenjena everywhere (default, no scope); B to F the theme.css data-sv-primary scopes.
+    if (primary && primary !== "brand") root.setAttribute("data-sv-primary", primary); else root.removeAttribute("data-sv-primary");
+    // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
+    if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
+  }, [theme, motion, primary, roles]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -80,10 +83,21 @@ const preview: Preview = {
       toolbar: { title: "Primary", icon: "paintbrush", dynamicTitle: true, items: [
         { value: "brand", title: "A · berenjena (recommended)" },
         { value: "ink", title: "B · ink in the product" },
+        { value: "white", title: "C · white (light)" },
+        { value: "plum", title: "D · plum (light)" },
+        { value: "mustard", title: "E · mustard (light)" },
+        { value: "petrol", title: "F · petrol (light)" },
+      ] },
+    },
+    roles: {
+      description: "Tag every button with its role (variant)",
+      toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
+        { value: "off", title: "Roles hidden" },
+        { value: "on", title: "Roles shown" },
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

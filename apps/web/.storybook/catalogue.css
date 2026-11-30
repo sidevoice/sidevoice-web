@@ -15,3 +15,20 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 .catalogue-dialog-preview .ui-dialog-surface { border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-lg); }
 /* The logs' box is 540px tall in the app; a story that shows several states of it shortens it. */
 .catalogue-log-short .logview, .catalogue-log-short .logs-status-box { height: 400px; }
+
+/* Toolbar "Roles": every button tagged with its role, to review the hierarchy on a real screen. */
+[data-sv-roles] .ui-button { position: relative; overflow: visible; }
+[data-sv-roles] .ui-button::after {
+  position: absolute; inset-block-start: -9px; inset-inline-start: -4px; z-index: 5; padding: 1px 4px; border-radius: 4px;
+  font: 700 9px/1.2 var(--sv-font-mono); letter-spacing: 0; color: #fff; background: #555; pointer-events: none; white-space: nowrap;
+}
+[data-sv-roles] .ui-button { outline: 1.5px dashed var(--role, #555); outline-offset: 2px; }
+[data-sv-roles] .ui-button--primary { --role: #7c3aed; } [data-sv-roles] .ui-button--primary::after { content: "primary"; background: #7c3aed; }
+[data-sv-roles] .ui-button--tonal { --role: #0284c7; } [data-sv-roles] .ui-button--tonal::after { content: "tonal"; background: #0284c7; }
+[data-sv-roles] .ui-button--secondary { --role: #059669; } [data-sv-roles] .ui-button--secondary::after { content: "secondary"; background: #059669; }
+[data-sv-roles] .ui-button--ghost { --role: #a16207; } [data-sv-roles] .ui-button--ghost::after { content: "ghost"; background: #a16207; }
+[data-sv-roles] .ui-button--ghost.ui-button--neutral { --role: #6b7280; } [data-sv-roles] .ui-button--ghost.ui-button--neutral::after { content: "cancel·ghost"; background: #6b7280; }
+[data-sv-roles] .ui-button--danger-text { --role: #dc2626; } [data-sv-roles] .ui-button--ghost.ui-button--danger-text::after { content: "danger entry·ghost"; background: #dc2626; }
+[data-sv-roles] .ui-button--secondary.ui-button--danger-text::after { content: "danger entry·secondary"; background: #dc2626; }
+[data-sv-roles] .ui-button--danger { --role: #b91c1c; } [data-sv-roles] .ui-button--danger::after { content: "danger confirm"; background: #b91c1c; }
+[data-sv-roles] .ui-button--link { --role: #db2777; } [data-sv-roles] .ui-button--link::after { content: "link"; background: #db2777; }

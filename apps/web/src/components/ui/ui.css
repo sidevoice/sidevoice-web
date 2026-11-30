@@ -38,8 +38,9 @@
   --b-ring: var(--sv-button-primary-edge);
   --b-shadow: inset 0 1px 0 var(--sv-button-highlight), inset 0 -1px 0 var(--sv-button-shade), var(--sv-button-primary-raise);
 }
-/* Tonal: the accent's soft fill and its text (8.9:1 light, 8.0:1 dark). */
-.ui-button--tonal { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); }
+/* Tonal: the accent's soft fill and its text (8.9:1 light, 8.0:1 dark). A primary option (theme.css, data-sv-primary) may bring
+ * a tonal of its own (--sv-button-tonal-*); unset, the accent's, resolved where the button is. */
+.ui-button--tonal { --b-bg: var(--sv-button-tonal-bg, var(--sv-accent-soft)); --b-fg: var(--sv-button-tonal-fg, var(--sv-accent-text)); }
 /* Secondary: neutral surface, a hue ring, the control shadow and a whisper of bottom shade (Grafito: a top highlight). */
 .ui-button--secondary {
   --b-bg: var(--sv-button-secondary-bg); --b-fg: var(--sv-text); --b-ring: var(--sv-button-border);
@@ -60,7 +61,7 @@
 
 @media (hover: hover) {
   .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-primary-hover); }
-  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); }
+  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-tonal-hover, var(--sv-accent-soft-hover)); }
   .ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-secondary-hover); --b-ring: var(--sv-button-border-hover); }
   .ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft); }
   .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); --b-fg: var(--sv-text); }
@@ -73,7 +74,7 @@
 .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.98); }
 @media (pointer: coarse) { .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
 .ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-primary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 22%); }
-.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); }
+.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-tonal-active, color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%)); }
 .ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-shadow: var(--sv-shadow-sunken); }
 .ui-button--ghost:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-hover); }
 .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); --b-fg: var(--sv-text); }

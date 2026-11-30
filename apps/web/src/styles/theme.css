@@ -296,6 +296,53 @@ body { font-size: var(--sv-font-body); }
   --sv-button-primary-edge: rgb(0 0 0 / 35%); --sv-button-primary-raise: 0 1px 2px rgb(0 0 0 / 50%);
   --sv-button-gloss: rgb(255 255 255 / 30%); --sv-button-highlight: rgb(255 255 255 / 60%); --sv-button-shade: rgb(0 0 0 / 10%);
 }
+/* C (operator, 2026-11-30): a white primary in light, raised a step above the secondary, ink text; berenjena kept for the
+ * brand scope (onboarding, hero). Dark is not under review: it keeps A. Deleted with whichever option loses. */
+[data-sv-primary="white"], [data-sv-primary="white"] [data-theme="light"] {
+  --sv-button-primary-bg: #ffffff; --sv-button-primary-fg: var(--sv-text); --sv-button-primary-hover: #f7f4fb; --sv-button-primary-active: #efe9f6;
+  --sv-button-primary-edge: rgb(42 26 64 / 22%); --sv-button-primary-raise: 0 1px 2px rgb(42 26 64 / 12%), 0 3px 8px -3px rgb(42 26 64 / 22%);
+  --sv-button-gloss: transparent; --sv-button-highlight: rgb(255 255 255 / 100%); --sv-button-shade: rgb(42 26 64 / 6%);
+}
+/* D, E, F (operator, 2026-11-30): three primaries that are not violet, light only, each flat — no gloss gradient, a 1px
+ * edge and one tight shadow, no coloured glow — and each with a tonal to match (--sv-button-tonal-*, which ui.css reads
+ * with the accent's soft fill as the fallback, so A, B and C leave tonal as it is). Ratios are WCAG 2, text on fill.
+ * D plum: berenjena taken to near-black and towards red (hsl 303 22% 17%), the brand's hue without the violet. White
+ *   on it 14.7:1 (hover 12.0, pressed 17.1). Tonal: the plum on a greyed mauve, 12.7:1 (hover 11.3, pressed 9.8). */
+[data-sv-primary="plum"], [data-sv-primary="plum"] [data-theme="light"] {
+  --sv-button-primary-bg: #352234; --sv-button-primary-fg: #ffffff; --sv-button-primary-hover: #462f44; --sv-button-primary-active: #261725;
+  --sv-button-primary-edge: #1f121e; --sv-button-primary-raise: 0 1px 2px rgb(38 23 37 / 24%);
+  --sv-button-gloss: transparent; --sv-button-highlight: rgb(255 255 255 / 8%); --sv-button-shade: rgb(0 0 0 / 20%);
+  --sv-button-tonal-bg: #f3edf2; --sv-button-tonal-fg: #352234; --sv-button-tonal-hover: #e9e0e8; --sv-button-tonal-active: #ddd0dc;
+}
+/* E mustard: the brand's mostaza itself (--sv-voice), with noche (#2a1a40, the brand's ink on a light fill) on it — the
+ *   berenjena / mostaza pair in one button. 7.4:1 (hover 6.6, pressed 5.8); its edge, a darker ochre, is 3.3:1 on white,
+ *   so the shape holds on a white page where the fill alone (2.1:1) would not. Tonal: deep ochre on cream, 7.3:1 (hover
+ *   6.7, pressed 5.9). Mustard is also the agent's voice (--sv-voice): the two would share a colour. */
+[data-sv-primary="mustard"], [data-sv-primary="mustard"] [data-theme="light"] {
+  --sv-button-primary-bg: var(--sv-voice); --sv-button-primary-fg: var(--sv-on-voice); --sv-button-primary-hover: #d69d1f; --sv-button-primary-active: #c99216;
+  --sv-button-primary-edge: #b5841b; --sv-button-primary-raise: 0 1px 2px rgb(120 80 0 / 22%);
+  --sv-button-gloss: transparent; --sv-button-highlight: rgb(255 255 255 / 28%); --sv-button-shade: rgb(110 70 0 / 16%);
+  --sv-button-tonal-bg: #faefd3; --sv-button-tonal-fg: #6b4600; --sv-button-tonal-hover: #f5e4bb; --sv-button-tonal-active: #eed79f;
+}
+/* F petrol: the deep blue-green that was the mark's other finalist (brand-resources exploration, rounds 3b and 4: "calm
+ *   and rarely seen in AI products"), a step deeper than its #256d85. Neither violet nor Google's blue, and the near
+ *   complement of the mustard bar. White on it 7.1:1 (hover 9.0, pressed 11.4). Tonal: petrol on a pale sea-grey, 7.3:1
+ *   (hover 6.7, pressed 6.0). */
+[data-sv-primary="petrol"], [data-sv-primary="petrol"] [data-theme="light"] {
+  --sv-button-primary-bg: #1f5f74; --sv-button-primary-fg: #ffffff; --sv-button-primary-hover: #194f61; --sv-button-primary-active: #143f4e;
+  --sv-button-primary-edge: #15475a; --sv-button-primary-raise: 0 1px 2px rgb(16 50 62 / 24%);
+  --sv-button-gloss: transparent; --sv-button-highlight: rgb(255 255 255 / 10%); --sv-button-shade: rgb(0 0 0 / 16%);
+  --sv-button-tonal-bg: #e3eff2; --sv-button-tonal-fg: #1a5266; --sv-button-tonal-hover: #d3e6eb; --sv-button-tonal-active: #c3dbe2;
+}
+/* C to F in dark: not under review, each is A — its primary, and the accent's tonal (the tonal tokens unset). */
+[data-theme="dark"]:is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"]),
+:is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"]) [data-theme="dark"],
+[data-theme="dark"] :is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"]) {
+  --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
+  --sv-button-primary-active: var(--sv-accent-active); --sv-button-primary-edge: rgb(0 0 0 / 35%); --sv-button-primary-raise: 0 1px 2px rgb(0 0 0 / 50%);
+  --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%); --sv-button-gloss: rgb(255 255 255 / 22%);
+  --sv-button-tonal-bg: initial; --sv-button-tonal-fg: initial; --sv-button-tonal-hover: initial; --sv-button-tonal-active: initial;
+}
 /* Under B, onboarding and hero calls to action keep the brand: a scope that puts option A's primary back. */
 [data-sv-primary="brand"] {
   --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
