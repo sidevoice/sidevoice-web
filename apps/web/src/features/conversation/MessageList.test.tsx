@@ -232,6 +232,18 @@ test("at the end, the list stays there when the text box takes its height; scrol
   }
 });
 
+test("at the end, a scroll event of its own, arriving after the height grew, does not pass for the person scrolling away", () => {
+  const { container } = render(<MessageList conversation={view([message({ segment: "a" })])} />);
+  const list = container.querySelector<HTMLElement>("#messages")!;
+  Object.defineProperties(list, { scrollHeight: { configurable: true, value: 900 }, clientHeight: { configurable: true, value: 300 } });
+  const scrollTo = vi.fn();
+  Object.defineProperty(list, "scrollTo", { configurable: true, value: scrollTo });
+  // The text box grew (the list got shorter) before the event of the last scroll was delivered: scrollTop is where it was left.
+  fireEvent.scroll(list);
+  expect(scrollTo).toHaveBeenLastCalledWith({ top: 900, behavior: "instant" });
+  expect(screen.queryByRole("button", { name: "Go to the end of the conversation" })).toBeNull();
+});
+
 test("scrolling away keeps a neutral way back without announcing new messages", () => {
   const { container, rerender } = render(<MessageList conversation={view([message({ segment: "a" })])} />);
   const list = container.querySelector<HTMLElement>("#messages")!;
