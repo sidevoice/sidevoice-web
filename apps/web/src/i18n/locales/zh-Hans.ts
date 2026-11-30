@@ -189,7 +189,6 @@ export const messages: Messages = {
   "transcript.close": "关闭文字记录",
   "transcript.message": "书面消息",
   "transcript.placeholder": "发送消息",
-  "transcript.placeholderWaits": "消息会保留，待智能体恢复后再送出",
   "transcript.send": "发送",
   "transcript.sendLabel": "发送消息",
   "karaoke.playing": "正在播放这条回复",
@@ -211,7 +210,6 @@ export const messages: Messages = {
   "wave.listeningTitle": "正在听…",
   "wave.transcribing": "正在转写你说的话",
   "wave.transcribingTitle": "正在转写…",
-  "transcript.joinToWrite": "加入通话后即可输入",
   // The call diagnostics dialog.
   "stats.eyebrow": "通话诊断",
   "stats.title": "连接与延迟",

@@ -190,7 +190,6 @@ export const messages: Messages = {
   "transcript.close": "文字起こしを閉じる",
   "transcript.message": "テキストメッセージ",
   "transcript.placeholder": "メッセージを送信",
-  "transcript.placeholderWaits": "エージェントが戻るまでメッセージは保持されます",
   "transcript.send": "送信",
   "transcript.sendLabel": "メッセージを送信",
   "karaoke.playing": "この返答を再生中",
@@ -212,7 +211,6 @@ export const messages: Messages = {
   "wave.listeningTitle": "聞き取り中…",
   "wave.transcribing": "あなたの発言を文字起こししています",
   "wave.transcribingTitle": "文字起こし中…",
-  "transcript.joinToWrite": "入力するには通話に参加してください",
   // The call diagnostics dialog.
   "stats.eyebrow": "通話の診断",
   "stats.title": "接続と遅延",
