@@ -462,7 +462,7 @@ export const messages: Messages = {
   "pairing.addressToggle": "मशीन का पता डालें (वैकल्पिक)",
   "pairing.addressToggleNeeded": "मशीन का पता डालें",
   "pairing.addressWhenAbout": "पता कब डालें",
-  "pairing.addressWhen": "आमतौर पर ज़रूरत नहीं होती: जब कोड के अपने पतों से मशीन तक न पहुँचा जाए, तब IP, डोमेन या Tailscale पता डालें। http:// या https:// के बिना यह पहले https आज़माता है और निजी नेटवर्क पर http भी (पहले आपसे पूछता है)। इंटरनेट पर https ज़रूरी है।",
+  "pairing.addressWhen": "आमतौर पर ज़रूरत नहीं होती: जब कोड के अपने पतों से मशीन तक न पहुँचा जाए, तब IP, डोमेन या Tailscale पता डालें। इंटरनेट पर https ज़रूरी है।",
   "pairing.addressInvalid": "यह पता नहीं है। मशीन का IP या नाम लिखें, जैसे 192.168.1.20 या mac.example।",
   "pairing.addressInsecure": "बिना एन्क्रिप्शन वाला http:// सिर्फ़ निजी नेटवर्क के पतों के लिए है। इंटरनेट पर https ज़रूरी है: इसे https:// के साथ लिखें।",
   "pairing.connect": "कनेक्ट करें",

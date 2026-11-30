@@ -347,7 +347,7 @@ test("agreeing holds for that code and address only, Connect and Enter never go 
 
 // ----- the machine's address: a quiet link under the code, optional, with when it is worth entering beside it -----
 const before = (first: Element, second: Element) => !!(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
-const when = "Usually not needed: for an IP, a domain or a Tailscale address when the code's own don't reach the machine. Without http:// or https:// it tries https and, on a private network, http (it asks you first). Over the internet, https is required.";
+const when = "Usually not needed: for an IP, a domain or a Tailscale address when the addresses in the code don't reach the machine. Over the internet, https is required.";
 const tipButton = () => screen.getByRole("button", { name: "When to enter an address" });
 const tips = () => [...document.querySelectorAll("#device-pairing form .ui-infotip")];
 
@@ -460,7 +460,7 @@ test("in Spanish: the link, optional or needed, its tip, and the field's label a
   const toggle = screen.getByRole("button", { name: "Escribir la dirección de la máquina (opcional)" });
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cuándo escribir una dirección" })); });
-  expect(screen.getByRole("tooltip")).toHaveTextContent("Normalmente no hace falta: para una IP, un dominio o una dirección de Tailscale cuando las del código no llegan a la máquina. Sin http:// ni https:// prueba https y, en una red privada, http (te lo pregunta antes). Por internet se exige https.");
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Normalmente no hace falta: para una IP, un dominio o una dirección de Tailscale cuando las del código no llegan a la máquina. Por internet se exige https.");
   fireEvent.click(toggle);
   const field = screen.getByRole("textbox", { name: "Dirección de la máquina" });
   expect(field).not.toBeRequired();

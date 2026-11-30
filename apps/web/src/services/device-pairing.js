@@ -80,7 +80,7 @@ export function secureBase(base, origin = '', { insecure = false } = {}) {
     } catch { return false; }
 }
 /** A host only a private network reaches: 10/8, 172.16/12, 192.168/16, 100.64/10 (carrier-grade NAT, Tailscale),
- *  loopback, IPv6 unique-local (fc00::/7) and loopback, and *.local names. Anything else is public. */
+ *  loopback, IPv6 unique-local (fc00::/7), link-local (fe80::/10) and loopback, and *.local names. Anything else is public. */
 export function privateHost(hostname) {
     const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
     if (LOOPBACK.has(host) || LOOPBACK.has('[' + host + ']') || host === '::1') return true;
@@ -91,7 +91,7 @@ export function privateHost(hostname) {
         if (v4.slice(1).some(part => Number(part) > 255)) return false;
         return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
     }
-    return host.includes(':') && /^f[cd][0-9a-f]{0,2}:/.test(host);
+    return host.includes(':') && /^(f[cd][0-9a-f]{0,2}|fe[89ab][0-9a-f]?):/.test(host);
 }
 /** The address a person typed for a machine (`192.168.1.20`, `https://mac.example`, `http://nuc.local:8080`): what it
  *  names is kept as written, never rewritten to another scheme. A bare host is tried over https (port 443 unless
@@ -154,7 +154,9 @@ export function typedAddress(text, { insecure = false, origin = '', reach, code 
     const raw = String(text ?? '').trim();
     if (!raw) return { https: null, plain: [], probe: [], any: null };
     const scheme = raw.match(/^([a-z][a-z0-9+.-]*):\/\//i)?.[1]?.toLowerCase() ?? null;
-    const base = httpUrl(scheme ? raw : 'https://' + raw);
+    // A bare IPv6 address (`fd00::1`) has no brackets to write: it is wrapped in them (and cannot carry a port then).
+    const bareV6 = !scheme && /^[0-9a-f:.]*:[0-9a-f:.]*:[0-9a-f:.]*$/i.test(raw);
+    const base = httpUrl(scheme ? raw : 'https://' + (bareV6 ? '[' + raw + ']' : raw));
     if (!base) throw pairingError(ADDRESS_INVALID);
     const hostname = new URL(base).hostname;
     if (scheme === 'http') {
@@ -260,12 +262,12 @@ export async function verifyIdentitySignature({ publicKey, nonce, signature }, s
 /** Ask `base` to prove it is the node `expected` names. A pairing pins its `public_key`; a code only knows the
  *  fingerprint, so the key the answer offers must hash to it first. `{ok, publicKey}` or `{ok: false, reason}`:
  *  `unreachable` (no answer, or not one of ours) or `impostor` (it answered, and is not that node). */
-export async function proveIdentity(base, expected, { get = globalThis.fetch, subtle, nonce = newNonce(), timeoutMs = IDENTITY_TIMEOUT_MS } = {}) {
+export async function proveIdentity(base, expected, { get = globalThis.fetch, subtle, nonce = newNonce(), timeoutMs = IDENTITY_TIMEOUT_MS, signal } = {}) {
     const crypto = webCrypto(subtle);
     let answer;
     // `why` says what went wrong, for the log alone (reach-log.js): nothing decides on it, and none of it carries a secret.
     try {
-        const response = await patiently(get(base + '/api/device/identity?nonce=' + encodeURIComponent(nonce), { headers: { accept: 'application/json' }, cache: 'no-store', redirect: 'error' }), timeoutMs);
+        const response = await patiently(get(base + '/api/device/identity?nonce=' + encodeURIComponent(nonce), { headers: { accept: 'application/json' }, cache: 'no-store', redirect: 'error', ...(signal ? { signal } : {}) }), timeoutMs);
         if (!response.ok) return { ok: false, reason: 'unreachable', why: 'http_status', status: response.status };
         try { answer = await response.json(); } catch { return { ok: false, reason: 'unreachable', why: 'bad_json' }; }
     } catch (error) { return { ok: false, reason: 'unreachable', ...(error?.message === 'timeout' ? { why: 'timeout' } : { why: 'fetch_failed', errorName: typeof error?.name === 'string' ? error.name : 'Error' }) }; }
@@ -280,50 +282,76 @@ export async function proveIdentity(base, expected, { get = globalThis.fetch, su
         ? { ok: true, publicKey } : { ok: false, reason: 'impostor', why: 'bad_signature' };
 }
 /** Where a pairing (or a code) can be reached, in the contract's order: the target this page was pointed at when
- *  it is that node, the address that worked last (`last_url`), then each of its addresses. Each says how: `direct`. `about` is the target's own `/api/rendezvous` answer, `null` if it gave none.
+ *  it is that node, the address that worked last (`last_url`), then each of its addresses. Each says how: `direct`. The page's own
+ *  origin (a relative target) is marked `own` and the last good address `last`: `firstProven` prefers them over any other. `about` is the target's own `/api/rendezvous` answer, `null` if it gave none.
  *  An address a secret or a token may not go to (`secureBase`) is no candidate, wherever it came from. */
 export function candidateBases(pairing, { target = '', about = null, origin = '' } = {}) {
     const list = [], seen = new Set();
     // A pairing kept unencrypted by the person's choice reaches its own private addresses over plain http; no other does.
     const insecure = pairing.insecure === true;
-    const add = (base, via) => {
+    const add = (base, via, mark = {}) => {
         if (typeof base !== 'string') return;
         const key = /^https?:\/\//.test(base) ? base : origin + base;
         if (seen.has(key) || !secureBase(base, origin, { insecure })) return;
-        seen.add(key); list.push({ base, via });
+        seen.add(key); list.push({ base, via, ...mark });
     };
     // A server of a kind this version does not know is that node when it says its fingerprint: it proves it all the same.
-    if ((about?.kind === 'node' || about?.kind === 'unknown') && about.fingerprint && about.fingerprint === pairing.fp) add(target, 'direct');
-    add(pairing.last_url, 'direct');
+    if ((about?.kind === 'node' || about?.kind === 'unknown') && about.fingerprint && about.fingerprint === pairing.fp) add(target, 'direct', target === '' || (origin && target === origin) ? { own: true } : {});
+    add(pairing.last_url, 'direct', { last: true });
     for (const url of pairing.urls || []) add(url, 'direct');
     return list;
 }
-/** 0 for an address on the machine's own network (loopback, a LAN, a .local name), 1 for any other: Tailscale's, a public one. */
+/** 0 for an address on the machine's own network (loopback, a LAN, a .local name), 1 for any other: Tailscale's (100.64/10,
+ *  fd7a:115c:a1e0::/48), a public one. */
 function rankOf(candidate) {
     try {
-        const hostname = new URL(candidate.base).hostname;
+        const hostname = new URL(candidate.base).hostname.replace(/^\[|\]$/g, '');
         const cgnat = /^100\.(\d{1,3})\./.exec(hostname);
-        return privateHost(hostname) && !(cgnat && Number(cgnat[1]) >= 64 && Number(cgnat[1]) <= 127) ? 0 : 1;
+        const tailscale = (cgnat && Number(cgnat[1]) >= 64 && Number(cgnat[1]) <= 127) || /^fd7a:115c:a1e0:/i.test(hostname);
+        return privateHost(hostname) && !tailscale ? 0 : 1;
     } catch { return 1; }
 }
+/** The page's own origin first, then the last good address, then the rest by network rank and list order. */
+function leadOf(candidate) { return candidate.own ? 0 : candidate.last ? 1 : 2; }
+function schemeAndHost(base) {
+    try { const url = new URL(base); return { https: url.protocol === 'https:', hostname: url.hostname }; } catch { return null; }
+}
 /** The address to use out of those that prove they are the node. All are asked at once, so a dead address costs nothing
- *  to a live one: the first to prove itself wins, unless a better-ranked one (a LAN address over the others, then the
- *  list's order) proves itself too within RACE_GRACE_MS of it. `started` lets a caller begin some of them before the list is complete. */
+ *  to a live one: the first to prove itself wins, unless a better one proves itself too within RACE_GRACE_MS of it. Better
+ *  is: the page's own origin (`own`), the last good address (`last`, which wins the moment it proves, own origin aside),
+ *  then a LAN address over the others, then the list's order. Of one host asked over both https and plain http, http can
+ *  win only once https has failed. The requests that lost are aborted (unless `deps.abort` is false: a caller sharing
+ *  `started` with another). `started` lets a caller begin some of them before the list is complete. */
 export function firstProven(candidates, expected, deps = {}, started = new Map()) {
+    const aborts = new Map();
     const ask = candidate => {
-        if (!started.has(candidate.base)) started.set(candidate.base, proveIdentity(candidate.base, expected, deps).catch(error => ({ ok: false, reason: 'error', error })));
+        if (!started.has(candidate.base)) {
+            const controller = typeof AbortController === 'function' ? new AbortController() : null;
+            aborts.set(candidate.base, controller);
+            started.set(candidate.base, proveIdentity(candidate.base, expected, { ...deps, signal: controller?.signal }).catch(error => ({ ok: false, reason: 'error', error })));
+        }
         return started.get(candidate.base);
     };
-    const entries = candidates.map((candidate, index) => ({ candidate, index, rank: rankOf(candidate), proof: null }));
-    const before = (a, b) => a.rank - b.rank || a.index - b.index;
+    const entries = candidates.map((candidate, index) => ({ candidate, index, lead: leadOf(candidate), rank: rankOf(candidate), proof: null, scheme: schemeAndHost(candidate.base) }));
+    const before = (a, b) => a.lead - b.lead || a.rank - b.rank || a.index - b.index;
+    // A plain-http address waits for https of the same host to fail (it never beats it): the secret goes unencrypted only if it must.
+    const httpsAhead = entry => entry.lead === 2 && entry.scheme && !entry.scheme.https &&
+        entries.some(other => other !== entry && other.scheme?.https && other.scheme.hostname === entry.scheme.hostname && (!other.proof || other.proof.ok));
     return new Promise(resolve => {
         let timer = null, finished = false;
-        const finish = value => { finished = true; clearTimeout(timer); resolve(value); };
+        const finish = value => {
+            finished = true; clearTimeout(timer);
+            if (deps.abort !== false) for (const entry of entries) if (!entry.proof) aborts.get(entry.candidate.base)?.abort();
+            resolve(value);
+        };
+        const winners = () => entries.filter(entry => entry.proof?.ok && !httpsAhead(entry)).sort(before);
         const decide = () => {
             if (finished) return;
-            const best = entries.filter(entry => entry.proof?.ok).sort(before)[0];
+            const best = winners()[0];
             if (best) {
-                if (!entries.some(entry => !entry.proof && before(entry, best) < 0)) return finish({ ...best.candidate, publicKey: best.proof.publicKey });
+                // The last good address is not made to wait for anything but the page's own origin.
+                const waiting = entries.some(entry => !entry.proof && before(entry, best) < 0 && (best.lead !== 1 || entry.lead === 0));
+                if (!waiting) return finish({ ...best.candidate, publicKey: best.proof.publicKey });
                 timer ??= setTimeout(() => finish(pick()), deps.graceMs ?? RACE_GRACE_MS);
                 return;
             }
@@ -334,12 +362,13 @@ export function firstProven(candidates, expected, deps = {}, started = new Map()
             }
         };
         const pick = () => {
-            const best = entries.filter(entry => entry.proof?.ok).sort(before)[0];
+            const best = winners()[0];
             return { ...best.candidate, publicKey: best.proof.publicKey };
         };
         if (!entries.length) return finish(null);
         for (const entry of entries) ask(entry.candidate).then(proof => {
             entry.proof = proof;
+            if (finished) return;
             // A caller that wants to say why an address failed is told, as each answers (`observe`): it changes nothing.
             try { deps.observe?.(entry.candidate, proof); } catch { /* a log never decides */ }
             decide();
@@ -395,7 +424,7 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     const kept = [...new Set([...typedKept, ...decoded.urls])].slice(0, MAX_PAIRING_URLS);
     const plainKept = plainOk && kept.some(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !LOOPBACK.has(new URL(url).hostname));
     return {
-        pairing: { fp, public_key: node.public_key, host: node.host || payload.host, urls: kept, last_url: place.base,
+        pairing: { fp, public_key: node.public_key, host: node.host || payload.host, urls: kept, ...(/^https?:\/\//.test(place.base) ? { last_url: place.base } : {}),
             device_id: answer.device_id, token: answer.token, paired_at: Math.floor(now / 1000), ...(plainKept ? { insecure: true } : {}) },
         base: place,
     };
@@ -427,9 +456,13 @@ export function withoutPairing(pairings, fp) {
 export function revokedPairing(pairings, fp) {
     return { ...pairings, list: pairings.list.map(p => p.fp === fp ? { ...p, revoked: true } : p) };
 }
-/** A pairing as the interface may see it: everything but the token. */
+/** Plain http to a private-network address that is not loopback: usable only with the person's consent to no encryption. */
+function isPrivatePlain(url) {
+    try { const u = new URL(url); return u.protocol === 'http:' && privateHost(u.hostname) && !LOOPBACK.has(u.hostname); } catch { return false; }
+}
+/** A pairing as the interface may see it: everything but the token (and, without consent to no encryption, its plain-http private addresses: stored, not usable). */
 export function pairingSummary(p) {
-    return { fp: p.fp, host: p.host || null, urls: [...(p.urls || [])], device_id: p.device_id,
+    return { fp: p.fp, host: p.host || null, urls: (p.urls || []).filter(url => p.local || p.insecure === true || !isPrivatePlain(url)), device_id: p.device_id,
         paired_at: typeof p.paired_at === 'number' ? p.paired_at : null, revoked: !!p.revoked, local: !!p.local, insecure: p.insecure === true };
 }
 /** The address that answered last, kept on the pairing so a reconnection asks it first. The book itself when nothing changes. */

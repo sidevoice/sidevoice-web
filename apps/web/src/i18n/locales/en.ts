@@ -488,7 +488,7 @@ export const messages = {
   "pairing.addressToggle": "Enter the machine's address (optional)",
   "pairing.addressToggleNeeded": "Enter the machine's address",
   "pairing.addressWhenAbout": "When to enter an address",
-  "pairing.addressWhen": "Usually not needed: for an IP, a domain or a Tailscale address when the code's own don't reach the machine. Without http:// or https:// it tries https and, on a private network, http (it asks you first). Over the internet, https is required.",
+  "pairing.addressWhen": "Usually not needed: for an IP, a domain or a Tailscale address when the addresses in the code don't reach the machine. Over the internet, https is required.",
   "pairing.addressInvalid": "That is not an address. Write the machine's IP or name, like 192.168.1.20 or mac.example.",
   "pairing.addressInsecure": "Unencrypted http:// is only for addresses on a private network. Over the internet, https is required: write this one with https://.",
   "pairing.connect": "Connect",

@@ -479,7 +479,7 @@ export const messages: Messages = {
   "pairing.addressToggle": "Wpisz adres maszyny (opcjonalnie)",
   "pairing.addressToggleNeeded": "Wpisz adres maszyny",
   "pairing.addressWhenAbout": "Kiedy wpisać adres",
-  "pairing.addressWhen": "Zwykle niepotrzebny: dla IP, domeny lub adresu Tailscale, gdy adresy z kodu nie docierają do maszyny. Bez http:// i https:// próbuje https, a w sieci prywatnej także http (najpierw pyta o zgodę). W internecie wymagane jest https.",
+  "pairing.addressWhen": "Zwykle niepotrzebny: dla IP, domeny lub adresu Tailscale, gdy adresy z kodu nie docierają do maszyny. W internecie wymagane jest https.",
   "pairing.addressInvalid": "To nie jest adres. Wpisz IP lub nazwę maszyny, np. 192.168.1.20 lub mac.example.",
   "pairing.addressInsecure": "Nieszyfrowane http:// jest tylko dla adresów w sieci prywatnej. W internecie wymagane jest https: wpisz ten adres z https://.",
   "pairing.connect": "Połącz",

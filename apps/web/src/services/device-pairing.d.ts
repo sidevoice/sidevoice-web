@@ -37,6 +37,10 @@ export interface Pairings {
 export interface CandidateBase {
   base: string;
   via: "direct";
+  /** The page's own origin: preferred over every other address. */
+  own?: true;
+  /** The address that worked last: wins as soon as it proves itself. */
+  last?: true;
 }
 /** What the target's `GET /api/rendezvous` said it is. */
 export interface TargetAbout {
@@ -49,9 +53,12 @@ export interface IdentityDeps {
   subtle?: SubtleCrypto;
   nonce?: string;
   timeoutMs?: number;
-  /** Told each candidate's outcome, in order, as `firstProven` reaches it (for the log; changes nothing). */
+  signal?: AbortSignal;
+  /** `false`: do not abort the requests that lost (a caller sharing them with another `firstProven`). */
+  abort?: boolean;
   /** How long a better-ranked address may still prove itself after the first one did (RACE_GRACE_MS). */
   graceMs?: number;
+  /** Told each candidate's outcome, in order, as `firstProven` reaches it (for the log; changes nothing). */
   observe?: (candidate: CandidateBase, proof: IdentityProof) => void;
 }
 export type IdentityWhy = "fetch_failed" | "timeout" | "http_status" | "bad_json" | "missing_fields" | "fingerprint_mismatch" | "bad_signature";

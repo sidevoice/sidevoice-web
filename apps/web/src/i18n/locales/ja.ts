@@ -470,7 +470,7 @@ export const messages: Messages = {
   "pairing.addressToggle": "マシンのアドレスを入力（任意）",
   "pairing.addressToggleNeeded": "マシンのアドレスを入力",
   "pairing.addressWhenAbout": "アドレスを入力するのはどんなとき？",
-  "pairing.addressWhen": "通常は不要です。コードに含まれるアドレスでマシンに届かないときに、IP アドレス、ドメイン、Tailscale のアドレスなどを入力します。http:// も https:// も付けない場合は、https を試し、プライベートネットワークでは http も試します（その前に確認します）。インターネット経由では https が必須です。",
+  "pairing.addressWhen": "通常は不要です。コードに含まれるアドレスでマシンに届かないときに、IP アドレス、ドメイン、Tailscale のアドレスなどを入力します。インターネット経由では https が必須です。",
   "pairing.addressInvalid": "アドレスの形式ではありません。マシンの IP アドレスまたは名前を入力してください（例：192.168.1.20 や mac.example）。",
   "pairing.addressInsecure": "暗号化されない http:// はプライベートネットワーク上のアドレス専用です。インターネット経由では https が必須です。https:// を付けて入力してください。",
   "pairing.connect": "接続",

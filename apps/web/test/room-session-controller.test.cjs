@@ -1059,10 +1059,11 @@ test('A machine is reached at the first of its addresses that proves it is that 
  // Within a few minutes a proven address is not asked to prove itself again.
  net.asked.length=0;await s.run('locate(__fp)');
  assert.equal(net.asked.length,0);
- // Once the machine answers directly, a fresh look prefers it: the contract's order, not the fastest.
+ // The address that worked last stays the one used while it proves itself, even when another now answers too (no flip-flop,
+ // and saving it as last_url did not drop the look that was under way).
  const direct=network({at:{'http://127.0.0.1:8768':node,'https://mac.example':node}});s.context.fetch=direct.get;
  await s.run('locate(__fp,{move:true,fresh:true})');
- assert.equal(s.run('linkBase(__fp)'),'http://127.0.0.1:8768');
+ assert.equal(s.run('linkBase(__fp)'),'https://mac.example');
  assert.equal(s.run('roomStore.getState().machines[0].state'),'connected');
  assert.equal(s.run('roomStore.getState().machines[0].reachLabel'),undefined,'normal host rows do not expose the route');
 });
