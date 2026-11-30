@@ -71,10 +71,10 @@
 @media (max-width: 860px) {
   .ce-grid { grid-template-columns: 1fr; gap: 10px; height: auto; padding: 10px; }
   .ce-nav { flex-direction: row; gap: 6px; overflow-x: auto; padding: 6px; scrollbar-width: none; }
-  .ce-nav-group { flex-direction: row; gap: 6px; }
+  .ce-nav-group { flex: none; flex-direction: row; gap: 6px; }
   .ce-nav-group + .ce-nav-group { margin: 0; padding: 0; border: 0; }
   .ce-nav-heading, .ce-nav-worn { display: none; }
-  .ce-nav-item { flex: none; padding: 6px 12px; border-color: var(--sv-border); border-radius: var(--sv-radius-pill); }
+  .ce-nav-item { flex: none; padding: 6px 12px; white-space: nowrap; border-color: var(--sv-border); border-radius: var(--sv-radius-pill); }
   .ce-preview { position: sticky; top: 0; z-index: 2; align-self: start; padding: 8px; background: var(--sv-surface); }
   .ce-toolbar { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); }
   .ce-randomise-label { display: none; }
