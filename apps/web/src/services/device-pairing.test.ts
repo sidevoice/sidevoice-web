@@ -3,7 +3,8 @@ import {
   base64ToBytes, bytesToBase64url, machineAddress, candidateBases, decodePairingCode, fingerprintOf, firstProven,
   pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyIdentitySignature,
   withPairing, withoutPairing, withLastUrl, typedAddress, NO_WEBCRYPTO, type Pairing,
-  listeningPort, privateHost, previewPairingCode, PAIRING_HTTP_PRIVATE, PAIRING_HTTP_ONLY, PAIRING_HTTP_BLOCKED,
+  listeningPort, privateHost, previewPairingCode, proveNewAddress, checkAddress, withAddressList, withoutAddress, editableAddresses,
+  ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_LAST, PAIRING_HTTP_PRIVATE, PAIRING_HTTP_ONLY, PAIRING_HTTP_BLOCKED,
 } from "./device-pairing.js";
 import { PAIRINGS_KEY, pagePairings } from "../host/browser-storage";
 
@@ -721,4 +722,93 @@ test("a bare IPv6 address is accepted, link-local and Tailscale ones are private
   expect(pairingSummary({ fp: "x", urls: ["http://192.168.1.20:10829", "https://a.example", "http://127.0.0.1:10829"], device_id: "d", token: "t" } as unknown as Pairing).urls)
     .toEqual(["https://a.example", "http://127.0.0.1:10829"]);
   expect(pairingSummary({ fp: "x", urls: ["http://192.168.1.20:10829"], insecure: true, device_id: "d", token: "t" } as unknown as Pairing).urls).toEqual(["http://192.168.1.20:10829"]);
+});
+
+// ----- a machine's addresses, edited by the person (web#592) -----
+const stored = (node: Node, extra: Partial<Pairing> = {}): Pairing => ({ fp: node.fp, public_key: node.public_key, host: "macbook", urls: ["https://mac.example", "http://127.0.0.1:10829"],
+  device_id: "dev-1", token: "tok-1", paired_at: 1, ...extra });
+const tokenSeen = (asked: string[]) => asked.some((entry) => entry.startsWith("POST ") || entry.includes("tok-1"));
+
+test("a new address is read as the add-machine form reads it, and kept only once the machine proves itself there", async () => {
+  const node = await fakeNode(), asked: string[] = [];
+  const get = network({ "https://nas.example": node, "http://192.168.1.30:8080": node }, asked);
+  // A bare public host: https, 443; proof of identity is the whole check.
+  await expect(proveNewAddress(stored(node), "nas.example", { get, subtle, origin: HERE })).resolves.toEqual({ url: "https://nas.example", proven: true });
+  // A bare private host with the machine's agreement: http is tried on 10829 and 8080, the one that answers is kept.
+  await expect(proveNewAddress(stored(node, { insecure: true }), "192.168.1.30", { get, subtle, origin: HERE })).resolves.toEqual({ url: "http://192.168.1.30:8080", proven: true });
+  // Nothing was ever sent but nonces: no token, no secret.
+  expect(asked.every((entry) => entry.startsWith("GET ") && entry.includes("/api/device/identity?nonce="))).toBe(true);
+  expect(tokenSeen(asked)).toBe(false);
+});
+
+test("an address where something else answers, or nothing, is not proven: it is offered as typed, never as used", async () => {
+  const node = await fakeNode(), squatter = await fakeNode("squatter");
+  const get = network({ "https://proxy.example": squatter }, []);
+  await expect(proveNewAddress(stored(node), "proxy.example", { get, subtle, origin: HERE })).resolves.toEqual({ url: "https://proxy.example", proven: false });
+  await expect(proveNewAddress(stored(node), "https://gone.example", { get, subtle, origin: HERE })).resolves.toEqual({ url: "https://gone.example", proven: false });
+  expect(await checkAddress(stored(node), "https://proxy.example", { get, subtle })).toBe("impostor");
+  expect(await checkAddress(stored(node), "https://gone.example", { get, subtle })).toBe("unreachable");
+  // A plain-http private address the machine has not been agreed to be used over is never asked.
+  expect(await checkAddress(stored(node), "http://192.168.1.30:8080", { get, subtle })).toBe("blocked");
+});
+
+test("validation: same messages as the form — invalid, public plain http refused, private plain http asks once for the machine", async () => {
+  const node = await fakeNode(), get = network({ "http://192.168.1.30:10829": node }, []);
+  const why = (text: string, pairing = stored(node), options: Record<string, unknown> = {}) => proveNewAddress(pairing, text, { get, subtle, origin: HERE, ...options }).catch((error) => (error as { code: string }).code);
+  expect(await why("not an address!!")).toBe("address-invalid");
+  expect(await why("http://203.0.113.5")).toBe("address-insecure");
+  expect(await why("http://mac.example:8080")).toBe("address-insecure");
+  // The machine answers there, without encryption, and the person has not agreed yet: that is the question, not a failure.
+  expect(await why("192.168.1.30")).toBe(PAIRING_HTTP_PRIVATE);
+  expect(await why("http://192.168.1.30")).toBe(PAIRING_HTTP_PRIVATE);
+  // Agreed once for the machine (the stored consent), or now: it goes through; a page on https never asks over http.
+  expect(await why("192.168.1.30", stored(node, { insecure: true }))).toMatchObject({ url: "http://192.168.1.30:10829", proven: true });
+  expect(await why("192.168.1.30", stored(node), { insecure: true })).toMatchObject({ proven: true });
+  expect(await why("http://192.168.1.30", stored(node), { reach: { plainHttpPrivate: false } })).toBe("pairing-http-blocked");
+});
+
+test("an address already listed is refused, and the list is capped at 16", async () => {
+  const node = await fakeNode(), get = network({ "https://nas.example": node }, []);
+  expect(await proveNewAddress(stored(node), "https://mac.example", { get, subtle, origin: HERE }).catch((error) => error.code)).toBe(ADDRESS_DUPLICATE);
+  const full = stored(node, { urls: Array.from({ length: 16 }, (_, index) => "https://m" + index + ".example") });
+  expect(await proveNewAddress(full, "nas.example", { get, subtle, origin: HERE }).catch((error) => error.code)).toBe(ADDRESS_FULL);
+  // Editing one in place keeps the count: it is allowed at the cap.
+  await expect(proveNewAddress(full, "nas.example", { get, subtle, origin: HERE, replacing: "https://m3.example" })).resolves.toMatchObject({ proven: true });
+});
+
+test("add, edit and remove persist on the stored pairing, in place, with last_url and unproven kept honest", async () => {
+  const node = await fakeNode();
+  localStorage.clear();
+  const store = pagePairings(), pairing = stored(node, { last_url: "https://mac.example" });
+  let book = { list: [pairing, stored(await fakeNode("other"))] };
+  // Added (proven), then another kept without proof.
+  book = withAddressList(book, pairing.fp, { urls: [...pairing.urls, "https://nas.example", "https://proxy.example"], unproven: ["https://proxy.example"] });
+  expect(store.write(book)).toBe(true);
+  expect(store.readState().list[0]).toMatchObject({ urls: ["https://mac.example", "http://127.0.0.1:10829", "https://nas.example", "https://proxy.example"], unproven_urls: ["https://proxy.example"], last_url: "https://mac.example" });
+  expect(pairingSummary(store.readState().list[0]).addresses).toEqual(["https://mac.example", "https://nas.example", "https://proxy.example"]);
+  // Edited in place (same position); the edited one was the last good: that mark goes with it, and so does its unproven mark.
+  book = withAddressList(book, pairing.fp, { urls: book.list[0].urls.map((url) => url === "https://mac.example" ? "https://home.example" : url), unproven: ["https://proxy.example"] });
+  expect(book.list[0].urls[0]).toBe("https://home.example");
+  expect(book.list[0].last_url).toBeUndefined();
+  // Removed.
+  book = withoutAddress(book, pairing.fp, "https://proxy.example");
+  expect(book.list[0].unproven_urls).toBeUndefined();
+  expect(book.list[0].urls).toEqual(["https://home.example", "http://127.0.0.1:10829", "https://nas.example"]);
+  // Other machines, the token and the device are untouched.
+  expect(book.list[0]).toMatchObject({ token: "tok-1", device_id: "dev-1" });
+  expect(book.list[1].urls).toEqual(["https://mac.example", "http://127.0.0.1:10829"]);
+  // The desktop's store accepts at most 16 urls: a longer list is cut, never written.
+  expect(withAddressList(book, pairing.fp, { urls: Array.from({ length: 20 }, (_, index) => "https://m" + index + ".example") }).list[0].urls).toHaveLength(16);
+});
+
+test("the last address a person can see is never removed; a stored loopback does not count and stays hidden", async () => {
+  const node = await fakeNode(), book = { list: [stored(node)] };
+  expect(editableAddresses(book.list[0].urls)).toEqual(["https://mac.example"]);
+  expect(() => withoutAddress(book, node.fp, "https://mac.example")).toThrow(ADDRESS_LAST);
+  const two = withAddressList(book, node.fp, { urls: [...book.list[0].urls, "https://nas.example"] });
+  expect(withoutAddress(two, node.fp, "https://mac.example").list[0].urls).toEqual(["http://127.0.0.1:10829", "https://nas.example"]);
+  // Consent given by adding a private plain-http address is kept on the pairing, once for the machine.
+  expect(withAddressList(book, node.fp, { urls: [...book.list[0].urls, "http://192.168.1.30:10829"], insecure: true }).list[0].insecure).toBe(true);
+  // A local or revoked pairing is never edited.
+  expect(withAddressList({ list: [{ ...book.list[0], revoked: true }] }, node.fp, { urls: ["https://x.example"] }).list[0].urls).toEqual(book.list[0].urls);
 });
