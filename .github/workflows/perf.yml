@@ -29,11 +29,15 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha || 'main' }}
           path: base
+      # The base is built outside the change's tree: TypeScript loads every @types package of each ancestor
+      # node_modules, so inside it the base's typecheck would see the change's hoisted types (@types/mdx).
+      - name: Move the base out of the change's tree
+        run: mv base "$RUNNER_TEMP/base"
       - uses: ./.github/actions/setup
       - name: The change's site
         run: npm run build && node scripts/assemble-static-web.mjs "$RUNNER_TEMP/site"
       - name: The base's site
-        working-directory: base
+        working-directory: ${{ runner.temp }}/base
         run: npm ci && npm run build && node scripts/assemble-static-web.mjs "$RUNNER_TEMP/site-base"
       - run: npx playwright install webkit
       - name: Measure
@@ -43,7 +47,7 @@ jobs:
           PERF_SECONDS: "20"
           PERF_SUMMARY: ${{ github.step_summary }}
         run: |
-          SIDEVOICE_STATIC_SITE="$RUNNER_TEMP/site-base" PERF_LABEL="Base ($(git -C ../../base rev-parse --short HEAD))" node perf/idle-cpu.mjs
+          SIDEVOICE_STATIC_SITE="$RUNNER_TEMP/site-base" PERF_LABEL="Base ($(git -C "$RUNNER_TEMP/base" rev-parse --short HEAD))" node perf/idle-cpu.mjs
           SIDEVOICE_STATIC_SITE="$RUNNER_TEMP/site" PERF_LABEL="This change ($(git rev-parse --short HEAD))" node perf/idle-cpu.mjs
           # The drawings moving as GPU layers (web#278) whatever the runner's GPU makes the page decide.
           SIDEVOICE_STATIC_SITE="$RUNNER_TEMP/site" PERF_LABEL="This change, the drawings moving as GPU layers" PERF_MOTION=gpu node perf/idle-cpu.mjs

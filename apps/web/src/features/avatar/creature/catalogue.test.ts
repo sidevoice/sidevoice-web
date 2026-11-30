@@ -9,7 +9,7 @@ import {
 /** A stream for a test: the same draws every run. */
 const stream = (seed: string): Random => creatureStream("test:" + seed);
 
-test("the slots are the creator's, with every registered accessory appended to its slot in registration order (a candidate is not)", () => {
+test("the slots are the creator's, with every registered accessory appended to its slot in registration order", () => {
   // As the design reference's creator builds them at load (creator.js, SLOTS and the loop after it).
   const base: [string, string, [string, string[]][]][] = [
     ["ears", "Ears", [["none", []], ["cat", ["cat-ears"]], ["bear", ["bear-ears"]], ["bunny", ["bunny-ears"]], ["horns", ["horns"]]]],
@@ -20,14 +20,14 @@ test("the slots are the creator's, with every registered accessory appended to i
   const listed = new Set(base.flatMap((x) => x[2].flatMap((o) => o[1])));
   const EYEWEAR = new Set(["glasses", "monocle", "eyepatch"]);
   for (const [name, a] of Object.entries(ACCESSORY_BUILDERS)) {
-    if (listed.has(name) || (a as { candidate?: boolean }).candidate) continue;
+    if (listed.has(name)) continue;
     const want = EYEWEAR.has(name) ? "eyewear" : a.slot || "head";
     base.find((x) => x[0] === want)?.[2].push([a.label || name, [name]]);
   }
   expect(SLOTS.map(([key, label, opts]) => [key, label, opts.map(([l, p]) => [l, [...p]])])).toEqual(base);
   expect(SLOTS.find(([key]) => key === "face")?.[3]).toEqual({ multi: true });
   // The eye types: normal and every registered style that is not a reaction.
-  expect(EYE_OPTS).toEqual([["normal", null], ...Object.entries(EYE_STYLES).filter(([, v]) => !v.reaction && !(v as { candidate?: boolean }).candidate).map(([k, v]) => [v.label || k, k])]);
+  expect(EYE_OPTS).toEqual([["normal", null], ...Object.entries(EYE_STYLES).filter(([, v]) => !v.reaction).map(([k, v]) => [v.label || k, k])]);
   // Every option has a tier: the rare and uncommon labels are real options.
   const labels = new Set(SLOTS.flatMap(([, , opts]) => opts.map(([l]) => l)));
   for (const label of [...RARE, ...UNCOMMON]) expect(labels.has(label), label).toBe(true);

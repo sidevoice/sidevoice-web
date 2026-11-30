@@ -1,6 +1,6 @@
 {
   "name": "@sidevoice/web",
-  "version": "0.34.1",
+  "version": "0.35.0",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,9 @@
     "build": "tsc -b && vite build",
     "test": "node --test test/*.cjs && vitest run",
     "lint": "eslint --quiet src",
-    "e2e": "playwright test -c playwright.config.mjs"
+    "e2e": "playwright test -c playwright.config.mjs",
+    "catalogue": "storybook dev --port 5560 --no-open",
+    "catalogue:build": "storybook build -o storybook-static"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",
@@ -19,7 +21,7 @@
     "@radix-ui/react-select": "^2.3.7",
     "@radix-ui/react-tooltip": "^1.2.16",
     "@sidevoice/engine": "0.5.0",
-    "@sidevoice/protocol": "0.34.1",
+    "@sidevoice/protocol": "0.35.0",
     "@sidevoice/voice": "0.9.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -32,6 +34,9 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.0",
+    "@storybook/addon-a11y": "^10.6.6",
+    "@storybook/addon-docs": "^10.6.6",
+    "@storybook/react-vite": "^10.6.6",
     "@testing-library/jest-dom": "^6.8.0",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.1.10",
@@ -39,6 +44,8 @@
     "@vitejs/plugin-react": "^5.0.2",
     "eslint": "^10.14.0",
     "jsdom": "^26.1.0",
+    "storybook": "^10.6.6",
+    "storybook-addon-pseudo-states": "^10.6.6",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.72.1",
     "vite": "^7.1.3",
