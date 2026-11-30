@@ -260,7 +260,7 @@
   .room-shell .sidebar-brand { display: flex; align-items: center; gap: var(--sv-space-2); flex: none; min-height: 40px; padding-inline-start: var(--sv-space-2); font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--sv-text); }
   .room-shell .sidebar-brand svg { flex: none; color: var(--sv-accent-text); }
   .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand { justify-content: center; padding: 0; }
-  .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand span { display: none; }
+  .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand > span[translate] { display: none; }
 }
 
 /* The rail keeps the cards' bichos, without their frames. */
