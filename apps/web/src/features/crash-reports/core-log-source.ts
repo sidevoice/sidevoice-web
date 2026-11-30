@@ -11,22 +11,26 @@ const CORE_WAIT_SECONDS = 20;
 /** The page's request to the machine, made with its pairing (the room controller's `hostFetch`): the path and query only. */
 export type MachineFetch = (path: string, signal: AbortSignal) => Promise<Response>;
 
-export function coreLogPath({ after, limit, wait }: LogRead): string {
+/** The core serves its own log and the connector's (`source=connector`): same page, same cursor, same refusals. */
+export type CoreLogPiece = "core" | "connector";
+
+export function coreLogPath({ after, limit, wait }: LogRead, piece: CoreLogPiece = "core"): string {
   const query = new URLSearchParams();
+  if (piece === "connector") query.set("source", "connector");
   if (limit !== undefined) query.set("limit", String(limit));
   if (after !== undefined) query.set("after", after);
   if (wait !== undefined) query.set("wait", String(wait));
   return "/api/logs?" + query.toString();
 }
 
-export function coreLogSource(request: MachineFetch): LogSource {
+export function coreLogSource(request: MachineFetch, piece: CoreLogPiece = "core"): LogSource {
   return readerSource({
-    piece: "core",
+    piece,
     wait: CORE_WAIT_SECONDS,
     async read(options, signal) {
       let response: Response;
       try {
-        response = await request(coreLogPath(options), signal);
+        response = await request(coreLogPath(options, piece), signal);
       } catch (error) {
         if ((error as Error)?.name === "AbortError") throw error;
         throw new LogUnreadable("unreachable");

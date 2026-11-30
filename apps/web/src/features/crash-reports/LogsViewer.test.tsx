@@ -500,3 +500,24 @@ describe("copying and the folder", () => {
     expect(screen.getByText(/Logs are redacted at their source/)).toBeInTheDocument();
   });
 });
+
+describe("a place of several pieces", () => {
+  test("a piece that cannot be read gets its own notice with Retry, and the others' lines stay; a late page is merged by time", async () => {
+    withApp();
+    let follow: ((batch: LogBatch) => void) | undefined;
+    const sources = { open: () => ({
+      tail: async () => ({ lines: [event("1", "core", "2026-11-30T10:00:01Z  INFO a"), event("2", "app", "2026-11-30T10:00:03Z  INFO c")], cursor: "x", failed: ["connector" as const] }),
+      follow: (_: unknown, onLines: (batch: LogBatch) => void) => { follow = onLines; return () => {}; },
+    }) };
+    onTestFinished(installLogSources(sources));
+    renderInRoom(<LogsViewer />, roomWith([[THIS, "ok"]]));
+    await settle();
+    expect(screen.getByText("Connector")).toBeInTheDocument();
+    expect(screen.getByText("The log could not be read.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(lines()).toHaveLength(2);
+    await act(async () => { follow!({ lines: [{ ...event("3", "core", "2026-11-30T10:00:02Z  INFO b"), at: Date.parse("2026-11-30T10:00:02Z") }], cursor: "y", failed: [] }); await new Promise((r) => setTimeout(r, 50)); });
+    expect(screen.queryByText("The log could not be read.")).toBeNull();
+    expect(lines()).toHaveLength(3);
+  });
+});

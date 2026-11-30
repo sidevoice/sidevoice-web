@@ -1,4 +1,4 @@
-import type { LogEvent } from "./log-model";
+import type { LogEvent, LogPiece } from "./log-model";
 
 /* Where the viewer gets log lines from. Logs live on the machine that wrote them and are kept nowhere else: the app does
  * not cache them, so a machine that is not connected has none to show.
@@ -20,6 +20,8 @@ export type LogCursor = string;
 export interface LogBatch {
   lines: LogEvent[];
   cursor: LogCursor;
+  /** Only a source that merges pieces says it: the pieces that cannot be read now (all of them, every time it says anything). */
+  failed?: readonly LogPiece[];
 }
 
 /** What a source's `follow` reports (`onError`) when its cursor is no longer in the log. */
