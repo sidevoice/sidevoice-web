@@ -82,7 +82,9 @@ export const EYE_OPTS: readonly (readonly [label: string, style: string | null])
  * picks, the chosen ones move into the tables above (which rolls every conversation afresh: a decision of its own) and
  * the rest go. */
 export const CANDIDATE_SLOTS: Readonly<Record<SlotKey, readonly SlotOption[]>> = {
-  ears: [["bunny flop", ["bunny-flop"]], ["bunny round", ["bunny-round"]], ["bunny fold", ["bunny-fold"]]],
+  ears: [["bunny flop", ["bunny-flop"]], ["bunny round", ["bunny-round"]], ["bunny fold", ["bunny-fold"]],
+    ["bunny lop", ["bunny-lop"]], ["bunny tall", ["bunny-tall"]], ["bunny tipped", ["bunny-tipped"]], ["bunny one up", ["bunny-one-up"]], ["bunny tuft", ["bunny-tuft"]],
+    ["fox", ["fox-ears"]], ["lynx", ["lynx-ears"]], ["elf", ["elf-ears"]], ["mouse", ["mouse-ears"]], ["teddy", ["teddy-ears"]], ["feelers", ["feelers"]]],
   head: [["headset", ["headset"]], ["daisy crown", ["daisy-crown"]]],
   face: [["scarf", ["scarf"]], ["bow tie", ["bow-tie"]], ["rosy cheeks", ["rosy-cheeks"]], ["freckles", ["freckles"]]],
   eyewear: [["sunglasses", ["sunglasses"]]],
