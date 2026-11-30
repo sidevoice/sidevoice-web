@@ -41,18 +41,16 @@
 .host-section { display: grid; gap: var(--sv-space-3); min-width: 0; padding-top: var(--sv-space-5); border-top: 1px solid var(--sv-border); scroll-margin-top: var(--sv-space-4); }
 .host-section > h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .host-forget-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex-wrap: wrap; }
-.host-forget-row p, .host-forget .device-revoke-confirm .muted { flex: 1 1 18rem; margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
+.host-forget-row p { flex: 1 1 18rem; margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .pair-device-command { padding: var(--sv-space-2) var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); font-size: var(--sv-font-sm); user-select: all; -webkit-user-select: all; }
 
-/* This computer's service: what it says, its figures, and its actions; stopping asks first. */
+/* This computer's service: what it says, its figures, and its actions; stopping asks first (in its question, a dialog). */
 .host-status-panel, .host-devices-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
 .host-status-panel p, .host-devices-panel p { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .host-status-summary { font-size: var(--sv-font-md) !important; font-weight: 600; }
 .host-status-panel[data-state="failed"] .host-status-summary, .host-status-panel[data-state="service-failed"] .host-status-summary { color: var(--sv-danger); }
 .host-failure-details { padding: var(--sv-space-3) 14px; border-radius: var(--sv-radius-md); background: var(--sv-danger-soft); }
 .host-action-list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }
-.host-stop-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); width: 100%; padding: var(--sv-space-3) 14px; border: 1px solid color-mix(in srgb, var(--sv-warning) 30%, transparent); border-radius: var(--sv-radius-md); background: var(--sv-warning-soft); }
-.host-stop-confirm > span { flex: 1 1 14rem; font-size: var(--sv-font-sm); }
 .host-update-guidance { color: var(--sv-text-muted); }
 
 /* This computer's devices, and a code to pair another: made on a button, then shown to be selected whole. */
@@ -64,7 +62,6 @@
 .host-device-row + .host-device-row { border-top: 1px solid var(--sv-hairline); }
 .host-device-copy { display: grid; gap: 2px; min-width: 0; }
 .host-device-copy .muted { font-size: var(--sv-font-sm); }
-.device-revoke-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }
 .pair-another-device { display: grid; justify-items: start; gap: var(--sv-space-3); padding-top: var(--sv-space-4); border-top: 1px solid var(--sv-border); }
 .local-pairing-code { display: grid; justify-items: start; gap: var(--sv-space-2); }
 .issued-pairing-code { display: block; padding: var(--sv-space-3) var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); font: 600 calc(1.375rem * var(--sv-text-scale, 1)) / calc(1.75rem * var(--sv-line-k, 1)) var(--sv-font-mono); letter-spacing: .08em; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; cursor: text; }
@@ -127,7 +124,6 @@
 .host-status-login-label { font-weight: var(--sv-weight-semibold); font-size: var(--sv-font-sm); }
 .host-status-login .muted { font-size: var(--sv-font-xs); }
 .host-status-actions { padding-top: var(--sv-space-1); }
-.host-status-card .host-stop-confirm { display: grid; gap: var(--sv-space-2); padding: var(--sv-space-3); border-radius: var(--sv-radius-lg); background: var(--sv-danger-soft); }
 .host-device-title { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; max-width: 100%; }
 .host-device-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .host-device-title .ui-badge { flex: none; }
@@ -145,10 +141,8 @@
 /* This device's page: its name as the title, a pencil after it that takes you to where it is renamed (General). */
 .this-device-title { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
 
-/* Forgetting a remote machine: its own action at the page's foot, asked first. */
+/* Forgetting a remote machine: its own action at the page's foot, asked first (in its question, a dialog). */
 .host-forget { display: grid; justify-items: start; gap: var(--sv-space-2); }
-.host-forget p { margin: 0; }
-.host-forget-actions { display: flex; gap: var(--sv-space-2); }
 
 /* A nightly or development app, under its version: what it is, and how it updates. */
 .host-status-build { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }

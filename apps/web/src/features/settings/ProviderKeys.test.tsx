@@ -157,7 +157,7 @@ test("Disconnect asks first — what stops, that the key is forgotten, Cancel fo
   const { actions } = renderKeys({ providerKeys: { openai: true, elevenlabs: true }, voiceSettings: { ...settings, stt: openai, tts: { ...settings.tts, catalog: "openai", model: "tts-1" } } });
   expect(within(row("openai")!).queryByText(/In use/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Disconnect OpenAI" }));
-  const question = screen.getByRole("dialog", { name: "Disconnect OpenAI?" });
+  const question = screen.getByRole("alertdialog", { name: "Disconnect OpenAI?" });
   expect(document.activeElement).toBe(within(question).getByRole("button", { name: "Cancel" }));
   expect(question).toHaveTextContent("Transcription and Voice use OpenAI and will stop working");
   expect(question).toHaveTextContent("Sidevoice will forget the key ending in 7f3a.");
@@ -167,7 +167,7 @@ test("Disconnect asks first — what stops, that the key is forgotten, Cancel fo
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Disconnect OpenAI" }));
   expect(actions.saveProviderKey).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Disconnect OpenAI" }));
-  await act(async () => { fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Disconnect" })); });
+  await act(async () => { fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Disconnect" })); });
   expect(actions.saveProviderKey).toHaveBeenCalledWith("openai", null);
   expect(row("openai")).toBeNull();
   expect(card("openai")).toBeInTheDocument();

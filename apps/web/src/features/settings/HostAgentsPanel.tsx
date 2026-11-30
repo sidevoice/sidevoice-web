@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IconButton } from "../../components/ui/IconButton";
 import { Button } from "../../components/ui/Button";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DisclosureButton } from "../../components/ui/DisclosureButton";
 import { cn } from "../../lib/cn";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
@@ -150,6 +151,8 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
   const failure = error ? translatedError(t, error.key, error.params) : null;
   const errorText = failure?.text ?? null;
   const connected = agent.registration === "connected";
+  // Its question is about a connected agent at rest: no longer that, it is not asked any more (nor again by itself later).
+  useEffect(() => { if (!connected || busy) setConfirming(false); }, [connected, busy]);
   const outdated = agent.registration === "outdated";
   const unknown = agent.registration === "unknown" || !recognized;
   // A Connect, Update or Disconnect that failed (the action the error recorded; else the row's own, from where it
@@ -177,9 +180,8 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
     : reason ? { text: t(reason), tone: "muted", info: t(`${reason}.info` as MessageKey, { agent: agent.label, file: agent.instructions?.file ?? "" }) }
     : !connected && !unknown && manualOnly ? { text: t("agents.manualOnly"), tone: "muted" }
     : null;
-  // The confirm goes: the focus goes back to Disconnect (after Remove, to the row's action as it now stands).
+  // Its question goes: the focus goes back to Disconnect (Dialog); after Remove, to the row's action as it now stands.
   const action = useRef<HTMLButtonElement>(null);
-  const cancelConfirm = () => { setConfirming(false); requestAnimationFrame(() => action.current?.focus()); };
   // The hints say what each button does: Sidevoice doing it, or the person.
   const handHint = t(connected ? "agents.hint.removeByHand" : agent.registration === "foreign" ? "agents.hint.replaceByHand" : agent.registration === "outdated" ? "agents.hint.updateByHand" : "agents.hint.byHand", { agent: agent.label });
   return (
@@ -210,8 +212,8 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             </DisclosureButton>
           </Tooltip>}
           {connected ? can.disconnect !== false && <Tooltip content={t("agents.hint.disconnect", { agent: agent.label })}>
-              <Button ref={action} variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect" || confirming} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
-                onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
+              <Button ref={action} variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
+                aria-haspopup="dialog" onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
             </Tooltip>
             // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
             // what it has, as a provider's Replace key: the same button, without Connect's link.
@@ -222,14 +224,12 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         </span>
       </div>
       {agent.readiness && readinessOpen && <AgentReadinessDetails readiness={agent.readiness} id={readinessId} />}
-      {confirming && agent.registration === "connected" && !busy && <div className="host-agent-confirm" role="group" aria-label={t("agents.disconnectNamed", { agent: agent.label })}
-        onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); cancelConfirm(); } }}>
+      {/* Disconnect asks first, in its question; it goes as the row stops being connected or starts something else. */}
+      <ConfirmDialog open={confirming && connected && !busy} className="host-agent-dialog" title={t("agents.disconnectTitle", { agent: agent.label })}
+        confirm={t("agents.disconnectYes", { agent: agent.label })} icon={<UnlinkIcon />} onCancel={() => setConfirming(false)}
+        onConfirm={() => { setConfirming(false); run("disconnect"); requestAnimationFrame(() => action.current?.focus()); }}>
         <p>{t("agents.disconnectConfirm", { agent: agent.label })}</p>
-        <span className="host-agent-confirm-actions">
-          <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={cancelConfirm}>{t("hosts.cancel")}</Button>
-          <Button variant="danger" size="sm" onClick={() => { cancelConfirm(); run("disconnect"); }}><UnlinkIcon />{t("agents.disconnectYes", { agent: agent.label })}</Button>
-        </span>
-      </div>}
+      </ConfirmDialog>
       {open && recognized && agent.registration !== "unknown" &&
         <Instructions agent={agent} fp={fp} id={panelId} kind={kind} onClose={() => setOpen(false)} />}
     </li>

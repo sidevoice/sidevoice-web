@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState, useSyncExternalStore, type CSS
 import { IconButton } from "../../components/ui/IconButton";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { AddIcon, EditIcon, OtherMachineIcon, StopIcon, ThisComputerIcon, UnlinkIcon } from "../../components/ui/Icons";
 import { Input } from "../../components/ui/Input";
 import { currentDeviceName } from "../../state/device-name";
@@ -326,24 +327,21 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
   );
 }
 
-/** Forgetting a remote machine, at its page's foot: asked first — it unpairs this device from it — and, the machine
- *  not answering, done here and told to it when it is back (the controller keeps what it needs to). `onForget`: told as
- *  it is forgotten (a phone's Settings says so once it is gone). */
+/** Forgetting a remote machine, at its page's foot: asked first, in its question (ConfirmDialog) — it unpairs this
+ *  device from it — and, the machine not answering, done here and told to it when it is back (the controller keeps what
+ *  it needs to). `onForget`: told as it is forgotten (a phone's Settings says so once it is gone). */
 function ForgetMachine({ machine, name, onForget }: { machine: MachineView; name: string; onForget?: () => void }) {
   const t = translator();
   const [asking, setAsking] = useState(false);
-  const open = useRef<HTMLButtonElement>(null);
   return (
     <section className="host-section host-forget" aria-label={t("hosts.forget", { machine: name })}>
-      {asking ? <div className="device-revoke-confirm" role="group" aria-label={t("hosts.forget", { machine: name })}>
-          <p>{t("hosts.forgetHint", { machine: name })}</p>
-          <p className="muted">{machine.state === "connected" ? t("hosts.confirmForget") : t("hosts.confirmForgetOffline", { machine: name })}</p>
-          <div className="host-forget-actions">
-            <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={() => { setAsking(false); requestAnimationFrame(() => open.current?.focus()); }}>{t("hosts.cancel")}</Button>
-            <Button variant="danger" size="sm" onClick={() => { onForget?.(); void window.sidevoiceActions?.forgetMachine(machine.pairingId!); }}><UnlinkIcon />{t("hosts.forgetConfirm")}</Button>
-          </div>
-        </div>
-        : <Button ref={open} variant="ghost" tone="danger" size="sm" onClick={() => setAsking(true)}><UnlinkIcon />{t("hosts.forget", { machine: name })}</Button>}
+      <Button variant="ghost" tone="danger" size="sm" aria-haspopup="dialog" onClick={() => setAsking(true)}><UnlinkIcon />{t("hosts.forget", { machine: name })}</Button>
+      <ConfirmDialog open={asking} className="host-forget-dialog" title={t("hosts.forgetTitle", { machine: name })}
+        confirm={t("hosts.forgetConfirm")} icon={<UnlinkIcon />} onCancel={() => setAsking(false)}
+        onConfirm={() => { setAsking(false); onForget?.(); void window.sidevoiceActions?.forgetMachine(machine.pairingId!); }}>
+        <p>{t("hosts.forgetHint", { machine: name })}</p>
+        {machine.state !== "connected" && <p className="muted">{t("hosts.forgetOffline", { machine: name })}</p>}
+      </ConfirmDialog>
     </section>
   );
 }
@@ -401,10 +399,11 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
   async function run(action: LocalHostAction) {
     if (busy) return;
     setBusy(action);setNote("");
-    try { await runLocalHostAction(action);if (action === "stop") setConfirmStop(false); }
+    try { await runLocalHostAction(action); }
     catch { setNote(t("hosts.actionFailed")); }
-    // Its buttons change with the state: the focus goes back to the card's title rather than to the page.
-    finally { setBusy(null); requestAnimationFrame(() => document.getElementById(titleId)?.focus()); }
+    // Its buttons change with the state: the focus goes back to the card's title rather than to the page. Stopped or
+    // not, Stop's question goes: what happened is the card's to say (its state, or that it failed).
+    finally { setBusy(null); if (action === "stop") setConfirmStop(false); requestAnimationFrame(() => document.getElementById(titleId)?.focus()); }
   }
   const bridge = host().localHost;
   const canSetLogin = typeof bridge?.setStartAtLogin === "function";
@@ -453,19 +452,18 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
           <span className="muted">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</span></span>
         <Switch checked={installed} disabled={!!busy || !canSetLogin} aria-label={t("hosts.startAtSignIn")} onChange={(next) => void setLogin(next)} />
       </label>}
-      {confirmStop ? <div className="host-stop-confirm" role="group" aria-label={t("hosts.stop")}>
-          <p>{t("hosts.stopConfirm")}</p>
-          <span className="host-action-list">
-            <Button variant="ghost" tone="neutral" size="sm" autoFocus disabled={!!busy} onClick={() => { setConfirmStop(false); requestAnimationFrame(() => document.getElementById(titleId)?.focus()); }}>{t("hosts.cancel")}</Button>
-            <Button variant="danger" size="sm" loading={busy === "stop"} onClick={() => void run("stop")}><StopIcon />{t("hosts.stop")}</Button>
-          </span>
-        </div>
-        : (buttons.length > 0 || failed) && <div className="host-action-list host-status-actions">
+      {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions">
           {buttons.map(({ action, label, variant }) => <Button key={action} size="sm" variant={variant} tone={action === "stop" ? "danger" : undefined} loading={busy === action} disabled={!!busy && busy !== action}
+            aria-haspopup={action === "stop" && calls !== 0 ? "dialog" : undefined}
             onClick={() => action === "stop" && calls !== 0 ? setConfirmStop(true) : void run(action)}>{action === "stop" && <StopIcon />}{label}</Button>)}
           {failed && hasMethod("revealLog") && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void run("revealLog")}>{t("hosts.viewLog")}</Button>}
           {failed && typeof navigator.clipboard?.writeText === "function" && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void copyDetails()}>{copied ? t("hosts.detailsCopied") : t("hosts.copyDetails")}</Button>}
         </div>}
+      {/* Stop, while calls may be on (unknown is not none), asks first: they end. Open while it stops; then gone with it. */}
+      <ConfirmDialog open={confirmStop} className="host-stop-dialog" title={t("hosts.stopTitle")} confirm={t("hosts.stop")} icon={<StopIcon />}
+        busy={busy === "stop"} status={t("hosts.working")} onCancel={() => setConfirmStop(false)} onConfirm={() => void run("stop")}>
+        <p>{t("hosts.stopCallsEnd")}</p>
+      </ConfirmDialog>
       {note && <p className="muted" role="status">{note}</p>}
     </div>
   );
@@ -481,6 +479,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deviceNote, setDeviceNote] = useState("");
   const deviceEpoch = useRef(0);
+  const devicesHeading = useRef<HTMLHeadingElement>(null);
   const bridge = host().localHost;
   const local = !!machine.local;
   const usable = machine.state === "connected" && !!machine.pairingId;
@@ -520,20 +519,30 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
     if (!usable || !(local ? window.sidevoiceActions?.revokeLocalHostDevice : window.sidevoiceActions?.revokeMachineDevice)) return;
     const epoch = ++deviceEpoch.current;
     setLoading(true);setError(false);
+    let revoked = false;
     try {
       await drop(id);
       if (deviceEpoch.current !== epoch || !usable) return;
+      revoked = true;
       setConfirmId(null);setDeviceNote(t("hosts.devices.revoked"));
       const next = await list() ?? [];
       if (deviceEpoch.current === epoch && usable) {setDevices(next);setDevicesFor(pairingKey)}
     }
     catch { if (deviceEpoch.current === epoch && usable) setError(true); }
-    finally { if (deviceEpoch.current === epoch) setLoading(false); }
+    finally {
+      // Revoked or not, its question goes: what failed is the list's to say, under it.
+      if (deviceEpoch.current === epoch) { setLoading(false); setConfirmId(null); }
+      // Its row is gone with the focus its question gave back to it: the list's heading takes it, as where to read on.
+      if (revoked) requestAnimationFrame(() => { if (!document.activeElement?.isConnected || document.activeElement === document.body) devicesHeading.current?.focus(); });
+    }
   }
+  // The device whose revoking is asked (one question for the list), named as its button names it.
+  const asked = visibleDevices.find((device) => device.device_id === confirmId);
+  const askedName = asked ? asked.name || asked.device_id : "";
   return (
     <div className="host-devices-panel">
       <div className="host-devices-head">
-        <h4>{t("hosts.tab.devices")}</h4>
+        <h4 ref={devicesHeading} tabIndex={-1}>{t("hosts.tab.devices")}</h4>
       </div>
       {usable && loading && <p className="muted" role="status">{t("hosts.working")}</p>}
       {/* The list is read once as the page opens; reading it again is offered only when that failed. */}
@@ -555,16 +564,16 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
               {dateText(device.created_at) && <span className="muted">{t("hosts.devices.created", { date: dateText(device.created_at) })}</span>}
               {dateText(device.last_seen_at) && <span className="muted">{t("hosts.devices.lastSeen", { date: dateText(device.last_seen_at) })}</span>}
             </div>
-            {usable && device.kind !== "local" && !device.current && (confirmId === device.device_id ? (
-              <span className="device-revoke-confirm" role="group" aria-label={t("hosts.devices.revoke", { device: device.name || device.device_id })}>
-                <span className="muted">{t("hosts.devices.revokeConfirm")}</span>
-                <Button variant="ghost" tone="neutral" size="sm" disabled={loading} onClick={() => setConfirmId(null)}>{t("hosts.cancel")}</Button>
-                <Button variant="danger" size="sm" disabled={loading} onClick={() => void revoke(device.device_id)}><UnlinkIcon />{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>
-              </span>
-            ) : <Button variant="ghost" tone="danger" size="sm" disabled={loading} onClick={() => setConfirmId(device.device_id)}><UnlinkIcon />{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>)}
+            {usable && device.kind !== "local" && !device.current && <Button variant="ghost" tone="danger" size="sm" disabled={loading} aria-haspopup="dialog"
+              onClick={() => setConfirmId(device.device_id)}><UnlinkIcon />{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>}
           </li>
         ))}
       </ul>
+      <ConfirmDialog open={!!asked} className="device-revoke-dialog" title={t("hosts.devices.revokeTitle", { device: askedName })}
+        confirm={t("hosts.devices.revoke", { device: askedName })} icon={<UnlinkIcon />} busy={loading} status={t("hosts.working")}
+        onCancel={() => setConfirmId(null)} onConfirm={() => { if (asked) void revoke(asked.device_id); }}>
+        <p>{t("hosts.devices.revokeConsequence")}</p>
+      </ConfirmDialog>
     </div>
   );
 }

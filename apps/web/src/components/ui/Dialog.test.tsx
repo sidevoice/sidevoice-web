@@ -55,3 +55,20 @@ test("drawn only while open, gone as it closes, focus goes back to what opened i
   expect(document.querySelector("dialog")).toBeNull();
   await waitFor(() => expect(rename).toHaveFocus());
 });
+
+test("a press on the scrim leaves a dialog open unless it is one a press outside only calls off (closeOnScrim)", async () => {
+  function Scrim({ closeOnScrim }: { closeOnScrim?: boolean }) {
+    const [open, setOpen] = useState(true);
+    return <Dialog open={open} titleId="scrim-title" title="Rename machine" closeOnScrim={closeOnScrim} onClose={() => setOpen(false)}><input aria-label="Name" /></Dialog>;
+  }
+  const view = render(<Scrim />);
+  const dialog = document.querySelector("dialog")!;
+  expect(dialog).not.toHaveAttribute("role");
+  await act(async () => { fireEvent.pointerDown(dialog); fireEvent.click(dialog); });
+  expect(dialog).toHaveAttribute("open");
+  view.unmount();
+  render(<Scrim closeOnScrim />);
+  const closing = document.querySelector("dialog")!;
+  await act(async () => { fireEvent.pointerDown(closing); fireEvent.click(closing); });
+  expect(closing).not.toHaveAttribute("open");
+});

@@ -212,6 +212,9 @@ export interface SidevoiceActions {
   setAudioDevices?(choice: { input?: string | null; output?: string | null }): Promise<unknown>;
   refreshAudioDevices?(): Promise<void>;
   setInterfaceLanguage?(value: string): void;
+  /** Every setting of this device back to its default (Settings › Advanced, once its question is answered): the interface's
+   *  language to Automatic and the voice settings to the defaults; said under it as done. */
+  resetSettings?(): void;
   /** Asks a provider again about its key, and reads the catalogues with what it said. */
   testProviderKey?(provider: string): Promise<void>;
   /** Reads the engine's catalogues, and which providers have a key, again. */

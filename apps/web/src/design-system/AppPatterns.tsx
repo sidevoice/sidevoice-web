@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { Alert } from "../components/ui/Alert";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ChoiceCard, Group, Row, Section } from "../components/ui/Card";
 import { DialogSurface } from "../components/ui/Dialog";
 import { Field } from "../components/ui/Field";
@@ -12,7 +13,7 @@ import { Switch } from "../components/ui/Switch";
 import {
   AddIcon, CallIcon, CheckIcon, ChevronIcon, CloseIcon, CloseUpIcon, ConnectorIcon, HangupIcon, HarnessIcon, ProviderLogo,
   ListenAgainIcon, MachinesIcon, OtherMachineIcon, ThisComputerIcon, MicrophoneIcon, MicrophoneOffIcon, MoreIcon, MoreVerticalIcon, PlatformIcon, ReadIcon, RefreshIcon, SentIcon,
-  SettingsIcon, SendIcon, SidebarCollapseIcon, SidebarExpandIcon, SidevoiceMark, SkipIcon, TranscriptLinesIcon,
+  SettingsIcon, SendIcon, SidebarCollapseIcon, SidebarExpandIcon, SidevoiceMark, SkipIcon, StopIcon, TranscriptLinesIcon,
 } from "../components/ui/Icons";
 import { avatarFor, PERSON_AVATAR, type AvatarMood } from "../features/avatar/avatar-spec";
 import { avatarColor } from "../features/avatar/bicho-draw";
@@ -387,11 +388,12 @@ function MachineDetail() {
       </div>
       <Group title="Sidevoice on this computer">
         <Row label={t("hosts.status.running")} description="Started 2 hours ago · 3 calls">
-          {confirm
-            ? <span className="pt-confirm"><Button variant="ghost" tone="neutral" size="sm" onClick={() => setConfirm(false)}>Cancel</Button><Button variant="danger" size="sm">{t("hosts.stop")}</Button></span>
-            : <span className="pt-confirm"><Button variant="secondary" size="sm">{t("hosts.restart")}</Button><Button variant="ghost" tone="danger" size="sm" onClick={() => setConfirm(true)}>{t("hosts.stop")}</Button></span>}
+          <span className="pt-confirm"><Button variant="secondary" size="sm">{t("hosts.restart")}</Button><Button variant="ghost" tone="danger" size="sm" aria-haspopup="dialog" onClick={() => setConfirm(true)}><StopIcon />{t("hosts.stop")}</Button></span>
         </Row>
-        {confirm && <div className="pt-row-note"><Alert tone="warning" title={t("hosts.stopConfirm")} /></div>}
+        {/* A destructive action asks in its question (ConfirmDialog), never in a line under the row. */}
+        <ConfirmDialog open={confirm} title={t("hosts.stopTitle")} confirm={t("hosts.stop")} icon={<StopIcon />} onCancel={() => setConfirm(false)} onConfirm={() => setConfirm(false)}>
+          <p>{t("hosts.stopCallsEnd")}</p>
+        </ConfirmDialog>
         <Row label={t("hosts.startAtLogin")}><Switch checked onChange={() => {}} aria-label={t("hosts.startAtLogin")} /></Row>
       </Group>
       <Group title={t("hosts.tab.devices")}>

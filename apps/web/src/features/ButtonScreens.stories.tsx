@@ -21,7 +21,7 @@ import "./ButtonScreens.css";
  * (A berenjena, then the data-sv-primary scopes B to F: ButtonAudit.options.ts), light only, every button tagged with its
  * role when the toolbar's Roles is on (catalogue.css, `data-sv-roles`). Each screen is the real component on a
  * room store seeded as the page has it, as its own story seeds it (ProviderKeys, HostAgentRow); the moments a person
- * reaches by pressing (renaming a machine, asked to forget it) are pressed by the story's play. One part is not the
+ * reaches by pressing (renaming a machine) are pressed by the story's play. One part is not the
  * component: the key's dialog (ProviderConnect.tsx KeyDialog) is a modal drawn on the page's top layer, outside any
  * column's scope, so it is shown in its frame (DialogSurface, what every Dialog wears) with its own parts and words.
  * The board's captions are the catalogue's, not the product's: they are not in the message catalogues. */
@@ -166,8 +166,8 @@ const SCREENS: { key: string; title: string; note: string; draw: (id: string) =>
   { key: "pairing", title: "Connect to a machine (the pairing dialog; the setup's step shows the same form)",
     note: "Connect is the primary; Cancel and the close are ghost neutral; how to get a code is a ghost accent toggle.",
     draw: (id) => <PairingScreen id={id} /> },
-  { key: "machine", title: "Settings › a machine's page, renaming it and asked to forget it",
-    note: "Save is the rename's primary beside a ghost Cancel; Connect is tonal on each agent; Disconnect, Revoke and Forget are ghost danger entries; Yes, forget is the danger confirm.",
+  { key: "machine", title: "Settings › a machine's page, renaming it",
+    note: "Save is the rename's primary beside a ghost Cancel; Connect is tonal on each agent; Disconnect, Revoke and Forget are ghost danger entries, each asking in its question (Composites › ConfirmDialog), whose Yes, forget is the danger confirm.",
     draw: () => <MachineScreen /> },
 ];
 
@@ -210,13 +210,12 @@ export const Board: Story = {
     window.sidevoiceActions = { ...before, machineDevices: async () => DEVICES } as typeof window.sidevoiceActions;
     return () => { window.sidevoiceActions = before; };
   },
-  // In every column, the moments a person reaches by pressing: the machine renamed (Save, Cancel) and Forget asked.
-  // Then the focus and the scroll they moved go back, and a press elsewhere closes the hint a click left open.
+  // In every column, the moment a person reaches by pressing: the machine renamed (Save, Cancel). Forget asks in a modal
+  // (ConfirmDialog, its own story), never pressed here: one per column would stack. Then the focus and the scroll it
+  // moved go back, and a press elsewhere closes the hint a click left open.
   play: async ({ canvasElement }) => {
     const machines = canvasElement.querySelectorAll<HTMLElement>("[data-screen=machine] .screens-col");
     machines.forEach((column) => column.querySelector<HTMLButtonElement>(".host-rename-open")?.click());
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    machines.forEach((column) => column.querySelector<HTMLButtonElement>(".host-forget > .ui-button")?.click());
     await new Promise((resolve) => setTimeout(resolve, 50));
     (document.activeElement as HTMLElement | null)?.blur();
     document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));

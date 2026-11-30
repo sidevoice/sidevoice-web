@@ -1,6 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useRoomStore } from "../../state/room-store";
 import { Button } from "../../components/ui/Button";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { IconButton } from "../../components/ui/IconButton";
 import { Select } from "../../components/ui/Select";
 import { Badge } from "../../components/ui/Badge";
@@ -17,7 +18,8 @@ import { voiceFailure, type ErrorMessage } from "./error-message";
 /* The models on this device's storage, each with the space it takes and what it is for — a purpose chip: Transcription,
  * Voice, End of turn, Every call (the voice activity detector) — so a person knows Kokoro is a voice. Those in use come
  * first, marked In use, and are never offered for deletion; the others have Delete where the engine takes a model off the
- * device (`modelsRemovable`), asking first, with when they were last used where the engine says, and Remove all. How
+ * device (`modelsRemovable`), asking first in its question (ConfirmDialog), with when they were last used where the
+ * engine says, and Remove all, asked the same way. How
  * the list is organised is a design to compare (VARIANTS `models-list`): grouped in use / not in use, one plain list,
  * by purpose, or cards. Beside it, how long a model not used is kept (DeleteUnusedChoice). Freeing memory is another
  * thing (IdleUnloadChoice): it never deletes. */
@@ -88,14 +90,14 @@ function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: D
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorMessage | null>(null);
-  const deleteButton = useRef<HTMLButtonElement>(null);
   const size = sizeText(model.bytes);
   async function remove() {
     setBusy(true); setError(null);
     try {
       await window.sidevoiceActions?.uninstallVoiceModel?.(model.id);
-      // Its row goes: the focus goes to the list's heading rather than to the page.
-      document.getElementById("downloaded-unused")?.focus();
+      setAsking(false);
+      // Its row goes: the focus goes to the list rather than to the page (after its question has given it back to Delete).
+      requestAnimationFrame(() => document.getElementById("downloaded-models")?.focus());
     }
     catch (failure) {
       const code = (failure as { code?: string } | null)?.code;
@@ -116,16 +118,14 @@ function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: D
           {/* Its size, then Delete as a quiet × at the far end, in a column kept for every row (empty where it cannot go):
               both always in the same place, whatever the row carries. */}
           <span className="downloaded-model-size">{size}</span>
-          <span className="downloaded-model-action">{removable && !inUse && !asking && <IconButton ref={deleteButton} size="sm" label={t("settings.advanced.deleteNamed", { model: model.id })} onClick={() => setAsking(true)}><DeleteIcon /></IconButton>}</span>
+          <span className="downloaded-model-action">{removable && !inUse && <IconButton size="sm" label={t("settings.advanced.deleteNamed", { model: model.id })} aria-haspopup="dialog" onClick={() => setAsking(true)}><DeleteIcon /></IconButton>}</span>
         </span>
       </div>
-      {asking && <div className="provider-remove" role="group" aria-label={t("settings.advanced.deleteNamed", { model: model.id })}>
-        <p>{t("settings.advanced.deleteConfirm", { model: model.id, size })}</p>
-        <div className="provider-key-actions">
-          <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={() => { setAsking(false); requestAnimationFrame(() => deleteButton.current?.focus()); }} disabled={busy}>{t("hosts.cancel")}</Button>
-          <Button variant="danger" size="sm" loading={busy} onClick={() => void remove()}><DeleteIcon />{t("settings.advanced.delete")}</Button>
-        </div>
-      </div>}
+      <ConfirmDialog open={asking} className="downloaded-model-dialog" title={t("settings.advanced.deleteConfirm", { model: model.id, size })}
+        confirm={t("settings.advanced.delete")} icon={<DeleteIcon />} busy={busy} status={t("ui.loading")}
+        onCancel={() => setAsking(false)} onConfirm={() => void remove()}>
+        <p>{t("settings.advanced.deleteAgain")}</p>
+      </ConfirmDialog>
       {error && <ErrorText className="downloaded-model-error" role="alert" message={error} />}
     </div>
   );
@@ -149,25 +149,27 @@ export function DownloadedModels() {
   const sorted = order(models);
   const unused = sorted.filter((model) => !inUse(model));
   const freed = sizeText(unused.reduce((sum, model) => sum + model.bytes, 0));
+  // Remove all's question says what it said when asked, while it deletes (the list shrinks under it).
+  const [asked, setAsked] = useState({ count: 0, size: "" });
   async function removeAll() {
     setBusyAll(true); setAllNote(null);
     const { done, kept } = await deleteAll(unused.map((model) => model.id));
     setBusyAll(false); setAskingAll(false);
     if (kept) setAllNote(kept.running ? { text: t("settings.advanced.deleteAllPartial", { done, count: unused.length, model: kept.id }) }
       : { text: t("settings.advanced.deleteAllFailed", { done, count: unused.length, model: kept.id, reason: kept.why.text }), details: kept.why.details });
-    document.getElementById("downloaded-models")?.focus();
+    // After its question has given the focus back to Remove all (gone, with nothing left to remove): the list.
+    requestAnimationFrame(() => document.getElementById("downloaded-models")?.focus());
   }
   const row = (model: Downloaded, chip = true) => <DownloadedModel key={model.id} model={model} inUse={inUse(model)} removable={removable} chip={chip} t={t} />;
   // Remove all, and its question: with the models not in use, wherever the design puts them.
-  const removeAllControl = removable && unused.length > 1 && <div className="downloaded-remove-all">
-    {!askingAll ? <Button variant="ghost" tone="danger" size="sm" id="downloaded-remove-all" onClick={() => setAskingAll(true)}><DeleteIcon />{t("settings.advanced.deleteAllUnusedSized", { size: freed })}</Button>
-      : <div className="provider-remove" role="group" aria-label={t("settings.advanced.deleteAllUnused")}>
-        <p>{t("settings.advanced.deleteAllConfirm", { count: unused.length, size: freed })}</p>
-        <div className="provider-key-actions">
-          <Button variant="ghost" tone="neutral" size="sm" autoFocus disabled={busyAll} onClick={() => { setAskingAll(false); requestAnimationFrame(() => document.getElementById("downloaded-remove-all")?.focus()); }}>{t("hosts.cancel")}</Button>
-          <Button variant="danger" size="sm" loading={busyAll} onClick={() => void removeAll()}><DeleteIcon />{t("settings.advanced.deleteAllYes", { count: unused.length })}</Button>
-        </div>
-      </div>}
+  const removeAllControl = (removable && unused.length > 1 || askingAll || allNote) && <div className="downloaded-remove-all">
+    {removable && unused.length > 1 && <Button variant="ghost" tone="danger" size="sm" id="downloaded-remove-all" aria-haspopup="dialog"
+      onClick={() => { setAsked({ count: unused.length, size: freed }); setAskingAll(true); }}><DeleteIcon />{t("settings.advanced.deleteAllUnusedSized", { size: freed })}</Button>}
+    <ConfirmDialog open={askingAll} className="downloaded-remove-all-dialog" title={t("settings.advanced.deleteAllTitle", asked)}
+      confirm={t("settings.advanced.deleteAllYes", { count: asked.count })} icon={<DeleteIcon />} busy={busyAll} status={t("ui.loading")}
+      onCancel={() => setAskingAll(false)} onConfirm={() => void removeAll()}>
+      <p>{t("settings.advanced.deleteAllAgain")}</p>
+    </ConfirmDialog>
     {allNote && <ErrorText className="downloaded-model-error" role="status" message={allNote} />}
   </div>;
   return (
@@ -198,7 +200,7 @@ export function DeleteUnusedChoice() {
     if (ids.length) setPending({ days: next!, ids });
     else void window.sidevoiceActions?.setDeleteUnusedModels?.(next);
   };
-  // The question goes: the focus goes back to the choice it came from.
+  // The question goes: the focus goes back to the choice it came from (a list of options, gone by then).
   const backToChoice = () => requestAnimationFrame(() => document.getElementById("delete-unused-models")?.focus());
   const size = pending ? sizeText(models.filter((model) => pending.ids.includes(model.id)).reduce((sum, model) => sum + model.bytes, 0)) : "";
   return (<>
@@ -208,12 +210,10 @@ export function DeleteUnusedChoice() {
         options={DELETE_UNUSED_DAYS.map((value) => ({ value: value == null ? "" : String(value),
           label: value == null ? t("settings.advanced.never") : t("settings.advanced.days", { n: value }) }))} />
     </Row>
-    {pending && <div className="provider-remove downloaded-unused-confirm" role="group" aria-label={t("settings.advanced.deleteUnused")}>
-      <p>{pending.ids.length === 1 ? t("settings.advanced.deleteUnusedNowOne", { size }) : t("settings.advanced.deleteUnusedNow", { count: pending.ids.length, size })}</p>
-      <div className="provider-key-actions">
-        <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={() => { setPending(null); backToChoice(); }}>{t("hosts.cancel")}</Button>
-        <Button variant="danger" size="sm" onClick={() => { void window.sidevoiceActions?.setDeleteUnusedModels?.(pending.days); setPending(null); backToChoice(); }}><DeleteIcon />{t("settings.advanced.deleteUnusedYes")}</Button>
-      </div>
-    </div>}
+    <ConfirmDialog open={!!pending} className="downloaded-unused-dialog" title={t("settings.advanced.deleteUnusedTitle")}
+      confirm={t("settings.advanced.deleteUnusedYes")} icon={<DeleteIcon />} onCancel={() => { setPending(null); backToChoice(); }}
+      onConfirm={() => { if (pending) void window.sidevoiceActions?.setDeleteUnusedModels?.(pending.days); setPending(null); backToChoice(); }}>
+      <p>{pending && (pending.ids.length === 1 ? t("settings.advanced.deleteUnusedNowOne", { size }) : t("settings.advanced.deleteUnusedNow", { count: pending.ids.length, size }))}</p>
+    </ConfirmDialog>
   </>);
 }
