@@ -38,3 +38,9 @@ export function forgetVariant(name: string) {
     else globalThis.localStorage?.removeItem(VARIANTS_KEY);
   } catch { /* storage blocked: nothing was kept */ }
 }
+
+/** Whether the preview's panel has picked a value for the variant `name` at all (the default included): only that panel
+ *  writes the key, so this is how a page offers something to review in a browser that it has only on a device. */
+export function useVariantPicked(name: string): boolean {
+  return useSyncExternalStore(subscribe, () => name in read(), () => false);
+}
