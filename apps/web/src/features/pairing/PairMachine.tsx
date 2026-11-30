@@ -103,6 +103,11 @@ function CopyCommand() {
  *  to get one. Its Connect sits at the end of the form, or, given `submitIn`, in the footer of whatever
  *  holds it (the dialog's, the setup's), still submitting it through its `form` attribute; `null` while that footer is
  *  not there. */
+/** Whether this page runs inside the playground preview's shell, which stands mocks in for what a device has. */
+function inPreviewShell(): boolean {
+  try { return window.parent !== window && !!(window.parent as { __sidevoicePreview?: unknown }).__sidevoicePreview; } catch { return false; }
+}
+
 export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, rows = 3, submitIn, scanVariant, codeScanner }: {
   idPrefix?: string; autoFocus?: boolean; rows?: number; submitIn?: HTMLElement | null;
   /** The design system's specimens: a variant of Scan's place, and a scanner to draw it with, over the page's. */
@@ -131,7 +136,9 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   const previewPicked = useVariantPicked("pairingScan");
   const standIn = useMemo(() => previewScanner(), []);
   const own = codeScanner === undefined ? hostOfPage().codeScanner : codeScanner;
-  const scanner = own ?? (codeScanner === undefined && previewPicked ? standIn : null);
+  // The stand-in exists only inside the playground preview's shell (which hosts the page in a frame and exposes its mocks on
+  // the parent); never in a build a person runs, whatever is in storage.
+  const scanner = own ?? (codeScanner === undefined && previewPicked && inPreviewShell() ? standIn : null);
   const scannerRef = useRef(scanner);
   scannerRef.current = scanner;
   const pickedLook = useVariant("pairingScan", SCAN_VARIANTS);
@@ -143,6 +150,9 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   const typedOverScan = useRef(false);
   const [scanning, setScanning] = useState(false);
   const [scanNote, setScanNote] = useState<"denied" | "unavailable" | null>(null);
+  // Settings help only where the system said no; a camera still to be asked has nothing to open.
+  const [settingsOffered, setSettingsOffered] = useState(false);
+  const scanStarted = useRef(false);
   const scanButton = useRef<HTMLButtonElement>(null);
   // Where the focus goes once the viewfinder is gone: it is modal, and the page behind is inert and hidden until it closes.
   const refocusAfterScan = useRef<"scan" | "connect" | null>(null);
@@ -197,6 +207,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   function changeCode(next: string) {
     const at = Date.now(), seen = readCode(next, at);
     setCode(next);
+    setScanNote(null);
     setNow(at);
     setConnected("");
     setUnreached(false);
@@ -212,15 +223,18 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   /** Scans the code the machine shows. The camera is asked for first, outside the viewfinder, so that a denial is said on this
    *  screen and not behind the camera; what is scanned goes where a pasted code goes. Typing stays as it was. */
   async function scan() {
-    if (!scanner || scanning || busy) return;
+    if (!scanner || scanning || busy || scanStarted.current) return;
+    scanStarted.current = true;
     setScanNote(null);
     let permission: "granted" | "prompt" | "denied";
     try { permission = await scanner.request(); } catch { permission = "denied"; }
-    if (permission !== "granted") { setScanNote("denied"); return; }
+    if (permission !== "granted") { scanStarted.current = false; setSettingsOffered(permission === "denied"); setScanNote("denied"); return; }
     setScanning(true);
     // A scan never rejects by contract; one that does is a camera that cannot be used.
     const result: CodeScan = await scanner.scan().catch(() => ({ status: "unavailable" as const }));
     setScanning(false);
+    scanStarted.current = false;
+    setSettingsOffered(result.status === "denied");
     switch (result.status) {
       case "scanned": {
         const text = result.text.trim();
@@ -344,7 +358,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   const twoWays = !!scanner && (look === "twoWays" || look === "scanFirst");
   const codeShown = !twoWays || typing || !!code || fieldError?.field === "code";
   // Chosen while the camera is on (C's viewfinder is in the card): the scan ends, and the focus goes to the field.
-  const chooseTyping = () => { focusCode.current = true; setTyping(true); if (scanning) { typedOverScan.current = true; void scanner?.cancel(); } };
+  const chooseTyping = () => { focusCode.current = true; setTyping(true); if (scanning) { typedOverScan.current = true; void scanner?.cancel().catch(() => undefined); } };
   const scanBusy = !!busy || scanning;
   const formId = `${idPrefix}-form`, howId = `${idPrefix}-how`, addressBodyId = `${idPrefix}-address-body`;
   // Connect only ever tries https: no encryption is never the default, nor what Enter does.
@@ -371,7 +385,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
     <form id={formId} className="pairing-form" onSubmit={submit} aria-busy={!!busy} noValidate>
       <p className="pairing-intro">{t("pairing.intro")}</p>
       {scanner && look === "scanFirst" && <>
-        <ScanInCard scanning={scanning} onCancel={() => void scanner.cancel()}
+        <ScanInCard scanning={scanning} onCancel={() => void scanner.cancel().catch(() => undefined)}
           start={<Button ref={scanButton} variant="primary" className="scan-card-action" disabled={scanBusy} onClick={() => void scan()}><ScanCodeIcon />{t("pairing.scan")}</Button>} />
         {(!codeShown || scanning) && <Button variant="ghost" size="sm" className="pairing-type-link" aria-controls={codeId} onClick={chooseTyping}><TypeCodeIcon size={16} />{t("pairing.typeCode")}</Button>}
       </>}
@@ -396,9 +410,9 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       </div>
       {scanner && look === "current" && <Button ref={scanButton} type="button" variant="secondary" className="pairing-scan" disabled={scanBusy} onClick={() => void scan()}>{t("pairing.scan")}</Button>}
       {scanNote && <Alert tone="warning" live className="pairing-scan-note" title={t(scanNote === "denied" ? "pairing.scanDenied" : "pairing.scanUnavailable")}>
-        {scanNote === "denied" && <Button variant="secondary" onClick={() => void scanner?.openSettings().catch(() => undefined)}>{t("pairing.scanSettings")}</Button>}
+        {scanNote === "denied" && settingsOffered && <Button variant="secondary" onClick={() => void scanner?.openSettings().catch(() => undefined)}>{t("pairing.scanSettings")}</Button>}
       </Alert>}
-      {scanning && scanner && look !== "scanFirst" && <ScanOverlay look={look === "current" ? "plain" : "stage"} onCancel={() => void scanner.cancel()} />}
+      {scanning && scanner && look !== "scanFirst" && <ScanOverlay look={look === "current" ? "plain" : "stage"} onCancel={() => void scanner.cancel().catch(() => undefined)} />}
       <p className="sr-only" role="status">{heard}</p>
       {/* The address, a quiet link under the code that opens its field and closes it again; open by itself, and needed,
           where the code carries no usable address or its addresses did not reach the machine. */}
