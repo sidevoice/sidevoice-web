@@ -9,7 +9,7 @@ import {
   Download, RotateCcw, Trash2, Activity, Check, CheckCheck, ChevronDown, ChevronUp, Clock3, Copy, Keyboard, KeyRound,
   Monitor, Plus, Plug, RefreshCw, SlidersHorizontal, Wrench, X,
   Box, AudioWaveform, ArrowLeft, ArrowRight, RefreshCcwDot, Pencil, Laptop, Server,
-  Timer, Link, Unlink, Search, ChevronLeft, ChevronRight, Eye, EyeOff, Sparkle, ShieldCheck, PictureInPicture2, Terminal, FolderOpen,
+  Timer, Link, Unlink, Search, ChevronLeft, ChevronRight, Eye, EyeOff, Sparkle, ShieldCheck, PictureInPicture2, Terminal, FolderOpen, ScanQrCode,
 } from "lucide-react";
 import { useId, type ComponentType } from "react";
 // Other products' own marks, from their brand kits (assets/logos/README.md: where each comes from and its rules).
@@ -161,6 +161,9 @@ export const PauseIcon = drawn(HAND.pause, "0 0 24 24", 16, false, STROKE);
 /** A try's recording, played and paused (TryTake). */
 export const PlayRecordingIcon = drawn(HAND.play, "0 0 24 24", 16, false, STROKE);
 export const PauseRecordingIcon = drawn(HAND.pause, "0 0 24 24", 16, false, STROKE);
+/** Scanning the pairing QR code with the camera, and typing the code instead (the pairing form). */
+export const ScanCodeIcon = mark(ScanQrCode, 20);
+export const TypeCodeIcon = mark(Keyboard, 20);
 export const KeyboardIcon = mark(Keyboard, 20);
 /** What is said, shown on the stage as it is said: on, or turned off. */
 export const CaptionsIcon = drawn(HAND.captions, "0 0 24 24", 22, false, STROKE);
