@@ -1633,4 +1633,10 @@ export const messages: Messages = {
   "serviceFailure.detail.exit": "Zakończenie procesu",
   "serviceFailure.exitCode": "kod {code}",
   "serviceFailure.repeat": "×{n}",
+  "hosts.devices.pairNew": "Sparuj nowe urządzenie",
+  "hosts.devices.newCode": "Nowy kod",
+  "hosts.devices.codeExpired": "Ten kod wygasł. Utwórz nowy, aby sparować urządzenie.",
+  "hosts.devices.qrLabel": "Kod QR z kodem parowania",
+  "hosts.devices.scanOrType": "Zeskanuj ten kod QR na urządzeniu, które parujesz, albo wpisz kod.",
+  "hosts.devices.devicePaired": "Urządzenie {device} jest sparowane.",
 };

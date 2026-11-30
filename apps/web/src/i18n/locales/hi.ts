@@ -1604,4 +1604,10 @@ export const messages: Messages = {
   "serviceFailure.detail.exit": "प्रोसेस समाप्ति",
   "serviceFailure.exitCode": "कोड {code}",
   "serviceFailure.repeat": "×{n}",
+  "hosts.devices.pairNew": "नया डिवाइस पेयर करें",
+  "hosts.devices.newCode": "नया कोड",
+  "hosts.devices.codeExpired": "यह कोड समाप्त हो गया है। डिवाइस पेयर करने के लिए नया कोड बनाएँ।",
+  "hosts.devices.qrLabel": "पेयरिंग कोड वाला QR कोड",
+  "hosts.devices.scanOrType": "जिस डिवाइस को पेयर कर रहे हैं उससे यह QR कोड स्कैन करें, या कोड टाइप करें।",
+  "hosts.devices.devicePaired": "{device} पेयर हो गया है।",
 };

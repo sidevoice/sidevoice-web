@@ -1613,4 +1613,10 @@ export const messages: Messages = {
   "serviceFailure.detail.exit": "プロセスの終了",
   "serviceFailure.exitCode": "コード {code}",
   "serviceFailure.repeat": "×{n}",
+  "hosts.devices.pairNew": "新しいデバイスをペアリング",
+  "hosts.devices.newCode": "新しいコード",
+  "hosts.devices.codeExpired": "このコードは期限切れです。新しいコードを作成してデバイスをペアリングしてください。",
+  "hosts.devices.qrLabel": "ペアリングコードの QR コード",
+  "hosts.devices.scanOrType": "ペアリングするデバイスでこの QR コードをスキャンするか、コードを入力してください。",
+  "hosts.devices.devicePaired": "{device} をペアリングしました。",
 };

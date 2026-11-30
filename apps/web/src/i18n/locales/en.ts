@@ -1656,6 +1656,12 @@ export const messages = {
   "serviceFailure.detail.exit": "Process exit",
   "serviceFailure.exitCode": "code {code}",
   "serviceFailure.repeat": "×{n}",
+  "hosts.devices.pairNew": "Pair a new device",
+  "hosts.devices.newCode": "New code",
+  "hosts.devices.codeExpired": "This code has expired. Make a new one to pair a device.",
+  "hosts.devices.qrLabel": "QR code with the pairing code",
+  "hosts.devices.scanOrType": "Scan this QR code with the device you are pairing, or type the code in.",
+  "hosts.devices.devicePaired": "{device} is paired.",
 } as const;
 
 export type MessageKey = keyof typeof messages;
