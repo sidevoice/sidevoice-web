@@ -2,10 +2,10 @@ import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { Button } from "../../components/ui/Button";
 import { DropdownMenu, DropdownMenuItem } from "../../components/ui/DropdownMenu";
 import { ContextMenu, ContextMenuItem } from "../../components/ui/ContextMenu";
-import { CloseIcon, CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SidebarCollapseIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon } from "../../components/ui/Icons";
+import { CloseIcon, CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon } from "../../components/ui/Icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
-import { COMPACT_QUERY, isNarrow, NARROW_QUERY, RAIL_WITH_TRANSCRIPT_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
+import { isNarrow, useCallLayout } from "../../state/call-layout";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { GearNewMark, useHighlights } from "../highlights/highlights";
 import { useSettingsAttention } from "../settings/settings-attention";
@@ -17,8 +17,8 @@ import { translator } from "../../i18n/translator";
 import { ConversationAvatar } from "../call/ConversationAvatar";
 import { conversationState, hasUnread, isHolding, machineGroups, stateText } from "../call/conversation-state";
 import { selectInCall, useStageConversation } from "../call/stage-view";
-import { Tooltip } from "../../components/ui/Tooltip";
 import { ConversationRows } from "./ConversationRows";
+import { ConversationsToggle, useConversationsRail } from "./conversations-toggle";
 import { NewConversation } from "./NewConversation";
 import { openSettings } from "../settings/open-settings";
 import "./room.css";
@@ -50,18 +50,9 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
   const machines = useRoomStore((state) => state.machines);
   const localStatus = useRoomStore((state) => state.facts.localHostStatus);
   const inCall = useRoomStore(selectInCall);
-  const collapsed = useCallLayout((state) => state.sidebarCollapsed);
-  const open = useCallLayout((state) => state.conversationsOpen);
-  const transcriptOpen = useCallLayout((state) => state.transcriptOpen);
-  const toggleSidebar = useCallLayout((state) => state.toggleSidebar);
-  const closeTranscript = useCallLayout((state) => state.closeTranscript);
   const openConversations = useCallLayout((state) => state.openConversations);
   const close = useCallLayout((state) => state.closeConversations);
-  const narrow = useMedia(NARROW_QUERY);
-  const compact = useMedia(COMPACT_QUERY);
-  // A compact window's transcript opens over the call, never beside it: it squeezes nothing.
-  const crowded = useMedia(RAIL_WITH_TRANSCRIPT_QUERY) && transcriptOpen && !narrow && !compact;
-  const rail = compact ? !open : collapsed || crowded;
+  const { rail, narrow, compact, open } = useConversationsRail();
   const modal = (narrow || compact) && open;
   const panel = useRef<HTMLElement>(null);
 
@@ -98,7 +89,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
       ?? panel.current?.querySelector<HTMLElement>(".person:not(:disabled)") ?? panel.current?.querySelector<HTMLElement>(".sidebar-close"),
     fallbackFocus: () => narrow
       ? document.querySelector<HTMLElement>("button.conversations-toggle") ?? document.querySelector<HTMLElement>(".room-header .header-new")
-      : panel.current?.querySelector<HTMLElement>(".sidebar-collapse"),
+      : document.querySelector<HTMLElement>("[data-conversations-toggle]"),
     returnFocus: () => {
       const threadId = chosen.current;
       chosen.current = null;
@@ -113,16 +104,8 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
     if (modal) chosen.current = threadId;
     close();
   };
-  // One toggle. Opening the rail opens the sidebar; with the docked transcript in the way, the transcript makes room. A
-  // compact window opens and closes its list over the stage instead.
-  const toggle = () => {
-    if (compact) { if (open) close(); else openConversations(); return; }
-    if (!rail) { toggleSidebar(); return; }
-    if (collapsed) toggleSidebar();
-    if (crowded) closeTranscript();
-  };
   const unread = (row: ParticipantView) => hasUnread(row, onStage);
-  // The conversations' icon with their number: one face in the list's heading and on the rail's expand button.
+  // The conversations' icon with their number: the list's heading wears it, open and in the rail.
   const chip = <span className="conversations-chip" aria-hidden="true"><ConversationsIcon size={14} /><span className="conversations-count">{participants.length}</span></span>;
 
   return (
@@ -130,19 +113,14 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
       <aside id="conversations" ref={panel} className="conversation-sidebar" data-collapsed={rail || undefined} data-open={open || undefined}
         role={modal ? "dialog" : undefined} aria-modal={modal || undefined} aria-label={t("sidebar.title")}>
         {/* The brand at the column's head, where the room has no header (VARIANTS layout "meet"); hidden otherwise. */}
-        <div className="sidebar-brand"><SidevoiceMark size={22} /><span translate="no">Sidevoice</span></div>
+        <div className="sidebar-brand"><span className="sidebar-brand-mark"><SidevoiceMark size={28} /></span><span translate="no">Sidevoice</span>
+          {/* The control rides in the logo row, at its end when open, in the logo's slot in the rail. */}
+          <ConversationsToggle />
+        </div>
         <div className="sidebar-head">
           {/* Icon and count are one face, as the call card's switcher wears them (call-card.css .card-conversations-button);
               no chevron: the list is already open here. */}
-          <h2>{blocked ? <ConversationsIcon /> : chip}{t("sidebar.title")}</h2>
-          <Tooltip action content={rail ? t("sidebar.expand") : t("sidebar.collapse")}>
-            <Button variant="ghost" tone="neutral" size="icon-sm" className="sidebar-collapse" aria-controls="conversations" aria-expanded={!rail}
-              aria-label={rail ? t("sidebar.expand") : t("sidebar.collapse")}
-              onClick={toggle}>
-              {/* The rail has no second button: the list's own chip is the one that expands it, at the same size (operator, 2026-11-07). */}
-              {rail ? (blocked ? <ConversationsIcon /> : chip) : <SidebarCollapseIcon />}
-            </Button>
-          </Tooltip>
+          <h2>{blocked ? <ConversationsIcon /> : chip}<span className="sidebar-title-text">{t("sidebar.title")}</span></h2>
           <Button variant="ghost" tone="neutral" size="icon-sm" className="sidebar-close" aria-label={t("sidebar.close")} title={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />
           </Button>

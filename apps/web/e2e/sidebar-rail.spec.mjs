@@ -3,8 +3,8 @@ import { installHarness } from "./harness.mjs";
 import { conversation } from "./motion-states.mjs";
 
 /* Collapsing the desktop's conversations column into its rail changes its width alone (operator, 2026-11-07): every
- * creature stays at the height it had in the list, the machine's icon keeps its size, and the rail's expand button wears
- * the list's own conversations chip, at the same size. */
+ * creature stays at the height it had in the list, the machine's icon keeps its size, and the rail's title row keeps
+ * the list's own conversations chip, at the same size (the expand control is in the brand row, sidevoice-web#645). */
 
 const people = Array.from({ length: 4 }, (_, i) => conversation(i + 1));
 
@@ -37,7 +37,7 @@ test("the rail keeps every creature where the list had it, and the same chip and
   expect(list.chip).toEqual({ height: 20, icon: 14, count: String(people.length) });
   expect(list.machineIcon.height).toBe(16);
 
-  await page.locator(".sidebar-collapse").click();
+  await page.locator("[data-conversations-toggle]").click();
   await expect(aside).toHaveAttribute("data-collapsed", "true");
   // The width animates; the heights must not move at any point, but compare once it has settled.
   await expect.poll(() => aside.evaluate((el) => el.getBoundingClientRect().width)).toBeLessThan(100);
