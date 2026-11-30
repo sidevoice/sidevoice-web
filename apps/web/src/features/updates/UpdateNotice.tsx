@@ -54,9 +54,9 @@ function noticeText(notice: Notice, t: Translate) {
 /** A download or an install that failed, as the app says it; a failed check is Updates' to say. */
 const appFailure = (status: UpdaterStatus) => status.error && status.error.code !== "update-check-failed" ? status.error : null;
 
-/** An update's action: its words, what it does, and where it lands instead when it is done in Settings › Updates
- *  (`land`). */
-type Action = { label: string; run: () => Promise<unknown> | void; land?: string; aria?: string };
+/** An update's action: its words, what it does, where it lands instead when it is done in Settings › Updates
+ *  (`land`), and whether it backs out of what is under way (`back`: Cancel download). */
+type Action = { label: string; run: () => Promise<unknown> | void; land?: string; aria?: string; back?: boolean };
 
 /** What acting on `notice` takes where it is said: the app's Restart to update (ready) or Download (manual, or a
  *  download that failed, as Retry download), the page's Reload; else See updates, landing on the app's row. */
@@ -64,7 +64,7 @@ function noticeAction(notice: Notice, data: Notices, store: Parameters<typeof op
   const { appUpdate, t } = data;
   if (notice.kind === "app") {
     const { state, error } = notice.status;
-    if (state === "downloading") return { label: t("updates.action.cancelDownload"), run: () => appUpdate.cancel() };
+    if (state === "downloading") return { label: t("updates.action.cancelDownload"), run: () => appUpdate.cancel(), back: true };
     const downloadFailed = error?.code === "update-download-failed";
     if (state === "ready" && appUpdate.can.restart) return { label: t("updates.notice.restart"), run: () => appUpdate.restart() };
     if (state === "available" && appUpdate.can.download && (appUpdate.mode === "manual" || downloadFailed || appUpdate.cancelled)) return {
@@ -103,7 +103,8 @@ function NoticeLine({ notice, data }: { notice: Notice; data: Notices }) {
   const text = noticeText(notice, t);
   return <div className="update-notice-line" data-kind={notice.kind}>
     <p id={textId} className="update-notice-text" title={text}>{text}</p>
-    <Button size="sm" variant={action.land ? "secondary" : "primary"} loading={busy} aria-label={action.aria} aria-describedby={action.aria ? undefined : textId}
+    {/* A notice never outranks the screen under it: its action is secondary, and backing out is neutral. */}
+    <Button size="sm" variant={action.back ? "ghost" : "secondary"} tone={action.back ? "neutral" : undefined} loading={busy} aria-label={action.aria} aria-describedby={action.aria ? undefined : textId}
       onClick={() => void act()}>{action.label}</Button>
     {!!error && <ErrorText className="update-notice-error" role="alert" message={updaterFailure(error, { t })} />}
   </div>;

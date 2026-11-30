@@ -462,6 +462,21 @@ test("Add machine opens the explicit remote setup and pairing flow", async () =>
   expect(done.openPairing).toHaveBeenCalledOnce();
 });
 
+test("no machine yet: Add is the page's primary alone, and steps back to secondary while preparing this computer is offered beside it", () => {
+  actions();
+  const before = Object.getOwnPropertyDescriptor(window, "__sidevoiceHost");
+  onTestFinished(() => { localHostInstallController.clear(); if (before) Object.defineProperty(window, "__sidevoiceHost", before); else delete (window as { __sidevoiceHost?: unknown }).__sidevoiceHost; });
+  // An app that does not install Sidevoice itself offers only the command: nothing beside Add competes with it.
+  setBridge({});
+  room([], { localHostStatus: { state: "absent" } });
+  expect(document.getElementById("pair-device-open")).toHaveClass("ui-button--primary");
+  cleanup();
+  setBridge({ install: vi.fn() });
+  room([], { localHostStatus: { state: "absent" } });
+  expect(screen.getByRole("button", { name: "Use agents on this computer" })).toHaveClass("ui-button--primary");
+  expect(document.getElementById("pair-device-open")).toHaveClass("ui-button--secondary");
+});
+
 test("the no-machine screen offers Connect; install guidance starts only in the pairing flow", () => {
   actions();
   const store = createRoomStore();

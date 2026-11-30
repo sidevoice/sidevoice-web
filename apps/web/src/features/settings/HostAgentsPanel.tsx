@@ -99,7 +99,7 @@ function Instructions({ agent, fp, id, kind, onClose }: { agent: DetectedAgent; 
           {step.snippet?.trim() && <><p className="host-agent-howto-label">{step.file ? t("agents.manual.file", { file: step.file }) : t("agents.manual.snippet")}</p><Snippet text={step.snippet} /></>}
         </li>)}</ol>
         <p className="muted" role="status">{t(kind === "disconnect" ? "agents.manual.removeWaiting" : kind === "replace" || kind === "update" ? "agents.manual.foreignWaiting" : "agents.manual.waiting")}</p>
-        <Button variant="ghost" size="sm" onClick={onClose}>{t("agents.close")}</Button>
+        <Button variant="ghost" tone="neutral" size="sm" onClick={onClose}>{t("agents.close")}</Button>
       </>}
     </div>
   );
@@ -227,7 +227,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         <p>{t("agents.disconnectConfirm", { agent: agent.label })}</p>
         <span className="host-agent-confirm-actions">
           <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={cancelConfirm}>{t("hosts.cancel")}</Button>
-          <Button variant="danger" size="sm" onClick={() => { cancelConfirm(); run("disconnect"); }}>{t("agents.disconnectYes", { agent: agent.label })}</Button>
+          <Button variant="danger" size="sm" onClick={() => { cancelConfirm(); run("disconnect"); }}><UnlinkIcon />{t("agents.disconnectYes", { agent: agent.label })}</Button>
         </span>
       </div>}
       {open && recognized && agent.registration !== "unknown" &&

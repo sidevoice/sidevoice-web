@@ -40,7 +40,7 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
       <span className="perm-settings-control">
         {allowed
           ? <MicrophoneBadge view={view} t={t} focusRef={badge} />
-          : <Button id={actionId} size="sm" variant="primary" loading={busy}
+          : <Button id={actionId} size="sm" variant="tonal" loading={busy}
               aria-describedby={view.blocked ? helpId : undefined}
               onFocus={() => { hadFocus.current = true; }} onBlur={() => { hadFocus.current = false; }}
               onClick={() => { hadFocus.current = true; onRequest(); }}>{t(again ? "wizard.mic.checkAgain" : "wizard.mic.allow")}</Button>}

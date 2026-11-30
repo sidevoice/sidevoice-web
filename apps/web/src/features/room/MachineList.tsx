@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState, useSyncExternalStore, type CSS
 import { IconButton } from "../../components/ui/IconButton";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
-import { AddIcon, EditIcon, OtherMachineIcon, ThisComputerIcon } from "../../components/ui/Icons";
+import { AddIcon, EditIcon, OtherMachineIcon, StopIcon, ThisComputerIcon, UnlinkIcon } from "../../components/ui/Icons";
 import { Input } from "../../components/ui/Input";
 import { currentDeviceName } from "../../state/device-name";
 import { Tooltip } from "../../components/ui/Tooltip";
@@ -13,7 +13,7 @@ import "./machines.css";
 import { host, type LocalHostStatus } from "../../host";
 import type { HostDeviceView, MachineView } from "../../state/room-types";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { LocalHostInstallEntry } from "../pairing/LocalHostInstallEntry";
+import { LocalHostInstallEntry, useLocalInstallOffer } from "../pairing/LocalHostInstallEntry";
 import { localHostInstallController } from "../../services/local-host-install";
 import { PrepareThisComputer } from "../pairing/PrepareThisComputer";
 import { InstallCommandHere } from "../pairing/ConnectorSteps";
@@ -130,6 +130,7 @@ export function MachineList() {
   const store = useContext(RoomStoreContext);
   const localMachine = useRoomStore((state) => state.machines.find((machine) => machine.local) ?? null);
   const hasLocalHost = !!localMachine || status.state !== "absent";
+  const installOffer = useLocalInstallOffer();
 
   // Asked for a machine's agents (an agent waiting): that machine's page, once per request. `machines` is a new list
   // after every change to the store, this patch included: the request is answered once, and only with a change, or
@@ -171,8 +172,10 @@ export function MachineList() {
     requestAnimationFrame(() => (document.querySelector<HTMLElement>("#machines [data-machine-row]") ?? document.querySelector<HTMLElement>("#machines .machines-add button, #pair-device-open"))?.focus());
   }, [picked, machines, levels.phone]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Preparing this computer is offered beside it: as on the no-machine screen, that is the first way and Add the second.
+  const installBeside = !own && !hasLocalHost && installOffer.offered;
   const empty = machines.length === 0 && <div className="machines-empty"><p className="muted">{t(own ? "hosts.noneOther" : "hosts.none")}</p>
-    <Button id="pair-device-open" variant="primary" title={t(own ? "hosts.addRemote" : "hosts.add")} aria-label={t(own ? "hosts.addRemote" : "hosts.add")}
+    <Button id="pair-device-open" variant={installBeside ? "secondary" : "primary"} title={t(own ? "hosts.addRemote" : "hosts.add")} aria-label={t(own ? "hosts.addRemote" : "hosts.add")}
       onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</Button></div>;
   // Preparing this computer is its own section's, when it has one.
   const install = !own && <LocalHostInstallEntry showCta={!hasLocalHost} className="local-install-entry--machines" holdSuccess />;
@@ -285,8 +288,8 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
           {untitled ? null : naming !== null ? <div className="host-rename" role="group" aria-label={t("hosts.renameLabel")}>
               <Input aria-label={t("hosts.renameLabel")} value={naming} maxLength={60} autoFocus onChange={(event) => setNaming(event.target.value)}
                 onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setNaming(null); } if (event.key === "Enter") { event.preventDefault(); saveAlias(); } }} />
-              <Button size="sm" variant="primary" onClick={saveAlias}>{t("hosts.devices.renameSave")}</Button>
               <Button size="sm" variant="ghost" tone="neutral" onClick={() => setNaming(null)}>{t("hosts.cancel")}</Button>
+              <Button size="sm" variant="primary" onClick={saveAlias}>{t("hosts.devices.renameSave")}</Button>
             </div>
             : <h2 className="host-name">{name}
               {machine.pairingId && <IconButton size="sm" className="host-rename-open" label={t("hosts.rename", { machine: name })}
@@ -294,14 +297,14 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
             </h2>}
           {/* Renamed here: whose name it really is, and the way back to it. */}
           {!untitled && machine.alias && naming === null && <p className="host-alias muted">{t("hosts.aliasOf", { name: machine.machineHost ?? "" })}
-            <Button variant="ghost" size="sm" onClick={() => window.sidevoiceActions?.renameMachine?.(machine.pairingId || machine.id, null)}>{t("hosts.aliasReset")}</Button></p>}
+            <Button variant="link" onClick={() => window.sidevoiceActions?.renameMachine?.(machine.pairingId || machine.id, null)}>{t("hosts.aliasReset")}</Button></p>}
           {/* Its state at length, under its name. A remote machine's is said as it changes; this computer's service card
               says its own, so the page has one live state. */}
           <p className="host-detail-state"><MachineState status={state} form="long" live={!machine.local} /></p>
           {state.hint && <p className="host-detail-hint muted">{state.hint}</p>}
           {/* No longer paired (the machine removed this device): pairing it again is a new code from it, in Add a
               machine; forgetting it is at the page's foot. */}
-          {state.key === "unpaired" && !machine.local && <Button size="sm" variant="tonal" className="host-pair-again"
+          {state.key === "unpaired" && !machine.local && <Button size="sm" variant="primary" className="host-pair-again"
             onClick={() => window.sidevoiceActions?.openPairing()}>{t("hosts.machineState.unpaired.pair")}</Button>}
         </div>
       </header>
@@ -337,10 +340,10 @@ function ForgetMachine({ machine, name, onForget }: { machine: MachineView; name
           <p className="muted">{machine.state === "connected" ? t("hosts.confirmForget") : t("hosts.confirmForgetOffline", { machine: name })}</p>
           <div className="host-forget-actions">
             <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={() => { setAsking(false); requestAnimationFrame(() => open.current?.focus()); }}>{t("hosts.cancel")}</Button>
-            <Button variant="danger" size="sm" onClick={() => { onForget?.(); void window.sidevoiceActions?.forgetMachine(machine.pairingId!); }}>{t("hosts.forgetConfirm")}</Button>
+            <Button variant="danger" size="sm" onClick={() => { onForget?.(); void window.sidevoiceActions?.forgetMachine(machine.pairingId!); }}><UnlinkIcon />{t("hosts.forgetConfirm")}</Button>
           </div>
         </div>
-        : <Button ref={open} variant="ghost" tone="danger" size="sm" onClick={() => setAsking(true)}>{t("hosts.forget", { machine: name })}</Button>}
+        : <Button ref={open} variant="ghost" tone="danger" size="sm" onClick={() => setAsking(true)}><UnlinkIcon />{t("hosts.forget", { machine: name })}</Button>}
     </section>
   );
 }
@@ -454,12 +457,12 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
           <p>{t("hosts.stopConfirm")}</p>
           <span className="host-action-list">
             <Button variant="ghost" tone="neutral" size="sm" autoFocus disabled={!!busy} onClick={() => { setConfirmStop(false); requestAnimationFrame(() => document.getElementById(titleId)?.focus()); }}>{t("hosts.cancel")}</Button>
-            <Button variant="danger" size="sm" loading={busy === "stop"} onClick={() => void run("stop")}>{t("hosts.stop")}</Button>
+            <Button variant="danger" size="sm" loading={busy === "stop"} onClick={() => void run("stop")}><StopIcon />{t("hosts.stop")}</Button>
           </span>
         </div>
         : (buttons.length > 0 || failed) && <div className="host-action-list host-status-actions">
           {buttons.map(({ action, label, variant }) => <Button key={action} size="sm" variant={variant} tone={action === "stop" ? "danger" : undefined} loading={busy === action} disabled={!!busy && busy !== action}
-            onClick={() => action === "stop" && calls !== 0 ? setConfirmStop(true) : void run(action)}>{label}</Button>)}
+            onClick={() => action === "stop" && calls !== 0 ? setConfirmStop(true) : void run(action)}>{action === "stop" && <StopIcon />}{label}</Button>)}
           {failed && hasMethod("revealLog") && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void run("revealLog")}>{t("hosts.viewLog")}</Button>}
           {failed && typeof navigator.clipboard?.writeText === "function" && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void copyDetails()}>{copied ? t("hosts.detailsCopied") : t("hosts.copyDetails")}</Button>}
         </div>}
@@ -555,10 +558,10 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
             {usable && device.kind !== "local" && !device.current && (confirmId === device.device_id ? (
               <span className="device-revoke-confirm" role="group" aria-label={t("hosts.devices.revoke", { device: device.name || device.device_id })}>
                 <span className="muted">{t("hosts.devices.revokeConfirm")}</span>
-                <Button variant="danger" size="sm" disabled={loading} onClick={() => void revoke(device.device_id)}>{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>
-                <Button variant="ghost" size="sm" disabled={loading} onClick={() => setConfirmId(null)}>{t("hosts.cancel")}</Button>
+                <Button variant="ghost" tone="neutral" size="sm" disabled={loading} onClick={() => setConfirmId(null)}>{t("hosts.cancel")}</Button>
+                <Button variant="danger" size="sm" disabled={loading} onClick={() => void revoke(device.device_id)}><UnlinkIcon />{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>
               </span>
-            ) : <Button variant="ghost" tone="danger" size="sm" disabled={loading} onClick={() => setConfirmId(device.device_id)}>{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>)}
+            ) : <Button variant="ghost" tone="danger" size="sm" disabled={loading} onClick={() => setConfirmId(device.device_id)}><UnlinkIcon />{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>)}
           </li>
         ))}
       </ul>

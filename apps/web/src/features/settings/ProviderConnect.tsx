@@ -8,7 +8,7 @@ import { Dialog } from "../../components/ui/Dialog";
 import { Field } from "../../components/ui/Field";
 import { Input, type InputProps } from "../../components/ui/Input";
 import { Row } from "../../components/ui/Card";
-import { ExternalLinkIcon, EyeIcon, EyeOffIcon, ProviderLogo, WarningIcon } from "../../components/ui/Icons";
+import { ExternalLinkIcon, EyeIcon, EyeOffIcon, ProviderLogo, UnlinkIcon, WarningIcon } from "../../components/ui/Icons";
 import { ErrorDetails } from "../../components/ui/ErrorText";
 import { errorMessage, type ErrorMessage } from "./error-message";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -190,7 +190,7 @@ export function DisconnectDialog({ provider, name, last4, inUse, onDone, onCance
       footer={<>
         <p className="ui-dialog-reason" role="status">{busy ? t("keys.disconnecting") : ""}</p>
         <Button ref={cancel} variant="ghost" tone="neutral" disabled={busy} onClick={onCancel}>{t("hosts.cancel")}</Button>
-        <Button variant="danger" loading={busy} onClick={() => void disconnect()}>{t("keys.disconnect")}</Button>
+        <Button variant="danger" loading={busy} onClick={() => void disconnect()}><UnlinkIcon />{t("keys.disconnect")}</Button>
       </>}>
       {inUse.length > 0 && <p className="provider-disconnect-in-use"><WarningIcon size={16} />
         {t(inUse.length > 1 ? "keys.disconnectInUse.many" : "keys.disconnectInUse.one", { uses, provider: name })}</p>}

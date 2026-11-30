@@ -2,7 +2,7 @@ import { Fragment, memo, useContext, useEffect, useRef, useState, type ReactNode
 import { DialogSurface } from "../../components/ui/Dialog";
 import { OverlayPortalProvider, Tooltip } from "../../components/ui/Tooltip";
 import { StatusDot } from "../../components/ui/StatusDot";
-import { AdvancedIcon, ArrowLeftIcon, BackIcon, CallSettingsIcon, CheckIcon, CrashReportsIcon, DeveloperIcon, FloatingCardIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, ShortcutsIcon, PermissionsIcon, TranscriptionIcon, VoicesIcon, ThisComputerIcon, OtherMachineIcon, UpdateIcon, WarningIcon } from "../../components/ui/Icons";
+import { AdvancedIcon, ArrowLeftIcon, RestoreIcon, BackIcon, CallSettingsIcon, CheckIcon, CrashReportsIcon, DeveloperIcon, FloatingCardIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, ShortcutsIcon, PermissionsIcon, TranscriptionIcon, VoicesIcon, ThisComputerIcon, OtherMachineIcon, UpdateIcon, WarningIcon } from "../../components/ui/Icons";
 import { Button } from "../../components/ui/Button";
 import { Select } from "../../components/ui/Select";
 import { LanguagePicker } from "../../components/ui/LanguagePicker";
@@ -170,7 +170,7 @@ function AdvancedSettings({ t }: { t: Translate }) {
     {draft && <Group title={t("settings.advanced.models")}><IdleUnloadChoice draft={draft} /><DeleteUnusedChoice /><DownloadedModels /></Group>}
     <Group title={t("settings.general.device")}>
       <Row label={t("settings.general.reset")} description={<>{t("settings.general.deviceHint")} <span id="reset-settings-note" role="status" /></>}>
-        <Button id="reset-settings" variant="ghost" tone="danger" size="sm" aria-label={t("settings.general.reset")}>{t("settings.general.resetShort")}</Button>
+        <Button id="reset-settings" variant="secondary" tone="danger" size="sm" aria-label={t("settings.general.reset")}><RestoreIcon />{t("settings.general.resetShort")}</Button>
       </Row>
       <Row label={t("settings.general.build")}>
         {isNightlyBuild()

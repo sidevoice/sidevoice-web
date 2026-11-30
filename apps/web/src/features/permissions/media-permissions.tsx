@@ -114,14 +114,14 @@ export function useMediaActions(bridge: MediaBridge | null, run: ReturnType<type
   return { inCall, asking, allow, restart, restarting, refused };
 }
 
-/** The Allow of a permission, the same wherever it is. */
+/** The Allow of a permission, the same wherever it is: tonal, one per row (the step's Continue stays its only primary). */
 export function AllowButton({ asking, onClick, t }: { asking: boolean; onClick(): void; t: Translate }) {
-  return <Button size="sm" variant="primary" loading={asking} onClick={onClick}>{t("perm.allow")}</Button>;
+  return <Button size="sm" variant="tonal" loading={asking} onClick={onClick}>{t("perm.allow")}</Button>;
 }
 
 /** Restart now, the same wherever it is: waits (disabled) while a call is joined. */
 export function RestartButton({ restarting, inCall, onClick, t }: { restarting: boolean; inCall: boolean; onClick(): void; t: Translate }) {
-  return <Button size="sm" variant="primary" loading={restarting} disabled={inCall} onClick={onClick}>{t("perm.capture.restartNow")}</Button>;
+  return <Button size="sm" variant="tonal" loading={restarting} disabled={inCall} onClick={onClick}>{t("perm.capture.restartNow")}</Button>;
 }
 
 const ICON: Record<MediaDuckPermission, typeof SpeakerIcon> = { capture: SpeakerIcon, automation: PauseIcon };

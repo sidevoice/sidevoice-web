@@ -43,7 +43,7 @@ export function LocalHostBanner() {
   return (
     <aside className="room-banner local-host-banner" role="status">
       <Alert tone="danger" placement="banner" title={t("noMachine.retryBanner", { cause })}
-        action={available ? <Button variant={starts ? "primary" : "secondary"} size="sm" loading={busy} onClick={() => void retry()}>{starts ? t("hosts.start") : <><RefreshIcon />{t("hosts.retry")}</>}</Button> : undefined}>
+        action={available ? <Button variant="secondary" size="sm" loading={busy} onClick={() => void retry()}>{starts ? t("hosts.start") : <><RefreshIcon />{t("hosts.retry")}</>}</Button> : undefined}>
         {error ? t("hosts.actionFailed") : undefined}
       </Alert>
     </aside>

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "../../components/ui/Button";
 import { Dialog } from "../../components/ui/Dialog";
+import { DeleteIcon } from "../../components/ui/Icons";
 import { Group, Row } from "../../components/ui/Card";
 import { useRoomStore } from "../../state/room-store";
 import { host, type ResetBridge } from "../../host";
@@ -46,7 +47,7 @@ export function ResetReportNotice() {
   }, [data]);
   if (!data || dismissed || (!report && !error)) return null;
   const notice = <div className="data-reset-result" role={report?.state === "partial" || error ? "alert" : "status"}>
-    <Button variant="ghost" size="sm" className="data-reset-dismiss" onClick={() => setDismissed(true)}>{t("data.dismiss")}</Button>
+    <Button variant="ghost" tone="neutral" size="sm" className="data-reset-dismiss" onClick={() => setDismissed(true)}>{t("data.dismiss")}</Button>
     <p>{error ? t("data.reportFailed") : t(report?.state === "partial" ? "data.partial" : "data.complete")}</p>
     {report && <FailedItems failed={report.failed} />}
     {report?.state === "partial" && <p>{t("data.retryAfterSetup")}</p>}
@@ -104,7 +105,7 @@ function DangerAction({ action, run, inCall }: { action: keyof typeof COPY; run:
   return <>
     <Row label={t(copy.title)} description={t(copy.hint)}>
       <Button id={copy.id} variant="secondary" tone="danger" size="sm" disabled={inCall || busy || quitting}
-        onClick={() => { setError(null); setOpen(true); }}>{t(copy.action)}</Button>
+        onClick={() => { setError(null); setOpen(true); }}><DeleteIcon />{t(copy.action)}</Button>
     </Row>
     {quitting && <p className="data-reset-note" role="status">{t(copy.quitting)}</p>}
     {report && <div className="data-reset-note" role={report.state === "partial" ? "alert" : "status"}>
@@ -116,7 +117,7 @@ function DangerAction({ action, run, inCall }: { action: keyof typeof COPY; run:
       initialFocus={cancel} onClose={busy ? undefined : () => setOpen(false)}
       footer={<>
         <Button ref={cancel} variant="ghost" tone="neutral" disabled={busy} onClick={() => setOpen(false)}>{t("data.cancel")}</Button>
-        <Button variant="danger" loading={busy} disabled={inCall} onClick={() => void confirm()}>{t(copy.action)}</Button>
+        <Button variant="danger" loading={busy} disabled={inCall} onClick={() => void confirm()}><DeleteIcon />{t(copy.action)}</Button>
       </>}>
       <p>{t(copy.confirmWhat)}</p>
       {/* What it does not touch, in one line (operator, 2026-10-16): only Sidevoice's own data here. */}

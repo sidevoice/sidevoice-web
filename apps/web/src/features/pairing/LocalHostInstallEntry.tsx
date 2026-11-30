@@ -135,7 +135,7 @@ export function LocalHostInstallEntry({
             {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="ghost" tone="neutral" size="sm" disabled={snapshot.cancelling}
               onClick={() => void controller.cancel()}>{t("localInstall.cancel")}</Button>}
             {(snapshot.phase === "failed" || snapshot.phase === "cancelled") && <Button variant="primary" size="sm" onClick={start}>{t("localInstall.retry")}</Button>}
-            {snapshot.phase === "failed" && <Button variant="secondary" size="sm" onClick={() => void copyDetails()}>{t("localInstall.copyDetails")}</Button>}
+            {snapshot.phase === "failed" && <Button variant="ghost" size="sm" onClick={() => void copyDetails()}>{t("localInstall.copyDetails")}</Button>}
             {anotherMachine && <Button variant="ghost" size="sm" onClick={() => void connectAnotherMachine()}>{t("localInstall.connectAnother")}</Button>}
           </div>
           {note && <p className="muted" role="status">{note}</p>}

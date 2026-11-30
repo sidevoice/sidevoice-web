@@ -6,9 +6,10 @@ import { cn } from "../../lib/cn";
  * site names its role, so a main action can't end up white by omission.
  *   primary    the region's most likely next step; one per region (a dialog's footer, a page's, a step, an empty state).
  *   tonal      an affirmative action repeated per row or inside a dense card (Connect on each provider, Install, Try it).
- *   secondary  a supporting action beside a primary, and an Alert's action (Retry, Copy details, Replace).
- *   ghost      tertiary: Cancel, Close, Back (tone neutral), inline actions (accent).
+ *   secondary  a supporting action beside a primary, and any notice's action (Alert, banner, toast: Retry, Replace key).
+ *   ghost      tertiary: Cancel, Close, Back, Dismiss (tone neutral), quiet helpers in place (accent: View log, Copy details).
  *   danger     only the confirming step of a destructive action; the entry that opens it is ghost or secondary + tone danger.
+ *              Both lead with the action's icon (Unlink, Delete, Stop, Restore).
  *   link       inline text inside a sentence.
  * A loading button keeps its width and shows a spinner over its hidden label, so nothing around it moves. */
 const buttonVariants = cva("ui-button", {

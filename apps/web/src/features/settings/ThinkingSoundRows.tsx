@@ -135,7 +135,7 @@ function ThinkingSoundTry({ t, sound, gainDb, intervalScale, disabled, active }:
   const left = Math.max(0, Math.ceil((TRY_SECONDS * 1000 - elapsed) / 1000));
   return <Row label={t("settings.call.soundTry")} description={t("settings.call.soundTry.hint", { seconds: TRY_SECONDS })} disabled={disabled}>
     <span className="thinking-sound-try">
-      <Button id="thinking-sound-try" variant="secondary" size="sm" disabled={disabled} onClick={() => (began === null ? begin({ sound, gainDb, intervalScale }) : end())}>
+      <Button id="thinking-sound-try" variant="tonal" size="sm" disabled={disabled} onClick={() => (began === null ? begin({ sound, gainDb, intervalScale }) : end())}>
         {t(began === null ? "settings.call.soundTry.start" : "settings.call.soundTry.stop")}
       </Button>
       {began !== null && <>

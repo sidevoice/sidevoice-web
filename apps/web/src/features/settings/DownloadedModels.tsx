@@ -5,7 +5,7 @@ import { IconButton } from "../../components/ui/IconButton";
 import { Select } from "../../components/ui/Select";
 import { Badge } from "../../components/ui/Badge";
 import { InfoTip } from "../../components/ui/InfoTip";
-import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon, DeleteIcon, CloseIcon, VoiceDetectionIcon } from "../../components/ui/Icons";
+import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon, DeleteIcon, VoiceDetectionIcon } from "../../components/ui/Icons";
 import { Row } from "../../components/ui/Card";
 import { ErrorText } from "../../components/ui/ErrorText";
 import { LOCAL_CATALOG } from "../../services/model-catalogs.js";
@@ -116,14 +116,14 @@ function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: D
           {/* Its size, then Delete as a quiet × at the far end, in a column kept for every row (empty where it cannot go):
               both always in the same place, whatever the row carries. */}
           <span className="downloaded-model-size">{size}</span>
-          <span className="downloaded-model-action">{removable && !inUse && !asking && <IconButton ref={deleteButton} size="sm" label={t("settings.advanced.deleteNamed", { model: model.id })} onClick={() => setAsking(true)}><CloseIcon /></IconButton>}</span>
+          <span className="downloaded-model-action">{removable && !inUse && !asking && <IconButton ref={deleteButton} size="sm" label={t("settings.advanced.deleteNamed", { model: model.id })} onClick={() => setAsking(true)}><DeleteIcon /></IconButton>}</span>
         </span>
       </div>
       {asking && <div className="provider-remove" role="group" aria-label={t("settings.advanced.deleteNamed", { model: model.id })}>
         <p>{t("settings.advanced.deleteConfirm", { model: model.id, size })}</p>
         <div className="provider-key-actions">
           <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={() => { setAsking(false); requestAnimationFrame(() => deleteButton.current?.focus()); }} disabled={busy}>{t("hosts.cancel")}</Button>
-          <Button variant="danger" size="sm" loading={busy} onClick={() => void remove()}>{t("settings.advanced.delete")}</Button>
+          <Button variant="danger" size="sm" loading={busy} onClick={() => void remove()}><DeleteIcon />{t("settings.advanced.delete")}</Button>
         </div>
       </div>}
       {error && <ErrorText className="downloaded-model-error" role="alert" message={error} />}
@@ -160,12 +160,12 @@ export function DownloadedModels() {
   const row = (model: Downloaded, chip = true) => <DownloadedModel key={model.id} model={model} inUse={inUse(model)} removable={removable} chip={chip} t={t} />;
   // Remove all, and its question: with the models not in use, wherever the design puts them.
   const removeAllControl = removable && unused.length > 1 && <div className="downloaded-remove-all">
-    {!askingAll ? <Button variant="ghost" tone="neutral" size="sm" id="downloaded-remove-all" onClick={() => setAskingAll(true)}><DeleteIcon />{t("settings.advanced.deleteAllUnusedSized", { size: freed })}</Button>
+    {!askingAll ? <Button variant="ghost" tone="danger" size="sm" id="downloaded-remove-all" onClick={() => setAskingAll(true)}><DeleteIcon />{t("settings.advanced.deleteAllUnusedSized", { size: freed })}</Button>
       : <div className="provider-remove" role="group" aria-label={t("settings.advanced.deleteAllUnused")}>
         <p>{t("settings.advanced.deleteAllConfirm", { count: unused.length, size: freed })}</p>
         <div className="provider-key-actions">
           <Button variant="ghost" tone="neutral" size="sm" autoFocus disabled={busyAll} onClick={() => { setAskingAll(false); requestAnimationFrame(() => document.getElementById("downloaded-remove-all")?.focus()); }}>{t("hosts.cancel")}</Button>
-          <Button variant="danger" size="sm" loading={busyAll} onClick={() => void removeAll()}>{t("settings.advanced.deleteAllYes", { count: unused.length })}</Button>
+          <Button variant="danger" size="sm" loading={busyAll} onClick={() => void removeAll()}><DeleteIcon />{t("settings.advanced.deleteAllYes", { count: unused.length })}</Button>
         </div>
       </div>}
     {allNote && <ErrorText className="downloaded-model-error" role="status" message={allNote} />}
@@ -212,7 +212,7 @@ export function DeleteUnusedChoice() {
       <p>{pending.ids.length === 1 ? t("settings.advanced.deleteUnusedNowOne", { size }) : t("settings.advanced.deleteUnusedNow", { count: pending.ids.length, size })}</p>
       <div className="provider-key-actions">
         <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={() => { setPending(null); backToChoice(); }}>{t("hosts.cancel")}</Button>
-        <Button variant="danger" size="sm" onClick={() => { void window.sidevoiceActions?.setDeleteUnusedModels?.(pending.days); setPending(null); backToChoice(); }}>{t("settings.advanced.deleteUnusedYes")}</Button>
+        <Button variant="danger" size="sm" onClick={() => { void window.sidevoiceActions?.setDeleteUnusedModels?.(pending.days); setPending(null); backToChoice(); }}><DeleteIcon />{t("settings.advanced.deleteUnusedYes")}</Button>
       </div>
     </div>}
   </>);

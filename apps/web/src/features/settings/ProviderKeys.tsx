@@ -105,7 +105,7 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
         {problem && <Alert placement="quiet" tone={state === "rejected" || state === "unreadable" ? "danger" : "warning"} className="provider-row-problem" details={raw}
           action={REPLACE_FOR.has(state)
             ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}>{t("keys.replace")}</Button>
-            : <Button variant="ghost" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}>{t("keys.testAgain")}</Button>}>
+            : <Button variant="secondary" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}>{t("keys.testAgain")}</Button>}>
           <p className="provider-row-why">{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
             {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</p>
         </Alert>}

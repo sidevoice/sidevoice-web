@@ -201,7 +201,7 @@ function GlobalGroup({ t, global, set, words }: { t: Translate; global: Global; 
   })();
   return <Group title={t("settings.shortcuts.global")} note={<Alert tone="accent" className="shortcut-tip-note">{tip}</Alert>}>
     {rows.map((entry) => <GlobalRow key={entry.action} t={t} global={global} set={set} words={words} entry={entry} shortcut={value(entry.action)} clash={clashOf(entry.action)} />)}
-    {needsPermission && <Alert tone="warning" className="shortcut-note" action={global.request && <Button size="sm" variant="primary" onClick={() => void global.request!().catch(() => {})}>{t("settings.shortcuts.allow")}</Button>}>
+    {needsPermission && <Alert tone="warning" className="shortcut-note" action={global.request && <Button size="sm" variant="secondary" onClick={() => void global.request!().catch(() => {})}>{t("settings.shortcuts.allow")}</Button>}>
       {t(singleRows.length > 1 ? "settings.shortcuts.permissionMany" : "settings.shortcuts.permissionOne", { actions: names })}
       {singleRows.some((entry) => isFnKey(value(entry.action).accelerator)) && " " + t("settings.shortcuts.permissionFn")}
       {status?.permission?.state === "denied" && " " + t("settings.shortcuts.permissionDenied")}
@@ -287,7 +287,7 @@ function GlobalRow({ t, global, set, words, entry, shortcut, clash }: { t: Trans
     {recording && native && words.mac && <Alert tone="accent" className="shortcut-note">{t("settings.shortcuts.recordFnHint")}</Alert>}
     {recording && hint && <Alert tone="warning" className="shortcut-note" live>{hint}</Alert>}
     {shortcut.managedBySystem && <p className="shortcut-managed">{t("settings.shortcuts.managed")}</p>}
-    {clash && <Alert tone="warning" className="shortcut-note" action={alternative && <Button size="sm" variant="ghost" onClick={() => void apply(alternative).then(setError)}>{t("settings.shortcuts.use", { keys: readAccelerator(alternative, words).combo })}</Button>}>
+    {clash && <Alert tone="warning" className="shortcut-note" action={alternative && <Button size="sm" variant="secondary" onClick={() => void apply(alternative).then(setError)}>{t("settings.shortcuts.use", { keys: readAccelerator(alternative, words).combo })}</Button>}>
       {clash.message}
     </Alert>}
   </div>;
