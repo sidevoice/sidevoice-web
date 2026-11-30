@@ -13,7 +13,7 @@ import { canRunLocalHostAction, runLocalHostAction } from "../settings/local-hos
 import { machineStatus } from "../settings/machine-status";
 import { StateOnIcon } from "../settings/MachineState";
 import { LogControls, PIECE_KEY } from "./LogFilters";
-import { DEFAULT_LINES, LINE_CHOICES, NO_FILTERS, copyText, filterEvents, tokens, type LogEvent, type LogFilters, type LogPiece } from "./log-model";
+import { DEFAULT_LINES, LINE_CHOICES, NO_FILTERS, copyText, filterEvents, mergeEvents, tokens, type LogEvent, type LogFilters, type LogPiece } from "./log-model";
 import { LogCursorExpired, logSourceFor, logSourcesVersion, onLogSources, placeKey, type LogCursor, type LogPlace, type LogSource } from "./log-sources";
 
 /* The logs, in the settings' own panel under "See logs": one tab per place (this device, then each paired machine), the
@@ -88,8 +88,8 @@ function Note({ children }: { children: React.ReactNode }) {
   return <p className="logs-note logs-offline"><InfoIcon size={16} />{children}</p>;
 }
 
-type Read = { status: "loading" | "ready" | "failed"; events: LogEvent[]; arrived: number; stalled: boolean };
-const LOADING: Read = { status: "loading", events: [], arrived: 0, stalled: false };
+type Read = { status: "loading" | "ready" | "failed"; events: LogEvent[]; arrived: number; stalled: boolean; failed: readonly LogPiece[] };
+const LOADING: Read = { status: "loading", events: [], arrived: 0, stalled: false, failed: [] };
 /** How long to wait before following again from the last cursor, after the follow broke: each wait is one more try. */
 const RESUME_AFTER_MS = [1000, 3000, 9000];
 
@@ -119,7 +119,7 @@ function useLogEvents(source: LogSource) {
       const more = pending;
       pending = [];
       setRead((before) => {
-        const events = [...before.events, ...more];
+        const events = mergeEvents(before.events, more);
         return { ...before, status: "ready", events: events.length > MAX_KEPT ? events.slice(-MAX_KEPT) : events, arrived: before.arrived + 1 };
       });
     };
@@ -129,6 +129,8 @@ function useLogEvents(source: LogSource) {
         cursor = batch.cursor;
         resumed = 0;
         expiries.current.n = 0;
+        // A place of several pieces says which it cannot read now; the rest of it goes on.
+        if (batch.failed) { const failed = batch.failed; setRead((before) => ({ ...before, failed })); }
         for (const line of batch.lines) pending.push(line);
         if (pending.length && !scheduled) { scheduled = true; (globalThis.requestAnimationFrame ?? ((run: () => void) => setTimeout(run, 16)))(flush); }
       }, (error) => {
@@ -148,7 +150,7 @@ function useLogEvents(source: LogSource) {
     source.tail({ limit: MAX_LINES }, controller.signal).then((batch) => {
       if (!alive) return;
       cursor = batch.cursor;
-      setRead({ ...LOADING, status: "ready", events: batch.lines });
+      setRead({ ...LOADING, status: "ready", events: batch.lines, failed: batch.failed ?? [] });
       follow();
     }, () => { if (alive) setRead({ ...LOADING, status: "failed" }); });
     return () => { alive = false; controller.abort(); stop?.(); clearTimeout(resumeTimer); };
@@ -213,6 +215,8 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
         </span>
       </div>}
       <span className="logs-status" role="status" aria-live="polite">{status}</span>
+      {ready && read.failed.map((piece) => <p key={piece} className="logs-note logs-stalled" role="status"><InfoIcon size={16} /><span><strong>{pieceLabel(piece)}</strong> {t("logs.failed")}</span>
+        <Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button></p>)}
       {ready && read.stalled && <p className="logs-note logs-stalled" role="status"><InfoIcon size={16} /><span>{t("logs.failed")}</span>
         <Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button></p>}
       {ready && <p className="logs-note"><InfoIcon size={16} /><span>{t("logs.redacted")}</span></p>}
