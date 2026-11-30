@@ -1603,4 +1603,10 @@ export const messages: Messages = {
   "serviceFailure.detail.exit": "Fin du processus",
   "serviceFailure.exitCode": "code {code}",
   "serviceFailure.repeat": "×{n}",
+  "hosts.devices.pairNew": "Associer un nouvel appareil",
+  "hosts.devices.newCode": "Nouveau code",
+  "hosts.devices.codeExpired": "Ce code a expiré. Créez-en un nouveau pour associer un appareil.",
+  "hosts.devices.qrLabel": "QR code contenant le code d’association",
+  "hosts.devices.scanOrType": "Scannez ce QR code avec l’appareil à associer, ou saisissez le code.",
+  "hosts.devices.devicePaired": "{device} est associé.",
 };

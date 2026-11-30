@@ -1624,4 +1624,10 @@ export const messages: Messages = {
   "serviceFailure.detail.exit": "Salida del proceso",
   "serviceFailure.exitCode": "código {code}",
   "serviceFailure.repeat": "×{n}",
+  "hosts.devices.pairNew": "Emparejar un dispositivo nuevo",
+  "hosts.devices.newCode": "Código nuevo",
+  "hosts.devices.codeExpired": "Este código ha caducado. Crea uno nuevo para emparejar un dispositivo.",
+  "hosts.devices.qrLabel": "Código QR con el código de emparejamiento",
+  "hosts.devices.scanOrType": "Escanea este código QR con el dispositivo que emparejas, o escribe el código.",
+  "hosts.devices.devicePaired": "{device} está emparejado.",
 };

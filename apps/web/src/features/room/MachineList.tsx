@@ -26,6 +26,7 @@ import { motionOf, useSettingsLevels } from "../settings/settings-levels";
 import { machineStatus } from "../settings/machine-status";
 import { MachineEntryCopy, MachineState, StateOnIcon, machineEntryName, machineEntryTitle } from "../settings/MachineState";
 import { canRunLocalHostAction, hostCause, hostStatusText, localHostRecovery, runLocalHostAction, safeLocalHostStatusDetails, type LocalHostAction } from "../settings/local-host-status";
+import { PairNewDevice } from "./PairNewDevice";
 import { uiLocale } from "../../i18n/locale";
 
 function dateText(value: string | number | null | undefined) {
@@ -485,6 +486,12 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   useRoomStore((state) => state.facts.deviceName);
   const ownName = currentDeviceName();
   const shownName = (device: HostDeviceView) => (device.current && ownName) || device.name || t("hosts.devices.thisDevice");
+  // Pairing a new device: only This device issues codes (its own app, through the host); where the app has no way to, no button.
+  const issueCode = local && usable ? bridge?.pairingCode?.bind(bridge) : undefined;
+  const [pairingLive, setPairingLive] = useState(false);
+  const [joined, setJoined] = useState<string | null>(null);
+  const knownIds = useRef<Set<string>>(new Set());
+  knownIds.current = new Set(devices.map((device) => device.device_id));
   const drop = (id: string) => local ? window.sidevoiceActions?.revokeLocalHostDevice?.(id) : window.sidevoiceActions?.revokeMachineDevice?.(machine.pairingId!, id);
   const pairingKey = machine.pairingId || "";
   // A machine's own Sidevoice (paired with itself) is never listed: on this computer's page that is this device itself.
@@ -512,6 +519,18 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
     setError(false);
     void refresh();
   }, [usable, machine.pairingId]);
+  // While a code is live the list is read again every few seconds: a device that appears has used it.
+  useEffect(() => {
+    if (!pairingLive || !usable || !local) return;
+    const id = setInterval(async () => {
+      try {
+        const next = await list() ?? [];
+        const added = next.find((device) => device.kind !== "local" && !knownIds.current.has(device.device_id));
+        if (added) { setDevices(next);setDevicesFor(pairingKey);setJoined(shownName(added)); }
+      } catch { /* the next read tries again */ }
+    }, 3000);
+    return () => clearInterval(id);
+  }, [pairingLive, usable, local, pairingKey]); // eslint-disable-line react-hooks/exhaustive-deps
   async function revoke(id: string) {
     if (!usable || !(local ? window.sidevoiceActions?.revokeLocalHostDevice : window.sidevoiceActions?.revokeMachineDevice)) return;
     const epoch = ++deviceEpoch.current;
@@ -530,6 +549,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
     <div className="host-devices-panel">
       <div className="host-devices-head">
         <h4>{t("hosts.tab.devices")}</h4>
+        {issueCode && <PairNewDevice issue={async () => { setJoined(null);return issueCode(); }} joined={joined} onLive={setPairingLive} />}
       </div>
       {usable && loading && <p className="muted" role="status">{t("hosts.working")}</p>}
       {/* The list is read once as the page opens; reading it again is offered only when that failed. */}

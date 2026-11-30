@@ -1595,4 +1595,10 @@ export const messages: Messages = {
   "serviceFailure.detail.exit": "프로세스 종료",
   "serviceFailure.exitCode": "코드 {code}",
   "serviceFailure.repeat": "×{n}",
+  "hosts.devices.pairNew": "새 기기 페어링",
+  "hosts.devices.newCode": "새 코드",
+  "hosts.devices.codeExpired": "이 코드가 만료되었습니다. 새 코드를 만들어 기기를 페어링하세요.",
+  "hosts.devices.qrLabel": "페어링 코드 QR 코드",
+  "hosts.devices.scanOrType": "페어링할 기기에서 이 QR 코드를 스캔하거나 코드를 직접 입력하세요.",
+  "hosts.devices.devicePaired": "{device}이(가) 페어링되었습니다.",
 };

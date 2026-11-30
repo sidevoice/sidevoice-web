@@ -1087,3 +1087,104 @@ test("This device's title follows a rename made while the page is mounted", asyn
   act(() => { store.patch({ deviceName: "Ana’s laptop" }); });
   expect(thisDevice().querySelector(".this-device-title")).toHaveTextContent("Ana’s laptop");
 });
+
+// ---- Pair a new device (web#650): only under This device, from the app's own bridge.
+const issueCode = (extra: Partial<LocalPairingCode> = {}) => vi.fn().mockResolvedValue({ code: "SV1.8F42-K7QD", expires_in: 90, reach: "direct" as const, ...extra });
+
+test("Pair a new device is under This device only, and only where the app can issue a code", async () => {
+  const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]) };
+  window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
+  setBridge({ pairingCode: issueCode() });
+  room([local, paired()]);
+  await act(async () => {});
+  expect(within(thisDevice()).getByRole("button", { name: "Pair a new device" })).toBeInTheDocument();
+  // The remote machine's page, under Remote machines, never has it.
+  expect(within(document.getElementById("machines")!).queryByRole("button", { name: "Pair a new device" })).toBeNull();
+  expect(screen.getAllByRole("button", { name: "Pair a new device" })).toHaveLength(1);
+});
+
+test("without a way to issue a code in the app, there is no Pair a new device", async () => {
+  actions();
+  setBridge({});
+  room([local]);
+  await act(async () => {});
+  expect(screen.queryByRole("button", { name: "Pair a new device" })).toBeNull();
+});
+
+test("pressing it issues a code and shows it with its QR, a copy button and the time left, counting down", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  onTestFinished(() => { vi.useRealTimers(); });
+  actions();
+  const pairingCode = issueCode();
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  setBridge({ pairingCode });
+  room([local]);
+  await act(async () => {});
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a new device" })); });
+  expect(pairingCode).toHaveBeenCalledOnce();
+  expect(screen.getByText("SV1.8F42-K7QD")).toBeInTheDocument();
+  expect(screen.getByTestId("pairing-qr")).toBeInTheDocument();
+  expect(screen.getByRole("timer")).toHaveTextContent("Expires in 1:30");
+  await act(async () => { vi.advanceTimersByTime(5000); });
+  expect(screen.getByRole("timer")).toHaveTextContent("Expires in 1:25");
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Copy code" })); });
+  expect(writeText).toHaveBeenCalledWith("SV1.8F42-K7QD");
+  expect(screen.getByText("Pairing code copied.")).toBeInTheDocument();
+});
+
+test("when the code runs out it is gone and New code makes another", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  onTestFinished(() => { vi.useRealTimers(); });
+  actions();
+  const pairingCode = vi.fn().mockResolvedValueOnce({ code: "SV1.FIRST", expires_in: 3, reach: "direct" }).mockResolvedValue({ code: "SV1.SECOND", expires_in: 60, reach: "direct" });
+  setBridge({ pairingCode });
+  room([local]);
+  await act(async () => {});
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a new device" })); });
+  expect(screen.getByText("SV1.FIRST")).toBeInTheDocument();
+  await act(async () => { vi.advanceTimersByTime(3500); });
+  expect(screen.queryByText("SV1.FIRST")).toBeNull();
+  expect(screen.getByText("This code has expired. Make a new one to pair a device.")).toBeInTheDocument();
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "New code" })); });
+  expect(screen.getByText("SV1.SECOND")).toBeInTheDocument();
+  expect(pairingCode).toHaveBeenCalledTimes(2);
+});
+
+test("a device that appears while the code is live refreshes the list and ends the code", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: false });
+  onTestFinished(() => { vi.useRealTimers(); });
+  const done = actions();
+  setBridge({ pairingCode: issueCode({ expires_in: 600 }) });
+  room([local]);
+  await act(async () => {});
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a new device" })); });
+  done.localHostDevices.mockResolvedValue([{ device_id: "d-phone", name: "Pixel 8", kind: "code" }]);
+  await act(async () => { vi.advanceTimersByTime(3100); });
+  expect(screen.getAllByText("Pixel 8").length).toBeGreaterThan(0);
+  expect(screen.getByText("Pixel 8 is paired.")).toBeInTheDocument();
+  expect(screen.queryByText("SV1.8F42-K7QD")).toBeNull();
+});
+
+test("a failed issue says so and offers Retry", async () => {
+  actions();
+  const pairingCode = vi.fn().mockRejectedValueOnce(new Error("x")).mockResolvedValue({ code: "SV1.OK", expires_in: 60, reach: "direct" });
+  setBridge({ pairingCode });
+  room([local]);
+  await act(async () => {});
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a new device" })); });
+  expect(screen.getByText("Could not create a pairing code.")).toBeInTheDocument();
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry" })); });
+  expect(screen.getByText("SV1.OK")).toBeInTheDocument();
+});
+
+test.each(["dialog", "fullscreen"])("variant %s shows the code in a dialog; inline shows it in the page", async (variant) => {
+  localStorage.setItem("sidevoice.variants", JSON.stringify({ pairDevice: variant }));
+  onTestFinished(() => localStorage.removeItem("sidevoice.variants"));
+  actions();
+  setBridge({ pairingCode: issueCode() });
+  room([local]);
+  await act(async () => {});
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a new device" })); });
+  expect(document.querySelector(`dialog[data-layout="${variant === "fullscreen" ? "page" : "dialog"}"]`)?.textContent).toContain("SV1.8F42-K7QD");
+});

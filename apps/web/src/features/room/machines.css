@@ -56,7 +56,7 @@
 .host-update-guidance { color: var(--sv-text-muted); }
 
 /* This computer's devices, and a code to pair another: made on a button, then shown to be selected whole. */
-.host-devices-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
+.host-devices-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
 .host-devices-head h4, .pair-another-device h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .host-device-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); }
 .host-device-list:empty { display: none; }
@@ -155,3 +155,11 @@
 
 /* A change the app could not make (the updates' mode): said under its row. */
 .host-status-error { display: block; font-size: var(--sv-font-sm); color: var(--sv-danger); }
+.pair-new { display: grid; justify-items: start; gap: var(--sv-space-3); }
+.pair-new p { margin: 0; }
+.pair-new-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); width: 100%; }
+.pair-new-qr { width: min(100%, 15rem); height: auto; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); }
+.pair-new-code { display: flex; align-items: center; gap: var(--sv-space-3); flex-wrap: wrap; }
+.ui-dialog[data-layout="page"] .pair-new { justify-items: center; text-align: center; }
+.ui-dialog[data-layout="page"] .pair-new-qr { width: min(100%, 22rem); }
+.pair-another-device { flex: 1 1 100%; }
