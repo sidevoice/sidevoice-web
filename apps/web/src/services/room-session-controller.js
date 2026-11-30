@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,displayTitle,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,withLastUrl,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -558,6 +558,8 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
   verified.set(found.base,Date.now());hostAgentBases.set(fp,found.base);if(link.doubted===found.base)link.doubted=null;
   // A call keeps the address its socket is on.
   if(!(fp===state.callNode&&state.ws)||found.base===link.base)settleLink(fp,found,'ok');
+  // The next reconnection asks the address that answered first.
+  if(found.base!==pairing.last_url&&/^https?:\/\//.test(found.base))void keepPairings(current=>withLastUrl(current,fp,found.base)).catch(()=>{});
   return;
  }
  if(hold&&fp===state.callNode&&recent(link.base))return;
