@@ -101,6 +101,10 @@ export interface MachineView {
   localStatus?: import("../host").LocalHostStatusName | string;
   /** The addresses its pairing advertises. */
   urls?: string[];
+  /** A remote machine's addresses as the person edits them (no loopback), the one that answered last, those kept without proof. */
+  addresses?: string[];
+  lastUrl?: string | null;
+  unprovenUrls?: string[];
 }
 
 /** A host's view of one supported coding agent. Instructions always come from that host's connector. */
@@ -243,6 +247,13 @@ export interface SidevoiceActions {
   pairDevice(code: string, name: string, address?: string, options?: { insecure?: boolean }): Promise<{ host: string | null }>;
   openPairing(): void;
   closePairing(): void;
+  /** A remote machine's addresses, edited here (this app owns the list). Each rejects with a pairing error (device-pairing.js: its `code`). `addMachineAddress`
+   *  proves the machine answers there before keeping it; `saveUnproven` keeps one that did not (the person's choice); `replacing` edits one in place;
+   *  `insecure`: the person agreed to plain http to the machine's private addresses. */
+  addMachineAddress?(fp: string, text: string, options?: { replacing?: string | null; insecure?: boolean; saveUnproven?: boolean }): Promise<{ url: string; proven: boolean }>;
+  removeMachineAddress?(fp: string, url: string): Promise<void>;
+  /** Asks the machine at one of its addresses to prove who it is (nothing secret is sent). */
+  checkMachineAddress?(fp: string, url: string): Promise<"reachable" | "impostor" | "unreachable" | "blocked">;
   /** Tries the voice settings being edited, outside any call: the words heard (`stt`), or `text` said (`tts`). Settings
    *  that work become this device's (`keep`). Resolves with the words heard and how long each phase took (voice-trial.js's
    *  TrialTimings); rejects with a sentence and the failure's `code`. What it tells while it runs: TrialProgress. */

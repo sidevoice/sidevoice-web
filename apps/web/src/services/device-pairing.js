@@ -433,7 +433,7 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
 }
 /** Whether the machine at `base` (plain http) answers there — asked only to say why it could not be reached; nothing
  *  is sent there. A page on https may not ask (mixed content): then it is not known. */
-async function answersPlainHttp(base, get) {
+export async function answersPlainHttp(base, get) {
     try {
         const response = await patiently(get(new URL(base).origin + '/api/device/identity?nonce=probe', { headers: { accept: 'application/json' }, cache: 'no-store', redirect: 'error' }), 4000);
         return !!response;
@@ -459,13 +459,15 @@ export function revokedPairing(pairings, fp) {
     return { ...pairings, list: pairings.list.map(p => p.fp === fp ? { ...p, revoked: true } : p) };
 }
 /** Plain http to a private-network address that is not loopback: usable only with the person's consent to no encryption. */
-function isPrivatePlain(url) {
+export function isPrivatePlain(url) {
     try { const u = new URL(url); return u.protocol === 'http:' && privateHost(u.hostname) && !LOOPBACK.has(u.hostname); } catch { return false; }
 }
 /** A pairing as the interface may see it: everything but the token (and, without consent to no encryption, its plain-http private addresses: stored, not usable). */
 export function pairingSummary(p) {
     return { fp: p.fp, host: p.host || null, urls: (p.urls || []).filter(url => p.local || p.insecure === true || !isPrivatePlain(url)), device_id: p.device_id,
-        paired_at: typeof p.paired_at === 'number' ? p.paired_at : null, revoked: !!p.revoked, local: !!p.local, insecure: p.insecure === true };
+        paired_at: typeof p.paired_at === 'number' ? p.paired_at : null, revoked: !!p.revoked, local: !!p.local, insecure: p.insecure === true,
+        // What the person edits (the machine's page): every stored address but a loopback one, the one that answered last, those kept without proof.
+        ...(p.local ? {} : { addresses: editableAddresses(p.urls), ...(p.last_url ? { last_url: p.last_url } : {}), ...(p.unproven_urls?.length ? { unproven_urls: p.unproven_urls } : {}) }) };
 }
 /** The address that answered last, kept on the pairing so a reconnection asks it first. The book itself when nothing changes. */
 export function withLastUrl(pairings, fp, url) {
@@ -473,4 +475,66 @@ export function withLastUrl(pairings, fp, url) {
     const target = pairings.list.find(p => p.fp === fp);
     if (!target || target.local || target.last_url === url) return pairings;
     return { ...pairings, list: pairings.list.map(p => p === target ? { ...p, last_url: url } : p) };
+}
+
+// ----- a machine's addresses, edited by the person (web#592): this app owns the list, nothing is asked of the machine -----
+/** The address is already in the machine's list. */
+export const ADDRESS_DUPLICATE = 'address-duplicate';
+/** The list is at MAX_PAIRING_URLS: what the desktop and mobile stores accept. */
+export const ADDRESS_FULL = 'address-full';
+/** It is the last address the person can see: without one the machine could not be reached. */
+export const ADDRESS_LAST = 'address-last';
+/** Nothing at the address answered as this machine (not proven): saving it anyway is the person's choice. */
+export const ADDRESS_UNPROVEN = 'address-unproven';
+/** The addresses a person edits: those stored, minus a loopback one (the machine's own view of itself, not an address to reach it by). */
+export function editableAddresses(urls) {
+    return (urls || []).filter(url => { try { return !LOOPBACK.has(new URL(url).hostname); } catch { return false; } });
+}
+/** Where a typed address would be asked, as the add-machine form reads it (`typedAddress`: scheme optional, https 443, http on
+ *  10829 and 8080, plain http only to a private address and with the person's agreement), and whether the machine answers
+ *  there *as this pairing's machine* (identity proof: no token goes anywhere before that). `{ url, proven }`: the base to keep
+ *  — the one that proved itself, else the address as typed. `replacing` is the address this one stands in for.
+ *  Throws the pairing errors of `typedAddress`, ADDRESS_DUPLICATE, ADDRESS_FULL, and PAIRING_HTTP_PRIVATE when the machine
+ *  answers only without encryption and the person has not agreed yet. */
+export async function proveNewAddress(pairing, text, { origin = '', reach, insecure = false, replacing = null, get = globalThis.fetch, subtle } = {}) {
+    const agreed = insecure || pairing.insecure === true;
+    const typed = typedAddress(text, { insecure: agreed, origin, reach });
+    if (!typed.any) throw pairingError(ADDRESS_INVALID);
+    const tries = [...(typed.https ? [typed.https] : []), ...typed.plain];
+    const others = (pairing.urls || []).filter(url => url !== replacing);
+    if (tries.every(base => others.includes(base))) throw pairingError(ADDRESS_DUPLICATE);
+    if (others.length + 1 > MAX_PAIRING_URLS) throw pairingError(ADDRESS_FULL);
+    const place = await firstProven(candidateBases({ fp: pairing.fp, public_key: pairing.public_key, urls: tries, insecure: agreed }, { origin }), pairing, { get, subtle: webCrypto(subtle) });
+    if (place) return { url: place.base, proven: true };
+    // Nothing answered where nothing unencrypted may go: if the machine answers there without encryption, that is the person's to agree to.
+    if (!agreed && typed.probe.some(url => privateHost(new URL(url).hostname)) && !plainHttpBlocked(origin, reach)) {
+        const asked = await Promise.all(typed.probe.map(url => answersPlainHttp(url, get)));
+        if (asked.some(Boolean)) throw pairingError(PAIRING_HTTP_PRIVATE);
+    }
+    return { url: typed.any, proven: false };
+}
+/** Whether the machine answers at `url` as this pairing's machine: `reachable`, `impostor` (something else answered) or `unreachable`;
+ *  `blocked` where a secret may not go (never asked). Nothing is sent but a nonce. */
+export async function checkAddress(pairing, url, { get = globalThis.fetch, subtle } = {}) {
+    if (!secureBase(url, '', { insecure: pairing.insecure === true })) return 'blocked';
+    const proof = await proveIdentity(url, pairing, { get, subtle });
+    return proof.ok ? 'reachable' : proof.reason === 'impostor' ? 'impostor' : 'unreachable';
+}
+/** The machine's addresses replaced by `urls` (at most MAX_PAIRING_URLS), `unproven` the ones kept without proof; the last good
+ *  address goes when it is no longer listed. `insecure`: the person agreed to plain http to the machine's private addresses. */
+export function withAddressList(pairings, fp, { urls, unproven = [], insecure = false }) {
+    const target = pairings.list.find(p => p.fp === fp);
+    if (!target || target.local || target.revoked) return pairings;
+    const kept = [...new Set(urls)].slice(0, MAX_PAIRING_URLS), pending = unproven.filter(url => kept.includes(url));
+    const { last_url, unproven_urls, ...rest } = target;
+    return { ...pairings, list: pairings.list.map(p => p !== target ? p : { ...rest, urls: kept, ...(last_url && kept.includes(last_url) ? { last_url } : {}),
+        ...(pending.length ? { unproven_urls: pending } : {}), ...(insecure || target.insecure ? { insecure: true } : {}) }) };
+}
+/** `url` taken out of the machine's list; refused (ADDRESS_LAST) when the person would be left with none to see. */
+export function withoutAddress(pairings, fp, url) {
+    const target = pairings.list.find(p => p.fp === fp);
+    if (!target || target.local || target.revoked) return pairings;
+    const urls = (target.urls || []).filter(each => each !== url);
+    if (!editableAddresses(urls).length) throw pairingError(ADDRESS_LAST);
+    return withAddressList(pairings, fp, { urls, unproven: target.unproven_urls || [] });
 }

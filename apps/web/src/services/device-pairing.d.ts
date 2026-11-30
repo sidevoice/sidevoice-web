@@ -16,6 +16,8 @@ export interface Pairing {
   urls: string[];
   /** The address that answered last: a reconnection asks it first. */
   last_url?: string;
+  /** Addresses kept without proving they answer as this machine (the person chose to). */
+  unproven_urls?: string[];
   device_id: string;
   token: string;
   /** Seconds since the epoch. */
@@ -30,7 +32,9 @@ export interface Pairing {
 /** A pairing as the interface may see it: no token. */
 export type PairingSummary = Omit<Pairing, "token" | "public_key" | "paired_at" | "revoked" | "insecure"> & { paired_at: number | null; revoked: boolean; local?: boolean; insecure?: boolean;
   /** Renamed on this device: `host` is the person's name for it, `machine_host` the machine's own. */
-  alias?: boolean; machine_host?: string | null };
+  alias?: boolean; machine_host?: string | null;
+  /** A remote machine's addresses as the person edits them (no loopback), the one that answered last, those kept without proof. */
+  addresses?: string[]; last_url?: string; unproven_urls?: string[] };
 export interface Pairings {
   list: Pairing[];
 }
@@ -121,3 +125,14 @@ export function withoutPairing(pairings: Pairings, fp: string): Pairings;
 export function withLastUrl(pairings: Pairings, fp: string, url: string): Pairings;
 export function revokedPairing(pairings: Pairings, fp: string): Pairings;
 export function pairingSummary(pairing: Pairing): PairingSummary;
+export const ADDRESS_DUPLICATE: string;
+export const ADDRESS_FULL: string;
+export const ADDRESS_LAST: string;
+export const ADDRESS_UNPROVEN: string;
+export function editableAddresses(urls: string[] | undefined): string[];
+export function proveNewAddress(pairing: Pairing, text: string, options?: { origin?: string; reach?: { plainHttpPrivate: boolean }; insecure?: boolean; replacing?: string | null;
+  get?: typeof fetch; subtle?: SubtleCrypto }): Promise<{ url: string; proven: boolean }>;
+export function checkAddress(pairing: Pairing, url: string, options?: { get?: typeof fetch; subtle?: SubtleCrypto }): Promise<"reachable" | "impostor" | "unreachable" | "blocked">;
+export function withAddressList(pairings: Pairings, fp: string, change: { urls: string[]; unproven?: string[]; insecure?: boolean }): Pairings;
+export function withoutAddress(pairings: Pairings, fp: string, url: string): Pairings;
+export function isPrivatePlain(url: string): boolean;

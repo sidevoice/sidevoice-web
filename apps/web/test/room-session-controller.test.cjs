@@ -5687,3 +5687,32 @@ test('The text box keeps its normal placeholder while a spoken message is being 
  assert.equal(box.disabled,true);
  assert.equal(box.placeholder,'Send a message','disabled: same placeholder');
 });
+test('A machine\'s addresses are edited in place and persisted; a new one is kept only once it proves the machine, and no token goes before that',async()=>{
+ const node=await fakeNode(),squatter=await fakeNode('squatter');node.tokens.add('tok-1');
+ const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://mac.example','http://127.0.0.1:8768']})]}});s.context.__fp=node.fp;
+ const net=network({at:{'https://mac.example':node,'https://nas.example':node,'https://home.example':node,'https://proxy.example':squatter}});s.context.fetch=net.get;
+ // Proven: kept, after the first address, persisted where the pairing is kept.
+ const added=await s.run("addMachineAddress(__fp,'nas.example')");
+ assert.deepEqual(plain(added),{url:'https://nas.example',proven:true});
+ assert.deepEqual(plain(stored(s).pairings[0].urls),['https://mac.example','http://127.0.0.1:8768','https://nas.example']);
+ // Not proven (somebody else answers): refused unless the person saves it anyway, then marked.
+ await assert.rejects(s.run("addMachineAddress(__fp,'proxy.example')"),{code:'address-unproven'});
+ assert.equal(stored(s).pairings[0].urls.includes('https://proxy.example'),false);
+ await s.run("addMachineAddress(__fp,'proxy.example',{saveUnproven:true})");
+ assert.deepEqual(plain(stored(s).pairings[0].unproven_urls),['https://proxy.example']);
+ // No token went to the address that is not the machine.
+ await settleSoon();
+ assert.ok(net.asked.filter(r=>r.url.startsWith('https://proxy.example')).every(r=>r.auth==null&&r.url.includes('/api/device/identity')),'the one that is not the machine is only asked who it is');
+ assert.ok(net.asked.filter(r=>r.url.startsWith('https://nas.example')&&r.auth==null).every(r=>r.url.includes('/api/device/identity')),'a new address is asked who it is before anything');
+ // Edited in place: same position in the list.
+ await s.run("addMachineAddress(__fp,'https://home.example',{replacing:'https://nas.example'})");
+ assert.deepEqual(plain(stored(s).pairings[0].urls),['https://mac.example','http://127.0.0.1:8768','https://home.example','https://proxy.example']);
+ // Removed; the last one the person can see is refused.
+ await s.run("removeMachineAddress(__fp,'https://proxy.example')");
+ assert.equal(stored(s).pairings[0].unproven_urls,undefined);
+ await s.run("removeMachineAddress(__fp,'https://home.example')");
+ await assert.rejects(s.run("removeMachineAddress(__fp,'https://mac.example')"),{code:'address-last'});
+ assert.deepEqual(plain(stored(s).pairings[0].urls),['https://mac.example','http://127.0.0.1:8768']);
+ // The view shows them without loopback.
+ assert.deepEqual(plain(s.run('roomStore.getState().machines[0].addresses')),['https://mac.example']);
+});

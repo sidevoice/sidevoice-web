@@ -436,7 +436,8 @@ export function machinesView(s) {
         const state = p.local ? reachableLocal ? 'connected' : ['failed', 'service-failed', 'refused', 'incompatible'].includes(localStatus) ? 'failed' : 'offline'
             : p.revoked ? 'revoked' : remoteReach;
         return { id: p.local ? 'local-host' : p.fp, pairingId: p.local ? local?.fp : p.fp, host: p.host || '', revoked: !!p.revoked, reach,
-            state, local: !!p.local, localStatus, alias: !!p.alias, machineHost: p.machine_host ?? null, urls: p.urls };
+            state, local: !!p.local, localStatus, alias: !!p.alias, machineHost: p.machine_host ?? null, urls: p.urls,
+            ...(p.local ? {} : { addresses: p.addresses ?? [], lastUrl: p.last_url ?? null, unprovenUrls: p.unproven_urls ?? [] }) };
     });
 }
 /** Why there is no machine to talk to, in one sentence, or '' when there is one (or it is still being found). The
