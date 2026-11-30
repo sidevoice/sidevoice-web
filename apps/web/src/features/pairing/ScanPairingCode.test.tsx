@@ -236,8 +236,32 @@ test("an unknown variant is today's: the button under the field", () => {
   expect(scanButton()).toHaveClass("pairing-scan");
 });
 
+/** The page framed by the playground preview's shell, which exposes its mocks on the parent. */
+const inPreviewFrame = () => vi.spyOn(window, "parent", "get").mockReturnValue({ __sidevoicePreview: {} } as unknown as Window);
+
+test("a picked look in storage alone never stands a camera in: outside the preview's shell there is no Scan", () => {
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ pairingScan: "current" }));
+  open();
+  expect(screen.queryByRole("button", { name: "Scan QR code" })).toBeNull();
+});
+
+test("a camera still to be asked offers no Settings, a double tap scans once, and typing clears the notice", async () => {
+  const { bridge } = camera();
+  bridge.request.mockResolvedValueOnce("prompt" as never);
+  installApp({ codeScanner: bridge });
+  open();
+  await tapScan();
+  expect(screen.getByText(/can.t use the camera/i)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /settings/i })).toBeNull();
+  fireEvent.change(code(), { target: { value: "x" } });
+  expect(screen.queryByText(/can.t use the camera/i)).toBeNull();
+  await act(async () => { fireEvent.click(scanButton()); fireEvent.click(scanButton()); });
+  expect(bridge.scan).toHaveBeenCalledTimes(1);
+});
+
 test("in a browser the preview's panel stands a camera in: a picked look shows Scan, and a scan fills the field", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
+  const frame = inPreviewFrame();
   try {
     localStorage.setItem(VARIANTS_KEY, JSON.stringify({ pairingScan: "current" }));
     open();
@@ -246,5 +270,5 @@ test("in a browser the preview's panel stands a camera in: a picked look shows S
     await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
     expect(viewfinder()).toBeNull();
     expect(code().value).toMatch(/^SV1\./);
-  } finally { vi.useRealTimers(); }
+  } finally { vi.useRealTimers(); frame.mockRestore(); }
 });

@@ -37,14 +37,14 @@ export function ScanCorners() {
 export function Viewfinder({ look, cancel }: { look: ViewfinderLook; cancel: ReactNode }) {
   const t = translator();
   if (look === "plain") return <>
-    <p className="scan-hint">{t("pairing.scanHint")}</p>
+    <p className="scan-hint" id="scan-hint">{t("pairing.scanHint")}</p>
     <div className="scan-frame" aria-hidden="true" />
     {cancel}
   </>;
   return <>
     <div className="scan-head">
       <p className="scan-title">{t("pairing.scanTitle")}</p>
-      <p className="scan-lead">{t("pairing.scanHint")}</p>
+      <p className="scan-lead" id="scan-hint">{t("pairing.scanHint")}</p>
     </div>
     <div className="scan-window" aria-hidden="true"><ScanCorners /><ScanMascot /></div>
     {cancel}
@@ -66,7 +66,7 @@ export function ScanOverlay({ onCancel, look = "plain" }: { onCancel: () => void
     };
   }, []);
   return createPortal(
-    <dialog ref={dialog} className="scan-overlay" data-look={look} data-theme={look === "stage" ? "dark" : undefined} aria-label={t("pairing.scanTitle")}
+    <dialog ref={dialog} className="scan-overlay" data-look={look} data-theme={look === "stage" ? "dark" : undefined} aria-label={t("pairing.scanTitle")} aria-describedby="scan-hint"
       onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onCancel(); }}>
       <Viewfinder look={look} cancel={<Button variant="secondary" className="scan-cancel" autoFocus onClick={onCancel}>{t("pairing.scanCancel")}</Button>} />
     </dialog>,
