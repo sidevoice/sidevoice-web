@@ -25,7 +25,7 @@ export const ICON_KEYS = [
   "general", "voices", "transcription", "endOfTurn", "arrowRight", "arrowLeft", "update", "callSettings", "floatingCard",
   "shortcuts", "permissions", "integrations", "replaceKey", "advanced", "crashReports", "filters", "folder", "developer",
   // what a button does
-  "try", "start", "restart", "allow", "install", "save",
+  "try", "start", "restart", "allow", "install", "save", "scanCode",
   // a state, said beside its words
   "check", "warning", "add", "info", "newSparkle",
   // the transcript's own
@@ -139,6 +139,8 @@ export const ICONS: Record<IconKey, Choice> = {
   allow: "shield-check",
   install: "device-desktop-down",
   save: "check",
+  // Scanning a QR code with the camera (the pairing code, on a phone): the QR itself, what the camera looks for.
+  scanCode: "qrcode",
   check: "check",
   warning: "alert-circle",
   add: "plus",
