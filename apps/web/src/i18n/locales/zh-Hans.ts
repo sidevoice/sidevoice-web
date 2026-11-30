@@ -1093,7 +1093,6 @@ export const messages: Messages = {
   "settings.advanced.cantDelete": "此版本的应用暂时无法删除它们。",
   "settings.advanced.inUse": "使用中",
   "settings.advanced.usedYesterday": "昨天使用过",
-  "settings.advanced.deleteAllUnused": "全部移除",
   "settings.advanced.deleteAllTitle": "要删除 {count} 个未使用的模型并释放 {size} 吗？",
   "settings.advanced.deleteAllAgain": "再次选择时会重新下载。",
   "settings.advanced.deleteAllYes": "删除 {count} 个模型",

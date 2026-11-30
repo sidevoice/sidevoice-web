@@ -1094,7 +1094,6 @@ export const messages: Messages = {
   "settings.advanced.cantDelete": "このバージョンのアプリではまだ削除できません。",
   "settings.advanced.inUse": "使用中",
   "settings.advanced.usedYesterday": "昨日使用",
-  "settings.advanced.deleteAllUnused": "すべて削除",
   "settings.advanced.deleteAllTitle": "使用していない {count} 個のモデルを削除して {size} を解放しますか？",
   "settings.advanced.deleteAllAgain": "どのモデルも、選択すると再びダウンロードされます。",
   "settings.advanced.deleteAllYes": "{count} 個のモデルを削除",

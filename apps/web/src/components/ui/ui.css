@@ -710,6 +710,8 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
  * blocks; a muted line for what it leaves alone. */
 .ui-confirm-body { display: grid; gap: var(--sv-space-2); }
 .ui-confirm-body > p { margin: 0; }
+/* Its status line, empty while nothing is under way, takes no room (a phone's footer would give it a row). */
+.ui-confirm .ui-dialog-reason:empty { flex: 0 0 0; }
 /* The same question drawn in place (ConfirmSurface, the catalogue's specimens): the card a small dialog is. */
 .ui-confirm-surface { width: min(440px, 100%); }
 .ui-confirm-surface > .ui-dialog-surface { border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }

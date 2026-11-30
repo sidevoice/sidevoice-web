@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "./Button";
 import { Dialog, DialogSurface } from "./Dialog";
@@ -44,24 +44,37 @@ export interface ConfirmDialogProps extends ConfirmContent {
   className?: string;
 }
 
+/** How long after it opens a press on the action is not one: the second press of a double one on what opened it, landing
+ *  where the action now is (a phone's full-screen question puts it under the thumb). */
+const SETTLE_MS = 300;
+
 /** The footer, the same in the modal and in place: what it is doing, Cancel, the action. */
-function Actions({ confirm, icon, onConfirm, onCancel, busy = false, status, confirmDisabled = false, cancelLabel, cancel }: Omit<ConfirmContent, "title" | "children"> & { cancel?: RefObject<HTMLButtonElement | null> }) {
+function Actions({ confirm, icon, onConfirm, onCancel, busy = false, status, confirmDisabled = false, cancelLabel, cancel, openedAt }: Omit<ConfirmContent, "title" | "children"> & {
+  cancel?: RefObject<HTMLButtonElement | null>; openedAt?: RefObject<number>;
+}) {
   const t = translator();
+  // A pointer's press only (a key's has no detail): the keyboard never double-presses its way here.
+  const press = (event: MouseEvent<HTMLButtonElement>) => {
+    if (openedAt && event.detail > 0 && performance.now() - openedAt.current < SETTLE_MS) return;
+    onConfirm();
+  };
   return <>
     {status !== undefined && <p className="ui-dialog-reason" role="status">{busy ? status : ""}</p>}
     <Button ref={cancel} variant="ghost" tone="neutral" disabled={busy} onClick={onCancel}>{cancelLabel ?? t("ui.cancel")}</Button>
-    <Button variant="danger" loading={busy} disabled={confirmDisabled} onClick={onConfirm}>{icon}{confirm}</Button>
+    <Button variant="danger" loading={busy} disabled={confirmDisabled} onClick={press}>{icon}{confirm}</Button>
   </>;
 }
 
 export function ConfirmDialog({ open, id, className, title, children, ...actions }: ConfirmDialogProps) {
   const cancel = useRef<HTMLButtonElement>(null);
+  const openedAt = useRef(0);
+  useEffect(() => { if (open) openedAt.current = performance.now(); }, [open]);
   const titleId = useId();
   const bodyId = useId();
   return createPortal(
     <Dialog open={open} id={id} size="sm" role="alertdialog" className={cn("ui-confirm", className)} titleId={titleId} title={title}
       descriptionId={bodyId} initialFocus={cancel} onClose={actions.busy ? undefined : actions.onCancel} closeOnScrim
-      footer={<Actions {...actions} cancel={cancel} />}>
+      footer={<Actions {...actions} cancel={cancel} openedAt={openedAt} />}>
       <div id={bodyId} className="ui-confirm-body">{children}</div>
     </Dialog>, document.body);
 }

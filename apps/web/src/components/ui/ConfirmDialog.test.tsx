@@ -134,8 +134,9 @@ test("as it closes it keeps what it said for as long as its way out lasts, then 
     render(<Revoke />);
     const dialog = document.querySelector("dialog")!;
     act(() => { fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" })); });
-    // Closed, but still drawn with its question as it was (not "Revoke null?"), so it can fade out.
+    // Closed, but still drawn with its question as it was (not "Revoke null?"), so it can fade out; no longer pressed.
     expect(dialog).not.toHaveAttribute("open");
+    expect(dialog).toHaveAttribute("inert");
     expect(dialog.querySelector(".ui-dialog-title")).toHaveTextContent("Revoke Phone?");
     act(() => { vi.advanceTimersByTime(150); });
     expect(dialog.querySelector(".ui-dialog-surface")).toBeNull();
@@ -152,4 +153,37 @@ test("drawn in place, the same question without the modal: the catalogue's speci
   expect(document.querySelector("dialog")).toBeNull();
   expect(screen.getByRole("heading", { name: "Revoke Phone?" })).toBeInTheDocument();
   expect(within(document.querySelector("footer")!).getAllByRole("button").map((button) => button.textContent)).toEqual(["Cancel", "Revoke Phone"]);
+});
+
+test("Escape is the question's own: it never reaches what drew it (the setup, which stops every Escape at the key)", async () => {
+  const drawer = vi.fn();
+  function InTheSetup() {
+    const [open, setOpen] = useState(true);
+    return <div onKeyDown={drawer}>
+      <ConfirmDialog open={open} title="Disconnect Codex?" confirm="Remove from Codex" icon={<UnlinkIcon />} onCancel={() => setOpen(false)} onConfirm={() => {}}>
+        <p>This removes Sidevoice from Codex.</p>
+      </ConfirmDialog>
+    </div>;
+  }
+  render(<InTheSetup />);
+  const cancel = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" });
+  const escape = fireEvent.keyDown(cancel, { key: "Escape" });
+  // Not put off: the browser goes on to its close request (the dialog's cancel), which calls it off.
+  expect(escape).toBe(true);
+  expect(drawer).not.toHaveBeenCalled();
+});
+
+test("the second press of a double one on what opened it is not a press on the action, nor on the scrim; a key's press is", async () => {
+  const done = vi.fn();
+  render(<Page onConfirm={done} />);
+  await press(screen.getByRole("button", { name: "Forget NUC" }));
+  const question = screen.getByRole("alertdialog");
+  // Just opened: a pointer's press (its detail counts clicks) lands on the action, then on the scrim, and neither counts.
+  await act(async () => { fireEvent.click(within(question).getByRole("button", { name: "Forget NUC" }), { detail: 2 }); });
+  expect(done).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.pointerDown(question); fireEvent.click(question, { detail: 2 }); });
+  expect(screen.getByRole("alertdialog")).toBe(question);
+  // A key's press (no detail) is the person's, at once.
+  await act(async () => { fireEvent.click(within(question).getByRole("button", { name: "Forget NUC" }), { detail: 0 }); });
+  expect(done).toHaveBeenCalledOnce();
 });

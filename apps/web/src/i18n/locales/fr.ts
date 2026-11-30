@@ -1093,7 +1093,6 @@ export const messages: Messages = {
   "settings.advanced.cantDelete": "Cette version de l’app ne peut pas encore les supprimer.",
   "settings.advanced.inUse": "Utilisé",
   "settings.advanced.usedYesterday": "utilisé hier",
-  "settings.advanced.deleteAllUnused": "Tout retirer",
   "settings.advanced.deleteAllTitle": "Supprimer {count} modèles inutilisés et libérer {size} ?",
   "settings.advanced.deleteAllAgain": "Chacun se télécharge à nouveau si vous le choisissez.",
   "settings.advanced.deleteAllYes": "Supprimer {count} modèles",

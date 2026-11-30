@@ -1086,7 +1086,6 @@ export const messages: Messages = {
   "settings.advanced.cantDelete": "ऐप का यह वर्शन अभी उन्हें नहीं हटा सकता।",
   "settings.advanced.inUse": "इस्तेमाल में",
   "settings.advanced.usedYesterday": "कल इस्तेमाल हुआ",
-  "settings.advanced.deleteAllUnused": "सब हटाएँ",
   "settings.advanced.deleteAllTitle": "इस्तेमाल में न आने वाले {count} मॉडल हटाकर {size} खाली करें?",
   "settings.advanced.deleteAllAgain": "चुनने पर हर एक फिर डाउनलोड होता है।",
   "settings.advanced.deleteAllYes": "{count} मॉडल हटाएँ",

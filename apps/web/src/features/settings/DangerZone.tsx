@@ -102,7 +102,7 @@ function DangerAction({ action, run, inCall }: { action: keyof typeof COPY; run:
 
   return <>
     <Row label={t(copy.title)} description={t(copy.hint)}>
-      <Button id={copy.id} variant="secondary" tone="danger" size="sm" disabled={inCall || busy || quitting}
+      <Button id={copy.id} variant="secondary" tone="danger" size="sm" aria-haspopup="dialog" disabled={inCall || busy || quitting}
         onClick={() => { setError(null); setOpen(true); }}><DeleteIcon />{t(copy.action)}</Button>
     </Row>
     {quitting && <p className="data-reset-note" role="status">{t(copy.quitting)}</p>}

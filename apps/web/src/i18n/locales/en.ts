@@ -1120,7 +1120,6 @@ export const messages = {
   "settings.advanced.cantDelete": "This version of the app can't delete them yet.",
   "settings.advanced.inUse": "In use",
   "settings.advanced.usedYesterday": "used yesterday",
-  "settings.advanced.deleteAllUnused": "Remove all",
   "settings.advanced.deleteAllTitle": "Delete {count} models not in use and free {size}?",
   "settings.advanced.deleteAllAgain": "Each downloads again if you choose it.",
   "settings.advanced.deleteAllYes": "Delete {count} models",

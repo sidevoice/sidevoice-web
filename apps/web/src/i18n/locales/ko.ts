@@ -1086,7 +1086,6 @@ export const messages: Messages = {
   "settings.advanced.cantDelete": "이 버전의 앱에서는 아직 삭제할 수 없어요.",
   "settings.advanced.inUse": "사용 중",
   "settings.advanced.usedYesterday": "어제 사용함",
-  "settings.advanced.deleteAllUnused": "모두 삭제",
   "settings.advanced.deleteAllTitle": "사용하지 않는 모델 {count}개를 삭제하고 {size}를 확보할까요?",
   "settings.advanced.deleteAllAgain": "다시 선택하면 각각 다시 다운로드돼요.",
   "settings.advanced.deleteAllYes": "모델 {count}개 삭제",
