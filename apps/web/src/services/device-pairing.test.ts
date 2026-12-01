@@ -64,20 +64,25 @@ test("a code decodes to what the node put in it, however it was pasted", () => {
     .toMatchObject({ host: null, urls: ["http://127.0.0.1:8768", "https://mac.example"] });
 });
 
-test("a code that cannot be used says why, in one sentence the person can act on", () => {
+test("a code that cannot be used says why: its code, which the pairing screen says in the person's words, and an English line for the log", () => {
   const fp = "A".repeat(43);
-  const why = (code: string) => { try { decodePairingCode(code, NOW); return ""; } catch (error) { return (error as Error).message; } };
-  expect(why("   ")).toMatch(/Pega el código/);
-  expect(why("123-456")).toMatch(/empieza por «SV1\.»/);
-  expect(why("SV1.!!!")).toMatch(/empieza por «SV1\.»/);
-  expect(why("SV1.bm90IGpzb24")).toMatch(/incompleto o dañado/);                  // "not json"
-  expect(why(codeFor(payload({ fp }, { v: 2 })))).toMatch(/otra versión/);
-  expect(why(codeFor({ v: 1, fp, urls: [], exp: NOW / 1000 + 60 }))).toMatch(/incompleto o dañado/);  // keys missing
-  expect(why(codeFor(payload({ fp: "short" })))).toMatch(/incompleto o dañado/);
-  expect(why(codeFor(payload({ fp }, { secret: 42 })))).toMatch(/incompleto o dañado/);
-  expect(why(codeFor(payload({ fp }, { exp: "soon" })))).toMatch(/incompleto o dañado/);
-  expect(why(codeFor(payload({ fp }, { urls: [] })))).toMatch(/dónde encontrar la máquina/);
-  expect(why(codeFor(payload({ fp }, { exp: NOW / 1000 })))).toMatch(/caducó/);
+  const messages: string[] = [];
+  const why = (code: string) => {
+    try { decodePairingCode(code, NOW); return ""; } catch (error) { messages.push((error as Error).message); return (error as { code: string }).code; }
+  };
+  expect(why("   ")).toBe("code-empty");
+  expect(why("123-456")).toBe("code-invalid");
+  expect(why("SV1.!!!")).toBe("code-invalid");
+  expect(why("SV1.bm90IGpzb24")).toBe("code-damaged");                  // "not json"
+  expect(why(codeFor(payload({ fp }, { v: 2 })))).toBe("code-version");
+  expect(why(codeFor({ v: 1, fp, urls: [], exp: NOW / 1000 + 60 }))).toBe("code-damaged");  // keys missing
+  expect(why(codeFor(payload({ fp: "short" })))).toBe("code-damaged");
+  expect(why(codeFor(payload({ fp }, { secret: 42 })))).toBe("code-damaged");
+  expect(why(codeFor(payload({ fp }, { exp: "soon" })))).toBe("code-damaged");
+  expect(why(codeFor(payload({ fp }, { urls: [] })))).toBe("code-no-address");
+  expect(why(codeFor(payload({ fp }, { exp: NOW / 1000 })))).toBe("code-expired");
+  // Not the person's words (those are the catalogues'): English, for whoever reads the log or Details.
+  expect(messages.filter((message) => !/^[\x20-\x7E]+$/.test(message))).toEqual([]);
 });
 
 // ----- a code from another version of the node (sidevoice-core#112) -----
@@ -91,7 +96,7 @@ test("a code from a newer node is read: fields this version does not know are ig
   const { host: _host, ...noName } = payload({ fp });
   expect(decode(noName)).toMatchObject({ host: null, urls: ["http://127.0.0.1:8768"] });
   const { urls: _urls, ...noUrls } = payload({ fp });
-  expect(() => decode(noUrls)).toThrow(/dónde encontrar la máquina/);
+  expect(() => decode(noUrls)).toThrow(/no address for the machine/);
   // A name of a shape this version does not know is no name.
   expect(decode(payload({ fp }, { host: { short: "mac" } })).host).toBeNull();
 });
@@ -130,7 +135,7 @@ test("a code of another version is still refused: `v` is the one deliberate brea
   expect(why(unversioned)).toBe("code-version");
   // Whatever else it carries, a newer field included.
   expect(why(payload({ fp }, { v: 2, caps: ["relay-v2"] }))).toBe("code-version");
-  expect(() => previewPairingCode(codeFor(payload({ fp }, { v: 2 })), NOW)).toThrow(/otra versión/);
+  expect(() => previewPairingCode(codeFor(payload({ fp }, { v: 2 })), NOW)).toThrow(/another version/);
 });
 
 test("a code with one unusable address and one usable pairs through the usable one, and nothing goes to the other", async () => {
@@ -152,7 +157,7 @@ test("a code's plain-http addresses on a private network are kept for the person
   // A LAN, Tailscale and .local address stays in the code's order, to be raced once the person agrees to no encryption.
   expect(decode({ urls: ["http://100.64.0.9:10829", "http://192.168.1.20:10829", "http://mac.local:10829", "https://mac.example"] }).urls)
     .toEqual(["http://100.64.0.9:10829", "http://192.168.1.20:10829", "http://mac.local:10829", "https://mac.example"]);
-  expect(() => decode({ urls: ["http://mac.lan:8768"] })).toThrow(/solo lleva a la máquina por http/);
+  expect(() => decode({ urls: ["http://mac.lan:8768"] })).toThrow(/only over unencrypted http/);
   // Loopback is this same machine: plain http stays.
   for (const url of ["http://127.0.0.1:8768", "http://localhost:8768", "http://[::1]:8768"]) expect(decode({ urls: [url] }).urls, url).toEqual([url]);
 });
@@ -167,11 +172,11 @@ test("as it is pasted, a code says whose it is, until when, and whether it says 
   expect(preview({ urls: ["http://127.0.0.1:8768", "http://192.168.1.20:8768", "http://mac.lan:8768", "http://203.0.113.5:8768"] }))
     .toMatchObject({ reachable: false, plain: ["192.168.1.20:8768"] });
   // What cannot be used anywhere is said as when it is redeemed.
-  const why = (code: string) => { try { previewPairingCode(code, NOW); return ""; } catch (error) { return (error as Error).message; } };
-  expect(why("   ")).toMatch(/Pega el código/);
-  expect(why("123-456")).toMatch(/empieza por «SV1\.»/);
-  expect(why(codeFor(payload({ fp }, { v: 2 })))).toMatch(/otra versión/);
-  expect(why(codeFor(payload({ fp }, { exp: NOW / 1000 })))).toMatch(/caducó/);
+  const why = (code: string) => { try { previewPairingCode(code, NOW); return ""; } catch (error) { return (error as { code: string }).code; } };
+  expect(why("   ")).toBe("code-empty");
+  expect(why("123-456")).toBe("code-invalid");
+  expect(why(codeFor(payload({ fp }, { v: 2 })))).toBe("code-version");
+  expect(why(codeFor(payload({ fp }, { exp: NOW / 1000 })))).toBe("code-expired");
   expect(why(codeFor(payload({ fp }, { urls: [] })))).toBe("");
 });
 
@@ -343,16 +348,16 @@ test("redeeming follows no redirect: neither the proof nor the secret goes anywh
   expect(seen.map((request) => request.redirect)).toEqual(["error", "error"]);
 });
 
-test("redeeming fails with the sentence the person needs: used code, wrong machine, nobody there", async () => {
+test("redeeming fails saying why: used code, wrong machine, nobody there", async () => {
   const node = await fakeNode();
   node.pair = 403;
   const used = redeemPairingCode(codeFor(payload(node)), { get: network({ "http://127.0.0.1:8768": node }), subtle, now: NOW });
   await expect(used).rejects.toThrow("Unknown, used or expired pairing code.");
   // Nothing answers anywhere the code names.
-  await expect(redeemPairingCode(codeFor(payload(node)), { get: network({}), subtle, now: NOW })).rejects.toThrow(/No se pudo llegar a «macbook»/);
+  await expect(redeemPairingCode(codeFor(payload(node)), { get: network({}), subtle, now: NOW })).rejects.toThrow(/Could not reach "macbook"/);
   // An expired code never leaves the page.
   const asked: string[] = [];
-  await expect(redeemPairingCode(codeFor(payload(node, { exp: NOW / 1000 - 1 })), { get: network({ "http://127.0.0.1:8768": node }, asked), subtle, now: NOW })).rejects.toThrow(/caducó/);
+  await expect(redeemPairingCode(codeFor(payload(node, { exp: NOW / 1000 - 1 })), { get: network({ "http://127.0.0.1:8768": node }, asked), subtle, now: NOW })).rejects.toThrow(/has expired/);
   expect(asked).toEqual([]);
 });
 
@@ -362,7 +367,7 @@ test("a pair answer whose key is not the code's is not kept", async () => {
   // The identity is right, the pairing answer hands back another key (a relay rewriting it, say).
   const get = (async (url: string, init?: RequestInit) => url.endsWith("/api/device/pair")
     ? json(200, { device_id: "dev-1", token: "tok-1", node: { public_key: other.public_key, host: "macbook" } }) : base(url, init)) as unknown as typeof fetch;
-  await expect(redeemPairingCode(codeFor(payload(node)), { get, subtle, now: NOW })).rejects.toThrow(/no es la del código/);
+  await expect(redeemPairingCode(codeFor(payload(node)), { get, subtle, now: NOW })).rejects.toThrow(/is not the code's/);
 });
 
 // ----- the pairing book: what is done to the machines this device is paired with -----
@@ -488,7 +493,7 @@ test("an explicit port survives private http consent; a typed https:// stays htt
   }
   // Typed with https://, it stays https: never rewritten to the plain http that happens to answer.
   await expect(redeemPairingCode(code, { address: "https://192.168.1.20:9000", get: network({ "http://192.168.1.20:9000": node }),
-    subtle, now: NOW, origin: "http://localhost:5173", insecure: true })).rejects.toThrow(/No se pudo llegar/);
+    subtle, now: NOW, origin: "http://localhost:5173", insecure: true })).rejects.toThrow(/Could not reach/);
   const result = await redeemPairingCode(code, { address: "https://192.168.1.20", get: network({ "https://192.168.1.20": node }),
     subtle, now: NOW, origin: "http://localhost:5173", insecure: true });
   expect(result.base.base).toBe("https://192.168.1.20");
@@ -620,7 +625,7 @@ test("the unencrypted consent is asked once for the machine, not per address; wi
   expect(pairing).toMatchObject({ insecure: true, last_url: "http://192.168.1.20:10829",
     urls: ["http://127.0.0.1:10829", "http://100.64.0.9:10829", "http://192.168.1.20:10829", "https://mac.example"] });
   // From a page served over https, no agreement helps: it is said so, nothing is sent.
-  await expect(redeemPairingCode(code, { get, subtle, now: NOW, origin: "https://room.example", insecure: true })).rejects.toThrow(/No se pudo llegar|pairing-http-blocked/);
+  await expect(redeemPairingCode(code, { get, subtle, now: NOW, origin: "https://room.example", insecure: true })).rejects.toThrow(/Could not reach|pairing-http-blocked/);
   await expect(redeemPairingCode(code, { get: network({}), subtle, now: NOW, origin: "https://room.example" })).rejects.toThrow(PAIRING_HTTP_BLOCKED);
 });
 

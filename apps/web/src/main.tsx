@@ -17,6 +17,7 @@ import { translator } from "./i18n/translator";
 import { startPageTheme } from "./lib/theme";
 import { startPalette } from "./lib/palette";
 import { startIconSet } from "./lib/icon-set";
+import { startFieldErrorLook } from "./lib/field-error-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -47,6 +48,8 @@ startPageTheme();
 startPalette();
 // The icon set: today's, unless the variants store picks one of the open candidates (lib/icon-set.ts).
 startIconSet();
+// How a field says its error: as text under it, unless the variants store picks the open option B (lib/field-error-look.ts).
+startFieldErrorLook();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).

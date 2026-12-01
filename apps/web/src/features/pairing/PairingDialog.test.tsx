@@ -176,7 +176,7 @@ test("a machine that refuses the pairing says so in words, its own sentence only
 });
 
 test("a machine its code's addresses don't reach is asked for by its address, which opens, takes the focus and is needed for that code", async () => {
-  const pairDevice = vi.fn().mockRejectedValue(pairingError("No se pudo llegar a «nuc»: por ningún camino.", "unreachable"));
+  const pairDevice = vi.fn().mockRejectedValue(pairingError("Could not reach \"nuc\" at any of its addresses.", "unreachable"));
   dialog(pairDevice);
   const pasted = pairingCode();
   paste(pasted);
@@ -337,7 +337,7 @@ test("agreeing holds for that code and address only, Connect and Enter never go 
   expect(document.querySelector(".pairing-consent")).toBeNull();
   // Agreed to, and failing: what failed replaces the warning, and the focus goes back to Connect.
   await connect();
-  pairDevice.mockRejectedValueOnce(pairingError("No se pudo llegar a «other» para emparejar. Vuelve a intentarlo.", "unreachable"));
+  pairDevice.mockRejectedValueOnce(pairingError("Could not reach \"other\" to redeem the code.", "unreachable"));
   await act(async () => { screen.getByRole("button", { name: "Connect without encryption" }).click(); });
   expect(pairDevice).toHaveBeenLastCalledWith(expect.any(String), expect.any(String), "192.168.1.21:8768", { insecure: true });
   expect(document.querySelector(".pairing-consent")).toBeNull();
@@ -416,7 +416,7 @@ test("the address is a quiet link with a chevron, folded: it opens its field, wi
 });
 
 test("one tip, beside the link, says when an address is worth entering; it opens nothing else, and is not repeated under the field, folded, open or needed", async () => {
-  const pairDevice = vi.fn().mockRejectedValue(pairingError("No se pudo llegar a «nuc».", "unreachable"));
+  const pairDevice = vi.fn().mockRejectedValue(pairingError("Could not reach \"nuc\" at any of its addresses.", "unreachable"));
   dialog(pairDevice);
   const tip = tipButton();
   expect(tip).toHaveClass("ui-infotip");
@@ -471,7 +471,7 @@ test("in Spanish: the link, optional or needed, its tip, and the field's label a
 });
 
 test("it opens by itself, needed, the link without \"(optional)\", where the code carries no usable address and where its addresses did not reach the machine", async () => {
-  const pairDevice = vi.fn().mockRejectedValue(pairingError("No se pudo llegar a «nuc».", "unreachable"));
+  const pairDevice = vi.fn().mockRejectedValue(pairingError("Could not reach \"nuc\" at any of its addresses.", "unreachable"));
   dialog(pairDevice);
   // No usable address: only the machine's own loopback.
   paste(pairingCode({ urls: ["http://127.0.0.1:8768"] }));
@@ -500,7 +500,7 @@ test("it opens by itself, needed, the link without \"(optional)\", where the cod
   expect(address()).toHaveAccessibleDescription("The code's addresses didn't reach the machine. Enter its address.");
   cleanup();
   // A machine that says the code does not say where it is: said under the address, opened to say it.
-  dialog(vi.fn().mockRejectedValue(pairingError("El código no dice dónde encontrar la máquina.", "code-no-address")));
+  dialog(vi.fn().mockRejectedValue(pairingError("The pairing code gives no address for the machine.", "code-no-address")));
   paste(pairingCode());
   noAddress();
   await connect();
@@ -510,7 +510,7 @@ test("it opens by itself, needed, the link without \"(optional)\", where the cod
 });
 
 test("otherwise it is optional: with no code, with an unrecognised one, with one whose addresses can reach the machine, and with another code after one whose did not", async () => {
-  const pairDevice = vi.fn().mockRejectedValueOnce(pairingError("No se pudo llegar a «nuc».", "unreachable")).mockResolvedValue({ host: "other" });
+  const pairDevice = vi.fn().mockRejectedValueOnce(pairingError("Could not reach \"nuc\" at any of its addresses.", "unreachable")).mockResolvedValue({ host: "other" });
   dialog(pairDevice);
   expect(disclosure()).toHaveAccessibleName(toggleOptional);
   paste("123-456");

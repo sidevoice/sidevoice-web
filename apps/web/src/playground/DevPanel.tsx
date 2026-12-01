@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Button, Card, CopyButton, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider } from "@sidevoice/ui/primitives";
+import { Button, Card, CopyButton, FIELD_ERROR_LOOKS, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider, type FieldErrorLook } from "@sidevoice/ui/primitives";
 import { CloseIcon, DeveloperIcon, ICON_LINES, ICON_SETS, RefreshIcon, type IconSet } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
@@ -11,7 +11,7 @@ import { sampleCode, type AppUpdateState, type HostKind, type PlaygroundMock } f
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
- * tooltip colour, icon set), and what the mock can make happen (an app update, a new build of the page, a pairing
+ * tooltip colour, icon set, field errors), and what the mock can make happen (an app update, a new build of the page, a pairing
  * code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -112,6 +112,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const mustardText = useVariantValue("mustardText", MUSTARD_TEXTS);
   const icons = useVariantValue("icons", ICON_SETS);
   const iconLine = useVariantValue("icon-line", ICON_LINES);
+  const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
   // Kept, and put on the page; again when the palette changes, which brings its own primary (applyPrefs).
   useEffect(() => { writePrefs(prefs); applyPrefs(document.documentElement, prefs); }, [prefs, palette]);
   // What the page wears now: Settings › General changes it too.
@@ -167,6 +168,10 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Segmented label="Icon line" size="sm" value={iconLine} onChange={(value) => setVariants({ "icon-line": value })}
                 items={[{ value: "set", label: "The set's own" }, { value: "room", label: "The room's (2.2)" }]} />
             </Row>}
+            <Row label="Field errors" description="Seen where a field refuses what was typed: a provider key with “bad” in it, or anything but a code in Pair a machine." block>
+              <Segmented<FieldErrorLook> label="Field errors" size="sm" value={fieldError} onChange={(value) => setVariants({ "field-error-look": value })}
+                items={[{ value: "text", label: "A · text" }, { value: "alert", label: "B · inline Alert" }]} />
+            </Row>
           </Group>
           <Group title="Make it happen">
             {mock.kind === "app" && <Row label="Desktop app update" htmlFor="pg-update" description="The room says it once ready (automatic) or as soon as found (manual, Settings › Updates), with its other notices." block>
