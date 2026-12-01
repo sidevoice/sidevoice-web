@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Button, IconSwap, ProgressBar, Row, Select, Slider, TextSwap } from "@sidevoice/ui/primitives";
 import { PlayIcon, StopIcon } from "@sidevoice/ui/icons";
 import type { MessageKey, Translate } from "../../i18n/translator";
@@ -25,7 +25,7 @@ export const TRY_SECONDS = 15;
 const TRY_MS = TRY_SECONDS * 1000;
 /** How often the try's countdown moves, only while it runs: often enough that the bar's own glide joins one step to the next. */
 const TICK_MS = 100;
-/** How long the bar of a try that ended takes to fade out (thinking-sound-try-time's leave, settings.css). */
+/** How long the bar of a try that ended takes to fade out: the stylesheet's fade is this (--try-leave, settings.css). */
 const LEAVE_MS = 160;
 
 /** A sound's name in the interface's language. */
@@ -41,9 +41,21 @@ export function gainText(t: Translate, db: number): string {
 /** The gaps between plays of `sound` at the frequency `scale`, as they read: "every 7–10 s", "every 8.8–12.5 s" (seconds to
  *  a tenth at most, in the interface's language). */
 export function frequencyText(t: Translate, sound: string, scale: number): string {
-  const number = new Intl.NumberFormat(uiLocale(), { maximumFractionDigits: 1 });
+  return gapsText(t, new Intl.NumberFormat(uiLocale(), { maximumFractionDigits: 1 }), sound, scale);
+}
+
+function gapsText(t: Translate, number: Intl.NumberFormat, sound: string, scale: number): string {
   const [min, max] = scaledInterval(thinkingSound(sound), scale);
   return t("settings.call.frequency.value", { min: number.format(min), max: number.format(max) });
+}
+
+/** Every reading the volume and the frequency can have, the frequency's for every sound: the sliders' values hold the room of
+ *  the widest, so their tracks end at one place and stay there whichever sound is chosen. */
+function sliderRoom(t: Translate, locale: string | undefined): string[] {
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const readings = new Set(GAINS.map((db) => gainText(t, db)));
+  for (const each of THINKING_SOUNDS) for (const scale of SCALES) readings.add(gapsText(t, number, each.id, scale));
+  return [...readings];
 }
 
 /** The frequency's steps as the slider has them: further right is more often. */
@@ -78,11 +90,12 @@ export function ThinkingSoundRows({ t, sound, gainDb, intervalScale, disabled, a
   const restore = t("settings.call.volume.restore", { value: gainText(t, 0) });
   const scale = thinkingSoundIntervalScale(intervalScale);
   const restoreFrequency = t("settings.call.frequency.restore", { value: frequencyText(t, sound, 1) });
-  const volumes = GAINS.map((db) => gainText(t, db));
   const frequencies = SCALES.map((each) => frequencyText(t, sound, each));
   const slider = frequencyControl === "slider";
-  // The sliders' values in one room: the volume's and the frequency's tracks end at one place.
-  const sizes = slider ? [...volumes, ...frequencies] : volumes;
+  const locale = uiLocale();
+  // The sliders' values in one room (the list's volume, its own readings): the two tracks end at one place.
+  const room = useMemo(() => sliderRoom(t, locale), [t, locale]);
+  const sizes = slider ? room : undefined;
   return <>
     <Row label={t("settings.call.sound")} description={t("settings.call.sound.hint")} htmlFor="thinking-sound" disabled={disabled}>
       <Select id="thinking-sound" value={sound} disabled={disabled} onValueChange={(next) => onChange({ sound: next })}
@@ -170,7 +183,8 @@ function ThinkingSoundTry({ t, sound, gainDb, intervalScale, disabled, active, p
       </Button>
       {/* How long it has played, and what is left of it as the bar's value; named Try for assistive technology only (the
           button beside it says it), and silent: speech would talk over the sound being tried. Ended, it fades out, unheard. */}
-      {(playing || leaving !== null) && <span className="thinking-sound-try-time" data-leaving={!playing || undefined} aria-hidden={!playing || undefined}>
+      {(playing || leaving !== null) && <span className="thinking-sound-try-time" data-leaving={!playing || undefined} aria-hidden={!playing || undefined}
+        style={{ "--try-leave": `${LEAVE_MS}ms` } as CSSProperties}>
         <ProgressBar size="sm" value={elapsed} max={TRY_MS} label={t("settings.call.soundTry.progress")} hideLabel
           valueText={t("settings.call.soundTry.left", { seconds: left })} announce={false} />
       </span>}

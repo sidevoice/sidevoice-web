@@ -49,14 +49,17 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .voice-try-timing > span:first-child { color: var(--sv-text); font-weight: var(--sv-weight-semibold); }
 .voice-try-slow { color: var(--sv-warning); }
 /* The thinking sound's try (ThinkingSoundRows.tsx): Try, then while it plays the seconds left in a bar beside it, which comes
- * in from the button (a fade and 4px from its side) and fades out as the try ends. Reduced motion: it only fades. */
+ * in from the button (a fade and 4px from its side) and fades out as the try ends (--try-leave, set by the component). The
+ * fade out is a transition, so Try pressed again while it fades turns it back from where it is. Reduced motion, or a page
+ * that holds still: it only fades. */
 .thinking-sound-try { display: flex; align-items: center; gap: var(--sv-space-3); width: 100%; min-width: 0; }
-.thinking-sound-try-time { --try-from: -4px; flex: 1; min-width: 0; animation: thinking-sound-try-in var(--sv-dur-base) var(--sv-ease-out) both; }
+.thinking-sound-try-time { --try-from: -4px; flex: 1; min-width: 0; animation: thinking-sound-try-in var(--sv-dur-base) var(--sv-ease-out) backwards;
+  transition: opacity var(--try-leave, 160ms) var(--sv-ease-in); }
 .thinking-sound-try-time:dir(rtl) { --try-from: 4px; }
-.thinking-sound-try-time[data-leaving] { animation: thinking-sound-try-out 160ms var(--sv-ease-in) both; }
+.thinking-sound-try-time[data-leaving] { opacity: 0; }
 @keyframes thinking-sound-try-in { from { opacity: 0; translate: var(--try-from) 0; } }
-@keyframes thinking-sound-try-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .thinking-sound-try-time, .thinking-sound-try-time:dir(rtl) { --try-from: 0px; } }
+:root[data-motion="still"] :is(.thinking-sound-try-time, .thinking-sound-try-time:dir(rtl)) { --try-from: 0px; }
 
 .provider-key-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); justify-self: start; font-size: var(--sv-font-sm); font-weight: 600; color: var(--sv-accent-text); text-decoration: none; }
 @media (hover: hover) { .provider-key-link:hover { text-decoration: underline; } }

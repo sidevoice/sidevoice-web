@@ -115,6 +115,11 @@ test("the volume's and the frequency's values hold one room, so their tracks end
   const room = (id: string) => [...document.getElementById(id)!.closest(".ui-slider")!.querySelectorAll(".ui-slider-value-size")].map((size) => size.getAttribute("data-size"));
   expect(room("thinking-sound-volume")).toEqual(room("thinking-sound-frequency"));
   expect(room("thinking-sound-volume")).toEqual(expect.arrayContaining(["−20 dB", "+10 dB", "every 10.5–15 s", "every 21–30 s"]));
+  // Every sound's readings: another sound leaves the tracks where they end.
+  const before = room("thinking-sound-frequency");
+  chooseOption("thinking-sound", "single-beat");
+  expect(room("thinking-sound-frequency")).toEqual(before);
+  expect(before).toEqual(expect.arrayContaining([frequencyText(t, "single-beat", 3), frequencyText(t, "deep-heartbeat", 0.5)]));
   // Seen only: what a screen reader hears is each slider's value text.
   expect(document.querySelector(".ui-slider-value")).toHaveAttribute("aria-hidden", "true");
 });
@@ -142,6 +147,8 @@ test("Try plays the sound for about 15 s at the volume set, counting down, and s
 
 test("Try wears its Play icon, and Play and Try trade places with Stop by a crossfade, the button keeping both words", () => {
   render(<Rows />);
+  // Its row gives it the field's column, so the bar coming beside it moves no words.
+  expect(tryButton().closest(".ui-row")).toHaveClass("ui-row--wide");
   const icons = () => tryButton().querySelector(".ui-swap--icon")!;
   const words = () => tryButton().querySelector(".ui-swap--text")!;
   // The icon leads the label (the Button's leading icon), both faces drawn, one shown.

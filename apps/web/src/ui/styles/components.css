@@ -926,15 +926,21 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * holds the room of its widest words (a grid stack of them, unseen). ↺ keeps its room while absent: at normal it is faded,
  * blurred and smaller (CopyButton's crossfade), then hidden. Reduced motion: the thumb and the fill jump (the spring is 0),
  * ↺ only fades; a page that holds still: no glide and no blur. */
-.ui-slider { --sl-thumb: 16px; --sl-track: 4px; --sl-fill: var(--sv-accent);
-  display: flex; align-items: center; gap: var(--sv-space-3); width: 100%; min-width: 0; }
-.ui-slider-control { position: relative; flex: 1 1 auto; min-width: 64px; height: 24px; }
-.ui-slider-input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0;
+/* Too narrow for a usable track beside the value's room (a phone, a long reading in its language), the value and ↺ go under
+ * the track, at its end, rather than being cut off by the group's card. */
+.ui-slider { --sl-thumb: 16px; --sl-track: 4px; --sl-fill: var(--sv-accent); --sl-control: 24px; --sl-hit: var(--sl-control);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-3); width: 100%; min-width: 0; }
+.ui-slider-control { position: relative; flex: 1 1 72px; min-width: 0; height: var(--sl-control); }
+/* The input is the hit area (--sl-hit tall, centred on the drawn track); its thumb, the drawn one's size, centred in it. */
+.ui-slider-input { position: absolute; top: calc((var(--sl-control) - var(--sl-hit)) / 2); left: 0; z-index: 1; width: 100%; height: var(--sl-hit); margin: 0; padding: 0; opacity: 0;
   -webkit-appearance: none; appearance: none; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 /* 44px to touch, the row's own height unchanged. */
-@media (pointer: coarse) { .ui-slider-input { inset: -10px 0; height: auto; } }
+@media (pointer: coarse) { .ui-slider { --sl-hit: 44px; } }
 .ui-slider-input::-webkit-slider-runnable-track { height: 100%; border: 0; background: none; }
-.ui-slider-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--sl-thumb); height: var(--sl-thumb); border: 0; }
+/* WebKit and Chromium put the thumb at the top of its track: brought down to the middle, where the thumb is drawn, so a
+ * press on the drawn thumb takes the thumb (Firefox centres it by itself). */
+.ui-slider-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--sl-thumb); height: var(--sl-thumb); border: 0;
+  margin-top: calc((var(--sl-hit) - var(--sl-thumb)) / 2); }
 .ui-slider-input::-moz-range-track { height: 100%; border: 0; background: none; }
 .ui-slider-input::-moz-range-progress { background: none; }
 .ui-slider-input::-moz-range-thumb { width: var(--sl-thumb); height: var(--sl-thumb); border: 0; border-radius: 50%; background: none; }
@@ -962,7 +968,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The ring is the keyboard's (the input has the focus; its thumb shows it), never after a press. */
 .ui-slider-input:focus-visible:where(:not(:root[data-input="pointer"] *)) ~ .ui-slider-visual .ui-slider-thumb { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 .ui-slider[data-dragging] :is(.ui-slider-rail, .ui-slider-fill) { transition: none; }
-.ui-slider-value { display: grid; flex: none; justify-items: end; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
+.ui-slider-value { display: grid; flex: none; justify-items: end; margin-inline-start: auto; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
   font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--sv-text-muted); }
 .ui-slider-value > * { grid-area: 1 / 1; }
 .ui-slider-value-size { visibility: hidden; }
@@ -983,6 +989,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-slider-track { box-shadow: none; border: 1px solid CanvasText; }
   .ui-slider-fill, .ui-slider:not([data-normal]) .ui-slider-track::before { forced-color-adjust: none; background: Highlight; }
   .ui-slider-thumb, .ui-slider-notch { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+  .ui-slider[data-disabled] :is(.ui-slider-thumb, .ui-slider-fill), .ui-slider[data-disabled]:not([data-normal]) .ui-slider-track::before { background: GrayText; }
 }
 
 /* ----- IconSwap, TextSwap (Swap.tsx): one thing's faces stacked in one cell, as large as the largest. The one shown in focus;
@@ -992,6 +999,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-swap-face { grid-area: 1 / 1; display: grid; place-items: center; white-space: nowrap;
   transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform var(--sv-spring-standard-dur) var(--sv-spring-standard); }
 .ui-swap-face:not([data-shown]) { opacity: 0; filter: blur(3px); transform: scale(.6); pointer-events: none; }
+/* Words start at the icon's side: the shorter one does not float in the longer one's room. */
+.ui-swap--text { justify-items: start; }
 .ui-swap--text > .ui-swap-face:not([data-shown]) { filter: blur(2px); transform: translateY(4px); }
 @media (prefers-reduced-motion: reduce) { .ui-swap-face { transition: opacity var(--sv-dur-fast) var(--sv-ease); } .ui-swap-face:not([data-shown]) { transform: none; } }
 :root[data-motion="still"] .ui-swap-face:not([data-shown]) { filter: none; transform: none; }

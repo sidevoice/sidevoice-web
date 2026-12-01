@@ -101,14 +101,23 @@ test("disabled: the input and ↺ too, ↺ still in sight away from normal (what
   expect(document.querySelector(".ui-slider-restore")).toHaveAttribute("data-shown");
 });
 
-test("held by a pointer it says so (no glide trailing the pointer), until the pointer lets go anywhere", () => {
+test("held by a pointer's main button it says so (no glide trailing the pointer), until the pointer lets go anywhere or focus leaves", () => {
   render(<Slider aria-label="Volume" min={0} max={10} value={3} onValueChange={() => {}} />);
-  fireEvent.pointerDown(screen.getByRole("slider"));
+  const slider = screen.getByRole("slider");
+  // jsdom has no PointerEvent: a mouse event of the pointer's type carries the button.
+  const press = (button: number) => fireEvent(slider, new MouseEvent("pointerdown", { bubbles: true, button }));
+  press(0);
   expect(root()).toHaveAttribute("data-dragging");
   act(() => { window.dispatchEvent(new Event("pointerup")); });
   expect(root()).not.toHaveAttribute("data-dragging");
-  fireEvent.pointerDown(screen.getByRole("slider"));
+  press(0);
   act(() => { window.dispatchEvent(new Event("pointercancel")); });
+  expect(root()).not.toHaveAttribute("data-dragging");
+  press(0);
+  fireEvent.blur(slider);
+  expect(root()).not.toHaveAttribute("data-dragging");
+  // Another button (a context menu, whose release may never reach the page) is no drag.
+  press(2);
   expect(root()).not.toHaveAttribute("data-dragging");
 });
 

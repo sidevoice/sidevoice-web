@@ -70,7 +70,9 @@ export function Slider({ id, value, min, max, step = 1, onValueChange, format, h
       data-normal={normal !== undefined || undefined} style={{ "--p": p, "--o": o, "--d": p - o } as CSSProperties}>
       <span className="ui-slider-control">
         <input ref={input} type="range" className="ui-slider-input" id={id} min={min} max={max} step={step} value={value} disabled={disabled}
-          aria-valuetext={format ? text : undefined} {...aria} onPointerDown={() => setDragging(true)}
+          aria-valuetext={format ? text : undefined} {...aria}
+          // The main button only: another (a context menu) may never be let go of where this hears it.
+          onPointerDown={(event) => { if (!(event.button > 0)) setDragging(true); }} onBlur={() => setDragging(false)}
           onChange={(event) => onValueChange(Number(event.target.value))} />
         {/* After the input: its hover and focus reach the thumb (styles/components.css). */}
         <span className="ui-slider-visual" aria-hidden>
