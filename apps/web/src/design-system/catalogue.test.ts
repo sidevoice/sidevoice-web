@@ -74,6 +74,7 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/call/VoiceSetupCard": { holder: "app/App", story: "Product/Room/RoomShell/VoiceNotReady" },
   "features/settings/StorageBlockedBanner": { holder: "app/App", story: "Product/Room/RoomShell/WithANotice" },
   "features/settings/LocalHostBanner": { holder: "app/App", story: "Product/Room/RoomShell/ThisComputerStopped" },
+  "features/call/MicrophoneNotices": { holder: "app/App", story: "Product/Room/RoomShell/ListenOnly" },
   // The stage (Product/Call/CallStage).
   "features/avatar/CharacterAvatar": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
   "features/avatar/StageScene": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Unreachable" },
