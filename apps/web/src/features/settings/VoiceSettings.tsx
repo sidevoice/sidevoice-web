@@ -376,9 +376,11 @@ export function SlotPane({ task }: { task: Task }) {
   const t = translator();
   const draft = useRoomStore((state) => state.facts.voiceDraft ?? state.facts.voiceSettings);
   const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
+  // Reading the catalogue again: the failure's only way back, left in its place when its × puts it away.
+  const retry = <Button variant="secondary" id={task + "-catalogue-retry"} size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}><RefreshIcon />{t("voice.retry")}</Button>;
   return <>
     {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <p className="muted" role="status">{t("voice.loading")}</p> : null}
-    {catalogue.state === "failed" ? <Alert tone="danger" title={catalogue.error} details={catalogue.details} action={<Button variant="secondary" id={task + "-catalogue-retry"} size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}><RefreshIcon />{t("voice.retry")}</Button>} /> : null}
+    {catalogue.state === "failed" ? <Alert tone="danger" title={catalogue.error} details={catalogue.details} action={retry} remains={retry} /> : null}
     {catalogueShown(catalogue) && draft ? (task === "stt" ? <TranscriptionChoices draft={draft} /> : <SpeechChoices draft={draft} />) : null}
   </>;
 }

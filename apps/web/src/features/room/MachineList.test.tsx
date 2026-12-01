@@ -1064,7 +1064,7 @@ test("a remote machine's card is the same card, to read: Running at the right, i
   expect(document.querySelector(".svc-app-row")).toBeNull();
 });
 
-test("a remote machine out of date: the notice, in the permissions notice's alert, says what to do with the command to copy inside — not to be closed", async () => {
+test("a remote machine out of date: the notice, in the permissions notice's alert, says what to do with the command to copy inside; its × puts it away for the page, kept nowhere", async () => {
   const { card } = await remotePage("0.20.2");
   expect(cardFacts(card.parentElement!)[0]).toEqual(["Version", "0.20.2", "Out of date"]);
   const alert = card.querySelector<HTMLElement>(".ui-alert")!;
@@ -1073,7 +1073,13 @@ test("a remote machine out of date: the notice, in the permissions notice's aler
   expect(alert).toHaveTextContent("This app works with 0.21.x. Update it on NUC:");
   expect(alert.querySelector(".ui-snippet-text")).toHaveTextContent("npx sidevoice@0.21 install");
   expect(within(alert).getByRole("button", { name: "Copy the command for NUC" })).toBeInTheDocument();
-  expect(within(alert).queryByRole("button", { name: /^Close/ })).toBeNull();
+  // Every Alert has its × (T45): out of date still needs doing, so closing it is for the page only, kept nowhere.
+  const close = within(alert).getByRole("button", { name: "Close Sidevoice 0.20.2 is out of date" });
+  close.focus();
+  await act(async () => { fireEvent.click(close); });
+  expect(card.querySelector(".ui-alert")).toBeNull();
+  expect(document.activeElement).toBe(card.querySelector("h4"));
+  expect(localStorage.getItem("sidevoice.service-notice-dismissed")).toBeNull();
 });
 
 test("a remote machine newer than the app supports: the notice says it may misbehave and can be closed, kept closed for that machine and version; the badge stays", async () => {

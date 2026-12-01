@@ -31,9 +31,8 @@ export class ErrorBoundary extends Component<PropsWithChildren<{ area: string }>
   render() {
     if (!this.state.message) return this.props.children;
     const t = translator();
-    return (
-      <Alert tone="danger" live className="panel-error" title={t("app.panelFailed")} details={this.state.message}
-        action={<Button variant="secondary" size="sm" onClick={() => location.reload()}><RefreshIcon />{t("app.reload")}</Button>} />
-    );
+    // Reload is the panel's only way back: put away by its ×, the alert leaves it, never a blank panel.
+    const reload = <Button variant="secondary" size="sm" onClick={() => location.reload()}><RefreshIcon />{t("app.reload")}</Button>;
+    return <Alert tone="danger" live className="panel-error" title={t("app.panelFailed")} details={this.state.message} action={reload} remains={reload} />;
   }
 }

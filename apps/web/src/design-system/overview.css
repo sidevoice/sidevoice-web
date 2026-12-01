@@ -7,7 +7,7 @@
 .ov-card { display: grid; grid-template-rows: auto 1fr; flex: 1 1 var(--ov-w, 340px); min-width: min(var(--ov-w, 340px), 100%); max-width: 100%; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); overflow: hidden; }
 .ov-name { padding: 10px 14px; border-bottom: 1px solid var(--sv-border); font: var(--sv-weight-semibold) var(--sv-font-sm) / 1.3 var(--sv-font-sans); color: var(--sv-text); text-decoration: none; }
 .ov-name span { font-weight: var(--sv-weight-regular); color: var(--sv-text-subtle); }
-.ov-name:hover { background: var(--sv-hover); }
+@media (hover: hover) { .ov-name:hover { background: var(--sv-hover); } }
 .ov-name:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 /* Nothing is cut: the specimen draws at its natural size; the containing block keeps fixed or absolute pieces in the card. */
 .ov-art { position: relative; isolation: isolate; transform: translateZ(0); padding: 16px; overflow-x: auto; background: var(--sv-bg); }

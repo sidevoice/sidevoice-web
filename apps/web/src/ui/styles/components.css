@@ -17,7 +17,9 @@
  *                an edge a step darker than the fill and a hue-tinted shadow;
  *   tonal        an affirmative action repeated per row or inside a dense card: the accent's soft fill, no depth;
  *   secondary    a supporting action beside a primary, and an Alert's action: neutral surface, hue ring, control shadow;
- *   ghost        tertiary: text only, a wash on hover (tone neutral for Cancel/Close/Back, accent for inline actions);
+ *   ghost        tertiary: text only, its ink its tone (neutral for Cancel/Close/Back, accent for inline actions), and on
+ *                hover the theme's neutral wash whatever the tone — never an accent fill (operator, 2026-12-01: hover is
+ *                subtle and on the control alone);
  *   danger       only the confirming step of a destructive action. The entry that opens that step is ghost or
  *                secondary with tone="danger": danger text, no fill;
  *   link         inline text in a sentence.
@@ -77,7 +79,7 @@
   .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-primary-hover); }
   .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-tonal-hover, var(--sv-accent-soft-hover)); }
   .ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-secondary-hover); --b-ring: var(--sv-button-border-hover); }
-  .ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft); }
+  .ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); }
   .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); --b-fg: var(--sv-text); }
   .ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-danger-soft); }
   .ui-button--danger:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-danger-fill-hover); }
@@ -95,7 +97,7 @@
 .ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-primary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 22%); }
 .ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-tonal-active, color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%)); }
 .ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-shadow: var(--sv-shadow-sunken); }
-.ui-button--ghost:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-hover); }
+.ui-button--ghost:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); }
 .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); --b-fg: var(--sv-text); }
 .ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-soft) 80%, var(--sv-danger) 12%); }
 .ui-button--danger:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-danger-fill-hover); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 25%); }
@@ -168,6 +170,14 @@
  * seen); closing, it turns back on the panel's closing curve. */
 .ui-disclosure-chevron { flex: none; transition: rotate var(--ui-chevron-out); }
 .ui-disclosure[aria-expanded="true"] .ui-disclosure-chevron { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
+/* One whose label is a Badge (a state that opens why: an agent's readiness): the chip is its face, so no wash is laid round
+ * it on hover or press — the chip's own edge firms a little and the chevron takes the text's ink. */
+@media (hover: hover) {
+  .ui-disclosure:has(.ui-badge):not(:disabled, [aria-disabled="true"]):hover { --b-bg: transparent; }
+  .ui-disclosure:has(.ui-badge):not(:disabled, [aria-disabled="true"]):hover .ui-badge { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent); }
+  .ui-disclosure:has(.ui-badge):not(:disabled, [aria-disabled="true"]):hover .ui-disclosure-chevron { color: var(--sv-text); }
+}
+.ui-disclosure:has(.ui-badge):not(:disabled, [aria-disabled="true"]):active { --b-bg: transparent; }
 /* The panel: a grid whose one track grows from 0fr to its content (1fr), clipped as it grows (clip, not hidden: a field
  * focused while it opens can't scroll the clip). Inside, the card — the sunken ground, a hairline inside its edge, the
  * radius of the family that holds content (alerts, menus, popovers: 14, a step in from the 18 of the card around it), the
@@ -405,8 +415,8 @@
 /* ----- Alert (ds-polish/alert.md; R2 §13): one message, said inline (a box in the page's flow — a screen-wide notice too, at
  * the top of the content) or quiet (an icon and a sentence, no box).
  * Inline: a card-like box (radius 14) on its tone's tint mixed into the surface, a hue ring a touch lighter
- * than a border; the icon and the ring carry the tone. One grid and no filler: the icon, the words, then the end (the action
- * and the ×) where there is one, a column of its own only then. What sits beside the words sits on their first line:
+ * than a border; the icon and the ring carry the tone. One grid and no filler: the icon, the words, then the end — the action
+ * where there is one, and the × always (every alert has one, in every placement: Alert.tsx). What sits beside the words sits on their first line:
  * --a-lh is that line's height (the title's, else the body's) and --a-first the first row's (the action's where it is
  * taller); the icon and the words go down by half their difference, so a one-line alert is centred on its button and a
  * longer one keeps its icon, its action and its × level with its first line — with a title or without, with Details or a
@@ -441,6 +451,12 @@
 /* Quiet: no fill, no ring — a 16px icon in the tone's ink and a sentence in the muted ink (a warning keeps its words in the
  * text's ink: a whole paragraph in orange is loud). */
 .ui-alert[data-placement="quiet"] { --a-icon: 16px; column-gap: var(--sv-space-2); padding: 0; border-radius: 0; background: none; box-shadow: none; }
+/* What stays once an alert is put away (Alert.tsx `remains`): its way back, alone, at the start of where the alert was. */
+.ui-alert-remains { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); min-width: 0; }
+/* Its × too, as every alert's: with no box round it, as tall as its line (20px, not the xs 24px that would hang past a chip
+ * it sits in, a model's notice) and inside the line's edge rather than past it; on touch it reaches further than it shows. */
+.ui-alert[data-placement="quiet"] .ui-alert-dismiss { width: var(--a-body-lh); min-height: var(--a-body-lh); height: var(--a-body-lh); margin-inline-end: 0; }
+@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -6px; } }
 .ui-alert[data-placement="quiet"][data-tone="warning"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's, or a Field's error's. */
@@ -1448,7 +1464,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
    a clear margin from its right edge. */
 .ui-shortcut-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
 .ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-border-strong); border-radius: 10px; background: var(--sv-surface); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
-@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-accent); } }
+/* Hover firms its edge as a field's does (neutral); the accent is recording's alone. */
+@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-text-muted); } }
 .ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-accent) 22%, transparent); }
 .ui-shortcut[data-invalid] { border-color: var(--sv-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-danger) 18%, transparent); }
 .ui-shortcut-field { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px 0 0 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }

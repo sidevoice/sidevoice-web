@@ -118,7 +118,7 @@ const machineFacts = () => ({
   machineLinks: { [NUC.fp]: { reach: "ok", via: "node" } }, hostAgents: { [NUC.fp]: AGENTS },
 });
 
-function MachineScreen() {
+export function MachineScreen() {
   return <div className="screens-pane screens-machine"><Seeded facts={machineFacts()}><MachineList /></Seeded></div>;
 }
 

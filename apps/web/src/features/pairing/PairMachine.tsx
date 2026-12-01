@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Alert, Button, CopyButton, DisclosureButton, DisclosurePanel, Field, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
 import { CheckIcon, ChevronIcon, LinkIcon } from "@sidevoice/ui/icons";
@@ -90,7 +90,9 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   // Connecting: over https (Connect), or without encryption once the person agreed (its own button).
   const [busy, setBusy] = useState<"https" | "insecure" | null>(null);
   const [fieldError, setFieldError] = useState<{ field: "code" | "address"; key: MessageKey } | null>(null);
-  const [alert, setAlert] = useState<{ kind: AlertKind; key?: MessageKey; why?: ErrorMessage; host: string; address: string } | null>(null);
+  // `n`: which refusal it is, so the same one again is said again (its alert drawn anew, even if its × had put it away).
+  const [alert, setAlert] = useState<{ kind: AlertKind; key?: MessageKey; why?: ErrorMessage; host: string; address: string; n: number } | null>(null);
+  const refusals = useRef(0);
   const [connected, setConnected] = useState("");
   // What a screen reader hears once when a code is recognised; the line under the field counts the minutes down quietly.
   const [heard, setHeard] = useState("");
@@ -167,7 +169,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       setAddressOpen(true);
       if (!refocusConnect.current) focusAddress.current = true;
     }
-    setAlert({ kind: why.alert, key: why.key, why: why.why, host, address: typed });
+    setAlert({ kind: why.alert, key: why.key, why: why.why, host, address: typed, n: ++refusals.current });
   }
 
   async function submit(event: FormEvent) {
@@ -285,7 +287,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       </span>
       <DisclosurePanel id={addressBodyId} className="pairing-address-body" open={addressOpen} keepMounted>{addressInput}</DisclosurePanel>
       <p className="pairing-status" role="status" data-connected={(!busy && !!connected) || undefined}>{!busy && connected && <CheckIcon size={16} />}{status}</p>
-      <div ref={alertBox} className="pairing-alert">{alertView()}</div>
+      <div ref={alertBox} className="pairing-alert"><Fragment key={alert?.n}>{alertView()}</Fragment></div>
       {/* How to get a code, last: a disclosure, the commands in its panel. */}
       <div className="pairing-how">
         <DisclosureButton className="pairing-how-toggle" open={how} controls={howId} onClick={() => setHow(!how)}>{t("pairing.howToggle")}</DisclosureButton>

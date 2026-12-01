@@ -104,8 +104,10 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
     // Inside the status row's live region (or the sheet's Status row), which says each step: the bar adds its quarters
     // and its stall there, one region speaking.
     announce="enclosing" />;
+  // Its Retry is the only way to download it again: put away by its ×, the alert leaves it in its place.
+  const retry = <Button variant="secondary" size="sm" id={actionId("retry")} onClick={onRetry}><RefreshIcon />{t("voice.prepare.retry")}</Button>;
   const failed = <Alert tone="danger" live className="model-prepare-alert" title={t("voice.prepare.failed", { model })} details={errorDetails}
-    action={<Button variant="secondary" size="sm" id={actionId("retry")} onClick={onRetry}><RefreshIcon />{t("voice.prepare.retry")}</Button>}>{error}</Alert>;
+    action={retry} remains={retry}>{error}</Alert>;
   // In the sheet: its state — the bar while it works; a failed download is still not downloaded — and what to do about
   // it, at its foot.
   const sheetState = status === "ready" ? <Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>

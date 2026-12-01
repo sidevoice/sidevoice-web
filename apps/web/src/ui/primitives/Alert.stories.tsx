@@ -5,10 +5,11 @@ import { Button } from "./Button";
 import { RefreshIcon } from "../icons/Icons";
 import { Snippet } from "./Snippet";
 
-/* One structure, inline first: an icon, a title, a body, its Details, at most one action (secondary, with its icon) and a ×.
- * The tone is the icon and the ring: neutral, accent, positive, warning (amber: needs attention), danger (red: errors only).
- * From the simplest to the most complex, then the alignment board (every variant, side by side), then the other placement:
- * quiet. */
+/* One structure, inline first: an icon, a title, a body, its Details, at most one action (secondary, with its icon), and
+ * its ×, which every alert has, in every tone and placement (operator, 2026-12-01): nothing turns it off. Press it: the
+ * alert goes until its cause changes (its tone or its words). The tone is the icon and the ring: neutral, accent, positive,
+ * warning (amber: needs attention), danger (red: errors only). From the simplest to the most complex, then the alignment
+ * board (every variant, side by side), then the other placement: quiet. */
 const meta = {
   title: "Primitives/Alert",
   component: Alert,
@@ -21,7 +22,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const noop = () => {};
 const retry = <Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>;
 
 export const Playground: Story = {};
@@ -58,16 +58,17 @@ export const WithDetails: Story = {
     failure: { text: "The model could not be downloaded. Check the connection and try again.", details: "ECONNRESET: socket hang up (models.example)" } },
 };
 
-/** A notice the person puts away: `onDismiss` puts an IconButton xs × at its end, named "Close notice" unless it says
- *  otherwise (`dismissLabel`). */
+/** Put away by its ×: an IconButton xs at its end, named "Close notice" unless it says otherwise (`dismissLabel`). With
+ *  no `onDismiss` the alert keeps the dismissal itself until its cause changes (here: until the story is drawn again); a
+ *  caller that keeps it somewhere that outlives the alert (a notice seen, an error cleared) passes `onDismiss` and hides it. */
 export const Dismissible: Story = {
-  args: { tone: "accent", title: "Sidevoice sends crash reports. Turn this off in Settings.", children: undefined, onDismiss: noop },
+  args: { tone: "accent", title: "Sidevoice sends crash reports. Turn this off in Settings.", children: undefined },
 };
 
-/** Everything at once: a title, a body, Details, an action and a ×. */
+/** Everything at once: a title, a body, Details, an action and its ×. */
 export const Complete: Story = {
   args: { tone: "danger", title: "The download failed", children: "Check the connection and try again.", details: "ECONNRESET: socket hang up (models.example)",
-    action: retry, onDismiss: noop },
+    action: retry },
 };
 
 /** What goes under the words, in the message's own column: a command to copy. */
@@ -78,7 +79,7 @@ export const WithFooter: Story = {
 };
 
 /** The alignment board: the icon, the action and the × on the first line in every variant — with a title or without, one
- *  line or several, with Details, a footer, an action, a ×, or all of them. */
+ *  line or several, with Details, a footer, an action, or all of them; the × in every one. */
 export const Alignment: Story = {
   parameters: { catalogue: { width: 1180 } },
   render: () => {
@@ -90,12 +91,12 @@ export const Alignment: Story = {
       ["title only + action", <Alert tone="danger" title="Sidevoice isn't running on this computer" action={retry} />],
       ["body only + action", <Alert tone="danger" action={retry}>The connection dropped.</Alert>],
       ["several lines + action", <Alert tone="danger" title="The machine is unreachable" action={retry}>{long}</Alert>],
-      ["body only + ×", <Alert tone="neutral" onDismiss={noop}>Logs are kept on this device for seven days.</Alert>],
-      ["title + ×", <Alert tone="accent" title="Sidevoice sends crash reports. Turn this off in Settings." onDismiss={noop} />],
+      ["body only, neutral", <Alert tone="neutral">Logs are kept on this device for seven days.</Alert>],
+      ["title only", <Alert tone="accent" title="Sidevoice sends crash reports. Turn this off in Settings." />],
       ["with Details", <Alert tone="danger" failure={{ text: "Something went wrong with the voice.", details: "format-model\nformat model q5 unsupported" }} />],
-      ["with Details + ×", <Alert tone="danger" title="The connector on this device failed and restarted" details={"Code: connector.process_exited\nVersion: Connector 0.3.2"} onDismiss={noop} />],
-      ["action + ×", <Alert tone="warning" title="This computer is not answering" action={retry} onDismiss={noop}>{long}</Alert>],
-      ["everything", <Alert tone="danger" title="The download failed" details="ECONNRESET: socket hang up" action={retry} onDismiss={noop}
+      ["title + Details", <Alert tone="danger" title="The connector on this device failed and restarted" details={"Code: connector.process_exited\nVersion: Connector 0.3.2"} />],
+      ["several lines + action, warning", <Alert tone="warning" title="This computer is not answering" action={retry}>{long}</Alert>],
+      ["everything", <Alert tone="danger" title="The download failed" details="ECONNRESET: socket hang up" action={retry}
         footer={<Snippet text="npx sidevoice@latest install" />}>Check the connection and try again.</Alert>],
     ];
     return <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "20px 28px", alignItems: "start" }}>
@@ -104,8 +105,8 @@ export const Alignment: Story = {
   },
 };
 
-/** Quiet: an icon and a sentence, no fill and no ring, for a hint in a dense place (the logs, a model's facts). Whether it
- *  stays its own look or folds into the box is open (R2 §13). */
+/** Quiet: an icon and a sentence, no fill and no ring, for a hint in a dense place (the logs, a model's facts) — and its ×,
+ *  as every alert's, kept inside the line's edge. Whether it stays its own look or folds into the box is open (R2 §13). */
 export const Quiet: Story = {
   render: () => (
     <div className="catalogue-stack" style={{ maxWidth: 560 }}>

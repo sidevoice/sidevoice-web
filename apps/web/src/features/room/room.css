@@ -214,7 +214,7 @@
   .conversation-sidebar[data-collapsed] .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before { opacity: 0; }
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]) { --dot-ring: var(--side-bg); }
   @media (hover: hover) {
-    .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]):hover { border-color: transparent; background: color-mix(in srgb, var(--sv-accent) 6%, transparent); }
+    .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]):hover { border-color: transparent; background: var(--sv-hover); }
     .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); }
   }
   /* The words, and what is only there beside them (the logo, the ⋯): out in the first 120ms, back in over the last. */

@@ -166,6 +166,8 @@ export function ProviderKeys() {
   const t = translator();
   const inApp = useRoomStore((state) => state.facts.inApp);
   const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
+  // Reading the catalogue again: its failure's only way back, left in its place when the alert's × puts it away.
+  const catalogueRetry = <Button variant="secondary" id="provider-keys-retry" size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}><RefreshIcon />{t("voice.retry")}</Button>;
   const keys = useRoomStore((state) => state.facts.providerKeys);
   const settings = useRoomStore((state) => state.facts.voiceDraft ?? state.facts.voiceSettings);
   const [query, setQuery] = useState("");
@@ -206,8 +208,7 @@ export function ProviderKeys() {
             rather than listing none. */}
         {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <p className="muted" role="status" id="provider-keys-loading">{t("keys.loading")}</p> : null}
         {catalogue.state === "failed" ? (
-          <div id="provider-keys-failed" role="alert"><Alert tone="danger" title={catalogue.error} details={catalogue.details}
-            action={<Button variant="secondary" id="provider-keys-retry" size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}><RefreshIcon />{t("voice.retry")}</Button>} /></div>
+          <div id="provider-keys-failed" role="alert"><Alert tone="danger" title={catalogue.error} details={catalogue.details} action={catalogueRetry} remains={catalogueRetry} /></div>
         ) : null}
         {catalogueShown(catalogue) && !providers.length ? <p className="muted" id="provider-keys-none">{t("keys.none")}</p> : null}
         {catalogueShown(catalogue) && providers.length > 0 && <section className="ui-card providers-card" aria-labelledby="providers-yours">
