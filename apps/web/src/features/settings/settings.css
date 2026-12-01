@@ -42,31 +42,21 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 /* A voice slot's provider without its key (ProviderConnect.tsx): the badge, then Connect. */
 .provider-key-needed .ui-row-control { gap: var(--sv-space-3); flex-wrap: wrap; }
 
-/* A voice slot: the model's block under its row, its try in it (model-prepare.css); the speed with its value. */
+/* A voice slot: the model's block under its row, its try in it (model-prepare.css). */
 .ui-row--block .model-prepare { margin-top: var(--sv-space-3); }
 /* How quick a try was: one plain line, the slow hint after it, each phase in its (i). */
 .voice-try-timing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); margin: 0; color: var(--sv-text-muted); }
 .voice-try-timing > span:first-child { color: var(--sv-text); font-weight: var(--sv-weight-semibold); }
 .voice-try-slow { color: var(--sv-warning); }
-.voice-speed { display: flex; align-items: center; gap: var(--sv-space-3); width: 100%; }
-.voice-speed input[type="range"] { flex: 1; min-width: 0; accent-color: var(--sv-accent); }
-.voice-speed output { min-width: 3.5em; font-size: var(--sv-font-sm); font-variant-numeric: tabular-nums; text-align: end; color: var(--sv-text-muted); }
-/* The thinking sound's volume and its frequency, each its value and ↺ (the shortcut field's, here always in place: disabled
- * at the default); its try, the button, then while it plays how far it has got and the seconds left. The frequency's value
- * is held wide enough for its longer readings, so that the slider does not resize under the pointer as it is dragged. */
-.thinking-sound-volume, .thinking-sound-frequency, .thinking-sound-try { display: flex; align-items: center; gap: var(--sv-space-3); width: 100%; }
-.ui-row-control:has(> .thinking-sound-volume), .ui-row-control:has(> .thinking-sound-frequency), .ui-row-control:has(> .thinking-sound-try) { width: 280px; }
-:is(.thinking-sound-volume, .thinking-sound-frequency) input[type="range"] { flex: 1; min-width: 0; accent-color: var(--sv-accent); }
-:is(.thinking-sound-volume, .thinking-sound-frequency) input[type="range"]:disabled { accent-color: var(--sv-disabled-text); cursor: not-allowed; }
-:is(.thinking-sound-volume, .thinking-sound-frequency) output { font-size: var(--sv-font-sm); font-variant-numeric: tabular-nums; text-align: end; color: var(--sv-text-muted); }
-.thinking-sound-volume output { min-width: 4.2em; }
-.thinking-sound-frequency output { min-width: 8.2em; white-space: nowrap; }
-.ui-row[data-disabled] :is(.thinking-sound-volume, .thinking-sound-frequency) output { color: var(--sv-disabled-text); }
-:is(.thinking-sound-volume, .thinking-sound-frequency) .thinking-sound-restore { margin: 0; opacity: 1; }
-:is(.thinking-sound-volume, .thinking-sound-frequency) .thinking-sound-restore:disabled { opacity: .4; cursor: not-allowed; background: color-mix(in srgb, var(--sv-text) 9%, transparent); color: var(--sv-text-muted); }
-.thinking-sound-try .ui-progress { flex: 1; min-width: 0; }
-.thinking-sound-try .ui-progress-fill { transition: none; }
-
+/* The thinking sound's try (ThinkingSoundRows.tsx): Try, then while it plays the seconds left in a bar beside it, which comes
+ * in from the button (a fade and 4px from its side) and fades out as the try ends. Reduced motion: it only fades. */
+.thinking-sound-try { display: flex; align-items: center; gap: var(--sv-space-3); width: 100%; min-width: 0; }
+.thinking-sound-try-time { --try-from: -4px; flex: 1; min-width: 0; animation: thinking-sound-try-in var(--sv-dur-base) var(--sv-ease-out) both; }
+.thinking-sound-try-time:dir(rtl) { --try-from: 4px; }
+.thinking-sound-try-time[data-leaving] { animation: thinking-sound-try-out 160ms var(--sv-ease-in) both; }
+@keyframes thinking-sound-try-in { from { opacity: 0; translate: var(--try-from) 0; } }
+@keyframes thinking-sound-try-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .thinking-sound-try-time, .thinking-sound-try-time:dir(rtl) { --try-from: 0px; } }
 
 .provider-key-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); justify-self: start; font-size: var(--sv-font-sm); font-weight: 600; color: var(--sv-accent-text); text-decoration: none; }
 @media (hover: hover) { .provider-key-link:hover { text-decoration: underline; } }

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRoomStore } from "../../state/room-store";
-import { Alert, Badge, Button, Field, Group, InfoTip, Row, Segmented, Select, type SelectOption } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Field, Group, InfoTip, Row, Segmented, Select, Slider, type SelectOption } from "@sidevoice/ui/primitives";
 import { LanguagePicker } from "@sidevoice/ui/composites";
 import { RefreshIcon } from "@sidevoice/ui/icons";
 import { voiceChoices, voiceSettingsToLoad, endOfTurnModel, endOfTurnModels, IDLE_UNLOAD_MINUTES, SPEED, type DeviceVoiceSettings as Settings, type Note } from "../../services/voice-settings.js";
@@ -246,10 +246,8 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
         voices={voices} onValueChange={(voice) => edit({ tts: { voice: voice || null } })} />
     </Row>}
     {model.ready && speed && <Row label={t("voice.speed")} htmlFor="tts-speed">
-      <span className="voice-speed">
-        <input id="tts-speed" type="range" min={speed.min} max={speed.max} step={SPEED.step} value={draft.tts.speed} onChange={(event) => edit({ tts: { speed: Number(event.target.value) } })} />
-        <output id="tts-speed-value" htmlFor="tts-speed">{draft.tts.speed.toFixed(2)}×</output>
-      </span>
+      <Slider id="tts-speed" min={speed.min} max={speed.max} step={SPEED.step} value={draft.tts.speed} format={(value) => `${value.toFixed(2)}×`}
+        onValueChange={(value) => edit({ tts: { speed: value } })} />
     </Row>}
   </> : null;
   return (
