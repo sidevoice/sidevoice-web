@@ -1,6 +1,7 @@
 import { collisionPadding } from "../../lib/safe-area";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { MenuItemBody, type MenuItemLook } from "./menu-parts";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
 
 interface DropdownMenuProps {
@@ -12,18 +13,34 @@ interface DropdownMenuProps {
   onCloseAutoFocus?: (event: Event) => void;
   /** Open when it first draws (the catalogue shows it open). */
   defaultOpen?: boolean;
+  /** Which of its trigger's edges it lines up with: its start, its centre (Radix's default) or its end. A row's ⋯ at the
+   *  row's end opens end-aligned, so the menu stays over the row (the conversation menu's closed design). */
+  align?: "start" | "center" | "end";
 }
 
-export function DropdownMenu({ label, trigger, children, onCloseAutoFocus, defaultOpen = false }: DropdownMenuProps) {
+/** The keys that open a menu from its trigger (Radix's own). */
+const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown"]);
+
+/* A button's menu (the Radix menu-button pattern). One surface and item recipe with the context menu (ui.css, Menu): it
+ * scales in from its trigger's side in 140ms and leaves in 90ms, shrinking a little toward it. Opened from the keyboard it
+ * shows and goes at once, with no motion (R1 §1.5: what the keys drive many times a day does not animate). */
+export function DropdownMenu({ label, trigger, children, onCloseAutoFocus, defaultOpen = false, align = "center" }: DropdownMenuProps) {
   const provided = useOverlayPortal();
   // Its own open state, so it renders as it opens and finds where it is drawn (overlayContainer) from its trigger.
   const [open, setOpen] = useState(defaultOpen);
   const anchor = useRef<HTMLButtonElement>(null);
+  // Whether the last thing that reached the trigger was one of the keys that open it, read as it opens.
+  const byKey = useRef(false);
+  const [keyboard, setKeyboard] = useState(false);
   return (
-    <DropdownPrimitive.Root open={open} onOpenChange={setOpen}>
-      <DropdownPrimitive.Trigger asChild aria-label={label} ref={anchor}>{trigger}</DropdownPrimitive.Trigger>
+    <DropdownPrimitive.Root open={open} onOpenChange={(next) => { if (next) setKeyboard(byKey.current); setOpen(next); }}>
+      <DropdownPrimitive.Trigger asChild aria-label={label} ref={anchor}
+        // Before Radix's own handlers, which open it on these.
+        onPointerDown={() => { byKey.current = false; }}
+        onKeyDown={(event) => { byKey.current = OPEN_KEYS.has(event.key); }}>{trigger}</DropdownPrimitive.Trigger>
       <DropdownPrimitive.Portal container={overlayContainer(provided, anchor.current)}>
-        <DropdownPrimitive.Content className="ui-dropdown ui-menu" sideOffset={6} collisionPadding={collisionPadding()} aria-label={label} onCloseAutoFocus={onCloseAutoFocus}>
+        <DropdownPrimitive.Content className="ui-menu" align={align} sideOffset={6} collisionPadding={collisionPadding()} aria-label={label}
+          data-keyboard={keyboard || undefined} onCloseAutoFocus={onCloseAutoFocus}>
           {children}
         </DropdownPrimitive.Content>
       </DropdownPrimitive.Portal>
@@ -31,6 +48,48 @@ export function DropdownMenu({ label, trigger, children, onCloseAutoFocus, defau
   );
 }
 
-export function DropdownMenuItem({ children, danger = false, onSelect }: { children: ReactNode; danger?: boolean; onSelect?: () => void }) {
-  return <DropdownPrimitive.Item className="ui-dropdown-item ui-menu-item" data-danger={danger || undefined} onSelect={onSelect}>{children}</DropdownPrimitive.Item>;
+type DropdownMenuItemProps = MenuItemLook & { onSelect?: () => void }
+  & Omit<ComponentPropsWithRef<typeof DropdownPrimitive.Item>, "children" | "onSelect" | "className" | "asChild">;
+
+/** One choice. What else it is given (a ref, handlers) reaches the item, so a Tooltip can wrap it. */
+export function DropdownMenuItem({ children, icon, danger = false, onSelect, ...rest }: DropdownMenuItemProps) {
+  return (
+    <DropdownPrimitive.Item {...rest} className="ui-menu-item" data-danger={danger || undefined} onSelect={onSelect}>
+      <MenuItemBody icon={icon}>{children}</MenuItemBody>
+    </DropdownPrimitive.Item>
+  );
+}
+
+/** A hairline across the whole surface, between kinds of items: the ordinary ones, then the destructive ones. */
+export function DropdownMenuSeparator() {
+  return <DropdownPrimitive.Separator className="ui-menu-separator" />;
+}
+
+/** Items that belong together, under an optional small heading that names the group to a screen reader as well. */
+export function DropdownMenuGroup({ label, children }: { label?: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <DropdownPrimitive.Group className="ui-menu-group" aria-labelledby={label ? id : undefined}>
+      {label && <DropdownPrimitive.Label id={id} className="ui-menu-label">{label}</DropdownPrimitive.Label>}
+      {children}
+    </DropdownPrimitive.Group>
+  );
+}
+
+/** An item that opens a menu of its own beside it (pointer rest, ArrowRight or Enter; ArrowLeft or Escape goes back),
+ *  on the same surface. Drawn where its parent is (an open dialog's, else the page's). */
+export function DropdownMenuSub({ label, icon, children }: { label: ReactNode; icon?: ReactNode; children: ReactNode }) {
+  const provided = useOverlayPortal();
+  // Its own open state, as the menu's: it renders as it opens, and finds the dialog its parent is drawn in.
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
+  return (
+    <DropdownPrimitive.Sub open={open} onOpenChange={setOpen}>
+      <DropdownPrimitive.SubTrigger ref={anchor} className="ui-menu-item"><MenuItemBody icon={icon} sub>{label}</MenuItemBody></DropdownPrimitive.SubTrigger>
+      <DropdownPrimitive.Portal container={overlayContainer(provided, anchor.current)}>
+        {/* Its first item level with the item that opened it (−6: the surface's padding), 2px clear of the parent's edge. */}
+        <DropdownPrimitive.SubContent className="ui-menu" sideOffset={8} alignOffset={-6} collisionPadding={collisionPadding()}>{children}</DropdownPrimitive.SubContent>
+      </DropdownPrimitive.Portal>
+    </DropdownPrimitive.Sub>
+  );
 }

@@ -753,7 +753,7 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 
 /* ----- Popover (level 2, ds-polish/tooltip-popover.md): radius 14, padding 16, the raised surface, a hairline ring and the
  * menu's shadow; it scales in from its trigger's side (150ms) and fades out (100ms). */
-.ui-popover { z-index: 60; display: grid; gap: var(--sv-space-3); width: min(20rem, calc(100vw - 24px)); padding: var(--sv-space-4); border: 0; border-radius: var(--sv-radius-lg);
+.ui-popover { z-index: var(--sv-z-popover); display: grid; gap: var(--sv-space-3); width: min(20rem, calc(100vw - 24px)); padding: var(--sv-space-4); border: 0; border-radius: var(--sv-radius-lg);
   background: var(--sv-surface-raised); color: var(--sv-text); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
   transform-origin: var(--radix-popover-content-transform-origin); }
 [data-theme="dark"] .ui-popover { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
@@ -767,36 +767,75 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="top"] { --pop-from: 4px; }
 :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="left"], :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="right"] { --pop-from: 0px; }
 
-/* ----- Menu (ds-polish/menu.md): one surface and one item recipe for the dropdown, the context menu and the select's list.
- * Radius 14, padding 6, items 36 high at radius 8 (14 − 6, concentric), one highlight token for all of them. It opens from
- * its trigger in 140ms (scale .97, 4px toward its side) and fades out in 90ms; a context menu opens with no motion. */
+/* ----- Menu (ds-polish/menu.md, per-component §15): one surface and one item recipe for the dropdown, the context menu and
+ * the select's list. Radius 14, padding 6, items 36 high (44 on touch) at radius 8 (14 − 6, concentric), a hairline ring
+ * and the popover's layered shadow, one highlight token for all of them. Never wider than the room beside its trigger.
+ * It opens from its trigger in 140ms (scale .97, 4px toward its side) and leaves in 90ms, shrinking a little toward it
+ * (.98); a context menu opens with no motion, and one opened from the keys opens and closes at once (R1 §1.5). */
 .ui-menu, .ui-select-content {
   --sv-menu-highlight: var(--sv-accent-soft);
   border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text);
   box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);
 }
 [data-theme="dark"] :is(.ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
-.ui-menu { z-index: 100; display: grid; min-width: 13rem; max-width: 28rem; padding: 6px; transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin)); }
+.ui-menu {
+  /* The highlight's 1px inner edge, so it reads as a pill rather than a flat wash (per-component §15, Interest). */
+  --sv-menu-highlight-edge: color-mix(in srgb, var(--sv-accent) 12%, transparent);
+  z-index: var(--sv-z-popover); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 13rem; padding: 6px;
+  max-width: min(28rem, var(--radix-dropdown-menu-content-available-width, var(--radix-context-menu-content-available-width, 28rem)));
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin));
+}
+.ui-menu > * { min-width: 0; }
 .ui-menu, .ui-select-content { --pop-scale: .97; }
 .ui-menu[data-state="open"] { animation: ui-pop-in 140ms var(--sv-ease-out); }
-.ui-menu[data-state="closed"] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; }
-.ui-menu[data-kind="context"][data-state="open"] { animation: none; }
-.ui-menu-item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: var(--sv-radius-sm); color: var(--sv-text); font-size: var(--sv-font-md); white-space: nowrap;
+/* Leaving, it takes no pointer: nothing under it lights up on its way out. */
+.ui-menu[data-state="closed"] { animation: ui-menu-out 90ms var(--sv-ease-in) forwards; pointer-events: none; }
+@keyframes ui-menu-out { to { opacity: 0; scale: .98; } }
+.ui-menu[data-kind="context"][data-state="open"], .ui-menu[data-keyboard] { animation: none; }
+/* Reduced motion: no scale, no travel; it fades in and out in 90ms (the context menu and the keys' still at once). */
+@media (prefers-reduced-motion: reduce) {
+  .ui-menu[data-state="open"] { animation: ui-appear 90ms; }
+  .ui-menu[data-state="closed"] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; }
+  .ui-menu[data-kind="context"][data-state="open"], .ui-menu[data-keyboard] { animation: none; }
+}
+/* An item: [icon 16] label [›]. One line; a label too long for the surface is cut short with an ellipsis. */
+.ui-menu-item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: var(--sv-radius-sm); color: var(--sv-text);
+  font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); white-space: nowrap;
   outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-.ui-menu-item svg { flex: none; width: 16px; height: 16px; color: var(--sv-text-muted); }
-/* The highlight follows the pointer and the keys as one, with no transition: it must feel instant. */
-.ui-menu-item[data-highlighted] { background: var(--sv-menu-highlight); }
-.ui-menu-item[data-highlighted] svg { color: var(--sv-text); }
-.ui-menu-item[data-danger], .ui-menu-item[data-danger] svg { color: var(--sv-danger); }
-.ui-menu-item[data-danger][data-highlighted] { background: var(--sv-danger-soft); }
+.ui-menu-item-icon { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--sv-text-muted); }
+.ui-menu-item-icon > svg { width: 16px; height: 16px; }
+.ui-menu-item-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Labels share one start column: where any item has an icon, one without keeps its slot (10 + 16 + 10). */
+.ui-menu:has(.ui-menu-item-icon) .ui-menu-item:not(:has(> .ui-menu-item-icon)) { padding-inline-start: 36px; }
+/* The highlight follows the pointer and the keys as one, with no transition: it must feel instant. An item whose submenu
+ * is open keeps it. */
+.ui-menu-item:is([data-highlighted], [data-state="open"]) { background: var(--sv-menu-highlight); box-shadow: inset 0 0 0 1px var(--sv-menu-highlight-edge); }
+.ui-menu-item:is([data-highlighted], [data-state="open"]) .ui-menu-item-icon { color: var(--sv-text); }
+/* What the keys reach also wears the focus ring, inside the item: the soft highlight alone is too faint to find. A
+ * pointer's highlight does not (the browser's :focus-visible tells them apart). */
+.ui-menu-item:focus-visible { outline: var(--sv-focus-ring); outline-offset: -2px; }
+/* Destructive: the danger's ink, its icon included, and its own soft highlight. */
+.ui-menu-item[data-danger], .ui-menu-item[data-danger] .ui-menu-item-icon { color: var(--sv-danger); }
+.ui-menu-item[data-danger][data-highlighted] { background: var(--sv-danger-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-danger) 14%, transparent); }
 /* A finger gets no highlight before it lets go: pressed, the item says so at once. */
 .ui-menu-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-menu-item[data-disabled] { color: var(--sv-disabled-text); cursor: default; }
+/* A submenu's chevron at the item's end; it leans 2px toward the submenu while its item is highlighted. */
+.ui-menu-item-end { display: flex; flex: none; margin-inline-start: auto; padding-inline-start: var(--sv-space-3); color: var(--sv-text-subtle);
+  transition: translate var(--sv-dur-fast) var(--sv-ease-out); }
+.ui-menu-item-end > svg { width: 16px; height: 16px; }
+.ui-menu-item:is([data-highlighted], [data-state="open"]) .ui-menu-item-end { translate: 2px 0; color: var(--sv-text-muted); }
+@media (prefers-reduced-motion: reduce) { .ui-menu-item-end { transition: none; } }
+/* Between kinds of items (the ordinary ones, then the destructive ones): a hairline across the whole surface. */
+.ui-menu-separator { height: 1px; margin: 6px -6px; background: var(--sv-hairline); }
+/* A group's heading: small and quiet, on the items' start edge, never chosen. */
+.ui-menu-label { padding: var(--sv-space-2) 10px var(--sv-space-1); overflow: hidden; color: var(--sv-text-subtle); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
+  line-height: calc(1rem * var(--sv-line-k, 1)); white-space: nowrap; text-overflow: ellipsis; user-select: none; }
 /* The macOS selection blink: off and on once before the menu closes. */
 .ui-menu-item[data-blink] { animation: ui-menu-blink 120ms steps(1, end); }
 @keyframes ui-menu-blink { 0% { background: transparent; } 50% { background: var(--sv-menu-highlight); } }
 @media (pointer: coarse) { .ui-menu-item { min-height: 44px; } }
-@media (prefers-reduced-motion: reduce) { .ui-menu[data-state], .ui-popover[data-state] { animation-name: ui-appear; animation-duration: 90ms; } .ui-menu[data-state="closed"], .ui-popover[data-state="closed"] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-popover[data-state] { animation-name: ui-appear; animation-duration: 90ms; } .ui-popover[data-state="closed"] { animation: none; } }
 
 /* ----- Select's list: dropped from its box, at least as wide (wider for what its options say), up to 24rem tall and
  * never past the screen's edge; it goes up when there is no room below. Pointing at an option and moving to it with
@@ -805,7 +844,7 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
  * edge: the box's 1px border and 12px padding; 11px when small). It scales in from its box (140ms) and fades out (90ms);
  * after a pick, the chosen row blinks once (the menus' 120ms) and then the list fades. */
 .ui-select-content {
-  z-index: 90; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
+  z-index: var(--sv-z-popover); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
   min-width: var(--radix-select-trigger-width); max-width: min(28rem, var(--radix-select-content-available-width, 28rem));
   max-height: min(24rem, var(--radix-select-content-available-height, 24rem));
   font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
@@ -908,7 +947,7 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
  * must know to act. The soft brand look on a ring rather than a border, so the stem joins it with no seam (the stem drops
  * the ring on its side); 280px at most (~40 characters a line). It opens after 500ms, scaling in from its trigger in 125ms;
  * moving along a toolbar, the next opens at once with no animation; it leaves in 80ms, fading. */
-.ui-tooltip { z-index: 70; max-width: 280px; padding: 6px 10px; border: 0; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); color: var(--sv-tooltip-text);
+.ui-tooltip { z-index: var(--sv-z-tooltip); max-width: 280px; padding: 6px 10px; border: 0; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); color: var(--sv-tooltip-text);
   font: var(--sv-weight-medium) var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   box-shadow: 0 0 0 1px var(--sv-tooltip-border), var(--sv-tooltip-shadow); transform-origin: var(--radix-tooltip-content-transform-origin); }
 .ui-tooltip[data-state="delayed-open"] { animation: ui-tip-in 125ms var(--sv-ease-out); }
