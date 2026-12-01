@@ -138,7 +138,7 @@ export function CopyButton({ text, label, feedback: pinned, target, copied: copi
   return <>
     {/* Its tooltip is its name; copied, it says Copied in its place, open while the ✓ shows (Tooltip `note`). */}
     <Tooltip action content={name} note={note}>
-      <IconButton tooltip={false} size="sm" variant="tonal" className="ui-copy-button" id={id} disabled={disabled} data-state={feedback ?? undefined} label={name} onClick={press}>
+      <IconButton tooltip={false} size="sm" variant="ghost" tone="accent" className="ui-copy-button" id={id} disabled={disabled} data-state={feedback ?? undefined} label={name} onClick={press}>
         {icons}
       </IconButton>
     </Tooltip>
