@@ -249,7 +249,8 @@
 .ui-select { display: flex; align-items: center; gap: var(--sv-space-2); padding-inline-end: 10px; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Radix's value span, which takes no class of its own, fills the box up to the chevron. */
 .ui-select > span:first-child { flex: 1; min-width: 0; }
-/* The face: what is shown, and in the same cell the old value fading out after a pick (useFaceCrossfade in Select.tsx). */
+/* The face: what is shown, and in the same cell what it showed before a pick (the typing, else the value as it looked)
+ * leaving as the new value comes in, never both legible at once (useFaceSwap in Select.tsx). */
 .ui-select-face { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .ui-select-face > * { grid-area: 1 / 1; min-width: 0; }
 .ui-select-ghost { display: grid; pointer-events: none; }

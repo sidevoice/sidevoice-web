@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "./Badge";
+import { Button } from "./Button";
 import { Field } from "./Field";
 import { MachinesIcon, ProviderLogo } from "../icons/Icons";
 import { Select, SelectButton, type SelectItems, type SelectOption } from "./Select";
@@ -87,6 +89,90 @@ export const WithSearchIconsPlaceholder: Story = {
     </div>
   ),
 };
+
+/** A pick after a search, five times slower (T38): what the box showed — what was typed, else its value dimmed under the
+ *  caret — blurs out rising, and the new value sharpens in from below once the old one is all but gone, so two readable
+ *  texts are never seen at once; the list blinks the picked row and fades meanwhile. Replay types "par" or "mad" and picks
+ *  Paris or Madrid; or type and pick yourself. Without search, the old value leaves the same way. Reduced motion, or the
+ *  toolbar's Motion "still": the new value at once. */
+export const PickAfterSearchSlowMotion: Story = {
+  name: "Pick after search (slow motion)",
+  render: () => <PickAfterSearch />,
+};
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function PickAfterSearch() {
+  const [slow, setSlow] = useState(true);
+  const [zone, setZone] = useState("Europe/Madrid");
+  const frame = useRef<HTMLDivElement>(null);
+  // Slow motion: what starts moving in the specimen, or in the list of one of its selects (drawn elsewhere, found while
+  // open by its box's aria-controls, and the same list as it fades), after a press or a key runs at a fifth of its speed;
+  // no other story's select on the same page. Looked for only for two seconds after each, so nothing runs while nobody
+  // touches it.
+  useEffect(() => {
+    if (!slow) return;
+    const slowed = new WeakSet<Animation>();
+    let until = 0;
+    let next = 0;
+    const lists = new WeakSet<Element>();
+    const ours = (target: Element) => {
+      const list = target.closest(".ui-select-content");
+      return !!frame.current?.contains(target) || (!!list && lists.has(list));
+    };
+    const tick = () => {
+      next = 0;
+      for (const box of frame.current?.querySelectorAll("[aria-controls]") ?? []) {
+        const list = document.getElementById(box.getAttribute("aria-controls") ?? "")?.closest(".ui-select-content");
+        if (list) lists.add(list);
+      }
+      for (const animation of document.getAnimations()) {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        if (slowed.has(animation) || !target || !ours(target)) continue;
+        slowed.add(animation);
+        animation.playbackRate = 0.2;
+      }
+      if (performance.now() < until) next = requestAnimationFrame(tick);
+    };
+    const burst = () => {
+      until = performance.now() + 2000;
+      if (!next) next = requestAnimationFrame(tick);
+    };
+    const events = ["pointerdown", "pointerup", "click", "keydown", "input"] as const;
+    for (const type of events) document.addEventListener(type, burst, true);
+    return () => {
+      for (const type of events) document.removeEventListener(type, burst, true);
+      cancelAnimationFrame(next);
+    };
+  }, [slow]);
+  const replay = async () => {
+    const field = frame.current?.querySelector<HTMLInputElement>("#slow-search");
+    if (!field) return;
+    const [typed, target] = zone === "Europe/Paris" ? ["mad", "Europe/Madrid"] : ["par", "Europe/Paris"];
+    field.focus();
+    field.click();
+    // Typed as a person does, a letter at a time (the field is React's: its value set as the page's own setter would).
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    for (let end = 1; end <= typed.length; end += 1) {
+      await wait(220);
+      set.call(field, typed.slice(0, end));
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    await wait(800);
+    document.getElementById(field.getAttribute("aria-controls") ?? "")?.querySelector<HTMLElement>(`[data-value="${target}"]`)?.click();
+  };
+  return (
+    <div ref={frame} className="catalogue-stack">
+      <div className="catalogue-row" style={{ gap: 16 }}>
+        <label><input type="checkbox" checked={slow} onChange={(event) => setSlow(event.target.checked)} /> Slow motion (×5)</label>
+        <Button size="sm" variant="secondary" onClick={replay}>Replay</Button>
+      </div>
+      <Field label="With search"><Select id="slow-search" value={zone} onValueChange={setZone} options={ZONES} searchable /></Field>
+      <Field label="Without search"><Select defaultValue="Europe/Madrid" options={ZONES} /></Field>
+      <Field label="With search, icons"><Select defaultValue="openai" options={SOURCES} searchable /></Field>
+    </div>
+  );
+}
 
 /** A long list, both ways: without search it scrolls and jumps to a typed name; with search it filters. */
 export const LongList: Story = {

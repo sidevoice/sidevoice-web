@@ -9,6 +9,7 @@ import { uiText } from "../text";
 import { cn } from "../lib/cn";
 import { CheckIcon, ChevronIcon, MoreAboveIcon, MoreBelowIcon } from "../icons/Icons";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
+import { prefersReducedMotion } from "./menu-motion";
 
 /* One value of a list, in a box like the other fields: the list drops from it, at least as wide as it, and goes up
  * when there is no room below. Plain by default; each option may say more — a line under it, why it cannot be chosen,
@@ -21,8 +22,8 @@ import { overlayContainer, useOverlayPortal } from "./Tooltip";
  * closes, Tab leaves; not typing, it shows what is chosen, as without search.
  *
  * It opens from its box (140ms, scale .97); a pick blinks the chosen row once before the list fades (120 + 90ms), and
- * the box's value crossfades to the new one. Drawn in a portal (the open dialog's, else the page's), so no scrolling
- * box clips it and no modal dialog hides it. */
+ * the box's value changes in the same 210ms, never two readable texts at once (useFaceSwap). Drawn in a portal (the open
+ * dialog's, else the page's), so no scrolling box clips it and no modal dialog hides it. */
 
 export interface SelectOption {
   /** "" is a value like any other here ("Automatic", "Never"): the component keeps it apart from "nothing chosen". */
@@ -103,7 +104,7 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
   const current = value ?? own;
   const flat = flatten(options);
   const chosen = flat.find((option) => option.value === current);
-  const crossfade = useFaceCrossfade(trigger, chosen);
+  const swap = useFaceSwap(trigger, chosen);
   const hasEmpty = flat.some((option) => option.value === "");
   const inner = (external: string) => external === "" && hasEmpty ? EMPTY : external;
   // The list is drawn outside its trigger's box: it wears that box's theme (the design system shows both at once), read as it
@@ -127,7 +128,7 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
     // (a slot with no model takes its first) loops until React gives up.
     if (!flat.some((option) => inner(option.value) === next)) return;
     const external = next === EMPTY ? "" : next;
-    crossfade();
+    swap.pick();
     if (open) setPicked(external);
     setOwn(external);
     onValueChange?.(external);
@@ -204,7 +205,7 @@ function ItemParts({ option, id, label, check }: { option: SelectOption; id: str
 }
 
 /** What the box shows: the chosen option's icon (else `leading`) and label, or the placeholder; and, stacked in the same
- *  place, the room the old value fades out in after a pick (useFaceCrossfade). `hidden` where the box's field says it. */
+ *  place, the room what it showed before a pick leaves in (useFaceSwap). `hidden` where the box's field says it. */
 function Face({ chosen, leading, placeholder, hidden }: { chosen: SelectOption | undefined; leading: ReactNode; placeholder: ReactNode; hidden?: boolean }) {
   const icon = chosen?.icon ?? leading;
   return <span className="ui-select-face" aria-hidden={hidden || undefined}>
@@ -216,37 +217,127 @@ function Face({ chosen, leading, placeholder, hidden }: { chosen: SelectOption |
   </span>;
 }
 
-/** After a pick, the box's value crossfades to the new one: the old leaves 4px up as the new one comes 4px from below,
- *  150ms; with reduced motion, a plain 120ms crossfade. Played by the Web Animations API on a copy of
- *  the old value, so the box always holds what React drew, and a page without the API (a test's) just shows the new one.
- *  Only a pick moves it, and only once the value it picked shows (a value kept elsewhere may come back a moment later). */
-function useFaceCrossfade(box: RefObject<HTMLElement | null>, chosen: SelectOption | undefined) {
+/** After a pick, what the box showed gives way to the new value with continuity and never two readable texts at once
+ *  (T38). What leaves is what was seen as it was picked: what was typed over the box, else its value as it looked
+ *  (dimmed under an open search's caret), taken in the pick's own event, before React draws the pick. It blurs out rising
+ *  4px (120ms), and the new value sharpens in from 4px below once the old is all but gone (50ms on, 160ms): the change
+ *  ends with the list's fade (210ms). The field's typing goes in the same frame the change starts (the box is closed, its
+ *  field unseen). Reduced motion, or a page held still: the new value at once. Played by the Web Animations API on a copy,
+ *  so the box always holds what React drew and a page without the API (a test's) just shows the new one. Only a pick moves
+ *  it, and only once what it changed shows: a value kept elsewhere may come back a moment later. What was typed still goes
+ *  at once, and the value the box holds meanwhile waits 150ms more before it comes in, so a value back by then rides in
+ *  unseen with the change; one back later comes in from what the box shows, with the look and from where it is. */
+const SWAP = { out: 120, in: 160, delay: 50, hold: 150, blur: "blur(3px)" } as const;
+
+interface Seen { copy: HTMLElement; from: Keyframe }
+interface Taken extends Seen { typed: boolean; awaits: boolean; at: number }
+
+function useFaceSwap(box: RefObject<HTMLElement | null>, chosen: SelectOption | undefined) {
   const shown = chosen ? "value:" + chosen.value : "none";
-  const pickedAt = useRef(-Infinity);
-  const last = useRef<{ shown: string; copy: Node | null }>({ shown, copy: null });
+  // What the box showed as a pick was made, until the pick is drawn.
+  const taken = useRef<Taken | null>(null);
+  // A pick of another value drawn before that value came back: when it shows (within a second), it still moves.
+  const awaited = useRef(-Infinity);
+  // The face as last drawn, in the box's own look: what leaves when an awaited value comes.
+  const last = useRef<{ shown: string; copy: HTMLElement | null }>({ shown, copy: null });
+  // What leaves and what comes, while they play, and how long what comes waits unseen.
+  const playing = useRef<Animation[]>([]);
+  const waits = useRef(0);
+  const stop = () => { for (const animation of playing.current.splice(0)) animation.cancel(); };
   useLayoutEffect(() => {
     const face = box.current?.querySelector<HTMLElement>("[data-face]");
     const ghost = box.current?.querySelector<HTMLElement>(".ui-select-ghost");
     const before = last.current;
-    const copy = face?.cloneNode(true) as HTMLElement | undefined;
-    copy?.removeAttribute("data-face");
-    last.current = { shown, copy: copy ?? null };
-    if (before.shown === shown || !before.copy || !face || !ghost || typeof face.animate !== "function") return;
-    if (performance.now() - pickedAt.current > 1000) return;
-    pickedAt.current = -Infinity;
-    // Reduced motion drops the slide (movement); a still page keeps it, a small opacity and transform being cheap.
-    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const style = getComputedStyle(face);
-    const timing = (token: string, fallback: string) => ({ duration: still ? 120 : 150, easing: style.getPropertyValue(token).trim() || fallback });
-    const leaving = before.copy as HTMLElement;
-    ghost.replaceChildren(leaving);
-    const out = leaving.animate(still ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4px)" }],
-      { ...timing("--sv-ease-in", "cubic-bezier(.3, 0, .8, .15)"), fill: "forwards" });
-    out.onfinish = out.oncancel = () => leaving.remove();
-    face.animate(still ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
-      timing("--sv-ease-out", "cubic-bezier(.22, 1, .36, 1)"));
+    last.current = { shown, copy: face ? copyOf(face) : null };
+    const pick = taken.current;
+    taken.current = null;
+    const changed = before.shown !== shown;
+    let leaving: Seen | null = null;
+    let delay: number = SWAP.delay;
+    if (pick && performance.now() - pick.at < 1000) {
+      // What was typed over the box gives way even when the value stays; another value not back yet is awaited, the value
+      // the box holds meanwhile kept unseen a little longer.
+      if (changed || pick.typed) leaving = pick;
+      if (!changed && pick.awaits) { awaited.current = pick.at; delay += SWAP.hold; }
+    } else if (changed && performance.now() - awaited.current < 1000 && before.copy && face) {
+      // Back while what comes is still unseen (its delay, filled backwards): it rides in with it. Later, what the box shows
+      // leaves from where it is.
+      const entering = playing.current[1];
+      const unseen = entering?.playState === "running" && Number(entering.currentTime ?? 0) < waits.current;
+      if (!unseen) leaving = { copy: before.copy, from: lookOf(face) };
+    }
+    if (changed) awaited.current = -Infinity;
+    // Awaiting, what the box shows is kept with its look (a picker disabled while it waits is greyed): what leaves keeps it.
+    if (face && performance.now() - awaited.current < 1000) last.current.copy = inked(face);
+    if (!leaving || !face || !ghost || typeof face.animate !== "function" || prefersReducedMotion()) return;
+    stop();
+    const easing = getComputedStyle(face).getPropertyValue("--sv-ease-out").trim() || "cubic-bezier(.22, 1, .36, 1)";
+    const gone = leaving.copy;
+    ghost.replaceChildren(gone);
+    const out = gone.animate([leaving.from, { opacity: 0, filter: SWAP.blur, transform: "translateY(-4px)" }], { duration: SWAP.out, easing, fill: "forwards" });
+    out.onfinish = out.oncancel = () => gone.remove();
+    // Unseen until it starts (fill backwards): nothing of it shows while the old one is still legible.
+    const enter = face.animate([{ opacity: 0, filter: SWAP.blur, transform: "translateY(4px)" }, { opacity: 1, filter: "none", transform: "none" }],
+      { duration: SWAP.in, delay, easing, fill: "backwards" });
+    playing.current = [out, enter];
+    waits.current = delay;
   });
-  return () => { pickedAt.current = performance.now(); };
+  return {
+    /** In the pick's event, before React draws it: `typed` is what the box's field shows typed over its face, if anything;
+     *  `awaits`, that the pick is of another value than the box's. */
+    pick(typed = "", awaits = true) {
+      const seen = snapshot(box.current, typed);
+      taken.current = seen && { ...seen, awaits, at: performance.now() };
+    },
+    /** The box opens again: whatever is still changing ends where it was going. */
+    stop,
+  };
+}
+
+/** The face, to be drawn elsewhere: a copy that is not the face. */
+function copyOf(face: HTMLElement) {
+  const copy = face.cloneNode(true) as HTMLElement;
+  copy.removeAttribute("data-face");
+  return copy;
+}
+
+/** How seen the face is now, and where: still coming in after a pick a moment ago, or at rest. */
+function lookOf(face: HTMLElement): Keyframe {
+  const style = getComputedStyle(face);
+  return { opacity: style.opacity || 1, filter: style.filter || "none", transform: style.transform || "none" };
+}
+
+/** The face as a copy that keeps its look wherever it is put: each part's ink and visibility as they are now (dimmed under
+ *  an open search's caret, greyed while disabled). */
+function inked(face: HTMLElement) {
+  const copy = copyOf(face);
+  const parts = face.querySelectorAll<HTMLElement>("*");
+  copy.querySelectorAll<HTMLElement>("*").forEach((node, index) => {
+    const style = getComputedStyle(parts[index]);
+    node.style.color = style.color;
+    node.style.visibility = style.visibility;
+  });
+  return copy;
+}
+
+/** What the box shows now, as a copy that keeps that look (inked), or, where the box's field shows what was typed over the
+ *  face, that text in the field's ink in the label's place (the icon kept: the typing starts where the label does). */
+function snapshot(box: HTMLElement | null, typed: string): (Seen & { typed: boolean }) | null {
+  const face = box?.querySelector<HTMLElement>("[data-face]");
+  if (!face) return null;
+  const copy = inked(face);
+  const field = box?.querySelector<HTMLElement>(".ui-select-input");
+  if (!typed || !field) return { copy, from: lookOf(face), typed: false };
+  const text = face.ownerDocument.createElement("span");
+  text.className = "ui-select-value-text";
+  text.style.whiteSpace = "pre";
+  text.style.color = getComputedStyle(field).color;
+  text.textContent = typed;
+  const label = copy.querySelector(".ui-select-value-text, .ui-select-placeholder");
+  if (label) label.replaceWith(text);
+  else copy.append(text);
+  // The field is not animated: what was typed leaves from full sight.
+  return { copy, from: { opacity: 1, filter: "none", transform: "none" }, typed: true };
 }
 
 const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
@@ -287,7 +378,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   const current = value ?? own;
   const flat = flatten(options);
   const chosen = flat.find((option) => option.value === current);
-  const crossfade = useFaceCrossfade(box, chosen);
+  const swap = useFaceSwap(box, chosen);
   // What the closed field holds: the chosen option's name as text.
   const named = chosen ? plain(chosen) : "";
 
@@ -316,6 +407,8 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   const changeOpen = (next: boolean) => {
     if (next === open) return;
     if (next) {
+      // A change still playing from the last pick ends where it was going: the dimmed value under the caret is the only one.
+      swap.stop();
       reveal.current = true;
       tallest.current = 0;
       seed.current = "";
@@ -331,9 +424,11 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
     // Once picked, the list fading out takes no second pick.
     if (option.disabled || !open) return;
     setPicked(option.value);
+    // What the box shows (what was typed over it, else its value dimmed under the caret) gives way to the pick: what was
+    // typed does even when the pick is the value it already has.
+    if (option.value !== current || query) swap.pick(query, option.value !== current);
     // The value it already has is no change (as the list without search, Radix's, says none).
     if (option.value !== current) {
-      crossfade();
       setOwn(option.value);
       onValueChange?.(option.value);
     }
