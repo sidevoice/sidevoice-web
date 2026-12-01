@@ -40,8 +40,8 @@
 .ui-button-content { display: inline-flex; align-items: center; justify-content: center; gap: inherit; min-width: 0; }
 .ui-button svg { flex: none; width: 18px; height: 18px; }
 .ui-button:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
-/* An icon adds visual weight: the side that carries one gets 2px less padding. */
-.ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:first-child) { padding-inline-start: calc(var(--sv-space-4) - 2px); }
+/* An icon adds visual weight: the side that carries one gets 2px less padding (an IconSwap is an icon). */
+.ui-button:not(.ui-button--icon):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--sv-space-4) - 2px); }
 .ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-4) - 2px); }
 
 /* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css), so the A/B decision (berenjena everywhere, or ink in the
@@ -123,11 +123,11 @@
 /* Sizes: 32/40/48 high, 12/16/20 padding, radius 8/10/12, and a minimum width so "OK" never reads as an icon button. */
 .ui-button--md:not(.ui-button--icon) { min-width: 80px; }
 .ui-button--sm { min-height: var(--sv-control-sm); padding: 0 var(--sv-space-3); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
-.ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > svg:first-child) { padding-inline-start: calc(var(--sv-space-3) - 2px); }
+.ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--sv-space-3) - 2px); }
 .ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-3) - 2px); }
 .ui-button--sm svg { width: 16px; height: 16px; }
 .ui-button--lg { min-height: var(--sv-control-lg); min-width: 96px; padding: 0 var(--sv-space-5); border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); font-weight: 600; }
-.ui-button--lg:not(.ui-button--icon):has(> .ui-button-content > svg:first-child) { padding-inline-start: calc(var(--sv-space-5) - 2px); }
+.ui-button--lg:not(.ui-button--icon):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--sv-space-5) - 2px); }
 .ui-button--lg:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-5) - 2px); }
 .ui-button--lg svg { width: 20px; height: 20px; }
 .ui-button--icon { width: var(--sv-control-md); min-width: 0; padding: 0; }
@@ -366,7 +366,7 @@
 /* A row another setting turns off: its words in the disabled ink (its control is disabled by its owner); no hover. */
 .ui-row[data-disabled] { cursor: default; }
 .ui-row[data-disabled] :is(.ui-row-label, .ui-row-description) { color: var(--sv-disabled-text); }
-.ui-row-control:has(> .ui-select, > .ui-input) { width: 280px; }
+.ui-row-control:has(> .ui-select, > .ui-input, > .ui-slider), .ui-row--wide > .ui-row-control { width: 280px; }
 .ui-row-control > .ui-select, .ui-row-control > .ui-input { width: 100%; }
 .ui-row--block { grid-template-columns: minmax(0, 1fr); }
 .ui-row--block .ui-row-control { display: block; width: auto; }
@@ -874,9 +874,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-progress[data-state="done"] .ui-progress-icon { animation: ui-progress-pop var(--sv-spring-bouncy-dur) var(--sv-ease-out) both;
   animation-timing-function: var(--sv-spring-bouncy); }
 @keyframes ui-progress-pop { from { opacity: 0; scale: .4; } }
-.ui-progress-track { position: relative; height: var(--pt); overflow: hidden; isolation: isolate; border-radius: var(--sv-radius-pill);
-  background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 8%); }
-[data-theme="dark"] .ui-progress-track { background: color-mix(in srgb, var(--sv-border) 70%, var(--sv-bg-sunken)); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(0 0 0 / 35%); }
+.ui-progress-track { position: relative; height: var(--pt); overflow: hidden; isolation: isolate; border-radius: var(--sv-radius-pill); }
+/* The sunken track, the Slider's too. */
+.ui-progress-track, .ui-slider-track { background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 8%); }
+[data-theme="dark"] :is(.ui-progress-track, .ui-slider-track) { background: color-mix(in srgb, var(--sv-border) 70%, var(--sv-bg-sunken)); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(0 0 0 / 35%); }
 .ui-progress-fill, .ui-progress-segment { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit;
   background-color: var(--pf);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 0) 70%),
@@ -914,6 +915,95 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-progress-track { box-shadow: none; border: 1px solid CanvasText; }
   .ui-progress-fill, .ui-progress-segment { forced-color-adjust: none; background: Highlight; box-shadow: none; }
 }
+
+/* ----- Slider (Slider.tsx). The native range input does the work — the keys, touch, what assistive technology hears — laid
+ * unseen over what is drawn, its own thumb the drawn one's size, so a press lands where the thumb is drawn. The track is the
+ * ProgressBar's (the sunken surface, an inset hairline), 4px as a small bar; the fill its accent, with the light from above;
+ * the thumb the Switch's on thumb, white on its own depth. The fill runs from --o (the start, or `normal`) to the thumb,
+ * either way: the whole travel from there, scaled by --d (on the compositor; a negative scale runs it the other way). The
+ * thumb rides a rail as long as its travel, moved by translate. A key or ↺ glides both on the standard spring; a drag
+ * follows at once. Under the pointer the thumb grows a little; held, a little more, in a soft halo of the accent. The value
+ * holds the room of its widest words (a grid stack of them, unseen). ↺ keeps its room while absent: at normal it is faded,
+ * blurred and smaller (CopyButton's crossfade), then hidden. Reduced motion: the thumb and the fill jump (the spring is 0),
+ * ↺ only fades; a page that holds still: no glide and no blur. */
+/* Too narrow for a usable track beside the value's room (a phone, a long reading in its language), the value and ↺ go under
+ * the track, at its end, rather than being cut off by the group's card. */
+.ui-slider { --sl-thumb: 16px; --sl-track: 4px; --sl-fill: var(--sv-accent); --sl-control: 24px; --sl-hit: var(--sl-control);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-3); width: 100%; min-width: 0; }
+.ui-slider-control { position: relative; flex: 1 1 72px; min-width: 0; height: var(--sl-control); }
+/* The input is the hit area (--sl-hit tall, centred on the drawn track); its thumb, the drawn one's size, centred in it. */
+.ui-slider-input { position: absolute; top: calc((var(--sl-control) - var(--sl-hit)) / 2); left: 0; z-index: 1; width: 100%; height: var(--sl-hit); margin: 0; padding: 0; opacity: 0;
+  -webkit-appearance: none; appearance: none; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* 44px to touch, the row's own height unchanged. */
+@media (pointer: coarse) { .ui-slider { --sl-hit: 44px; } }
+.ui-slider-input::-webkit-slider-runnable-track { height: 100%; border: 0; background: none; }
+/* WebKit and Chromium put the thumb at the top of its track: brought down to the middle, where the thumb is drawn, so a
+ * press on the drawn thumb takes the thumb (Firefox centres it by itself). */
+.ui-slider-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--sl-thumb); height: var(--sl-thumb); border: 0;
+  margin-top: calc((var(--sl-hit) - var(--sl-thumb)) / 2); }
+.ui-slider-input::-moz-range-track { height: 100%; border: 0; background: none; }
+.ui-slider-input::-moz-range-progress { background: none; }
+.ui-slider-input::-moz-range-thumb { width: var(--sl-thumb); height: var(--sl-thumb); border: 0; border-radius: 50%; background: none; }
+.ui-slider-input:disabled { cursor: not-allowed; }
+.ui-slider-visual { position: absolute; inset: 0; pointer-events: none; }
+/* Right to left the input runs from the right; what is drawn follows it. */
+.ui-slider-visual:dir(rtl) { scale: -1 1; }
+.ui-slider-track { position: absolute; top: 50%; left: 0; right: 0; height: var(--sl-track); margin-top: calc(var(--sl-track) / -2); overflow: hidden;
+  isolation: isolate; border-radius: var(--sv-radius-pill); }
+.ui-slider-fill { position: absolute; top: 0; bottom: 0; left: calc(var(--sl-thumb) / 2 + var(--o, 0) * (100% - var(--sl-thumb))); width: calc(100% - var(--sl-thumb));
+  transform-origin: 0 50%; scale: var(--d, 0) 1; background-color: var(--sl-fill); background-image: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 0) 70%);
+  transition: scale var(--sv-spring-standard-dur) var(--sv-spring-standard); }
+/* From the start: the half thumb before the travel, filled (under the thumb while it rests at the start). */
+.ui-slider:not([data-normal]) .ui-slider-track::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--sl-thumb) / 2 + 1px); background: var(--sl-fill); }
+.ui-slider-notch { position: absolute; top: 50%; left: calc(var(--sl-thumb) / 2 + var(--o, 0) * (100% - var(--sl-thumb))); width: 2px; height: 10px; margin: -5px 0 0 -1px;
+  border-radius: 1px; background: var(--sv-border-strong); }
+.ui-slider-rail { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% - var(--sl-thumb)); translate: calc((var(--p, 0) - 1) * 100%) 0;
+  transition: translate var(--sv-spring-standard-dur) var(--sv-spring-standard); }
+.ui-slider-thumb { position: absolute; top: 50%; left: 100%; width: var(--sl-thumb); height: var(--sl-thumb); margin-top: calc(var(--sl-thumb) / -2); border-radius: 50%;
+  background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-shadow);
+  transition: scale var(--sv-dur-fast) var(--sv-ease-out), box-shadow var(--sv-dur-fast) var(--sv-ease); }
+[data-theme="dark"] .ui-slider-thumb { background: var(--sv-text); }
+@media (hover: hover) { .ui-slider-input:not(:disabled):hover ~ .ui-slider-visual .ui-slider-thumb { scale: 1.12; } }
+.ui-slider[data-dragging]:not([data-disabled]) .ui-slider-thumb { scale: 1.2; box-shadow: var(--sv-switch-thumb-shadow), 0 0 0 5px color-mix(in srgb, var(--sv-accent) 16%, transparent); }
+/* The ring is the keyboard's (the input has the focus; its thumb shows it), never after a press. */
+.ui-slider-input:focus-visible:where(:not(:root[data-input="pointer"] *)) ~ .ui-slider-visual .ui-slider-thumb { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
+.ui-slider[data-dragging] :is(.ui-slider-rail, .ui-slider-fill) { transition: none; }
+.ui-slider-value { display: grid; flex: none; justify-items: end; margin-inline-start: auto; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
+  font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--sv-text-muted); }
+.ui-slider-value > * { grid-area: 1 / 1; }
+.ui-slider-value-size { visibility: hidden; }
+.ui-slider-value-size::before { content: attr(data-size); }
+.ui-slider-restore { display: inline-flex; flex: none;
+  transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), scale var(--sv-spring-standard-dur) var(--sv-spring-standard), visibility 0s; }
+.ui-slider-restore:not([data-shown]) { opacity: 0; filter: blur(2px); scale: .6; visibility: hidden;
+  transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), scale var(--sv-spring-standard-dur) var(--sv-spring-standard), visibility 0s linear 160ms; }
+/* Disabled: the Switch's disabled colours; the value in the disabled ink. */
+.ui-slider[data-disabled] { --sl-fill: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); }
+.ui-slider[data-disabled] .ui-slider-track { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1px var(--sv-border); }
+.ui-slider[data-disabled] .ui-slider-thumb { background: var(--sv-disabled-text); box-shadow: none; }
+.ui-slider[data-disabled] .ui-slider-value { color: var(--sv-disabled-text); }
+@media (prefers-reduced-motion: reduce) { .ui-slider-restore:not([data-shown]) { scale: 1; } .ui-slider-thumb { transition: box-shadow var(--sv-dur-fast) var(--sv-ease); } }
+:root[data-motion="still"] :is(.ui-slider-rail, .ui-slider-fill) { transition: none; }
+:root[data-motion="still"] .ui-slider-restore:not([data-shown]) { filter: none; scale: 1; }
+@media (forced-colors: active) {
+  .ui-slider-track { box-shadow: none; border: 1px solid CanvasText; }
+  .ui-slider-fill, .ui-slider:not([data-normal]) .ui-slider-track::before { forced-color-adjust: none; background: Highlight; }
+  .ui-slider-thumb, .ui-slider-notch { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+  .ui-slider[data-disabled] :is(.ui-slider-thumb, .ui-slider-fill), .ui-slider[data-disabled]:not([data-normal]) .ui-slider-track::before { background: GrayText; }
+}
+
+/* ----- IconSwap, TextSwap (Swap.tsx): one thing's faces stacked in one cell, as large as the largest. The one shown in focus;
+ * the others faded out, blurred, and a little smaller (an icon) or 4px lower (words). A change crossfades them in 160ms,
+ * the size on the standard spring (CopyButton's icons). Reduced motion: a fade alone; a page that holds still: no blur. */
+.ui-swap { display: inline-grid; place-items: center; vertical-align: middle; }
+.ui-swap-face { grid-area: 1 / 1; display: grid; place-items: center; white-space: nowrap;
+  transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform var(--sv-spring-standard-dur) var(--sv-spring-standard); }
+.ui-swap-face:not([data-shown]) { opacity: 0; filter: blur(3px); transform: scale(.6); pointer-events: none; }
+/* Words start at the icon's side: the shorter one does not float in the longer one's room. */
+.ui-swap--text { justify-items: start; }
+.ui-swap--text > .ui-swap-face:not([data-shown]) { filter: blur(2px); transform: translateY(4px); }
+@media (prefers-reduced-motion: reduce) { .ui-swap-face { transition: opacity var(--sv-dur-fast) var(--sv-ease); } .ui-swap-face:not([data-shown]) { transform: none; } }
+:root[data-motion="still"] .ui-swap-face:not([data-shown]) { filter: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, 0s; } }
 
 /* ----- Dialog and the full-screen page: a head, a body that alone scrolls, a footer in sight. */

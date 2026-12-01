@@ -88,8 +88,8 @@
   "paint": 10
  },
  "features/settings/settings.css": {
-  "uiSelectors": 48,
-  "paint": 165
+  "uiSelectors": 42,
+  "paint": 158
  },
  "features/settings/try-take.css": {
   "uiSelectors": 0,
