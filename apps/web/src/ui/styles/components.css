@@ -256,6 +256,21 @@
 /* B (V8, open; Field.tsx): the error as a compact danger inline Alert right under the control — its box at the control's start
  * edge and rounded as the control is, its 16px icon inset as the control's text is, as tight as a line allows. */
 .ui-alert.ui-field-alert { --a-icon: 16px; column-gap: var(--sv-space-2); padding: var(--sv-space-2) var(--sv-space-3); border-radius: var(--sv-radius-md); }
+/* C (V8b, open; Field.tsx): B's box, only where there are Details. Their toggle goes quiet to the end of the sentence's first
+ * line, before the box's × — as tall as the × (24px), hanging out evenly over the 20px line, so the box stays one line tall — and their
+ * panel under the sentence, as wide as the words with the toggle, small: the control's radius, a tight padding. The same
+ * FailureDetails as B's, laid out by the words' grid (its own box gives way: display contents). */
+.ui-alert.ui-field-alert[data-look="hybrid"] > .ui-alert-content { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sv-space-2); align-items: start; }
+.ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details { display: contents; }
+.ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details > .ui-button.ui-disclosure {
+  grid-row: 1; grid-column: 2; min-height: 24px; margin: calc((var(--a-body-lh) - 24px) / 2) 0; padding-inline: var(--sv-space-1-5); gap: 2px;
+}
+/* Small to the eye, not to a finger: on a touch screen it takes a tap 44px high, as the × does (only up and down, so it never
+ * reaches into the ×'s). */
+@media (pointer: coarse) { .ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details > .ui-button.ui-disclosure::after { inset: -10px 0; } }
+.ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details > .ui-disclosure-panel {
+  grid-column: 1 / -1; --disclosure-before: var(--sv-space-1-5); --disclosure-pad: var(--sv-space-2) var(--sv-space-3); --disclosure-radius: var(--sv-radius-md);
+}
 
 /* ----- Input, Select, Textarea: one box (ds-polish/input.md). A 3:1 boundary (--sv-border-strong, WCAG 1.4.11), a hair of
  * sunk inside; focus is one 2px ring over the border (offset -1px: the field's own shape, never border-gap-ring) and a soft

@@ -52,7 +52,7 @@ function agentsListing(): HostAgentsState {
 
 let seq = 100;
 const line = (thread: string, role: "user" | "assistant", text: string, name: string, ago: number) =>
-  ({ segment: "p-" + ++seq, thread, role, text, name: role === "user" ? "" : name, time: Date.now() - ago, session: "s1", seq, ...(role === "assistant" ? { audio: "played" } : {}) });
+  ({ segment: "p-" + ++seq, thread, role, text, name: role === "user" ? "" : name, time: Date.now() - ago, session: "s1", seq, ...(role === "assistant" ? { audio: "played" } : { delivery: "read" }) });
 
 const REPLIES = [
   "Done: I updated the two tests and the suite passes again. Anything else?",
@@ -238,7 +238,10 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     const thread = focusedThread(facts());
     if (!thread) return;
     const title = binding(thread)?.title ?? "";
-    patch({ history: [...facts().history, line(thread, "user", text, "", 0)], harness: { ...facts().harness, [thread]: true } } as never);
+    // Delivered at once, then read as its conversation takes it (its one tick, then the two), as the room says of a sent message.
+    const sent = { ...line(thread, "user", text, "", 0), delivery: "delivered" };
+    patch({ history: [...facts().history, sent], harness: { ...facts().harness, [thread]: true } } as never);
+    after(900, () => patch({ history: facts().history.map((row) => (row as { segment?: string }).segment === sent.segment ? { ...row, delivery: "read" } : row) } as never));
     after(4000 + Math.round(Math.random() * 2500), () => {
       const reply = REPLIES[seq % REPLIES.length];
       patch({ history: [...facts().history, line(thread, "assistant", reply, title, 0)], harness: { ...facts().harness, [thread]: false }, roomSeen: { ...facts().roomSeen, [thread]: Date.now() } } as never);

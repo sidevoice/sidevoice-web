@@ -75,6 +75,8 @@ main[tabindex="-1"]:focus { outline: none; }
  *     the stage full bleed between them, its hairlines above and below; no gutter, no corner.
  *   float: the side columns are the canvas itself (--sv-bg-subtle, no edge), the stage alone floats over it as the one
  *     raised card (hairline + level 2); one 12px gutter round it; the tray floats under it.
+ *   float-tinted, float-glow, float-depth: Float and one idea more each (V3b, "Float's refinements" below), every one of
+ *     them a Float first (the prefix: [data-sv-shell^="float"]) and its own tokens over it.
  * In every option the transcript opens and closes on the conversations' fold (260ms --sv-ease, as their rail): its
  * column grows while its words fade in over the last 120ms, and they fade out first as it closes, the panel itself never
  * fading; held still (lib/motion.ts) both jump. The heads of the three columns share one band: the transcript's title
@@ -96,17 +98,18 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-tr-edge-w: initial; --shell-tr-shadow: initial; --shell-tr-head-pad: initial; --shell-sheet-radius: initial;
   --shell-move: initial; --shell-fade: initial; --shell-ease: initial;
   --shell-tr-closed-opacity: initial; --shell-tr-closed-shift: initial; --shell-tr-content-closed: initial;
+  --shell-side-wash: initial; --shell-tr-wash: initial; --shell-tr-ring: initial; --shell-tile-rim: initial; --shell-halo: initial; --shell-halo-mix: initial; --shell-tile-fade: initial;
 }
 /* The motion, alike in the three: the conversations' fold, and the words' 120ms; held still, at once. */
-[data-sv-shell="canvas"], [data-sv-shell="panes"], [data-sv-shell="float"] {
+[data-sv-shell="canvas"], [data-sv-shell="panes"], [data-sv-shell^="float"] {
   --shell-move: var(--sv-dur-slow); --shell-fade: var(--sv-dur-fast); --shell-ease: var(--sv-ease);
   --shell-tr-closed-opacity: 1; --shell-tr-closed-shift: none; --shell-tr-content-closed: 0;
   /* The transcript's title on the band the brand and the stage title share: its head's 30px row centred 17 + 30/2 from the
      column's top, as theirs are 12 + 40/2. */
   --shell-tr-head-pad: 17px 10px 9px 16px;
 }
-:root[data-motion="still"]:is([data-sv-shell="canvas"], [data-sv-shell="panes"], [data-sv-shell="float"]),
-:root[data-motion="still"] :is([data-sv-shell="canvas"], [data-sv-shell="panes"], [data-sv-shell="float"]) { --shell-move: 0s; --shell-fade: 0s; }
+:root[data-motion="still"]:is([data-sv-shell="canvas"], [data-sv-shell="panes"], [data-sv-shell^="float"]),
+:root[data-motion="still"] :is([data-sv-shell="canvas"], [data-sv-shell="panes"], [data-sv-shell^="float"]) { --shell-move: 0s; --shell-fade: 0s; }
 
 [data-sv-shell="canvas"], [data-sv-shell="canvas"] [data-theme] {
   --shell-canvas: var(--sv-bg-sunken); --shell-pad: var(--sv-space-3); --shell-notices-inline: 0px;
@@ -131,7 +134,7 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-tr-margin: 0; --shell-tr-margin-closed: 0; --shell-tr-radius: 0px; --shell-tr-bg: var(--sv-bg-subtle); --shell-tr-edge: var(--sv-border);
   --shell-tr-edge-w: 0 0 0 1px; --shell-tr-shadow: none; --shell-sheet-radius: var(--sv-radius-2xl);
 }
-[data-sv-shell="float"], [data-sv-shell="float"] [data-theme] {
+[data-sv-shell^="float"], [data-sv-shell^="float"] [data-theme] {
   --shell-canvas: var(--sv-bg-subtle); --shell-notices-inline: var(--sv-space-3);
   --shell-side-edge: transparent;
   --shell-stage-inline: var(--sv-space-3); --shell-stage-pad: var(--sv-space-3) var(--shell-stage-inline) var(--sv-space-1); --shell-tile-edge: var(--sv-hairline); --shell-tile-shadow: var(--sv-shadow-md);
@@ -139,13 +142,66 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-tr-margin: 0; --shell-tr-margin-closed: 0; --shell-tr-radius: 0px; --shell-tr-bg: var(--sv-bg-subtle); --shell-tr-edge: transparent;
   --shell-tr-edge-w: 0px; --shell-tr-shadow: none; --shell-sheet-radius: var(--sv-radius-2xl);
 }
+/* ----- Float's refinements (V3b, operator 2026-12-01: he likes Float "but something is missing"). Each is Float and one idea
+ * more, so a row beside Float shows that idea alone; they combine as unions of their tokens, once one or more is chosen.
+ *   float-tinted: the canvas a faint wash of the palette, lit from above: a breath of the berenjena accent at the top (4%;
+ *     flat for the header's height, so a phone's header is one with it), gone by 45%, and a breath of the mustard at the
+ *     foot (6%) from 55%. One vertical wash on the ground round the stage, the side columns and the docked transcript alike
+ *     (each the room's height), so it runs on behind all of them unbroken; the overlays and the phone's sheets stay the
+ *     surface. The columns' quietest text holds AA on its darkest stop (4.5:1 light, 5.5 Grafito; test/shell-css.test.cjs).
+ *     The dots' rings keep the ground's colour (the transcript's, near its foot, the foot's mustard): 6% off at most.
+ *   float-glow: the stage card with more depth: a layered lift (a contact shadow, a near one and a far, soft one under it),
+ *     a brighter inner top edge with a soft sheen under it, and a halo in the colour of what the agent does (T40's state
+ *     colours, as the stage's own light: listening's green, speaking's blue, working's violet; none at rest or offline)
+ *     bleeding a little past the tile onto the canvas (call-view.css). The docked transcript lets the canvas through (the
+ *     same colour, its new-lines dot ringed in it), so the halo runs on under it instead of stopping at its edge. A phone's
+ *     12px gutter keeps it tight. Its colour fades with the tile's others as the state changes (the stage call bar's foot
+ *     with it, --shell-tile-fade): a colour, never a move; at once held still (no GPU to repaint a wide blur on) and under
+ *     reduced motion. With the stage call bar the halo narrows a little where the tile meets its foot (each is cut at the
+ *     join, as their lifts are: V7), a soft waist rather than a step.
+ *   float-depth: three planes: the side columns sunk a hair (--sv-bg-sunken) behind a hairline on their inner edge, the
+ *     canvas round the stage, and the stage raised over it; the stage's corner larger (36px, near concentric with the 44px
+ *     round button 16px into its corner: 22 + 16 = 38, on the 4px grid) and its gutter generous (20px round it, the call bar's and the notices'
+ *     too). A phone, with no columns beside the stage, sinks its header the same way and keeps Float's gutter and corner.
+ * Light and Grafito alike from the same tokens, but float-glow's shadows and rim, which are the theme's own (a lift is
+ * berenjena-tinted in light, black in Grafito; the rim's light far fainter there). */
+[data-sv-shell="float-tinted"], [data-sv-shell="float-tinted"] [data-theme] {
+  --float-wash: linear-gradient(180deg, color-mix(in srgb, var(--sv-accent) 4%, transparent) calc(var(--sv-header-height) + var(--sv-inset-top)),
+    transparent 45%, transparent 55%, color-mix(in srgb, var(--sv-voice) 6%, transparent));
+  --shell-canvas: var(--float-wash), var(--sv-bg-subtle); --shell-side-wash: var(--float-wash); --shell-tr-wash: var(--float-wash);
+  --shell-tr-ring: color-mix(in srgb, var(--sv-voice) 5%, var(--sv-bg-subtle));
+}
+[data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme] {
+  --shell-tile-shadow: 0 1px 2px rgb(42 26 64 / 6%), 0 4px 10px -2px rgb(42 26 64 / 8%), 0 16px 32px -8px rgb(42 26 64 / 14%), 0 36px 64px -28px rgb(42 26 64 / 30%);
+  --shell-tile-rim: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 0 0 1px rgb(255 255 255 / 20%), inset 0 18px 24px -18px rgb(255 255 255 / 55%);
+  --shell-halo: 0 0 40px; --shell-halo-mix: 26%;
+  --shell-tr-bg: transparent; --shell-tr-ring: var(--sv-bg-subtle);
+}
+[data-sv-shell="float-glow"] { --shell-tile-fade: var(--sv-dur-base); }
+:root[data-motion="still"][data-sv-shell="float-glow"], :root[data-motion="still"] [data-sv-shell="float-glow"] { --shell-tile-fade: 0s; }
+[data-sv-shell="float-glow"][data-theme="dark"], [data-theme="dark"] [data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme="dark"] {
+  --shell-tile-shadow: 0 1px 2px rgb(0 0 0 / 60%), 0 16px 34px -10px rgb(0 0 0 / 55%), 0 36px 72px -28px rgb(0 0 0 / 70%);
+  --shell-tile-rim: inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 0 0 1px rgb(255 255 255 / 4%), inset 0 18px 24px -18px rgb(255 255 255 / 6%);
+  --shell-halo-mix: 22%;
+}
+[data-sv-shell="float-depth"], [data-sv-shell="float-depth"] [data-theme] {
+  --shell-notices-inline: var(--sv-space-5);
+  --shell-side-bg: var(--sv-bg-sunken); --shell-side-edge: var(--sv-hairline);
+  --shell-stage-inline: var(--sv-space-5); --shell-stage-pad: var(--sv-space-3) var(--shell-stage-inline) var(--sv-space-2);
+  --shell-tile-radius: calc(var(--sv-radius-2xl) + var(--sv-space-3));
+  --shell-bar-inline: var(--sv-space-5); --shell-bar-bottom: var(--sv-space-5);
+  --shell-tr-bg: var(--sv-bg-sunken); --shell-tr-edge: var(--sv-hairline); --shell-tr-edge-w: 0 0 0 1px;
+}
 /* A compact desktop window: the transcript is an overlay, raised over its scrim, its head its own. */
 @media (min-width: 560px) and (max-width: 899px) and (pointer: fine) {
   [data-sv-shell="canvas"], [data-sv-shell="canvas"] [data-theme] { --shell-tr-margin: var(--sv-space-3); --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
   [data-sv-shell="panes"], [data-sv-shell="panes"] [data-theme] { --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
-  [data-sv-shell="float"], [data-sv-shell="float"] [data-theme] {
+  [data-sv-shell^="float"], [data-sv-shell^="float"] [data-theme] {
     --shell-tr-margin: var(--sv-space-3); --shell-tr-radius: var(--sv-radius-2xl); --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline);
     --shell-tr-edge-w: 1px; --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
+  /* (The transcript a card of the surface over the scrim: no wash on it, its dot ringed in its own ground.) */
+  [data-sv-shell="float-tinted"], [data-sv-shell="float-tinted"] [data-theme] { --shell-tr-wash: initial; --shell-tr-ring: initial; }
+  [data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme] { --shell-tr-ring: initial; }
 }
 /* A phone: one column, no outer gutter; the header on the room's ground; the stage as each option draws it; the sheets
  * opaque, on the 24px corner of the scale (26px today). */
@@ -154,9 +210,18 @@ main[tabindex="-1"]:focus { outline: none; }
     --shell-pad: 0px; --shell-notices-inline: initial; --shell-header-bg: var(--sv-bg-sunken); --shell-header-edge: transparent;
     --shell-stage-pad: initial; --shell-stage-inline: initial; --shell-tile-radius: initial; --shell-tr-head-pad: initial; }
   [data-sv-shell="panes"], [data-sv-shell="panes"] [data-theme] { --shell-tile-edge-w: 0 0 1px; --shell-tr-bg: var(--sv-surface); --shell-tr-head-pad: initial; }
-  [data-sv-shell="float"], [data-sv-shell="float"] [data-theme] {
+  [data-sv-shell^="float"], [data-sv-shell^="float"] [data-theme] {
     --shell-notices-inline: initial; --shell-header-bg: var(--sv-bg-subtle); --shell-header-edge: transparent; --shell-stage-pad: initial; --shell-stage-inline: initial;
     --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline); --shell-tr-head-pad: initial; }
+  /* Tinted: the header the wash's top, flat (its colour, solid, rings its dot); the sheets the surface, unwashed. Glow: the halo
+     tight in the phone's 12px gutter (it would stop at the header's edge), the sheet's dot ringed in the sheet. Depth: the
+     header sunk behind its hairline, Float's gutter, corner and call bar. */
+  [data-sv-shell="float-tinted"], [data-sv-shell="float-tinted"] [data-theme] {
+    --shell-header-bg: color-mix(in srgb, var(--sv-accent) 4%, var(--sv-bg-subtle)); --shell-side-wash: initial; --shell-tr-wash: initial; --shell-tr-ring: initial; }
+  [data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme] { --shell-halo: 0 0 20px; --shell-tr-ring: initial; }
+  [data-sv-shell="float-depth"], [data-sv-shell="float-depth"] [data-theme] {
+    --shell-header-bg: var(--sv-bg-sunken); --shell-header-edge: var(--sv-hairline); --shell-side-edge: transparent; --shell-tile-radius: initial;
+    --shell-bar-inline: var(--sv-space-3); --shell-bar-bottom: var(--sv-space-3); }
 }
 /* A full page (Settings) is opaque and covers the whole room: while it is open, what moves behind it waits (the creatures, the
  * dots, the poster), and goes on from where it was when the page closes. */

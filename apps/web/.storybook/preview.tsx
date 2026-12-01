@@ -53,7 +53,8 @@ const withRoom: Decorator = (Story, context) => {
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
     // The open field-error decision (V8): A the sentence as text under the control (default, no attribute), B a compact danger
-    // inline Alert there (data-sv-field-error, which every Field's error reads; the app's own switch is lib/field-error-look.ts).
+    // inline Alert there, C A without Details and B with them (data-sv-field-error, which every Field's error reads; the app's own
+    // switch is lib/field-error-look.ts).
     applyFieldErrorLook(root, fieldError ?? "text");
     // The open room-composition decision (V3): today's (default, no attribute), or an option's scope (data-sv-shell, whose tokens the
     // room's stylesheets read: styles/app.css "The room's composition"; the app's own switch is lib/shell.ts). Every room story wears it.
@@ -112,6 +113,7 @@ const preview: Preview = {
       toolbar: { title: "Field errors", icon: "alert", dynamicTitle: true, items: [
         { value: "text", title: "A · text under the control (today)" },
         { value: "alert", title: "B · compact inline Alert" },
+        { value: "hybrid", title: "C · text, or the inline Alert where there are Details" },
       ] },
     },
     shell: {
@@ -121,6 +123,9 @@ const preview: Preview = {
         { value: "canvas", title: "Canvas · inset cards" },
         { value: "panes", title: "Panes · edge to edge" },
         { value: "float", title: "Float · the stage raised" },
+        { value: "float-tinted", title: "Float + tinted canvas" },
+        { value: "float-glow", title: "Float + stage glow (state halo)" },
+        { value: "float-depth", title: "Float + depth (sunken sides, larger corner)" },
       ] },
     },
     callbar: {

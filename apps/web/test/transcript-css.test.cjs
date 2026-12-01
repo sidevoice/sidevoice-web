@@ -39,3 +39,23 @@ test("on a phone the transcript is a sheet over a scrim; on a desktop a docked c
   assert.match(phone, /\.transcript-grab \{ display: block;/);
   assert.match(phone, /height: 76dvh; margin: 0; border-width: 1px 0 0; border-radius: var\(--shell-sheet-radius, 26px\) var\(--shell-sheet-radius, 26px\) 0 0;/);
 });
+
+test("a message's time sits at its bubble's foot (T47): one line of the words high, floated to the end, its marks at that line's foot and lowered into the padding", () => {
+  // The words' line and the time's line are one value.
+  assert.match(rule(".chat-bubble"), /--bubble-line: calc\(22px \* var\(--sv-line-k, 1\)\)/);
+  assert.match(rule(".chat-bubble"), /font: 450 calc\(15\.5px \* var\(--sv-text-scale, 1\)\) \/ var\(--bubble-line\)/);
+  const meta = rule(".chat-meta");
+  assert.match(meta, /float: right; position: relative; top: 5px;/);
+  assert.match(meta, /align-items: center; align-content: end;/);
+  assert.match(meta, /height: var\(--bubble-line, calc\(22px \* var\(--sv-line-k, 1\)\)\); margin: 0 -5px 0 12px;/);
+  // The replay counts by its drawing, and its bubble keeps room under its face.
+  assert.match(rule(".chat-meta .listen-again"), /margin-block: -5px/);
+  assert.match(rule(".chat-meta:has(.listen-again)"), /margin-bottom: 5px/);
+  // After "See more" (5px taller, its margin) it comes down as much.
+  assert.match(rule(".see-more + .chat-meta"), /margin-top: 5px/);
+  // A note under the time clears what of it hangs into the padding.
+  assert.match(rule(".chat-meta + .chat-audio-note"), /padding-top: 9px/);
+  // An opened reply that never played keeps its own foot line.
+  assert.match(rule(".unheard[data-open] .chat-meta"), /float: none; position: static; display: flex; justify-content: flex-end; height: auto;/);
+  assert.match(rule(".unheard[data-open] .chat-meta .listen-again"), /margin-block: 0/);
+});
