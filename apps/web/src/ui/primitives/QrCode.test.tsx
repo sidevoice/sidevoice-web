@@ -5,7 +5,9 @@ import { QR_QUIET_ZONE, QrCode } from "./QrCode";
 
 /* The symbol is the connector's (`pair-device` draws its terminal QR with qrcodegen 1.8, `QrCode::encode_text(code,
  * QrCodeEcc::Low)`): the references below are that crate's output for these codes, each module 1 for dark, rows joined by
- * commas. A different encoder, or a different error correction by default, fails here. */
+ * commas. A different encoder, or a different error correction by default, fails here. They were made with a few lines
+ * of Rust against `qrcodegen = "=1.8.0"`: for each code, `QrCode::encode_text(code, QrCodeEcc::Low)`, then each row's
+ * `get_module(x, y)` as 1 or 0. */
 
 /** A pairing code as `npx sidevoice pair-device` prints it (some 300 characters). */
 const PAIRING = "SV1.eyJ2IjoxLCJmcCI6IlEydjduVzF4WWs4cFJ6M3NUYjZ1SGMwZExmNWdKbTlhRW80aVhxMnlWd04iLCJob3N0IjoiV29ya3N0YXRpb24iLCJ1cmxzIjpbImh0dHBzOi8vMTkyLjE2OC4xLjIwOjEwODI5IiwiaHR0cHM6Ly8xMDAuNjQuMC45OjEwODI5IiwiaHR0cDovLzEyNy4wLjAuMToxMDgyOSJdLCJzZWNyZXQiOiJjMlZqY21WMExXOXVaUzEwYVcxbExYQmhhWEpwYm1jdGMyVmpjbVYwIiwiZXhwIjoxNzY0NTkwMDAwfQ";
@@ -86,27 +88,65 @@ test("it is an image named QR code, or by its label, and the code is there as te
   expect(screen.queryByRole("button")).toBeNull();
 });
 
-test("the size is the tile's side in pixels, 192 by default", () => {
-  const { container, rerender } = render(<QrCode value={SMALL} />);
-  const root = container.querySelector<HTMLElement>(".ui-qr")!;
-  expect(root.style.getPropertyValue("--ui-qr-size")).toBe("192px");
+test("the size is about the tile's side in pixels, a whole number of them per module and never fewer than three", () => {
+  const sizeOf = () => tile().style.getPropertyValue("--ui-qr-size");
+  // The smallest code: 29 modules with the quiet zone. 192 by default, 7 pixels a module; 128, 4.
+  const { rerender } = render(<QrCode value={SMALL} />);
+  expect(sizeOf()).toBe(`${29 * 7}px`);
   rerender(<QrCode value={SMALL} size={128} />);
-  expect(root.style.getPropertyValue("--ui-qr-size")).toBe("128px");
+  expect(sizeOf()).toBe(`${29 * 4}px`);
+  // A pairing code: 73 modules. 192 is 3 a module; asked smaller, it stays at 3; larger, it rounds.
+  rerender(<QrCode value={PAIRING} />);
+  expect(sizeOf()).toBe(`${73 * 3}px`);
+  rerender(<QrCode value={PAIRING} size={96} />);
+  expect(sizeOf()).toBe(`${73 * 3}px`);
+  rerender(<QrCode value={PAIRING} size={300} />);
+  expect(sizeOf()).toBe(`${73 * 4}px`);
 });
 
-test("a centre mark only at Q or H, over modules left white for it", () => {
-  const { unmount } = render(<QrCode value={PAIRING} ecc="H" mark={<svg data-testid="logo" />} />);
-  expect(screen.getByTestId("logo").closest(".ui-qr-mark")).toHaveAttribute("aria-hidden", "true");
-  const { modules, rows } = drawn(tile());
-  // The middle module and its neighbours are white under the mark, whatever the symbol has there.
-  const middle = (modules - 1) / 2;
-  for (const dy of [-1, 0, 1]) expect(rows[middle + dy].slice(middle - 1, middle + 2)).toBe("000");
+test.each([["Q", 0.2], ["H", 0.24]] as const)("a centre mark at %s: a centred square of whole modules, an odd number wide, left white under it", (ecc, share) => {
+  const { unmount } = render(<QrCode value={PAIRING} ecc={ecc} />);
+  const plain = drawn(tile());
+  unmount();
+  render(<QrCode value={PAIRING} ecc={ecc} mark={<svg data-testid="logo" />} />);
+  const marked = drawn(tile());
+  const box = screen.getByTestId("logo").closest<HTMLElement>(".ui-qr-mark")!;
+  expect(box).toHaveAttribute("aria-hidden", "true");
+  expect(marked.modules).toBe(plain.modules);
+  // Its box, in modules: where it starts (both ways) and how wide it is.
+  const inModules = (percent: string) => Math.round((parseFloat(percent) / 100) * marked.side * 1000) / 1000;
+  const span = inModules(box.style.width), from = inModules(box.style.left) - QR_QUIET_ZONE;
+  expect(inModules(box.style.top) - QR_QUIET_ZONE).toBe(from);
+  expect(span % 2).toBe(1);
+  expect(span).toBe(Math.floor(marked.modules * share) - (Math.floor(marked.modules * share) % 2 ? 0 : 1));
+  expect(from).toBe((marked.modules - span) / 2);
+  // Inside the box every module is white; outside it, the symbol is untouched; and the box did cover dark modules.
+  let covered = 0;
+  marked.rows.forEach((row, y) => [...row].forEach((module, x) => {
+    const inside = x >= from && x < from + span && y >= from && y < from + span;
+    if (inside) { expect(module).toBe("0"); if (plain.rows[y][x] === "1") covered++; }
+    else expect(module).toBe(plain.rows[y][x]);
+  }));
+  expect(covered).toBeGreaterThan(span);
+});
+
+test("a mark only at Q or H, and only when there is one", () => {
+  // Nothing to draw (`cond && <Logo />`): no hole.
+  const { unmount } = render(<QrCode value={PAIRING} ecc="H" mark={false} />);
+  const plain = render(<QrCode value={PAIRING} ecc="H" />, { container: document.createElement("div") });
+  expect(drawn(screen.getAllByRole("img")[0]).rows).toEqual(drawn(plain.getByRole("img")).rows);
+  plain.unmount();
   unmount();
 
   // Got round the types, at L: no mark, and every module drawn.
   render(<QrCode value={PAIRING} {...({ ecc: "L", mark: <svg data-testid="logo" /> } as object)} />);
   expect(screen.queryByTestId("logo")).toBeNull();
   expect(sha256(drawn(tile()).rows)).toBe(PAIRING_SYMBOL.sha256);
+});
+
+test("no text, nothing drawn", () => {
+  const { container } = render(<QrCode value="" />);
+  expect(container).toBeEmptyDOMElement();
 });
 
 test("a text too long for any QR code draws no symbol, and the text still serves", () => {

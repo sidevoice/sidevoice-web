@@ -32,7 +32,8 @@ loaded only when picked. All three are MIT-licensed (notices below): Phosphor Ic
 and Tabler Icons (`@iconify-json/tabler` 1.2.48). The sets that are not chosen, and their notices, go.
 
 The web's QR codes (`QrCode`, `apps/web/src/ui/primitives/`) are encoded with uqr (MIT, notice below), UnJS's
-port of Project Nayuki's QR Code generator, the library the connector draws its terminal QR with.
+TypeScript port of Project Nayuki's QR Code generator; the connector draws its terminal QR with the same generator's
+Rust crate (`qrcodegen`).
 
 In particular, eSpeak NG has GPL license obligations when redistributing its
 generated WASM/bundles. Review upstream licenses and model cards before

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { QrCode, type QrCodeProps, type QrEcc } from "./QrCode";
 import { Card } from "./Card";
 import { VoiceBarsIcon } from "../icons/Icons";
@@ -21,6 +21,7 @@ const CODE = pairingCode();
  *  mark comes only with Q or H (Centre mark draws that one). */
 type SpecimenProps = Pick<QrCodeProps, "value" | "size" | "label" | "showValue" | "copyLabel"> & { ecc?: QrEcc };
 function Specimen({ ecc, ...props }: SpecimenProps) {
+  // Two branches for the types: each narrows the level to one side of QrCode's rule.
   return ecc === "Q" || ecc === "H" ? <QrCode {...props} ecc={ecc} /> : <QrCode {...props} ecc={ecc} />;
 }
 
@@ -33,25 +34,45 @@ const meta = {
     ecc: { control: "inline-radio", options: ["L", "M", "Q", "H"] },
   },
   // Room above the copy button for its Copied tooltip.
-  decorators: [(Story) => <div style={{ maxWidth: 420, paddingBlock: 40 }}><Story /></div>],
+  decorators: [(Story) => <div style={{ paddingBlock: 40 }}><Story /></div>],
 } satisfies Meta<typeof Specimen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A pairing code, its text under it with Copy code. */
-export const WithCodeText: Story = { name: "With the code as text" };
+/** As wide as a dialog's column: the text under the tile wraps in it. */
+const column: Decorator = (Story) => <div style={{ maxWidth: 420 }}><Story /></div>;
 
-/** The same code at 96, 144, 192 and 256 pixels: the same symbol, sharp at each (a code this long wants 160 or more for a
- *  camera at arm's length). The text is left out here (`showValue={false}`). */
+/** A pairing code, its text under it with Copy code. */
+export const WithCodeText: Story = { name: "With the code as text", decorators: [column] };
+
+/** A size is a wish: the tile is a whole number of pixels per module, never fewer than three. A short address (33 modules
+ *  with the quiet zone) asked at 96, 144, 192 and 256 comes out at 99, 132, 198 and 264; a pairing code (73 modules)
+ *  asked at 96 stays at 219, the least a camera at arm's length reads well, and at 256 is 292. The text is left out here
+ *  (`showValue={false}`). */
 export const Sizes: Story = {
-  decorators: [(Story) => <div style={{ paddingBlock: 24 }}><Story /></div>],
-  render: (args) => <div className="catalogue-row" style={{ alignItems: "flex-end", gap: 32 }}>
-    {[96, 144, 192, 256].map((size) => <Specimen key={size} {...args} size={size} showValue={false} />)}
+  render: (args) => <div className="catalogue-stack" style={{ maxWidth: "none", gap: 32 }}>
+    <div className="catalogue-row" style={{ alignItems: "flex-end", gap: 32 }}>
+      {[96, 144, 192, 256].map((size) => <figure key={size} style={{ margin: 0, display: "grid", gap: 8, justifyItems: "center" }}>
+        <Specimen value="https://sidevoice.ai" size={size} showValue={false} /><figcaption>{size}</figcaption>
+      </figure>)}
+    </div>
+    <div className="catalogue-row" style={{ alignItems: "flex-end", gap: 32 }}>
+      {[96, 256].map((size) => <figure key={size} style={{ margin: 0, display: "grid", gap: 8, justifyItems: "center" }}>
+        <Specimen value={args.value} size={size} showValue={false} /><figcaption>{size}</figcaption>
+      </figure>)}
+    </div>
   </div>,
 };
 
+/** In a container narrower than it, the tile shrinks to the container (here 160 pixels), still sharp. */
+export const Narrow: Story = {
+  name: "Narrower than its size",
+  decorators: [(Story) => <div style={{ width: 160 }}><Story /></div>],
+  args: { showValue: false },
+};
+
 /** Light and dark side by side: the tile stays white and the modules ink in the dark theme (a camera reads dark on light). */
-export const DarkTheme: Story = { name: "Dark theme (the tile stays white)", globals: { theme: "both" } };
+export const DarkTheme: Story = { name: "Dark theme (the tile stays white)", globals: { theme: "both" }, decorators: [column] };
 
 /** One text at each level of error correction: the higher it is, the more modules the same text needs. L is the default,
  *  as the connector's (raised by itself where a higher level fits in the same size). */
@@ -77,12 +98,13 @@ export const CentreMark: Story = {
 };
 
 /** A text longer than any QR code holds (some 2,900 bytes): no symbol, the text alone, still copyable. */
-export const TooLong: Story = { name: "Too long for a QR code", args: { value: CODE.repeat(12) } };
+export const TooLong: Story = { name: "Too long for a QR code", args: { value: CODE.repeat(12) }, decorators: [column] };
 
 /** In context: a machine giving a phone its pairing code, as the connector does in a terminal (the code, its QR, how
  *  long it lasts). The words are this story's. */
 export const InContext: Story = {
   name: "In context: a machine's pairing code",
+  decorators: [column],
   render: (args) => <Card style={{ display: "grid", gap: 12 }}>
     <strong>Pair a phone</strong>
     <p style={{ margin: 0 }}>Scan this with the Sidevoice app on your phone, or paste the code there.</p>
