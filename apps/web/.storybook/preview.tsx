@@ -12,6 +12,7 @@ import "../src/styles/app.css";
 import "./catalogue.css";
 
 import { TooltipProvider } from "../src/components/ui/Tooltip";
+import { UpdateNoticeOptions, type UpdateNoticeLook } from "../src/features/updates/UpdateNotice";
 import { startInputModality } from "../src/lib/input-modality";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
@@ -35,6 +36,9 @@ const withRoom: Decorator = (Story, context) => {
   const motion = context.globals.motion as Motion;
   const primary = context.globals.primary as Primary;
   const roles = context.globals.roles === "on";
+  // The open update notice decision (V1): A a Notification under the stage's title, B an inline info Alert with the room's
+  // notices. Every story that draws the real room follows it; Product/Updates/UpdateNotice › A/B · side by side draws both.
+  const updateNotice = (context.globals.updateNotice ?? "notification") as UpdateNoticeLook;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -56,9 +60,11 @@ const withRoom: Decorator = (Story, context) => {
   const story = room(<Story key={language} />);
   return (
     <TooltipProvider>
-      {theme === "both"
-        ? <div className="catalogue-columns">{column("light", story)}{column("dark", room(<Story key={language + "-dark"} />))}</div>
-        : column(theme, story)}
+      <UpdateNoticeOptions look={updateNotice}>
+        {theme === "both"
+          ? <div className="catalogue-columns">{column("light", story)}{column("dark", room(<Story key={language + "-dark"} />))}</div>
+          : column(theme, story)}
+      </UpdateNoticeOptions>
     </TooltipProvider>
   );
 };
@@ -96,6 +102,13 @@ const preview: Preview = {
         { value: "petrol", title: "F · petrol (light)" },
       ] },
     },
+    updateNotice: {
+      description: "Update notice (open decision, V1)",
+      toolbar: { title: "Update notice", icon: "bell", dynamicTitle: true, items: [
+        { value: "notification", title: "A · Notification (default)" },
+        { value: "alert", title: "B · inline Alert" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -104,7 +117,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", updateNotice: "notification", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

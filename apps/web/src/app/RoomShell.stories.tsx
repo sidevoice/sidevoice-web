@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type CSSProperties } from "react";
 import { App } from "./App";
 import { BASE_FACTS, absent } from "../journeys/shots";
-import { AppHost, SET_UP, Screen, desktopApp, useSeededStores, type SeededLayout } from "../journeys/catalogue-kit";
-import { createOnboardingRepository, emptyOnboardingRecord } from "../services/onboarding-state";
+import { AppHost, RoomPage, desktopApp } from "../journeys/catalogue-kit";
 import { WORKING_SHOWN_AFTER_MS } from "../state/room-session-state.js";
 
 /* The room: the whole page as the app draws it (App), its pieces laid out together. On a desktop the conversations' column
@@ -50,18 +48,6 @@ const THIS_STOPPED = { inApp: true, localHostAvailable: true, pairings: [THIS, .
 function installsHere() {
   const app = desktopApp();
   return { ...app, localHost: { ...(app.localHost as Record<string, unknown>), state: async () => ({ state: "absent" }), install: () => Object.assign(new Promise(() => undefined), { job: "j" }) } };
-}
-
-/** The whole room page, the app's own (App) without its runtime, as the journeys' storyboard draws it: the room's store
- *  seeded with `facts` and the layout with `layout` (catalogue-kit useSeededStores), the setup done on this release (its
- *  record kept in memory), in a screen-sized box (Screen). The app's stylesheet lays the room out under #root (app.css). */
-function RoomPage({ facts, layout, height }: { facts: Record<string, unknown>; layout?: SeededLayout; height?: CSSProperties["height"] }) {
-  const stores = useSeededStores(facts, layout);
-  const [repository] = useState(() => {
-    const memory = new Map([["sidevoice.onboarding", JSON.stringify({ ...emptyOnboardingRecord(), ...SET_UP })]]);
-    return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
-  });
-  return <Screen height={height}><div id="root"><App store={stores.store} layout={stores.layout} runtime={false} onboarding={{ repository }} /></div></Screen>;
 }
 
 const DESKTOP = { viewport: { value: "desktop", isRotated: false } };

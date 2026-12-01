@@ -18,17 +18,27 @@
 .app-update-setting-copy.muted, .app-update-setting-copy .muted { font-size: var(--sv-font-xs); }
 /* Automatic | Manual fits a 320px card in Spanish too: narrower padding in its segments. */
 .app-update-setting .ui-segment { padding-inline: 10px; }
-/* Where the room says an update waits (UpdateNotice): a pill hanging just under the conversation's title, centred over
- * the tile's top edge; it floats (a zero-height anchor), so the stage never moves. The update's icon, its words cut short
- * before anything else is, its action, then ×. What failed hangs under it. Never the voice's colour. */
+/* Where the room says an update waits (UpdateNotice), as A or B (V1).
+ * A: a Notification hanging just under the conversation's title, centred over the tile's top edge; it floats (a zero-height
+ * anchor, kept whatever the look, so the stage is laid out the same with either), so the stage never moves. The anchor's
+ * layer is the stage's own (25: over the tile's badges and buttons), not --sv-z-notification: in the page's layer it would
+ * be drawn over the popover the title opens just above it (the call's details), and a notification must never cover what has
+ * focus (WCAG 2.4.11). Its words are cut short before anything else is; what failed hangs under it, at its end. On a phone's
+ * width (where the catalogue shows it; the app has none there) it hangs from the stage's top, under the header, across the
+ * stage's width (its 12px insets), its words on two lines at most; its anchor takes back the gap it would add above the tile.
+ * The update's icon turns once as it arrives (none under reduced motion or still). Never the voice's colour. */
 .update-anchor { position: relative; z-index: 25; height: 0; }
-/* An Alert placed as a toast (ui.css: its surface, ring, shadow and its way in and out); only where it hangs is here. */
-.update-notice { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(36rem, calc(100% - 2 * var(--sv-space-3))); min-width: 0; font-size: var(--sv-font-sm); }
-.update-notice-icon { color: var(--sv-accent-text); }
-.update-notice-line { display: flex; flex: 0 1 auto; align-items: center; gap: var(--sv-space-2); min-width: 0; }
-.update-notice-text { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: var(--sv-weight-medium);
-  font-variant-numeric: tabular-nums; }
-.update-notice-line > .ui-button { flex: none; }
-/* What failed of its action: a danger Alert hanging under it, raised over the stage as the notice is. */
-.ui-alert.update-notice-error { position: absolute; z-index: 1; top: calc(100% + var(--sv-space-1)); inset-inline-end: 0; width: max-content; max-width: min(24rem, 100%);
-  overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-tone) 22%, transparent), var(--sv-shadow-sm); }
+.update-anchor[data-narrow] { margin-bottom: calc(-1 * var(--sv-space-2)); }
+.update-notice-stack { position: absolute; top: 0; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: var(--sv-space-1);
+  width: max-content; max-width: min(36rem, calc(100% - 2 * var(--sv-space-3))); }
+.update-notice-stack[data-narrow] { width: 100%; max-width: 100%; }
+.update-notice-stack[data-narrow] :is(.ui-notification-region, .ui-notification-live, .ui-notification) { width: 100%; }
+.update-notice-stack > .ui-alert.update-notice-error { justify-self: end; max-width: min(24rem, 100%); overflow-wrap: anywhere;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-tone) 22%, transparent), var(--sv-shadow-sm); }
+.ui-notification.update-notice .update-notice-icon { animation: update-icon-turn 400ms var(--sv-ease-out) 80ms both; }
+@keyframes update-icon-turn { from { rotate: -360deg; } }
+@media (prefers-reduced-motion: reduce) { .ui-notification.update-notice .update-notice-icon { animation: none; } }
+:root[data-motion="still"] .ui-notification.update-notice .update-notice-icon { animation: none; }
+/* B: an inline info Alert at the top of the room's content, with the room's other notices (app.css .room-notices lays them
+ * out); what failed under it. Its region is in the page while nothing is said (an empty block, it takes no room). */
+.update-notice > .ui-alert-content .ui-alert-title { font-variant-numeric: tabular-nums; }

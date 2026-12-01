@@ -9,6 +9,7 @@ export const messages: Messages = {
   "ui.close": "बंद करें",
   "ui.closeNamed": "{name} बंद करें",
   "ui.closeNotice": "सूचना बंद करें",
+  "ui.notifications": "सूचनाएँ",
   "ui.cancel": "रद्द करें",
   "ui.loading": "प्रोसेस हो रहा है…",
   "ui.copy": "कॉपी करें",

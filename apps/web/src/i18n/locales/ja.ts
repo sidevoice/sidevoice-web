@@ -10,6 +10,7 @@ export const messages: Messages = {
   "ui.close": "閉じる",
   "ui.closeNamed": "{name}を閉じる",
   "ui.closeNotice": "通知を閉じる",
+  "ui.notifications": "通知",
   "ui.cancel": "キャンセル",
   "ui.loading": "処理中…",
   "ui.copy": "コピー",

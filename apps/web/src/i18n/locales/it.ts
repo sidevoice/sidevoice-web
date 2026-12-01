@@ -10,6 +10,7 @@ export const messages: Messages = {
   "ui.close": "Chiudi",
   "ui.closeNamed": "Chiudi {name}",
   "ui.closeNotice": "Chiudi avviso",
+  "ui.notifications": "Notifiche",
   "ui.cancel": "Annulla",
   "ui.loading": "Elaborazione…",
   "ui.copy": "Copia",
