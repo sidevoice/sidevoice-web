@@ -17,7 +17,7 @@ const sources = import.meta.glob<string>(["../features/*/**/*.tsx", "../app/*.ts
  *  key of their words. */
 const ACKNOWLEDGEMENTS: Record<string, string> = {
   "wizard.skip.gotIt": "the setup's skip confirm: Got it, the step passed as it says",
-  "devices.gotIt": "New conversation's popover: its Got it follows the popover's own decision (night shift V5)",
+  "devices.gotIt": "a popover's Got it (New conversation's, a lost device's in the call's devices): Popover's own rule (night shift V5)",
 };
 
 /** The words of a retry: doing again what did not work, in any role. Its icon is RefreshIcon, but where ICON_OF says another
