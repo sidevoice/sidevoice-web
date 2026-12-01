@@ -31,15 +31,15 @@ test("only an inline alert with an action is the container: a quiet one (sized b
 test("narrow: the action on a line of its own under the words, at their start, reaching under the ×; the × on the first line", () => {
   const narrow = block(css, NARROW);
   // The icon and the words on the first line, centred on that line alone (no action beside them any more).
-  assert.match(rule(narrow, ".ui-alert[data-action] > .ui-alert-icon"), /--a-first: var\(--a-lh\); grid-area: 1 \/ 1;/);
-  assert.match(rule(narrow, ".ui-alert[data-action] > .ui-alert-content"), /--a-first: var\(--a-lh\); grid-area: 1 \/ 2;/);
+  assert.match(rule(narrow, ".ui-alert[data-placement=\"inline\"][data-action] > .ui-alert-icon"), /--a-first: var\(--a-lh\); grid-area: 1 \/ 1;/);
+  assert.match(rule(narrow, ".ui-alert[data-placement=\"inline\"][data-action] > .ui-alert-content"), /--a-first: var\(--a-lh\); grid-area: 1 \/ 2;/);
   // The end box gives way, so its action and its × are placed on their own.
-  assert.match(rule(narrow, ".ui-alert[data-action] > .ui-alert-end"), /display: contents;/);
-  const action = rule(narrow, ".ui-alert[data-action] > .ui-alert-end > .ui-alert-action");
+  assert.match(rule(narrow, ".ui-alert[data-placement=\"inline\"][data-action] > .ui-alert-end"), /display: contents;/);
+  const action = rule(narrow, ".ui-alert[data-placement=\"inline\"][data-action] > .ui-alert-end > .ui-alert-action");
   assert.match(action, /grid-area: 2 \/ 2 \/ auto \/ span 2;/, "under the words, across the words' column and the ×'s");
   assert.match(action, /justify-self: start;/, "at the words' start edge");
   assert.match(action, /margin-top: var\(--sv-space-2\);/, "a footer's distance under them");
-  const dismiss = rule(narrow, ".ui-alert[data-action] > .ui-alert-end > .ui-alert-dismiss");
+  const dismiss = rule(narrow, ".ui-alert[data-placement=\"inline\"][data-action] > .ui-alert-end > .ui-alert-dismiss");
   assert.match(dismiss, /grid-area: 1 \/ 3;/, "the × stays at the end of the first line");
   assert.match(dismiss, /align-self: start; margin-top: calc\(\(var\(--a-lh\) - 24px\) \/ 2\);/, "centred on the first line (the xs ×, 24px)");
 });

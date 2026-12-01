@@ -470,11 +470,11 @@
  * it holds, which an inline box filling its column can afford and a quiet one sized by what it sits in (a chip) cannot. */
 .ui-alert[data-placement="inline"][data-action] { container: sv-alert / inline-size; }
 @container sv-alert (max-width: 479.98px) {
-  .ui-alert[data-action] > .ui-alert-icon { --a-first: var(--a-lh); grid-area: 1 / 1; }
-  .ui-alert[data-action] > .ui-alert-content { --a-first: var(--a-lh); grid-area: 1 / 2; }
-  .ui-alert[data-action] > .ui-alert-end { display: contents; }
-  .ui-alert[data-action] > .ui-alert-end > .ui-alert-action { grid-area: 2 / 2 / auto / span 2; justify-self: start; min-width: 0; margin-top: var(--sv-space-2); }
-  .ui-alert[data-action] > .ui-alert-end > .ui-alert-dismiss { grid-area: 1 / 3; align-self: start; margin-top: calc((var(--a-lh) - 24px) / 2); }
+  .ui-alert[data-placement="inline"][data-action] > .ui-alert-icon { --a-first: var(--a-lh); grid-area: 1 / 1; }
+  .ui-alert[data-placement="inline"][data-action] > .ui-alert-content { --a-first: var(--a-lh); grid-area: 1 / 2; }
+  .ui-alert[data-placement="inline"][data-action] > .ui-alert-end { display: contents; }
+  .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-action { grid-area: 2 / 2 / auto / span 2; justify-self: start; min-width: 0; margin-top: var(--sv-space-2); }
+  .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-dismiss { grid-area: 1 / 3; align-self: start; margin-top: calc((var(--a-lh) - 24px) / 2); }
 }
 .ui-alert[data-tone="danger"] { --a-tone: var(--sv-danger); --a-soft: var(--sv-danger-soft); --a-ink: var(--sv-danger); }
 .ui-alert[data-tone="warning"] { --a-tone: var(--sv-warning); --a-soft: var(--sv-warning-soft); --a-ink: var(--sv-warning); }
