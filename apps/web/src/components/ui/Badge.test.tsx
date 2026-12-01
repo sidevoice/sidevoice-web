@@ -15,7 +15,8 @@ const matches = Element.prototype.matches;
 beforeEach(() => {
   cut = false;
   keyboard = false;
-  const label = (element: HTMLElement) => element.classList.contains("ui-badge-label");
+  // A label out of the page measures nothing, as in a browser.
+  const label = (element: HTMLElement) => element.classList.contains("ui-badge-label") && element.isConnected;
   vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) { return label(this) && cut ? 240 : 0; });
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) { return label(this) && cut ? 120 : 0; });
   vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) {
@@ -114,16 +115,30 @@ test("a badge hidden from a screen reader never becomes a tab stop; one whose ca
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
 
-test("focus on a badge stays on it as it becomes cut short (drawn inside its tooltip from then on)", () => {
+test("cut short or not, it is the same element: focus stays on it, nothing is drawn again, and it settles", () => {
   const { rerender } = render(<Badge status="connected" tabIndex={-1}>Allowed</Badge>);
+  const before = badge();
+  const label = before.querySelector(".ui-badge-label");
   act(() => { badge().focus(); });
   expect(badge()).toHaveFocus();
   cut = true;
-  rerender(<Badge status="connected" tabIndex={-1}>Allowed</Badge>);
+  rerender(<Badge status="connected" tabIndex={-1}>Allowed now</Badge>);
+  expect(badge()).toBe(before);
+  expect(badge().querySelector(".ui-badge-label")).toBe(label);
   expect(badge()).toHaveAttribute("data-cut");
   expect(badge()).toHaveFocus();
+  cut = false;
+  rerender(<Badge status="connected" tabIndex={-1}>Allowed</Badge>);
+  expect(badge()).toBe(before);
+  expect(badge()).not.toHaveAttribute("data-cut");
   // Its own tabIndex wins: a focus target only code reaches stays one.
   expect(badge()).toHaveAttribute("tabindex", "-1");
+});
+
+test("its own colour and tab stop win over what a caller spreads", () => {
+  render(<Badge status="attention" {...{ "data-tone": "danger", "data-status": "error" }}>Needs attention</Badge>);
+  expect(badge()).toHaveAttribute("data-tone", "warning");
+  expect(badge()).toHaveAttribute("data-status", "attention");
 });
 
 test("a count is never cut short and has no label to measure", () => {

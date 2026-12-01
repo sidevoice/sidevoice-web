@@ -458,8 +458,9 @@
   --badge-soft: var(--sv-bg-sunken); --badge-ink: var(--sv-text-muted); --badge-solid: var(--sv-text); --badge-on-solid: var(--sv-bg);
 }
 .ui-badge > svg { flex: none; width: var(--badge-icon); height: var(--badge-icon); }
-/* The label is what gives way. Its line is a little taller than the badge's own (1) so the clip never takes a descender. */
-.ui-badge-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+/* The label is what gives way. Its line is taller than the badge's own (1), within the badge's height at every size, so the
+ * clip never takes a descender, an accent or a matra. */
+.ui-badge-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
 /* Focus lands on a badge only from code (where an answer moved it, tabIndex -1): the ring follows the pill. */
 .ui-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 /* An icon at the start: 2px less padding on its side (optical balance). */

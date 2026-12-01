@@ -44,3 +44,18 @@ test("hovering it opens it", async () => {
   await wait();
   expect(screen.getByRole("tooltip")).toHaveTextContent("whisper-base · on this device · ready");
 });
+
+test("turned off it opens nothing and keeps its trigger the same element; turned on it opens as any does", async () => {
+  const tip = (enabled: boolean) => <Tooltip content={enabled ? "GPU · Apple M3 Max (40-core) · Metal" : undefined} enabled={enabled}>
+    <span className="cut-chip" tabIndex={0}>GPU · Apple…</span></Tooltip>;
+  const { rerender } = render(tip(false));
+  const element = document.querySelector<HTMLElement>(".cut-chip")!;
+  fireEvent.pointerMove(element, { pointerType: "mouse" });
+  await wait();
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  rerender(tip(true));
+  expect(document.querySelector(".cut-chip")).toBe(element);
+  keyboard = true;
+  act(() => { element.blur(); element.focus(); });
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("GPU · Apple M3 Max (40-core) · Metal");
+});

@@ -42,6 +42,10 @@ interface TooltipProps {
    *  topmost layer, as any open tooltip: the first Escape puts it away (until the next press), the next reaches what
    *  holds it (a popover, a dialog). A tooltip is not announced: the caller says it in a live region too. */
   note?: string;
+  /** Whether it opens at all, for a caller that turns it on and off as it goes (a Badge, while its label is cut short):
+   *  given, the trigger stays the same element on or off, so nothing under it is drawn again (an animation replayed,
+   *  focus lost) as it turns on or off. Off, nothing opens and a press is the trigger's own, as an `action`'s. */
+  enabled?: boolean;
 }
 
 /** Focus the browser shows, as a key moves it (not a click's, nor a script's after one). An engine without
@@ -55,7 +59,7 @@ function focusVisible(element: Element) {
  * closes it on a click, which is just what an (i) gets). On touch: a tap toggles it, a tap outside or Escape closes it.
  * A `note` (what a press just did) takes its place and holds it open for a moment, scaling in from the trigger as a
  * tooltip opens. Drawn in a portal (the open dialog's, else the page's), so no scrolling box clips it. */
-export function Tooltip({ content, children, action, note }: TooltipProps) {
+export function Tooltip({ content, children, action, note, enabled }: TooltipProps) {
   const provided = useOverlayPortal();
   const [open, setOpenState] = useState(false);
   const openRef = useRef(false);
@@ -68,25 +72,28 @@ export function Tooltip({ content, children, action, note }: TooltipProps) {
   // A note put away by Escape stays away until the caller takes it back or the trigger is pressed again.
   const [hushed, setHushed] = useState(false);
   if (!note && hushed) setHushed(false);
-  const noting = !!note && !hushed;
+  const on = enabled !== false;
+  // Turned off while open, it is closed: turned on again, it opens only as anything does (a hover, a key's focus).
+  if (!on && open) setOpen(false);
+  const noting = on && !!note && !hushed;
   // What it says as it fades out is what it said open: a note going away never turns into the content on its way out.
   const said = useRef<ReactNode>(content);
   if (open || noting) said.current = noting ? note : content;
-  if (!content) return children;
+  if (!content && enabled === undefined) return children;
   // Under the app's provider, one shared delay (the next tooltip opens at once); outside it (a pattern page, a pane on its
   // own) a provider of its own, so it never throws.
   const tip = (
     // Nothing in a tooltip is to be pointed at: it closes as the pointer leaves what it explains.
-    <TooltipPrimitive.Root delayDuration={TOOLTIP_DELAY} open={open || noting}
+    <TooltipPrimitive.Root delayDuration={TOOLTIP_DELAY} open={on && (open || noting)}
       // A press is ours to answer (onClick below): Radix's close on it is not taken.
-      onOpenChange={(next) => { if (pressing.current) return; setOpen(next); }}>
+      onOpenChange={(next) => { if (pressing.current || !on) return; setOpen(next); }}>
       <TooltipPrimitive.Trigger asChild ref={trigger}
         onPointerDown={(event) => { pointer.current = event.pointerType; pressing.current = true; }}
         // Before Radix's own, which opens it on any focus: only on focus the browser shows.
         onFocus={(event) => { if (!focusVisible(event.currentTarget)) event.preventDefault(); }}
         onClick={(event) => {
           if (hushed) setHushed(false);
-          if (action) { setOpen(false); window.setTimeout(() => { pressing.current = false; }, 0); return; }
+          if (action || !on) { setOpen(false); window.setTimeout(() => { pressing.current = false; }, 0); return; }
           // Before Radix's own handler, which would close it.
           event.preventDefault();
           // A tap toggles, a click opens. Some browsers (WebKit) say "mouse" for a tap: a screen with no hover is a touch one.

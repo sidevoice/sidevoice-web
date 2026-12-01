@@ -2,7 +2,7 @@
  * connected or ready; amber, the person has something to do; red, an error, and nothing else. Whatever says a live state
  * (a Badge's `status`, a StatusDot's kind, a row's words through `statusTone`) names its meaning here, never a colour, so
  * no call site can paint "Needs attention" red or "Connected" grey. The dots' colours are the `--sv-status-*` tokens
- * (styles/theme.css); a badge's fill and ink, and a row's words, are the tone below. A fact that is not a state (a
+ * (styles/tokens.css); a badge's fill and ink, and a row's words, are the tone below. A fact that is not a state (a
  * model's hardware, "Recommended", "New") is not one of these: it keeps a Badge's `tone`. */
 
 /** - `connected`: connected, or ready to be used (Online, Connected, Up to date, Ready, In use, Allowed).

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type ReactNode, type Ref } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { StatusDot } from "./StatusDot";
 import { Tooltip } from "./Tooltip";
@@ -10,13 +10,15 @@ export type BadgeAppearance = "soft" | "outline" | "solid" | "glass";
 export type BadgeSize = "xs" | "sm" | "md" | "stage";
 
 /** A fact names its tone; a live state names its meaning (components/ui/status.ts), which decides its colour and its
- *  dot: one or the other, never both. */
-type BadgeColour = { tone?: BadgeTone; status?: never } | { status: Status; tone?: never };
+ *  dot: one or the other, never both. A state is soft or outline only: solid is a count's, glass the stage's, and neither
+ *  says a state's colour.
+ *  - appearance soft: a tinted fill (default); outline: a hairline in its own colour and a 6% wash (a row's status beside
+ *    its name); solid: the tone's fill (a count on an icon); glass: the call stage's translucent label. */
+type BadgeColour =
+  | { tone?: BadgeTone; status?: never; appearance?: BadgeAppearance }
+  | { status: Status; tone?: never; appearance?: "soft" | "outline" };
 
 export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
-  /** soft: a tinted fill (default); outline: a hairline in its own colour and a 6% wash (a row's status beside its name);
-   *  solid: the tone's fill (a count on an icon); glass: the call stage's translucent label. */
-  appearance?: BadgeAppearance;
   /** 16 / 20 / 24 px, or em-based on the stage. xs only for dense lists (the logs). */
   size?: BadgeSize;
   /** At its start, in the dot's place (a status's icon takes it: Allowed's check). */
@@ -26,7 +28,7 @@ export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
   /** Dense columns line up (the logs' piece names): the badge never narrower than this. */
   minWidth?: string;
   /** Its whole label in a Tooltip while it is cut short. False where the caller wraps it in a tooltip of its own, which
-   *  then says the whole label. */
+   *  then says the whole label, or where its label is never cut (a long list of short words: nothing is measured). */
   tooltip?: boolean;
 };
 
@@ -46,16 +48,24 @@ function watch(element: Element, onResize: () => void) {
 
 type Cut = { text: string; nested: boolean } | null;
 
-/** The label's whole text while it is cut short (an ellipsis), and whether the badge sits inside a control; else null. */
-function measure(label: HTMLElement | null): Cut {
-  if (!label || label.scrollWidth <= label.clientWidth) return null;
-  const text = (label.textContent ?? "").trim();
-  return text ? { text, nested: !!label.parentElement?.parentElement?.closest(CONTROL) } : null;
+/** Whether `label`'s text runs past its box: whole pixels first; where they differ by one only (a fractional width at
+ *  some zoom), the text's own width against the box's, so a label that just fits is not taken for one cut short. */
+function overflows(label: HTMLElement) {
+  const over = label.scrollWidth - label.clientWidth;
+  if (over <= 0) return false;
+  if (over > 1 || typeof document.createRange !== "function") return true;
+  const range = document.createRange();
+  range.selectNodeContents(label);
+  if (typeof range.getBoundingClientRect !== "function") return true;
+  return range.getBoundingClientRect().width > label.getBoundingClientRect().width + 0.01;
 }
 
-function setRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
+/** The label's whole text while it is cut short (an ellipsis), and whether the badge sits inside a control; else null. A
+ *  label out of the page (it measures nothing) is never cut. */
+function measure(label: HTMLElement | null): Cut {
+  if (!label?.isConnected || !overflows(label)) return null;
+  const text = (label.textContent ?? "").trim();
+  return text ? { text, nested: !!label.parentElement?.parentElement?.closest(CONTROL) } : null;
 }
 
 /* A word or a count that says a status or a fact (ds-polish/badge.md). Never a control: what is pressed is a Chip; a mark
@@ -63,42 +73,32 @@ function setRef<T>(ref: Ref<T> | undefined, value: T | null) {
  * 2026-11-30): never broken in two; where its row has no room it is cut short with an ellipsis, its whole label in a
  * Tooltip (only then) and, always, in what a screen reader reads, for the text is all there. Cut short on its own, it is
  * reachable by keyboard for its tooltip; inside a control (a button, an option, a label) the control keeps the press and
- * the focus. */
-export function Badge({ tone, status, appearance = "soft", size = "md", icon, count, minWidth, tooltip = true, className, style, children, ref, tabIndex, ...props }: BadgeProps) {
+ * the focus. Cut short or not, it is the same element (the Tooltip stays, turned on and off), so nothing is drawn again
+ * as it crosses the line. */
+export function Badge({ tone, status, appearance = "soft", size = "md", icon, count, minWidth, tooltip = true, className, style, children, tabIndex, ...props }: BadgeProps) {
   const isCount = count !== undefined;
+  const measured = tooltip && !isCount;
   const [label, setLabel] = useState<HTMLSpanElement | null>(null);
   const [cut, setCut] = useState<Cut>(null);
-  const outer = useRef<HTMLSpanElement | null>(null);
-  // Cut short or no longer, the badge is drawn inside its Tooltip or out of it, a new element: focus on it follows.
-  const refocus = useRef(false);
   const update = useCallback(() => {
-    const next = tooltip ? measure(label) : null;
-    setCut((previous) => {
-      if (previous?.text === next?.text && previous?.nested === next?.nested) return previous;
-      if (!previous !== !next && outer.current && outer.current === document.activeElement) refocus.current = true;
-      return next;
-    });
-  }, [label, tooltip]);
-  // Every render (its words may have changed), and whenever its label's box changes size.
-  useLayoutEffect(update);
-  useEffect(() => (label && tooltip ? watch(label, update) : undefined), [label, tooltip, update]);
-  useLayoutEffect(() => {
-    if (!refocus.current) return;
-    refocus.current = false;
-    outer.current?.focus({ preventScroll: true });
-  }, [cut === null]); // eslint-disable-line react-hooks/exhaustive-deps
-  const setOuter = useCallback((element: HTMLSpanElement | null) => { outer.current = element; setRef(ref, element); }, [ref]);
+    const next = measured ? measure(label) : null;
+    setCut((previous) => (previous?.text === next?.text && previous?.nested === next?.nested ? previous : next));
+  }, [label, measured]);
+  // As it is drawn and its words change; then whenever its label's box changes size (its row, the window).
+  useLayoutEffect(() => update(), [update, children, size]);
+  useEffect(() => (label && measured ? watch(label, update) : undefined), [label, measured, update]);
   const mark = icon ?? (status && hasDot(status) ? <StatusDot kind={status} size="xs" className="ui-badge-dot" /> : null);
   const hidden = props["aria-hidden"] === true || props["aria-hidden"] === "true";
   const reachable = cut && !cut.nested && !hidden && tabIndex === undefined;
+  // Its own attributes after the caller's: no data-tone or tabIndex from outside paints a state or a stop of its own.
   const badge = (
-    <span ref={setOuter} className={cn("ui-badge", className)} data-tone={status ? statusTone(status) : tone ?? "neutral"} data-status={status}
+    <span {...props} className={cn("ui-badge", className)} data-tone={status ? statusTone(status) : tone ?? "neutral"} data-status={status}
       data-appearance={appearance} data-size={size} data-count={isCount ? (String(count).length > 1 ? "many" : "one") : undefined}
       data-icon={icon ? "" : undefined} data-cut={cut ? "" : undefined} tabIndex={reachable ? 0 : tabIndex}
-      style={minWidth ? { ...style, minWidth } : style} {...props}>
+      style={minWidth ? { ...style, minWidth } : style}>
       {mark}
       {isCount ? count : <span ref={setLabel} className="ui-badge-label">{children}</span>}
     </span>
   );
-  return cut ? <Tooltip content={cut.text} action={cut.nested}>{badge}</Tooltip> : badge;
+  return measured ? <Tooltip content={cut?.text} enabled={!!cut} action={!cut || cut.nested}>{badge}</Tooltip> : badge;
 }
