@@ -648,13 +648,13 @@ button.ui-chip { cursor: pointer; }
 [data-theme="dark"] .ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled) { --chip-edge: color-mix(in srgb, var(--sv-accent) 40%, transparent); }
 @media (hover: hover) {
   button.ui-chip:not(:disabled):hover { --chip-bg: var(--sv-button-secondary-hover); --chip-fg: var(--sv-text); --chip-edge: var(--sv-button-border-hover); }
-  button.ui-chip[aria-pressed="true"]:not(:disabled):hover { --chip-bg: var(--sv-accent-soft-hover); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 60%, transparent); }
+  button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):hover { --chip-bg: var(--sv-accent-soft-hover); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 60%, transparent); }
   button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
 }
 @media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
 /* Pressed, wherever the press shows: the fill steps to its active colour and the chip sinks (its lift gives way to an inner shade). */
 button.ui-chip:not(:disabled):active { --chip-bg: var(--sv-button-secondary-active); --chip-inner: var(--sv-shadow-sunken); --chip-lift: 0 0 0 0 transparent; }
-button.ui-chip[aria-pressed="true"]:not(:disabled):active { --chip-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); }
+button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active { --chip-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); }
 .ui-chip:disabled { --chip-bg: var(--sv-disabled-bg); --chip-fg: var(--sv-disabled-text); --chip-edge: transparent; --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; cursor: not-allowed; }
 /* The check: its slot grows from nothing as the chip turns on (160ms, easing out) while the check pops in from .6 on the
  * snappy spring (its cubic fallback first), and both go faster (110ms, easing in) as it turns off. */

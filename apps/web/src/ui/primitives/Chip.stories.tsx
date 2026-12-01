@@ -71,7 +71,12 @@ const INTERACTIONS = ["rest", "hover", "press", "focus", "disabled"] as const;
 
 export const InteractionStates: Story = {
   name: "Hover, press, focus",
-  parameters: { pseudo: { hover: [".is-hover"], active: [".is-press"], focusVisible: [".is-focus"] } },
+  // The addon sets a state on what a selector finds, not inside it: a token that comes off has it set on its ×.
+  parameters: { pseudo: {
+    hover: [".is-hover:not([data-removable])", "[data-removable].is-hover .ui-chip-remove"],
+    active: [".is-press:not([data-removable])", "[data-removable].is-press .ui-chip-remove"],
+    focusVisible: [".is-focus:not([data-removable])", "[data-removable].is-focus .ui-chip-remove"],
+  } },
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: `max-content repeat(${INTERACTIONS.length}, max-content)`, gap: "12px 16px", alignItems: "center" }}>
       <span />

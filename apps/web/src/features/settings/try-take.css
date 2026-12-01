@@ -23,15 +23,15 @@
   transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform 160ms var(--sv-ease-out);
   transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform var(--sv-spring-standard-dur) var(--sv-spring-standard); }
 .try-take-icons[data-show="play"] > [data-icon="pause"], .try-take-icons[data-show="pause"] > [data-icon="play"] { opacity: 0; filter: blur(2px); transform: scale(.6); }
-.try-take-wave { position: relative; flex: 1; min-width: 0; height: 24px; border-radius: var(--sv-radius-xs); color: color-mix(in srgb, var(--sv-text-subtle) 60%, transparent); cursor: pointer; touch-action: none; }
+.try-take-wave { position: relative; flex: 1; min-width: 0; height: 24px; border-radius: var(--sv-radius-xs); color: color-mix(in srgb, var(--sv-text-subtle) 75%, transparent); cursor: pointer; touch-action: none; }
 .try-take-wave:focus-visible { outline: var(--sv-focus-ring); outline-offset: 3px; }
 /* The take's bars (VoiceBars take: its fill and size are its own), laid over the whole waveform box. */
 .try-take-bars { position: absolute; inset: 0; }
 .try-take-played { position: absolute; inset: 0; color: var(--sv-accent); clip-path: inset(0 100% 0 0); }
-/* Marks: thin (2px) but tall, reaching past the bars almost to the capsule's edge, with a 7px cap; each names itself on
-   hover (a wider, invisible target round it). */
+/* Marks: thin (2px) but tall, reaching past the bars to the capsule's edge (its 7px cap on the edge, never past it); each
+   names itself on hover (a wider, invisible target round it). */
 .try-take-pause { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: color-mix(in srgb, var(--sv-text-muted) 28%, transparent); cursor: default; }
-.try-take-mark { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; border-radius: 1px; cursor: default; }
+.try-take-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; cursor: default; }
 .try-take-mark::before { content: ""; position: absolute; top: -3px; left: -2.5px; width: 7px; height: 7px; border-radius: 50%; background: inherit; }
 .try-take-mark::after { content: ""; position: absolute; inset: -2px -6px; }
 .try-take-mark[data-kind="speech"] { background: var(--sv-positive); }

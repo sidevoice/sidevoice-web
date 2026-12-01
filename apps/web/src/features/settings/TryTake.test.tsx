@@ -200,3 +200,22 @@ test("Play's role is the catalogue's option: tonal by default, primary, or ghost
   expect(play()).toHaveClass("ui-button--ghost", "ui-icon-button--circle");
   expect(play()).not.toHaveClass("ui-button--neutral");
 });
+
+test("at rest again, the playhead fades where it stood and goes back to the start once faded; with the slider focused it goes at once", async () => {
+  render(<TryTake take={takeOf(4000)} id="stt-take" inline turns={false} t={t} />);
+  const wave = slider();
+  const head = () => (document.querySelector(".try-take-head") as HTMLElement).style.left;
+  fireEvent.keyDown(wave, { key: "End" });
+  expect(head()).toBe("100%");
+  // Back at its start without the slider in focus (as when a take plays to its end): it stays while it fades.
+  fireEvent.keyDown(wave, { key: "Home" });
+  expect(wave).toHaveAttribute("aria-valuenow", "0");
+  expect(head()).toBe("100%");
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 160)); });
+  expect(head()).toBe("0%");
+  // Focused, the playhead is in sight: it follows at once.
+  act(() => { wave.focus(); });
+  fireEvent.keyDown(wave, { key: "End" });
+  fireEvent.keyDown(wave, { key: "Home" });
+  expect(head()).toBe("0%");
+});

@@ -30,6 +30,8 @@ const CELL = VOICE_PITCH.cell;
 /** How far an arrow key moves, and Page Up or Down. */
 const STEP_MS = 500;
 const PAGE_MS = 2000;
+/** The playhead's fade (try-take.css, --sv-dur-fast): at rest again it fades where it stood, then goes back unseen. */
+const HEAD_FADE_MS = 120;
 
 type Mark = { kind: "speech" | "pause" | "end"; text: string };
 
@@ -79,10 +81,15 @@ export function TryTake({ take, id, turns = true, inline = false, play = "tonal"
   const valueOf = (ms: number) => Math.round(ms / 100) / 10;
   const valueText = (ms: number) => t("take.at", { at: seconds(ms), total: seconds(length) });
 
+  // Played, or moved in: the playhead shows (try-take.css).
+  const started = playing || at > 0;
+  const placeHead = (ms: number) => head.current?.style.setProperty("left", percent(ms));
   /** Where it stands, written into the page: the playhead and the part played; the clock and the slider's value only
-   *  when the tenth of a second they say changes. */
+   *  when the tenth of a second they say changes. At rest again (played to its end, or back at its start), the playhead
+   *  is left where it stood while it fades, unless the slider has focus (where it stays in sight): it never snaps back
+   *  across the take as it goes. */
   const show = (ms: number) => {
-    head.current?.style.setProperty("left", percent(ms));
+    if (started || document.activeElement === wave.current) placeHead(ms);
     played.current?.style.setProperty("clip-path", clip(ms));
     const tenth = Math.round(ms / 100);
     if (tenth === said.current) return;
@@ -93,6 +100,12 @@ export function TryTake({ take, id, turns = true, inline = false, play = "tonal"
   };
   // Still: where it was left, after each render (a new width, a seek, a pause, the end).
   useLayoutEffect(() => { if (!playing) show(at); });
+  // At rest again: once faded, the playhead goes back to the start, unseen.
+  useEffect(() => {
+    if (started) return;
+    const timer = setTimeout(() => placeHead(at), HEAD_FADE_MS);
+    return () => clearTimeout(timer);
+  }, [started, at]);
   // Playing: each frame.
   useEffect(() => {
     if (!playing) return;
@@ -143,8 +156,6 @@ export function TryTake({ take, id, turns = true, inline = false, play = "tonal"
   ]);
   const described = useId();
 
-  // Played, or moved in: the playhead shows (try-take.css).
-  const started = playing || at > 0;
   return <figure className="try-take" id={id} data-inline={inline || undefined} data-playing={playing || undefined} data-started={started || undefined}>
     <figcaption className={inline ? "sr-only" : "try-take-title"}>{t("take.title")}</figcaption>
     <div className="try-take-player">
