@@ -13,7 +13,8 @@ const rules = [...theme.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, bod
 function resolve(mode) {
   const steps = [
     (s) => s.includes(":root") && s.includes('[data-theme="light"]'),
-    (s) => mode === "dark" && s === '[data-theme="dark"]',
+    // The dark block (it also names the elements a light palette option sits on in a dark page: theme.css data-sv-palette).
+    (s) => mode === "dark" && (s === '[data-theme="dark"]' || s.startsWith('[data-theme="dark"], ')),
   ];
   return Object.assign({}, ...steps.flatMap((step) => rules.filter((rule) => step(rule.selector)).map((rule) => rule.tokens)));
 }

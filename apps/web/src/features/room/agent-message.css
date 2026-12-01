@@ -5,7 +5,7 @@
 .agent-message { position: relative; width: min(100%, 32rem); min-width: 0; }
 .agent-message-box { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; padding: var(--sv-space-3) var(--sv-space-12) var(--sv-space-3) var(--sv-space-4);
   border: 1.5px solid var(--sv-quote-edge); border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); box-shadow: var(--sv-quote-shadow); text-align: start; }
-.agent-message-mark { flex: none; color: var(--sv-accent); }
+.agent-message-mark { flex: none; color: var(--sv-logo, var(--sv-accent)); }
 /* A step above the body: the card titles' size on a desktop, the phone's body where that is larger; the text colour
  * wherever it sits, a popover's muted paragraphs (ui.css .ui-popover p) included. */
 .agent-message .agent-message-text { min-width: 0; margin: 0; color: var(--sv-text); font-family: var(--sv-font-sans); font-size: max(var(--sv-font-lg), var(--sv-font-md)); font-weight: var(--sv-weight-medium);

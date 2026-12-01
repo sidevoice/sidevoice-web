@@ -15,6 +15,7 @@ import { TooltipProvider } from "../src/components/ui/Tooltip";
 import { startInputModality } from "../src/lib/input-modality";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
+import { applyPalette, type MustardText, type Palette } from "../src/lib/palette";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -37,6 +38,8 @@ const withRoom: Decorator = (Story, context) => {
   const primary = context.globals.primary as Primary;
   const roles = context.globals.roles === "on";
   const tooltip = context.globals.tooltip as TooltipColour;
+  const palette = context.globals.palette as Palette;
+  const mustardText = context.globals.mustardText as MustardText;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -50,7 +53,11 @@ const withRoom: Decorator = (Story, context) => {
     // The open tooltip colour decision (V6): A the soft lavender of today (default, no scope); B to D the theme.css
     // data-sv-tooltip scopes. Every tooltip is drawn in the page's portal, under the root, so the root's scope reaches it.
     if (tooltip && tooltip !== "soft") root.setAttribute("data-sv-tooltip", tooltip); else root.removeAttribute("data-sv-tooltip");
-  }, [theme, motion, primary, roles, tooltip]);
+    // The open palette decision (V4): berenjena (default, no scope); mustard and petrol, each with only its primary or with the
+    // whole palette derived from it, and mustard's ink (theme.css data-sv-palette, data-sv-mustard-text; the app's own switch
+    // is lib/palette.ts). A palette option brings its own primary: it wins over the Primary switch.
+    applyPalette(root, palette ?? "berenjena", mustardText ?? "noche");
+  }, [theme, motion, primary, roles, tooltip, palette, mustardText]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -110,6 +117,24 @@ const preview: Preview = {
         { value: "brand", title: "D · berenjena" },
       ] },
     },
+    palette: {
+      description: "Brand palette (open decision, V4): primary only, or the whole palette derived from it",
+      toolbar: { title: "Palette", icon: "paintbrushalt", dynamicTitle: true, items: [
+        { value: "berenjena", title: "Berenjena (today)" },
+        { value: "mustard", title: "Mustard · primary only" },
+        { value: "mustard-full", title: "Mustard · full palette" },
+        { value: "petrol", title: "Petrol · primary only" },
+        { value: "petrol-full", title: "Petrol · full palette" },
+      ] },
+    },
+    mustardText: {
+      description: "The ink on mustard's fill (open decision, V4)",
+      toolbar: { title: "Mustard text", icon: "type", dynamicTitle: true, items: [
+        { value: "noche", title: "Noche (today)" },
+        { value: "umber", title: "Umber" },
+        { value: "ink", title: "Ink" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -118,7 +143,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
@@ -126,7 +151,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     a11y: { test: "todo" },
     options: {
-      storySort: { order: ["Overview", "Foundations", ["Colour", "Type", "Spacing", "Radii", "Icons", "Motion"], "Primitives", "Composites", "Product"] },
+      storySort: { order: ["Overview", "Foundations", ["Colour", "Palette options", "Type", "Spacing", "Radii", "Icons", "Motion"], "Primitives", "Composites", "Product"] },
     },
   },
   tags: ["autodocs"],

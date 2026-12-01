@@ -13,7 +13,7 @@
 
 .wizard-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex: none; min-height: 32px; padding: var(--sv-space-5) var(--sv-space-6) 0; }
 .wizard-brand { display: inline-flex; align-items: center; gap: var(--sv-space-2); font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
-.wizard-brand svg { color: var(--sv-accent-text); }
+.wizard-brand svg { color: var(--sv-logo, var(--sv-accent-text)); }
 /* Feature styles load before ui.css: a rule that moves a shared button says where it is, to outweigh the button's own. */
 
 .wizard-stepper { display: grid; gap: var(--sv-space-2); flex: none; padding: var(--sv-space-4) var(--sv-space-6) 0; }
@@ -72,7 +72,7 @@
 .wizard-ready { display: grid; gap: var(--sv-space-3); min-width: 0; }
 .wizard-ready-hero { display: grid; justify-items: center; gap: var(--sv-space-2); text-align: center; }
 .wizard-ready-title { padding: 0; text-wrap: balance; }
-.wizard-ready-mark { display: grid; place-items: center; color: var(--sv-accent-text); }
+.wizard-ready-mark { display: grid; place-items: center; color: var(--sv-logo, var(--sv-accent-text)); }
 .wizard-ready-mark rect { transform-box: fill-box; transform-origin: center; animation: wizard-ready-bar 560ms var(--sv-ease) both; }
 .wizard-ready-mark rect:nth-child(2) { animation-delay: 70ms; }
 .wizard-ready-mark rect:nth-child(3) { animation-delay: 140ms; }

@@ -25,6 +25,15 @@
   --tr-field: #fff; --tr-field-edge: #c5b9d5; --tr-field-ink: #8b8696; --tr-send-bg: #ebe6f2; --tr-send-ink: #4a2f6b;
   --tr-scrim: rgb(20 14 30 / 38%);
 }
+/* Under a full palette option (theme.css data-sv-palette, the open V4 decision) its lila-tinted inks are the palette's
+ * derived tokens, the accent its accent; the greys stay. Light only: each is declared again by the dark rule after it. */
+[data-sv-palette$="-full"] .transcript {
+  --tr-edge: var(--sv-bubble-edge); --tr-line: var(--sv-border); --tr-icon-bg: var(--sv-bg-sunken); --tr-scroll: var(--sv-bubble-edge);
+  --tr-bubble-edge: var(--sv-border); --tr-bubble-shadow: var(--sv-shadow-xs), var(--sv-bubble-shadow); --tr-accent: var(--sv-accent-text);
+  --tr-tag-bg: var(--sv-bg-sunken); --tr-never-bg: var(--sv-bg-sunken); --tr-never-edge: var(--sv-border);
+  --tr-opened-bg: var(--sv-bg-subtle); --tr-opened-edge: var(--sv-border); --tr-field-edge: var(--sv-bubble-edge);
+  --tr-send-bg: var(--sv-accent-soft); --tr-send-ink: var(--sv-accent-text);
+}
 [data-theme="dark"] .transcript, .transcript[data-theme="dark"] {
   --tr-panel: #19181d; --tr-ink: #f2f1f5; --tr-edge: #3d3946; --tr-line: #2e2b35;
   --tr-icon-bg: #2a2633; --tr-icon-ink: #93939c; --tr-scroll: #3d3946;

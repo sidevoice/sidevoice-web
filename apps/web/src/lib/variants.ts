@@ -12,20 +12,23 @@ function read(): Record<string, unknown> {
   try { return JSON.parse(globalThis.localStorage?.getItem(VARIANTS_KEY) || "{}") ?? {}; } catch { return {}; }
 }
 
-function subscribe(changed: () => void) {
+/** Calls `changed` whenever the stored variants change; returns what stops that. */
+export function onVariantsChange(changed: () => void) {
   // Another document of this origin (the preview's shell) writes the key: `storage` tells this one.
   const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === VARIANTS_KEY) changed(); };
   window.addEventListener("storage", onStorage);
   return () => window.removeEventListener("storage", onStorage);
 }
 
+/** The value of the variant `name` among `values` now, `values[0]` by default: for what is set outside React (the page's root). */
+export function variantValue<Value extends string>(name: string, values: readonly Value[]): Value {
+  const value = read()[name];
+  return values.includes(value as Value) ? (value as Value) : values[0];
+}
+
 /** The value of the variant `name` among `values`, `values[0]` by default; it follows the preview's panel live. */
 export function useVariant<Value extends string>(name: string, values: readonly Value[]): Value {
-  const pick = () => {
-    const value = read()[name];
-    return values.includes(value as Value) ? (value as Value) : values[0];
-  };
-  return useSyncExternalStore(subscribe, pick, () => values[0]);
+  return useSyncExternalStore(onVariantsChange, () => variantValue(name, values), () => values[0]);
 }
 
 /** Forgets the stored value of a variant that was decided: its choice is inert, and the key would only linger. */

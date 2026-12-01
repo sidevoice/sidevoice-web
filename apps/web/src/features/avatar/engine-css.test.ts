@@ -41,7 +41,7 @@ test("the stylesheet loads after the app's own avatar rules, and nothing of an a
   expect(main.indexOf('"./styles/bichos.css"')).toBeGreaterThan(main.indexOf('"./styles/call.css"'));
   const call = readFileSync(resolve(process.cwd(), "src/styles/call.css"), "utf8");
   // Its theme inks are the design tokens', so they follow the light theme and the dark one.
-  expect(call).toMatch(/\.sv-avatar\[data-style=bichos\] \{ --bx-sv:var\(--sv-accent\);--bx-sv-face:var\(--sv-on-accent\)/);
+  expect(call).toMatch(/\.sv-avatar\[data-style=bichos\] \{ --bx-sv:var\(--sv-logo, var\(--sv-accent\)\);--bx-sv-face:var\(--sv-logo-face, var\(--sv-on-accent\)\)/);
 });
 
 test("a pivot is set outside any state: a layered drawing measures it once, on the still drawing (layers.ts)", () => {

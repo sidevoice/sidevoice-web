@@ -154,6 +154,8 @@
   --sv-accent-soft-hover: #e2d6f2;
   --sv-accent-text: #4a2f6b;
   --sv-focus: #6d4f96;
+  /* Re-declared in each theme (the root's is resolved at the root): a light block inside a dark page draws its own ring. */
+  --sv-focus-ring: 2px solid var(--sv-focus);
   --sv-positive: #1d6b45;
   --sv-positive-soft: #e2f3e9;
   --sv-warning: #9a4a00;
@@ -168,6 +170,9 @@
   --sv-on-voice: #2a1a40;
   --sv-voice-soft: #fbf0d4;
   --sv-voice-text: #7d5300;
+  /* Petrol: the mark's other finalist (brand-resources rounds 3b and 4), a step deeper than its #256d85. Only the open
+   * palette decision draws it (data-sv-primary="petrol", data-sv-palette="petrol…", below). */
+  --sv-petrol: #1f5f74;
   --sv-disabled-bg: #efebf4;
   /* 3:1 on the disabled fill, as the dark theme's: what a disabled control draws still reads as a shape. */
   --sv-disabled-text: #85818f;
@@ -224,14 +229,17 @@
 }
 
 /* Dark (Grafito): untinted greys and near-white text, so the brand's lila and mostaza are the only colours on screen.
- * Elevation is lighter surfaces and borders; shadows only lift what floats. */
-[data-theme="dark"] {
+ * Elevation is lighter surfaces and borders; shadows only lift what floats. A palette option (data-sv-palette, below) is
+ * light only: on an element that carries one in a dark page, or on a dark page that carries one, these win (more specific). */
+[data-theme="dark"], [data-theme="dark"][data-sv-palette], [data-theme="dark"] [data-sv-palette] {
   color-scheme: dark;
   --sv-bg: #0f0f11; --sv-bg-subtle: #141416; --sv-bg-sunken: #0a0a0b; --sv-surface: #18181b; --sv-surface-raised: #212125; --sv-input-bg: #131315;
   --sv-hover: rgb(255 255 255 / 6%); --sv-pressed: rgb(255 255 255 / 10%); --sv-border: #2b2b30; --sv-border-strong: #77777f;
   --sv-text: #fafafa; --sv-text-muted: #b8b8c0; --sv-text-subtle: #93939c;
   --sv-accent: #c9b6ec; --sv-on-accent: #2a1a40; --sv-accent-hover: #d7c8f3; --sv-accent-active: #e3d9f7;
-  --sv-accent-soft: #2f2741; --sv-accent-soft-hover: #3a3050; --sv-accent-text: #cdbbf0; --sv-focus: #c9b6ec;
+  --sv-accent-soft: #2f2741; --sv-accent-soft-hover: #3a3050; --sv-accent-text: #cdbbf0; --sv-focus: #c9b6ec; --sv-focus-ring: 2px solid var(--sv-focus);
+  /* What a light palette option keeps of the brand (the logo's berenjena) is not carried into the dark. */
+  --sv-logo: initial; --sv-logo-face: initial;
   --sv-positive: #74d3a6; --sv-positive-soft: #14271e; --sv-warning: #f5a35c; --sv-warning-soft: #2e1f10;
   --sv-danger: #ffb4ab; --sv-danger-soft: #3a1a18; --sv-danger-fill: #d0382d; --sv-danger-fill-hover: #b52e25; --sv-on-danger-fill: #ffffff;
   --sv-voice: #e0a82e; --sv-on-voice: #2a1a40; --sv-voice-soft: #2d2412; --sv-voice-text: #ecbe5c;
@@ -326,9 +334,12 @@ body { font-size: var(--sv-font-body); }
 /* E mustard: the brand's mostaza itself (--sv-voice), with noche (#2a1a40, the brand's ink on a light fill) on it — the
  *   berenjena / mostaza pair in one button. 7.4:1 (hover 6.6, pressed 5.8); its edge, a darker ochre, is 3.3:1 on white,
  *   so the shape holds on a white page where the fill alone (2.1:1) would not. Tonal: deep ochre on cream, 7.3:1 (hover
- *   6.7, pressed 5.9). Mustard is also the agent's voice (--sv-voice): the two would share a colour. */
-[data-sv-primary="mustard"], [data-sv-primary="mustard"] [data-theme="light"] {
-  --sv-button-primary-bg: var(--sv-voice); --sv-button-primary-fg: var(--sv-on-voice); --sv-button-primary-hover: #d69d1f; --sv-button-primary-active: #c99216;
+ *   6.7, pressed 5.9). Mustard is also the agent's voice (--sv-voice): the two would share a colour. The text on it is
+ *   noche unless the open text-tone decision says otherwise (--sv-mustard-ink, data-sv-mustard-text, below).
+ * E and F are also the palette options' primary (data-sv-palette, below), "primary only" and "full palette" alike, so the
+ * two options of a colour differ in everything but the primary. */
+[data-sv-primary="mustard"], [data-sv-primary="mustard"] [data-theme="light"], [data-sv-palette^="mustard"], [data-sv-palette^="mustard"] [data-theme="light"] {
+  --sv-button-primary-bg: var(--sv-voice); --sv-button-primary-fg: var(--sv-mustard-ink, var(--sv-on-voice)); --sv-button-primary-hover: #d69d1f; --sv-button-primary-active: #c99216;
   --sv-button-primary-edge: #b5841b; --sv-button-primary-raise: 0 1px 2px rgb(120 80 0 / 22%);
   --sv-button-gloss: transparent; --sv-button-highlight: rgb(255 255 255 / 28%); --sv-button-shade: rgb(110 70 0 / 16%);
   --sv-button-tonal-bg: #faefd3; --sv-button-tonal-fg: #6b4600; --sv-button-tonal-hover: #f5e4bb; --sv-button-tonal-active: #eed79f;
@@ -337,16 +348,17 @@ body { font-size: var(--sv-font-body); }
  *   and rarely seen in AI products"), a step deeper than its #256d85. Neither violet nor Google's blue, and the near
  *   complement of the mustard bar. White on it 7.1:1 (hover 9.0, pressed 11.4). Tonal: petrol on a pale sea-grey, 7.3:1
  *   (hover 6.7, pressed 6.0). */
-[data-sv-primary="petrol"], [data-sv-primary="petrol"] [data-theme="light"] {
-  --sv-button-primary-bg: #1f5f74; --sv-button-primary-fg: #ffffff; --sv-button-primary-hover: #194f61; --sv-button-primary-active: #143f4e;
+[data-sv-primary="petrol"], [data-sv-primary="petrol"] [data-theme="light"], [data-sv-palette^="petrol"], [data-sv-palette^="petrol"] [data-theme="light"] {
+  --sv-button-primary-bg: var(--sv-petrol); --sv-button-primary-fg: #ffffff; --sv-button-primary-hover: #194f61; --sv-button-primary-active: #143f4e;
   --sv-button-primary-edge: #15475a; --sv-button-primary-raise: 0 1px 2px rgb(16 50 62 / 24%);
   --sv-button-gloss: transparent; --sv-button-highlight: rgb(255 255 255 / 10%); --sv-button-shade: rgb(0 0 0 / 16%);
   --sv-button-tonal-bg: #e3eff2; --sv-button-tonal-fg: #1a5266; --sv-button-tonal-hover: #d3e6eb; --sv-button-tonal-active: #c3dbe2;
 }
-/* C to F in dark: not under review, each is A — its primary, and the accent's tonal (the tonal tokens unset). */
-[data-theme="dark"]:is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"]),
-:is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"]) [data-theme="dark"],
-[data-theme="dark"] :is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"]) {
+/* C to F in dark: not under review, each is A — its primary, and the accent's tonal (the tonal tokens unset). The palette
+ * options too (data-sv-palette), which are E's and F's primary. */
+[data-theme="dark"]:is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"], [data-sv-palette]),
+:is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"], [data-sv-palette]) [data-theme="dark"],
+[data-theme="dark"] :is([data-sv-primary="white"], [data-sv-primary="plum"], [data-sv-primary="mustard"], [data-sv-primary="petrol"], [data-sv-palette]) {
   --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
   --sv-button-primary-active: var(--sv-accent-active); --sv-button-primary-edge: rgb(0 0 0 / 35%); --sv-button-primary-raise: 0 1px 2px rgb(0 0 0 / 50%);
   --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%); --sv-button-gloss: rgb(255 255 255 / 22%);
@@ -361,6 +373,87 @@ body { font-size: var(--sv-font-body); }
 /* ...and in dark the lila fill takes dark's own gloss and highlight, not B's near-white ones. */
 [data-theme="dark"] [data-sv-primary="brand"], [data-theme="dark"][data-sv-primary="brand"] {
   --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%); --sv-button-gloss: rgb(255 255 255 / 22%);
+}
+
+/* Open decision (V4, operator 2026-12-01): the brand colour's A/B covers the whole palette, not just the primary. Berenjena
+ * (no scope) stays the default; each other candidate comes as two options, set on any element (the app's root: lib/palette.ts
+ * reads the "palette" variant; the catalogue: toolbar "Palette", Foundations/Palette options), light only — in dark every
+ * option is berenjena (the dark block above wins):
+ *   data-sv-palette="mustard" | "petrol"            primary only: E's or F's primary and tonal (above), the rest berenjena.
+ *   data-sv-palette="mustard-full" | "petrol-full"  full palette: the same primary, and every brand-derived token derived
+ *     from the candidate by the one table below — the accent and its states, its soft fill, its text, the focus ring, the
+ *     selected states that draw on them (Segmented, Tabs, Switch, ChoiceCard, nav indicator, sidebar row bar, list rows,
+ *     chips, accent badges), links and ghost accent, the soft tooltip and tooltip D, the person's bubble, the highlights,
+ *     and the brand-tinted neutrals (washes, hairlines, borders, subtle grounds, shadows, scrim, stage). The status colours
+ *     (green, amber, red, grey), the agent's voice (mostaza, --sv-voice), the agent states and the logo (berenjena, the
+ *     brand kit's, --sv-logo) stay what they are. Deleted with whichever options lose.
+ * Mustard's text on its fill is its own open decision, for E and both mustard options: noche (#2a1a40, today; no scope), or
+ * data-sv-mustard-text="umber" (the brand's mustard text, 40% of it over black) or "ink" (the body text). Ratios: the
+ * palette test (palette.test.ts) computes every pair from these rules and holds them to WCAG 2 AA. */
+[data-sv-mustard-text="umber"] { --sv-mustard-ink: color-mix(in srgb, var(--sv-voice-text) 40%, black); }
+[data-sv-mustard-text="ink"] { --sv-mustard-ink: var(--sv-text); }
+
+/* The table's seeds, one row per candidate: its accent (text, lines and marks on light grounds: 4.5:1 on white), its light
+ * partner (what lila is to berenjena: soft fills, subtle grounds), its fill (the primary's, the person's bubble, tooltip D)
+ * and the ink on that fill. Mustard's own colour is 2.1:1 on white, so it can only be a fill: its accent is the brand's
+ * mustard text (--sv-voice-text, 6.6:1). Declared again on a light block inside, so they resolve in the light theme. */
+[data-sv-palette="mustard-full"], [data-sv-palette="mustard-full"] [data-theme="light"] {
+  --sv-pal-accent: var(--sv-voice-text); --sv-pal-light: color-mix(in srgb, var(--sv-voice) 75%, white);
+  --sv-pal-fill: var(--sv-voice); --sv-pal-on-fill: var(--sv-mustard-ink, var(--sv-on-voice));
+}
+[data-sv-palette="petrol-full"], [data-sv-palette="petrol-full"] [data-theme="light"] {
+  --sv-pal-accent: var(--sv-petrol); --sv-pal-light: #9ccbd9;
+  --sv-pal-fill: var(--sv-petrol); --sv-pal-on-fill: #ffffff;
+}
+/* The table's rules: every full option derives the same tokens from its seeds the same way (sRGB mixes, which the test
+ * reproduces exactly). Applied to berenjena's own seeds (#4a2f6b, #c9b6ec) they give back today's light palette, each
+ * value within 24 of 255 per channel. Every token set here is declared in the dark block too (or unset), so none is
+ * carried into the dark. Before the tooltip options: a tooltip colour picked there wins over the palette's soft one. */
+[data-sv-palette$="-full"], [data-sv-palette$="-full"] [data-theme="light"] {
+  --sv-pal-ink: color-mix(in srgb, var(--sv-pal-accent) 50%, black);
+  --sv-accent: var(--sv-pal-accent); --sv-on-accent: #ffffff;
+  --sv-accent-hover: color-mix(in srgb, var(--sv-pal-accent) 80%, black); --sv-accent-active: color-mix(in srgb, var(--sv-pal-accent) 64%, black);
+  --sv-accent-soft: color-mix(in srgb, var(--sv-pal-light) 35%, white); --sv-accent-soft-hover: color-mix(in srgb, var(--sv-pal-light) 50%, white);
+  --sv-accent-text: var(--sv-pal-accent);
+  /* The tonal is the accent's own (ui.css's fallback), not E's or F's: unset. */
+  --sv-button-tonal-bg: initial; --sv-button-tonal-fg: initial; --sv-button-tonal-hover: initial; --sv-button-tonal-active: initial;
+  --sv-focus: color-mix(in srgb, var(--sv-pal-accent) 80%, var(--sv-pal-light)); --sv-focus-ring: 2px solid var(--sv-focus);
+  --sv-bg-subtle: color-mix(in srgb, var(--sv-pal-light) 15%, white); --sv-bg-sunken: color-mix(in srgb, var(--sv-pal-light) 22%, white);
+  --sv-hover: color-mix(in srgb, var(--sv-pal-accent) 6%, transparent); --sv-pressed: color-mix(in srgb, var(--sv-pal-accent) 10%, transparent);
+  --sv-border: color-mix(in srgb, var(--sv-pal-accent) 6%, color-mix(in srgb, var(--sv-pal-light) 35%, white));
+  --sv-border-strong: color-mix(in srgb, var(--sv-pal-accent) 70%, white);
+  --sv-hairline: color-mix(in srgb, var(--sv-pal-accent) 14%, transparent); --sv-hairline-strong: color-mix(in srgb, var(--sv-pal-accent) 24%, transparent);
+  --sv-disabled-bg: color-mix(in srgb, var(--sv-pal-light) 14%, #efeef1);
+  --sv-scrim: color-mix(in srgb, color-mix(in srgb, var(--sv-pal-accent) 36%, black) 45%, transparent);
+  --sv-tooltip-bg: var(--sv-accent-soft); --sv-tooltip-border: color-mix(in srgb, var(--sv-accent) 28%, transparent);
+  --sv-tooltip-shadow: 0 6px 18px color-mix(in srgb, var(--sv-pal-ink) 12%, transparent);
+  --sv-bubble-edge: color-mix(in srgb, var(--sv-pal-accent) 30%, white);
+  --sv-bubble-shadow: 0 3px 8px color-mix(in srgb, var(--sv-pal-ink) 10%, transparent), 0 16px 36px -18px color-mix(in srgb, var(--sv-pal-accent) 45%, transparent);
+  --sv-quote-edge: var(--sv-pal-light); --sv-quote-ring: color-mix(in srgb, var(--sv-pal-light) 22%, white);
+  --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px color-mix(in srgb, var(--sv-pal-accent) 45%, transparent);
+  --sv-chat-person-bg: var(--sv-pal-fill); --sv-chat-person-fg: var(--sv-pal-on-fill); --sv-chat-person-mark: var(--sv-pal-on-fill);
+  --sv-chat-person-subtle: color-mix(in srgb, var(--sv-pal-on-fill) 82%, var(--sv-pal-fill));
+  --sv-chat-person-quiet: color-mix(in srgb, var(--sv-pal-on-fill) 62%, var(--sv-pal-fill));
+  --sv-chat-person-danger: color-mix(in srgb, var(--sv-danger) 24%, var(--sv-pal-on-fill));
+  --sv-chat-person-wash: color-mix(in srgb, var(--sv-pal-on-fill) 14%, transparent); --sv-chat-person-wash-hover: color-mix(in srgb, var(--sv-pal-on-fill) 20%, transparent);
+  --sv-chat-person-wash-pressed: color-mix(in srgb, var(--sv-pal-on-fill) 30%, transparent);
+  --sv-stage-bg: radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--sv-pal-light) 33%, white) 0, transparent 50%), linear-gradient(145deg, color-mix(in srgb, var(--sv-pal-light) 6%, white), #f7f2e9);
+  --sv-shadow-sunken: inset 0 1px 2px color-mix(in srgb, var(--sv-pal-ink) 6%, transparent);
+  --sv-shadow-control: 0 1px 1px color-mix(in srgb, var(--sv-pal-ink) 6%, transparent), 0 2px 4px -1px color-mix(in srgb, var(--sv-pal-ink) 10%, transparent);
+  --sv-shadow-xs: 0 1px 2px color-mix(in srgb, var(--sv-pal-ink) 8%, transparent);
+  --sv-shadow-sm: 0 1px 2px color-mix(in srgb, var(--sv-pal-ink) 5%, transparent), 0 8px 20px -14px color-mix(in srgb, var(--sv-pal-ink) 22%, transparent);
+  --sv-shadow-md: 0 2px 6px color-mix(in srgb, var(--sv-pal-ink) 6%, transparent), 0 16px 34px color-mix(in srgb, var(--sv-pal-ink) 14%, transparent);
+  --sv-shadow-lg: 0 8px 24px color-mix(in srgb, var(--sv-pal-ink) 10%, transparent), 0 30px 70px -30px color-mix(in srgb, var(--sv-pal-ink) 50%, transparent);
+  --sv-button-raise: 0 1px 2px color-mix(in srgb, var(--sv-pal-ink) 10%, transparent);
+  --sv-button-secondary-hover: var(--sv-bg-subtle); --sv-button-secondary-active: color-mix(in srgb, var(--sv-pal-light) 28%, white);
+  --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: color-mix(in srgb, var(--sv-pal-accent) 32%, transparent);
+  --sv-button-secondary-depth: inset 0 -1px 0 color-mix(in srgb, var(--sv-pal-ink) 5%, transparent);
+  --sv-switch-track-off: var(--sv-bg-sunken); --sv-switch-track-off-depth: inset 0 1px 2px color-mix(in srgb, var(--sv-pal-ink) 10%, transparent);
+  --sv-switch-track-on-edge: color-mix(in srgb, var(--sv-accent) 80%, black);
+  --sv-switch-thumb-shadow: 0 0 0 .5px color-mix(in srgb, var(--sv-pal-ink) 18%, transparent), 0 1px 2px color-mix(in srgb, var(--sv-pal-ink) 22%, transparent), 0 2px 4px -1px color-mix(in srgb, var(--sv-pal-ink) 14%, transparent);
+  --sv-switch-thumb-on-shadow: var(--sv-switch-thumb-shadow);
+  /* The logo keeps the brand kit's berenjena, its face white on it (styles/call.css, the brand marks' rules). */
+  --sv-logo: #4a2f6b; --sv-logo-face: #ffffff;
 }
 
 /* Open decision (V6, operator 2026-11-30: the soft lavender tooltip is not liked): the tooltip's colour. The soft brand
@@ -401,10 +494,13 @@ body { font-size: var(--sv-font-body); }
   --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 16%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
   --sv-tooltip-key-bg: rgb(255 255 255 / 8%); --sv-tooltip-key-text: #fafafa; --sv-tooltip-key-edge: rgb(255 255 255 / 20%);
 }
+/* Under a full palette option (data-sv-palette, below) the brand's fill is that palette's, with its own ink on it
+ * (--sv-pal-fill, --sv-pal-on-fill); with none, berenjena and white, as written. */
 [data-sv-tooltip="brand"], [data-sv-tooltip="brand"] [data-theme="light"] {
-  --sv-tooltip-bg: #4a2f6b; --sv-tooltip-text: #ffffff; --sv-tooltip-border: transparent;
+  --sv-tooltip-bg: var(--sv-pal-fill, #4a2f6b); --sv-tooltip-text: var(--sv-pal-on-fill, #ffffff); --sv-tooltip-border: transparent;
   --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 16%), 0 8px 20px rgb(42 26 64 / 24%);
-  --sv-tooltip-key-bg: rgb(255 255 255 / 14%); --sv-tooltip-key-text: #ffffff; --sv-tooltip-key-edge: rgb(255 255 255 / 32%);
+  --sv-tooltip-key-bg: color-mix(in srgb, var(--sv-pal-on-fill, #ffffff) 14%, transparent); --sv-tooltip-key-text: var(--sv-pal-on-fill, #ffffff);
+  --sv-tooltip-key-edge: color-mix(in srgb, var(--sv-pal-on-fill, #ffffff) 32%, transparent);
 }
 [data-theme="dark"][data-sv-tooltip="brand"], [data-sv-tooltip="brand"] [data-theme="dark"], [data-theme="dark"] [data-sv-tooltip="brand"] {
   --sv-tooltip-bg: #46366a; --sv-tooltip-text: #ffffff; --sv-tooltip-border: transparent; --sv-tooltip-shadow: 0 8px 24px rgb(0 0 0 / 50%);

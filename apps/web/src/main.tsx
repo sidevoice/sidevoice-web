@@ -16,6 +16,7 @@ import { RefreshIcon } from "./components/ui/Icons";
 import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
+import { startPalette } from "./lib/palette";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "./lib/input-modality";
@@ -42,6 +43,8 @@ applyViewport(document, host().identity.build !== null);
 
 // The theme this device chose in Settings, else the system's (lib/theme.ts).
 startPageTheme();
+// The brand palette: berenjena, unless the variants store picks one of the open options (lib/palette.ts).
+startPalette();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
