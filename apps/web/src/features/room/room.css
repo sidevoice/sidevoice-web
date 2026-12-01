@@ -107,7 +107,7 @@
  * hovers on a touch screen, so there they are always shown. */
 .sidebar-rows .participant-row .participant-more { flex: none; width: 26px; margin-inline-end: var(--sv-space-1-5); opacity: 0;
   transition: opacity var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease); }
-.sidebar-rows .participant-row:is(:has(:focus-visible), [data-selected]) .participant-more, .sidebar-rows .participant-more[data-state="open"] { opacity: 1; }
+.sidebar-rows .participant-row:is(:has(:focus-visible):where(:not(:root[data-input="pointer"] *)), [data-selected]) .participant-more, .sidebar-rows .participant-more[data-state="open"] { opacity: 1; }
 @media (hover: hover) { .sidebar-rows .participant-row:hover .participant-more { opacity: 1; } }
 @media (hover: hover) { .sidebar-rows .participant-row:not([data-selected]):hover { border-color: var(--sv-border-strong); } }
 @media (hover: hover) { .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); } }

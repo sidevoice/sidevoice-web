@@ -4,7 +4,7 @@ import { ShortcutField } from "./ShortcutField";
 import { useShortcutRecorder } from "./use-shortcut-recorder";
 import { translator } from "../../i18n/translator";
 import { host } from "../../host";
-import { bindingCombo, keyName } from "../../state/shortcuts";
+import { bindingCombo, keyName, sameBinding, type Binding } from "../../state/shortcuts";
 // ShortcutField's CSS lives in Settings' stylesheet (web#530).
 import "../../features/settings/settings.css";
 
@@ -20,27 +20,31 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Field({ initial, error, disabled }: { initial: string | null; error?: string; disabled?: boolean }) {
+/** The default the story restores: Ctrl+Option+M, written as this system writes keys (⌃⌥M on a Mac, Ctrl+Alt+M elsewhere). */
+const MUTE: Binding = { code: "KeyM", key: "M", ctrl: true, alt: true };
+
+function Field({ initial, error, disabled }: { initial: Binding | null; error?: string; disabled?: boolean }) {
   const t = translator();
+  const keys = (bound: Binding) => bindingCombo(bound, host().identity.shortcutModifier, t("settings.shortcuts.space"));
   const [recording, setRecording] = useState(false);
-  const [combo, setCombo] = useState(initial);
+  const [bound, setBound] = useState(initial);
   useShortcutRecorder(recording, {
     singles: [],
     onCaptured: ({ combo: pressed }) => {
       const { code, key, meta, ctrl, alt, shift } = pressed!;
-      setCombo(bindingCombo({ code, key: keyName(code, key), meta, ctrl, alt, shift }, host().identity.shortcutModifier, t("settings.shortcuts.space")));
+      setBound({ code, key: keyName(code, key), meta, ctrl, alt, shift });
       setRecording(false);
       return null;
     },
     onRefused: () => {},
     onCancel: () => setRecording(false),
-    onClear: () => { setCombo(null); setRecording(false); },
+    onClear: () => { setBound(null); setRecording(false); },
   });
   return (
-    <ShortcutField label={t("settings.shortcuts.mute")} combo={combo} recording={recording} recordingText={t("settings.shortcuts.recordingInApp")}
+    <ShortcutField label={t("settings.shortcuts.mute")} combo={bound && keys(bound)} recording={recording} recordingText={t("settings.shortcuts.recordingInApp")}
       placeholder={t("settings.shortcuts.record")} escLabel={t("settings.shortcuts.escape")} onToggle={() => setRecording(!recording)}
-      clearLabel={t("settings.shortcuts.clear")} onClear={combo ? () => setCombo(null) : undefined}
-      onRestore={combo !== "⌃⌥M" ? () => setCombo("⌃⌥M") : undefined} restoreLabel={t("settings.shortcuts.restore", { keys: "⌃⌥M" })}
+      clearLabel={t("settings.shortcuts.clear")} onClear={bound ? () => setBound(null) : undefined}
+      onRestore={!sameBinding(bound, MUTE) ? () => setBound(MUTE) : undefined} restoreLabel={t("settings.shortcuts.restore", { keys: keys(MUTE) })}
       error={error} errorId="ds-shortcut-error" disabled={disabled} />
   );
 }
@@ -49,11 +53,11 @@ function Field({ initial, error, disabled }: { initial: string | null; error?: s
 export const States: Story = {
   render: () => (
     <div className="catalogue-stack" style={{ maxWidth: 320 }}>
-      <Field initial="⌃⌥M" />
-      <Field initial="⌘K" />
+      <Field initial={MUTE} />
+      <Field initial={{ code: "KeyK", key: "K", mod: true }} />
       <Field initial={null} />
-      <Field initial="M" error="A single letter would type into every text box." />
-      <Field initial="⌃⌥M" disabled />
+      <Field initial={{ code: "KeyM", key: "M" }} error="A single letter would type into every text box." />
+      <Field initial={MUTE} disabled />
     </div>
   ),
 };

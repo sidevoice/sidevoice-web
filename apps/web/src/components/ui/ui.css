@@ -5,9 +5,12 @@
  * the page, and no ring shows under it, wherever focus has gone: the control pressed, where a script moves focus next, and
  * what a browser rings on its own then (Safari rings the button a script focuses after a tap; Chromium a pressed button
  * once keys are typed into it, as a shortcut being recorded is). A text field being typed in (:read-write) keeps its ring:
- * it shows where the typing goes. The one rule an outline loses to over every component's own, hence !important; a ring
- * drawn with anything else (a box-shadow halo) is gated by the same attribute where it is drawn (.ui-select). */
-:root[data-input="pointer"] :focus-visible:not(:read-write) { outline: none !important; }
+ * it shows where the typing goes. The one rule an outline loses to over every component's own, hence !important. A ring
+ * drawn with anything else (a box-shadow halo), or a control revealed for keyboard focus, is gated by the same attribute
+ * where it is drawn (.ui-select, a read-only .ui-input), inside :where() so the rule weighs what it did before. Written on
+ * :focus, which takes away nothing more than :focus-visible would, so the catalogue's forced focus (storybook-addon-pseudo-
+ * states rewrites every :focus-visible into a class it sets) keeps its rings. */
+:root[data-input="pointer"] :focus:not(:read-write) { outline: none !important; }
 
 /* ----- Button: a hierarchy, not a default (ds-polish/button.md). Every call site names its role:
  *   primary      the region's most likely next step, one per region: solid accent, a top-lit gloss, an inner highlight,
@@ -178,12 +181,12 @@
 .ui-textarea { padding: 10px var(--sv-space-3); resize: none; overflow-y: hidden; }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--sv-text-subtle); opacity: 1; }
 @media (hover: hover) { :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-state="open"]) { border-color: var(--sv-text-muted); } }
-.ui-input:focus-visible, .ui-textarea:focus-visible, .ui-select:focus-visible:not(:root[data-input="pointer"] *), .ui-select[data-state="open"] {
+:is(.ui-input, .ui-textarea):focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select):focus-visible:where(:not(:root[data-input="pointer"] *)), .ui-select[data-state="open"] {
   outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent);
 }
 .ui-input[aria-invalid="true"], .ui-select[aria-invalid="true"], .ui-textarea[aria-invalid="true"] { border-color: var(--sv-danger); }
-:is(.ui-input, .ui-textarea)[aria-invalid="true"]:focus-visible, .ui-select[aria-invalid="true"]:focus-visible:not(:root[data-input="pointer"] *) { outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
+:is(.ui-input, .ui-textarea)[aria-invalid="true"]:focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select)[aria-invalid="true"]:focus-visible:where(:not(:root[data-input="pointer"] *)) { outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
 .ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-border); }
 .ui-input:disabled, .ui-select:disabled, .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: var(--sv-border); color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
 /* The browser's autofill keeps the box's own colours, not its yellow. */
@@ -899,7 +902,7 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
  * while it says how a copy went; and keyboard focus in it (:has(:focus-visible); not a press, which leaves focus on the
  * button) always shows it, so it is only ever made transparent, never taken out of the tab order. */
 /* Faint until the pointer is over the snippet or the keyboard is in it. */
-@media (hover: hover) { .ui-copy:not(:hover, :has(:focus-visible)) .ui-button.ui-copy-button:not([data-state]) { background: transparent; color: var(--sv-text-subtle); } }
+@media (hover: hover) { :is(.ui-copy:not(:hover, :has(:focus-visible)), :where(:root[data-input="pointer"]) .ui-copy:not(:hover)) .ui-button.ui-copy-button:not([data-state]) { background: transparent; color: var(--sv-text-subtle); } }
 /* What the button says to a screen reader, out of sight. */
 .ui-copy-failed { position: absolute; z-index: 1; inset-block-start: calc(100% + 4px); inset-inline-end: 0; padding: 2px var(--sv-space-2); border-radius: var(--sv-radius-sm); background: var(--sv-danger-soft); color: var(--sv-danger); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); white-space: nowrap; pointer-events: none; }
 .ui-copy-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }

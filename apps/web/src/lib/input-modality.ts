@@ -7,27 +7,30 @@ import { typesText } from "./text-field";
  *
  * The root says which the person used last: `data-input="pointer"` from a press until the next key that moves around the
  * page, `"keyboard"` from then; neither until the first. The stylesheet turns every ring off under "pointer" (ui.css, "Rings
- * are for the keyboard"); under "keyboard", and before either, the browser's own `:focus-visible` decides.
+ * are for the keyboard"); under "keyboard", and with neither, the browser's own `:focus-visible` decides. Focus that comes
+ * into the page from outside it with no press (Tab from the browser's toolbar) says neither again: the browser decides.
  *
- * A key moves around unless it only types:
- *  - into a text field, where arrows move the caret and Enter sends (Tab leaves it, and counts);
- *  - into a control that is taking keys (`data-takes-keys`: ShortcutField while it records); a recorder that hears keys
- *    itself takes them on the window, before they reach the page (use-shortcut-recorder.ts), and this listens on the
- *    document, after it;
- *  - with ⌘, Ctrl or Alt held (a shortcut: ⌘C, the room's ⌃⌥M), or alone as a modifier, a dead key or a composition.
+ * Tab, with any modifier (Option+Tab is how Safari reaches buttons), always moves around. Any other key does unless:
+ *  - it types into a text field, where arrows move the caret and Enter sends;
+ *  - a control is taking keys (`data-takes-keys`: ShortcutField while it records), wherever the key lands (Safari leaves
+ *    focus on the page, not on the field pressed); a recorder that hears keys itself also takes them on the window,
+ *    before this hears them on the document (use-shortcut-recorder.ts);
+ *  - the page took it as a command before it reached anything (cancelled on the window: hold to talk's Space);
+ *  - ⌘, Ctrl or Alt is held (a shortcut: ⌘C, the room's ⌃⌥M), it is a modifier alone, a dead key, a composition, or a
+ *    held key repeating.
  * Synthetic events (a menu that closes itself with a made-up Escape) are not the person. */
 
 export type Input = "pointer" | "keyboard";
 
 const MODIFIERS = new Set(["Shift", "Control", "Alt", "AltGraph", "Meta", "OS", "Super", "Hyper", "CapsLock", "Fn", "FnLock", "NumLock", "ScrollLock"]);
 
-/** Whether a key pressed moves around the page (see above), rather than typing or being a shortcut. */
-export function movesAround(event: KeyboardEvent): boolean {
-  if (event.isComposing || event.key === "Process" || event.key === "Unidentified" || event.key === "Dead" || MODIFIERS.has(event.key)) return false;
-  if (event.metaKey || event.ctrlKey || event.altKey) return false;
+/** Whether a key pressed on `doc` moves around the page (see above), rather than typing or being a command. */
+export function movesAround(event: KeyboardEvent, doc: Document = document): boolean {
   if (event.key === "Tab") return true;
-  const target = event.target;
-  return !typesText(target) && !(target instanceof Element && target.closest("[data-takes-keys]"));
+  if (event.repeat || event.defaultPrevented || event.isComposing || MODIFIERS.has(event.key)) return false;
+  if (event.key === "Process" || event.key === "Unidentified" || event.key === "Dead") return false;
+  if (event.metaKey || event.ctrlKey || event.altKey) return false;
+  return !typesText(event.target) && !doc.querySelector("[data-takes-keys]");
 }
 
 /** Whether focus on `element` is the keyboard's, the one a ring shows for (and what opens a tooltip on focus): the browser's
@@ -45,14 +48,31 @@ export interface InputModalityOptions {
 /** Follows the person's input on `doc`'s root (`data-input`); the returned function stops it and clears it. */
 export function startInputModality(doc: Document = document, { trusted = (event) => event.isTrusted }: InputModalityOptions = {}): () => void {
   const root = doc.documentElement;
+  const view = doc.defaultView;
   const mark = (input: Input) => { if (root.dataset.input !== input) root.dataset.input = input; };
-  const press = (event: Event) => { if (trusted(event)) mark("pointer"); };
-  const key = (event: KeyboardEvent) => { if (trusted(event) && movesAround(event)) mark("keyboard"); };
+  // While the page is left (the browser's toolbar, another app), what had focus; undefined while it is not.
+  let away: Element | null | undefined;
+  const press = (event: Event) => { if (!trusted(event)) return; away = undefined; mark("pointer"); };
+  const key = (event: KeyboardEvent) => { if (trusted(event) && movesAround(event, doc)) mark("keyboard"); };
+  // The window's own blur: an element's does not bubble here, and is a node.
+  const leave = (event: Event) => { if (!(event.target instanceof Node)) away = doc.activeElement; };
+  // Back with no press: focus given back where it was (another app left and returned to) keeps what was said; focus that
+  // lands elsewhere came by the keyboard or assistive technology, which the browser knows and this does not.
+  const back = (event: FocusEvent) => {
+    if (away === undefined) return;
+    const was = away;
+    away = undefined;
+    if (event.target !== was) delete root.dataset.input;
+  };
   doc.addEventListener("pointerdown", press, true);
   doc.addEventListener("keydown", key, true);
+  doc.addEventListener("focusin", back, true);
+  view?.addEventListener("blur", leave);
   return () => {
     doc.removeEventListener("pointerdown", press, true);
     doc.removeEventListener("keydown", key, true);
+    doc.removeEventListener("focusin", back, true);
+    view?.removeEventListener("blur", leave);
     delete root.dataset.input;
   };
 }

@@ -7,12 +7,16 @@ import { expect, test } from "vitest";
  * the stylesheets may write for it, so no ring is left behind after a press or a tap:
  *  - a ring is drawn on :focus-visible, never on :focus, which every click on a button matches (a bare :focus may only take
  *    the browser's own ring away);
- *  - a ring is an outline, which the root's data-input="pointer" takes away everywhere at once; one drawn otherwise (a
- *    box-shadow halo, a border), or on a group around what has focus, says that attribute itself, or belongs to a text field;
+ *  - a ring is an outline on what has focus, which the root's data-input="pointer" takes away everywhere at once; one drawn
+ *    otherwise (a box-shadow halo, a border), or on anything else (a group around it, a sibling, a pseudo-element), says
+ *    that attribute itself, or belongs to a text field;
  *  - :focus-within draws no ring but a text field's own box (the field inside is where the typing goes). */
 const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const sheets = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".css"))
-  .map((file) => [file.split(path.sep).join("/"), readFileSync(path.join(src, file), "utf8")] as const);
+/** The app's stylesheets, and the catalogue's own (it draws the same components). */
+const catalogue = path.resolve(src, "../.storybook/catalogue.css");
+const sheets = [...readdirSync(src, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".css"))
+  .map((file) => [file.split(path.sep).join("/"), readFileSync(path.join(src, file), "utf8")] as const),
+  [".storybook/catalogue.css", readFileSync(catalogue, "utf8")] as const];
 
 /** The boxes that are text fields (or a text field's own box, around its input), whose ring shows whenever they have focus. */
 const TEXT_FIELDS = [".ui-input", ".ui-textarea", ".composer-field", ".pt-composer-field", ".voice-picker-search"];
@@ -52,6 +56,20 @@ const each = () => rules().flatMap((rule) => selectors(rule.selector).map((selec
 const gated = (selector: string) => selector.includes('[data-input="pointer"]');
 const textField = (selector: string) => TEXT_FIELDS.some((field) => new RegExp(field.replace(".", "\\.") + "(?![-\\w])").test(selector));
 const where = ({ file, selector, ring }: Rule) => `${file}: ${selector} { ${ring.join(", ")} }`;
+/** Whether what a selector styles is not the element with focus: a combinator or a pseudo-element after its last
+ *  :focus-visible (outside parentheses), or a :focus-visible only inside :has(). */
+function elsewhere(selector: string) {
+  if (/:has\([^)]*:focus-visible/.test(selector) && !/:focus-visible/.test(selector.replace(/:has\([^)]*\)/g, ""))) return true;
+  const after = selector.slice(selector.lastIndexOf(":focus-visible") + ":focus-visible".length);
+  let depth = 0;
+  for (let i = 0; i < after.length; i++) {
+    const c = after[i];
+    if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (depth === 0 && (/[\s>+~]/.test(c) || after.startsWith("::", i))) return true;
+  }
+  return false;
+}
 
 test("the scan finds the stylesheets' focus rules", () => {
   const visible = each().filter((rule) => rule.selector.includes(":focus-visible"));
@@ -61,7 +79,7 @@ test("the scan finds the stylesheets' focus rules", () => {
 
 test("the root's pointer input takes every outline ring away, but a text field's", () => {
   const ui = sheets.find(([file]) => file.endsWith("components/ui/ui.css"))![1];
-  expect(ui).toContain(':root[data-input="pointer"] :focus-visible:not(:read-write) { outline: none !important; }');
+  expect(ui).toContain(':root[data-input="pointer"] :focus:not(:read-write) { outline: none !important; }');
 });
 
 test("no ring is drawn on :focus (a click on a button matches it): only :focus-visible", () => {
@@ -69,9 +87,9 @@ test("no ring is drawn on :focus (a click on a button matches it): only :focus-v
   expect(offenders, "draw it on :focus-visible").toEqual([]);
 });
 
-test("a ring that is not an outline, or is drawn on a group, says the pointer's attribute itself (or is a text field's)", () => {
+test("a ring that is not an outline, or not on what has focus (a group, a sibling, a pseudo-element), says the pointer's attribute itself (or is a text field's)", () => {
   const offenders = each().filter((rule) => rule.selector.includes(":focus-visible") && !gated(rule.selector) && !textField(rule.selector))
-    .filter((rule) => rule.ring.some((property) => !property.startsWith("outline")) || (/:has\([^)]*:focus-visible/.test(rule.selector) && rule.ring.length))
+    .filter((rule) => rule.ring.some((property) => !property.startsWith("outline")) || (elsewhere(rule.selector) && rule.ring.length > 0))
     .map(where);
   expect(offenders, 'gate it with :not(:root[data-input="pointer"] *), or draw it as an outline').toEqual([]);
 });

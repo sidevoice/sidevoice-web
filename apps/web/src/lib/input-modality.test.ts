@@ -18,7 +18,7 @@ test("nothing is said before the first input: the browser decides", () => {
   expect(input()).toBeUndefined();
 });
 
-test("a press or a tap says pointer; a key that moves around says keyboard", () => {
+test("a press or a tap says pointer; a key that moves around says keyboard, Tab with any modifier too", () => {
   const $ = place(`<button>Record</button><button>Next</button>`);
   fireEvent.pointerDown($("button"));
   expect(input()).toBe("pointer");
@@ -31,17 +31,27 @@ test("a press or a tap says pointer; a key that moves around says keyboard", () 
     fireEvent.keyDown($("button"), { key });
     expect(input(), key).toBe("keyboard");
   }
+  // Option+Tab is how Safari reaches buttons and links; Shift+Tab goes back.
+  for (const init of [{ altKey: true }, { shiftKey: true }, { ctrlKey: true }]) {
+    fireEvent.pointerDown($("button"));
+    fireEvent.keyDown($("button"), { key: "Tab", ...init });
+    expect(input(), JSON.stringify(init)).toBe("keyboard");
+  }
 });
 
-test("keys that only type, or are a shortcut, leave it as it was", () => {
+test("keys that only type, or are a command, leave it as it was", () => {
   const $ = place(`<input type="text"><input type="search"><textarea></textarea><div contenteditable="true"><span>x</span></div>
-    <button data-takes-keys>Recording</button><input type="checkbox"><button>Plain</button>`);
+    <input type="checkbox"><button>Plain</button>`);
   fireEvent.pointerDown(document.body);
-  for (const target of ["input[type=text]", "input[type=search]", "textarea", "[contenteditable] span", "[data-takes-keys]"])
+  for (const target of ["input[type=text]", "input[type=search]", "textarea", "[contenteditable] span"])
     for (const key of ["a", "Enter", "ArrowLeft", "Escape", "Backspace"]) fireEvent.keyDown($(target), { key });
-  // A modifier alone, a shortcut held with one, a dead key or a composition: not a move.
-  for (const init of [{ key: "Shift" }, { key: "Meta" }, { key: "c", metaKey: true }, { key: "d", ctrlKey: true }, { key: "m", ctrlKey: true, altKey: true }, { key: "Dead" }, { key: "Process" }, { key: "a", isComposing: true }])
-    fireEvent.keyDown($("button:last-of-type"), init);
+  // A modifier alone, a shortcut held with one, a dead key, a composition, a held key repeating: not a move.
+  for (const init of [{ key: "Shift" }, { key: "Meta" }, { key: "c", metaKey: true }, { key: "d", ctrlKey: true }, { key: "m", ctrlKey: true, altKey: true }, { key: "Dead" }, { key: "Process" }, { key: "a", isComposing: true }, { key: "ArrowDown", repeat: true }])
+    fireEvent.keyDown($("button"), init);
+  // A key the page took as a command on the window before it reached anything: hold to talk's Space.
+  const hold = (event: KeyboardEvent) => { if (event.key === " ") event.preventDefault(); };
+  window.addEventListener("keydown", hold, true);
+  try { fireEvent.keyDown($("button"), { key: " " }); } finally { window.removeEventListener("keydown", hold, true); }
   expect(input()).toBe("pointer");
   // Tab leaves a text field, and is the keyboard.
   fireEvent.keyDown($("input[type=text]"), { key: "Tab" });
@@ -50,6 +60,44 @@ test("keys that only type, or are a shortcut, leave it as it was", () => {
   fireEvent.pointerDown(document.body);
   fireEvent.keyDown($("input[type=checkbox]"), { key: " " });
   expect(input()).toBe("keyboard");
+});
+
+test("while a control takes keys (a shortcut being recorded), no key but Tab moves around, wherever it lands", () => {
+  const $ = place(`<button data-takes-keys>Recording</button><button>Plain</button>`);
+  fireEvent.pointerDown($("[data-takes-keys]"));
+  // At the field (Chromium focuses it on a press) or at the page (Safari does not).
+  for (const target of ["[data-takes-keys]", "body", "button:last-of-type"]) fireEvent.keyDown($(target), { key: "k" });
+  expect(input()).toBe("pointer");
+  fireEvent.keyDown(document.body, { key: "Tab" });
+  expect(input()).toBe("keyboard");
+  $("[data-takes-keys]").removeAttribute("data-takes-keys");
+  fireEvent.pointerDown(document.body);
+  fireEvent.keyDown($("button:last-of-type"), { key: "k" });
+  expect(input()).toBe("keyboard");
+});
+
+test("focus that comes into the page from outside it with no press (Tab from the toolbar) leaves it to the browser", () => {
+  const $ = place(`<button>Before</button><button>First</button>`);
+  const [before, first] = [$("button"), $("button:last-of-type")];
+  before.focus();
+  fireEvent.pointerDown(before);
+  expect(input()).toBe("pointer");
+  // Away to another app and back: the same control gets focus back, and keeps what was said.
+  fireEvent.blur(window);
+  before.blur();
+  before.focus();
+  expect(input()).toBe("pointer");
+  // Away to the toolbar, and Tab back in: focus lands elsewhere, the browser decides.
+  fireEvent.blur(window);
+  before.blur();
+  first.focus();
+  expect(input()).toBeUndefined();
+  // Away and back with a press: the press says.
+  fireEvent.pointerDown(first);
+  fireEvent.blur(window);
+  fireEvent.pointerDown(before);
+  before.focus();
+  expect(input()).toBe("pointer");
 });
 
 test("a made-up event is not the person (a menu that closes itself with an Escape of its own)", () => {
