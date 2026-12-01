@@ -6,6 +6,7 @@ import { CallButton, CaptionsButton, MicControl, MuteButton, SkipButton } from "
 import { MoreVerticalIcon } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { TranscriptEntry } from "./TranscriptEntry";
+import { MicSilentLookScope } from "../../lib/mic-silent-look";
 import { translator } from "../../i18n/translator";
 
 /* The call's secondary actions, behind ⋮ beside the call's own, opening upwards. Its id and class are the runtime's:
@@ -64,23 +65,26 @@ export function CallToolbar() {
 }
 
 /* The call's controls alone, for the desktop app's floating card: the microphone with its level and devices, captions,
- * skip and the call, the same components as above; no ⋮ (nothing of it belongs on a card), no join line, no transcript. */
+ * skip and the call, the same components as above; no ⋮ (nothing of it belongs on a card), no join line, no transcript. A silent
+ * microphone keeps today's warning ring on it whatever the page's open decision (V10: the card has no notices to say it). */
 export function CardCallBar() {
   const t = translator();
   return (
-    <footer className="call-bar card-call-bar">
-      <div className="controls" id="call-controls">
-        <div className="call-actions">
-          <MicControl>
-            <span id="mic-level-meter" className="sr-only" role="meter" aria-label={t("toolbar.micLevel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} />
-            <AudioDevices />
-            <MuteButton />
-          </MicControl>
-          <CaptionsButton />
-          <SkipButton />
-          <CallButton />
+    <MicSilentLookScope look="alert">
+      <footer className="call-bar card-call-bar">
+        <div className="controls" id="call-controls">
+          <div className="call-actions">
+            <MicControl>
+              <span id="mic-level-meter" className="sr-only" role="meter" aria-label={t("toolbar.micLevel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} />
+              <AudioDevices />
+              <MuteButton />
+            </MicControl>
+            <CaptionsButton />
+            <SkipButton />
+            <CallButton />
+          </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </MicSilentLookScope>
   );
 }

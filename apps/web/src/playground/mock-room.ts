@@ -599,15 +599,17 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     };
   }
 
-  /* Paired with nothing: what the pairings brought, set aside to give back. */
+  /* Paired with nothing: what the pairings brought, set aside to give back. Decided by the room as it is now, not by what was
+   * set aside: a machine paired meanwhile (Pair a machine, then a code) is paired, and is what the next "on" sets aside. */
   let setAside: Partial<SessionFacts> | null = null;
   function setUnpaired(on: boolean) {
-    if (on && !setAside) {
-      const now = facts();
-      setAside = { pairings: now.pairings, machineLinks: now.machineLinks, people: now.people, callNode: now.callNode, roomBinding: now.roomBinding } as Partial<SessionFacts>;
+    const now = facts();
+    if (on && now.pairings.length) {
+      setAside = { pairings: now.pairings, machineLinks: now.machineLinks, people: now.people, callNode: now.callNode, roomBinding: now.roomBinding,
+        viewedThread: now.viewedThread } as Partial<SessionFacts>;
       leave();
       patch({ pairings: [], machineLinks: {}, people: [], callNode: null, roomBinding: null, viewedThread: null } as never);
-    } else if (!on && setAside) {
+    } else if (!on && !now.pairings.length && setAside) {
       patch(setAside);
       setAside = null;
     }

@@ -87,7 +87,9 @@ export function AudioDevices() {
           onOpenAutoFocus={(event) => {
             if (mode === "hover") { event.preventDefault(); return; }
             // Option B of the silent microphone: the microphone's picker takes the focus, whatever the panel says before it.
-            const picker = silentWhy ? (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>("#audio-input") : null;
+            // (Radix's own would give it to the panel's first stop, which a line before it may hold one day.) Held back while a
+            // choice is made, it cannot take it: Radix's own focus then.
+            const picker = silentWhy ? (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>("#audio-input:not(:disabled)") : null;
             if (picker) { event.preventDefault(); picker.focus(); }
           }}
           onCloseAutoFocus={(event) => { if (mode === "hover") event.preventDefault(); }}>

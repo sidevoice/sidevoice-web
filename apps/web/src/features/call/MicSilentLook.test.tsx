@@ -7,6 +7,7 @@ import type { SidevoiceActions } from "../../state/room-types";
 import { MicrophoneNotices } from "./MicrophoneNotices";
 import { AudioDevices } from "./AudioDevices";
 import { MicControl, MuteButton } from "./CallIndicators";
+import { CardCallBar } from "./CallToolbar";
 import { MicSilentLookScope, applyMicSilentLook } from "../../lib/mic-silent-look";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
@@ -136,4 +137,12 @@ test("the page's root decides, followed live; a scope decides for what it holds,
   room(IN_CALL_SILENT, (node) => <MicSilentLookScope look="button">{node}</MicSilentLookScope>);
   expect(notice()).toBeNull();
   expect(pill()).toHaveAttribute("data-silent-mark");
+});
+
+test("the floating card keeps today's ring whatever the page says: it has no notices to say the rest", () => {
+  applyMicSilentLook(document.documentElement, "button");
+  room(IN_CALL_SILENT, () => <CardCallBar />);
+  expect(pill()).toHaveAttribute("data-silent");
+  expect(pill()).not.toHaveAttribute("data-silent-mark");
+  expect(devicesButton()).toHaveAccessibleName("Microphone and speaker");
 });

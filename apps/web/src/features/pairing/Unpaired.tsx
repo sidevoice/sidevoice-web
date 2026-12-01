@@ -36,8 +36,10 @@ export function UnpairedNotice({ paused = false }: { paused?: boolean }) {
   const look = useUnpairedLook();
   const [put, setPut] = useState(false);
   useEffect(() => { if (!unpaired) setPut(false); }, [unpaired]);
+  // Only option A has a region here (the app puts its look on the page before anything draws, so it is there from the first paint).
+  if (look !== "alert") return null;
   return <div role="status">
-    {look === "alert" && unpaired && !put && !paused && <Alert tone="warning" className="unpaired-notice" title={unpaired} onDismiss={() => setPut(true)}
+    {unpaired && !put && !paused && <Alert tone="warning" className="unpaired-notice" title={unpaired} onDismiss={() => setPut(true)}
       action={<Button variant="secondary" size="sm" onClick={pair}><LinkIcon />{t("call.pairMachine")}</Button>} />}
   </div>;
 }
