@@ -89,7 +89,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     ] },
     { where: "Audio devices panel", surface: "popover", buttons: [
       { at: "features/call/AudioDevices.tsx:137", label: "devices.speaker", variant: "secondary", size: "md", block: true, icon: "SpeakerIcon" },
-      { at: "features/call/AudioDevices.tsx:216", label: "devices.gotIt", variant: "ghost", tone: "neutral", size: "sm" },
+      { at: "features/call/AudioDevices.tsx:218", label: "devices.gotIt", variant: "primary", size: "sm", note: "The panel's one button once a device is lost: primary sm (Popover's Got it, V5)" },
     ] },
     { where: "Voice models panel · a model that needs something", surface: "popover", buttons: [
       { at: "features/call/VoiceModels.tsx:68", label: "voiceModels.addKey", variant: "tonal", size: "sm" },

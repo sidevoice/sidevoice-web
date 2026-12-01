@@ -14,7 +14,9 @@
  * `data-sv-mustard-text` on any ancestor (the page sets them), and the input modality (`data-input` on the root,
  * `data-takes-keys`) that `startInputModality` keeps. The icons read `data-sv-icons` and `data-sv-icon-line` on the root
  * (the open icon-set decision; `applyIconSet` from the icons door sets them), and a Field's error `data-sv-field-error`
- * (the open field-error decision; `applyFieldErrorLook` from the primitives door sets it). */
+ * (the open field-error decision; `applyFieldErrorLook` from the primitives door sets it), and every popover
+ * `data-sv-popover` on any ancestor (the open popover-branding decision; `applyPopoverLook` from the primitives door sets it
+ * on the root). */
 export * from "./text";
 export * from "./lib/bytes";
 export * from "./lib/cn";

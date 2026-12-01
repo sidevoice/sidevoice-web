@@ -187,8 +187,10 @@ export function AudioDeviceRows() {
   </Group>;
 }
 
-/** What the panel holds: the microphone and the speaker to choose, a lost device said once, and why a choice failed. */
-function DeviceChoices() {
+/** What the panel holds: the microphone and the speaker to choose, a lost device said once, and why a choice failed. A lost
+ *  device's Got it is the panel's one button, the next step once it is read: primary, small (Popover's rule; operator,
+ *  2026-12-01). Exported for the catalogue, which draws it in the popover's surface (Primitives/Popover › Branding options). */
+export function DeviceChoices() {
   // Drawn only while the panel is open: opened, it reads the list again.
   const { t, devices, busy, error, setError, choose, inputs, outputs } = useDeviceChoices();
   const route = useAudioRoute();
@@ -213,7 +215,7 @@ function DeviceChoices() {
     </>}
     {(lost?.input || lost?.output) && <p className="audio-devices-lost" role="status">
       {t(lost.input && lost.output ? "devices.lostBoth" : lost.input ? "devices.lostInput" : "devices.lostOutput")}
-      <Button variant="ghost" tone="neutral" size="sm" onClick={dismissLost}>{t("devices.gotIt")}</Button>
+      <Button variant="primary" size="sm" onClick={dismissLost}>{t("devices.gotIt")}</Button>
     </p>}
     {error && <Alert tone="danger" live failure={error} onDismiss={() => setError(null)} />}
   </>;

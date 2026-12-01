@@ -75,7 +75,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/call/MicrophoneNotices": { holder: "app/App", story: "Product/Room/RoomShell/ListenOnly" },
   // The stage (Product/Call/CallStage); its creature framed (Product/Call/Stage creature) and its captions (Product/Call/Captions).
   "features/avatar/StageScene": { holder: "features/call/StageFigure", story: "Product/Call/Stage creature/Unreachable" },
-  "features/call/CallDetails": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
   // A room shortcut's keys (the module's Keys, from the shortcuts table): in the call's buttons' tooltips.
   "features/shortcuts/ShortcutKeys": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/VoiceModels": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
@@ -87,7 +86,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/call/TranscriptEntry": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Phone" },
   // The call bar (Product/Call/CallToolbar).
   "features/call/CallIndicators": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
-  "features/call/AudioDevices": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/JoinStatus": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/Joining" },
   // The transcript (Product/Conversation/TranscriptPanel); its runs of bubbles (Product/Conversation/Bubbles).
   "features/conversation/MessageList": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },

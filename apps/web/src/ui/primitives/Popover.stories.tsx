@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "./Button";
 import { Popover, PopoverClose } from "./Popover";
 
-/* A small panel anchored to what opened it: a few lines and an action, not a dialog. */
+/* A small panel anchored to what opened it: a few lines and an action, not a dialog. Its title, its body (muted), and, when
+ * the only action is the next step, Got it: primary, small, at the end edge (operator, 2026-12-01). How it is branded is an
+ * open decision (V5): toolbar "Popover", and Branding options, beside the product's own popovers. */
 const meta = {
   title: "Primitives/Popover",
   component: Popover,
@@ -10,7 +12,11 @@ const meta = {
     label: "Connect your agent",
     side: "bottom",
     trigger: <Button variant="secondary">Open popover</Button>,
-    children: <div className="catalogue-stack" style={{ padding: 4, maxWidth: 280 }}><strong>Connect your agent to talk to it</strong><p style={{ margin: 0 }}>Ask it to connect to Sidevoice.</p><PopoverClose asChild><Button variant="secondary" size="sm">Got it</Button></PopoverClose></div>,
+    children: <>
+      <p className="ui-popover-title">Connect your agent to talk to it</p>
+      <p>Ask it to connect to Sidevoice.</p>
+      <div style={{ display: "flex", justifyContent: "flex-end" }}><PopoverClose asChild><Button variant="primary" size="sm">Got it</Button></PopoverClose></div>
+    </>,
   },
   argTypes: { side: { control: "inline-radio", options: ["top", "right", "bottom", "left"] }, align: { control: "inline-radio", options: ["start", "center", "end"] } },
   parameters: { layout: "centered" },

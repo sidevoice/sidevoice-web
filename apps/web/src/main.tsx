@@ -21,6 +21,7 @@ import { startFieldErrorLook } from "./lib/field-error-look";
 import { startShell } from "./lib/shell";
 import { startCallbar } from "./lib/callbar";
 import { startPersonBubble } from "./lib/person-bubble";
+import { startPopoverLook } from "./lib/popover-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -59,6 +60,8 @@ startShell();
 startCallbar();
 // The person's bubble: white as the agent's, unless the variants store picks one of the open options (lib/person-bubble.ts).
 startPersonBubble();
+// How a popover is branded: its plain surface, unless the variants store picks one of the open options (lib/popover-look.ts).
+startPopoverLook();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
