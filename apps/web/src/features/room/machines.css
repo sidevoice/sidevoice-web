@@ -155,3 +155,25 @@
 
 /* A change the app could not make (the updates' mode): said under its row. */
 .host-status-error { display: block; font-size: var(--sv-font-sm); color: var(--sv-danger); }
+
+/* A machine's addresses (MachineAddresses): rows, a compact list, or chips. The address wraps anywhere on a phone; its state and
+   actions go under it. */
+.host-addresses-hint { margin: 0; font-size: var(--sv-font-sm); }
+.address-list { display: grid; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface); }
+.address-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2) var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); }
+.address-row + .address-row { border-top: 1px solid var(--sv-border); }
+.address-url { flex: 1 1 14rem; min-width: 0; font-family: var(--sv-font-mono); font-size: var(--sv-font-sm); overflow-wrap: anywhere; }
+.address-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }
+.address-actions { display: flex; flex-wrap: wrap; gap: var(--sv-space-1); margin-inline-start: auto; }
+.address-row--add { padding-block: var(--sv-space-2); }
+.address-editor { display: grid; gap: var(--sv-space-3); width: 100%; }
+.address-editor-actions { display: flex; justify-content: flex-end; gap: var(--sv-space-2); }
+.address-list--compact .address-row { padding: 0; }
+.address-open { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2) var(--sv-space-3); flex: 1; min-height: 44px; padding: var(--sv-space-3) var(--sv-space-4); border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.address-open:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
+@media (hover: hover) { .address-open:hover { background: var(--sv-hover); } }
+.address-chips { display: flex; flex-wrap: wrap; gap: var(--sv-space-2); margin: 0; padding: 0; list-style: none; }
+.address-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); max-width: 100%; padding: var(--sv-space-1) var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: 999px; background: var(--sv-surface); }
+.address-chip .address-url { flex: 0 1 auto; }
+.address-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); margin-top: var(--sv-space-3); }
+.address-note { margin: 0; color: var(--sv-danger-text, var(--sv-text)); font-size: var(--sv-font-sm); }
