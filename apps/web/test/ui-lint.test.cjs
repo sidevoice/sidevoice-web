@@ -42,7 +42,6 @@ const outside=[
  ['a glob\'s exclusion inside the module','const all = import.meta.glob(["../*.tsx", "!../../ui/primitives/*.tsx"]);'],
  ['Radix directly','import * as Popover from "@radix-ui/react-popover";'],
  ['cmdk directly','import { Command } from "cmdk";'],
- ['lucide directly','import { Search } from "lucide-react";'],
  ['cva directly','import { cva } from "class-variance-authority";'],
  ['the QR encoder directly','import { encode } from "uqr";'],
 ];
@@ -74,7 +73,7 @@ const inside=[
  ['the app\'s state','import { recordingShortcut } from "../../state/shortcuts";'],
  ['a feature','import { ModelPrepare } from "../../features/settings/ModelPrepare";'],
  ['a feature\'s stylesheet','import "../../features/settings/settings.css";'],
- ['the app\'s lib','import { applyPalette } from "../../lib/palette";'],
+ ['the app\'s lib','import { applyShell } from "../../lib/shell";'],
  ['its own door','import { Button } from "@sidevoice/ui/primitives";'],
  ['its own root door','import { cn } from "@sidevoice/ui";'],
  ['a composite, from a primitive','import { ConfirmDialog } from "../composites/ConfirmDialog";'],
@@ -93,7 +92,7 @@ const insideAllowed=[
  ['a helper','import { cn } from "../lib/cn";'],
  ['the module\'s words','import { uiText } from "../text";'],
  ['React and Radix','import { useState } from "react"; import { createPortal } from "react-dom"; import * as P from "@radix-ui/react-popover";'],
- ['the libraries it wraps','import { cva } from "class-variance-authority"; import { clsx } from "clsx"; import { Command } from "cmdk"; import { Search } from "lucide-react"; import { encode } from "uqr";'],
+ ['the libraries it wraps','import { cva } from "class-variance-authority"; import { clsx } from "clsx"; import { Command } from "cmdk"; import { encode } from "uqr";'],
 ];
 for(const [name,code] of insideAllowed)test(`boundary, inside src/ui, allowed: ${name}`,async()=>assert.deepEqual(await rules(code,PRIMITIVE),[]));
 test('boundary, inside: an icon uses no primitive; a composite uses primitives; lib uses no icon',async()=>{

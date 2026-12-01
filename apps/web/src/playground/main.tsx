@@ -12,19 +12,15 @@ import { createRoot } from "react-dom/client";
 import "../i18n/translator";
 import { startInputModality } from "@sidevoice/ui";
 import { readThemePreference, setThemePreference, startPageTheme } from "../lib/theme";
-import { startPalette } from "../lib/palette";
-import { startIconSet } from "../lib/icon-set";
 import { startFieldErrorLook } from "../lib/field-error-look";
 import { startShell } from "../lib/shell";
 import { startCallbar } from "../lib/callbar";
-import { startPersonBubble } from "../lib/person-bubble";
-import { startPopoverLook } from "../lib/popover-look";
 import { startMotion } from "../lib/motion";
 import { startTextScale } from "../lib/text-scale";
 import { startNativeMenuGuard } from "../lib/native-menu";
 import { applyViewport, host } from "../host";
 import { Playground, preparePlayground } from "./Playground";
-import { applyPrefs, readPrefs, writePrefs } from "./DevPanel";
+import { readPrefs, writePrefs } from "./DevPanel";
 
 /* The playground (playground.html, `npm run playground:build`): the real app, interactive, on a mock room — no room, no
  * core, no provider. Built as a static bundle of its own (vite.playground.config.ts) to be served by any static server.
@@ -39,19 +35,14 @@ if (!prefs.started && readThemePreference() === "system") setThemePreference("li
 writePrefs({ ...prefs, host: kind, started: true });
 
 startPageTheme();
-startPalette();
-startIconSet();
 startFieldErrorLook();
 startShell();
 startCallbar();
-startPersonBubble();
-startPopoverLook();
 startMotion();
 startTextScale();
 startInputModality();
 // The browser's own menu stays out, as in the app; Alt with the secondary click still reaches Inspect.
 startNativeMenuGuard(document, { inspect: true });
-applyPrefs(document.documentElement, prefs);
 
 const { mock } = preparePlayground(kind);
 applyViewport(document, host().identity.build !== null);

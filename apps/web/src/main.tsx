@@ -15,13 +15,9 @@ import { RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
-import { startPalette } from "./lib/palette";
-import { startIconSet } from "./lib/icon-set";
 import { startFieldErrorLook } from "./lib/field-error-look";
 import { startShell } from "./lib/shell";
 import { startCallbar } from "./lib/callbar";
-import { startPersonBubble } from "./lib/person-bubble";
-import { startPopoverLook } from "./lib/popover-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -48,20 +44,12 @@ applyViewport(document, host().identity.build !== null);
 
 // The theme this device chose in Settings, else the system's (lib/theme.ts).
 startPageTheme();
-// The brand palette: berenjena, unless the variants store picks one of the open options (lib/palette.ts).
-startPalette();
-// The icon set: today's, unless the variants store picks one of the open candidates (lib/icon-set.ts).
-startIconSet();
 // How a field says its error: as text under it, unless the variants store picks the open option B (lib/field-error-look.ts).
 startFieldErrorLook();
 // How the room's columns meet: today's, unless the variants store picks one of the open compositions (lib/shell.ts).
 startShell();
 // How the call bar is drawn: today's, unless the variants store picks one of the open options (lib/callbar.ts).
 startCallbar();
-// The person's bubble: white as the agent's, unless the variants store picks one of the open options (lib/person-bubble.ts).
-startPersonBubble();
-// How a popover is branded: its plain surface, unless the variants store picks one of the open options (lib/popover-look.ts).
-startPopoverLook();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
@@ -79,6 +67,12 @@ forgetVariant("conversationsToggle");
 forgetVariant("sidebarBrand");
 forgetVariant("update-notice");
 forgetVariant("update-notice-look");
+forgetVariant("palette");
+forgetVariant("mustardText");
+forgetVariant("icons");
+forgetVariant("icon-line");
+forgetVariant("person-bubble");
+forgetVariant("popover-look");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";

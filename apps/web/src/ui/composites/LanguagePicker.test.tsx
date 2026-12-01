@@ -56,9 +56,9 @@ test("a language's own name is read in its language; a name in the interface's l
 test("the language icon shows only where no visible label names the box", () => {
   const options = [{ value: "", label: "Automatic" }];
   render(<Field label="Language"><LanguagePicker id="labelled" value="" onValueChange={() => {}} options={options} /></Field>);
-  expect(document.getElementById("labelled")!.closest(".ui-select")!.querySelector(".lucide-languages")).toBeNull();
+  expect(document.getElementById("labelled")!.closest(".ui-select")!.querySelector('[data-icon="language"]')).toBeNull();
   render(<LanguagePicker id="filter" aria-label="Language" value="" onValueChange={() => {}} options={options} />);
-  expect(document.getElementById("filter")!.closest(".ui-select")!.querySelector(".lucide-languages")).toBeInTheDocument();
+  expect(document.getElementById("filter")!.closest(".ui-select")!.querySelector('[data-icon="language"]')).toBeInTheDocument();
 });
 
 test("a Field's hint and error reach the box through the composite", () => {

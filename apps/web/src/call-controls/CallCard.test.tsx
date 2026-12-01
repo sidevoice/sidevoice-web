@@ -130,10 +130,10 @@ test("the state line leads with the state's icon, in the state's colour; its wor
     if (kind) expect(glyph(), JSON.stringify(change)).toHaveClass("state-glyph-" + kind);
     else { expect(glyph(), JSON.stringify(change)).toBeNull(); expect(line().querySelector(".ui-dot[data-kind=idle]")).not.toBeNull(); }
   }
-  // Can't receive is the slashed tray with its words beside it, in the one ink: the icon is the only thing coloured.
+  // Can't receive is the struck tray with its words beside it, in the one ink: the icon is the only thing coloured.
   host.push({ call: snapshot({ mood: "holding" }) });
   expect(line()).toHaveTextContent("Can't receive");
-  expect(glyph()!.querySelector("mask")).not.toBeNull();
+  expect(glyph()).toHaveAttribute("data-icon", "cantReceive");
 });
 
 test("a mood this version does not know reads as resting, never a raw key (core#112)", () => {

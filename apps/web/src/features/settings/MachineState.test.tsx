@@ -70,7 +70,7 @@ test("a green dot on a connected machine's icon and nothing else; not connected,
     // Paired without encryption, it reads as NUC: its dot, no word, one line, nothing after its name.
     expect(dot(entry("Lab box"))).toHaveAttribute("data-state", "direct");
     expect(entry("Lab box").querySelector(".machine-entry-line")!.children.length).toBe(entry("NUC").querySelector(".machine-entry-line")!.children.length);
-    expect(entry("Lab box").querySelector("svg.lucide-lock-open")).toBeNull();
+    expect(entry("Lab box").querySelector("svg[data-icon^='lock']")).toBeNull();
   }
   // The dot sits on the icon, beside the "new" mark's place, never on the name's or a state's line.
   expect(navEntry("NUC").querySelector(".machine-nav-icon .state-on-icon .state-on-icon-dot")).toHaveAttribute("aria-hidden", "true");
@@ -153,7 +153,7 @@ test("a page's header: the long state, nothing after it, and what to do under it
   // Paired without encryption: its state alone, as any machine's.
   expect(header("machines").querySelector(".host-detail-state")).toHaveTextContent(/^Online$/);
   expect(header("machines").querySelector(".host-detail-state")!.children.length).toBe(1);
-  expect(header("machines").querySelector("svg.lucide-lock-open, .ui-infotip")).toBeNull();
+  expect(header("machines").querySelector("svg[data-icon^='lock'], .ui-infotip")).toBeNull();
   act(() => { navEntry("Old laptop").click(); });
   expect(header("machines").querySelector(".host-detail-state")).toHaveTextContent(/^Offline$/);
   expect(header("machines").querySelector(".host-detail-hint")).toHaveTextContent(/^Not reachable from here now$/);
@@ -181,7 +181,7 @@ test("machine-unencrypted is decided (none): whatever the preview's panel stored
   for (const stored of [null, "list", "page"]) {
     if (stored) localStorage.setItem(VARIANTS_KEY, JSON.stringify({ "machine-unencrypted": stored }));
     open({ machinesView: { machine: "fp-lab" } });
-    for (const entry of [navEntry, row]) expect(entry("Lab box").querySelector("svg.lucide-lock-open")).toBeNull();
+    for (const entry of [navEntry, row]) expect(entry("Lab box").querySelector("svg[data-icon^='lock']")).toBeNull();
     expect(navEntry("Lab box")).toHaveAccessibleName("Lab box, Online");
     expect(tooltipOf(navEntry("Lab box"))).toBe("Lab box · Online");
     expect(header("machines").querySelector(".host-detail-state")).toHaveTextContent(/^Online$/);

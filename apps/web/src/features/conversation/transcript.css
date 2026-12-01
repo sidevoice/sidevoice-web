@@ -28,15 +28,6 @@
   --tr-field: #fff; --tr-field-edge: #c5b9d5; --tr-field-ink: #8b8696; --tr-send-bg: #ebe6f2; --tr-send-ink: #4a2f6b;
   --tr-scrim: rgb(20 14 30 / 38%);
 }
-/* Under a full palette option (ui/styles/tokens.css data-sv-palette, the open V4 decision) its lila-tinted inks are the palette's
- * derived tokens, the accent its accent; the greys stay. Light only: each is declared again by the dark rule after it. */
-[data-sv-palette$="-full"] .transcript {
-  --tr-edge: var(--sv-bubble-edge); --tr-line: var(--sv-border); --tr-icon-bg: var(--sv-bg-sunken); --tr-scroll: var(--sv-bubble-edge);
-  --tr-bubble-edge: var(--sv-border); --tr-bubble-shadow: var(--sv-shadow-xs), var(--sv-bubble-shadow); --tr-accent: var(--sv-accent-text);
-  --tr-tag-bg: var(--sv-bg-sunken); --tr-never-bg: var(--sv-bg-sunken); --tr-never-edge: var(--sv-border);
-  --tr-opened-bg: var(--sv-bg-subtle); --tr-opened-edge: var(--sv-border); --tr-field-edge: var(--sv-bubble-edge);
-  --tr-send-bg: var(--sv-accent-soft); --tr-send-ink: var(--sv-accent-text);
-}
 [data-theme="dark"] .transcript, .transcript[data-theme="dark"] {
   --tr-panel: #19181d; --tr-ink: #f2f1f5; --tr-edge: #3d3946; --tr-line: #2e2b35;
   --tr-icon-bg: #2a2633; --tr-icon-ink: #93939c; --tr-scroll: #3d3946;
@@ -143,9 +134,8 @@
 @keyframes tr-arrive-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .chat-message-row[data-arrived] > .chat-bubble { animation: tr-arrive-fade 120ms var(--sv-ease-out) both !important; } }
 
-/* The person's bubble (open decision, night shift T40; ui/styles/tokens.css data-sv-person-bubble, lib/person-bubble.ts): their
- * sent messages read the option's tokens, each falling back to the transcript's own (white, today: the reference's T40), as the
- * stage's sent card does (stage-voice.css). Not the pill, not a draft. Its time and marks read the option's inks the same way. */
+/* The person's bubble (decided 2026-12-01, T40 B; ui/styles/tokens.css --sv-person-bubble-*): their sent messages wear the
+ * accent's soft fill, as the stage's sent card does (stage-voice.css). Not the pill, not a draft. Its time and marks read its inks. */
 .message-group[data-role="user"] .chat-bubble:not(.turn-pill, [data-draft]) {
   --bubble-fill: var(--sv-person-bubble-bg); --bubble-ink: var(--sv-person-bubble-fg); --bubble-edge: var(--sv-person-bubble-edge); --bubble-inner: var(--sv-person-bubble-inner);
   --bubble-subtle: var(--sv-person-bubble-subtle); --bubble-mark: var(--sv-person-bubble-mark); --bubble-quiet: var(--sv-person-bubble-quiet); --bubble-danger: var(--sv-person-bubble-danger);
@@ -313,7 +303,7 @@
 /* ----- the conversation's pieces the call's stage shows too, at its own size and colour */
 /* The person's balloon on the call's stage (call-view.css .person-bubble, PersonTurn): the chat's person colours, and an
  * island of light inks on that deep fill — the time, the marks, the waveform, the cancel button and its hover and focus
- * ring all take them. The transcript's own person messages are white (T40) and no longer share it. */
+ * ring all take them. The transcript's own person messages wear the person's bubble (T40 B, the soft fill) and do not share it. */
 .person-bubble {
   --sv-text: var(--sv-chat-person-fg); --sv-text-subtle: var(--sv-chat-person-subtle); background: var(--sv-chat-person-bg); color: var(--sv-text);
   --sv-text-muted: var(--sv-chat-person-subtle); --sv-border-strong: var(--sv-chat-person-subtle); --sv-border: var(--sv-chat-person-bg);

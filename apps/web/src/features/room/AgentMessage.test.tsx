@@ -88,8 +88,7 @@ test("the button is always there, named and in the tab order: pointing at the li
 /** A theme's value of `token` in ui/styles/tokens.css: the light one (the root block) or the dark one. */
 const theme = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../ui/styles/tokens.css"), "utf8");
 function tokenOf(token: string, scheme: "light" | "dark") {
-  // The dark block's selector also names where a light palette option sits in a dark page (data-sv-palette): found by its body.
-  const start = scheme === "light" ? theme.indexOf(':root, [data-theme="light"] {') : theme.indexOf('{\n  color-scheme: dark;');
+  const start = scheme === "light" ? theme.indexOf(':root, [data-theme="light"] {') : theme.indexOf('[data-theme="dark"] {\n  color-scheme: dark;');
   const value = theme.slice(start, theme.indexOf("\n}", start)).match(new RegExp(token + ": (#[0-9a-f]{6})"));
   expect(value, token + " " + scheme).not.toBeNull();
   return value![1];

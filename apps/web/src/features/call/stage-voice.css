@@ -32,14 +32,13 @@
 
 /* The card: the transcript's message card (T35), a hairline edge in the soft cards' lila (--sv-bubble-edge, #c5b9d5 in light) and
  * its depth (night shift T40, best-practices §4.1, §4.4): a top-lit inner edge and a bottom shade inside it (they read on a filled
- * card, the person's under a colour option, and in dark), and four layers under it whose offsets roughly double, a contact line, a
- * close key, a mid and the long soft one in the brand's hue, so a full palette option (data-sv-palette) tints them as it tints the
- * transcript's. Its fill, ink, edge and inner light are --vcap-card-* (the theme's), which the person's sent card can trade for its
- * option's (below). */
+ * card, the person's soft fill, and in dark), and four layers under it whose offsets roughly double, a contact line, a
+ * close key, a mid and the long soft one in the brand's hue. Its fill, ink, edge and inner light are --vcap-card-* (the theme's),
+ * which the person's sent card trades for the person's bubble's (below). */
 .vcap.card { --vcap-card-edge: var(--sv-bubble-edge); --vcap-card-ink: #1b1d24; --vcap-card-inner: inset 0 1px 0 rgb(255 255 255 / 90%), inset 0 -1px 0 rgb(42 26 64 / 4%);
   --vcap-edge: var(--vcap-card-edge); --vcap-ink: var(--vcap-card-ink); --vcap-inner: var(--vcap-card-inner);
   --vcap-shadow: 0 .5px 1px rgb(42 26 64 / 12%), 0 2px 5px -1px rgb(42 26 64 / 10%), 0 10px 22px -8px rgb(42 26 64 / 16%),
-    0 26px 48px -18px color-mix(in srgb, var(--sv-pal-accent, #4a2f6b) 50%, transparent);
+    0 26px 48px -18px rgb(74 47 107 / 50%);
   isolation: isolate; width: min(90%, calc(640 * var(--vu, 1px) + 30px)); padding: calc(var(--lh) * .55 + 2px) 15px 9px; border: 1px solid var(--vcap-edge); border-radius: 18px;
   background: var(--vcap-fill); color: var(--vcap-ink); box-shadow: var(--vcap-inner), var(--vcap-shadow); }
 .vcap.card.person { width: max-content; max-width: min(90%, calc(640 * var(--vu, 1px) + 30px)); }
@@ -60,11 +59,10 @@
 .vcap .balloon-tail[data-tail="card"] .tail-ink { fill: none; stroke: var(--vcap-edge); stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .vcap.card.person.sent { border-bottom-right-radius: 6px; }
 
-/* The person's bubble (open decision, night shift T40; ui/styles/tokens.css data-sv-person-bubble, lib/person-bubble.ts): the sent
- * card reads the option's tokens, each falling back to the card's own (white, today), as the transcript's person messages do
- * (transcript.css); its delivery mark reads the option's inks (.vcap-receipt, below). */
-.vcap.card.person.sent { --vcap-fill: var(--sv-person-bubble-bg, var(--vcap-card-fill)); --vcap-ink: var(--sv-person-bubble-fg, var(--vcap-card-ink));
-  --vcap-edge: var(--sv-person-bubble-edge, var(--vcap-card-edge)); --vcap-inner: var(--sv-person-bubble-inner, var(--vcap-card-inner)); }
+/* The person's bubble (decided 2026-12-01, T40 B; ui/styles/tokens.css --sv-person-bubble-*): the sent card wears it, as the
+ * transcript's person messages do (transcript.css); its delivery mark reads its inks (.vcap-receipt, below). */
+.vcap.card.person.sent { --vcap-fill: var(--sv-person-bubble-bg); --vcap-ink: var(--sv-person-bubble-fg);
+  --vcap-edge: var(--sv-person-bubble-edge); --vcap-inner: var(--sv-person-bubble-inner); }
 
 /* The page: a window three lines tall, the line before peeking faded above (PagedText), the run sliding a page up.
  * The reply's three lines are centred in the card, the first message and each page after it: the card's top and bottom
@@ -129,9 +127,7 @@
 
 /* The sent turn's delivery mark, as the transcript draws it (T42), at the card's foot-right after the words. */
 .vcap.card.sent:has(.vcap-receipt) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 8px; }
-.vcap-receipt { display: inline-flex; padding-bottom: 2px; color: var(--sv-person-bubble-subtle, #8a8496); }
-/* Grafito's grey before the states, which win over it (one weight: the later wins). */
-[data-theme="dark"] .vcap-receipt { color: var(--sv-person-bubble-subtle, #a7a1b4); }
-.vcap-receipt[data-state="read"] { color: var(--sv-person-bubble-mark, var(--sv-accent-text)); }
-.vcap-receipt[data-state="unconfirmed"] { color: var(--sv-person-bubble-quiet, var(--sv-disabled-text)); }
-.vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-person-bubble-danger, var(--sv-danger)); }
+.vcap-receipt { display: inline-flex; padding-bottom: 2px; color: var(--sv-person-bubble-subtle); }
+.vcap-receipt[data-state="read"] { color: var(--sv-person-bubble-mark); }
+.vcap-receipt[data-state="unconfirmed"] { color: var(--sv-person-bubble-quiet); }
+.vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-person-bubble-danger); }

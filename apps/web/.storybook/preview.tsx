@@ -11,13 +11,10 @@ import "@sidevoice/ui/styles.css";
 import "../src/styles/app.css";
 import "./catalogue.css";
 
-import { TooltipProvider, applyFieldErrorLook, applyPopoverLook, type FieldErrorLook, type PopoverLook } from "@sidevoice/ui/primitives";
+import { TooltipProvider, applyFieldErrorLook, type FieldErrorLook } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyPalette, type MustardText, type Palette } from "../src/lib/palette";
-import { applyPersonBubble, type PersonBubble } from "../src/lib/person-bubble";
-import { applyIconSet, type IconLine, type IconSet } from "@sidevoice/ui/icons";
 import { applyShell, type Shell } from "../src/lib/shell";
 import { applyCallbar, type Callbar } from "../src/lib/callbar";
 
@@ -28,8 +25,6 @@ startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
 
 type Theme = "light" | "dark" | "both";
 type Motion = "gpu" | "still";
-type Primary = "brand" | "ink" | "white" | "plum" | "mustard" | "petrol";
-type TooltipColour = "soft" | "ink" | "surface" | "brand";
 
 /* The toolbar's switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
  * side by side. Language: the interface's (`setUiLanguage`), every catalogue the app ships. Motion: the page's own
@@ -51,15 +46,8 @@ const withRoom: Decorator = (Story, context) => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
     root.setAttribute("data-motion", motion);
-    // Decided (operator 2026-12-01): palette = mustard, primary only, with ink on the fill; no separate primary scope.
-    root.removeAttribute("data-sv-primary");
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-    // Decided (operator 2026-12-01): tooltip colour C, raised white.
-    root.setAttribute("data-sv-tooltip", "surface");
-    applyPalette(root, "mustard", "ink");
-    // Decided (operator 2026-12-01): icon set Tabler, at its own line.
-    applyIconSet(root, "tabler", "set");
     // The open field-error decision (V8): A the sentence as text under the control (default, no attribute), B a compact danger
     // inline Alert there (data-sv-field-error, which every Field's error reads; the app's own switch is lib/field-error-look.ts).
     applyFieldErrorLook(root, fieldError ?? "text");
@@ -69,10 +57,6 @@ const withRoom: Decorator = (Story, context) => {
     // The open call-bar decision (V7): today's (default, no attribute), or an option's scope (data-sv-callbar, which the call bar's
     // rules read: features/call/call-view.css "the call bar's options"; the app's own switch is lib/callbar.ts). Every bar wears it.
     applyCallbar(root, callbar ?? "current");
-    // Decided (operator 2026-12-01): the person's bubble wears the accent's soft fill.
-    applyPersonBubble(root, "soft");
-    // Decided (operator 2026-12-01): popover C, the brand wash at the top.
-    applyPopoverLook(root, "tint");
   }, [theme, motion, roles, fieldError, shell, callbar]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
@@ -154,7 +138,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     a11y: { test: "todo" },
     options: {
-      storySort: { order: ["Overview", "Foundations", ["Colour", "Palette options", "Type", "Spacing", "Radii", "Icons", "Icon sets", "Motion"], "Primitives", "Composites", "Product"] },
+      storySort: { order: ["Overview", "Foundations", ["Colour", "Type", "Spacing", "Radii", "Icons", "Motion"], "Primitives", "Composites", "Product"] },
     },
   },
   tags: ["autodocs"],

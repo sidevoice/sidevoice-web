@@ -1,21 +1,19 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Button, Card, CopyButton, FIELD_ERROR_LOOKS, Group, IconButton, POPOVER_LOOKS, Row, Segmented, Select, Switch, TooltipProvider, type FieldErrorLook, type PopoverLook } from "@sidevoice/ui/primitives";
-import { CloseIcon, DeveloperIcon, ICON_LINES, ICON_SETS, RefreshIcon, type IconSet } from "@sidevoice/ui/icons";
+import { Button, Card, CopyButton, FIELD_ERROR_LOOKS, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider, type FieldErrorLook } from "@sidevoice/ui/primitives";
+import { CloseIcon, DeveloperIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
-import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
 import { SHELLS, type Shell } from "../lib/shell";
 import { CALLBARS, type Callbar } from "../lib/callbar";
-import { PERSON_BUBBLES, type PersonBubble } from "../lib/person-bubble";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
- * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
- * tooltip colour, icon set, field errors, the room's composition, the call bar, person bubble, popover), and what the mock can make happen (an app update, a new build of the page, a pairing
- * code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
+ * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (field errors, the room's
+ * composition, the call bar), and what the mock can make happen (an app update, a new build of the page, a pairing code to
+ * paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
  * inside it (still fixed to the screen's edge), and stays usable. */
@@ -23,8 +21,6 @@ import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, t
 /** What the panel keeps in this browser across reloads (its origin is the playground's alone). */
 export interface PlaygroundPrefs {
   host: HostKind;
-  primary: Primary;
-  tooltip: TooltipColour;
   /** The panel open, or folded to its button. */
   open: boolean;
   /** Set once the playground has run here: the light theme is put on only the first time. */
@@ -32,10 +28,6 @@ export interface PlaygroundPrefs {
 }
 
 const PREFS_KEY = "sidevoice.playground";
-const PRIMARIES = ["brand", "ink", "white", "plum", "mustard", "petrol"] as const;
-type Primary = (typeof PRIMARIES)[number];
-const TOOLTIPS = ["soft", "ink", "surface", "brand"] as const;
-type TooltipColour = (typeof TOOLTIPS)[number];
 
 const phoneLike = () => !!globalThis.matchMedia?.("(pointer: coarse)").matches || (globalThis.innerWidth ?? 1024) < 700;
 
@@ -45,8 +37,6 @@ export function readPrefs(): PlaygroundPrefs {
   return {
     // A phone (a coarse pointer, a narrow screen) is a browser's page by default: the desktop app's is the computer's.
     host: stored.host === "browser" || stored.host === "app" ? stored.host : phoneLike() ? "browser" : "app",
-    primary: PRIMARIES.includes(stored.primary as Primary) ? stored.primary as Primary : "brand",
-    tooltip: TOOLTIPS.includes(stored.tooltip as TooltipColour) ? stored.tooltip as TooltipColour : "soft",
     // Open at first where there is room beside the app; a phone's width starts with its button alone.
     open: typeof stored.open === "boolean" ? stored.open : (globalThis.innerWidth ?? 0) >= 900,
     started: stored.started === true,
@@ -55,14 +45,6 @@ export function readPrefs(): PlaygroundPrefs {
 
 export function writePrefs(prefs: PlaygroundPrefs) {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* this visit only */ }
-}
-
-/** The primary and the tooltip colour on the page's root, as the catalogue's toolbar puts them (.storybook/preview.tsx):
- *  a palette option brings its own primary, so the primary steps aside while one is on. */
-export function applyPrefs(root: HTMLElement, prefs: PlaygroundPrefs) {
-  const palette = variantValue("palette", PALETTES);
-  if (prefs.primary !== "brand" && palette === "berenjena") root.setAttribute("data-sv-primary", prefs.primary); else root.removeAttribute("data-sv-primary");
-  if (prefs.tooltip !== "soft") root.setAttribute("data-sv-tooltip", prefs.tooltip); else root.removeAttribute("data-sv-tooltip");
 }
 
 /** Writes variants into the store the app follows (lib/variants.ts), and tells this page: a write here fires no `storage`. */
@@ -101,11 +83,6 @@ function reloadWith(change: Record<string, string | null>) {
   location.assign(location.pathname + (search ? "?" + search : ""));
 }
 
-const PALETTE_LABELS: Record<Palette, string> = { berenjena: "Berenjena (today)", mustard: "Mustard · primary only", "mustard-full": "Mustard · full palette", petrol: "Petrol · primary only", "petrol-full": "Petrol · full palette" };
-const MUSTARD_LABELS: Record<MustardText, string> = { noche: "Noche (today)", umber: "Umber", ink: "Ink" };
-const PRIMARY_LABELS: Record<Primary, string> = { brand: "A · berenjena", ink: "B · ink", white: "C · white", plum: "D · plum", mustard: "E · mustard", petrol: "F · petrol" };
-const TOOLTIP_LABELS: Record<TooltipColour, string> = { soft: "A · soft lavender (today)", ink: "B · ink", surface: "C · raised white", brand: "D · berenjena" };
-const ICON_SET_LABELS: Record<IconSet, string> = { current: "A · today (lucide + hand-drawn)", phosphor: "B · Phosphor", hugeicons: "C · Hugeicons", tabler: "D · Tabler" };
 const CALLBAR_LABELS: Record<Callbar, string> = { current: "Today (tray of sunken buttons)", dock: "Dock · one raised dock, grouped", pill: "Pill · minimal floating pill", stage: "Stage · the stage card's foot" };
 const SHELL_LABELS: Record<Shell, string> = { current: "Today (cut-and-paste panels)", canvas: "Canvas · inset cards", panes: "Panes · edge to edge", float: "Float · the stage raised" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
@@ -113,17 +90,11 @@ const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available:
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
   const [prefs, setPrefs] = useState(readPrefs);
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
-  const palette = useVariantValue("palette", PALETTES);
-  const mustardText = useVariantValue("mustardText", MUSTARD_TEXTS);
-  const icons = useVariantValue("icons", ICON_SETS);
-  const iconLine = useVariantValue("icon-line", ICON_LINES);
   const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
   const shell = useVariantValue("shell", SHELLS);
   const callbar = useVariantValue("callbar", CALLBARS);
-  const personBubble = useVariantValue("person-bubble", PERSON_BUBBLES);
-  const popover = useVariantValue("popover-look", POPOVER_LOOKS);
-  // Kept, and put on the page; again when the palette changes, which brings its own primary (applyPrefs).
-  useEffect(() => { writePrefs(prefs); applyPrefs(document.documentElement, prefs); }, [prefs, palette]);
+  // Kept across reloads.
+  useEffect(() => { writePrefs(prefs); }, [prefs]);
   // What the page wears now: Settings › General changes it too.
   const theme = usePageTheme();
   const [motion, setMotion] = useState(() => { try { return localStorage.getItem(MOTION_KEY) ?? "auto"; } catch { return "auto"; } });
@@ -154,30 +125,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             </Row>
           </Group>
           <Group title="Open decisions">
-            <Row label="Palette" htmlFor="pg-palette" block>
-              <Select id="pg-palette" size="sm" value={palette} onValueChange={(value) => setVariants({ palette: value })}
-                options={PALETTES.map((value) => ({ value, label: PALETTE_LABELS[value] }))} />
-            </Row>
-            {palette.startsWith("mustard") && <Row label="Text on mustard" htmlFor="pg-mustard" block>
-              <Select id="pg-mustard" size="sm" value={mustardText} onValueChange={(value) => setVariants({ mustardText: value })}
-                options={MUSTARD_TEXTS.map((value) => ({ value, label: MUSTARD_LABELS[value] }))} />
-            </Row>}
-            <Row label="Primary button" htmlFor="pg-primary" description={palette !== "berenjena" ? "The palette brings its own primary." : undefined} disabled={palette !== "berenjena"} block>
-              <Select id="pg-primary" size="sm" value={prefs.primary} disabled={palette !== "berenjena"} onValueChange={(value) => change({ primary: value as Primary })}
-                options={PRIMARIES.map((value) => ({ value, label: PRIMARY_LABELS[value] }))} />
-            </Row>
-            <Row label="Tooltip colour" htmlFor="pg-tooltip" block>
-              <Select id="pg-tooltip" size="sm" value={prefs.tooltip} onValueChange={(value) => change({ tooltip: value as TooltipColour })}
-                options={TOOLTIPS.map((value) => ({ value, label: TOOLTIP_LABELS[value] }))} />
-            </Row>
-            <Row label="Icon set" htmlFor="pg-icons" block>
-              <Select id="pg-icons" size="sm" value={icons} onValueChange={(value) => setVariants({ icons: value })}
-                options={ICON_SETS.map((value) => ({ value, label: ICON_SET_LABELS[value] }))} />
-            </Row>
-            {icons !== "current" && <Row label="Icon line" block>
-              <Segmented label="Icon line" size="sm" value={iconLine} onChange={(value) => setVariants({ "icon-line": value })}
-                items={[{ value: "set", label: "The set's own" }, { value: "room", label: "The room's (2.2)" }]} />
-            </Row>}
             <Row label="Field errors" description="Seen where a field refuses what was typed: a provider key with “bad” in it, or anything but a code in Pair a machine." block>
               <Segmented<FieldErrorLook> label="Field errors" size="sm" value={fieldError} onChange={(value) => setVariants({ "field-error-look": value })}
                 items={[{ value: "text", label: "A · text" }, { value: "alert", label: "B · inline Alert" }]} />
@@ -189,14 +136,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             <Row label="Call bar" htmlFor="pg-callbar" description="How the call's controls are drawn: join, mute and leave to watch their icons cross; try it with each room composition." block>
               <Select id="pg-callbar" size="sm" value={callbar} onValueChange={(value) => setVariants({ callbar: value })}
                 options={CALLBARS.map((value) => ({ value, label: CALLBAR_LABELS[value] }))} />
-            </Row>
-            <Row label="Person bubble" description="Your messages in the transcript and what you sent on the stage: white as the agent's (today), the accent's soft fill, or the palette's person fill." block>
-              <Segmented<PersonBubble> label="Person bubble" size="sm" value={personBubble} onChange={(value) => setVariants({ "person-bubble": value })}
-                items={[{ value: "white", label: "A · white" }, { value: "soft", label: "B · soft" }, { value: "fill", label: "C · fill" }]} />
-            </Row>
-            <Row label="Popover" description="Every popover (the microphone's chevron, the call's title, New conversation): its plain raised surface (today), a 2px accent edge on top, or a faint brand wash at the top." block>
-              <Segmented<PopoverLook> label="Popover" size="sm" value={popover} onChange={(value) => setVariants({ "popover-look": value })}
-                items={[{ value: "plain", label: "A · plain" }, { value: "edge", label: "B · edge" }, { value: "tint", label: "C · wash" }]} />
             </Row>
           </Group>
           <Group title="Make it happen">

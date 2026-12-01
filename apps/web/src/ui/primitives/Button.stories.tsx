@@ -67,32 +67,6 @@ export const InARegion: Story = {
   ),
 };
 
-/** Open decision for the human: A (recommended, the default everywhere) berenjena/lila as the primary app-wide; B an ink
- *  primary in the product with berenjena kept for onboarding and hero calls to action. The toolbar's "Primary" applies B
- *  to every story, the app screens included. */
-export const PrimaryAOrB: Story = {
-  name: "Primary: A berenjena vs B ink",
-  render: () => {
-    const region = (scope: "brand" | "ink", title: string, note: string) => (
-      <div data-sv-primary={scope} style={{ display: "grid", gap: 10 }}>
-        <p className="catalogue-label" style={{ margin: 0 }}>{title}</p>
-        <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>{note}</span>
-        <div className="catalogue-row"><Button variant="primary">Choose a conversation</Button><Button variant="tonal">Connect</Button><CopyButton labelled variant="secondary" size="md" label={"Copy details"} text={DETAILS} /><Button variant="ghost" tone="neutral">Cancel</Button></div>
-      </div>
-    );
-    return (
-      <div className="catalogue-stack">
-        {region("brand", "A · berenjena / lila everywhere (recommended)", "One brand colour; tonal takes the repeated actions.")}
-        {region("ink", "B · ink in the product", "Tinta #1b1d24 in light, near-white in dark (Vercel / Linear).")}
-        <div data-sv-primary="brand" style={{ display: "grid", gap: 10 }}>
-          <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>B · onboarding keeps the brand:</span>
-          <div className="catalogue-row"><Button variant="primary" size="lg">Continue</Button><Button variant="ghost" tone="neutral" size="lg">Skip</Button></div>
-        </div>
-      </div>
-    );
-  },
-};
-
 export const Sizes: Story = {
   render: () => (
     <div className="catalogue-stack">

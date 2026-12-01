@@ -5,9 +5,9 @@
  *
  *  - ui/boundary (error): outside src/ui, the module is reached only through its doors (`@sidevoice/ui`, `/primitives`,
  *    `/composites`, `/icons`, `/styles.css`): no relative path into src/ui, no deep `@sidevoice/ui/...`, nothing of the old
- *    components/ui, and no UI library the module wraps (Radix, cmdk, lucide, cva, uqr; tests may). Inside, the module names
+ *    components/ui, and no UI library the module wraps (Radix, cmdk, cva, uqr; tests may). Inside, the module names
  *    nothing above itself: no relative path out of src/ui (a test may use src/test's helpers), no package but React, Radix,
- *    clsx, cva, lucide, cmdk and uqr (a story Storybook's, a test its runner's), no `@sidevoice/ui` of its own, and each tier only
+ *    clsx, cva, cmdk and uqr (a story Storybook's, a test its runner's), no `@sidevoice/ui` of its own, and each tier only
  *    its own and the ones below: lib and text, then icons, then primitives, then composites.
  *  - ui/no-raw-control: a hand-made control outside src/ui (an intrinsic button, input, dialog, link…, an interactive role, a
  *    tab stop or a click on markup, injected HTML, a control made with createElement). The message names the component.
@@ -34,8 +34,8 @@ const WEB = fileURLToPath(new URL("..", import.meta.url));
 /** The doors, as vite.config.ts and tsconfig.app.json spell them (test/ui-doors.test.cjs holds the four lists together). */
 export const UI_DOORS = ["@sidevoice/ui", "@sidevoice/ui/primitives", "@sidevoice/ui/composites", "@sidevoice/ui/icons", "@sidevoice/ui/styles.css"];
 const DOORS = new Set(UI_DOORS);
-const WRAPPED = /^(@radix-ui\/|cmdk$|lucide-react$|class-variance-authority$|uqr$)/;
-const MODULE_DEPENDS = /^(react|react-dom|react\/jsx-runtime|react-dom\/client|clsx|class-variance-authority|lucide-react|cmdk|uqr)$|^@radix-ui\//;
+const WRAPPED = /^(@radix-ui\/|cmdk$|class-variance-authority$|uqr$)/;
+const MODULE_DEPENDS = /^(react|react-dom|react\/jsx-runtime|react-dom\/client|clsx|class-variance-authority|cmdk|uqr)$|^@radix-ui\//;
 const STORY_DEPENDS = /^(@storybook\/|storybook(\/|$))/;
 const TEST_DEPENDS = /^(vitest|@testing-library\/|node:)/;
 const TIERS = { lib: 0, text: 0, index: 0, styles: 0, icons: 1, primitives: 2, composites: 3 };
@@ -172,7 +172,7 @@ const boundary = capped("boundary", {
       out: "The components module names nothing above itself: '{{spec}}' is outside src/ui. Take what it needs as a prop, or a registration (configureUi).",
       self: "Inside the components module, import its files by path, not through its own doors ('{{spec}}').",
       tier: "A {{from}} does not use a {{to}} ('{{spec}}'): lib and text, then icons, then primitives, then composites; each uses only its own tier and the ones below.",
-      package: "The components module depends on React, Radix, clsx, cva, lucide, cmdk and uqr only: not '{{spec}}'.",
+      package: "The components module depends on React, Radix, clsx, cva, cmdk and uqr only: not '{{spec}}'.",
     },
   }, (context, held) => {
     const { file, src, ui, inUi } = place(context);

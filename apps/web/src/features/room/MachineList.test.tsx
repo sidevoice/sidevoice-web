@@ -625,7 +625,7 @@ test("the remote machines are entries under Remote machines, Add a remote machin
   expect(nav.querySelector(".machine-nav-add")).toHaveAccessibleName("Add a remote machine");
   expect(entry("NUC")).toHaveAccessibleName("NUC, Online");
   // Each a server, as Remote machines' own icon is: in its entry and in its page's header.
-  expect(entry("NUC").querySelector("svg")).toHaveClass("lucide-server");
+  expect(entry("NUC").querySelector("svg")).toHaveAttribute("data-icon", "otherMachine");
   // Remote machines alone is their overview, no machine's page; this computer's page is This device's.
   // Each card is the Sidevoice service: the remote machine's, to read, on its page; this computer's, with its controls, here.
   expect(machines.querySelector(".host-status-card")).toBeNull();
@@ -641,7 +641,7 @@ test("the remote machines are entries under Remote machines, Add a remote machin
   expect(within(page("Other PC")!).getByRole("heading", { name: "Sidevoice service" }).closest(".host-status-card")).toHaveAttribute("data-remote");
   await act(async () => { entry("NUC").click(); });
   expect(within(page("NUC")!).getByRole("heading", { name: "Sidevoice service" }).closest(".host-status-card")).toHaveAttribute("data-remote");
-  expect(machines.querySelector('.host-detail[aria-label="NUC"] .machine-icon svg')).toHaveClass("lucide-server");
+  expect(machines.querySelector('.host-detail[aria-label="NUC"] .machine-icon svg')).toHaveAttribute("data-icon", "otherMachine");
   expect(within(machines).getByRole("heading", { name: "Paired devices" })).toBeInTheDocument();
   expect(entry("NUC")).toHaveAttribute("aria-current", "page");
 });
@@ -746,8 +746,8 @@ test("this computer, listed among the machines where it has no section of its ow
   room([local, paired()], { localHostAvailable: true, inApp: false, machinesView: { machine: null }, localHostStatus: { ...running, product_version: "0.21.1" },
     machineLinks: { "fp-nuc": { reach: "ok", via: "node" } }, remoteHostStatus: { "fp-nuc": { state: "connected", checkedAt: 1, version: "0.21.4" } } });
   await waitFor(() => expect(overviewRows()).toEqual([["MacBook", "Version 0.21.1", "Out of date"], ["NUC", "Version 0.21.4", "Up to date"]]));
-  expect(document.querySelector("#machines [data-machine-row=local] svg")).toHaveClass("lucide-laptop");
-  expect(document.querySelector("#machines [data-machine-row=fp-nuc] svg")).toHaveClass("lucide-server");
+  expect(document.querySelector("#machines [data-machine-row=local] svg")).toHaveAttribute("data-icon", "thisComputer");
+  expect(document.querySelector("#machines [data-machine-row=fp-nuc] svg")).toHaveAttribute("data-icon", "otherMachine");
 });
 
 test("asked for a machine's agents, Machines shows that machine once, without feeding the store back into itself", () => {
@@ -796,7 +796,7 @@ test("a machine paired without encryption shows exactly what the same machine pa
   const plain = await shown(unencrypted);
   expect(plain).toBe(await shown(encrypted));
   // And nothing in it speaks of encryption: no words, no open lock, no (i) about the connection.
-  expect(plain).not.toMatch(/encrypt|lucide-lock|insecure|About this connection/i);
+  expect(plain).not.toMatch(/encrypt|data-icon="lock|insecure|About this connection/i);
   expect(plain).toContain("Lab box, Online");
 });
 

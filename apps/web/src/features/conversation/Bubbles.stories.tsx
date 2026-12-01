@@ -4,16 +4,14 @@ import { MessageGroup, TranscriptShown } from "./MessageGroup";
 import { MessageBubble } from "./MessageBubble";
 import type { RunView } from "./transcript-blocks";
 import type { ChatMessage } from "../../state/room-types";
-import { PERSON_BUBBLES, type PersonBubble } from "../../lib/person-bubble";
 import "./transcript.css";
 
 /* The transcript's messages, as bubbles in runs: the agent's at the left, its creature's face over the foot of its run; the
  * person's at the right. A run is drawn as one shape on its speaker's side (every foot tucked toward them, every top after the
- * first too), each bubble a white card with its edge and a soft layered shadow, its time inside at its foot with the agent's
- * replay or the person's delivery mark. A message that arrives while the transcript is open rises into its place. The person's
- * bubbles follow the open Person bubble decision (the toolbar's switch: white as the agent's today, the accent's soft fill, or
- * the palette's person fill, which a full palette option recolours). These are the transcript's own runs (MessageGroup) in a
- * column of its width; the whole panel is Product/Conversation/TranscriptPanel. */
+ * first too), each bubble a card with its edge and a soft layered shadow — the agent's white, the person's the accent's soft fill
+ * (decided 2026-12-01, T40 B) — its time inside at its foot with the agent's replay or the person's delivery mark. A message that
+ * arrives while the transcript is open rises into its place. These are the transcript's own runs (MessageGroup) in a column of its
+ * width; the whole panel is Product/Conversation/TranscriptPanel. */
 
 const THREAD = "fp-nuc|t-web";
 const T0 = new Date(2026, 11, 1, 9, 2).getTime();
@@ -126,21 +124,13 @@ function Arriving() {
 }
 export const ArrivingMessages: Story = { render: () => <Arriving /> };
 
-const BUBBLE_LABELS: Record<PersonBubble, string> = { white: "A · white, as the agent's (today)", soft: "B · the accent's soft fill", fill: "C · the palette's person fill" };
-
-/** The person's bubbles under each option of the open Person bubble decision, side by side (the toolbar's switch sets it for
- *  every story; the stage's sent card follows it too: Product/Call/Captions). Each keeps AA: the body ink and the muted time on
- *  the soft fill, the chat's person inks on the fill. */
-export const PersonBubbleOptions: Story = {
-  parameters: { catalogue: { width: 1080 } },
-  render: () => <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 340px)", gap: 16 }}>
-    {PERSON_BUBBLES.map((look) => <div key={look} data-sv-person-bubble={look} style={{ display: "grid", gap: 6, alignContent: "start" }}>
-      <span style={{ font: "var(--sv-font-sm) var(--sv-font-sans)", color: "var(--sv-text-muted)" }}>{BUBBLE_LABELS[look]}</span>
-      <Column><Runs runs={[
-        run("user", [said(1, "user", "Morning.", 0, { delivery: "delivered" }), said(2, "user", "What did you find about the settings dialog?", 0)]),
-        run("assistant", [said(3, "assistant", "Opening it costs about 900 ms; hiding the room behind it brings it under 300.", 1)]),
-        run("user", [said(4, "user", "Do it.", 2, { delivery: "not_sent" })]),
-      ]} /></Column>
-    </div>)}
-  </div>,
+/** The person's bubble (decided: the accent's soft fill) with its delivery marks, beside the agent's white card: the body ink and
+ *  the muted time hold AA on the soft fill (ui/styles/tokens.css --sv-person-bubble-*). The stage's sent card wears it too
+ *  (Product/Call/Captions). */
+export const PersonBubble: Story = {
+  render: () => <Column><Runs runs={[
+    run("user", [said(1, "user", "Morning.", 0, { delivery: "delivered" }), said(2, "user", "What did you find about the settings dialog?", 0)]),
+    run("assistant", [said(3, "assistant", "Opening it costs about 900 ms; hiding the room behind it brings it under 300.", 1)]),
+    run("user", [said(4, "user", "Do it.", 2, { delivery: "not_sent" })]),
+  ]} /></Column>,
 };

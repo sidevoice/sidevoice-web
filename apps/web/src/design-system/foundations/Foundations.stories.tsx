@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Component, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import * as Icons from "@sidevoice/ui/icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isColour, useTokens, valueAt } from "./tokens";
 import "./foundations.css";
 
 /* The foundations every component is built from: the tokens of ui/styles/tokens.css and styles/tokens.css, read from the
- * page (tokens.ts), and the icon set of ui/icons/Icons.tsx, listed from its exports. Nothing here is a second
- * list: add a token or an icon and it shows. Catalogue labels are English. */
+ * page (tokens.ts); the icons are Foundations/Icons. Nothing here is a second list: add a token and it shows. Catalogue
+ * labels are English. */
 
 const meta = {
   title: "Foundations",
@@ -137,47 +136,6 @@ function RadiiAndShadows() {
 export const Radii: Story = { name: "Radii and shadows", render: () => <RadiiAndShadows /> };
 
 /** An icon that cannot draw without props it was not given shows its name alone, not a broken page. */
-class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <span className="fd-value">needs props</span> : this.props.children; }
-}
-
-// The ones that need a prop to say which: each drawn with every value it takes.
-const STATE_KINDS = ["listening", "transcribing", "speaking", "working", "muted", "holding", "offline"] as const;
-const PROVIDERS = ["openai", "elevenlabs"];
-const HARNESSES = ["claude-code", "codex", "cursor"];
-const PLATFORMS = ["macos", "windows", "linux"];
-const NEEDS_PROPS = new Set(["StateGlyph", "ProviderLogo", "HarnessIcon", "PlatformIcon"]);
-// Not a mark: the icon-set decision's scope (V2), drawn by Foundations/Icon sets.
-const NOT_MARKS = new Set(["IconSetScope"]);
-
-function IconSet() {
-  const entries = Object.entries(Icons)
-    .filter(([name, value]) => /^[A-Z]/.test(name) && typeof value === "function" && !NEEDS_PROPS.has(name) && !NOT_MARKS.has(name)) as [string, ComponentType][];
-  const cell = (name: string, node: ReactNode) => (
-    <div className="fd-icon" key={name}><div className="fd-icon-art"><Guard>{node}</Guard></div><span className="fd-name" title={name}>{name}</span></div>
-  );
-  return (
-    <>
-      <section className="fd-group"><h3>Icons and marks ({entries.length}), at their own default size</h3>
-        <div className="fd-icons">{entries.map(([name, Icon]) => cell(name, <Icon />))}</div>
-      </section>
-      <section className="fd-group"><h3>StateGlyph</h3>
-        <div className="fd-icons">{STATE_KINDS.map((kind) => cell(`kind="${kind}"`, <Icons.StateGlyph kind={kind} size={20} />))}</div>
-      </section>
-      <section className="fd-group"><h3>ProviderLogo, HarnessIcon, PlatformIcon</h3>
-        <div className="fd-icons">
-          {PROVIDERS.map((provider) => cell(`ProviderLogo ${provider}`, <Icons.ProviderLogo provider={provider} size={24} />))}
-          {HARNESSES.map((harness) => cell(`HarnessIcon ${harness}`, <Icons.HarnessIcon harness={harness} size={24} />))}
-          {PLATFORMS.map((platform) => cell(`PlatformIcon ${platform}`, <Icons.PlatformIcon platform={platform} size={20} />))}
-        </div>
-      </section>
-    </>
-  );
-}
-
-export const IconsSet: Story = { name: "Icons", render: () => <IconSet /> };
 
 function Durations() {
   const durations = useTokens(/^--sv-dur-/);

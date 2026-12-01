@@ -191,7 +191,7 @@ test("General: appearance, this device's name, then the interface's language", (
   open("whisper-base");
   expect([...document.querySelectorAll("#pane-general .ui-row-label")].map((label) => label.textContent))
     .toEqual(["Appearance", "This device’s name", "Language"]);
-  expect(document.getElementById("ui-language")!.closest(".ui-select")!.querySelector(".lucide-languages")).toBeNull();
+  expect(document.getElementById("ui-language")!.closest(".ui-select")!.querySelector('[data-icon="language"]')).toBeNull();
 });
 
 /** Leaving Settings: the back arrow before the title, the button whose click the runtime binds to close it. */
@@ -206,10 +206,10 @@ test("Settings is left by a back arrow before its title, named Back; there is no
   expect(leave()).not.toHaveAttribute("hidden");
   expect(leave()).toHaveAccessibleName("Back");
   expect(tooltipOf(leave())).toBe("Close Settings and return to your conversations");
-  expect(leave().querySelector("svg")).toHaveClass("lucide-arrow-left");
+  expect(leave().querySelector("svg")).toHaveAttribute("data-icon", "arrowLeft");
   // The arrow is the header's only button: no close × at its end.
   expect(head().querySelectorAll("button")).toHaveLength(1);
-  expect(head().querySelector(".ui-dialog-close, .lucide-x")).toBeNull();
+  expect(head().querySelector('.ui-dialog-close, [data-icon="close"]')).toBeNull();
 });
 
 test("in Spanish the arrow that leaves Settings is Volver", () => {
