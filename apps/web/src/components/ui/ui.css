@@ -442,8 +442,8 @@
 .ui-failure-details pre { margin: 0; max-height: 8rem; overflow: auto; font: var(--sv-font-xs) / calc(1rem * var(--sv-line-k, 1)) var(--sv-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
 
 /* ----- Tabs (views of one thing) and Segmented (one value of a few) (ds-polish/segmented-tabs.md). Each has one indicator
- * that slides to the selected item (Tabs.tsx writes --ind-x / --ind-w): a calm 2px bar under tabs (navigation, no
- * overshoot), a raised pill in the segmented control's well on the snappy spring. Positions jump under reduced motion. */
+ * that slides to the selected item (indicator.ts writes --ind-x / --ind-w): a 2px bar under tabs, a raised pill in the
+ * segmented control's well. Both move on the snappy spring (see "The indicators' motion" below). */
 .ui-tabs { position: relative; display: flex; gap: var(--sv-space-1); min-width: 0; overflow-x: auto; box-shadow: inset 0 -1px 0 var(--sv-hairline); scrollbar-width: none; }
 .ui-tab {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2); flex: none; isolation: isolate;
@@ -458,8 +458,6 @@
 .ui-tab:not(:disabled):active::before { background: var(--sv-pressed); }
 .ui-tab[aria-selected="true"] { color: var(--sv-text); }
 .ui-tabs-indicator { position: absolute; z-index: 1; left: 0; bottom: 0; width: var(--ind-w, 0); height: 2px; border-radius: 2px 2px 0 0; background: var(--sv-accent); translate: var(--ind-x, 0) 0; pointer-events: none; }
-.ui-tabs[data-ready] .ui-tabs-indicator { transition: translate var(--sv-spring-standard-dur) var(--sv-ease-out), width var(--sv-spring-standard-dur) var(--sv-ease-out);
-  transition-timing-function: var(--sv-spring-standard); }
 .ui-tab:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-tab:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
 /* Segmented: a sunken well (a hue hairline and a hair of inner shade), pill segments inside a pill track (concentric). */
@@ -469,8 +467,6 @@
 .ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: var(--sv-radius-pill);
   background: var(--sv-surface); box-shadow: 0 0 0 .5px rgb(42 26 64 / 10%), 0 1px 2px rgb(42 26 64 / 10%), 0 2px 6px -2px rgb(42 26 64 / 12%); pointer-events: none; }
 [data-theme="dark"] .ui-segmented-indicator { background: var(--sv-surface-raised); box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
-.ui-segmented[data-ready] .ui-segmented-indicator { transition: translate var(--sv-spring-snappy-dur) var(--sv-ease-out), width var(--sv-spring-snappy-dur) var(--sv-ease-out);
-  transition-timing-function: var(--sv-spring-snappy); }
 .ui-segment {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-1-5); flex: 1 1 auto; min-width: 0;
   padding: 0 14px; margin: 0; border: 0; border-radius: var(--sv-radius-pill);
@@ -490,12 +486,34 @@
 .ui-segmented--sm { min-height: var(--sv-control-sm); }
 .ui-segmented--sm .ui-segment { padding: 0 var(--sv-space-3); font-size: var(--sv-font-xs); }
 .ui-segmented--sm .ui-segment svg { width: 14px; height: 14px; }
-@media (prefers-reduced-motion: reduce) { .ui-tabs-indicator, .ui-segmented-indicator { transition: none !important; } }
 
-/* ----- Navigation list: a page's sections beside its content. */
-.ui-nav { display: grid; align-content: start; gap: var(--sv-space-0-5); }
+/* ----- The indicators' motion (indicator.ts): Tabs' bar, Segmented's pill and a navigation's current entry slide on the
+ * snappy spring: eased in and out, settling with a 2.8% overshoot (operator, 2026-11-30: less linear, a slight bounce; it is
+ * Segmented's approved feel, and Tabs' was the standard spring, no overshoot). One gesture for "the selection moves", the
+ * same everywhere. --ui-indicator-ease / --ui-indicator-dur, set on an ancestor, choose another spring for what is under it
+ * (the catalogue's comparison). It moves only for a new choice (data-indicator-ready); a place the layout gives it, it
+ * takes at once; hidden with no place (nothing chosen, or not drawn). An engine without linear() keeps the curve (a var()
+ * never fails to parse, so the spring is behind @supports). Under reduced motion, and where the page holds still
+ * (data-motion="still"), it jumps: no motion at all. */
+:is(.ui-tabs, .ui-segmented, .ui-nav):not([data-indicator-placed]) > :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { visibility: hidden; }
+:is(.ui-tabs, .ui-segmented, .ui-nav)[data-indicator-ready] > :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) {
+  transition-property: translate, width, height;
+  transition-duration: var(--ui-indicator-dur, var(--sv-spring-snappy-dur));
+  transition-timing-function: var(--sv-ease-out);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :is(.ui-tabs, .ui-segmented, .ui-nav)[data-indicator-ready] > :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) {
+    transition-timing-function: var(--ui-indicator-ease, var(--sv-spring-snappy)); }
+}
+@media (prefers-reduced-motion: reduce) { :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; } }
+:root[data-motion="still"] :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; }
+
+/* ----- Navigation list: a page's sections beside its content. Entries on the size scale: md (40, 44 on a touch screen),
+ * icons 18 in one column 12px in, label 10px after; a sub-entry 34 (40 on touch), its icon under its parent's label when
+ * its list is indented 28 (icon 18 + gap 10). */
+.ui-nav { position: relative; isolation: isolate; display: grid; align-content: start; gap: var(--sv-space-0-5); }
 .ui-nav-item {
-  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 var(--sv-space-3); margin: 0;
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); margin: 0;
   border: 0; border-radius: var(--sv-radius-md); background: transparent; color: var(--sv-text-muted);
   font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); text-align: start; white-space: nowrap; cursor: pointer;
 }
@@ -504,11 +522,29 @@
 .ui-nav-item { min-width: 0; overflow: hidden; }
 .ui-nav-item > span:not([class]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-nav-item > .ui-badge { flex: none; }
+.ui-nav-item--sub { min-height: 34px; font-size: var(--sv-font-sm); }
+@media (pointer: coarse) { .ui-nav-item--sub { min-height: 40px; } }
 @media (hover: hover) { .ui-nav-item:hover { background: var(--sv-hover); color: var(--sv-text); } }
-.ui-nav-item[aria-current="page"] { background: var(--sv-accent-soft); color: var(--sv-accent-text); font-weight: var(--sv-weight-semibold); }
-/* The current one answers the pointer too, a step deeper in its own colour. */
-@media (hover: hover) { .ui-nav-item[aria-current="page"]:hover { background: var(--sv-accent-soft-hover); } }
+.ui-nav-item[aria-current="page"] { color: var(--sv-accent-text); font-weight: var(--sv-weight-semibold); }
+/* A navigation without an indicator: the current entry fills itself, and answers the pointer a step deeper in its colour. */
+.ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"] { background: var(--sv-accent-soft); }
+@media (hover: hover) { .ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"]:hover { background: var(--sv-accent-soft-hover); } }
 .ui-nav-item:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
+/* A navigation's indicator (per-component §25: vertical tabs that stay a navigation, nav + aria-current): one shape behind
+ * the current entry (indicator.ts) that slides to the next one, down the list and into an indented, shorter sub-entry,
+ * resizing as it goes; the current entry keeps only its ink and weight, and the pointer's wash over it. An accent-soft
+ * pill (the entry's radius) with a 3px accent bar at its inline start: the cue beyond colour. Two other shapes, set by
+ * data-nav-indicator on an ancestor (for the catalogue's comparison): "bar", the bar alone, taller; "raised", a white pill
+ * lifted off the column, as Segmented's. */
+.ui-nav-indicator { position: absolute; z-index: -1; top: 0; left: 0; width: var(--ind-w, 0); height: var(--ind-h, 0); translate: var(--ind-x, 0) var(--ind-y, 0);
+  border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); pointer-events: none; }
+.ui-nav-indicator::before { content: ""; position: absolute; inset-inline-start: 0; top: 50%; width: 3px; height: 16px; translate: 0 -50%;
+  border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--sv-accent); }
+[data-nav-indicator="bar"] .ui-nav-indicator { background: transparent; }
+[data-nav-indicator="bar"] .ui-nav-indicator::before { height: 22px; }
+[data-nav-indicator="raised"] .ui-nav-indicator { background: var(--sv-surface); box-shadow: 0 0 0 .5px rgb(42 26 64 / 10%), 0 1px 2px rgb(42 26 64 / 10%), 0 2px 6px -2px rgb(42 26 64 / 12%); }
+[data-nav-indicator="raised"] .ui-nav-indicator::before { content: none; }
+[data-theme="dark"] [data-nav-indicator="raised"] .ui-nav-indicator { background: var(--sv-surface-raised); box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
 .ui-nav-dirty { margin-inline-start: auto; }
 
 /* ----- Badge (ds-polish/badge.md): a word or a count that says a status; the word carries the meaning, the colour repeats

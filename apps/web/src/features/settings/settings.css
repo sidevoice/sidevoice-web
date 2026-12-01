@@ -6,9 +6,25 @@
 .settings-page .ui-dialog-body--flush { display: flex; min-height: 0; }
 .settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); flex: 1; min-width: 0; min-height: 0; margin: 0; }
 .settings-nav { grid-column: 1; grid-row: 1 / -1; min-height: 0; padding: var(--sv-space-3); overflow: auto; overscroll-behavior: contain; border-inline-end: 1px solid var(--sv-border); background: var(--sv-bg-subtle); }
-.settings-content { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.settings-column { width: 100%; max-width: 760px; padding: var(--sv-space-8) var(--sv-space-10) var(--sv-space-12); }
-.settings-pane { min-width: 0; }
+/* Its scrollbar's room kept (a classic scrollbar, not an overlay one): a section switched for a shorter one never widens
+ * the page under the reader, nor at the end of the crossfade, when the page left goes. */
+.settings-content { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.settings-column { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 760px; padding: var(--sv-space-8) var(--sv-space-10) var(--sv-space-12); }
+.settings-pane { grid-area: 1 / 1; min-width: 0; }
+/* A section's page switched on a desktop (switchPane, SettingsDialog.tsx): a short crossfade in that one grid cell, so the
+ * height never jumps. The one left fades out in 100ms where it stood (--pane-shift: the scroll it had; the content is at its
+ * top now), drawn over its `hidden` only for that, and inert; the new one fades in over 150ms sliding 8px from the way the
+ * nav moved (down the list: from below). Not on a phone (its levels slide), nor under reduced motion or where the page holds
+ * still: there the page swaps at once, the one left hidden. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="still"]) .settings-pane[data-pane="out"][hidden] { display: block !important; translate: 0 var(--pane-shift, 0px); pointer-events: none;
+    animation: settings-pane-out 100ms var(--sv-ease-in) both; }
+  :root:not([data-motion="still"]) .settings-pane[data-pane="in"] { --pane-way: 1; animation: settings-pane-fade-in 150ms var(--sv-ease-out) both, settings-pane-slide-in var(--sv-dur-base) var(--sv-ease-out) both; }
+  :root:not([data-motion="still"]) .settings-pane[data-pane="in"][data-way="back"] { --pane-way: -1; }
+}
+@keyframes settings-pane-out { to { opacity: 0; } }
+@keyframes settings-pane-fade-in { from { opacity: 0; } }
+@keyframes settings-pane-slide-in { from { translate: 0 calc(8px * var(--pane-way, 1)); } }
 .settings-note { margin-top: var(--sv-space-4); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .settings-build { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 /* The build of a nightly is a button (the way into Developer options): it looks as the text did. */
@@ -66,7 +82,7 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 /* This device's entry: a machine's (MachineEntryCopy), "This device" in the other sections' size, its state under it
    only where it is said in words (Not working); else one line, as any section. A
    phone's menu says it on its row's line (settings-levels.tsx). */
-.ui-nav-item.this-device-entry { height: auto; min-height: 40px; padding-block: 6px; }
+.ui-nav-item.this-device-entry { height: auto; min-height: var(--sv-control-md); padding-block: 6px; }
 .ui-nav-item.this-device-entry:has(.machine-state) { min-height: 52px; }
 .this-device-entry .machine-nav-name { font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
 

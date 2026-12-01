@@ -142,6 +142,14 @@ test("the lines say what is not known yet as nothing, no model chosen, no provid
   expect(summary("machines")).toBe("3 machines · 2 connected");
 });
 
+test("a phone's menu has no sliding indicator, and a section's page does not crossfade (the levels slide)", async () => {
+  room();
+  await open();
+  expect(nav().querySelector(".ui-nav-indicator")).toBeNull();
+  await tap(row("call"));
+  expect(document.getElementById("pane-call")).not.toHaveAttribute("data-pane");
+});
+
 test("a row opens its section's page under the list; Back, Escape and the system's back go up, and from the list close Settings", async () => {
   room();
   await open();

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { GeneralIcon, OtherMachineIcon, ShortcutsIcon, ThisComputerIcon, VoicesIcon } from "./Icons";
+import { useEffect, useState, type CSSProperties } from "react";
+import { CallSettingsIcon, GeneralIcon, MachinesIcon, OtherMachineIcon, ShortcutsIcon, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "./Icons";
+import { Switch } from "./Switch";
 import { Tabs } from "./Tabs";
 
 /* Tabs switch which panel shows (the logs' devices, in Settings › Crash reports, is their first product use: a machine's mark in each tab, and a row that scrolls sideways when the machines do not fit). Picking one value of a few is Segmented, its own primitive. */
@@ -37,3 +38,44 @@ function ScrollingDemo() {
   );
 }
 export const TabsScrolling: Story = { name: "Tabs, scrolling", render: () => <ScrollingDemo /> };
+
+/* The indicator's motion, compared: the same tabs on three springs from theme.css, driven together (press one, or let them
+ * play). The snappy spring is the default (operator, 2026-11-30: less linear, eased in and out, a slight bounce; Segmented
+ * moves on it too); the standard spring is what tabs had (no overshoot); the bouncy one is there to judge "how much bounce".
+ * Under reduced motion, or the toolbar's Motion set to Still, every one of them jumps. */
+const MOTION_ITEMS = [
+  { value: "general", label: "General", icon: <GeneralIcon /> }, { value: "transcription", label: "Transcription", icon: <TranscriptionIcon /> },
+  { value: "voice", label: "Voice", icon: <VoicesIcon /> }, { value: "call", label: "Call", icon: <CallSettingsIcon /> }, { value: "machines", label: "Machines", icon: <MachinesIcon /> },
+];
+const SPRINGS: { name: string; note: string; spring?: string }[] = [
+  { name: "Snappy spring (default)", note: "260ms, eased in and out, 2.8% overshoot" },
+  { name: "Standard spring (before)", note: "160ms, no overshoot", spring: "standard" },
+  { name: "Bouncy spring", note: "350ms, 9.4% overshoot", spring: "bouncy" },
+];
+/** --ui-indicator-ease / -dur on an ancestor choose the spring of the indicators under it (ui.css). */
+const springStyle = (spring?: string) => (spring ? { "--ui-indicator-ease": `var(--sv-spring-${spring})`, "--ui-indicator-dur": `var(--sv-spring-${spring}-dur)` } : undefined) as CSSProperties | undefined;
+
+function MotionDemo() {
+  const [tab, setTab] = useState(MOTION_ITEMS[0].value);
+  const [playing, setPlaying] = useState(false);
+  // Playing: the far end, back to the start, one step, then two: long travels and short ones.
+  useEffect(() => {
+    if (!playing) return;
+    const order = [4, 0, 1, 3, 2, 0];
+    let step = 0;
+    const timer = window.setInterval(() => { step = (step + 1) % order.length; setTab(MOTION_ITEMS[order[step]].value); }, 1100);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+  return (
+    <div className="catalogue-stack">
+      <label className="catalogue-row"><Switch checked={playing} onChange={setPlaying} aria-label="Play" />Play</label>
+      {SPRINGS.map((variant, index) => (
+        <div key={variant.name} style={springStyle(variant.spring)}>
+          <p className="catalogue-label">{variant.name} · {variant.note}</p>
+          <Tabs label={variant.name} idPrefix={`ds-tabs-motion-${index}`} value={tab} onChange={setTab} items={MOTION_ITEMS} />
+        </div>
+      ))}
+    </div>
+  );
+}
+export const TabsMotion: Story = { name: "Tabs, motion", render: () => <MotionDemo /> };
