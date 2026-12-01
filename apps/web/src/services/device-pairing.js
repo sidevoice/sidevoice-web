@@ -69,21 +69,32 @@ function httpUrl(value) {
         return url.protocol === 'http:' || url.protocol === 'https:' ? url.origin + url.pathname.replace(/\/+$/, '') : null;
     } catch { return null; }
 }
-const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
+/** Loopback, as a URL hostname spells it: 127.0.0.0/8, 0.0.0.0, ::1, ::ffff:127.x (the URL parser writes it in hex), localhost, `localhost.` and *.localhost. */
+function isLoopbackHost(hostname) {
+    const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
+    if (host === 'localhost' || host === 'localhost.' || host.endsWith('.localhost') || host.endsWith('.localhost.')) return true;
+    if (host === '::1' || host === '0.0.0.0') return true;
+    const v4 = host.match(/^(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}$/);
+    if (v4) return Number(v4[1]) === 127;
+    const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (mapped) return parseInt(mapped[1], 16) >> 8 === 127 || (parseInt(mapped[1], 16) === 0 && parseInt(mapped[2], 16) === 0);
+    const dotted = host.match(/^::ffff:(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}$/);
+    return !!dotted && Number(dotted[1]) === 127;
+}
 /** Whether a pairing secret or a device token may be sent to `base`: https anywhere, plain http only to loopback —
  *  or, for a pairing the person agreed to keep unencrypted (`insecure`), to a private-network address. A relative base
  *  is on `origin`, the page's own, and is judged by it. */
 export function secureBase(base, origin = '', { insecure = false } = {}) {
     try {
         const url = new URL(base, origin || undefined);
-        return url.protocol === 'https:' || (url.protocol === 'http:' && (LOOPBACK.has(url.hostname) || (insecure && privateHost(url.hostname))));
+        return url.protocol === 'https:' || (url.protocol === 'http:' && (isLoopbackHost(url.hostname) || (insecure && privateHost(url.hostname))));
     } catch { return false; }
 }
 /** A host only a private network reaches: 10/8, 172.16/12, 192.168/16, 100.64/10 (carrier-grade NAT, Tailscale),
  *  loopback, IPv6 unique-local (fc00::/7), link-local (fe80::/10) and loopback, and *.local names. Anything else is public. */
 export function privateHost(hostname) {
     const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
-    if (LOOPBACK.has(host) || LOOPBACK.has('[' + host + ']') || host === '::1') return true;
+    if (isLoopbackHost(host)) return true;
     if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.local\.?$/.test(host)) return true;
     const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
     if (v4) {
@@ -119,8 +130,8 @@ function writtenPort(address) {
 /** An older code still carries its actual Core port in its loopback URL. */
 function codeHttpPort(code) {
     const urls = readPairingCode(code).urls.map(url => new URL(url));
-    const direct = urls.find(url => url.protocol === 'http:' && privateHost(url.hostname) && !LOOPBACK.has(url.hostname));
-    const loopback = urls.find(url => url.protocol === 'http:' && LOOPBACK.has(url.hostname));
+    const direct = urls.find(url => url.protocol === 'http:' && privateHost(url.hostname) && !isLoopbackHost(url.hostname));
+    const loopback = urls.find(url => url.protocol === 'http:' && isLoopbackHost(url.hostname));
     // URL removes :80 from HTTP URLs; an empty port on an advertised HTTP URL means port 80.
     return direct ? direct.port || '80' : loopback ? loopback.port || '80' : null;
 }
@@ -233,7 +244,7 @@ export function decodePairingCode(code, now = Date.now(), { address = null } = {
 export function previewPairingCode(code, now = Date.now()) {
     const { host, urls, exp } = readPairingCode(code);
     if (exp * 1000 <= now) throw pairingError(EXPIRED, 'code-expired');
-    const away = urls.map(url => new URL(url)).filter(url => !LOOPBACK.has(url.hostname));
+    const away = urls.map(url => new URL(url)).filter(url => !isLoopbackHost(url.hostname));
     return {
         host: host || null, exp,
         reachable: away.some(url => url.protocol === 'https:'),
@@ -398,7 +409,7 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     if (!place && !plainOk) {
         // Nothing answered over a way that needs no agreement. Private addresses that might answer without encryption are
         // asked about (nothing is sent there), and the person is told what would work from here, or that it is theirs to agree to.
-        const privateUrls = decoded.urls.filter(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !LOOPBACK.has(new URL(url).hostname));
+        const privateUrls = decoded.urls.filter(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !isLoopbackHost(new URL(url).hostname));
         const typedPrivate = typed.probe.some(url => privateHost(new URL(url).hostname));
         if ((typedPrivate || privateUrls.length) && plainHttpBlocked(origin, reach)) throw pairingError(PAIRING_HTTP_BLOCKED);
         const asked = await Promise.all([...typed.probe, ...privateUrls].map(url => answersPlainHttp(url, get)));
@@ -424,7 +435,7 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     // answered), then the code's. Plain-http ones are used only when the person agreed (`insecure`).
     const typedKept = [...(typed.https ? [typed.https] : []), ...(typed.plain.includes(place.base) ? [place.base] : typed.https ? [] : typed.plain.slice(0, 1))];
     const kept = [...new Set([...typedKept, ...decoded.urls])].slice(0, MAX_PAIRING_URLS);
-    const plainKept = plainOk && kept.some(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !LOOPBACK.has(new URL(url).hostname));
+    const plainKept = plainOk && kept.some(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !isLoopbackHost(new URL(url).hostname));
     return {
         pairing: { fp, public_key: node.public_key, host: node.host || payload.host, urls: kept, ...(/^https?:\/\//.test(place.base) ? { last_url: place.base } : {}),
             device_id: answer.device_id, token: answer.token, paired_at: Math.floor(now / 1000), ...(plainKept ? { insecure: true } : {}) },
@@ -460,12 +471,13 @@ export function revokedPairing(pairings, fp) {
 }
 /** Plain http to a private-network address that is not loopback: usable only with the person's consent to no encryption. */
 export function isPrivatePlain(url) {
-    try { const u = new URL(url); return u.protocol === 'http:' && privateHost(u.hostname) && !LOOPBACK.has(u.hostname); } catch { return false; }
+    try { const u = new URL(url); return u.protocol === 'http:' && privateHost(u.hostname) && !isLoopbackHost(u.hostname); } catch { return false; }
 }
 /** A pairing as the interface may see it: everything but the token (and, without consent to no encryption, its plain-http private addresses: stored, not usable). */
 export function pairingSummary(p) {
     return { fp: p.fp, host: p.host || null, urls: (p.urls || []).filter(url => p.local || p.insecure === true || !isPrivatePlain(url)), device_id: p.device_id,
         paired_at: typeof p.paired_at === 'number' ? p.paired_at : null, revoked: !!p.revoked, local: !!p.local, insecure: p.insecure === true,
+        ...(p.local ? {} : { address_count: new Set([...(p.urls || []), ...(p.unproven_urls || [])]).size }),
         // What the person edits (the machine's page): every stored address but a loopback one, the one that answered last, those kept without proof.
         ...(p.local ? {} : { addresses: editableAddresses([...(p.urls || []), ...(p.unproven_urls || [])]), ...(p.last_url ? { last_url: p.last_url } : {}), ...(p.unproven_urls?.length ? { unproven_urls: p.unproven_urls } : {}) }) };
 }
@@ -474,6 +486,8 @@ export function withLastUrl(pairings, fp, url) {
     if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return pairings;
     const target = pairings.list.find(p => p.fp === fp);
     if (!target || target.local || target.last_url === url) return pairings;
+    // An address no longer listed (removed while it was being located) is not remembered.
+    if (!(target.urls || []).includes(url) && !(target.unproven_urls || []).includes(url)) return pairings;
     return withProvenAddress({ ...pairings, list: pairings.list.map(p => p === target ? { ...p, last_url: url } : p) }, fp, url);
 }
 
@@ -494,7 +508,7 @@ export const ADDRESS_TOO_LONG = 'address-too-long';
 export const MAX_URL_LENGTH = 2048;
 /** The addresses a person edits: those stored, minus a loopback one (the machine's own view of itself, not an address to reach it by). */
 export function editableAddresses(urls) {
-    return (urls || []).filter(url => { try { return !LOOPBACK.has(new URL(url).hostname); } catch { return false; } });
+    return (urls || []).filter(url => { try { return !isLoopbackHost(new URL(url).hostname); } catch { return false; } });
 }
 /** The addresses a machine is reached by on its own: stored in its list (never those kept without proof), not loopback, and not plain-http private without consent. */
 export function usableAddresses(pairing) {
@@ -513,7 +527,7 @@ export async function proveNewAddress(pairing, text, { origin = '', reach, insec
     if (!typed.any) throw pairingError(ADDRESS_INVALID);
     const tries = [...(typed.https ? [typed.https] : []), ...typed.plain];
     if (tries.some(base => base.length > MAX_URL_LENGTH)) throw pairingError(ADDRESS_TOO_LONG);
-    if (tries.some(base => { try { return LOOPBACK.has(new URL(base).hostname); } catch { return false; } })) throw pairingError(ADDRESS_LOOPBACK);
+    if (tries.some(base => { try { return isLoopbackHost(new URL(base).hostname); } catch { return false; } })) throw pairingError(ADDRESS_LOOPBACK);
     const others = [...(pairing.urls || []), ...(pairing.unproven_urls || [])].filter(url => url !== replacing);
     if (tries.every(base => others.includes(base))) throw pairingError(ADDRESS_DUPLICATE);
     if (others.length + 1 > MAX_PAIRING_URLS) throw pairingError(ADDRESS_FULL);

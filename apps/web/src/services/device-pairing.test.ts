@@ -644,7 +644,7 @@ test("reconnecting asks the address that worked last first, then races the rest"
   // The last good one is no candidate once it is not one a token may go to.
   expect(candidateBases({ ...pairing, insecure: false, last_url: "http://192.168.1.20:10829" }).map((c) => c.base)).toEqual(["http://127.0.0.1:10829", "https://mac.example"]);
   // The book keeps it per pairing, and only for a real address.
-  const book = { list: [{ fp: "x", urls: [] }, { fp: "y", urls: [] }] } as unknown as { list: Pairing[] };
+  const book = { list: [{ fp: "x", urls: ["https://a.example"] }, { fp: "y", urls: [] }] } as unknown as { list: Pairing[] };
   expect(withLastUrl(book, "x", "https://a.example").list.map((p) => p.last_url)).toEqual(["https://a.example", undefined]);
   expect(withLastUrl(book, "x", "")).toBe(book);
   const kept = withLastUrl(book, "x", "https://a.example");
@@ -835,4 +835,25 @@ test("a loopback or over-long address is refused with its own message, and an ad
   const proven = withProvenAddress(book, node.fp, "https://proxy.example").list[0];
   expect(proven.urls).toEqual(["https://mac.example", "https://proxy.example"]);
   expect(proven.unproven_urls).toBeUndefined();
+});
+
+test("every spelling of loopback is one: 127/8, 0.0.0.0, localhost with a dot, *.localhost, ::ffff:127.x; a lookalike is not", async () => {
+  for (const host of ["127.0.0.1", "127.1.2.3", "localhost", "localhost.", "app.localhost", "[::1]", "0.0.0.0", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "[::ffff:0.0.0.0]"]) {
+    const url = `http://${host}:10829`;
+    await expect(proveNewAddress({ fp: "x", urls: ["https://a.example"] } as Pairing, url, { origin: HERE }), host).rejects.toMatchObject({ code: ADDRESS_LOOPBACK });
+    expect(usableAddresses({ urls: [url] }), host).toEqual([]);
+  }
+  for (const host of ["127.0.0.1.attacker.net", "128.0.0.1", "notlocalhost", "localhost.example"]) expect(usableAddresses({ urls: [`https://${host}`] }), host).toHaveLength(1);
+});
+
+test("the editing of the only proven address to one that is not leaves none usable; a located address that was removed is not remembered", () => {
+  const pairing = { fp: "x", urls: ["https://a.example", "http://127.0.0.1:10829"], last_url: "https://a.example" };
+  expect(usableAddresses({ ...pairing, urls: ["http://127.0.0.1:10829"] })).toEqual([]);
+  const removed = { list: [{ fp: "x", urls: ["http://127.0.0.1:10829"] }] } as unknown as { list: Pairing[] };
+  expect(withLastUrl(removed, "x", "https://a.example")).toBe(removed);
+});
+
+test("the summary counts every stored address, loopback and unproven ones too, for the cap", () => {
+  expect(pairingSummary({ fp: "x", urls: ["https://a.example", "http://127.0.0.1:10829"], unproven_urls: ["https://b.example"], device_id: "d", token: "t" } as unknown as Pairing))
+    .toMatchObject({ address_count: 3, addresses: ["https://a.example", "https://b.example"] });
 });
