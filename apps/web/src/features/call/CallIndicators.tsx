@@ -4,7 +4,8 @@ import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, Mi
 import { setCaptions, useCaptions } from "../../state/captions";
 import { translator } from "../../i18n/translator";
 import { Tooltip } from "../../components/ui/Tooltip";
-import { Keys, shortcutTip } from "../../components/ui/Keycaps";
+import { Keys } from "../../components/ui/Keycaps";
+import { shortcutTip } from "../shortcuts/ShortcutKeys";
 import { ariaKeyShortcuts, shortcutCombo } from "../../state/shortcuts";
 import { useBindings } from "../../state/use-shortcuts";
 import { host } from "../../host";

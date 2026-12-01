@@ -1218,3 +1218,39 @@ button.ui-chip { cursor: pointer; }
 .ui-pill[data-action] { --pill-pad: .45em .4em .45em .95em; }
 .ui-pill-lead { display: inline-flex; align-items: center; gap: .5em; }
 .ui-pill-label { font-weight: 550; }
+
+/* Keys (Keys.tsx): each key its own cap, as macOS menus and keyboards draw them, a small raised tile (a thicker bottom edge),
+   the system font, centred; the caps of one shortcut side by side. In a tooltip, smaller, on the tooltip's own ground. */
+.shortcut-keys { display: inline-flex; align-items: center; gap: 4px; font: inherit; }
+.shortcut-key { display: inline-grid; place-items: center; min-width: 26px; min-height: 26px; padding: 0 7px; border: 1px solid var(--sv-border-strong); border-bottom-width: 2px; border-radius: 7px; background: var(--sv-surface); font: 600 calc(12.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); color: var(--sv-text); white-space: nowrap; }
+.ui-tooltip .shortcut-keys { gap: 3px; }
+/* The keycaps take the tooltip's colour option where one sets them (tokens.css, data-sv-tooltip); the soft look's otherwise. */
+.ui-tooltip .shortcut-key { min-width: 20px; min-height: 20px; padding: 0 5px; border: 1px solid var(--sv-tooltip-key-edge, color-mix(in srgb, var(--sv-accent) 35%, transparent)); border-bottom-width: 2px; border-radius: 6px; background: var(--sv-tooltip-key-bg, var(--sv-surface)); color: var(--sv-tooltip-key-text, var(--sv-accent-text)); font: 600 calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); opacity: 1; }
+
+/* The shortcut field (ShortcutField.tsx): the whole field is the button; the keys as caps, a ↺ and a round quiet × inside it,
+   a clear margin from its right edge. */
+.ui-shortcut-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
+.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-border-strong); border-radius: 10px; background: var(--sv-surface); transition: border-color .15s, box-shadow .15s, background-color .15s; }
+@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-accent); } }
+.ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-accent) 22%, transparent); }
+.ui-shortcut[data-invalid] { border-color: var(--sv-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-danger) 18%, transparent); }
+.ui-shortcut-field { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px 0 0 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.ui-shortcut-field:only-child, .ui-shortcut-field:last-child { border-radius: 10px; }
+.ui-shortcut-field:focus-visible, .ui-shortcut-clear:focus-visible, .ui-shortcut-restore:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
+.ui-shortcut .shortcut-key { min-height: 22px; min-width: 22px; padding: 0 6px; font-size: calc(12px * var(--sv-text-scale, 1)); }
+.shortcut-how { margin-left: 2px; font: 600 calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); color: var(--sv-text-muted); }
+.ui-shortcut-placeholder { font: 500 calc(13px * var(--sv-text-scale, 1)) var(--sv-font-sans); color: var(--sv-text-subtle); }
+.ui-shortcut-rec { display: inline-flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--sv-text-scale, 1)) var(--sv-font-sans); color: var(--sv-accent-text); white-space: nowrap; }
+.ui-shortcut-rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--sv-danger); }
+.ui-shortcut-esc { margin-left: auto; padding: 2px 5px; border: 1px solid var(--sv-border-strong); border-radius: 5px; font: 600 calc(10.5px * var(--sv-text-scale, 1)) var(--sv-font-sans); color: var(--sv-text-muted); }
+.ui-shortcut-clear { align-self: center; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin: 0 8px 0 4px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--sv-text) 9%, transparent); color: var(--sv-text-muted); cursor: pointer; opacity: .75; transition: opacity .15s, background-color .15s; }
+@media (hover: hover) {
+  .ui-shortcut:hover .ui-shortcut-clear { opacity: 1; }
+  .ui-shortcut-clear:hover { background: color-mix(in srgb, var(--sv-text) 16%, transparent); color: var(--sv-text); }
+  .ui-shortcut:hover .ui-shortcut-restore { opacity: 1; }
+  .ui-shortcut-restore:hover { background: color-mix(in srgb, var(--sv-text) 16%, transparent); color: var(--sv-text); }
+}
+/* ↺ is the × 's size and look, beside it; alone (no × without keys) it takes the × 's right margin. */
+.ui-shortcut-restore { align-self: center; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--sv-text) 9%, transparent); color: var(--sv-text-muted); cursor: pointer; opacity: .75; transition: opacity .15s, background-color .15s; }
+.ui-shortcut > .ui-shortcut-restore:last-child { margin-right: 8px; }
+.ui-shortcut-error { max-width: 240px; text-align: start; }

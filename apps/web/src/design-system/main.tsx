@@ -1,4 +1,6 @@
 import { createRoot } from "react-dom/client";
+// The components' words (@sidevoice/ui), registered before anything draws (i18n/translator.ts).
+import "../i18n/translator";
 import { DesignSystemPage } from "./DesignSystemPage";
 
 // Today's avatars, as placeholders (another piece of work designs them): their drawing (styles/call.css, class-scoped)

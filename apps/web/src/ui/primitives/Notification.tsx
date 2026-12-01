@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type ComponentPropsWithRef, type ComponentPropsWithoutRef, type ReactNode, type RefObject } from "react";
 import { cn } from "../lib/cn";
 import { returnFocus } from "../lib/focus-return";
-import { translator } from "../../i18n/translator";
+import { uiText } from "../text";
 import { IconButton } from "./IconButton";
 import { CheckIcon, CloseIcon, InfoIcon } from "../icons/Icons";
 import { prefersReducedMotion } from "./menu-motion";
@@ -55,7 +55,7 @@ type NotificationOwn = {
 export type NotificationProps = NotificationOwn & Omit<ComponentPropsWithRef<"div">, keyof NotificationOwn>;
 
 export function Notification({ tone = "accent", icon, title, children, action, onDismiss, dismissLabel, lines = 1, leaving = false, messageId, className, ...props }: NotificationProps) {
-  const t = translator();
+  const t = uiText;
   const Tone = tone === "positive" ? CheckIcon : InfoIcon;
   const card = lines === 2 || (!!title && !!children);
   return (
@@ -83,7 +83,7 @@ export function Notification({ tone = "accent", icon, title, children, action, o
  *  read (`aria-atomic` false): a notification as it arrives, then the words it changes to. The caller places it (it lays out
  *  nothing of its own) and keeps it in the page while nothing is shown. */
 export function NotificationRegion({ label, className, children, ...props }: { label?: string; children?: ReactNode } & Omit<ComponentPropsWithoutRef<"section">, "children">) {
-  const t = translator();
+  const t = uiText;
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (

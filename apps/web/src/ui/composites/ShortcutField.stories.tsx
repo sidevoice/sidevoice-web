@@ -1,17 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShortcutField } from "./ShortcutField";
-import { useShortcutRecorder } from "../../features/shortcuts/use-shortcut-recorder";
-import { translator } from "../../i18n/translator";
-import { host } from "../../host";
-import { bindingCombo, keyName, sameBinding, type Binding } from "../../state/shortcuts";
-// ShortcutField's CSS lives in Settings' stylesheet (web#530).
-import "../../features/settings/settings.css";
 
 /* The field a shortcut is recorded in: always the same composition of Keys, a restore icon button with its tooltip, a
  * clear × and the field's error (Primitives › Keys). Click to record, press keys, Esc or another click to stop; Backspace
- * clears. The field only shows: the keys are heard by what owns the shortcut, here as Settings' rows hear them
- * (use-shortcut-recorder.ts). A press leaves no focus ring, not even after the keys; Tab to it and the ring shows. */
+ * clears. The field only shows: the keys are heard by what owns the shortcut (in the room, Settings' rows and their
+ * recorder, features/shortcuts; here a stand-in that hears them the same way). A press leaves no focus ring, not even after
+ * the keys; Tab to it and the ring shows. */
 const meta = {
   title: "Composites/ShortcutField",
   component: ShortcutField,
@@ -20,31 +15,49 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The default the story restores: Ctrl+Option+M, written as this system writes keys (⌃⌥M on a Mac, Ctrl+Alt+M elsewhere). */
-const MUTE: Binding = { code: "KeyM", key: "M", ctrl: true, alt: true };
+/** A shortcut: a key and its modifiers. */
+type Binding = { key: string; ctrl?: boolean; alt?: boolean; shift?: boolean; meta?: boolean };
+
+/** The default the story restores: Ctrl+Option+M. */
+const MUTE: Binding = { key: "M", ctrl: true, alt: true };
+/** Written as a Mac writes keys (⌃⌥⇧⌘, then the key). */
+const keys = (bound: Binding) => `${bound.ctrl ? "⌃" : ""}${bound.alt ? "⌥" : ""}${bound.shift ? "⇧" : ""}${bound.meta ? "⌘" : ""}${bound.key}`;
+const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta", "AltGraph"]);
+
+/** The keys heard while recording, before the page hears them: Escape stops, Backspace clears, a key (with what is held)
+ *  is the shortcut. A stand-in for the room's recorder, which also refuses keys and knows the system's names for them. */
+function useKeysWhileRecording(recording: boolean, heard: { captured(bound: Binding): void; cancel(): void; clear(): void }) {
+  useEffect(() => {
+    if (!recording) return;
+    const listen = (event: KeyboardEvent) => {
+      if (MODIFIERS.has(event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "Escape") return heard.cancel();
+      if (event.key === "Backspace") return heard.clear();
+      const key = /^Key[A-Z]$/.test(event.code) ? event.code.slice(3) : /^Digit\d$/.test(event.code) ? event.code.slice(5)
+        : event.code === "Space" ? "Space" : event.key.length === 1 ? event.key.toUpperCase() : event.key;
+      heard.captured({ key, ctrl: event.ctrlKey, alt: event.altKey, shift: event.shiftKey, meta: event.metaKey });
+    };
+    window.addEventListener("keydown", listen, true);
+    return () => window.removeEventListener("keydown", listen, true);
+  }, [recording, heard]);
+}
 
 function Field({ initial, error, disabled }: { initial: Binding | null; error?: string; disabled?: boolean }) {
-  const t = translator();
-  const keys = (bound: Binding) => bindingCombo(bound, host().identity.shortcutModifier, t("settings.shortcuts.space"));
   const [recording, setRecording] = useState(false);
   const [bound, setBound] = useState(initial);
-  useShortcutRecorder(recording, {
-    singles: [],
-    onCaptured: ({ combo: pressed }) => {
-      const { code, key, meta, ctrl, alt, shift } = pressed!;
-      setBound({ code, key: keyName(code, key), meta, ctrl, alt, shift });
-      setRecording(false);
-      return null;
-    },
-    onRefused: () => {},
-    onCancel: () => setRecording(false),
-    onClear: () => { setBound(null); setRecording(false); },
-  });
+  const [heard] = useState(() => ({
+    captured: (pressed: Binding) => { setBound(pressed); setRecording(false); },
+    cancel: () => setRecording(false),
+    clear: () => { setBound(null); setRecording(false); },
+  }));
+  useKeysWhileRecording(recording, heard);
   return (
-    <ShortcutField label={t("settings.shortcuts.mute")} combo={bound && keys(bound)} recording={recording} recordingText={t("settings.shortcuts.recordingInApp")}
-      placeholder={t("settings.shortcuts.record")} escLabel={t("settings.shortcuts.escape")} onToggle={() => setRecording(!recording)}
-      clearLabel={t("settings.shortcuts.clear")} onClear={bound ? () => setBound(null) : undefined}
-      onRestore={!sameBinding(bound, MUTE) ? () => setBound(MUTE) : undefined} restoreLabel={t("settings.shortcuts.restore", { keys: keys(MUTE) })}
+    <ShortcutField label="Mute or unmute" combo={bound && keys(bound)} recording={recording} recordingText="Press keys…"
+      placeholder="Record shortcut" escLabel="Esc" onToggle={() => setRecording(!recording)}
+      clearLabel="Clear" onClear={bound ? () => setBound(null) : undefined}
+      onRestore={!bound || keys(bound) !== keys(MUTE) ? () => setBound(MUTE) : undefined} restoreLabel={`Restore default: ${keys(MUTE)}`}
       error={error} errorId="ds-shortcut-error" disabled={disabled} />
   );
 }
@@ -54,9 +67,9 @@ export const States: Story = {
   render: () => (
     <div className="catalogue-stack" style={{ maxWidth: 320 }}>
       <Field initial={MUTE} />
-      <Field initial={{ code: "KeyK", key: "K", mod: true }} />
+      <Field initial={{ key: "K", meta: true }} />
       <Field initial={null} />
-      <Field initial={{ code: "KeyM", key: "M" }} error="A single letter would type into every text box." />
+      <Field initial={{ key: "M" }} error="A single letter would type into every text box." />
       <Field initial={MUTE} disabled />
     </div>
   ),

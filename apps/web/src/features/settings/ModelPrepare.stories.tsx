@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { fn } from "storybook/test";
 import type { ModelBuild } from "@sidevoice/engine";
 import { ModelPrepare, type PrepareStatus } from "./ModelPrepare";
@@ -40,7 +40,7 @@ function stateProps(status: PrepareStatus) {
   };
 }
 
-function Specimen({ status, children }: { status: PrepareStatus; children: ReactNode }) {
+function Specimen({ status, children }: { status: string; children: ReactNode }) {
   return <div><p className="catalogue-label">{status}</p>{children}</div>;
 }
 
@@ -86,3 +86,36 @@ export const Pending: Story = {
       pickers={(locked) => <Pickers locked={locked} />} {...stateProps("downloading")} />;
   },
 };
+
+/** A model downloading, as Settings and the first-run setup show it (ModelPrepare composes the bar, through its steps):
+ *  its status row beside Cancel, or its spec sheet's Status row; then its check, the same bar with no figure. Press Run
+ *  to watch one go from the first byte to ready. */
+export const InContext: Story = {
+  name: "In context (model download row)",
+  render: () => <div className="catalogue-stack" style={{ maxWidth: 520 }}>
+    <Specimen status="live"><LiveDownload /></Specimen>
+    <Specimen status="status row: downloading"><ModelPrepare status="downloading" model="whisper-small" size={466e6} fraction={0.42} /></Specimen>
+    <Specimen status="spec sheet: downloading"><ModelPrepare status="downloading" model="whisper-small" size={466e6} fraction={0.42} build={BUILD} /></Specimen>
+    <Specimen status="spec sheet: checking"><ModelPrepare status="verifying" model="whisper-small" size={466e6} build={BUILD} /></Specimen>
+    <Specimen status="a provider's model, its size unknown: a percentage"><ModelPrepare status="downloading" model="kokoro" fraction={0.64} /></Specimen>
+  </div>,
+};
+
+/** A download that runs by itself: bytes in uneven steps, then checked and loaded, then ready. */
+function LiveDownload() {
+  const [run, setRun] = useState(0);
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    setAt(0);
+    let step = 0;
+    const timer = setInterval(() => { step += 1; setAt(step); if (step >= 16) clearInterval(timer); }, 450);
+    return () => clearInterval(timer);
+  }, [run]);
+  const fraction = Math.min(1, at / 11);
+  const status: PrepareStatus = !run ? "absent" : at <= 11 ? "downloading" : at <= 13 ? "verifying" : at <= 15 ? "loading" : "ready";
+  return <div className="catalogue-stack" style={{ gap: 8 }}>
+    <ModelPrepare status={status} model="whisper-small" size={466e6} fraction={fraction} build={BUILD} onDownload={() => setRun((n) => n + 1)}
+      onCancel={() => setRun(0)} readyAction={<Button variant="tonal" size="sm" onClick={() => setRun((n) => n + 1)}>Run again</Button>} />
+  </div>;
+}

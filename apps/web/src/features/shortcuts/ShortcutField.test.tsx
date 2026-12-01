@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { ShortcutField } from "./ShortcutField";
-import { useShortcutRecorder } from "../../features/shortcuts/use-shortcut-recorder";
-import { startInputModality } from "../lib/input-modality";
+import { ShortcutField } from "@sidevoice/ui/composites";
+import { startInputModality } from "@sidevoice/ui";
+import { useShortcutRecorder } from "./use-shortcut-recorder";
 
-/* A field pressed to record keeps no focus ring, not even once keys are typed into it (Chromium rings a pressed button as
+/* The field (the module's ShortcutField) with the room's recorder hearing the keys. A field pressed to record keeps no focus ring, not even once keys are typed into it (Chromium rings a pressed button as
  * soon as a key reaches it; ui.css hides every ring while the root says data-input="pointer", lib/input-modality.ts). A
  * test's events are all made up, so the tracker is told to take them. */
 let stop: () => void = () => {};

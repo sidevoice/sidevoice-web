@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { IconButton } from "./IconButton";
 import { CheckIcon, CopyIcon, WarningIcon } from "../icons/Icons";
 import { Tooltip } from "./Tooltip";
-import { translator } from "../../i18n/translator";
+import { uiText } from "../text";
 
 /* The copy button: copies a text as it is and says how that went, the same wherever something is to be copied (a
  * Snippet's command, the new conversation's phrase). It turns into a ✓ for about a second and a half, and its tooltip
@@ -86,7 +86,7 @@ function useCopy(text: string, target: React.RefObject<HTMLElement | null>) {
 /** The copy button, and what it says (politely) to a screen reader, hidden from sight. `target` is the element whose
  *  text is selected when nothing could copy it. */
 export function CopyButton({ text, label, feedback: pinned, target }: CopyProps & { target: React.RefObject<HTMLElement | null> }) {
-  const t = translator();
+  const t = uiText;
   const [own, copy] = useCopy(text, target);
   const feedback = pinned ?? own;
   const name = label ?? t("ui.copy");

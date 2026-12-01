@@ -3,7 +3,6 @@ import { useRef } from "react";
 import { CopyButton, type CopyFeedback } from "./CopyButton";
 import { Popover } from "./Popover";
 import { Button } from "./Button";
-import { translator } from "../../i18n/translator";
 
 /* The copy button: copies a text as it is and says how that went, the same everywhere — inside a Snippet, or alone
  * beside text drawn its own way (the new conversation's phrase, Product/Room/AgentMessage). Quiet: no fill of its own,
@@ -14,10 +13,9 @@ import { translator } from "../../i18n/translator";
 
 /** The interface's phrase to say to an agent, in the toolbar's language, with its copy button. */
 function OwnText({ feedback }: { feedback?: CopyFeedback }) {
-  const t = translator();
   const target = useRef<HTMLSpanElement>(null);
-  const text = t("connect.phrase");
-  return <div className="catalogue-row" style={{ position: "relative" }}><span ref={target}>{text}</span><CopyButton text={text} label={t("sidebar.newCopy")} feedback={feedback} target={target} /></div>;
+  const text = "Connect this conversation to Sidevoice.";
+  return <div className="catalogue-row" style={{ position: "relative" }}><span ref={target}>{text}</span><CopyButton text={text} label={"Copy the message for your agent"} feedback={feedback} target={target} /></div>;
 }
 
 const meta = {
@@ -44,7 +42,6 @@ export const States: Story = {
 export const InAPopover: Story = {
   name: "In a popover",
   render: () => {
-    const t = translator();
-    return <Popover label={t("sidebar.new")} trigger={<Button variant="secondary">{t("sidebar.new")}</Button>} side="bottom"><OwnText /></Popover>;
+    return <Popover label={"New conversation"} trigger={<Button variant="secondary">{"New conversation"}</Button>} side="bottom"><OwnText /></Popover>;
   },
 };

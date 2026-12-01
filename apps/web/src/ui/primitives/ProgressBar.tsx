@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { cn } from "../lib/cn";
 import { formatBytes } from "../lib/bytes";
-import { uiLocale } from "../../i18n/locale";
-import { translator } from "../../i18n/translator";
+import { uiLocale, uiText } from "../text";
 import { CheckIcon, PauseIcon, WarningIcon } from "../icons/Icons";
 
 /** Where the work stands, in the status colours (components/ui/status.ts): `active` it moves (the accent; its words grey,
@@ -70,7 +69,7 @@ function percentText(percent: number) {
  * that goes down jumps rather than running the fill back. Motion and colours: ui.css. */
 export function ProgressBar({ label, value, max = 1, units = "percent", valueText, state = "active", stateText, size = "md",
   hideLabel = false, compact = false, announce = true, labelId, id, className }: ProgressBarProps) {
-  const t = translator();
+  const t = uiText;
   const ownId = useId();
   const nameId = labelId ?? ownId + "-label";
   const done = state === "done";

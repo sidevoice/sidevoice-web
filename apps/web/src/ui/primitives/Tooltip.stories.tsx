@@ -6,9 +6,9 @@ import { CopyButton } from "./CopyButton";
 import { IconButton } from "./IconButton";
 import { CloseIcon, CopyIcon, MicrophoneIcon, SettingsIcon, SkipIcon } from "../icons/Icons";
 import { InfoTip } from "./InfoTip";
-import { Keys, shortcutTip } from "./Keys";
+import { Keys } from "./Keys";
 import { OverlayPortalProvider, Tooltip } from "./Tooltip";
-import { translator } from "../../i18n/translator";
+import { uiText } from "../text";
 
 /* Hover or keyboard focus on a desktop; a tap on touch. `action` for a button that does something: a press does it and
  * puts the tooltip away. */
@@ -40,12 +40,17 @@ const OPTIONS: Option[] = [
   { id: "brand", name: "D · berenjena", ratio: "11.0:1 · dark 10.5:1" },
 ];
 
+/** A tooltip that says its keys, laid out as the room's shortcut tips are (the room's own read its shortcuts table). */
+function tip(label: ReactNode, combo: string, hint?: ReactNode): ReactNode {
+  const line = <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{hint ? <span style={{ fontWeight: "var(--sv-weight-semibold)" }}>{label}</span> : label}<Keys combo={combo} /></span>;
+  return hint ? <span style={{ display: "grid", gap: 2 }}>{line}<span style={{ display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap", opacity: 0.8 }}>{hint}</span></span> : line;
+}
+
 function OptionColumn({ option }: { option: Option }) {
-  const t = translator();
   // Its tooltips draw in the column itself, so the column's scope reaches them (they are fixed to the screen, wherever drawn).
   const [portal, setPortal] = useState<HTMLDivElement | null>(null);
   const copied = useRef<HTMLSpanElement>(null);
-  const holdHint: ReactNode = t("session.mic.holdHint", { key: "\u0000" }).split("\u0000").flatMap((part, index) => index ? [<Keys key="k" combo={t("settings.shortcuts.space")} />, part] : [part]);
+  const holdHint: ReactNode = <>Hold <Keys combo="Space" /> to speak while muted.</>;
   const ground = (kind: "page" | "card" | "stage", children: ReactNode, tall = false) =>
     <div className={`tooltip-option-ground tooltip-option-ground--${kind}${tall ? " tooltip-option-ground--tall" : ""}`}>{children}</div>;
   return <section className="tooltip-option" data-sv-tooltip={option.id}>
@@ -54,17 +59,17 @@ function OptionColumn({ option }: { option: Option }) {
     <div ref={setPortal} />
     {portal && <OverlayPortalProvider container={portal}>
       {ground("page", <>
-        <Tooltip pinned content={t("header.settings")}><IconButton tooltip={false} label={t("header.settings")}><SettingsIcon /></IconButton></Tooltip>
-        <IconButton label={t("ui.copy")}><CopyIcon /></IconButton>
-        <IconButton label={t("ui.close")}><CloseIcon /></IconButton>
+        <Tooltip pinned content={"Settings"}><IconButton tooltip={false} label={"Settings"}><SettingsIcon /></IconButton></Tooltip>
+        <IconButton label={uiText("ui.copy")}><CopyIcon /></IconButton>
+        <IconButton label={uiText("ui.close")}><CloseIcon /></IconButton>
       </>)}
       {ground("stage", <>
-        <Tooltip pinned content={shortcutTip(t("session.mic.mute"), "mute", holdHint)}><IconButton tooltip={false} shape="circle" label={t("session.mic.mute")}><MicrophoneIcon /></IconButton></Tooltip>
-        <Tooltip content={shortcutTip(t("toolbar.skip"), "skip")}><IconButton tooltip={false} shape="circle" label={t("toolbar.skip")}><SkipIcon /></IconButton></Tooltip>
+        <Tooltip pinned content={tip("Mute microphone", "⌘D", holdHint)}><IconButton tooltip={false} shape="circle" label={"Mute microphone"}><MicrophoneIcon /></IconButton></Tooltip>
+        <Tooltip content={tip("Skip what is playing", "⌘S")}><IconButton tooltip={false} shape="circle" label={"Skip what is playing"}><SkipIcon /></IconButton></Tooltip>
       </>, true)}
-      {ground("card", <span className="catalogue-row">{t("voice.patience")}<InfoTip pinned label={t("voice.patience.infoLabel")}>{t("voice.patience.info")}</InfoTip></span>, true)}
+      {ground("card", <span className="catalogue-row">{"Patience"}<InfoTip pinned label={"About patience"}>{"How long a pause can last before your turn ends. With Silence: 2.0 s (Fast), 2.5 s (Normal), 3.5 s (Calm). With Smart, patience also lengthens the wait, and a long enough pause ends the turn anyway."}</InfoTip></span>, true)}
       {ground("card", <Tooltip pinned content="GPU · Apple M3 Max (40-core) · Metal"><Badge tooltip={false} tabIndex={0} style={{ maxWidth: 150 }}>GPU · Apple M3 Max (40-core) · Metal</Badge></Tooltip>)}
-      {ground("page", <span className="catalogue-row" style={{ position: "relative" }}><span ref={copied}>{t("connect.phrase")}</span><CopyButton text={t("connect.phrase")} feedback="copied" target={copied} /></span>)}
+      {ground("page", <span className="catalogue-row" style={{ position: "relative" }}><span ref={copied}>{"Connect this conversation to Sidevoice."}</span><CopyButton text={"Connect this conversation to Sidevoice."} feedback="copied" target={copied} /></span>)}
     </OverlayPortalProvider>}
   </section>;
 }

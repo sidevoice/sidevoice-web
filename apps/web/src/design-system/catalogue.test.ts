@@ -76,6 +76,8 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/avatar/CharacterAvatar": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
   "features/avatar/StageScene": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Unreachable" },
   "features/call/CallDetails": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
+  // A room shortcut's keys (the module's Keys, from the shortcuts table): in the call's buttons' tooltips.
+  "features/shortcuts/ShortcutKeys": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/VoiceModels": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
   "features/call/StageVoice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/AgentSpeaking" },
   "features/call/LitText": { holder: "features/call/CallStage", story: "Product/Call/CallStage/LongReply" },

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Button } from "../primitives/Button";
 import { Dialog, DialogSurface } from "../primitives/Dialog";
 import { cn } from "../lib/cn";
-import { translator } from "../../i18n/translator";
+import { uiText } from "../text";
 
 /* The question before a destructive action, always the same and always in a modal (operator, 2026-11-30: every
  * confirmation of something destructive is a pop-up, never a line under the row): the question as its title, with what
@@ -52,7 +52,7 @@ const SETTLE_MS = 300;
 function Actions({ confirm, icon, onConfirm, onCancel, busy = false, status, confirmDisabled = false, cancelLabel, cancel, openedAt }: Omit<ConfirmContent, "title" | "children"> & {
   cancel?: RefObject<HTMLButtonElement | null>; openedAt?: RefObject<number>;
 }) {
-  const t = translator();
+  const t = uiText;
   // A pointer's press only (a key's has no detail): the keyboard never double-presses its way here.
   const press = (event: MouseEvent<HTMLButtonElement>) => {
     if (openedAt && event.detail > 0 && performance.now() - openedAt.current < SETTLE_MS) return;

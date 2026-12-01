@@ -13,6 +13,7 @@
  * Page contract: the CSS reads `data-theme`, `data-motion`, `data-sv-primary`, `data-sv-tooltip`, `data-sv-palette` and
  * `data-sv-mustard-text` on any ancestor (the page sets them), and the input modality (`data-input` on the root,
  * `data-takes-keys`) that `startInputModality` keeps. */
+export * from "./text";
 export * from "./lib/bytes";
 export * from "./lib/cn";
 export * from "./lib/focus-return";

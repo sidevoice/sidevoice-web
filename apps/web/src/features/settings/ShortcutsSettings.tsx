@@ -4,7 +4,7 @@ import { Button } from "../../components/ui/Button";
 import { Group, Row, Section } from "../../components/ui/Card";
 import { Select } from "../../components/ui/Select";
 import { ShortcutField } from "../../components/ui/ShortcutField";
-import { useShortcutRecorder, type Captured } from "../../components/ui/use-shortcut-recorder";
+import { useShortcutRecorder, type Captured } from "../shortcuts/use-shortcut-recorder";
 import { host, type GlobalShortcut, type HeadsetPress, type HeadsetStatus, type RecordHint, type ShortcutAction, type ShortcutsStatus } from "../../host";
 import { uiLanguage, type MessageKey, type Translate } from "../../i18n/translator";
 import {
@@ -12,7 +12,7 @@ import {
   type Trigger, type Words,
 } from "../../state/accelerators";
 import {
-  SHORTCUTS, bindingClash, bindingCombo, isDefault, keyName, macModifier, resetBinding, sameBinding, setBinding, type Binding, type ShortcutId,
+  SHORTCUTS, bindingClash, bindingCombo, isDefault, keyName, macModifier, recordingShortcut, resetBinding, sameBinding, setBinding, type Binding, type ShortcutId,
 } from "../../state/shortcuts";
 import { useBindings } from "../../state/use-shortcuts";
 
@@ -282,7 +282,7 @@ function GlobalRow({ t, global, set, words, entry, shortcut, clash }: { t: Trans
         error={error} errorId={`shortcut-${action}-error`} escLabel={t("settings.shortcuts.escape")}
         onToggle={toggle} clearLabel={t("settings.shortcuts.clear")} onClear={accelerator ? () => { setError(null); void apply(null).then(setError); } : undefined}
         restoreLabel={defaultKeys ? t("settings.shortcuts.restore", { keys: readAccelerator(defaultKeys, words).combo }) : undefined}
-        onRestore={!onDefault && defaultKeys ? restore : undefined} />
+        onRestore={!onDefault && defaultKeys ? restore : undefined} onRecordingChange={recordingShortcut} />
     </Row>
     {recording && native && words.mac && <Alert tone="accent" className="shortcut-note">{t("settings.shortcuts.recordFnHint")}</Alert>}
     {recording && hint && <Alert tone="warning" className="shortcut-note" live>{hint}</Alert>}
@@ -389,7 +389,7 @@ function InAppRow({ t, words, id, label, hint, combo, clash, defaultKeys }: { t:
         escLabel={t("settings.shortcuts.escape")} onToggle={() => setRecording(!recording)}
         clearLabel={t("settings.shortcuts.clear")} onClear={combo ? () => setBinding(id, null) : undefined}
         restoreLabel={defaultKeys ? t("settings.shortcuts.restore", { keys: defaultKeys }) : undefined}
-        onRestore={defaultKeys && !isDefault(id) ? () => resetBinding(id) : undefined} />
+        onRestore={defaultKeys && !isDefault(id) ? () => resetBinding(id) : undefined} onRecordingChange={recordingShortcut} />
     </Row>
     {clash && <Alert tone="warning" className="shortcut-note">{clash}</Alert>}
   </div>;

@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { recordingShortcut } from "../../state/shortcuts";
+import { useEffect, useRef } from "react";
 import { Keys } from "../primitives/Keys";
 import { RestoreIcon, WarningIcon } from "../icons/Icons";
 import { Tooltip } from "../primitives/Tooltip";
@@ -7,8 +6,8 @@ import { Tooltip } from "../primitives/Tooltip";
 /* The field a shortcut is recorded in. The whole field is the button: a click starts recording (it turns accent and says
  * what to press; Esc, or another click, stops it). Set, it holds the keys as caps, a ↺ icon button (with a tooltip that says
  * which keys it brings back) when the shortcut is not on its default, and a round quiet × that clears it; empty, it says "Record shortcut". A refused key is
- * the standard field error: a red border and the reason under the field. While it records, no key is the room's own
- * (state/shortcuts.ts `recordingShortcut`), and the keys pressed are typed into it, not moving around the page: a field
+ * the standard field error: a red border and the reason under the field. While it records it says so (`onRecordingChange`:
+ * true as it starts, false as it stops or goes; the room takes its own keys off meanwhile), and the keys pressed are typed into it, not moving around the page: a field
  * pressed to record keeps no focus ring for them (`data-takes-keys`, lib/input-modality.ts). The field only shows: what
  * hears the keys is its caller's (use-shortcut-recorder.ts, or the desktop app's own capture). */
 
@@ -36,13 +35,18 @@ export interface ShortcutFieldProps {
   restoreLabel?: string;
   escLabel: string;
   disabled?: boolean;
+  /** Told true as recording starts and false as it stops (or the field goes): the page holds its own keys meanwhile. */
+  onRecordingChange?(recording: boolean): void;
 }
 
-export function ShortcutField({ label, combo, how, recording, recordingText, placeholder, error, errorId, onToggle, onClear, clearLabel, onRestore, restoreLabel, escLabel, disabled }: ShortcutFieldProps) {
+export function ShortcutField({ label, combo, how, recording, recordingText, placeholder, error, errorId, onToggle, onClear, clearLabel, onRestore, restoreLabel, escLabel, disabled, onRecordingChange }: ShortcutFieldProps) {
+  // The latest callback, read when recording starts and stops: a new function each render neither restarts nor stops it.
+  const told = useRef(onRecordingChange);
+  useEffect(() => { told.current = onRecordingChange; });
   useEffect(() => {
     if (!recording) return;
-    recordingShortcut(true);
-    return () => { recordingShortcut(false); };
+    told.current?.(true);
+    return () => { told.current?.(false); };
   }, [recording]);
   const state = recording ? "recording" : combo ? "set" : "empty";
   return <span className="ui-shortcut-wrap">

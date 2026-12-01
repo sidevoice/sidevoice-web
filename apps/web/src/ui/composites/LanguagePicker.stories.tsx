@@ -2,10 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Field } from "../primitives/Field";
 import { LanguagePicker, type LanguageOption } from "./LanguagePicker";
-import { UI_LANGUAGES, languageName } from "../../i18n/translator";
-
-// The interface's languages: each in its own name, read in its own language.
-const OWN_NAMES: LanguageOption[] = [{ value: "", label: "Automatic" }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value), lang: value }))];
+// Interface languages, as the app lists its own: each in its own name, read in its own language (sample data: the app's list
+// is its catalogues').
+const OWN_NAMES: LanguageOption[] = [{ value: "", label: "Automatic" }, ...([
+  ["de", "Deutsch"], ["en", "English"], ["es", "Español"], ["fr", "Français"], ["hi", "हिन्दी"], ["it", "Italiano"],
+  ["ja", "日本語"], ["ko", "한국어"], ["pl", "Polski"], ["pt-BR", "Português (Brasil)"], ["zh-Hans", "简体中文"],
+] as const).map(([value, label]) => ({ value, label, lang: value }))];
 // A speech model's languages, named in the interface's language (here English), in the model's own order.
 const SPOKEN: LanguageOption[] = [{ value: "", label: "Detect automatically" },
   ...["en", "zh", "de", "es", "ru", "ko", "fr", "ja", "pt", "tr", "pl", "ca", "nl", "ar", "sv", "it", "id", "hi", "fi", "vi"]

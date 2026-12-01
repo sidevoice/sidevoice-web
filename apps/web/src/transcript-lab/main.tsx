@@ -7,6 +7,8 @@ import "../styles/app.css";
 import "./transcript-lab.css";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+// The components' words (@sidevoice/ui), registered before anything draws (i18n/translator.ts).
+import "../i18n/translator";
 import { MessageList } from "../features/conversation/MessageList";
 import { VARIANTS_KEY } from "../lib/variants";
 import type { ChatMessage, ConversationView } from "../state/room-types";

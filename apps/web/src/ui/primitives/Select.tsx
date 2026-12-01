@@ -5,7 +5,7 @@ import {
   forwardRef, useEffect, useId, useLayoutEffect, useRef, useState,
   type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject,
 } from "react";
-import { pluralKey, translator } from "../../i18n/translator";
+import { uiText } from "../text";
 import { cn } from "../lib/cn";
 import { CheckIcon, ChevronIcon, CloseIcon, MoreAboveIcon, MoreBelowIcon, SearchIcon } from "../icons/Icons";
 import { IconButton } from "./IconButton";
@@ -255,7 +255,7 @@ const plain = (option: SelectOption) => option.textValue ?? (typeof option.label
  *  autocomplete): focus stays in the field, the highlighted option is its active descendant, and how many options match
  *  is said once typing pauses. */
 function SearchSelect({ id, value, defaultValue, onValueChange, options, size = "md", disabled, invalid, placeholder, leading, searchLabel, noMatch, className, style, ...rest }: SelectProps) {
-  const t = translator();
+  const t = uiText;
   const provided = useOverlayPortal();
   const [open, setOpen] = useState(false);
   const [own, setOwn] = useState(defaultValue ?? "");
@@ -366,7 +366,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   });
   // How many match, said once typing pauses (a live region mounted with the list, so it is heard).
   const empty = query.trim() ? noMatch?.(query.trim()) ?? t("ui.select.noMatch", { query: query.trim() }) : "";
-  const summary = !open || !query.trim() ? "" : shownFlat.length ? t(pluralKey("ui.select.results", shownFlat.length), { n: shownFlat.length }) : empty;
+  const summary = !open || !query.trim() ? "" : shownFlat.length ? t("ui.select.results", { n: shownFlat.length }) : empty;
   useEffect(() => {
     if (!summary) { setSaid(""); return; }
     const timer = window.setTimeout(() => setSaid(summary), 500);

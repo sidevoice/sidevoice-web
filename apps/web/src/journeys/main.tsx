@@ -6,6 +6,8 @@ import "@sidevoice/ui/styles.css";
 import "../styles/app.css";
 import "./journeys.css";
 import { createRoot } from "react-dom/client";
+// The components' words (@sidevoice/ui), registered before anything draws (i18n/translator.ts).
+import "../i18n/translator";
 import { LARGE_TEXT_SCALE } from "../lib/text-scale";
 import { App } from "../app/App";
 import { createRoomStore } from "../state/room-store";

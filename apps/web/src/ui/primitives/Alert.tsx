@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { returnFocus } from "../lib/focus-return";
-import { translator } from "../../i18n/translator";
+import { uiText } from "../text";
 import { DisclosureButton } from "./DisclosureButton";
 import { DisclosurePanel, useDisclosure } from "./DisclosurePanel";
 import { IconButton } from "./IconButton";
@@ -49,7 +49,7 @@ type AlertOwn = {
  *  other (DisclosureButton, its DisclosurePanel), the raw text kept in the page while shut. An Alert's own part, and a
  *  Field's error's (Field.tsx); nothing else draws it. */
 export function FailureDetails({ details, className }: { details?: string; className?: string }) {
-  const t = translator();
+  const t = uiText;
   const { buttonProps, panelProps } = useDisclosure();
   if (!details) return null;
   return (
@@ -74,7 +74,7 @@ const FOCUSABLE = "button:not(:disabled), a[href], input:not(:disabled), select:
  * dialog or popover it was said in, else to the page's main region, rather than to nothing (lib/focus-return.ts). */
 export function Alert({ tone = "accent", placement = "inline", title, children, failure, details, action, footer, live = false, icon, onDismiss, dismissLabel, as = "div", className, ...props }:
   AlertOwn & Omit<ComponentPropsWithRef<"div">, keyof AlertOwn>) {
-  const t = translator();
+  const t = uiText;
   const Tone = tone === "positive" ? CheckIcon : tone === "accent" || tone === "neutral" ? InfoIcon : WarningIcon;
   const Tag = as as "div";
   const body = failure ? <>{failure.text}{failure.said && <span className="ui-alert-said" translate="no"> {failure.said}</span>}</> : children;

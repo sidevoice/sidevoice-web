@@ -1,4 +1,4 @@
-import { translator } from "../../i18n/translator";
+import { uiText } from "../text";
 import { LanguageIcon } from "../icons/Icons";
 import { Select, type SelectOption, type SelectProps } from "../primitives/Select";
 
@@ -26,7 +26,7 @@ type LanguagePickerProps = Omit<SelectProps, "options" | "searchable" | "searchL
  * its languages in an order of its own). Whatever else a Select takes (a Field's description and invalid mark, disabled,
  * a placeholder) goes through to it. */
 export function LanguagePicker({ options, "aria-label": label, ...select }: LanguagePickerProps) {
-  const t = translator();
+  const t = uiText;
   const items: SelectOption[] = options.map((option) => ({
     value: option.value,
     label: option.lang ? <span lang={option.lang}>{option.label}</span> : option.label,
@@ -34,7 +34,7 @@ export function LanguagePicker({ options, "aria-label": label, ...select }: Lang
     keywords: option.value ? [option.value, englishName(option.value)] : undefined,
   }));
   return <Select {...select} searchable options={items} aria-label={label} leading={label ? <LanguageIcon /> : undefined}
-    searchLabel={t("languagePicker.search")} noMatch={(query) => t("languagePicker.noMatch", { query })} />;
+    searchLabel={t("ui.languagePicker.search")} noMatch={(query) => t("ui.languagePicker.noMatch", { query })} />;
 }
 
 let english: Intl.DisplayNames | undefined;
