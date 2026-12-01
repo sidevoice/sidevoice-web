@@ -72,7 +72,7 @@ test("a search that failed for a reason with no words here says the panel's own 
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const quiet = document.querySelector(".host-agent-problem-quiet")!;
   expect(quiet.querySelector(".ui-alert-body")).toHaveTextContent(/^This action could not be completed\.$/);
-  expect(quiet.querySelector("details:not([open]) > pre")!.textContent).toBe("connector.quarantined");
+  expect(quiet.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")!.textContent).toBe("connector.quarantined");
 });
 
 test("manual instructions come from the selected host and trigger four-second watch rescans", async () => {

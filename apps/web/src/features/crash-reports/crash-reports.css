@@ -2,9 +2,13 @@
  * under it; the report's preview; the logs' viewer (LogsViewer, LogFilters); and the room's notices that go with them
  * (CrashReportsNotice, ServiceFailureNotices). Only what the design system has no piece for lives here. */
 
-/* ----- the rows: a disclosure under the row's words, what it opens under the row, with no rule above it */
+/* ----- the rows: a disclosure under the row's words, what it opens in its panel under the row (DisclosurePanel, which
+ * brings its own space above it: the row's gap is taken back). The report's preview is the panel's content as it is,
+ * not a card of its own inside it. */
 .crash-disclosure { width: fit-content; margin-block-start: var(--sv-space-1); margin-inline-start: calc(-1 * var(--sv-space-3)); }
-.crash-row-panel { grid-column: 1 / -1; min-width: 0; margin-top: var(--sv-space-1); }
+.crash-row-panel { grid-column: 1 / -1; min-width: 0; margin-top: calc(-1 * var(--sv-space-2)); }
+.crash-row-panel .crash-report { padding: 0; border: 0; border-radius: 0; background: none; }
+.crash-row-panel .crash-report pre { background: var(--sv-surface); }
 .crash-row .ui-row-control .ui-segmented { max-width: 100%; }
 .crash-tip { margin: var(--sv-space-2) 0 0; }
 

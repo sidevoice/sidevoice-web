@@ -25,8 +25,8 @@ test("a failing panel is contained, said in words with what it threw behind Deta
   expect(alert.querySelector(".ui-alert-title")).toHaveTextContent("This part of the page failed.");
   // What it threw is no sentence for people: closed, behind Details.
   expect(alert.querySelector(".ui-alert-title")).not.toHaveTextContent("name.trim");
-  expect(alert.querySelector("details:not([open]) > summary")).toHaveTextContent("Details");
-  expect(alert.querySelector("details > pre")).toHaveTextContent("name.trim is not a function");
+  expect(alert.querySelector(".ui-failure-details > .ui-disclosure[aria-expanded=false]")).toHaveTextContent("Details");
+  expect(alert.querySelector(".ui-failure-details pre")).toHaveTextContent("name.trim is not a function");
   expect(document.getElementById("live")).not.toBeNull();
   expect(reports).toHaveLength(1);
   const report = reports[0] as { kind: string; message: string; component: string };

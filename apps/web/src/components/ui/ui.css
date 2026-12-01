@@ -143,8 +143,47 @@
   .ui-button.ui-icon-button--xs::after { content: ""; position: absolute; inset: -10px; }
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):active { transform: scale(.92); }
 }
-/* A disclosure (DisclosureButton): its chevron points up while what it opens shows. */
-.ui-disclosure-chevron--open { transform: rotate(180deg); }
+/* ----- A disclosure: DisclosureButton, and what it opens, DisclosurePanel (per-component §20). One motion for both, open
+ * and close: the panel's track grows on --ui-disclosure-in and shuts on --ui-disclosure-out (70% of it, accelerating
+ * away), and the trigger's chevron turns on the same time and curve, so the two read as one movement. Any other trigger
+ * that opens a panel (a quiet link) turns its chevron on these two too. Reduced motion, or a page that holds still
+ * (data-motion="still"): no motion at all, it opens and closes at once. */
+:root { --ui-disclosure-in: var(--sv-dur-slow) var(--sv-ease-out); --ui-disclosure-out: var(--sv-dur-base) var(--sv-ease-in); }
+@media (prefers-reduced-motion: reduce) { :root { --ui-disclosure-in: 0s; --ui-disclosure-out: 0s; } }
+:root[data-motion="still"] { --ui-disclosure-in: 0s; --ui-disclosure-out: 0s; }
+/* The chevron points down while shut and turns to point up while what it opens shows. */
+.ui-disclosure-chevron { flex: none; transition: rotate var(--ui-disclosure-out); }
+.ui-disclosure[aria-expanded="true"] .ui-disclosure-chevron { rotate: 180deg; transition: rotate var(--ui-disclosure-in); }
+/* The panel: a grid whose one track grows from 0fr to its content (1fr), clipped as it grows (clip, not hidden: a field
+ * focused while it opens can't scroll the clip). Inside, the card — the sunken ground, a hairline inside its edge, the
+ * radius of the family that holds content (alerts, menus, popovers: 14, a step in from the 18 of the card around it), the
+ * scale's padding — 8px under its trigger; that gap and any space after it (--disclosure-after) grow and shut with it,
+ * so nothing jumps at either end. A caller adjusts them with --disclosure-before / -after / -pad / -radius on the panel
+ * (read with their defaults, so no stylesheet order matters). A caller that puts the panel in a grid or flex with a gap
+ * takes that gap back above it (a negative margin-top): the panel brings its own 8px. The content fades in and settles
+ * 4px once the card is about 40% open; closing, it fades first. */
+.ui-disclosure-panel { display: grid; grid-template-rows: 0fr; min-width: 0; transition: grid-template-rows var(--ui-disclosure-out); }
+.ui-disclosure-panel[hidden] { display: none; }
+.ui-disclosure-panel[data-state="open"] { grid-template-rows: 1fr; transition: grid-template-rows var(--ui-disclosure-in); }
+.ui-disclosure-panel-clip { min-width: 0; min-height: 0; overflow: hidden; overflow: clip; }
+/* Grown, what it holds may reach past its edge again (a copy's note under a snippet, a focus ring): only while it moves is it clipped. */
+.ui-disclosure-panel[data-settled] > .ui-disclosure-panel-clip { overflow: visible; }
+.ui-disclosure-panel-card {
+  min-width: 0; margin: var(--disclosure-before, var(--sv-space-2)) 0 var(--disclosure-after, 0px); padding: var(--disclosure-pad, var(--sv-space-4));
+  border-radius: var(--disclosure-radius, var(--sv-radius-lg));
+  background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sunken); color: var(--sv-text); text-align: start;
+}
+.ui-disclosure-panel-content {
+  display: grid; gap: var(--sv-space-3); min-width: 0; opacity: 0; translate: 0 -4px;
+  transition: opacity var(--sv-dur-fast) var(--sv-ease-in), translate var(--sv-dur-fast) var(--sv-ease-in);
+}
+.ui-disclosure-panel[data-state="open"] .ui-disclosure-panel-content {
+  opacity: 1; translate: 0 0;
+  transition: opacity var(--sv-dur-base) var(--sv-ease-out) calc(var(--sv-dur-slow) * .4), translate var(--sv-dur-base) var(--sv-ease-out) calc(var(--sv-dur-slow) * .4);
+}
+:where(.ui-disclosure-panel-content > :is(p, ol, ul)) { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .ui-disclosure-panel, .ui-disclosure-panel-content, .ui-disclosure-chevron { transition: none !important; } }
+:root[data-motion="still"] :is(.ui-disclosure-panel, .ui-disclosure-panel-content, .ui-disclosure-chevron) { transition: none !important; }
 .ui-button--block { display: flex; width: 100%; }
 .ui-spinner { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ui-spin .7s linear infinite; }
 .ui-spinner--inline { position: static; flex: none; margin: 0; }
@@ -385,9 +424,12 @@
 }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's, or a Field's error's. */
-.ui-failure-details { margin-top: var(--sv-space-1); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.ui-failure-details > summary { width: fit-content; padding-inline: var(--sv-space-1); margin-inline: calc(-1 * var(--sv-space-1)); cursor: pointer; border-radius: var(--sv-radius-sm); }
-.ui-failure-details > pre { margin: var(--sv-space-1) 0 0; max-height: 8rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
+/* A failure's Details: a disclosure under the words, its label on their edge (the ghost button hangs by its padding), the
+ * raw text in its panel, scrolling past 8rem. */
+.ui-failure-details { display: grid; justify-items: start; min-width: 0; margin-top: var(--sv-space-1); }
+.ui-failure-details > .ui-disclosure { margin-inline-start: calc(-1 * var(--sv-space-3)); }
+.ui-failure-details > .ui-disclosure-panel { justify-self: stretch; --disclosure-pad: var(--sv-space-3); }
+.ui-failure-details pre { margin: 0; max-height: 8rem; overflow: auto; font: var(--sv-font-xs) / calc(1rem * var(--sv-line-k, 1)) var(--sv-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
 
 /* ----- Tabs (views of one thing) and Segmented (one value of a few) (ds-polish/segmented-tabs.md). Each has one indicator
  * that slides to the selected item (Tabs.tsx writes --ind-x / --ind-w): a calm 2px bar under tabs (navigation, no
@@ -991,6 +1033,8 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
  * (flex-start: it never centres on a block). */
 .ui-copy { position: relative; min-width: 0; }
 .ui-snippet { display: flex; align-items: flex-start; gap: var(--sv-space-2); padding: var(--sv-space-1) var(--sv-space-1) var(--sv-space-1) var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); }
+/* On a disclosure's sunken ground (DisclosurePanel) it keeps its edge: the surface, as a field there has, not the ground. */
+.ui-snippet:where(.ui-disclosure-panel-card *) { background: var(--sv-surface); }
 /* 6px above and below a 20px line: one line stands as tall as the button beside it. */
 .ui-snippet-text { flex: 1; min-width: 0; max-height: 16rem; margin: 0; padding: 6px 0; overflow: auto; font: var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text); cursor: text; user-select: all; -webkit-user-select: all; }
 /* Several lines: any part of them may be selected, as in any text (the button copies them whole). */

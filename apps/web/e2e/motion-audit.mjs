@@ -406,6 +406,10 @@ export const ALLOWED = [
     why: "A button, a field or a row takes its colours (text, background, border, shadow) over 100-300 ms when its state changes: it repaints that element's own box, once, and cannot loop (a loop is a 'restarted' finding). Fading colours is how every control answers a hover, a focus or a change of state.",
   },
   {
+    rule: "property", kind: "CSSTransition", name: "grid-template-rows", target: /ui-disclosure-panel/,
+    why: "A disclosure's panel (DisclosurePanel, ui.css) grows open and shuts by its grid track (0fr to 1fr), the one way to animate to a height the content decides; the operator asked for it (design system, 2026-11-30). Once per press, one panel at a time, 180-260 ms, never on a loop; none under reduced motion or data-motion=still.",
+  },
+  {
     rule: "restarted", key: /your-wave/,
     why: "The title card's wave: 5 bars ease their transform over 70 ms to each of 10 readings a second (call-card.css). Without the ease it steps at 10 fps; the look is the operator's call (audit 2026-10-21, to decide).",
   },

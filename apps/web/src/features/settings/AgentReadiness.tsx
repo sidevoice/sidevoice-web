@@ -10,7 +10,8 @@ const stateOf = (readiness: AgentReadinessStatus): State =>
 const labelKey = (state: State) => state === "unsupported" ? "agents.readiness.unsupported" : "agents.readiness.needs_attention";
 
 /** Readiness only speaks when something needs doing: a small chip in the card's status line, so the card keeps its
- *  height, opening its reasons below (AgentReadinessDetails). Ready says nothing, as every other agent's card. */
+ *  height, opening its reasons below, in the row's DisclosurePanel (AgentReadinessDetails). Ready says nothing, as every
+ *  other agent's card. */
 export function AgentReadiness({ readiness, id, open, onToggle }: { readiness: AgentReadinessStatus; id: string; open: boolean; onToggle: () => void }) {
   const t = translator();
   const state = stateOf(readiness);
@@ -22,8 +23,9 @@ export function AgentReadiness({ readiness, id, open, onToggle }: { readiness: A
   </DisclosureButton>;
 }
 
-/** The connector reports codes; the web owns their wording for every agent. */
-export function AgentReadinessDetails({ readiness, id }: { readiness: AgentReadinessStatus; id: string }) {
+/** Why it needs attention, inside the panel its chip opens. The connector reports codes; the web owns their wording for
+ *  every agent. */
+export function AgentReadinessDetails({ readiness }: { readiness: AgentReadinessStatus }) {
   const t = translator();
   const language = uiLanguage();
   const state = stateOf(readiness);
@@ -33,7 +35,7 @@ export function AgentReadinessDetails({ readiness, id }: { readiness: AgentReadi
     const key = keyFor("agents.readiness.", reason.code, language);
     return key ? t(key) : reason.message?.trim() || t("agents.readiness.unknown_reason");
   };
-  return <div className="host-agent-readiness" data-state={state} id={id} role="group" aria-label={t(labelKey(state))}>
+  return <div className="host-agent-readiness" data-state={state} role="group" aria-label={t(labelKey(state))}>
     {reasons.map((reason, index) => <p key={`${reason.code}-${index}`}>{reasonText(reason)}</p>)}
   </div>;
 }

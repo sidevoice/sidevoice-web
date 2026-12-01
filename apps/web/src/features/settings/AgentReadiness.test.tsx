@@ -2,13 +2,16 @@ import { afterEach, expect, test } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { AgentReadiness, AgentReadinessDetails } from "./AgentReadiness";
+import { DisclosurePanel } from "../../components/ui/DisclosurePanel";
 import { setUiLanguage, translator, UI_LANGUAGES } from "../../i18n/translator";
 import type { AgentReadinessStatus } from "../../state/room-types";
 
+/** The chip and its panel, as an agent's row draws them (HostAgentsPanel): nothing at all while ready. */
 function Card({ readiness }: { readiness: AgentReadinessStatus }) {
   const [open, setOpen] = useState(false);
+  if (readiness.state === "ready") return <AgentReadiness readiness={readiness} id="agent-readiness" open={open} onToggle={() => setOpen((value) => !value)} />;
   return <><AgentReadiness readiness={readiness} id="agent-readiness" open={open} onToggle={() => setOpen((value) => !value)} />
-    {open && <AgentReadinessDetails readiness={readiness} id="agent-readiness" />}</>;
+    <DisclosurePanel id="agent-readiness" open={open}><AgentReadinessDetails readiness={readiness} /></DisclosurePanel></>;
 }
 const show = (readiness: AgentReadinessStatus) => render(<Card readiness={readiness} />);
 afterEach(() => setUiLanguage("en"));
@@ -46,6 +49,7 @@ test("Cursor bridge reason opens one translated dependency and setup explanation
   show({ state: "needs_attention", reasons: [{ code: "cursor.bridge_not_running", message: "Connector English fallback" }] });
   const button = screen.getByRole("button", { name: "Needs attention" });
   expect(button).toHaveAttribute("aria-controls", "agent-readiness");
+  expect(document.getElementById("agent-readiness")).toHaveClass("ui-disclosure-panel");
   expect(button).toHaveAttribute("aria-expanded", "false");
   fireEvent.click(button);
   expect(button).toHaveAttribute("aria-expanded", "true");

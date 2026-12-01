@@ -168,11 +168,11 @@ test("a machine that refuses the pairing says so in words, its own sentence only
   const alert = screen.getByRole("alert");
   expect(alert.querySelector(".ui-alert-title")).toHaveTextContent("The machine did not accept the pairing. Try again.");
   expect(alert.querySelector(".ui-alert-title")).not.toHaveTextContent(refused);
-  expect(alert.querySelector("details:not([open]) > pre")).toHaveTextContent(refused);
+  expect(alert.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")).toHaveTextContent(refused);
   pairDevice.mockRejectedValue(new TypeError("format model is not a function"));
   await connect();
   expect(screen.getByRole("alert").querySelector(".ui-alert-title")).toHaveTextContent("Something went wrong with the pairing.");
-  expect(screen.getByRole("alert").querySelector("details > pre")).toHaveTextContent("TypeError format model is not a function");
+  expect(screen.getByRole("alert").querySelector(".ui-failure-details pre")).toHaveTextContent("TypeError format model is not a function");
 });
 
 test("a machine its code's addresses don't reach is asked for by its address, which opens, takes the focus and is needed for that code", async () => {
@@ -372,11 +372,11 @@ test("the address is a quiet link with a chevron, folded: it opens its field, wi
   dialog(pairDevice);
   const toggle = disclosure();
   expect(toggle).toHaveAccessibleName(toggleOptional);
-  // A link, not How's boxed toggle; its chevron turns with aria-expanded (pairing-css.test.cjs).
+  // A link, not How's boxed toggle; its chevron after its words turns with aria-expanded (pairing-css.test.cjs).
   expect(toggle).toHaveClass("pairing-address-link");
   expect(toggle).not.toHaveClass("pairing-how-toggle");
   expect(toggle.closest(".pairing-how")).toBeNull();
-  expect(toggle.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+  expect(toggle.lastElementChild?.tagName.toLowerCase()).toBe("svg");
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   const body = document.getElementById(toggle.getAttribute("aria-controls")!)!;
   expect(body).not.toBeVisible();

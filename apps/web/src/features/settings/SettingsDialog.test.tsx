@@ -279,14 +279,14 @@ test("a delete that fails says why in words: a model still downloading, or one t
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
   expect(uninstall).toHaveBeenCalledWith("whisper-small");
   expect(errorOf("whisper-small")).toHaveTextContent(/^This model is still downloading\. Try again when it finishes\.$/);
-  expect(errorOf("whisper-small")!.querySelector("details")).toBeNull();
+  expect(errorOf("whisper-small")!.querySelector(".ui-failure-details")).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: "Delete whisper-tiny from this device" }));
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
   const error = errorOf("whisper-tiny")!;
   expect(error.textContent!.startsWith("Couldn't delete this model.")).toBe(true);
-  expect(error.querySelector("details:not([open]) > pre")!.textContent).toBe(detail);
-  expect(error.textContent!.replace(error.querySelector("details")!.textContent!, "")).not.toContain("EBUSY");
+  expect(error.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")!.textContent).toBe(detail);
+  expect(error.textContent!.replace(error.querySelector(".ui-failure-details")!.textContent!, "")).not.toContain("EBUSY");
 });
 
 test("the voice detector comes first, is never deletable, and says why right by its name; a row's tags are its purpose then In use", () => {
