@@ -5,11 +5,11 @@
 .host-agents-heading { gap: var(--sv-space-2); }
 .host-agents-heading h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .host-agents-scanned { flex: 1; min-width: 0; overflow: hidden; font-size: var(--sv-font-xs); color: var(--sv-text-subtle); white-space: nowrap; text-overflow: ellipsis; }
-.host-agent-rows { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-sm); overflow: hidden; }
+.host-agent-rows { --host-agent-mark: 36px; display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-sm); overflow: hidden; }
 .host-agent-row { min-width: 0; }
 .host-agent-row + .host-agent-row { border-top: 1px solid var(--sv-hairline); }
 .host-agent-main { padding: 14px var(--sv-space-5); }
-.host-agent-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
+.host-agent-icon { display: grid; place-items: center; flex: none; width: var(--host-agent-mark); height: var(--host-agent-mark); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
 /* Its name with where it stands beside it, as a Badge outline (as a provider's row); under it, a line only when there is
  * more to say. The two lines' height is kept either way, the name centred when alone, so a row never changes height. */
 .host-agent-copy { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
@@ -43,13 +43,6 @@
 @media (hover: hover) { .host-agent-other-link:hover { color: var(--sv-text); } }
 .host-agent-other-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-sm); }
 .host-agent-tab-label { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); }
-@media (max-width: 550px) {
-  .host-agent-main { gap: var(--sv-space-2); padding: var(--sv-space-3) var(--sv-space-4); }
-  /* On a phone the name keeps its width: the actions go under it, the whole width, in every row alike. */
-  .host-agent-main { flex-wrap: wrap; }
-  .host-agent-copy { flex: 1 1 calc(100% - 48px); }
-  .host-agent-actions { flex: 1 1 100%; justify-content: flex-end; }
-}
 
 .host-agents-stale { margin: 0; font-size: var(--sv-font-xs); }
 .host-agents-scanned[data-failed] { color: var(--sv-danger); }
@@ -68,6 +61,33 @@
 .host-agent-readiness-state.ui-badge { height: 20px; }
 .host-agent-readiness { display: grid; gap: var(--sv-space-2); min-width: 0; font-size: var(--sv-font-sm); }
 .host-agent-readiness p { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
-@media (max-width: 550px) {
-  .host-agent-panel { margin-inline: var(--sv-space-4); }
+/* ----- A narrow list: a phone, the desktop app's narrow window, the setup's step on a phone. The list is the rows' container,
+ * so its width decides, not the window's (a desktop window 800px wide leaves the list some 450). Three lines, each with
+ * one job, all starting at the words' edge, the agent's mark beside the first:
+ * 1. its name with where it stands; the Badge drops under the name whole when the two do not fit side by side (a flex
+ *    line wraps an item before it shrinks it: the Badge is cut short, its whole label in its tooltip, only where even a
+ *    line of its own is narrower than it), and the name itself wraps between its words, never cut;
+ * 2. what there is more to say (the status line), wrapping rather than cut, its (i) right after it (the words leave it
+ *    its room); the readiness chip after them, or under them, whole, when it does not fit;
+ * 3. the actions, a row of their own at the words' start (as a provider's button goes under its name on a phone,
+ *    settings.css), each its own size (full-width buttons are a phone dialog's footer only), the next one going under
+ *    the first, whole, when they do not fit (in a phone's type, two usually do not). In the desktop's order, the order
+ *    they are read and tabbed in. The main one first (Connect, Update, Disconnect: on top on a phone, doing it by hand
+ *    under it, right over the steps it opens) is the catalogue's comparison (data-host-agent-actions="main-first" on an
+ *    ancestor, Decision for the human): drawn by `order` it would no longer be tabbed in the order it is seen.
+ * The mark is centred on the first line, whatever follows. What opens under the row (its steps, its readiness, a failure)
+ * keeps the row's inset (DisclosurePanel, T11). Above 560px, the row as on a desktop: one line, actions at its end. */
+.host-agent-rows { container: host-agent-rows / inline-size; }
+@container host-agent-rows (max-width: 560px) {
+  .host-agent-main { display: grid; grid-template-columns: var(--host-agent-mark) minmax(0, 1fr); align-items: start; gap: var(--sv-space-3); padding: var(--sv-space-3) var(--sv-space-4); }
+  .host-agent-copy { justify-content: flex-start; min-height: 0; padding-block-start: max(0px, calc((var(--host-agent-mark) - 1.375rem * var(--sv-line-k, 1)) / 2)); }
+  .host-agent-name { flex-wrap: wrap; overflow: visible; white-space: normal; }
+  .host-agent-status { white-space: normal; }
+  .host-agent-status-line { flex-wrap: wrap; row-gap: var(--sv-space-1); }
+  /* The words never take the (i)'s room (24px and its gap), so it is never sent to a line of its own. */
+  .host-agent-status:not(:last-child) { max-width: calc(100% - 28px); }
+  .host-agent-actions { grid-column: 2; flex-wrap: wrap; justify-content: flex-start; gap: var(--sv-space-2); }
+  .host-agent-actions:empty { display: none; }
+  .host-agent-failure, .host-agent-panel { margin-inline: var(--sv-space-4); }
+  [data-host-agent-actions="main-first"] .host-agent-primary-action { order: -1; }
 }
