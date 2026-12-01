@@ -148,8 +148,8 @@ export const PhoneTranscript: Story = {
 };
 
 /** Float + stage glow through the agent's states, the transcript docked (the halo runs on under it): at rest no halo, only the
- *  deeper lift and rim; listening green, speaking blue, working violet. Each frame is live (the Motion toolbar's Still, or reduced
- *  motion, makes the colour change at once). */
+ *  deeper lift and rim; listening green, speaking blue, working violet. Each frame is live; the halo's colour fades as the state
+ *  changes (the Motion toolbar's Still, or reduced motion, makes it change at once). */
 export const GlowStates: Story = {
   name: "Float + stage glow · the agent's states",
   render: () => (

@@ -103,9 +103,11 @@ test("float-tinted: one vertical wash on the canvas, the side columns and the do
   assert.match(tinted, /--float-wash: linear-gradient\(180deg, color-mix\(in srgb, var\(--sv-accent\) (\d+)%, transparent\) calc\(var\(--sv-header-height\) \+ var\(--sv-inset-top\)\), transparent 45%, transparent 55%, color-mix\(in srgb, var\(--sv-voice\) (\d+)%, transparent\)\);/);
   assert.match(tinted, /--shell-canvas: var\(--float-wash\), var\(--sv-bg-subtle\); --shell-side-wash: var\(--float-wash\); --shell-tr-wash: var\(--float-wash\);/);
   // The compact window's transcript and the phone's sheets are cards of the surface: no wash; the phone's header the wash's top, solid.
-  assert.match(block(scope("float-tinted"), COMPACT), /--shell-tr-wash: initial;/);
+  // The transcript's new-lines dot sits near its foot: ringed in the wash's foot there; in the overlay and the sheet, its own ground.
+  assert.match(tinted, /--shell-tr-ring: color-mix\(in srgb, var\(--sv-voice\) \d+%, var\(--sv-bg-subtle\)\);/);
+  assert.match(block(scope("float-tinted"), COMPACT), /--shell-tr-wash: initial; --shell-tr-ring: initial;/);
   const phone = block(scope("float-tinted"), PHONE);
-  assert.match(phone, /--shell-side-wash: initial; --shell-tr-wash: initial;/);
+  assert.match(phone, /--shell-side-wash: initial; --shell-tr-wash: initial; --shell-tr-ring: initial;/);
   const [, top, foot] = tinted.match(/var\(--sv-accent\) (\d+)%[\s\S]*var\(--sv-voice\) (\d+)%/);
   assert.match(phone, new RegExp(`--shell-header-bg: color-mix\\(in srgb, var\\(--sv-accent\\) ${top}%, var\\(--sv-bg-subtle\\)\\);`), "the header is the wash's flat top");
   // AA: the columns' subtle text (the count, the quiet labels) on the wash's darkest stop, both themes, from the tokens as written.
@@ -135,7 +137,10 @@ test("float-glow: a deeper lift and rim (the theme's own), a halo in the state's
   assert.match(glow, /--shell-halo: 0 0 \d+px; --shell-halo-mix: \d+%;/);
   // See-through over the canvas (the halo runs on under it), its new-lines dot ringed in the canvas it shows.
   assert.match(glow, /--shell-tr-bg: transparent; --shell-tr-ring: var\(--sv-bg-subtle\);/);
-  const dark = block('[data-sv-shell="float-glow"][data-theme="dark"], [data-theme="dark"] [data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme="dark"] {');
+  const darkHead = '[data-sv-shell="float-glow"][data-theme="dark"], [data-theme="dark"] [data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme="dark"] {';
+  const dark = block(darkHead);
+  // After the light block: at equal specificity its third selector (a dark column in the scope) wins only by coming later.
+  assert.ok(app.indexOf(darkHead) > app.indexOf(scope("float-glow")), "Grafito's block after the light one");
   assert.match(dark, /--shell-tile-shadow: [^;]*rgb\(0 0 0/, "Grafito's lift is black");
   assert.match(dark, /--shell-tile-rim: inset 0 1px 0 rgb\(255 255 255 \/ \d+%\)/);
   // Overlaid or a sheet, the transcript is opaque again and its dot ringed in its own ground; a phone's halo tight.
@@ -149,7 +154,14 @@ test("float-glow: a deeper lift and rim (the theme's own), a halo in the state's
     assert.match(stage, new RegExp(`\\[data-sv-callbar="stage"\\] \\.call-column:has\\(> \\.call-stage \\.stage-tile\\[data-mood="${mood}"\\]\\) > \\.call-bar:not\\(\\.card-call-bar\\) \\{ --stage-halo: var\\(--sv-state-${mood}\\); \\}`), `${mood}: the foot`);
     assert.match(stage, new RegExp(`\\.stage-light > \\[data-light="${mood}"\\] \\{ --light: var\\(--sv-state-${mood}\\); \\}`), `${mood}: the same colour as the stage's light`);
   }
-  assert.doesNotMatch(stage, /--stage-halo: var\(--sv-state-(idle|offline)/);
+  // Nothing else colours it: transparent, or one of the three states (so none at rest, offline, or with nobody on the stage).
+  const colours = new Set([...stage.matchAll(/--stage-halo: ([^;]+);/g)].map((m) => m[1]));
+  assert.deepEqual([...colours].sort(), ["transparent", "var(--sv-state-listening)", "var(--sv-state-speaking)", "var(--sv-state-working)"]);
+  // It fades with the tile's colours where the option says so, the foot with it; held still, at once (no wide blur repainted on a
+  // machine without a GPU); the page's reduced-motion rule makes every transition at once anyway.
+  assert.match(app, /\[data-sv-shell="float-glow"\] \{ --shell-tile-fade: var\(--sv-dur-base\); \}/);
+  assert.match(app, /:root\[data-motion="still"\]\[data-sv-shell="float-glow"\], :root\[data-motion="still"\] \[data-sv-shell="float-glow"\] \{ --shell-tile-fade: 0s; \}/);
+  assert.match(stage, /\.stage-tile \{[^}]*transition: border-color var\(--shell-tile-fade, var\(--sv-dur-base\)\) var\(--sv-ease\), box-shadow var\(--shell-tile-fade, var\(--sv-dur-base\)\) var\(--sv-ease\); \}/, "today's fade with no scope");
   assert.match(stage, /\[data-theme="dark"\] \*\)::before \{ box-shadow: var\(--shell-tile-shadow, var\(--sv-shadow-xs\)\), var\(--stage-halo-shadow\); \}/, "Grafito's foot too");
 });
 
@@ -164,6 +176,24 @@ test("float-depth: the side columns sunk behind a hairline, the stage's corner l
   const phone = block(scope("float-depth"), PHONE);
   assert.match(phone, /--shell-header-bg: var\(--sv-bg-sunken\); --shell-header-edge: var\(--sv-hairline\); --shell-side-edge: transparent; --shell-tile-radius: initial;/);
   assert.match(phone, /--shell-bar-inline: var\(--sv-space-3\); --shell-bar-bottom: var\(--sv-space-3\);/, "Float's call bar on a phone");
+  // AA on the sunk plane, both themes: the columns' quiet text, and the transcript's time where it sits on its panel (an empty one).
+  const tokens = fs.readFileSync(path.join(src, "ui/styles/tokens.css"), "utf8");
+  const tr = fs.readFileSync(path.join(src, "features/conversation/transcript.css"), "utf8");
+  const themes = {
+    light: [tokens.slice(tokens.indexOf(':root, [data-theme="light"] {'), tokens.indexOf('[data-theme="dark"] {')), tr.slice(tr.indexOf(".transcript {"), tr.indexOf('[data-theme="dark"] .transcript'))],
+    dark: [tokens.slice(tokens.indexOf('[data-theme="dark"] {')), tr.slice(tr.indexOf('[data-theme="dark"] .transcript'))],
+  };
+  const hex = (text, name) => text.match(new RegExp(`${name}: (#[0-9a-f]{6})`))[1].match(/[0-9a-f]{2}/g).map((v) => parseInt(v, 16));
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = (rgb) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  for (const [theme, [sheet, panel]] of Object.entries(themes)) {
+    const sunk = hex(sheet, "--sv-bg-sunken");
+    for (const [name, ink] of [["--sv-text-subtle", hex(sheet, "--sv-text-subtle")], ["--sv-text-muted", hex(sheet, "--sv-text-muted")], ["--tr-time", hex(panel, "--tr-time")]]) {
+      const r = ratio(ink, sunk);
+      assert.ok(r >= 4.5, `${theme}: ${name} on the sunk plane ${r.toFixed(2)}:1`);
+    }
+  }
   // Float's phone rules (every Float's) hand the stage's inset and the notices back to a phone's, its transcript the surface again.
   assert.match(block('[data-sv-shell^="float"], [data-sv-shell^="float"] [data-theme] {', PHONE), /--shell-notices-inline: initial;[^}]*--shell-stage-pad: initial; --shell-stage-inline: initial; --shell-tr-bg: var\(--sv-surface\);/);
 });

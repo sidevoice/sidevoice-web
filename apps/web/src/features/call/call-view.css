@@ -22,7 +22,7 @@
 .stage-tile { container: stage / inline-size; position: relative; flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden;
   border: 1px solid var(--shell-tile-edge, var(--sv-border)); border-width: var(--shell-tile-edge-w, 1px); border-radius: var(--shell-tile-radius, var(--sv-radius-2xl));
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg);
-  transition: border-color var(--sv-dur-base) var(--sv-ease), box-shadow var(--sv-dur-base) var(--sv-ease); }
+  transition: border-color var(--shell-tile-fade, var(--sv-dur-base)) var(--sv-ease), box-shadow var(--shell-tile-fade, var(--sv-dur-base)) var(--sv-ease); }
 
 /* A slide (2026-10-15): what is laid on the tile — the name, the voice models, the badge, the balloons, the transcript's
  * button, the pill — is drawn once for a tile --stage-ref px tall (one per form factor, beside its --stage-ratio below)
@@ -77,8 +77,9 @@
  * agent does, T40's state colours as the stage's own light (listening's green, speaking's blue, working's violet; none at rest
  * or offline, where the light is the creature's or none), bleeding a little past the tile onto the canvas. Its size and strength
  * are the option's (--shell-halo, --shell-halo-mix); unset, it is a shadow of nothing. It fades with the tile's other colours
- * as the state changes (the tile's transition: a colour, never a move; at once under reduced motion). The stage call bar's foot
- * carries the same halo round itself (the call bar's options, below), so the call bar holds its colour too. */
+ * as the state changes (the tile's transition, a colour, never a move: the option's --shell-tile-fade, at once held still and
+ * under reduced motion; today's fade otherwise). The stage call bar's foot carries the same halo round itself (the call bar's
+ * options, below) and fades with the tile where the option says so (today it changes at once, as it did). */
 .stage-tile, .call-bar:not(.card-call-bar) { --stage-halo: transparent;
   --stage-halo-shadow: var(--shell-halo, 0 0 0) color-mix(in srgb, var(--stage-halo) var(--shell-halo-mix, 0%), transparent); }
 .stage-tile[data-mood="listening"] { --stage-halo: var(--sv-state-listening); }
@@ -449,7 +450,8 @@
  * phone, where the tray takes the width). While the agent speaks, the tile's tinted edge carries on round the foot (the ring
  * stays the scene's). A tile narrower than its slot (a window wider than 21:9 round the stage: the tile never becomes a strip)
  * stands on a foot as wide as the slot, a step each side. Where the composition casts a halo round the tile (Float's glowing
- * refinement), the foot casts it too, in the tile's state, and both fade together as it changes. */
+ * refinement), the foot casts it too, in the tile's state, and both fade together as it changes (each cut at the join, the halo
+ * narrows a little there, as the lifts do). */
 [data-sv-callbar="stage"] .call-column > .call-stage { padding-bottom: 0; }
 [data-sv-callbar="stage"] .call-column > .call-stage .stage-slot { align-items: end; }
 [data-sv-callbar="stage"] .call-column > .call-stage .stage-tile { border-end-start-radius: 0; border-end-end-radius: 0; clip-path: inset(-48px -48px 0 -48px); }
@@ -459,7 +461,7 @@
   border: 1px solid var(--shell-tile-edge, var(--sv-border)); border-width: var(--shell-tile-edge-w, 1px); border-top-width: 0;
   border-radius: 0 0 var(--shell-tile-radius, var(--sv-radius-2xl)) var(--shell-tile-radius, var(--sv-radius-2xl));
   background: var(--sv-surface); box-shadow: var(--shell-tile-shadow, var(--sv-shadow-sm)), var(--stage-halo-shadow); clip-path: inset(0 -48px -48px -48px);
-  transition: border-color var(--sv-dur-base) var(--sv-ease), box-shadow var(--sv-dur-base) var(--sv-ease); }
+  transition: border-color var(--shell-tile-fade, 0s) var(--sv-ease), box-shadow var(--shell-tile-fade, 0s) var(--sv-ease); }
 /* (Grafito's small shadow is none: the tile's contact shadow, as the tile has it.) */
 [data-sv-callbar="stage"] .call-bar:not(.card-call-bar):is([data-theme="dark"] *)::before { box-shadow: var(--shell-tile-shadow, var(--sv-shadow-xs)), var(--stage-halo-shadow); }
 [data-sv-callbar="stage"] .call-column:has(> .call-stage .stage-tile[data-mood="listening"]) > .call-bar:not(.card-call-bar) { --stage-halo: var(--sv-state-listening); }
