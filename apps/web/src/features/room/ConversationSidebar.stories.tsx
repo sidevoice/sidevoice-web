@@ -85,3 +85,31 @@ export const Blocked: Story = {
   args: { blocked: true },
   render: (args) => <Room facts={{ machinesReady: true }}><ConversationSidebar {...args} /></Room>,
 };
+
+const LAPTOP = { fp: "fp-laptop", host: "Laptop", urls: [], device_id: "d-laptop", paired_at: 1_700_000_000, revoked: false };
+const TITLES = ["Fix the slow login", "Migrate the payments API", "Release notes for 0.3", "Review of PR #109", "notes", "Flaky e2e on Safari",
+  "Translate the onboarding", "Bump the engine to 0.14", "Why is the build red", "Draft the landing copy", "Clean up old branches", "Plan the week"];
+const HARNESSES = ["claude-code", "codex", "cursor"];
+
+/** Many conversations on three machines: the list scrolls under its heading, its foot stays put. */
+export const Many: Story = {
+  render: (args) => <Room facts={{ ...ROOM, pairings: [NUC, WORKSTATION, LAPTOP],
+    machineLinks: { ...ROOM.machineLinks, [LAPTOP.fp]: { reach: "ok", via: "node" } },
+    people: [person(NUC, "t-web", "sidevoice-web"), ...TITLES.map((title, index) => person([NUC, LAPTOP, WORKSTATION][index % 3], `t-${index}`, title, { harness: HARNESSES[index % 3] }))] }}>
+    <ConversationSidebar {...args} />
+  </Room>,
+};
+
+/** Replies not seen yet on several conversations: each wears its mark; the call's own, which has one too, never does (its
+ *  replies are heard in the call). */
+export const Unread: Story = {
+  render: (args) => <Room facts={{ ...ROOM, history: ["t-web", "t-release", "t-notes", "t-review"].map((thread, seq) => ({ segment: `u-${seq}`, thread: `fp-nuc|${thread}`, role: "assistant",
+    text: "Done: the suite passes.", name: thread, time: Date.UTC(2026, 10, 7, 10, seq), session: "s1", seq: seq + 1 })), harness: {}, workingSince: {} }}>
+    <ConversationSidebar {...args} />
+  </Room>,
+};
+
+/** Out of the call: the same conversations, each saying how it stands with no call to talk in. */
+export const NotInCall: Story = {
+  render: (args) => <Room facts={{ ...ROOM, ws: null, sessionId: null }}><ConversationSidebar {...args} /></Room>,
+};

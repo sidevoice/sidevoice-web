@@ -104,7 +104,7 @@ const showCursorReadinessInSettings = async (doc: Document) => {
 };
 const REPLY = "I ran the tests: two fail in the settings pane, both about the Save button that no longer exists. Shall I update them?";
 /** A reply longer than a page of the stage's bubble, to see its pages follow the voice. */
-const LONG_REPLY = "I went through the settings pane: every toggle saves again, and the one for automatic updates had lost its listener " +
+export const LONG_REPLY = "I went through the settings pane: every toggle saves again, and the one for automatic updates had lost its listener " +
   "in yesterday's refactor, so I put it back and added a test that flips it and reloads. The whole suite passes. Shall I open the pull request?";
 
 /** A device set up, paired with the NUC, in a call on "sidevoice-web" with two other conversations. */
@@ -156,7 +156,7 @@ const stopped = { ...running, state: "stopped-by-person", reachable: false, inst
 /** No machine yet, and the pairing dialog open. */
 const PAIRING = { pairings: [], callNode: null, machineLinks: {}, pairingOpen: true };
 /** The catalogues with the model `id` not on this device yet. */
-const absent = (id: string) => ({ voiceCatalogue: { state: "ready", error: "", catalogs: CATALOGS.map((catalog) => ({ ...catalog, models: catalog.models.map((model) => model.id !== id ? model
+export const absent = (id: string) => ({ voiceCatalogue: { state: "ready", error: "", catalogs: CATALOGS.map((catalog) => ({ ...catalog, models: catalog.models.map((model) => model.id !== id ? model
   : { ...model, installed: false, builds: model.builds?.map((entry) => ({ ...entry, installed: false })) }) })) } });
 const never = () => new Promise(() => {});
 /** Transcription from a provider whose key is not kept yet. */

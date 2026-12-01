@@ -16,6 +16,7 @@ import { CRASH_REPORTS_KEY } from "../services/crash-reports";
 import { reportServiceFailure } from "../features/crash-reports/service-failures";
 import { installLogSources } from "../features/crash-reports/log-sources";
 import { fixtureLogSources } from "./log-fixtures";
+import { SET_UP } from "./catalogue-kit";
 
 /* The journeys' storyboard (journeys.html, served by the dev server only): every screen and state of the app laid out
  * as the person meets them, on a phone and a desktop, light and dark, each captioned. Not interactive: each frame is
@@ -34,8 +35,6 @@ if (scale > 0) {
 }
 const root = createRoot(document.getElementById("root")!);
 
-// Set up on this release: no news to show, unless a shot says otherwise.
-const DONE = { basics_done: true, choice: "remote" as const, agents_done: true, turn_done: true, completed_at: 1, baseline_release: 2 };
 const noop = () => undefined;
 const later = () => Promise.resolve(undefined);
 
@@ -43,7 +42,7 @@ const later = () => Promise.resolve(undefined);
 function renderShot(shot: Shot) {
   document.documentElement.dataset.shot = "";
   const memory = new Map<string, string>();
-  const record = shot.setup ? { ...emptyOnboardingRecord(), ...shot.setup.record } : { ...emptyOnboardingRecord(), ...DONE, ...shot.record };
+  const record = shot.setup ? { ...emptyOnboardingRecord(), ...shot.setup.record } : { ...emptyOnboardingRecord(), ...SET_UP, ...shot.record };
   memory.set("sidevoice.onboarding", JSON.stringify(record));
   const repository = createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
   // The variants this shot shows, read by this frame alone: the frames share one storage, and each shows its own.
