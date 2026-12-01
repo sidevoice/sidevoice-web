@@ -159,7 +159,8 @@ test("the gear's marks are ringed in the ground behind the gear: nothing on them
   assert.match(find(outside, ".room-header").body, /--dot-ring: var\(--shell-header-bg, var\(--sv-bg\)\);/);
   assert.match(find(outside, ".room-header").body, /background: var\(--shell-header-bg, var\(--sv-bg\)\);/);
   assert.match(find(outside, ".conversation-sidebar").body, /--dot-ring: var\(--side-bg\);/);
-  assert.match(find(outside, ".conversation-sidebar").body, /background: var\(--side-bg\);/);
+  // (Float's tinted refinement, V3b, lays a faint wash over the column's ground, 4–6% at most: the ring keeps the ground's colour.)
+  assert.match(find(outside, ".conversation-sidebar").body, /background: var\(--shell-side-wash, none\), var\(--side-bg\);/);
   assert.match(read("design-system/design-system.css"), /\.ds-gear \{ --dot-ring: var\(--sv-bg\);/);
   // Every mark is the primitive's ringed one; the attention dot is not the Settings nav's (.settings-attention rings in
   // the surface, settings.css), which would take its ring from the dialog's sheet once that is loaded.

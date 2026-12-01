@@ -227,13 +227,18 @@
    * primary only, every other brand token stays berenjena), flat — no gloss, a 1px inner highlight and bottom shade, a 1px edge and
    * one tight shadow, no coloured glow — with the body's ink on it: 7.9:1 (hover 7.0, pressed 6.1). Its edge, a darker ochre, is
    * 3.3:1 on white, so the shape holds on a white page where the fill alone (2.1:1) would not. Its tonal: deep ochre on cream,
-   * 7.3:1 (hover 6.7, pressed 5.9). Mustard is also the agent's voice: the two share a colour. Light only: Grafito keeps the lila
-   * primary and the accent's tonal (below). The secondary: its surface, ring and depth. Ratios held by styles/palette.test.ts. */
+   * 7.3:1 (hover 6.7, pressed 5.9), with an edge in its own ink — a hairline of the deep ochre at 28% (36% hovered), 1.6:1 on
+   * white, the secondary's ring's weight (1.55) in the tonal's hue (operator, 2026-12-01: "the tonal lacks an edge") — and the
+   * secondary's resting depth: a top bevel and a bottom shade of its own, over the control shadow. Mustard is also the agent's
+   * voice: the two share a colour. Light only: Grafito keeps the lila primary and the accent's tonal (below). The secondary: its
+   * surface, ring and depth. Ratios held by styles/palette.test.ts. */
   --sv-button-highlight: rgb(255 255 255 / 28%); --sv-button-shade: rgb(110 70 0 / 16%); --sv-button-gloss: transparent;
   --sv-button-raise: 0 1px 2px rgb(42 26 64 / 10%);
   --sv-button-primary-bg: var(--sv-voice); --sv-button-primary-fg: var(--sv-text); --sv-button-primary-hover: #d69d1f;
   --sv-button-primary-active: #c99216; --sv-button-primary-edge: #b5841b; --sv-button-primary-raise: 0 1px 2px rgb(120 80 0 / 22%);
   --sv-button-tonal-bg: #faefd3; --sv-button-tonal-fg: #6b4600; --sv-button-tonal-hover: #f5e4bb; --sv-button-tonal-active: #eed79f;
+  --sv-button-tonal-edge: rgb(107 70 0 / 28%); --sv-button-tonal-edge-hover: rgb(107 70 0 / 36%);
+  --sv-button-tonal-depth: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 -1px 0 rgb(107 70 0 / 6%);
   --sv-button-secondary-bg: #ffffff; --sv-button-secondary-hover: #f7f4fb; --sv-button-secondary-active: #efe9f6;
   --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: rgb(74 47 107 / 32%);
   --sv-button-secondary-depth: inset 0 -1px 0 rgb(42 26 64 / 5%);
@@ -285,6 +290,8 @@
   --sv-button-primary-active: var(--sv-accent-active);
   --sv-button-primary-edge: rgb(0 0 0 / 35%); --sv-button-primary-raise: 0 1px 2px rgb(0 0 0 / 50%);
   --sv-button-tonal-bg: initial; --sv-button-tonal-fg: initial; --sv-button-tonal-hover: initial; --sv-button-tonal-active: initial;
+  /* Its edge the accent's hue at 24% (32% hovered; styles/components.css), its depth the secondary's top highlight. */
+  --sv-button-tonal-edge: initial; --sv-button-tonal-edge-hover: initial; --sv-button-tonal-depth: inset 0 1px 0 rgb(255 255 255 / 6%);
   --sv-button-secondary-bg: rgb(255 255 255 / 6%); --sv-button-secondary-hover: rgb(255 255 255 / 10%);
   --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: rgb(255 255 255 / 12%); --sv-button-border-hover: rgb(255 255 255 / 18%);
   --sv-button-secondary-depth: inset 0 1px 0 rgb(255 255 255 / 6%);

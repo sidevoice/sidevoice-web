@@ -42,12 +42,12 @@
 
 /* ----- the panel: a card at the call's right, 320px wide, 12px off its edges; gone while closed. Where it stands, its
  * ground, edge, corner and shadow are the room's composition's when an option says them (V3, styles/app.css "The room's
- * composition": an inset card on the canvas, a pane meeting the call at a hairline, or the canvas itself); today's
- * otherwise. */
+ * composition": an inset card on the canvas, a pane meeting the call at a hairline, or the canvas itself, a wash over it or
+ * see-through to it: --shell-tr-wash, --shell-tr-bg); today's otherwise. */
 .call-layout > .transcript {
   flex: none; display: flex; flex-direction: column; position: relative; width: 320px; min-width: 0; min-height: 0; margin: var(--shell-tr-margin, 12px 12px 12px 0); overflow: hidden;
   border: 1px solid var(--shell-tr-edge, var(--tr-edge)); border-width: var(--shell-tr-edge-w, 1px); border-radius: var(--shell-tr-radius, 22px);
-  background: var(--shell-tr-bg, var(--tr-panel)); color: var(--tr-ink); box-shadow: var(--shell-tr-shadow, var(--tr-panel-shadow));
+  background: var(--shell-tr-wash, none), var(--shell-tr-bg, var(--tr-panel)); color: var(--tr-ink); box-shadow: var(--shell-tr-shadow, var(--tr-panel-shadow));
 }
 .call-layout > .transcript:not([data-open]) { display: none; }
 /* A desktop (2026-11-05): the column slides in from the right as the stage gives it room, and out the same way; its
@@ -265,8 +265,9 @@
 .chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px);
   --chat-bubble-fs: var(--pill-fs); --bubble-line: 1; --bubble-fill: var(--turn-fill); --bubble-ink: var(--turn-ink); --bubble-edge: var(--turn-edge); --bubble-inner: var(--turn-inner); }
 
-/* ----- back to the latest (T38): the JumpToLatest composite (ui/styles/components.css), over the messages' foot; its new-lines dot ringed in the panel */
-.message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--shell-tr-bg, var(--tr-panel)); }
+/* ----- back to the latest (T38): the JumpToLatest composite (ui/styles/components.css), over the messages' foot; its new-lines dot ringed in the panel
+ * (in the ground seen through it, where a composition makes the panel see-through: --shell-tr-ring) */
+.message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--shell-tr-ring, var(--shell-tr-bg, var(--tr-panel))); }
 
 /* ----- the text box, always there, under the messages: a rounded white field, Send an icon inside its end, waiting for
  * something to send. The runtime owns its value and its disabled state (Composer). */

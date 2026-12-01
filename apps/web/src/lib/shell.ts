@@ -7,10 +7,14 @@ import { onVariantsChange, variantValue } from "./variants";
  *   canvas — one tinted canvas, every column an inset card on it (one 12px gutter, concentric corners, hairline + level 1);
  *   panes  — edge to edge, the columns meet at hairlines, nothing raised, the stage full bleed;
  *   float  — the side columns are the canvas itself, the stage alone floats over it as a raised card.
+ * And Float's refinements (V3b, operator: Float "but something is missing"), each Float and one idea more, to compare beside it:
+ *   float-tinted — the canvas a faint vertical wash of the palette (berenjena at the top, mustard at the foot);
+ *   float-glow   — the stage card deeper (a layered lift, a brighter rim) with a halo in the agent's state colour;
+ *   float-depth  — the side columns sunk a hair behind a hairline, the stage's corner larger and its gutter generous.
  * The app follows `shell` under `sidevoice.variants` live (lib/variants.ts); the catalogue's toolbar ("Shell") and the
  * playground's panel set the same attribute. Deleted with whichever options lose. */
 
-export const SHELLS = ["current", "canvas", "panes", "float"] as const;
+export const SHELLS = ["current", "canvas", "panes", "float", "float-tinted", "float-glow", "float-depth"] as const;
 export type Shell = (typeof SHELLS)[number];
 
 /** Puts `shell` on `element`; today's takes the attribute away. A scope inside another (a catalogue frame) says "current"

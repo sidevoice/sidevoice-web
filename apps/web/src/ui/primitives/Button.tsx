@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent } from "react";
+import { Children, forwardRef, isValidElement, useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/cn";
 
@@ -11,7 +11,9 @@ import { cn } from "../lib/cn";
  *   danger     only the confirming step of a destructive action; the entry that opens it is ghost or secondary + tone danger.
  *              Both lead with the action's icon (Unlink, Delete, Stop, Restore).
  *   link       inline text inside a sentence.
- * A loading button keeps its width and shows a spinner over its hidden label, so nothing around it moves.
+ * A loading button keeps its width and, once the wait has lasted 150ms, shows a spinner over its faded label (kept: it is
+ * still the button's name), so nothing around it moves and a quick action shows none; a spinner shown stays 400ms at least,
+ * for the eye only (the wait is over: a press counts again).
  *
  * Its icon (operator, 2026-12-01: "almost every primary action carries an icon"). The icon says what the button does, so an
  * action wears the same one in every role it takes — Connect is a link as a row's tonal and as a dialog's primary — before
@@ -72,24 +74,41 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & Omit<Variant
   onBlocked?: () => void;
 };
 
-/** A spinner that appeared stays at least 400 ms, so a fast request doesn't flash it. */
-const MIN_SPINNER_MS = 400;
-function useHeldSpinner(loading: boolean) {
-  const [held, setHeld] = useState(false);
-  const since = useRef(0);
+/** The spinner shows only once a wait has lasted SPINNER_AFTER_MS, so a quick action never flashes one (R1 §2.7: a show delay
+ *  of 150–300ms), and once shown stays SPINNER_MIN_MS at least, counted from when it showed, so it never blinks. Loading again
+ *  while it is still held keeps it, not a second one. The hold is the eye's alone: the button is busy only while it loads. */
+export const SPINNER_AFTER_MS = 150;
+export const SPINNER_MIN_MS = 400;
+function useSpinner(loading: boolean) {
+  const [shown, setShown] = useState(false);
+  const shownAt = useRef(0);
   useEffect(() => {
-    if (loading) { since.current = Date.now(); setHeld(true); return; }
-    const left = MIN_SPINNER_MS - (Date.now() - since.current);
-    if (left <= 0) { setHeld(false); return; }
-    const timer = setTimeout(() => setHeld(false), left);
+    if (loading) {
+      if (shown) return;
+      const timer = setTimeout(() => { shownAt.current = Date.now(); setShown(true); }, SPINNER_AFTER_MS);
+      return () => clearTimeout(timer);
+    }
+    if (!shown) return;
+    // Clamped: a clock set back meanwhile must not hold it longer than the minimum.
+    const left = Math.min(SPINNER_MIN_MS, SPINNER_MIN_MS - (Date.now() - shownAt.current));
+    if (left <= 0) { setShown(false); return; }
+    const timer = setTimeout(() => setShown(false), left);
     return () => clearTimeout(timer);
-  }, [loading]);
-  return loading || held;
+  }, [loading, shown]);
+  return shown;
+}
+
+/** Its words with an icon after them and none before (Continue →). The stylesheet gives an icon's side 2px less padding, but it
+ *  sees elements, not words: that lone icon would read as a leading one. */
+function iconAfterWords(children: ReactNode) {
+  const parts = Children.toArray(children);
+  const words = (part: unknown) => typeof part === "string" || typeof part === "number";
+  return parts.length > 1 && words(parts[0]) && isValidElement(parts[parts.length - 1]);
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant, tone, size, block, loading = false, blockedBy, onBlocked, className, type = "button", disabled, onClick, children, ...props }, ref) {
-  const spinning = useHeldSpinner(loading);
+  const spinning = useSpinner(loading);
   const blocked = !!disabled && !!blockedBy;
   const unavailable = loading || blocked;
   // Only a button with something to do takes a click handler: a runtime may wire one itself (`onclick`), and React
@@ -102,8 +121,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button ref={ref} type={type} {...props} className={cn(buttonVariants({ variant, tone, size, block }), className)}
       disabled={disabled && !blocked} aria-disabled={unavailable || undefined}
       aria-describedby={blocked ? blockedBy : props["aria-describedby"]} aria-busy={loading || undefined} data-loading={spinning || undefined}
+      data-icon-end={iconAfterWords(children) || undefined}
       onClick={onClick || unavailable ? click : undefined}>
-      {spinning && <span className="ui-spinner" aria-hidden />}
+      {/* In from the press, unseen until it shows (data-loading): an in-flow spinner (a caller's) takes its room once, at the start. */}
+      {(loading || spinning) && <span className="ui-spinner" aria-hidden />}
       <span className="ui-button-content">{children}</span>
     </button>
   );

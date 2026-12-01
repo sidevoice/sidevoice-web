@@ -73,11 +73,18 @@ test("the stage's foot is inset as the tile is, from the room's composition, wha
   assert.match(css, /::before \{ inset-inline: var\(--shell-stage-inline, var\(--sv-space-3\)\); bottom: calc\(var\(--shell-stage-inline, var\(--sv-space-3\)\) \+ var\(--sv-inset-bottom\)\); \}/);
   assert.match(foot.body, /border: 1px solid var\(--shell-tile-edge, var\(--sv-border\)\); border-width: var\(--shell-tile-edge-w, 1px\); border-top-width: 0;/);
   assert.match(foot.body, /border-radius: 0 0 var\(--shell-tile-radius, var\(--sv-radius-2xl\)\) var\(--shell-tile-radius, var\(--sv-radius-2xl\)\);/);
-  assert.match(foot.body, /box-shadow: var\(--shell-tile-shadow, var\(--sv-shadow-sm\)\);/);
+  // Its lift the tile's, and the tile's halo after it (Float's glowing refinement; unset, a shadow of nothing), fading as the tile's.
+  assert.match(foot.body, /box-shadow: var\(--shell-tile-shadow, var\(--sv-shadow-sm\)\), var\(--stage-halo-shadow\);/);
+  // The foot changes at once as it always did, unless the composition fades it with the tile (the same token; the tile's today's fade).
+  assert.match(foot.body, /transition: border-color var\(--shell-tile-fade, 0s\) var\(--sv-ease\), box-shadow var\(--shell-tile-fade, 0s\) var\(--sv-ease\);/);
+  assert.match(css, /\.stage-tile \{[^}]*transition: border-color var\(--shell-tile-fade, var\(--sv-dur-base\)\) var\(--sv-ease\), box-shadow var\(--shell-tile-fade, var\(--sv-dur-base\)\) var\(--sv-ease\); \}/, "the tile's own");
   // Today's stage: 16px a side, 12 on a phone; each composition says its inset once and makes its padding of it.
   assert.match(css, /\.call-stage \{[^}]*padding: var\(--shell-stage-pad, var\(--sv-space-4\) var\(--sv-space-4\) var\(--sv-space-1\)\); \}/);
-  for (const shell of ["canvas", "panes", "float"]) {
-    const head = `[data-sv-shell="${shell}"], [data-sv-shell="${shell}"] [data-theme] {`;
+  // (Float's block is every Float's, its refinements' too: the prefix.)
+  for (const shell of ["canvas", "panes", "^float", "float-depth"]) {
+    const name = shell.replace("^", "");
+    const head = `[data-sv-shell${shell.startsWith("^") ? "^" : ""}="${name}"], [data-sv-shell${shell.startsWith("^") ? "^" : ""}="${name}"] [data-theme] {`;
+    assert.ok(app.includes(head), head);
     const block = app.slice(app.indexOf(head), app.indexOf("}", app.indexOf(head)));
     assert.match(block, /--shell-stage-inline: [^;]+; --shell-stage-pad: [^;]*var\(--shell-stage-inline\)/, `${shell}: the padding is made of the inset`);
   }

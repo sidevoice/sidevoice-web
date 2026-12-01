@@ -74,14 +74,15 @@
   --sidebar-fade-in-at: max(0s, calc(var(--sidebar-move) - var(--sidebar-fade)));
   /* Its surface, in one place for every layout (a desktop's column, a phone's sheet, a compact window's list over the
      stage, each setting these): today a lilac column with a 1px end edge, flat; a composition option (V3, styles/app.css)
-     makes it a card, or the canvas itself. Without an end edge its padding takes the pixel back, so the rail measures the
-     same. */
+     makes it a card, or the canvas itself (and Float's tinted refinement lays its wash over it: --shell-side-wash, a
+     gradient over the ground, which stays a colour for the dots' rings). Without an end edge its padding takes the pixel
+     back, so the rail measures the same. */
   --side-bg: var(--shell-side-bg, var(--sv-bg-subtle)); --side-edge: var(--shell-side-edge, var(--sv-border)); --side-edge-w: var(--shell-side-edge-w, 1px);
   --side-radius: var(--shell-side-radius, 0px); --side-shadow: var(--shell-side-shadow, none); --side-gap: var(--shell-side-gap, 0px);
   --dot-ring: var(--side-bg); display: flex; flex-direction: column; gap: var(--sv-space-4); flex: none; width: var(--sidebar-w); min-height: 0;
   padding: var(--sidebar-pad); padding-inline-end: calc(var(--sidebar-pad) + 1px - var(--side-edge-w)); margin-inline-end: var(--side-gap);
   overflow: hidden; overflow: clip; border-inline-end: var(--side-edge-w) solid var(--side-edge); border-radius: var(--side-radius);
-  background: var(--side-bg); box-shadow: var(--side-shadow);
+  background: var(--shell-side-wash, none), var(--side-bg); box-shadow: var(--side-shadow);
   transition: width var(--sidebar-move) var(--sv-ease); }
 /* Reduced motion: the width jumps, the words still fade (120ms); held still (no GPU to trust, and reduced motion too,
    lib/motion.ts), all of it at once. */

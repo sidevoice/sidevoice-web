@@ -79,8 +79,9 @@ test("a Slider and a wide Row take the field's column; stacked on a phone, the w
   assert.match(css, /\.ui-row-control:has\(> \.ui-select, > \.ui-input, > \.ui-slider\), \.ui-row--wide > \.ui-row-control \{ width: 280px; \}/);
   const narrow = block(css, "@container (max-width: 560px)", ".ui-row");
   assert.match(rule(narrow, ".ui-row:not(:has(.ui-switch)) .ui-row-control"), /width: auto;/);
-  // An IconSwap leads a Button's label as an icon does: its side 2px less padding.
-  assert.match(css, /\.ui-button--sm:not\(\.ui-button--icon\):has\(> \.ui-button-content > :is\(svg, \.ui-swap--icon\):first-child\)/);
+  // An IconSwap leads a Button's label as an icon does: its side 2px less padding, at every size (the size's --b-pad).
+  assert.match(css, /\.ui-button:not\(\.ui-button--icon, \.ui-button--link, \[data-icon-end\]\):has\(> \.ui-button-content > :is\(svg, \.ui-swap--icon\):first-child\) \{ padding-inline-start: calc\(var\(--b-pad\) - 2px\); \}/);
+  assert.match(css, /\.ui-button--sm \{ --b-pad: var\(--sv-space-3\);/);
 });
 
 test("the try's bar comes in by a keyframe and fades out by a transition the component times, so a press mid-fade turns it back", () => {
