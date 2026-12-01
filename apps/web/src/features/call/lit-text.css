@@ -7,3 +7,10 @@
 .lit-words { position: absolute; top: 0; left: 0; width: 100%; will-change: transform; }
 .lit-heard { position: absolute; top: 0; left: 0; width: 0; }
 .lit-heard[hidden] { display: none; }
+/* Along a line, the window over the line being said glides to each word's end (T40): the clip and its text move by opposite
+ * transforms on the same short curve, so they cancel at every frame and only the clip's edge travels, a sweep across the word.
+ * A new line or a new text is placed at once (data-jump, LitText). Composited, never painted; still under reduced motion (app.css
+ * cuts transitions short) and where the page's drawings hold still (no GPU to glide on). */
+.lit-line, .lit-line > .lit-words { transition: transform 140ms var(--sv-ease-out); }
+.lit-text[data-jump] :is(.lit-line, .lit-line > .lit-words) { transition: none; }
+:root[data-motion="still"] :is(.lit-line, .lit-line > .lit-words) { transition: none; }

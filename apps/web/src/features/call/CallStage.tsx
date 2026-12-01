@@ -6,8 +6,7 @@ import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { avatarFor, avatarTone } from "../avatar/avatar-spec";
 import { avatarColor } from "../avatar/bicho-draw";
-import { CharacterAvatar } from "../avatar/CharacterAvatar";
-import { StageBackdrop, useSceneScale, type PosterWords } from "../avatar/StageScene";
+import { useSceneScale, type PosterWords } from "../avatar/StageScene";
 import type { MouthLevel } from "../avatar/avatar-state";
 import { uiLanguage, translator, type Translate } from "../../i18n/translator";
 import { moodText } from "./conversation-state";
@@ -16,6 +15,8 @@ import type { Reading } from "./speech-chunks";
 import { LitText } from "./LitText";
 import { PagedText } from "./PagedText";
 import { useStageConversation, type StageConversation } from "./stage-view";
+import { AgentCaption } from "./StageCaptions";
+import { StageFigure } from "./StageFigure";
 import { BalloonTail } from "./BalloonTail";
 import { PersonTurn } from "./PersonTurn";
 import { StageVoice, useStageFrame } from "./StageVoice";
@@ -79,13 +80,7 @@ function useCutAway(cut: boolean, sounding: boolean): { away: boolean; gone: boo
  *  `sounding`: the voice is saying this reply now; the card comes back, popping in, when it is. */
 function AgentBubble({ turn, look = "balloon", cut = false, sounding = false }: { turn: AgentTurn; look?: AgentLook; cut?: boolean; sounding?: boolean }) {
   const { away, gone } = useCutAway(cut, sounding);
-  if (look === "card") return gone ? null : (
-    <div className="vcap card agent" data-leaving={turn.leaving || away || undefined} aria-hidden="true" translate="no">
-      <PagedText measure={turn.text} follow=".lit-heard" lines={3} turn="page" fixed>
-        <LitText text={turn.text} spoken={turn.spoken} />
-      </PagedText>
-    </div>
-  );
+  if (look === "card") return gone ? null : <AgentCaption text={turn.text} spoken={turn.spoken} leaving={turn.leaving || away} />;
   return (
     <div className="speech-bubble stage-bubble" data-visible="" data-leaving={turn.leaving || undefined} aria-hidden="true" translate="no">
       <PagedText measure={turn.text} follow=".lit-heard" lines={3} turn="page" fixed>
@@ -257,21 +252,15 @@ export function StageTile({ card = false }: { card?: boolean }) {
   const [ground, setGround] = useState<number | undefined>();
   const onGround = useCallback((share: number | null) => setGround(share ?? undefined), []);
   if (!stage.threadId) return null;
-  const spec = avatarFor(stage.threadId);
-  const tone = avatarColor(spec);
+  const tone = avatarColor(avatarFor(stage.threadId));
   return (
       /* The tile keeps its form factor's shape, as a slide does: as large as the room allows, centred, the app's own
           background around it (useSceneScale fits it in its slot; call-view.css names the shapes). What the tile says —
           the name, the voice models, the replies, the badge — is laid on the tile, at its corners. */
       <div ref={sceneRef} className="stage-slot">
       <div ref={stageRef} className="stage-tile" data-mood={avatar.mood} data-app={host().identity.build ? "" : undefined} data-card={card || undefined} style={avatarTone(tone) as CSSProperties}>
-        <div className="stage-canvas">
-          <div className="stage-scene">
-            <StageBackdrop seed={stage.threadId} tone={tone} live feet={avatar.mood === "offline" ? undefined : ground} poster={avatar.mood === "offline" ? { words: posterWords(t), language: uiLanguage() } : undefined} />
-            <CharacterAvatar className="stage-agent" spec={spec} state={avatar} size="stage" scene live frame={frame}
-              mouth="playback" mouthLevel={avatars.mouth(stage.threadId)} hearLevel={hearLevel} label={t("stage.agentState", { title: stage.title, state: moodText(stage.mood, t) })} />
-          </div>
-        </div>
+        <StageFigure seed={stage.threadId} state={avatar} ground={ground} frame={frame} poster={{ words: posterWords(t), language: uiLanguage() }}
+          mouthLevel={avatars.mouth(stage.threadId)} hearLevel={hearLevel} label={t("stage.agentState", { title: stage.title, state: moodText(stage.mood, t) })} />
         {!card && <StageName stage={stage} className="stage-name" tone={tone} voice={voice} />}
         {/* Working is said only to assistive tech here: the sidebar shows it. Not in the floating card (FLOATING-CARD-SPEC, "What
             the card leaves out"): its page has no .sr-only rule, so it would show over the creature; its figure label and state

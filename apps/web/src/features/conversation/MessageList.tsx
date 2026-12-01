@@ -5,7 +5,7 @@ import { TranscriptLinesIcon } from "@sidevoice/ui/icons";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { translator, uiLanguage } from "../../i18n/translator";
 import { TextLayoutContext } from "./FoldedText";
-import { MessageGroup } from "./MessageGroup";
+import { MessageGroup, TranscriptShown } from "./MessageGroup";
 import { transcriptBlocks } from "./transcript-blocks";
 
 export { dayLabel } from "./transcript-blocks";
@@ -49,6 +49,11 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
   const [width, setWidth] = useState(0);
   const [fonts, setFonts] = useState(0);
   const lastId = conversation.messages.at(-1)?.segment || null;
+  // Drawn once and on screen: a row mounting then has arrived (MessageGroup); the first drawing's rows, and what comes while it
+  // is hidden, have not.
+  const drawn = useRef(false);
+  useEffect(() => { drawn.current = true; return () => { drawn.current = false; }; }, []);
+  const shown = useMemo(() => ({ drawn, visible }), [visible]);
 
   const following = () => atFoot.current || performance.now() < pinnedUntil.current;
   const toFoot = (behavior: ScrollBehavior = "instant") => {
@@ -122,6 +127,7 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
   return (
     <div className="message-viewport-wrap">
       <div id="messages" ref={viewport} role="log" aria-live="polite" onScroll={readScroll}>
+        <TranscriptShown.Provider value={shown}>
         <TextLayoutContext.Provider value={width ? width + fonts / 1000 : 0}>
           <div className="messages-content" ref={content}>
             {empty && <div className="messages-empty"><TranscriptLinesIcon size={28} /><p>{t("messages.empty")}</p></div>}
@@ -130,6 +136,7 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
               : <MessageGroup key={block.key} run={block.run} sig={block.sig} />)}
           </div>
         </TextLayoutContext.Provider>
+        </TranscriptShown.Provider>
       </div>
       <JumpToLatest shown={away} fresh={fresh} label={t("messages.toLatest")} onJump={jump} />
     </div>

@@ -21,7 +21,7 @@
  },
  "features/conversation/transcript.css": {
   "uiSelectors": 8,
-  "paint": 111
+  "paint": 109
  },
  "features/conversation/turn-pill.css": {
   "uiSelectors": 1,

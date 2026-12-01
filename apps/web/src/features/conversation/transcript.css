@@ -17,8 +17,11 @@
   --tr-panel-shadow: 0 3px 8px rgb(42 26 64 / 8%), 0 18px 40px -22px rgb(74 47 107 / 40%);
   --tr-icon-bg: #f3eefa; --tr-icon-ink: #686b7a; --tr-hover: #0000000d; --tr-scroll: #d6cce4; --tr-grab: #c5b9d5;
   --tr-bubble: #fff; --tr-bubble-ink: #1b1d24; --tr-bubble-edge: #ddd3e8;
-  --tr-bubble-shadow: 0 1px 2px rgb(42 26 64 / 8%), 0 4px 10px rgb(42 26 64 / 8%), 0 16px 30px -14px rgb(74 47 107 / 42%);
-  --tr-time: #8b8696; --tr-accent: #6b4fd8;
+  --tr-bubble-shadow: 0 .5px 1px rgb(42 26 64 / 10%), 0 2px 4px -1px rgb(42 26 64 / 8%), 0 6px 12px -4px rgb(42 26 64 / 8%), 0 16px 30px -14px rgb(74 47 107 / 42%);
+  --tr-bubble-inner: inset 0 -1px 0 rgb(42 26 64 / 4%);
+  /* The time and the marks inside a bubble: 5.2:1 on the white bubble, 4.5 on a never-played one (it was #8b8696, 3.5:1: under AA
+   * for 11.5px text; night shift T40). */
+  --tr-time: #6f6a7c; --tr-accent: #6b4fd8;
   --tr-tag-bg: #efe9f6; --tr-tag-ink: #8a7fa0;
   --tr-never-bg: #f1edf6; --tr-never-edge: #e3dcec; --tr-never-ink: #9a93a6; --tr-never-hover: #686b7a;
   --tr-opened-bg: #f6f3fa; --tr-opened-edge: #e6e0ee; --tr-opened-shadow: 0 1px 2px rgb(42 26 64 / 6%); --tr-opened-ink: #686b7a;
@@ -37,7 +40,8 @@
 [data-theme="dark"] .transcript, .transcript[data-theme="dark"] {
   --tr-panel: #19181d; --tr-ink: #f2f1f5; --tr-edge: #3d3946; --tr-line: #2e2b35;
   --tr-icon-bg: #2a2633; --tr-icon-ink: #93939c; --tr-scroll: #3d3946;
-  --tr-bubble: #212125; --tr-bubble-ink: #fafafa; --tr-bubble-edge: #4b4756; --tr-bubble-shadow: 0 6px 18px rgb(0 0 0 / 35%);
+  --tr-bubble: #212125; --tr-bubble-ink: #fafafa; --tr-bubble-edge: #4b4756; --tr-bubble-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 18px rgb(0 0 0 / 35%);
+  --tr-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 5%);
   --tr-accent: #b8a3ef;
   --tr-tag-bg: #2a2633; --tr-tag-ink: #a99fc0;
   --tr-never-bg: #26242c; --tr-never-edge: #34313d;
@@ -103,18 +107,40 @@
 .chat-face > .sv-avatar { display: block; width: 100%; height: 100%; background: none; }
 .chat-face > .sv-avatar > :is(canvas, .creature-fallback) { filter: drop-shadow(0 2px 2px rgb(42 26 64 / 22%)); }
 
-/* ----- a message (T40): the stage cards' face, colours and edge in a chat bubble's shape; the run's last tucked toward
- * its speaker. */
+/* ----- a message (T40): the stage cards' face, colours and edge in a chat bubble's shape, a run drawn as one shape on its
+ * speaker's side (the night shift's T40, as a chat app draws a run): every message's foot on that side tucked (the next one
+ * goes on from it, or the agent's face sits on it), and the top tucked too after the first, so a run reads as one column of
+ * speech hanging from its speaker. Its depth: a bottom shade inside its edge (a top-lit edge on a filled bubble and in dark),
+ * and four soft layers under it, the long one in the brand's hue. */
 .chat-bubble {
-  min-width: 0; max-width: 82%; padding: 9px 14px 10px; border: 1px solid var(--tr-bubble-edge); border-radius: 20px;
-  background: var(--tr-bubble); color: var(--tr-bubble-ink); box-shadow: var(--tr-bubble-shadow);
+  min-width: 0; max-width: 82%; padding: 9px 14px 10px; border: 1px solid var(--bubble-edge, var(--tr-bubble-edge));
+  border-radius: var(--bubble-r-tl, 20px) var(--bubble-r-tr, 20px) var(--bubble-r-br, 20px) var(--bubble-r-bl, 20px);
+  background: var(--bubble-fill, var(--tr-bubble)); color: var(--bubble-ink, var(--tr-bubble-ink)); box-shadow: var(--bubble-inner, var(--tr-bubble-inner)), var(--tr-bubble-shadow);
   font: 450 calc(15.5px * var(--sv-text-scale, 1)) / calc(22px * var(--sv-line-k, 1)) var(--sv-font-sans); letter-spacing: -.01em; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 /* The agent's messages, once said, are laid over what follows them (their shadows over the next run's top), as the
  * reference stacks them; the person's and the live rows lie in the flow. */
 .message-group[data-role="assistant"] .chat-bubble:not(.working):not([data-saying]) { position: relative; }
-.message-group[data-role="assistant"] .chat-bubble:is([data-position="last"], [data-position="only"]) { border-bottom-left-radius: 6px; }
-.message-group[data-role="user"] .chat-bubble:is([data-position="last"], [data-position="only"]):not(.turn-pill) { border-bottom-right-radius: 6px; }
+.message-group[data-role="assistant"] .chat-bubble { --bubble-r-bl: 6px; }
+.message-group[data-role="assistant"] .chat-bubble:is([data-position="middle"], [data-position="last"]) { --bubble-r-tl: 6px; }
+.message-group[data-role="user"] .chat-bubble { --bubble-r-br: 6px; }
+.message-group[data-role="user"] .chat-bubble:is([data-position="middle"], [data-position="last"]) { --bubble-r-tr: 6px; }
+/* A message that arrives while the transcript is open (MessageGroup data-arrived: never the ones already there when it opens)
+ * rises into its place from its speaker's corner, a few px and a fade, short (several a minute: best-practices §1.5); under
+ * reduced motion only the fade. */
+.chat-message-row[data-arrived] > .chat-bubble { transform-origin: 0 100%; animation: tr-arrive 220ms var(--sv-ease-out) both; }
+.message-group[data-role="user"] .chat-message-row[data-arrived] > .chat-bubble { transform-origin: 100% 100%; }
+@keyframes tr-arrive { from { opacity: 0; translate: 0 6px; scale: .97; } }
+@keyframes tr-arrive-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chat-message-row[data-arrived] > .chat-bubble { animation: tr-arrive-fade 120ms var(--sv-ease-out) both !important; } }
+
+/* The person's bubble (open decision, night shift T40; ui/styles/tokens.css data-sv-person-bubble, lib/person-bubble.ts): their
+ * sent messages read the option's tokens, each falling back to the transcript's own (white, today: the reference's T40), as the
+ * stage's sent card does (stage-voice.css). Not the pill, not a draft. Its time and marks read the option's inks the same way. */
+.message-group[data-role="user"] .chat-bubble:not(.turn-pill, [data-draft]) {
+  --bubble-fill: var(--sv-person-bubble-bg); --bubble-ink: var(--sv-person-bubble-fg); --bubble-edge: var(--sv-person-bubble-edge); --bubble-inner: var(--sv-person-bubble-inner);
+  --bubble-subtle: var(--sv-person-bubble-subtle); --bubble-mark: var(--sv-person-bubble-mark); --bubble-quiet: var(--sv-person-bubble-quiet); --bubble-danger: var(--sv-person-bubble-danger);
+}
 /* Not sent yet: what is being said, still open, has a dashed edge and quieter text. */
 .chat-bubble[data-draft] { color: var(--tr-time); border-style: dashed; }
 
@@ -122,12 +148,12 @@
  * person's with the ticks. */
 .chat-meta {
   float: right; display: inline-flex; align-items: center; gap: 5px; margin: 7px -5px -5px 12px;
-  font-size: calc(11.5px * var(--sv-text-scale, 1)); line-height: 1; color: var(--tr-time); white-space: nowrap;
+  font-size: calc(11.5px * var(--sv-text-scale, 1)); line-height: 1; color: var(--bubble-subtle, var(--tr-time)); white-space: nowrap;
 }
-.chat-receipt { display: inline-flex; color: var(--tr-time); }
-.chat-receipt[data-state="read"] { color: var(--tr-accent); }
-.chat-receipt[data-state="unconfirmed"] { color: var(--sv-disabled-text); }
-.chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-danger); }
+.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--tr-time)); }
+.chat-receipt[data-state="read"] { color: var(--bubble-mark, var(--tr-accent)); }
+.chat-receipt[data-state="unconfirmed"] { color: var(--bubble-quiet, var(--sv-disabled-text)); }
+.chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--bubble-danger, var(--sv-danger)); }
 /* Replay: an IconButton xs, circle (ui/styles/components.css); small to the eye, not to a finger: its tap area reaches past what it draws. */
 .listen-again::after { content: ""; position: absolute; inset: -10px; }
 .chat-audio-note { display: block; clear: both; padding-top: 4px; font-size: calc(12px * var(--sv-text-scale, 1)); line-height: calc(16px * var(--sv-line-k, 1)); color: var(--tr-time); white-space: normal; }

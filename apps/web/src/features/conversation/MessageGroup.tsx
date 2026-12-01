@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { createContext, memo, useContext, useEffect, useState, type ReactNode } from "react";
 import { avatarFor } from "../avatar/avatar-spec";
 import { stillAvatar } from "../avatar/avatar-state";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
@@ -21,6 +21,26 @@ function RunFace({ thread }: { thread: string }) {
   </span>;
 }
 
+/** Whether the transcript is past its first drawing (`drawn`, a ref: its change draws nothing) and on screen (`visible`), as
+ *  MessageList says: a row that mounts while both hold has just arrived, and rises into its place (transcript.css data-arrived);
+ *  the rows there when it is drawn, and the ones that come while it is hidden, do not. */
+export const TranscriptShown = createContext<{ drawn: { readonly current: boolean }; visible: boolean }>({ drawn: { current: false }, visible: false });
+
+/** How long a row that arrived keeps saying so: past its rise (transcript.css tr-arrive, 220ms). */
+export const ARRIVED_MS = 400;
+
+/** One message's row in the run: marked as arrived for its rise when it came while the transcript was shown. */
+function MessageRow({ children }: { children: ReactNode }) {
+  const shown = useContext(TranscriptShown);
+  const [arrived, setArrived] = useState(() => shown.drawn.current && shown.visible);
+  useEffect(() => {
+    if (!arrived) return;
+    const timer = setTimeout(() => setArrived(false), ARRIVED_MS);
+    return () => clearTimeout(timer);
+  }, [arrived]);
+  return <div className="chat-message-row" data-arrived={arrived || undefined}>{children}</div>;
+}
+
 function LiveRowView({ row, position }: { row: LiveRow; position: BubblePosition }) {
   if (row.kind === "working") return <WorkingRow position={position} />;
   if (row.kind === "turn") return <OpenTurn phase={row.phase} cancellable={row.cancellable} />;
@@ -39,12 +59,12 @@ export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; 
   return (
     <section className="message-group" data-role={run.role} aria-label={t("messages.group", { name: speakerName(run, t) })}>
       {run.messages.map((message, index) => (
-        <div className="chat-message-row" key={message.segment || `${message.time}-${index}`}>
+        <MessageRow key={message.segment || `${message.time}-${index}`}>
           {hearingOf(message).kind === "never" ? <UnheardMark message={message} position={position(index)} /> : <MessageBubble message={message} position={position(index)} />}
-        </div>
+        </MessageRow>
       ))}
       {run.live.map((row, index) => (
-        <div className="chat-message-row" key={"live-" + row.kind}><LiveRowView row={row} position={position(run.messages.length + index)} /></div>
+        <MessageRow key={"live-" + row.kind}><LiveRowView row={row} position={position(run.messages.length + index)} /></MessageRow>
       ))}
       {run.role === "assistant" && run.thread && <RunFace thread={run.thread} />}
     </section>
