@@ -51,12 +51,14 @@
  * creatures, the "+" and the gear. The rail is twice that, plus the column's 1px edge, so that column is the rail's
  * middle and nothing that leads a row moves as the list folds into it: only the width changes, and the words go. A thing
  * of size S on that column starts S/2 before it, --sidebar-lead-in (28px) from the column's content edge. */
-.conversation-sidebar {
+.conversation-sidebar, .sidebar-rows {
   --sidebar-w: 288px; --sidebar-lead: 40px; --sidebar-pad: var(--sv-space-3);
   --sidebar-rail: calc(2 * var(--sidebar-lead) + 1px);
   --sidebar-lead-in: calc(var(--sidebar-lead) - var(--sidebar-pad));
   /* A row's width in the rail: the rail less its padding, centred on the avatars' column (56px). */
-  --sidebar-rail-item: calc(2 * var(--sidebar-lead-in));
+  --sidebar-rail-item: calc(2 * var(--sidebar-lead-in)); }
+/* (The rows say them too: the catalogue draws them alone, outside a column, ConversationRows.stories.tsx.) */
+.conversation-sidebar {
   /* The fold: the width, and what moves with it (--sidebar-move); the words (--sidebar-fade) fade out in its first
      120ms and back in over its last 120ms, when there is room for them again. */
   --sidebar-move: var(--sv-dur-slow); --sidebar-fade: var(--sv-dur-fast);
@@ -113,6 +115,8 @@
   transition: opacity var(--sv-dur-fast) var(--sv-ease), scale var(--sv-dur-base) var(--sv-ease-out); }
 .sidebar-rows .participant-row[data-selected]::before { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) { .sidebar-rows .participant-row::before { scale: 1; } }
+:root[data-motion="still"] .sidebar-rows .participant-row::before { scale: 1; transition: none; }
+:root[data-motion="still"] .conversation-sidebar .sidebar-rows :is(.participant-row, .participant-more) { transition: none; }
 /* The creature's square on the avatars' column (the card's 1px edge, then half the 34px square), and room at the end for
    the ⋯ (its size and an inset each side). */
 .sidebar-rows .person { display: flex; align-items: center; gap: var(--sv-space-3); flex: 1; min-width: 0; margin: 0;
@@ -149,11 +153,11 @@
  * focusable, until the row is pointed at, focused from the keyboard or chosen (a press leaves focus on the ⋯ it opened,
  * which is no reason to keep them); nothing hovers on a touch screen, so there they are always shown. */
 .sidebar-rows .participant-row .participant-more { position: absolute; z-index: 1; top: 50%; inset-inline-end: var(--sv-space-1); translate: 0 -50%; opacity: 0;
-  transition: opacity var(--sv-dur-fast) var(--sv-ease), visibility 0s linear var(--sidebar-fade-in-at), background-color var(--sv-dur-fast) var(--sv-ease),
+  transition: opacity var(--sv-dur-fast) var(--sv-ease), visibility 0s linear var(--sidebar-fade-in-at, 0s), background-color var(--sv-dur-fast) var(--sv-ease),
     color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out); }
 .sidebar-rows .participant-row:is(:has(:focus-visible):where(:not(:root[data-input="pointer"] *)), [data-selected]) .participant-more, .sidebar-rows .participant-more[data-state="open"] { opacity: 1; }
 @media (hover: hover) { .sidebar-rows .participant-row:hover .participant-more { opacity: 1; } }
-@media (hover: hover) { .sidebar-rows .participant-row:not([data-selected]):hover { border-color: var(--sv-border-strong); } }
+@media (hover: hover) { .sidebar-rows .participant-row:not([data-selected], :has(.conversation-avatar[data-attention])):hover { border-color: var(--sv-border-strong); } }
 @media (hover: hover) { .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); } }
 @media (hover: none), (pointer: coarse) { .sidebar-rows .participant-row .participant-more { opacity: 1; } }
 
@@ -169,9 +173,9 @@
   /* The list keeps its open width while the column folds over it (the column clips it): nothing in it rewraps, and its
      scrollbar stays the open list's (out of sight in the rail, which scrolls by wheel, touch and keyboard). Its rows
      narrow instead, on the same curve as the column. */
-  .conversation-sidebar > .sidebar-body { width: calc(var(--sidebar-w) - var(--sidebar-pad) - 1px + var(--sv-space-0-5)); }
+  .conversation-sidebar > .sidebar-body { width: calc(var(--sidebar-w) - var(--sidebar-pad) - 1px + var(--sv-space-1)); }
   .sidebar-rows .participant-row { width: 100%;
-    transition: width var(--sidebar-move) var(--sv-ease), border-color var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease); }
+    transition: width var(--sidebar-move, 0s) var(--sv-ease), border-color var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease); }
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row, .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:has(.conversation-avatar[data-attention]) {
     width: var(--sidebar-rail-item); border-color: transparent; background: none; box-shadow: none; }
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected] { background: var(--sv-accent-soft); }
@@ -270,8 +274,8 @@
   /* Stable keeps classic scrollbars from resizing cards when the list starts overflowing. Overlay scrollbars do
      not reserve a gutter: leave padding for their thumb, outside the cards and their shadows, in either mode.
      Extend into the sidebar's outer padding so the scroll control sits beside the list, away from its cards. */
-  scrollbar-gutter: stable; padding-inline: var(--sv-space-0-5) var(--sv-space-4);
-  margin-inline: calc(-1 * var(--sv-space-0-5)) calc(-1 * var(--sidebar-pad)); }
+  scrollbar-gutter: stable; padding-inline: var(--sv-space-1) var(--sv-space-4);
+  margin-inline: calc(-1 * var(--sv-space-1)) calc(-1 * var(--sidebar-pad)); }
 @supports not (scrollbar-gutter: stable) {
   /* Older WKWebView reserves a classic scrollbar's width only with scroll, even before the list overflows. */
   .conversation-sidebar > .sidebar-body { overflow-y: scroll; }
@@ -282,6 +286,9 @@
 .sidebar-new { display: flex; }
 #conversations .sidebar-new .new-conversation { min-width: 0; justify-content: flex-start; padding-inline-start: calc(var(--sidebar-lead-in) - 9px); }
 .sidebar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The content starts at the start too: in the rail it is narrower than the icon and its gap, and centred it would push
+   the icon off the column by half the difference. */
+#conversations :is(.sidebar-new .new-conversation, .sidebar-settings) .ui-button-content { justify-content: flex-start; }
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   #conversations .sidebar-new .new-conversation { width: 100%;
     transition: width var(--sidebar-move) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
@@ -320,8 +327,10 @@
 }
 
 /* ----- the collapse/expand control (sidevoice-web#645), in the brand row; a phone has none. One IconButton (md) all the
- * way: it rides the column's end edge, from the logo row's end (its end on the cards' ⋯) to the logo's slot in the rail,
- * centred on the avatars' column, as the column narrows; never another button, never another size. Its glyph crossfades
+ * way: pinned near the brand row's end, it rides the column's end edge as the row narrows with it, from the row's end
+ * (its end on the cards' ⋯) to the logo's slot in the rail, centred on the avatars' column; never another button, never
+ * another size. (The inset is 8px both ways on a fine pointer; its transition only matters on touch, where the button is
+ * 44px and the rail's centring inset 6px.) Its glyph crossfades
  * between the two panel drawings (they differ only in the chevron, which is seen to turn round). */
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .room-shell .conversation-sidebar .sidebar-brand .sidebar-toggle { position: absolute; top: 50%; inset-inline-end: var(--sv-space-2); translate: 0 -50%;

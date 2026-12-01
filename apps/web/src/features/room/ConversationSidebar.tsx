@@ -118,7 +118,8 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
           {/* The list's heading: its icon on the avatars' column, its title, and how many there are as part of the title (T9:
               no chip of its own). In the rail the words fold away and the count slides in beside the icon (room.css). */}
           <h2 className="sidebar-heading"><ConversationsIcon size={16} /><span className="sidebar-title"><span className="sidebar-title-text">{t("sidebar.title")}</span></span>
-            {!blocked && <span className="conversations-count">{participants.length}</span>}</h2>
+            {/* A space for assistive tech ("Conversations 5"); a flex row draws none. */}
+            {!blocked && <>{" "}<span className="conversations-count">{participants.length}</span></>}</h2>
           <IconButton size="sm" className="sidebar-close" label={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />
           </IconButton>
