@@ -58,7 +58,8 @@
 /* Readiness speaks only when something needs doing: a chip in the status line, its reasons below when opened. */
 .host-agent-readiness-toggle { flex: none; height: auto; padding: 0; }
 .host-agent-readiness-toggle { min-width: 0; max-width: 100%; }
-.host-agent-readiness-state.ui-badge { height: 20px; }
+/* The chip a size down (20px), growing with the phone's text as every Badge does (its --badge-scale). */
+.host-agent-readiness-state.ui-badge { --badge-h: calc(20px * max(1, var(--badge-scale))); }
 .host-agent-readiness { display: grid; gap: var(--sv-space-2); min-width: 0; font-size: var(--sv-font-sm); }
 .host-agent-readiness p { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
 /* ----- A narrow list: a phone, the desktop app's narrow window, the setup's step on a phone. The list is the rows' container,

@@ -403,11 +403,11 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Settings › Agents (on a machine)", rows: [
     { where: "An agent connected", surface: "card", buttons: [
+      { at: "features/settings/HostAgentsPanel.tsx:204", label: "agents.disconnect", variant: "ghost", tone: "danger", size: "sm", icon: "UnlinkIcon" },
       { at: "ui/primitives/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
-      { at: "features/settings/HostAgentsPanel.tsx:213", label: "agents.disconnect", variant: "ghost", tone: "danger", size: "sm", icon: "UnlinkIcon" },
     ] },
     { where: "An agent to connect (one row each)", surface: "card", buttons: [
-      { at: "features/settings/HostAgentsPanel.tsx:219", label: "agents.connect", alt: ["agents.update"], variant: "tonal", size: "sm", icon: "LinkIcon" },
+      { at: "features/settings/HostAgentsPanel.tsx:210", label: "agents.connect", alt: ["agents.update"], variant: "tonal", size: "sm", icon: "LinkIcon" },
     ] },
     { where: "Disconnect an agent, confirm", surface: "card", buttons: [
       { at: "features/settings/HostAgentsPanel.tsx:229", label: "hosts.cancel", variant: "ghost", tone: "neutral", size: "sm" },

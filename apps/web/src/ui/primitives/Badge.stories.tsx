@@ -116,8 +116,8 @@ export const OnAnIcon: Story = {
 /** The phone's text size (lib/text-scale.ts: 0.8–2, iOS Dynamic Type and Android's font scale, said as --sv-text-scale):
  *  each badge's pill grows with its type, never shrinks under its size's height (16 / 20 / 24px), so a count's "99+"
  *  stays inside it. A count on an icon (`ring`) follows the text only to 1.25× (the icon keeps its size), or less where
- *  its place has less room (the conversations rail's: 1.1×, `--badge-scale-max`). Each column is drawn at its scale, as
- *  the root would say it. */
+ *  its place has less room (the conversations rail's: 1.1×, `--badge-scale-max`: the third icon). Each column is drawn at
+ *  its scale, as the root would say it. */
 export const AtTheTextSizes: Story = {
   name: "At the phone's text sizes",
   render: () => (
@@ -127,8 +127,9 @@ export const AtTheTextSizes: Story = {
           <p className="catalogue-label" style={{ margin: 0 }}>{scale}×</p>
           <div className="catalogue-row"><Badge appearance="solid" size="xs" count={3} /><Badge appearance="solid" size="xs" count={12} /><Badge appearance="solid" size="xs" count={100} max={99} /></div>
           <div className="catalogue-row" style={{ gap: 28, padding: "12px 16px", background: "var(--sv-bg-subtle)", ["--dot-ring" as string]: "var(--sv-bg-subtle)" }}>
-            {[3, 100].map((count) => (
-              <span key={count} style={{ position: "relative", display: "inline-grid", width: 16, height: 16, color: "var(--sv-text-muted)" }}>
+            {[{ count: 3 }, { count: 100 }, { count: 100, most: "1.1" }].map(({ count, most }) => (
+              <span key={`${count}-${most ?? ""}`}
+                style={{ position: "relative", display: "inline-grid", width: 16, height: 16, color: "var(--sv-text-muted)", ...(most ? { ["--badge-scale-max" as string]: most } : {}) }}>
                 <ConversationsIcon size={16} />
                 <Badge appearance="solid" size="xs" count={count} max={99} ring aria-hidden="true" style={{ position: "absolute", top: -10, insetInlineStart: 11 }} />
               </span>

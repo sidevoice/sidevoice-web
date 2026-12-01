@@ -128,11 +128,26 @@ test("a badge's box grows with its text, never shrinks; a count on an icon follo
  assert.match(count,/font-size: calc\(11px \* var\(--badge-scale\)\);/);
  // No px height of its own anywhere else in the Badge (the stage's is in em, its text's own frame).
  for(const [,head,body] of ui.matchAll(/([^{}]+)\{([^{}]*)\}/g))if(/\.ui-badge/.test(head)&&!/data-size="stage"/.test(head))assert.doesNotMatch(body,/--badge-h: [\d.]+px|(^|[\s;])height: [\d.]+px/,head.trim());
+ // Nor does a feature pin one (a chip a size down says its --badge-h on the scale, host-agents.css).
+ for(const file of cssFiles(src)){
+  const rel=path.relative(src,file);
+  if(rel.startsWith("ui"+path.sep))continue;
+  const text=fs.readFileSync(file,"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+  for(const [,head,body] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g))if(/\.ui-badge/.test(head))assert.doesNotMatch(body,/--badge-h: [\d.]+px|(^|[\s;])(min-|max-)?height: [\d.]+px/,`${rel}: ${head.trim()}`);
+ }
  // A count on an icon (ring): the icon keeps its size, so the count grows to 1.25× at most, or less where it is placed.
  assert.match(rule(".ui-badge[data-count][data-ring]"),/--badge-scale: min\(var\(--sv-text-scale, 1\), var\(--badge-scale-max, 1\.25\)\);/);
- // The conversations rail is 81px: its badge's 99+ (20.3px of type at 11px, a 5px pad each side, its start 43px in, a 2px
- // ring) has room to 1.1x before its ring reaches the rail's inner edge (80px).
+ // The conversations rail (room.css): 2 × --sidebar-lead + its 1px edge wide, clipped inside that edge; the badge starts
+ // 3px past the avatars' column (--sidebar-pad + --sidebar-lead-in + 3px). Its 99+ is 20.3px of type at 11px (DM Sans 650,
+ // measured from the font), a 5px pad each side and a 2px ring: room to its cap before the ring comes within 2px of the edge.
  const room=fs.readFileSync(path.join(src,"features/room/room.css"),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+ const px=name=>Number(room.match(new RegExp(`--${name}: (\\d+)px;`))[1]);
+ const lead=px("sidebar-lead"),pad=room.match(/--sidebar-pad: var\(--sv-space-3\);/)?12:NaN;
+ assert.match(room,/--sidebar-rail: calc\(2 \* var\(--sidebar-lead\) \+ 1px\);/);
+ assert.match(room,/--sidebar-lead-in: calc\(var\(--sidebar-lead\) - var\(--sidebar-pad\)\);/);
+ assert.match(room,/\.sidebar-heading \.conversations-badge \{[^}]*inset-inline-start: calc\(var\(--sidebar-lead-in\) \+ 3px\);/);
+ const clip=2*lead,start=pad+(lead-pad)+3;
  const cap=Number(room.match(/\.sidebar-heading \.conversations-badge \{[^}]*--badge-scale-max: ([\d.]+);/)[1]);
- assert.ok(43+20.3*cap+10+2<=80-2,`the rail's 99+ at ${cap}x keeps 2px clear of the rail's edge`);
+ assert.ok(start+20.3*cap+10+2<=clip-2,`the rail's 99+ at ${cap}x keeps 2px clear of the rail's edge`);
+ assert.ok(start+20.3*1.25+10+2>clip-2,"the default cap would not: the rail needs its own");
 });
