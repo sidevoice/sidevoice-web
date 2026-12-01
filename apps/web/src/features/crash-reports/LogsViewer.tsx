@@ -4,7 +4,7 @@ import { IconButton } from "../../components/ui/IconButton";
 import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, ThisComputerIcon, ToLatestArrowIcon } from "../../components/ui/Icons";
+import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, ThisComputerIcon, ToLatestArrowIcon, RefreshIcon } from "../../components/ui/Icons";
 import { Select } from "../../components/ui/Select";
 import { COPY_FEEDBACK_MS } from "../../components/ui/CopyButton";
 import { Tabs } from "../../components/ui/Tabs";
@@ -220,9 +220,9 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
       </div>}
       <span className="logs-status" role="status" aria-live="polite">{status}</span>
       {ready && read.failed.map((piece) => <Alert key={piece} placement="quiet" className="logs-note logs-stalled" role="status"
-        action={<Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button>}><strong>{pieceLabel(piece)}</strong> {t("logs.failed")}</Alert>)}
+        action={<Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button>}><strong>{pieceLabel(piece)}</strong> {t("logs.failed")}</Alert>)}
       {ready && read.stalled && <Alert placement="quiet" className="logs-note logs-stalled" role="status"
-        action={<Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button>}>{t("logs.failed")}</Alert>}
+        action={<Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button>}>{t("logs.failed")}</Alert>}
       {ready && <Alert placement="quiet" className="logs-note">{t("logs.redacted")}</Alert>}
     </>
   );

@@ -9,6 +9,7 @@ export const messages: Messages = {
   // The shared components.
   "ui.close": "Zamknij",
   "ui.closeNamed": "Zamknij: {name}",
+  "ui.closeNotice": "Zamknij powiadomienie",
   "ui.cancel": "Anuluj",
   "ui.loading": "Przetwarzanie…",
   "ui.copy": "Kopiuj",
@@ -1630,7 +1631,6 @@ export const messages: Messages = {
   "logs.redacted": "Dzienniki są oczyszczane u źródła: tokeny, klucze, kody parowania i treść twoich rozmów nigdy nie są w nich zapisywane.",
   "crashReports.notice": "Sidevoice wysyła raporty o awariach, aby pomóc nam naprawiać błędy. Możesz to wyłączyć w {settings}.",
   "crashReports.notice.settings": "Ustawieniach",
-  "crashReports.notice.close": "Zamknij powiadomienie",
   "serviceFailure.connector.here": "Konektor na tym urządzeniu uległ awarii i został uruchomiony ponownie",
   "serviceFailure.core.here": "Rdzeń na tym urządzeniu uległ awarii i został uruchomiony ponownie",
   "serviceFailure.connector.machine": "Konektor na maszynie „{name}” uległ awarii i został uruchomiony ponownie",

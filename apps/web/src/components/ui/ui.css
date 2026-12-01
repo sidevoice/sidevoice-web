@@ -151,7 +151,8 @@
 .ui-field-hint, .ui-field-error { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-field-hint { color: var(--sv-text-muted); }
 .ui-field-error { color: var(--sv-danger); }
-.ui-field-error svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.ui-field-error > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.ui-field-error-text { min-width: 0; }
 
 /* ----- Input, Select, Textarea: one box (ds-polish/input.md). A 3:1 boundary (--sv-border-strong, WCAG 1.4.11), a hair of
  * sunk inside; focus is one 2px ring over the border (offset -1px: the field's own shape, never border-gap-ring) and a soft
@@ -311,64 +312,70 @@
 .ui-list-row[aria-current], .ui-list-row[data-selected] { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
 @media (prefers-reduced-motion: reduce) { .ui-list-row-chevron { transition: none; } }
 
-/* ----- Alert (ds-polish/alert.md): one message, four placements. Inline: a card-like box (radius 14) on its tone's tint
- * mixed into the surface, a hue ring a touch lighter than a border; the icon and the ring carry the tone. */
+/* ----- Alert (ds-polish/alert.md; R2 §13): one message, said inline (a box in the page's flow — a screen-wide notice too, at
+ * the top of the content), quiet (an icon and a sentence, no box), or as the update's toast until that is its own
+ * Notification. Inline: a card-like box (radius 14) on its tone's tint mixed into the surface, a hue ring a touch lighter
+ * than a border; the icon and the ring carry the tone. One grid and no filler: the icon, the words, then the end (the action
+ * and the ×) where there is one, a column of its own only then. What sits beside the words sits on their first line:
+ * --a-lh is that line's height (the title's, else the body's) and --a-first the first row's (the action's where it is
+ * taller); the icon and the words go down by half their difference, so a one-line alert is centred on its button and a
+ * longer one keeps its icon, its action and its × level with its first line — with a title or without, with Details or a
+ * footer under it. */
 .ui-alert {
   --a-tone: var(--sv-accent); --a-soft: var(--sv-accent-soft); --a-ink: var(--sv-accent-text);
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-auto-flow: column; align-items: start; gap: var(--sv-space-3);
+  --a-title-lh: calc(1.375rem * var(--sv-line-k, 1)); --a-body-lh: calc(1.25rem * var(--sv-line-k, 1));
+  --a-lh: var(--a-body-lh); --a-first: var(--a-lh); --a-icon: 18px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; align-items: start; column-gap: var(--sv-space-3);
   padding: var(--sv-space-3) 14px; border: 0; border-radius: var(--sv-radius-lg);
   background: color-mix(in srgb, var(--a-soft) 88%, var(--sv-surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-tone) 22%, transparent);
 }
+.ui-alert[data-titled] { --a-lh: var(--a-title-lh); }
+.ui-alert[data-action] { --a-first: max(var(--a-lh), var(--sv-control-sm)); }
 [data-theme="dark"] .ui-alert { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-tone) 28%, transparent), var(--sv-highlight-top); }
-.ui-alert > svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--a-ink); }
-.ui-alert-content { min-width: 0; }
-.ui-alert-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
-.ui-alert-body { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.ui-alert-icon { display: grid; place-items: center; height: var(--a-lh); margin-top: calc((var(--a-first) - var(--a-lh)) / 2); color: var(--a-ink); }
+.ui-alert-icon > svg { flex: none; width: var(--a-icon); height: var(--a-icon); }
+.ui-alert-content { min-width: 0; padding-top: calc((var(--a-first) - var(--a-lh)) / 2); }
+.ui-alert-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: var(--a-title-lh); color: var(--sv-text); }
+.ui-alert-body { margin: 0; font-size: var(--sv-font-sm); line-height: var(--a-body-lh); color: var(--sv-text-muted); }
 .ui-alert-body > p { margin: 0; }
-.ui-alert-action { align-self: center; }
 .ui-alert-footer { margin-top: var(--sv-space-2); }
-.ui-alert-dismiss { margin: -2px -6px 0 0; }
+/* The end: as tall as the first row, its action and its × centred in it (a 24px × over a 20px line hangs out evenly). */
+.ui-alert-end { display: flex; align-items: center; gap: var(--sv-space-1); height: var(--a-first); }
+.ui-alert-action { display: flex; align-items: center; }
+.ui-alert-dismiss { margin-inline-end: -6px; }
 .ui-alert[data-tone="danger"] { --a-tone: var(--sv-danger); --a-soft: var(--sv-danger-soft); --a-ink: var(--sv-danger); }
 .ui-alert[data-tone="warning"] { --a-tone: var(--sv-warning); --a-soft: var(--sv-warning-soft); --a-ink: var(--sv-warning); }
 .ui-alert[data-tone="positive"] { --a-tone: var(--sv-positive); --a-soft: var(--sv-positive-soft); --a-ink: var(--sv-positive); }
 .ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: var(--sv-bg-subtle); --a-ink: var(--sv-text-muted); }
-/* Banner: full bleed under the header, only its bottom edge in the tone; it opens by its height (0fr → 1fr) and fades in. */
-.ui-alert[data-placement="banner"] { padding: var(--sv-space-3) var(--sv-space-5); border-radius: 0; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--a-tone) 22%, transparent);
-  animation: ui-alert-banner-in 220ms var(--sv-ease-decelerate); }
-@media (max-width: 599px) { .ui-alert[data-placement="banner"] { padding-inline: var(--sv-space-4); } }
-@keyframes ui-alert-banner-in { from { opacity: 0; clip-path: inset(0 0 100% 0); } }
-/* Toast: a raised surface, not tinted — a pill while it is one line — with a 16px icon in its tone; it drops in 8px
- * decelerating (220ms) and leaves up 4px accelerating (150ms, about 70% of the way in). */
-.ui-alert[data-placement="toast"] { display: flex; align-items: center; gap: var(--sv-space-2); padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-2) 14px;
+/* Quiet: no fill, no ring — a 16px icon in the tone's ink and a sentence in the muted ink (a warning keeps its words in the
+ * text's ink: a whole paragraph in orange is loud). */
+.ui-alert[data-placement="quiet"] { --a-icon: 16px; column-gap: var(--sv-space-2); padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.ui-alert[data-placement="quiet"][data-tone="warning"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
+/* Toast (the update notice's only, until it is its own Notification): a raised surface, not tinted — a pill while it is one
+ * line — with a 16px icon in its tone; it drops in 8px decelerating (220ms) and leaves up 4px accelerating (150ms, about
+ * 70% of the way in). */
+.ui-alert[data-placement="toast"] { --a-icon: 16px; display: flex; align-items: center; gap: var(--sv-space-2); padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-2) 14px;
   border-radius: var(--sv-radius-pill); background: var(--sv-surface-raised); color: var(--sv-text);
   box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); animation: ui-toast-in 220ms var(--sv-ease-decelerate) both; }
 [data-theme="dark"] .ui-alert[data-placement="toast"] { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
-.ui-alert[data-placement="toast"] > svg { width: 16px; height: 16px; margin: 0; }
-.ui-alert[data-placement="toast"] .ui-alert-content { display: flex; align-items: center; flex: 0 1 auto; }
-.ui-alert[data-placement="toast"] .ui-alert-body { color: var(--sv-text); }
+.ui-alert[data-placement="toast"] > .ui-alert-icon { height: auto; margin: 0; }
+.ui-alert[data-placement="toast"] > .ui-alert-content { display: flex; align-items: center; flex: 0 1 auto; padding: 0; }
+.ui-alert[data-placement="toast"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
+.ui-alert[data-placement="toast"] > .ui-alert-end { height: auto; }
 .ui-alert[data-placement="toast"][data-leaving] { animation: ui-toast-out 150ms var(--sv-ease-in) both; }
-.ui-alert[data-placement="toast"] .ui-alert-dismiss { margin: 0; }
+.ui-alert[data-placement="toast"] > .ui-alert-end > .ui-alert-dismiss { margin: 0; }
 @keyframes ui-toast-in { from { opacity: 0; translate: 0 -8px; } }
 @keyframes ui-toast-out { to { opacity: 0; translate: 0 -4px; } }
-/* Quiet: no fill, no ring — a 16px icon in the tone's ink and a sentence in the muted ink (a warning keeps its words in the
- * text's ink: a whole paragraph in orange is loud). */
-.ui-alert[data-placement="quiet"] { grid-template-columns: auto minmax(0, 1fr); gap: var(--sv-space-2); padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.ui-alert[data-placement="quiet"]:has(> .ui-alert-action) { grid-template-columns: auto minmax(0, 1fr) auto; }
-.ui-alert[data-placement="quiet"] > svg { width: 16px; height: 16px; }
-.ui-alert[data-placement="quiet"][data-tone="warning"] .ui-alert-body { color: var(--sv-text); }
 @media (prefers-reduced-motion: reduce) {
-  .ui-alert[data-placement="banner"] { animation: none; }
   .ui-alert[data-placement="toast"] { animation-name: ui-appear; animation-duration: 120ms; }
   .ui-alert[data-placement="toast"][data-leaving] { animation: none; opacity: 0; }
 }
 
-/* ----- A failure's sentence, and what was raw about it closed behind "Details" (ErrorText.tsx). */
-.ui-error-text > p { margin: 0; }
-.ui-error-said { color: var(--sv-text-muted); }
-.ui-error-details { margin-top: var(--sv-space-1); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.ui-error-details > summary { width: fit-content; padding-inline: var(--sv-space-1); margin-inline: calc(-1 * var(--sv-space-1)); cursor: pointer; border-radius: var(--sv-radius-sm); }
-.ui-error-details > pre { margin: var(--sv-space-1) 0 0; max-height: 8rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
+/* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's, or a Field's error's. */
+.ui-failure-details { margin-top: var(--sv-space-1); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.ui-failure-details > summary { width: fit-content; padding-inline: var(--sv-space-1); margin-inline: calc(-1 * var(--sv-space-1)); cursor: pointer; border-radius: var(--sv-radius-sm); }
+.ui-failure-details > pre { margin: var(--sv-space-1) 0 0; max-height: 8rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
 
 /* ----- Tabs (views of one thing) and Segmented (one value of a few) (ds-polish/segmented-tabs.md). Each has one indicator
  * that slides to the selected item (Tabs.tsx writes --ind-x / --ind-w): a calm 2px bar under tabs (navigation, no

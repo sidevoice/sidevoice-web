@@ -9,6 +9,7 @@ export const messages = {
   // The shared components.
   "ui.close": "Close",
   "ui.closeNamed": "Close {name}",
+  "ui.closeNotice": "Close notice",
   "ui.cancel": "Cancel",
   "ui.loading": "Working…",
   "ui.copy": "Copy",
@@ -1653,7 +1654,6 @@ export const messages = {
   "logs.redacted": "Logs are redacted at their source: tokens, keys, pairing codes and the content of your conversations never get written.",
   "crashReports.notice": "Sidevoice sends crash reports to help us fix errors. You can turn it off in {settings}.",
   "crashReports.notice.settings": "Settings",
-  "crashReports.notice.close": "Close notice",
   "serviceFailure.connector.here": "The connector on this device failed and restarted",
   "serviceFailure.core.here": "The core on this device failed and restarted",
   "serviceFailure.connector.machine": "The connector on “{name}” failed and restarted",

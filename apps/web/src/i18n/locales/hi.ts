@@ -8,6 +8,7 @@ export const name = "हिन्दी";
 export const messages: Messages = {
   "ui.close": "बंद करें",
   "ui.closeNamed": "{name} बंद करें",
+  "ui.closeNotice": "सूचना बंद करें",
   "ui.cancel": "रद्द करें",
   "ui.loading": "प्रोसेस हो रहा है…",
   "ui.copy": "कॉपी करें",
@@ -1601,7 +1602,6 @@ export const messages: Messages = {
   "logs.redacted": "लॉग स्रोत पर ही साफ़ किए जाते हैं: टोकन, कुंजियाँ, पेयरिंग कोड और आपकी बातचीत की सामग्री कभी लिखी ही नहीं जाती।",
   "crashReports.notice": "Sidevoice गड़बड़ियाँ ठीक करने में हमारी मदद के लिए क्रैश रिपोर्ट भेजता है। आप इसे {settings} में बंद कर सकते हैं।",
   "crashReports.notice.settings": "सेटिंग",
-  "crashReports.notice.close": "सूचना बंद करें",
   "serviceFailure.connector.here": "इस डिवाइस पर कनेक्टर विफल हो गया और दोबारा शुरू हुआ",
   "serviceFailure.core.here": "इस डिवाइस पर कोर विफल हो गया और दोबारा शुरू हुआ",
   "serviceFailure.connector.machine": "“{name}” पर कनेक्टर विफल हो गया और दोबारा शुरू हुआ",

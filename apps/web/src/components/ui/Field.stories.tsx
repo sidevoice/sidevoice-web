@@ -15,6 +15,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 export const WithError: Story = { args: { label: "Room address", error: "That does not look like an address.", hint: "Copy it from the room's pairing screen.", children: <Input defaultValue="sidevoice:/room" invalid /> } };
+/** A field's own error stays text under its control (the one failure that is not an Alert); what was raw about it closed
+ *  behind Details. */
+export const WithErrorDetails: Story = { name: "With error and Details", args: { label: "API key", error: "The provider didn't accept the key.", errorDetails: "401 invalid_api_key", hint: undefined, children: <Input defaultValue="sk-…" invalid /> } };
 export const WithAside: Story = { args: { label: "Interface language", aside: "(optional)", hint: undefined, children: <Select defaultValue="en" options={[{ value: "en", label: "English" }, { value: "es", label: "Español" }]} /> } };
 
 function Inputs() {

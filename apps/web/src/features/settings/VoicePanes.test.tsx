@@ -325,7 +325,7 @@ test("the transcription try is one steady layout: the button and the level first
   actions.tryVoiceSettings.mockRejectedValueOnce(Object.assign(new Error("format model whisper-q5 unsupported"), { code: "wasm-trap" }));
   await act(async () => { fireEvent.click(document.getElementById("stt-try")!); });
   const failed = within(document.getElementById("stt-try-block")!).getByRole("alert");
-  expect(failed.querySelector("p")).toHaveTextContent(/^Something went wrong with the try\.$/);
+  expect(failed.querySelector(".ui-alert-body")).toHaveTextContent(/^Something went wrong with the try\.$/);
   expect(failed.querySelector("details > pre")!.textContent).toBe("wasm-trap\nformat model whisper-q5 unsupported");
 });
 

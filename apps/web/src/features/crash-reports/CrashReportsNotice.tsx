@@ -5,11 +5,10 @@ import { translator } from "../../i18n/translator";
 import { RoomStoreContext } from "../../state/room-store";
 import { useOnboarding } from "../onboarding/onboarding-context";
 import { openSettings } from "../settings/open-settings";
-import "../settings/banners.css";
 import "./crash-reports.css";
 
-/* Said once: Sidevoice sends crash reports, and where to turn that off. One non-blocking line under the header with a link to
- * the setting and a ×, after the first setup is done — on a device that has just finished it, and once on one that updates
+/* Said once: Sidevoice sends crash reports, and where to turn that off. One non-blocking notice at the top of the room's
+ * content (App.tsx), with a link to the setting and a ×, after the first setup is done — on a device that has just finished it, and once on one that updates
  * from a version that had no such notice. It asks nothing; the room behind it works. Put away (×, or Settings opened from it),
  * it never comes back. Not said where the app sends nothing (a browser), nor once the person has chosen not to send, nor
  * while the app has not yet said which it is (the setting is the app's: services/crash-reports.ts).
@@ -35,10 +34,10 @@ export function CrashReportsNotice() {
     openSettings({ section: "crash-reports" }, store);
   };
   return (
-    <div className="room-banner crash-reports-notice" role="status">
-      {due && <Alert tone="accent" placement="banner" className="crash-notice"
+    <div className="crash-reports-notice" role="status">
+      {due && <Alert tone="accent" className="crash-notice"
         title={<>{before}<button type="button" className="crash-link" onClick={goToSettings}>{t("crashReports.notice.settings")}</button>{after}</>}
-        onDismiss={markCrashReportsNoticeSeen} dismissLabel={t("crashReports.notice.close")} />}
+        onDismiss={markCrashReportsNoticeSeen} />}
     </div>
   );
 }

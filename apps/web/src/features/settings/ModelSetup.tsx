@@ -17,7 +17,7 @@ import type { KaraokeRange, TrialTimings } from "../../state/room-types";
 import type { VoiceTake } from "@sidevoice/voice";
 import { seconds } from "./try-time";
 import { TryTake } from "./TryTake";
-import { ErrorText } from "../../components/ui/ErrorText";
+import { Alert } from "../../components/ui/Alert";
 import { voiceFailure, type ErrorMessage } from "./error-message";
 
 /* A voice slot's chosen model made ready, the same in Settings and in the first-run setup: one of this device's
@@ -305,7 +305,7 @@ function TryBody({ task, handle, roomy = false, sample, quote = true, t }: { tas
       {running && trial.live && task === "tts" && <p className="model-try-state">{t("wizard.playing")}</p>}
       {trial.phase === "done" && task === "stt" && <TryHeard text={trial.text} roomy={roomy} t={t} />}
       {trial.phase === "done" && trial.timings && <TryTiming task={task} timings={trial.timings} t={t} />}
-      {trial.phase === "failed" && trial.error && <ErrorText className="stage-try-error" role="alert" message={trial.error} />}
+      {trial.phase === "failed" && trial.error && <Alert tone="danger" live className="stage-try-error" failure={trial.error} />}
     </div>
   </>;
 }
@@ -342,7 +342,7 @@ function SttTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
         <TryHeard text={trial.text} roomy={false} t={t} />
         {trial.timings && <TryTiming task="stt" timings={trial.timings} t={t} />}
       </>}
-      {trial.phase === "failed" && trial.error && <ErrorText className="stage-try-error" role="alert" message={trial.error} />}
+      {trial.phase === "failed" && trial.error && <Alert tone="danger" live className="stage-try-error" failure={trial.error} />}
     </div>
   </div>;
 }
@@ -383,7 +383,7 @@ function TtsTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
         {trial.phase === "idle" && hint && <p className="model-try-hint">{hint}</p>}
         {running && !trial.live && <p className="model-try-state"><span className="ui-spinner ui-spinner--inline" aria-hidden />{t("try.starting")}</p>}
         {trial.phase === "done" && trial.timings && <TryTiming task="tts" timings={trial.timings} t={t} />}
-        {trial.phase === "failed" && trial.error && <ErrorText className="stage-try-error" role="alert" message={trial.error} />}
+        {trial.phase === "failed" && trial.error && <Alert tone="danger" live className="stage-try-error" failure={trial.error} />}
       </div>
     </div>
   </div>;

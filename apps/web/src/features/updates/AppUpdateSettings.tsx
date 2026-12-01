@@ -1,6 +1,6 @@
 import { useContext, useEffect, useId, useState } from "react";
 import { Button } from "../../components/ui/Button";
-import { ErrorText } from "../../components/ui/ErrorText";
+import { Alert } from "../../components/ui/Alert";
 import { ProgressBar } from "../../components/ui/ProgressBar";
 import { Segmented } from "../../components/ui/Segmented";
 import { host } from "../../host";
@@ -102,7 +102,7 @@ export function AppUpdateSettings() {
         {!checking && upToDateNow && <ServiceBadge kind="current" t={t} />}
         {can.check && <Button size="sm" variant="ghost" loading={checking} onClick={() => void act("check")}>{t("updates.check")}</Button>}
       </div>
-      {!!checkError && <div className="app-update-failure" role="alert"><ErrorText message={updaterFailure(checkError, { t })} /></div>}
+      {!!checkError && <Alert tone="danger" live className="app-update-failure" failure={updaterFailure(checkError, { t })} />}
       {/* A newer version, once found. */}
       {found && <AppUpdateRow status={found} can={can} busy={busy} error={rowError} act={(action) => void act(action)} t={t} />}
     </div>
@@ -148,7 +148,7 @@ function AppUpdateRow({ status, can, busy, error, act, t }: { status: UpdaterSta
         {moving && shownProgress != null && <span className="app-update-percent">{percent(shownProgress)}</span>}
         {button}
       </div>
-      {!!error && <ErrorText className="app-update-error" role="alert" message={updaterFailure(error, { t })} />}
+      {!!error && <Alert tone="danger" live className="app-update-error" failure={updaterFailure(error, { t })} />}
     </div>
   );
 }

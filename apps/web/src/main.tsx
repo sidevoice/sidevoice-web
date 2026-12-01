@@ -11,7 +11,8 @@ import "./styles/app.css";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { Button } from "./components/ui/Button";
-import { ErrorDetails } from "./components/ui/ErrorText";
+import { Alert } from "./components/ui/Alert";
+import { RefreshIcon } from "./components/ui/Icons";
 import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
@@ -62,10 +63,9 @@ try {
   const message = error instanceof Error ? error.message : String(error);
   const t = translator();
   root.render(
-    <main className="startup-error" role="alert">
-      <h1>{t("app.startFailed")}</h1>
-      <ErrorDetails details={message} />
-      <Button variant="primary" onClick={() => location.reload()}>{t("app.retry")}</Button>
+    <main className="startup-error">
+      <Alert tone="danger" live title={t("app.startFailed")} details={message}
+        action={<Button variant="secondary" size="sm" onClick={() => location.reload()}><RefreshIcon />{t("app.retry")}</Button>} />
     </main>,
   );
 }

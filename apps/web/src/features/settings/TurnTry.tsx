@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createMicLevelChannel } from "../../state/mic-level";
 import { Button } from "../../components/ui/Button";
 import { Row } from "../../components/ui/Card";
-import { ErrorText } from "../../components/ui/ErrorText";
+import { Alert } from "../../components/ui/Alert";
 import { VoiceWaveform } from "../conversation/VoiceWaveform";
 import { useModelState } from "./ModelSetup";
 import { seconds } from "./try-time";
@@ -188,7 +188,7 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
     <p className="model-try-hint">{t("turnTry.hint")}</p>
     {!setup && <p className="model-try-hint">{t("turnTry.draft")}</p>}
   </div>;
-  const failure = trial.phase === "failed" && trial.error ? <ErrorText className="stage-try-error" role="alert" message={trial.error} /> : null;
+  const failure = trial.phase === "failed" && trial.error ? <Alert tone="danger" live className="stage-try-error" failure={trial.error} /> : null;
   // Once the try is over, its take takes the level's place on the first row.
   const take = !running && trial.take ? <TryTake key={trial.attempt} take={trial.take} id="turn-try-take" inline t={t} /> : null;
   // While it runs, the label it was pressed with (a first try is still one).

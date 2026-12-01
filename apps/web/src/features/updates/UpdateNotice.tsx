@@ -1,6 +1,5 @@
 import { useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type RefObject } from "react";
 import { Button } from "../../components/ui/Button";
-import { ErrorText } from "../../components/ui/ErrorText";
 import { UpdateIcon } from "../../components/ui/Icons";
 import { Alert } from "../../components/ui/Alert";
 import { returnFocus } from "../../lib/focus-return";
@@ -106,7 +105,7 @@ function NoticeLine({ notice, data }: { notice: Notice; data: Notices }) {
     {/* A notice never outranks the screen under it: its action is secondary, and backing out is neutral. */}
     <Button size="sm" variant={action.back ? "ghost" : "secondary"} tone={action.back ? "neutral" : undefined} loading={busy} aria-label={action.aria} aria-describedby={action.aria ? undefined : textId}
       onClick={() => void act()}>{action.label}</Button>
-    {!!error && <ErrorText className="update-notice-error" role="alert" message={updaterFailure(error, { t })} />}
+    {!!error && <Alert tone="danger" live className="update-notice-error" failure={updaterFailure(error, { t })} />}
   </div>;
 }
 

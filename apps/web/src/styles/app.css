@@ -29,7 +29,7 @@ html { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; -web
  * mouse selects as it always did. */
 @media (hover: none) and (pointer: coarse) {
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  :is(input, textarea, [contenteditable="true"], [contenteditable=""], .chat-bubble, .ui-error-details pre) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  :is(input, textarea, [contenteditable="true"], [contenteditable=""], .chat-bubble, .ui-failure-details pre) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   img, svg { -webkit-user-drag: none; }
 }
 h1, h2, h3, h4, h5, p { margin: 0; }
@@ -46,9 +46,21 @@ main[tabindex="-1"]:focus { outline: none; }
 #root > .room-shell > header { flex: none; }
 #root > .room-shell > main { flex: 1; min-width: 0; min-height: 0; display: flex; overflow: hidden; }
 #root > .room-shell > main.call-layout { position: relative; flex-direction: row; }
+/* Between the conversations and the transcript: the room's notices on top, then the call's column (the stage over its bar, or
+ * what the call's space waits on). */
+.call-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .call-column { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .call-column > .call-bar { flex: none; }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { #root > .room-shell > main.call-layout { flex-direction: column; } }
+/* The room's notices (App.tsx): inline Alerts stacked at the top of the content, inset as the stage is so their edges run
+ * with the tile's (16px a side; 12px on a phone), 12px from the top, 8px apart, with the stage's own top padding under the
+ * last. Nothing takes room while none shows (the crash notice's polite region is always there, empty). Each comes in
+ * 4px down as it fades in (at once under reduced motion, as every animation below). */
+.room-notices { flex: none; display: flow-root; padding-inline: var(--sv-space-4); }
+.room-notices:has(.ui-alert) { padding-top: var(--sv-space-1); }
+.room-notices .ui-alert { margin-top: var(--sv-space-2); animation: room-notice-in 220ms var(--sv-ease-decelerate); }
+@keyframes room-notice-in { from { opacity: 0; translate: 0 -4px; } }
+@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .room-notices { padding-inline: var(--sv-space-3); } }
 /* A full page (Settings) is opaque and covers the whole room: while it is open, what moves behind it waits (the creatures, the
  * dots, the poster), and goes on from where it was when the page closes. */
 #root > .room-shell:has(> .ui-dialog[data-layout="page"][open]) > :not(.ui-dialog),
@@ -60,7 +72,9 @@ main[tabindex="-1"]:focus { outline: none; }
 #root > .room-shell > :not(.ui-dialog) { contain-intrinsic-size: auto none; }
 #root > .room-shell:has(> .ui-dialog[data-layout="page"][open]) > :not(.ui-dialog) { content-visibility: hidden; }
 
-.startup-error { width: min(34rem, calc(100% - 2rem)); min-height: 100dvh; margin: auto; padding: var(--sv-space-8); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--sv-space-3); }
+/* The page that could not start: its Alert alone, centred. A panel that failed (ErrorBoundary): its Alert, inset in the panel. */
+.startup-error { width: min(34rem, calc(100% - 2rem)); min-height: 100dvh; margin: auto; padding: var(--sv-space-8) 0; display: flex; flex-direction: column; justify-content: center; }
+.panel-error { margin: var(--sv-space-3); }
 .setup-main { flex: 1; display: grid; place-items: center; min-height: 0; padding: var(--sv-space-4); overflow: auto; background: var(--sv-bg-subtle); }
 
 @media (prefers-reduced-motion: reduce) {

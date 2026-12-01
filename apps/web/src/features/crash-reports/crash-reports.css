@@ -83,7 +83,6 @@
 .logs-actions { display: flex; align-items: center; gap: var(--sv-space-1); }
 .logs-select { flex: 0 1 11rem; min-width: 0; }
 .logs-status { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
-.logs-stalled { align-items: center; }
 .logs-status:empty { display: none; }
 
 @media (max-width: 767px) {
@@ -97,8 +96,7 @@
   .logs-piece { justify-self: start; margin-top: 3px; }
 }
 
-/* ----- the room's notices: the strip's close button sits at the top of a notice that may be taller than a line, and a link
-   inside a notice's sentence takes the look of the provider key link, inline */
+/* ----- the room's notices (inline Alerts): a link inside a notice's sentence takes the look of the provider key link, inline */
 .crash-link { display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sv-accent-text); font: inherit; font-weight: var(--sv-weight-semibold); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .crash-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-xs); }
 .service-failure-notices { display: grid; }

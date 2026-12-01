@@ -35,7 +35,7 @@ export interface SessionFacts {
  /** What the publisher keeps by the clock for a native call surface (call-surface.d.ts SurfaceLive); null until one asks. */
  surfaceLive: import('./call-surface.js').SurfaceLive | null;
  /** The room's error above the stage, as people read it (error-message.ts). */
- bootError: import('../components/ui/ErrorText').ErrorMessage | null;
+ bootError: import('../components/ui/Alert').ErrorMessage | null;
  /** The machines this device is paired with (never their tokens), and the clock they were read at. */
  pairings: PairingSummary[]; machinesAt: number; machinesReady: boolean;
  /** Per-fingerprint host agent listings. A late response remains attached to its host. */
@@ -47,7 +47,7 @@ export interface SessionFacts {
    *  desktop shows its sections beside the page and reads `settingsSection` alone. */
   settingsLevel: 'list' | 'page';
   /** What failed while Settings was open (applying a choice, opening it), as people read it; null when nothing did. */
-  settingsError: import('../components/ui/ErrorText').ErrorMessage | null;
+  settingsError: import('../components/ui/Alert').ErrorMessage | null;
   /** When a setting was last kept (there is no Save: each applies as it changes), for a moment's "Saved". */
   settingsSavedAt: number;
   /** The interface language this device keeps; '' is Automatic (the system's, followed as it is). */
@@ -127,7 +127,7 @@ export interface SessionSnapshot {
  callSurface: import('./call-surface.js').CallSurface;
  enginePanel: {id: string; label: string; value: string; state: 'ok' | 'warn' | 'fail'; note: string}[];
  screenLock: {state: string; note: string};
- bootError: import('../components/ui/ErrorText').ErrorMessage | null; machines: MachineView[]; pairing: PairingPromptView;
+ bootError: import('../components/ui/Alert').ErrorMessage | null; machines: MachineView[]; pairing: PairingPromptView;
 }
 /** One device to choose, as the card lists it. `system` is the system's own choice, `number` a device the system lists
  *  without a name (its place, from 1), `missing` the chosen one, no longer connected: the card words those itself. */

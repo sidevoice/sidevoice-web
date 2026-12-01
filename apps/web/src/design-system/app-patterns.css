@@ -246,8 +246,7 @@
 .pt-howto { display: grid; gap: var(--sv-space-1); margin-top: var(--sv-space-3); }
 .pt-agent .ui-row-label { display: flex; align-items: center; gap: var(--sv-space-1-5); }
 
-/* ----- banners and statistics */
-.pt-banner .ui-alert { border-radius: 0; border-width: 0 0 1px; }
+/* ----- statistics */
 .pt-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--sv-space-3); }
 .pt-metric { display: grid; gap: 2px; padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
 .pt-metric span { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }

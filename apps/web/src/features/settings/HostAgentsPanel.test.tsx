@@ -71,7 +71,7 @@ test("a search that failed for a reason with no words here says the panel's own 
   act(() => store.patch({ hostAgents: { fp: { status: "failed", value: null, error: { key: "connector.quarantined" }, busy: {}, actionErrors: {} } } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const quiet = document.querySelector(".host-agent-problem-quiet")!;
-  expect(quiet.querySelector("p")).toHaveTextContent(/^This action could not be completed\.$/);
+  expect(quiet.querySelector(".ui-alert-body")).toHaveTextContent(/^This action could not be completed\.$/);
   expect(quiet.querySelector("details:not([open]) > pre")!.textContent).toBe("connector.quarantined");
 });
 

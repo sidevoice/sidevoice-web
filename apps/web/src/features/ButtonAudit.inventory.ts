@@ -454,7 +454,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Shared primitives (drawn wherever they are used)", rows: [
     { where: "Alert dismiss, Dialog close, InfoTip, Snippet copy, DisclosureButton", surface: "card", buttons: [
-      { at: "components/ui/Alert.tsx:37", label: "crashReports.notice.close", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
+      { at: "components/ui/Alert.tsx:37", label: "ui.closeNotice", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
       { at: "components/ui/Dialog.tsx:43", label: "ui.close", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "md" } },
       { at: "components/ui/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
       { at: "components/ui/CopyButton.tsx:97", label: "ui.copy", variant: "tonal", icon: "CopyIcon", iconButton: { size: "sm" } },

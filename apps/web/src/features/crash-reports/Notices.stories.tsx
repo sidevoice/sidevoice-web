@@ -9,15 +9,15 @@ import { createOnboardingRepository, emptyOnboardingRecord } from "../../service
 import { resetCrashReportsNotice } from "../../services/crash-reports";
 import "./crash-reports.css";
 
-/* What the room says about crash reports and failures, as the app's ordinary strips under the header (the room's banners: an
- * Alert stretched into a bar with only its bottom edge, polite or live). They are the Alert primitive with a close × as its
- * action and, for a service that failed, its raw facts behind Details.
+/* What the room says about crash reports and failures, as the app says any notice: inline Alerts stacked at the top of the
+ * room's content (App.tsx .room-notices, drawn here with its insets), polite or live, each with its × and, for a service
+ * that failed, its raw facts behind Details.
  *
  * - CrashReportsNotice: said once, after the first setup is done (and once on a device that updates): crash reports are sent, a
  *   link to the setting, and a ×. It asks nothing and the room behind works. Put away, it never comes back; the catalogue forgets
  *   that between stories, so each one shows it.
  * - ServiceFailureNotices: a connector or core that failed and restarted, on this device or on a machine by the name the person
- *   gave it, in the danger tone and live. A service that keeps failing is one strip with its count; at most three strips show. */
+ *   gave it, in the danger tone and live. A service that keeps failing is one alert with its count; at most three show. */
 
 /** The first setup done on this release, kept in memory. */
 const DONE = { ...emptyOnboardingRecord(), basics_done: true, choice: "remote" as const, agents_done: true, turn_done: true, completed_at: 1, baseline_release: 2 };
@@ -27,7 +27,9 @@ function Room({ children }: { children: ReactNode }) {
     const memory = new Map<string, string>([["sidevoice.onboarding", JSON.stringify(DONE)]]);
     return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
   });
-  return <AppHost members={desktopApp()}><LogsRoom><OnboardingProvider repository={repository}>{children}</OnboardingProvider></LogsRoom></AppHost>;
+  return <AppHost members={desktopApp()}><LogsRoom><OnboardingProvider repository={repository}>
+    <div className="room-notices">{children}</div>
+  </OnboardingProvider></LogsRoom></AppHost>;
 }
 
 const at = (hour: number, minute: number, second: number) => new Date(2026, 10, 14, hour, minute, second).getTime();
@@ -64,12 +66,12 @@ type Story = StoryObj<typeof meta>;
 /** The one-line notice: a polite region that is in the page from the first paint, and the words go into it a beat later. */
 export const FirstRunNotice: Story = { name: "First-run notice", render: () => <FirstRun /> };
 
-/** A connector that failed three times (one strip with ×3), and a core that failed on the NUC. Details closed. */
+/** A connector that failed three times (one alert with ×3), and a core that failed on the NUC. Details closed. */
 export const ServiceFailures: Story = {
   render: () => <Room><Failures><ServiceFailureNotices /></Failures></Room>,
 };
 
-/** The same, with the first strip's Details opened: the code, the time, the version and how the process ended, a line each. */
+/** The same, with the first alert's Details opened: the code, the time, the version and how the process ended, a line each. */
 export const ServiceFailureDetails: Story = {
   render: () => <Room><Failures><ServiceFailureNotices /></Failures></Room>,
   play: async () => {

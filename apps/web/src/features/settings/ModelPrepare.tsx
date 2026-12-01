@@ -3,7 +3,7 @@ import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { ProgressBar } from "../../components/ui/ProgressBar";
-import { DownloadsIcon } from "../../components/ui/Icons";
+import { DownloadsIcon, RefreshIcon } from "../../components/ui/Icons";
 import { translator } from "../../i18n/translator";
 import type { ModelBuild } from "@sidevoice/engine";
 import { sizeText } from "./ModelSetup";
@@ -104,7 +104,7 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
   const working = <><span className="ui-spinner ui-spinner--inline" aria-hidden />
     <span className="model-prepare-working">{t(status === "verifying" ? "voice.prepare.verifying" : "voice.prepare.loading")}</span></>;
   const failed = <Alert tone="danger" live className="model-prepare-alert" title={t("voice.prepare.failed", { model })} details={errorDetails}
-    action={<Button variant="secondary" size="sm" id={actionId("retry")} onClick={onRetry}>{t("voice.prepare.retry")}</Button>}>{error}</Alert>;
+    action={<Button variant="secondary" size="sm" id={actionId("retry")} onClick={onRetry}><RefreshIcon />{t("voice.prepare.retry")}</Button>}>{error}</Alert>;
   // In the sheet: its state — a failed download is still not downloaded — and what to do about it, at its foot.
   const sheetState = status === "ready" ? <Badge tone="positive" dot>{t("voice.prepare.badge.ready")}</Badge>
     : status === "downloading" ? <strong>{downloading}</strong>

@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState, type PointerEvent } from "reac
 import { host, onHostMember } from "../../host";
 import type { AudioRouteBridge } from "../../host/types";
 import { Button } from "../../components/ui/Button";
-import { ErrorText } from "../../components/ui/ErrorText";
+import { Alert } from "../../components/ui/Alert";
 import { Select } from "../../components/ui/Select";
 import { Group, Row } from "../../components/ui/Card";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
@@ -175,7 +175,8 @@ export function AudioDeviceRows() {
   const usable = !!devices && allowed;
   const fallback = [{ value: "", label: t("devices.default") }];
   const why = !allowed ? t("devices.needsMic") : !devices ? t("devices.loading") : undefined;
-  return <Group title={t("devices.toggle")}>
+  // Why a choice failed: the group's note, over its rows (Alert, danger), until put away or the next choice.
+  return <Group title={t("devices.toggle")} note={error && <Alert tone="danger" live failure={error} onDismiss={() => setError(null)} />}>
     <Row label={t("devices.mic")} description={why}>
       <Select id="settings-audio-input" aria-label={t("devices.mic")} leading={<MicrophoneIcon />} value={usable ? devices.input ?? "" : ""} disabled={busy || !usable}
         onValueChange={(input) => void choose({ input: input || null })} options={usable ? inputs : fallback} />
@@ -184,7 +185,6 @@ export function AudioDeviceRows() {
       {pickable ? <OutputRouteButton route={route} onError={setError} /> : <Select id="settings-audio-output" aria-label={t("devices.speaker")} leading={<SpeakerIcon />} value={usable && devices.outputSelectable ? devices.output ?? "" : ""}
         disabled={busy || !usable || !devices.outputSelectable} onValueChange={(output) => void choose({ output: output || null })} options={usable ? outputs : fallback} />}
     </Row>
-    {error && <ErrorText className="audio-devices-error" role="alert" message={error} />}
   </Group>;
 }
 
@@ -216,6 +216,6 @@ function DeviceChoices() {
       {t(lost.input && lost.output ? "devices.lostBoth" : lost.input ? "devices.lostInput" : "devices.lostOutput")}
       <Button variant="ghost" tone="neutral" size="sm" onClick={dismissLost}>{t("devices.gotIt")}</Button>
     </p>}
-    {error && <ErrorText className="audio-devices-error" role="alert" message={error} />}
+    {error && <Alert tone="danger" live failure={error} onDismiss={() => setError(null)} />}
   </>;
 }

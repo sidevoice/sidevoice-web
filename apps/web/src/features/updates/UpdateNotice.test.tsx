@@ -174,7 +174,7 @@ test("×: hidden until a newer version, not as the same one moves on; focus goes
     const { fake } = room({ updater: { mode: "manual", status: FOUND }, notice: picked });
     await waitFor(() => expect(said()).toBe("Version 0.4.0 available · Download"));
     // The × at its end, inside it.
-    expect(notice()!.lastElementChild).toBe(hide());
+    expect(notice()!.lastElementChild).toContainElement(hide());
     hide().focus();
     await act(async () => { fireEvent.click(hide()); });
     expect(notice()).toBeNull();
