@@ -23,10 +23,11 @@ function SegmentedDemo({ size, items = APPEARANCE, initial = "system", label = "
 export const SegmentedMedium: Story = { name: "Medium", render: () => <SegmentedDemo size="md" /> };
 export const SegmentedSmall: Story = { name: "Small", render: () => <SegmentedDemo size="sm" /> };
 
-/** The indicator's options, side by side and live, md and sm (open decision for the human). Each one but today's has an edge
- *  of 3:1 or more against the well (#f3eefa), measured: raised white 3.2:1 (--sv-border-strong), accent-soft 3.1:1 (the
+/** The indicator's options, side by side and live, md and sm (open decision for the human). In the light theme, each one but
+ *  today's has an edge of 3:1 or more against the well (#f3eefa), measured: raised white 3.2:1 (--sv-border-strong), accent-soft 3.1:1 (the
  *  accent at 55%), mustard 3.9:1 (the primary's ochre edge, darkened). The chosen words: the body's ink on white (16.8:1), the
- *  accent's text on its soft fill (8.9:1), the tonal's ochre on its cream (7.3:1). */
+ *  accent's text on its soft fill (8.9:1), the tonal's ochre on its cream (7.3:1). Grafito (dark, not reviewed yet) keeps its
+ *  indicator as it was, about 1.2:1 against its well. */
 const OPTIONS: { scope?: string; name: string }[] = [
   { scope: "white", name: "White (before): its shadow alone, 1.1:1" },
   { name: "Raised white, a 3:1 edge (default)" },

@@ -23,7 +23,8 @@ function colour(value) {
   value = value.trim();
   if (value.startsWith("#")) return hex(value);
   if (value === "black") return [0, 0, 0];
-  const token = /^var\((--[\w-]+)\)$/.exec(value);
+  // A token (its fallback, if any, is another theme's: the light one always declares it).
+  const token = /^var\((--[\w-]+)(?:, .+)?\)$/.exec(value);
   if (token) return colour(new RegExp(`${token[1]}: ([^;]+);`).exec(light)[1]);
   const mix = /^color-mix\(in srgb, (.+) (\d+)%, (.+)\)$/.exec(value);
   if (mix) { const [a, b, p] = [colour(mix[1]), colour(mix[3]), Number(mix[2]) / 100]; return a.map((v, i) => v * p + b[i] * (1 - p)); }
@@ -50,6 +51,11 @@ test("Switch B: off at .8 (it was .7), on at 1; its check shown unless an ancest
   assert.match(rule(css, '[data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-thumb'), /scale: 1;/);
   assert.match(rule(css, '[data-sv-switch="grow"] .ui-switch-check'), /display: block;/);
   assert.match(rule(css, '[data-sv-switch-check="off"] .ui-switch-check'), /display: none;/);
+  // A's squash never plays in B: B's "none" is as heavy as A's touched rules and comes after them.
+  assert.match(rule(css, '[data-sv-switch="grow"] .ui-switch[data-touched] .ui-switch-thumb'), /animation: none;/);
+  assert.ok(css.indexOf('[data-sv-switch="grow"] .ui-switch[data-touched] .ui-switch-thumb') > css.indexOf('.ui-switch[data-touched][aria-checked="false"] .ui-switch-thumb'));
+  // B's size on its own curve, no overshoot (only A's grows on the spring).
+  assert.match(rule(css, '[data-sv-switch="grow"] .ui-switch .ui-switch-thumb'), /scale var\(--sv-dur-swap\) var\(--sv-ease-out\)/);
   // After B's own rule, so it wins at the same weight.
   assert.ok(css.indexOf('[data-sv-switch-check="off"] .ui-switch-check') > css.indexOf('[data-sv-switch="grow"] .ui-switch-check'));
   assert.ok(!css.includes('data-sv-switch="classic"'), "C dropped (operator, 2026-12-01)");
@@ -76,17 +82,21 @@ test("Segmented: the indicator draws from the well's four properties, its edge a
     const edge = /--seg-ind-edge: (color-mix\([^;]*\));/.exec(body)[1];
     assert.ok(contrast(colour(edge), ground) >= 3, `${scope}: its edge against the well`);
     const fill = colour(/--seg-ind-bg: ([^;]+);/.exec(body)[1]);
+    // A theme with no tonal of its own (Grafito) falls back to the accent's soft pair, as Button does.
+    if (scope === "mustard") assert.match(body, /--seg-ind-bg: var\(--sv-button-tonal-bg, var\(--sv-accent-soft\)\);.*--seg-on-ink: var\(--sv-button-tonal-fg, var\(--sv-accent-text\)\);/);
     assert.ok(contrast(colour(/--seg-on-ink: ([^;]+);/.exec(body)[1]), fill) >= 4.5, `${scope}: its words on its fill`);
   }
 });
 
 test("Segmented hover is neutral: a wash of the indicator's shape on an unchosen segment, firmer pressed; labels cut with an ellipsis", () => {
   assert.match(rule(css, ".ui-segment::after"), /inset: 0; z-index: -1; border-radius: inherit; background: transparent;/);
-  const hover = /@media \(hover: hover\) \{ (\.ui-segment:hover:not\(:disabled\).*?) \}\s*@media \(pointer: coarse\)/.exec(css);
+  const hover = /@media \(hover: hover\) \{ (\.ui-segment:not\(\[aria-checked="true"\]\):not\(:disabled\):hover \{ color.*?) \}\s*@media \(pointer: coarse\)/.exec(css);
   assert.ok(hover, "the hover block");
   assert.match(hover[1], /\.ui-segment:not\(\[aria-checked="true"\]\):not\(:disabled\):hover::after \{ background: var\(--sv-hover\); \}/);
   assert.match(hover[1], /:hover:active::after \{ background: var\(--sv-pressed\); \}/);
   assert.doesNotMatch(hover[1], /--sv-accent/);
-  assert.match(rule(css, ".ui-segment-label"), /min-width: 0; overflow: hidden; text-overflow: ellipsis;/);
+  // Hover never touches the chosen segment's ink (an option's accent or ochre words stay theirs).
+  assert.doesNotMatch(hover[1], /\.ui-segment:hover/);
+  assert.match(rule(css, ".ui-segment-label"), /min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1\.5;/);
   assert.match(fs.readFileSync(__dirname + "/../src/ui/primitives/Segmented.tsx", "utf8"), /<span className="ui-segment-label">\{item\.label\}<\/span>/);
 });
