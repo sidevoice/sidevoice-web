@@ -121,6 +121,9 @@ const preview: Preview = {
         { value: "canvas", title: "Canvas · inset cards" },
         { value: "panes", title: "Panes · edge to edge" },
         { value: "float", title: "Float · the stage raised" },
+        { value: "float-tinted", title: "Float + tinted canvas" },
+        { value: "float-glow", title: "Float + stage glow (state halo)" },
+        { value: "float-depth", title: "Float + depth (sunken sides, larger corner)" },
       ] },
     },
     callbar: {
