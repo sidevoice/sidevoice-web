@@ -11,9 +11,10 @@ import { prefersReducedMotion } from "./menu-motion";
  * once the card has started to open; closing is shorter, the content going first. The trigger's chevron turns on the same
  * time and curve. Under reduced motion, or where the page holds still (data-motion="still"), it opens and closes at once.
  *
- * What it holds is drawn only while it is open or closing: shut, nothing of it is in the page (nothing polled, nothing
- * read) — unless `keepMounted`, for a form's field that keeps its value and its place shut — and the panel itself is
- * `hidden`, out of the tab order and out of assistive tech's reach, still there for its trigger's `aria-controls`. Opening never moves the focus (it stays on the trigger); closing while the focus was inside
+ * What it holds is drawn only while it is open or closing — as it was when last open, while it shuts — and shut, nothing
+ * of it is in the page (nothing polled, nothing read), unless `keepMounted` (a form's field that keeps its value shut).
+ * The panel itself is then `hidden`, out of the tab order and out of assistive tech's reach, still there for its
+ * trigger's `aria-controls`. Opening never moves the focus (it stays on the trigger); closing while the focus was inside
  * gives it back to the trigger, so it is never lost with what goes. Opened below the fold, it is brought into sight once
  * open, when it fits. The trigger closes it: it has no close of its own. */
 
@@ -65,6 +66,10 @@ export const DisclosurePanel = forwardRef<HTMLDivElement, DisclosurePanelProps>(
   // Opening: growing, clipped; open: grown, what it holds free to reach past its edge (a copy's note, a focus ring);
   // closing: shutting, inert; closed: hidden.
   const [phase, setPhase] = useState<Phase>(open ? "open" : "closed");
+  // What it held while open, drawn as it was while it shuts: what the close itself changes (steps that are done, a reason
+  // that went away) neither swaps nor empties it on its way out.
+  const held = useRef(children);
+  if (open) held.current = children;
   const setRef = useCallback((node: HTMLDivElement | null) => {
     panel.current = node;
     if (typeof ref === "function") ref(node);
@@ -114,7 +119,7 @@ export const DisclosurePanel = forwardRef<HTMLDivElement, DisclosurePanelProps>(
       role={label ? "region" : undefined} aria-label={label}>
       <div className="ui-disclosure-panel-clip">
         <div className="ui-disclosure-panel-card">
-          <div className="ui-disclosure-panel-content">{(shown || keepMounted) && children}</div>
+          <div className="ui-disclosure-panel-content">{open ? children : phase !== "closed" ? held.current : keepMounted ? children : null}</div>
         </div>
       </div>
     </div>

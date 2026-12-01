@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { ModelBuild } from "@sidevoice/engine";
+import { Alert } from "../components/ui/Alert";
 import { DisclosureButton } from "../components/ui/DisclosureButton";
 import { DisclosurePanel, useDisclosure } from "../components/ui/DisclosurePanel";
 import { ChevronIcon } from "../components/ui/Icons";
@@ -30,7 +31,8 @@ import "./pairing/pairing.css";
  *   the pairing form (Settings › Machines › Add, the setup's step): "Enter the machine address" and "How do I get a code?";
  *   preparing this computer (the setup, Settings › This device): "I'll do it myself";
  *   Settings › Crash reports: "See what is sent" (and "See logs": Product › Crash reports › CrashReportsSettings › Logs open);
- *   Settings › Voice, under a model: "Advanced: how it runs".
+ *   Settings › Voice, under a model: "Advanced: how it runs";
+ *   a failure's "Details" (its raw text), in an Alert or under a field's error, wherever a failure is said.
  * The catalogue's captions are not the product's: they are not in the message catalogues. */
 
 const meta = {
@@ -85,9 +87,14 @@ export const MachineAgents: Story = {
 };
 
 /** The pairing form: the machine's address (its quiet link) and how to get a code (its DisclosureButton), both open. */
+/** Ids of its own for each copy the catalogue draws (light and dark), so no trigger names the other copy's panel. */
+function PairingSpecimen() {
+  const id = useId();
+  return <div style={{ maxWidth: 520 }}><Seeded facts={{}}><PairMachine idPrefix={"pairing" + id} /></Seeded></div>;
+}
 export const Pairing: Story = {
   name: "Pairing a machine",
-  render: () => <div style={{ maxWidth: 520 }}><Seeded facts={{}}><PairMachine idPrefix="ds-disclosures-pairing" /></Seeded></div>,
+  render: () => <PairingSpecimen />,
   play: press(".pairing-address-link, .pairing-how-toggle"),
 };
 
@@ -98,9 +105,13 @@ function installingApp() {
   const app = desktopApp();
   return { ...app, localHost: { ...(app.localHost as Record<string, unknown>), install: async () => undefined } };
 }
+function PrepareSpecimen() {
+  const id = useId();
+  return <div style={{ maxWidth: 520 }}><AppHost members={installingApp()}><PrepareThisComputer id={"prepare" + id} controller={idle} /></AppHost></div>;
+}
 export const PrepareHere: Story = {
   name: "Preparing this computer",
-  render: () => <div style={{ maxWidth: 520 }}><AppHost members={installingApp()}><PrepareThisComputer id="ds-disclosures-prepare" controller={idle} /></AppHost></div>,
+  render: () => <PrepareSpecimen />,
   play: press(".prepare-here-toggle"),
 };
 
@@ -131,10 +142,19 @@ export const ModelAdvanced: Story = {
   play: press(".model-runtime-toggle"),
 };
 
+/** A failure's Details open: the raw text in the panel, under the alert's words. */
+export const FailureDetails: Story = {
+  name: "A failure's Details",
+  render: () => <div style={{ maxWidth: 520 }}>
+    <Alert tone="danger" failure={{ text: translator()("pairing.failed"), details: "pair-refused\nThe machine answered 403: device limit reached (8 of 8)" }} />
+  </div>,
+  play: press(".ui-failure-details .ui-disclosure"),
+};
+
 /** Decision for the human: what opens a panel. Every button-like trigger is a DisclosureButton (ghost, its chevron at the
- *  end turning up); two places keep a quiet link of their own (muted, underlined, its chevron turning as it opens) — the
- *  pairing form's "Enter the machine address" and the agents' "Don't see yours? Connect it by hand". The panel they open
- *  is the same. Left as they are (a quiet link); right, as a DisclosureButton. Press them. */
+ *  end turning up); two places keep a quiet link of their own (muted, underlined, the same chevron after its words turning
+ *  the same way) — the pairing form's "Enter the machine address" and the agents' "Don't see yours? Connect it by hand".
+ *  The panel they open is the same. Left as they are (a quiet link); right, as a DisclosureButton. Press them. */
 function Triggers() {
   const t = translator();
   const link = useDisclosure();

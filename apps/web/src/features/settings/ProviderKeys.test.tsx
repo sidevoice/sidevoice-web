@@ -150,7 +150,7 @@ test("a key that fails for a reason with no words here says so generically: what
   await settle();
   const error = dialog.querySelector(".ui-field-error")!;
   expect(error.textContent!.startsWith("Something went wrong with the provider's key.")).toBe(true);
-  expect(error.querySelector("details:not([open]) > pre")!.textContent).toBe("internal\nThe native engine failed: keychain locked");
+  expect(error.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")!.textContent).toBe("internal\nThe native engine failed: keychain locked");
 });
 
 test("Disconnect asks first — what stops, that the key is forgotten, Cancel focused — then moves the provider down, its Connect focused", async () => {

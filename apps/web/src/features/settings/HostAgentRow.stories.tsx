@@ -115,7 +115,8 @@ async function press({ canvasElement }: { canvasElement: HTMLElement }) {
   const pressed = [...canvasElement.querySelectorAll<HTMLButtonElement>("[data-press=howto] .host-agent-actions .ui-disclosure")];
   if (!pressed.length) return;
   pressed.forEach((button) => button.click());
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  // Its panel grown (DisclosurePanel), then the press elsewhere.
+  await new Promise((resolve) => setTimeout(resolve, 400));
   document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
 }
 

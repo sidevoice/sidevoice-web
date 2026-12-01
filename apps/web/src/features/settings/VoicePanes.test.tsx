@@ -153,7 +153,7 @@ test("while it downloads the card shows how far it has got, and the download can
   const alert = screen.getByRole("alert");
   expect(alert.querySelector(".ui-alert-body")).toHaveTextContent(/^The model could not be downloaded\. Check the connection and try again\.$/);
   // What the engine said is behind Details, closed.
-  expect(alert.querySelector("details:not([open]) > pre")).toHaveTextContent("download-failed");
+  expect(alert.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")).toHaveTextContent("download-failed");
 });
 
 test("once it is here its voices appear, and it can be tried without saving; a provider's model needs no download", async () => {
@@ -329,7 +329,7 @@ test("the transcription try is one steady layout: the button and the level first
   await act(async () => { fireEvent.click(document.getElementById("stt-try")!); });
   const failed = within(document.getElementById("stt-try-block")!).getByRole("alert");
   expect(failed.querySelector(".ui-alert-body")).toHaveTextContent(/^Something went wrong with the try\.$/);
-  expect(failed.querySelector("details > pre")!.textContent).toBe("wasm-trap\nformat model whisper-q5 unsupported");
+  expect(failed.querySelector(".ui-failure-details pre")!.textContent).toBe("wasm-trap\nformat model whisper-q5 unsupported");
 });
 
 test("the model's load is said after the try's time only when it had to load (from 1 s), on its line", async () => {

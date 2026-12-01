@@ -130,3 +130,27 @@ test("kept mounted, a form's field stays in the page while shut, hidden with its
   expect(document.querySelector<HTMLInputElement>("#address input")).toBe(field);
   expect(document.getElementById("address")).not.toBeVisible();
 });
+
+test("while it shuts, it shows what it held open: what the close itself changes neither swaps nor empties it", () => {
+  vi.useFakeTimers();
+  const computed = window.getComputedStyle;
+  const spy = vi.spyOn(window, "getComputedStyle").mockImplementation((element: Element) => {
+    const style = computed(element);
+    return element.classList?.contains("ui-disclosure-panel")
+      ? Object.assign(Object.create(style), { transitionDuration: "0.18s", transitionDelay: "0s" }) : style;
+  });
+  function Steps() {
+    // Done: it shuts, and what it would say changes with it.
+    const [done, setDone] = useState(false);
+    return <><button type="button" onClick={() => setDone(true)}>Done</button>
+      <DisclosurePanel id="steps" open={!done}><p>{done ? "Remove it" : "Add it"}</p></DisclosurePanel></>;
+  }
+  render(<Steps />);
+  fireEvent.click(screen.getByRole("button", { name: "Done" }));
+  expect(document.getElementById("steps")).toHaveAttribute("inert");
+  expect(screen.getByText("Add it")).toBeInTheDocument();
+  expect(screen.queryByText("Remove it")).toBeNull();
+  act(() => { vi.advanceTimersByTime(300); });
+  expect(screen.queryByText("Add it")).toBeNull();
+  spy.mockRestore();
+});

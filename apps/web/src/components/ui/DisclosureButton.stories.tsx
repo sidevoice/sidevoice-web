@@ -3,17 +3,19 @@ import { DisclosureButton } from "./DisclosureButton";
 import { DisclosurePanel, useDisclosure } from "./DisclosurePanel";
 
 /* The trigger of a disclosure: a ghost sm button, its chevron at the end turning to point up while what it opens shows, on
- * the panel's own time and curve. What it opens is always a DisclosurePanel (Primitives › DisclosurePanel). */
+ * the panel's own time and curve. What it opens is always a DisclosurePanel (Primitives › DisclosurePanel); each story
+ * draws the pair, wired by useDisclosure (its own ids, so the catalogue's light and dark copies don't share one). */
 const meta = {
   title: "Primitives/DisclosureButton",
   component: DisclosureButton,
-  args: { open: false, controls: "ds-disclosure", children: "I'll do it myself" },
+  args: { open: false, controls: "", children: "I'll do it myself" },
+  argTypes: { open: { control: false }, controls: { control: false } },
 } satisfies Meta<typeof DisclosureButton>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Live() {
-  const { buttonProps, panelProps } = useDisclosure({ id: "ds-disclosure-live" });
+function Live({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const { buttonProps, panelProps } = useDisclosure({ defaultOpen });
   return (
     <div style={{ display: "grid", maxWidth: 480 }}>
       <DisclosureButton {...buttonProps} style={{ justifySelf: "start" }}>I'll do it myself</DisclosureButton>
@@ -21,6 +23,7 @@ function Live() {
     </div>
   );
 }
-export const Interactive: Story = { render: () => <Live /> };
-export const Closed: Story = {};
-export const Open: Story = { args: { open: true } };
+/** Shut, its chevron down: press it. */
+export const Closed: Story = { render: () => <Live /> };
+/** Open, its chevron up, its panel under it. */
+export const Open: Story = { render: () => <Live defaultOpen /> };

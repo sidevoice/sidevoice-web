@@ -50,12 +50,10 @@
   font: inherit; font-size: var(--sv-font-sm); text-align: start; text-decoration: underline; text-decoration-color: var(--sv-border-strong); text-underline-offset: 3px; cursor: pointer;
 }
 .pairing-address-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
-/* Its chevron says it opens, and turns as it does, on the panel's time and curve (ui.css, --ui-disclosure-in / -out):
- * pressed again, it closes. */
-.pairing-address-link svg { flex: none; transform: rotate(-90deg); transition: transform var(--ui-disclosure-out); }
-.pairing-address-link[aria-expanded="true"] svg { transform: none; transition: transform var(--ui-disclosure-in); }
-.pairing-address-link svg:dir(rtl) { transform: rotate(90deg); }
-.pairing-address-link[aria-expanded="true"] svg:dir(rtl) { transform: none; }
+/* Its chevron after its words says it opens and turns as it does, as every disclosure's: down while shut, up while open, on
+ * the panel's time and curve (ui.css, --ui-disclosure-in / -out). Pressed again, it closes. */
+.pairing-address-link svg { flex: none; transition: rotate var(--ui-disclosure-out); }
+.pairing-address-link[aria-expanded="true"] svg { rotate: 180deg; transition: rotate var(--ui-disclosure-in); }
 /* Open, the field has no visible label: the toggle above says what it is, the placeholder how it looks. */
 .pairing-address .ui-field-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) { .pairing-address-link:hover { color: var(--sv-text); } }

@@ -654,7 +654,7 @@ test("a check or a download the app rejected is said as that failure, its own wo
   await settle();
   await act(async () => { fireEvent.click(updates().getByRole("button", { name: "Check for updates" })); });
   const alert = updates().getAllByRole("alert").find((item) => item.textContent?.includes("Couldn't check for updates."))!;
-  expect(alert.querySelector("details")).toHaveTextContent("socket hang up");
+  expect(alert.querySelector(".ui-failure-details")).toHaveTextContent("socket hang up");
   expect(within(alert).queryByRole("button", { name: "Retry" })).toBeNull();
   await act(async () => { fireEvent.click(updates().getByRole("button", { name: "Check for updates" })); });
   expect(fake.updater.check).toHaveBeenCalledTimes(2);
@@ -662,7 +662,7 @@ test("a check or a download the app rejected is said as that failure, its own wo
   await act(async () => { fireEvent.click(within(appRow()!).getByRole("button", { name: "Retry download" })); });
   expect(fake.updater.download).toHaveBeenCalledTimes(1);
   expect(within(appRow()!).getByRole("alert")).toHaveTextContent("The update couldn't be downloaded.");
-  expect(within(appRow()!).getByRole("alert").querySelector("details")).toHaveTextContent("disk full");
+  expect(within(appRow()!).getByRole("alert").querySelector(".ui-failure-details")).toHaveTextContent("disk full");
 });
 
 test("Check for updates is busy while the app checks — Sidevoice 0.9.0 · Checking… — then Sidevoice 0.9.0 · Up to date, said to a screen reader too, and when it checked is kept", async () => {

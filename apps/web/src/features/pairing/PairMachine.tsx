@@ -288,7 +288,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       <span className="pairing-address-head">
         <button type="button" className="pairing-address-link" aria-expanded={addressOpen} aria-controls={addressBodyId}
           onClick={() => { addressOpenedByUser.current = !addressOpen; if (!addressOpen) focusAddress.current = true; setAddressOpen(!addressOpen); }}>
-          <ChevronIcon size={14} />{t(addressRequired ? "pairing.addressToggleNeeded" : "pairing.addressToggle")}
+          {t(addressRequired ? "pairing.addressToggleNeeded" : "pairing.addressToggle")}<ChevronIcon size={14} />
         </button>
         <InfoTip label={t("pairing.addressWhenAbout")}>{t("pairing.addressWhen")}</InfoTip>
       </span>

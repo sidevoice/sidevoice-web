@@ -19,9 +19,9 @@ test("a failure: its sentence is the body; what was raw is closed behind Details
   expect(alert).toHaveAttribute("data-tone", "danger");
   expect(alert.querySelector(".ui-alert-title")).toBeNull();
   expect(alert.querySelector(".ui-alert-body")).toHaveTextContent(/^Something went wrong with the voice\.$/);
-  const details = container.querySelector("details")!;
-  expect(details.open).toBe(false);
-  expect(details.querySelector("summary")).toHaveTextContent("Details");
+  const details = container.querySelector(".ui-failure-details")!;
+  expect(details.querySelector(".ui-disclosure")).toHaveAttribute("aria-expanded", "false");
+  expect(details.querySelector(".ui-disclosure")).toHaveTextContent("Details");
   expect(details.querySelector("pre")).toHaveAttribute("translate", "no");
   expect(details.querySelector("pre")!.textContent).toBe("format-model\nformat model q5 unsupported");
 });
@@ -30,14 +30,14 @@ test("a provider's words follow the sentence, untranslated; with nothing raw the
   const { container } = render(<Alert tone="danger" failure={{ text: "The provider didn't accept the key.", said: "invalid_api_key" }} />);
   expect(container.querySelector(".ui-alert-body")).toHaveTextContent("The provider didn't accept the key. invalid_api_key");
   expect(container.querySelector(".ui-alert-said")).toHaveAttribute("translate", "no");
-  expect(container.querySelector("details")).toBeNull();
+  expect(container.querySelector(".ui-failure-details")).toBeNull();
 });
 
 test("Details speaks the interface's language", () => {
   localStorage.setItem("sidevoice.settings", JSON.stringify({ ui_language: "es" }));
   const { container } = render(<Alert tone="danger" title="Algo falló con la máquina." details="TypeError\nFailed to fetch" />);
   expect(container.querySelector(".ui-alert-title")).toHaveTextContent(/^Algo falló con la máquina\.$/);
-  expect(container.querySelector("details > summary")).toHaveTextContent("Detalles");
+  expect(container.querySelector(".ui-failure-details > .ui-disclosure")).toHaveTextContent("Detalles");
 });
 
 test("one structure and no filler: the icon, the words, and an end only for an action or a ×; read out only when live", () => {
@@ -106,8 +106,8 @@ test("a field's own error stays text under its control, its Details folded in, a
   const error = document.getElementById(input.getAttribute("aria-describedby")!)!;
   expect(error).toHaveClass("ui-field-error");
   expect(error.querySelector(".ui-field-error-text")).toHaveTextContent(/^The provider didn't accept the key\.Details/);
-  const details = within(error).getByText("Details").closest("details")!;
-  expect(details.open).toBe(false);
+  const details = within(error).getByText("Details").closest(".ui-failure-details")!;
+  expect(details.querySelector(".ui-disclosure")).toHaveAttribute("aria-expanded", "false");
   expect(details.querySelector("pre")).toHaveAttribute("translate", "no");
   expect(details.querySelector("pre")!.textContent).toBe("401 invalid_api_key");
   expect(document.querySelector(".ui-alert")).toBeNull();

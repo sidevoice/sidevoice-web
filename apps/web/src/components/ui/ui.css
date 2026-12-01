@@ -145,9 +145,9 @@
 }
 /* ----- A disclosure: DisclosureButton, and what it opens, DisclosurePanel (per-component §20). One motion for both, open
  * and close: the panel's track grows on --ui-disclosure-in and shuts on --ui-disclosure-out (70% of it, accelerating
- * away), and the trigger's chevron turns on the same time and curve, so the two read as one movement. A quiet link that
- * opens a panel (pairing.css, host-agents.css) turns its chevron on these too. Reduced motion, or a page that holds
- * still (data-motion="still"): no motion at all, it opens and closes at once. */
+ * away), and the trigger's chevron turns on the same time and curve, so the two read as one movement. Any other trigger
+ * that opens a panel (a quiet link) turns its chevron on these two too. Reduced motion, or a page that holds still
+ * (data-motion="still"): no motion at all, it opens and closes at once. */
 :root { --ui-disclosure-in: var(--sv-dur-slow) var(--sv-ease-out); --ui-disclosure-out: var(--sv-dur-base) var(--sv-ease-in); }
 @media (prefers-reduced-motion: reduce) { :root { --ui-disclosure-in: 0s; --ui-disclosure-out: 0s; } }
 :root[data-motion="still"] { --ui-disclosure-in: 0s; --ui-disclosure-out: 0s; }
@@ -426,9 +426,12 @@
 }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's, or a Field's error's. */
-.ui-failure-details { margin-top: var(--sv-space-1); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.ui-failure-details > summary { width: fit-content; padding-inline: var(--sv-space-1); margin-inline: calc(-1 * var(--sv-space-1)); cursor: pointer; border-radius: var(--sv-radius-sm); }
-.ui-failure-details > pre { margin: var(--sv-space-1) 0 0; max-height: 8rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
+/* A failure's Details: a disclosure under the words, its label on their edge (the ghost button hangs by its padding), the
+ * raw text in its panel, scrolling past 8rem. */
+.ui-failure-details { display: grid; justify-items: start; min-width: 0; margin-top: var(--sv-space-1); }
+.ui-failure-details > .ui-disclosure { margin-inline-start: calc(-1 * var(--sv-space-3)); }
+.ui-failure-details > .ui-disclosure-panel { justify-self: stretch; --disclosure-pad: var(--sv-space-3); }
+.ui-failure-details pre { margin: 0; max-height: 8rem; overflow: auto; font: var(--sv-font-xs) / calc(1rem * var(--sv-line-k, 1)) var(--sv-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
 
 /* ----- Tabs (views of one thing) and Segmented (one value of a few) (ds-polish/segmented-tabs.md). Each has one indicator
  * that slides to the selected item (Tabs.tsx writes --ind-x / --ind-w): a calm 2px bar under tabs (navigation, no
