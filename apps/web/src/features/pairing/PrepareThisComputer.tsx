@@ -15,10 +15,11 @@ import "./pairing.css";
 /** Preparing this computer while nothing is installed on it, two ways, one under the other (the operator's call,
  *  2026-10-14). The app does it: Prepare this computer, the app's own install (`localHost.install`), whose progress, failure
  *  and Retry are the install's panel's (LocalHostInstallEntry, which the screen places above this). Or the person does: "I'll
- *  do it myself", the agents' manual option's control, opening the install command — to run here, or to have one of their
- *  agents run — and the wait for this computer to answer, which is polled: nothing to press — in the disclosure's panel. A failed install opens it by
- *  itself, its Retry still in the panel; nothing of either while the install runs or has just finished, one install at a
- *  time. Where the app does not install (a browser, a platform without it), the command is the only way, shown as is. */
+ *  do it myself", the agents' manual option's control, opening in its panel the install command — to run here, or to have
+ *  one of their agents run — and the wait for this computer to answer, which is polled: nothing to press. A failed install
+ *  opens it by itself, its Retry still in the install's panel; nothing of either while the install runs or has just
+ *  finished, one install at a time. Where the app does not install (a browser, a platform without it), the command is the
+ *  only way, shown as is. */
 export function PrepareThisComputer({ id, controller = localHostInstallController }: {
   /** The Prepare button's; what it opens is `<id>-manual`. */
   id: string;
