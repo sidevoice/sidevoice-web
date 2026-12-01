@@ -45,7 +45,6 @@ const withRoom: Decorator = (Story, context) => {
   // A story that shows every option of the call bar side by side (parameters.callbarFrames) frames each in its own scope: the
   // page's root keeps today's there, so no frame wears the toolbar's option over its own.
   const callbar = context.parameters.callbarFrames ? "current" : context.globals.callbar as Callbar;
-  const personBubble = context.globals.personBubble as PersonBubble;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -70,13 +69,11 @@ const withRoom: Decorator = (Story, context) => {
     // The open call-bar decision (V7): today's (default, no attribute), or an option's scope (data-sv-callbar, which the call bar's
     // rules read: features/call/call-view.css "the call bar's options"; the app's own switch is lib/callbar.ts). Every bar wears it.
     applyCallbar(root, callbar ?? "current");
-    // The open person-bubble decision (T40): white as the agent's (default, no attribute), the accent's soft fill, or the palette's
-    // person fill (data-sv-person-bubble, which the transcript's and the stage's person bubbles read; the app's own switch is
-    // lib/person-bubble.ts).
-    applyPersonBubble(root, personBubble ?? "white");
+    // Decided (operator 2026-12-01): the person's bubble wears the accent's soft fill.
+    applyPersonBubble(root, "soft");
     // Decided (operator 2026-12-01): popover C, the brand wash at the top.
     applyPopoverLook(root, "tint");
-  }, [theme, motion, roles, fieldError, shell, callbar, personBubble]);
+  }, [theme, motion, roles, fieldError, shell, callbar]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -141,14 +138,6 @@ const preview: Preview = {
         { value: "stage", title: "Stage · the stage card's foot" },
       ] },
     },
-    personBubble: {
-      description: "The person's bubble (open decision, T40)",
-      toolbar: { title: "Person bubble", icon: "comment", dynamicTitle: true, items: [
-        { value: "white", title: "A · white, as the agent's (today)" },
-        { value: "soft", title: "B · the accent's soft fill" },
-        { value: "fill", title: "C · the palette's person fill" },
-      ] },
-    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -157,7 +146,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", shell: "current", callbar: "current", personBubble: "white", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", shell: "current", callbar: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
