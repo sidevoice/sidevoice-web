@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { Badge } from "../../components/ui/Badge";
 import { NotPlayedIcon, UnfoldIcon } from "../../components/ui/Icons";
 import { translator } from "../../i18n/translator";
@@ -21,9 +22,11 @@ export function UnheardMark({ message, position }: { message: ChatMessage; posit
   return <article className="chat-bubble unheard" data-role="assistant" data-position={position} data-open={open || undefined} data-segment={message.segment || undefined}
     aria-label={t("messages.message", { name: speakerName(message, t), text: message.text })}>
     <div className="unheard-mark" onClick={() => setOpen(!open)}>
-      <button type="button" className="unheard-toggle" aria-expanded={open} aria-label={`${label} · ${action}`}>
-        <NotPlayedIcon className="unheard-blocked" /><UnfoldIcon className="unheard-chevron" />
-      </button>
+      <Tooltip action content={`${label} · ${action}`}>
+        <button type="button" className="unheard-toggle" aria-expanded={open} aria-label={`${label} · ${action}`}>
+          <NotPlayedIcon className="unheard-blocked" /><UnfoldIcon className="unheard-chevron" />
+        </button>
+      </Tooltip>
       {open && <Badge size="sm" className="unheard-badge" aria-hidden="true">{label}</Badge>}
       <span className="unheard-snippet">{message.text}</span>
     </div>

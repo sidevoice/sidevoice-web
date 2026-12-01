@@ -13,6 +13,7 @@ import type { HostAgentsState } from "../../state/room-types";
 import { SETTINGS_PHONE_QUERY, useSectionShown } from "./settings-levels";
 import { openSettings } from "./open-settings";
 import { DEVELOPER_MODE_KEY } from "./developer-mode";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -157,7 +158,7 @@ test("a row opens its section's page under the list; Back, Escape and the system
   expect(title()).toHaveTextContent(/^Transcription$/);
   expect(document.activeElement).toBe(title());
   expect(back()).toHaveAccessibleName("Back to Settings");
-  expect(back()).toHaveAttribute("title", "Back");
+  expect(tooltipOf(back())).toBe("Back to Settings");
   // Only the page's Back shows: the arrow that leaves Settings is still there, hidden.
   expect(shownBacks()).toEqual([back()]);
   expect(leave()).toBeInTheDocument();

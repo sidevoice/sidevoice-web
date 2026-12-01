@@ -24,6 +24,7 @@ startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
 type Theme = "light" | "dark" | "both";
 type Motion = "gpu" | "still";
 type Primary = "brand" | "ink" | "white" | "plum" | "mustard" | "petrol";
+type TooltipColour = "soft" | "ink" | "surface" | "brand";
 
 /* The toolbar's switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
  * side by side. Language: the interface's (`setUiLanguage`), every catalogue the app ships. Motion: the page's own
@@ -35,6 +36,7 @@ const withRoom: Decorator = (Story, context) => {
   const motion = context.globals.motion as Motion;
   const primary = context.globals.primary as Primary;
   const roles = context.globals.roles === "on";
+  const tooltip = context.globals.tooltip as TooltipColour;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -45,7 +47,10 @@ const withRoom: Decorator = (Story, context) => {
     if (primary && primary !== "brand") root.setAttribute("data-sv-primary", primary); else root.removeAttribute("data-sv-primary");
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-  }, [theme, motion, primary, roles]);
+    // The open tooltip colour decision (V6): A the soft lavender of today (default, no scope); B to D the theme.css
+    // data-sv-tooltip scopes. Every tooltip is drawn in the page's portal, under the root, so the root's scope reaches it.
+    if (tooltip && tooltip !== "soft") root.setAttribute("data-sv-tooltip", tooltip); else root.removeAttribute("data-sv-tooltip");
+  }, [theme, motion, primary, roles, tooltip]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -96,6 +101,15 @@ const preview: Preview = {
         { value: "petrol", title: "F · petrol (light)" },
       ] },
     },
+    tooltip: {
+      description: "Tooltip colour (open decision, V6)",
+      toolbar: { title: "Tooltip", icon: "comment", dynamicTitle: true, items: [
+        { value: "soft", title: "A · soft lavender (today)" },
+        { value: "ink", title: "B · ink" },
+        { value: "surface", title: "C · raised white" },
+        { value: "brand", title: "D · berenjena" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -104,7 +118,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type RefObject } from "react";
+import { Truncate } from "../../components/ui/Truncate";
 import { Button } from "../../components/ui/Button";
 import { UpdateIcon } from "../../components/ui/Icons";
 import { Alert } from "../../components/ui/Alert";
@@ -101,7 +102,7 @@ function NoticeLine({ notice, data }: { notice: Notice; data: Notices }) {
   const textId = useId();
   const text = noticeText(notice, t);
   return <div className="update-notice-line" data-kind={notice.kind}>
-    <p id={textId} className="update-notice-text" title={text}>{text}</p>
+    <Truncate><p id={textId} className="update-notice-text">{text}</p></Truncate>
     {/* A notice never outranks the screen under it: its action is secondary, and backing out is neutral. */}
     <Button size="sm" variant={action.back ? "ghost" : "secondary"} tone={action.back ? "neutral" : undefined} loading={busy} aria-label={action.aria} aria-describedby={action.aria ? undefined : textId}
       onClick={() => void act()}>{action.label}</Button>

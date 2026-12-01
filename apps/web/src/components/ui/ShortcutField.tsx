@@ -56,9 +56,11 @@ export function ShortcutField({ label, combo, how, recording, recordingText, pla
       {!recording && onRestore && <Tooltip action content={restoreLabel}>
         <button type="button" className="ui-shortcut-restore" aria-label={restoreLabel} onClick={onRestore}><RestoreIcon size={12} /></button>
       </Tooltip>}
-      {!recording && combo && onClear && <button type="button" className="ui-shortcut-clear" aria-label={clearLabel} title={clearLabel} onClick={onClear}>
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
-      </button>}
+      {!recording && combo && onClear && <Tooltip action content={clearLabel}>
+        <button type="button" className="ui-shortcut-clear" aria-label={clearLabel} onClick={onClear}>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </Tooltip>}
     </span>
     {error && <span className="ui-field-error ui-shortcut-error" id={errorId} role="alert"><WarningIcon />{error}</span>}
   </span>;

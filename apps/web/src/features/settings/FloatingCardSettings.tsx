@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { Button } from "../../components/ui/Button";
 import { ChoiceCard, Group, Row, Section } from "../../components/ui/Card";
 import { Segmented } from "../../components/ui/Segmented";
@@ -87,8 +88,10 @@ function CornerRow({ bridge, corner, onChange, t, disabled }: { bridge: CallCont
     <div className="floating-card-corners" role="radiogroup" aria-label={t("settings.floatingCard.corner")}>
       {CARD_CORNERS.map((each) => {
         const label = t(`settings.floatingCard.corner.${each}` as MessageKey);
-        return <button key={each} type="button" role="radio" className="floating-card-corner ui-state" data-corner={each} aria-checked={each === corner}
-          aria-label={label} title={label} disabled={disabled} onClick={() => { void bridge.setCorner!(each).then((value) => onChange(value.corner)); }} />;
+        return <Tooltip key={each} action content={label}>
+          <button type="button" role="radio" className="floating-card-corner ui-state" data-corner={each} aria-checked={each === corner}
+            aria-label={label} disabled={disabled} onClick={() => { void bridge.setCorner!(each).then((value) => onChange(value.corner)); }} />
+        </Tooltip>;
       })}
     </div>
   </Row>;

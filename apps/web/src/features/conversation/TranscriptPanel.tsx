@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { useRoomStore } from "../../state/room-store";
 import { COMPACT_QUERY, NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { useSurface } from "../../lib/use-surface";
@@ -41,7 +42,9 @@ export function TranscriptPanel() {
         <div className="transcript-grab" aria-hidden="true" />
         <header className="transcript-head">
           <h2 className="transcript-heading"><span className="transcript-title"><span className="transcript-icon" aria-hidden="true"><TranscriptLinesIcon /></span>{t("transcript.title")}</span></h2>
-          <button type="button" className="transcript-close" aria-label={t("transcript.close")} title={t("transcript.close")} onClick={close}><TranscriptCloseIcon /></button>
+          <Tooltip action content={t("transcript.close")}>
+            <button type="button" className="transcript-close" aria-label={t("transcript.close")} onClick={close}><TranscriptCloseIcon /></button>
+          </Tooltip>
         </header>
         <MessageList conversation={conversation} visible={open} inCall={inCall} />
         <Composer narrow={narrow} />

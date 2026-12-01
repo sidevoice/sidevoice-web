@@ -8,6 +8,7 @@ import { VARIANTS_KEY } from "../../lib/variants";
 import type { DetectedAgent, HostAgentsState } from "../../state/room-types";
 import type { PairingSummary } from "../../services/device-pairing.js";
 import type { LocalHostStatus } from "../../host";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 afterEach(() => { cleanup(); localStorage.removeItem(VARIANTS_KEY); localStorage.removeItem("sidevoice.settings"); localStorage.removeItem("sidevoice.highlights"); });
@@ -78,9 +79,9 @@ test("a green dot on a connected machine's icon and nothing else; not connected,
   expect(navEntry("NUC")).toHaveAccessibleName("NUC, Online");
   expect(navEntry("Old laptop")).toHaveAccessibleName("Old laptop, Offline");
   expect(navEntry("Lab box")).toHaveAccessibleName("Lab box, Online");
-  expect(navEntry("NUC")).toHaveAttribute("title", "NUC · Online");
-  expect(navEntry("Old laptop")).toHaveAttribute("title", "Old laptop · Offline");
-  expect(navEntry("Lab box")).toHaveAttribute("title", "Lab box · Online");
+  expect(tooltipOf(navEntry("NUC"))).toBe("NUC · Online");
+  expect(tooltipOf(navEntry("Old laptop"))).toBe("Old laptop · Offline");
+  expect(tooltipOf(navEntry("Lab box"))).toBe("Lab box · Online");
   // One line where nothing is said.
   expect(lines(navEntry("NUC"))).toBe(1);
   // This device: the dot while its service runs and answers, no word, and connected in its name.
@@ -89,10 +90,11 @@ test("a green dot on a connected machine's icon and nothing else; not connected,
   expect(thisDevice()).toHaveAccessibleName("This device, Online");
 });
 
-test("a remote entry's tooltip is the native one: no app tooltip on keyboard focus, and its click opens the machine", () => {
+test("a remote entry's tooltip is the app's one (no native title): its whole state in words, on keyboard focus too; its click opens the machine", () => {
   open();
+  expect(navEntry("Lab box")).not.toHaveAttribute("title");
   act(() => { navEntry("Lab box").focus(); });
-  expect(screen.queryByRole("tooltip")).toBeNull();
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Lab box · Online");
   expect(navEntry("Lab box")).toHaveAccessibleName("Lab box, Online");
   act(() => { navEntry("Lab box").click(); });
   expect(header("machines")).toHaveTextContent("Lab box");
@@ -105,7 +107,7 @@ test("a state still being found shows nothing: no dot, no word, one line", () =>
     expect(word(entry("Lab box"))).toBeNull();
     expect(lines(entry("Lab box"))).toBe(1);
   }
-  expect(navEntry("Lab box")).toHaveAttribute("title", "Lab box · Checking…");
+  expect(tooltipOf(navEntry("Lab box"))).toBe("Lab box · Checking…");
   expect(dot(thisDevice())).toBeNull();
   expect(thisDevice().textContent).toBe("This device");
 });
@@ -128,7 +130,7 @@ test("what needs the person is said in words, in its tone, and never wears the d
     expect(lines(entry("NUC"))).toBe(2);
   }
   expect(navEntry("NUC")).toHaveAccessibleName("NUC, Not paired");
-  expect(navEntry("NUC")).toHaveAttribute("title", "NUC · Pairing removed");
+  expect(tooltipOf(navEntry("NUC"))).toBe("NUC · Pairing removed");
   expect(word(thisDevice())).toBe("Not working");
   expect(thisDevice().querySelector(".machine-state")).toHaveAttribute("data-tone", "danger");
   expect(dot(thisDevice())).toBeNull();
@@ -181,7 +183,7 @@ test("machine-unencrypted is decided (none): whatever the preview's panel stored
     open({ machinesView: { machine: "fp-lab" } });
     for (const entry of [navEntry, row]) expect(entry("Lab box").querySelector("svg.lucide-lock-open")).toBeNull();
     expect(navEntry("Lab box")).toHaveAccessibleName("Lab box, Online");
-    expect(navEntry("Lab box")).toHaveAttribute("title", "Lab box · Online");
+    expect(tooltipOf(navEntry("Lab box"))).toBe("Lab box · Online");
     expect(header("machines").querySelector(".host-detail-state")).toHaveTextContent(/^Online$/);
     expect(screen.queryByRole("button", { name: "About this connection" })).toBeNull();
     expect(document.getElementById("pane-machines")).not.toHaveTextContent(/encrypt/i);

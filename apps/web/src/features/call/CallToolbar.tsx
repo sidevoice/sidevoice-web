@@ -1,4 +1,5 @@
 import { useRef, type SyntheticEvent } from "react";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { JoinStatus } from "./JoinStatus";
 import { AudioDevices } from "./AudioDevices";
 import { CallButton, CaptionsButton, MicControl, MuteButton, SkipButton } from "./CallIndicators";
@@ -23,7 +24,9 @@ function CallMenu() {
   const menu = useRef<HTMLDetailsElement>(null);
   return (
     <details id="call-menu" className="call-menu" ref={menu} onToggle={returnFocus}>
-      <summary className="call-button" aria-label={t("header.menu")} title={t("header.menu")}><MoreVerticalIcon size={22} /></summary>
+      <Tooltip action content={t("header.menu")}>
+        <summary className="call-button" aria-label={t("header.menu")}><MoreVerticalIcon size={22} /></summary>
+      </Tooltip>
       <div className="call-menu-panel" onClick={() => { if (menu.current) menu.current.open = false; }}>
         <Button id="stats-open" variant="ghost" tone="neutral" size="sm">{t("header.stats")}</Button>
       </div>

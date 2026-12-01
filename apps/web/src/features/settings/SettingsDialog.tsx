@@ -466,10 +466,16 @@ export function SettingsDialog() {
           // Leaving Settings is a back arrow before the title (the runtime binds #settings-close; Esc closes too). A
           // phone's page goes back to its list there instead: the arrow that leaves stays in the page, hidden.
           leading={<>
-            {phone && level > 1 && <Button variant="ghost" tone="neutral" size="icon" className="settings-back" aria-label={t("settings.backTo", { page: parent })} title={t("settings.back")}
-              onClick={() => levels.back()}><BackIcon size={20} /></Button>}
-            <Button id="settings-close" variant="ghost" tone="neutral" size="icon" className="settings-back" hidden={phone && level > 1}
-              aria-label={t("settings.leave")} title={t("settings.close")}><ArrowLeftIcon /></Button>
+            {/* Each arrow's tooltip: where it goes (the page's Back: its name; the arrow that leaves: what leaving does). The
+              * leaving arrow's press is the runtime's own handler: its tooltip gives React none (Tooltip `boundClick`). */}
+            {phone && level > 1 && <Tooltip action content={t("settings.backTo", { page: parent })}>
+              <Button variant="ghost" tone="neutral" size="icon" className="settings-back" aria-label={t("settings.backTo", { page: parent })}
+                onClick={() => levels.back()}><BackIcon size={20} /></Button>
+            </Tooltip>}
+            <Tooltip action boundClick content={t("settings.close")}>
+              <Button id="settings-close" variant="ghost" tone="neutral" size="icon" className="settings-back" hidden={phone && level > 1}
+                aria-label={t("settings.leave")}><ArrowLeftIcon /></Button>
+            </Tooltip>
           </>}>
           {/* No Save: every setting applies as it changes. */}
           <form id="language-form" className="settings-layout">

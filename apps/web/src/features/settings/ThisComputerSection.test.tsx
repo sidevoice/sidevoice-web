@@ -7,6 +7,7 @@ import { RoomProvider } from "../../app/RoomProvider";
 import { createRoomStore } from "../../state/room-store";
 import type { PairingSummary } from "../../services/device-pairing.js";
 import type { LocalHostStatus } from "../../host";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 afterEach(() => { cleanup(); localStorage.removeItem("sidevoice.settings"); localStorage.removeItem("sidevoice.deviceName"); });
@@ -41,7 +42,7 @@ const machinesNav = () => [...document.querySelectorAll(".settings-nav .machine-
 const machinesPane = () => document.getElementById("pane-machines")!;
 /** The nav's Add, short ("Add"), its whole words its name and its tooltip. */
 const add = () => document.querySelector<HTMLElement>(".settings-nav .machine-nav .machine-nav-add")!;
-const addSays = (whole: string) => { expect(add()).toHaveAccessibleName(whole); expect(add()).toHaveAttribute("title", whole); };
+const addSays = (whole: string) => { expect(add()).toHaveAccessibleName(whole); expect(tooltipOf(add())).toBe(whole); };
 
 const navIcon = (id: string) => document.getElementById("settings-" + id)!.querySelector("svg")!;
 

@@ -1,4 +1,5 @@
 import { IconButton } from "../../components/ui/IconButton";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { PendingIcon, ReadIcon, ReadTicksIcon, SentIcon, SentTickIcon, TurnCancelIcon, UncertainIcon } from "../../components/ui/Icons";
 import type { ChatMessage } from "../../state/room-types";
 import { receiptView } from "../../state/room-session-state.js";
@@ -31,12 +32,16 @@ export function TranscriptReceipt({ state, className = "chat-receipt delivery" }
   const mark = state === "read" ? <ReadTicksIcon /> : state === "delivered" || state === "unconfirmed" ? <SentTickIcon />
     : state === "pending" || state === "sending" ? <PendingIcon size={12} /> : state === "uncertain" || state === "not_sent" ? <UncertainIcon size={12} /> : null;
   if (!mark) return null;
-  return <span className={className} data-state={state} title={label} aria-label={label}>{mark}</span>;
+  // Its state in words in a tooltip, on hover (no Tab stop on every message: its name says it to a screen reader).
+  return <Tooltip content={label}><span className={className} data-state={state} aria-label={label}>{mark}</span></Tooltip>;
 }
 
 /** A message's time, as the interface's language writes it. */
 export function MessageTime({ time }: { time: number }) {
-  return <time dateTime={new Date(time).toISOString()} title={new Date(time).toLocaleString(uiLocale())}>{new Date(time).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" })}</time>;
+  // The whole date and time in a tooltip, on hover.
+  return <Tooltip content={new Date(time).toLocaleString(uiLocale())}>
+    <time dateTime={new Date(time).toISOString()}>{new Date(time).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" })}</time>
+  </Tooltip>;
 }
 
 /** The person's round × that takes their turn back, named for assistive tech and in its tooltip (T27): the one on every turn, in the

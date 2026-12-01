@@ -14,6 +14,7 @@ import { PAGE_MS } from "./PagedText";
 import { CAPTIONS_KEY } from "../../state/captions";
 import { ENTER_MS } from "../avatar/engine/styles/bichos";
 import { litPart } from "./lit-part";
+import { hoverTooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -631,11 +632,11 @@ test("two machines with the same name, or none, are two groups, each with its ow
   expect(errors.mock.calls.flat().join(" ")).not.toMatch(/same key/);
 });
 
-test("the bubble lights whole words, and its tooltip speaks the interface's language", () => {
+test("the bubble lights whole words, and its tooltip speaks the interface's language", async () => {
   room({ botLive: true, karaokeState: { segment: "h-2", from: 42, to: 42 } });
   // What was heard ends inside "look": the word lights whole.
   expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played).toBe("Okay. I'll start with the login and then look");
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas) .lit-text")).toHaveAttribute("title", "Playing this reply");
+  expect(await hoverTooltipOf(document.querySelector<HTMLElement>(".stage-voice .vcap.agent:not(.meas) .lit-text")!)).toBe("Playing this reply");
 });
 
 test("a whole sentence sounding is read at a speaking pace, never past its end", () => {

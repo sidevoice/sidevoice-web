@@ -1,7 +1,8 @@
 import { collisionPadding } from "../../lib/safe-area";
 import { keyboardFocus } from "../../lib/input-modality";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { createContext, useContext, useRef, useState, type PropsWithChildren, type ReactElement, type ReactNode } from "react";
+import { cloneElement, createContext, forwardRef, useCallback, useContext, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent,
+  type PropsWithChildren, type ReactElement, type ReactNode, type Ref } from "react";
 
 const OverlayPortalContext = createContext<HTMLElement | null>(null);
 
@@ -9,10 +10,12 @@ const OverlayPortalContext = createContext<HTMLElement | null>(null);
 const TOOLTIP_DELAY = 500;
 const Provided = createContext(false);
 
-/** The app's one provider: one tooltip open makes the next open at once (within 300ms), as along a toolbar. */
+/** The app's one provider: one tooltip open makes the next open at once (within 300ms), as along a toolbar. Its content
+ *  can be hovered (WCAG 1.4.13): the pointer can leave the trigger for the bubble, over the gap between them, and the
+ *  tooltip stays while it is on either; it closes once the pointer is off both. */
 export function TooltipProvider({ children }: PropsWithChildren) {
   return <Provided.Provider value={true}>
-    <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY} skipDelayDuration={300} disableHoverableContent>{children}</TooltipPrimitive.Provider>
+    <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY} skipDelayDuration={300}>{children}</TooltipPrimitive.Provider>
   </Provided.Provider>;
 }
 
@@ -47,15 +50,24 @@ interface TooltipProps {
    *  given, the trigger stays the same element on or off, so nothing under it is drawn again (an animation replayed,
    *  focus lost) as it turns on or off. Off, nothing opens and a press is the trigger's own, as an `action`'s. */
   enabled?: boolean;
+  /** Held open whatever the pointer does: the catalogue's specimens, several side by side. */
+  pinned?: boolean;
+  /** The trigger's press is heard by a handler set on it outside React, as its `onclick` (room-session-controller.js binds
+   *  #settings-open, #settings-close and #stats-close so): the tooltip hears the press on the element itself, so React is
+   *  never given a press handler for it — rendering one resets `onclick` (NativePress, below). Such a trigger has no
+   *  `onClick` of its own either. */
+  boundClick?: boolean;
 }
 
 /* A few words more about what it points at. On a desktop: on hover, and on keyboard focus — the focus a ring shows for
  * (lib/input-modality.ts `keyboardFocus`), never focus a script put there (a dialog or a notice closing, a sheet closed with
  * a tap giving focus back to what opened it, which Safari would ring); a click keeps it open (Radix's own
  * closes it on a click, which is just what an (i) gets). On touch: a tap toggles it, a tap outside or Escape closes it.
- * A `note` (what a press just did) takes its place and holds it open for a moment, scaling in from the trigger as a
- * tooltip opens. Drawn in a portal (the open dialog's, else the page's), so no scrolling box clips it. */
-export function Tooltip({ content, children, action, note, enabled }: TooltipProps) {
+ * Content on hover or focus as WCAG 1.4.13 asks: it can be hovered (the pointer moves from the trigger onto the bubble and
+ * it stays), it stays while either is hovered or the trigger focused, with no timer of its own, and Escape puts it away
+ * without moving focus. A `note` (what a press just did) takes its place and holds it open for a moment, scaling in from
+ * the trigger as a tooltip opens. Drawn in a portal (the open dialog's, else the page's), so no scrolling box clips it. */
+export function Tooltip({ content, children, action, note, enabled, pinned, boundClick }: TooltipProps) {
   const provided = useOverlayPortal();
   const [open, setOpenState] = useState(false);
   const openRef = useRef(false);
@@ -73,15 +85,28 @@ export function Tooltip({ content, children, action, note, enabled }: TooltipPro
   const on = enabled !== false && !!content;
   if (!on && open) setOpen(false);
   const noting = on && !!note && !hushed;
+  const shown = on && (open || noting || !!pinned);
   // What it says as it fades out is what it said open: a note going away never turns into the content on its way out.
   const said = useRef<ReactNode>(content);
-  if (on && (open || noting)) said.current = noting ? note : content;
+  if (shown) said.current = noting ? note : content;
   if (!content && enabled === undefined) return children;
+  // A press: React's (a MouseEvent of React's) or, for a trigger whose press is bound outside React, the element's own.
+  const press = (event: ReactMouseEvent | MouseEvent) => {
+    if (hushed) setHushed(false);
+    if (action || !on) { setOpen(false); window.setTimeout(() => { pressing.current = false; }, 0); return; }
+    // Before Radix's own handler, which would close it.
+    event.preventDefault();
+    // A tap toggles, a click opens. Some browsers (WebKit) say "mouse" for a tap: a screen with no hover is a touch one.
+    const native = ("nativeEvent" in event ? event.nativeEvent : event) as PointerEvent;
+    const type = native.pointerType || pointer.current;
+    const touch = type === "touch" || type === "pen" || (typeof matchMedia === "function" && matchMedia("(hover: none)").matches);
+    setOpen(touch ? !openRef.current : true);
+    window.setTimeout(() => { pressing.current = false; }, 0);
+  };
   // Under the app's provider, one shared delay (the next tooltip opens at once); outside it (a pattern page, a pane on its
   // own) a provider of its own, so it never throws.
   const tip = (
-    // Nothing in a tooltip is to be pointed at: it closes as the pointer leaves what it explains.
-    <TooltipPrimitive.Root delayDuration={TOOLTIP_DELAY} open={on && (open || noting)}
+    <TooltipPrimitive.Root delayDuration={TOOLTIP_DELAY} open={shown}
       // A press is ours to answer (onClick below): Radix's close on it is not taken.
       onOpenChange={(next) => { if (pressing.current || !on) return; setOpen(next); }}>
       <TooltipPrimitive.Trigger asChild ref={trigger}
@@ -90,19 +115,11 @@ export function Tooltip({ content, children, action, note, enabled }: TooltipPro
         onPointerMove={(event) => { if (!on) event.preventDefault(); }}
         // Before Radix's own, which opens it on any focus: only on the keyboard's, and only while it is on.
         onFocus={(event) => { if (!on || !keyboardFocus(event.currentTarget)) event.preventDefault(); }}
-        onClick={(event) => {
-          if (hushed) setHushed(false);
-          if (action || !on) { setOpen(false); window.setTimeout(() => { pressing.current = false; }, 0); return; }
-          // Before Radix's own handler, which would close it.
-          event.preventDefault();
-          // A tap toggles, a click opens. Some browsers (WebKit) say "mouse" for a tap: a screen with no hover is a touch one.
-          const type = (event.nativeEvent as PointerEvent).pointerType || pointer.current;
-          const touch = type === "touch" || type === "pen" || (typeof matchMedia === "function" && matchMedia("(hover: none)").matches);
-          setOpen(touch ? !openRef.current : true);
-          window.setTimeout(() => { pressing.current = false; }, 0);
-        }}>{children}</TooltipPrimitive.Trigger>
+        onClick={press}>{boundClick ? <NativePress>{children as ReactElement<Props>}</NativePress> : children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
-        <TooltipPrimitive.Content className="ui-tooltip" sideOffset={6} collisionPadding={collisionPadding()} data-note={noting || undefined} hideWhenDetached={noting}
+        {/* The arrow keeps 8px off the bubble's ends, so a bubble pushed along by the screen's edge never puts it on a
+          * rounded corner (Radix hides it where it then cannot point at the trigger's centre). */}
+        <TooltipPrimitive.Content className="ui-tooltip" sideOffset={6} arrowPadding={8} collisionPadding={collisionPadding()} data-note={noting || undefined} hideWhenDetached={noting}
           // A press on the trigger itself is its own toggle (onClick), not a press outside.
           onPointerDownOutside={(event) => { if (trigger.current?.contains(event.target as Node)) { event.preventDefault(); return; } setOpen(false); }}
           onEscapeKeyDown={() => { setOpen(false); if (noting) setHushed(true); }}>
@@ -112,5 +129,46 @@ export function Tooltip({ content, children, action, note, enabled }: TooltipPro
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
   );
-  return shared ? tip : <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY} skipDelayDuration={300} disableHoverableContent>{tip}</TooltipPrimitive.Provider>;
+  return shared ? tip : <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY} skipDelayDuration={300}>{tip}</TooltipPrimitive.Provider>;
 }
+
+type Props = Record<string, unknown>;
+type Handler = (...args: unknown[]) => unknown;
+
+function assign<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) (ref as { current: T | null }).current = value;
+}
+
+/** Its one child, given every prop it is given but the press, which it hears on the element itself (`addEventListener`).
+ *  React puts `onclick = noop` on any element it renders a press handler on, and again on every render that hands it a new
+ *  one, which throws away a handler set as the element's `onclick` from outside React. Props merge as Radix's Slot merges
+ *  them: the child's own win, its handlers run first, class names join. */
+const NativePress = forwardRef<HTMLElement, { children: ReactElement<Props>; onClick?: Handler }>(function NativePress({ children, onClick, ...rest }, ref) {
+  // What the trigger hands it besides (Radix's Slot passes its props through): its hover, focus, state and description.
+  const given = rest as Props;
+  const element = useRef<HTMLElement | null>(null);
+  const handler = useRef(onClick);
+  useLayoutEffect(() => { handler.current = onClick; });
+  // The one listener, on whichever element it is given (moved if the element is another).
+  const listen = useCallback((event: Event) => { handler.current?.(event); }, []);
+  const own = children.props;
+  const childRef = own.ref as Ref<HTMLElement> | undefined;
+  const setRef = useCallback((node: HTMLElement | null) => {
+    if (element.current !== node) { element.current?.removeEventListener("click", listen); node?.addEventListener("click", listen); }
+    element.current = node;
+    assign(ref, node);
+    assign(childRef, node);
+  }, [ref, childRef, listen]);
+  const merged: Props = { ...given };
+  for (const [name, value] of Object.entries(own)) {
+    const theirs = given[name];
+    if (/^on[A-Z]/.test(name) && typeof value === "function" && typeof theirs === "function") {
+      merged[name] = (...args: unknown[]) => { const result = (value as Handler)(...args); (theirs as Handler)(...args); return result; };
+    } else if (name === "className") merged[name] = [theirs, value].filter(Boolean).join(" ");
+    else if (name === "style") merged[name] = { ...(theirs as object | undefined), ...(value as object | undefined) };
+    else merged[name] = value;
+  }
+  merged.ref = setRef;
+  return cloneElement(children, merged);
+});

@@ -520,8 +520,8 @@ test("a row's status is one of three — Connected, Not connected, Needs attenti
     expect(reason()?.textContent ?? null).toBe(why);
     if (why) {
       expect(reason()).toHaveClass("muted");
-      // One line, cut if it must: the whole of it in its title.
-      expect(reason()).toHaveAttribute("title", why);
+      // One line, cut if it must: the whole of it in a tooltip while it is cut (Truncate), never a native title.
+      expect(reason()).not.toHaveAttribute("title");
     }
     // Needs attention keeps its (i), the why.
     if (state === "Needs attention") expect(within(row()).getByRole("button", { name: "About Codex’s status" })).toBeInTheDocument();

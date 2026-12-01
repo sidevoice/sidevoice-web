@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { translator } from "../../i18n/translator";
 import { wordEnd } from "../conversation/KaraokeText";
 import "./lit-text.css";
@@ -74,14 +75,17 @@ export function LitText({ text, spoken }: { text: string; spoken: number }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  // Playing, its tooltip says so: on while it plays, the same element on and off, so the text is never drawn anew.
   return (
-    <span className="lit-text" data-spoken={end} title={end > 0 ? translator()("karaoke.playing") : undefined}>
-      <span ref={base} className="lit-base">{text}</span>
-      <span className="lit-copy" aria-hidden="true">
-        <span ref={above} className="lit-clip lit-above"><span className="lit-words">{text}</span></span>
-        <span ref={line} className="lit-clip lit-line"><span className="lit-words">{text}</span></span>
-        <span ref={heard} className="lit-heard" data-mark="" />
+    <Tooltip content={translator()("karaoke.playing")} enabled={end > 0}>
+      <span className="lit-text" data-spoken={end}>
+        <span ref={base} className="lit-base">{text}</span>
+        <span className="lit-copy" aria-hidden="true">
+          <span ref={above} className="lit-clip lit-above"><span className="lit-words">{text}</span></span>
+          <span ref={line} className="lit-clip lit-line"><span className="lit-words">{text}</span></span>
+          <span ref={heard} className="lit-heard" data-mark="" />
+        </span>
       </span>
-    </span>
+    </Tooltip>
   );
 }

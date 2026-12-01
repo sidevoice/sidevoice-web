@@ -19,10 +19,13 @@ export type IconButtonProps = Omit<ButtonProps, "variant" | "size" | "block" | "
   elevated?: boolean;
   /** Leave the tooltip out where the label already shows beside it. */
   tooltip?: boolean;
+  /** Its press is heard by a handler set on it outside React, as its `onclick` (the runtime's, by id): no `onClick` here, and
+   *  its tooltip hears the press without giving React a handler that would reset that one (Tooltip `boundClick`). */
+  boundClick?: boolean;
 };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, variant = "ghost", tone, size = "md", shape = "square", elevated = false, tooltip = true, className, children, ...props }, ref) {
+  { label, variant = "ghost", tone, size = "md", shape = "square", elevated = false, tooltip = true, boundClick = false, className, children, ...props }, ref) {
   const button = (
     <Button ref={ref} variant={variant} tone={tone ?? (variant === "ghost" ? "neutral" : undefined)} size={size === "xs" || size === "sm" ? "icon-sm" : "icon"}
       aria-label={label} className={cn("ui-icon-button", `ui-icon-button--${size}`, shape === "circle" && "ui-icon-button--circle",
@@ -30,5 +33,5 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       {children}
     </Button>
   );
-  return tooltip ? <Tooltip action content={label}>{button}</Tooltip> : button;
+  return tooltip ? <Tooltip action boundClick={boundClick} content={label}>{button}</Tooltip> : button;
 });
