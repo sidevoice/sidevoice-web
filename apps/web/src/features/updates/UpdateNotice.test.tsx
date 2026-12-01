@@ -22,10 +22,9 @@ afterEach(() => {
   delete (window as { sidevoiceActions?: unknown }).sidevoiceActions;
 });
 
-/* Where the room says an update waits, a desktop's: A (the default of V1's open A/B, the variant update-notice-look), a
- * Notification hanging under the conversation's title, over nothing of the stage; B, an inline info Alert at the top of the
- * room's content with its other notices (the gone variant update-notice: a value still stored for it changes nothing). It says
- * the most pressing update, its action, then ×, which hides it until a newer version (the next one waiting
+/* Where the room says an update waits: an inline info Alert at the top of the room's content with its other notices (V1's
+ * B, decided; a value still stored for the gone variants update-notice and update-notice-look changes nothing), at every
+ * width. It says the most pressing update, its action, then ×, which hides it until a newer version (the next one waiting
  * shows instead). Manual: nothing by itself — once a check found one, Version 0.4.0 available · Download; nothing while
  * it downloads (its progress is Updates'); then Sidevoice 0.4.0 is ready · Restart to update. Automatic: nothing while
  * it downloads by itself; once downloaded, the same ready. Nothing while the person's own check runs. Only this
@@ -40,16 +39,18 @@ const BEHIND: LocalHostVersion = { bridge: 3, bundled: { minor: "0.20" }, instal
 const CURRENT: LocalHostVersion = { ...BEHIND, update: "current" };
 const FOUND: UpdaterStatus = { state: "available", version: "0.4.0" };
 const READY: UpdaterStatus = { state: "ready", version: "0.4.0" };
-/** What a page may still have stored for the update-notice variant, now gone: none of it changes anything. */
-const NOTICES = [undefined, "pill", "title", "two-lines", "banner"] as const;
+/** What a page may still have stored for the update-notice and update-notice-look variants, both gone: none of it changes
+ *  anything. */
+const NOTICES = [undefined, "pill", "title", "two-lines", "banner", "notification", "alert"] as const;
 /** Two of them, for the flows: none stored, and a gone value. */
-const STALE = [undefined, "two-lines"] as const;
+const STALE = [undefined, "notification"] as const;
 
 /** The desktop app (a release, its updater as fakeUpdater makes it), its service as `service` says, the stage with a
- *  conversation on it (none: `stage` false) and Settings, the room's notice where CallStage puts it; `notice` picked. */
-function room({ updater = {}, service = CURRENT, remote = {}, facts = {}, stage = true, notice, look, sidebar = false, phone }: { updater?: Parameters<typeof fakeUpdater>[0]; service?: LocalHostVersion;
-  remote?: Record<string, unknown>; facts?: Record<string, unknown>; stage?: boolean; notice?: string; look?: string; sidebar?: boolean; phone?: boolean } = {}) {
-  if (notice || look) localStorage.setItem("sidevoice.variants", JSON.stringify({ ...(notice ? { "update-notice": notice } : {}), ...(look ? { "update-notice-look": look } : {}) }));
+ *  conversation on it (none: `stage` false) and Settings, the room's notice with the room's notices as App puts it; `notice`
+ *  stored for both gone variants; `progress`, the catalogue's V9 option (UpdateNoticeOptions). */
+function room({ updater = {}, service = CURRENT, remote = {}, facts = {}, stage = true, notice, sidebar = false, progress }: { updater?: Parameters<typeof fakeUpdater>[0]; service?: LocalHostVersion;
+  remote?: Record<string, unknown>; facts?: Record<string, unknown>; stage?: boolean; notice?: string; sidebar?: boolean; progress?: boolean } = {}) {
+  if (notice) localStorage.setItem("sidevoice.variants", JSON.stringify({ "update-notice": notice, "update-notice-look": notice }));
   const fake = fakeUpdater(updater);
   const update = vi.fn(async () => running);
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { build: { channel: "release", version: "0.3.0" }, updater: fake.updater,
@@ -64,24 +65,19 @@ function room({ updater = {}, service = CURRENT, remote = {}, facts = {}, stage 
     ...(stage ? { callNode: "fp-local", roomBinding: { thread_id: "t-login", title: "Fix the slow login", binding_id: "b1" },
       people: [{ thread_id: "t-login", title: "Fix the slow login", available: true, reach: { state: "listening" }, node: "fp-local", machine: { host: "MacBook", id: "m1" } }] } : {}),
     ...facts } as never); });
-  // As App lays it out: the conversations, the room's notices (B's place) and the stage (A's) in the room's main region.
-  render(<RoomProvider store={store}><UpdateNoticeOptions phone={phone}><main>{sidebar && <ConversationSidebar />}
-    <div className="room-notices"><UpdateNotice place="notices" /></div><CallStage /></main><SettingsDialog /></UpdateNoticeOptions></RoomProvider>);
+  // As App lays it out: the conversations, the room's notices and the stage in the room's main region.
+  render(<RoomProvider store={store}><UpdateNoticeOptions progress={progress}><main>{sidebar && <ConversationSidebar />}
+    <div className="room-notices"><UpdateNotice /></div><CallStage /></main><SettingsDialog /></UpdateNoticeOptions></RoomProvider>);
   return { store, fake, update, reloadToUpdate };
 }
 const settle = () => act(async () => {});
 /** The notice shown (one going is not). */
 const notice = () => document.querySelector<HTMLElement>(".update-notice:not([data-leaving])");
-/** Where it is: hanging under the conversation's title, or before the empty stage's tile when none is on it ("title"); or
- *  with the room's notices ("notices"). */
-const where = () => {
-  if (notice()?.closest(".room-notices")) return "notices";
-  const anchor = notice()?.closest(".update-anchor");
-  return anchor && (anchor.previousElementSibling?.matches(".stage-title") || anchor.nextElementSibling?.matches(".stage-empty")) ? "title" : null;
-};
-/** The notice with what failed of it (A's stack, B's place). */
-const home = () => notice()!.closest<HTMLElement>(".update-notice-stack, .update-notice-alerts")!;
-const words = () => notice()?.querySelector(".ui-notification-text, .ui-alert-title")?.textContent ?? null;
+/** Where it is: with the room's notices ("notices"), else nowhere it should be. */
+const where = () => notice()?.closest(".room-notices") ? "notices" : null;
+/** The notice with what failed of it. */
+const home = () => notice()!.closest<HTMLElement>(".update-notice-alerts")!;
+const words = () => notice()?.querySelector(".ui-alert-title")?.textContent ?? null;
 const action = () => within(notice()!).getAllByRole("button")[0];
 const hide = () => within(notice()!).getByRole("button", { name: /Hide until a newer version|Ocultar hasta una versión más nueva/ });
 /** The notice in words: what it says · its action. */
@@ -89,25 +85,28 @@ const said = () => notice() ? `${words()} · ${action().textContent}` : null;
 /** Gone, once it has left. */
 const gone = () => waitFor(() => expect(document.querySelector(".update-notice")).toBeNull());
 
-test("hanging under the title, whatever update-notice value is still stored: nothing over the stage's tile, in the title row nor at the sidebar's foot", async () => {
+test("with the room's notices at the top of its content, whatever gone variant value is still stored: an info Alert, nothing on the stage, in the title row nor at the sidebar's foot", async () => {
   for (const picked of NOTICES) {
     room({ updater: { status: READY }, notice: picked, sidebar: true });
-    await waitFor(() => expect(where()).toBe("title"));
-    // Not on the tile: the canvas is never covered.
-    expect(document.querySelector(".stage-tile .update-notice")).toBeNull();
+    await waitFor(() => expect(where()).toBe("notices"));
+    expect(notice()).toHaveClass("ui-alert");
+    expect(notice()).toHaveAttribute("data-tone", "accent");
+    // Nothing of it on the stage: the canvas is never covered.
+    expect(document.querySelector(".call-stage .update-notice, .update-anchor")).toBeNull();
     expect(document.querySelectorAll(".update-notice")).toHaveLength(1);
     expect(document.querySelector(".stage-title .update-notice, .stage-title-end, .sidebar-foot .update-notice")).toBeNull();
     // The title row as it is: the conversation's heading alone (its name over its machine, opening the call's details).
     expect([...document.querySelector(".stage-title")!.children].map((child) => child.tagName)).toEqual(["H2"]);
-    // Said in the Notifications landmark, in its polite live region.
-    expect(notice()!.closest("[role=status]")!.closest("section")).toHaveAccessibleName("Notifications");
+    // Said in a polite region of its own, which was in the page before it.
+    expect(notice()!.parentElement).toHaveAttribute("role", "status");
     cleanup();
   }
 });
 
-test("with no conversation on the stage, over the empty tile", async () => {
+test("with no conversation on the stage, the same", async () => {
   room({ updater: { status: READY }, notice: "title", stage: false });
-  await waitFor(() => expect(where()).toBe("title"));
+  await waitFor(() => expect(where()).toBe("notices"));
+  expect(document.querySelector(".stage-empty")).not.toBeNull();
 });
 
 test("manual, whatever update-notice value is stored: nothing by itself; once a check found one, Version 0.4.0 available · Download; Cancel while it downloads; then Sidevoice 0.4.0 is ready · Restart to update", async () => {
@@ -117,7 +116,7 @@ test("manual, whatever update-notice value is stored: nothing by itself; once a 
     expect(notice()).toBeNull();
     await act(async () => { fake.push(FOUND); });
     await waitFor(() => expect(said()).toBe("Version 0.4.0 available · Download"));
-    expect(where()).toBe("title");
+    expect(where()).toBe("notices");
     // Its action reads the words as its description.
     expect(within(notice()!).getByRole("button", { name: "Download", description: "Version 0.4.0 available" })).toBeInTheDocument();
     expect(fake.updater.download).not.toHaveBeenCalled();
@@ -142,7 +141,7 @@ test("automatic, whatever update-notice value is stored: nothing while the app's
     expect(said()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download");
     await act(async () => { fake.push(READY); });
     await waitFor(() => expect(said()).toBe("Sidevoice 0.4.0 is ready · Restart to update"));
-    expect(where()).toBe("title");
+    expect(where()).toBe("notices");
     await act(async () => { fireEvent.click(action()); });
     expect(fake.updater.restart).toHaveBeenCalledTimes(1);
     cleanup();
@@ -274,64 +273,45 @@ test("in Spanish: Versión 0.4.0 disponible · Descargar, then Sidevoice 0.4.0 e
   await waitFor(() => expect(said()).toBe("Versión 0.4.0 disponible · Descargar"));
   await act(async () => { fake.push(READY); });
   await waitFor(() => expect(said()).toBe("Sidevoice 0.4.0 está listo · Reiniciar para actualizar"));
-  expect(notice()!.closest("section")).toHaveAccessibleName("Notificaciones");
   expect(hide()).toBeInTheDocument();
 });
 
-test("it goes softly: a moment leaving, out of reach, then gone; at once under reduced motion (the page cuts every animation there)", async () => {
-  const { fake } = room({ updater: { mode: "manual", status: FOUND } });
-  await waitFor(() => expect(notice()).not.toBeNull());
-  await act(async () => { fake.push({ state: "idle" }); });
-  const leaving = document.querySelector<HTMLElement>(".update-notice[data-leaving]");
-  expect(leaving).not.toBeNull();
-  expect(leaving).toHaveAttribute("inert");
-  await gone();
-  cleanup();
-  const matchMedia = window.matchMedia;
-  window.matchMedia = ((media: string) => ({ ...matchMedia(media), matches: media.includes("reduce") })) as typeof window.matchMedia;
-  onTestFinished(() => { window.matchMedia = matchMedia; });
-  const again = room({ updater: { mode: "manual", status: FOUND } });
-  await waitFor(() => expect(notice()).not.toBeNull());
-  await act(async () => { again.fake.push({ state: "idle" }); });
-  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-  expect(document.querySelector(".update-notice")).toBeNull();
+test("it goes at once, as the room's other notices: out of reach for the moment focus takes to move on, then gone; under reduced motion too", async () => {
+  for (const reduced of [false, true]) {
+    const matchMedia = window.matchMedia;
+    if (reduced) window.matchMedia = ((media: string) => ({ ...matchMedia(media), matches: media.includes("reduce") })) as typeof window.matchMedia;
+    const { fake } = room({ updater: { mode: "manual", status: FOUND } });
+    await waitFor(() => expect(notice()).not.toBeNull());
+    // Going (synchronously, before its moment is up), it is out of reach.
+    act(() => { fake.push({ state: "idle" }); });
+    expect(document.querySelector(".update-notice")).toHaveAttribute("inert");
+    expect(document.querySelector(".update-notice")).toHaveAttribute("data-leaving");
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(document.querySelector(".update-notice")).toBeNull();
+    window.matchMedia = matchMedia;
+    cleanup();
+  }
 });
 
-test("no notice on a phone", async () => {
+test("on a phone too, with the room's notices (as every notice in that stack)", async () => {
   const matchMedia = window.matchMedia;
   window.matchMedia = ((media: string) => ({ ...matchMedia(media), matches: media === NARROW_QUERY })) as typeof window.matchMedia;
   onTestFinished(() => { window.matchMedia = matchMedia; });
   for (const picked of STALE) {
     room({ updater: { status: READY }, notice: picked });
-    await settle();
-    expect(document.querySelector(".update-notice")).toBeNull();
+    await waitFor(() => expect(said()).toBe("Sidevoice 0.4.0 is ready · Restart to update"));
+    expect(where()).toBe("notices");
     cleanup();
   }
+  // The page's own new build, in a call (a phone's page reloads by itself out of one): its Reload.
+  room({ facts: { webUpdate: "b2" } });
+  await waitFor(() => expect(said()).toBe("A new version of Sidevoice is ready · Reload"));
 });
 
-/* V1's open A/B: the look is the variant update-notice-look (A "notification" by default, B "alert"); the catalogue says it
- * over the variant (UpdateNoticeOptions). */
-
-test("A by default: a Notification under the title, its action carrying its icon; nothing with the room's notices", async () => {
-  room({ updater: { mode: "manual", status: FOUND } });
+test("its shape: the same words, action, × and failure; its action carrying its icon; × hides it for its version, focus to the room's main region", async () => {
+  const { fake } = room({ updater: { mode: "manual", status: FOUND } });
   await waitFor(() => expect(said()).toBe("Version 0.4.0 available · Download"));
-  expect(where()).toBe("title");
-  expect(notice()).toHaveClass("ui-notification");
-  expect(notice()).toHaveAttribute("data-lines", "1");
   expect(action().querySelector("svg")).not.toBeNull();
-  expect(document.querySelector(".room-notices")!.children).toHaveLength(0);
-});
-
-test("B: a plain inline info Alert at the top of the room's content, the stage keeping its anchor; the same words, action, × and failure", async () => {
-  const { fake } = room({ updater: { mode: "manual", status: FOUND }, look: "alert" });
-  await waitFor(() => expect(said()).toBe("Version 0.4.0 available · Download"));
-  expect(where()).toBe("notices");
-  expect(notice()).toHaveClass("ui-alert");
-  expect(notice()).toHaveAttribute("data-tone", "accent");
-  // In a polite region of its own, which was in the page before it.
-  expect(notice()!.parentElement).toHaveAttribute("role", "status");
-  // The stage is laid out as with A: its anchor there, empty.
-  expect(document.querySelector(".update-anchor")).toBeEmptyDOMElement();
   expect(within(notice()!).getByRole("button", { name: "Download", description: "Version 0.4.0 available" })).toBeInTheDocument();
   await act(async () => { fireEvent.click(action()); });
   expect(fake.updater.download).toHaveBeenCalledTimes(1);
@@ -342,54 +322,63 @@ test("B: a plain inline info Alert at the top of the room's content, the stage k
   await act(async () => { fireEvent.click(hide()); });
   await gone();
   expect(document.activeElement).toBe(within(document.body).getByRole("main"));
-  // Hidden for its version, as A's ×.
   await act(async () => { fake.push(READY); });
   expect(notice()).toBeNull();
 });
 
-test("an unknown look stored is A; the catalogue's say wins over the variant", async () => {
-  room({ updater: { status: READY }, look: "banner" });
-  await waitFor(() => expect(where()).toBe("title"));
-  cleanup();
-  localStorage.setItem("sidevoice.variants", JSON.stringify({ "update-notice-look": "notification" }));
-  const { store } = { store: createRoomStore() };
-  Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { build: { channel: "release", version: "0.3.0" }, updater: fakeUpdater({ status: READY }).updater } } });
-  render(<RoomProvider store={store}><UpdateNoticeOptions look="alert"><main><div className="room-notices"><UpdateNotice place="notices" /></div><UpdateNotice /></main></UpdateNoticeOptions></RoomProvider>);
-  await waitFor(() => expect(where()).toBe("notices"));
-  expect(document.querySelectorAll(".update-notice")).toHaveLength(1);
-});
-
-test("the Notifications landmark and its live region are in the page before anything is said in them", async () => {
+test("its polite region is in the page before anything is said in it", async () => {
   const { fake } = room({ updater: { mode: "manual" } });
   await settle();
-  const region = within(document.body).getByRole("region", { name: "Notifications" });
-  expect(within(region).getByRole("status")).toBeEmptyDOMElement();
+  const region = document.querySelector<HTMLElement>(".room-notices [role=status]")!;
+  expect(region).toBeEmptyDOMElement();
   await act(async () => { fake.push(FOUND); });
-  await waitFor(() => expect(within(region).getByRole("status")).toContainElement(notice()));
+  await waitFor(() => expect(region).toContainElement(notice()));
 });
 
-test("where it would hang on a phone (the catalogue's only): A across the stage, its words on two lines; B with the notices", async () => {
-  const matchMedia = window.matchMedia;
-  window.matchMedia = ((media: string) => ({ ...matchMedia(media), matches: media === NARROW_QUERY })) as typeof window.matchMedia;
-  onTestFinished(() => { window.matchMedia = matchMedia; });
-  room({ updater: { status: READY }, phone: true });
-  await waitFor(() => expect(notice()).not.toBeNull());
-  expect(notice()).toHaveAttribute("data-lines", "2");
-  expect(home()).toHaveAttribute("data-narrow");
-  expect(document.querySelector(".update-anchor")).toHaveAttribute("data-narrow");
-  cleanup();
-  room({ updater: { status: READY }, phone: true, look: "alert" });
-  await waitFor(() => expect(where()).toBe("notices"));
+/* V9's open A/B: while it downloads, the download's progress bar in the alert's body (the catalogue's UpdateNoticeOptions
+ * progress), or none (the app's, until the operator picks). */
+
+test("while it downloads, no progress bar in the room by default: its progress is Settings › Updates' to show", async () => {
+  room({ updater: { mode: "manual", status: { ...FOUND, state: "downloading", progress: 0.4 } } });
+  await waitFor(() => expect(said()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download"));
+  expect(within(notice()!).queryByRole("progressbar")).toBeNull();
+});
+
+test("V9 with its bar: in the alert's body under the words while it downloads, at its figure, named by the words, silent; moving without a figure; gone once ready", async () => {
+  const { fake } = room({ updater: { mode: "manual", status: FOUND }, progress: true });
+  await waitFor(() => expect(said()).toBe("Version 0.4.0 available · Download"));
+  // Not before it downloads.
+  expect(within(notice()!).queryByRole("progressbar")).toBeNull();
+  await act(async () => { fake.push({ ...FOUND, state: "downloading", progress: 0.42 }); });
+  const bar = within(notice()!).getByRole("progressbar");
+  expect(bar.closest(".ui-alert-body")).not.toBeNull();
+  expect(bar).toHaveAttribute("aria-valuenow", "42");
+  expect(bar).toHaveAccessibleName("Sidevoice 0.4.0 · Downloading…");
+  // Its figure in sight; its words the title's alone (the bar's label is for assistive technology).
+  expect(notice()!.querySelector(".ui-progress-label")).toHaveClass("sr-only");
+  expect(notice()!.querySelector(".ui-progress-amount")).toHaveTextContent(/42\s?%/);
+  // Silent: no region of its own, nothing written for a screen reader as it moves on.
+  expect(notice()!.querySelector("[aria-live]")).toBeNull();
+  await act(async () => { fake.push({ ...FOUND, state: "downloading", progress: 0.8 }); });
+  expect(within(notice()!).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "80");
+  expect(notice()!.querySelector(".ui-progress .sr-only:not(.ui-progress-label)")).toBeNull();
+  // The words and the action as without it.
+  expect(said()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download");
+  await act(async () => { fake.push({ ...FOUND, state: "downloading" }); });
+  expect(within(notice()!).getByRole("progressbar")).not.toHaveAttribute("aria-valuenow");
+  await act(async () => { fake.push(READY); });
+  await waitFor(() => expect(said()).toBe("Sidevoice 0.4.0 is ready · Restart to update"));
+  expect(within(notice()!).queryByRole("progressbar")).toBeNull();
 });
 
 test("one notice as a conversation comes on the stage: the same element, said once, not again", async () => {
   const { store } = room({ updater: { status: READY }, stage: false });
-  await waitFor(() => expect(where()).toBe("title"));
+  await waitFor(() => expect(where()).toBe("notices"));
   const before = notice();
   act(() => { store.patch({ callNode: "fp-local", roomBinding: { thread_id: "t-login", title: "Fix the slow login", binding_id: "b1" },
     people: [{ thread_id: "t-login", title: "Fix the slow login", available: true, reach: { state: "listening" }, node: "fp-local", machine: { host: "MacBook", id: "m1" } }] } as never); });
   await waitFor(() => expect(document.querySelector(".stage-title")).not.toBeNull());
-  expect(where()).toBe("title");
+  expect(where()).toBe("notices");
   expect(notice()).toBe(before);
 });
 
@@ -413,7 +402,7 @@ test("focus in what failed of it (its Details) as the notice goes moves on to th
   await act(async () => { fireEvent.click(action()); });
   const details = within(within(home()).getByRole("alert")).getByRole("button", { name: "Details" });
   act(() => details.focus());
-  await act(async () => { fake.push({ state: "idle" }); });
+  act(() => { fake.push({ state: "idle" }); });
   // It goes with the notice, out of reach as it does.
   expect(document.querySelector(".update-notice-error")).toHaveAttribute("inert");
   expect(document.activeElement).toBe(within(document.body).getByRole("main"));

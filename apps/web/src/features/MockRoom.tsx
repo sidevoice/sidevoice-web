@@ -27,10 +27,9 @@ const Sidebar = () => <aside className="ap-sidebar">
   </div>
 </aside>;
 
-/** The room at `size`: `notices` stacked at the top of its content (App.tsx .room-notices), `stage` where the stage's own
- *  things hang between the title (a desktop's) and the tile (CallStage: the update notice's anchor), then the tile and the
- *  call bar. `className` and `data-*` for a board's own frame size. */
-export function MockRoom({ size, notices, stage, className }: { size: MockRoomSize; notices?: ReactNode; stage?: ReactNode; className?: string }) {
+/** The room at `size`: `notices` stacked at the top of its content (App.tsx .room-notices), then the title (a desktop's),
+ *  the tile and the call bar. `className` for a board's own frame size. */
+export function MockRoom({ size, notices, className }: { size: MockRoomSize; notices?: ReactNode; className?: string }) {
   return (
     <div className={className ? `ap-frame ${className}` : "ap-frame"} data-size={size}>
       {size === "phone" && <PhoneHeader />}
@@ -39,7 +38,6 @@ export function MockRoom({ size, notices, stage, className }: { size: MockRoomSi
         <main className="ap-main">
           {notices && <div className="ap-stack">{notices}</div>}
           {size === "desktop" && <div className="ap-title"><Line width={180} /></div>}
-          {stage}
           <div className="ap-tile"><span className="ap-avatar" /><span className="ap-bubble" /></div>
           <div className="ap-toolbar"><span /><span /><span /><span /></div>
         </main>

@@ -1,6 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Alert, Badge, Button, Tooltip } from "@sidevoice/ui/primitives";
-import { UpdateNotice } from "../updates/UpdateNotice";
 import { HarnessIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
@@ -204,8 +203,6 @@ export function CallStage() {
     return (
       <section className="call-stage" aria-label={t("stage.label")}>
         <BootError />
-        {/* One notice, kept as a conversation comes on the stage (the same key in both): it is a live region, said once. */}
-        <UpdateNotice key="update-notice" place="stage" />
         <div ref={emptyRef} className="stage-tile stage-empty">
           <p>{t("stage.empty")}</p>
           <Button variant="primary" className="stage-choose" onClick={showConversations}>{t("stage.chooseConversation")}</Button>
@@ -220,7 +217,6 @@ export function CallStage() {
         <BootError />
       {/* Named above the tile where the room has no header (a desktop), in place of the tile's own name. */}
       <StageName stage={stage} className="stage-title" tone={tone} voice={voice} />
-      <UpdateNotice key="update-notice" place="stage" />
       <StageTile />
     </section>
   );

@@ -99,7 +99,7 @@ test("Settings sits at the conversations' foot: it opens Settings through the he
   expect(document.querySelectorAll("#settings-open")).toHaveLength(1);
 });
 
-test("an update waiting: nothing by the brand, nothing at the conversations' foot — Settings alone, named as ever (the room's notice is over the stage: UpdateNotice.test.tsx)", () => {
+test("an update waiting: nothing by the brand, nothing at the conversations' foot — Settings alone, named as ever (the room's notice is with the room's notices: UpdateNotice.test.tsx)", () => {
   const store = room();
   const foot = document.querySelector(".conversation-sidebar .sidebar-foot")!;
   const alone = () => {

@@ -16,7 +16,6 @@ export * from "./IconButton";
 export * from "./InfoTip";
 export * from "./Input";
 export * from "./Keys";
-export * from "./Notification";
 export * from "./Pill";
 export * from "./Popover";
 export * from "./ProgressBar";

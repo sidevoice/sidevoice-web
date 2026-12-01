@@ -90,7 +90,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/call/BalloonTail": { holder: "features/call/CallStage", story: "Product/Call/CallStage/YouSpeaking" },
   "features/call/TurnAnnouncer": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Transcribing" },
   "features/call/TranscriptEntry": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Phone" },
-  "features/updates/UpdateNotice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/UpdateReady" },
   // The call bar (Product/Call/CallToolbar).
   "features/call/CallIndicators": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/AudioDevices": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },

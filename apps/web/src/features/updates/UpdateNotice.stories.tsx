@@ -5,25 +5,18 @@ import { BASE_FACTS } from "../../journeys/shots";
 import { AppHost } from "../../journeys/catalogue-kit";
 import { RoomPage } from "../../journeys/room-page";
 import { MockRoom, type MockRoomSize } from "../MockRoom";
-import { UpdateNoticeOptions, UpdateNoticeView, type Notice, type NoticeActionKind, type UpdateNoticeLook } from "./UpdateNotice";
+import { UpdateNoticeOptions, UpdateNoticeView, type Notice, type NoticeActionKind } from "./UpdateNotice";
 import "./update-notice-board.css";
 
-/* The update notice, an open A/B (V1, operator 2026-12-01): how the room says this computer's update waits.
- * - A · Notification (the app's default): a raised notification hanging under the conversation's title, over the tile's top
- *   edge, where the pill was. It floats: the stage never moves for it. Its words on one line, cut short before its action.
- * - B · inline Alert: a plain info Alert at the top of the room's content, with the room's other notices (storage blocked,
- *   this computer unavailable, a service failure, crash reports). It pushes the stage down, as they do.
- * Both: the update's icon, its words, one action (secondary with its icon; Cancel download a neutral ghost), × (hidden
- * until a newer version). What failed hangs under it as a danger Alert.
+/* The update notice: how the room says this computer's update waits. An inline info Alert at the top of the room's content,
+ * with the room's other notices (storage blocked, this computer unavailable, a service failure, crash reports), which pushes
+ * the stage down as they do (V1's B, decided 2026-12-01). The update's icon, its words, one action (secondary with its icon;
+ * Cancel download a neutral ghost), × (hidden until a newer version). What failed hangs under it as a danger Alert. At a
+ * phone's width too, as every notice in that stack.
  *
- * The switch: the toolbar's "Update notice" (A or B) picks the look for every story that draws the real room (these "In the
- * room" ones, the Room and Call stories); "Side by side" draws both. In the app, the variant `update-notice-look`
- * (localStorage `sidevoice.variants`, the playground's VARIANTS panel) picks it, A by default, for an A/B later.
- *
- * A phone: today the app shows no update notice on a phone, nor in a desktop window under 560px (a phone's page picks up a
- * new version when next opened; the app's updater is a desktop's). Where each would hang there is drawn here: A across the
- * stage under the header (12px insets, its words on two lines at most), B in the notices' stack. Whether it shows there at all
- * is a Decision for the human.
+ * Open (V9): while it downloads, the download's progress bar in the alert's body, or not. The app has none (until the
+ * operator picks); "V9 · downloading, with or without its bar" draws both, and the "In the room" stories' `progress`
+ * control picks one for the real room.
  *
  * The board's captions are the catalogue's, not the product's: they are not in the message catalogues. */
 
@@ -38,55 +31,71 @@ const STATUS: Record<State, UpdaterStatus> = {
 /** Each state as the room says it, with the action it offers there (manual mode: a check found the update). */
 const STATES: { state: State; title: string; note: string; action: NoticeActionKind }[] = [
   { state: "available", title: "1 · Available", note: "Manual mode, once a check found it: Download.", action: "download" },
-  { state: "downloading", title: "2 · Downloading", note: "Either mode: Cancel download (a neutral ghost; its progress is Settings › Updates' to show).", action: "cancel" },
+  { state: "downloading", title: "2 · Downloading", note: "Either mode: Cancel download (a neutral ghost). Its progress is Settings › Updates' to show (in the room: V9, below).", action: "cancel" },
   { state: "ready", title: "3 · Ready to restart", note: "Downloaded: Restart to update. Restarting is only ever the person's press.", action: "restart" },
   { state: "failed", title: "4 · Its download failed", note: "Retry download; what failed hangs under it, read out at once.", action: "retry" },
 ];
-const LOOKS: { look: UpdateNoticeLook; name: string }[] = [
-  { look: "notification", name: "A · Notification" },
-  { look: "alert", name: "B · inline Alert" },
+const SIZES: { size: MockRoomSize; name: string }[] = [
+  { size: "desktop", name: "Desktop · 760" },
+  { size: "phone", name: "Phone · 390" },
 ];
 const noop = () => {};
 const notice = (state: State): Notice => ({ key: `app:${STATUS[state].state}:${VERSION}`, kind: "app", status: STATUS[state] });
 
-/** One look in one state, in a mock room of `size`: A where it hangs on the stage (its anchor), B in the notices' stack. */
-function Frame({ size, look, state, action }: { size: MockRoomSize; look: UpdateNoticeLook; state: State; action: NoticeActionKind }) {
-  const narrow = size === "phone";
-  const view = <UpdateNoticeView look={look} narrow={narrow} notice={notice(state)} action={action} error={STATUS[state].error ?? null} onAct={noop} onHide={noop} />;
-  return <MockRoom size={size} className="un-frame" notices={look === "alert" ? view : undefined}
-    stage={<div className="update-anchor" data-narrow={narrow || undefined}>{look === "notification" && view}</div>} />;
+/** The notice in one state, with the room's notices in a mock room of `size`; `progress`, V9's bar while it downloads. */
+function Frame({ size, state, action, progress = false }: { size: MockRoomSize; state: State; action: NoticeActionKind; progress?: boolean }) {
+  return <MockRoom size={size} className="un-frame" notices={<UpdateNoticeView notice={notice(state)} action={action}
+    error={STATUS[state].error ?? null} progress={progress} onAct={noop} onHide={noop} />} />;
 }
 
 const meta = {
   title: "Product/Updates/UpdateNotice",
   tags: ["!autodocs"],
-  // Two desktop frames side by side: the frame scrolls sideways rather than squeezing them.
-  parameters: { catalogue: { width: 1580 } },
+  // A desktop frame beside a phone's: the frame scrolls sideways rather than squeezing them.
+  parameters: { catalogue: { width: 1240 } },
 } satisfies Meta<StoryArgs>;
 export default meta;
-/** The update's state, for the stories that draw the real room. */
-type StoryArgs = { state?: State };
+/** The update's state, and V9's bar while it downloads, for the stories that draw the real room. */
+type StoryArgs = { state?: State; progress?: "without" | "with" };
 type Story = StoryObj<StoryArgs>;
 
-/** A and B side by side, in each state, at a desktop's width and at a phone's (where the app shows none today). Each frame
- *  is a mock room cropped to its top, the notice the product's own (UpdateNoticeView), pressing it does nothing. */
-export const SideBySide: Story = {
-  name: "A/B · side by side",
+/** Each state at a desktop's width and at a phone's. Each frame is a mock room cropped to its top, the notice the product's
+ *  own (UpdateNoticeView), pressing it does nothing. */
+export const States: Story = {
+  name: "States",
   render: () => (
     <div className="ap un">
       {STATES.map(({ state, title, note, action }) => (
         <section key={state} className="ap-case">
           <header><h3>{title}</h3><p>{note}</p></header>
-          {(["desktop", "phone"] as const).map((size) => (
-            <div key={size} className="ap-row un-row">
-              <h4>{size === "desktop" ? "Desktop · 760" : "Phone · 390 (none in the app today: where it would hang)"}</h4>
-              {LOOKS.map(({ look, name }) => (
-                <div key={look} className="ap-col"><strong>{name}</strong><Frame size={size} look={look} state={state} action={action} /></div>
-              ))}
-            </div>
-          ))}
+          <div className="ap-row un-row">
+            {SIZES.map(({ size, name }) => (
+              <div key={size} className="ap-col"><strong>{name}</strong><Frame size={size} state={state} action={action} /></div>
+            ))}
+          </div>
         </section>
       ))}
+    </div>
+  ),
+};
+
+/** V9, open: while it downloads, the alert as it is (A, the app's until the operator picks) or with the download's progress
+ *  bar in its body (B: its figure in sight, its words the title's), at each width. */
+export const DownloadProgress: Story = {
+  name: "V9 · downloading, with or without its bar",
+  render: () => (
+    <div className="ap un">
+      <section className="ap-case">
+        <header><h3>V9 · While it downloads</h3>
+          <p>A: the words and Cancel download alone (the app today). B: the download's bar under the words, its percentage in sight; silent for a screen reader (the words said it downloads), its figure read on the bar. Settings › Updates shows the bar either way.</p></header>
+        {SIZES.map(({ size, name }) => (
+          <div key={size} className="ap-row un-row">
+            <h4>{name}</h4>
+            <div className="ap-col"><strong>A · without (default)</strong><Frame size={size} state="downloading" action="cancel" /></div>
+            <div className="ap-col"><strong>B · with its progress bar</strong><Frame size={size} state="downloading" action="cancel" progress /></div>
+          </div>
+        ))}
+      </section>
     </div>
   ),
 };
@@ -113,33 +122,34 @@ function useStoryUpdater(state: State) {
   return fake;
 }
 
-/** The real room in the desktop app, its update in `state`, as the toolbar's "Update notice" says (A or B). */
-function InTheRoom({ state }: { state: State }) {
+/** The real room in the desktop app, its update in `state`; `progress`, V9's bar while it downloads. */
+function InTheRoom({ state, progress }: { state: State; progress: boolean }) {
   const fake = useStoryUpdater(state);
-  return <AppHost members={fake.members}><RoomPage facts={BASE_FACTS} /></AppHost>;
+  return <UpdateNoticeOptions progress={progress}><AppHost members={fake.members}><RoomPage facts={BASE_FACTS} /></AppHost></UpdateNoticeOptions>;
 }
 
-const STATE_ARG = { control: "inline-radio", options: ["available", "downloading", "ready", "failed"] } as const;
+const ARG_TYPES = {
+  state: { control: "inline-radio", options: ["available", "downloading", "ready", "failed"] },
+  progress: { control: "inline-radio", options: ["without", "with"], description: "V9 (open): while it downloads, the download's progress bar in the alert's body" },
+} as const;
 
-/** In the desktop app's room, at a desktop's size: the update in the state the `state` control says, as the toolbar's
- *  "Update notice" switch says (A hanging under the title, B at the top of the content). Its × hides it until the story is
- *  opened again. */
+/** In the desktop app's room, at a desktop's size: the update in the state the `state` control says, at the top of the
+ *  content; `progress` (V9) adds its bar while it downloads. Its × hides it until the story is opened again. */
 export const InTheRoomDesktop: Story = {
   name: "In the room · desktop",
-  args: { state: "ready" },
-  argTypes: { state: STATE_ARG },
+  args: { state: "ready", progress: "without" },
+  argTypes: ARG_TYPES,
   globals: { viewport: { value: "desktop", isRotated: false } },
   parameters: { layout: "fullscreen", catalogue: { width: 1280 } },
-  render: (args) => <InTheRoom state={args.state ?? "ready"} />,
+  render: (args) => <InTheRoom state={args.state ?? "ready"} progress={args.progress === "with"} />,
 };
 
-/** The same at a phone's size, where the app shows none today: where each look would hang (A across the stage under the
- *  header, B in the notices' stack). */
+/** The same at a phone's size: with the room's notices, under the header. */
 export const InTheRoomPhone: Story = {
   name: "In the room · phone",
-  args: { state: "ready" },
-  argTypes: { state: STATE_ARG },
+  args: { state: "ready", progress: "without" },
+  argTypes: ARG_TYPES,
   globals: { viewport: { value: "mobile2", isRotated: false } },
   parameters: { layout: "fullscreen", catalogue: { width: 0 } },
-  render: (args) => <UpdateNoticeOptions phone><InTheRoom state={args.state ?? "ready"} /></UpdateNoticeOptions>,
+  render: (args) => <InTheRoom state={args.state ?? "ready"} progress={args.progress === "with"} />,
 };

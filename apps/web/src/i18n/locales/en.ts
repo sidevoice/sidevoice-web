@@ -10,8 +10,6 @@ export const messages = {
   "ui.close": "Close",
   "ui.closeNamed": "Close {name}",
   "ui.closeNotice": "Close notice",
-  // Where notifications are said (Notification.tsx NotificationRegion): the landmark's name.
-  "ui.notifications": "Notifications",
   "ui.cancel": "Cancel",
   "ui.loading": "Working…",
   "ui.copy": "Copy",
@@ -1365,8 +1363,8 @@ export const messages = {
   "updates.action.retryDownload": "Retry download",
   "updates.action.cancelDownload": "Cancel download",
   "updates.action.restartAll": "Restart to update",
-  // Where the room says an update waits (UpdateNotice: A a Notification, B an inline Alert, VARIANTS `update-notice-look`):
-  // its words, its Restart, its ×.
+  // Where the room says an update waits (UpdateNotice: an inline Alert with the room's notices): its words, its Restart,
+  // its ×.
   "updates.notice.ready": "Sidevoice {version} is ready",
   "updates.notice.readyOne": "A Sidevoice update is ready",
   "updates.notice.restart": "Restart to update",

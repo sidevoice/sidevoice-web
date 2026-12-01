@@ -10,7 +10,6 @@ export const messages: Messages = {
   "ui.close": "关闭",
   "ui.closeNamed": "关闭 {name}",
   "ui.closeNotice": "关闭通知",
-  "ui.notifications": "通知",
   "ui.cancel": "取消",
   "ui.loading": "正在处理…",
   "ui.copy": "复制",

@@ -111,7 +111,7 @@ const shown = (element: Element | null) => {
 /** The room's notice in words — what it says · its action — or null. */
 const notice = () => {
   const shown = document.querySelector<HTMLElement>(".update-notice:not([data-leaving])");
-  return shown ? `${shown.querySelector(".ui-notification-text")?.textContent} · ${within(shown).getAllByRole("button", { hidden: true })[0].textContent}` : null;
+  return shown ? `${shown.querySelector(".ui-alert-title")?.textContent} · ${within(shown).getAllByRole("button", { hidden: true })[0].textContent}` : null;
 };
 /** Every button's name, as a person hears it. */
 const buttons = () => [...document.querySelectorAll("button")].map((button) => button.getAttribute("aria-label") || button.textContent || "");
