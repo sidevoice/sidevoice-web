@@ -6,13 +6,14 @@ import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
 import { SHELLS, type Shell } from "../lib/shell";
+import { PERSON_BUBBLES, type PersonBubble } from "../lib/person-bubble";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
- * tooltip colour, icon set, field errors, the room's composition), and what the mock can make happen (an app update, a new build of the page, a pairing
+ * tooltip colour, icon set, field errors, the room's composition, person bubble), and what the mock can make happen (an app update, a new build of the page, a pairing
  * code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -116,6 +117,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const iconLine = useVariantValue("icon-line", ICON_LINES);
   const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
   const shell = useVariantValue("shell", SHELLS);
+  const personBubble = useVariantValue("person-bubble", PERSON_BUBBLES);
   // Kept, and put on the page; again when the palette changes, which brings its own primary (applyPrefs).
   useEffect(() => { writePrefs(prefs); applyPrefs(document.documentElement, prefs); }, [prefs, palette]);
   // What the page wears now: Settings › General changes it too.
@@ -179,6 +181,10 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             <Row label="Room composition" htmlFor="pg-shell" description="How the conversations, the stage and the transcript meet: open and close the transcript and the rail to see them move." block>
               <Select id="pg-shell" size="sm" value={shell} onValueChange={(value) => setVariants({ shell: value })}
                 options={SHELLS.map((value) => ({ value, label: SHELL_LABELS[value] }))} />
+            </Row>
+            <Row label="Person bubble" description="Your messages in the transcript and what you sent on the stage: white as the agent's (today), the accent's soft fill, or the palette's person fill." block>
+              <Segmented<PersonBubble> label="Person bubble" size="sm" value={personBubble} onChange={(value) => setVariants({ "person-bubble": value })}
+                items={[{ value: "white", label: "A · white" }, { value: "soft", label: "B · soft" }, { value: "fill", label: "C · fill" }]} />
             </Row>
           </Group>
           <Group title="Make it happen">

@@ -33,15 +33,16 @@ test("with no scope the room draws what it drew: every fallback is today's value
   assert.match(room, /padding-inline-end: calc\(var\(--sidebar-pad\) \+ 1px - var\(--side-edge-w\)\);/);
   assert.match(room, /--side-shadow: var\(--shell-side-overlay-shadow, var\(--sv-shadow-lg\)\);/);
   assert.match(room, /border-bottom: 1px solid var\(--shell-header-edge, var\(--sv-border\)\); background: var\(--shell-header-bg, var\(--sv-bg\)\);/);
-  // The stage: 16px a side and 4 under (12 on a phone), the title 8px in, the tile's 24px corner and 1px border, no shadow;
-  // the speaking ring outside; the call bar white, 12 / 16 / 16.
+  // The stage: 16px a side and 4 under (12 on a phone), the title 8px in, the tile's 24px corner and 1px border, its lift
+  // (T40's small shadow; the contact one in dark), the speaking ring outside and no ring inside; the call bar white, 12 / 16 / 16.
   assert.match(stage, /\.call-stage \{[^}]*padding: var\(--shell-stage-pad, var\(--sv-space-4\) var\(--sv-space-4\) var\(--sv-space-1\)\); \}/);
   assert.match(stage, /\.call-stage \{ padding: var\(--shell-stage-pad, var\(--sv-space-3\) var\(--sv-space-3\) var\(--sv-space-1\)\); \}/);
   assert.match(stage, /padding: 0 var\(--shell-title-inline, var\(--sv-space-2\)\);/);
   assert.match(stage, /border: 1px solid var\(--shell-tile-edge, var\(--sv-border\)\); border-width: var\(--shell-tile-edge-w, 1px\); border-radius: var\(--shell-tile-radius, var\(--sv-radius-2xl\)\);/);
-  assert.match(stage, /box-shadow: var\(--shell-tile-shadow, none\);/);
-  assert.match(stage, /box-shadow: var\(--shell-speaking-ring, 0 0 0 3px color-mix\(in srgb, var\(--sv-state-speaking\) 20%, transparent\)\); \}/);
-  assert.match(stage, /::after \{ content: var\(--shell-speaking-inner-on\);/, "today's tile draws no inner layer (an unset content is none)");
+  assert.match(stage, /\.stage-tile \{ --stage-ring: 0 0 0 0 transparent; --stage-lift: var\(--shell-tile-shadow, var\(--sv-shadow-sm\)\); box-shadow: var\(--stage-ring\), var\(--stage-lift\); \}/);
+  assert.match(stage, /\[data-theme="dark"\] \.stage-tile \{ --stage-lift: var\(--shell-tile-shadow, var\(--sv-shadow-xs\)\); \}/);
+  assert.match(stage, /--stage-ring: var\(--shell-speaking-ring, 0 0 0 3px color-mix\(in srgb, var\(--sv-state-speaking\) 20%, transparent\)\); \}/);
+  assert.match(stage, /\.stage-tile\[data-mood="speaking"\]::after \{ outline: var\(--shell-speaking-inner\); outline-offset: var\(--shell-speaking-inset\); \}/, "unset, no outline (both declarations drop to their initial values)");
   assert.match(stage, /padding: var\(--sv-space-3\) var\(--shell-bar-inline, var\(--sv-space-4\)\) calc\(var\(--shell-bar-bottom, var\(--sv-space-4\)\) \+ var\(--sv-inset-bottom\)\); background: var\(--shell-bar-bg, var\(--sv-bg\)\);/);
   // The transcript, closed on a desktop: its right margin gone, faded and 24px aside, in .28s; its words never fade alone.
   assert.match(transcript, /--tr-move: var\(--shell-move, \.28s\);/);

@@ -16,6 +16,7 @@ import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyPalette, type MustardText, type Palette } from "../src/lib/palette";
+import { applyPersonBubble, type PersonBubble } from "../src/lib/person-bubble";
 import { applyIconSet, type IconLine, type IconSet } from "@sidevoice/ui/icons";
 import { applyShell, type Shell } from "../src/lib/shell";
 
@@ -46,6 +47,7 @@ const withRoom: Decorator = (Story, context) => {
   const iconLine = context.globals.iconLine as IconLine;
   const fieldError = context.globals.fieldError as FieldErrorLook;
   const shell = context.globals.shell as Shell;
+  const personBubble = context.globals.personBubble as PersonBubble;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -74,7 +76,11 @@ const withRoom: Decorator = (Story, context) => {
     // The open room-composition decision (V3): today's (default, no attribute), or an option's scope (data-sv-shell, whose tokens the
     // room's stylesheets read: styles/app.css "The room's composition"; the app's own switch is lib/shell.ts). Every room story wears it.
     applyShell(root, shell ?? "current");
-  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError, shell]);
+    // The open person-bubble decision (T40): white as the agent's (default, no attribute), the accent's soft fill, or the palette's
+    // person fill (data-sv-person-bubble, which the transcript's and the stage's person bubbles read; the app's own switch is
+    // lib/person-bubble.ts).
+    applyPersonBubble(root, personBubble ?? "white");
+  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError, shell, personBubble]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -184,6 +190,14 @@ const preview: Preview = {
         { value: "float", title: "Float · the stage raised" },
       ] },
     },
+    personBubble: {
+      description: "The person's bubble (open decision, T40)",
+      toolbar: { title: "Person bubble", icon: "comment", dynamicTitle: true, items: [
+        { value: "white", title: "A · white, as the agent's (today)" },
+        { value: "soft", title: "B · the accent's soft fill" },
+        { value: "fill", title: "C · the palette's person fill" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -192,7 +206,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", shell: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", shell: "current", personBubble: "white", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

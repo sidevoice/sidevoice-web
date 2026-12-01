@@ -526,3 +526,35 @@
   --sv-tooltip-bg: #46366a; --sv-tooltip-text: #ffffff; --sv-tooltip-border: transparent; --sv-tooltip-shadow: 0 8px 24px rgb(0 0 0 / 50%);
   --sv-tooltip-key-bg: rgb(255 255 255 / 14%); --sv-tooltip-key-text: #ffffff; --sv-tooltip-key-edge: rgb(255 255 255 / 32%);
 }
+
+/* Open decision (night shift 2026-12-01, T40): the person's bubble — their messages in the transcript and their sent card on the
+ * stage. White as the agent's stays the default (the reference's T40; no scope, or "white" to show it inside another option);
+ * data-sv-person-bubble on any element (the app's root: lib/person-bubble.ts reads the "person-bubble" variant; the catalogue:
+ * toolbar "Person bubble", Product/Conversation/Bubbles) picks B, the accent's soft fill with the body ink, or C, the palette's
+ * person fill with its own inks (--sv-chat-person-*, which a full palette option derives: data-sv-palette above). Ratios: on B the
+ * body ink and the muted text on the soft fill; on C the chat's person tokens (chat-colors-css.test.cjs, palette.test.ts). The
+ * nearest scope wins (each sets every token, "white" unsets them) and is declared again on a themed block inside, so each
+ * resolves in its own theme. transcript.css and stage-voice.css read these, falling back to their own white. Deleted with
+ * whichever loses. */
+[data-sv-person-bubble="white"], [data-sv-person-bubble="white"] [data-theme] {
+  --sv-person-bubble-bg: initial; --sv-person-bubble-fg: initial; --sv-person-bubble-edge: initial; --sv-person-bubble-inner: initial;
+  --sv-person-bubble-subtle: initial; --sv-person-bubble-mark: initial; --sv-person-bubble-quiet: initial; --sv-person-bubble-danger: initial;
+}
+[data-sv-person-bubble="soft"], [data-sv-person-bubble="soft"] [data-theme] {
+  --sv-person-bubble-bg: var(--sv-accent-soft); --sv-person-bubble-fg: var(--sv-text);
+  --sv-person-bubble-edge: color-mix(in srgb, var(--sv-accent) 26%, var(--sv-accent-soft));
+  --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 -1px 0 rgb(42 26 64 / 5%);
+  --sv-person-bubble-subtle: var(--sv-text-muted); --sv-person-bubble-mark: var(--sv-accent-text); --sv-person-bubble-quiet: var(--sv-disabled-text);
+  --sv-person-bubble-danger: var(--sv-danger);
+}
+/* On Grafito the soft fill is dark: its top-lit edge is the faint one dark surfaces have. */
+[data-theme="dark"][data-sv-person-bubble="soft"], [data-sv-person-bubble="soft"] [data-theme="dark"], [data-theme="dark"] [data-sv-person-bubble="soft"] {
+  --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+[data-sv-person-bubble="fill"], [data-sv-person-bubble="fill"] [data-theme] {
+  --sv-person-bubble-bg: var(--sv-chat-person-bg); --sv-person-bubble-fg: var(--sv-chat-person-fg);
+  --sv-person-bubble-edge: color-mix(in srgb, var(--sv-chat-person-bg) 82%, black);
+  --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -1px 0 rgb(0 0 0 / 10%);
+  --sv-person-bubble-subtle: var(--sv-chat-person-subtle); --sv-person-bubble-mark: var(--sv-chat-person-mark); --sv-person-bubble-quiet: var(--sv-chat-person-quiet);
+  --sv-person-bubble-danger: var(--sv-chat-person-danger);
+}

@@ -4,12 +4,13 @@ import type { ConversationView } from "../../state/room-types";
 import { LiveVoiceBalloon } from "./LiveVoiceBalloon";
 import type { Translate } from "../../i18n/translator";
 import { BalloonTail } from "./BalloonTail";
-import { CancelTurn, DeliveryMark, TranscriptReceipt } from "../conversation/MessageBubble";
+import { CancelTurn, DeliveryMark } from "../conversation/MessageBubble";
 import { receiptView } from "../../state/room-session-state.js";
 import { PAGE_MS } from "./PagedText";
 import { SENT_LEAVING_MS, useSentTurns, type SentTurn } from "./speech-reading";
 import { TurnAnnouncer } from "./TurnAnnouncer";
 import { TurnPill } from "../conversation/TurnPill";
+import { SentCaption } from "./StageCaptions";
 
 /* The person's balloon at the tile's foot, drawn as the agent's is (call-view.css), its tail out of the tile's corner
  * toward whoever is speaking. While they speak, and while it is transcribed, it keeps one size: the voice's bars, long
@@ -61,12 +62,7 @@ function SentBubble({ turn, delivery, cut, under, away, from, onDone, look }: { 
     return () => window.clearTimeout(next);
   }, [leaving]); // eslint-disable-line react-hooks/exhaustive-deps
   if (away) return null;
-  if (look === "card") return (
-    <div ref={box} className="vcap card person sent" data-leaving={leaving || undefined} translate="no">
-      <span className="vcap-said"><span>{turn.text}</span></span>
-      {receipt && <TranscriptReceipt state={receipt} className="chat-receipt vcap-receipt" />}
-    </div>
-  );
+  if (look === "card") return <SentCaption boxRef={box} text={turn.text} delivery={receipt ?? undefined} leaving={leaving} />;
   return (
     <div ref={box} className="speech-bubble person-bubble" data-sent="" data-leaving={leaving || undefined} data-under={under || undefined} translate="no">
       <span className="person-said">{turn.text}</span>

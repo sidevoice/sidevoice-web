@@ -67,3 +67,34 @@ test("the person's bubble on the stage is one rule on the chat's tokens; the tra
   assert.doesNotMatch(transcript, /\.chat-bubble\[data-role="user"\][^{]*\{[^}]*--sv-chat-person-bg/);
   assert.match(transcript, /--tr-bubble: #fff;/);
 });
+
+test("the person's bubble options (T40): white by default; the soft fill and the palette's person fill are scoped tokens the transcript and the stage read, falling back to white", () => {
+  const transcript = read("features/conversation/transcript.css");
+  const stage = read("features/call/stage-voice.css");
+  // The options are tokens under data-sv-person-bubble (nearest scope wins, declared again on a themed block), and "white" unsets them.
+  for (const look of ["white", "soft", "fill"]) assert.match(theme, new RegExp(`\\[data-sv-person-bubble="${look}"\\], \\[data-sv-person-bubble="${look}"\\] \\[data-theme\\] \\{`));
+  assert.match(theme, /\[data-sv-person-bubble="white"\][^{]*\{ --sv-person-bubble-bg: initial;/);
+  assert.match(theme, /\[data-sv-person-bubble="fill"\][^{]*\{ --sv-person-bubble-bg: var\(--sv-chat-person-bg\); --sv-person-bubble-fg: var\(--sv-chat-person-fg\);/);
+  // The transcript's bubble falls back to its own white; only the person's sent messages read the option.
+  assert.match(transcript, /\.chat-bubble \{[^}]*background: var\(--bubble-fill, var\(--tr-bubble\)\)/);
+  assert.match(transcript, /\.message-group\[data-role="user"\] \.chat-bubble:not\(\.turn-pill, \[data-draft\]\) \{ --bubble-fill: var\(--sv-person-bubble-bg\);/);
+  assert.doesNotMatch(transcript, /data-role="assistant"[^{]*\{[^}]*--sv-person-bubble/);
+  // The stage's sent card the same, over the card's own (themed) white.
+  assert.match(stage, /\.vcap\.card\.person\.sent \{ --vcap-fill: var\(--sv-person-bubble-bg, var\(--vcap-card-fill\)\);/);
+});
+
+test("the transcript's time and marks are AA on its bubbles and its panel, in both themes", () => {
+  const transcript = read("features/conversation/transcript.css");
+  const block = (selector) => { const at = transcript.indexOf(selector + " {"); return transcript.slice(at, transcript.indexOf("}", at)); };
+  const light = block(".transcript"), dark = block(`[data-theme="dark"] .transcript, .transcript[data-theme="dark"]`);
+  const token = (body, name) => body.match(new RegExp(`${name}: (#[0-9a-f]{6})`, "i"))?.[1];
+  for (const [theme, body] of [["light", light], ["dark", dark]]) {
+    const time = token(body, "--tr-time");
+    assert.ok(time, `${theme} names its own time ink`);
+    for (const ground of ["--tr-bubble", "--tr-never-bg", "--tr-opened-bg", "--tr-panel"]) {
+      const bg = token(body, ground) ?? (ground === "--tr-bubble" && theme === "light" ? "#ffffff" : undefined);
+      if (!bg) continue;
+      assert.ok(ratio(time, bg) >= 4.5, `${theme}: time ${time} on ${ground} ${bg}: ${ratio(time, bg).toFixed(2)}`);
+    }
+  }
+});
