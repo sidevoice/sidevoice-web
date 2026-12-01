@@ -7,7 +7,7 @@
 .ap-case > header h3 { margin: 0; font: var(--sv-weight-bold) var(--sv-font-lg) / 1.3 var(--sv-font-sans); }
 .ap-case > header p { margin: 0; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .ap-row { display: grid; grid-template-columns: max-content; justify-content: start; gap: 8px 28px; }
-.ap-row > h4 { grid-column: 1 / -1; margin: 0; font: 700 11px / 1.3 var(--sv-font-mono); color: var(--sv-text-muted); }
+.ap-row > h4 { grid-column: 1 / -1; margin: 0; font: 700 calc(11px * var(--sv-text-scale, 1)) / 1.3 var(--sv-font-mono); color: var(--sv-text-muted); }
 .ap-col { display: grid; align-content: start; gap: 6px; }
 .ap-col > strong { font-size: var(--sv-font-sm); }
 

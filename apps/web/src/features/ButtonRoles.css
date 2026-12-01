@@ -19,7 +19,7 @@
 .roles-screen { display: grid; gap: 14px; }
 .roles-screen > h2 { display: flex; align-items: baseline; gap: 10px; margin: 0; font: var(--sv-weight-bold) var(--sv-font-lg) / 1.3 var(--sv-font-sans); }
 .roles-where { display: grid; gap: 4px; margin: 0; padding-top: 4px; font: var(--sv-weight-semibold) var(--sv-font-xs) / 1.35 var(--sv-font-sans); color: var(--sv-text-muted); }
-.roles-count { font: 600 10.5px / 1.3 var(--sv-font-mono); color: var(--sv-text-subtle); }
+.roles-count { font: 600 calc(10.5px * var(--sv-text-scale, 1)) / 1.3 var(--sv-font-mono); color: var(--sv-text-subtle); }
 .roles-row[data-changed] .roles-where .roles-count { color: var(--sv-warning); }
 .roles-col { min-width: 0; }
 
@@ -30,12 +30,12 @@
 /* Changed: a warm wash and hairline, enough to find it, not enough to compete with the buttons. */
 .roles-specimen[data-changed] { padding: 6px 8px; background: color-mix(in srgb, var(--sv-warning-soft) 65%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-warning) 30%, transparent); }
-.roles-specimen figcaption { display: grid; gap: 3px; max-width: 250px; font: 500 10.5px / 1.35 var(--sv-font-mono); color: var(--sv-text-subtle); }
+.roles-specimen figcaption { display: grid; gap: 3px; max-width: 250px; font: 500 calc(10.5px * var(--sv-text-scale, 1)) / 1.35 var(--sv-font-mono); color: var(--sv-text-subtle); }
 .roles-specimen figcaption b { font-weight: 700; color: var(--sv-text-muted); }
 .roles-file { white-space: nowrap; }
 .roles-reason { font: 400 var(--sv-font-xs) / 1.4 var(--sv-font-sans); color: var(--sv-text); white-space: normal; }
 .roles-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.roles-tag { padding: 0 5px; border-radius: 4px; font: 700 9.5px / 1.6 var(--sv-font-mono); color: var(--sv-text-muted); background: var(--sv-surface); box-shadow: inset 0 0 0 1px var(--sv-hairline); }
+.roles-tag { padding: 0 5px; border-radius: 4px; font: 700 calc(9.5px * var(--sv-text-scale, 1)) / 1.6 var(--sv-font-mono); color: var(--sv-text-muted); background: var(--sv-surface); box-shadow: inset 0 0 0 1px var(--sv-hairline); }
 .roles-tag[data-change="ask"] { color: var(--sv-accent-text); background: var(--sv-accent-soft); box-shadow: none; }
 .roles-sentence { margin: 0; font-size: var(--sv-font-sm); line-height: 1.5; color: var(--sv-text-muted); }
 
@@ -55,10 +55,10 @@
 .roles-rule { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: center; gap: 20px; margin: 0; padding: 10px 14px; border-radius: var(--sv-radius-lg);
   background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline); }
 .roles-rule figcaption { display: grid; gap: 2px; font-size: var(--sv-font-sm); line-height: 1.4; color: var(--sv-text-muted); }
-.roles-rule figcaption b { font: 700 11px / 1.3 var(--sv-font-mono); color: var(--sv-text); }
+.roles-rule figcaption b { font: 700 calc(11px * var(--sv-text-scale, 1)) / 1.3 var(--sv-font-mono); color: var(--sv-text); }
 .roles-rule figcaption p { margin: 0; }
 .roles-order { display: flex; justify-content: flex-end; gap: 8px; }
 .roles-rule--icons ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .roles-rule--icons li { display: grid; grid-template-columns: 16px 96px minmax(0, 1fr); align-items: center; gap: 8px; font-size: var(--sv-font-xs); color: var(--sv-text-muted); }
 .roles-rule--icons li svg { color: var(--sv-danger); }
-.roles-rule--icons code { font: 600 10.5px / 1.3 var(--sv-font-mono); color: var(--sv-text); }
+.roles-rule--icons code { font: 600 calc(10.5px * var(--sv-text-scale, 1)) / 1.3 var(--sv-font-mono); color: var(--sv-text); }
