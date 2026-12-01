@@ -131,7 +131,8 @@ function useNoticeAct(notice: Notice | null, kind: NoticeActionKind | null, data
  *  region of its own, what failed under it, as the room's other notices. Its one action (`action`), and × (`onHide`).
  *  `progress` (V9's open A/B, off by default): while the app's update downloads, its progress bar in the alert's body —
  *  the figure in sight, the words the title's already (the bar names itself with them for assistive technology alone),
- *  and silent: the title said it downloads, and quarters read out in a call would talk over the agents. `leaving`: the
+ *  and silent: the title said it downloads, and quarters read out in a call would talk over the agents (its own region
+ *  is off, so neither its arrival nor its figure is read out by the notice's). `leaving`: the
  *  moment it takes to move focus on as it goes, out of reach. `box`: the place it is drawn in, what failed included.
  *  UpdateNotice draws it with this computer's updates; the catalogue's board with each state. */
 export function UpdateNoticeView({ notice, action, busy = false, error = null, leaving = false, progress = false, box, onAct, onHide }: {
@@ -149,14 +150,16 @@ export function UpdateNoticeView({ notice, action, busy = false, error = null, l
   const failure = notice && !!error && <Alert tone="danger" live className="update-notice-error" failure={updaterFailure(error, { t })}
     data-leaving={leaving || undefined} inert={leaving || undefined} />;
   const downloading = notice?.kind === "app" && notice.status.state === "downloading" ? notice.status : null;
-  const bar = progress && downloading && <ProgressBar className="update-notice-progress" size="sm" hideLabel label={words}
-    value={downloading.progress ?? null} announce={false} />;
+  const bar = progress && downloading && <div aria-live="off"><ProgressBar className="update-notice-progress" size="sm" hideLabel label={words}
+    value={downloading.progress ?? null} announce={false} /></div>;
   // The polite region is in the page a commit before what it says: one that arrives with its words is not reliably read out.
+  // Only what is added or changed in it is read (not atomic): the notice as it arrives, then the words it changes to —
+  // not the whole of it again as its action turns busy.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   return (
     <div ref={box} className="update-notice-alerts">
-      <div role="status" className="update-notice-live">
+      <div role="status" aria-atomic="false" className="update-notice-live">
         {ready && notice && <Alert tone="accent" className="update-notice" data-kind={notice.kind} data-leaving={leaving || undefined} inert={leaving || undefined}
           icon={<UpdateIcon />} title={<span id={textId} className="update-notice-words">{words}</span>} action={button}
           onDismiss={onHide} dismissLabel={t("updates.notice.hide")}>{bar}</Alert>}

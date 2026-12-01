@@ -62,6 +62,8 @@ const root = createRoot(document.getElementById("root")!);
 forgetVariant("unrunnable-models");
 forgetVariant("conversationsToggle");
 forgetVariant("sidebarBrand");
+forgetVariant("update-notice");
+forgetVariant("update-notice-look");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";

@@ -56,7 +56,7 @@ export const PROPOSALS: Proposal[] = [
   { at: "features/settings/LocalHostBanner.tsx:46", label: "hosts.start", variant: "secondary", change: ["role"], ask: "A",
     reason: "A banner's action is secondary, like Retry in the same slot." },
   { at: "features/updates/UpdateNotice.tsx:106", label: "updates.action.download", variant: "secondary", change: ["role"], ask: "A",
-    reason: "The toast floats over the stage's primary (also Restart to update, Reload)." },
+    reason: "A notice's action is secondary: it never outranks the screen under it (also Restart to update, Reload)." },
   { at: "features/updates/UpdateNotice.tsx:106", label: "updates.action.cancelDownload", variant: "ghost", tone: "neutral", change: ["role"],
     reason: "A back-out is never primary; Settings › Updates already draws it neutral." },
   // No machine and preparing this computer

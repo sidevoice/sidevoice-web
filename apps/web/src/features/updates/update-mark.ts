@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { useAppUpdate } from "./useUpdates";
 
 /* The mark that says, outside Settings › Updates, that the desktop app has an update (the room's UpdateNotice says it
- * over the stage; this is the quiet sign on Settings' gear and on the Updates entry): the app's update as the notice
+ * with the room's notices; this is the quiet sign on Settings' gear and on the Updates entry): the app's update as the notice
  * has it (`noticed`), until the person has seen the Updates section for that version or the update is gone (installed).
  * What was seen is this device's: the version, so a newer one marks again. The plain web has no updater: no mark. */
 

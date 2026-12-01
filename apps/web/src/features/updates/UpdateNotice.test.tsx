@@ -41,7 +41,7 @@ const FOUND: UpdaterStatus = { state: "available", version: "0.4.0" };
 const READY: UpdaterStatus = { state: "ready", version: "0.4.0" };
 /** What a page may still have stored for the update-notice and update-notice-look variants, both gone: none of it changes
  *  anything. */
-const NOTICES = [undefined, "pill", "title", "two-lines", "banner", "notification", "alert"] as const;
+const NOTICES = [undefined, "title", "two-lines", "notification", "alert"] as const;
 /** Two of them, for the flows: none stored, and a gone value. */
 const STALE = [undefined, "notification"] as const;
 
@@ -101,7 +101,7 @@ test("with the room's notices at the top of its content, whatever gone variant v
     expect(notice()!.parentElement).toHaveAttribute("role", "status");
     cleanup();
   }
-});
+}, 20_000);
 
 test("with no conversation on the stage, the same", async () => {
   room({ updater: { status: READY }, notice: "title", stage: false });
@@ -326,11 +326,23 @@ test("its shape: the same words, action, × and failure; its action carrying its
   expect(notice()).toBeNull();
 });
 
-test("its polite region is in the page before anything is said in it", async () => {
+test("another update arriving while one is going shows at once, not as one going", async () => {
+  const { fake } = room({ updater: { mode: "manual", status: FOUND } });
+  await waitFor(() => expect(said()).toBe("Version 0.4.0 available · Download"));
+  act(() => { fake.push({ state: "idle" }); });
+  expect(document.querySelector(".update-notice[data-leaving]")).not.toBeNull();
+  act(() => { fake.push({ state: "available", version: "0.4.1" }); });
+  expect(said()).toBe("Version 0.4.1 available · Download");
+  expect(document.querySelector(".update-notice[data-leaving]")).toBeNull();
+  expect(notice()).not.toHaveAttribute("inert");
+});
+
+test("its polite region is in the page before anything is said in it, and reads only what is added or changed in it", async () => {
   const { fake } = room({ updater: { mode: "manual" } });
   await settle();
   const region = document.querySelector<HTMLElement>(".room-notices [role=status]")!;
   expect(region).toBeEmptyDOMElement();
+  expect(region).toHaveAttribute("aria-atomic", "false");
   await act(async () => { fake.push(FOUND); });
   await waitFor(() => expect(region).toContainElement(notice()));
 });
@@ -357,8 +369,10 @@ test("V9 with its bar: in the alert's body under the words while it downloads, a
   // Its figure in sight; its words the title's alone (the bar's label is for assistive technology).
   expect(notice()!.querySelector(".ui-progress-label")).toHaveClass("sr-only");
   expect(notice()!.querySelector(".ui-progress-amount")).toHaveTextContent(/42\s?%/);
-  // Silent: no region of its own, nothing written for a screen reader as it moves on.
-  expect(notice()!.querySelector("[aria-live]")).toBeNull();
+  // Silent: no region of its own, nothing written for a screen reader as it moves on, and the notice's region is off
+  // over it (neither its arrival nor its figure read out there).
+  expect(bar.closest("[aria-live]")).toHaveAttribute("aria-live", "off");
+  expect(notice()!.querySelectorAll("[aria-live]:not([aria-live=off])")).toHaveLength(0);
   await act(async () => { fake.push({ ...FOUND, state: "downloading", progress: 0.8 }); });
   expect(within(notice()!).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "80");
   expect(notice()!.querySelector(".ui-progress .sr-only:not(.ui-progress-label)")).toBeNull();

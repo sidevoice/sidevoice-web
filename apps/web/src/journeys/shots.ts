@@ -407,7 +407,7 @@ export const JOURNEYS: Journey[] = [
     { id: "cr-failure", caption: "A connector or a core that failed and restarted, told as the app tells a failure: the danger strip, its facts behind Details (code, time, version, how it ended), and a × to put it away. A service that keeps failing is one strip with its count.",
       crashReports: { failures: FAILURES }, after: (doc) => { doc.querySelector<HTMLElement>(".service-failure-notices summary")?.click(); } },
   ] },
-  { id: "updates", title: "Updates and what's new", note: "What wants updating, said over the room without moving it; what a release added, shown once, never the setup again.", shots: [
+  { id: "updates", title: "Updates and what's new", note: "What wants updating, said with the room's notices at the top of its content; what a release added, shown once, never the setup again.", shots: [
     { id: "u-web", caption: "A new version of the page while in a call: Reload loads it at once, in the call or not.", facts: { webUpdate: "b2" } },
     { id: "u-several", caption: "Several at once: the notice says the most pressing, the desktop app's Restart to update; its × shows the next, the page's Reload. This computer's service is Settings › Updates' to say.", facts: { webUpdate: "b2", pairings: [THIS, NUC], localHostStatus: running, localHostAvailable: true },
       updater: { status: { state: "ready", version: "0.5.0" } }, desktop: { ...localBridge(running), version: { bridge: 1, bundled: { version: "0.5.0" }, installed: { version: "0.4.0" }, core_api: 1, update: "available" } } },
