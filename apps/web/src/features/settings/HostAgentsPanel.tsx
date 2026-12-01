@@ -4,7 +4,8 @@ import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DisclosureButton } from "../../components/ui/DisclosureButton";
 import { cn } from "../../lib/cn";
-import { Badge, type BadgeTone } from "../../components/ui/Badge";
+import { Badge } from "../../components/ui/Badge";
+import type { Status } from "../../components/ui/status";
 import { ChevronIcon, ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon } from "../../components/ui/Icons";
 import { Snippet } from "../../components/ui/Snippet";
 import { Alert } from "../../components/ui/Alert";
@@ -160,18 +161,18 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
   const failed = error && !unchecked ? error.action ?? (connected ? "disconnect" : "connect") : null;
   const failedKey = failed === "disconnect" ? "agents.state.disconnectFailed"
     : failed === "connect" ? (outdated ? "agents.state.updateFailed" : "agents.state.connectFailed") : null;
-  // Where it stands, at a glance, as a provider's row says it: a tag beside the name in Providers' tones — what it is
-  // doing meanwhile (as a provider's Checking…), an action that failed (danger, as a provider's refused key), Connected,
-  // Not connected, Needs attention (an entry an older Sidevoice made, another 'sidevoice' entry, settings that can't be
-  // read), or unknown.
+  // Where it stands, at a glance, as a provider's row says it: a tag beside the name, its colour the status rule's
+  // (components/ui/status.ts) — what it is doing meanwhile (pending, as a provider's Checking…), an action that failed
+  // (an error), Connected (green, with its dot), Not connected or unknown (grey), Needs attention (amber: an entry an
+  // older Sidevoice made, another 'sidevoice' entry, settings that can't be read).
   const reason = agent.registration === "foreign" ? "agents.foreign" : outdated ? "agents.outdated" : agent.registration === "invalid" ? "agents.invalid" : null;
-  const state: { text: string; tone: BadgeTone; dot: boolean } = busy ? { text: t(`agents.busy.${busy}` as MessageKey), tone: "neutral", dot: false }
-    : failedKey ? { text: t(failedKey), tone: "danger", dot: true }
-    : unchecked ? { text: t("agents.unknown"), tone: "neutral", dot: true }
-    : connected ? { text: t("agents.state.connected"), tone: "positive", dot: false }
-    : reason ? { text: t("agents.state.attention"), tone: "warning", dot: true }
-    : unknown ? { text: t("agents.unknown"), tone: "neutral", dot: true }
-    : { text: t("agents.state.notConnected"), tone: "neutral", dot: true };
+  const state: { text: string; status: Status } = busy ? { text: t(`agents.busy.${busy}` as MessageKey), status: "pending" }
+    : failedKey ? { text: t(failedKey), status: "error" }
+    : unchecked ? { text: t("agents.unknown"), status: "disconnected" }
+    : connected ? { text: t("agents.state.connected"), status: "connected" }
+    : reason ? { text: t("agents.state.attention"), status: "attention" }
+    : unknown ? { text: t("agents.unknown"), status: "disconnected" }
+    : { text: t("agents.state.notConnected"), status: "disconnected" };
   // Under the name, only what there is more to say: a moment of "ready" once connected, else why it needs attention
   // (short; what it means and what to do, only in its (i)) or that it is connected by hand. What went wrong is an Alert
   // under the row (as a provider's key problem): red for an action that failed, amber for a change not checked after.
@@ -191,7 +192,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         <span className="host-agent-copy">
           <span className="host-agent-title">
             <span className="host-agent-name"><strong>{agent.label}</strong>{agent.version && <span className="muted"> {agent.version}</span>}</span>
-            <Badge appearance="outline" size="sm" className="host-agent-state" tone={state.tone} dot={state.dot} role="status">{state.text}</Badge>
+            <Badge appearance="outline" size="sm" className="host-agent-state" status={state.status} role="status">{state.text}</Badge>
             <NewMark id={`agent:${fp}:${agent.id}`} />
           </span>
           {(detail || agent.readiness) && <span className="host-agent-status-line">

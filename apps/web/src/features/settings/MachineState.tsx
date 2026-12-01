@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge } from "../../components/ui/Badge";
 import { StatusDot } from "../../components/ui/StatusDot";
+import { statusTone } from "../../components/ui/status";
 import { NewAtEnd } from "../highlights/highlights";
 import type { Translate } from "../../i18n/translator";
 import type { MachineStatus } from "./machine-status";
@@ -15,18 +16,18 @@ import "./machine-state.css";
  * nothing on a machine says how it was paired (the plain-http consent is asked once, when pairing). */
 
 /** A state the person has something to do about: said in words wherever the machine is listed. */
-const needsYou = (status: MachineStatus) => status.tone === "warning" || status.tone === "danger";
+const needsYou = (status: MachineStatus) => status.status === "attention" || status.status === "error";
 /** This device's own states (where the app reads its service), never worded in the nav but for Not working. */
 const SERVICE = new Set(["unprepared", "starting", "failed", "stopped", "running"]);
 
-/** `status` in words, in its tone: its short form (an entry's second line) or its long one (the machine's page). `live`:
+/** `status` in words, in its meaning's tone (components/ui/status.ts): its short form (an entry's second line) or its long one (the machine's page). `live`:
  *  said as it changes. */
 export function MachineState({ status, form = "short", live = false }: { status: MachineStatus; form?: "short" | "long"; live?: boolean }) {
   const words = form === "long" ? status.long : status.short;
   // Connected wears a Badge (green, with its dot, size sm: its own size, not the line's); the rest are words in their tone.
-  if (status.tone === "positive") return <Badge tone="positive" dot size="sm" className="machine-state machine-state-badge" data-tone={status.tone} data-state={status.key}
+  if (status.status === "connected") return <Badge status="connected" size="sm" className="machine-state machine-state-badge" data-state={status.key}
     role={live ? "status" : undefined}>{words}</Badge>;
-  return <span className="machine-state" data-tone={status.tone} data-state={status.key} role={live ? "status" : undefined}>{words}</span>;
+  return <span className="machine-state" data-tone={statusTone(status.status)} data-state={status.key} role={live ? "status" : undefined}>{words}</span>;
 }
 
 /** An entry's state on the line under its name, only when it needs the person; else nothing (the line goes). */
@@ -37,7 +38,7 @@ export function MachineEntryState({ status }: { status: MachineStatus | null }) 
 /** A machine's icon with the connected dot on its bottom corner while it is connected. */
 export function StateOnIcon({ icon, status }: { icon: ReactNode; status: MachineStatus | null }) {
   return <span className="state-on-icon">{icon}
-    {status?.tone === "positive" && <StatusDot kind="positive" size="sm" ring className="state-on-icon-dot" data-state={status!.key} />}
+    {status?.status === "connected" && <StatusDot kind="connected" size="sm" ring className="state-on-icon-dot" data-state={status.key} />}
   </span>;
 }
 

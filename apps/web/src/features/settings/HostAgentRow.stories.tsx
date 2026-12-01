@@ -214,3 +214,21 @@ export const NeedsAttention: Story = {
     ]} />
   ),
 };
+
+/** On a phone (360px): each state in the status rule's colour (components/ui/status.ts) — Connected green with its dot,
+ *  Not connected and unknown grey, Needs attention amber, a failed action red. Its state never breaks in two (T4): beside
+ *  the name while there is room, else on a line of its own under it, cut short there (its whole text in a tooltip) only if
+ *  even that is too narrow. */
+export const OnAPhone: Story = {
+  parameters: { catalogue: { width: 360 } },
+  render: () => (
+    <div style={{ width: 360 }}>
+      <Rows specimens={[
+        { name: "Connected", note: "green, with its dot", agent: agent("claude", { registration: "connected" }) },
+        { name: "Unknown", note: "grey: the longest state, on a line of its own", agent: agent("claude", { registration: "unknown" }) },
+        { name: "Needs attention", note: "amber", agent: agent("codex", { registration: "foreign" }) },
+        { name: "Couldn’t connect", note: "red: an error", agent: agent("codex"), facts: { actionErrors: { codex: { key: "connect-failed", action: "connect" } } } },
+      ]} />
+    </div>
+  ),
+};

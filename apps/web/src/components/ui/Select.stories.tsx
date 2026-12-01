@@ -21,7 +21,7 @@ const FAMILIES: SelectItems = [
 ];
 const MODELS: SelectItems = [
   { label: "Whisper", options: [
-    { value: "whisper-base", label: "whisper-base", description: "74 MB · fast, good accuracy", badge: <Badge tone="positive" dot>Downloaded</Badge> },
+    { value: "whisper-base", label: "whisper-base", description: "74 MB · fast, good accuracy", badge: <Badge status="connected">Downloaded</Badge> },
     { value: "whisper-small", label: "whisper-small", description: "466 MB · better accuracy", badge: <Badge tone="accent">Recommended</Badge> },
     { value: "whisper-large", label: "whisper-large", description: "3 GB · the best accuracy", disabled: true, reason: "Does not fit in this device's memory." },
   ] },

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { Alert } from "../../components/ui/Alert";
-import { Badge, type BadgeTone } from "../../components/ui/Badge";
+import { Badge } from "../../components/ui/Badge";
 import { Group } from "../../components/ui/Card";
 import { ProgressBar } from "../../components/ui/ProgressBar";
 import { Snippet } from "../../components/ui/Snippet";
+import { StatusDot } from "../../components/ui/StatusDot";
+import type { Status } from "../../components/ui/status";
 import { host } from "../../host";
 import type { Translate } from "../../i18n/translator";
 import { listeningPort } from "../../services/device-pairing.js";
@@ -60,7 +62,9 @@ export function useRemoteService(machine: MachineView): ServiceInfo & { port: nu
   };
 }
 
-const TONE: Record<ServiceKind, BadgeTone> = { current: "positive", updating: "accent", waiting: "neutral", behind: "warning", newer: "warning", unknown: "neutral" };
+/** What each kind means (components/ui/status.ts): up to date is ready (green); updating, or waiting for the call to end
+ *  to, is on its way (grey, no dot); out of date or newer than supported needs the person (amber). */
+const STATUS: Record<Exclude<ServiceKind, "unknown">, Status> = { current: "connected", updating: "pending", waiting: "pending", behind: "attention", newer: "attention" };
 const BADGE = {
   current: "settings.updates.upToDate", updating: "service.badge.updating", waiting: "service.badge.waiting", behind: "service.badge.behind", newer: "service.badge.newer",
 } as const;
@@ -100,7 +104,7 @@ export function ServiceNotice({ who, info, machine, command, onClosed, t }: { wh
 
 /** Where a service stands, as the badge that follows its version wherever it is said. */
 export function ServiceBadge({ kind, t }: { kind: Exclude<ServiceKind, "unknown">; t: Translate }) {
-  return <Badge tone={TONE[kind]} dot className="svc-badge">{t(BADGE[kind])}</Badge>;
+  return <Badge status={STATUS[kind]} className="svc-badge">{t(BADGE[kind])}</Badge>;
 }
 
 /** The top of the service card, shared by This device's and a remote machine's: its title (focusable: where focus lands when a
@@ -132,12 +136,12 @@ export function ServiceCardTop({ who, titleId, info, progress = null, port, end,
 /** The card's state at its right: a remote machine's service running, with its dot. Not a live region: the page's header
  *  says the machine's state as it changes, once (MachineState). */
 export function RunningState({ t }: { t: Translate }) {
-  return <span className="host-status-state"><span className="host-status-dot" aria-hidden="true" />{t("hosts.machineState.running")}</span>;
+  return <span className="host-status-state"><StatusDot kind="connected" size="md" className="host-status-dot" />{t("hosts.machineState.running")}</span>;
 }
 
 /** A remote machine that does not answer: its state at the card's right. */
 export function OfflineState({ t }: { t: Translate }) {
-  return <span className="host-status-state"><span className="host-status-dot" aria-hidden="true" />{t("hosts.machineState.unreachable")}</span>;
+  return <span className="host-status-state"><StatusDot kind="disconnected" size="md" className="host-status-dot" />{t("hosts.machineState.unreachable")}</span>;
 }
 
 /** The app's icon, the one the app has. */

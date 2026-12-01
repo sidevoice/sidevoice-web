@@ -115,7 +115,7 @@ function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: D
             {/* The voice detector: every call needs it, so it is never offered for deletion — said why, right by its name. */}
             {inUse && model.purpose === "every-call" && <InfoTip label={t("settings.advanced.vadInfoLabel")}>{t("settings.advanced.vadInfo")}</InfoTip>}
             {chip && <PurposeChip purpose={model.purpose} t={t} />}
-            {inUse && <Badge tone="positive" size="sm" data-animate>{t("settings.advanced.inUse")}</Badge>}
+            {inUse && <Badge status="connected" size="sm" data-animate>{t("settings.advanced.inUse")}</Badge>}
             {!inUse && model.lastUsedAt ? <span className="downloaded-model-used">{ago(model.lastUsedAt, t)}</span> : null}</span>
           {/* Its size, then Delete as a quiet × at the far end, in a column kept for every row (empty where it cannot go):
               both always in the same place, whatever the row carries. */}

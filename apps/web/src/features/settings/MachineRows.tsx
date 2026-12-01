@@ -34,7 +34,7 @@ export function LocalMachineRow({ machine, name, thisDevice = false, isNew = 0, 
   const service = useLocalService();
   const local = useRoomStore((state) => state.facts.localHostStatus);
   return <LinkRow icon={<StateOnIcon icon={<ThisComputerIcon size={20} />} status={machineStatus(machine, local, true, t)} />} name={name}
-    tag={thisDevice ? <Badge tone="accent" wrap>{t("hosts.devices.thisDevice")}</Badge> : undefined} isNew={isNew} onOpen={onOpen} data-machine-row="local" data-machine={machine?.id}
+    tag={thisDevice ? <Badge tone="accent">{t("hosts.devices.thisDevice")}</Badge> : undefined} isNew={isNew} onOpen={onOpen} data-machine-row="local" data-machine={machine?.id}
     description={service.version ? t("settings.updates.version", { version: service.version }) : null}
     badge={service.kind === "unknown" ? null : <ServiceBadge kind={service.kind} t={t} />} />;
 }
@@ -50,7 +50,7 @@ export function RemoteMachineRow({ machine, name, isNew = 0, onOpen }: { machine
   useEffect(() => { if (machine.pairingId && machine.state === "connected") void window.sidevoiceActions?.loadMachineInfo?.(machine.pairingId); }, [machine.pairingId, machine.state]);
   const answering = state.key === "direct" && service.kind !== "unknown";
   const badge = answering ? <ServiceBadge kind={service.kind as Exclude<typeof service.kind, "unknown">} t={t} />
-    : state.key === "unpaired" || state.key === "unreachable" ? <Badge tone={state.tone === "warning" ? "warning" : "neutral"} dot className="svc-badge">{state.short}</Badge> : null;
+    : state.key === "unpaired" || state.key === "unreachable" ? <Badge status={state.status} className="svc-badge">{state.short}</Badge> : null;
   // Connected is the green dot on its icon, said in words to a screen reader; the rest the badge says.
   return <LinkRow icon={<StateOnIcon icon={<OtherMachineIcon size={20} />} status={state} />} name={name} spoken={state.key === "direct" ? state.short : null}
     isNew={isNew} onOpen={onOpen} data-machine-row={machine.id} data-machine={machine.id} data-name={name} data-state={machine.state}

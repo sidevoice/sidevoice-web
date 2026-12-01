@@ -86,12 +86,12 @@ export const ListRows: Story = {
   render: () => (
     <div className="catalogue-stack" style={{ maxWidth: 560 }}>
       <Group title="Machines">
-        <ListRow as="button" chevron lead={<span style={TILE}><ThisComputerIcon size={20} /></span>} title={<>MacBook <Badge tone="accent" size="sm">This device</Badge></>} sub="Version 0.4.0" trail={<Badge tone="positive" dot>Up to date</Badge>} />
-        <ListRow as="button" chevron lead={<span style={TILE}><OtherMachineIcon size={20} /></span>} title="NUC" sub="Version 0.3.9" trail={<Badge tone="warning" dot>Out of date</Badge>} />
+        <ListRow as="button" chevron lead={<span style={TILE}><ThisComputerIcon size={20} /></span>} title={<>MacBook <Badge tone="accent" size="sm">This device</Badge></>} sub="Version 0.4.0" trail={<Badge status="connected">Up to date</Badge>} />
+        <ListRow as="button" chevron lead={<span style={TILE}><OtherMachineIcon size={20} /></span>} title="NUC" sub="Version 0.3.9" trail={<Badge status="attention">Out of date</Badge>} />
       </Group>
       <Group title="Downloaded">
         <ListRow size="compact" title="whisper-base" sub="148 MB" trail={<IconButton size="sm" label="Delete whisper-base"><CloseIcon /></IconButton>} />
-        <ListRow size="compact" lead={<ProviderLogo provider="openai" size={20} />} title="OpenAI" sub="Transcription · Voice" trail={<Badge appearance="outline" size="sm" tone="positive">Connected</Badge>} />
+        <ListRow size="compact" lead={<ProviderLogo provider="openai" size={20} />} title="OpenAI" sub="Transcription · Voice" trail={<Badge appearance="outline" size="sm" status="connected">Connected</Badge>} />
       </Group>
     </div>
   ),

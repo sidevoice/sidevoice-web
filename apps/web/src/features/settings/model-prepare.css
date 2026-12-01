@@ -31,8 +31,8 @@
 .model-prepare-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: 48px; min-width: 0; }
 .model-prepare-state { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; }
 .model-prepare-note { white-space: nowrap; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
-/* The hardware as a Badge (wrap), in the spec sheet: it gives way in a narrow block. */
-.ui-badge.model-hardware { flex: 0 1 auto; max-width: 100%; }
+/* The hardware as a Badge, in the spec sheet: one line, cut short with an ellipsis in a narrow block (the whole of it in
+   its tooltip), never broken in two. */
 /* "both": the technical name after the class, lighter. */
 .model-hardware-name { font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); }
 .model-prepare-working { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }

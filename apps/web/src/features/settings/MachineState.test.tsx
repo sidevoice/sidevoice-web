@@ -191,7 +191,7 @@ test("machine-unencrypted is decided (none): whatever the preview's panel stored
 });
 
 test("Connected on a page wears the models' Ready badge, green with its dot; not connected stays muted words", () => {
-  const ready = render(<Badge tone="positive" dot>Ready</Badge>).container.firstElementChild!;
+  const ready = render(<Badge status="connected">Ready</Badge>).container.firstElementChild!;
   open({ machinesView: { machine: "fp-nuc" } });
   const state = header("machines").querySelector(".host-detail-state > :first-child")!;
   expect(state).toHaveTextContent(/^Online$/);

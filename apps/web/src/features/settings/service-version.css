@@ -14,8 +14,9 @@
 
 /* A machine as a row that opens its page (Settings › Updates, Remote machines): a ListRow — its icon, its name over its
  * version, its badge, a chevron. The name and a tag beside it (This device) wrap onto lines of their own where the row is
- * narrow; the trailing part takes at most 55% of it. */
+ * narrow; the badge at its end keeps its width (the name gives way first) up to 55% of the row, and only past that is it
+ * cut short (one line, its whole label in a tooltip: T4). */
 .svc-link-name { overflow-wrap: anywhere; }
 .svc-link-row .ui-list-row-title > .ui-badge { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-.svc-link-row .ui-list-row-trail { max-width: 55%; }
+.svc-link-row .ui-list-row-trail { flex-shrink: 0; max-width: 55%; }
 .svc-machine-icon { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--sv-accent-soft); color: var(--sv-accent-text); }

@@ -9,6 +9,8 @@ import { currentDeviceName } from "../../state/device-name";
 import { Tooltip } from "../../components/ui/Tooltip";
 import { Switch } from "../../components/ui/Switch";
 import { Badge } from "../../components/ui/Badge";
+import { StatusDot } from "../../components/ui/StatusDot";
+import { hasDot, statusTone } from "../../components/ui/status";
 import { Group, Section } from "../../components/ui/Card";
 import "./machines.css";
 import { host, type LocalHostStatus } from "../../host";
@@ -357,7 +359,7 @@ function RemoteHostCard({ machine, name, titleId }: { machine: MachineView; name
   const { offline } = service;
   useEffect(() => { if (machine.pairingId && machine.state === "connected") void window.sidevoiceActions?.loadMachineInfo?.(machine.pairingId); }, [machine.pairingId, machine.state]);
   return (
-    <div className="host-status-card" data-remote data-tone={offline ? undefined : "positive"}>
+    <div className="host-status-card" data-remote data-tone={offline ? undefined : statusTone("connected")}>
       <ServiceCardTop who={machine.pairingId ?? machine.id} titleId={titleId} info={service} port={service.port}
         machine={name} command={service.command} offline={offline} end={offline ? <OfflineState t={t} /> : <RunningState t={t} />} t={t} />
     </div>
@@ -422,13 +424,13 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
   const failureAt = dateText(details.failure?.at);
   const failed = status.state === "failed" || status.state === "service-failed";
   return (
-    <div className="host-status-card" data-state={status.state} data-tone={state.tone}>
+    <div className="host-status-card" data-state={status.state} data-tone={statusTone(state.status)}>
       {/* "Sidevoice service": the page is this computer's already, so its name is not said again. The service's version — the
           Sidevoice the person installed, never the core's or the connector's, nor the app's, which has its own row — and
           where it stands: up to date, updating itself, waiting for a call to end, newer than the app supports; then its port. */}
       <ServiceCardTop who="local" titleId={titleId} info={service} progress={service.progress} port={service.port} t={t}
         guidance={service.incompatible ? t(service.api == null ? "hosts.update.incompatibleUnknown" : "hosts.update.incompatible", { api: service.api ?? 0 }) : null}
-        end={<span className="host-status-state" role="status"><span className="host-status-dot" aria-hidden="true" />{state.short}</span>} />
+        end={<span className="host-status-state" role="status">{hasDot(state.status) && <StatusDot kind={state.status} size="md" className="host-status-dot" />}{state.short}</span>} />
       {/* What the state means where it says more than its word. */}
       {/* Running or stopped, the state's word says it ("Running", "Not started") and Start follows: no sentence repeats it.
           Whether it starts at sign-in is its switch's alone, below. */}

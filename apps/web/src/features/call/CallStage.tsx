@@ -109,8 +109,9 @@ function AgentBubble({ turn, look = "balloon", cut = false, sounding = false }: 
 function AgentBadge({ stage }: { stage: StageConversation }) {
   if (!stage.row?.harness && !stage.row?.model) return null;
   const words = [stage.row?.model, stage.row?.effort].filter(Boolean).join(" · ");
-  return <Tooltip content={harnessName(stage.row?.harness) || words}>
-    <Badge size="stage" appearance="glass" className="stage-tag stage-badge" tabIndex={0}
+  // Its own tooltip names the harness its icon stands for, then the words, which a narrow tile cuts short.
+  return <Tooltip content={[harnessName(stage.row?.harness), words].filter(Boolean).join(" · ")}>
+    <Badge size="stage" appearance="glass" className="stage-tag stage-badge" tabIndex={0} tooltip={false}
       icon={stage.row?.harness ? <HarnessIcon harness={stage.row.harness} size={12} /> : undefined}>
       <span>{words || harnessName(stage.row?.harness)}</span>
     </Badge>

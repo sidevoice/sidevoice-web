@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { machineStatus } from "./machine-status";
+import { statusTone } from "../../components/ui/status";
 import { translator } from "../../i18n/translator";
 import type { LocalHostStatus, LocalHostStatusName } from "../../host";
 import type { MachineView } from "../../state/room-types";
@@ -17,7 +18,7 @@ const local = (changes: Partial<MachineView> = {}) => machine({ id: "local-host"
 const status = (state: LocalHostStatusName): LocalHostStatus => ({ state, reachable: state === "running" });
 const running = status("running");
 /** The parts a person meets: its key, tone, short and long words, and hint. */
-const said = (value: ReturnType<typeof machineStatus>) => [value.key, value.tone, value.short, value.long, value.hint];
+const said = (value: ReturnType<typeof machineStatus>) => [value.key, statusTone(value.status), value.short, value.long, value.hint];
 
 test("a remote machine: the first that holds of not paired, checking, connected, not connected", () => {
   expect(said(machineStatus(machine({ revoked: true, state: "connected" }), running, false, en)))
@@ -72,7 +73,7 @@ test("no state is ever the accent, and every short form fits a nav entry (17 cha
     for (const [row, state, reads] of rows) {
       const value = machineStatus(row, status(state), reads, t);
       keys.add(value.key);
-      expect(["positive", "neutral", "warning", "danger"]).toContain(value.tone);
+      expect(["positive", "neutral", "warning", "danger"]).toContain(statusTone(value.status));
       expect(value.short.length, value.short).toBeLessThanOrEqual(17);
     }
     expect(keys.size).toBe(rows.length);

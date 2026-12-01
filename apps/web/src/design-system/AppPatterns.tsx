@@ -433,7 +433,7 @@ function Providers() {
     <Section title={t("keys.title")} description={t("keys.intro")}>
       <Alert tone="warning" title="Kept in this browser">{t("keys.browser").split(". ")[0]}.</Alert>
       <Group>
-        <Row label={<span className="pt-provider-name"><span className="pt-provider-logo"><ProviderLogo provider="openai" /></span>OpenAI</span>} description="Transcription and voice"><Badge tone="positive" dot>{t("keys.kept")}</Badge></Row>
+        <Row label={<span className="pt-provider-name"><span className="pt-provider-logo"><ProviderLogo provider="openai" /></span>OpenAI</span>} description="Transcription and voice"><Badge status="connected">{t("keys.kept")}</Badge></Row>
         <Row label={<span className="pt-provider-name"><span className="pt-provider-logo"><ProviderLogo provider="elevenlabs" /></span>ElevenLabs</span>} description="Voice" block>
           <div className="pt-key-form">
             <Field label={t("keys.label", { provider: "ElevenLabs" })} aside={<Badge>{t("keys.missing")}</Badge>}><Input type="password" placeholder={t("keys.placeholder.new")} /></Field>
@@ -537,8 +537,8 @@ function Stats() {
       <div className="pt-table-wrap" tabIndex={0}><table className="pt-table">
         <thead><tr><th>Turn</th><th>Silence</th><th>Recognition</th><th>Agent</th><th>State</th></tr></thead>
         <tbody>
-          <tr><td>11:04</td><td>620 ms</td><td>398 ms</td><td>2.6 s</td><td><Badge tone="positive">Played</Badge></td></tr>
-          <tr><td>11:02</td><td>540 ms</td><td>441 ms</td><td>3.1 s</td><td><Badge tone="warning">Cut</Badge></td></tr>
+          <tr><td>11:04</td><td>620 ms</td><td>398 ms</td><td>2.6 s</td><td><Badge status="connected">Played</Badge></td></tr>
+          <tr><td>11:02</td><td>540 ms</td><td>441 ms</td><td>3.1 s</td><td><Badge status="attention">Cut</Badge></td></tr>
           <tr><td>11:01</td><td>—</td><td>—</td><td>—</td><td><Badge>Text</Badge></td></tr>
         </tbody>
       </table></div>

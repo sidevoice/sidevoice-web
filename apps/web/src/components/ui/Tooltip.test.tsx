@@ -55,3 +55,31 @@ test("hovering it opens it", async () => {
   await wait();
   expect(screen.getByRole("tooltip")).toHaveTextContent("whisper-base · on this device · ready");
 });
+
+test("turned off it opens nothing and keeps its trigger the same element; turned on it opens as any does", async () => {
+  const tip = (enabled: boolean) => <Tooltip content={enabled ? "GPU · Apple M3 Max (40-core) · Metal" : undefined} enabled={enabled}>
+    <span className="cut-chip" tabIndex={0}>GPU · Apple…</span></Tooltip>;
+  const { rerender } = render(tip(false));
+  const element = document.querySelector<HTMLElement>(".cut-chip")!;
+  // Off, Radix is not asked: no "tooltip.open" goes out to close another tooltip or skip the next one's delay.
+  const opened = vi.fn();
+  document.addEventListener("tooltip.open", opened);
+  fireEvent.pointerMove(element, { pointerType: "mouse" });
+  keyboard = true;
+  act(() => { element.focus(); });
+  await wait();
+  document.removeEventListener("tooltip.open", opened);
+  expect(opened).not.toHaveBeenCalled();
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  rerender(tip(true));
+  expect(document.querySelector(".cut-chip")).toBe(element);
+  act(() => { element.blur(); element.focus(); });
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("GPU · Apple M3 Max (40-core) · Metal");
+  // Off while open, it closes; on again, it stays closed until something opens it.
+  rerender(tip(false));
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  act(() => { element.blur(); });
+  rerender(tip(true));
+  await wait();
+  expect(screen.queryByRole("tooltip")).toBeNull();
+});

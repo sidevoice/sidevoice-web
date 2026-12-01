@@ -106,10 +106,10 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
   const failed = <Alert tone="danger" live className="model-prepare-alert" title={t("voice.prepare.failed", { model })} details={errorDetails}
     action={<Button variant="secondary" size="sm" id={actionId("retry")} onClick={onRetry}><RefreshIcon />{t("voice.prepare.retry")}</Button>}>{error}</Alert>;
   // In the sheet: its state — a failed download is still not downloaded — and what to do about it, at its foot.
-  const sheetState = status === "ready" ? <Badge tone="positive" dot>{t("voice.prepare.badge.ready")}</Badge>
+  const sheetState = status === "ready" ? <Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>
     : status === "downloading" ? <strong>{downloading}</strong>
     : status === "verifying" || status === "loading" ? working
-    : <Badge>{t("voice.prepare.badge.absent")}</Badge>;
+    : <Badge status="disconnected">{t("voice.prepare.badge.absent")}</Badge>;
   const sheetFooter = status === "absent" ? download
     : status === "downloading" ? <><div className="model-prepare-progress">{progress && <div className="model-prepare-progress-line">{progress}</div>}{bar}</div>{cancel}</>
     : status === "failed" ? failed
@@ -131,7 +131,7 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
       </>}
       {!sheet && status && <div className="model-prepare-status" role={status === "failed" ? undefined : "status"} aria-live="polite">
         {status === "absent" && <>
-          <div className="model-prepare-state"><Badge>{t("voice.prepare.badge.absent")}</Badge>{note(false)}</div>
+          <div className="model-prepare-state"><Badge status="disconnected">{t("voice.prepare.badge.absent")}</Badge>{note(false)}</div>
           {download}
         </>}
         {status === "downloading" && <>
@@ -144,7 +144,7 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
         {(status === "verifying" || status === "loading") && <div className="model-prepare-state">{working}</div>}
         {status === "ready" && <>
           <div className="model-prepare-state">
-            <Badge tone="positive" dot>{t("voice.prepare.badge.ready")}</Badge>
+            <Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>
             {note(true)}
           </div>
           {readyAction}

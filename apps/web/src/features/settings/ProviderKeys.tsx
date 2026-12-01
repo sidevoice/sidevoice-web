@@ -2,7 +2,8 @@ import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "rea
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { Button } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
-import { Badge, type BadgeTone } from "../../components/ui/Badge";
+import { Badge } from "../../components/ui/Badge";
+import { statusTone, type Status } from "../../components/ui/status";
 import { Alert } from "../../components/ui/Alert";
 import { Section } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
@@ -27,9 +28,12 @@ function keyState(kept: boolean | null | undefined, catalog: CatalogView | undef
   return reasonState(catalog?.status.reason?.code);
 }
 
-const TONE: Record<KeyState, BadgeTone> = {
-  absent: "neutral", connected: "positive", rejected: "danger", permission: "warning", quota: "warning",
-  limited: "warning", unreachable: "neutral", unreadable: "danger", unknown: "neutral", problem: "warning",
+/** What each key state means (components/ui/status.ts), which colours its badge and its Alert: the provider cannot be
+ *  reached, or nothing is known, grey; a key the provider refused or limits, amber (the person replaces it, or waits); only
+ *  a key Sidevoice cannot read, an error. */
+const STATUS: Record<KeyState, Status> = {
+  absent: "disconnected", connected: "connected", rejected: "attention", permission: "attention", quota: "attention",
+  limited: "attention", unreachable: "disconnected", unreadable: "error", unknown: "disconnected", problem: "attention",
 };
 
 /** The one thing to do about a key's problem: another key where this one is refused or can't do the job; else asking
@@ -92,9 +96,8 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
     if (after === "connected") { setNote(t("keys.tested")); row.current?.focus(); }
     else setNote(t(("keys.why." + after) as MessageKey, { provider: name, last4: last4 ?? "" }));
   }
-  const pill = testing || waiting ? <Badge appearance="outline" size="sm" tone="neutral">{t("keys.state.checking")}</Badge>
-    : state === "connected" ? <Badge appearance="outline" size="sm" tone="positive">{t("keys.state.connected")}</Badge>
-    : <Badge appearance="outline" size="sm" tone={TONE[state]} dot>{t(("keys.state." + state) as MessageKey)}</Badge>;
+  const pill = testing || waiting ? <Badge appearance="outline" size="sm" status="pending">{t("keys.state.checking")}</Badge>
+    : <Badge appearance="outline" size="sm" status={STATUS[state]}>{t(("keys.state." + state) as MessageKey)}</Badge>;
   return (
     <div ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
@@ -105,7 +108,7 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
       <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
         onClick={(event) => show("disconnect", event.currentTarget)}><UnlinkIcon />{t("keys.disconnect")}</Button>
       {/* What is wrong with its key: the inline Alert every other place uses, under the whole row, its action with its icon. */}
-      {problem && <Alert tone={state === "rejected" || state === "unreadable" ? "danger" : "warning"} className="provider-row-problem" details={raw}
+      {problem && <Alert tone={statusTone(STATUS[state]) === "danger" ? "danger" : "warning"} className="provider-row-problem" details={raw}
         action={REPLACE_FOR.has(state)
           ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}><ReplaceKeyIcon />{t("keys.replace")}</Button>
           : <Button variant="secondary" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}><RefreshIcon />{t("keys.testAgain")}</Button>}>
