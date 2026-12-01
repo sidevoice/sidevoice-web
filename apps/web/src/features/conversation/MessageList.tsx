@@ -49,11 +49,16 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
   const [width, setWidth] = useState(0);
   const [fonts, setFonts] = useState(0);
   const lastId = conversation.messages.at(-1)?.segment || null;
-  // Drawn once and on screen: a row mounting then has arrived (MessageGroup); the first drawing's rows, and what comes while it
-  // is hidden, have not.
-  const drawn = useRef(false);
-  useEffect(() => { drawn.current = true; return () => { drawn.current = false; }; }, []);
-  const shown = useMemo(() => ({ drawn, visible }), [visible]);
+  // Whether a row mounting in this drawing has just arrived (MessageGroup: it rises into its place). Only in a conversation
+  // already drawn and on screen, and only one or two messages new since the last drawing: not the first drawing's rows, not
+  // what came while it was hidden, not another conversation's or a history loading in a batch, which would all rise at once.
+  // Worked out as it draws, before its rows (which read it as they mount); what each drawing showed is noted once it is committed.
+  const arrival = useRef(false);
+  const last = useRef<{ thread: ConversationView["thread"]; ids: Set<string> } | null>(null);
+  const ids = conversation.messages.map((message, index) => message.segment || `${message.time}-${index}`);
+  const before = last.current;
+  arrival.current = visible && !!before && before.thread === conversation.thread && ids.filter((id) => !before.ids.has(id)).length <= 2;
+  useEffect(() => { last.current = { thread: conversation.thread, ids: new Set(ids) }; });
 
   const following = () => atFoot.current || performance.now() < pinnedUntil.current;
   const toFoot = (behavior: ScrollBehavior = "instant") => {
@@ -127,7 +132,7 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
   return (
     <div className="message-viewport-wrap">
       <div id="messages" ref={viewport} role="log" aria-live="polite" onScroll={readScroll}>
-        <TranscriptShown.Provider value={shown}>
+        <TranscriptShown.Provider value={arrival}>
         <TextLayoutContext.Provider value={width ? width + fonts / 1000 : 0}>
           <div className="messages-content" ref={content}>
             {empty && <div className="messages-empty"><TranscriptLinesIcon size={28} /><p>{t("messages.empty")}</p></div>}

@@ -13,14 +13,17 @@ import "./call-view.css";
  * own (features/avatar/creature/); this is only how the stage presents it. Offline, the wanted poster hangs in its place
  * (StageBackdrop) and there is no light.
  *
- * The light (call-view.css .stage-halo): a glow behind the figure rising from where its feet stand and a pool of it on the
+ * The light (call-view.css .stage-light): a glow behind the figure rising from where its feet stand and a pool of it on the
  * ground under them, in the state's own colour (the agent-state tokens: speaking's blue, listening's green, working's violet;
  * at rest the creature's own colour, quieter). It is anchored at the feet the stage's framing reports (`ground`, the backdrop's
- * ground line), not at the figure's box, so it stays under the creature as the framing steps it back for a card. It fades
- * from one state's colour to the next; it never loops (the stage holds still between turns: web#272). */
+ * ground line), not at the figure's box, so it stays under the creature as the framing steps it back for a card. One still light
+ * per state, crossfaded by opacity as the state changes; it never loops (the stage holds still between turns: web#272). */
 
-/** The light each state casts: the agent-state tokens; none while offline (the poster stands in for the creature). */
-export function stageGlow(mood: AvatarState["mood"]): "speaking" | "listening" | "working" | "rest" | undefined {
+/** The lights the stage has, one per state that casts one: the agent-state tokens, and the creature's own colour at rest. */
+const LIGHTS = ["rest", "speaking", "listening", "working"] as const;
+
+/** The light each state casts; none while offline (the poster stands in for the creature). */
+export function stageGlow(mood: AvatarState["mood"]): (typeof LIGHTS)[number] | undefined {
   if (mood === "speaking" || mood === "listening" || mood === "working") return mood;
   return mood === "offline" ? undefined : "rest";
 }
@@ -52,7 +55,7 @@ export function StageFigure({ seed, state, label, ground, poster, frame, live = 
     <div className="stage-canvas" data-glow={stageGlow(state.mood)}>
       <div className="stage-scene" style={{ "--feet": feet ?? SCENE_GROUND } as CSSProperties}>
         <StageBackdrop seed={seed} tone={tone} live={live} feet={feet} poster={offline ? poster : undefined} />
-        <span className="stage-halo" aria-hidden="true" />
+        <span className="stage-light" aria-hidden="true">{LIGHTS.map((light) => <span key={light} data-light={light} />)}</span>
         <CharacterAvatar className="stage-agent" spec={spec} state={state} size="stage" scene live={live} frame={frame}
           mouth="playback" mouthLevel={mouthLevel} hearLevel={hearLevel} label={label} />
       </div>

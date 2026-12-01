@@ -17,13 +17,12 @@ test("the reply card's tail (T40) stands on the card's edge, under its words, in
   const tail = '.vcap .balloon-tail[data-tail="card"]';
   assert.equal(declared(tail, "z-index"), "-1");
   assert.equal(declared(tail, "top"), "calc(-.5px - var(--vtail-h))");
-  // At most 34px wide, 12/28 of that tall: under 15px, inside the framing's gap of at least 14px only from a 33px-wide tail up,
-  // which needs a tile whose gap is 3.5% of at least 600px tall (21px).
+  // At most 34px wide and 12/28 of that tall (14.6px), reached only on a tile at least 729px tall, whose gap (3.5% of it) is 25px
+  // and more; on the smallest tiles (the 14px gap floor) the tail is 22px wide, 9.4px tall.
   assert.equal(declared(".vcap.card.agent", "--vtail-w"), "clamp(22px, calc(28 * var(--vu, 1px)), 34px)");
   assert.equal(declared(".vcap.card.agent", "--vtail-h"), "calc(var(--vtail-w) * 12 / 28)");
-  // The reply pops out of the tail's tip; docked on the desktop card there is no creature to point at, so no tail.
+  // The reply pops out of the tail's tip (docked on the desktop card, where no creature is over it, it has none: DockedVoice).
   assert.equal(declared(".vcap.card.agent", "transform-origin"), "50% calc(-1 * var(--vtail-h))");
-  assert.equal(declared(".docked-voice .balloon-tail", "display"), "none");
 });
 
 test("cards come in short and leave shorter, inside the time their callers keep them (SENT_LEAVING_MS 500)", () => {

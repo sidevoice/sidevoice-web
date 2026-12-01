@@ -547,6 +547,10 @@
   --sv-person-bubble-subtle: var(--sv-text-muted); --sv-person-bubble-mark: var(--sv-accent-text); --sv-person-bubble-quiet: var(--sv-disabled-text);
   --sv-person-bubble-danger: var(--sv-danger);
 }
+/* On Grafito the soft fill is dark: its top-lit edge is the faint one dark surfaces have. */
+[data-theme="dark"][data-sv-person-bubble="soft"], [data-sv-person-bubble="soft"] [data-theme="dark"], [data-theme="dark"] [data-sv-person-bubble="soft"] {
+  --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
 [data-sv-person-bubble="fill"], [data-sv-person-bubble="fill"] [data-theme] {
   --sv-person-bubble-bg: var(--sv-chat-person-bg); --sv-person-bubble-fg: var(--sv-chat-person-fg);
   --sv-person-bubble-edge: color-mix(in srgb, var(--sv-chat-person-bg) 82%, black);

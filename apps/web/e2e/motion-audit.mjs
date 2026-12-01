@@ -410,6 +410,10 @@ export const ALLOWED = [
     why: "A disclosure's panel (DisclosurePanel, ui.css) grows open and shuts by its grid track (0fr to 1fr), the one way to animate to a height the content decides; the operator asked for it (design system, 2026-11-30). Once per press, one panel at a time, 180-260 ms, never on a loop; none under reduced motion or data-motion=still.",
   },
   {
+    rule: "restarted", key: /^transition transform on .*lit-line/,
+    why: "The stage's lit words (LitText, lit-text.css, night shift T40): along a line the window over the line being said glides to each word's end, a 140 ms transform on two composited layers moving opposite ways, retargeted on each word lit (2 to 4 a second while the agent speaks). Without it the light jumps a word at a time; still where the drawings hold still and under reduced motion. The glide is the operator's call (T40 decision); dropping it removes the entry.",
+  },
+  {
     rule: "restarted", key: /your-wave/,
     why: "The title card's wave: 5 bars ease their transform over 70 ms to each of 10 readings a second (call-card.css). Without the ease it steps at 10 fps; the look is the operator's call (audit 2026-10-21, to decide).",
   },

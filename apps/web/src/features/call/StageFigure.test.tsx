@@ -31,8 +31,11 @@ test("the light stands between the scene and the creature, at the feet the frami
   const canvas = view.container.querySelector<HTMLElement>(".stage-canvas")!;
   expect(canvas).toHaveAttribute("data-glow", "speaking");
   const scene = canvas.querySelector<HTMLElement>(".stage-scene")!;
-  expect([...scene.children].map((child) => child.className.split(" ")[0])).toEqual(["stage-backdrop", "stage-halo", "sv-avatar"]);
-  expect(scene.querySelector(".stage-halo")).toHaveAttribute("aria-hidden", "true");
+  expect([...scene.children].map((child) => child.className.split(" ")[0])).toEqual(["stage-backdrop", "stage-light", "sv-avatar"]);
+  const light = scene.querySelector(".stage-light")!;
+  expect(light).toHaveAttribute("aria-hidden", "true");
+  // One still light per state, crossfaded by the canvas's data-glow (call-view.css).
+  expect([...light.children].map((child) => child.getAttribute("data-light"))).toEqual(["rest", "speaking", "listening", "working"]);
   expect(scene.style.getPropertyValue("--feet")).toBe("0.72");
   view.rerender(<StageFigure seed="fp-nuc|t-web" state={stillAvatar("idle")} />);
   expect(canvas).toHaveAttribute("data-glow", "rest");

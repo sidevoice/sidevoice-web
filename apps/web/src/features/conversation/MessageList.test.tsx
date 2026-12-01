@@ -386,3 +386,20 @@ test("a message that arrives while the transcript is shown rises into its place;
     expect(arrived()).toEqual([]);
   } finally { vi.useRealTimers(); }
 });
+
+test("another conversation, or a history loading in a batch, draws its rows still: only one or two new messages rise", () => {
+  const thread = (id: string, messages: ChatMessage[]): ConversationView => ({ ...view(messages), thread: id });
+  const { container, rerender } = render(<MessageList conversation={thread("one", [message({ segment: "a" })])} />);
+  const arrived = () => container.querySelectorAll(".chat-message-row[data-arrived]").length;
+  // The stage moves to another conversation: its messages are all new here, and none rises.
+  rerender(<MessageList conversation={thread("two", [message({ segment: "x", thread: "two" }), message({ segment: "y", role: "user", name: "Tú", thread: "two", time: base + 1_000 })])} />);
+  expect(arrived()).toBe(0);
+  // Its history arriving in a batch: none rises either.
+  const history = Array.from({ length: 6 }, (_, n) => message({ segment: `h${n}`, thread: "two", role: n % 2 ? "user" : "assistant", name: n % 2 ? "Tú" : "Agente", time: base - 60_000 + n }));
+  const now = [...history, message({ segment: "x", thread: "two" }), message({ segment: "y", role: "user", name: "Tú", thread: "two", time: base + 1_000 })];
+  rerender(<MessageList conversation={thread("two", now)} />);
+  expect(arrived()).toBe(0);
+  // Then one new message: it rises.
+  rerender(<MessageList conversation={thread("two", [...now, message({ segment: "z", thread: "two", time: base + 2_000 })])} />);
+  expect(arrived()).toBe(1);
+});

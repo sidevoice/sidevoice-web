@@ -21,10 +21,9 @@ function RunFace({ thread }: { thread: string }) {
   </span>;
 }
 
-/** Whether the transcript is past its first drawing (`drawn`, a ref: its change draws nothing) and on screen (`visible`), as
- *  MessageList says: a row that mounts while both hold has just arrived, and rises into its place (transcript.css data-arrived);
- *  the rows there when it is drawn, and the ones that come while it is hidden, do not. */
-export const TranscriptShown = createContext<{ drawn: { readonly current: boolean }; visible: boolean }>({ drawn: { current: false }, visible: false });
+/** Whether a row drawn now has just arrived, as MessageList says for each drawing: it rises into its place (transcript.css
+ *  data-arrived). A ref, read as a row mounts, so it draws nothing when it changes. */
+export const TranscriptShown = createContext<{ readonly current: boolean }>({ current: false });
 
 /** How long a row that arrived keeps saying so: past its rise (transcript.css tr-arrive, 220ms). */
 export const ARRIVED_MS = 400;
@@ -32,7 +31,7 @@ export const ARRIVED_MS = 400;
 /** One message's row in the run: marked as arrived for its rise when it came while the transcript was shown. */
 function MessageRow({ children }: { children: ReactNode }) {
   const shown = useContext(TranscriptShown);
-  const [arrived, setArrived] = useState(() => shown.drawn.current && shown.visible);
+  const [arrived, setArrived] = useState(() => shown.current);
   useEffect(() => {
     if (!arrived) return;
     const timer = setTimeout(() => setArrived(false), ARRIVED_MS);

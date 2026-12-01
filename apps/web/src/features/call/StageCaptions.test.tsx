@@ -19,6 +19,9 @@ test("the agent's card pages and lights its words, carries its tail, and says wh
   expect(card).not.toHaveAttribute("data-leaving");
   view.rerender(<AgentCaption text="Done. The suite passes." spoken={5} leaving />);
   expect(card).toHaveAttribute("data-leaving");
+  // Docked on the desktop card, no creature is over it: no tail.
+  view.rerender(<AgentCaption text="Done. The suite passes." spoken={5} tail={false} />);
+  expect(card.querySelector(".balloon-tail")).toBeNull();
 });
 
 test("what was sent shows its words and the delivery mark it has words for, and none for a status it does not know", () => {

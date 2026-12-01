@@ -101,7 +101,7 @@ export const LiveRows: Story = {
 /** Messages arriving while the transcript is open: each rises into its place from its speaker's corner (here on a loop). The ones
  *  there when it opens hold still. */
 function Arriving() {
-  const shown = useRef({ drawn: { current: true }, visible: true }).current;
+  const shown = useRef(true);
   const lines = [
     said(1, "user", "Ship it, and write the release note.", 0),
     said(2, "assistant", "Release note drafted under Unreleased.", 1),

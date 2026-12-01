@@ -19,8 +19,8 @@ import "./lit-text.css";
  *
  * Along a line the window glides to each word's end (lit-text.css: a short transition on the two opposite transforms, which
  * keeps them cancelling at every frame), so the light sweeps across the word as it is said instead of jumping onto it (T40). A
- * new line, or the text set again, moves the windows at once (data-jump while they are placed): a window gliding down a line
- * would cross two lines half lit. */
+ * new line, an earlier word (the text heard again) or a new width moves the windows at once (data-jump while they are placed): a
+ * window gliding down a line would cross two lines half lit. */
 
 /** The lines of the dim copy and where `end` falls: the line holding the last lit character and the right edge of it, in the
  *  box's own pixels (what an ancestor's transform does to the box is divided out), or null when nothing is lit. */
@@ -47,7 +47,7 @@ export function LitText({ text, spoken }: { text: string; spoken: number }) {
   const line = useRef<HTMLSpanElement>(null);
   const heard = useRef<HTMLSpanElement>(null);
   // Where the line window last stood: it glides from there to a later word on the same line, and is placed anywhere else.
-  const was = useRef<{ down: number; across: number } | null>(null);
+  const was = useRef<{ down: number; across: number; width: number } | null>(null);
   const end = spoken > 0 ? wordEnd(text, Math.min(spoken, text.length)) : 0;
   const place = () => {
     const node = base.current, rows = above.current, row = line.current, mark = heard.current;
@@ -60,9 +60,9 @@ export function LitText({ text, spoken }: { text: string; spoken: number }) {
     // Each window and its text move by opposite whole pixels. Nothing lit: both windows are out of the box.
     const down = at ? Math.round(at.line * lineHeight) : 0;
     const across = at ? Math.round(at.x) : 0;
-    // A glide only along the line it was on, toward a later word: anything else is placed at once.
-    const glide = !!was.current && was.current.down === down && was.current.across <= across;
-    was.current = { down, across };
+    // A glide only along the line it was on, toward a later word, in a box of the same width: anything else is placed at once.
+    const glide = !!was.current && was.current.width === width && was.current.down === down && was.current.across <= across;
+    was.current = { down, across, width };
     const root = node.parentElement;
     if (!glide) root?.setAttribute("data-jump", "");
     rows.style.transform = `translateY(${down - height}px)`;

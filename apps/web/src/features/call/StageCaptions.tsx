@@ -12,15 +12,16 @@ import "./stage-voice.css";
  * (Product/Call/Captions). The person's open turn between them is the TurnPill, the one the transcript shares. */
 
 /** The agent's reply: three lines at a time (PagedText, a page at a time, following the last word heard), its words lit as the
- *  voice says them (LitText), and a tail up to the creature over it. `leaving`: it lifts away (its time over, a newer turn
- *  over it). Never read: the transcript is the reply's text for assistive tech, and the stage says the agent's state. */
-export function AgentCaption({ text, spoken, leaving = false }: { text: string; spoken: number; leaving?: boolean }) {
+ *  voice says them (LitText), and a tail up to the creature over it (`tail`: none where no creature is over it, docked on the
+ *  desktop card). `leaving`: it lifts away (its time over, a newer turn over it). Never read: the transcript is the reply's
+ *  text for assistive tech, and the stage says the agent's state. */
+export function AgentCaption({ text, spoken, leaving = false, tail = true }: { text: string; spoken: number; leaving?: boolean; tail?: boolean }) {
   return (
     <div className="vcap card agent" data-leaving={leaving || undefined} aria-hidden="true" translate="no">
       <PagedText measure={text} follow=".lit-heard" lines={3} turn="page" fixed>
         <LitText text={text} spoken={spoken} />
       </PagedText>
-      <BalloonTail shape="card" />
+      {tail && <BalloonTail shape="card" />}
     </div>
   );
 }

@@ -20,7 +20,7 @@
   --tr-bubble-shadow: 0 .5px 1px rgb(42 26 64 / 10%), 0 2px 4px -1px rgb(42 26 64 / 8%), 0 6px 12px -4px rgb(42 26 64 / 8%), 0 16px 30px -14px rgb(74 47 107 / 42%);
   --tr-bubble-inner: inset 0 -1px 0 rgb(42 26 64 / 4%);
   /* The time and the marks inside a bubble: 5.2:1 on the white bubble, 4.5 on a never-played one (it was #8b8696, 3.5:1: under AA
-   * for 11.5px text; night shift T40). */
+   * for 11.5px text; night shift T40). Grafito has its own (5.2:1 and more on its bubbles and panel). */
   --tr-time: #6f6a7c; --tr-accent: #6b4fd8;
   --tr-tag-bg: #efe9f6; --tr-tag-ink: #8a7fa0;
   --tr-never-bg: #f1edf6; --tr-never-edge: #e3dcec; --tr-never-ink: #9a93a6; --tr-never-hover: #686b7a;
@@ -43,7 +43,7 @@
   --tr-bubble: #212125; --tr-bubble-ink: #fafafa; --tr-bubble-edge: #4b4756; --tr-bubble-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 18px rgb(0 0 0 / 35%);
   --tr-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 5%);
   --tr-accent: #b8a3ef;
-  --tr-tag-bg: #2a2633; --tr-tag-ink: #a99fc0;
+  --tr-time: #9a94a7; --tr-tag-bg: #2a2633; --tr-tag-ink: #a99fc0;
   --tr-never-bg: #26242c; --tr-never-edge: #34313d;
   --tr-opened-bg: #222028; --tr-opened-edge: #34313d; --tr-opened-ink: #c9c4d4;
   --tr-field: #24232a; --tr-field-edge: #4b4756; --tr-send-bg: #2f2a3b; --tr-send-ink: #c9b6ec;
