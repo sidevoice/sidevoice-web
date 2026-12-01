@@ -23,9 +23,11 @@
   @keyframes vcap-fade { to { opacity: 0; } }
 }
 
-/* The card: the transcript's message card, a hairline edge and a close, a mid and a long soft violet shadow (T35). */
-.vcap.card { width: min(90%, calc(640 * var(--vu, 1px) + 30px)); padding: calc(var(--lh) * .55 + 2px) 15px 9px; border: 1px solid #c5b9d5; border-radius: 18px;
-  background: var(--vcap-fill); color: #1b1d24; box-shadow: 0 1px 2px rgb(42 26 64 / 10%), 0 6px 14px rgb(42 26 64 / 12%), 0 22px 44px -16px rgb(74 47 107 / 55%); }
+/* The card: the transcript's message card, a hairline edge and a close, a mid and a long soft violet shadow (T35). Its edge
+ * is the soft cards' (--sv-bubble-edge, #c5b9d5 in light) and its long shadow the brand's hue, so a full palette option
+ * (theme.css data-sv-palette) tints them as it tints the transcript's. */
+.vcap.card { width: min(90%, calc(640 * var(--vu, 1px) + 30px)); padding: calc(var(--lh) * .55 + 2px) 15px 9px; border: 1px solid var(--sv-bubble-edge); border-radius: 18px;
+  background: var(--vcap-fill); color: #1b1d24; box-shadow: 0 1px 2px rgb(42 26 64 / 10%), 0 6px 14px rgb(42 26 64 / 12%), 0 22px 44px -16px color-mix(in srgb, var(--sv-pal-accent, #4a2f6b) 55%, transparent); }
 .vcap.card.person { width: max-content; max-width: min(90%, calc(640 * var(--vu, 1px) + 30px)); }
 .stage-voice[data-phone] .vcap.card { width: calc(100% - 24px); }
 .stage-voice[data-phone] .vcap.card.person { width: max-content; max-width: calc(100% - 24px); }

@@ -15,7 +15,8 @@ interface Rule { selector: string; declarations: Declarations }
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
-/** The top-level style rules of a stylesheet (what is inside an at-rule is skipped). */
+/** The style rules of a stylesheet, those inside a conditional group (@media, @supports) among them; @font-face and
+ *  @keyframes are left out. */
 function rules(css: string): Rule[] {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const found: Rule[] = [];
@@ -27,7 +28,9 @@ function rules(css: string): Rule[] {
     } else if (text[i] === "}") {
       depth--;
       if (depth === 0) {
-        if (!selector.startsWith("@")) found.push({ selector: selector.replace(/\s+/g, " "), declarations: declarations(text.slice(start, i)) });
+        const body = text.slice(start, i);
+        if (/^@(media|supports)\b/.test(selector)) found.push(...rules(body));
+        else if (!selector.startsWith("@")) found.push({ selector: selector.replace(/\s+/g, " "), declarations: declarations(body) });
         start = i + 1;
       }
     }
@@ -144,16 +147,34 @@ const SEEDS = {
 };
 const DERIVED = rule((s) => s.startsWith('[data-sv-palette$="-full"]'), "the table's rules");
 const TONES = {
-  noche: {},
-  umber: rule((s) => s === '[data-sv-mustard-text="umber"]', "umber"),
-  ink: rule((s) => s === '[data-sv-mustard-text="ink"]', "ink"),
+  noche: rule((s) => s.startsWith('[data-sv-mustard-text="noche"]'), "noche"),
+  umber: rule((s) => s.startsWith('[data-sv-mustard-text="umber"]'), "umber"),
+  ink: rule((s) => s.startsWith('[data-sv-mustard-text="ink"]'), "ink"),
+};
+/** C to F in dark (E's and F's tonal unset there), which also names the palette options. */
+const DARK_PRIMARIES = rule((s) => s.startsWith('[data-theme="dark"]:is(') && s.includes("[data-sv-palette]"), "C to F in dark");
+const TOOLTIP_D = rule((s) => s.startsWith('[data-sv-tooltip="brand"], '), "tooltip D");
+
+/* The tonal button's fill and text as ui.css writes them, at rest, hovered and pressed: the option's tonal tokens with the
+ * accent's as the fallback. */
+const ui = rules(read("src/components/ui/ui.css"));
+const tonal = (match: (selector: string) => boolean, what: string) => {
+  const found = ui.filter(({ selector }) => match(selector));
+  if (found.length !== 1) throw new Error(`the tonal ${what}: ${found.length} rules`);
+  return found[0].declarations;
+};
+const TONAL = {
+  "--test-tonal-bg": tonal((s) => s === ".ui-button--tonal", "at rest")["--b-bg"],
+  "--test-tonal-fg": tonal((s) => s === ".ui-button--tonal", "at rest")["--b-fg"],
+  "--test-tonal-hover": tonal((s) => s.startsWith(".ui-button--tonal:") && s.endsWith(":hover"), "hovered")["--b-bg"],
+  "--test-tonal-active": tonal((s) => s.startsWith(".ui-button--tonal:") && s.endsWith(":active"), "pressed")["--b-bg"],
 };
 
 type Candidate = keyof typeof PRIMARY;
 type Tone = keyof typeof TONES;
 /** One element under an option: the light block, the primary, the tone, then (full) the seeds and the rules. */
 const scope = (candidate: Candidate, full: boolean, tone: Tone = "noche"): Declarations =>
-  ({ ...LIGHT, ...PRIMARY[candidate], ...TONES[tone], ...(full ? { ...SEEDS[candidate], ...DERIVED } : {}) });
+  ({ ...LIGHT, ...PRIMARY[candidate], ...TONES[tone], ...(full ? { ...SEEDS[candidate], ...DERIVED } : {}), ...TONAL });
 const at = (declared: Declarations, name: string) => colour(resolveVar(declared, name));
 const WHITE: Rgba = [255, 255, 255, 1];
 
@@ -172,6 +193,9 @@ const PRIMARY_PAIRS: Pair[] = [
   ["primary text on its hover", "--sv-button-primary-fg", "--sv-button-primary-hover", 4.5],
   ["primary text pressed", "--sv-button-primary-fg", "--sv-button-primary-active", 4.5],
   ["the primary's edge on the page", "--sv-button-primary-edge", WHITE, 3],
+  ["tonal text on its fill", "--test-tonal-fg", "--test-tonal-bg", 4.5],
+  ["tonal text hovered", "--test-tonal-fg", "--test-tonal-hover", 4.5],
+  ["tonal text pressed", "--test-tonal-fg", "--test-tonal-active", 4.5],
 ];
 
 describe.each(["mustard", "petrol"] as const)("%s", (candidate) => {
@@ -183,6 +207,7 @@ describe.each(["mustard", "petrol"] as const)("%s", (candidate) => {
 
   test.each(tones)("full palette: every derived pair holds AA (text %s)", (tone) => {
     const full = scope(candidate, true, tone);
+    const tooltipD = { ...full, ...TOOLTIP_D };
     check(full, [
       ...PRIMARY_PAIRS,
       ["text on the accent", "--sv-on-accent", "--sv-accent", 4.5],
@@ -205,13 +230,18 @@ describe.each(["mustard", "petrol"] as const)("%s", (candidate) => {
       ["a failure on the person's bubble", "--sv-chat-person-danger", "--sv-chat-person-bg", 4.5],
       ["a mark on the person's bubble", "--sv-chat-person-mark", "--sv-chat-person-bg", 3],
       ["an unconfirmed mark on the person's bubble", "--sv-chat-person-quiet", "--sv-chat-person-bg", 3],
-      ["tooltip D: the fill's ink on it", "--sv-pal-on-fill", "--sv-pal-fill", 4.5],
+    ]);
+    check(tooltipD, [
+      ["tooltip D: its text", "--sv-tooltip-text", "--sv-tooltip-bg", 4.5],
+      ["tooltip D: its keycaps' text", "--sv-tooltip-key-text", "--sv-tooltip-bg", 4.5],
+      ["tooltip D: its edge on the page", "--sv-tooltip-border", WHITE, 3],
     ]);
   });
 
   test("the full palette's tonal is the accent's own, not the primary option's", () => {
     const full = scope(candidate, true);
-    for (const name of ["--sv-button-tonal-bg", "--sv-button-tonal-fg", "--sv-button-tonal-hover", "--sv-button-tonal-active"]) expect(full[name]).toBe("initial");
+    for (const name of ["--sv-button-tonal-bg", "--sv-button-tonal-fg", "--sv-button-tonal-hover"]) expect(full[name]).toBe("initial");
+    expect(full["--sv-button-tonal-active"]).toContain("var(--sv-accent");
   });
 });
 
@@ -229,16 +259,20 @@ test("the table's rules, given berenjena's own seeds, give back today's light pa
   expect(far).toEqual([]);
 });
 
-test("every token a full option sets is the dark theme's too, so none is carried into the dark", () => {
-  const carried = Object.entries(DERIVED)
-    .filter(([name, value]) => name.startsWith("--sv-") && !name.startsWith("--sv-pal-") && value !== "initial" && !(name in DARK))
+test("every token an option sets is the dark theme's too, so none is carried into the dark", () => {
+  // Declared by the dark block, or unset by C to F in dark (which names the palette options too).
+  const reset = { ...DARK, ...DARK_PRIMARIES };
+  const carried = [DERIVED, PRIMARY.mustard, PRIMARY.petrol].flatMap((set) => Object.entries(set))
+    .filter(([name, value]) => name.startsWith("--sv-") && !name.startsWith("--sv-pal-") && value !== "initial" && !(name in reset))
     .map(([name]) => name);
   expect(carried).toEqual([]);
+  // What only a light option sets, unset or set again in the dark: the tonal, and tooltip D's edge (its dark rule's own).
+  for (const name of ["--sv-button-tonal-bg", "--sv-button-tonal-fg", "--sv-button-tonal-hover", "--sv-button-tonal-active"]) expect(DARK_PRIMARIES[name]).toBe("initial");
   // What a light option keeps of the brand is unset in the dark.
   expect(DARK["--sv-logo"]).toBe("initial");
   expect(DARK["--sv-logo-face"]).toBe("initial");
   // The seeds and the text tone set only their own names.
-  for (const set of [SEEDS.mustard, SEEDS.petrol, TONES.umber, TONES.ink]) {
+  for (const set of [SEEDS.mustard, SEEDS.petrol, TONES.noche, TONES.umber, TONES.ink]) {
     expect(Object.keys(set).filter((name) => !/^--sv-(pal-|mustard-ink$)/.test(name))).toEqual([]);
   }
 });

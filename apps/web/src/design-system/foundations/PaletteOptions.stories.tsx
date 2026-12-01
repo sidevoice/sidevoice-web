@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { composeStories } from "@storybook/react-vite";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -27,7 +27,8 @@ import "./palette-options.css";
  * only (in dark every option is berenjena). The toolbar's "Palette" puts one option on the whole catalogue instead, and its
  * "Mustard text" picks the ink on mustard's fill for every mustard column here too. Swatches: the tokens and their ratios as
  * this browser resolves them. Controls: the selected states that draw on the accent. Button screens: the primary's boards.
- * Room, Settings, Stage: real screens, the stories' own (composed), once per option. The captions are the catalogue's, not
+ * Room, Settings, Stage: real screens, the stories' own (composed), once per option. What a column opens (a tooltip, a menu)
+ * draws inside it, in its scope; a modal is the page's and wears the toolbar's option. The captions are the catalogue's, not
  * the product's. */
 
 interface Option { palette: Palette; name: string; note: string }
@@ -73,12 +74,26 @@ function resolved(host: HTMLElement, expression: string): Rgba | null {
   return parseColour(value);
 }
 
-/** Reads, once drawn, what `read` measures inside the element it is given. */
+/** The root's attributes the toolbar's switches set: what a measured colour can change with. */
+const ROOT_SWITCHES = ["data-theme", "data-sv-palette", "data-sv-mustard-text", "data-sv-primary", "data-sv-tooltip"];
+
+/** What `read` measures inside the element it is given: once drawn, and again whenever a toolbar switch changes the root. */
 function useMeasured<T, Host extends HTMLElement = HTMLDivElement>(read: (host: HTMLElement) => T) {
   const ref = useRef<Host>(null);
   const reader = useRef(read);
   const [value, setValue] = useState<T | null>(null);
-  useLayoutEffect(() => { if (ref.current) setValue(reader.current(ref.current)); }, []);
+  useEffect(() => {
+    let frame = 0;
+    // A frame later: the toolbar's decorator sets the root's attributes in its own effect, which runs after this one.
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => { if (ref.current) setValue(reader.current(ref.current)); });
+    };
+    measure();
+    const observer = new MutationObserver(measure);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ROOT_SWITCHES });
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, []);
   return [ref, value] as const;
 }
 
@@ -162,7 +177,7 @@ function MustardTones({ palette }: { palette: Palette }) {
   return (
     <div className="po-tones">
       {TONES.map(({ tone, name }) => (
-        <div key={tone} className="po-tone" data-sv-palette={palette} data-sv-mustard-text={tone === "noche" ? undefined : tone}>
+        <div key={tone} className="po-tone" data-sv-palette={palette} data-sv-mustard-text={tone}>
           <Button variant="primary">{t("wizard.continue")}<ArrowRightIcon /></Button>
           <Ratio label={name} ink="var(--sv-button-primary-fg)" ground="var(--sv-button-primary-bg)" />
         </div>
@@ -181,16 +196,24 @@ function Ratio({ label, ink, ground }: { label: string; ink: string; ground: str
 
 /* ----- The boards. */
 
-/** One column per option, each in its scope, its name on top. */
+/** An option's own box: its scope, its name on top, and a place inside it where what it opens draws (tooltips, menus, a
+ *  select's list), so the scope reaches those too. */
+function Scoped({ option, className, children }: { option: Option; className: string; children: ReactNode }) {
+  const [overlays, setOverlays] = useState<HTMLDivElement | null>(null);
+  return (
+    <section className={className} data-sv-palette={scopeOf(option.palette)}>
+      <header className="po-head"><strong>{option.name}</strong><span>{option.note}</span></header>
+      <div ref={setOverlays} className="po-overlays" />
+      {overlays && <OverlayPortalProvider container={overlays}>{children}</OverlayPortalProvider>}
+    </section>
+  );
+}
+
+/** One column per option, each in its scope. */
 function Columns({ draw, width }: { draw: (option: Option) => ReactNode; width?: number }) {
   return (
     <div className="po-columns" style={{ "--po-options": OPTIONS.length, ...(width ? { "--po-col": `${width}px` } : {}) } as CSSProperties}>
-      {OPTIONS.map((option) => (
-        <section key={option.palette} className="po-col" data-sv-palette={scopeOf(option.palette)}>
-          <header className="po-head"><strong>{option.name}</strong><span>{option.note}</span></header>
-          {draw(option)}
-        </section>
-      ))}
+      {OPTIONS.map((option) => <Scoped key={option.palette} option={option} className="po-col">{draw(option)}</Scoped>)}
     </div>
   );
 }
@@ -199,12 +222,7 @@ function Columns({ draw, width }: { draw: (option: Option) => ReactNode; width?:
 function Rows({ draw }: { draw: (option: Option) => ReactNode }) {
   return (
     <div className="po-rows">
-      {OPTIONS.map((option) => (
-        <section key={option.palette} className="po-row" data-sv-palette={scopeOf(option.palette)}>
-          <header className="po-head"><strong>{option.name}</strong><span>{option.note}</span></header>
-          {draw(option)}
-        </section>
-      ))}
+      {OPTIONS.map((option) => <Scoped key={option.palette} option={option} className="po-row">{draw(option)}</Scoped>)}
     </div>
   );
 }
@@ -294,7 +312,7 @@ type Story = StoryObj<typeof meta>;
 
 /** The tokens each option resolves to, and the pairs that must hold, measured in this browser. */
 export const Swatches: Story = {
-  parameters: { catalogue: { width: 1700 } },
+  parameters: { catalogue: { width: 1720 } },
   render: () => <Columns width={320} draw={({ palette }) => <>
     <SwatchGrid />
     <RatioList />
@@ -304,7 +322,7 @@ export const Swatches: Story = {
 
 /** The selected states, the buttons' roles, a tooltip (soft and D), an accent alert and the person's bubble per option. */
 export const Controls: Story = {
-  parameters: { catalogue: { width: 2200 } },
+  parameters: { catalogue: { width: 2220 } },
   render: () => <Columns width={420} draw={() => <ControlsBoard />} />,
 };
 

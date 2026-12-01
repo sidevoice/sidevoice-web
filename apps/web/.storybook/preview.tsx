@@ -47,7 +47,9 @@ const withRoom: Decorator = (Story, context) => {
     root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
     root.setAttribute("data-motion", motion);
     // The open primary decision (web#644): A berenjena everywhere (default, no scope); B to F the theme.css data-sv-primary scopes.
-    if (primary && primary !== "brand") root.setAttribute("data-sv-primary", primary); else root.removeAttribute("data-sv-primary");
+    // A palette option (below) brings its own primary, so the Primary switch steps aside while one is on.
+    const paletteOn = !!palette && palette !== "berenjena";
+    if (primary && primary !== "brand" && !paletteOn) root.setAttribute("data-sv-primary", primary); else root.removeAttribute("data-sv-primary");
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
     // The open tooltip colour decision (V6): A the soft lavender of today (default, no scope); B to D the theme.css
@@ -55,7 +57,7 @@ const withRoom: Decorator = (Story, context) => {
     if (tooltip && tooltip !== "soft") root.setAttribute("data-sv-tooltip", tooltip); else root.removeAttribute("data-sv-tooltip");
     // The open palette decision (V4): berenjena (default, no scope); mustard and petrol, each with only its primary or with the
     // whole palette derived from it, and mustard's ink (theme.css data-sv-palette, data-sv-mustard-text; the app's own switch
-    // is lib/palette.ts). A palette option brings its own primary: it wins over the Primary switch.
+    // is lib/palette.ts). A palette option brings its own primary: the Primary switch steps aside (above).
     applyPalette(root, palette ?? "berenjena", mustardText ?? "noche");
   }, [theme, motion, primary, roles, tooltip, palette, mustardText]);
   const column = (which: "light" | "dark", node: ReactNode) => (

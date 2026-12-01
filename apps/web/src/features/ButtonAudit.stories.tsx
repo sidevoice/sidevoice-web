@@ -79,8 +79,8 @@ const Option = ({ name, note }: PrimaryOption) => <div className="audit-option">
 const meta = {
   title: "Product/Button audit",
   tags: ["!autodocs"],
-  // Light, and the toolbar's primary at A, so each column's scope is the only one in play.
-  globals: { theme: "light", primary: "brand" },
+  // Light, and the toolbar's primary at A and palette at berenjena, so each column's scope is the only one in play.
+  globals: { theme: "light", primary: "brand", palette: "berenjena" },
   // About 400px a column, so a screen's buttons keep their row; the frame scrolls sideways.
   parameters: { catalogue: { width: 2480 } },
 } satisfies Meta;

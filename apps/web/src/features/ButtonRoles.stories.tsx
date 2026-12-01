@@ -142,8 +142,8 @@ function Board({ only }: { only: boolean }) {
 const meta = {
   title: "Product/Button roles",
   tags: ["!autodocs"],
-  // Light, and the toolbar's primary at A: the roles are under review here, not the colour.
-  globals: { theme: "light", primary: "brand" },
+  // Light, and the toolbar's primary at A and palette at berenjena: the roles are under review here, not the colour.
+  globals: { theme: "light", primary: "brand", palette: "berenjena" },
   // Two columns of a settings pane's width beside the rows' names: the frame scrolls rather than squeezing them.
   parameters: { catalogue: { width: 1440 } },
 } satisfies Meta;

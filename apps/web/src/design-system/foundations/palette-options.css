@@ -49,3 +49,5 @@
 .po-screens { display: grid; gap: 28px; }
 .po-screen { overflow: hidden; border-radius: var(--sv-radius-lg); box-shadow: 0 0 0 1px var(--sv-hairline); }
 .po-screen .catalogue-screen { height: 760px; }
+/* Where an option's overlays draw: no box of its own (they are fixed to the screen), inside the option's scope. */
+.po-overlays { display: contents; }

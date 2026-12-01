@@ -390,13 +390,16 @@ body { font-size: var(--sv-font-body); }
  * Mustard's text on its fill is its own open decision, for E and both mustard options: noche (#2a1a40, today; no scope), or
  * data-sv-mustard-text="umber" (the brand's mustard text, 40% of it over black) or "ink" (the body text). Ratios: the
  * palette test (palette.test.ts) computes every pair from these rules and holds them to WCAG 2 AA. */
-[data-sv-mustard-text="umber"] { --sv-mustard-ink: color-mix(in srgb, var(--sv-voice-text) 40%, black); }
-[data-sv-mustard-text="ink"] { --sv-mustard-ink: var(--sv-text); }
+/* Declared again on a light block inside, so each resolves in the light theme; "noche" names the default, for a part that
+ * must show it under another tone (the catalogue's side-by-side). */
+[data-sv-mustard-text="noche"], [data-sv-mustard-text="noche"] [data-theme="light"] { --sv-mustard-ink: initial; }
+[data-sv-mustard-text="umber"], [data-sv-mustard-text="umber"] [data-theme="light"] { --sv-mustard-ink: color-mix(in srgb, var(--sv-voice-text) 40%, black); }
+[data-sv-mustard-text="ink"], [data-sv-mustard-text="ink"] [data-theme="light"] { --sv-mustard-ink: var(--sv-text); }
 
 /* The table's seeds, one row per candidate: its accent (text, lines and marks on light grounds: 4.5:1 on white), its light
  * partner (what lila is to berenjena: soft fills, subtle grounds), its fill (the primary's, the person's bubble, tooltip D)
  * and the ink on that fill. Mustard's own colour is 2.1:1 on white, so it can only be a fill: its accent is the brand's
- * mustard text (--sv-voice-text, 6.6:1). Declared again on a light block inside, so they resolve in the light theme. */
+ * mustard text (--sv-voice-text, 6.75:1). Declared again on a light block inside, so they resolve in the light theme. */
 [data-sv-palette="mustard-full"], [data-sv-palette="mustard-full"] [data-theme="light"] {
   --sv-pal-accent: var(--sv-voice-text); --sv-pal-light: color-mix(in srgb, var(--sv-voice) 75%, white);
   --sv-pal-fill: var(--sv-voice); --sv-pal-on-fill: var(--sv-mustard-ink, var(--sv-on-voice));
@@ -411,12 +414,16 @@ body { font-size: var(--sv-font-body); }
  * carried into the dark. Before the tooltip options: a tooltip colour picked there wins over the palette's soft one. */
 [data-sv-palette$="-full"], [data-sv-palette$="-full"] [data-theme="light"] {
   --sv-pal-ink: color-mix(in srgb, var(--sv-pal-accent) 50%, black);
+  /* The fill's edge, where it is drawn on the page with no other (tooltip D): mustard's 2.1:1 fill needs it for 3:1. */
+  --sv-pal-fill-edge: color-mix(in srgb, var(--sv-pal-fill) 75%, black);
   --sv-accent: var(--sv-pal-accent); --sv-on-accent: #ffffff;
   --sv-accent-hover: color-mix(in srgb, var(--sv-pal-accent) 80%, black); --sv-accent-active: color-mix(in srgb, var(--sv-pal-accent) 64%, black);
   --sv-accent-soft: color-mix(in srgb, var(--sv-pal-light) 35%, white); --sv-accent-soft-hover: color-mix(in srgb, var(--sv-pal-light) 50%, white);
   --sv-accent-text: var(--sv-pal-accent);
-  /* The tonal is the accent's own (ui.css's fallback), not E's or F's: unset. */
-  --sv-button-tonal-bg: initial; --sv-button-tonal-fg: initial; --sv-button-tonal-hover: initial; --sv-button-tonal-active: initial;
+  /* The tonal is the accent's own (ui.css's fallbacks), not E's or F's: unset; but pressed, where ui.css mixes a fifth of the
+   * accent in (5.7:1 under berenjena's text, under 4.5 under these), a twelfth, which holds the accent text at AA. */
+  --sv-button-tonal-bg: initial; --sv-button-tonal-fg: initial; --sv-button-tonal-hover: initial;
+  --sv-button-tonal-active: color-mix(in srgb, var(--sv-accent-soft-hover) 92%, var(--sv-accent));
   --sv-focus: color-mix(in srgb, var(--sv-pal-accent) 80%, var(--sv-pal-light)); --sv-focus-ring: 2px solid var(--sv-focus);
   --sv-bg-subtle: color-mix(in srgb, var(--sv-pal-light) 15%, white); --sv-bg-sunken: color-mix(in srgb, var(--sv-pal-light) 22%, white);
   --sv-hover: color-mix(in srgb, var(--sv-pal-accent) 6%, transparent); --sv-pressed: color-mix(in srgb, var(--sv-pal-accent) 10%, transparent);
@@ -494,10 +501,10 @@ body { font-size: var(--sv-font-body); }
   --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 16%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
   --sv-tooltip-key-bg: rgb(255 255 255 / 8%); --sv-tooltip-key-text: #fafafa; --sv-tooltip-key-edge: rgb(255 255 255 / 20%);
 }
-/* Under a full palette option (data-sv-palette, below) the brand's fill is that palette's, with its own ink on it
- * (--sv-pal-fill, --sv-pal-on-fill); with none, berenjena and white, as written. */
+/* Under a full palette option (data-sv-palette, above) the brand's fill is that palette's, with its own ink on it and its
+ * edge (--sv-pal-fill, --sv-pal-on-fill, --sv-pal-fill-edge); with none, berenjena and white with no edge, as written. */
 [data-sv-tooltip="brand"], [data-sv-tooltip="brand"] [data-theme="light"] {
-  --sv-tooltip-bg: var(--sv-pal-fill, #4a2f6b); --sv-tooltip-text: var(--sv-pal-on-fill, #ffffff); --sv-tooltip-border: transparent;
+  --sv-tooltip-bg: var(--sv-pal-fill, #4a2f6b); --sv-tooltip-text: var(--sv-pal-on-fill, #ffffff); --sv-tooltip-border: var(--sv-pal-fill-edge, transparent);
   --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 16%), 0 8px 20px rgb(42 26 64 / 24%);
   --sv-tooltip-key-bg: color-mix(in srgb, var(--sv-pal-on-fill, #ffffff) 14%, transparent); --sv-tooltip-key-text: var(--sv-pal-on-fill, #ffffff);
   --sv-tooltip-key-edge: color-mix(in srgb, var(--sv-pal-on-fill, #ffffff) 32%, transparent);

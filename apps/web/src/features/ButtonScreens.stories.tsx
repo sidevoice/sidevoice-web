@@ -46,8 +46,8 @@ const Option = ({ name, note }: PrimaryOption) => <div className="screens-option
 const meta = {
   title: "Product/Button screens",
   tags: ["!autodocs"],
-  // Light, and the toolbar's primary at A, so each column's scope is the only one in play.
-  globals: { theme: "light", primary: "brand" },
+  // Light, and the toolbar's primary at A and palette at berenjena, so each column's scope is the only one in play.
+  globals: { theme: "light", primary: "brand", palette: "berenjena" },
   // Six columns of a settings pane's width: the frame scrolls sideways rather than squeezing them.
   parameters: { catalogue: { width: 3400 } },
 } satisfies Meta;
