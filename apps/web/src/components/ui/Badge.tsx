@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, type ComponentPropsW
 import { cn } from "../../lib/cn";
 import { StatusDot } from "./StatusDot";
 import { Tooltip } from "./Tooltip";
+import { CONTROL, isCut, watchSize } from "./cut";
 import { hasDot, statusTone, type Status } from "./status";
 
 /** A fact's colour (a model's hardware, "Recommended", "New", the voice's): never a live state's, which is `status`. */
@@ -32,38 +33,12 @@ export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
   tooltip?: boolean;
 };
 
-/** What a badge inside it leaves to it: a press, and the focus. */
-const CONTROL = "button, a[href], label, summary, select, [role=button], [role=link], [role=option], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=tab], [role=checkbox], [role=radio], [role=switch]";
-
-/* One ResizeObserver for every badge: a badge measures itself again whenever its label's box changes size. */
-const watchers = new WeakMap<Element, () => void>();
-let shared: ResizeObserver | null = null;
-function watch(element: Element, onResize: () => void) {
-  if (typeof ResizeObserver === "undefined") return () => {};
-  shared ??= new ResizeObserver((entries) => { for (const entry of entries) watchers.get(entry.target)?.(); });
-  watchers.set(element, onResize);
-  shared.observe(element);
-  return () => { watchers.delete(element); shared?.unobserve(element); };
-}
-
 type Cut = { text: string; nested: boolean } | null;
 
-/** Whether `label`'s text runs past its box: whole pixels first; where they differ by one only (a fractional width at
- *  some zoom), the text's own width against the box's, so a label that just fits is not taken for one cut short. */
-function overflows(label: HTMLElement) {
-  const over = label.scrollWidth - label.clientWidth;
-  if (over <= 0) return false;
-  if (over > 1 || typeof document.createRange !== "function") return true;
-  const range = document.createRange();
-  range.selectNodeContents(label);
-  if (typeof range.getBoundingClientRect !== "function") return true;
-  return range.getBoundingClientRect().width > label.getBoundingClientRect().width + 0.01;
-}
-
-/** The label's whole text while it is cut short (an ellipsis), and whether the badge sits inside a control; else null. A
- *  label out of the page (it measures nothing) is never cut. */
+/** The label's whole text while it is cut short (an ellipsis: cut.ts), and whether the badge sits inside a control; else
+ *  null. A label out of the page (it measures nothing) is never cut. */
 function measure(label: HTMLElement | null): Cut {
-  if (!label?.isConnected || !overflows(label)) return null;
+  if (!label || !isCut(label)) return null;
   const text = (label.textContent ?? "").trim();
   return text ? { text, nested: !!label.parentElement?.parentElement?.closest(CONTROL) } : null;
 }
@@ -86,7 +61,7 @@ export function Badge({ tone, status, appearance = "soft", size = "md", icon, co
   }, [label, measured]);
   // As it is drawn and its words change; then whenever its label's box changes size (its row, the window).
   useLayoutEffect(() => update(), [update, children, size]);
-  useEffect(() => (label && measured ? watch(label, update) : undefined), [label, measured, update]);
+  useEffect(() => (label && measured ? watchSize(label, update) : undefined), [label, measured, update]);
   const mark = icon ?? (status && hasDot(status) ? <StatusDot kind={status} size="xs" className="ui-badge-dot" /> : null);
   const hidden = props["aria-hidden"] === true || props["aria-hidden"] === "true";
   const reachable = cut && !cut.nested && !hidden && tabIndex === undefined;

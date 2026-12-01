@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { CheckIcon, CloseIcon } from "./Icons";
+import { Tooltip } from "./Tooltip";
 
 export type ChipProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** A toggle chip: on or off (aria-pressed); a check grows in when it is on, so it never rests on colour alone. */
@@ -27,7 +28,8 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
     <span className="ui-chip-label">{children}</span>
     {count !== undefined && <span className="ui-chip-count">{count}</span>}
   </>;
-  const remove = onRemove && (
+  // The × is only an icon: its name is its tooltip too.
+  const remove = onRemove && <Tooltip action content={removeLabel}>
     <button type="button" className="ui-chip-remove" aria-label={removeLabel} onClick={onRemove}
       onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
         if (event.key !== "Backspace" && event.key !== "Delete") return;
@@ -41,7 +43,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       }}>
       <CloseIcon />
     </button>
-  );
+  </Tooltip>;
   const common = { className: cn("ui-chip", className), "data-size": size, "data-selected": selected || undefined, "data-removable": onRemove ? "" : undefined, "data-icon": icon ? "" : undefined };
   // A token that comes off: the chip itself does nothing, so it is not a button (one tab stop, the ×).
   if (onRemove) return <span {...common}>{parts}{remove}</span>;

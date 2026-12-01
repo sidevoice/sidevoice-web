@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Truncate } from "../../components/ui/Truncate";
 import { IconButton } from "../../components/ui/IconButton";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
@@ -197,8 +198,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             <NewMark id={`agent:${fp}:${agent.id}`} />
           </span>
           {(detail || agent.readiness) && <span className="host-agent-status-line">
-            {detail && <span className={cn("host-agent-status", detail.tone === "ok" && "host-agent-ok", detail.tone === "muted" && "muted")}
-              title={detail.text}>{detail.text}</span>}
+            {detail && <Truncate><span className={cn("host-agent-status", detail.tone === "ok" && "host-agent-ok", detail.tone === "muted" && "muted")}>{detail.text}</span></Truncate>}
             {detail?.info && <InfoTip label={t("agents.statusInfo", { agent: agent.label })}>{detail.info}</InfoTip>}
             {agent.readiness && <AgentReadiness readiness={agent.readiness} id={readinessId} open={readinessOpen} onToggle={() => setReadinessOpen((value) => !value)} />}
           </span>}

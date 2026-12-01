@@ -44,3 +44,15 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 /* "Light + dark" stacks two screens rather than halving them: a screen is laid out for the whole viewport's width (the media
  * queries read the window, not the column). */
 .catalogue-columns:has(.catalogue-screen) { grid-template-columns: minmax(0, 1fr); }
+
+/* Primitives/Tooltip › Colour options (V6): one column per option, its own scope (theme.css data-sv-tooltip) and its own
+ * portal, so its open tooltips wear it whatever the toolbar says. Room above each specimen for its bubble. */
+.tooltip-options { display: grid; grid-template-columns: repeat(4, minmax(300px, 1fr)); gap: 16px; overflow-x: auto; }
+.tooltip-option { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); }
+.tooltip-option-name { margin: 0; font: 650 var(--sv-font-md)/1.3 var(--sv-font-sans); }
+.tooltip-option-ratio { margin: 0; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
+.tooltip-option-ground { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 76px 12px 12px; border-radius: var(--sv-radius-md); }
+.tooltip-option-ground--page { background: var(--sv-bg); }
+.tooltip-option-ground--card { background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline); }
+.tooltip-option-ground--stage { background: var(--sv-stage-bg); }
+.tooltip-option-ground--tall { padding-top: 132px; }

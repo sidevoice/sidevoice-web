@@ -11,6 +11,7 @@ import type { LocalHostBridge, LocalHostStatus, LocalHostVersion, LocalPairingCo
 import { fakeUpdater } from "../../test/updater";
 import { localHostInstallController } from "../../services/local-host-install";
 import { CONNECTOR_INSTALL } from "../pairing/connector-commands";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -63,9 +64,9 @@ test("the local host is This device's; every remote row says Online however it i
   // Through the room or directly, the same word: how it is reached is not said while the relay is not shipping.
   expect(rows[0].getAttribute("aria-label")).toBe("NUC, Online");
   expect(rows[0].getAttribute("aria-label")).not.toMatch(/room|nuc-1|fingerprint|relay/i);
-  expect(rows[0]).toHaveAttribute("title", "NUC · Online");
+  expect(tooltipOf(rows[0])).toBe("NUC · Online");
   expect(rows[1].getAttribute("aria-label")).toBe("Other PC, Online");
-  expect(rows[1]).toHaveAttribute("title", "Other PC · Online");
+  expect(tooltipOf(rows[1])).toBe("Other PC · Online");
   expect(rows.some((row) => row.hasAttribute("data-in-use"))).toBe(false);
   // Every machine is live at once: no page says In use or offers Use.
   for (const name of ["NUC", "Other PC"]) {
@@ -413,7 +414,7 @@ test("in a browser (this device can't host) it is plain Machines, Add a machine,
   // Add, short, its whole words its name and its tooltip.
   expect([...machines.querySelectorAll(".machine-nav button")].map((button) => button.textContent)).toEqual([expect.stringMatching(/^NUC/), "Add"]);
   expect(machines.querySelector(".machine-nav-add")).toHaveAccessibleName("Add a machine");
-  expect(machines.querySelector(".machine-nav-add")).toHaveAttribute("title", "Add a machine");
+  expect(tooltipOf(machines.querySelector(".machine-nav-add"))).toBe("Add a machine");
   expect(screen.queryByText(/remote machine/i)).toBeNull();
   expect(screen.queryByTitle(/remote machine/i)).toBeNull();
   cleanup();
@@ -421,7 +422,7 @@ test("in a browser (this device can't host) it is plain Machines, Add a machine,
   room([]);
   expect(document.getElementById("pair-device-open")).toHaveTextContent(/^Add$/);
   expect(document.getElementById("pair-device-open")).toHaveAccessibleName("Add a machine");
-  expect(document.getElementById("pair-device-open")).toHaveAttribute("title", "Add a machine");
+  expect(tooltipOf(document.getElementById("pair-device-open"))).toBe("Add a machine");
   cleanup();
   // Not even a browser talking to a local Sidevoice: that one is a machine among the others.
   room([local, paired()], { localHostAvailable: true, inApp: false, machinesView: { machine: null } });
@@ -439,7 +440,7 @@ test("where this device hosts, Remote machines with none says Add, named Add a r
   for (const add of [document.getElementById("pair-device-open"), machines.querySelector(".machine-nav-add")]) {
     expect(add).toHaveTextContent(/^Add$/);
     expect(add).toHaveAccessibleName("Add a remote machine");
-    expect(add).toHaveAttribute("title", "Add a remote machine");
+    expect(tooltipOf(add)).toBe("Add a remote machine");
   }
 });
 
@@ -451,7 +452,7 @@ test("in Spanish, Add is Añadir, named with its whole words", async () => {
     for (const add of [document.getElementById("pair-device-open"), document.querySelector("#machines .machine-nav-add")]) {
       expect(add).toHaveTextContent(/^Añadir$/);
       expect(add).toHaveAccessibleName("Añadir una máquina remota");
-      expect(add).toHaveAttribute("title", "Añadir una máquina remota");
+      expect(tooltipOf(add)).toBe("Añadir una máquina remota");
     }
     cleanup();
     room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } } });

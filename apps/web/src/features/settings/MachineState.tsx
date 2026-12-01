@@ -10,7 +10,7 @@ import "./machine-state.css";
 /* A machine's state where it is listed (Settings' nav, a phone's list), quieter than words: a small green dot on the
  * machine's icon while it is connected, nothing otherwise — This device's too. What needs the person (Not paired; This
  * device Not working) is always said in words, in its tone: it is an action, not a status. The whole state is in each
- * entry's name (machineEntryName), its native tooltip, and on the machine's page, in words (MachineState). This
+ * entry's name (machineEntryName), its tooltip (on hover and keyboard focus), and on the machine's page, in words (MachineState). This
  * device's routine is never worded in the nav: its dot means connected, as any machine's. A dot is only ever green and
  * only ever means connected: never the accent (new, selected). A machine paired without encryption reads as any other:
  * nothing on a machine says how it was paired (the plain-http consent is asked once, when pairing). */

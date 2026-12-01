@@ -132,12 +132,14 @@ function HeaderConversations({ t, blocked }: { t: Translate; blocked: boolean })
   return (
     <div ref={box} className="header-conversations" onPointerDown={hold.start} onPointerUp={hold.end} onPointerCancel={hold.end}>
       {shown.map((row, index) => (
-        // While the call switches it stays focusable (`aria-disabled`, not `disabled`), its tooltip with it.
-        <button type="button" key={row.threadId} className="header-avatar" data-thread={row.threadId} aria-label={label(row)} title={label(row)}
-          aria-pressed={row.threadId === stage.threadId} aria-disabled={row.switching || undefined} onClick={() => pick(row)}
-          onFocus={() => { focused.current = { id: row.threadId, index }; }} onBlur={(event) => { if (event.currentTarget.isConnected) focused.current = null; }}>
-          <ConversationAvatar row={row} />
-        </button>
+        // While the call switches it stays focusable (`aria-disabled`, not `disabled`), its tooltip with it: its name.
+        <Tooltip action key={row.threadId} content={label(row)}>
+          <button type="button" className="header-avatar" data-thread={row.threadId} aria-label={label(row)}
+            aria-pressed={row.threadId === stage.threadId} aria-disabled={row.switching || undefined} onClick={() => pick(row)}
+            onFocus={() => { focused.current = { id: row.threadId, index }; }} onBlur={(event) => { if (event.currentTarget.isConnected) focused.current = null; }}>
+            <ConversationAvatar row={row} />
+          </button>
+        </Tooltip>
       ))}
       {!blocked && <NewConversation header />}
       {chevron && <ConversationsToggle t={t} hidden={hidden} />}
@@ -147,8 +149,8 @@ function HeaderConversations({ t, blocked }: { t: Translate; blocked: boolean })
 
 /* A phone's gear, at the header's right; on a desktop Settings sits at the conversations' foot, which presses this
  * button. The runtime opens Settings from #settings-open's own handler: React must not own that button's click (with an
- * onClick it resets the element's handler on every render), so its wrapper hears it. With agents waiting, Settings
- * then opens at theirs. */
+ * onClick it resets the element's handler on every render), so its tooltip hears the press on the element itself
+ * (Tooltip `boundClick`). With agents waiting, Settings then opens at theirs. */
 function SettingsButton({ t }: { t: Translate }) {
   const news = useHighlights();
   const attention = useSettingsAttention();
@@ -157,9 +159,11 @@ function SettingsButton({ t }: { t: Translate }) {
   return (
     <span className="header-settings">
       {/* Settings' own trigger (aria-controls) on a phone: focus comes back here when what opened Settings has gone. */}
-      <Button id="settings-open" variant="ghost" tone="neutral" size="icon" aria-label={label} title={label} aria-haspopup="dialog" aria-controls="language-settings">
-        <SettingsIcon size={20} /><GearNewMark count={news.length} attention={attention} update={update} />
-      </Button>
+      <Tooltip action boundClick content={label}>
+        <Button id="settings-open" variant="ghost" tone="neutral" size="icon" aria-label={label} aria-haspopup="dialog" aria-controls="language-settings">
+          <SettingsIcon size={20} /><GearNewMark count={news.length} attention={attention} update={update} />
+        </Button>
+      </Tooltip>
     </span>
   );
 }

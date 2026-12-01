@@ -22,9 +22,11 @@ test("its parts: the tone's icon, its words, its action, then × named Close not
   expect([...box.children].map((child) => child.className.split(" ")[0])).toEqual(["ui-notification-icon", "ui-notification-message", "ui-notification-action", "ui-button"]);
   expect(box.querySelector(".ui-notification-icon")).toHaveAttribute("aria-hidden", "true");
   expect(box.querySelector(".ui-notification-icon svg")).not.toBeNull();
-  // Its words, whole in the page and as the line's tooltip, however short they are drawn.
+  // Its words, whole in the page however short they are drawn; never a native title (one tooltip in the app: Truncate's,
+  // while it is cut — jsdom lays nothing out, so nothing is cut here).
   expect(box.querySelector(".ui-notification-text")).toHaveTextContent(/^Sidevoice 0\.4\.0 is ready$/);
-  expect(box.querySelector(".ui-notification-text")).toHaveAttribute("title", "Sidevoice 0.4.0 is ready");
+  expect(box.querySelector(".ui-notification-text")).not.toHaveAttribute("title");
+  expect(box.querySelector(".ui-notification-text")).not.toHaveAttribute("data-cut");
   expect(box.lastElementChild).toBe(screen.getByRole("button", { name: "Close notice" }));
   // Not a live region of its own, nor a landmark: its region is.
   expect(box).not.toHaveAttribute("role");

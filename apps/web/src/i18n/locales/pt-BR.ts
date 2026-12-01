@@ -833,7 +833,6 @@ export const messages: Messages = {
   "settings.updates.upToDate": "Atualizada",
   "settings.updates.copyCommand": "Copiar o comando para {machine}",
   "settings.updates.see": "Ver atualizações",
-  "settings.back": "Voltar",
   "settings.leave": "Voltar",
   "settings.backTo": "Voltar para {page}",
   "settings.summary.noModel": "Nenhum modelo escolhido",

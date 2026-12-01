@@ -83,3 +83,119 @@ test("turned off it opens nothing and keeps its trigger the same element; turned
   await wait();
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
+
+/* WCAG 1.4.13, content on hover or focus: hoverable, persistent, dismissable. jsdom has no PointerEvent: a mouse event of
+ * that type carries the coordinates Radix reads to keep the way from the trigger to the bubble open. */
+if (!("PointerEvent" in window)) {
+  Object.assign(window, { PointerEvent: class extends MouseEvent {
+    pointerType: string;
+    constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerType = init.pointerType ?? "mouse"; }
+  } });
+}
+
+function hovered() {
+  render(<Tooltip content="Plays while the agent works, so a silence never reads as a dropped call."><span className="hint" tabIndex={0}>Thinking sound</span></Tooltip>);
+  const element = document.querySelector<HTMLElement>(".hint")!;
+  fireEvent.pointerMove(element, { pointerType: "mouse" });
+  return element;
+}
+
+test("the pointer can leave the trigger for the bubble and it stays open; off both, it closes", async () => {
+  const element = hovered();
+  await wait();
+  const bubble = screen.getByRole("tooltip");
+  // Out of the trigger towards the bubble, then onto it.
+  fireEvent.pointerLeave(element, { pointerType: "mouse", clientX: 10, clientY: 0 });
+  fireEvent.pointerMove(bubble, { pointerType: "mouse", clientX: 10, clientY: -10 });
+  await wait();
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+  // Off the bubble, and far from both.
+  fireEvent.pointerLeave(bubble, { pointerType: "mouse", clientX: 10, clientY: -20 });
+  fireEvent.pointerMove(document.body, { pointerType: "mouse", clientX: 400, clientY: 400 });
+  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  expect(screen.queryByRole("tooltip")).toBeNull();
+});
+
+test("hovered, it stays open with no timer of its own", async () => {
+  hovered();
+  await wait();
+  await act(() => new Promise((resolve) => setTimeout(resolve, 1500)));
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+});
+
+test("Escape puts it away while hovered, and focus stays where it was", async () => {
+  const other = document.createElement("button");
+  document.body.appendChild(other);
+  try {
+    other.focus();
+    hovered();
+    await wait();
+    expect(screen.getByRole("tooltip")).toBeInTheDocument();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(other).toHaveFocus();
+  } finally { other.remove(); }
+});
+
+test("pinned, it is open at once, and stays open as another opens (the catalogue's specimens, side by side)", async () => {
+  render(<>
+    <Tooltip pinned content="Settings"><button type="button" className="one">⚙</button></Tooltip>
+    <Tooltip content="Copy"><button type="button" className="two">⧉</button></Tooltip>
+  </>);
+  expect(await screen.findByRole("tooltip")).toHaveTextContent("Settings");
+  fireEvent.pointerMove(document.querySelector(".two")!, { pointerType: "mouse" });
+  await wait();
+  expect(screen.getAllByRole("tooltip").map((tip) => tip.textContent)).toEqual(["Settings", "Copy"]);
+});
+
+/* A control whose press is bound outside React (`element.onclick`) keeps that handler: React resets
+ * `onclick` on any element it renders a press handler on, and a tooltip opening renders its trigger again. */
+test("a trigger whose press is bound outside React keeps its handler as its tooltip opens, and a press still puts the tooltip away", async () => {
+  render(<Tooltip action boundClick content="Close connection statistics"><button type="button" id="bound-close">×</button></Tooltip>);
+  const button = document.getElementById("bound-close") as HTMLButtonElement;
+  const closed = vi.fn();
+  button.onclick = closed;
+  fireEvent.pointerMove(button, { pointerType: "mouse" });
+  await wait();
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Close connection statistics");
+  expect(button.onclick).toBe(closed);
+  fireEvent.click(button);
+  expect(closed).toHaveBeenCalledTimes(1);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  expect(button.onclick).toBe(closed);
+});
+
+test("lazy, nothing of it is set up until the pointer first comes over; then it opens on hover as any does", async () => {
+  render(<Tooltip lazy content="1 December 2026, 12:34:56"><time className="when">12:34</time></Tooltip>);
+  const opened = vi.fn();
+  document.addEventListener("tooltip.open", opened);
+  fireEvent.pointerMove(document.querySelector(".when")!, { pointerType: "mouse" });
+  await wait();
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  fireEvent.pointerOver(document.querySelector(".when")!, { pointerType: "mouse" });
+  // Drawn anew once, now a trigger.
+  fireEvent.pointerMove(document.querySelector(".when")!, { pointerType: "mouse" });
+  await wait();
+  document.removeEventListener("tooltip.open", opened);
+  expect(screen.getByRole("tooltip")).toHaveTextContent("1 December 2026, 12:34:56");
+  expect(opened).toHaveBeenCalledTimes(1);
+});
+
+test("opened by the pointer, it closes as the pointer leaves the window, and as the window is put behind another", async () => {
+  hovered();
+  await wait();
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+  // Out of the page: a mouseout with nowhere it went to.
+  fireEvent.mouseOut(document.querySelector(".hint")!, { relatedTarget: null });
+  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  cleanup();
+  hovered();
+  await wait();
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+  act(() => { window.dispatchEvent(new Event("blur")); });
+  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  expect(screen.queryByRole("tooltip")).toBeNull();
+});

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { Truncate } from "../../components/ui/Truncate";
 import { IconButton } from "../../components/ui/IconButton";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
@@ -101,24 +102,31 @@ export function MachineNav({ current }: { current: boolean }) {
         // This computer, listed here only where it has no section of its own, reads as any machine.
         const state = machineStatus(machine, status, own, t);
         const isNew = notice(machine);
+        // Its tooltip: its whole name and state (an entry never grows past the column), and This computer for this one.
+        const tip = machine.local && name !== t("hosts.thisComputer") ? `${t("hosts.thisComputer")} · ${machineEntryTitle(name, state)}` : machineEntryTitle(name, state);
         return (
-          <button type="button" key={machine.id} className="ui-nav-item ui-nav-item--sub machine-entry" title={machineEntryTitle(name, state)}
-            aria-label={machineEntryName(name, state, isNew, t)}
-            data-name={name} data-state={machine.state} data-local={machine.local || undefined}
-            aria-current={current && shown?.id === machine.id ? "page" : undefined}
-            onClick={() => store?.patch({ settingsSection: "machines", machinesView: { machine: machine.id } })}>
-            {/* Its icon — this computer's, or another machine's, as the setup's two choices show them — with the connected
-                dot and the "new" mark on it; then its name and, where it is said, its state. An entry never grows past
-                the column. */}
-            <span className="machine-nav-icon" title={machine.local ? t("hosts.thisComputer") : undefined}>
-              <NewOnIcon icon={<StateOnIcon icon={machine.local ? <ThisComputerIcon size={18} /> : <OtherMachineIcon size={18} />} status={state} />} isNew={isNew} />
-            </span>
-            <MachineEntryCopy name={name} status={state} isNew={isNew} />
-          </button>
+          <Tooltip key={machine.id} action content={tip}>
+            <button type="button" className="ui-nav-item ui-nav-item--sub machine-entry"
+              aria-label={machineEntryName(name, state, isNew, t)}
+              data-name={name} data-state={machine.state} data-local={machine.local || undefined}
+              aria-current={current && shown?.id === machine.id ? "page" : undefined}
+              onClick={() => store?.patch({ settingsSection: "machines", machinesView: { machine: machine.id } })}>
+              {/* Its icon — this computer's, or another machine's, as the setup's two choices show them — with the connected
+                  dot and the "new" mark on it; then its name and, where it is said, its state. An entry never grows past
+                  the column. */}
+              <span className="machine-nav-icon">
+                <NewOnIcon icon={<StateOnIcon icon={machine.local ? <ThisComputerIcon size={18} /> : <OtherMachineIcon size={18} />} status={state} />} isNew={isNew} />
+              </span>
+              <MachineEntryCopy name={name} status={state} isNew={isNew} />
+            </button>
+          </Tooltip>
         );
       })}
-      <button type="button" className="ui-nav-item ui-nav-item--sub machine-nav-add" title={t(own ? "hosts.addRemote" : "hosts.add")}
-        aria-label={t(own ? "hosts.addRemote" : "hosts.add")} onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</button>
+      {/* "Add" shows; its whole name is its tooltip. */}
+      <Tooltip action content={t(own ? "hosts.addRemote" : "hosts.add")}>
+        <button type="button" className="ui-nav-item ui-nav-item--sub machine-nav-add"
+          aria-label={t(own ? "hosts.addRemote" : "hosts.add")} onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</button>
+      </Tooltip>
     </div>
   );
 }
@@ -178,8 +186,10 @@ export function MachineList() {
   // Preparing this computer is offered beside it: as on the no-machine screen, that is the first way and Add the second.
   const installBeside = !own && !hasLocalHost && installOffer.offered;
   const empty = machines.length === 0 && <div className="machines-empty"><p className="muted">{t(own ? "hosts.noneOther" : "hosts.none")}</p>
-    <Button id="pair-device-open" variant={installBeside ? "secondary" : "primary"} title={t(own ? "hosts.addRemote" : "hosts.add")} aria-label={t(own ? "hosts.addRemote" : "hosts.add")}
-      onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</Button></div>;
+    <Tooltip action content={t(own ? "hosts.addRemote" : "hosts.add")}>
+      <Button id="pair-device-open" variant={installBeside ? "secondary" : "primary"} aria-label={t(own ? "hosts.addRemote" : "hosts.add")}
+        onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</Button>
+    </Tooltip></div>;
   // Preparing this computer is its own section's, when it has one.
   const install = !own && <LocalHostInstallEntry showCta={!hasLocalHost} className="local-install-entry--machines" holdSuccess />;
   // A machine's page: a level down on a phone, the pane's whole page on a desktop.
@@ -193,8 +203,10 @@ export function MachineList() {
         : <RemoteMachineRow key={machine.id} machine={machine} name={machineName(machine, t)} isNew={notice(machine)} onOpen={() => open(machine)} />)}
     </Group>}
     {empty}
-    {machines.length > 0 && <div className="machines-add"><Button variant="secondary" size="sm" title={t(own ? "hosts.addRemote" : "hosts.add")} aria-label={t(own ? "hosts.addRemote" : "hosts.add")}
-      onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</Button></div>}
+    {machines.length > 0 && <div className="machines-add"><Tooltip action content={t(own ? "hosts.addRemote" : "hosts.add")}>
+      <Button variant="secondary" size="sm" aria-label={t(own ? "hosts.addRemote" : "hosts.add")}
+        onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</Button>
+    </Tooltip></div>}
     {install}
   </>;
   if (levels.phone) {
@@ -560,7 +572,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
               {/* The name and, on the same line, whether it is this device: the name gives way (an ellipsis), the tag never. */}
               <span className="host-device-title">
                 {/* This device by the name it has now (General's), however the machine last heard it. */}
-                <strong title={shownName(device)}>{shownName(device)}</strong>
+                <Truncate><strong>{shownName(device)}</strong></Truncate>
                 {device.current && <Badge tone="accent">{t("hosts.devices.thisDevice")}</Badge>}
               </span>
               {dateText(device.created_at) && <span className="muted">{t("hosts.devices.created", { date: dateText(device.created_at) })}</span>}

@@ -135,7 +135,8 @@ for (const language of ["en", "es"]) {
           await page.evaluate((next) => window.__pushUpdate(next), status);
           // A download's progress is Updates' to show; the room offers its Cancel.
           await expect(shown).toBeVisible();
-          await expect(shown.locator(".ui-notification-text")).toHaveAttribute("title", new RegExp(VERSION.replace(/[.+]/g, "\\$&")));
+          // Its words whole in the page, however short they are drawn (Truncate says them in a tooltip while cut).
+          await expect(shown.locator(".ui-notification-text")).toContainText(VERSION);
           expect(await shown.evaluate(noticeFits), label(status)).toEqual({ inside: true, hideLast: true, hideInside: true, actionWhole: true, wordsBeforeAction: true,
             hangs: true, pageFits: true });
           // It floats: the room does not move for it, nor as what it says changes.

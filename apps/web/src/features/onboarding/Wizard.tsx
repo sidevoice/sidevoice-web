@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode, useRef, useState, useSyncExternalStore } from "react";
+import { Truncate } from "../../components/ui/Truncate";
 import { createPortal } from "react-dom";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
@@ -204,7 +205,9 @@ function ModelStepFooter({ waiting: held, reason = "", reasonQuiet, tryReason, r
 }) {
   const waiting = held && !running;
   const said = waiting && reason ? reason : !running && tryReason ? tryReason : "";
-  const line = said ? <p className={reasonQuiet && waiting ? "sr-only" : "wizard-reason"} id="wizard-stage-reason" title={said}>{said}</p> : null;
+  // Shown, one line that a long reason cuts short: said whole in a tooltip while it is (Truncate); hidden, for a screen reader only.
+  const line = !said ? null : reasonQuiet && waiting ? <p className="sr-only" id="wizard-stage-reason">{said}</p>
+    : <Truncate><p className="wizard-reason" id="wizard-stage-reason">{said}</p></Truncate>;
   const blocked = (on: boolean) => ({ disabled: on, blockedBy: on ? "wizard-stage-reason" : undefined });
   const goOn = () => { if (running) onStop(); onContinue(); };
   if (tried && !running) return <Button type="button" variant="primary" id="wizard-stage-action" onClick={onContinue}>{t("wizard.continue")}</Button>;

@@ -362,3 +362,51 @@ body { font-size: var(--sv-font-body); }
 [data-theme="dark"] [data-sv-primary="brand"], [data-theme="dark"][data-sv-primary="brand"] {
   --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%); --sv-button-gloss: rgb(255 255 255 / 22%);
 }
+
+/* Open decision (V6, operator 2026-11-30: the soft lavender tooltip is not liked): the tooltip's colour. The soft brand
+ * look (lavender, the text on it, an accent hairline: the tokens above) stays the default until one is picked; these
+ * scopes exist so the catalogue can show the others (toolbar "Tooltip"; Primitives/Tooltip › Colour options) and are
+ * deleted with whichever lose. Each sets the bubble, its text, its edge and shadow, and the keycaps a tooltip shows
+ * (--sv-tooltip-key-*, read in settings.css with the soft look's as the fallback). Ratios are WCAG 2, text on the bubble;
+ * the shortcut hint's 80% text and the keycaps' text are 7:1 or more on every one. The soft default: 13.6:1, dark 13.5.
+ * ink: the text's own near-black, white text — reads as a system hint, apart from the white Popover and the tinted Alert.
+ *   16.8:1 (keycaps 11.7). In dark, the inverse: near-white with near-black text, 17.0:1 (keycaps 14.9).
+ * surface: the Popover's family — the raised white, a hairline and the menu's shadow, the body's text. 16.8:1 (keycaps
+ *   15.5). In dark, the raised grey, 15.4:1 (keycaps 12.1).
+ * brand: solid berenjena, the primary's own fill, white text. 11.0:1 (keycaps 7.3). In dark, the person's bubble's
+ *   berenjena, 10.5:1 (keycaps 7.0). */
+/* soft, named: today's look put back under another option's scope (the catalogue's side-by-side story); with no scope at
+ * all, the tokens above are already it. Its values read the theme's own, so one rule serves both themes but the shadow. */
+[data-sv-tooltip="soft"], [data-sv-tooltip="soft"] [data-theme="light"], [data-sv-tooltip="soft"] [data-theme="dark"], [data-theme] [data-sv-tooltip="soft"] {
+  --sv-tooltip-bg: var(--sv-accent-soft); --sv-tooltip-text: var(--sv-text); --sv-tooltip-border: color-mix(in srgb, var(--sv-accent) 28%, transparent);
+  --sv-tooltip-shadow: 0 6px 18px rgb(42 26 64 / 12%);
+  --sv-tooltip-key-bg: var(--sv-surface); --sv-tooltip-key-text: var(--sv-accent-text); --sv-tooltip-key-edge: color-mix(in srgb, var(--sv-accent) 35%, transparent);
+}
+[data-theme="dark"][data-sv-tooltip="soft"], [data-sv-tooltip="soft"] [data-theme="dark"], [data-theme="dark"] [data-sv-tooltip="soft"] { --sv-tooltip-shadow: 0 6px 18px rgb(0 0 0 / 40%); }
+[data-sv-tooltip="ink"], [data-sv-tooltip="ink"] [data-theme="light"] {
+  --sv-tooltip-bg: #1b1d24; --sv-tooltip-text: #ffffff; --sv-tooltip-border: transparent;
+  --sv-tooltip-shadow: 0 2px 6px rgb(27 29 36 / 14%), 0 8px 20px rgb(27 29 36 / 18%);
+  --sv-tooltip-key-bg: rgb(255 255 255 / 12%); --sv-tooltip-key-text: #ffffff; --sv-tooltip-key-edge: rgb(255 255 255 / 30%);
+}
+[data-theme="dark"][data-sv-tooltip="ink"], [data-sv-tooltip="ink"] [data-theme="dark"], [data-theme="dark"] [data-sv-tooltip="ink"] {
+  --sv-tooltip-bg: #fafafa; --sv-tooltip-text: #18181b; --sv-tooltip-border: transparent; --sv-tooltip-shadow: 0 8px 24px rgb(0 0 0 / 55%);
+  --sv-tooltip-key-bg: rgb(0 0 0 / 6%); --sv-tooltip-key-text: #18181b; --sv-tooltip-key-edge: rgb(0 0 0 / 22%);
+}
+[data-sv-tooltip="surface"], [data-sv-tooltip="surface"] [data-theme="light"] {
+  --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #1b1d24; --sv-tooltip-border: rgb(74 47 107 / 24%);
+  --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 6%), 0 16px 34px rgb(42 26 64 / 14%);
+  --sv-tooltip-key-bg: #f7f4fb; --sv-tooltip-key-text: #1b1d24; --sv-tooltip-key-edge: rgb(74 47 107 / 24%);
+}
+[data-theme="dark"][data-sv-tooltip="surface"], [data-sv-tooltip="surface"] [data-theme="dark"], [data-theme="dark"] [data-sv-tooltip="surface"] {
+  --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 16%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
+  --sv-tooltip-key-bg: rgb(255 255 255 / 8%); --sv-tooltip-key-text: #fafafa; --sv-tooltip-key-edge: rgb(255 255 255 / 20%);
+}
+[data-sv-tooltip="brand"], [data-sv-tooltip="brand"] [data-theme="light"] {
+  --sv-tooltip-bg: #4a2f6b; --sv-tooltip-text: #ffffff; --sv-tooltip-border: transparent;
+  --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 16%), 0 8px 20px rgb(42 26 64 / 24%);
+  --sv-tooltip-key-bg: rgb(255 255 255 / 14%); --sv-tooltip-key-text: #ffffff; --sv-tooltip-key-edge: rgb(255 255 255 / 32%);
+}
+[data-theme="dark"][data-sv-tooltip="brand"], [data-sv-tooltip="brand"] [data-theme="dark"], [data-theme="dark"] [data-sv-tooltip="brand"] {
+  --sv-tooltip-bg: #46366a; --sv-tooltip-text: #ffffff; --sv-tooltip-border: transparent; --sv-tooltip-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+  --sv-tooltip-key-bg: rgb(255 255 255 / 14%); --sv-tooltip-key-text: #ffffff; --sv-tooltip-key-edge: rgb(255 255 255 / 32%);
+}

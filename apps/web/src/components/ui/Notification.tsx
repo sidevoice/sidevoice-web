@@ -4,6 +4,7 @@ import { returnFocus } from "../../lib/focus-return";
 import { translator } from "../../i18n/translator";
 import { IconButton } from "./IconButton";
 import { CheckIcon, CloseIcon, InfoIcon } from "./Icons";
+import { Truncate } from "./Truncate";
 
 /* A notification (R2 §14, V1): something said outside the page's flow that the person may act on and put away — the update
  * notice, today the only one. Not an Alert: an Alert is in the flow, beside what it is about (an error is always an Alert,
@@ -34,7 +35,7 @@ type NotificationOwn = {
   /** A title over its words (semibold); with one, it is a card. */
   title?: ReactNode;
   /** What it says: one line, cut short before its action (two at most with `lines={2}`); the whole of it stays in the page
-   *  for assistive tech, and as the line's tooltip where it is a sentence. */
+   *  for assistive tech, and is the line's tooltip while it is cut short on one line (Truncate). */
   children?: ReactNode;
   /** At most one: a secondary sm Button with its icon (backing out — Cancel download — a neutral ghost). */
   action?: ReactNode;
@@ -55,14 +56,13 @@ export function Notification({ tone = "accent", icon, title, children, action, o
   const t = translator();
   const Tone = tone === "positive" ? CheckIcon : InfoIcon;
   const card = lines === 2 || (!!title && !!children);
-  const words = typeof children === "string" ? children : undefined;
   return (
     <div className={cn("ui-notification", className)} data-tone={tone} data-lines={card ? 2 : 1} data-action={action ? "" : undefined}
       data-leaving={leaving || undefined} inert={leaving || undefined} {...props}>
       <span className="ui-notification-icon" aria-hidden="true">{icon ?? <Tone size={16} />}</span>
       <div className="ui-notification-message" id={messageId}>
         {title && <p className="ui-notification-title">{title}</p>}
-        {children && <p className="ui-notification-text" title={words}>{children}</p>}
+        {children && <Truncate><p className="ui-notification-text">{children}</p></Truncate>}
       </div>
       {action && <div className="ui-notification-action">{action}</div>}
       {onDismiss && <IconButton size="xs" label={dismissLabel ?? t("ui.closeNotice")} className="ui-notification-dismiss" onClick={() => {

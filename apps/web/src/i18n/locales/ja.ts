@@ -841,7 +841,6 @@ export const messages: Messages = {
   "settings.updates.upToDate": "最新",
   "settings.updates.copyCommand": "{machine}用のコマンドをコピー",
   "settings.updates.see": "アップデートを表示",
-  "settings.back": "戻る",
   "settings.leave": "戻る",
   "settings.backTo": "{page}に戻る",
   "settings.summary.noModel": "モデル未選択",

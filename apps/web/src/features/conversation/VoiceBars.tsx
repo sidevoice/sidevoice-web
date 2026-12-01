@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { translator } from "../../i18n/translator";
 import { cn } from "../../lib/cn";
 import "./voice-bars.css";
@@ -213,8 +214,9 @@ function Wave({ phase, level, announce = true }: WaveProps) {
   const t = translator();
   const label = { aria: t(LABELS[phase].aria), title: t(LABELS[phase].title) };
   const role = announce ? "status" : "img";
-  if (reduced) return <span className="voice-bars" data-phase={phase} role={role} aria-label={label.aria} title={label.title}><i /><i /><i /><i /><i /></span>;
-  return <span className="voice-wave" data-phase={phase} role={role} aria-label={label.aria} title={label.title}><span ref={bars} className="voice-wave-bars" aria-hidden="true" /></span>;
+  // Its state in words in a tooltip (Listening…), the one the app draws.
+  if (reduced) return <Tooltip content={label.title}><span className="voice-bars" data-phase={phase} role={role} aria-label={label.aria}><i /><i /><i /><i /><i /></span></Tooltip>;
+  return <Tooltip content={label.title}><span className="voice-wave" data-phase={phase} role={role} aria-label={label.aria}><span ref={bars} className="voice-wave-bars" aria-hidden="true" /></span></Tooltip>;
 }
 
 /* ----- mark: five bars always, in the brand mark's shape at rest (6 : 12 : 21 : 12 : 6 on a 24 grid, SidevoiceMark). While the
