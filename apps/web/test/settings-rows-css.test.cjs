@@ -38,9 +38,11 @@ test("an agent's row in a narrow list: the list's width decides (a container), t
   assert.match(actions, /flex-wrap: wrap; justify-content: flex-start;/);
   assert.doesNotMatch(actions, /flex: 1 1 100%|width: 100%/, "no full-width buttons: that is a phone dialog's footer");
   assert.match(rule(narrow, ".host-agent-actions:empty"), /display: none;/);
-  // In the order they are tabbed in; the main action first is only the catalogue's comparison (an ancestor's attribute).
-  assert.match(rule(narrow, '[data-host-agent-actions="main-first"] .host-agent-primary-action'), /order: -1;/);
-  assert.doesNotMatch(css.replace(rule(narrow, '[data-host-agent-actions="main-first"] .host-agent-primary-action'), ""), /[\s;{]order:/);
+  // Drawn in the markup's order on every width (the main action first there, T42), so seen in the order they are tabbed
+  // in: nothing reorders them, and the catalogue's old comparison is gone.
+  assert.doesNotMatch(css, /[\s;{]order:/);
+  assert.doesNotMatch(css, /(row|column)-reverse|wrap-reverse/);
+  assert.doesNotMatch(css, /data-host-agent-actions|host-agent-primary-action/);
   // The status line's words leave their (i) its room; the readiness chip goes under them, whole, when it does not fit.
   assert.match(rule(narrow, ".host-agent-status-line"), /flex-wrap: wrap;/);
   assert.match(rule(narrow, ".host-agent-status:not(:last-child)"), /max-width: calc\(100% - 28px\);/);

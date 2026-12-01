@@ -71,10 +71,10 @@
  *    its room); the readiness chip after them, or under them, whole, when it does not fit;
  * 3. the actions, a row of their own at the words' start (as a provider's button goes under its name on a phone,
  *    settings.css), each its own size (full-width buttons are a phone dialog's footer only), the next one going under
- *    the first, whole, when they do not fit (in a phone's type, two usually do not). In the desktop's order, the order
- *    they are read and tabbed in. The main one first (Connect, Update, Disconnect: on top on a phone, doing it by hand
- *    under it, right over the steps it opens) is the catalogue's comparison (data-host-agent-actions="main-first" on an
- *    ancestor, Decision for the human): drawn by `order` it would no longer be tabbed in the order it is seen.
+ *    the first, whole, when they do not fit (in a phone's type, two usually do not): the main one first (Connect,
+ *    Update, Disconnect), doing it by hand after it — under it on a phone, right over the steps it opens (operator,
+ *    T42). That is the markup's order, on every width (the desktop's row too), so it is the order they are tabbed in:
+ *    nothing here reorders them (no `order`, no reversed direction).
  * The mark is centred on the first line, whatever follows. What opens under the row (its steps, its readiness, a failure)
  * keeps the row's inset (DisclosurePanel, T11). Above 560px, the row as on a desktop: one line, actions at its end. */
 .host-agent-rows { container: host-agent-rows / inline-size; }
@@ -89,5 +89,4 @@
   .host-agent-actions { grid-column: 2; flex-wrap: wrap; justify-content: flex-start; gap: var(--sv-space-2); }
   .host-agent-actions:empty { display: none; }
   .host-agent-failure, .host-agent-panel { margin-inline: var(--sv-space-4); }
-  [data-host-agent-actions="main-first"] .host-agent-primary-action { order: -1; }
 }

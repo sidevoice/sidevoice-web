@@ -8,8 +8,9 @@ import type { AgentManualStep, DetectedAgent, HostAgentsState } from "../../stat
 /* A machine's coding agent, one row of its Agents panel (Settings › Machines, the setup's agents step): the agent's mark,
  * its name and version, where it stands as a Badge `tag` beside the name (Providers' tones: neutral while busy or not
  * connected, positive connected, warning needs attention, danger an action that failed), a line under the name only when
- * there is more to say, and its actions at the row's end — Connect and Disconnect as `secondary` buttons with the Link
- * and Unlink icons (Update, a fix to what is there, without one), and doing it by hand as a disclosure. Each specimen is
+ * there is more to say, and its actions at the row's end, the main one first — Connect (`tonal`, the Link icon; Update, a
+ * fix to what is there, without one) or Disconnect (ghost danger, Unlink), then doing it by hand as a disclosure: the
+ * order they are seen in is the order they are tabbed in, on every width (T42). Each specimen is
  * the real row on a room store seeded as the connector reports the agent: its registration and what it can do (the
  * `agent` the panel passes), and what the row reads from the store (`busy`, `actionErrors`). A failed action opens the
  * steps by hand under the row, as the page does. The buttons do nothing here (no `sidevoiceActions`). Two moments are
@@ -148,9 +149,9 @@ export const InItsPanel: Story = {
 export const AtRest: Story = {
   render: () => (
     <Rows specimens={[
-      { name: "Not connected", note: "Badge outline neutral + dot · I’ll do it myself · Connect (secondary, Link)", agent: agent("codex") },
+      { name: "Not connected", note: "Badge outline neutral + dot · Connect (tonal, Link) · I’ll do it myself", agent: agent("codex") },
       { name: "Not connected · steps by hand open", note: "the disclosure pressed: the connector’s steps, each to copy", agent: agent("codex"), press: "howto" },
-      { name: "Connected", note: "Badge outline positive, no dot · I’ll do it myself (remove) · Disconnect (secondary, Unlink)", agent: agent("claude", { registration: "connected" }) },
+      { name: "Connected", note: "Badge outline positive, no dot · Disconnect (ghost danger, Unlink) · I’ll do it myself (remove)", agent: agent("claude", { registration: "connected" }) },
       { name: "Manual only", note: "the connector can’t add it: no Connect, “Connect it manually” under the name", agent: agent("codex", { can: { connect: false, update: false, disconnect: true } }) },
       { name: "Unknown (the connector’s)", note: "registration “unknown”: neutral + dot, no Connect; its disclosure opens nothing", agent: agent("codex", { registration: "unknown" }) },
       { name: "Unrecognised registration", note: "one this app doesn’t know (core#112): read as unknown, no steps by hand; Connect as the connector can",
@@ -241,19 +242,16 @@ const PHONE_ROWS: Specimen[] = [
   { name: "Busy", note: "Connecting…: Connect loading", agent: agent("codex"), facts: { busy: { codex: "connect" } } },
 ];
 
-/** The narrow rows, at 320, 360 and 390px, with the toolbar's choices: the type (a touch phone's, or a desktop's in a narrow
- *  window) and the actions' order (Decision for the human). */
+/** The narrow rows, at 320, 360 and 390px, with the toolbar's choice of type: a touch phone's, or a desktop's in a narrow
+ *  window. */
 function Phones() {
   const [phoneType, setPhoneType] = useState(true);
-  const [order, setOrder] = useState<"desktop" | "main-first">("desktop");
   return <div style={{ display: "grid", gap: 16 }}>
     <div className="catalogue-row" style={{ flexWrap: "wrap" }}>
       <Segmented size="sm" label="Type" value={phoneType ? "phone" : "desktop"} onChange={(value) => setPhoneType(value === "phone")}
         items={[{ value: "phone", label: "A touch phone’s" }, { value: "desktop", label: "A narrow desktop window’s" }]} />
-      <Segmented size="sm" label="Actions" value={order} onChange={setOrder}
-        items={[{ value: "desktop", label: "In the desktop’s order" }, { value: "main-first", label: "The main action first" }]} />
     </div>
-    <div data-host-agent-actions={order === "desktop" ? undefined : order} style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
       {SCREENS.map((width) => <Screen key={width} width={width} phoneType={phoneType}>
         <Seeded state={listing([agent("codex"), agent("claude", { registration: "connected" }), agent("cursor", { registration: "outdated" })])}>
           <HostAgentsPanel fp={FP} />
@@ -272,10 +270,10 @@ function Phones() {
  *  all starting at the words' edge, the agent's mark centred on the first: its name with where it stands (the Badge drops
  *  under the name whole when they do not fit side by side; cut short only where even a line of its own is too narrow, its
  *  whole label in its tooltip), the line of what there is more to say (wrapping, never cut), then the actions in a row of
- *  their own, in the desktop's order (the order they are tabbed in), the next one under the first when they do not fit (in
- *  a phone's type, two usually do not); the main one first is the comparison. What opens under the row keeps the row's
- *  inset. At 320,
- *  360 and 390px, in a touch phone's type and controls (or a desktop's, as in the desktop app's narrow window). */
+ *  their own, the main one first and doing it by hand under it when they do not fit (in a phone's type, two usually do
+ *  not), right over the steps it opens: the markup's order, so the order they are tabbed in (T42). What opens under the
+ *  row keeps the row's inset. At 320, 360 and 390px, in a touch phone's type and controls (or a desktop's, as in the
+ *  desktop app's narrow window). */
 export const OnAPhone: Story = {
   parameters: { catalogue: { width: 1120 } },
   render: () => <Phones />,

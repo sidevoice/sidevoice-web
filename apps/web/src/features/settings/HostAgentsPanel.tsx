@@ -194,25 +194,27 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             {agent.readiness && <AgentReadiness readiness={agent.readiness} id={readinessId} open={readinessOpen} onToggle={() => setReadinessOpen((value) => !value)} />}
           </span>}
         </span>
-        {/* Every action a button on the row, each with a hint: doing it by hand (add, replace, or take Sidevoice out), and
-            Connect or Disconnect, which Sidevoice does itself — at the row's end, the same buttons as a provider's; in a
-            narrow list, a row of their own under the words, in the same order (host-agents.css). */}
+        {/* Every action a button on the row, each with a hint: Connect or Disconnect, which Sidevoice does itself, then doing
+            it by hand (add, replace, or take Sidevoice out) — at the row's end, as a provider's buttons; in a narrow list, a
+            row of their own under the words, the by-hand one under the main one when they do not fit, right over the steps
+            it opens. The main one first in the markup, so the order they are seen in is the order they are tabbed in, on
+            every width (host-agents.css never reorders them). */}
         <span className="host-agent-actions">
-          {hasManualInstructions && <Tooltip content={handHint}>
-            <DisclosureButton disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>
-              {t(agent.registration === "foreign" ? "agents.foreign.manual.toggle" : "agents.manual.toggle")}
-            </DisclosureButton>
-          </Tooltip>}
           {connected ? can.disconnect !== false && <Tooltip content={t("agents.hint.disconnect", { agent: agent.label })}>
-              <Button ref={action} variant="ghost" tone="danger" size="sm" className="host-agent-primary-action" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
+              <Button ref={action} variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
                 aria-haspopup="dialog" onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
             </Tooltip>
             // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
             // what it has, as a provider's Replace key: the same button, without Connect's link.
             : !readOnly && (outdated ? can.update ?? can.connect : can.connect) && <Tooltip content={t(outdated ? "agents.hint.update" : "agents.hint.connect", { agent: agent.label })}>
-              <Button ref={action} variant="tonal" size="sm" className="host-agent-primary-action" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
+              <Button ref={action} variant="tonal" size="sm" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
                 onClick={() => run("connect")}>{outdated ? t("agents.update") : <><LinkIcon />{t("agents.connect")}</>}</Button>
             </Tooltip>}
+          {hasManualInstructions && <Tooltip content={handHint}>
+            <DisclosureButton disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>
+              {t(agent.registration === "foreign" ? "agents.foreign.manual.toggle" : "agents.manual.toggle")}
+            </DisclosureButton>
+          </Tooltip>}
         </span>
       </div>
       {failure && <Alert tone={unchecked ? "warning" : "danger"} live className="host-agent-failure" failure={failure} />}
