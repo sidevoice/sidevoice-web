@@ -64,3 +64,16 @@ export const FiltersPanelAtRest: Story = { name: "Filters panel", render: () => 
 /** Warnings and errors with the Connector chosen: the card with a check and its count in the accent, the chip pressed with a check, the
  *  other counts re-made under the choice, Reset enabled. */
 export const FiltersPanelChosen: Story = { name: "Filters panel, chosen", render: () => <Panel initial={{ query: "", level: "warn", pieces: ["connector"] }} /> };
+
+/** The chips in the viewer (Primitives/Chip, T30): under the bar, the filters on as tokens that come off (each × with its own
+ *  hover); in the popover, the pieces as toggle chips with their counts, the chosen one flat in the accent with its check.
+ *  Press a piece to see the check pop in, or a × to take a filter off. */
+export const ChipsInTheViewer: Story = {
+  name: "Chips, in the viewer",
+  render: () => (
+    <div className="catalogue-stack">
+      <Controls initial={{ query: "", level: "error", pieces: ["connector", "core"] }} />
+      <Panel initial={{ query: "", level: "all", pieces: ["connector"] }} />
+    </div>
+  ),
+};

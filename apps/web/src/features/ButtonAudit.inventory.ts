@@ -270,7 +270,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Try the model", surface: "card", buttons: [
       { at: "features/settings/ModelSetup.tsx:232", label: "voice.try.speak", alt: ["voice.try.listen", "try.speakAgain", "try.listenAgain", "try.stop"], variant: "tonal", size: "sm" },
       { at: "features/settings/ModelSetup.tsx:279", label: "try.seeAll", variant: "ghost", size: "sm" },
-      { at: "features/settings/TryTake.tsx:153", label: "take.play", variant: "secondary", icon: "PlayRecordingIcon", iconButton: { size: "sm" } },
+      { at: "features/settings/TryTake.tsx:151", label: "take.play", variant: "tonal", icon: "PlayRecordingIcon", iconButton: { size: "sm", shape: "circle" } },
     ] },
     { where: "Try the voice · the sentence", surface: "card", buttons: [
       { at: "features/settings/ModelSetup.tsx:374", label: "voiceTry.edit", variant: "ghost", tone: "neutral", icon: "EditIcon", iconButton: { size: "sm" } },

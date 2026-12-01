@@ -18,7 +18,12 @@ import "./try-take.css";
  * Its marks are said in words as well (the line under it, which the waveform's slider names as its description), and
  * the slider says where it stands and how long it lasts. React draws the take and its marks; where it stands — the
  * playhead, the part played, the clock and the slider's value — is written here, after each render and, while it plays,
- * frame by frame, never through a render. */
+ * frame by frame, never through a render.
+ *
+ * Drawn as a voice note (T29): one raised capsule (try-take.css) holding Play — the IconButton, a circle concentric with the
+ * capsule's round ends — the waveform and the clock. Play turns into Pause by a crossfade of the two icons in one cell; the
+ * capsule's edge takes the accent while it plays; the playhead shows once the take has been played or moved in (or the
+ * slider has keyboard focus), so a take at rest is the capsule, Play, the bars and the clock. */
 
 /** The take's columns are the live wave's (VoiceBars): one every `VOICE_PITCH.cell` px. */
 const CELL = VOICE_PITCH.cell;
@@ -28,10 +33,14 @@ const PAGE_MS = 2000;
 
 type Mark = { kind: "speech" | "pause" | "end"; text: string };
 
+/** Play's role in the capsule: tonal until the human decides (Product/Settings/TryTake › Play options shows the three). */
+export type TakePlay = "tonal" | "primary" | "ghost";
+
 /** `turns`: whether the voice's turns are marked in it (the end of turn's try); without them, only its ends are.
  *  `inline`: drawn in the try's first row, where the live level was (Play, the waveform and the clock): no title, its
- *  marks in words only for assistive tech, each mark naming itself on hover (TakeKey says what the colours are). */
-export function TryTake({ take, id, turns = true, inline = false, t }: { take: VoiceTake; id: string; turns?: boolean; inline?: boolean; t: Translate }) {
+ *  marks in words only for assistive tech (TakeKey says what the colours are). Each mark names itself on hover either way.
+ *  `play`: Play's role (TakePlay); the catalogue's options only. */
+export function TryTake({ take, id, turns = true, inline = false, play = "tonal", t }: { take: VoiceTake; id: string; turns?: boolean; inline?: boolean; play?: TakePlay; t: Translate }) {
   const length = takeMs(take);
   const marked = turns ? take.turns : [];
   const player = useMemo(() => createTakePlayer(take), [take]);
@@ -134,11 +143,17 @@ export function TryTake({ take, id, turns = true, inline = false, t }: { take: V
   ]);
   const described = useId();
 
-  return <figure className="try-take" id={id} data-inline={inline || undefined}>
+  // Played, or moved in: the playhead shows (try-take.css).
+  const started = playing || at > 0;
+  return <figure className="try-take" id={id} data-inline={inline || undefined} data-playing={playing || undefined} data-started={started || undefined}>
     <figcaption className={inline ? "sr-only" : "try-take-title"}>{t("take.title")}</figcaption>
     <div className="try-take-player">
-      <IconButton variant="secondary" size="sm" className="try-take-play" id={id + "-play"} label={t("take.play")} aria-pressed={playing} onClick={toggle}>
-        {playing ? <PauseRecordingIcon /> : <PlayRecordingIcon />}
+      <IconButton variant={play} tone={play === "ghost" ? "accent" : undefined} size="sm" shape="circle" id={id + "-play"} label={t("take.play")} aria-pressed={playing} onClick={toggle}>
+        {/* Both icons in one cell, the one not shown faded, smaller and blurred: Play and Pause trade places, never swap. */}
+        <span className="try-take-icons" data-show={playing ? "pause" : "play"} aria-hidden>
+          <span data-icon="play"><PlayRecordingIcon /></span>
+          <span data-icon="pause"><PauseRecordingIcon /></span>
+        </span>
       </IconButton>
       <div ref={wave} className="try-take-wave" id={id + "-wave"} role="slider" tabIndex={0} aria-label={t("take.position")} aria-describedby={described}
         aria-valuemin={0} aria-valuemax={valueOf(length)}
