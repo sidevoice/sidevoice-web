@@ -12,7 +12,14 @@ import "../src/styles/app.css";
 import "./catalogue.css";
 
 import { TooltipProvider } from "../src/components/ui/Tooltip";
+import { startInputModality } from "../src/lib/input-modality";
+import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
+
+// As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
+// the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
+startInputModality();
+startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
 
 type Theme = "light" | "dark" | "both";
 type Motion = "gpu" | "still";

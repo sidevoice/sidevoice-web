@@ -1,12 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { ShortcutField } from "./ShortcutField";
+import { useShortcutRecorder } from "./use-shortcut-recorder";
 import { translator } from "../../i18n/translator";
+import { host } from "../../host";
+import { bindingCombo, keyName } from "../../state/shortcuts";
 // ShortcutField's CSS lives in Settings' stylesheet (web#530).
 import "../../features/settings/settings.css";
 
 /* The field a shortcut is recorded in: always the same composition of Keys, a restore icon button with its tooltip, a
- * clear × and the field's error (Primitives › Keys). Click to record, press keys, Esc or another click to stop. */
+ * clear × and the field's error (Primitives › Keys). Click to record, press keys, Esc or another click to stop; Backspace
+ * clears. The field only shows: the keys are heard by what owns the shortcut, here as Settings' rows hear them
+ * (use-shortcut-recorder.ts). A press leaves no focus ring, not even after the keys; Tab to it and the ring shows. */
 const meta = {
   title: "Composites/ShortcutField",
   component: ShortcutField,
@@ -19,6 +24,18 @@ function Field({ initial, error, disabled }: { initial: string | null; error?: s
   const t = translator();
   const [recording, setRecording] = useState(false);
   const [combo, setCombo] = useState(initial);
+  useShortcutRecorder(recording, {
+    singles: [],
+    onCaptured: ({ combo: pressed }) => {
+      const { code, key, meta, ctrl, alt, shift } = pressed!;
+      setCombo(bindingCombo({ code, key: keyName(code, key), meta, ctrl, alt, shift }, host().identity.shortcutModifier, t("settings.shortcuts.space")));
+      setRecording(false);
+      return null;
+    },
+    onRefused: () => {},
+    onCancel: () => setRecording(false),
+    onClear: () => { setCombo(null); setRecording(false); },
+  });
   return (
     <ShortcutField label={t("settings.shortcuts.mute")} combo={combo} recording={recording} recordingText={t("settings.shortcuts.recordingInApp")}
       placeholder={t("settings.shortcuts.record")} escLabel={t("settings.shortcuts.escape")} onToggle={() => setRecording(!recording)}

@@ -1,4 +1,5 @@
 import { collisionPadding } from "../../lib/safe-area";
+import { keyboardFocus } from "../../lib/input-modality";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { createContext, useContext, useRef, useState, type PropsWithChildren, type ReactElement, type ReactNode } from "react";
 
@@ -44,14 +45,9 @@ interface TooltipProps {
   note?: string;
 }
 
-/** Focus the browser shows, as a key moves it (not a click's, nor a script's after one). An engine without
- *  `:focus-visible` counts any focus. */
-function focusVisible(element: Element) {
-  try { return element.matches(":focus-visible"); } catch { return true; }
-}
-
-/* A few words more about what it points at. On a desktop: on hover, and on keyboard focus — focus the browser shows
- * (`:focus-visible`), never focus a script put there (a dialog or a notice closing); a click keeps it open (Radix's own
+/* A few words more about what it points at. On a desktop: on hover, and on keyboard focus — the focus a ring shows for
+ * (lib/input-modality.ts `keyboardFocus`), never focus a script put there (a dialog or a notice closing, a sheet closed with
+ * a tap giving focus back to what opened it, which Safari would ring); a click keeps it open (Radix's own
  * closes it on a click, which is just what an (i) gets). On touch: a tap toggles it, a tap outside or Escape closes it.
  * A `note` (what a press just did) takes its place and holds it open for a moment, scaling in from the trigger as a
  * tooltip opens. Drawn in a portal (the open dialog's, else the page's), so no scrolling box clips it. */
@@ -82,8 +78,8 @@ export function Tooltip({ content, children, action, note }: TooltipProps) {
       onOpenChange={(next) => { if (pressing.current) return; setOpen(next); }}>
       <TooltipPrimitive.Trigger asChild ref={trigger}
         onPointerDown={(event) => { pointer.current = event.pointerType; pressing.current = true; }}
-        // Before Radix's own, which opens it on any focus: only on focus the browser shows.
-        onFocus={(event) => { if (!focusVisible(event.currentTarget)) event.preventDefault(); }}
+        // Before Radix's own, which opens it on any focus: only on the keyboard's.
+        onFocus={(event) => { if (!keyboardFocus(event.currentTarget)) event.preventDefault(); }}
         onClick={(event) => {
           if (hushed) setHushed(false);
           if (action) { setOpen(false); window.setTimeout(() => { pressing.current = false; }, 0); return; }

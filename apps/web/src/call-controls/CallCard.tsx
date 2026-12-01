@@ -38,6 +38,7 @@ import type { Translate } from "../i18n/translator";
 export { CARD_MARGIN, CLICK_GUARD_MS, DRAG_THRESHOLD_PX, HIDE_DELAY_MS, PANEL_CLOSE_MS, SHOW_DELAY_MS, WAVE_SAMPLE_MS, duration } from "./card-shell";
 import { CARD_MARGIN } from "./card-shell";
 import { avatarColumn, voiceMax } from "./voice-centre";
+import { keyboardFocus } from "../lib/input-modality";
 
 type Place = NonNullable<CallControlsState["place"]>;
 const UPPER_RIGHT: Place = { vertical: "upper", horizontal: "right" };
@@ -410,7 +411,7 @@ function AvatarCard({ state, shell, t }: { state: CallControlsState; shell: Card
         <DockedVoice />
       </div>}
       <div className="avatar-compact" onPointerOver={(event) => { if ((event.target as Element).closest(".compact-card, .card-panel-card")) zone.aim("card"); }}
-        onFocus={(event) => { if ((event.target as Element).matches(":focus-visible")) zone.focusWithin(true); }}
+        onFocus={(event) => { if (keyboardFocus(event.target as Element)) zone.focusWithin(true); }}
         onBlur={(event) => { if (!(event.relatedTarget as Element | null)?.closest?.(".avatar-compact")) zone.focusWithin(false); }}>
         <TitleCard state={state} shell={shell} t={t} compact />
         {shell.panel && <PanelCard state={state} shell={shell} t={t} />}

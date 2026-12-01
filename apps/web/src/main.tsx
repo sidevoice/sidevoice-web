@@ -18,6 +18,8 @@ import { translator } from "./i18n/translator";
 import { startPageTheme } from "./lib/theme";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
+import { startInputModality } from "./lib/input-modality";
+import { startNativeMenuGuard } from "./lib/native-menu";
 import { forgetVariant } from "./lib/variants";
 import { applyViewport, host } from "./host";
 
@@ -44,6 +46,10 @@ startPageTheme();
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
 startTextScale();
+// Focus rings for the keyboard only (lib/input-modality.ts), and never the browser's own context menu (lib/native-menu.ts):
+// a development build lets Alt with the secondary click through, to Inspect.
+startInputModality();
+startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
 
 const root = createRoot(document.getElementById("root")!);
 
