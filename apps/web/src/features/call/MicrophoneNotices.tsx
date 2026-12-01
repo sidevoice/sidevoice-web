@@ -4,22 +4,26 @@ import { MicrophoneIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import { RoomStoreContext } from "../../state/room-store";
 import { openSettings } from "../settings/open-settings";
-import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./CallIndicators";
+import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent, useMicrophoneAskable } from "./microphone-facts";
 
 /* What keeps the agents from hearing the person, said as the room says its notices (operator, 2026-12-01, option A): a
  * warning Alert at the top of the room's content (App.tsx .room-notices), no longer a note floating over the call bar.
  * - Listening only: the microphone is not allowed here; the call is joined anyway. Its words describe the call button
- *   (`aria-describedby`), and stay in the page, hidden, once it is put away, so the button keeps saying why.
+ *   (`aria-describedby`, LISTEN_ONLY_WHY), and stay in the page, hidden, while the notice is not shown (put away, or
+ *   paused), so the button keeps saying why.
  * - Silent: the microphone gives no sound though the person has not muted it (another app holds it). Not said while
  *   listening only, which is the reason already. The microphone's button says it too, and wears the warning.
- * Each offers one action, Allow microphone, which opens Settings › Permissions, and a ×. Put away, it stays away while
- * what it says stays true; the next time it becomes true it is said again (the room's notices, as LocalHostBanner). Each
- * is a polite region in the page from the first paint, so what arrives in it later is read out. */
+ * Each offers one action, Allow microphone, which opens Settings › Permissions (not offered where this device has no
+ * microphone permission to allow, so no such page), and a ×. Put away, it stays away while what it says stays true; the
+ * next time it becomes true it is said again. The fact decides, not which state of the microphone makes it true: refused,
+ * then found missing, is still listening only, still away. `paused`: while the call's space waits on something else (no
+ * machine, the voice not ready), nothing is said, and what was put away stays put away. Each is a polite region in the
+ * page from the first paint, so what arrives in it later is read out. */
 
-/** Put away until `shown` stops being true: the next time it is, it is said again. */
-function useDismissed(shown: boolean) {
+/** Put away until `fact` stops being true: the next time it is, it is said again. */
+function useDismissed(fact: boolean) {
   const [dismissed, setDismissed] = useState(false);
-  useEffect(() => { if (!shown) setDismissed(false); }, [shown]);
+  useEffect(() => { if (!fact) setDismissed(false); }, [fact]);
   return [dismissed, () => setDismissed(true)] as const;
 }
 
@@ -32,22 +36,24 @@ function AllowMicrophone() {
   </Button>;
 }
 
-export function MicrophoneNotices() {
+export function MicrophoneNotices({ paused = false }: { paused?: boolean }) {
   const t = translator();
   const listenOnly = useListenOnly();
   const silent = useMicSilent();
-  const silentShown = !!silent && !listenOnly;
+  const askable = useMicrophoneAskable();
+  const silentFact = !!silent && !listenOnly;
   const [listenOnlyPut, putListenOnly] = useDismissed(listenOnly);
-  const [silentPut, putSilent] = useDismissed(silentShown);
+  const [silentPut, putSilent] = useDismissed(silentFact);
   const why = t("call.listenOnly");
+  const action = askable ? <AllowMicrophone /> : undefined;
   return <>
     <div role="status">
-      {listenOnly && (listenOnlyPut
-        ? <span id={LISTEN_ONLY_WHY} hidden>{why}</span>
-        : <Alert tone="warning" className="listen-only-notice" title={<span id={LISTEN_ONLY_WHY}>{why}</span>} action={<AllowMicrophone />} onDismiss={putListenOnly} />)}
+      {listenOnly && (!listenOnlyPut && !paused
+        ? <Alert tone="warning" className="listen-only-notice" title={<span id={LISTEN_ONLY_WHY}>{why}</span>} action={action} onDismiss={putListenOnly} />
+        : <span id={LISTEN_ONLY_WHY} hidden>{why}</span>)}
     </div>
     <div role="status">
-      {silentShown && !silentPut && <Alert tone="warning" className="mic-silent-notice" title={silent} action={<AllowMicrophone />} onDismiss={putSilent} />}
+      {silentFact && !silentPut && !paused && <Alert tone="warning" className="mic-silent-notice" title={silent} action={action} onDismiss={putSilent} />}
     </div>
   </>;
 }

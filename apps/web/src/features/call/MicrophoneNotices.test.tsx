@@ -2,7 +2,7 @@ import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MicrophoneNotices } from "./MicrophoneNotices";
 import { CallButton } from "./CallIndicators";
-import { createRoomStore, RoomStoreContext } from "../../state/room-store";
+import { createRoomStore, RoomStoreContext, type RoomStore } from "../../state/room-store";
 
 /* What keeps the agents from hearing the person, said in the room's notices (operator, 2026-12-01): the microphone not
  * allowed (listening only) and the microphone silent, each a warning Alert with Allow microphone (Settings › Permissions)
@@ -31,16 +31,21 @@ const voice = (microphone: "muted" | "live") => ({ voiceState: { listening: "lis
 
 afterEach(() => { cleanup(); act(() => mic.set(ALLOWED)); });
 
+function page(store: RoomStore, paused = false) {
+  return <RoomStoreContext.Provider value={store}><div className="room-notices"><MicrophoneNotices paused={paused} /></div><CallButton /></RoomStoreContext.Provider>;
+}
+
 function room(facts: Record<string, unknown> = {}) {
   const store = createRoomStore();
   store.patch(facts as never);
-  render(<RoomStoreContext.Provider value={store}><div className="room-notices"><MicrophoneNotices /></div><CallButton /></RoomStoreContext.Provider>);
+  render(page(store));
   return store;
 }
 
 const listenOnly = () => document.querySelector<HTMLElement>(".listen-only-notice");
 const silent = () => document.querySelector<HTMLElement>(".mic-silent-notice");
-const join = () => screen.getByRole("button", { name: "Join the call" });
+/** The call button, joined or not. */
+const join = () => document.getElementById("connect")!;
 
 test("nothing to say: two polite regions in the page from the first paint, empty, and the call button described by nothing", () => {
   room();
@@ -132,4 +137,47 @@ test("not allowed and silent at once: only listening only is said, which is the 
   room({ ws: {}, sessionId: "s", micEnabled: true, ...voice("muted") });
   expect(listenOnly()).toHaveTextContent(LISTEN_ONLY);
   expect(silent()).toBeNull();
+});
+
+test("silent, put away, then not allowed and allowed again: the microphone fell silent anew, so it is said again", () => {
+  room({ ws: {}, sessionId: "s", micEnabled: true, ...voice("muted") });
+  fireEvent.click(within(silent()!).getByRole("button", { name: "Close notice" }));
+  act(() => mic.set(DENIED));
+  expect(silent()).toBeNull();
+  expect(listenOnly()).toHaveTextContent(LISTEN_ONLY);
+  act(() => mic.set(ALLOWED));
+  expect(listenOnly()).toBeNull();
+  expect(silent()).toHaveTextContent(SILENT);
+});
+
+test("while the call's space waits on something else, nothing is said; what was put away stays put away, and the call button keeps its why", () => {
+  mic.set(DENIED);
+  const store = createRoomStore();
+  store.patch({ ws: {}, sessionId: "s", micEnabled: true, ...voice("muted") } as never);
+  const { rerender } = render(page(store));
+  rerender(page(store, true));
+  expect(listenOnly()).toBeNull();
+  expect(screen.getAllByRole("status")).toHaveLength(2);
+  expect(join()).toHaveAccessibleDescription(LISTEN_ONLY);
+  rerender(page(store));
+  fireEvent.click(within(listenOnly()!).getByRole("button", { name: "Close notice" }));
+  rerender(page(store, true));
+  rerender(page(store));
+  expect(listenOnly()).toBeNull();
+  expect(join()).toHaveAccessibleDescription(LISTEN_ONLY);
+  // Allowed while paused: the silent microphone waits too, and is said once the call shows again.
+  act(() => mic.set(ALLOWED));
+  rerender(page(store, true));
+  expect(silent()).toBeNull();
+  rerender(page(store));
+  expect(silent()).toHaveTextContent(SILENT);
+});
+
+test("where this device has no microphone permission to allow (no Settings › Permissions), a silent microphone is said with its × alone", () => {
+  mic.set({ ready: true, state: "none" });
+  room({ ws: {}, sessionId: "s", micEnabled: true, ...voice("muted") });
+  const notice = silent()!;
+  expect(notice).toHaveTextContent(SILENT);
+  expect(within(notice).queryByRole("button", { name: "Allow microphone" })).toBeNull();
+  expect(within(notice).getByRole("button", { name: "Close notice" })).toBeInTheDocument();
 });

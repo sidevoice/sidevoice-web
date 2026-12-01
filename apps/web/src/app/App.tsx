@@ -93,14 +93,14 @@ function RoomContent() {
           <div className="call-main">
             {/* The room's notices, inline Alerts stacked at the top of the content (operator, 2026-11-30: no banners):
                 over the stage or what the call's space waits on, beside the conversations, never over them. What keeps the
-                agents from hearing the person (the microphone not allowed, or silent) only with the call's own space, as the
-                call bar it speaks of. The update notice last, where its look is B (V1: an inline info Alert); A hangs under
+                agents from hearing the person (the microphone not allowed, or silent) only while the call's own space shows
+                the call, as the call bar it speaks of. The update notice last, where its look is B (V1: an inline info Alert); A hangs under
                 the stage's title (CallStage). */}
             <div className="room-notices">
               <StorageBlockedBanner />
               <LocalHostBanner />
               <ServiceFailureNotices />
-              {!callBlocked && <MicrophoneNotices />}
+              <MicrophoneNotices paused={callBlocked} />
               <CrashReportsNotice />
               <UpdateNotice place="notices" />
             </div>

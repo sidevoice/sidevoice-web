@@ -8,10 +8,10 @@ import { ariaKeyShortcuts, shortcutCombo } from "../../state/shortcuts";
 import { useBindings } from "../../state/use-shortcuts";
 import { host } from "../../host";
 import { cn } from "@sidevoice/ui";
-import { useOnboardingIfAny } from "../onboarding/onboarding-context";
+import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts";
 
-/* The lights of the call bar, and the facts the room's notices say about the microphone (MicrophoneNotices). Each one is a
- * projection of the session store and nothing else writes them: the runtime records the fact, React paints it. The microphone level is the one
+/* The lights of the call bar. Each one is a projection of the session store and nothing else
+ * writes them: the runtime records the fact, React paints it. The microphone level is the one
  * exception, and it is not in the store — it changes with every reading, so the runtime writes it onto the page
  * itself (`--mic-level` on #mic-control, which the devices button's VoiceBars meter reads). */
 
@@ -47,15 +47,6 @@ export function CaptionsButton() {
   );
 }
 
-/** The microphone gives no sound though the person has not muted it: its device is held elsewhere (another app, the
- *  system), as the voice reports it (microphone "muted"). Said by the room's notices (MicrophoneNotices), and by the
- *  microphone's button itself (its tooltip, its description, the warning it wears). */
-export function useMicSilent() {
-  const t = translator();
-  const silent = useRoomStore((state) => !!state.facts.ws && state.mic.enabled && state.facts.voiceState?.microphone === "muted");
-  return silent ? t("mic.silent") : null;
-}
-
 export function MuteButton() {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
@@ -80,21 +71,10 @@ export function MuteButton() {
   );
 }
 
-/** The microphone not allowed here: the call is joined anyway, to listen (operator, 2026-10-28, replacing the hold of
- *  2026-10-16), and the runtime gives the call its microphone as soon as it can be had. Not while its state is still being
- *  read at start: nothing is claimed before it is known. Outside the setup's provider (a piece drawn alone), never. */
-export function useListenOnly() {
-  const microphone = useOnboardingIfAny()?.microphone;
-  return !!microphone && !microphone.ready && microphone.state !== "checking";
-}
-
-/** The id of the words that say the call listens only (the room's notice, MicrophoneNotices): the call button's description. */
-export const LISTEN_ONLY_WHY = "connect-why";
-
 export function CallButton() {
   const call = useRoomStore((state) => state.call);
-  // Listening only, the button is described by the room's notice that says so (operator, 2026-12-01: an Alert in the room's
-  // notices, no longer a note over the bar); its words stay in the page, hidden, once the notice is put away.
+  // Listening only (the call joined without the microphone allowed), the button is described by the words that say so,
+  // wherever the page says them (LISTEN_ONLY_WHY); nothing of its own over the bar.
   const listenOnly = useListenOnly();
   return (
     <Tooltip action content={call.label}>
@@ -106,7 +86,7 @@ export function CallButton() {
   );
 }
 
-/** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; the room's notices say why. */
+/** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; its tooltip says why. */
 export function MicControl({ children }: { children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
