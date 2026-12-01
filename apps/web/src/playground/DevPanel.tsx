@@ -1,0 +1,203 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { Button, Card, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider } from "@sidevoice/ui/primitives";
+import { CloseIcon, CopyIcon, DeveloperIcon, RefreshIcon } from "@sidevoice/ui/icons";
+import { setThemePreference, usePageTheme } from "../lib/theme";
+import { MOTION_KEY, startMotion } from "../lib/motion";
+import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
+import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
+import { UPDATE_NOTICE_LOOKS, type UpdateNoticeLook } from "../features/updates/UpdateNotice";
+import { useRoomStore, RoomStoreContext } from "../state/room-store";
+import { sampleCode, type AppUpdateState, type HostKind, type PlaygroundMock } from "./mock-room";
+
+/* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
+ * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
+ * tooltip colour, update notice), and what the mock can make happen (an app update, a new build of the page, a pairing
+ * code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
+ *
+ * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
+ * inside it (still fixed to the screen's edge), and stays usable. */
+
+/** What the panel keeps in this browser across reloads (its origin is the playground's alone). */
+export interface PlaygroundPrefs {
+  host: HostKind;
+  primary: Primary;
+  tooltip: TooltipColour;
+  /** The panel open, or folded to its button. */
+  open: boolean;
+  /** Set once the playground has run here: the light theme is put on only the first time. */
+  started: boolean;
+}
+
+const PREFS_KEY = "sidevoice.playground";
+const PRIMARIES = ["brand", "ink", "white", "plum", "mustard", "petrol"] as const;
+type Primary = (typeof PRIMARIES)[number];
+const TOOLTIPS = ["soft", "ink", "surface", "brand"] as const;
+type TooltipColour = (typeof TOOLTIPS)[number];
+
+export function readPrefs(): PlaygroundPrefs {
+  let stored: Partial<PlaygroundPrefs> = {};
+  try { stored = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") ?? {}; } catch { /* the defaults */ }
+  return {
+    host: stored.host === "browser" ? "browser" : "app",
+    primary: PRIMARIES.includes(stored.primary as Primary) ? stored.primary as Primary : "brand",
+    tooltip: TOOLTIPS.includes(stored.tooltip as TooltipColour) ? stored.tooltip as TooltipColour : "soft",
+    // Open at first where there is room beside the app; a phone's width starts with its button alone.
+    open: typeof stored.open === "boolean" ? stored.open : (globalThis.innerWidth ?? 0) >= 900,
+    started: stored.started === true,
+  };
+}
+
+export function writePrefs(prefs: PlaygroundPrefs) {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* this visit only */ }
+}
+
+/** The primary and the tooltip colour on the page's root, as the catalogue's toolbar puts them (.storybook/preview.tsx):
+ *  a palette option brings its own primary, so the primary steps aside while one is on. */
+export function applyPrefs(root: HTMLElement, prefs: PlaygroundPrefs) {
+  const palette = variantValue("palette", PALETTES);
+  if (prefs.primary !== "brand" && palette === "berenjena") root.setAttribute("data-sv-primary", prefs.primary); else root.removeAttribute("data-sv-primary");
+  if (prefs.tooltip !== "soft") root.setAttribute("data-sv-tooltip", prefs.tooltip); else root.removeAttribute("data-sv-tooltip");
+}
+
+/** Writes variants into the store the app follows (lib/variants.ts), and tells this page: a write here fires no `storage`. */
+function setVariants(values: Record<string, string>) {
+  let stored: Record<string, unknown> = {};
+  try { stored = JSON.parse(localStorage.getItem(VARIANTS_KEY) || "{}") ?? {}; } catch { /* none */ }
+  try { localStorage.setItem(VARIANTS_KEY, JSON.stringify({ ...stored, ...values })); } catch { /* this visit only */ }
+  window.dispatchEvent(new StorageEvent("storage", { key: VARIANTS_KEY }));
+}
+
+const useVariantValue = <Value extends string>(name: string, values: readonly Value[]) =>
+  useSyncExternalStore(onVariantsChange, () => variantValue(name, values), () => values[0]);
+
+/** The open page-sized dialog the panel is drawn in (Settings, the first-run setup), or none. */
+function usePageDialog(): HTMLElement | null {
+  const [dialog, setDialog] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    let frame = 0;
+    const find = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setDialog(document.querySelector<HTMLElement>("dialog#wizard[open]") ?? document.querySelector<HTMLElement>("dialog#language-settings[open]")));
+    };
+    find();
+    const observer = new MutationObserver(find);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, []);
+  return dialog;
+}
+
+/** Reloads the page with `change` made to its query (null takes a name away). */
+function reloadWith(change: Record<string, string | null>) {
+  const query = new URLSearchParams(location.search);
+  for (const [name, value] of Object.entries(change)) if (value === null) query.delete(name); else query.set(name, value);
+  const search = query.toString();
+  location.assign(location.pathname + (search ? "?" + search : ""));
+}
+
+const PALETTE_LABELS: Record<Palette, string> = { berenjena: "Berenjena (today)", mustard: "Mustard · primary only", "mustard-full": "Mustard · full palette", petrol: "Petrol · primary only", "petrol-full": "Petrol · full palette" };
+const MUSTARD_LABELS: Record<MustardText, string> = { noche: "Noche (today)", umber: "Umber", ink: "Ink" };
+const PRIMARY_LABELS: Record<Primary, string> = { brand: "A · berenjena", ink: "B · ink", white: "C · white", plum: "D · plum", mustard: "E · mustard", petrol: "F · petrol" };
+const TOOLTIP_LABELS: Record<TooltipColour, string> = { soft: "A · soft lavender (today)", ink: "B · ink", surface: "C · raised white", brand: "D · berenjena" };
+const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
+
+export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
+  const [prefs, setPrefs] = useState(readPrefs);
+  const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
+  const palette = useVariantValue("palette", PALETTES);
+  const mustardText = useVariantValue("mustardText", MUSTARD_TEXTS);
+  const look = useVariantValue("update-notice-look", UPDATE_NOTICE_LOOKS);
+  // Kept, and put on the page; again when the palette changes, which brings its own primary (applyPrefs).
+  useEffect(() => { writePrefs(prefs); applyPrefs(document.documentElement, prefs); }, [prefs, palette]);
+  // What the page wears now: Settings › General changes it too.
+  const theme = usePageTheme();
+  const [motion, setMotion] = useState(() => { try { return localStorage.getItem(MOTION_KEY) ?? "auto"; } catch { return "auto"; } });
+  // The app's update as it stands: the panel picks one, and the app's own buttons (Download, Cancel, Restart) move it on.
+  const update = useSyncExternalStore(mock.subscribeAppUpdate, mock.appUpdate, mock.appUpdate);
+  const [copied, setCopied] = useState(false);
+  const container = usePageDialog();
+
+  const panel = (
+    <div className="playground-dock" data-open={prefs.open || undefined}>
+      {prefs.open && (
+        <Card className="playground-panel" role="region" aria-label="Playground">
+          <IconButton className="playground-close" label="Hide the playground's switches" size="sm" onClick={() => change({ open: false })}><CloseIcon /></IconButton>
+          <Group title="Playground · mock room">
+            <Row label="Runs in" block>
+              <Segmented label="Runs in" size="sm" value={mock.kind} onChange={(host) => { writePrefs({ ...prefs, host }); reloadWith({ host }); }}
+                items={[{ value: "app", label: "Desktop app" }, { value: "browser", label: "Browser" }]} />
+            </Row>
+            <Row label="Theme" block>
+              <Segmented label="Theme" size="sm" value={theme} onChange={(next) => setThemePreference(next)}
+                items={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />
+            </Row>
+            <Row label="Motion" block>
+              <Segmented label="Motion" size="sm" value={motion} onChange={(next) => {
+                try { if (next === "auto") localStorage.removeItem(MOTION_KEY); else localStorage.setItem(MOTION_KEY, next); } catch { /* none */ }
+                setMotion(next); startMotion();
+              }} items={[{ value: "auto", label: "Auto" }, { value: "gpu", label: "Moving" }, { value: "still", label: "Still" }]} />
+            </Row>
+          </Group>
+          <Group title="Open decisions">
+            <Row label="Palette" htmlFor="pg-palette" block>
+              <Select id="pg-palette" size="sm" value={palette} onValueChange={(value) => setVariants({ palette: value })}
+                options={PALETTES.map((value) => ({ value, label: PALETTE_LABELS[value] }))} />
+            </Row>
+            {palette.startsWith("mustard") && <Row label="Text on mustard" htmlFor="pg-mustard" block>
+              <Select id="pg-mustard" size="sm" value={mustardText} onValueChange={(value) => setVariants({ mustardText: value })}
+                options={MUSTARD_TEXTS.map((value) => ({ value, label: MUSTARD_LABELS[value] }))} />
+            </Row>}
+            <Row label="Primary button" htmlFor="pg-primary" description={palette !== "berenjena" ? "The palette brings its own primary." : undefined} disabled={palette !== "berenjena"} block>
+              <Select id="pg-primary" size="sm" value={prefs.primary} disabled={palette !== "berenjena"} onValueChange={(value) => change({ primary: value as Primary })}
+                options={PRIMARIES.map((value) => ({ value, label: PRIMARY_LABELS[value] }))} />
+            </Row>
+            <Row label="Tooltip colour" htmlFor="pg-tooltip" block>
+              <Select id="pg-tooltip" size="sm" value={prefs.tooltip} onValueChange={(value) => change({ tooltip: value as TooltipColour })}
+                options={TOOLTIPS.map((value) => ({ value, label: TOOLTIP_LABELS[value] }))} />
+            </Row>
+            <Row label="Update notice" block>
+              <Segmented<UpdateNoticeLook> label="Update notice" size="sm" value={look} onChange={(value) => setVariants({ "update-notice-look": value })}
+                items={[{ value: "notification", label: "A · Notification" }, { value: "alert", label: "B · inline Alert" }]} />
+            </Row>
+          </Group>
+          <Group title="Make it happen">
+            {mock.kind === "app" && <Row label="Desktop app update" htmlFor="pg-update" description="The room says it once ready (automatic) or as soon as found (manual, Settings › Updates); a phone's width says none." block>
+              <Select id="pg-update" size="sm" value={update} onValueChange={(value) => mock.showAppUpdate(value as AppUpdateState)}
+                options={(Object.keys(UPDATE_LABELS) as AppUpdateState[]).map((value) => ({ value, label: UPDATE_LABELS[value] }))} />
+            </Row>}
+            <RoomStoreContext.Provider value={mock.store}><PageUpdateRow mock={mock} /></RoomStoreContext.Provider>
+            <Row label="A machine's pairing code" description="Paste it in Pair a machine: it adds the Workstation." block>
+              <Button size="sm" variant="secondary" onClick={() => { void navigator.clipboard?.writeText(sampleCode()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); }}>
+                <CopyIcon />{copied ? "Copied" : "Copy a pairing code"}
+              </Button>
+            </Row>
+            <Row label="First-run setup" description={setup ? "Leaving it reloads the room, set up." : "Reloads into the setup, from its first step."} block>
+              <Button size="sm" variant="secondary" onClick={() => reloadWith({ setup: setup ? null : "1" })}>{setup ? "Leave the setup" : "Start the setup"}</Button>
+            </Row>
+            <Row label="On a phone" description="Opens this page in a window a phone's size; or narrow this one." block>
+              <Button size="sm" variant="secondary" onClick={() => window.open(location.href, "sidevoice-phone", "popup,width=390,height=844")}>Open as a phone</Button>
+            </Row>
+            <Row label="Start again" description="Forgets everything changed here (layout, settings, choices) and reloads." block>
+              <Button size="sm" variant="ghost" tone="neutral" onClick={() => { try { localStorage.clear(); sessionStorage.clear(); } catch { /* none */ } reloadWith({ setup: null }); }}>
+                <RefreshIcon />Reset the playground
+              </Button>
+            </Row>
+          </Group>
+        </Card>
+      )}
+      {!prefs.open && <IconButton className="playground-toggle" label="Playground switches" elevated shape="circle" onClick={() => change({ open: true })}><DeveloperIcon /></IconButton>}
+    </div>
+  );
+  return createPortal(<TooltipProvider>{panel}</TooltipProvider>, container ?? document.body);
+}
+
+/** A new build of the page, served: the room says Reload (the notice), which loads it. */
+function PageUpdateRow({ mock }: { mock: PlaygroundMock }) {
+  const served = useRoomStore((state) => !!state.facts.webUpdate);
+  return (
+    <Row label="New version of the page" htmlFor="pg-page-update">
+      <Switch id="pg-page-update" size="sm" checked={served} onChange={(on) => mock.showPageUpdate(on)} />
+    </Row>
+  );
+}

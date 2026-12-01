@@ -1,0 +1,144 @@
+import { afterEach, expect, test, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { Playground, preparePlayground } from "./Playground";
+import type { HostKind } from "./mock-room";
+import { chooseOption } from "../test/select";
+import { startPalette } from "../lib/palette";
+
+// The runtime never loads here: the playground runs without it (App runtime={false}).
+vi.mock("../services/room-session-controller.js", () => ({}));
+
+let dispose: (() => void) | null = null;
+afterEach(() => { dispose?.(); dispose = null; localStorage.clear(); });
+
+function boot(kind: HostKind = "app") {
+  const prepared = preparePlayground(kind);
+  dispose = prepared.dispose;
+  render(<Playground mock={prepared.mock} panel={false} />);
+  return prepared.mock;
+}
+
+const settings = () => document.getElementById("language-settings") as HTMLDialogElement;
+
+test("boots the real room on the mock: in a call on sidevoice-web, its conversations listed", () => {
+  const mock = boot();
+  expect(screen.getAllByText("sidevoice-web").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("release").length).toBeGreaterThan(0);
+  expect(mock.store.getState().facts.sessionId).toBe("s1");
+  expect(settings().open).toBe(false);
+}, 30_000);
+
+test("the gear opens Settings, a section is picked, and close puts it away", async () => {
+  const mock = boot();
+  await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
+  expect(settings().open).toBe(true);
+  const nav = within(settings()).getByRole("navigation");
+  await act(async () => { fireEvent.click(within(nav).getByRole("button", { name: /Providers/ })); });
+  expect(mock.store.getState().facts.settingsSection).toBe("providers");
+  expect(document.getElementById("pane-providers")).toBeVisible();
+  await act(async () => { fireEvent.click(document.getElementById("settings-close")!); });
+  expect(settings().open).toBe(false);
+}, 30_000);
+
+test("every section of Settings draws, in the app and in a browser", async () => {
+  for (const kind of ["app", "browser"] as const) {
+    const mock = boot(kind);
+    await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
+    const entries = within(within(settings()).getByRole("navigation")).getAllByRole("button");
+    expect(entries.length).toBeGreaterThan(4);
+    for (const entry of entries) {
+      await act(async () => { fireEvent.click(entry); });
+      const section = mock.store.getState().facts.settingsSection;
+      expect(document.getElementById("pane-" + section), section).not.toBeNull();
+    }
+    dispose?.(); dispose = null;
+    cleanup();
+  }
+}, 30_000);
+
+test("the transcript opens and closes from its button", async () => {
+  boot();
+  const toggle = () => document.getElementById("transcript-toggle")!;
+  const before = toggle().getAttribute("aria-expanded");
+  await act(async () => { fireEvent.click(toggle()); });
+  expect(toggle().getAttribute("aria-expanded")).toBe(before === "true" ? "false" : "true");
+  await act(async () => { fireEvent.click(toggle()); });
+  expect(toggle().getAttribute("aria-expanded")).toBe(before);
+}, 30_000);
+
+test("what is typed in the call is sent, and the agent answers", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const mock = boot();
+    const box = document.getElementById("text-message") as HTMLTextAreaElement;
+    expect(box).not.toHaveAttribute("disabled");
+    const before = mock.store.getState().facts.history.length;
+    box.value = "Can you run the tests?";
+    await act(async () => { fireEvent.submit(document.getElementById("text-composer")!); });
+    expect(mock.store.getState().facts.history.at(-1)).toMatchObject({ role: "user", text: "Can you run the tests?" });
+    await act(async () => { vi.advanceTimersByTime(4500); });
+    expect(mock.store.getState().facts.history).toHaveLength(before + 2);
+    expect(mock.store.getState().facts.history.at(-1)?.role).toBe("assistant");
+    // Out of the call the box waits again, as the runtime has it.
+    await act(async () => { await mock.actions.toggleCall(); });
+    expect(box).toHaveAttribute("disabled");
+  } finally { vi.useRealTimers(); }
+}, 30_000);
+
+test("the panel switches an open decision and makes the app's update happen, and follows Settings when it opens", async () => {
+  const stopPalette = startPalette();
+  try {
+    const prepared = preparePlayground("app");
+    dispose = prepared.dispose;
+    render(<Playground mock={prepared.mock} />);
+    chooseOption("pg-palette", "petrol-full");
+    expect(document.documentElement).toHaveAttribute("data-sv-palette", "petrol-full");
+    chooseOption("pg-update", "ready");
+    await waitFor(() => expect(document.querySelector(".update-notice")).not.toBeNull());
+    await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
+    await waitFor(() => expect(settings().querySelector(".playground-dock")).not.toBeNull());
+  } finally {
+    stopPalette();
+    document.documentElement.removeAttribute("data-sv-palette");
+  }
+}, 30_000);
+
+test("picking another conversation moves the call to it", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const mock = boot();
+    const row = screen.getAllByRole("button", { name: /release/ })[0];
+    await act(async () => { fireEvent.click(row); });
+    await act(async () => { vi.advanceTimersByTime(800); });
+    expect(mock.store.getState().facts.roomBinding?.thread_id).toBe("t-release");
+  } finally { vi.useRealTimers(); }
+}, 30_000);
+
+test("a provider is connected with a key, and refused with a bad one", async () => {
+  const mock = boot();
+  await act(async () => { await mock.actions.connectProviderKey!("openai", "sk-good-key"); });
+  expect(mock.store.getState().facts.providerKeys.openai).toBe(true);
+  await expect(mock.actions.connectProviderKey!("openai", "sk-bad")).rejects.toMatchObject({ code: "credential-rejected" });
+  await act(async () => { await mock.actions.saveProviderKey("openai", null); });
+  expect(mock.store.getState().facts.providerKeys.openai).toBe(false);
+}, 30_000);
+
+test("a model downloads with its progress, and a download can be cancelled", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const mock = boot();
+    act(() => mock.actions.editVoice({ stt: { catalog: "local", model: "whisper-small" } }));
+    await act(async () => { await mock.actions.installVoiceModel!("stt"); });
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    const running = mock.store.getState().facts.voiceInstall as { state: string; fraction: number } | null;
+    expect(running?.state).toBe("running");
+    expect(running!.fraction).toBeGreaterThan(0);
+    act(() => mock.actions.cancelVoiceInstall!());
+    expect(mock.store.getState().facts.voiceInstall).toBeNull();
+    await act(async () => { await mock.actions.installVoiceModel!("stt"); });
+    await act(async () => { vi.advanceTimersByTime(8000); });
+    await waitFor(() => expect(mock.store.getState().facts.voiceInstall).toBeNull());
+    const whisper = mock.store.getState().facts.voiceCatalogue.catalogs.find((catalog) => catalog.id === "local")!.models.find((model) => model.id === "whisper-small");
+    expect(whisper?.installed).toBe(true);
+  } finally { vi.useRealTimers(); }
+}, 30_000);
