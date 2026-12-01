@@ -1,15 +1,16 @@
 import { TurnPill } from "./TurnPill";
+import { StatusDot } from "../../components/ui/StatusDot";
 import { translator } from "../../i18n/translator";
 import { CancelTurn, type BubblePosition } from "./MessageBubble";
 
 /** The conversation working on the person's turn ('label', T51, T52): a quiet row in the agent's run, "Working…", led by the
- *  conversations' own working dot (`.state-dot`, room.css: the purple one that replaces the green, blinking 1.2 s, still under reduced
- *  motion with its halo), then the word and one static ellipsis, in place of the thinking dots. */
+ *  conversations' own working dot (a StatusDot sm, working, blinking 1.2 s; still under reduced motion, with its halo), then the
+ *  word and one static ellipsis, in place of the thinking dots. */
 export function WorkingRow({ position }: { position: BubblePosition }) {
   const t = translator();
   return <div className="chat-bubble working" data-role="assistant" data-position={position} role="status" aria-label={t("messages.thinking")}>
     <span className="working-label" aria-hidden="true">
-      <span className="state-dot" data-kind="working" aria-hidden="true" /><span>{t("messages.working")}…</span>
+      <StatusDot className="state-dot" kind="working" size="sm" live="blink" /><span>{t("messages.working")}…</span>
     </span>
   </div>;
 }

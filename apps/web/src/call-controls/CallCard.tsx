@@ -19,6 +19,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { CaptionsIcon, CaptionsOffIcon, ChevronIcon, CloseIcon, ConversationsIcon, HangupIcon, HarnessIcon, MachinesIcon, MicrophoneIcon,
   MicrophoneOffIcon, OpenAppIcon, SettingsIcon, SkipIcon, StateGlyph, type StateGlyphKind } from "../components/ui/Icons";
+import { StatusDot } from "../components/ui/StatusDot";
+import { VoiceBars } from "../features/conversation/VoiceBars";
 import { ConversationPicker, DevicePicker, useCardShell, useHostState, useWave, type CardShell } from "./card-shell";
 import { hasUnread, moodText } from "../features/call/conversation-state";
 import { ConversationAvatar } from "../features/call/ConversationAvatar";
@@ -160,14 +162,10 @@ function CardFigure({ state, size, label }: { state: CallControlsState; size: "s
 /** Your microphone: the last samples of its level; flat and crossed out when muted, flat while reconnecting. */
 function YourWave({ level, muted, still, t }: { level: number; muted: boolean; still: boolean; t: Translate }) {
   const levels = useWave(level, muted);
-  return (
-    <span className="your-wave" data-muted={muted || undefined} data-still={still || undefined} role="img"
-      aria-label={muted ? t("card.youAreMuted") : t("card.yourMicrophone")}>
-      {/* Each bar's height (3 to 16) goes as --h and CSS draws it with transforms only: a height per sample laid out and
-          repainted the card 10 times a second (desktop#149). */}
-      {levels.map((level, i) => <i key={i} style={muted || still ? undefined : { "--h": Math.max(3, Math.round(level * 0.16)) } as CSSProperties}><b /></i>)}
-    </span>
-  );
+  // A VoiceBars meter, 16px at the tallest: each bar one of the last samples, drawn with transforms only (a height per sample laid out
+  // and repainted the card 10 times a second, desktop#149); muted or reconnecting, flat.
+  return <VoiceBars variant="meter" size={16} className="your-wave" levels={muted || still ? [] : levels.map((sample) => sample / 100)}
+    data-muted={muted || undefined} data-still={still || undefined} role="img" aria-label={muted ? t("card.youAreMuted") : t("card.yourMicrophone")} />;
 }
 
 /** The icon the state line leads with, in the state's colour (StateGlyph): what the agent acts out, or you muted. Resting, present and
@@ -186,7 +184,7 @@ function StateLine({ state, t }: { state: CallControlsState; t: Translate }) {
   const reconnecting = call.busy;
   const line = reconnecting ? t("card.reconnecting") : muted ? t("card.youAreMuted") : moodText(call.mood, t);
   const glyph = stateGlyph(call.mood, muted, reconnecting);
-  return <span className="card-state" data-mood={reconnecting ? "reconnecting" : muted ? "muted" : call.mood}>{glyph ? <StateGlyph kind={glyph} size={14} /> : <i aria-hidden="true" />}{line}</span>;
+  return <span className="card-state" data-mood={reconnecting ? "reconnecting" : muted ? "muted" : call.mood}>{glyph ? <StateGlyph kind={glyph} size={14} /> : <StatusDot kind="idle" size="sm" />}{line}</span>;
 }
 
 /** A1's two rows; `compact` (just the avatar's card) keeps A1's first row without the face, the machine, the state and your

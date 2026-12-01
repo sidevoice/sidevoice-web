@@ -14,20 +14,9 @@
    the list never selects or highlights them, and they cannot be dragged or copied away; nor does a long press on iOS
    bring up its image menu. The drawing is a canvas (an SVG while it loads), so there is no img to mark draggable. */
 .conversation-avatar, .conversation-avatar * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
-.state-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--dot-ring, var(--sv-surface)); border-radius: 50%; background: var(--sv-state-idle); }
-/* The light is the colour of what its agent is doing (styles/tokens.css --sv-state-*, fixed in light and dark): listening,
-   speaking, working (blinking), can't receive (the mustard of "needs you"), resting or just present (the one idle colour), or
-   unreachable. Where motion is reduced it holds still, and working wears a halo of its colour instead, so it still differs from
-   the rest. */
-.state-dot[data-kind="listening"] { background: var(--sv-state-listening); }
-.state-dot[data-kind="speaking"] { background: var(--sv-state-speaking); }
-.state-dot[data-kind="working"] { background: var(--sv-state-working); animation: state-dot-blink 1.2s ease-in-out infinite; }
-.state-dot[data-kind="holding"] { background: var(--sv-state-attention); }
-.state-dot[data-kind="offline"] { background: var(--sv-state-offline); }
-@keyframes state-dot-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) {
-  .state-dot[data-kind="working"] { animation: none !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--sv-state-working) 45%, transparent); }
-}
+/* The light (a StatusDot sm, ringed, placed by ConversationAvatar's own conversation-avatar.css): the colour of what its agent is doing
+   (styles/tokens.css --sv-state-*, fixed in light and dark): listening, speaking, working (blinking; held still, a halo of its colour),
+   can't receive (the mustard of "needs you"), resting or just present (the one idle colour), or unreachable. */
 
 /* A conversation's card in the sidebar and its rail (ConversationAvatar `pop`): the creature stands in a rounded square
    and comes out of it, feet on its foot, head and hat over its edge (features/avatar/fit-pop.ts sets the canvas). The
@@ -43,8 +32,6 @@
 .conversation-avatar[data-pop] .sv-avatar[data-style="creature"] canvas { position: absolute; }
 .conversation-avatar[data-pop] .sv-avatar[data-pop="fitting"] canvas { visibility: hidden; }
 .conversation-avatar[data-pop] .creature-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-.conversation-avatar[data-pop] .state-dot { z-index: 2; right: -3px; bottom: -3px; width: 10px; height: 10px; border-width: 2px; background: var(--sv-status-connected); }
-.conversation-avatar[data-pop] .state-dot[data-kind="working"] { background: var(--sv-state-working); }
 .attention-burst { position: absolute; z-index: 3; right: -10px; top: -12px; width: 22px; height: 22px; overflow: visible; pointer-events: none;
   transform: rotate(12deg); filter: drop-shadow(0 2px 0 rgb(42 26 64 / 25%)); }
 

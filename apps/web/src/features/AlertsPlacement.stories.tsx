@@ -44,7 +44,7 @@ function spec(kind: Kind, t: Translate): Spec {
     case "crash": {
       const [before, after] = t("crashReports.notice", { settings: LINK }).split(LINK);
       return { tone: "accent",
-        title: <>{before}<button type="button" className="crash-link">{t("crashReports.notice.settings")}</button>{after}</> };
+        title: <>{before}<Button variant="link">{t("crashReports.notice.settings")}</Button>{after}</> };
     }
     case "update":
     case "downloading": {

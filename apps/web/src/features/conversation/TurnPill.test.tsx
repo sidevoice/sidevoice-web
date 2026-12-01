@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { TURN_BAR_SHAPE, TurnPill, turnBarScales } from "./TurnPill";
+import { TurnPill } from "./TurnPill";
+import { VOICE_MARK_SHAPE as TURN_BAR_SHAPE, markBarScales as turnBarScales } from "./VoiceBars";
 
-const stylesheet = () => readFileSync(path.join(import.meta.dirname, "turn-pill.css"), "utf8");
+const stylesheet = () => readFileSync(path.join(import.meta.dirname, "voice-bars.css"), "utf8");
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function reducedMotion(matches: boolean) {
@@ -95,7 +96,7 @@ test("transcribing blinks: nothing reads the microphone, the bars are marked for
   await act(() => wait(150));
   expect(level.mock.calls.length).toBe(calls);
   expect(container.querySelector(".turn-bars")).toHaveAttribute("data-phase", "transcribing");
-  // The blink is the stylesheet's (turn-pill.css, @keyframes turn-bar-blink); an inline transform would be under it.
+  // The blink is the stylesheet's (voice-bars.css, @keyframes turn-bar-blink); an inline transform would be under it.
   for (const bar of bars(container)) expect(bar.style.transform).toBe("");
   // Each bar carries its place in the wave.
   expect(bars(container).map((bar) => bar.style.getPropertyValue("--k"))).toEqual(["0", "1", "2", "3", "4"]);

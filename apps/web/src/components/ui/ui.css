@@ -613,8 +613,8 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 
 /* ----- StatusDot (ds-polish/status-dot.md): 6/8/10/12, a ring in the ground behind it, blink or pulse for live states only. */
 .ui-dot { position: relative; display: inline-block; flex: none; width: var(--dot, 8px); height: var(--dot, 8px); border-radius: 50%;
-  background-color: var(--dot-color, currentColor); box-shadow: var(--dot-edge, 0 0 #0000), var(--dot-halo, 0 0 #0000); }
-.ui-dot[data-ring] { --dot-halo: 0 0 0 2px var(--dot-ring, var(--sv-surface)); }
+  background-color: var(--dot-color, currentColor); box-shadow: var(--dot-edge, 0 0 #0000), var(--dot-halo, 0 0 #0000), var(--dot-still, 0 0 #0000); }
+.ui-dot[data-ring] { --dot-ring-width: 2px; --dot-halo: 0 0 0 2px var(--dot-ring, var(--sv-surface)); }
 .ui-dot[data-size="xs"] { --dot: 6px; } .ui-dot[data-size="sm"] { --dot: 8px; } .ui-dot[data-size="md"] { --dot: 10px; } .ui-dot[data-size="lg"] { --dot: 12px; }
 .ui-dot[data-kind="listening"] { --dot-color: var(--sv-state-listening); }
 .ui-dot[data-kind="speaking"] { --dot-color: var(--sv-state-speaking); }
@@ -637,9 +637,12 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-dot[data-live="pulse"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--dot-color, currentColor);
   animation: sv-dot-pulse 1.6s var(--sv-ease-out) infinite; }
 @keyframes sv-dot-pulse { from { opacity: .45; scale: 1; } to { opacity: 0; scale: 2.4; } }
-@media (prefers-reduced-motion: reduce) { .ui-dot[data-live] { animation: none; } .ui-dot[data-live]::after { display: none; } }
+/* Held still, a blinking dot wears a 2px halo of its colour outside its ring instead, so working still differs from the rest. */
+@media (prefers-reduced-motion: reduce) { .ui-dot[data-live] { animation: none; } .ui-dot[data-live]::after { display: none; }
+  .ui-dot[data-live="blink"] { --dot-still: 0 0 0 calc(var(--dot-ring-width, 0px) + 2px) color-mix(in srgb, var(--dot-color, currentColor) 45%, transparent); } }
 :root[data-motion="still"] .ui-dot[data-live] { animation: none; }
 :root[data-motion="still"] .ui-dot[data-live]::after { display: none; }
+:root[data-motion="still"] .ui-dot[data-live="blink"] { --dot-still: 0 0 0 calc(var(--dot-ring-width, 0px) + 2px) color-mix(in srgb, var(--dot-color, currentColor) 45%, transparent); }
 
 /* ----- Switch (ds-polish/switch.md). A white thumb with its own depth on a sunken track that turns accent; the state is
  * position and fill, never colour alone (the off track's edge keeps 3:1). The default (A, "spring + stretch") moves the
@@ -1037,6 +1040,16 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 /* Several lines: any part of them may be selected, as in any text (the button copies them whole). */
 .ui-snippet-text[data-lines="many"] { user-select: text; -webkit-user-select: text; }
 .ui-snippet-text code { font: inherit; }
+
+/* ----- JumpToLatest (JumpToLatest.tsx): the way back to the newest line, over the foot of the box it belongs to (its positioned
+ * ancestor). An IconButton md circle secondary elevated (above); it rises in by translate and scale, and only fades under reduced
+ * motion. Its new-lines dot is ringed in the ground it floats on (--dot-ring; the transcript's panel, the log's box). */
+.ui-button.ui-jump-latest { position: absolute; z-index: 2; left: 50%; bottom: 14px;
+  opacity: 0; translate: -50% 8px; scale: .9; pointer-events: none; transition: opacity .2s var(--sv-ease-out), translate .2s var(--sv-ease-out), scale .2s var(--sv-ease-out); }
+.ui-button.ui-jump-latest[data-show] { opacity: 1; translate: -50% 0; scale: 1; pointer-events: auto; }
+.ui-jump-latest-dot { position: absolute; top: 1px; right: 1px; }
+:root[data-motion="still"] .ui-button.ui-jump-latest { transition: opacity .12s; translate: -50% 0; scale: 1; }
+@media (prefers-reduced-motion: reduce) { .ui-button.ui-jump-latest { transition: opacity .12s; translate: -50% 0; scale: 1; } }
 
 /* ----- CopyButton (CopyButton.tsx): a ✓ once copied, a warning when the clipboard refused, then the copy button again.
  * Copied, its tooltip says so over it (Tooltip `note`, below). */

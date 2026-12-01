@@ -28,7 +28,7 @@ function scroller(container: HTMLElement) {
   const scrollAt = (top: number) => { list.scrollTop = top; fireEvent.scroll(list); };
   return { list, box, scrollTo, scrollAt };
 }
-const jump = () => document.querySelector<HTMLButtonElement>(".latest-jump")!;
+const jump = () => document.querySelector<HTMLButtonElement>(".ui-jump-latest")!;
 
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 

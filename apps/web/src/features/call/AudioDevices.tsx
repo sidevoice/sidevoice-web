@@ -11,7 +11,7 @@ import { useOnboardingIfAny } from "../onboarding/onboarding-context";
 import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "../../components/ui/Icons";
 import { overlayContainer, useOverlayPortal } from "../../components/ui/Tooltip";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { MicWave } from "./CallIndicators";
+import { VoiceBars } from "../conversation/VoiceBars";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { errorMessage, failureParts, type ErrorMessage } from "../settings/error-message";
 import { useSectionShown } from "../settings/settings-levels";
@@ -70,7 +70,7 @@ export function AudioDevices() {
           // A click opens it held, holds one the pointer opened, and closes one held (instead of Radix's own toggle).
           onClick={(event) => { event.preventDefault(); if (!open) show("held"); else if (mode === "hover") hold(); else hide(); }}
           onKeyDown={(event) => { if (event.key === "ArrowUp" && !open) { event.preventDefault(); show("held"); } }}>
-          <MicWave />
+          <VoiceBars variant="meter" className="mic-wave" />
           <ChevronIcon size={18} className="audio-chevron" />
         </button>
       </PopoverPrimitive.Trigger>

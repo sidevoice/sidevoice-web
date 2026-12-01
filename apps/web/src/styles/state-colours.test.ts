@@ -36,8 +36,8 @@ test("no other stylesheet spells a state's hex: they ask the token", () => {
   const hexes = [...tokens.matchAll(/--sv-state-[a-z]+: (#[0-9a-f]{6});/g)].map((match) => match[1]);
   expect(hexes).toHaveLength(12);
   // The one that is also the brand's: needs-you's mustard is the brand's other voice (`--sv-voice`, theme.css), which names it itself.
-  // And the transcript's own violet, the design reference's ink for a read receipt and its "new" dot, which is not a state.
-  const brand = /--sv-voice: #e0a82e;|var\(--sv-voice, #e0a82e\)|--tr-accent: #6b4fd8;|--tr-jump-dot: #6b4fd8;/g;
+  // And the transcript's own violet, the design reference's ink for a read receipt, which is not a state.
+  const brand = /--sv-voice: #e0a82e;|var\(--sv-voice, #e0a82e\)|--tr-accent: #6b4fd8;/g;
   for (const [file, css] of others) for (const hex of hexes) expect(css.toLowerCase().replace(brand, ""), file + " " + hex).not.toContain(hex);
 });
 
@@ -57,7 +57,9 @@ test("the words of a state are never tinted: only its dot or icon wears the colo
 
 test("the floating card's state dot is the idle grey and every other state is an icon of its colour", () => {
   const card = sheet("call-card.css");
-  expect(rules(card, ".card-state i").join(" ")).toContain("var(--sv-state-idle)");
+  // The dot is the idle StatusDot (CallCard.tsx), not a colour of the card's own.
+  expect(readFileSync(path.join(src, "call-controls", "CallCard.tsx"), "utf8")).toContain('<StatusDot kind="idle" size="sm" />');
+  expect(card).not.toMatch(/\.card-state i\b/);
   expect(card).not.toMatch(/\.card-state\[data-mood=(listening|speaking|working|holding|muted)\] i/);
 });
 

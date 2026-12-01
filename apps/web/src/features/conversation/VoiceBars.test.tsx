@@ -1,6 +1,9 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { barTransforms, VoiceWaveform, waveColumn, waveformBrush } from "./VoiceWaveform";
+import { barTransforms, VoiceBars, waveColumn, waveformBrush, type VoiceBarsProps } from "./VoiceBars";
+
+/** The wave variant, as the tests below drive it. */
+function Wave(props: Omit<Extract<VoiceBarsProps, { variant: "wave" }>, "variant">) { return <VoiceBars variant="wave" {...props} />; }
 
 const frames = (count = 3) => new Promise((resolve) => setTimeout(resolve, 20 * count));
 
@@ -32,7 +35,7 @@ test("a louder microphone raises the column and silence keeps it at the floor", 
 
 test("while listening the bubble pulls the meter's analyser every frame", async () => {
   const readWaveform = microphone(0.3);
-  const { container } = render(<VoiceWaveform phase="listening" />);
+  const { container } = render(<Wave phase="listening" />);
   expect(container.querySelector(".voice-wave")?.getAttribute("data-phase")).toBe("listening");
   expect(container.querySelector(".voice-wave > .voice-wave-bars")).toBeInTheDocument();
   await frames();
@@ -41,11 +44,11 @@ test("while listening the bubble pulls the meter's analyser every frame", async 
 
 test("transcribing freezes the last frame: nothing is read while the turn is being written", async () => {
   const readWaveform = microphone(0.3);
-  const { container, rerender } = render(<VoiceWaveform phase="listening" />);
+  const { container, rerender } = render(<Wave phase="listening" />);
   await frames();
   const reads = readWaveform.mock.calls.length;
   expect(reads).toBeGreaterThan(0);
-  rerender(<VoiceWaveform phase="transcribing" />);
+  rerender(<Wave phase="transcribing" />);
   await frames();
   expect(readWaveform.mock.calls.length).toBe(reads);
   expect(container.querySelector(".voice-wave")?.getAttribute("data-phase")).toBe("transcribing");
@@ -53,7 +56,7 @@ test("transcribing freezes the last frame: nothing is read while the turn is bei
 
 test("a hidden page stops the animation and a visible one resumes it", async () => {
   const readWaveform = microphone(0.3);
-  render(<VoiceWaveform phase="listening" />);
+  render(<Wave phase="listening" />);
   await frames();
   expect(readWaveform.mock.calls.length).toBeGreaterThan(0);
   Object.defineProperty(document, "hidden", { configurable: true, value: true });
@@ -73,7 +76,7 @@ test("out of sight it reads and schedules nothing; in sight it moves again (desk
   let report: (entries: { isIntersecting: boolean }[]) => void = () => {};
   vi.stubGlobal("IntersectionObserver", class { constructor(callback: typeof report) { report = callback; } observe() {} disconnect() {} });
   try {
-    render(<VoiceWaveform phase="listening" />);
+    render(<Wave phase="listening" />);
     // Mounted where nothing shows it (a page of Settings not open): not a frame until it is seen.
     await frames();
     expect(readWaveform).not.toHaveBeenCalled();
@@ -94,7 +97,7 @@ test("out of sight it reads and schedules nothing; in sight it moves again (desk
 test("a device that asks for less motion gets the still bars and no moving ones", async () => {
   const readWaveform = microphone(0.3);
   reducedMotion(true);
-  const { container } = render(<VoiceWaveform phase="listening" />);
+  const { container } = render(<Wave phase="listening" />);
   expect(container.querySelector(".voice-wave-bars")).toBeNull();
   expect(container.querySelector(".voice-bars")?.getAttribute("data-phase")).toBe("listening");
   await frames();
@@ -104,14 +107,14 @@ test("a device that asks for less motion gets the still bars and no moving ones"
 test("a level of its own (a voice try, with no call) is read each frame instead of the call's analyser", async () => {
   const readWaveform = microphone(0.3);
   const level = vi.fn(() => 0.6);
-  render(<VoiceWaveform phase="listening" level={level} />);
+  render(<Wave phase="listening" level={level} />);
   await frames();
   expect(level.mock.calls.length).toBeGreaterThan(0);
   expect(readWaveform).not.toHaveBeenCalled();
 });
 
 test("a call with no microphone captured draws without reading anything", async () => {
-  const { container } = render(<VoiceWaveform phase="listening" />);
+  const { container } = render(<Wave phase="listening" />);
   await frames();
   expect(container.querySelector(".voice-wave > .voice-wave-bars")).toBeInTheDocument();
 });
@@ -191,7 +194,7 @@ afterEach(() => {
 
 test("one slot per column that fits, each of two ends and a middle, drawn at the floor until a voice fills it", () => {
   const view = bars();
-  const { container } = render(<VoiceWaveform phase="listening" level={() => 0} />);
+  const { container } = render(<Wave phase="listening" level={() => 0} />);
   const wave = container.querySelector<HTMLElement>(".voice-wave-bars")!;
   // The brush the layout calls for (a plain page: fine bars, a 5 px pitch) and the middle's length at its tallest: the span (20) less the ends (3).
   expect(wave.style.getPropertyValue("--w")).toBe("3");
@@ -203,7 +206,7 @@ test("one slot per column that fits, each of two ends and a middle, drawn at the
 test("the newest column is the rightmost bar and the history scrolls left, a column per 55 ms", async () => {
   const view = bars();
   let voice = 0.5;
-  const { container } = render(<VoiceWaveform phase="listening" level={() => voice} />);
+  const { container } = render(<Wave phase="listening" level={() => voice} />);
   await view.frame();
   expect(view.drawn(container)).toEqual(showing([10, 2, 2, 2, 2, 2]));
   // Inside the column the newest keeps the loudest instant it covers.
@@ -221,7 +224,7 @@ test("the newest column is the rightmost bar and the history scrolls left, a col
 test("a bar is written only when its height changed: a new column touches the bars it shifts, between columns only the newest", async () => {
   const view = bars();
   let voice = 1;
-  const { container } = render(<VoiceWaveform phase="listening" level={() => voice} />);
+  const { container } = render(<Wave phase="listening" level={() => voice} />);
   await view.frame();
   view.writes.transform = 0;
   await view.frame(); // same column, same loudest instant
@@ -235,7 +238,7 @@ test("a bar is written only when its height changed: a new column touches the ba
 test("silence adds no column: what was said holds its shape through the pause", async () => {
   const view = bars();
   let voice = 0.5;
-  const { container } = render(<VoiceWaveform phase="listening" level={() => voice} />);
+  const { container } = render(<Wave phase="listening" level={() => voice} />);
   await view.frame();
   voice = 0.8;
   await view.frame(60);
@@ -252,7 +255,7 @@ test("silence adds no column: what was said holds its shape through the pause", 
 test("in silence it asks for no frames: the level is read on a timer, and a voice brings the frames back", async () => {
   const view = bars();
   let voice = 0.5;
-  render(<VoiceWaveform phase="listening" level={() => voice} />);
+  render(<Wave phase="listening" level={() => voice} />);
   await view.frame();
   expect(view.pending()).toBe(1);
   voice = 0;
@@ -269,7 +272,7 @@ test("in silence it asks for no frames: the level is read on a timer, and a voic
 
 test("a resize grows or trims the slots and keeps the newest columns", async () => {
   const view = bars();
-  const { container } = render(<VoiceWaveform phase="listening" level={() => 1} />);
+  const { container } = render(<Wave phase="listening" level={() => 1} />);
   await view.frame();
   await view.frame(60);
   expect(view.drawn(container)).toEqual(showing([20, 20, 2, 2, 2, 2]));
@@ -285,11 +288,47 @@ test("a resize grows or trims the slots and keeps the newest columns", async () 
 
 test("transcribing keeps the bars as they were, and the phase change does not rebuild them", async () => {
   const view = bars();
-  const { container, rerender } = render(<VoiceWaveform phase="listening" level={() => 0.5} />);
+  const { container, rerender } = render(<Wave phase="listening" level={() => 0.5} />);
   await view.frame();
   const parts = [...container.querySelectorAll(".voice-wave-bars > *")];
-  rerender(<VoiceWaveform phase="transcribing" level={() => 1} />);
+  rerender(<Wave phase="transcribing" level={() => 1} />);
   expect([...container.querySelectorAll(".voice-wave-bars > *")]).toEqual(parts);
   await view.frame(100);
   expect(view.drawn(container)).toEqual(showing([10, 2, 2, 2, 2, 2]));
+});
+
+test("the meter reads --mic-level unless given readings, and is hidden from assistive tech unless it is named", () => {
+  const { container, rerender } = render(<VoiceBars variant="meter" />);
+  const meter = container.querySelector<HTMLElement>(".voice-meter")!;
+  expect(meter).toHaveAttribute("aria-hidden", "true");
+  expect(meter.style.getPropertyValue("--vm-max")).toBe("22");
+  const bars = [...meter.querySelectorAll<HTMLElement>(":scope > i")];
+  expect(bars).toHaveLength(5);
+  // No reading of its own: each bar's height is the stylesheet's, from the level the runtime writes on an ancestor.
+  expect(bars.every((bar) => bar.style.getPropertyValue("--h") === "")).toBe(true);
+  // Readings: each bar one of them, never under the floor; none at all (muted) is the floor everywhere.
+  rerender(<VoiceBars variant="meter" size={16} levels={[0.5, 1, 0]} role="img" aria-label="Your microphone" />);
+  expect(meter).not.toHaveAttribute("aria-hidden");
+  expect(meter).toHaveAttribute("role", "img");
+  expect(meter).toHaveAccessibleName("Your microphone");
+  expect(meter.style.getPropertyValue("--vm-max")).toBe("16");
+  expect(bars.map((bar) => bar.style.getPropertyValue("--h"))).toEqual(["8", "16", "3", "3", "3"]);
+  rerender(<VoiceBars variant="meter" size={16} levels={[]} />);
+  expect(bars.map((bar) => bar.style.getPropertyValue("--h"))).toEqual(["3", "3", "3", "3", "3"]);
+  expect(meter).toHaveAttribute("aria-hidden", "true");
+});
+
+test("a take is drawn once for its columns: a render with the same columns draws nothing again", () => {
+  const columns = [0.1, 0.6, 0];
+  const map = vi.spyOn(columns, "map");
+  const { container, rerender } = render(<VoiceBars variant="take" columns={columns} className="extra" />);
+  const svg = container.querySelector("svg.voice-take.extra")!;
+  expect(svg).toHaveAttribute("aria-hidden", "true");
+  expect(svg.querySelectorAll("rect")).toHaveLength(3);
+  // The silent column is still a line (the floor), never a gap.
+  expect(Number(svg.querySelectorAll("rect")[2].getAttribute("height"))).toBe(2);
+  rerender(<VoiceBars variant="take" columns={columns} className="extra" />);
+  expect(map).toHaveBeenCalledTimes(1);
+  rerender(<VoiceBars variant="take" columns={[0.2, 0.2]} className="extra" />);
+  expect(container.querySelectorAll("rect")).toHaveLength(2);
 });

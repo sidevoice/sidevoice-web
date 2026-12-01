@@ -242,7 +242,7 @@ describe("following the end", () => {
     Object.defineProperty(node, "scrollHeight", { configurable: true, value: scrollHeight });
     Object.defineProperty(node, "clientHeight", { configurable: true, value: clientHeight });
   }
-  const jump = () => document.querySelector<HTMLElement>(".latest-jump")!;
+  const jump = () => document.querySelector<HTMLElement>(".ui-jump-latest")!;
   const scrollTo = async (node: HTMLElement, top: number) => { node.scrollTop = top; await act(async () => { fireEvent.scroll(node); }); };
 
   test("opens at the end, with no way back showing", async () => {

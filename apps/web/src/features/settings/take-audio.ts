@@ -1,4 +1,4 @@
-import { waveColumn } from "../conversation/VoiceWaveform";
+import { waveColumn } from "../conversation/VoiceBars";
 import type { VoiceTake } from "@sidevoice/voice";
 
 /** How long a take lasts, in ms. */

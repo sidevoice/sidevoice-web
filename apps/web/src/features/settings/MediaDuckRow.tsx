@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../components/ui/Button";
-import { RefreshIcon, WarningIcon } from "../../components/ui/Icons";
+import { Alert } from "../../components/ui/Alert";
+import { RefreshIcon } from "../../components/ui/Icons";
 import { Group, Row } from "../../components/ui/Card";
 import { Segmented } from "../../components/ui/Segmented";
 import type { MediaDuckLevel, MediaDuckMode, MediaDuckStatus } from "../../host";
@@ -76,9 +77,10 @@ function MediaNeed({ t, needed, capture, inCall, asking, restarting, refused, on
   const action = waiting ? (onRestart ? <RestartButton restarting={restarting} inCall={inCall} onClick={onRestart} t={t} /> : null)
     : needed === "capture" && capture === "undetermined" && onAllow ? <AllowButton asking={asking} onClick={onAllow} t={t} />
     : null;
-  return <div className="media-need" data-kind={waiting ? "restart" : "missing"}>
-    <span className="media-need-icon" aria-hidden>{waiting ? <RefreshIcon size={18} /> : <WarningIcon size={18} />}</span>
-    <p className="media-need-text">{t(text)}{!action && <> <Button type="button" variant="link" onClick={openPermissions}>{t("settings.call.openPermissionsLink")}</Button></>}</p>
-    {action && <span className="media-need-action">{action}</span>}
-  </div>;
+  // An Alert (T20: it was a box of its own, its icon centred on however many lines the words took): its icon, words and action on their
+  // first line.
+  return <Alert tone={waiting ? "accent" : "warning"} icon={waiting ? <RefreshIcon /> : undefined} className="media-need" data-kind={waiting ? "restart" : "missing"}
+    action={action}>
+    <span className="media-need-text">{t(text)}{!action && <> <Button type="button" variant="link" onClick={openPermissions}>{t("settings.call.openPermissionsLink")}</Button></>}</span>
+  </Alert>;
 }

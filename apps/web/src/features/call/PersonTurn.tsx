@@ -5,13 +5,12 @@ import type { ConversationView } from "../../state/room-types";
 import { LiveVoiceBalloon } from "./LiveVoiceBalloon";
 import type { Translate } from "../../i18n/translator";
 import { BalloonTail } from "./BalloonTail";
-import { DeliveryMark, TranscriptReceipt } from "../conversation/MessageBubble";
+import { CancelTurn, DeliveryMark, TranscriptReceipt } from "../conversation/MessageBubble";
 import { receiptView } from "../../state/room-session-state.js";
 import { PAGE_MS } from "./PagedText";
 import { SENT_LEAVING_MS, useSentTurns, type SentTurn } from "./speech-reading";
 import { TurnAnnouncer } from "./TurnAnnouncer";
 import { TurnPill } from "../conversation/TurnPill";
-import { CancelGlyph } from "./StageVoice";
 
 /* The person's balloon at the tile's foot, drawn as the agent's is (call-view.css), its tail out of the tile's corner
  * toward whoever is speaking. While they speak, and while it is transcribed, it keeps one size: the voice's bars, long
@@ -103,10 +102,7 @@ export function PersonTurn({ conversation, t, look = "balloon", cut: over = fals
         // The one TurnPill (the transcript's is the same): five bars that follow the voice, and blink while transcribed; the announcer
         // beside them says "Transcribing" to a screen reader, once. No visible word.
         <TurnPill key={"live-" + taken.round} className="vcap card person pill" size="stage" phase={transcribing ? "transcribing" : "listening"} data-leaving={taken.leaving || undefined}
-          action={(conversation.pendingCancellable || taken.leaving) && <Tooltip action content={t("stage.cancelTurn")}>
-            <button type="button" className="cancel" aria-label={t("stage.cancelTurn")} disabled={taken.leaving}
-              onClick={() => { taken.take(); void window.sidevoiceActions?.cancelInput(); }}><CancelGlyph /></button>
-          </Tooltip>}>
+          action={(conversation.pendingCancellable || taken.leaving) && <CancelTurn disabled={taken.leaving} onCancel={taken.take} />}>
           <TurnAnnouncer phase={conversation.pendingPhase} />
         </TurnPill>
       )}

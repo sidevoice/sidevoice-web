@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { StatusDot } from "../../components/ui/StatusDot";
-import { IconButton } from "../../components/ui/IconButton";
-import { ToLatestArrowIcon, TranscriptLinesIcon } from "../../components/ui/Icons";
+import { Badge } from "../../components/ui/Badge";
+import { JumpToLatest } from "../../components/ui/JumpToLatest";
+import { TranscriptLinesIcon } from "../../components/ui/Icons";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { translator, uiLanguage } from "../../i18n/translator";
 import { TextLayoutContext } from "./FoldedText";
@@ -126,15 +126,12 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
           <div className="messages-content" ref={content}>
             {empty && <div className="messages-empty"><TranscriptLinesIcon size={28} /><p>{t("messages.empty")}</p></div>}
             {blocks.map((block) => block.kind === "day"
-              ? <p className="message-day" key={block.key}>{block.label}</p>
+              ? <p className="message-day" key={block.key}><Badge appearance="outline" size="sm">{block.label}</Badge></p>
               : <MessageGroup key={block.key} run={block.run} sig={block.sig} />)}
           </div>
         </TextLayoutContext.Provider>
       </div>
-      <IconButton shape="circle" variant="secondary" elevated className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined}
-        aria-hidden={!away || undefined} tabIndex={away ? undefined : -1} label={t("messages.toLatest")} onClick={jump}>
-        <ToLatestArrowIcon />{away && fresh && <StatusDot kind="accent" size="sm" ring className="latest-jump-dot" />}
-      </IconButton>
+      <JumpToLatest shown={away} fresh={fresh} label={t("messages.toLatest")} onJump={jump} />
     </div>
   );
 }

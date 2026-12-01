@@ -42,8 +42,9 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
       <label key={value ?? "auto"} className="model-runtime-option" data-checked={checked || undefined} data-disabled={!available || locked || undefined}>
         <input type="radio" name={task + "-build"} checked={checked} disabled={!available || locked} onChange={() => choose(value)} />
         <span className="model-runtime-copy">
-          <span className="model-runtime-title">{title}{/* Recommended is a fact (accent); on this device, ready (components/ui/status.ts). */}
-            {badges.map((badge) => badge.ready ? <Badge key={badge.text} status="connected">{badge.text}</Badge> : <Badge key={badge.text} tone="accent">{badge.text}</Badge>)}</span>
+          <span className="model-runtime-title">{title}{/* Recommended is a fact (accent); on this device, ready (components/ui/status.ts). Small (20px), the
+              title's line height, so the radio sits on the first line with badges or without (T20). */}
+            {badges.map((badge) => badge.ready ? <Badge key={badge.text} size="sm" status="connected">{badge.text}</Badge> : <Badge key={badge.text} size="sm" tone="accent">{badge.text}</Badge>)}</span>
           <span className="model-runtime-detail">{detail}</span>
           {why && <span className="model-runtime-why">{why}</span>}
         </span>

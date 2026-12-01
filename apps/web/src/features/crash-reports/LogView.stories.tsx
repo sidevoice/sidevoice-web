@@ -3,14 +3,13 @@ import { LogView } from "./LogsViewer";
 import type { LogEvent } from "./log-model";
 import { drawn } from "../../journeys/catalogue-kit";
 import { fixtureEvents } from "../../journeys/log-fixtures";
-import "../conversation/transcript.css";
 import "./crash-reports.css";
 
 /* The lines of a log, in a box that follows the end while the reader is at it (LogView, drawing one LogRow per event). A line is
  * the event as the file has it, in monospace: its first line (time, level, target, a sentence, fields) and under it the lines of
  * its backtrace; only the piece that wrote it sits outside the text, as a small pill (App, Connector, Core: the file does not say
  * it). WARN and ERROR lines are tinted, a search's hits are marked, and what the log's redaction left in place of a value shows
- * as a chip. Scrolled up, the box keeps its place and the way back to the latest floats over it (`.latest-jump`, the chat's own
+ * as a chip. Scrolled up, the box keeps its place and the way back to the latest floats over it (JumpToLatest, the chat's own
  * button). Each state is the real LogView on the lines it is given; the box is shortened here so a page shows several. */
 
 const line = (time: string, level: string, target: string, message: string, fields = "") => `${time} ${level.padStart(5)} ${target}: ${message}${fields ? "  " + fields : ""}`;

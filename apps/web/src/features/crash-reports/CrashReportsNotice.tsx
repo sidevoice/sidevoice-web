@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Alert } from "../../components/ui/Alert";
+import { Button } from "../../components/ui/Button";
 import { markCrashReportsNoticeSeen, useCrashReports } from "../../services/crash-reports";
 import { translator } from "../../i18n/translator";
 import { RoomStoreContext } from "../../state/room-store";
@@ -36,7 +37,7 @@ export function CrashReportsNotice() {
   return (
     <div className="crash-reports-notice" role="status">
       {due && <Alert tone="accent" className="crash-notice"
-        title={<>{before}<button type="button" className="crash-link" onClick={goToSettings}>{t("crashReports.notice.settings")}</button>{after}</>}
+        title={<>{before}<Button variant="link" onClick={goToSettings}>{t("crashReports.notice.settings")}</Button>{after}</>}
         onDismiss={markCrashReportsNoticeSeen} />}
     </div>
   );

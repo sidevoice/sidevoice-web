@@ -1,5 +1,6 @@
 import { useRoomStore } from "../../state/room-store";
 import { Alert } from "../../components/ui/Alert";
+import { StatusDot } from "../../components/ui/StatusDot";
 
 /**
  * The single line that accompanies a join: one step at a time, above the call controls, where the
@@ -24,7 +25,7 @@ export function JoinStatus() {
     >
       {line ? line.state === "failed" ? <Alert tone="danger" failure={{ text: line.text, details: line.details }} />
         : <>
-          {line.state === "note" ? null : <i className="join-status-dot" aria-hidden="true" />}
+          {line.state === "note" ? null : <StatusDot kind="accent" size="sm" live="blink" className="join-status-dot" />}
           <span>{line.text}</span>
         </> : null}
     </div>

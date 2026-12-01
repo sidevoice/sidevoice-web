@@ -1,10 +1,9 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { StatusDot } from "../../components/ui/StatusDot";
-import { IconButton } from "../../components/ui/IconButton";
+import { JumpToLatest } from "../../components/ui/JumpToLatest";
 import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, ThisComputerIcon, ToLatestArrowIcon, RefreshIcon } from "../../components/ui/Icons";
+import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, ThisComputerIcon, RefreshIcon } from "../../components/ui/Icons";
 import { Select } from "../../components/ui/Select";
 import { COPY_FEEDBACK_MS } from "../../components/ui/CopyButton";
 import { Tabs } from "../../components/ui/Tabs";
@@ -87,9 +86,9 @@ function PlaceLogs({ place, name, reach }: { place: LogPlace; name: string; reac
   return <LogReader source={source} place={place} name={name} />;
 }
 
-/** A line of its own, an icon and a quiet sentence, asking for nothing. */
+/** In the log's place, why there is none: a neutral Alert, asking for nothing (it was a quiet one boxed by hand, T20). */
 function Note({ children }: { children: React.ReactNode }) {
-  return <Alert placement="quiet" className="logs-note logs-offline">{children}</Alert>;
+  return <Alert tone="neutral" className="logs-note logs-offline">{children}</Alert>;
 }
 
 type Read = { status: "loading" | "ready" | "failed"; events: LogEvent[]; arrived: number; stalled: boolean; failed: readonly LogPiece[] };
@@ -296,7 +295,6 @@ export function LogView({ rows, query, name, arrived, none, onClear }: { rows: L
             : rows.map((row) => <LogRow key={row.id} event={row} query={query} label={label(row.piece)} />)}
       </div>
     </div>
-    <IconButton shape="circle" variant="secondary" elevated className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined} aria-hidden={!away || undefined}
-      tabIndex={away ? undefined : -1} label={t("logs.toEnd")} onClick={jump}><ToLatestArrowIcon />{away && fresh && <StatusDot kind="accent" size="sm" ring className="latest-jump-dot" />}</IconButton>
+    <JumpToLatest shown={away} fresh={fresh} label={t("logs.toEnd")} onJump={jump} />
   </>;
 }

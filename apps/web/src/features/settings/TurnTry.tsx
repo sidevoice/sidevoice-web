@@ -3,7 +3,7 @@ import { createMicLevelChannel } from "../../state/mic-level";
 import { Button } from "../../components/ui/Button";
 import { Row } from "../../components/ui/Card";
 import { Alert } from "../../components/ui/Alert";
-import { VoiceWaveform } from "../conversation/VoiceWaveform";
+import { VoiceBars } from "../conversation/VoiceBars";
 import { useModelState } from "./ModelSetup";
 import { seconds } from "./try-time";
 import { TryTake } from "./TryTake";
@@ -210,7 +210,7 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
     <div ref={root} className="turn-try turn-try-card stt-try" id="turn-try-panel" data-variant="card" data-phase={trial.phase}>
       <div className="stt-try-head">
         {button}
-        {take ?? <span className="model-try-wave" aria-hidden><VoiceWaveform phase="listening" level={wave} /></span>}
+        {take ?? <span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={wave} /></span>}
       </div>
       <div className="stt-try-area">
         {!trial.attempt && !running && hint}

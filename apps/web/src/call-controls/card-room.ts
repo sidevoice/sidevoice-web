@@ -38,7 +38,7 @@ export function createCardRoom(run: (command: CallCommand) => void): CardRoom {
   window.sidevoiceActions = new Proxy(actions, {
     get: (target, name) => (typeof name === "string" && name in target ? target[name] : undefined),
   }) as unknown as typeof window.sidevoiceActions;
-  // The person's voice's bars (VoiceWaveform) read the microphone's level here, as in the room.
+  // The person's voice's bars (VoiceBars wave and mark) read the microphone's level here, as in the room.
   (window as unknown as { sidevoiceAudio?: unknown }).sidevoiceAudio = { level: () => level / 100, readWaveform: () => null };
 
   return {
@@ -50,7 +50,7 @@ export function createCardRoom(run: (command: CallCommand) => void): CardRoom {
         store.patch(facts as unknown as Partial<SessionFacts>);
       }
       level = state.level;
-      // The room's runtime writes the level on its microphone's pill (call-view.css .mic-wave reads --mic-level).
+      // The room's runtime writes the level on its microphone's pill (the call bar's VoiceBars meter reads --mic-level).
       const fill = () => document.getElementById("mic-control")?.style.setProperty("--mic-level", String(Math.round(level) / 100));
       fill();
       // A bar drawn by this very state (the card appearing, the controls coming near the pointer) gets it too.

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { ChevronIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "../components/ui/Icons";
 import { ConversationRows } from "../features/room/ConversationRows";
+import { StatusDot } from "../components/ui/StatusDot";
 import { hasUnread } from "../features/call/conversation-state";
 import type { ParticipantView } from "../state/room-types";
 import type { AudioDeviceOption, CallCommand, CallControlsHost, CallControlsState, CallSnapshot } from "./host";
@@ -281,7 +282,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       keyboardClick.current = event.detail === 0;
       // After "Cancel sending" (its pill goes with it) nothing of the card keeps focus, which would hold the controls out; from the
       // keyboard, focus goes to the microphone, the call's nearest control.
-      if ((event.target as Element).closest(".cancel-input, .vcap .cancel")) {
+      if ((event.target as Element).closest(".cancel-input, .vcap .turn-cancel")) {
         const keyboard = event.detail === 0;
         setTimeout(() => { if (keyboard) card.current?.querySelector<HTMLElement>(".card-mute")?.focus(); else (document.activeElement as HTMLElement | null)?.blur(); });
       }
@@ -380,7 +381,7 @@ export function ConversationPicker({ call, disabled, onSelect, lead, t }: { call
         onSelect={onSelect}
         sub={(row) => conversationSub(row, t)}
         lead={lead}
-        aside={(row) => (hasUnread(row, null) ? <span className="card-unread" role="img" aria-label={t("state.unread")} /> : null)}
+        aside={(row) => (hasUnread(row, null) ? <StatusDot kind="attention" size="xs" className="card-unread" label={t("state.unread")} /> : null)}
       />
     </div>
   );
