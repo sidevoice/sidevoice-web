@@ -42,9 +42,10 @@ interface TooltipProps {
    *  on touch too, so it never stays open over what the press opened, nor takes the Escape that closes it. */
   action?: boolean;
   /** What a press on the trigger just did, in a word or two: shown in the content's place and open, whatever the
-   *  pointer does, for as long as it is given, and hidden while its trigger is scrolled out of sight. Open, it is the
-   *  topmost layer, as any open tooltip: the first Escape puts it away (until the next press), the next reaches what
-   *  holds it (a popover, a dialog). A tooltip is not announced: the caller says it in a live region too. */
+   *  pointer does, for as long as it is given — near the screen's edges and safe areas too: it is never hidden for its
+   *  trigger being close to them (a press there just happened, so the trigger is in sight; it lasts a moment). Open, it
+   *  is the topmost layer, as any open tooltip: the first Escape puts it away (until the next press), the next reaches
+   *  what holds it (a popover, a dialog). A tooltip is not announced: the caller says it in a live region too. */
   note?: string;
   /** Whether it opens at all, for a caller that turns it on and off as it goes (a Badge, while its label is cut short):
    *  given, the trigger stays the same element on or off, so nothing under it is drawn again (an animation replayed,
@@ -97,6 +98,14 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
   // What it says as it fades out is what it said open: a note going away never turns into the content on its way out.
   const said = useRef<ReactNode>(content);
   if (shown) said.current = noting ? note : content;
+  // Where it is drawn (overlayContainer), found once the trigger is in the page and kept: read while rendering, a tooltip
+  // shown from its first draw (a pinned note, a pinned specimen) has no trigger yet, and its portal, which draws only once
+  // mounted, then went to the page — beneath an open modal dialog — and stayed there. Found again each time it shows, and
+  // as the container given above it changes; the portal's first draw waits for it (both in the same layout pass).
+  const [container, setContainer] = useState<HTMLElement | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (shown) setContainer(overlayContainer(provided, trigger.current));
+  }, [shown, provided]);
   // Open, it closes as the page is left: the pointer out of the window while it is the pointer's (Radix's way from the
   // trigger to the bubble waits for a move in the page, which never comes), the window put behind another, the page hidden.
   useEffect(() => {
@@ -145,10 +154,10 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
         // Before Radix's own, which opens it on any focus: only on the keyboard's, and only while it is on.
         onFocus={(event) => { if (!on || !keyboardFocus(event.currentTarget)) event.preventDefault(); else hovered.current = false; }}
         onClick={press}>{boundClick ? <NativePress>{children as ReactElement<Props>}</NativePress> : children}</TooltipPrimitive.Trigger>
-      <TooltipPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
+      <TooltipPrimitive.Portal container={container}>
         {/* The arrow keeps 8px off the bubble's ends, so a bubble pushed along by the screen's edge never puts it on a
           * rounded corner (Radix hides it where it then cannot point at the trigger's centre). */}
-        <TooltipPrimitive.Content className="ui-tooltip" side={side} sideOffset={6} arrowPadding={8} collisionPadding={collisionPadding()} data-note={noting || undefined} hideWhenDetached={noting}
+        <TooltipPrimitive.Content className="ui-tooltip" side={side} sideOffset={6} arrowPadding={8} collisionPadding={collisionPadding()} data-note={noting || undefined}
           // A press on the trigger itself is its own toggle (onClick), not a press outside.
           onPointerDownOutside={(event) => { if (trigger.current?.contains(event.target as Node)) { event.preventDefault(); return; } setOpen(false); }}
           onEscapeKeyDown={() => { setOpen(false); if (noting) setHushed(true); }}>

@@ -7,7 +7,7 @@
 /** The keys the module reads. A key in `UI_COUNTED` has forms by count: the page picks the form from the param it names. */
 export type UiMessageKey =
   | "ui.close" | "ui.closeNamed" | "ui.closeNotice" | "ui.notifications" | "ui.cancel" | "ui.details"
-  | "ui.copy" | "ui.copied" | "ui.copyFailed" | "ui.qrCode"
+  | "ui.copy" | "ui.copied" | "ui.copyFailed" | "ui.copyRefused" | "ui.qrCode"
   | "ui.progress.amount" | "ui.progress.paused" | "ui.progress.done" | "ui.progress.failed" | "ui.progress.announce"
   | "ui.select.options" | "ui.select.noMatch" | "ui.select.results"
   | "ui.languagePicker.noMatch";

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { Alert, Badge, Button, Group, hasDot, IconButton, Input, Section, StatusDot, statusTone, Switch, Tooltip, Truncate } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, CopyButton, Group, hasDot, IconButton, Input, Section, StatusDot, statusTone, Switch, Tooltip, Truncate } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { AddIcon, EditIcon, OtherMachineIcon, RefreshIcon, StopIcon, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { currentDeviceName } from "../../state/device-name";
@@ -376,7 +376,6 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
   const t = translator();
   const [busy, setBusy] = useState<LocalHostAction | null>(null);
   const [note, setNote] = useState("");
-  const [copied, setCopied] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
   const details = safeLocalHostStatusDetails(status);
   const statusMessage = hostStatusText(status, t);
@@ -418,10 +417,6 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
     catch { setNote(t("hosts.actionFailed")); }
     finally { setBusy(null); }
   }
-  async function copyDetails() {
-    try { await navigator.clipboard.writeText(JSON.stringify(details, null, 2));setCopied(true);setNote(t("hosts.detailsCopied")); }
-    catch { setCopied(false);setNote(t("hosts.actionFailed")); }
-  }
   const cause = status.failure ? hostCause(status, t) : "";
   const failureAt = dateText(details.failure?.at);
   const failed = status.state === "failed" || status.state === "service-failed";
@@ -461,7 +456,8 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
             aria-haspopup={action === "stop" && calls !== 0 ? "dialog" : undefined}
             onClick={() => action === "stop" && calls !== 0 ? setConfirmStop(true) : void run(action)}>{action === "stop" && <StopIcon />}{label}</Button>)}
           {failed && hasMethod("revealLog") && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void run("revealLog")}>{t("hosts.viewLog")}</Button>}
-          {failed && typeof navigator.clipboard?.writeText === "function" && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void copyDetails()}>{copied ? t("hosts.detailsCopied") : t("hosts.copyDetails")}</Button>}
+          {/* The one copy action (CopyButton); its details are not on the card, so it has no text to select if refused. */}
+          {failed && <CopyButton labelled variant="ghost" size="sm" disabled={!!busy} label={t("hosts.copyDetails")} text={() => JSON.stringify(details, null, 2)} />}
         </div>}
       {/* Stop, while calls may be on (unknown is not none), asks first: they end. Open while it stops; then gone with it. */}
       <ConfirmDialog open={confirmStop} className="host-stop-dialog" title={t("hosts.stopTitle")} confirm={t("hosts.stop")} icon={<StopIcon />}

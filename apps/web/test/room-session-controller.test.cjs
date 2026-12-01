@@ -840,16 +840,17 @@ test('Aggregates keep one row per stage, named as the last-turn view names them'
  assert.deepEqual(plain(s.run('LATENCY_STAGES.map(stage=>stage[1])')),['endpoint_silence','recognition','transcript_to_delivery','delivery_to_read','read_to_reply','input_queued_to_reply','reply_to_dispatch'],'only what the room still measures');
  assert.equal(s.run("statsAggregate([]).every(row=>row.count===0&&row.max===null)"),true);
 });
-test('Copying the aggregates puts a plain-text table on the clipboard and says so',async()=>{
- const s=setup();const copied=[];
- s.context.navigator={clipboard:{writeText:async text=>{copied.push(text)}}};
+test('The aggregates\' copy text is a plain-text table, written out when the copy button asks; nothing measured, nothing',()=>{
+ // The dialog's copy button is the one copy action (CopyButton): it writes to the clipboard and says how that went; the
+ // runtime only says what to copy, through sidevoiceActions, and disables the button while nothing is measured.
+ const s=setup({strictDOM:true});const copied=[];
  s.run("people=[{node:'fp-mac',thread_id:'a',title:'Claude'},{node:'fp-mac',thread_id:'b',title:'Astra'}]");
  s.run(`renderLatencyStats({replies:[
  {thread_id:'a',reply_revision:1,input_ms:{endpoint_silence_ms:600},server_ms:{input_queued_to_reply_received_ms:3000}},
  {thread_id:'b',reply_revision:2,server_ms:{input_queued_to_reply_received_ms:21000}}
  ]},'a')`);
- await s.run('copyLatencyAggregates()');
- assert.equal(copied.length,1);
+ copied.push(s.run('window.sidevoiceActions.statsAggregatesText()'));
+ assert.equal(s.run("$('stats-aggregates-copy').disabled"),false);
  const lines=copied[0].split('\n');
  assert.match(lines[0],/do not add them up/);
  assert.match(lines[3],/^Stage +n +Mean +p50 +p90 +Max$/);
@@ -859,15 +860,9 @@ test('Copying the aggregates puts a plain-text table on the clipboard and says s
  assert.match(copied[0],/Whole session · 2 measured replies/);
  assert.match(copied[0],/Claude · 1 measured reply/);
  assert.match(copied[0],/Astra · 1 measured reply/);
- assert.equal(s.run("$('stats-aggregates-copied').textContent"),'Copied as text.');
- // A browser that refuses the clipboard says so instead of pretending it copied.
- s.context.navigator={};
- await s.run('copyLatencyAggregates()');
- assert.match(s.run("$('stats-aggregates-copied').textContent"),/Could not copy/);
  s.run('renderLatencyStats(null,null)');
- await s.run('copyLatencyAggregates()');
- assert.equal(copied.length,1,'nothing measured, nothing copied');
- assert.match(s.run("$('stats-aggregates-copied').textContent"),/Nothing to copy/);
+ assert.equal(s.run('window.sidevoiceActions.statsAggregatesText()'),'','nothing measured, nothing to copy');
+ assert.equal(s.run("$('stats-aggregates-copy').disabled"),true,'and its button is disabled');
 });
 
 test('Selecting a conversation is this tab\'s own choice: it names the session, is remembered per tab and comes back on reconnect',async()=>{

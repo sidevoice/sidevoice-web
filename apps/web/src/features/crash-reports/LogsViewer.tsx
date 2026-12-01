@@ -1,7 +1,7 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { JumpToLatest } from "@sidevoice/ui/composites";
-import { Alert, Badge, Button, COPY_FEEDBACK_MS, Select, Tabs } from "@sidevoice/ui/primitives";
-import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, RefreshIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
+import { Alert, Badge, Button, CopyButton, Select, Tabs } from "@sidevoice/ui/primitives";
+import { FolderIcon, OtherMachineIcon, RefreshIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import { uiLocale } from "../../i18n/locale";
 import { pluralKey, translator, type Translate } from "../../i18n/translator";
 import type { MachineView } from "../../state/room-types";
@@ -168,20 +168,8 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
   const windowed = useMemo(() => read.events.slice(-lines), [read.events, lines]);
   const rows = useMemo(() => filterEvents(windowed, applied, pieceLabel), [windowed, applied]); // eslint-disable-line react-hooks/exhaustive-deps
   const [status, setStatus] = useState("");
-  const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  async function copyLines() {
-    if (!rows.length) { setStatus(t("logs.copy.none")); return; }
-    let ok = true;
-    // Each line led by its piece, as the viewer shows it beside the line: pasted into a chat, a merged log stays attributable.
-    try { await navigator.clipboard.writeText(copyText(rows, (piece) => pieceLabel(piece).toLocaleLowerCase(uiLocale()))); } catch { ok = false; }
-    setCopy(ok ? "copied" : "failed");
-    setStatus(ok ? t(pluralKey("logs.copy.done", rows.length), { n: rows.length }) : t("logs.copy.failedStatus"));
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopy("idle"), COPY_FEEDBACK_MS);
-  }
+  // What a refused copy selects for the person to copy by hand: the lines in view.
+  const view = useRef<HTMLDivElement>(null);
   const reveal = place.kind === "device" && canRunLocalHostAction("revealLog");
   async function openFolder() {
     try { await runLocalHostAction("revealLog"); setStatus(""); } catch { setStatus(t("logs.folder.failed")); }
@@ -194,7 +182,7 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
   return (
     <>
       {ready && <LogControls filters={filters} onChange={setFilters} events={windowed} shown={rows.length} />}
-      <div className="logs-wrap">
+      <div className="logs-wrap" ref={view}>
         {read.status === "loading" ? <p className="logs-status-box" role="status">{t("logs.loading")}</p>
           : read.status === "failed" ? <div className="logs-status-box" role="alert"><p>{t("logs.failed")}</p><Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button></div>
           : <LogView rows={rows} query={query} name={name} arrived={read.arrived} none={read.events.length === 0} onClear={() => setFilters(NO_FILTERS)} />}
@@ -206,9 +194,12 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
             <Select size="sm" value={String(lines)} aria-label={t("logs.howMany")} onValueChange={(value) => setLines(Number(value))}
               options={LINE_CHOICES.map((n) => ({ value: String(n), label: t("logs.last", { n }) }))} />
           </span>
-          <Button variant="ghost" tone="neutral" size="sm" onClick={() => void copyLines()}>
-            {copy === "copied" ? <><CheckIcon size={16} />{t("ui.copied")}</> : copy === "failed" ? t("logs.copy.failed") : <><CopyIcon size={16} />{t("ui.copy")}</>}
-          </Button>
+          {/* The one copy action (CopyButton): the lines in view, each led by its piece, as the viewer shows it beside the
+              line — pasted into a chat, a merged log stays attributable. Written out at the press; copied, it says how many.
+              Nothing in view, nothing to copy. */}
+          <CopyButton labelled variant="ghost" tone="neutral" size="sm" disabled={!rows.length} target={view}
+            copied={t(pluralKey("logs.copy.done", rows.length), { n: rows.length })}
+            text={() => copyText(rows, (piece) => pieceLabel(piece).toLocaleLowerCase(uiLocale()))} />
           {reveal && <Button variant="ghost" tone="neutral" size="sm" onClick={() => void openFolder()}><FolderIcon size={16} />{t("logs.folder")}</Button>}
         </span>
       </div>}

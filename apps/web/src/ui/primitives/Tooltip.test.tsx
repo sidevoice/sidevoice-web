@@ -199,3 +199,23 @@ test("opened by the pointer, it closes as the pointer leaves the window, and as 
   await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
   expect(screen.queryByRole("tooltip")).toBeNull();
 });
+
+test("a note shown from its first draw inside an open modal dialog is drawn in that dialog, not beneath it in the page", async () => {
+  // A modal dialog is in the top layer: what is drawn outside it is beneath it, unseen. The trigger is not in the page yet
+  // as a tooltip shown from its first draw renders, so where it is drawn is found once it is (and kept).
+  render(<dialog open><Tooltip action content="Copy" note="Copied"><button type="button">Copy</button></Tooltip></dialog>);
+  await act(async () => {});
+  const note = screen.getByRole("tooltip").closest(".ui-tooltip");
+  expect(note).toHaveTextContent(/^Copied/);
+  expect(note?.closest("dialog")).toBe(document.querySelector("dialog"));
+});
+
+test("a note is never hidden for its trigger sitting at the screen's edge, inside its safe-area margin", async () => {
+  // jsdom lays everything out at 0,0 with no size: the trigger is inside the collision padding, as a button at an edge or
+  // under a phone's notch is. A note is what a press just did there; it shows.
+  render(<Tooltip action content="Copy" note="Copied"><button type="button">Copy</button></Tooltip>);
+  for (let step = 0; step < 3; step++) await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  const wrapper = document.querySelector<HTMLElement>("[data-radix-popper-content-wrapper]");
+  expect(wrapper).not.toBeNull();
+  expect(wrapper!.style.visibility).not.toBe("hidden");
+});

@@ -105,7 +105,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Connection statistics dialog", rows: [
     { where: "Body · aggregates", surface: "dialog", buttons: [
-      { at: "features/diagnostics/ConnectionStatsDialog.tsx:43", label: "stats.copyAggregates", variant: "secondary", size: "sm", icon: "CopyIcon" },
+      { at: "features/diagnostics/ConnectionStatsDialog.tsx:46", label: "stats.copyAggregates", variant: "secondary", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
     ] },
     { where: "Footer · the only action", surface: "dialog", buttons: [
       { at: "features/diagnostics/ConnectionStatsDialog.tsx:22", label: "stats.refresh", variant: "secondary", icon: "RefreshIcon" },
@@ -157,7 +157,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     ] },
     { where: "Local install · failed", surface: "page", buttons: [
       { at: "features/pairing/LocalHostInstallEntry.tsx:137", label: "localInstall.retry", variant: "primary", size: "sm" },
-      { at: "features/pairing/LocalHostInstallEntry.tsx:138", label: "localInstall.copyDetails", variant: "secondary", size: "sm" },
+      { at: "features/pairing/LocalHostInstallEntry.tsx:115", label: "localInstall.copyDetails", variant: "ghost", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
       { at: "features/pairing/LocalHostInstallEntry.tsx:139", label: "localInstall.connectAnother", variant: "ghost", size: "sm" },
     ] },
   ] },
@@ -167,7 +167,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "ui/primitives/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
     ] },
     { where: "Code expired", surface: "alert-danger", buttons: [
-      { at: "features/pairing/PairMachine.tsx:79", label: "pairing.copyCommand", alt: ["noMachine.commandCopied"], variant: "secondary", size: "sm" },
+      { at: "features/pairing/PairMachine.tsx:72", label: "pairing.copyCommand", variant: "secondary", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
     ] },
     { where: "Machine answers only without encryption", surface: "alert-warning", buttons: [
       { at: "features/pairing/PairMachine.tsx:256", label: "pairing.connectInsecure", alt: ["pairing.connectingInsecure"], variant: "secondary" },
@@ -361,7 +361,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/room/MachineList.tsx:461", label: "hosts.start", alt: ["hosts.retry", "hosts.reconnect"], variant: "primary", size: "sm" },
       { at: "features/room/MachineList.tsx:461", label: "hosts.reinstall", variant: "secondary", size: "sm" },
       { at: "features/room/MachineList.tsx:463", label: "hosts.viewLog", variant: "ghost", size: "sm" },
-      { at: "features/room/MachineList.tsx:464", label: "hosts.copyDetails", alt: ["hosts.detailsCopied"], variant: "ghost", size: "sm" },
+      { at: "features/room/MachineList.tsx:460", label: "hosts.copyDetails", variant: "ghost", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
     ] },
     { where: "This computer · stop during a call, confirm", surface: "card", buttons: [
       { at: "features/room/MachineList.tsx:456", label: "hosts.cancel", variant: "ghost", tone: "neutral", size: "sm" },
@@ -445,7 +445,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/crash-reports/LogFilters.tsx:86", label: "logs.filters.reset", variant: "ghost", size: "sm" },
     ] },
     { where: "Logs · footer", surface: "card", buttons: [
-      { at: "features/crash-reports/LogsViewer.tsx:215", label: "ui.copy", alt: ["ui.copied", "logs.copy.failed"], variant: "ghost", tone: "neutral", size: "sm", icon: "CopyIcon" },
+      { at: "features/crash-reports/LogsViewer.tsx:200", label: "ui.copy", variant: "ghost", tone: "neutral", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
       { at: "features/crash-reports/LogsViewer.tsx:218", label: "logs.folder", variant: "ghost", tone: "neutral", size: "sm", icon: "FolderIcon" },
     ] },
     { where: "Logs · failed to read, stalled", surface: "card", buttons: [

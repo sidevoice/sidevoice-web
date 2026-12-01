@@ -246,6 +246,9 @@ export interface SidevoiceActions {
   pairDevice(code: string, name: string, address?: string, options?: { insecure?: boolean }): Promise<{ host: string | null }>;
   openPairing(): void;
   closePairing(): void;
+  /** The call's latency aggregates as a plain-text table (and the audio log they are read beside), for the diagnostics'
+   *  copy button; empty while nothing is measured. Written out when asked: what the dialog shows at that moment. */
+  statsAggregatesText?(): string;
   /** Tries the voice settings being edited, outside any call: the words heard (`stt`), or `text` said (`tts`). Settings
    *  that work become this device's (`keep`). Resolves with the words heard and how long each phase took (voice-trial.js's
    *  TrialTimings); rejects with a sentence and the failure's `code`. What it tells while it runs: TrialProgress. */

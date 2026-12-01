@@ -68,7 +68,12 @@ test("copying the phrase never closes the panel, either way it copies, and moves
     // Chromium does), and a popover closes when the focus goes out of it. No focus may move as it copies.
     "the older way": () => {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
-      Object.defineProperty(document, "execCommand", { configurable: true, value: vi.fn(() => true) });
+      // It copies as a browser does: a copy event raised where the selection is.
+      Object.defineProperty(document, "execCommand", { configurable: true, value: vi.fn(() => {
+        const node = window.getSelection()!.getRangeAt(0).commonAncestorContainer;
+        (node instanceof Element ? node : node.parentElement)!.dispatchEvent(new Event("copy", { bubbles: true, cancelable: true }));
+        return true;
+      }) });
       const select = HTMLTextAreaElement.prototype.select;
       vi.spyOn(HTMLTextAreaElement.prototype, "select").mockImplementation(function (this: HTMLTextAreaElement) { this.focus(); select.call(this); });
     },

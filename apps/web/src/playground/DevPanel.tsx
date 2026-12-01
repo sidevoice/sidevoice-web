@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Button, Card, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider } from "@sidevoice/ui/primitives";
-import { CloseIcon, CopyIcon, DeveloperIcon, ICON_LINES, ICON_SETS, RefreshIcon, type IconSet } from "@sidevoice/ui/icons";
+import { Button, Card, CopyButton, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider } from "@sidevoice/ui/primitives";
+import { CloseIcon, DeveloperIcon, ICON_LINES, ICON_SETS, RefreshIcon, type IconSet } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
@@ -121,7 +121,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const [motion, setMotion] = useState(() => { try { return localStorage.getItem(MOTION_KEY) ?? "auto"; } catch { return "auto"; } });
   // The app's update as it stands: the panel picks one, and the app's own buttons (Download, Cancel, Restart) move it on.
   const update = useSyncExternalStore(mock.subscribeAppUpdate, mock.appUpdate, mock.appUpdate);
-  const [copied, setCopied] = useState(false);
   const container = usePageDialog();
 
   const panel = (
@@ -182,9 +181,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             </Row>}
             <RoomStoreContext.Provider value={mock.store}><PageUpdateRow mock={mock} /></RoomStoreContext.Provider>
             <Row label="A machine's pairing code" description="Copy it first, then paste it in Pair a machine (this panel waits behind other dialogs): it adds the Workstation." block>
-              <Button size="sm" variant="secondary" onClick={() => { void navigator.clipboard?.writeText(sampleCode()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); }}>
-                <CopyIcon />{copied ? "Copied" : "Copy a pairing code"}
-              </Button>
+              <CopyButton labelled variant="secondary" size="sm" label="Copy a pairing code" text={() => sampleCode()} />
             </Row>
             <Row label="Provider keys" description="Any key connects after a moment; one with “bad” or “wrong” in it is refused, as a provider would." />
             <Row label="First-run setup" description={setup ? "Leaving it reloads the room, set up." : "Reloads into the setup, from its first step."} block>

@@ -1177,7 +1177,7 @@ button.ui-chip { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .ui-button.ui-jump-latest { transition: opacity .12s; translate: -50% 0; scale: 1; } }
 
 /* ----- CopyButton (CopyButton.tsx): a ✓ once copied, a warning when the clipboard refused, then the copy button again.
- * Copied, its tooltip says so over it (Tooltip `note`, below). */
+ * Copied, its tooltip says so over it (Tooltip `note`, below). An icon (.ui-copy-button) or labelled (.ui-copy-labelled). */
 /* An IconButton sm, tonal (above); how a copy went changes only the icon (operator, 2026-11-30): a ✓ in the accent once copied,
  * a warning in the danger's colour when refused. The button's surface stays as it was. */
 /* Quiet at rest and on hover: no fill of its own, a neutral tint under the pointer (operator, 2026-11-30: the tonal fill and
@@ -1193,6 +1193,15 @@ button.ui-chip { cursor: pointer; }
 .ui-copy-icons[data-show="copy"] > [data-icon="copy"], .ui-copy-icons[data-show="copied"] > [data-icon="copied"], .ui-copy-icons[data-show="failed"] > [data-icon="failed"] { opacity: 1; filter: none; transform: none; }
 :root[data-motion="still"] .ui-copy-icons > span { transition: none; }
 @media (prefers-reduced-motion: reduce) { .ui-copy-icons > span { transition: none; } }
+/* Labelled: a Button of its row's role, its icon leading its name (the side with the icon 2px less padding, as any Button's
+ * leading icon), sized as the Button sizes icons. How a copy went changes only the icon, as above — its name and width
+ * never; what it says, copied or refused, is its tooltip's (a note), never words under it over the flow. The box holds
+ * the button and its live region. */
+.ui-copy-labelled { position: relative; display: inline-flex; vertical-align: middle; max-width: 100%; }
+.ui-copy-labelled > .ui-button:not(.ui-button--icon) { padding-inline-start: calc(var(--sv-space-4) - 2px); }
+.ui-copy-labelled > .ui-button--sm:not(.ui-button--icon) { padding-inline-start: calc(var(--sv-space-3) - 2px); }
+.ui-copy-labelled > .ui-button[data-state="copied"] .ui-copy-icons { color: var(--sv-accent-text); }
+.ui-copy-labelled > .ui-button[data-state="failed"] .ui-copy-icons { color: var(--sv-danger); }
 /* How visible it is waits on VARIANTS copy-button. Faint: low contrast until the pointer is over the snippet or the
  * focus is in it. Hover: not shown until then — but always on a touch screen, which has no pointer over anything. Never
  * while it says how a copy went; and keyboard focus in it (:has(:focus-visible); not a press, which leaves focus on the
