@@ -215,7 +215,7 @@ test("card look: while they speak, the icon pill (the microphone, the voice's ba
   expect(pill()!.querySelector("svg")).not.toBeNull();
   expect(pill()!.querySelector(".turn-bars")).not.toBeNull();
   // The microphone: five bars of the voice mark are transcribing's, not listening's.
-  expect(pill()!.querySelector(".ui-pill-lead > svg rect")).not.toBeNull();
+  expect(pill()!.querySelector('.ui-pill-lead > svg[data-icon-key="turnMic"]')).not.toBeNull();
   expect(pill()).not.toHaveTextContent(LONG.slice(0, 10));
   const cancel = pill()!.querySelector("button.turn-cancel")!;
   expect(cancel).toHaveAccessibleName("Cancel sending");

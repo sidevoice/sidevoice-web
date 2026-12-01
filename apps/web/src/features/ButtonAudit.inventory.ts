@@ -3,7 +3,7 @@ import type * as Icons from "@sidevoice/ui/icons";
 import type { MessageKey } from "../i18n/translator";
 
 /* Every <Button> and <IconButton> the product renders (2026-11-30), outside stories, tests and the standalone
- * design-system page: what the "Product/Button audit" story draws in each primary option (data-sv-primary), and what
+ * design-system page: what the "Product/Button audit" story draws, and what
  * the handover's button inventory lists. Catalogue-only: nothing in the app imports it. A call site whose variant or
  * label depends on state has one entry per variant it takes; its other labels are `alt`. `at` is the opening tag's
  * line, relative to src/. */

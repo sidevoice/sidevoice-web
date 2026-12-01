@@ -9,7 +9,7 @@
  },
  "features/ButtonAudit.css": {
   "uiSelectors": 1,
-  "paint": 21
+  "paint": 16
  },
  "features/ButtonRoles.css": {
   "uiSelectors": 1,
@@ -17,7 +17,7 @@
  },
  "features/ButtonScreens.css": {
   "uiSelectors": 1,
-  "paint": 20
+  "paint": 15
  },
  "features/conversation/transcript.css": {
   "uiSelectors": 8,

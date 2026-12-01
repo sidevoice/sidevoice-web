@@ -2,12 +2,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
-/* The open brand-palette decision (V4; ui/styles/tokens.css data-sv-palette): the full options are derived by one table of rules
- * from a few seeds per candidate, so nobody checks a ratio by hand. This reads ui/styles/tokens.css as written, resolves every
- * option's tokens the way the browser does on one element (the light block, then E's or F's primary, the text tone, the
- * seeds and the rules, each later one winning), evaluates the sRGB colour-mixes exactly, and holds each pair to WCAG 2
- * AA: text 4.5:1, marks, lines and boundaries 3:1. Dark is not under review: every option there is berenjena, which the
- * last tests hold. */
+/* The decided look's colours (2026-12-01; ui/styles/tokens.css): the primary the brand's mustard with the body's ink in light
+ * (the palette's "primary only": every other brand token stays berenjena) and the lila accent in Grafito, each with its tonal; the
+ * tooltip the raised white (V6 C); the person's bubble the accent's soft fill (T40 B). This reads ui/styles/tokens.css as written,
+ * resolves each theme's tokens the way the browser does on one element (the light block, then the dark block over it, each later
+ * one winning), evaluates the sRGB colour-mixes exactly, and holds each pair to WCAG 2 AA: text 4.5:1, marks and boundaries 3:1. */
 
 type Rgba = [number, number, number, number];
 type Declarations = Record<string, string>;
@@ -129,34 +128,28 @@ function contrast(a: Rgba, b: Rgba) {
   return (x + 0.05) / (y + 0.05);
 }
 
+/** `top` laid over the opaque `under` (a translucent keycap on its tooltip). */
+const over = (top: Rgba, under: Rgba): Rgba => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1) as Rgba;
+
 const theme = rules(read("src/ui/styles/tokens.css"));
 const rule = (match: (selector: string) => boolean, what: string) => {
   const found = theme.filter(({ selector }) => match(selector));
   if (found.length !== 1) throw new Error(`${what}: ${found.length} rules`);
   return found[0].declarations;
 };
-const LIGHT = rule((s) => s.startsWith(':root, [data-theme="light"]'), "the light block");
-const DARK = rule((s) => s.startsWith('[data-theme="dark"], [data-theme="dark"][data-sv-palette]'), "the dark block");
-const PRIMARY = {
-  mustard: rule((s) => s.startsWith('[data-sv-primary="mustard"],') && s.includes('[data-sv-palette^="mustard"]'), "E mustard"),
-  petrol: rule((s) => s.startsWith('[data-sv-primary="petrol"],') && s.includes('[data-sv-palette^="petrol"]'), "F petrol"),
+const LIGHT = rule((s) => s === ':root, [data-theme="light"]', "the light block");
+/** The one rule of `selector` that sets `token` (a selector can head several rules: the theme's, the states', the bubble's). */
+const setting = (selector: string, token: string, what: string) => {
+  const found = theme.filter((entry) => entry.selector === selector && token in entry.declarations);
+  if (found.length !== 1) throw new Error(`${what}: ${found.length} rules`);
+  return found[0].declarations;
 };
-const SEEDS = {
-  mustard: rule((s) => s.startsWith('[data-sv-palette="mustard-full"]'), "mustard's seeds"),
-  petrol: rule((s) => s.startsWith('[data-sv-palette="petrol-full"]'), "petrol's seeds"),
-};
-const DERIVED = rule((s) => s.startsWith('[data-sv-palette$="-full"]'), "the table's rules");
-const TONES = {
-  noche: rule((s) => s.startsWith('[data-sv-mustard-text="noche"]'), "noche"),
-  umber: rule((s) => s.startsWith('[data-sv-mustard-text="umber"]'), "umber"),
-  ink: rule((s) => s.startsWith('[data-sv-mustard-text="ink"]'), "ink"),
-};
-/** C to F in dark (E's and F's tonal unset there), which also names the palette options. */
-const DARK_PRIMARIES = rule((s) => s.startsWith('[data-theme="dark"]:is(') && s.includes("[data-sv-palette]"), "C to F in dark");
-const TOOLTIP_D = rule((s) => s.startsWith('[data-sv-tooltip="brand"], '), "tooltip D");
+const DARK = setting('[data-theme="dark"]', "color-scheme", "the dark block");
+const PERSON = setting(":root, [data-theme]", "--sv-person-bubble-bg", "the person's bubble");
+const PERSON_DARK = setting('[data-theme="dark"]', "--sv-person-bubble-inner", "the person's bubble in dark");
 
-/* The tonal button's fill and text as ui/styles/components.css writes them, at rest, hovered and pressed: the option's tonal tokens with the
- * accent's as the fallback. */
+/* The tonal button's fill and text as ui/styles/components.css writes them, at rest, hovered and pressed: the theme's tonal tokens
+ * with the accent's as the fallback. */
 const ui = rules(read("src/ui/styles/components.css"));
 const tonal = (match: (selector: string) => boolean, what: string) => {
   const found = ui.filter(({ selector }) => match(selector));
@@ -170,11 +163,11 @@ const TONAL = {
   "--test-tonal-active": tonal((s) => s.startsWith(".ui-button--tonal:") && s.endsWith(":active"), "pressed")["--b-bg"],
 };
 
-type Candidate = keyof typeof PRIMARY;
-type Tone = keyof typeof TONES;
-/** One element under an option: the light block, the primary, the tone, then (full) the seeds and the rules. */
-const scope = (candidate: Candidate, full: boolean, tone: Tone = "noche"): Declarations =>
-  ({ ...LIGHT, ...PRIMARY[candidate], ...TONES[tone], ...(full ? { ...SEEDS[candidate], ...DERIVED } : {}), ...TONAL });
+/** One element in each theme: the light block, then (dark) the dark block over it, each later one winning. */
+const SCOPES: Record<"light" | "dark", Declarations> = {
+  light: { ...LIGHT, ...PERSON, ...TONAL },
+  dark: { ...LIGHT, ...DARK, ...PERSON, ...PERSON_DARK, ...TONAL },
+};
 const at = (declared: Declarations, name: string) => colour(resolveVar(declared, name));
 const WHITE: Rgba = [255, 255, 255, 1];
 
@@ -188,99 +181,69 @@ function check(declared: Declarations, pairs: Pair[]) {
   expect(failures).toEqual([]);
 }
 
-const PRIMARY_PAIRS: Pair[] = [
+const BUTTON_PAIRS: Pair[] = [
   ["primary text on its fill", "--sv-button-primary-fg", "--sv-button-primary-bg", 4.5],
   ["primary text on its hover", "--sv-button-primary-fg", "--sv-button-primary-hover", 4.5],
   ["primary text pressed", "--sv-button-primary-fg", "--sv-button-primary-active", 4.5],
-  ["the primary's edge on the page", "--sv-button-primary-edge", WHITE, 3],
   ["tonal text on its fill", "--test-tonal-fg", "--test-tonal-bg", 4.5],
   ["tonal text hovered", "--test-tonal-fg", "--test-tonal-hover", 4.5],
   ["tonal text pressed", "--test-tonal-fg", "--test-tonal-active", 4.5],
 ];
 
-describe.each(["mustard", "petrol"] as const)("%s", (candidate) => {
-  const tones: Tone[] = candidate === "mustard" ? ["noche", "umber", "ink"] : ["noche"];
+const PERSON_PAIRS: Pair[] = [
+  ["the person's words on their bubble", "--sv-person-bubble-fg", "--sv-person-bubble-bg", 4.5],
+  ["their time on it", "--sv-person-bubble-subtle", "--sv-person-bubble-bg", 4.5],
+  ["a failure on it", "--sv-person-bubble-danger", "--sv-person-bubble-bg", 4.5],
+  ["a read mark on it", "--sv-person-bubble-mark", "--sv-person-bubble-bg", 3],
+  ["an unconfirmed mark on it", "--sv-person-bubble-quiet", "--sv-person-bubble-bg", 3],
+];
 
-  test.each(tones)("primary only: its primary's text and edge hold (text %s)", (tone) => {
-    check(scope(candidate, false, tone), PRIMARY_PAIRS);
+describe.each(["light", "dark"] as const)("%s", (mode) => {
+  const scope = SCOPES[mode];
+
+  test("the primary and the tonal hold AA, at rest, hovered and pressed", () => {
+    check(scope, BUTTON_PAIRS);
   });
 
-  test.each(tones)("full palette: every derived pair holds AA (text %s)", (tone) => {
-    const full = scope(candidate, true, tone);
-    const tooltipD = { ...full, ...TOOLTIP_D };
-    check(full, [
-      ...PRIMARY_PAIRS,
-      ["text on the accent", "--sv-on-accent", "--sv-accent", 4.5],
-      ["text on the accent's hover", "--sv-on-accent", "--sv-accent-hover", 4.5],
-      ["text on the accent pressed", "--sv-on-accent", "--sv-accent-active", 4.5],
-      ...(["--sv-bg", "--sv-bg-subtle", "--sv-bg-sunken", "--sv-accent-soft", "--sv-accent-soft-hover"] as const).flatMap((ground): Pair[] => [
-        [`accent text on ${ground}`, "--sv-accent-text", ground, 4.5],
-        [`an accent mark or line on ${ground}`, "--sv-accent", ground, 3],
-        [`the focus ring on ${ground}`, "--sv-focus", ground, 3],
-        [`body text on ${ground}`, "--sv-text", ground, 4.5],
-        [`muted text on ${ground}`, "--sv-text-muted", ground, 4.5],
-      ]),
-      ["a control's boundary on the page", "--sv-border-strong", "--sv-bg", 3],
-      ["a control's boundary on a subtle ground", "--sv-border-strong", "--sv-bg-subtle", 3],
-      ["the switch on: its edge on the page", "--sv-switch-track-on-edge", "--sv-bg", 3],
-      ["what a disabled control draws", "--sv-disabled-text", "--sv-disabled-bg", 3],
-      ["text on the soft tooltip", "--sv-tooltip-text", "--sv-tooltip-bg", 4.5],
-      ["the person's words on their bubble", "--sv-chat-person-fg", "--sv-chat-person-bg", 4.5],
-      ["the person's quieter words", "--sv-chat-person-subtle", "--sv-chat-person-bg", 4.5],
-      ["a failure on the person's bubble", "--sv-chat-person-danger", "--sv-chat-person-bg", 4.5],
-      ["a mark on the person's bubble", "--sv-chat-person-mark", "--sv-chat-person-bg", 3],
-      ["an unconfirmed mark on the person's bubble", "--sv-chat-person-quiet", "--sv-chat-person-bg", 3],
-    ]);
-    check(tooltipD, [
-      ["tooltip D: its text", "--sv-tooltip-text", "--sv-tooltip-bg", 4.5],
-      ["tooltip D: its keycaps' text", "--sv-tooltip-key-text", "--sv-tooltip-bg", 4.5],
-      ["tooltip D: its edge on the page", "--sv-tooltip-border", WHITE, 3],
+  test("the tooltip's text and its keycaps hold AA on the raised bubble", () => {
+    const bubble = at(scope, "--sv-tooltip-bg");
+    const key = over(at(scope, "--sv-tooltip-key-bg"), bubble);
+    check(scope, [
+      ["the tooltip's text", "--sv-tooltip-text", "--sv-tooltip-bg", 4.5],
+      ["its keycaps' text on the bubble", "--sv-tooltip-key-text", "--sv-tooltip-bg", 4.5],
+      ["its keycaps' text on their cap", "--sv-tooltip-key-text", key, 4.5],
     ]);
   });
 
-  test("the full palette's tonal is the accent's own, not the primary option's", () => {
-    const full = scope(candidate, true);
-    for (const name of ["--sv-button-tonal-bg", "--sv-button-tonal-fg", "--sv-button-tonal-hover"]) expect(full[name]).toBe("initial");
-    expect(full["--sv-button-tonal-active"]).toContain("var(--sv-accent");
+  test("the person's bubble (the accent's soft fill) holds AA for its words and its marks", () => {
+    check(scope, PERSON_PAIRS);
   });
 });
 
-test("the table's rules, given berenjena's own seeds, give back today's light palette (each channel within 24 of 255)", () => {
-  const berenjena = { ...LIGHT, "--sv-pal-accent": "#4a2f6b", "--sv-pal-light": "#c9b6ec", "--sv-pal-fill": "#4a2f6b", "--sv-pal-on-fill": "#ffffff" };
-  const derived = { ...berenjena, ...DERIVED };
-  const tokens = ["--sv-accent", "--sv-accent-hover", "--sv-accent-active", "--sv-accent-soft", "--sv-accent-soft-hover", "--sv-accent-text", "--sv-focus",
-    "--sv-bg-subtle", "--sv-bg-sunken", "--sv-border", "--sv-border-strong", "--sv-disabled-bg", "--sv-bubble-edge", "--sv-quote-edge", "--sv-quote-ring",
-    "--sv-chat-person-bg", "--sv-chat-person-subtle", "--sv-chat-person-quiet", "--sv-hover", "--sv-pressed", "--sv-hairline", "--sv-hairline-strong"];
-  const far = tokens.flatMap((name) => {
-    const [today, rule] = [at(LIGHT, name), at(derived, name)];
-    const off = Math.max(...today.map((v, i) => Math.abs(v - rule[i]) * (i === 3 ? 255 : 1)));
-    return off > 24 ? [`${name}: ${off.toFixed(0)}`] : [];
-  });
-  expect(far).toEqual([]);
+test("light: the primary is the brand's mustard with the body's ink on it, flat, its edge 3:1 on the page", () => {
+  const light = SCOPES.light;
+  expect(at(light, "--sv-button-primary-bg")).toEqual(at(light, "--sv-voice"));
+  expect(at(light, "--sv-button-primary-fg")).toEqual(at(light, "--sv-text"));
+  expect(light["--sv-button-gloss"]).toBe("transparent");
+  check(light, [["the primary's edge on the page", "--sv-button-primary-edge", WHITE, 3]]);
+  // Primary only: the accent, its soft fill and its text stay berenjena's.
+  expect(light["--sv-accent"]).toBe("#4a2f6b");
+  expect(light["--sv-accent-soft"]).toBe("#ece4f7");
 });
 
-test("every token an option sets is the dark theme's too, so none is carried into the dark", () => {
-  // Declared by the dark block, or unset by C to F in dark (which names the palette options too).
-  const reset = { ...DARK, ...DARK_PRIMARIES };
-  const carried = [DERIVED, PRIMARY.mustard, PRIMARY.petrol].flatMap((set) => Object.entries(set))
-    .filter(([name, value]) => name.startsWith("--sv-") && !name.startsWith("--sv-pal-") && value !== "initial" && !(name in reset))
-    .map(([name]) => name);
+test("dark: the primary is the lila accent and the tonal the accent's own (the light theme's mustard ones unset)", () => {
+  const dark = SCOPES.dark;
+  expect(at(dark, "--sv-button-primary-bg")).toEqual(at(dark, "--sv-accent"));
+  for (const name of ["--sv-button-tonal-bg", "--sv-button-tonal-fg", "--sv-button-tonal-hover", "--sv-button-tonal-active"]) expect(DARK[name]).toBe("initial");
+  expect(at(dark, "--test-tonal-bg")).toEqual(at(dark, "--sv-accent-soft"));
+});
+
+test("every token the light theme sets for a button or a tooltip is the dark theme's too, so none is carried into the dark", () => {
+  const carried = Object.keys(LIGHT).filter((name) => /^--sv-(button|tooltip)-/.test(name) && !(name in DARK));
   expect(carried).toEqual([]);
-  // What only a light option sets, unset or set again in the dark: the tonal, and tooltip D's edge (its dark rule's own).
-  for (const name of ["--sv-button-tonal-bg", "--sv-button-tonal-fg", "--sv-button-tonal-hover", "--sv-button-tonal-active"]) expect(DARK_PRIMARIES[name]).toBe("initial");
-  // What a light option keeps of the brand is unset in the dark.
-  expect(DARK["--sv-logo"]).toBe("initial");
-  expect(DARK["--sv-logo-face"]).toBe("initial");
-  // The seeds and the text tone set only their own names.
-  for (const set of [SEEDS.mustard, SEEDS.petrol, TONES.noche, TONES.umber, TONES.ink]) {
-    expect(Object.keys(set).filter((name) => !/^--sv-(pal-|mustard-ink$)/.test(name))).toEqual([]);
-  }
 });
 
-test("the transcript's own inks under a full option are each declared again by its dark rule", () => {
-  const transcript = rules(read("src/features/conversation/transcript.css"));
-  const palette = transcript.find(({ selector }) => selector === '[data-sv-palette$="-full"] .transcript');
-  const dark = transcript.find(({ selector }) => selector.startsWith('[data-theme="dark"] .transcript'));
-  expect(palette && dark).toBeTruthy();
-  expect(Object.keys(palette!.declarations).filter((name) => !(name in dark!.declarations))).toEqual([]);
+test("no option scope is left: the decided looks are the tokens themselves", () => {
+  const css = read("src/ui/styles/tokens.css") + read("src/ui/styles/components.css");
+  expect(css).not.toMatch(/data-sv-(primary|palette|mustard-text|tooltip|popover|person-bubble)/);
 });

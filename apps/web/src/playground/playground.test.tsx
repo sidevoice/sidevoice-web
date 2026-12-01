@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { Playground, preparePlayground } from "./Playground";
 import type { HostKind } from "./mock-room";
 import { chooseOption } from "../test/select";
-import { startPalette } from "../lib/palette";
+import { startShell } from "../lib/shell";
 import { working } from "../state/room-session-state.js";
 
 // The runtime never loads here: the playground runs without it (App runtime={false}).
@@ -92,20 +92,20 @@ test("what is typed in the call is sent, and the agent answers", async () => {
 }, 30_000);
 
 test("the panel switches an open decision and makes the app's update happen, and follows Settings when it opens", async () => {
-  const stopPalette = startPalette();
+  const stopShell = startShell();
   try {
     const prepared = preparePlayground("app");
     dispose = prepared.dispose;
     render(<Playground mock={prepared.mock} />);
-    chooseOption("pg-palette", "petrol-full");
-    expect(document.documentElement).toHaveAttribute("data-sv-palette", "petrol-full");
+    chooseOption("pg-shell", "float");
+    expect(document.documentElement).toHaveAttribute("data-sv-shell", "float");
     chooseOption("pg-update", "ready");
     await waitFor(() => expect(document.querySelector(".update-notice")).not.toBeNull());
     await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
     await waitFor(() => expect(settings().querySelector(".playground-dock")).not.toBeNull());
   } finally {
-    stopPalette();
-    document.documentElement.removeAttribute("data-sv-palette");
+    stopShell();
+    document.documentElement.removeAttribute("data-sv-shell");
   }
 }, 30_000);
 

@@ -17,8 +17,8 @@
 .sv-avatar[data-style=creature][data-fallback] > canvas { display:none }
 .creature-fallback path { fill:var(--av-color) }
 /* The engine's theme inks are the design tokens' (ui/styles/tokens.css): the Sidevoice mascot's accent and the ink on it, in
-   the light theme and the dark one alike; a palette option that keeps the logo berenjena says so in --sv-logo. */
-.sv-avatar[data-style=bichos] { --bx-sv:var(--sv-logo, var(--sv-accent));--bx-sv-face:var(--sv-logo-face, var(--sv-on-accent));--fg-dim:var(--sv-text-muted) }
+   the light theme and the dark one alike. */
+.sv-avatar[data-style=bichos] { --bx-sv:var(--sv-accent);--bx-sv-face:var(--sv-on-accent);--fg-dim:var(--sv-text-muted) }
 /* Props only in their mood (and through the entrance out of it, data-enter, so they can drop away), and on a small
    avatar only the big cue of each (.keep-small: the cogs, the listening waves) or a badge (listening's). "waiting" is
    the engine's older name for idle. */

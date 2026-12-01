@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-/* Writes the icon-set candidates' files (src/ui/icons/sets/<file>.ts) from their table (sets/map.ts): only the drawings the
- * table names, taken from each set's Iconify JSON package at the version the table pins. The packages are not dependencies
- * of the web: the drawings are copied into the files once, and the packages are fetched only to write them, into a folder
- * of their own (`--from <folder>`, by default the system's temporary folder), with npm, when a pinned version is missing there.
+/* Writes the icon set's files (src/ui/icons/sets/<file>.ts) from their table (sets/map.ts): only the drawings the table names,
+ * taken from Tabler's Iconify JSON package at the version the table pins. The package is not a dependency of the web: the
+ * drawings are copied into the files once, and the package is fetched only to write them, into a folder of its own
+ * (`--from <folder>`, by default the system's temporary folder), with npm, when the pinned version is missing there.
  *
  *   npm run icons:sets              write the files
  *   npm run icons:sets -- --check   say which files differ from what the table makes, and fail if any does
  *
- * What it writes is checked: every meaning has a drawing, each drawing is plain shapes (path, circle, rect…, with drawing
- * attributes only: what the page injects as markup), a line set's own line is lifted off its drawings so the page can set it,
- * and a drawing it fills had a fill to change. Needs a Node that runs TypeScript (22.18 or later). The files' hash (their
+ * What it writes is checked: every name has a drawing, each drawing is plain shapes (path, circle, rect…, with drawing
+ * attributes only: what the page injects as markup), the set's own line is lifted off its drawings so the page can set it, and
+ * a drawing it fills had a fill to change. Needs a Node that runs TypeScript (22.18 or later). The files' hash (their
  * TABLE_HASH, held by the web's tests) covers the table; a change to this script is seen by `--check` only. */
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -24,7 +24,7 @@ if (major < 22 || (major === 22 && minor < 18)) {
   console.error(`icon-sets: Node ${process.versions.node} cannot run TypeScript; use 22.18 or later.`);
   process.exit(1);
 }
-const { CANDIDATES, ICON_KEYS, SET_FILES, tableOf } = await import("../src/ui/icons/sets/map.ts");
+const { TABLER, SET_FILES, choicesOf, tableOf } = await import("../src/ui/icons/sets/map.ts");
 
 const WEB = fileURLToPath(new URL("..", import.meta.url));
 const OUT = path.join(WEB, "src/ui/icons/sets");
@@ -33,23 +33,20 @@ const check = args.includes("--check");
 const fromAt = args.indexOf("--from");
 const FROM = fromAt >= 0 ? path.resolve(args[fromAt + 1]) : path.join(tmpdir(), "sidevoice-icon-sets");
 
-/** The pinned packages, in FROM: when one is missing or at another version, every pin is installed there at once (npm
- *  keeps only what it is told to install: installing just the missing one would take the others away). */
-function packages() {
-  const pins = Object.fromEntries(Object.values(CANDIDATES).map((c) => [c.package, c.version]));
+/** The pinned package, in FROM: installed there when it is missing or at another version. */
+function load() {
   const require = createRequire(path.join(FROM, "package.json"));
-  const version = (name) => { try { return require(`${name}/package.json`).version; } catch { return null; } };
-  const missing = Object.entries(pins).filter(([name, pinned]) => version(name) !== pinned).map(([name, pinned]) => `${name}@${pinned}`);
-  if (missing.length) {
+  const version = () => { try { return require(`${TABLER.package}/package.json`).version; } catch { return null; } };
+  if (version() !== TABLER.version) {
     mkdirSync(FROM, { recursive: true });
-    writeFileSync(path.join(FROM, "package.json"), JSON.stringify({ private: true, dependencies: pins }, null, 2) + "\n");
-    console.log(`fetching ${missing.join(", ")} into ${FROM}`);
+    writeFileSync(path.join(FROM, "package.json"), JSON.stringify({ private: true, dependencies: { [TABLER.package]: TABLER.version } }, null, 2) + "\n");
+    console.log(`fetching ${TABLER.package}@${TABLER.version} into ${FROM}`);
     const windows = process.platform === "win32";
     const npm = spawnSync("npm", ["install", "--prefix", windows ? `"${FROM}"` : FROM, "--no-package-lock", "--ignore-scripts", "--no-audit", "--no-fund"],
       { stdio: "inherit", shell: windows });
     if (npm.status !== 0) throw new Error(`npm install into ${FROM} failed (its output is above)`);
   }
-  return (name) => require(`${name}/icons.json`);
+  return require(`${TABLER.package}/icons.json`);
 }
 
 /** What moves or reshapes a drawing outside its body: none of the table's may carry it (it would be lost here). */
@@ -87,44 +84,33 @@ function checkMarkup(body, where) {
   if (/[<>]/.test(body.replace(/<[^>]*>/g, ""))) throw new Error(`${where}: stray markup`);
 }
 
-function build(file, load) {
-  const candidate = CANDIDATES[file.set];
-  const json = load(candidate.package);
-  const weight = candidate.weights?.[file.line];
+function build(file, json) {
   const bodies = [];
-  const icons = {};
-  const struck = [];
+  const keyed = [];
   const kept = [];
-  for (const key of ICON_KEYS) {
-    const pick = candidate.icons[key];
-    const { name: base, strike = false, fill = false } = typeof pick === "string" ? { name: pick } : pick;
-    // A fill set's weight is a suffix of every name; a filled drawing (`-fill`) is its own weight.
-    const name = weight && !base.endsWith("-fill") ? base + weight.suffix : base;
+  for (const [key, pick] of choicesOf(file)) {
+    const { name, fill = false } = typeof pick === "string" ? { name: pick } : pick;
     const where = `${file.file} ${key} (${json.prefix}:${name})`;
     const drawing = drawingOf(json, name);
-    if (drawing.width !== candidate.grid || drawing.height !== candidate.grid) throw new Error(`${where}: drawn on ${drawing.width}×${drawing.height}, not the set's ${candidate.grid}`);
+    if (drawing.width !== TABLER.grid || drawing.height !== TABLER.grid) throw new Error(`${where}: drawn on ${drawing.width}×${drawing.height}, not the set's ${TABLER.grid}`);
     let body = drawing.body;
     checkMarkup(body, where);
-    if (candidate.line !== undefined) {
-      // The set's own line comes off, for the svg's to take; any other line the drawing keeps (it is part of the drawing).
-      body = body.replace(/ stroke-width="([^"]*)"/g, (all, width) => (Number(width) === candidate.line ? "" : (kept.push(`${key} ${width}`), all)));
-    }
+    // The set's own line comes off, for the svg's to take; any other line the drawing keeps (it is part of the drawing).
+    body = body.replace(/ stroke-width="([^"]*)"/g, (all, width) => (Number(width) === TABLER.line ? "" : (kept.push(`${key} ${width}`), all)));
     if (fill) {
       if (!/fill="none"/.test(body)) throw new Error(`${where}: nothing to fill`);
       body = body.replace(/fill="none"/g, 'fill="currentColor"');
     }
     let index = bodies.findIndex((entry) => entry.body === body);
     if (index < 0) { index = bodies.length; bodies.push({ body, name }); }
-    icons[key] = index;
-    if (strike) struck.push(key);
+    keyed.push([key, index]);
   }
   const hash = createHash("sha256").update(tableOf(file)).digest("hex");
-  const label = file.line === "room" ? `${candidate.label}, at the room's line (${weight?.suffix.slice(1) ?? "2.2"})` : candidate.label;
-  const stroke = weight ? weight.stroke : candidate.line;
+  const property = (key) => (/^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key));
   const text = `/* Generated by scripts/icon-sets.mjs (\`npm run icons:sets\`) from sets/map.ts: do not edit.
- * ${label}: ${candidate.package} ${candidate.version}, by ${candidate.author}, ${candidate.license} (${candidate.source};
+ * ${TABLER.label}: ${TABLER.package} ${TABLER.version}, by ${TABLER.author}, ${TABLER.license} (${TABLER.source};
  * THIRD_PARTY_NOTICES.md). Only the drawings the table names. */
-import type { IconSetData } from "../icon-sets";
+import type { ${file.type}, Drawings } from "./map";
 
 /** sha-256 of this file's table (sets/map.ts tableOf): the test fails a file its table has moved away from. */
 export const TABLE_HASH = "${hash}";
@@ -133,28 +119,25 @@ const drawings = [
 ${bodies.map(({ body, name }) => `  /* ${name} */ ${JSON.stringify(body)},`).join("\n")}
 ];
 
-const set: IconSetData = {
-  grid: ${candidate.grid},
-  fill: ${weight ? "true" : "false"},
-  stroke: ${stroke},
+const set: Drawings<${file.type}> = {
+  line: ${TABLER.line},
   icons: {
-${ICON_KEYS.map((key) => `    ${key}: drawings[${icons[key]}],`).join("\n")}
+${keyed.map(([key, index]) => `    ${property(key)}: drawings[${index}],`).join("\n")}
   },
-  struck: [${struck.map((key) => JSON.stringify(key)).join(", ")}],
 };
 export default set;
 `;
-  return { text, kept, count: bodies.length };
+  return { text, kept, count: bodies.length, names: keyed.length };
 }
 
-const load = packages();
+const json = load();
 let stale = 0;
 for (const file of SET_FILES) {
-  const { text, kept, count } = build(file, load);
+  const { text, kept, count, names } = build(file, json);
   const target = path.join(OUT, `${file.file}.ts`);
   const same = existsSync(target) && readFileSync(target, "utf8") === text;
   if (check) { if (!same) { stale++; console.log(`${file.file}.ts differs from its table`); } continue; }
   if (!same) writeFileSync(target, text);
-  console.log(`${file.file}.ts: ${count} drawings for ${ICON_KEYS.length} meanings${same ? " (unchanged)" : ""}${kept.length ? `; lines kept: ${kept.join(", ")}` : ""}`);
+  console.log(`${file.file}.ts: ${count} drawings for ${names} names${same ? " (unchanged)" : ""}${kept.length ? `; lines kept: ${kept.join(", ")}` : ""}`);
 }
 if (stale) process.exit(1);

@@ -1,12 +1,17 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { CantReceiveIcon, CaptionsOffIcon, StateGlyph, VoiceBarsIcon, type StateGlyphKind } from "./Icons";
+import type { ComponentType } from "react";
+import * as Icons from "./Icons";
+import { CaptionsOffIcon, ReadTicksIcon, StateGlyph, type StateGlyphKind } from "./Icons";
+import DRAWINGS from "./sets/tabler";
+import { ICON_KEYS, type IconKey } from "./sets/map";
 
 afterEach(cleanup);
 
-/* The decided state icons and the one place that says which one a state wears. */
+/* The set (Tabler, at its own line) and the one place that says which drawing each meaning, and each state, wears. */
 
 const KINDS: StateGlyphKind[] = ["listening", "transcribing", "speaking", "working", "muted", "holding", "offline"];
+const componentName = (key: IconKey) => key[0].toUpperCase() + key.slice(1) + "Icon";
 
 test("every state has an icon of its own, hidden from assistive tech, and the class its colour hangs on", () => {
   const seen = new Set<string>();
@@ -15,45 +20,49 @@ test("every state has an icon of its own, hidden from assistive tech, and the cl
     const svg = container.querySelector("svg")!;
     expect(svg).toHaveClass("state-glyph", "state-glyph-" + kind);
     expect(svg).toHaveAttribute("aria-hidden", "true");
-    // The line of the whole set: round caps and joins, never a fill of its own.
+    // The line of the whole set: 2, round caps and joins, never a fill of its own.
+    expect(svg).toHaveAttribute("stroke-width", "2");
     expect(svg).toHaveAttribute("stroke-linecap", "round");
     expect(svg).toHaveAttribute("stroke-linejoin", "round");
     expect(svg).toHaveAttribute("fill", "none");
-    seen.add(svg.innerHTML.replace(/id="[^"]*"|url\(#[^)]*\)/g, ""));
+    seen.add(svg.innerHTML);
     unmount();
   }
   // Seven states, seven drawings.
   expect(seen.size).toBe(KINDS.length);
 });
 
-test("the icon's size is the caller's, 16 by default", () => {
-  const { container } = render(<><StateGlyph kind="holding" /><StateGlyph kind="holding" size={11} /></>);
-  const [a, b] = [...container.querySelectorAll("svg")];
-  expect([a.getAttribute("width"), b.getAttribute("width")]).toEqual(["16", "11"]);
+test("the icon's size is the caller's, its own default otherwise", () => {
+  const { container } = render(<><StateGlyph kind="holding" /><StateGlyph kind="holding" size={11} /><CaptionsOffIcon /></>);
+  const [a, b, c] = [...container.querySelectorAll("svg")];
+  expect([a.getAttribute("width"), b.getAttribute("width"), c.getAttribute("width")]).toEqual(["16", "11", "22"]);
 });
 
-test("can't receive is a tray with a slash, the slash cut out of the tray; two of them never share the cut", () => {
-  const { container } = render(<><CantReceiveIcon /><CantReceiveIcon /></>);
-  const [a, b] = [...container.querySelectorAll("svg")];
-  const mask = (svg: Element) => svg.querySelector("mask")!.getAttribute("id")!;
-  expect(mask(a)).not.toBe(mask(b));
-  for (const svg of [a, b]) {
-    expect(svg.querySelector("g")).toHaveAttribute("mask", "url(#" + mask(svg) + ")");
-    // The tray's outline at stroke 2, the slash 2.2: the live-activity design's traySlash.
-    expect(svg).toHaveAttribute("stroke-width", "2");
-    expect(svg.querySelector(":scope > path")).toHaveAttribute("stroke-width", "2.2");
+test("every meaning has its component, which draws the set's drawing for it and names the meaning", () => {
+  for (const key of ICON_KEYS) {
+    const Icon = (Icons as unknown as Record<string, ComponentType>)[componentName(key)];
+    expect(Icon, componentName(key)).toBeTypeOf("function");
+    const { container, unmount } = render(<Icon />);
+    const svg = container.querySelector("svg")!;
+    expect(svg, key).toHaveAttribute("data-icon-key", key);
+    expect(svg.getAttribute("viewBox"), key).toBe("0 0 24 24");
+    // As the generator wrote it, parsed and serialised as the page has it.
+    const expected = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    expected.innerHTML = DRAWINGS.icons[key];
+    expect(svg.innerHTML, key).toBe(expected.innerHTML);
+    unmount();
   }
-  expect(a.querySelector("g")!.innerHTML).toContain("M3 13.5h4.3l1.3 2.5h4.8l1.3-2.5H21");
 });
 
-test("a struck caption box is cut by its slash too, in the room's stroke", () => {
+test("a box wider than tall keeps the square drawing at its height: the read ticks, 15 by 10, and at a size, its width", () => {
+  const { container } = render(<><ReadTicksIcon /><ReadTicksIcon size={30} /></>);
+  const [a, b] = [...container.querySelectorAll("svg")];
+  expect([a.getAttribute("width"), a.getAttribute("height")]).toEqual(["15", "10"]);
+  expect([b.getAttribute("width"), b.getAttribute("height")]).toEqual(["30", "20"]);
+});
+
+test("turning captions off is the set's own struck drawing, not one the room cuts", () => {
   const { container } = render(<CaptionsOffIcon />);
-  const svg = container.querySelector("svg")!;
-  expect(svg).toHaveAttribute("stroke-width", "2.2");
-  expect(svg.querySelector("mask")).not.toBeNull();
-});
-
-test("transcribing is the voice mark's five bars", () => {
-  const { container } = render(<VoiceBarsIcon />);
-  expect(container.querySelector("svg path")!.getAttribute("d")!.match(/M/g)).toHaveLength(5);
+  expect(container.querySelector("mask")).toBeNull();
+  expect(container.querySelector("svg")).toHaveAttribute("data-icon-key", "captionsOff");
 });

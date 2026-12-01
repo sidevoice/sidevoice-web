@@ -243,7 +243,7 @@ test("Machines is a list, each machine's state on its row; a machine is a page o
   expect(list.querySelector('[data-machine="fp-nuc"] .state-on-icon-dot')).not.toBeNull();
   expect(list.querySelector('[data-machine="fp-lab"] .state-on-icon-dot')).toBeNull();
   // Paired without encryption: nothing after its name, and its name as any machine's.
-  expect(list.querySelector('[data-machine="fp-lab"] svg.lucide-lock-open')).toBeNull();
+  expect(list.querySelector('[data-machine="fp-lab"] svg[data-icon-key^="lock"]')).toBeNull();
   expect(list.querySelector('[data-machine="fp-lab"]')).toHaveAccessibleName(/^Lab box ?Offline$/);
   expect(list.querySelector('[data-machine="fp-nuc"]')).toHaveAccessibleName(/^NUC ?, Online$/);
   // Each row opens a page, so each has its chevron; and no chips at the page's head.

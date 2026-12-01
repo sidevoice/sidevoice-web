@@ -269,7 +269,7 @@ function Dialogs({ onOpen }: { onOpen: (layout: "dialog" | "page") => void }) {
 
 function Showcase({ onOpen }: { onOpen: (layout: "dialog" | "page") => void }) {
   return <div className="ds-showcase">
-    <Specimen title="Colour" note="Semantic tokens; components never use a raw colour. Mustard is the other voice, nothing else."><Palette /></Specimen>
+    <Specimen title="Colour" note="Semantic tokens; components never use a raw colour. Mustard is the agent's voice and the light theme's primary."><Palette /></Specimen>
     <Specimen title="Type" note="DM Sans, the landing's typeface. 15px body; nothing under 12px; sentence case."><Type /></Specimen>
     <Specimen title="Button" note="Soft solid: 10px corners like the fields, a light raise on fills, a small press. Content always centred; one primary per region; loading keeps the width."><Buttons /></Specimen>
     <Specimen title="Field · Input · Select · Textarea" note="Label, control, error, hint. Textareas grow and are never resized by hand."><Fields /></Specimen>

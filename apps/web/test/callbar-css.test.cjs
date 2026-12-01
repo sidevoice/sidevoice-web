@@ -77,7 +77,8 @@ test("the stage's foot is inset as the tile is, from the room's composition, wha
   // Today's stage: 16px a side, 12 on a phone; each composition says its inset once and makes its padding of it.
   assert.match(css, /\.call-stage \{[^}]*padding: var\(--shell-stage-pad, var\(--sv-space-4\) var\(--sv-space-4\) var\(--sv-space-1\)\); \}/);
   for (const shell of ["canvas", "panes", "float"]) {
-    const block = app.slice(app.indexOf(`[data-sv-shell="${shell}"], [data-sv-shell="${shell}"] :is(`), app.indexOf("}", app.indexOf(`[data-sv-shell="${shell}"], [data-sv-shell="${shell}"] :is(`)));
+    const head = `[data-sv-shell="${shell}"], [data-sv-shell="${shell}"] [data-theme] {`;
+    const block = app.slice(app.indexOf(head), app.indexOf("}", app.indexOf(head)));
     assert.match(block, /--shell-stage-inline: [^;]+; --shell-stage-pad: [^;]*var\(--shell-stage-inline\)/, `${shell}: the padding is made of the inset`);
   }
   // Where a composition hands a phone's stage back to today's, its inset goes back too.

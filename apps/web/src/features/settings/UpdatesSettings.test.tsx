@@ -284,7 +284,7 @@ test("a computer listed among the machines (a host that is not the app: no secti
   act(() => { store.patch({ settingsSection: "updates" }); });
   await waitFor(() => expect(machineRows()).toEqual([["MacBook", "Version 0.9.0", "Out of date"], ["Lab box", "Version 0.21.1", "Up to date"]]));
   const row = pane("updates").querySelector<HTMLElement>("[data-machine-row=local]")!;
-  expect(row.querySelector("svg")).toHaveClass("lucide-laptop");
+  expect(row.querySelector("svg")).toHaveAttribute("data-icon-key", "thisComputer");
   expect(thisDeviceRows()).toEqual(["MacBook"]);
   // It opens its page among the machines'.
   await act(async () => { fireEvent.click(row); });
