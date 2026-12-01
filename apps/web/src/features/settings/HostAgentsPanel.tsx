@@ -180,7 +180,8 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
     <li className="host-agent-row" data-registration={agent.registration} data-open={open || undefined}>
       <div className="host-agent-main">
         <span className="host-agent-icon">{agent.id === "other" ? <ConnectorIcon size={16} /> : <HarnessIcon harness={agent.id} size={18} />}</span>
-        {/* The row keeps its height whether or not there is a line under the name (host-agents.css). */}
+        {/* On a desktop the row keeps its height whether or not there is a line under the name; in a narrow list it is three
+            lines, each with one job (host-agents.css). */}
         <span className="host-agent-copy">
           <span className="host-agent-title">
             <span className="host-agent-name"><strong>{agent.label}</strong>{agent.version && <span className="muted"> {agent.version}</span>}</span>
@@ -194,7 +195,8 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
           </span>}
         </span>
         {/* Every action a button on the row, each with a hint: doing it by hand (add, replace, or take Sidevoice out), and
-            Connect or Disconnect, which Sidevoice does itself — at the row's end, the same buttons as a provider's. */}
+            Connect or Disconnect, which Sidevoice does itself — at the row's end, the same buttons as a provider's; in a
+            narrow list, a row of their own under the words, the main one (host-agent-primary-action) first. */}
         <span className="host-agent-actions">
           {hasManualInstructions && <Tooltip content={handHint}>
             <DisclosureButton disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>
@@ -202,13 +204,13 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             </DisclosureButton>
           </Tooltip>}
           {connected ? can.disconnect !== false && <Tooltip content={t("agents.hint.disconnect", { agent: agent.label })}>
-              <Button ref={action} variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
+              <Button ref={action} variant="ghost" tone="danger" size="sm" className="host-agent-primary-action" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
                 aria-haspopup="dialog" onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
             </Tooltip>
             // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
             // what it has, as a provider's Replace key: the same button, without Connect's link.
             : !readOnly && (outdated ? can.update ?? can.connect : can.connect) && <Tooltip content={t(outdated ? "agents.hint.update" : "agents.hint.connect", { agent: agent.label })}>
-              <Button ref={action} variant="tonal" size="sm" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
+              <Button ref={action} variant="tonal" size="sm" className="host-agent-primary-action" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
                 onClick={() => run("connect")}>{outdated ? t("agents.update") : <><LinkIcon />{t("agents.connect")}</>}</Button>
             </Tooltip>}
         </span>

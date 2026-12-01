@@ -43,13 +43,6 @@
 @media (hover: hover) { .host-agent-other-link:hover { color: var(--sv-text); } }
 .host-agent-other-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-sm); }
 .host-agent-tab-label { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); }
-@media (max-width: 550px) {
-  .host-agent-main { gap: var(--sv-space-2); padding: var(--sv-space-3) var(--sv-space-4); }
-  /* On a phone the name keeps its width: the actions go under it, the whole width, in every row alike. */
-  .host-agent-main { flex-wrap: wrap; }
-  .host-agent-copy { flex: 1 1 calc(100% - 48px); }
-  .host-agent-actions { flex: 1 1 100%; justify-content: flex-end; }
-}
 
 .host-agents-stale { margin: 0; font-size: var(--sv-font-xs); }
 .host-agents-scanned[data-failed] { color: var(--sv-danger); }
@@ -68,6 +61,31 @@
 .host-agent-readiness-state.ui-badge { height: 20px; }
 .host-agent-readiness { display: grid; gap: var(--sv-space-2); min-width: 0; font-size: var(--sv-font-sm); }
 .host-agent-readiness p { margin: 0; line-height: 1.4; overflow-wrap: anywhere; }
-@media (max-width: 550px) {
-  .host-agent-panel { margin-inline: var(--sv-space-4); }
+/* ----- A narrow list: a phone, the desktop app's narrow window, the setup's step on a phone. The list is the rows' container,
+ * so its width decides, not the window's (a desktop window 800px wide leaves the list some 450). Three lines, each with
+ * one job, all starting at the words' edge, the agent's mark beside the first:
+ * 1. its name with where it stands; the Badge drops under the name whole when the two do not fit side by side (a flex
+ *    line wraps an item before it shrinks it: the Badge is cut short, its whole label in its tooltip, only where even a
+ *    line of its own is narrower than it), and the name itself wraps between its words, never cut;
+ * 2. what there is more to say (the status line), wrapping rather than cut, its (i) and its readiness chip after it;
+ * 3. the actions, a row of their own at the words' start (as a provider's button goes under its name on a phone,
+ *    settings.css), each its own size (full-width buttons are a phone dialog's footer only), the next one going under
+ *    the first, whole, when they do not fit (on a phone's type, two always do). The main one (Connect, Update,
+ *    Disconnect) first, as a group that starts at the words' edge reads, and so on a phone it is on top, with doing it by
+ *    hand under it, right over the steps it opens; the desktop's order (main one last, at the row's end) is the
+ *    catalogue's comparison (data-host-agent-actions="desktop-order" on an ancestor, Decision for the human). A
+ *    reordering of two siblings that changes no meaning (WCAG 1.3.2, 2.4.3).
+ * The mark is centred on the first line, whatever follows. What opens under the row (its steps, its readiness, a failure)
+ * keeps the row's inset (DisclosurePanel, T11). Above 560px, the row as on a desktop: one line, actions at its end. */
+.host-agent-rows { container: host-agent-rows / inline-size; }
+@container host-agent-rows (max-width: 560px) {
+  .host-agent-main { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: var(--sv-space-3); padding: var(--sv-space-3) var(--sv-space-4); }
+  .host-agent-copy { justify-content: flex-start; min-height: 0; padding-block-start: max(0px, calc((36px - 1.375rem * var(--sv-line-k, 1)) / 2)); }
+  .host-agent-name { flex-wrap: wrap; overflow: visible; white-space: normal; }
+  .host-agent-status { white-space: normal; }
+  .host-agent-actions { grid-column: 2; flex-wrap: wrap; justify-content: flex-start; gap: var(--sv-space-2); }
+  .host-agent-actions:empty { display: none; }
+  .host-agent-failure, .host-agent-panel { margin-inline: var(--sv-space-4); }
+  .host-agent-primary-action { order: -1; }
+  [data-host-agent-actions="desktop-order"] .host-agent-primary-action { order: 0; }
 }
