@@ -1,4 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { IconButton } from "../../components/ui/IconButton";
 import { DropdownMenu, DropdownMenuItem } from "../../components/ui/DropdownMenu";
 import { ContextMenu, ContextMenuItem } from "../../components/ui/ContextMenu";
@@ -132,8 +133,12 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
             const state = view ? machineStatus(view, localStatus, false, t) : null;
             return (
               <section className="sidebar-group" key={group.key} aria-label={state ? machineEntryName(machine, state, false, t) : machine}>
-                <h3 className="sidebar-group-label" aria-hidden={rail || undefined} title={state ? machineEntryTitle(machine, state) : undefined}>
-                  <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span className="sidebar-group-name" translate="no">{machine}</span></h3>
+                {/* Its tooltip, beside it: the machine's state in words (its mark is only a dot), or in the rail, where its
+                  * name is folded away, the name. On hover: the section's name says it all to assistive tech. */}
+                <Tooltip side="right" content={state ? machineEntryTitle(machine, state) : machine} enabled={!!state || rail}>
+                  <h3 className="sidebar-group-label" aria-hidden={rail || undefined}>
+                    <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span className="sidebar-group-name" translate="no">{machine}</span></h3>
+                </Tooltip>
                 <ConversationRows
                   className="sidebar-rows"
                   rows={group.rows.map((row) => row.threadId === onStage && !row.selected ? { ...row, selected: true } : row)}

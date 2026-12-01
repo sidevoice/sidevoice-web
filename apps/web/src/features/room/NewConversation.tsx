@@ -1,6 +1,7 @@
-import { useContext } from "react";
+import { forwardRef, useContext, type ButtonHTMLAttributes } from "react";
 import { AddIcon } from "../../components/ui/Icons";
 import { Popover } from "../../components/ui/Popover";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { CallLayoutContext } from "../../state/call-layout";
 import { translator } from "../../i18n/translator";
 import { ConnectYourAgent } from "./ConnectYourAgent";
@@ -17,7 +18,7 @@ export function NewConversation({ rail = false, header = false }: { rail?: boole
   // From the header with the list down, the list goes first.
   const layout = useContext(CallLayoutContext);
   const trigger = header
-    ? <button type="button" className="header-new" aria-label={t("sidebar.new")} title={t("sidebar.new")} onClick={() => layout?.getState().closeConversations()}><AddIcon size={18} /></button>
+    ? <HeaderNew label={t("sidebar.new")} onClick={() => layout?.getState().closeConversations()} />
     : <RailButton rail={rail} tip={t("sidebar.new")} variant="secondary" block className="new-conversation" aria-label={t("sidebar.new")}>
       <AddIcon /><span className="sidebar-label">{t("sidebar.new")}</span>
     </RailButton>;
@@ -27,3 +28,11 @@ export function NewConversation({ rail = false, header = false }: { rail?: boole
     </Popover>
   );
 }
+
+/** The header's "+": only an icon, so its name is its tooltip too. What the popover hands its trigger (its toggle, its state,
+ *  its ref) reaches the button itself. */
+const HeaderNew = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { label: string }>(function HeaderNew({ label, ...props }, ref) {
+  return <Tooltip action content={label}>
+    <button ref={ref} type="button" className="header-new" aria-label={label} {...props}><AddIcon size={18} /></button>
+  </Tooltip>;
+});

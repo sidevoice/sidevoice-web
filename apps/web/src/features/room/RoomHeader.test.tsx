@@ -6,6 +6,7 @@ import { NARROW_QUERY } from "../../state/call-layout";
 import { headerRowWidth } from "../../test/header-row";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { RoomHeader } from "./RoomHeader";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -150,7 +151,7 @@ test("a phone's row: the room's order with the one on the stage marked where it 
   expect(titles()).toEqual(["Fix the slow login", "Review the nightly backups", "Migrate the payments API", "Plan the week"]);
   expect(avatars().map((avatar) => avatar.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false"]);
   expect(plus()).toHaveAccessibleName("New conversation");
-  expect(plus()).toHaveAttribute("title", "New conversation");
+  expect(tooltipOf(plus())).toBe("New conversation");
   // Every conversation in the row: the chevron still there (the operator's decision; CHEVRON_ALWAYS), showing how many there are.
   expect(chevron()).toHaveAccessibleName("All conversations (4)");
   expect(chevron()!.querySelector(".conversations-count")).toHaveTextContent(/^4$/);

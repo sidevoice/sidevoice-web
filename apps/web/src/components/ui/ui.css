@@ -1149,7 +1149,10 @@ button.ui-chip { cursor: pointer; }
  * (~40 characters a line). It opens after 500ms, scaling in from its trigger in 125ms; moving along a toolbar, the next
  * opens at once with no animation; it leaves in 80ms, fading. The pointer can rest on it (WCAG 1.4.13): it takes the
  * pointer like any surface, and stays open while it is hovered. */
+/* Words given as a string keep their line breaks (an agent's detail, paragraphs a caller joins with blank lines), as a
+ * native title kept them; a long word with no space breaks rather than run out of the bubble. */
 .ui-tooltip { z-index: var(--sv-z-tooltip); max-width: 280px; padding: 6px 10px; border: 0; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); color: var(--sv-tooltip-text);
+  white-space: pre-line; overflow-wrap: break-word;
   font: var(--sv-weight-medium) var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   box-shadow: 0 0 0 1px var(--sv-tooltip-border), var(--sv-tooltip-shadow); transform-origin: var(--radix-tooltip-content-transform-origin); }
 .ui-tooltip[data-state="delayed-open"] { animation: ui-tip-in 125ms var(--sv-ease-out); }

@@ -57,6 +57,8 @@ interface TooltipProps {
    *  never given a press handler for it — rendering one resets `onclick` (NativePress, below). Such a trigger has no
    *  `onClick` of its own either. */
   boundClick?: boolean;
+  /** Where the bubble opens: above by default; beside (`right`) along a vertical list, so it covers no neighbour. */
+  side?: "top" | "right" | "bottom" | "left";
 }
 
 /* A few words more about what it points at. On a desktop: on hover, and on keyboard focus — the focus a ring shows for
@@ -67,7 +69,7 @@ interface TooltipProps {
  * it stays), it stays while either is hovered or the trigger focused, with no timer of its own, and Escape puts it away
  * without moving focus. A `note` (what a press just did) takes its place and holds it open for a moment, scaling in from
  * the trigger as a tooltip opens. Drawn in a portal (the open dialog's, else the page's), so no scrolling box clips it. */
-export function Tooltip({ content, children, action, note, enabled, pinned, boundClick }: TooltipProps) {
+export function Tooltip({ content, children, action, note, enabled, pinned, boundClick, side }: TooltipProps) {
   const provided = useOverlayPortal();
   const [open, setOpenState] = useState(false);
   const openRef = useRef(false);
@@ -119,7 +121,7 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
       <TooltipPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
         {/* The arrow keeps 8px off the bubble's ends, so a bubble pushed along by the screen's edge never puts it on a
           * rounded corner (Radix hides it where it then cannot point at the trigger's centre). */}
-        <TooltipPrimitive.Content className="ui-tooltip" sideOffset={6} arrowPadding={8} collisionPadding={collisionPadding()} data-note={noting || undefined} hideWhenDetached={noting}
+        <TooltipPrimitive.Content className="ui-tooltip" side={side} sideOffset={6} arrowPadding={8} collisionPadding={collisionPadding()} data-note={noting || undefined} hideWhenDetached={noting}
           // A press on the trigger itself is its own toggle (onClick), not a press outside.
           onPointerDownOutside={(event) => { if (trigger.current?.contains(event.target as Node)) { event.preventDefault(); return; } setOpen(false); }}
           onEscapeKeyDown={() => { setOpen(false); if (noting) setHushed(true); }}>
