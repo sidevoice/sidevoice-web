@@ -12,15 +12,21 @@ import { uiLocale } from "../../i18n/locale";
 
 export type BubblePosition = "only" | "first" | "middle" | "last";
 
+/** Which mark a delivery status wears: on its way, sent, read, or in doubt (failed); none for a status this version does
+ *  not know (sidevoice-core#112). */
+function receiptMark(state: string) {
+  return state === "read" ? "read" : state === "delivered" || state === "unconfirmed" ? "sent"
+    : state === "pending" || state === "sending" ? "pending" : state === "uncertain" || state === "not_sent" ? "doubt" : null;
+}
+
 /** The delivery mark as a drawing, not a glyph: a text check sat below the time's line and at its own size. The
  *  warning only for a message that failed or is in doubt: a status this version does not know has no mark at all.
- *  The stage's and the floating card's; the transcript draws its own ticks (TranscriptReceipt). */
+ *  The stage's; the transcript draws its own ticks (TranscriptReceipt). One mark turns into the next as the message goes
+ *  (IconSwap fade), never a swap. */
 export function DeliveryMark({ state }: { state: string }) {
-  if (state === "read") return <ReadIcon size={14} />;
-  if (state === "delivered" || state === "unconfirmed") return <SentIcon size={14} />;
-  if (state === "pending" || state === "sending") return <PendingIcon size={12} />;
-  if (state === "uncertain" || state === "not_sent") return <UncertainIcon size={12} />;
-  return null;
+  const mark = receiptMark(state);
+  if (!mark) return null;
+  return <IconSwap motion="fade" show={mark} faces={{ pending: <PendingIcon size={12} />, sent: <SentIcon size={14} />, read: <ReadIcon size={14} />, doubt: <UncertainIcon size={12} /> }} />;
 }
 
 /** The transcript's delivery mark (T42): read, the two ticks in the accent; delivered, one in the time's grey; on its
@@ -31,8 +37,7 @@ export function DeliveryMark({ state }: { state: string }) {
  *  time beside it never moves. */
 export function TranscriptReceipt({ state, className = "chat-receipt delivery" }: { state: string; className?: string }) {
   const { label } = receiptView(state);
-  const mark = state === "read" ? "read" : state === "delivered" || state === "unconfirmed" ? "sent"
-    : state === "pending" || state === "sending" ? "pending" : state === "uncertain" || state === "not_sent" ? "doubt" : null;
+  const mark = receiptMark(state);
   if (!mark) return null;
   // Its state in words in a tooltip, on hover (no Tab stop on every message: its name says it to a screen reader); set up
   // only once hovered, for there is one on every message.

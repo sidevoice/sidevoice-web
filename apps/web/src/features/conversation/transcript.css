@@ -159,7 +159,8 @@
   float: right; display: inline-flex; align-items: center; gap: 5px; margin: 7px -5px -5px 12px;
   font-size: calc(11.5px * var(--sv-text-scale, 1)); line-height: 1; color: var(--bubble-subtle, var(--tr-time)); white-space: nowrap;
 }
-.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--tr-time)); }
+/* Its colour turns with its mark (IconSwap fade: the tick that stays takes the accent as the second comes in). */
+.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--tr-time)); transition: color var(--sv-dur-swap) var(--sv-ease); }
 .chat-receipt[data-state="read"] { color: var(--bubble-mark, var(--tr-accent)); }
 .chat-receipt[data-state="unconfirmed"] { color: var(--bubble-quiet, var(--sv-disabled-text)); }
 .chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--bubble-danger, var(--sv-danger)); }
@@ -228,6 +229,7 @@
  * spring, as IconSwap's rotate (here driven by hover and focus, which a React face cannot follow). Reduced motion: it fades. */
 .unheard-toggle svg { position: absolute; inset: 0; width: 15px; height: 15px;
   transition: opacity var(--sv-dur-swap) var(--sv-ease-out), transform var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
+:root[data-motion="still"] .unheard-toggle svg { transition: opacity var(--sv-dur-swap) var(--sv-ease-out); }
 .unheard-chevron { opacity: 0; transform: rotate(-45deg) scale(.7); }
 .unheard-toggle:focus-visible .unheard-blocked, .unheard[data-open] .unheard-blocked { opacity: 0; transform: rotate(45deg) scale(.7); }
 .unheard-toggle:focus-visible .unheard-chevron, .unheard[data-open] .unheard-chevron { opacity: 1; transform: none; }

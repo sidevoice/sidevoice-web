@@ -10,7 +10,7 @@ import "./foundations.css";
  * (ui/styles/tokens.css: --sv-dur-*, --sv-ease*, --sv-spring-*; test/motion-tokens-css.test.cjs holds the components to
  * them). Slow motion plays everything in the board five times slower — every transition and animation under it, whatever
  * started it — so the curves, the springs' landing and the stretch of the indicators can be watched; "Play by itself"
- * flips each specimen every couple of seconds. The toolbar's Motion switch (data-motion="still") and the browser's
+ * flips each specimen every couple of seconds (but the Select, whose value swap plays only for a pick: press it). The toolbar's Motion switch (data-motion="still") and the browser's
  * reduced motion (devtools › Rendering) show what each keeps: a fade, no blur, no turn. Catalogue labels are English. */
 
 const meta = { title: "Foundations/Motion", tags: ["!autodocs"], parameters: { layout: "fullscreen" } } satisfies Meta;
@@ -20,25 +20,26 @@ type Story = StoryObj<typeof meta>;
 const SLOW = 5;
 const BEAT_MS = 1800;
 
-/** Every animation under `root` played at `rate`, frame by frame while it is on: a transition started by a press, a keyframe,
- *  a script's own (Web Animations), all alike, with no second list of their times. */
+/** Every animation on the page played at `rate`, frame by frame while it is on: a transition started by a press, a keyframe,
+ *  a script's own (Web Animations), all alike, with no second list of their times — what the board's specimens open in the
+ *  page's overlay layer (a Select's list, a tooltip) too, which is outside the board. The story is the page's only content. */
 function usePlaybackRate(root: RefObject<HTMLElement | null>, rate: number) {
   useEffect(() => {
     const node = root.current;
-    if (!node || typeof node.getAnimations !== "function") return;
-    const all = () => node.getAnimations({ subtree: true });
+    if (!node || typeof document.getAnimations !== "function") return;
+    const all = () => document.getAnimations();
     if (rate === 1) { for (const animation of all()) animation.playbackRate = 1; return; }
     let frame = 0;
     const slow = () => { for (const animation of all()) if (animation.playbackRate !== rate) animation.playbackRate = rate; };
     // As an animation starts (before its first frame), and on every frame for what started some other way.
     const tick = () => { slow(); frame = requestAnimationFrame(tick); };
-    node.addEventListener("transitionrun", slow);
-    node.addEventListener("animationstart", slow);
+    document.addEventListener("transitionrun", slow);
+    document.addEventListener("animationstart", slow);
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
-      node.removeEventListener("transitionrun", slow);
-      node.removeEventListener("animationstart", slow);
+      document.removeEventListener("transitionrun", slow);
+      document.removeEventListener("animationstart", slow);
       for (const animation of all()) animation.playbackRate = 1;
     };
   }, [root, rate]);
@@ -153,9 +154,10 @@ function DisclosureSpecimen() {
 }
 
 const LANGUAGES = [{ value: "en", label: "English" }, { value: "es", label: "Español" }, { value: "fr", label: "Français" }];
+/** Pressed only: its value swap plays for a pick (a value set from outside changes at once), so it sits out the beat. */
 function SelectSpecimen() {
-  const [value, set] = useWalk(LANGUAGES.map((item) => item.value));
-  return <div className="fd-motion-wide"><Field label="Language"><Select value={value} onValueChange={(next) => set(next as typeof value)} options={LANGUAGES} /></Field></div>;
+  const [value, setValue] = useState("en");
+  return <div className="fd-motion-wide"><Field label="Language"><Select value={value} onValueChange={setValue} options={LANGUAGES} /></Field></div>;
 }
 
 function SliderSpecimen() {
@@ -221,7 +223,7 @@ function Board() {
         <Specimen name="Chip · check" tokens="slot --sv-dur-swap · check pops on --sv-spring-snappy · off --sv-dur-exit"><ChipSpecimen /></Specimen>
         <Specimen name="ChoiceCard · check" tokens="pops on --sv-spring-bouncy (a rare moment) · off --sv-dur-exit"><ChoiceSpecimen /></Specimen>
         <Specimen name="Disclosure · chevron + panel" tokens="chevron --ui-chevron-in (--sv-spring-snappy) · panel --sv-dur-slow ease-out / --sv-dur-base ease-in"><DisclosureSpecimen /></Specimen>
-        <Specimen name="Select · chevron + value" tokens="chevron --ui-chevron-in · list --sv-dur-swap in / --sv-dur-exit out · value swap --sv-dur-fast out, --sv-dur-swap in"><SelectSpecimen /></Specimen>
+        <Specimen name="Select · chevron + value (press it: it sits out the beat)" tokens="chevron --ui-chevron-in · list --sv-dur-swap in / --sv-dur-exit out · value swap --sv-dur-fast out, --sv-dur-swap in"><SelectSpecimen /></Specimen>
         <Specimen name="Slider · glide + ↺" tokens="thumb --sv-spring-standard · ↺ in --sv-dur-swap + --sv-spring-snappy, out --sv-dur-fast"><SliderSpecimen /></Specimen>
         <Specimen name="ProgressBar · fill + done" tokens="fill --sv-spring-standard · ✓ pops on --sv-spring-bouncy"><ProgressSpecimen /></Specimen>
         <Specimen name="JumpToLatest" tokens="rises on --sv-spring-snappy · sinks --sv-dur-fast ease-in"><JumpSpecimen /></Specimen>

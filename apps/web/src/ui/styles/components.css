@@ -1010,8 +1010,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* ----- IconSwap, TextSwap (Swap.tsx): the one way a thing's face turns into another — an icon, a word. All its faces
  * stacked in one cell, as large as the largest: the one shown in focus, the others faded out, blurred, and a little smaller
  * (an icon) or 4px lower (words). The face coming in sharpens over --sv-dur-swap on the ease-out and settles its size on
- * the snappy spring (a 2.8% swell: it lands, it does not pop); the one going goes faster (--sv-dur-fast) on the ease-in,
- * as everything that leaves. A face changes how it travels by the swap's motion (Swap.tsx):
+ * the snappy spring (a 2.8% swell: it lands, it does not pop); the one going goes faster (--sv-dur-fast): it fades on the
+ * ease-out too, so the two are never both legible for long (an ease-in fade would hold it while the new one is already
+ * in: a double exposure), and only its size and turn accelerate away (ease-in). A face changes how it travels by the swap's motion (Swap.tsx):
  *   scale   (default) different drawings: the one shown grows in from .6 (Copy → Copied, Play → Stop's word-less icon);
  *   rotate  a toggle that turns (Play ↔ Pause, Play ↔ Stop): the faces turn a quarter as they cross, the way they came
  *           back the way they go, so the icon reads as one thing turning; pressed, it winds a little against the turn
@@ -1023,7 +1024,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-swap-face { grid-area: 1 / 1; display: grid; place-items: center; white-space: nowrap;
   transition: opacity var(--sv-dur-swap) var(--sv-ease-out), filter var(--sv-dur-swap) var(--sv-ease-out), transform var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 .ui-swap-face:not([data-shown]) { opacity: 0; filter: blur(3px); transform: rotate(var(--ui-swap-turn, 0deg)) scale(.6); pointer-events: none;
-  transition: opacity var(--sv-dur-fast) var(--sv-ease-in), filter var(--sv-dur-fast) var(--sv-ease-in), transform var(--sv-dur-fast) var(--sv-ease-in); }
+  transition: opacity var(--sv-dur-fast) var(--sv-ease-out), filter var(--sv-dur-fast) var(--sv-ease-out), transform var(--sv-dur-fast) var(--sv-ease-in); }
 /* Words start at the icon's side: the shorter one does not float in the longer one's room. */
 .ui-swap--text { justify-items: start; }
 .ui-swap--text > .ui-swap-face:not([data-shown]) { filter: blur(2px); transform: translateY(4px); }
@@ -1036,7 +1037,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @media (pointer: coarse) { .ui-button:not(:disabled, [aria-disabled="true"]):active .ui-swap--rotate { rotate: var(--ui-swap-wind); transition: rotate var(--sv-dur-press) var(--sv-ease-out); } }
 .ui-swap--fade > .ui-swap-face:not([data-shown]) { filter: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { .ui-swap-face { transition: opacity var(--sv-dur-fast) var(--sv-ease); } .ui-swap-face:not([data-shown]) { transform: none; }
-  .ui-swap > .ui-swap-face:not([data-shown]) { transition: opacity var(--sv-dur-fast) var(--sv-ease); } .ui-swap--rotate { rotate: none !important; } }
+  .ui-swap > .ui-swap-face:not([data-shown]) { transition: opacity var(--sv-dur-fast) var(--sv-ease); transform: none; filter: none; } .ui-swap--rotate { rotate: none !important; } }
 :root[data-motion="still"] .ui-swap-face:not([data-shown]) { filter: none; transform: none; }
 :root[data-motion="still"] .ui-swap--rotate { rotate: none !important; }
 @media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, 0s; } }
@@ -1363,6 +1364,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * never; what it says, copied or refused, is its tooltip's (a note), never words under it over the flow. The box holds
  * the button and its live region. */
 .ui-copy-labelled { position: relative; display: inline-flex; vertical-align: middle; max-width: 100%; }
+.ui-copy-labelled .ui-copy-icons { transition: color var(--sv-dur-swap) var(--sv-ease); }
 .ui-copy-labelled > .ui-button[data-state="copied"] .ui-copy-icons { color: var(--sv-accent-text); }
 .ui-copy-labelled > .ui-button[data-state="failed"] .ui-copy-icons { color: var(--sv-danger); }
 /* How visible it is waits on VARIANTS copy-button. Faint: low contrast until the pointer is over the snippet or the

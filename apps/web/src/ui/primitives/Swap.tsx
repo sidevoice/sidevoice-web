@@ -14,8 +14,9 @@ type Faces<K extends string> = { [face in K]: ReactNode };
 
 /** How an icon's faces travel as they trade places:
  *  - `scale` (default): different drawings — the one shown grows in from smaller as the other blurs out (Copy → Copied);
- *  - `rotate`: a toggle that turns (Play ↔ Pause, Play ↔ Stop) — the faces turn a quarter as they cross, back the way they
- *    came on the way back, so the icon reads as one thing turning; pressed, it winds a little against the turn to come;
+ *  - `rotate`: a toggle that turns (Play ↔ Pause, Play ↔ Stop) — two faces turn a quarter as they cross, back the way they
+ *    came on the way back, so the icon reads as one thing turning; pressed, it winds a little against the turn to come (a
+ *    face between others winds as the first does);
  *  - `fade`: one drawing with or without a part (an eye and its slash, a panel and its chevron) — no scale and no blur, so
  *    the lines both faces share hold still and only what differs comes or goes. */
 export type IconSwapMotion = "scale" | "rotate" | "fade";
