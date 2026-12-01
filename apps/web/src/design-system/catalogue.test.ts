@@ -11,6 +11,7 @@ const NOT_IN_THE_CATALOGUE: Record<string, string> = {
   TooltipProvider: "a context: the catalogue's preview wraps every story in it",
   OverlayPortalProvider: "a context for where overlays draw, used by Dialog itself",
   FailureDetails: "an Alert's and a Field's own part (a failure's Details): drawn by their stories, Alert's With Details and Field's With error and Details",
+  MenuItemBody: "the inside of every menu item (DropdownMenuItem, ContextMenuItem, the submenus' items): drawn by every Menus story",
 };
 
 const moduleName = (path: string) => path.replace(/^.*\//, "").replace(/\.tsx$/, "");
