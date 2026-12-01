@@ -159,6 +159,8 @@ function useLogEvents(source: LogSource) {
 function LogReader({ source, place, name }: { source: LogSource; place: LogPlace; name: string }) {
   const t = translator();
   const { read, retry } = useLogEvents(source);
+  // Reading a piece again: a failed read's only way back, left in its place when the note's × puts it away.
+  const readAgain = <Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button>;
   const [filters, setFilters] = useState<LogFilters>(NO_FILTERS);
   const [lines, setLines] = useState(DEFAULT_LINES);
   const pieceLabel = (piece: LogPiece) => t(PIECE_KEY[piece]);
@@ -205,9 +207,8 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
       </div>}
       <span className="logs-status" role="status" aria-live="polite">{status}</span>
       {ready && read.failed.map((piece) => <Alert key={piece} placement="quiet" className="logs-note logs-stalled" role="status"
-        action={<Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button>}><strong>{pieceLabel(piece)}</strong> {t("logs.failed")}</Alert>)}
-      {ready && read.stalled && <Alert placement="quiet" className="logs-note logs-stalled" role="status"
-        action={<Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button>}>{t("logs.failed")}</Alert>}
+        action={readAgain} remains={readAgain}><strong>{pieceLabel(piece)}</strong> {t("logs.failed")}</Alert>)}
+      {ready && read.stalled && <Alert placement="quiet" className="logs-note logs-stalled" role="status" action={readAgain} remains={readAgain}>{t("logs.failed")}</Alert>}
       {ready && <Alert placement="quiet" className="logs-note">{t("logs.redacted")}</Alert>}
     </>
   );

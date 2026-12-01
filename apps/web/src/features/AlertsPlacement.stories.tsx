@@ -26,7 +26,6 @@ const VERSION = "0.4.0";
 const FAILURE: ServiceFailure = { id: "story", piece: "connector", machine: null, code: "connector.process_exited", at: Date.UTC(2026, 10, 30, 9, 41, 7), version: "0.3.2", exit: { code: 137 } };
 /** Stands where the link goes in the crash notice's sentence (CrashReportsNotice). */
 const LINK = "\u0001";
-const noop = () => {};
 
 type Spec = { tone: AlertTone; title: ReactNode; body?: ReactNode; details?: string; action?: ReactNode; live?: boolean; icon?: ReactNode;
   /** The update's own × label; every other notice the Alert's ("Close notice"). */ dismissLabel?: string };
@@ -65,7 +64,7 @@ function updateLine(kind: "update" | "downloading", t: Translate) {
 function Inline({ kind, t }: { kind: Kind; t: Translate }) {
   const { tone, title, body, details, action, live, icon, dismissLabel } = spec(kind, t);
   return <Alert tone={tone} placement="inline" live={live} icon={icon} title={title} details={details} action={action}
-    onDismiss={noop} dismissLabel={dismissLabel}>{body}</Alert>;
+    dismissLabel={dismissLabel}>{body}</Alert>;
 }
 
 /** The room with `kinds` said: a stack at the content's top. */

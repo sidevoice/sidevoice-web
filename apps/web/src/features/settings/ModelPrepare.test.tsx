@@ -44,6 +44,16 @@ test("a failed download offers Retry", () => {
   expect(onRetry).toHaveBeenCalled();
 });
 
+test("its alert put away by its ×, Retry stays where it was: a failed download is never left with no way to try again", () => {
+  const onRetry = vi.fn();
+  const { container } = render(prepare({ status: "failed", error: "It stopped.", onRetry }));
+  act(() => { screen.getByRole("button", { name: "Close notice" }).click(); });
+  expect(container.querySelector(".ui-alert")).toBeNull();
+  expect(screen.queryByText("It stopped.")).toBeNull();
+  screen.getByRole("button", { name: translator()("voice.prepare.retry") }).click();
+  expect(onRetry).toHaveBeenCalled();
+});
+
 test("a note about a model of this device is a line of its own above its spec sheet, never a Languages row", () => {
   const build = { id: "b", backend: "sherpa-onnx", precision: "int8", accelerator: "cpu", acceleratorClass: "cpu" as const, downloadBytes: 1e6, memoryMb: 1, available: true, reasons: [], installed: true };
   const { container } = render(<ModelPrepare status="ready" model="whisper-base" build={build} meta="Best for short phrases" />);

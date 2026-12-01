@@ -64,7 +64,7 @@
 .pairing-status[data-connected] { color: var(--sv-positive); }
 /* Saying nothing, it takes no room, and is still there to say what comes. */
 .pairing-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.pairing-alert:empty { display: none; }
+.pairing-alert:empty, .pairing-note:empty { display: none; }
 /* Agreeing to no encryption: the button under the warning's words, the whole width on a phone; busy, its words stay in sight beside the spinner. */
 .pairing-consent .ui-alert-body { margin-top: var(--sv-space-3); }
 /* Its words take the focus (not the button): ringed as one block, not line by line. */

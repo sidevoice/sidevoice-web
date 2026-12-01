@@ -15,7 +15,7 @@ const keyField = (props: Partial<Parameters<typeof Field>[0]> = {}) => (
   </Field>
 );
 
-test("B: the error is a compact danger inline Alert under the control, the sentence alone describing it, Details inside, no ×", () => {
+test("B: the error is a compact danger inline Alert under the control, the sentence alone describing it, Details inside, its ×", () => {
   render(keyField({ errorLook: "alert" }));
   const input = screen.getByLabelText("API key");
   expect(input).toHaveAttribute("aria-invalid", "true");
@@ -34,11 +34,21 @@ test("B: the error is a compact danger inline Alert under the control, the sente
   const details = within(alert as HTMLElement).getByText("Details").closest(".ui-failure-details")!;
   expect(details.querySelector(".ui-disclosure")).toHaveAttribute("aria-expanded", "false");
   expect(details.querySelector("pre")!.textContent).toBe("401 invalid_api_key");
-  expect(within(alert as HTMLElement).queryByRole("button", { name: "Close notice" })).toBeNull();
+  expect(within(alert as HTMLElement).getByRole("button", { name: "Close notice" })).toBeInTheDocument();
   expect(document.querySelector(".ui-field-error")).toBeNull();
   // Under the control, before the hint.
   const control = input.closest(".ui-field-control")!;
   expect([...control.children].indexOf(alert)).toBe([...control.children].indexOf(document.getElementById(hintId)!) - 1);
+});
+
+test("B: its × puts the error away until the error changes, and then it is back", () => {
+  const { rerender } = render(keyField({ errorLook: "alert" }));
+  fireEvent.click(screen.getByRole("button", { name: "Close notice" }));
+  expect(document.querySelector(".ui-field-alert")).toBeNull();
+  rerender(keyField({ errorLook: "alert" }));
+  expect(document.querySelector(".ui-field-alert")).toBeNull();
+  rerender(keyField({ errorLook: "alert", error: "The provider is out of credit." }));
+  expect(document.querySelector(".ui-field-alert")).toHaveTextContent("The provider is out of credit.");
 });
 
 test("the page's root picks the look, followed live; anything else on it is A", async () => {

@@ -462,8 +462,8 @@ function Notices() {
   const t = translator();
   return (
     <div className="pt-stack">
-      <Alert tone="warning" title="Site data is blocked" onDismiss={() => {}}>{t("storage.blocked")}</Alert>
-      <Alert tone="danger" title={t("noMachine.retryBanner", { cause: "it stopped answering" })} action={<Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>} onDismiss={() => {}} />
+      <Alert tone="warning" title="Site data is blocked">{t("storage.blocked")}</Alert>
+      <Alert tone="danger" title={t("noMachine.retryBanner", { cause: "it stopped answering" })} action={<Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>} />
       <Alert tone="danger" live title="Couldn't join the call">The machine refused the connection. Try again in a moment.</Alert>
     </div>
   );

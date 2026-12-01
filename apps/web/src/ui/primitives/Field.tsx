@@ -11,7 +11,8 @@ import { WarningIcon } from "../icons/Icons";
  * How the error looks is an open A/B (V8, operator 2026-12-01: the Details under the text read "a bit odd"): A ("text",
  * today, the default) the sentence under the control with Details after it; B ("alert") a compact danger inline Alert
  * right under the control, its box at the control's start edge, the sentence as its title-less body and Details inside
- * it, no ×. Either way the control is aria-invalid and described by the error. The page picks one with
+ * it, and its × as every Alert has (put away, it stays away until the error changes). Either way the control is
+ * aria-invalid and described by the error. The page picks one with
  * `data-sv-field-error` on its root (`applyFieldErrorLook`; the app follows its variants store, the catalogue its
  * toolbar's "Field errors" switch); a `FieldErrorLookScope` overrides that for what it holds, and a Field's own
  * `errorLook` overrides both (side-by-side comparisons). Deleted with whichever look loses. */

@@ -1,7 +1,7 @@
 {
  "call-controls/call-card.css": {
   "uiSelectors": 1,
-  "paint": 131
+  "paint": 129
  },
  "features/AlertsPlacement.css": {
   "uiSelectors": 0,
@@ -60,7 +60,7 @@
   "paint": 9
  },
  "features/room/machines.css": {
-  "uiSelectors": 9,
+  "uiSelectors": 8,
   "paint": 96
  },
  "features/room/new-conversation.css": {

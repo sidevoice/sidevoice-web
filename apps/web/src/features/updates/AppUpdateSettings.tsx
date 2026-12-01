@@ -39,6 +39,8 @@ export function AppUpdateSettings() {
   // A call of this page's that failed; and whether the person's own check found nothing.
   const [failure, setFailure] = useState<unknown>(null);
   const [upToDate, setUpToDate] = useState(false);
+  // The person's calls, counted: a check that fails again with the same words is said again (its alert drawn anew).
+  const [calls, setCalls] = useState(0);
   const { status, mode, can, checkedAt, inView } = update;
   // What the app says next replaces what a call of this page's said.
   useEffect(() => { setFailure(null); }, [status?.state]);
@@ -50,7 +52,7 @@ export function AppUpdateSettings() {
   }
   async function act(action: "check" | "download" | "cancel" | "restart") {
     if (busy) return;
-    setFailure(null); setUpToDate(false);
+    setFailure(null); setUpToDate(false); setCalls((n) => n + 1);
     setBusy(action);
     try {
       if (action === "restart") { await update.restart(); return; }
@@ -97,7 +99,7 @@ export function AppUpdateSettings() {
         {!checking && upToDateNow && <ServiceBadge kind="current" t={t} />}
         {can.check && <Button size="sm" variant="ghost" loading={checking} onClick={() => void act("check")}>{t("updates.check")}</Button>}
       </div>
-      {!!checkError && <Alert tone="danger" live className="app-update-failure" failure={updaterFailure(checkError, { t })} />}
+      {!!checkError && <Alert key={`${calls}:${checkedAt ?? ""}`} tone="danger" live className="app-update-failure" failure={updaterFailure(checkError, { t })} />}
       {/* A newer version, once found. */}
       {found && <AppUpdateRow status={found} can={can} busy={busy} error={rowError} act={(action) => void act(action)} t={t} />}
     </div>
