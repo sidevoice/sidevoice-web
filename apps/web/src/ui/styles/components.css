@@ -229,7 +229,7 @@
 .ui-input, .ui-select { min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); }
 .ui-textarea { padding: 10px var(--sv-space-3); resize: none; overflow-y: hidden; }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--sv-text-subtle); opacity: 1; }
-@media (hover: hover) { :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-disabled], [data-state="open"], [data-search]:has(.ui-select-input:focus-visible)) { border-color: var(--sv-text-muted); } }
+@media (hover: hover) { :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-disabled], [data-state="open"], :where([data-search]:has(.ui-select-input:focus-visible))) { border-color: var(--sv-text-muted); } }
 :is(.ui-input, .ui-textarea):focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select):focus-visible:where(:not(:root[data-input="pointer"] *)), .ui-select[data-state="open"],
 .ui-select[data-search]:has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *)) {
   outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus);
@@ -237,7 +237,7 @@
 }
 .ui-input[aria-invalid="true"], .ui-select:is([aria-invalid="true"], [data-invalid]), .ui-textarea[aria-invalid="true"] { border-color: var(--sv-danger); }
 :is(.ui-input, .ui-textarea)[aria-invalid="true"]:focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select)[aria-invalid="true"]:focus-visible:where(:not(:root[data-input="pointer"] *)),
-.ui-select[data-search][data-invalid]:is([data-state="open"], :has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *))) { outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
+.ui-select[data-search][data-invalid]:is([data-state="open"], :has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *))) { border-color: var(--sv-danger); outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
 .ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-border); }
 .ui-input:disabled, .ui-select:is(:disabled, [data-disabled]), .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: var(--sv-border); color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
 /* The browser's autofill keeps the box's own colours, not its yellow. */
@@ -267,6 +267,8 @@
   background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; outline: none;
   appearance: none; opacity: 0; cursor: inherit;
 }
+/* The ring is the box's (above), never the field's own: the page's :focus-visible outline would draw a second one inside. */
+.ui-select-input:focus-visible { outline: none; }
 .ui-select-field[data-icon] > .ui-select-input { padding-inline-start: calc(16px + var(--sv-space-2)); }
 .ui-control--sm .ui-select-field[data-icon] > .ui-select-input { padding-inline-start: calc(16px + var(--sv-space-1-5)); }
 .ui-select[data-search][data-state="open"] { cursor: text; }
@@ -274,7 +276,6 @@
 .ui-select[data-search][data-state="open"] .ui-select-input { opacity: 1; }
 .ui-select[data-search][data-state="open"] .ui-select-value-text { color: var(--sv-text-subtle); }
 .ui-select-field[data-typing] .ui-select-value > :not(.ui-select-icon) { visibility: hidden; }
-.ui-select-input:disabled { cursor: not-allowed; }
 .ui-control--sm { min-height: var(--sv-control-sm); padding-inline-start: 10px; border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); }
 .ui-input.ui-control--sm { padding-inline-end: 10px; }
 .ui-select.ui-control--sm { padding-inline-end: var(--sv-space-2); gap: var(--sv-space-1-5); }

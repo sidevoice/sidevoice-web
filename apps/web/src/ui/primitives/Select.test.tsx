@@ -375,6 +375,22 @@ test("with search: the keys typed in it stay its own (a list it is drawn inside 
   expect(outer.mock.calls).toEqual([["Escape"], ["Tab"]]);
 });
 
+test("with search: opened by typing, the list is measured with all its options before the search goes in", () => {
+  // As tall as the options drawn in it.
+  const measured = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains("ui-select-popover") ? this.querySelectorAll("[role=option]").length * 40 : 0;
+  });
+  try {
+    render(<Select id="zone" aria-label="Time zone" value="" options={ZONES} searchable />);
+    fireEvent.change(zone(), { target: { value: "lim" } });
+    expect(zone()).toHaveValue("lim");
+    expect(shownOptions()).toEqual(["America/Lima"]);
+    expect(document.querySelector<HTMLElement>(".ui-select-popover")!.style.getPropertyValue("--ui-select-kept")).toBe("240px");
+  } finally {
+    measured.mockRestore();
+  }
+});
+
 test("with search: while open the list keeps the tallest it has been, and an option it already has is no change", () => {
   let height = 240;
   const measured = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(() => height);
@@ -419,9 +435,46 @@ test("with search: disabled, the box neither opens nor takes focus from a press"
   const field = zone();
   expect(field).toBeDisabled();
   expect(boxOf(field)).toHaveAttribute("data-disabled");
-  fireEvent.click(boxOf(field));
+  const chevron = boxOf(field).querySelector(".ui-select-chevron")!;
+  expect(fireEvent.mouseDown(chevron)).toBe(true);
+  expect(field).not.toHaveFocus();
+  fireEvent.click(chevron);
   fireEvent.click(field);
   expect(field).toHaveAttribute("aria-expanded", "false");
+});
+
+test("with search: a press on the box but its field keeps focus in the field", () => {
+  render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" options={ZONES} searchable />);
+  const chevron = boxOf(zone()).querySelector(".ui-select-chevron")!;
+  // Its default (focus to nothing) is prevented, and focus goes to the field.
+  expect(fireEvent.mouseDown(chevron)).toBe(false);
+  expect(zone()).toHaveFocus();
+});
+
+test("with search, on a touch screen: a pick or a press on the box closing it moves focus to the box, so the keyboard goes", () => {
+  const touch = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({ matches: query === "(pointer: coarse)", media: query } as MediaQueryList));
+  try {
+    const change = vi.fn();
+    render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" onValueChange={change} options={ZONES} searchable />);
+    const field = zone();
+    const box = boxOf(field) as HTMLElement;
+    field.focus();
+    // No selection on a touch screen (it would show its handles).
+    expect([(field as HTMLInputElement).selectionStart, (field as HTMLInputElement).selectionEnd]).not.toEqual([0, "Paris".length]);
+    fireEvent.click(field);
+    fireEvent.click(screen.getByRole("option", { name: "Lima" }));
+    expect(change).toHaveBeenLastCalledWith("America/Lima");
+    expect(box).toHaveFocus();
+    // A key typed on the box is the field's; its own keys open the list.
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(field).toHaveFocus();
+    expect(field).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(box.querySelector(".ui-select-chevron")!);
+    expect(field).toHaveAttribute("aria-expanded", "false");
+    expect(box).toHaveFocus();
+  } finally {
+    touch.mockRestore();
+  }
 });
 
 test("with search: a language's own name is read in it, in the list and in the closed field", () => {

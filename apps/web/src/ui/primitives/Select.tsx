@@ -249,9 +249,9 @@ function useFaceCrossfade(box: RefObject<HTMLElement | null>, chosen: SelectOpti
   return () => { pickedAt.current = performance.now(); };
 }
 
-const fold = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase();
+const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
 const plain = (option: SelectOption) => option.textValue ?? (typeof option.label === "string" || typeof option.label === "number" ? String(option.label) : "");
-/** A finger, not a mouse: the keyboard a search brings up covers half the screen, and goes with the list. */
+/** A finger, not a mouse: the keyboard a search brings up covers half the screen, and goes when the list does. */
 const coarse = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
 /** The list of a box with search: the search is typed in the box itself, no field above the options (Semantic UI's search
@@ -278,6 +278,8 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   const [content, setContent] = useState<HTMLDivElement | null>(null);
   // The tallest the list has been in this opening: it never shrinks while open (below).
   const tallest = useRef(0);
+  // What was typed into the closed box, searched for once the list has been measured with all its options.
+  const seed = useRef("");
   // The highlight moved by the keys, a search or the opening: brought into view. One the pointer moves is already in view,
   // and scrolling under the pointer would move another option under it.
   const reveal = useRef(false);
@@ -316,6 +318,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
     if (next) {
       reveal.current = true;
       tallest.current = 0;
+      seed.current = "";
       setTheme(themeOf(box.current));
       setPicked(null);
       setQuery("");
@@ -335,8 +338,12 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
       onValueChange?.(option.value);
     }
     setOpen(false);
-    // On a touch screen the keyboard the search brought up goes with the list (react-select does the same).
-    if (coarse()) field.current?.blur();
+    letGo();
+  };
+  // On a touch screen the keyboard the search brought up goes when the list closes in the box (a pick, a press on the box):
+  // focus moves from the field to the box around it, so it stays where it was for a screen reader, with no keyboard up.
+  const letGo = () => {
+    if (coarse() && field.current && field.current.ownerDocument.activeElement === field.current) box.current?.focus({ preventScroll: true });
   };
   const move = (step: 1 | -1) => {
     if (!enabled.length) return;
@@ -346,13 +353,20 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   };
 
   // While open the list never shrinks, so it never leaves the side it opened on as fewer options match (one opened above
-  // its box would drop below it once it fits there): it keeps the tallest it has been, measured as it is drawn and as the
-  // search changes. Its max-height (the room on its side, which a phone's keyboard takes from) still caps it.
+  // its box would drop below it once it fits there): it keeps the tallest it has been, measured as it is drawn (with all
+  // its options: what was typed on the closed box is searched for after) and as the search changes. Its max-height (the
+  // room on its side, which a phone's keyboard takes from) still caps it.
   useLayoutEffect(() => {
     if (!open || !content) return;
     content.style.removeProperty("--ui-select-kept");
     tallest.current = Math.max(tallest.current, content.offsetHeight);
     if (tallest.current > 0) content.style.setProperty("--ui-select-kept", `${tallest.current}px`);
+    if (seed.current) {
+      const typed = seed.current;
+      seed.current = "";
+      search(typed);
+    }
+    // Once per search, and as its surface is drawn (or opened again while it was still fading out).
   }, [open, content, query]);
   // The highlighted option comes into view, scrolled within the list alone (never the page under it).
   useLayoutEffect(() => {
@@ -367,10 +381,10 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
     else if (bottom > scroller.scrollTop + scroller.clientHeight) scroller.scrollTop = bottom - scroller.clientHeight;
   });
   // Closed with focus in it (after a pick, an Escape), the field's name is selected whole: whatever is typed next replaces it
-  // and starts a search, an input method's composition included.
+  // and starts a search, an input method's composition included. Not on a touch screen, where a selection shows handles.
   useLayoutEffect(() => {
     const node = field.current;
-    if (!open && node && node.ownerDocument.activeElement === node) node.select();
+    if (!open && node && node.ownerDocument.activeElement === node && !coarse()) node.select();
   }, [open, named]);
   // How many match, said once typing pauses (a live region in the box, there before anything is said, so it is heard).
   const empty = query.trim() ? noMatch?.(query.trim()) ?? t("ui.select.noMatch", { query: query.trim() }) : "";
@@ -408,12 +422,16 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
     else if (key === "ArrowUp") { event.preventDefault(); if (event.altKey) changeOpen(false); else move(-1); }
     else if (key === "Enter") { event.preventDefault(); if (activeOption) choose(activeOption); }
   };
-  const typed = (text: string) => {
+  const typed = (text: string, composing: boolean) => {
     if (open) { search(text); return; }
     // Typed into the closed box: what was typed starts the search. Its name was selected whole, so the field now holds only
-    // what was typed; typed after the name (nothing selected), it is what follows the name.
+    // what was typed; typed after the name (nothing selected), it is what follows the name. It goes in once the list has
+    // been measured whole (above), except in the middle of an input method's composition, which a field emptied under it
+    // for a moment would break: that search goes in at once.
+    const start = named && text.startsWith(named) ? text.slice(named.length) : text;
     changeOpen(true);
-    search(named && text.startsWith(named) ? text.slice(named.length) : text);
+    if (composing) search(start);
+    else seed.current = start;
   };
 
   // What the field is called (its aria-label, else its visible label), which names the list too.
@@ -425,7 +443,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={changeOpen}>
       <PopoverPrimitive.Anchor asChild>
-        <div ref={box} className={cn("ui-select", size === "sm" && "ui-control--sm", className)} style={style} data-search=""
+        <div ref={box} className={cn("ui-select", size === "sm" && "ui-control--sm", className)} style={style} data-search="" tabIndex={-1}
           data-state={open ? "open" : "closed"} data-disabled={disabled || undefined} data-invalid={invalid || rest["aria-invalid"] || undefined}
           // A press anywhere on the box but its field keeps focus in the field (its chevron, its padding): open, it closes
           // the list; closed, it opens it. A press on the field opens the list and leaves it open, for the caret.
@@ -436,8 +454,18 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
           }}
           onClick={(event) => {
             if (disabled) return;
-            if (event.target !== field.current) changeOpen(!open);
-            else if (!open) changeOpen(true);
+            if (event.target === field.current) { if (!open) changeOpen(true); return; }
+            changeOpen(!open);
+            if (open) letGo();
+          }}
+          // Focus left on the box (letGo, above) hands a key typed there to the field, its own keys opening the list.
+          onKeyDown={(event) => {
+            if (disabled || event.target !== box.current) return;
+            field.current?.focus({ preventScroll: true });
+            if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              changeOpen(true);
+            }
           }}>
           <span className="ui-select-field" data-icon={icon ? "" : undefined} data-typing={open && query ? "" : undefined}>
             <Face chosen={chosen} leading={leading} placeholder={placeholder} hidden />
@@ -449,7 +477,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
               placeholder={!open && !chosen && typeof placeholder === "string" ? placeholder : undefined}
               autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} value={open ? query : named}
               // Its value as data, for whatever reads the page rather than looks at it: a test, the runtime.
-              data-value={current} onChange={(event) => typed(event.target.value)} onKeyDown={keys}
+              data-value={current} onChange={(event) => typed(event.target.value, (event.nativeEvent as InputEvent).isComposing === true)} onKeyDown={keys}
               onFocus={(event) => { if (!open && !coarse()) event.currentTarget.select(); }}
               onBlur={(event) => {
                 // Focus gone elsewhere on the page (not to the list, nor away from the window) closes it.
