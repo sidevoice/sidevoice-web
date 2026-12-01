@@ -16,6 +16,7 @@ import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyPalette, type MustardText, type Palette } from "../src/lib/palette";
+import { applyPersonBubble, type PersonBubble } from "../src/lib/person-bubble";
 import { applyIconSet, type IconLine, type IconSet } from "@sidevoice/ui/icons";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
@@ -44,6 +45,7 @@ const withRoom: Decorator = (Story, context) => {
   const icons = context.globals.icons as IconSet;
   const iconLine = context.globals.iconLine as IconLine;
   const fieldError = context.globals.fieldError as FieldErrorLook;
+  const personBubble = context.globals.personBubble as PersonBubble;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -69,7 +71,11 @@ const withRoom: Decorator = (Story, context) => {
     // The open field-error decision (V8): A the sentence as text under the control (default, no attribute), B a compact danger
     // inline Alert there (data-sv-field-error, which every Field's error reads; the app's own switch is lib/field-error-look.ts).
     applyFieldErrorLook(root, fieldError ?? "text");
-  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError]);
+    // The open person-bubble decision (T40): white as the agent's (default, no attribute), the accent's soft fill, or the palette's
+    // person fill (data-sv-person-bubble, which the transcript's and the stage's person bubbles read; the app's own switch is
+    // lib/person-bubble.ts).
+    applyPersonBubble(root, personBubble ?? "white");
+  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError, personBubble]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -170,6 +176,14 @@ const preview: Preview = {
         { value: "alert", title: "B · compact inline Alert" },
       ] },
     },
+    personBubble: {
+      description: "The person's bubble (open decision, T40)",
+      toolbar: { title: "Person bubble", icon: "comment", dynamicTitle: true, items: [
+        { value: "white", title: "A · white, as the agent's (today)" },
+        { value: "soft", title: "B · the accent's soft fill" },
+        { value: "fill", title: "C · the palette's person fill" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -178,7 +192,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", personBubble: "white", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

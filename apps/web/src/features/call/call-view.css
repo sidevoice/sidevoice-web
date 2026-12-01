@@ -64,8 +64,37 @@
 }
 .stage-canvas { position: absolute; inset: 0; overflow: hidden;
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg); }
-/* Speaking: a quiet ring in speaking's blue (the state tokens, tokens.css) around the whole tile. */
-.stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent); }
+/* Speaking: a quiet ring in speaking's blue (the state tokens, tokens.css) around the whole tile. The tile itself sits a step off
+ * the page (T40): a low layered shadow under it, and a top-lit inner edge over its scene (::after, over the canvas, under what is
+ * laid on the tile), a pane of glass's rim. */
+.stage-tile { --stage-ring: 0 0 0 0 transparent; --stage-lift: var(--sv-shadow-sm); box-shadow: var(--stage-ring), var(--stage-lift); }
+/* Grafito's small shadow is none, which a list of shadows cannot hold (the whole declaration, the ring with it, would drop): its
+ * contact shadow instead. */
+[data-theme="dark"] .stage-tile { --stage-lift: var(--sv-shadow-xs); }
+.stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border)); --stage-ring: 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent); }
+.stage-tile[data-mood]::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 0 0 1px rgb(255 255 255 / 14%); }
+[data-theme="dark"] .stage-tile[data-mood]::after { box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%); }
+
+/* The light the agent's state casts round it (StageFigure, T40): a glow behind the figure rising from where its feet stand, and a
+ * pool of it on the ground under them, in the state's colour (the agent-state tokens; at rest the creature's own, quieter; none
+ * offline, where the poster stands in). Laid in the scene's frame (440 tall, scaled with the tile) between the backdrop and the
+ * creature, anchored at the feet the framing reports (--feet, the backdrop's ground line), never at the figure's box: the
+ * framing draws the creature where a card needs it. One still light per state, painted once; a change of state crossfades them
+ * by opacity alone (composited: the motion guard's rule), never loops (web#272), and where the page's drawings hold still it
+ * changes at once. */
+.stage-light { position: absolute; left: 50%; top: calc(var(--feet, .8114) * 100% + var(--fig) * .14); width: calc(var(--fig) * 2); height: calc(var(--fig) * 1.6);
+  translate: -50% -100%; pointer-events: none; }
+.stage-light > * { position: absolute; inset: 0; opacity: 0; transition: opacity var(--sv-dur-slow) var(--sv-ease);
+  background: radial-gradient(ellipse 30% 8% at 50% 91.25%, color-mix(in srgb, var(--light) 40%, transparent), transparent),
+    radial-gradient(ellipse 46% 52% at 50% 60%, color-mix(in srgb, var(--light) 26%, transparent), transparent); }
+.stage-light > [data-light="rest"] { --light: color-mix(in srgb, var(--av-color, var(--sv-accent)) 60%, transparent); }
+.stage-light > [data-light="speaking"] { --light: var(--sv-state-speaking); }
+.stage-light > [data-light="listening"] { --light: var(--sv-state-listening); }
+.stage-light > [data-light="working"] { --light: var(--sv-state-working); }
+.stage-canvas[data-glow="rest"] .stage-light > [data-light="rest"], .stage-canvas[data-glow="speaking"] .stage-light > [data-light="speaking"],
+.stage-canvas[data-glow="listening"] .stage-light > [data-light="listening"], .stage-canvas[data-glow="working"] .stage-light > [data-light="working"] { opacity: 1; }
+:root[data-motion="still"] .stage-light > * { transition: none; }
 
 /* The conversation's name and its machine, in the tile's top corner as a call names whoever is on screen. */
 .stage-name { position: absolute; z-index: 2; top: var(--stage-inset); left: calc(var(--stage-inset) + 4 * var(--u)); display: grid; max-width: min(60%, calc(100% - 2 * var(--stage-inset)));

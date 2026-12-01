@@ -66,44 +66,38 @@ const appSources = import.meta.glob<string>(["../features/**/*.{ts,tsx}", "../ap
 const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   // The room's page (Product/Room/RoomShell) holds the room's frame and what the call's space waits on.
   "app/RoomProvider": { holder: "app/App", story: "Product/Room/RoomShell/InCall" },
-  "features/room/RoomHeader": { holder: "app/App", story: "Product/Room/RoomShell/PhoneInCall" },
   "features/pairing/NoMachineScreen": { holder: "app/App", story: "Product/Room/RoomShell/NoMachine" },
   "features/pairing/MachineChoices": { holder: "features/pairing/NoMachineScreen", story: "Product/Room/RoomShell/NoMachineInTheApp" },
   "features/pairing/PairingDialog": { holder: "app/App", story: "Product/Room/RoomShell/Pairing" },
-  "features/pairing/PairMachine": { holder: "features/pairing/PairingDialog", story: "Product/Room/RoomShell/Pairing" },
   "features/call/VoiceSetupCard": { holder: "app/App", story: "Product/Room/RoomShell/VoiceNotReady" },
   "features/settings/StorageBlockedBanner": { holder: "app/App", story: "Product/Room/RoomShell/WithANotice" },
   "features/settings/LocalHostBanner": { holder: "app/App", story: "Product/Room/RoomShell/ThisComputerStopped" },
   "features/call/MicrophoneNotices": { holder: "app/App", story: "Product/Room/RoomShell/ListenOnly" },
-  // The stage (Product/Call/CallStage).
-  "features/avatar/CharacterAvatar": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
-  "features/avatar/StageScene": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Unreachable" },
+  // The stage (Product/Call/CallStage); its creature framed (Product/Call/Stage creature) and its captions (Product/Call/Captions).
+  "features/avatar/StageScene": { holder: "features/call/StageFigure", story: "Product/Call/Stage creature/Unreachable" },
   "features/call/CallDetails": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
   // A room shortcut's keys (the module's Keys, from the shortcuts table): in the call's buttons' tooltips.
   "features/shortcuts/ShortcutKeys": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/VoiceModels": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
   "features/call/StageVoice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/AgentSpeaking" },
-  "features/call/LitText": { holder: "features/call/CallStage", story: "Product/Call/CallStage/LongReply" },
-  "features/call/PagedText": { holder: "features/call/CallStage", story: "Product/Call/CallStage/LongReply" },
-  "features/call/PersonTurn": { holder: "features/call/CallStage", story: "Product/Call/CallStage/YouSpeaking" },
-  "features/call/LiveVoiceBalloon": { holder: "features/call/CallStage", story: "Product/Call/CallStage/YouSpeaking" },
-  "features/call/BalloonTail": { holder: "features/call/CallStage", story: "Product/Call/CallStage/YouSpeaking" },
+  "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/LongPaging" },
+  "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/LongPaging" },
+  "features/call/BalloonTail": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/SpeakingShort" },
   "features/call/TurnAnnouncer": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Transcribing" },
   "features/call/TranscriptEntry": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Phone" },
   // The call bar (Product/Call/CallToolbar).
   "features/call/CallIndicators": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/AudioDevices": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/JoinStatus": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/Joining" },
-  // The transcript (Product/Conversation/TranscriptPanel).
+  // The transcript (Product/Conversation/TranscriptPanel); its runs of bubbles (Product/Conversation/Bubbles).
   "features/conversation/MessageList": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
   "features/conversation/Composer": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
-  "features/conversation/MessageBubble": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
-  "features/conversation/ListenAgain": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
-  "features/conversation/LiveRows": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Working" },
-  "features/conversation/KaraokeText": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/AgentSpeaking" },
-  "features/conversation/FoldedText": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/NotHeard" },
-  "features/conversation/UnheardMark": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/NotHeard" },
-  "features/conversation/UnheardReply": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/NotHeard" },
+  "features/conversation/ListenAgain": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/AgentAndPerson" },
+  "features/conversation/LiveRows": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/LiveRows" },
+  "features/conversation/KaraokeText": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/KaraokePlaying" },
+  "features/conversation/FoldedText": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/Long" },
+  "features/conversation/UnheardMark": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/Unheard" },
+  "features/conversation/UnheardReply": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/Unheard" },
   // The conversations' column (Product/Room/ConversationSidebar).
   "features/room/conversations-toggle": { holder: "features/room/ConversationSidebar", story: "Product/Room/ConversationSidebar/Expanded" },
   // Settings (Product/Settings/SettingsDialog), a story per section.
@@ -111,7 +105,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/settings/SettingsMenu": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/PhoneMenu" },
   "features/highlights/highlights": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/General" },
   "features/settings/DeviceNameField": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/General" },
-  "features/room/MachineList": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Machines" },
   "features/settings/MachineRows": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Machines" },
   "features/settings/VoiceSettings": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Transcription" },
   "features/settings/ModelSetup": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Transcription" },
@@ -135,8 +128,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/pairing/ConnectorSteps": { holder: "features/pairing/PrepareThisComputer", story: "Product/Disclosures/PrepareHere" },
   // The microphone's picture in the permissions' list.
   "features/avatar/MicrophoneHero": { holder: "features/permissions/PermissionsList", story: "Product/Permissions/PermissionsList/NotAsked" },
-  // The floating card's own pickers, opened from its buttons.
-  "call-controls/card-shell": { holder: "call-controls/CallCard", story: "Product/Call/CallCard/AvatarFormat" },
 };
 
 /** A module with components that no story draws, and why. */
@@ -242,9 +233,33 @@ test("a piece drawn inside another names a story that exists", () => {
   expect(Object.entries(DRAWN_INSIDE).filter(([, { story }]) => !ids.has(story)).map(([piece, { story }]) => `${piece}: ${story}`), "DRAWN_INSIDE entries naming a story no file exports").toEqual([]);
 });
 
-test("what is listed as drawn inside or not drawn still exists, and a piece with a story of its own is not listed as not drawn", () => {
+test("what is listed as drawn inside or not drawn still exists, and a piece with a story of its own is listed as neither", () => {
   const modules = featureModules();
   const covered = inAStory(modules);
   expect([...Object.keys(DRAWN_INSIDE), ...Object.keys(NOT_DRAWN)].filter((module) => !modules.has(module)), "listed modules that export no component (gone, or renamed)").toEqual([]);
   expect(Object.keys(NOT_DRAWN).filter((module) => covered.has(module)), "NOT_DRAWN modules a story now imports: take them off the list").toEqual([]);
+  expect(Object.keys(DRAWN_INSIDE).filter((module) => covered.has(module)), "DRAWN_INSIDE modules a story now imports: take them off the list").toEqual([]);
+});
+
+/* Pieces asked for in the catalogue on their own (operator, 2026-12-01, night shift T40: the person's live captions, the agent's
+ * creature on the stage and the chat bubbles), not only inside the screen that holds them: each module is drawn by the story file
+ * of the title given (it imports a component of it by name). */
+const OWN_STORY: Record<string, string> = {
+  "features/call/StageCaptions": "Product/Call/Captions",
+  "features/call/LiveVoiceBalloon": "Product/Call/Captions",
+  "features/call/StageFigure": "Product/Call/Stage creature",
+  "features/conversation/MessageGroup": "Product/Conversation/Bubbles",
+  "features/conversation/MessageBubble": "Product/Conversation/Bubbles",
+};
+
+test("the pieces asked for on their own have a story of their own that draws them", () => {
+  const modules = featureModules();
+  const wrong = Object.entries(OWN_STORY).filter(([module, title]) => {
+    const file = Object.entries(stories).find(([, source]) => source.match(/^\s+title: "([^"]+)"/m)?.[1] === title);
+    if (!file) return true;
+    const [path, source] = file;
+    return ![...source.matchAll(RELATIVE_IMPORT)].some(([, what, spec]) => resolveImport(path, spec) === module
+      && (what.startsWith("*") || what.replace(/^[^{]*\{|\}.*$/g, "").split(",").some((name) => modules.get(module)?.includes(name.replace(/^\s*type\s+/, "").split(/\s+as\s+/)[0].trim()))));
+  }).map(([module, title]) => `${module} in ${title}`);
+  expect(wrong, "pieces whose own story does not exist or does not draw them").toEqual([]);
 });

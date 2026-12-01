@@ -8,38 +8,71 @@
 
 .stage-voice { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 
-.vcap { --fs: var(--fsA, 18px); --lh: var(--lhA, 25px); --vcap-fill: #fff;
+.vcap { --fs: var(--fsA, 18px); --lh: var(--lhA, 25px); --vcap-card-fill: #fff; --vcap-fill: var(--vcap-card-fill);
   position: absolute; top: var(--voice-top, 0px); left: 50%; z-index: 3; pointer-events: none;
   font-family: var(--sv-font-sans); font-weight: 450; letter-spacing: -.01em; text-wrap: pretty; font-size: var(--fs); line-height: var(--lh);
-  transform: translateX(-50%); transform-origin: 50% 0; animation: vcap-in 460ms cubic-bezier(.3, 1.5, .5, 1) both; }
+  transform: translateX(-50%); transform-origin: 50% 0;
+  animation: vcap-show 160ms var(--sv-ease-out) both, vcap-rise 300ms cubic-bezier(.2, 1.3, .4, 1) both; }
 .vcap.person { --fs: var(--fsP, 16px); --lh: var(--lhP, 23px); }
-@keyframes vcap-in { from { opacity: 0; translate: 0 calc(10 * var(--vu, 1px)); scale: .6; } }
-/* A turn over (its time up, a newer one over it, or taken back) lifts away and fades. */
-.vcap[data-leaving] { animation: vcap-out 500ms cubic-bezier(.3, .7, .2, 1) forwards; }
-@keyframes vcap-out { to { opacity: 0; translate: 0 calc(-28 * var(--vu, 1px)); scale: .94; } }
+/* Coming in (T40, best-practices §1.1): it fades in quickly on a curve while it rises a few px and grows from .92 on the snappy
+ * spring, from where it is said from: the agent's reply from the tip of its tail, under the creature; the person's from its
+ * top, where their pill was. Never from nothing (no scale(0)), and short: a turn comes several times a minute. */
+@keyframes vcap-show { from { opacity: 0; } }
+@keyframes vcap-rise { from { translate: 0 calc(8 * var(--vu, 1px)); scale: .92; } }
+@supports (animation-timing-function: linear(0, 1)) { .vcap { animation-timing-function: var(--sv-ease-out), var(--sv-spring-snappy); } }
+/* A turn over (its time up, a newer one over it, or taken back) lifts away toward the creature and fades: faster than it came
+ * and accelerating, as what leaves does; gone well inside the SENT_LEAVING_MS its caller keeps it for. */
+.vcap[data-leaving] { animation: vcap-out 260ms var(--sv-ease-in) forwards; }
+@keyframes vcap-out { to { opacity: 0; translate: 0 calc(-14 * var(--vu, 1px)); scale: .96; } }
 @media (prefers-reduced-motion: reduce) {
-  /* No pop (app.css cuts it short); leaving is a plain fade of its own duration, as production's sent turn. */
-  .vcap[data-leaving] { animation: vcap-fade 500ms linear forwards !important; }
+  /* No rise (app.css cuts it short); leaving is a plain fade of its own duration. */
+  .vcap[data-leaving] { animation: vcap-fade 200ms linear forwards !important; }
   @keyframes vcap-fade { to { opacity: 0; } }
 }
 
-/* The card: the transcript's message card, a hairline edge and a close, a mid and a long soft violet shadow (T35). Its edge
- * is the soft cards' (--sv-bubble-edge, #c5b9d5 in light) and its long shadow the brand's hue, so a full palette option
- * (ui/styles/tokens.css data-sv-palette) tints them as it tints the transcript's. */
-.vcap.card { width: min(90%, calc(640 * var(--vu, 1px) + 30px)); padding: calc(var(--lh) * .55 + 2px) 15px 9px; border: 1px solid var(--sv-bubble-edge); border-radius: 18px;
-  background: var(--vcap-fill); color: #1b1d24; box-shadow: 0 1px 2px rgb(42 26 64 / 10%), 0 6px 14px rgb(42 26 64 / 12%), 0 22px 44px -16px color-mix(in srgb, var(--sv-pal-accent, #4a2f6b) 55%, transparent); }
+/* The card: the transcript's message card (T35), a hairline edge in the soft cards' lila (--sv-bubble-edge, #c5b9d5 in light) and
+ * its depth (night shift T40, best-practices §4.1, §4.4): a top-lit inner edge and a bottom shade inside it (they read on a filled
+ * card, the person's under a colour option, and in dark), and four layers under it whose offsets roughly double, a contact line, a
+ * close key, a mid and the long soft one in the brand's hue, so a full palette option (data-sv-palette) tints them as it tints the
+ * transcript's. Its fill, ink, edge and inner light are --vcap-card-* (the theme's), which the person's sent card can trade for its
+ * option's (below). */
+.vcap.card { --vcap-card-edge: var(--sv-bubble-edge); --vcap-card-ink: #1b1d24; --vcap-card-inner: inset 0 1px 0 rgb(255 255 255 / 90%), inset 0 -1px 0 rgb(42 26 64 / 4%);
+  --vcap-edge: var(--vcap-card-edge); --vcap-ink: var(--vcap-card-ink); --vcap-inner: var(--vcap-card-inner);
+  --vcap-shadow: 0 .5px 1px rgb(42 26 64 / 12%), 0 2px 5px -1px rgb(42 26 64 / 10%), 0 10px 22px -8px rgb(42 26 64 / 16%),
+    0 26px 48px -18px color-mix(in srgb, var(--sv-pal-accent, #4a2f6b) 50%, transparent);
+  isolation: isolate; width: min(90%, calc(640 * var(--vu, 1px) + 30px)); padding: calc(var(--lh) * .55 + 2px) 15px 9px; border: 1px solid var(--vcap-edge); border-radius: 18px;
+  background: var(--vcap-fill); color: var(--vcap-ink); box-shadow: var(--vcap-inner), var(--vcap-shadow); }
 .vcap.card.person { width: max-content; max-width: min(90%, calc(640 * var(--vu, 1px) + 30px)); }
 .stage-voice[data-phone] .vcap.card { width: calc(100% - 24px); }
 .stage-voice[data-phone] .vcap.card.person { width: max-content; max-width: calc(100% - 24px); }
 /* The dark theme's card: black, as the transcript's dark bubble (T24e). */
-[data-theme="dark"] .vcap.card { --vcap-fill: #212125; color: #fafafa; border-color: #4b4756; box-shadow: 0 12px 32px rgb(0 0 0 / 60%); }
+[data-theme="dark"] .vcap.card { --vcap-card-fill: #212125; --vcap-card-ink: #fafafa; --vcap-card-edge: #4b4756; --vcap-card-inner: inset 0 1px 0 rgb(255 255 255 / 6%);
+  --vcap-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 12px 32px rgb(0 0 0 / 60%); }
+
+/* The agent's tail (BalloonTail "card"): a soft drop out of the card's top edge, up toward the creature, inside the gap the framing
+ * keeps over the card (max(14px, 3.5% of the tile): creature/stage-frame.ts; the tail is at most 12 units of a 28 wide box, under
+ * 15px at the widest). It stands on the edge's line (its ink's foot on the hairline's middle) over the card's own edge and under
+ * its words (z-index -1 in the card's stacking context), and the reply pops out of its tip (its size and that origin: .vcap.card.agent,
+ * with the page's padding below). The person's card has none: theirs is the transcript's tucked corner at its foot on their side. */
+.vcap .balloon-tail[data-tail="card"] { position: absolute; z-index: -1; top: calc(-.5px - var(--vtail-h)); left: calc(50% - var(--vtail-w) / 2); width: var(--vtail-w); height: var(--vtail-h);
+  overflow: visible; pointer-events: none; transform: none; }
+.vcap .balloon-tail[data-tail="card"] .tail-fill { fill: var(--vcap-fill); }
+.vcap .balloon-tail[data-tail="card"] .tail-ink { fill: none; stroke: var(--vcap-edge); stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.vcap.card.person.sent { border-bottom-right-radius: 6px; }
+
+/* The person's bubble (open decision, night shift T40; ui/styles/tokens.css data-sv-person-bubble, lib/person-bubble.ts): the sent
+ * card reads the option's tokens, each falling back to the card's own (white, today), as the transcript's person messages do
+ * (transcript.css); its delivery mark reads the option's inks (.vcap-receipt, below). */
+.vcap.card.person.sent { --vcap-fill: var(--sv-person-bubble-bg, var(--vcap-card-fill)); --vcap-ink: var(--sv-person-bubble-fg, var(--vcap-card-ink));
+  --vcap-edge: var(--sv-person-bubble-edge, var(--vcap-card-edge)); --vcap-inner: var(--sv-person-bubble-inner, var(--vcap-card-inner)); }
 
 /* The page: a window three lines tall, the line before peeking faded above (PagedText), the run sliding a page up.
  * The reply's three lines are centred in the card, the first message and each page after it: the card's top and bottom
  * padding are one length (--vcap-pad-y), and the window runs up to the card's edge over the top one (--paged-peek, the
  * same length), so the line before shows half cut by the edge and the lines sit where the first message's do. Its sum is
  * what the card was tall before (.55 lines and 11px, split evenly), so the framing's room for it does not change. */
-.vcap.card.agent { --vcap-pad-y: calc(var(--lh) * .275 + 5.5px); padding-block: var(--vcap-pad-y); }
+.vcap.card.agent { --vcap-pad-y: calc(var(--lh) * .275 + 5.5px); padding-block: var(--vcap-pad-y);
+  --vtail-w: clamp(22px, calc(28 * var(--vu, 1px)), 34px); --vtail-h: calc(var(--vtail-w) * 12 / 28); transform-origin: 50% calc(-1 * var(--vtail-h)); }
 .vcap .paged-text { --paged-peek: var(--vcap-pad-y); transition: none; }
 .vcap.agent .paged-text { height: calc(3 * var(--lh) + var(--peek)); }
 .vcap .paged-text-run { transition: transform 600ms cubic-bezier(.3, .7, .2, 1); }
@@ -96,8 +129,9 @@
 
 /* The sent turn's delivery mark, as the transcript draws it (T42), at the card's foot-right after the words. */
 .vcap.card.sent:has(.vcap-receipt) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 8px; }
-.vcap-receipt { display: inline-flex; padding-bottom: 2px; color: #8a8496; }
-.vcap-receipt[data-state="read"] { color: var(--sv-accent-text); }
-.vcap-receipt[data-state="unconfirmed"] { color: var(--sv-disabled-text); }
-.vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-danger); }
-[data-theme="dark"] .vcap-receipt { color: #a7a1b4; }
+.vcap-receipt { display: inline-flex; padding-bottom: 2px; color: var(--sv-person-bubble-subtle, #8a8496); }
+/* Grafito's grey before the states, which win over it (one weight: the later wins). */
+[data-theme="dark"] .vcap-receipt { color: var(--sv-person-bubble-subtle, #a7a1b4); }
+.vcap-receipt[data-state="read"] { color: var(--sv-person-bubble-mark, var(--sv-accent-text)); }
+.vcap-receipt[data-state="unconfirmed"] { color: var(--sv-person-bubble-quiet, var(--sv-disabled-text)); }
+.vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-person-bubble-danger, var(--sv-danger)); }
