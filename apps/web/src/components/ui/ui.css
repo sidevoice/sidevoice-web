@@ -23,7 +23,9 @@
  *   link         inline text in a sentence.
  * The look is a handful of custom properties each variant sets (--b-*), so states only swap values. Hover only where
  * there is a pointer; the press scales .97 in 60ms and releases in 120ms on an ease-out (an asymmetric press reads as
- * physical), gated on :hover:active so it never sticks while a finger scrolls. Radius is a quarter of the height. */
+ * physical), gated on :hover:active where a pointer hovers (@media (hover: hover), so no :hover is left to stick after a
+ * tap) and on a finger's own :active under (pointer: coarse), so it never sticks while a finger scrolls. Radius is a
+ * quarter of the height. */
 .ui-button {
   --b-bg: transparent; --b-fg: var(--sv-text); --b-ring: transparent; --b-shadow: 0 0 0 0 transparent; --b-gloss: linear-gradient(transparent, transparent);
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2);
@@ -82,9 +84,14 @@
   .ui-button--link:not(:disabled, [aria-disabled="true"]):hover { text-decoration-line: underline; }
 }
 /* Press: in 60ms, out in 120ms. Fills step to their active colour, the highlight goes and an inner shade comes. */
-.ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
-.ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.98); }
-@media (pointer: coarse) { .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
+@media (hover: hover) {
+  .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
+  .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.98); }
+}
+@media (pointer: coarse) {
+  .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
+  .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):active { transform: scale(.98); }
+}
 .ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-primary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 22%); }
 .ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-tonal-active, color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%)); }
 .ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-shadow: var(--sv-shadow-sunken); }
@@ -137,11 +144,14 @@
 .ui-button.ui-icon-button--lg svg { width: 20px; height: 20px; }
 .ui-button.ui-icon-button--circle { border-radius: var(--sv-radius-pill); }
 .ui-button.ui-icon-button--elevated { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-md); --b-ring: var(--sv-hairline); }
-.ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
-.ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }
+@media (hover: hover) {
+  .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
+  .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }
+}
 @media (pointer: coarse) {
   .ui-button.ui-icon-button--xs::after { content: ""; position: absolute; inset: -10px; }
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):active { transform: scale(.92); }
+  .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):active { transform: scale(.95); }
 }
 /* ----- A disclosure: DisclosureButton, and what it opens, DisclosurePanel (per-component §20). One motion for both, open
  * and close: the panel's track grows on --ui-disclosure-in and shuts on --ui-disclosure-out (70% of it, accelerating
@@ -249,7 +259,7 @@
 .ui-input.ui-control--sm { padding-inline-end: 10px; }
 .ui-select.ui-control--sm { padding-inline-end: var(--sv-space-2); gap: var(--sv-space-1-5); }
 .ui-select.ui-control--sm .ui-select-value { gap: var(--sv-space-1-5); }
-.ui-control--lg { min-height: var(--sv-control-lg); padding-inline: 14px; border-radius: var(--sv-radius-control-lg); font-size: 15px; }
+.ui-control--lg { min-height: var(--sv-control-lg); padding-inline: 14px; border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); }
 /* Slots: an icon (16/18/20) inside the box at its start, an action at its end; the text starts after them. */
 .ui-input-box { --slot: 18px; --slot-inset: 10px; position: relative; display: block; min-width: 0; }
 .ui-input-box[data-size="sm"] { --slot: 16px; --slot-inset: 8px; }
@@ -466,7 +476,8 @@
 .ui-segment svg { width: 16px; height: 16px; }
 @media (hover: hover) { .ui-segment:hover:not(:disabled) { color: var(--sv-text); } }
 .ui-segment[aria-checked="true"] { color: var(--sv-text); }
-.ui-segment:not([aria-checked="true"]):not(:disabled):hover:active { scale: .97; transition-duration: var(--sv-dur-press); }
+@media (hover: hover) { .ui-segment:not([aria-checked="true"]):not(:disabled):hover:active { scale: .97; transition-duration: var(--sv-dur-press); } }
+@media (pointer: coarse) { .ui-segment:not([aria-checked="true"]):not(:disabled):active { scale: .97; transition-duration: var(--sv-dur-press); } }
 /* Apple's detail: a hairline between two unselected segments, none beside the selected one. */
 .ui-segment + .ui-segment::before { content: ""; position: absolute; inset-inline-start: 0; top: 25%; bottom: 25%; width: 1px; background: var(--sv-hairline-strong); transition: opacity 160ms var(--sv-ease); }
 .ui-segment[aria-checked="true"]::before, .ui-segment[aria-checked="true"] + .ui-segment::before { opacity: 0; }
@@ -560,13 +571,13 @@
 .ui-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 /* An icon at the start: 2px less padding on its side (optical balance). */
 .ui-badge[data-icon] { padding-inline-start: calc(var(--badge-px) - 2px); }
-.ui-badge[data-size="xs"] { --badge-h: 16px; --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: 10.5px; }
+.ui-badge[data-size="xs"] { --badge-h: 16px; --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(10.5px * var(--sv-text-scale, 1)); }
 .ui-badge[data-size="xs"] .ui-dot { --dot: 5px; }
 .ui-badge[data-size="sm"] { --badge-h: 20px; --badge-px: 7px; --badge-gap: 4px; --badge-icon: 12px; }
 .ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
 .ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
 /* A count: as tall as wide while it is one digit. */
-.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: 11px; font-weight: 650; letter-spacing: 0; }
+.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--sv-text-scale, 1)); font-weight: 650; letter-spacing: 0; }
 .ui-badge[data-count="many"] { padding-inline: 5px; }
 .ui-badge[data-tone="accent"] { --badge-soft: var(--sv-accent-soft); --badge-ink: var(--sv-accent-text); --badge-solid: var(--sv-accent); --badge-on-solid: var(--sv-on-accent); }
 .ui-badge[data-tone="positive"] { --badge-soft: var(--sv-positive-soft); --badge-ink: var(--sv-positive); }
@@ -614,7 +625,8 @@ button.ui-chip { cursor: pointer; }
 .ui-chip > svg, .ui-chip-check svg { flex: none; width: var(--chip-icon); height: var(--chip-icon); }
 .ui-chip[data-icon] { padding-inline-start: calc(var(--chip-px) - 2px); }
 @media (hover: hover) { button.ui-chip:not(:disabled):hover { color: var(--sv-text); background-color: var(--sv-button-secondary-hover); } }
-button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
+@media (hover: hover) { button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
+@media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
 .ui-chip:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .ui-chip:is([aria-pressed="true"], [data-selected]) {
   background: var(--sv-accent-soft); color: var(--sv-accent-text);
@@ -641,10 +653,15 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   border: 0; border-radius: 50%; background: transparent; color: color-mix(in srgb, currentColor 70%, transparent); cursor: pointer;
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out); }
 .ui-chip-remove svg { width: calc(var(--chip-x) * .58); height: calc(var(--chip-x) * .58); }
-@media (hover: hover) { .ui-chip-remove:hover { background: var(--sv-hover); color: currentColor; } }
-.ui-chip-remove:hover:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: var(--sv-pressed); }
+@media (hover: hover) {
+  .ui-chip-remove:hover { background: var(--sv-hover); color: currentColor; }
+  .ui-chip-remove:hover:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: var(--sv-pressed); }
+}
 .ui-chip-remove:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 1px; }
-@media (pointer: coarse) { .ui-chip-remove::after { content: ""; position: absolute; inset: -6px; } }
+@media (pointer: coarse) {
+  .ui-chip-remove::after { content: ""; position: absolute; inset: -6px; }
+  .ui-chip-remove:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: var(--sv-pressed); }
+}
 @media (prefers-reduced-motion: reduce) { .ui-chip, .ui-chip-check, .ui-chip-remove { transition-duration: 0ms !important; } }
 
 /* ----- StatusDot (ds-polish/status-dot.md): 6/8/10/12, a ring in the ground behind it, blink or pulse for live states only. */
@@ -712,8 +729,10 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-switch-check { display: none; width: 12px; height: 12px; }
 .ui-switch[aria-checked="true"] .ui-switch-thumb { translate: var(--sw-travel) 0; background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-on-shadow); }
 /* Press and hold: the thumb widens toward where it will go (off: to the right; on: to the left, its left edge moving back). */
-.ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: calc(var(--sw-thumb) + var(--sw-stretch)); }
-.ui-switch[aria-checked="true"]:not(:disabled):hover:active .ui-switch-thumb { left: calc(var(--sw-pad) - var(--sw-stretch)); }
+@media (hover: hover) {
+  .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: calc(var(--sw-thumb) + var(--sw-stretch)); }
+  .ui-switch[aria-checked="true"]:not(:disabled):hover:active .ui-switch-thumb { left: calc(var(--sw-pad) - var(--sw-stretch)); }
+}
 @media (pointer: coarse) {
   .ui-switch:not(:disabled):active .ui-switch-thumb { width: calc(var(--sw-thumb) + var(--sw-stretch)); }
   .ui-switch[aria-checked="true"]:not(:disabled):active .ui-switch-thumb { left: calc(var(--sw-pad) - var(--sw-stretch)); }
@@ -740,14 +759,16 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
  * scale on the 20px thumb, so it stays on the compositor. */
 [data-sv-switch="grow"] .ui-switch .ui-switch-thumb { scale: .7; background: var(--sv-border-strong); box-shadow: none; animation: none; }
 [data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-thumb { scale: 1; background: var(--sv-on-accent); }
-[data-sv-switch="grow"] .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); scale: 1.1; }
+@media (hover: hover) { [data-sv-switch="grow"] .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); scale: 1.1; } }
+@media (pointer: coarse) { [data-sv-switch="grow"] .ui-switch:not(:disabled):active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); scale: 1.1; } }
 [data-sv-switch="grow"] .ui-switch-check { display: block; opacity: 0; scale: .6; transition: opacity 120ms linear, scale 120ms var(--sv-ease-out); }
 [data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-check { opacity: 1; scale: 1; }
 [data-sv-switch="grow"] .ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); }
 
 /* C, "classic" (Radix Themes): the same depth, a 140ms ease-in-out for the thumb, no spring, no stretch, no squash. */
 [data-sv-switch="classic"] .ui-switch .ui-switch-thumb { animation: none; transition: translate 140ms cubic-bezier(.45, .05, .55, .95), background-color 160ms linear; }
-[data-sv-switch="classic"] .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); }
+@media (hover: hover) { [data-sv-switch="classic"] .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); } }
+@media (pointer: coarse) { [data-sv-switch="classic"] .ui-switch:not(:disabled):active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); } }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-switch .ui-switch-thumb, [data-sv-switch] .ui-switch .ui-switch-thumb { animation: none !important; transition: background-color 120ms linear !important; }
@@ -836,26 +857,6 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 :root:not([data-theme="dark"]) .ui-dialog::backdrop { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 :root[data-motion="still"] .ui-dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(27 18 40 / 55%); }
 :root[data-motion="still"][data-theme="dark"] .ui-dialog::backdrop { background: rgb(0 0 0 / 80%); }
-/* Motion (ds-polish/card-dialog.md), CSS only on the native dialog: in, 220ms decelerating — the surface fades and scales
- * from .96 and 8px below, the scrim fades in 200ms linear; out, 150ms accelerating to .98 (about 70% of the way in). A
- * phone's full-screen page slides 24px and fades, with no scale. Reduced motion: opacity only, 120ms. Without
- * @starting-style it simply appears. */
-.ui-dialog[data-layout="dialog"] .ui-dialog-surface { transition: opacity 150ms var(--sv-ease-in), scale 150ms var(--sv-ease-in), translate 150ms var(--sv-ease-in); }
-.ui-dialog[data-layout="dialog"]:not([open]) .ui-dialog-surface { opacity: 0; scale: .98; }
-.ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { opacity: 1; scale: 1; translate: 0 0; transition-duration: 220ms; transition-timing-function: var(--sv-ease-decelerate); }
-@starting-style { .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { opacity: 0; scale: .96; translate: 0 8px; } }
-.ui-dialog { transition: display 150ms allow-discrete, overlay 150ms allow-discrete; }
-.ui-dialog::backdrop { transition: opacity 200ms linear, display 150ms allow-discrete, overlay 150ms allow-discrete; opacity: 0; }
-.ui-dialog[open]::backdrop { opacity: 1; }
-@starting-style { .ui-dialog[open]::backdrop { opacity: 0; } }
-@media (max-width: 599px) {
-  .ui-dialog[data-layout="dialog"]:not([open]) .ui-dialog-surface { scale: 1; translate: 0 24px; }
-  .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { transition-duration: 260ms; }
-}
-@media (max-width: 599px) { @starting-style { .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { scale: 1; translate: 0 24px; } } }
-@media (prefers-reduced-motion: reduce) {
-  .ui-dialog[data-layout] .ui-dialog-surface { scale: none !important; translate: none !important; transition-duration: 120ms !important; }
-}
 .ui-dialog[data-layout="dialog"] { width: min(var(--ui-dialog-width, 560px), calc(100vw - 32px)); margin: auto; }
 .ui-dialog[data-size="sm"] { --ui-dialog-width: 440px; }
 .ui-dialog[data-size="lg"] { --ui-dialog-width: 640px; }
@@ -864,7 +865,8 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 [data-theme="dark"] .ui-dialog[data-layout="dialog"] .ui-dialog-surface, [data-theme="dark"] .ui-dialog-surface--card { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-lg); }
 /* The card is as tall as what it holds, up to its cap, which it carries itself: never a percentage of the dialog
  * around it. A dialog's own height is the browser's fit-content, and WebKit up to Safari 26 (the macOS app's
- * WKWebView) resolves a child's `max-height: 100%` against it as 0: the card drew as a 2px line. */
+ * WKWebView) resolves a child's `max-height: 100%` against it as 0: the card drew as a 2px line. It stays
+ * the card's first rule, and the phone layout below the file's first phone block: test/dialog-css.test.cjs reads them so. */
 .ui-dialog[data-layout="dialog"] .ui-dialog-surface { max-height: min(85dvh, 760px); }
 .ui-dialog[data-layout="dialog"] .ui-dialog-surface, .ui-dialog-surface--card { border: 0; border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
 .ui-dialog[data-layout="page"] { position: fixed; inset: 0; width: auto; max-width: none; height: 100dvh; margin: 0; }
@@ -903,6 +905,26 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   .ui-dialog-foot { flex-wrap: wrap; padding: var(--sv-space-3) max(var(--sv-space-4), env(safe-area-inset-right)) calc(var(--sv-space-3) + env(safe-area-inset-bottom)) max(var(--sv-space-4), env(safe-area-inset-left)); }
   .ui-dialog-foot > .ui-button { flex: 1 1 0; }
   .ui-dialog-reason { flex: 1 0 100%; }
+}
+/* Motion (ds-polish/card-dialog.md), CSS only on the native dialog: in, 220ms decelerating — the surface fades and scales
+ * from .96 and 8px below, the scrim fades in 200ms linear; out, 150ms accelerating to .98 (about 70% of the way in). A
+ * phone's full-screen page slides 24px and fades, with no scale. Reduced motion: opacity only, 120ms. Without
+ * @starting-style it simply appears. */
+.ui-dialog[data-layout="dialog"] .ui-dialog-surface { transition: opacity 150ms var(--sv-ease-in), scale 150ms var(--sv-ease-in), translate 150ms var(--sv-ease-in); }
+.ui-dialog[data-layout="dialog"]:not([open]) .ui-dialog-surface { opacity: 0; scale: .98; }
+.ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { opacity: 1; scale: 1; translate: 0 0; transition-duration: 220ms; transition-timing-function: var(--sv-ease-decelerate); }
+@starting-style { .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { opacity: 0; scale: .96; translate: 0 8px; } }
+.ui-dialog { transition: display 150ms allow-discrete, overlay 150ms allow-discrete; }
+.ui-dialog::backdrop { transition: opacity 200ms linear, display 150ms allow-discrete, overlay 150ms allow-discrete; opacity: 0; }
+.ui-dialog[open]::backdrop { opacity: 1; }
+@starting-style { .ui-dialog[open]::backdrop { opacity: 0; } }
+@media (max-width: 599px) {
+  .ui-dialog[data-layout="dialog"]:not([open]) .ui-dialog-surface { scale: 1; translate: 0 24px; }
+  .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { transition-duration: 260ms; }
+}
+@media (max-width: 599px) { @starting-style { .ui-dialog[data-layout="dialog"][open] .ui-dialog-surface { scale: 1; translate: 0 24px; } } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-dialog[data-layout] .ui-dialog-surface { scale: none !important; translate: none !important; transition-duration: 120ms !important; }
 }
 
 
@@ -989,10 +1011,16 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-menu-label { padding: var(--sv-space-2) 10px var(--sv-space-1); overflow: hidden; color: var(--sv-text-subtle); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
   line-height: calc(1rem * var(--sv-line-k, 1)); white-space: nowrap; text-overflow: ellipsis; user-select: none; }
 /* The macOS selection blink: off and on once before the menu closes, in the item's own highlight (a destructive one's
- * danger-soft), without the highlight's edge. */
+ * danger-soft), without the highlight's edge. The item's own fill steps aside for a layer under its label, in that
+ * highlight, which blinks by its opacity (two steps, on the compositor: nothing repaints); Select's chosen row blinks
+ * on the same layer, keeping whatever edge its row has. */
 .ui-menu-item[data-danger] { --sv-menu-blink: var(--sv-danger-soft); }
-.ui-menu .ui-menu-item[data-blink] { box-shadow: none; animation: ui-menu-blink 120ms steps(1, end); }
-@keyframes ui-menu-blink { 0% { background: transparent; } 50% { background: var(--sv-menu-blink, var(--sv-menu-highlight)); } }
+.ui-menu .ui-menu-item[data-blink] { position: relative; isolation: isolate; background: none; box-shadow: none; }
+.ui-menu .ui-menu-item[data-blink]::before, .ui-select-item[data-picked]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: inherit; pointer-events: none;
+  background: var(--sv-menu-blink, var(--sv-menu-highlight)); animation: ui-menu-blink 120ms steps(1, end);
+}
+@keyframes ui-menu-blink { 0% { opacity: 0; } 50% { opacity: 1; } }
 @media (pointer: coarse) { .ui-menu-item { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .ui-popover[data-state] { animation-name: ui-appear; animation-duration: 90ms; } .ui-popover[data-state="closed"] { animation: none; } }
 
@@ -1013,11 +1041,10 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-select-content[data-state="closed"] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; pointer-events: none; }
 .ui-select-content[data-state="closed"][data-picked] { animation: ui-select-out 210ms var(--sv-ease-in) forwards; }
 @keyframes ui-select-out { 0%, 57% { opacity: 1; } 100% { opacity: 0; } }
-.ui-select-item[data-picked] { background: var(--sv-menu-highlight); animation: ui-menu-blink 120ms steps(1, end); }
 @media (prefers-reduced-motion: reduce) {
   .ui-select-content { animation: ui-appear 90ms; }
   .ui-select-content[data-state="closed"], .ui-select-content[data-state="closed"][data-picked] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; }
-  .ui-select-item[data-picked] { animation: none; }
+  .ui-select-item[data-picked]::before { animation: none; }
 }
 .ui-select-viewport { padding: var(--sv-space-1-5); }
 .ui-select-item {
@@ -1027,6 +1054,8 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-select-item[data-highlighted] { background: var(--sv-menu-highlight); box-shadow: inset 0 0 0 1px var(--sv-menu-highlight-edge); }
 .ui-select-item[data-highlighted]:not([data-disabled]) .ui-select-icon { color: var(--sv-text); }
 .ui-select-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+/* Chosen: its highlight is the blink's layer (the menus' recipe, above), so the row's own fill steps aside. */
+.ui-select-item[data-picked] { isolation: isolate; background: none; }
 .ui-select:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-select-item[data-state="checked"] { font-weight: var(--sv-weight-medium); }
 .ui-select-item[data-disabled] { color: var(--sv-disabled-text); cursor: not-allowed; }

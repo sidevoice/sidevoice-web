@@ -86,7 +86,10 @@ test("a touch input is 16px at least (a rem is 15px) and the body's size where t
   const text=fs.readFileSync(file,"utf8");
   for(const m of text.matchAll(/@media \(any-pointer: coarse\) \{[^}]*font-size: ([^;}]+)/g))floors.push([path.relative(src,file),m[1].trim()]);
  }
- assert.ok(floors.length>=6,"the touch overrides: "+floors.length);
+ // The shared fields' floor holds every field drawn on .ui-input, the searchable Select's (and so the LanguagePicker's) too.
+ assert.match(fs.readFileSync(path.join(src,"components/ui/ui.css"),"utf8"),/@media \(any-pointer: coarse\) \{ \.ui-input, \.ui-select, \.ui-textarea \{ font-size: /);
+ assert.match(fs.readFileSync(path.join(src,"components/ui/Select.tsx"),"utf8"),/<input [^>]*className="ui-input"[^>]*role="combobox"/,"the searchable Select's field is a .ui-input");
+ assert.ok(floors.length>=5,"the touch overrides: "+floors.length);
  for(const [file,value] of floors)assert.match(value,/^max\(16px, var\(--sv-font-md\)\)$/,file);
  assert.doesNotMatch(fs.readFileSync(path.join(src,"features/conversation/transcript.css"),"utf8"),/max\(1rem/);
 });
