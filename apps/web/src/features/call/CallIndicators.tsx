@@ -1,5 +1,5 @@
 import { useRoomStore } from "../../state/room-store";
-import { Button, Keys, Tooltip } from "@sidevoice/ui/primitives";
+import { Button, IconSwap, Keys, Tooltip } from "@sidevoice/ui/primitives";
 import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon } from "@sidevoice/ui/icons";
 import { setCaptions, useCaptions } from "../../state/captions";
 import { translator } from "../../i18n/translator";
@@ -41,7 +41,7 @@ export function CaptionsButton() {
   return (
     <Tooltip action content={label}>
       <Button id="captions-toggle" variant="ghost" size="icon" className="call-button" aria-label={label} aria-pressed={on} onClick={() => setCaptions(!on)}>
-        {on ? <CaptionsIcon size={22} /> : <CaptionsOffIcon size={22} />}
+        <IconSwap show={on ? "on" : "off"} faces={{ on: <CaptionsIcon size={22} />, off: <CaptionsOffIcon size={22} /> }} />
       </Button>
     </Tooltip>
   );
@@ -65,7 +65,7 @@ export function MuteButton() {
         aria-description={silent ?? undefined} data-silent={silent ? true : undefined}
         aria-pressed={mic.pressed} disabled={mic.disabled} aria-keyshortcuts={keyShortcuts}
         onClick={() => window.sidevoiceActions?.toggleMic()}>
-        {mic.pressed ? <MicrophoneOffIcon size={22} /> : <MicrophoneIcon size={22} />}
+        <IconSwap show={mic.pressed ? "off" : "on"} faces={{ on: <MicrophoneIcon size={22} />, off: <MicrophoneOffIcon size={22} /> }} />
       </Button>
     </Tooltip>
   );
@@ -80,7 +80,7 @@ export function CallButton() {
     <Tooltip action content={call.label}>
       <Button id="connect" variant="primary" size="icon" className={cn("call-button", call.joined && "joined", call.busy && "reconnecting")}
         aria-label={call.label} aria-describedby={listenOnly ? LISTEN_ONLY_WHY : undefined} onClick={() => void window.sidevoiceActions?.toggleCall()}>
-        {call.joined ? <HangupIcon /> : <CallIcon />}
+        <IconSwap show={call.joined ? "hangup" : "call"} faces={{ call: <CallIcon />, hangup: <HangupIcon /> }} />
       </Button>
     </Tooltip>
   );

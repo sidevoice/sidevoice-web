@@ -265,6 +265,8 @@
 .call-bar .controls { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: minmax(var(--sv-space-5), auto) auto; justify-items: center; row-gap: var(--sv-space-2); min-width: 0; }
 .call-bar .call-actions { grid-row: 2; display: flex; align-items: center; gap: var(--sv-space-3); padding: var(--sv-space-2);
   border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: var(--sv-surface); box-shadow: var(--sv-shadow-md); }
+/* The hairlines in the tray are the dock's alone ("the call bar's options", below): today's draws none and gives them no room. */
+.call-bar .call-divider { display: none; }
 .call-bar-end { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: var(--sv-space-2); padding-bottom: calc(var(--sv-space-2) + 1px); }
 .call-bar-end:empty { display: none; }
 /* In the bar's flow rather than the tile's corner, and still the box its unread dot is placed in: static, the dot went
@@ -309,7 +311,8 @@
 #mic-control #mute.holding { background: color-mix(in srgb, var(--sv-state-listening) 16%, var(--sv-surface)); color: var(--sv-state-listening); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-state-listening) 25%, transparent); }
 
 #call-controls #connect { width: 64px; background: var(--sv-positive); color: var(--sv-positive-soft); }
-#call-controls #connect:not(.joined) svg { transform: rotate(-135deg); }
+/* The call's two faces (an IconSwap: CallIndicators CallButton): the handset drawn turned to call, the other to hang up. */
+#call-controls #connect [data-face="call"] svg { transform: rotate(-135deg); }
 #call-controls #connect.joined { background: var(--sv-danger-fill); color: var(--sv-on-danger-fill); }
 @media (hover: hover) {
   #call-controls #connect:not(:disabled):hover { background: color-mix(in srgb, var(--sv-positive) 85%, var(--sv-text)); }
@@ -318,6 +321,10 @@
 /* Getting the call back: the call button breathes until it is. */
 #call-controls #connect.reconnecting { animation: call-reconnecting 1.4s ease-in-out infinite; }
 @keyframes call-reconnecting { 50% { opacity: .6; } }
+
+/* Today's bar trades its icons (the microphone's, the captions', the call's: IconSwap faces) at once, as it always did; an option
+ * of the call bar crossfades them (below, "the call bar's options"). */
+.call-bar .ui-swap-face { transition: none; }
 
 /* ⋮: a menu that opens upwards, over the stage. */
 .call-menu { position: relative; margin: 0; }
@@ -350,6 +357,88 @@
 /* Nothing here moves for a device that asks for less motion: the call and the waveform hold still (the join's dot is a StatusDot, still by itself). */
 @media (prefers-reduced-motion: reduce) {
   #call-controls #connect.reconnecting, .person-bubble .voice-wave-bars { animation: none; }
+}
+
+/* ---------- the call bar's options (V7, an open decision: lib/callbar.ts) ----------
+ * Today's bar is the absence of all of them: no data-sv-callbar on the page's root, every rule above as it was. An option is
+ * a scope on the root (or on a catalogue frame that shows one); the room's bar alone wears it (the floating card keeps
+ * today's, its own composition), and every state keeps its colours: muted's red pair, the hold's green ring, a silent
+ * microphone's warning ring, the call's join green and leave red, a reconnect's breath, ⋮ open in the accent.
+ *   dock  — one raised dock (the bar's tray, its edge a hairline), every button flat on it: the microphone's pair in a quiet
+ *           well, captions and skip, a hairline, the call (the one filled control, 64px wide), a hairline, ⋮; 4px apart.
+ *   pill  — a minimal floating pill: the buttons 4px apart in a 4px hairline ring and a soft shadow, no wells, no hairlines,
+ *           the call round as the rest.
+ *   stage — the stage card's foot: the bar is drawn as the bottom band of the stage's card (the tile's edge, corner and lift,
+ *           which the room's composition sets: styles/app.css), the tile's foot squared onto it with its hairline between;
+ *           the buttons flat on it, 8px apart, the microphone's pair in its well.
+ * Every button stays the bar's round 48px (the touch size where the pointer is coarse; the phone's share of the screen).
+ * In all three the microphone, the captions and the call crossfade between their icons (IconSwap) and the call's handset turns
+ * 30° as it goes, clockwise to hang up and back to call; the pair's well crossfades its colour. Reduced motion: a 120ms fade,
+ * nothing turns or scales; a page that holds still: no blur, no turn. */
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-controls .call-button { background: transparent; }
+@media (hover: hover) {
+  :is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-controls .call-button:not(:disabled):hover { background: var(--sv-hover); }
+}
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-controls .call-button:not(:disabled):active { background: var(--sv-pressed); }
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-controls .call-button:disabled,
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #mic-control #mute:disabled { background: transparent; }
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-menu[open] > summary.call-button,
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-menu[open] > summary.call-button:hover { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+/* The microphone's pair: a quiet well on the dock and the foot, none on the pill; muted, today's red; its colour crossfades. */
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-controls .mic-control { transition: background-color var(--sv-dur-fast) var(--sv-ease); }
+:is([data-sv-callbar="dock"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-controls .mic-control:not([data-muted="true"]) { background: var(--sv-bg-subtle); box-shadow: inset 0 0 0 1px var(--sv-hairline); }
+[data-sv-callbar="pill"] .call-bar:not(.card-call-bar) #call-controls .mic-control:not([data-muted="true"]) { background: transparent; }
+/* With no well to sit in, the devices' button is round as the rest (its hover and press with it). */
+[data-sv-callbar="pill"] .call-bar:not(.card-call-bar) .audio-devices-toggle { padding: 0; border-radius: var(--sv-radius-pill); }
+/* The icons cross: the one going blurs out smaller, the one coming sharpens in (the IconSwap's own move); the handset turns. */
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) .ui-swap-face {
+  transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform var(--sv-spring-standard-dur) var(--sv-spring-standard), rotate 220ms var(--sv-ease-out); }
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #connect .ui-swap-face[data-face="call"]:not([data-shown]) { rotate: 30deg; }
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #connect .ui-swap-face[data-face="hangup"]:not([data-shown]) { rotate: -30deg; }
+@media (prefers-reduced-motion: reduce) {
+  :is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) .ui-swap-face { transition: opacity var(--sv-dur-fast) var(--sv-ease); }
+  :is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #connect .ui-swap-face[data-face]:not([data-shown]) { rotate: none; }
+  :is([data-sv-callbar="dock"], [data-sv-callbar="pill"], [data-sv-callbar="stage"]) .call-bar:not(.card-call-bar) #call-controls .mic-control { transition: none; }
+}
+:root[data-motion="still"] .call-bar:not(.card-call-bar) #connect .ui-swap-face[data-face]:not([data-shown]) { rotate: none; }
+
+/* dock: today's tray, its edge a hairline; the hairlines between the call and what tunes it, and before ⋮. */
+[data-sv-callbar="dock"] .call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-1); border-color: var(--sv-hairline); background: var(--sv-surface-raised); }
+[data-sv-callbar="dock"] .call-bar:not(.card-call-bar) .call-divider { display: block; flex: none; width: 1px; height: 28px; margin-inline: var(--sv-space-1); border-radius: 1px; background: var(--sv-hairline-strong); }
+
+/* pill: 4px round the buttons, a hairline ring and a soft shadow (rings, so its size is the buttons' and its padding's); the call
+ * round; the transcript's button level with the pill's. */
+[data-sv-callbar="pill"] .call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-1); padding: var(--sv-space-1); border-width: 0; background: var(--sv-surface-raised);
+  box-shadow: 0 0 0 1px var(--sv-hairline), 0 6px 18px -8px color-mix(in srgb, var(--sv-text) 24%, transparent); }
+[data-sv-callbar="pill"] .call-bar:not(.card-call-bar) #call-controls #connect { width: var(--sv-call-button); }
+[data-sv-callbar="pill"] .call-bar:not(.card-call-bar) .call-bar-end { padding-bottom: var(--sv-space-1); }
+
+/* stage: the stage's card reaches down into the bar. No gap under the tile and the tile on its slot's foot (a tile narrower than
+ * its slot keeps its own sides; the foot spans the slot), its bottom corners square, its lift and its speaking ring cut at its
+ * foot so the band under it carries the card on. The band (::before, under the bar's content) is inset as the tile is (the
+ * composition's --shell-stage-inline; today's 16px, 12px on a phone), its edge, corner and lift the tile's, the room's ground
+ * 12px under it; the join's line, the tray and the transcript's button sit inside it, 8px from its edges (4px a side on a
+ * phone, where the tray takes the width). */
+[data-sv-callbar="stage"] .call-column > .call-stage { padding-bottom: 0; }
+[data-sv-callbar="stage"] .call-column > .call-stage .stage-slot { align-items: end; }
+[data-sv-callbar="stage"] .call-column > .call-stage .stage-tile { border-end-start-radius: 0; border-end-end-radius: 0; clip-path: inset(-48px -48px 0 -48px); }
+[data-sv-callbar="stage"] .call-bar:not(.card-call-bar) { position: relative; isolation: isolate;
+  padding: var(--sv-space-2) calc(var(--shell-stage-inline, var(--sv-space-4)) + var(--sv-space-2)) calc(var(--sv-space-2) + var(--sv-space-3) + var(--sv-inset-bottom)); }
+[data-sv-callbar="stage"] .call-bar:not(.card-call-bar)::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--shell-stage-inline, var(--sv-space-4)) calc(var(--sv-space-3) + var(--sv-inset-bottom));
+  border: 1px solid var(--shell-tile-edge, var(--sv-border)); border-width: var(--shell-tile-edge-w, 1px); border-top-width: 0;
+  border-radius: 0 0 var(--shell-tile-radius, var(--sv-radius-2xl)) var(--shell-tile-radius, var(--sv-radius-2xl));
+  background: var(--sv-surface); box-shadow: var(--shell-tile-shadow, var(--sv-shadow-sm)); clip-path: inset(0 -48px -48px -48px); }
+/* (Grafito's small shadow is none: the tile's contact shadow, as the tile has it.) */
+[data-sv-callbar="stage"] .call-bar:not(.card-call-bar):is([data-theme="dark"] *)::before { box-shadow: var(--shell-tile-shadow, var(--sv-shadow-xs)); }
+[data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-2); padding: 0; border-width: 0; background: transparent; box-shadow: none; }
+[data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-bar-end { padding-bottom: 0; }
+
+@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
+  /* A phone's tray takes the screen's width: the dock's hairlines take no margin, the foot's buttons 6px apart. */
+  [data-sv-callbar="dock"] .call-bar:not(.card-call-bar) .call-divider { margin-inline: 0; }
+  [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) { padding: var(--sv-space-2) calc(var(--shell-stage-inline, var(--sv-space-3)) + var(--sv-space-1)) calc(var(--sv-space-2) + var(--sv-space-3) + var(--sv-inset-bottom)); }
+  [data-sv-callbar="stage"] .call-bar:not(.card-call-bar)::before { inset-inline: var(--shell-stage-inline, var(--sv-space-3)); }
+  [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-1-5); }
 }
 
 /* The stage's conversation named above its tile on a desktop (no header there); on a phone the tile names it. As the

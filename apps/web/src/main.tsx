@@ -19,6 +19,7 @@ import { startPalette } from "./lib/palette";
 import { startIconSet } from "./lib/icon-set";
 import { startFieldErrorLook } from "./lib/field-error-look";
 import { startShell } from "./lib/shell";
+import { startCallbar } from "./lib/callbar";
 import { startPersonBubble } from "./lib/person-bubble";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
@@ -54,6 +55,8 @@ startIconSet();
 startFieldErrorLook();
 // How the room's columns meet: today's, unless the variants store picks one of the open compositions (lib/shell.ts).
 startShell();
+// How the call bar is drawn: today's, unless the variants store picks one of the open options (lib/callbar.ts).
+startCallbar();
 // The person's bubble: white as the agent's, unless the variants store picks one of the open options (lib/person-bubble.ts).
 startPersonBubble();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
