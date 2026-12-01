@@ -1,8 +1,6 @@
 import { Fragment, type ReactElement, type ReactNode } from "react";
 import type { ParticipantView } from "../../state/room-types";
-import { StatusDot, type StatusDotKind } from "../../components/ui/StatusDot";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { Truncate } from "../../components/ui/Truncate";
+import { StatusDot, type StatusDotKind, Tooltip, Truncate } from "@sidevoice/ui/primitives";
 
 /** The shortest thing that still tells two conversations apart, for the narrow rail a phone gets. */
 function initials(title: string) {

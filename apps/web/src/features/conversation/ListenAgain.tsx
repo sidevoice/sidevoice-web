@@ -1,5 +1,5 @@
-import { ReplayIcon } from "../../components/ui/Icons";
-import { IconButton } from "../../components/ui/IconButton";
+import { ReplayIcon } from "@sidevoice/ui/icons";
+import { IconButton } from "@sidevoice/ui/primitives";
 import type { ChatMessage } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
 

@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { Badge } from "../../components/ui/Badge";
-import { NotPlayedIcon, UnfoldIcon } from "../../components/ui/Icons";
+import { Badge, Tooltip } from "@sidevoice/ui/primitives";
+import { NotPlayedIcon, UnfoldIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import type { ChatMessage } from "../../state/room-types";
 import { speakerName } from "./group-messages";

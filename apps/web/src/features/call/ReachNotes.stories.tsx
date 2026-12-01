@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Alert } from "../../components/ui/Alert";
+import { Alert } from "@sidevoice/ui/primitives";
 import { unreached } from "../../state/room-session-state.js";
 
 /* Why a machine cannot be reached, said of that machine by the name this device gave it (web#637, web#639): the sentence the room

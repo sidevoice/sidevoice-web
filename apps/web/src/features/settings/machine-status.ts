@@ -1,13 +1,13 @@
 import type { LocalHostStatus } from "../../host";
 import type { MachineView } from "../../state/room-types";
 import type { Translate } from "../../i18n/translator";
-import type { Status } from "../../components/ui/status";
+import type { Status } from "@sidevoice/ui/primitives";
 
 /* A machine's state, in one set of words wherever it shows: its entry in Settings' nav, a phone's machine list, its
  * page's header, this computer's service card, the design system. Nothing else words a machine's state.
  *
  * A remote machine says whether this device reaches it: connected, still being checked,
- * not connected, or no longer paired. Its meaning (components/ui/status.ts) colours it: not connected is grey, not red (a
+ * not connected, or no longer paired. Its meaning (ui/primitives/status.ts) colours it: not connected is grey, not red (a
  * laptop asleep is not something to fix, and the conversations say the same fact in grey); red is for what failed (This
  * device not working), amber for what needs the person (pairing it again). This device, where the app reads its service (its own section), says where the service
  * stands instead — not prepared, starting, not working, stopped, running — and, running, how it answers as any
@@ -18,7 +18,7 @@ export type MachineStateKey = "unpaired" | "checking" | "direct" | "unreachable"
 
 export interface MachineStatus {
   key: MachineStateKey;
-  /** What it means, which colours it (components/ui/status.ts). */
+  /** What it means, which colours it (ui/primitives/status.ts). */
   status: Status;
   /** In lists and names (an entry, its accessible name): 17 characters at most, never cut short. */
   short: string;

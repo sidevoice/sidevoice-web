@@ -1,4 +1,4 @@
-/* The shared components (components/ui), on the design tokens (styles/theme.css) alone. */
+/* The shared components (src/ui), on the design tokens (ui/styles/tokens.css) alone. */
 
 /* ----- Rings are for the keyboard (operator, 2026-12-01). A focus ring is drawn with :focus-visible, never :focus, and with
  * an outline. After a press or a tap the root says data-input="pointer" (lib/input-modality.ts) until a key moves around
@@ -44,7 +44,7 @@
 .ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:first-child) { padding-inline-start: calc(var(--sv-space-4) - 2px); }
 .ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-4) - 2px); }
 
-/* Primary. Its fill and ink are tokens of their own (theme.css), so the A/B decision (berenjena everywhere, or ink in the
+/* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css), so the A/B decision (berenjena everywhere, or ink in the
  * product) is a scope that swaps them, not a second variant. */
 .ui-button--primary {
   --b-bg: var(--sv-button-primary-bg); --b-fg: var(--sv-button-primary-fg);
@@ -52,7 +52,7 @@
   --b-ring: var(--sv-button-primary-edge);
   --b-shadow: inset 0 1px 0 var(--sv-button-highlight), inset 0 -1px 0 var(--sv-button-shade), var(--sv-button-primary-raise);
 }
-/* Tonal: the accent's soft fill and its text (8.9:1 light, 8.0:1 dark). A primary option (theme.css, data-sv-primary) may bring
+/* Tonal: the accent's soft fill and its text (8.9:1 light, 8.0:1 dark). A primary option (ui/styles/tokens.css, data-sv-primary) may bring
  * a tonal of its own (--sv-button-tonal-*); unset, the accent's, resolved where the button is. */
 .ui-button--tonal { --b-bg: var(--sv-button-tonal-bg, var(--sv-accent-soft)); --b-fg: var(--sv-button-tonal-fg, var(--sv-accent-text)); }
 /* Secondary: neutral surface, a hue ring, the control shadow and a whisper of bottom shade (Grafito: a top highlight). */
@@ -111,7 +111,7 @@
 .ui-state:not(:disabled, [aria-disabled="true"]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-state:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { :is(.ui-button, .ui-state, .ui-nav-item) { transition-duration: 0s !important; } }
-/* On touch a small icon button reaches 44px, further than it shows (36px there, theme.css). */
+/* On touch a small icon button reaches 44px, further than it shows (36px there, ui/styles/tokens.css). */
 @media (pointer: coarse) { .ui-button--icon.ui-button--sm::after { content: ""; position: absolute; inset: -4px; } }
 /* A small button reaches 44px on touch, further than it shows. */
 @media (pointer: coarse) { .ui-button--sm:not(.ui-button--icon)::after { content: ""; position: absolute; inset: -4px 0; } }
@@ -701,7 +701,7 @@ button.ui-chip { cursor: pointer; }
 .ui-dot[data-kind="muted"] { --dot-color: var(--sv-state-muted); }
 .ui-dot[data-kind="idle"] { --dot-color: var(--sv-state-idle); }
 .ui-dot[data-kind="offline"] { --dot-color: var(--sv-state-offline); }
-/* A live state's meaning (components/ui/status.ts), in the --sv-status-* tokens: grey, green, (amber above), red. */
+/* A live state's meaning (ui/primitives/status.ts), in the --sv-status-* tokens: grey, green, (amber above), red. */
 .ui-dot[data-kind="connected"] { --dot-color: var(--sv-status-connected); }
 .ui-dot[data-kind="disconnected"] { --dot-color: var(--sv-status-disconnected); }
 .ui-dot[data-kind="error"] { --dot-color: var(--sv-status-error); }
@@ -1168,7 +1168,7 @@ button.ui-chip { cursor: pointer; }
 .ui-copy-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ----- Tooltip (ds-polish/tooltip-popover.md): a few words more about what it points at, on hover or focus; never what one
- * must know to act. Its colours are the --sv-tooltip-* tokens (theme.css: the soft brand look, or a V6 option's scope), its
+ * must know to act. Its colours are the --sv-tooltip-* tokens (ui/styles/tokens.css: the soft brand look, or a V6 option's scope), its
  * edge a ring rather than a border, so the stem joins it with no seam (the stem drops the ring on its side); 280px at most
  * (~40 characters a line). It opens after 500ms, scaling in from its trigger in 125ms; moving along a toolbar, the next
  * opens at once with no animation; it leaves in 80ms, fading. The pointer can rest on it (WCAG 1.4.13): it takes the

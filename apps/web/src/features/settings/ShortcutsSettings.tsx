@@ -1,9 +1,6 @@
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { Group, Row, Section } from "../../components/ui/Card";
-import { Select } from "../../components/ui/Select";
-import { ShortcutField } from "../../components/ui/ShortcutField";
+import { Alert, Button, Group, Row, Section, Select } from "@sidevoice/ui/primitives";
+import { ShortcutField } from "@sidevoice/ui/composites";
 import { useShortcutRecorder, type Captured } from "../shortcuts/use-shortcut-recorder";
 import { host, type GlobalShortcut, type HeadsetPress, type HeadsetStatus, type RecordHint, type ShortcutAction, type ShortcutsStatus } from "../../host";
 import { uiLanguage, type MessageKey, type Translate } from "../../i18n/translator";

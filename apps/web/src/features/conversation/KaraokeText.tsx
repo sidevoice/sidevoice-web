@@ -1,5 +1,5 @@
 import type { KaraokeRange } from "../../state/room-types";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Tooltip } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import "./transcript.css";
 

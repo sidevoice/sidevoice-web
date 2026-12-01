@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
-import { Pill } from "../../components/ui/Pill";
-import { TurnMicIcon } from "../../components/ui/Icons";
+import { Pill } from "@sidevoice/ui/primitives";
+import { TurnMicIcon } from "@sidevoice/ui/icons";
 import { VoiceBars } from "./VoiceBars";
 import "./turn-pill.css";
 

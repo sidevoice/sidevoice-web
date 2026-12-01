@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { startNativeMenuGuard } from "./native-menu";
-import { ContextMenu, ContextMenuItem } from "../components/ui/ContextMenu";
+import { ContextMenu, ContextMenuItem } from "@sidevoice/ui/primitives";
 
 /* The browser's own context menu never opens in the app: kept where a person types, and left to the app's own menu where
  * it offers one. `fireEvent` answers whether the event went on to its default (the browser's menu): false when it was

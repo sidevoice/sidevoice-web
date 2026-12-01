@@ -1,6 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
+import { Alert, Button } from "@sidevoice/ui/primitives";
 import { markCrashReportsNoticeSeen, useCrashReports } from "../../services/crash-reports";
 import { translator } from "../../i18n/translator";
 import { RoomStoreContext } from "../../state/room-store";

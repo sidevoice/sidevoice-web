@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 
 /* The catalogue (Storybook, `npm run catalogue`) is only worth anything if it holds every shared component (web#530): a
- * component of components/ui that no story imports fails here. A story imports it by name (`import { Badge } from
- * "./Badge"`), or a whole module (`import * as Icons from …/Icons`, the foundations' icon set). The few left out say why. */
+ * component of the components module (src/ui) that no story imports fails here. A story imports it by name (`import { Badge }
+ * from "./Badge"`, or from its door), or a whole module (`import * as Icons from "@sidevoice/ui/icons"`, the foundations' icon
+ * set). The few left out say why. */
 
 const sources = import.meta.glob<string>("../ui/{primitives,composites,icons}/*.tsx", { query: "?raw", import: "default", eager: true });
 const stories = import.meta.glob<string>("../**/*.stories.tsx", { query: "?raw", import: "default", eager: true });
@@ -23,15 +24,16 @@ function exportedComponents(source: string) {
     .filter((name) => /[a-z]/.test(name));
 }
 
-/** What the stories import from components/ui, by module: the names, or every name for a namespace import. */
+/** What the stories import from the components module (its doors, or a module story's own `./X`), by module: the names, or
+ *  every name for a namespace import (`* as Icons` from the icons door is the Icons module). */
 function imported() {
   const names = new Set<string>();
   const whole = new Set<string>();
   for (const source of Object.values(stories)) {
     for (const match of source.matchAll(/import\s+(\*\s+as\s+\w+|\{[^}]*\})\s+from\s+"([^"]+)"/g)) {
       const [, what, from] = match;
-      if (!/(^\.\/|components\/ui\/)/.test(from)) continue;
-      if (what.startsWith("*")) whole.add(from.replace(/^.*\//, ""));
+      if (!/^(\.\/|@sidevoice\/ui(\/|$))/.test(from)) continue;
+      if (what.startsWith("*")) whole.add(from === "@sidevoice/ui/icons" ? "Icons" : from.replace(/^.*\//, ""));
       else for (const name of what.slice(1, -1).split(",")) names.add(name.replace(/^\s*type\s+/, "").split(/\s+as\s+/)[0].trim());
     }
   }
@@ -42,7 +44,7 @@ test("every shared component has a story in the catalogue", () => {
   const { names, whole } = imported();
   const missing = Object.entries(sources).filter(([path]) => isComponent(path)).flatMap(([path, source]) =>
     whole.has(moduleName(path)) ? [] : exportedComponents(source).filter((name) => !names.has(name) && !(name in NOT_IN_THE_CATALOGUE)).map((name) => `${moduleName(path)}.${name}`));
-  expect(missing, "components/ui exports that no story renders: add a story, or list why not").toEqual([]);
+  expect(missing, "component exports (src/ui) that no story renders: add a story, or list why not").toEqual([]);
 });
 
 test("what is left out of the catalogue still exists", () => {

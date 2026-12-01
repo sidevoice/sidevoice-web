@@ -1,10 +1,6 @@
 import { useContext, useEffect, useId, useState, type ReactNode } from "react";
-import { DisclosureButton } from "../../components/ui/DisclosureButton";
-import { DisclosurePanel } from "../../components/ui/DisclosurePanel";
-import { Group, Section } from "../../components/ui/Card";
-import { CheckIcon } from "../../components/ui/Icons";
-import { Alert } from "../../components/ui/Alert";
-import { Segmented } from "../../components/ui/Segmented";
+import { Alert, DisclosureButton, DisclosurePanel, Group, Section, Segmented } from "@sidevoice/ui/primitives";
+import { CheckIcon } from "@sidevoice/ui/icons";
 import type { CrashReportsMode } from "../../host";
 import { chooseCrashReports, useCrashReports, useCrashReportsOffered } from "../../services/crash-reports";
 import type { Translate } from "../../i18n/translator";

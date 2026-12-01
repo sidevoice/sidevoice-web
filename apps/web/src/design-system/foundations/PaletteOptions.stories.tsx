@@ -1,18 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { composeStories } from "@storybook/react-vite";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { ChoiceCard, ListRow } from "../../components/ui/Card";
-import { Chip } from "../../components/ui/Chip";
-import { IconButton } from "../../components/ui/IconButton";
-import { ArrowRightIcon, LinkIcon, MachinesIcon, SettingsIcon } from "../../components/ui/Icons";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { Segmented } from "../../components/ui/Segmented";
-import { Switch } from "../../components/ui/Switch";
-import { Tabs } from "../../components/ui/Tabs";
-import { OverlayPortalProvider, Tooltip } from "../../components/ui/Tooltip";
+import { Alert, Badge, Button, Chip, ChoiceCard, IconButton, ListRow, OverlayPortalProvider, ProgressBar, Segmented, Switch, Tabs, Tooltip } from "@sidevoice/ui/primitives";
+import { ArrowRightIcon, LinkIcon, MachinesIcon, SettingsIcon } from "@sidevoice/ui/icons";
 import * as RoomShellStories from "../../app/RoomShell.stories";
 import * as CallStageStories from "../../features/call/CallStage.stories";
 import * as SettingsDialogStories from "../../features/settings/SettingsDialog.stories";
@@ -21,7 +11,7 @@ import { translator } from "../../i18n/translator";
 import type { MustardText, Palette } from "../../lib/palette";
 import "./palette-options.css";
 
-/* The open brand-palette decision (V4, operator 2026-12-01; styles/theme.css data-sv-palette, lib/palette.ts): berenjena,
+/* The open brand-palette decision (V4, operator 2026-12-01; ui/styles/tokens.css data-sv-palette, lib/palette.ts): berenjena,
  * and each candidate (mustard, petrol) twice — only its primary changed (and its tonal), or the whole palette derived from
  * it by one table of rules. Every board draws the five options side by side, each column (or row) in its own scope, light
  * only (in dark every option is berenjena). The toolbar's "Palette" puts one option on the whole catalogue instead, and its

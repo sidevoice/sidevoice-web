@@ -1,6 +1,6 @@
 /* The call (CallStage, CallToolbar): the stage the conversation's agent fills, and the call bar under it, as the design
  * system's "Call · stage" and "Call · bar" patterns draw them (design-system/app-patterns.css), on its tokens alone.
- * The shared components' CSS (components/ui/ui.css) is loaded after this file, so whatever restyles a component here
+ * The shared components' CSS (ui/styles/components.css) is loaded after this file, so whatever restyles a component here
  * goes through an id of the call's rather than through the order of the files. A phone is a touch screen under 900px or
  * any window under 560px (state/call-layout.ts NARROW_QUERY); a desktop window between is a compact desktop
  * (COMPACT_QUERY), laid out as a desktop. */

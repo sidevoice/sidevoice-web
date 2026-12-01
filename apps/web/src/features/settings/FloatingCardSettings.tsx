@@ -1,9 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { Button } from "../../components/ui/Button";
-import { ChoiceCard, Group, Row, Section } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Segmented";
-import { Switch } from "../../components/ui/Switch";
+import { Button, ChoiceCard, Group, Row, Section, Segmented, Switch, Tooltip } from "@sidevoice/ui/primitives";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { stillAvatar } from "../avatar/avatar-state";
 import { avatarFor, avatarTone, SIDEVOICE_MASCOT } from "../avatar/avatar-spec";

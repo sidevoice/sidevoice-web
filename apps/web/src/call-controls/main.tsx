@@ -16,7 +16,7 @@ import { RoomProvider } from "../app/RoomProvider";
 import { SETTINGS_STORAGE_KEY, setUiLanguage, translator } from "../i18n/translator";
 import { applyTheme, readThemePreference, THEME_KEY } from "../lib/theme";
 import { startMotion } from "../lib/motion";
-import { startInputModality } from "../lib/input-modality";
+import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../lib/native-menu";
 import { cardLanguage } from "./i18n";
 

@@ -1,7 +1,6 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { IconButton } from "../../components/ui/IconButton";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { PauseRecordingIcon, PlayRecordingIcon } from "../../components/ui/Icons";
+import { IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { PauseRecordingIcon, PlayRecordingIcon } from "@sidevoice/ui/icons";
 import type { VoiceTake } from "@sidevoice/voice";
 import { takeMs } from "./take-audio";
 import { VoiceBars, VOICE_PITCH } from "../conversation/VoiceBars";

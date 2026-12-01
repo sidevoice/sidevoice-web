@@ -1,6 +1,5 @@
 import { useRoomStore } from "../../state/room-store";
-import { Alert } from "../../components/ui/Alert";
-import { StatusDot } from "../../components/ui/StatusDot";
+import { Alert, StatusDot } from "@sidevoice/ui/primitives";
 
 /**
  * The single line that accompanies a join: one step at a time, above the call controls, where the

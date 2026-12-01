@@ -1,9 +1,6 @@
 import { useLayoutEffect, useState, useSyncExternalStore, type Ref } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { CheckIcon } from "../../components/ui/Icons";
-import type { Status } from "../../components/ui/status";
+import { Alert, Badge, Button, type Status } from "@sidevoice/ui/primitives";
+import { CheckIcon } from "@sidevoice/ui/icons";
 import { host, type MicrophoneHelp } from "../../host";
 import { createMicrophoneAccess, type MicrophoneAccess, type MicrophoneSnapshot } from "../../services/microphone-access";
 import { uiLanguage, type MessageKey, type Translate } from "../../i18n/translator";
@@ -58,7 +55,7 @@ export function announcement(microphone: MicrophoneSnapshot, t: Translate) {
   return "";
 }
 
-/** Where it stands, as a badge whose word says it (its colour only repeats it, components/ui/status.ts): allowed is ready
+/** Where it stands, as a badge whose word says it (its colour only repeats it, ui/primitives/status.ts): allowed is ready
  *  (green, its check in the dot's place), blocked or none found needs the person (amber), not allowed yet is not
  *  connected (grey), being read or asked is on its way (a spinner); with nothing to allow, a fact. `focusRef`: where
  *  focus lands once it is allowed (programmatic only, never a tab stop). */

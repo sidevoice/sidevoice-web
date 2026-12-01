@@ -1,18 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
-import { Alert } from "../components/ui/Alert";
-import { Button, type ButtonVariant } from "../components/ui/Button";
-import { IconButton } from "../components/ui/IconButton";
-import * as Icons from "../components/ui/Icons";
+import { Alert, Button, type ButtonVariant, IconButton } from "@sidevoice/ui/primitives";
+import * as Icons from "@sidevoice/ui/icons";
 import { translator, type MessageKey, type Translate } from "../i18n/translator";
-import { cn } from "../lib/cn";
+import { cn } from "@sidevoice/ui";
 import { BUTTON_AUDIT, type AuditButton, type AuditIcon, type AuditRow } from "./ButtonAudit.inventory";
 import { PRIMARY_OPTIONS as OPTIONS, type PrimaryOption } from "./ButtonAudit.options";
 import "./ButtonAudit.css";
 
 /* The open primary decision (web#644), on every button the product draws: each screen's buttons with their real variant,
  * tone, size, icon and words (ButtonAudit.inventory.ts), on the surface they sit on, once per option side by side — A
- * berenjena (the default, no scope), then B to F, the data-sv-primary scopes of theme.css (ButtonAudit.options.ts). Light
+ * berenjena (the default, no scope), then B to F, the data-sv-primary scopes of ui/styles/tokens.css (ButtonAudit.options.ts). Light
  * only: dark is not under review. A scope swaps the primary's tokens, and D to F the tonal's too: secondary, ghost and
  * danger look the same in all six. */
 

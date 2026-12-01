@@ -7,7 +7,7 @@ const css = read("features/room/room.css");
 const rules = (text) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
 const outside = rules(css);
 const find = (list, selector) => list.find((rule) => rule.selector === selector);
-// The light is a StatusDot (T20): its colours, its blink and its stillness are the primitive's (components/ui/ui.css), the avatar
+// The light is a StatusDot (T20): its colours, its blink and its stillness are the primitive's (ui/styles/components.css), the avatar
 // only places it and says which kind it is (ConversationAvatar.tsx).
 const ui = read("ui/styles/components.css");
 const dots = rules(ui).filter((rule) => rule.selector.includes(".ui-dot"));
@@ -55,7 +55,7 @@ test("a card's creature stands out of its square; the card is ringed in amber wh
 });
 
 test("a card's dot is the connected green, blinks in the working colour, and the state's words stay uncoloured", () => {
-  // Connected is the status rule's one green (components/ui/status.ts), not the listening state's.
+  // Connected is the status rule's one green (ui/primitives/status.ts), not the listening state's.
   assert.match(avatar, /if \(kind === "working"\) return "working";\s*if \(pop\) return "connected";/);
   assert.match(find(dots, '.ui-dot[data-kind="connected"]').body, /--dot-color: var\(--sv-status-connected\)/);
   // Only the dot carries colour: no rule colours the state's words.

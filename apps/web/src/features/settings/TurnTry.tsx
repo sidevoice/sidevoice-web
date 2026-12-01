@@ -1,8 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createMicLevelChannel } from "../../state/mic-level";
-import { Button } from "../../components/ui/Button";
-import { Row } from "../../components/ui/Card";
-import { Alert } from "../../components/ui/Alert";
+import { Alert, Button, Row } from "@sidevoice/ui/primitives";
 import { VoiceBars } from "../conversation/VoiceBars";
 import { useModelState } from "./ModelSetup";
 import { seconds } from "./try-time";

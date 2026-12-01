@@ -1,4 +1,4 @@
-import type { ButtonVariant } from "../components/ui/Button";
+import type { ButtonVariant } from "@sidevoice/ui/primitives";
 import type { MessageKey } from "../i18n/translator";
 import { BUTTON_AUDIT, type AuditButton, type AuditIcon, type AuditSurface } from "./ButtonAudit.inventory";
 

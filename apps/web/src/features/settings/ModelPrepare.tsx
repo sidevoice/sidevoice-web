@@ -1,9 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { DownloadsIcon, RefreshIcon } from "../../components/ui/Icons";
+import { Alert, Badge, Button, ProgressBar } from "@sidevoice/ui/primitives";
+import { DownloadsIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import type { ModelBuild } from "@sidevoice/engine";
 import { sizeText } from "./ModelSetup";

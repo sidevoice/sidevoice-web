@@ -1,7 +1,7 @@
 const fs = require("node:fs"), test = require("node:test"), assert = require("node:assert/strict");
 
 /* The overlays' order (per-component §0, T12): a popover, a menu and a select's list on one level, a tooltip above them,
- * every one from a token in theme.css, never a literal. A tooltip on a menu's item used to be drawn under the menu (the
+ * every one from a token in ui/styles/tokens.css, never a literal. A tooltip on a menu's item used to be drawn under the menu (the
  * menu at 100, the select at 90, the tooltip at 70). */
 const read = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const ui = read("ui/styles/components.css");
@@ -25,7 +25,7 @@ test("every overlay takes its layer from a token", () => {
 
 test("a tooltip is drawn above a popover, a menu and a select's list, and a notification between them", () => {
   const popover = token("--sv-z-popover"), notification = token("--sv-z-notification"), tooltip = token("--sv-z-tooltip");
-  for (const value of [popover, notification, tooltip]) assert.ok(Number.isInteger(value), "a number in theme.css");
+  for (const value of [popover, notification, tooltip]) assert.ok(Number.isInteger(value), "a number in ui/styles/tokens.css");
   assert.ok(popover < notification && notification < tooltip, `${popover} < ${notification} < ${tooltip}`);
 });
 

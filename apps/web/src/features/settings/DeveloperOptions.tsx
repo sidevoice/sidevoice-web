@@ -1,6 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Group, Row, Section } from "../../components/ui/Card";
-import { Switch } from "../../components/ui/Switch";
+import { Group, Row, Section, Switch } from "@sidevoice/ui/primitives";
 import type { MessageKey } from "../../i18n/locales/en";
 import type { Translate } from "../../i18n/translator";
 import { host, type DebugSwitch, type HostDebugBridge } from "../../host";

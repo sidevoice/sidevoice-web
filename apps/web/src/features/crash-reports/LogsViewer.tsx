@@ -1,12 +1,7 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { JumpToLatest } from "../../components/ui/JumpToLatest";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, ThisComputerIcon, RefreshIcon } from "../../components/ui/Icons";
-import { Select } from "../../components/ui/Select";
-import { COPY_FEEDBACK_MS } from "../../components/ui/CopyButton";
-import { Tabs } from "../../components/ui/Tabs";
+import { JumpToLatest } from "@sidevoice/ui/composites";
+import { Alert, Badge, Button, COPY_FEEDBACK_MS, Select, Tabs } from "@sidevoice/ui/primitives";
+import { CheckIcon, CopyIcon, FolderIcon, OtherMachineIcon, RefreshIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import { uiLocale } from "../../i18n/locale";
 import { pluralKey, translator, type Translate } from "../../i18n/translator";
 import type { MachineView } from "../../state/room-types";

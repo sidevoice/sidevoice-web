@@ -4,7 +4,7 @@ import { formatBytes } from "../lib/bytes";
 import { uiLocale, uiText } from "../text";
 import { CheckIcon, PauseIcon, WarningIcon } from "../icons/Icons";
 
-/** Where the work stands, in the status colours (components/ui/status.ts): `active` it moves (the accent; its words grey,
+/** Where the work stands, in the status colours (ui/primitives/status.ts): `active` it moves (the accent; its words grey,
  *  on its way), `paused` it holds — paused, or nothing arrives — (amber: something may need doing), `done` (green, the
  *  fill complete), `failed` (red, the fill where it stopped). Each but active says so with an icon and a word as well. */
 export type ProgressState = "active" | "paused" | "done" | "failed";

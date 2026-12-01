@@ -1,5 +1,5 @@
 /* TurnPill (TurnPill.tsx): the person's open turn, the same at every place that shows it. Sized in `em` of the pill's `--pill-fs`
- * (components/ui/pill.css), so the stage's and the transcript's differ by a size step and nothing else. */
+ * (ui/styles/components.css), so the stage's and the transcript's differ by a size step and nothing else. */
 .turn-pill .ui-pill-lead { gap: .5em; }
 /* The microphone wears the pill's own text colour (the card's ink, the bubble's), light and dark: no state colour, nothing to draw the eye. */
 .turn-pill .turn-mic { width: 1.3em; height: 1.3em; flex: none; color: inherit; }

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { IconButton } from "../../components/ui/IconButton";
-import { StatusDot } from "../../components/ui/StatusDot";
-import { CloseIcon } from "../../components/ui/Icons";
+import { Badge, IconButton, StatusDot } from "@sidevoice/ui/primitives";
+import { CloseIcon } from "@sidevoice/ui/icons";
 import { actionableAgent } from "../../services/host-agents";
 import { useRoomStore } from "../../state/room-store";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";

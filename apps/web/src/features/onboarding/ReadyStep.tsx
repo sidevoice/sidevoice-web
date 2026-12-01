@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
-import { Truncate } from "../../components/ui/Truncate";
-import { CheckIcon, EndOfTurnIcon, MachinesIcon, MicrophoneIcon, OtherMachineIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "../../components/ui/Icons";
+import { Truncate } from "@sidevoice/ui/primitives";
+import { CheckIcon, EndOfTurnIcon, MachinesIcon, MicrophoneIcon, OtherMachineIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { currentDeviceName } from "../../state/device-name";
 import { ConnectYourAgent } from "../room/ConnectYourAgent";

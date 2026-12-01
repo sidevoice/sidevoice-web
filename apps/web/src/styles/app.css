@@ -1,6 +1,6 @@
 /* The room's page: the box model, the page itself on the theme's background, and the room's shell — header, the call,
  * the call bar — filling the screen. Each part styles itself in its own feature's CSS; the tokens and shared components
- * are styles/theme.css and components/ui/ui.css. */
+ * are ui/styles/tokens.css and ui/styles/components.css. */
 
 *, *::before, *::after { box-sizing: border-box; }
 /* The screen's own edges (the notch, the status bar, the home indicator), 0 in a browser window. Named once so the shell pads by them and a test can stand in for a phone's. */

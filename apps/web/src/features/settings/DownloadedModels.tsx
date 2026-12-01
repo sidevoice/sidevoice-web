@@ -1,14 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { useRoomStore } from "../../state/room-store";
-import { Button } from "../../components/ui/Button";
-import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
-import { IconButton } from "../../components/ui/IconButton";
-import { Select } from "../../components/ui/Select";
-import { Badge } from "../../components/ui/Badge";
-import { InfoTip } from "../../components/ui/InfoTip";
-import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon, DeleteIcon, VoiceDetectionIcon } from "../../components/ui/Icons";
-import { Row } from "../../components/ui/Card";
-import { Alert } from "../../components/ui/Alert";
+import { Alert, Badge, Button, IconButton, InfoTip, Row, Select } from "@sidevoice/ui/primitives";
+import { ConfirmDialog } from "@sidevoice/ui/composites";
+import { DeleteIcon, EndOfTurnIcon, TranscriptionIcon, VoiceDetectionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { LOCAL_CATALOG } from "../../services/model-catalogs.js";
 import { DELETE_UNUSED_DAYS, modelPurposes, staleModels, type ModelPurpose } from "../../services/model-housekeeping.js";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";

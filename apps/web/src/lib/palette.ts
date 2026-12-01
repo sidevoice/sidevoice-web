@@ -1,10 +1,10 @@
 import { onVariantsChange, variantValue } from "./variants";
 
-/* The open brand-palette decision (V4, operator 2026-12-01; styles/theme.css data-sv-palette): which palette the page wears
+/* The open brand-palette decision (V4, operator 2026-12-01; ui/styles/tokens.css data-sv-palette): which palette the page wears
  * and, under mustard, which ink its fill carries. Berenjena, with no attribute, is the default and what every page wears
  * until someone picks another. The app can A/B it later through the variants store (lib/variants.ts): `palette` and
  * `mustardText` under `sidevoice.variants`, followed live. The catalogue's toolbar sets the same attributes through
- * applyPalette. Light only: in dark, theme.css draws berenjena whatever is set. Deleted with whichever options lose. */
+ * applyPalette. Light only: in dark, ui/styles/tokens.css draws berenjena whatever is set. Deleted with whichever options lose. */
 
 /** Berenjena (today); each candidate with only its primary changed, or with the whole palette derived from it. */
 export const PALETTES = ["berenjena", "mustard", "mustard-full", "petrol", "petrol-full"] as const;

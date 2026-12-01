@@ -91,7 +91,7 @@
   .logs-foot { align-items: flex-start; }
   .logs-actions { flex-wrap: wrap; }
   .logview, .logs-status-box { height: min(64vh, 480px); }
-  /* A phone reads at arm's length (theme.css): a smaller step for a line that is code. */
+  /* A phone reads at arm's length (ui/styles/tokens.css): a smaller step for a line that is code. */
   .logview { font-size: var(--sv-font-xs); }
   .logs-line { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .logs-piece { justify-self: start; margin-top: 3px; }

@@ -5,7 +5,7 @@ import type { DottedStatus } from "./status";
 /** What an agent is doing (styles/tokens.css `--sv-state-*`): the agent's own palette, for agent states only. */
 export type AgentStateKind = "listening" | "speaking" | "working" | "attention" | "muted" | "idle" | "offline";
 
-/** Two families and a mark: an agent's state; a live state's meaning (components/ui/status.ts: connected, disconnected,
+/** Two families and a mark: an agent's state; a live state's meaning (ui/primitives/status.ts: connected, disconnected,
  *  attention, error), whose colours are the `--sv-status-*` tokens; and the accent, which means new (never a state). */
 export type StatusDotKind = AgentStateKind | DottedStatus | "accent";
 

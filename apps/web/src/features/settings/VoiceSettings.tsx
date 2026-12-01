@@ -1,14 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRoomStore } from "../../state/room-store";
-import { Select, type SelectOption } from "../../components/ui/Select";
-import { LanguagePicker } from "../../components/ui/LanguagePicker";
-import { Button } from "../../components/ui/Button";
-import { Field } from "../../components/ui/Field";
-import { Group, Row } from "../../components/ui/Card";
-import { Alert } from "../../components/ui/Alert";
-import { RefreshIcon } from "../../components/ui/Icons";
-import { Badge } from "../../components/ui/Badge";
-import { Segmented } from "../../components/ui/Segmented";
+import { Alert, Badge, Button, Field, Group, InfoTip, Row, Segmented, Select, type SelectOption } from "@sidevoice/ui/primitives";
+import { LanguagePicker } from "@sidevoice/ui/composites";
+import { RefreshIcon } from "@sidevoice/ui/icons";
 import { voiceChoices, voiceSettingsToLoad, endOfTurnModel, endOfTurnModels, IDLE_UNLOAD_MINUTES, SPEED, type DeviceVoiceSettings as Settings, type Note } from "../../services/voice-settings.js";
 import { SPEECH_LANGUAGES } from "../../services/system-language.js";
 import { voicePreview } from "../../services/voice-preview";
@@ -18,7 +12,6 @@ import { PROVIDER_SAYS, ProviderKeyNeeded, reasonState } from "./ProviderConnect
 import { NewMark } from "../highlights/highlights";
 import { ModelPrepare } from "./ModelPrepare";
 import { ModelRuntime } from "./ModelRuntime";
-import { InfoTip } from "../../components/ui/InfoTip";
 import { cancelDownload, catalogueShown, downloadModel, TryButton, TryPanel, useModelState, useVoiceTry, type ModelState, type SetupTry, type VoiceTry } from "./ModelSetup";
 import { TurnTry, type TurnTryHandle } from "./TurnTry";
 import { useMedia } from "../../state/call-layout";

@@ -1,4 +1,4 @@
-import { Badge } from "../../components/ui/Badge";
+import { Badge } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
 import type { ChatMessage } from "../../state/room-types";

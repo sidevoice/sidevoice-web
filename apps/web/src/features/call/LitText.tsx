@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Tooltip } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { wordEnd } from "../conversation/KaraokeText";
 import "./lit-text.css";

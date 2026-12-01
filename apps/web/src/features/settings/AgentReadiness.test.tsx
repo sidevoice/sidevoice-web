@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { AgentReadiness, AgentReadinessDetails } from "./AgentReadiness";
-import { DisclosurePanel } from "../../components/ui/DisclosurePanel";
+import { DisclosurePanel } from "@sidevoice/ui/primitives";
 import { setUiLanguage, translator, UI_LANGUAGES } from "../../i18n/translator";
 import type { AgentReadinessStatus } from "../../state/room-types";
 

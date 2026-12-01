@@ -1,12 +1,6 @@
 import { useId, useMemo, type KeyboardEvent } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { ChoiceCard } from "../../components/ui/Card";
-import { Chip } from "../../components/ui/Chip";
-import { IconButton } from "../../components/ui/IconButton";
-import { CloseIcon, FiltersIcon, SearchIcon } from "../../components/ui/Icons";
-import { Input } from "../../components/ui/Input";
-import { Popover } from "../../components/ui/Popover";
+import { Badge, Button, Chip, ChoiceCard, IconButton, Input, Popover } from "@sidevoice/ui/primitives";
+import { CloseIcon, FiltersIcon, SearchIcon } from "@sidevoice/ui/icons";
 import { pluralKey, translator, type MessageKey } from "../../i18n/translator";
 import { LEVEL_FILTERS, LOG_PIECES, activeFilterCount, facets, type LevelFilter, type LogEvent, type LogFilters, type LogPiece, NO_FILTERS } from "./log-model";
 

@@ -1,6 +1,5 @@
-import { IconButton } from "../../components/ui/IconButton";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { PendingIcon, ReadIcon, ReadTicksIcon, SentIcon, SentTickIcon, TurnCancelIcon, UncertainIcon } from "../../components/ui/Icons";
+import { IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { PendingIcon, ReadIcon, ReadTicksIcon, SentIcon, SentTickIcon, TurnCancelIcon, UncertainIcon } from "@sidevoice/ui/icons";
 import type { ChatMessage } from "../../state/room-types";
 import { receiptView } from "../../state/room-session-state.js";
 import { translator } from "../../i18n/translator";

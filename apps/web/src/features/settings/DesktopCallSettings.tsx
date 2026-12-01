@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { Row } from "../../components/ui/Card";
-import { Switch } from "../../components/ui/Switch";
+import { Row, Switch } from "@sidevoice/ui/primitives";
 import { host } from "../../host";
 import type { Translate } from "../../i18n/translator";
 

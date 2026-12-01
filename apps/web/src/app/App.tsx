@@ -14,7 +14,7 @@ import { ConnectionStatsDialog } from "../features/diagnostics/ConnectionStatsDi
 import { SettingsDialog } from "../features/settings/SettingsDialog";
 import { ResetReportNotice } from "../features/settings/DangerZone";
 import { PairingDialog } from "../features/pairing/PairingDialog";
-import { TooltipProvider } from "../components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { NoMachineScreen } from "../features/pairing/NoMachineScreen";
 import { LocalHostBanner } from "../features/settings/LocalHostBanner";
 import { CrashReportsNotice } from "../features/crash-reports/CrashReportsNotice";

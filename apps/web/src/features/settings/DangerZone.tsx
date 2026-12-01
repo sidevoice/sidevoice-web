@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "../../components/ui/Button";
-import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
-import { DeleteIcon } from "../../components/ui/Icons";
-import { Group, Row } from "../../components/ui/Card";
+import { Button, Group, Row } from "@sidevoice/ui/primitives";
+import { ConfirmDialog } from "@sidevoice/ui/composites";
+import { DeleteIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { host, type ResetBridge } from "../../host";
 import { translator, type MessageKey } from "../../i18n/translator";

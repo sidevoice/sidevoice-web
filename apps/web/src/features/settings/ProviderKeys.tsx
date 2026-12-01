@@ -1,13 +1,7 @@
 import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { Button } from "../../components/ui/Button";
-import { IconButton } from "../../components/ui/IconButton";
-import { Badge } from "../../components/ui/Badge";
-import { statusTone, type Status } from "../../components/ui/status";
-import { Alert } from "../../components/ui/Alert";
-import { Section } from "../../components/ui/Card";
-import { Input } from "../../components/ui/Input";
-import { CloseIcon, LinkIcon, ProviderLogo, RefreshIcon, ReplaceKeyIcon, SearchIcon, UnlinkIcon, WarningIcon } from "../../components/ui/Icons";
+import { Alert, Badge, Button, IconButton, Input, Section, type Status, statusTone } from "@sidevoice/ui/primitives";
+import { CloseIcon, LinkIcon, ProviderLogo, RefreshIcon, ReplaceKeyIcon, SearchIcon, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { remoteProviders } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -28,7 +22,7 @@ function keyState(kept: boolean | null | undefined, catalog: CatalogView | undef
   return reasonState(catalog?.status.reason?.code);
 }
 
-/** What each key state means (components/ui/status.ts), which colours its badge and its Alert: the provider cannot be
+/** What each key state means (ui/primitives/status.ts), which colours its badge and its Alert: the provider cannot be
  *  reached, or nothing is known, grey; a key the provider refused or limits, amber (the person replaces it, or waits); only
  *  a key Sidevoice cannot read, an error. */
 const STATUS: Record<KeyState, Status> = {

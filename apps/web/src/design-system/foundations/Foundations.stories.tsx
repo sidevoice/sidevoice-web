@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Component, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import * as Icons from "../../components/ui/Icons";
+import * as Icons from "@sidevoice/ui/icons";
 import { isColour, useTokens, valueAt } from "./tokens";
 import "./foundations.css";
 
-/* The foundations every component is built from: the tokens of styles/theme.css and styles/tokens.css, read from the
- * page (tokens.ts), and the icon set of components/ui/Icons.tsx, listed from its exports. Nothing here is a second
+/* The foundations every component is built from: the tokens of ui/styles/tokens.css and styles/tokens.css, read from the
+ * page (tokens.ts), and the icon set of ui/icons/Icons.tsx, listed from its exports. Nothing here is a second
  * list: add a token or an icon and it shows. Catalogue labels are English. */
 
 const meta = {

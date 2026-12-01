@@ -1,6 +1,4 @@
-import { Badge } from "../../components/ui/Badge";
-import { DisclosureButton } from "../../components/ui/DisclosureButton";
-import { DisclosurePanel, useDisclosure } from "../../components/ui/DisclosurePanel";
+import { Badge, DisclosureButton, DisclosurePanel, useDisclosure } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import type { ModelBuild } from "@sidevoice/engine";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -42,7 +40,7 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
       <label key={value ?? "auto"} className="model-runtime-option" data-checked={checked || undefined} data-disabled={!available || locked || undefined}>
         <input type="radio" name={task + "-build"} checked={checked} disabled={!available || locked} onChange={() => choose(value)} />
         <span className="model-runtime-copy">
-          <span className="model-runtime-title">{title}{/* Recommended is a fact (accent); on this device, ready (components/ui/status.ts). Small (20px), the
+          <span className="model-runtime-title">{title}{/* Recommended is a fact (accent); on this device, ready (ui/primitives/status.ts). Small (20px), the
               title's line height, so the radio sits on the first line with badges or without (T20). */}
             {badges.map((badge) => badge.ready ? <Badge key={badge.text} size="sm" status="connected">{badge.text}</Badge> : <Badge key={badge.text} size="sm" tone="accent">{badge.text}</Badge>)}</span>
           <span className="model-runtime-detail">{detail}</span>

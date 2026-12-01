@@ -6,7 +6,7 @@
 :root { color-scheme: light dark; }
 html, body { margin: 0; background: transparent; overflow: hidden; }
 *, *::before, *::after { box-sizing: border-box; }
-/* DM Sans has no Chinese or Japanese: the system's own faces (as styles/theme.css), in the card language's order. */
+/* DM Sans has no Chinese or Japanese: the system's own faces (as ui/styles/tokens.css), in the card language's order. */
 :root { --card-font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Noto Sans CJK JP", "Microsoft YaHei", "Yu Gothic", "Meiryo", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR"; --card-font-indic: "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Noto Sans Devanagari", "Mangal"; }
 :root:lang(ja) { --card-font-cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei"; }
 :root:lang(zh) { --card-font-cjk: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", "Meiryo"; }

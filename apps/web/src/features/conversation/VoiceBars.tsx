@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Tooltip } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
-import { cn } from "../../lib/cn";
+import { cn } from "@sidevoice/ui";
 import "./voice-bars.css";
 
 /* The voice drawn as bars: one component, four ways of drawing it (T20: there were five copies, each with its own sizes and

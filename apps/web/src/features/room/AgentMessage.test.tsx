@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AgentMessage } from "./AgentMessage";
-import { COPY_FEEDBACK_MS } from "../../components/ui/CopyButton";
+import { COPY_FEEDBACK_MS } from "@sidevoice/ui/primitives";
 
 /* The phrase to say to an agent (the landing's message for the agent): the mark, the phrase, its copy button. */
 
@@ -85,7 +85,7 @@ test("the button is always there, named and in the tab order: pointing at the li
   expect(button).toHaveFocus();
 });
 
-/** A theme's value of `token` in theme.css: the light one (the root block) or the dark one. */
+/** A theme's value of `token` in ui/styles/tokens.css: the light one (the root block) or the dark one. */
 const theme = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../ui/styles/tokens.css"), "utf8");
 function tokenOf(token: string, scheme: "light" | "dark") {
   // The dark block's selector also names where a light palette option sits in a dark page (data-sv-palette): found by its body.

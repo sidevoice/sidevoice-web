@@ -5,7 +5,7 @@ import { createRoomStore } from "../../state/room-store";
 import { defaultVoiceSettings } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
 import type { SidevoiceActions } from "../../state/room-types";
-import { TooltipProvider } from "../../components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { useVoiceModels, VoiceModels } from "./VoiceModels";
 
 afterEach(() => { cleanup(); delete window.sidevoiceActions; });

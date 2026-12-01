@@ -1,4 +1,4 @@
-import { Alert } from "../../components/ui/Alert";
+import { Alert } from "@sidevoice/ui/primitives";
 import { uiLocale } from "../../i18n/locale";
 import { translator, type MessageKey, type Translate } from "../../i18n/translator";
 import { useRoomStore } from "../../state/room-store";

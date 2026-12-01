@@ -1,7 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { RefreshIcon } from "../../components/ui/Icons";
+import { Alert, Button } from "@sidevoice/ui/primitives";
+import { RefreshIcon } from "@sidevoice/ui/icons";
 import type { LocalHostAction } from "./local-host-status";
 import { canRunLocalHostAction, hostStatusText, knownLocalHostState, runLocalHostAction } from "./local-host-status";
 import { translator } from "../../i18n/translator";

@@ -1,5 +1,5 @@
 import { TurnPill } from "./TurnPill";
-import { StatusDot } from "../../components/ui/StatusDot";
+import { StatusDot } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { CancelTurn, type BubblePosition } from "./MessageBubble";
 

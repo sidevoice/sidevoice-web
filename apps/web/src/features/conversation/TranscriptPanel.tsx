@@ -1,10 +1,10 @@
 import { useRef } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Tooltip } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { COMPACT_QUERY, NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
-import { TranscriptCloseIcon, TranscriptLinesIcon } from "../../components/ui/Icons";
+import { TranscriptCloseIcon, TranscriptLinesIcon } from "@sidevoice/ui/icons";
 import { Composer } from "./Composer";
 import { translator } from "../../i18n/translator";
 import { MessageList } from "./MessageList";

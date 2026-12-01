@@ -1,4 +1,4 @@
-import { TooltipProvider } from "../../components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { SlotPane, TurnChoices } from "./VoiceSettings";

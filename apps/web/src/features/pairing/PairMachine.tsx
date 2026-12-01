@@ -1,13 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { DisclosureButton } from "../../components/ui/DisclosureButton";
-import { DisclosurePanel } from "../../components/ui/DisclosurePanel";
-import { Field } from "../../components/ui/Field";
-import { CheckIcon, ChevronIcon } from "../../components/ui/Icons";
-import { InfoTip } from "../../components/ui/InfoTip";
-import { Input, Textarea } from "../../components/ui/Input";
+import { Alert, Button, DisclosureButton, DisclosurePanel, Field, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
+import { CheckIcon, ChevronIcon } from "@sidevoice/ui/icons";
 import { host as hostOfPage } from "../../host";
 import { currentDeviceName } from "../../state/device-name";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";

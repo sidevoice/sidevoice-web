@@ -25,7 +25,7 @@
 
 /* The card: the transcript's message card, a hairline edge and a close, a mid and a long soft violet shadow (T35). Its edge
  * is the soft cards' (--sv-bubble-edge, #c5b9d5 in light) and its long shadow the brand's hue, so a full palette option
- * (theme.css data-sv-palette) tints them as it tints the transcript's. */
+ * (ui/styles/tokens.css data-sv-palette) tints them as it tints the transcript's. */
 .vcap.card { width: min(90%, calc(640 * var(--vu, 1px) + 30px)); padding: calc(var(--lh) * .55 + 2px) 15px 9px; border: 1px solid var(--sv-bubble-edge); border-radius: 18px;
   background: var(--vcap-fill); color: #1b1d24; box-shadow: 0 1px 2px rgb(42 26 64 / 10%), 0 6px 14px rgb(42 26 64 / 12%), 0 22px 44px -16px color-mix(in srgb, var(--sv-pal-accent, #4a2f6b) 55%, transparent); }
 .vcap.card.person { width: max-content; max-width: min(90%, calc(640 * var(--vu, 1px) + 30px)); }
@@ -56,7 +56,7 @@
 .vcap.sent .vcap-said > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
 /* The person's pill (TurnPill, the one the transcript and the card share): its size, padding and inside are its own (conversation/turn-pill.css,
- * components/ui/pill.css); the frame here only keeps the card's padding off it. */
+ * ui/styles/components.css); the frame here only keeps the card's padding off it. */
 .vcap.card.pill { padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
 
 /* The turn's spoken announcement (TurnAnnouncer): text for a screen reader only. Its own rule, because the floating card's page does

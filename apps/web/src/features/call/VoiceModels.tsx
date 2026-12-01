@@ -1,7 +1,6 @@
 import { useContext, type ReactNode, useEffect } from "react";
-import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon } from "../../components/ui/Icons";
-import { Button } from "../../components/ui/Button";
-import { ProgressBar } from "../../components/ui/ProgressBar";
+import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
+import { Button, ProgressBar } from "@sidevoice/ui/primitives";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { voiceSettingsHere } from "../../services/voice-settings.js";
 import { catalogueShown, useModelState } from "../settings/ModelSetup";

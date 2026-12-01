@@ -1,10 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { Button } from "../components/ui/Button";
-import { DialogSurface } from "../components/ui/Dialog";
-import { Field } from "../components/ui/Field";
-import { IconButton } from "../components/ui/IconButton";
-import { Input } from "../components/ui/Input";
-import { ExternalLinkIcon, EyeIcon, ProviderLogo } from "../components/ui/Icons";
+import { Button, DialogSurface, Field, IconButton, Input } from "@sidevoice/ui/primitives";
+import { ExternalLinkIcon, EyeIcon, ProviderLogo } from "@sidevoice/ui/icons";
 import { translator } from "../i18n/translator";
 import { defaultVoiceSettings } from "../services/voice-settings.js";
 import { createRoomStore, RoomStoreContext } from "../state/room-store";

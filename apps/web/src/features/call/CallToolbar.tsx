@@ -1,10 +1,9 @@
 import { useRef, type SyntheticEvent } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Button, Tooltip } from "@sidevoice/ui/primitives";
 import { JoinStatus } from "./JoinStatus";
 import { AudioDevices } from "./AudioDevices";
 import { CallButton, CaptionsButton, MicControl, MuteButton, SkipButton } from "./CallIndicators";
-import { Button } from "../../components/ui/Button";
-import { MoreVerticalIcon } from "../../components/ui/Icons";
+import { MoreVerticalIcon } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { TranscriptEntry } from "./TranscriptEntry";
 import { translator } from "../../i18n/translator";

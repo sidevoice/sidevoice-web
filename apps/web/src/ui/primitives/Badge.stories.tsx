@@ -25,7 +25,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** A live state names its meaning (`status`), never a colour (components/ui/status.ts, the operator's rule): grey not
+/** A live state names its meaning (`status`), never a colour (ui/primitives/status.ts, the operator's rule): grey not
  *  connected, green connected or ready (with its green dot), amber needs the person, red errors only; pending (on its way)
  *  is grey without a dot. The dot is the StatusDot of the same meaning. Soft and outline (a row's state beside its name). */
 export const Statuses: Story = {

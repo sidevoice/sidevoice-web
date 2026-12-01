@@ -1,7 +1,6 @@
 import { useEffect, type ReactNode } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { ListRow } from "../../components/ui/Card";
-import { OtherMachineIcon, ThisComputerIcon } from "../../components/ui/Icons";
+import { Badge, ListRow } from "@sidevoice/ui/primitives";
+import { OtherMachineIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import { NewAtEnd, NewOnIcon } from "../highlights/highlights";
 import { useRoomStore } from "../../state/room-store";

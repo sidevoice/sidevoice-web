@@ -1,7 +1,6 @@
 import { forwardRef, useContext, type ButtonHTMLAttributes } from "react";
-import { AddIcon } from "../../components/ui/Icons";
-import { Popover } from "../../components/ui/Popover";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { AddIcon } from "@sidevoice/ui/icons";
+import { Popover, Tooltip } from "@sidevoice/ui/primitives";
 import { CallLayoutContext } from "../../state/call-layout";
 import { translator } from "../../i18n/translator";
 import { ConnectYourAgent } from "./ConnectYourAgent";

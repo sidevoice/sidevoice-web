@@ -1,6 +1,5 @@
 import { Fragment } from "react";
-import { Popover } from "../../components/ui/Popover";
-import { Alert } from "../../components/ui/Alert";
+import { Alert, Popover } from "@sidevoice/ui/primitives";
 import { pluralKey, translator } from "../../i18n/translator";
 import { useUiLanguage } from "../../i18n/use-ui-language";
 import { languageName, languagePrimary, languageSupported, orderLanguages } from "./model-languages";

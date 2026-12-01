@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useContext, useEffect, useState } from "react";
 import { SettingsDialog } from "./SettingsDialog";
-import { Segmented } from "../../components/ui/Segmented";
-import { Switch } from "../../components/ui/Switch";
+import { Segmented, Switch } from "@sidevoice/ui/primitives";
 import { RoomStoreContext } from "../../state/room-store";
 import { voiceFailure } from "./error-message";
 import { BASE_FACTS, absent } from "../../journeys/shots";

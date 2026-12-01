@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** Two families and a mark. An agent's state (scheme E). A live state's meaning (components/ui/status.ts, the
+/** Two families and a mark. An agent's state (scheme E). A live state's meaning (ui/primitives/status.ts, the
  *  operator's rule): grey not connected, green connected, amber needs attention (mostaza with an inset edge in the
  *  warning's ink, for 3:1 on white), red errors only. The accent means new, never a state. 10–12px dots get a light from
  *  above. Never alone: words say the same. */

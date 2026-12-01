@@ -1,11 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
-import { Alert } from "../components/ui/Alert";
-import { Button, type ButtonVariant } from "../components/ui/Button";
-import { IconButton } from "../components/ui/IconButton";
-import * as Icons from "../components/ui/Icons";
+import { Alert, Button, type ButtonVariant, IconButton } from "@sidevoice/ui/primitives";
+import * as Icons from "@sidevoice/ui/icons";
 import { translator, type MessageKey, type Translate } from "../i18n/translator";
-import { cn } from "../lib/cn";
+import { cn } from "@sidevoice/ui";
 import type { AuditButton, AuditIcon, AuditSurface } from "./ButtonAudit.inventory";
 import { ASKS, BUTTON_ROLES, UNMATCHED, tally, type RoleButton, type RoleRow, type RoleScreen, type Sentence } from "./ButtonRoles.proposal";
 import "./ButtonRoles.css";

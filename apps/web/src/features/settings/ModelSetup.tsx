@@ -1,15 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
-import { IconButton } from "../../components/ui/IconButton";
+import { Alert, Button, IconButton, Popover, Textarea } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { createMicLevelChannel } from "../../state/mic-level";
-import { Button } from "../../components/ui/Button";
-import { Popover } from "../../components/ui/Popover";
 import { endOfTurnModel, runs, type DeviceVoiceSettings as Settings } from "../../services/voice-settings.js";
 import type { Translate, MessageKey } from "../../i18n/translator";
 import type { PrepareStatus } from "./ModelPrepare";
 import { MAX_TAKE_MS } from "../../services/voice-trial.js";
-import { Textarea } from "../../components/ui/Input";
-import { CheckIcon, EditIcon } from "../../components/ui/Icons";
+import { CheckIcon, EditIcon } from "@sidevoice/ui/icons";
 import { VoiceBars } from "../conversation/VoiceBars";
 import { wordEnd } from "../conversation/KaraokeText";
 import { readingMoves, readingPosition, readOn, type Reading } from "../call/speech-chunks";
@@ -17,8 +14,7 @@ import type { KaraokeRange, TrialTimings } from "../../state/room-types";
 import type { VoiceTake } from "@sidevoice/voice";
 import { seconds } from "./try-time";
 import { TryTake } from "./TryTake";
-import { Alert } from "../../components/ui/Alert";
-import { formatBytes } from "../../lib/bytes";
+import { formatBytes } from "@sidevoice/ui";
 import { voiceFailure, type ErrorMessage } from "./error-message";
 
 /* A voice slot's chosen model made ready, the same in Settings and in the first-run setup: one of this device's

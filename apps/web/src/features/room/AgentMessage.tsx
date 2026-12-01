@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { CopyButton, type CopyFeedback } from "../../components/ui/CopyButton";
-import { SidevoiceMark } from "../../components/ui/Icons";
+import { CopyButton, type CopyFeedback } from "@sidevoice/ui/primitives";
+import { SidevoiceMark } from "@sidevoice/ui/icons";
 import "./agent-message.css";
 
 /* The phrase to say to an agent, as a command palette's line: the Sidevoice mark at its start, the phrase in the text

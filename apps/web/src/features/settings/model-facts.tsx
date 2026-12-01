@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import type { ModelBuild } from "@sidevoice/engine";
 import type { Translate } from "../../i18n/translator";
-import { Badge } from "../../components/ui/Badge";
-import { Alert } from "../../components/ui/Alert";
-import type { SelectOption } from "../../components/ui/Select";
+import { Alert, Badge, type SelectOption } from "@sidevoice/ui/primitives";
 import { sizeText } from "./ModelSetup";
 
 /* What a model of this device takes and where it runs, from the build it runs as: its download, its memory, and the

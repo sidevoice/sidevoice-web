@@ -35,7 +35,7 @@ test("the seven state tokens are defined once, in light and the dark theme's lig
 test("no other stylesheet spells a state's hex: they ask the token", () => {
   const hexes = [...tokens.matchAll(/--sv-state-[a-z]+: (#[0-9a-f]{6});/g)].map((match) => match[1]);
   expect(hexes).toHaveLength(12);
-  // The one that is also the brand's: needs-you's mustard is the brand's other voice (`--sv-voice`, theme.css), which names it itself.
+  // The one that is also the brand's: needs-you's mustard is the brand's other voice (`--sv-voice`, ui/styles/tokens.css), which names it itself.
   // And the transcript's own violet, the design reference's ink for a read receipt, which is not a state.
   const brand = /--sv-voice: #e0a82e;|var\(--sv-voice, #e0a82e\)|--tr-accent: #6b4fd8;/g;
   for (const [file, css] of others) for (const hex of hexes) expect(css.toLowerCase().replace(brand, ""), file + " " + hex).not.toContain(hex);

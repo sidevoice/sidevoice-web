@@ -1,4 +1,4 @@
-import { typesText } from "./text-field";
+import { typesText } from "@sidevoice/ui";
 
 /* The browser's own context menu never opens in the app (operator, 2026-11-30): no Back/Reload/Inspect, no Services,
  * Speech, Share or "Search with…" on a secondary click or a long press. Two places keep it:

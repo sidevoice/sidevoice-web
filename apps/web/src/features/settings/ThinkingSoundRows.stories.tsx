@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { ThinkingSoundRows } from "./ThinkingSoundRows";
-import { Group } from "../../components/ui/Card";
+import { Group } from "@sidevoice/ui/primitives";
 import { THINKING_SOUNDS, THINKING_SOUND_GAIN, THINKING_SOUND_INTERVAL_SCALES } from "../../services/thinking-sounds";
 import { translator } from "../../i18n/translator";
 import "./settings.css";

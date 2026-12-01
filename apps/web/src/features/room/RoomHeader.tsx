@@ -1,6 +1,5 @@
-import { Tooltip } from "../../components/ui/Tooltip";
-import { Button } from "../../components/ui/Button";
-import { ChevronIcon, ConversationsIcon, SettingsIcon, SidevoiceMark } from "../../components/ui/Icons";
+import { Button, Tooltip } from "@sidevoice/ui/primitives";
+import { ChevronIcon, ConversationsIcon, SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import { useCallLayout } from "../../state/call-layout";
 import { useRoomStore } from "../../state/room-store";
 import { useLayoutEffect, useReducer, useRef, useState, type RefObject } from "react";

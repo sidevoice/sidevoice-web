@@ -1,8 +1,6 @@
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { DownloadsIcon, RefreshIcon, SettingsIcon, StopIcon, UpdateIcon } from "../../components/ui/Icons";
-import { Notification, NotificationRegion, useNotificationPresence } from "../../components/ui/Notification";
+import { Alert, Button, Notification, NotificationRegion, useNotificationPresence } from "@sidevoice/ui/primitives";
+import { DownloadsIcon, RefreshIcon, SettingsIcon, StopIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import { useVariant } from "../../lib/variants";
 import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { RoomStoreContext } from "../../state/room-store";
@@ -23,7 +21,7 @@ import "./updates.css";
  * notice of its own. Restarting is only ever the person's press. × hides it until a newer version, until the app says none
  * waits, or until the app restarts. Never the voice's colour, which is the agents' waiting.
  *
- * How it says it is an open A/B (V1, operator 2026-12-01): A, a Notification (components/ui/Notification.tsx) hanging under
+ * How it says it is an open A/B (V1, operator 2026-12-01): A, a Notification (ui/primitives/Notification.tsx) hanging under
  * the conversation's title over the tile's top edge, where the pill was — it floats, the stage never moves for it; B, a
  * plain inline info Alert at the top of the room's content with the room's other notices (App.tsx .room-notices), which
  * pushes the stage down as they do. The app picks one by the variant `update-notice-look` (lib/variants: this page's

@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
-import { Alert, type AlertTone } from "../components/ui/Alert";
-import { Button } from "../components/ui/Button";
-import { DownloadsIcon, RefreshIcon, StopIcon, UpdateIcon } from "../components/ui/Icons";
+import { Alert, type AlertTone, Button } from "@sidevoice/ui/primitives";
+import { DownloadsIcon, RefreshIcon, StopIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import { translator, type Translate } from "../i18n/translator";
 import { failureDetails } from "./crash-reports/ServiceFailureNotices";
 import type { ServiceFailure } from "./crash-reports/service-failures";

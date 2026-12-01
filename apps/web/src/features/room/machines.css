@@ -116,7 +116,7 @@
 .host-status-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
 .host-status-head h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .host-status-state { display: inline-flex; align-items: center; gap: var(--sv-space-2); font-weight: var(--sv-weight-semibold); }
-/* Its dot is a StatusDot (md, 10px) in its state's meaning (components/ui/status.ts); connected wears a soft halo of its green. */
+/* Its dot is a StatusDot (md, 10px) in its state's meaning (ui/primitives/status.ts); connected wears a soft halo of its green. */
 .host-status-card[data-tone="positive"] .host-status-dot { --dot-halo: 0 0 0 3px var(--sv-positive-soft); }
 .host-status-card[data-tone="danger"] .host-status-state, .host-status-card[data-tone="danger"] .host-status-summary { color: var(--sv-danger); }
 .host-status-login { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); cursor: pointer; }

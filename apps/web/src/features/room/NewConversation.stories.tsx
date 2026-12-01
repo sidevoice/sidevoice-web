@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { NewConversation } from "./NewConversation";
 import { ConnectYourAgent } from "./ConnectYourAgent";
-import { OverlayPortalProvider } from "../../components/ui/Tooltip";
+import { OverlayPortalProvider } from "@sidevoice/ui/primitives";
 import "./new-conversation.css";
 
 /* A new conversation, from the foot of the conversations: the sidebar's button, its "+" on the avatars' column and its

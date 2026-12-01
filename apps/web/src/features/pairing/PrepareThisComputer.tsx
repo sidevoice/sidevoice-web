@@ -1,7 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Button } from "../../components/ui/Button";
-import { DisclosureButton } from "../../components/ui/DisclosureButton";
-import { DisclosurePanel } from "../../components/ui/DisclosurePanel";
+import { Button, DisclosureButton, DisclosurePanel } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { host } from "../../host";
 import {

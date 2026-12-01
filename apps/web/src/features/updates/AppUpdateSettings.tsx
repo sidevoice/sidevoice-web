@@ -1,8 +1,5 @@
 import { useContext, useEffect, useId, useState } from "react";
-import { Button } from "../../components/ui/Button";
-import { Alert } from "../../components/ui/Alert";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { Segmented } from "../../components/ui/Segmented";
+import { Alert, Button, ProgressBar, Segmented } from "@sidevoice/ui/primitives";
 import { host } from "../../host";
 import { RoomStoreContext } from "../../state/room-store";
 import { updaterFailure } from "../settings/error-message";

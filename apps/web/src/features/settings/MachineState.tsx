@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { StatusDot } from "../../components/ui/StatusDot";
-import { statusTone } from "../../components/ui/status";
+import { Badge, StatusDot, statusTone } from "@sidevoice/ui/primitives";
 import { NewAtEnd } from "../highlights/highlights";
 import type { Translate } from "../../i18n/translator";
 import type { MachineStatus } from "./machine-status";
@@ -20,7 +18,7 @@ const needsYou = (status: MachineStatus) => status.status === "attention" || sta
 /** This device's own states (where the app reads its service), never worded in the nav but for Not working. */
 const SERVICE = new Set(["unprepared", "starting", "failed", "stopped", "running"]);
 
-/** `status` in words, in its meaning's tone (components/ui/status.ts): its short form (an entry's second line) or its long one (the machine's page). `live`:
+/** `status` in words, in its meaning's tone (ui/primitives/status.ts): its short form (an entry's second line) or its long one (the machine's page). `live`:
  *  said as it changes. */
 export function MachineState({ status, form = "short", live = false }: { status: MachineStatus; form?: "short" | "long"; live?: boolean }) {
   const words = form === "long" ? status.long : status.short;

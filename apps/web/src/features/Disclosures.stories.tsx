@@ -1,11 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useId, useState, type ReactNode } from "react";
 import type { ModelBuild } from "@sidevoice/engine";
-import { Alert } from "../components/ui/Alert";
-import { DisclosureButton } from "../components/ui/DisclosureButton";
-import { DisclosurePanel, useDisclosure } from "../components/ui/DisclosurePanel";
-import { ChevronIcon } from "../components/ui/Icons";
-import { Snippet } from "../components/ui/Snippet";
+import { Alert, DisclosureButton, DisclosurePanel, Snippet, useDisclosure } from "@sidevoice/ui/primitives";
+import { ChevronIcon } from "@sidevoice/ui/icons";
 import { translator } from "../i18n/translator";
 import { AppHost, LogSourcesHost, LogsRoom, desktopApp, drawn } from "../journeys/catalogue-kit";
 import type { LocalHostInstallController } from "../services/local-host-install";

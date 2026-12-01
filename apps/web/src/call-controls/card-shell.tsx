@@ -2,9 +2,9 @@
  * nearness, the click guard, the drag, the window's size, and the two panels — the conversation picker and the
  * devices. */
 import { useCallback, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { ChevronIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "../components/ui/Icons";
+import { ChevronIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { ConversationRows } from "../features/room/ConversationRows";
-import { StatusDot } from "../components/ui/StatusDot";
+import { StatusDot } from "@sidevoice/ui/primitives";
 import { hasUnread } from "../features/call/conversation-state";
 import type { ParticipantView } from "../state/room-types";
 import type { AudioDeviceOption, CallCommand, CallControlsHost, CallControlsState, CallSnapshot } from "./host";

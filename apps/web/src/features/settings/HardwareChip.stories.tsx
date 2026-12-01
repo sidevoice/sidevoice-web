@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ModelBuild } from "@sidevoice/engine";
 import { HardwareChip, ModelSheet } from "./model-facts";
-import { Badge } from "../../components/ui/Badge";
+import { Badge } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import "./model-prepare.css";
 

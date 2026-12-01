@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
-import { Button } from "../../components/ui/Button";
-import { AddIcon, BackIcon, MachinesIcon } from "../../components/ui/Icons";
+import { Button } from "@sidevoice/ui/primitives";
+import { AddIcon, BackIcon, MachinesIcon } from "@sidevoice/ui/icons";
 import { isVisibleLocalHostInstall, localHostInstallController, type LocalHostInstallController, type LocalHostInstallSource } from "../../services/local-host-install";
 import { useRoomStore } from "../../state/room-store";
 import { translator } from "../../i18n/translator";

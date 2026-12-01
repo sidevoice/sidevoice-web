@@ -1,8 +1,6 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { Row } from "../../components/ui/Card";
-import { CheckIcon, PauseIcon, SpeakerIcon } from "../../components/ui/Icons";
+import { Badge, Button, Row } from "@sidevoice/ui/primitives";
+import { CheckIcon, PauseIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { host, type MediaDuckAccess, type MediaDuckPermission, type MediaDuckStatus } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { RoomStoreContext } from "../../state/room-store";

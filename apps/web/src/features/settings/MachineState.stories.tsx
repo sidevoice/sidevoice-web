@@ -4,7 +4,7 @@ import { MachineEntryCopy, MachineState, StateOnIcon } from "./MachineState";
 import { machineStatus, type MachineStatus } from "./machine-status";
 import type { LocalHostStatus } from "../../host";
 import type { MachineView } from "../../state/room-types";
-import { OtherMachineIcon, ThisComputerIcon } from "../../components/ui/Icons";
+import { OtherMachineIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 
 /* A machine's state, in one set of words wherever it shows (machine-status.ts): a remote machine says whether this device

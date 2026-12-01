@@ -1,7 +1,6 @@
 import { Component, type ErrorInfo, type PropsWithChildren } from "react";
-import { Button } from "../components/ui/Button";
-import { Alert } from "../components/ui/Alert";
-import { RefreshIcon } from "../components/ui/Icons";
+import { Alert, Button } from "@sidevoice/ui/primitives";
+import { RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "../i18n/translator";
 
 /* React unmounts the whole root when a render throws, and a blank room is the worst thing that can

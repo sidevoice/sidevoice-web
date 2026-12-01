@@ -1,5 +1,5 @@
 /* The primary options under review (web#644), as the catalogue's boards draw them side by side: A, the default with no scope,
- * and B to F, the data-sv-primary scopes of styles/theme.css. Light only: in dark, C to F are A. Catalogue-only: nothing
+ * and B to F, the data-sv-primary scopes of ui/styles/tokens.css. Light only: in dark, C to F are A. Catalogue-only: nothing
  * in the app imports it. The toolbar's own list of them is .storybook/preview.tsx's. */
 
 export type PrimaryScope = "ink" | "white" | "plum" | "mustard" | "petrol";

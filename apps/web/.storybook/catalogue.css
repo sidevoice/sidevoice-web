@@ -45,7 +45,7 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
  * queries read the window, not the column). */
 .catalogue-columns:has(.catalogue-screen) { grid-template-columns: minmax(0, 1fr); }
 
-/* Primitives/Tooltip › Colour options (V6): one column per option, its own scope (theme.css data-sv-tooltip) and its own
+/* Primitives/Tooltip › Colour options (V6): one column per option, its own scope (ui/styles/tokens.css data-sv-tooltip) and its own
  * portal, so its open tooltips wear it whatever the toolbar says. Room above each specimen for its bubble. */
 .tooltip-options { display: grid; grid-template-columns: repeat(4, minmax(300px, 1fr)); gap: 16px; overflow-x: auto; }
 .tooltip-option { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); }

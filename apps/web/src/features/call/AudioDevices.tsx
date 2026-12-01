@@ -1,15 +1,11 @@
-import { collisionPadding } from "../../lib/safe-area";
+import { collisionPadding } from "@sidevoice/ui";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
 import { host, onHostMember } from "../../host";
 import type { AudioRouteBridge } from "../../host/types";
-import { Button } from "../../components/ui/Button";
-import { Alert } from "../../components/ui/Alert";
-import { Select } from "../../components/ui/Select";
-import { Group, Row } from "../../components/ui/Card";
+import { Alert, Button, Group, overlayContainer, Row, Select, useOverlayPortal } from "@sidevoice/ui/primitives";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
-import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "../../components/ui/Icons";
-import { overlayContainer, useOverlayPortal } from "../../components/ui/Tooltip";
+import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { VoiceBars } from "../conversation/VoiceBars";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";

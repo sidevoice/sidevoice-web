@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Row } from "../../components/ui/Card";
-import { Select } from "../../components/ui/Select";
-import { Button } from "../../components/ui/Button";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { RestoreIcon } from "../../components/ui/Icons";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Button, ProgressBar, Row, Select, Tooltip } from "@sidevoice/ui/primitives";
+import { RestoreIcon } from "@sidevoice/ui/icons";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
 import { THINKING_SOUNDS, THINKING_SOUND_GAIN, THINKING_SOUND_INTERVAL_SCALES, scaledInterval, thinkingSound, thinkingSoundIntervalScale } from "../../services/thinking-sounds";

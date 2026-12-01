@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Button } from "../../components/ui/Button";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Button, Tooltip } from "@sidevoice/ui/primitives";
 import { PermissionsList } from "../permissions/PermissionsList";
 import { microphoneAction } from "../permissions/permission-view";
 import type { MicrophoneSnapshot } from "../../services/microphone-access";

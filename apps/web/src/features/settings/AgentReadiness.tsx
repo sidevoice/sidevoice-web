@@ -1,5 +1,4 @@
-import { Badge } from "../../components/ui/Badge";
-import { DisclosureButton } from "../../components/ui/DisclosureButton";
+import { Badge, DisclosureButton } from "@sidevoice/ui/primitives";
 import { translator, uiLanguage } from "../../i18n/translator";
 import type { AgentReadinessStatus } from "../../state/room-types";
 import { keyFor } from "./error-message";

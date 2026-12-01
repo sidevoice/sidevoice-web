@@ -10,7 +10,7 @@ export type BadgeTone = "neutral" | "accent" | "voice";
 export type BadgeAppearance = "soft" | "outline" | "solid" | "glass";
 export type BadgeSize = "xs" | "sm" | "md" | "stage";
 
-/** A fact names its tone; a live state names its meaning (components/ui/status.ts), which decides its colour and its
+/** A fact names its tone; a live state names its meaning (ui/primitives/status.ts), which decides its colour and its
  *  dot: one or the other, never both. A state is soft or outline only: solid is a count's, glass the stage's, and neither
  *  says a state's colour.
  *  - appearance soft: a tinted fill (default); outline: a hairline in its own colour and a 6% wash (a row's status beside

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { JumpToLatest } from "../../components/ui/JumpToLatest";
-import { TranscriptLinesIcon } from "../../components/ui/Icons";
+import { Badge } from "@sidevoice/ui/primitives";
+import { JumpToLatest } from "@sidevoice/ui/composites";
+import { TranscriptLinesIcon } from "@sidevoice/ui/icons";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { translator, uiLanguage } from "../../i18n/translator";
 import { TextLayoutContext } from "./FoldedText";

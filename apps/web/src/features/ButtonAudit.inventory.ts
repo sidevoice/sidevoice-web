@@ -1,6 +1,5 @@
-import type { ButtonProps, ButtonVariant } from "../components/ui/Button";
-import type { IconButtonSize } from "../components/ui/IconButton";
-import type * as Icons from "../components/ui/Icons";
+import type { ButtonProps, ButtonVariant, IconButtonSize } from "@sidevoice/ui/primitives";
+import type * as Icons from "@sidevoice/ui/icons";
 import type { MessageKey } from "../i18n/translator";
 
 /* Every <Button> and <IconButton> the product renders (2026-11-30), outside stories, tests and the standalone
@@ -101,7 +100,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Messages · listen again, cancel a turn, jump to the latest", surface: "page", buttons: [
       { at: "features/conversation/ListenAgain.tsx:10", label: "messages.listenAgain", variant: "ghost", tone: "neutral", icon: "ReplayIcon", iconButton: { size: "xs", shape: "circle" } },
       { at: "features/conversation/MessageBubble.tsx:47", label: "messages.cancel", variant: "secondary", icon: "TurnCancelIcon", iconButton: { size: "xs", shape: "circle" }, also: ["features/call/PersonTurn.tsx:105"], note: "CancelTurn: the stage pill's × too (T20)" },
-      { at: "features/conversation/MessageList.tsx:134", label: "messages.toLatest", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true }, note: "JumpToLatest (components/ui)" },
+      { at: "features/conversation/MessageList.tsx:134", label: "messages.toLatest", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true }, note: "JumpToLatest (src/ui)" },
     ] },
   ] },
   { screen: "Connection statistics dialog", rows: [
@@ -123,7 +122,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Update toast · its action, then hide", surface: "alert-accent", buttons: [
       { at: "features/updates/UpdateNotice.tsx:106", label: "updates.action.download", alt: ["updates.notice.restart", "updates.reload", "updates.action.cancelDownload"], variant: "primary", size: "sm", when: "acts here" },
       { at: "features/updates/UpdateNotice.tsx:106", label: "settings.updates.see", variant: "secondary", size: "sm", when: "lands in Settings" },
-      { at: "components/ui/Alert.tsx:37", label: "updates.notice.hide", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
+      { at: "ui/primitives/Alert.tsx:37", label: "updates.notice.hide", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
     ] },
     { where: "Boot failure page", surface: "page", buttons: [
       { at: "main.tsx:66", label: "app.retry", variant: "primary" },
@@ -145,7 +144,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     ] },
     { where: "Prepare this computer", surface: "page", buttons: [
       { at: "features/pairing/PrepareThisComputer.tsx:41", label: "wizard.prepare", variant: "primary" },
-      { at: "components/ui/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "ui/primitives/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
     ] },
     { where: "Local install · call to action (also Settings › Machines)", surface: "page", buttons: [
       { at: "features/pairing/LocalHostInstallEntry.tsx:106", label: "localInstall.cta", variant: "primary" },
@@ -161,8 +160,8 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Pairing dialog (connect to a machine)", rows: [
     { where: "Form · how do I get a code, address info", surface: "dialog", buttons: [
-      { at: "components/ui/DisclosureButton.tsx:14", label: "pairing.howToggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
-      { at: "components/ui/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
+      { at: "ui/primitives/DisclosureButton.tsx:14", label: "pairing.howToggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "ui/primitives/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
     ] },
     { where: "Code expired", surface: "alert-danger", buttons: [
       { at: "features/pairing/PairMachine.tsx:79", label: "pairing.copyCommand", alt: ["noMachine.commandCopied"], variant: "secondary", size: "sm" },
@@ -212,7 +211,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Header · back, leave, close", surface: "page", buttons: [
       { at: "features/settings/SettingsDialog.tsx:393", label: "settings.backTo", params: { page: "Machines" }, variant: "ghost", tone: "neutral", size: "icon", icon: "BackIcon", iconOnly: true },
       { at: "features/settings/SettingsDialog.tsx:395", label: "settings.leave", variant: "ghost", tone: "neutral", size: "icon", icon: "ArrowLeftIcon", iconOnly: true },
-      { at: "components/ui/Dialog.tsx:43", label: "ui.close", alt: ["ui.closeNamed"], variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "md" } },
+      { at: "ui/primitives/Dialog.tsx:43", label: "ui.close", alt: ["ui.closeNamed"], variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "md" } },
     ] },
   ] },
   { screen: "Settings › General and Advanced", rows: [
@@ -274,7 +273,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/settings/TurnTry.tsx:197", label: "turnTry.try", variant: "tonal", size: "sm", state: "loading", when: "running from the setup" },
     ] },
     { where: "Patience · info", surface: "card", buttons: [
-      { at: "components/ui/InfoTip.tsx:11", label: "voice.patience.infoLabel", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
+      { at: "ui/primitives/InfoTip.tsx:11", label: "voice.patience.infoLabel", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
     ] },
   ] },
   { screen: "Settings › Call", rows: [
@@ -396,7 +395,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Settings › Agents (on a machine)", rows: [
     { where: "An agent connected", surface: "card", buttons: [
-      { at: "components/ui/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "ui/primitives/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
       { at: "features/settings/HostAgentsPanel.tsx:213", label: "agents.disconnect", variant: "ghost", tone: "danger", size: "sm", icon: "UnlinkIcon" },
     ] },
     { where: "An agent to connect (one row each)", surface: "card", buttons: [
@@ -407,7 +406,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/settings/HostAgentsPanel.tsx:230", label: "agents.disconnectYes", params: { agent: "Claude Code" }, variant: "danger", size: "sm" },
     ] },
     { where: "Doing it by hand · the steps", surface: "card", buttons: [
-      { at: "components/ui/CopyButton.tsx:97", label: "ui.copy", variant: "tonal", icon: "CopyIcon", iconButton: { size: "sm" } },
+      { at: "ui/primitives/CopyButton.tsx:97", label: "ui.copy", variant: "tonal", icon: "CopyIcon", iconButton: { size: "sm" } },
       { at: "features/settings/HostAgentsPanel.tsx:102", label: "agents.close", variant: "ghost", size: "sm", note: "a Close in the accent tone, not neutral" },
     ] },
     { where: "Search · scanned, search again", surface: "card", buttons: [
@@ -432,7 +431,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Settings › Crash reports and logs", rows: [
     { where: "Crash reports · the report, the logs", surface: "card", buttons: [
-      { at: "components/ui/DisclosureButton.tsx:14", label: "crashReports.report.toggle", alt: ["logs.toggle"], variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "ui/primitives/DisclosureButton.tsx:14", label: "crashReports.report.toggle", alt: ["logs.toggle"], variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
     ] },
     { where: "Logs · search and filters", surface: "card", buttons: [
       { at: "features/crash-reports/LogFilters.tsx:47", label: "logs.search.clear", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs", shape: "circle" } },
@@ -451,16 +450,16 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     ] },
     { where: "Logs · no line matches", surface: "card", buttons: [
       { at: "features/crash-reports/LogsViewer.tsx:294", label: "logs.filters.clear", variant: "secondary", size: "sm" },
-      { at: "features/crash-reports/LogsViewer.tsx:298", label: "logs.toEnd", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true }, note: "JumpToLatest (components/ui)" },
+      { at: "features/crash-reports/LogsViewer.tsx:298", label: "logs.toEnd", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true }, note: "JumpToLatest (src/ui)" },
     ] },
   ] },
   { screen: "Shared primitives (drawn wherever they are used)", rows: [
     { where: "Alert dismiss, Dialog close, InfoTip, Snippet copy, DisclosureButton", surface: "card", buttons: [
-      { at: "components/ui/Alert.tsx:37", label: "ui.closeNotice", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
-      { at: "components/ui/Dialog.tsx:43", label: "ui.close", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "md" } },
-      { at: "components/ui/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
-      { at: "components/ui/CopyButton.tsx:97", label: "ui.copy", variant: "tonal", icon: "CopyIcon", iconButton: { size: "sm" } },
-      { at: "components/ui/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "ui/primitives/Alert.tsx:37", label: "ui.closeNotice", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
+      { at: "ui/primitives/Dialog.tsx:43", label: "ui.close", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "md" } },
+      { at: "ui/primitives/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
+      { at: "ui/primitives/CopyButton.tsx:97", label: "ui.copy", variant: "tonal", icon: "CopyIcon", iconButton: { size: "sm" } },
+      { at: "ui/primitives/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
     ] },
   ] },
   { screen: "Developer options (developer mode only)", rows: [

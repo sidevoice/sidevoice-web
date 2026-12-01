@@ -1,6 +1,6 @@
 import { useContext } from "react";
-import { Button } from "../../components/ui/Button";
-import { VoicesIcon } from "../../components/ui/Icons";
+import { Button } from "@sidevoice/ui/primitives";
+import { VoicesIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext } from "../../state/room-store";
 import { openSettings } from "../settings/open-settings";
 import { translator } from "../../i18n/translator";

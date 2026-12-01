@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { Truncate } from "../../components/ui/Truncate";
-import { ChevronIcon, HarnessIcon, MachinesIcon, StateGlyph } from "../../components/ui/Icons";
-import { Popover } from "../../components/ui/Popover";
+import { Popover, Truncate } from "@sidevoice/ui/primitives";
+import { ChevronIcon, HarnessIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { translator, type Translate } from "../../i18n/translator";
 import type { StageConversation } from "./stage-view";
 import { VoiceModels, type VoiceModelRow } from "./VoiceModels";

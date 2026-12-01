@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
 import { Command } from "cmdk";
 import { Check, Search } from "lucide-react";
-import { Popover } from "../../components/ui/Popover";
-import { LanguagePicker } from "../../components/ui/LanguagePicker";
-import { SelectButton } from "../../components/ui/Select";
+import { Popover, SelectButton } from "@sidevoice/ui/primitives";
+import { LanguagePicker } from "@sidevoice/ui/composites";
 import { translator } from "../../i18n/translator";
 import "./voice-picker.css";
 

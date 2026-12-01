@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert } from "../../components/ui/Alert";
+import { Alert } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { translator } from "../../i18n/translator";
 

@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { ListRow } from "../../components/ui/Card";
-import { cn } from "../../lib/cn";
+import { ListRow } from "@sidevoice/ui/primitives";
+import { cn } from "@sidevoice/ui";
 
 /* A row of a phone's Settings menu (settings-levels.tsx), a ListRow: its icon (with the "new" mark on it), its label over a line
  * that says how it stands, what it carries (a badge, "New"), and a chevron when it opens a page of its own. Read in that

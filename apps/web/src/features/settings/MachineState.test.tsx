@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { SettingsDialog } from "./SettingsDialog";
-import { Badge } from "../../components/ui/Badge";
+import { Badge } from "@sidevoice/ui/primitives";
 import { RoomProvider } from "../../app/RoomProvider";
 import { createRoomStore } from "../../state/room-store";
 import { VARIANTS_KEY } from "../../lib/variants";

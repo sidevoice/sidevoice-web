@@ -4,9 +4,7 @@ import { fn } from "storybook/test";
 import type { ModelBuild } from "@sidevoice/engine";
 import { ModelPrepare, type PrepareStatus } from "./ModelPrepare";
 import { voiceFailure } from "./error-message";
-import { Button } from "../../components/ui/Button";
-import { Field } from "../../components/ui/Field";
-import { Select } from "../../components/ui/Select";
+import { Button, Field, Select } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 
 /* A chosen model made ready on this device, one block wherever a model is chosen (the first-run setup, Settings): the

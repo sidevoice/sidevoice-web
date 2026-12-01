@@ -1,9 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { IconButton } from "../../components/ui/IconButton";
-import { DropdownMenu, DropdownMenuItem } from "../../components/ui/DropdownMenu";
-import { ContextMenu, ContextMenuItem } from "../../components/ui/ContextMenu";
-import { CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon, UnlinkIcon } from "../../components/ui/Icons";
+import { ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
 import { isNarrow, useCallLayout } from "../../state/call-layout";

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState, type ReactNode } from "react";
 import { HostAgentRow, HostAgentsPanel } from "./HostAgentsPanel";
-import { Button } from "../../components/ui/Button";
+import { Button } from "@sidevoice/ui/primitives";
 import { createRoomStore, RoomStoreContext } from "../../state/room-store";
 import type { AgentManualStep, DetectedAgent, HostAgentsState } from "../../state/room-types";
 
@@ -216,7 +216,7 @@ export const NeedsAttention: Story = {
   ),
 };
 
-/** On a phone (360px): each state in the status rule's colour (components/ui/status.ts) — Connected green with its dot,
+/** On a phone (360px): each state in the status rule's colour (ui/primitives/status.ts) — Connected green with its dot,
  *  Not connected and unknown grey, Needs attention amber, a failed action red. Its state never breaks in two (T4): beside
  *  the name while there is room, else on a line of its own under it, cut short there (its whole text in a tooltip) only if
  *  even that is too narrow. */

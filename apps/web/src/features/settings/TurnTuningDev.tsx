@@ -1,5 +1,4 @@
-import { Button } from "../../components/ui/Button";
-import { Group, Row } from "../../components/ui/Card";
+import { Button, Group, Row } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { TURN_BOUNDS, TURN_TUNING, type TurnTuning } from "../../services/voice-settings.js";
 

@@ -2,7 +2,7 @@ import { expect, test, vi, afterEach } from "vitest";
 import type { ReactElement } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { HostAgentsPanel, sidevoiceEntry } from "./HostAgentsPanel";
-import { LinkIcon, UnlinkIcon } from "../../components/ui/Icons";
+import { LinkIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { createHostAgentsController } from "../../services/host-agents";
 import { RoomHeader } from "../room/RoomHeader";
 import { MachineList } from "../room/MachineList";
@@ -505,7 +505,7 @@ test("a row's status is one of three — Connected, Not connected, Needs attenti
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const row = () => document.querySelector(".host-agent-row") as HTMLElement;
   const reason = () => row().querySelector(".host-agent-status") as HTMLElement | null;
-  // The status rule (components/ui/status.ts), as a provider's: Connected green, Not connected grey, a problem amber, each with its dot.
+  // The status rule (ui/primitives/status.ts), as a provider's: Connected green, Not connected grey, a problem amber, each with its dot.
   const cases: [Partial<DetectedAgent>, string, string, string | null][] = [
     [{ registration: "connected" }, "Connected", "positive", null],
     [{ registration: "not-connected" }, "Not connected", "neutral", null],

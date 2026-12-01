@@ -1,15 +1,13 @@
 import { useRoomStore } from "../../state/room-store";
-import { Button } from "../../components/ui/Button";
-import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon, WarningIcon } from "../../components/ui/Icons";
+import { Button, Keys, Tooltip } from "@sidevoice/ui/primitives";
+import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { setCaptions, useCaptions } from "../../state/captions";
 import { translator } from "../../i18n/translator";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { Keys } from "../../components/ui/Keycaps";
 import { shortcutTip } from "../shortcuts/ShortcutKeys";
 import { ariaKeyShortcuts, shortcutCombo } from "../../state/shortcuts";
 import { useBindings } from "../../state/use-shortcuts";
 import { host } from "../../host";
-import { cn } from "../../lib/cn";
+import { cn } from "@sidevoice/ui";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
 
 /* The lights and notes of the call bar. Each one is a projection of the session store and nothing else

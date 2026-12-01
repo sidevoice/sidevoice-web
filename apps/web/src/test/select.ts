@@ -1,6 +1,6 @@
 import { fireEvent } from "@testing-library/react";
 
-/* The shared Select (components/ui/Select) driven as a person does: a tap opens it, a tap on an option picks it. Its
+/* The shared Select (ui/primitives/Select) driven as a person does: a tap opens it, a tap on an option picks it. Its
  * list is drawn only while it is open, so each of these opens it and leaves it closed. */
 
 function trigger(id: string) {

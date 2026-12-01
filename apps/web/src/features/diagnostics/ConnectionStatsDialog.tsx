@@ -1,8 +1,7 @@
 import { useRef } from "react";
-import { Button } from "../../components/ui/Button";
-import { DialogSurface } from "../../components/ui/Dialog";
-import { CopyIcon, RefreshIcon } from "../../components/ui/Icons";
-import { useDialogFocusReturn } from "../../lib/focus-return";
+import { Button, DialogSurface } from "@sidevoice/ui/primitives";
+import { CopyIcon, RefreshIcon } from "@sidevoice/ui/icons";
+import { useDialogFocusReturn } from "@sidevoice/ui";
 import { translator } from "../../i18n/translator";
 import "./diagnostics.css";
 

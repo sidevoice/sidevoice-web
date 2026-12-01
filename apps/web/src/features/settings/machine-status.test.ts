@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { machineStatus } from "./machine-status";
-import { statusTone } from "../../components/ui/status";
+import { statusTone } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import type { LocalHostStatus, LocalHostStatusName } from "../../host";
 import type { MachineView } from "../../state/room-types";

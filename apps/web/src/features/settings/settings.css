@@ -1,6 +1,6 @@
 /* Settings (SettingsDialog): a full-screen page — its sections beside the content on a desktop, a menu of them on a
  * phone, each section a page of its own under it (settings-levels.tsx) — on the design system's dialog shell
- * (components/ui/ui.css `.ui-dialog`). What fails is said in an Alert under the header (#settings-error), outside both:
+ * (ui/styles/components.css `.ui-dialog`). What fails is said in an Alert under the header (#settings-error), outside both:
  * at the content's head on a desktop, the whole width on a phone, whichever level shows. */
 
 .settings-page .ui-dialog-body--flush { display: flex; min-height: 0; }

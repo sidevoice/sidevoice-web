@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties } from "react";
-import { Button, type ButtonVariant } from "../components/ui/Button";
-import { LinkIcon } from "../components/ui/Icons";
+import { Button, type ButtonVariant } from "@sidevoice/ui/primitives";
+import { LinkIcon } from "@sidevoice/ui/icons";
 import { translator, type MessageKey } from "../i18n/translator";
 import { PRIMARY_OPTIONS, type PrimaryOption } from "./ButtonAudit.options";
 import { BUTTON_SCREENS, openEveryRename, stubMachineDevices } from "./ButtonScreens.parts";

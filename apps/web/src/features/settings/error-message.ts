@@ -1,4 +1,4 @@
-import type { ErrorMessage } from "../../components/ui/Alert";
+import type { ErrorMessage } from "@sidevoice/ui/primitives";
 import { failureCode } from "../../services/failure-code.js";
 import { hasTranslation, translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { messages as en } from "../../i18n/locales/en";
@@ -7,7 +7,7 @@ import { messages as en } from "../../i18n/locales/en";
  * voice's, this page's, a machine's or the room's key, a browser exception's name — is said in the words this bundle
  * gives it; a code with no words here gets a generic line about what failed. Its own text (an engine's, a browser's,
  * a machine's sentence, in whatever language it came) is never the sentence: it goes, with the code, behind "Details"
- * (components/ui/Alert.tsx). A provider's own words may follow a known sentence: that is the provider speaking. */
+ * (ui/primitives/Alert.tsx). A provider's own words may follow a known sentence: that is the provider speaking. */
 
 export type { ErrorMessage };
 

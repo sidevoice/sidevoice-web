@@ -1,21 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Alert } from "../components/ui/Alert";
-import { Badge } from "../components/ui/Badge";
-import { StatusDot } from "../components/ui/StatusDot";
-import { Button } from "../components/ui/Button";
-import { ConfirmDialog } from "../components/ui/ConfirmDialog";
-import { ChoiceCard, Group, Row, Section } from "../components/ui/Card";
-import { DialogSurface } from "../components/ui/Dialog";
-import { Field } from "../components/ui/Field";
-import { Select } from "../components/ui/Select";
-import { Snippet } from "../components/ui/Snippet";
-import { Input, Textarea } from "../components/ui/Input";
-import { Switch } from "../components/ui/Switch";
-import {
-  AddIcon, CallIcon, CheckIcon, ChevronIcon, CloseIcon, CloseUpIcon, ConnectorIcon, HangupIcon, HarnessIcon, ProviderLogo,
-  ListenAgainIcon, MachinesIcon, OtherMachineIcon, ThisComputerIcon, MicrophoneIcon, MicrophoneOffIcon, MoreIcon, MoreVerticalIcon, PlatformIcon, ReadIcon, RefreshIcon, SentIcon,
-  SettingsIcon, SendIcon, SidebarCollapseIcon, SidebarExpandIcon, SidevoiceMark, SkipIcon, StopIcon, TranscriptLinesIcon, UnlinkIcon,
-} from "../components/ui/Icons";
+import { Alert, Badge, Button, ChoiceCard, DialogSurface, Field, Group, Input, Row, Section, Select, Snippet, StatusDot, Switch, Textarea } from "@sidevoice/ui/primitives";
+import { ConfirmDialog } from "@sidevoice/ui/composites";
+import { AddIcon, CallIcon, CheckIcon, ChevronIcon, CloseIcon, CloseUpIcon, ConnectorIcon, HangupIcon, HarnessIcon, ListenAgainIcon, MachinesIcon, MicrophoneIcon, MicrophoneOffIcon, MoreIcon, MoreVerticalIcon, OtherMachineIcon, PlatformIcon, ProviderLogo, ReadIcon, RefreshIcon, SendIcon, SentIcon, SettingsIcon, SidebarCollapseIcon, SidebarExpandIcon, SidevoiceMark, SkipIcon, StopIcon, ThisComputerIcon, TranscriptLinesIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { avatarFor, PERSON_AVATAR, type AvatarMood } from "../features/avatar/avatar-spec";
 import { avatarColor } from "../features/avatar/bicho-draw";
 import { StageBackdrop, useSceneScale } from "../features/avatar/StageScene";

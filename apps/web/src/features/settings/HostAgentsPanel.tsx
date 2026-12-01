@@ -1,24 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Truncate } from "../../components/ui/Truncate";
-import { IconButton } from "../../components/ui/IconButton";
-import { Button } from "../../components/ui/Button";
-import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
-import { DisclosureButton } from "../../components/ui/DisclosureButton";
-import { DisclosurePanel, useDisclosure } from "../../components/ui/DisclosurePanel";
-import { cn } from "../../lib/cn";
-import { Badge } from "../../components/ui/Badge";
-import type { Status } from "../../components/ui/status";
-import { ChevronIcon, ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon } from "../../components/ui/Icons";
-import { Snippet } from "../../components/ui/Snippet";
-import { Alert } from "../../components/ui/Alert";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Alert, Badge, Button, DisclosureButton, DisclosurePanel, IconButton, InfoTip, Snippet, type Status, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
+import { ConfirmDialog } from "@sidevoice/ui/composites";
+import { cn } from "@sidevoice/ui";
+import { ChevronIcon, ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import type { AgentManualStep, DetectedAgent, HostAgentsListing, HostAgentsState } from "../../state/room-types";
 import { useRoomStore } from "../../state/room-store";
 import { actionableAgent, scanFailed } from "../../services/host-agents";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { errorMessage, keyFor, type ErrorMessage } from "./error-message";
 import { NewMark } from "../highlights/highlights";
-import { InfoTip } from "../../components/ui/InfoTip";
 import "./host-agents.css";
 import { uiLocale } from "../../i18n/locale";
 import { AgentReadiness, AgentReadinessDetails } from "./AgentReadiness";
@@ -164,7 +154,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
   const failedKey = failed === "disconnect" ? "agents.state.disconnectFailed"
     : failed === "connect" ? (outdated ? "agents.state.updateFailed" : "agents.state.connectFailed") : null;
   // Where it stands, at a glance, as a provider's row says it: a tag beside the name, its colour the status rule's
-  // (components/ui/status.ts) — what it is doing meanwhile (pending, as a provider's Checking…), an action that failed
+  // (ui/primitives/status.ts) — what it is doing meanwhile (pending, as a provider's Checking…), an action that failed
   // (an error), Connected (green, with its dot), Not connected or unknown (grey), Needs attention (amber: an entry an
   // older Sidevoice made, another 'sidevoice' entry, settings that can't be read).
   const reason = agent.registration === "foreign" ? "agents.foreign" : outdated ? "agents.outdated" : agent.registration === "invalid" ? "agents.invalid" : null;

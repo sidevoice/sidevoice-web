@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { SendIcon } from "../../components/ui/Icons";
-import { Button } from "../../components/ui/Button";
-import { Textarea } from "../../components/ui/Input";
+import { Button, Textarea, Tooltip } from "@sidevoice/ui/primitives";
+import { SendIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 
 /* The text box is always there, under the conversation (2026-10-11), as a call app's chat has it: a rounded field

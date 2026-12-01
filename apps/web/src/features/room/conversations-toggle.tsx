@@ -1,8 +1,6 @@
 import { forwardRef } from "react";
-import { Button, type ButtonProps } from "../../components/ui/Button";
-import { IconButton } from "../../components/ui/IconButton";
-import { SidebarCollapseIcon, SidebarExpandIcon } from "../../components/ui/Icons";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Button, type ButtonProps, IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { SidebarCollapseIcon, SidebarExpandIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import { COMPACT_QUERY, NARROW_QUERY, RAIL_WITH_TRANSCRIPT_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 

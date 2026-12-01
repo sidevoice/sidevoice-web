@@ -9,7 +9,7 @@ const rule = (css, selector) => {
   return found[2];
 };
 
-test("a live state's colour is one token per meaning, in one place (components/ui/status.ts, the operator's rule)", () => {
+test("a live state's colour is one token per meaning, in one place (ui/primitives/status.ts, the operator's rule)", () => {
   const tokens = read("ui/styles/tokens.css");
   const block = rule(tokens, ":root, [data-theme]");
   // Grey not connected, green connected or ready, amber (mostaza, with the warning's ink as its edge) needs the person, red errors only.

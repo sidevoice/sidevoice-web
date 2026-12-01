@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../../components/ui/Button";
-import { Group, Row } from "../../components/ui/Card";
-import { MicrophoneIcon, MicrophoneOffIcon } from "../../components/ui/Icons";
+import { Button, Group, Row } from "@sidevoice/ui/primitives";
+import { MicrophoneIcon, MicrophoneOffIcon } from "@sidevoice/ui/icons";
 import { MicrophoneHero } from "../avatar/MicrophoneHero";
 import type { MicState } from "../avatar/creature/mic-hero-spec";
 import { announcement, MicrophoneBadge, MicrophoneHowTo, microphoneAction, MIC_HELP_ID, microphoneView, type MicrophoneView } from "./permission-view";

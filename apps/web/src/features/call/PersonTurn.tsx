@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { Button } from "../../components/ui/Button";
+import { Button, Tooltip } from "@sidevoice/ui/primitives";
 import type { ConversationView } from "../../state/room-types";
 import { LiveVoiceBalloon } from "./LiveVoiceBalloon";
 import type { Translate } from "../../i18n/translator";

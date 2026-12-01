@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { DialogSurface } from "../../components/ui/Dialog";
-import { useDialogFocusReturn } from "../../lib/focus-return";
+import { Alert, Button, DialogSurface } from "@sidevoice/ui/primitives";
+import { useDialogFocusReturn } from "@sidevoice/ui";
 import { useRoomStore } from "../../state/room-store";
 import { translator } from "../../i18n/translator";
 import { PairMachine } from "./PairMachine";

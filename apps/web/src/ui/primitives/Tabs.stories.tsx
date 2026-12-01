@@ -39,7 +39,7 @@ function ScrollingDemo() {
 }
 export const TabsScrolling: Story = { name: "Tabs, scrolling", render: () => <ScrollingDemo /> };
 
-/* The indicator's motion, compared: the same tabs on three springs from theme.css, driven together (press one, or let them
+/* The indicator's motion, compared: the same tabs on three springs from ui/styles/tokens.css, driven together (press one, or let them
  * play). The snappy spring is the default (operator, 2026-11-30: less linear, eased in and out, a slight bounce; Segmented
  * moves on it too); the standard spring is what tabs had (no overshoot); the bouncy one is there to judge "how much bounce".
  * Under reduced motion, or the toolbar's Motion set to Still, every one of them jumps. */

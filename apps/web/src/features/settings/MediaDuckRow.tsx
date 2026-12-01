@@ -1,9 +1,6 @@
 import { useState } from "react";
-import { Button } from "../../components/ui/Button";
-import { Alert } from "../../components/ui/Alert";
-import { RefreshIcon } from "../../components/ui/Icons";
-import { Group, Row } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Segmented";
+import { Alert, Button, Group, Row, Segmented } from "@sidevoice/ui/primitives";
+import { RefreshIcon } from "@sidevoice/ui/icons";
 import type { MediaDuckLevel, MediaDuckMode, MediaDuckStatus } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { AllowButton, neededPermission, RestartButton, useMediaActions, useMediaDuck } from "../permissions/media-permissions";

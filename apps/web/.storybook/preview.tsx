@@ -11,9 +11,9 @@ import "@sidevoice/ui/styles.css";
 import "../src/styles/app.css";
 import "./catalogue.css";
 
-import { TooltipProvider } from "../src/components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { UpdateNoticeOptions, type UpdateNoticeLook } from "../src/features/updates/UpdateNotice";
-import { startInputModality } from "../src/lib/input-modality";
+import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyPalette, type MustardText, type Palette } from "../src/lib/palette";
@@ -50,17 +50,17 @@ const withRoom: Decorator = (Story, context) => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
     root.setAttribute("data-motion", motion);
-    // The open primary decision (web#644): A berenjena everywhere (default, no scope); B to F the theme.css data-sv-primary scopes.
+    // The open primary decision (web#644): A berenjena everywhere (default, no scope); B to F the ui/styles/tokens.css data-sv-primary scopes.
     // A palette option (below) brings its own primary, so the Primary switch steps aside while one is on.
     const paletteOn = !!palette && palette !== "berenjena";
     if (primary && primary !== "brand" && !paletteOn) root.setAttribute("data-sv-primary", primary); else root.removeAttribute("data-sv-primary");
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-    // The open tooltip colour decision (V6): A the soft lavender of today (default, no scope); B to D the theme.css
+    // The open tooltip colour decision (V6): A the soft lavender of today (default, no scope); B to D the ui/styles/tokens.css
     // data-sv-tooltip scopes. Every tooltip is drawn in the page's portal, under the root, so the root's scope reaches it.
     if (tooltip && tooltip !== "soft") root.setAttribute("data-sv-tooltip", tooltip); else root.removeAttribute("data-sv-tooltip");
     // The open palette decision (V4): berenjena (default, no scope); mustard and petrol, each with only its primary or with the
-    // whole palette derived from it, and mustard's ink (theme.css data-sv-palette, data-sv-mustard-text; the app's own switch
+    // whole palette derived from it, and mustard's ink (ui/styles/tokens.css data-sv-palette, data-sv-mustard-text; the app's own switch
     // is lib/palette.ts). A palette option brings its own primary: the Primary switch steps aside (above).
     applyPalette(root, palette ?? "berenjena", mustardText ?? "noche");
   }, [theme, motion, primary, roles, tooltip, palette, mustardText]);

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SettingsIcon, SidevoiceMark } from "../components/ui/Icons";
+import { SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import "./AlertsPlacement.css";
 
 /* A mock room for the catalogue's placement boards (Product/Alerts placement, Product/Updates/UpdateNotice): painted with

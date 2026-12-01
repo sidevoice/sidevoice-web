@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
-/* The open brand-palette decision (V4; theme.css data-sv-palette): the full options are derived by one table of rules
- * from a few seeds per candidate, so nobody checks a ratio by hand. This reads theme.css as written, resolves every
+/* The open brand-palette decision (V4; ui/styles/tokens.css data-sv-palette): the full options are derived by one table of rules
+ * from a few seeds per candidate, so nobody checks a ratio by hand. This reads ui/styles/tokens.css as written, resolves every
  * option's tokens the way the browser does on one element (the light block, then E's or F's primary, the text tone, the
  * seeds and the rules, each later one winning), evaluates the sRGB colour-mixes exactly, and holds each pair to WCAG 2
  * AA: text 4.5:1, marks, lines and boundaries 3:1. Dark is not under review: every option there is berenjena, which the
@@ -90,7 +90,7 @@ function substitute(scope: Declarations, value: string, seen: string[]): string 
   return substitute(scope, value.slice(0, at) + resolved + value.slice(end + 1), seen);
 }
 
-/** A colour as CSS writes the ones in theme.css: a hex, white/black/transparent, rgb(), and color-mix in srgb. */
+/** A colour as CSS writes the ones in ui/styles/tokens.css: a hex, white/black/transparent, rgb(), and color-mix in srgb. */
 function colour(text: string): Rgba {
   const value = text.trim();
   if (value === "white") return [255, 255, 255, 1];

@@ -1,8 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { cn } from "../../lib/cn";
+import { Alert, Button, ProgressBar } from "@sidevoice/ui/primitives";
+import { cn } from "@sidevoice/ui";
 import { host, type LocalHostInstallProgress } from "../../host";
 import {
   isVisibleLocalHostInstall,

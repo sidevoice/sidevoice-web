@@ -1,11 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Group } from "../../components/ui/Card";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { Snippet } from "../../components/ui/Snippet";
-import { StatusDot } from "../../components/ui/StatusDot";
-import type { Status } from "../../components/ui/status";
+import { Alert, Badge, Group, ProgressBar, Snippet, type Status, StatusDot } from "@sidevoice/ui/primitives";
 import { host } from "../../host";
 import type { Translate } from "../../i18n/translator";
 import { listeningPort } from "../../services/device-pairing.js";
@@ -62,7 +56,7 @@ export function useRemoteService(machine: MachineView): ServiceInfo & { port: nu
   };
 }
 
-/** What each kind means (components/ui/status.ts): up to date is ready (green); updating, or waiting for the call to end
+/** What each kind means (ui/primitives/status.ts): up to date is ready (green); updating, or waiting for the call to end
  *  to, is on its way (grey, no dot); out of date or newer than supported needs the person (amber). */
 const STATUS: Record<Exclude<ServiceKind, "unknown">, Status> = { current: "connected", updating: "pending", waiting: "pending", behind: "attention", newer: "attention" };
 const BADGE = {
