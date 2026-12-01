@@ -488,7 +488,7 @@
 .voice-setup-card h1 { margin: var(--sv-space-2) 0 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; color: var(--sv-text); }
 .voice-setup-card > p { max-width: 42ch; margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .voice-setup-card > .voice-models { justify-self: stretch; margin-top: var(--sv-space-3); text-align: start; }
-.voice-model-progress { grid-column: 1 / -1; width: 100%; height: 4px; accent-color: var(--sv-accent); }
+.voice-model-progress { grid-column: 1 / -1; }
 
 /* Can't receive (reach holding): its own look, never the resting one: the slashed tray in the mustard of the state tokens and a wash of it
  * behind the words, which stay in the ink. */

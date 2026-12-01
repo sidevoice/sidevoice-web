@@ -42,10 +42,9 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .ui-row-control:has(> .thinking-sound-volume), .ui-row-control:has(> .thinking-sound-frequency), .ui-row-control:has(> .thinking-sound-try) { width: 280px; }
 :is(.thinking-sound-volume, .thinking-sound-frequency) input[type="range"] { flex: 1; min-width: 0; accent-color: var(--sv-accent); }
 :is(.thinking-sound-volume, .thinking-sound-frequency) input[type="range"]:disabled { accent-color: var(--sv-disabled-text); cursor: not-allowed; }
-:is(.thinking-sound-volume, .thinking-sound-frequency) output, .thinking-sound-left { font-size: var(--sv-font-sm); font-variant-numeric: tabular-nums; text-align: end; color: var(--sv-text-muted); }
+:is(.thinking-sound-volume, .thinking-sound-frequency) output { font-size: var(--sv-font-sm); font-variant-numeric: tabular-nums; text-align: end; color: var(--sv-text-muted); }
 .thinking-sound-volume output { min-width: 4.2em; }
 .thinking-sound-frequency output { min-width: 8.2em; white-space: nowrap; }
-.thinking-sound-left { min-width: 2.6em; }
 .ui-row[data-disabled] :is(.thinking-sound-volume, .thinking-sound-frequency) output { color: var(--sv-disabled-text); }
 :is(.thinking-sound-volume, .thinking-sound-frequency) .thinking-sound-restore { margin: 0; opacity: 1; }
 :is(.thinking-sound-volume, .thinking-sound-frequency) .thinking-sound-restore:disabled { opacity: .4; cursor: not-allowed; background: color-mix(in srgb, var(--sv-text) 9%, transparent); color: var(--sv-text-muted); }

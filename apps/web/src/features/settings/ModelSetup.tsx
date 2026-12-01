@@ -18,6 +18,7 @@ import type { VoiceTake } from "@sidevoice/voice";
 import { seconds } from "./try-time";
 import { TryTake } from "./TryTake";
 import { Alert } from "../../components/ui/Alert";
+import { formatBytes } from "../../lib/bytes";
 import { voiceFailure, type ErrorMessage } from "./error-message";
 
 /* A voice slot's chosen model made ready, the same in Settings and in the first-run setup: one of this device's
@@ -92,11 +93,9 @@ export function catalogueShown(catalogue: { state: string; catalogs: unknown[] }
   return catalogue.state === "ready" || (catalogue.state === "loading" && catalogue.catalogs.length > 0);
 }
 
-/** Bytes as people read them: MB below a gigabyte, else GB. */
-export function sizeText(bytes: number | null, language = document.documentElement.lang || "en") {
-  if (!bytes) return "";
-  const format = (value: number, unit: string) => value.toLocaleString(language, { maximumFractionDigits: value < 10 ? 1 : 0 }) + " " + unit;
-  return bytes >= 1e9 ? format(bytes / 1e9, "GB") : format(Math.max(1, bytes / 1e6), "MB");
+/** Bytes as people read them (lib/bytes.ts): MB below a gigabyte, else GB; nothing for a size not known. */
+export function sizeText(bytes: number | null, language?: string) {
+  return bytes ? formatBytes(bytes, language) : "";
 }
 
 /** The download of the slot's model: started, cancelled. */

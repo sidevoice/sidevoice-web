@@ -672,16 +672,67 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   .ui-switch .ui-switch-thumb, [data-sv-switch] .ui-switch .ui-switch-thumb { animation: none !important; transition: background-color 120ms linear !important; }
 }
 
-/* ----- Progress. */
-.ui-progress { position: relative; height: 6px; overflow: hidden; isolation: isolate; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); }
-[data-theme="dark"] .ui-progress { background: var(--sv-border); }
-.ui-progress-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--sv-accent); transition: width var(--sv-dur-slow) linear; }
-/* Unknown length: a block 35% of the track wide slides across it by transform, so it moves on the compositor and lays nothing
-   out (a percentage in translateX is of the block's own width: from one block before the track, -100%, to the track's far
-   edge, 100% / 35% = 285.7143%; the same path as its left, -35% to 100%, was). */
-.ui-progress[data-indeterminate] .ui-progress-fill { width: 35%; animation: ui-indeterminate 1.2s var(--sv-ease) infinite; }
-@keyframes ui-indeterminate { from { transform: translateX(-100%); } to { transform: translateX(285.7143%); } }
-@media (prefers-reduced-motion: reduce) { .ui-progress[data-indeterminate] .ui-progress-fill { animation: none; left: 0; width: 100%; opacity: .35; } .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, 0s; } }
+/* ----- Progress (ProgressBar.tsx; ds R1 §6.3, R2 §21). A head — the label at its start, the value text at its end, on one
+ * baseline; the value under the label once the head is too narrow for both — over a track in the sunken surface with an
+ * inset hairline. The fill is the track's width moved in from its start edge by `--p` (translate: on the compositor,
+ * nothing laid out, and its rounded leading end never squashed as a scaled one would be); a figure above 0 shows at
+ * least a round dot. It moves on the standard spring, never back (a lower figure jumps: data-back). The fill's colour is
+ * its state's (status.ts): accent while active, amber paused (with the warning's edge for 3:1), green done, red failed;
+ * the icon and the word say it too. A soft light from above and a lighter leading edge; while active, a sheen sweeps it
+ * every 2.4 s. Unknown length: a 38% segment sweeps the track. Reduced motion, and where the page holds still
+ * (data-motion="still"): no sweep, no sheen; the segment is the whole track, breathing slowly; figures still move (the
+ * spring's duration is 0 there). */
+.ui-progress { --pt: 6px; --pf: var(--sv-accent); --pf-edge: transparent; --pv: var(--sv-text-muted);
+  display: grid; gap: var(--sv-space-1-5); min-width: 0; }
+.ui-progress[data-size="sm"] { --pt: 4px; gap: var(--sv-space-1); }
+.ui-progress[data-state="paused"] { --pf: var(--sv-status-attention); --pf-edge: var(--sv-status-attention-edge); --pv: var(--sv-warning); }
+.ui-progress[data-state="done"] { --pf: var(--sv-status-connected); --pv: var(--sv-positive); }
+.ui-progress[data-state="failed"] { --pf: var(--sv-status-error); --pv: var(--sv-danger); }
+.ui-progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--sv-space-3); min-width: 0;
+  font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
+.ui-progress[data-size="sm"] .ui-progress-head { font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
+.ui-progress-label { flex: 1 1 10rem; min-width: 0; font-weight: var(--sv-weight-semibold); color: var(--sv-text); overflow-wrap: anywhere; }
+.ui-progress-value { display: inline-flex; align-items: center; gap: var(--sv-space-1); margin-inline-start: auto; white-space: nowrap;
+  font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
+.ui-progress-state { font-weight: var(--sv-weight-medium); color: var(--pv); }
+.ui-progress-icon { flex: none; align-self: center; color: var(--pv); }
+/* Done: its check pops in on the bouncy spring (0 ms under reduced motion). */
+.ui-progress[data-state="done"] .ui-progress-icon { animation: ui-progress-pop var(--sv-spring-bouncy-dur) var(--sv-ease-out) both;
+  animation-timing-function: var(--sv-spring-bouncy); }
+@keyframes ui-progress-pop { from { opacity: 0; scale: .4; } }
+.ui-progress-track { position: relative; height: var(--pt); overflow: hidden; isolation: isolate; border-radius: var(--sv-radius-pill);
+  background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 8%); }
+[data-theme="dark"] .ui-progress-track { background: color-mix(in srgb, var(--sv-border) 70%, var(--sv-bg-sunken)); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(0 0 0 / 35%); }
+.ui-progress-fill, .ui-progress-segment { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit;
+  background-color: var(--pf);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 0) 70%),
+    linear-gradient(90deg, rgb(255 255 255 / 0) calc(100% - 14px), rgb(255 255 255 / 24%));
+  box-shadow: inset 0 0 0 1px var(--pf-edge); }
+.ui-progress-fill { width: 100%; translate: calc(max(var(--p, 0) * 100%, var(--pt)) - 100%) 0;
+  transition: translate var(--sv-spring-standard-dur) var(--sv-ease), background-color var(--sv-dur-base) var(--sv-ease);
+  transition-timing-function: var(--sv-spring-standard), var(--sv-ease); }
+.ui-progress-fill:dir(rtl) { translate: calc(100% - max(var(--p, 0) * 100%, var(--pt))) 0; }
+.ui-progress-fill[data-empty] { translate: -100% 0; }
+.ui-progress-fill[data-empty]:dir(rtl) { translate: 100% 0; }
+.ui-progress-fill[data-back] { transition: background-color var(--sv-dur-base) var(--sv-ease); }
+.ui-progress[data-state="active"] .ui-progress-fill::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 22%) 50%, rgb(255 255 255 / 0));
+  translate: -100% 0; animation: ui-progress-sheen 2.4s var(--sv-ease) infinite; }
+@keyframes ui-progress-sheen { 0% { translate: -100% 0; } 60%, 100% { translate: 250% 0; } }
+.ui-progress-segment { width: 38%; animation: ui-progress-sweep 1.5s cubic-bezier(.45, 0, .55, 1) infinite; }
+/* From one segment before the track to its far edge: a percentage in translate is of the segment's own width (100% / 38%). */
+@keyframes ui-progress-sweep { from { translate: -100% 0; } to { translate: 263.2% 0; } }
+@keyframes ui-progress-breathe { from { opacity: .3; } to { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-progress-segment { width: 100%; translate: none; animation: ui-progress-breathe 2s ease-in-out infinite alternate; }
+  .ui-progress[data-state="active"] .ui-progress-fill::after { content: none; animation: none; }
+}
+:root[data-motion="still"] .ui-progress-segment { width: 100%; translate: none; animation: ui-progress-breathe 2s ease-in-out infinite alternate; }
+:root[data-motion="still"] .ui-progress[data-state="active"] .ui-progress-fill::after { content: none; animation: none; }
+/* Paused or failed, the segment holds where it is, whichever way it moves (after the still rule, which would restart it). */
+:root[data-motion="still"] .ui-progress:is([data-state="paused"], [data-state="failed"]) .ui-progress-segment,
+.ui-progress:is([data-state="paused"], [data-state="failed"]) .ui-progress-segment { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, 0s; } }
 
 /* ----- Dialog and the full-screen page: a head, a body that alone scrolls, a footer in sight. */
 .ui-dialog { padding: 0; border: 0; background: transparent; color: var(--sv-text); max-width: none; max-height: none; overflow: visible; }

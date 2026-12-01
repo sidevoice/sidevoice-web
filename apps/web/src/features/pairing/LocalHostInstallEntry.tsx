@@ -13,7 +13,6 @@ import { translator, type MessageKey } from "../../i18n/translator";
 import { localHostBridgeError } from "../settings/local-host-status";
 import { InstallCommandHere } from "./ConnectorSteps";
 import "./pairing.css";
-import { uiLocale } from "../../i18n/locale";
 
 const stepKeys: Record<string, MessageKey> = {
   download: "localInstall.step.download",
@@ -25,10 +24,6 @@ const stepKeys: Record<string, MessageKey> = {
   pairing: "localInstall.step.pairing",
   wait: "localInstall.step.pairing",
 };
-
-function formatMegabytes(bytes: number) {
-  return new Intl.NumberFormat(uiLocale(), { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024));
-}
 
 /** Whether a screen may offer to prepare this computer: `supported` when this app can (the desktop app's install),
  *  `offered` while no preparation is on screen either — its panel then stands where the offer was. For screens that
@@ -110,18 +105,14 @@ export function LocalHostInstallEntry({
       {showingAttempt && (
         <section className="local-install-panel" aria-labelledby="local-install-title" aria-live="polite" data-phase={snapshot.phase}>
           <div className="local-install-head">
-            {snapshot.phase === "installing" && <span className="ui-spinner ui-spinner--inline" aria-hidden />}
             <h4 id="local-install-title">{t("localInstall.panelTitle")}</h4>
           </div>
           {snapshot.phase === "installing" && <>
             <p className="local-install-status" role="status">{t("localInstall.preparing")}</p>
-            {mappedStep && <p className="muted">{t(mappedStep)}</p>}
-            {byteProgress && <div className="local-install-progress">
-              <ProgressBar label={t("localInstall.progressLabel")} value={Math.min(progress!.done!, progress!.total!) / Math.max(1, progress!.total!)} />
-              <p className="muted">{t("localInstall.progressBytes", {
-                done: formatMegabytes(progress!.done!), total: formatMegabytes(progress!.total!),
-              })}</p>
-            </div>}
+            {/* Its steps, one bar through them (ProgressBar): the step its label, the download in bytes of its size, any
+                other step a segment that moves. */}
+            {mappedStep && <ProgressBar className="local-install-progress" label={t(mappedStep)} units="bytes"
+              value={byteProgress ? progress!.done! : null} max={byteProgress ? Math.max(1, progress!.total!) : 1} />}
             {snapshot.cancelling && <p className="muted" role="status">{t("localInstall.cancelling")}</p>}
             {snapshot.cancelState === "too-late" && <p className="muted" role="status">{t("localInstall.cancelTooLate")}</p>}
             {snapshot.cancelState === "failed" && <p className="muted" role="status">{t("localInstall.cancelFailed")}</p>}

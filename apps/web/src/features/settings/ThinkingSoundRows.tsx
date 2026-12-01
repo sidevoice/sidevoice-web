@@ -138,10 +138,10 @@ function ThinkingSoundTry({ t, sound, gainDb, intervalScale, disabled, active }:
       <Button id="thinking-sound-try" variant="tonal" size="sm" disabled={disabled} onClick={() => (began === null ? begin({ sound, gainDb, intervalScale }) : end())}>
         {t(began === null ? "settings.call.soundTry.start" : "settings.call.soundTry.stop")}
       </Button>
-      {began !== null && <>
-        <ProgressBar value={elapsed / (TRY_SECONDS * 1000)} label={t("settings.call.soundTry.progress")} />
-        <span className="thinking-sound-left" aria-hidden>{t("settings.call.soundTry.left", { seconds: left })}</span>
-      </>}
+      {/* How long it has played, and what is left of it as the bar's value; named Try for assistive technology only (the
+          button beside it says it), and silent: speech would talk over the sound being tried. */}
+      {began !== null && <ProgressBar value={elapsed} max={TRY_SECONDS * 1000} label={t("settings.call.soundTry.progress")} hideLabel
+        valueText={t("settings.call.soundTry.left", { seconds: left })} announce={false} />}
     </span>
   </Row>;
 }

@@ -126,7 +126,9 @@ export function ServiceCardTop({ who, titleId, info, progress = null, port, end,
       {version && <div><dt>{t("service.field.version")}</dt><dd><span className="svc-number">{version}</span>{kind && <ServiceBadge kind={kind} t={t} />}</dd></div>}
       {port && <div data-fact="port"><dt>{t("service.field.port")}</dt><dd><span className="svc-number">{port}</span></dd></div>}
     </dl>}
-    {kind === "updating" && <ProgressBar value={progress} label={t(BADGE.updating)} className="svc-bar" />}
+    {/* Its badge says Updating…: the bar names itself so for assistive technology only, and shows how far. It updates by
+        itself: nobody waits on it, so it says nothing on its own. */}
+    {kind === "updating" && <ProgressBar value={progress} label={t(BADGE.updating)} hideLabel announce={false} className="svc-bar" />}
     {guidance && <p className="host-update-guidance" role="status">{guidance}</p>}
     {/* Closing a notice leaves focus on the card's title. */}
     {kind && <ServiceNotice who={who} info={info} machine={machine} command={command} onClosed={() => document.getElementById(titleId)?.focus()} t={t} />}

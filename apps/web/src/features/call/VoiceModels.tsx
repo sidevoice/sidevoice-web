@@ -1,6 +1,7 @@
 import { useContext, type ReactNode, useEffect } from "react";
 import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon } from "../../components/ui/Icons";
 import { Button } from "../../components/ui/Button";
+import { ProgressBar } from "../../components/ui/ProgressBar";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { voiceSettingsHere } from "../../services/voice-settings.js";
 import { catalogueShown, useModelState } from "../settings/ModelSetup";
@@ -116,7 +117,8 @@ export function VoiceModels({ rows, states }: { rows: VoiceModelRow[]; states?: 
             <span className="voice-model-id" translate="no">{slot.id}</span>
             <span className="voice-model-where">{slot.where}{slot.status !== "unknown" && <span className="voice-model-state">{states?.[slot.status] ?? slot.state}</span>}</span>
           </span>
-          {states && slot.fraction != null && <progress className="voice-model-progress" value={slot.fraction} max={1} aria-hidden="true" />}
+          {/* Its download, the track alone across the row: the row says Downloading…, the card's live region how far. */}
+          {states && slot.fraction != null && <ProgressBar className="voice-model-progress" compact size="sm" announce={false} label={label} value={slot.fraction} />}
           {slot.attention && <span className="voice-model-action"><SlotAction slot={slot} t={t} /></span>}
         </li>
       ))}

@@ -138,8 +138,11 @@ test("while it downloads the card shows how far it has got, and the download can
   const { actions } = renderPane({ voiceSettings: withVoiceModel("piper-es"),
     voiceInstall: { task: "tts", model: "piper-es", state: "running", fraction: 0.4, error: "" } });
   const card = document.getElementById("tts-model-card")!;
-  expect(card).toHaveTextContent("Downloading… 40%");
-  expect(card.querySelector("[role=progressbar]")).toHaveAttribute("aria-valuenow", "40");
+  // Its progress bar: Downloading…, the bytes so far of its size.
+  const bar = within(card).getByRole("progressbar", { name: "Downloading…" });
+  expect(bar).toHaveAttribute("aria-valuenow", "40");
+  expect(bar).toHaveAttribute("aria-valuetext", expect.stringMatching(/^\d+ MB of 63 MB$/));
+  expect(card.querySelector(".ui-progress-value")).toHaveTextContent(/^\d+ MB of 63 MB$/);
   // While it downloads, the model cannot be changed under it.
   expect(document.getElementById("tts-model")).toBeDisabled();
   fireEvent.click(document.getElementById("tts-model-cancel")!);

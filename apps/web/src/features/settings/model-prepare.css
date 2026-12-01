@@ -35,11 +35,10 @@
    its tooltip), never broken in two. */
 /* "both": the technical name after the class, lighter. */
 .model-hardware-name { font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); }
-.model-prepare-working { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
-.model-prepare-state .ui-spinner { color: var(--sv-accent-text); }
-.model-prepare-progress { display: grid; gap: var(--sv-space-2); flex: 1; min-width: 0; }
-.model-prepare-progress-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sv-space-3); }
-.model-prepare-progress-line strong { font-size: var(--sv-font-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The work between download and ready (ProgressBar): beside Cancel in the status row, taking the room it leaves; the whole
+   of the spec sheet's Status row. */
+.model-prepare-bar { flex: 1 1 12rem; }
+.model-sheet-state .model-prepare-bar { flex-basis: 100%; }
 .model-prepare-alert { flex: 1; }
 
 /* A ready model's try (ModelSetup.tsx TryPanel), in its block under the state: getting ready, then the microphone's
@@ -145,7 +144,6 @@
   .stt-try-head > .model-try-wave, .stt-try-head > .try-take, .stt-try-head > .tts-try-sentence { flex-basis: 100%; }
   .stt-try-head .voice-wave { max-width: none; }
 }
-.model-prepare-stalled { color: var(--sv-warning); }
 /* A model's download size at the end of its name's line in the Model list, quieter than its name. */
 .model-list-size { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* The recommended model's «Recomendado» before its size, on the same line (VoiceSettings.tsx ModelPickers). */

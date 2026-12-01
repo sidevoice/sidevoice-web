@@ -606,7 +606,9 @@ test.each(["en", "es", "de", "fr", "it", "pl", "ja", "zh-Hans", "pt-BR", "ko", "
   const cancel = within(appRow()!).getByRole("button");
   expect(cancel).not.toHaveAttribute("aria-label");
   expect(within(appRow()!).getByRole("button", { name: cancel.textContent!.trim() })).toBe(cancel);
-  expect(cancel).toHaveAccessibleDescription(appRow()!.querySelector(".update-action-copy")!.textContent!);
+  // The line is the progress bar's label while it downloads.
+  const bar = within(appRow()!).getByRole("progressbar");
+  expect(cancel).toHaveAccessibleDescription(document.getElementById(bar.getAttribute("aria-labelledby")!)!.textContent!);
 });
 
 const FAILURES = [
