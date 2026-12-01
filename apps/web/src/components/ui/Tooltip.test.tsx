@@ -38,6 +38,17 @@ test("focus a key moves there opens it", async () => {
   expect(await screen.findByRole("tooltip")).toHaveTextContent("whisper-base · on this device · ready");
 });
 
+test("focus given back after a tap opens none, though the browser would ring it (Safari rings what a script focuses after a tap)", async () => {
+  const element = chip();
+  keyboard = true;
+  document.documentElement.setAttribute("data-input", "pointer");
+  try {
+    act(() => { element.focus(); });
+    await wait();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  } finally { document.documentElement.removeAttribute("data-input"); }
+});
+
 test("hovering it opens it", async () => {
   const element = chip();
   fireEvent.pointerMove(element, { pointerType: "mouse" });

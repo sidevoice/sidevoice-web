@@ -104,11 +104,12 @@
 .sidebar-rows .participant-row:has(.conversation-avatar[data-state="idle"]) :is(.person-name, .person-sub) { color: var(--sv-text-subtle); }
 /* It needs the person: a mustard ring on the card, as the burst on its creature says it too (never the burst alone). */
 .sidebar-rows .participant-row:has(.conversation-avatar[data-attention]) { border-color: var(--sv-state-attention); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-state-attention) 24%, transparent); }
-/* The options wait, invisible but in place and focusable, until the row is pointed at, focused or chosen; nothing
+/* The options wait, invisible but in place and focusable, until the row is pointed at, focused from the keyboard or chosen
+ * (a press leaves focus on the ⋯ it opened, which is no reason to keep them); nothing
  * hovers on a touch screen, so there they are always shown. */
 .sidebar-rows .participant-row .participant-more { flex: none; width: 26px; margin-inline-end: var(--sv-space-1-5); opacity: 0;
   transition: opacity var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease); }
-.sidebar-rows .participant-row:is(:focus-within, [data-selected]) .participant-more, .sidebar-rows .participant-more[data-state="open"] { opacity: 1; }
+.sidebar-rows .participant-row:is(:has(:focus-visible):where(:not(:root[data-input="pointer"] *)), [data-selected]) .participant-more, .sidebar-rows .participant-more[data-state="open"] { opacity: 1; }
 @media (hover: hover) { .sidebar-rows .participant-row:hover .participant-more { opacity: 1; } }
 @media (hover: hover) { .sidebar-rows .participant-row:not([data-selected]):hover { border-color: var(--sv-border-strong); } }
 @media (hover: hover) { .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); } }

@@ -16,6 +16,8 @@ import { RoomProvider } from "../app/RoomProvider";
 import { SETTINGS_STORAGE_KEY, setUiLanguage, translator } from "../i18n/translator";
 import { applyTheme, readThemePreference, THEME_KEY } from "../lib/theme";
 import { startMotion } from "../lib/motion";
+import { startInputModality } from "../lib/input-modality";
+import { startNativeMenuGuard } from "../lib/native-menu";
 import { cardLanguage } from "./i18n";
 
 const host = callControlsHost();
@@ -30,6 +32,9 @@ if (host) {
   let stopTheme = applyTheme(readThemePreference());
   // Whether its creature moves: only where the GPU moves it (lib/motion.ts).
   startMotion();
+  // As the room: focus rings for the keyboard only, and never the webview's own context menu (Reload, Inspect).
+  startInputModality();
+  startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
   const render = () => {
     const language = cardLanguage();
     setUiLanguage(language);
