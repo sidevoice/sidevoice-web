@@ -103,7 +103,10 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
   const bar = working && <ProgressBar className="model-prepare-bar"
     label={t(locked ? "voice.prepare.downloading" : status === "verifying" ? "voice.prepare.verifying" : "voice.prepare.loading")}
     value={locked && fraction != null ? (size ? fraction * size : fraction) : null} max={locked && size ? size : 1} units={size ? "bytes" : "percent"}
-    state={locked && stalled ? "paused" : "active"} stateText={locked && stalled ? t("voice.prepare.stalled") : undefined} />;
+    state={locked && stalled ? "paused" : "active"} stateText={locked && stalled ? t("voice.prepare.stalled") : undefined}
+    // Inside the status row's live region (or the sheet's Status row), which says each step: the bar adds its quarters
+    // and its stall there, one region speaking.
+    announce="enclosing" />;
   const failed = <Alert tone="danger" live className="model-prepare-alert" title={t("voice.prepare.failed", { model })} details={errorDetails}
     action={<Button variant="secondary" size="sm" id={actionId("retry")} onClick={onRetry}><RefreshIcon />{t("voice.prepare.retry")}</Button>}>{error}</Alert>;
   // In the sheet: its state — the bar while it works; a failed download is still not downloaded — and what to do about

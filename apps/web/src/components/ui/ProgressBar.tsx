@@ -28,16 +28,17 @@ export type ProgressBarProps = {
   stateText?: string;
   /** md: a 6px track under sm text; sm: 4px under xs text. */
   size?: "sm" | "md";
-  /** The label for assistive technology only, where the words beside the bar already say it (a Try button); the value
-   *  stays in sight. */
+  /** The label for assistive technology only, where words beside the bar already say it; the value stays in sight. */
   hideLabel?: boolean;
   /** The track alone: label and value for assistive technology only. */
   compact?: boolean;
-  /** Says to a screen reader, politely, as it reaches 25, 50 and 75% and as its state changes — never every figure. Off
-   *  where something beside it says how it goes already, or where speech would talk over it (a sound being tried). Its
-   *  start is the caller's to say, as the caller knows what started. */
-  announce?: boolean;
-  /** The label's id, for something the bar describes (`aria-describedby` on its Cancel). */
+  /** What a screen reader hears of it, politely — as it reaches 25, 50 and 75%, as its state changes, and as its label
+   *  does (the next step) — never every figure, and never on its first showing (what started is said by whatever started
+   *  it). True: in a live region of its own. "enclosing": the bar sits inside a live region of its own caller's, which
+   *  says the label as it changes; the bar writes its quarters and states there as plain text, so one region speaks.
+   *  False: nothing, where something beside it says how it goes already, or where speech would talk over it. */
+  announce?: boolean | "enclosing";
+  /** The label's id, for something else the bar describes (`aria-describedby`). */
   labelId?: string;
   id?: string;
   className?: string;
@@ -46,10 +47,22 @@ export type ProgressBarProps = {
 const ICON = { paused: PauseIcon, done: CheckIcon, failed: WarningIcon } as const;
 const WORD = { paused: "ui.progress.paused", done: "ui.progress.done", failed: "ui.progress.failed" } as const;
 
-/** How long what was said stays in the polite region. */
+/** How long what was said stays in the region. */
 export const ANNOUNCED_MS = 5000;
 
+/** The least of the track a figure above 0 fills: a dot of it, never nothing. */
+const LEAST = 0.015;
+
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+/** A percentage in the interface's language ("42%", "42 %"): one formatter per language, not one per figure. */
+const percentFormats = new Map<string, Intl.NumberFormat>();
+function percentText(percent: number) {
+  const locale = uiLocale() ?? "";
+  let format = percentFormats.get(locale);
+  if (!format) percentFormats.set(locale, format = new Intl.NumberFormat(locale || undefined, { style: "percent" }));
+  return format.format(percent / 100);
+}
 
 /* How far something has got, the same everywhere (ds R1 §6.3): a head — the label at its start, the value text at its end
  * (with the state's icon and word once it is not simply moving) — over a track in the sunken surface. The value text is
@@ -61,13 +74,12 @@ export function ProgressBar({ label, value, max = 1, units = "percent", valueTex
   const ownId = useId();
   const nameId = labelId ?? ownId + "-label";
   const done = state === "done";
-  // Done is the whole of it, figure or not.
-  const fraction = done ? 1 : value != null && max > 0 ? clamp(value / max) : null;
+  // Done is the whole of it, figure or not; a figure that is not one (NaN, an infinity) is none.
+  const fraction = done ? 1 : value != null && Number.isFinite(value) && max > 0 && Number.isFinite(max) ? clamp(value / max) : null;
   const percent = fraction == null ? null : Math.floor(fraction * 100 + 1e-6);
-  const amount = fraction == null ? ""
-    : units === "bytes" ? t("ui.progress.amount", { done: formatBytes(fraction * max), total: formatBytes(max) })
-    : new Intl.NumberFormat(uiLocale(), { style: "percent" }).format(percent! / 100);
-  const shownValue = valueText ?? amount;
+  const shownValue = valueText ?? (fraction == null ? ""
+    : units === "bytes" ? t("ui.progress.amount", { done: formatBytes(fraction * max, uiLocale()), total: formatBytes(max, uiLocale()) })
+    : percentText(percent!));
   const word = stateText ?? (state === "active" ? "" : t(WORD[state]));
   // Done says only that; paused and failed say it before where they stopped.
   const text = done ? word : [word, shownValue].filter(Boolean).join(" · ");
@@ -78,20 +90,24 @@ export function ProgressBar({ label, value, max = 1, units = "percent", valueTex
   const back = fraction != null && last.current != null && fraction < last.current;
   useEffect(() => { last.current = fraction; }, [fraction]);
 
-  // What a screen reader hears, at a quarter reached or a state changed; never on the first render.
+  // What a screen reader hears: a quarter reached, a state changed, the next step; never on the first render.
+  const own = announce === true, enclosed = announce === "enclosing";
   const [said, setSaid] = useState("");
   const quarter = percent == null ? null : Math.min(3, Math.floor(percent / 25));
-  const spoken = text ? t("ui.progress.announce", { label, value: text }) : label;
-  const seen = useRef<{ quarter: number | null; state: ProgressState } | null>(null);
+  // In its own region, the label with it; in its caller's, which says the label, the rest alone.
+  const spoken = own ? (text ? t("ui.progress.announce", { label, value: text }) : label) : text;
+  const seen = useRef<{ quarter: number | null; state: ProgressState; label: string } | null>(null);
   const latest = useRef(spoken);
   useEffect(() => { latest.current = spoken; });
   useEffect(() => {
     const before = seen.current;
-    seen.current = { quarter, state };
-    if (!announce || !before) return;
+    seen.current = { quarter, state, label };
+    if (!(own || enclosed) || !before) return;
+    // The next step: its own region says it; the caller's says it already, and what this one said of the last is stale.
+    if (label !== before.label) { setSaid(own ? latest.current : ""); return; }
     const reached = state === "active" && quarter != null && before.quarter != null && quarter > before.quarter;
     if (reached || state !== before.state) setSaid(latest.current);
-  }, [announce, quarter, state]);
+  }, [own, enclosed, quarter, state, label]);
   // Said, it goes after a while: a screen reader browsing the page later never comes upon a figure gone stale.
   useEffect(() => {
     if (!said) return;
@@ -100,10 +116,12 @@ export function ProgressBar({ label, value, max = 1, units = "percent", valueTex
   }, [said]);
 
   const iconSize = size === "sm" ? 12 : 14;
+  const shown = fraction == null ? null : fraction > 0 ? Math.max(LEAST, fraction) : 0;
   return (
     <div className={cn("ui-progress", className)} id={id} data-size={size} data-state={state}
       data-indeterminate={fraction == null || undefined} data-compact={compact || undefined}>
-      {compact || (hideLabel && !text) ? <span className="sr-only" id={nameId}>{label}</span>
+      {/* The head keeps its line while nothing is in it yet (a hidden label, no figure): nothing below moves when one comes. */}
+      {compact ? <span className="sr-only" id={nameId}>{label}</span>
         : <div className="ui-progress-head">
           <span className={cn("ui-progress-label", hideLabel && "sr-only")} id={nameId}>{label}</span>
           {text && <span className="ui-progress-value" aria-hidden>
@@ -117,11 +135,12 @@ export function ProgressBar({ label, value, max = 1, units = "percent", valueTex
         aria-valuenow={percent ?? undefined} aria-valuetext={text || undefined}>
         {/* The waiting segment and the fill are two elements: the segment resized to the first figure would run back
             from its own width before moving on. */}
-        {fraction == null ? <span key="segment" className="ui-progress-segment" />
-          : <span key="fill" className="ui-progress-fill" data-back={back || undefined} data-empty={fraction === 0 || undefined}
-            style={{ "--p": fraction } as CSSProperties} />}
+        {shown == null ? <span key="segment" className="ui-progress-segment" />
+          : <span key="fill" className="ui-progress-fill" data-back={back || undefined} data-empty={shown === 0 || undefined}
+            style={{ "--p": shown } as CSSProperties} />}
       </div>
-      {announce && <span className="sr-only" aria-live="polite" aria-atomic="true">{said}</span>}
+      {own && <span className="sr-only" aria-live="polite" aria-atomic="true">{said}</span>}
+      {enclosed && <span className="sr-only">{said}</span>}
     </div>
   );
 }

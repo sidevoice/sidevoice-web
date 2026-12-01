@@ -286,6 +286,7 @@ test("a model not on this device is downloaded first, in its block as in Setting
   act(() => store.patch({ voiceInstall: { task: "stt", model: "whisper-base", state: "running", fraction: 0.5, error: "" } }));
   // How far, as its progress bar says it: Downloading…, half of it.
   expect(within(document.getElementById("stt-model-card")!).getByRole("progressbar", { hidden: true, name: "Downloading…" })).toHaveAttribute("aria-valuenow", "50");
+  expect(document.querySelector("#stt-model-card .ui-progress-value")).toHaveTextContent(/^74 MB of 148 MB$/);
   fireEvent.click(document.getElementById("stt-model-cancel")!);
   expect(actions.cancelVoiceInstall).toHaveBeenCalled();
   act(() => store.patch({ voiceInstall: null, voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));

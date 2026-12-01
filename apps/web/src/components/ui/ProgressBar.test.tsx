@@ -46,10 +46,17 @@ test("bytes: the value and the total in bytes, said as megabytes or gigabytes of
   expect(bar()).toHaveAttribute("aria-valuetext", "0 MB of 480 MB");
 });
 
-test("a value out of range is held to it; a valueText says it in other words", () => {
-  const { rerender } = render(<ProgressBar value={1.4} label="Downloading" />);
+test("a value out of range is held to it, one that is not a number is none; a valueText says it in other words", () => {
+  const { container, rerender } = render(<ProgressBar value={1.4} label="Downloading" />);
   expect(bar()).toHaveAttribute("aria-valuenow", "100");
   rerender(<ProgressBar value={-3} label="Downloading" />);
+  expect(bar()).toHaveAttribute("aria-valuenow", "0");
+  rerender(<ProgressBar value={Number.NaN} label="Downloading" />);
+  expect(bar().hasAttribute("aria-valuenow")).toBe(false);
+  expect(container.querySelector(".ui-progress-segment")).not.toBeNull();
+  rerender(<ProgressBar value={0.002} label="Downloading" />);
+  // Above 0, at least a dot of the track; the figure as it is.
+  expect(fillOf(container)!.style.getPropertyValue("--p")).toBe("0.015");
   expect(bar()).toHaveAttribute("aria-valuenow", "0");
   rerender(<ProgressBar value={3000} max={15000} valueText="12 s left" label="Try" />);
   expect(bar()).toHaveAttribute("aria-valuetext", "12 s left");
@@ -122,6 +129,26 @@ test("a screen reader hears each quarter reached and each change of state, polit
   expect(region(container)).toHaveTextContent(/^Downloading, Done$/);
 });
 
+test("in its own region, the next step is said too: its label, with its figure if it has one", () => {
+  const { container, rerender } = render(<ProgressBar value={0.9} label="Downloading" />);
+  rerender(<ProgressBar value={null} label="Checking the model…" />);
+  expect(region(container)).toHaveTextContent(/^Checking the model…$/);
+});
+
+test("enclosing: no region of its own; its quarters and states written as plain text for its caller's region, without the label it says", () => {
+  vi.useFakeTimers();
+  const { container, rerender } = render(<div role="status"><ProgressBar value={0.1} label="Downloading…" announce="enclosing" /></div>);
+  const said = () => container.querySelector(".ui-progress > .sr-only:last-child")!;
+  expect(container.querySelector(".ui-progress [aria-live]")).toBeNull();
+  rerender(<div role="status"><ProgressBar value={0.3} label="Downloading…" announce="enclosing" /></div>);
+  expect(said()).toHaveTextContent(/^30%$/);
+  rerender(<div role="status"><ProgressBar value={0.3} state="paused" stateText="No data is arriving" label="Downloading…" announce="enclosing" /></div>);
+  expect(said()).toHaveTextContent(/^No data is arriving · 30%$/);
+  // The next step: the caller's region says its label; what was said of the last goes.
+  rerender(<div role="status"><ProgressBar value={null} label="Checking the model…" announce="enclosing" /></div>);
+  expect(said()).toHaveTextContent(/^$/);
+});
+
 test("announce off: no region at all", () => {
   const { container } = render(<ProgressBar value={0.1} label="Try" announce={false} />);
   expect(container.querySelector("[aria-live]")).toBeNull();
@@ -132,9 +159,10 @@ test("hideLabel keeps the name for assistive technology and the value in sight; 
   expect(bar()).toHaveAccessibleName("Try");
   expect(container.querySelector(".ui-progress-label")).toHaveClass("sr-only");
   expect(container.querySelector(".ui-progress-value")).toHaveTextContent(/^7 s left$/);
-  // Nothing in sight to say: no head at all.
+  // Nothing in sight to say yet: the head keeps its line, empty, so nothing below moves when a figure comes.
   rerender(<ProgressBar value={null} label="Updating…" hideLabel />);
-  expect(container.querySelector(".ui-progress-head")).toBeNull();
+  expect(container.querySelector(".ui-progress-head")).not.toBeNull();
+  expect(container.querySelector(".ui-progress-value")).toBeNull();
   expect(bar()).toHaveAccessibleName("Updating…");
   rerender(<ProgressBar value={0.5} label="Transcription" compact size="sm" />);
   expect(container.querySelector(".ui-progress-head")).toBeNull();

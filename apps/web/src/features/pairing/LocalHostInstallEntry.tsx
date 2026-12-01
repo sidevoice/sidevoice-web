@@ -109,10 +109,11 @@ export function LocalHostInstallEntry({
           </div>
           {snapshot.phase === "installing" && <>
             <p className="local-install-status" role="status">{t("localInstall.preparing")}</p>
-            {/* Its steps, one bar through them (ProgressBar): the step its label, the download in bytes of its size, any
-                other step a segment that moves. */}
-            {mappedStep && <ProgressBar className="local-install-progress" label={t(mappedStep)} units="bytes"
-              value={byteProgress ? progress!.done! : null} max={byteProgress ? Math.max(1, progress!.total!) : 1} />}
+            {/* Its steps, one bar through them (ProgressBar), moving from the press on: the step its label, the download
+                in bytes of its size, any other step a segment that moves. Before the first step, the track alone, named by
+                the line above. */}
+            <ProgressBar className="local-install-progress" label={t(mappedStep ?? "localInstall.preparing")} hideLabel={!mappedStep} units="bytes"
+              value={byteProgress ? progress!.done! : null} max={byteProgress ? Math.max(1, progress!.total!) : 1} announce="enclosing" />
             {snapshot.cancelling && <p className="muted" role="status">{t("localInstall.cancelling")}</p>}
             {snapshot.cancelState === "too-late" && <p className="muted" role="status">{t("localInstall.cancelTooLate")}</p>}
             {snapshot.cancelState === "failed" && <p className="muted" role="status">{t("localInstall.cancelFailed")}</p>}
