@@ -1,12 +1,15 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import { QrCode, type QrCodeProps, type QrEcc } from "./QrCode";
+import { QR_LOOKS, QrCode, type QrCodeProps, type QrEcc, type QrLook } from "./QrCode";
 import { Card } from "./Card";
 import { SidevoiceMark } from "../icons/Icons";
 
 /* A text as a QR code, for a phone's camera, with the text under it to copy (its Snippet), so it is usable without
- * scanning. Ink modules on a white tile in every theme, four modules of quiet zone, the card's hairline; an SVG in module
- * units, sharp at any size. Error correction L by default, as the connector's terminal QR (the same encoder: the same
- * symbol for the same code). The pairing stories below are this primitive in a place it goes, with the story's own words. */
+ * scanning. A white tile in every theme, four modules of quiet zone, the card's hairline; an SVG in module units, sharp at
+ * any size. Error correction L by default, as the connector's terminal QR (the same encoder: the same modules for the same
+ * code). How they are drawn is a look (T43, an open decision: Styles shows them side by side): square by default — square
+ * modules in a gradient from noche to the brand's violet, rounded eyes in berenjena, the mark on a round berenjena badge —,
+ * rounded, dots, and ink (the look before). The pairing stories below are this primitive in a place it goes, with the
+ * story's own words. */
 
 /** A pairing code as `npx sidevoice pair-device` prints it: `SV1.` and the payload, base64url (some 300 characters). */
 function pairingCode() {
@@ -16,12 +19,12 @@ function pairingCode() {
 }
 const CODE = pairingCode();
 
-/** QrCode without its mark, the level a plain arg: the catalogue's controls, which cannot follow the types' rule that a
- *  mark comes only with Q or H (Centre mark draws that one). */
-type SpecimenProps = Pick<QrCodeProps, "value" | "size" | "label" | "showValue" | "copyLabel"> & { ecc?: QrEcc };
-function Specimen({ ecc, ...props }: SpecimenProps) {
+/** QrCode with the level a plain arg and the mark a switch (the brand's): the catalogue's controls, which cannot follow the
+ *  types' rule that a mark comes only with Q or H (it is drawn only there). */
+type SpecimenProps = Pick<QrCodeProps, "value" | "size" | "label" | "showValue" | "copyLabel" | "look"> & { ecc?: QrEcc; withMark?: boolean };
+function Specimen({ ecc, withMark, ...props }: SpecimenProps) {
   // Two branches for the types: each narrows the level to one side of QrCode's rule.
-  return ecc === "Q" || ecc === "H" ? <QrCode {...props} ecc={ecc} /> : <QrCode {...props} ecc={ecc} />;
+  return ecc === "Q" || ecc === "H" ? <QrCode {...props} ecc={ecc} mark={withMark ? <SidevoiceMark /> : undefined} /> : <QrCode {...props} ecc={ecc} />;
 }
 
 const meta = {
@@ -31,6 +34,8 @@ const meta = {
   argTypes: {
     size: { control: { type: "range", min: 96, max: 320, step: 8 } },
     ecc: { control: "inline-radio", options: ["L", "M", "Q", "H"] },
+    look: { control: "inline-radio", options: [...QR_LOOKS] },
+    withMark: { name: "mark (Q or H)", control: "boolean" },
   },
   // Room above the copy button for its Copied tooltip.
   decorators: [(Story) => <div style={{ paddingBlock: 40 }}><Story /></div>],
@@ -40,6 +45,48 @@ type Story = StoryObj<typeof meta>;
 
 /** As wide as a dialog's column: the text under the tile wraps in it. */
 const column: Decorator = (Story) => <div style={{ maxWidth: 420 }}><Story /></div>;
+
+/** What each look is, in a line. */
+const LOOK_NOTES: Record<QrLook, string> = {
+  square: "Default. Square modules, noche → violet; rounded eyes; berenjena → lila badge",
+  rounded: "Modules joined and rounded; rounder eyes; the same badge",
+  dots: "A dot per module; round centres in the eyes; berenjena → mostaza badge",
+  ink: "The look before T43: ink, square eyes, the brand's mark on a white badge",
+};
+
+/** The open decision (T43; the operator's references: a cleaner, branded symbol), every look side by side on one real
+ *  pairing code, as the pairing dialog draws it: at Q with the brand's mark, the badge as large as the error correction
+ *  affords (here three tenths of the side; a third at most). Then each without a mark, at L. Every look draws the same
+ *  modules; a decoder read every one of them on 1,400 rasters of real-length codes (clean, at three pixels a module, and
+ *  as a camera frame), and the ink and square looks hold up best on a rough one. Which one, and its colours, is the
+ *  human's. */
+export const Styles: Story = {
+  parameters: { catalogue: { width: 1180 } },
+  render: (args) => <div className="catalogue-stack" style={{ maxWidth: "none", gap: 32 }}>
+    {([["Q", true], ["L", false]] as const).map(([ecc, withMark]) => <div key={ecc} className="catalogue-row" style={{ alignItems: "flex-start", gap: 28 }}>
+      {QR_LOOKS.map((look) => <figure key={look} style={{ margin: 0, display: "grid", gap: 8, justifyItems: "center", width: 260 }}>
+        <Specimen value={args.value} ecc={ecc} withMark={withMark} look={look} size={256} showValue={false} />
+        <figcaption style={{ display: "grid", gap: 2, textAlign: "center" }}><strong>{look}{withMark ? " · Q, mark" : " · L, no mark"}</strong>
+          {withMark && <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>{LOOK_NOTES[look]}</span>}</figcaption>
+      </figure>)}
+    </div>)}
+  </div>,
+};
+
+/** The density: for a text this long (a pairing code, some 320 characters) the level is what sets it. At L, the connector's
+ *  own, it takes 65 modules a side, with no room for a mark; at Q (the pairing dialog's), 81, the badge three tenths of the
+ *  side; at H, 93, the badge a third. The badge is as large as each level affords, a third of the side at most. Follows the
+ *  look control. */
+export const Density: Story = {
+  name: "Density: the level sets it",
+  parameters: { catalogue: { width: 1000 } },
+  render: (args) => <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 28 }}>
+    {([["L", false], ["Q", true], ["H", true]] as const).map(([ecc, withMark]) => <figure key={ecc} style={{ margin: 0, display: "grid", gap: 8, justifyItems: "center" }}>
+      <Specimen value={args.value} ecc={ecc} withMark={withMark} look={args.look} size={256} showValue={false} />
+      <figcaption>{ecc}{withMark ? ", mark" : ", no mark"}</figcaption>
+    </figure>)}
+  </div>,
+};
 
 /** A pairing code, its text under it with Copy code. */
 export const WithCodeText: Story = { name: "With the code as text", decorators: [column] };
@@ -85,26 +132,29 @@ export const ErrorCorrection: Story = {
   </div>,
 };
 
-/** A mark in the centre, off by default, and only at Q or H: the modules under it are left white, and error correction
- *  brings them back. It sits on a white badge, rounded, with a hairline and a soft shadow, half a module inside that
- *  square; the brand's mark on it keeps its colours (berenjena, and mostaza for the other voice) in either theme, as the tile
- *  keeps its white. The types refuse a mark at L or M. */
+/** A mark in the centre, off by default, and only at Q or H: the modules a circle round the centre touches are left
+ *  white, and error correction brings them back; the circle is as large as the symbol affords (up to a third of its side),
+ *  the badge half a module inside it. On a brand look the badge is a gradient and the mark white; on ink, white, the mark in
+ *  the brand's colours. The types refuse a mark at L or M. */
 export const CentreMark: Story = {
   name: "Centre mark (Q and H only)",
   decorators: [(Story) => <div style={{ paddingBlock: 24 }}><Story /></div>],
   render: (args) => <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 32 }}>
     {(["Q", "H"] as const).map((ecc) => <figure key={ecc} style={{ margin: 0, display: "grid", gap: 8, justifyItems: "center" }}>
-      <QrCode value={args.value} ecc={ecc} mark={<SidevoiceMark />} size={256} showValue={false} />
+      <QrCode value={args.value} ecc={ecc} look={args.look} mark={<SidevoiceMark />} size={256} showValue={false} />
       <figcaption>{ecc}</figcaption>
     </figure>)}
   </div>,
 };
 
-/** The badge in both themes: white, and the mark in the brand's colours, on the dark page as on the light one. */
+/** Every look in both themes: the tile, the badge and the mark keep their colours on the dark page as on the light one. */
 export const CentreMarkThemes: Story = {
   name: "Centre mark in both themes",
   globals: { theme: "both" },
-  render: (args) => <QrCode value={args.value} ecc="Q" mark={<SidevoiceMark />} size={256} showValue={false} />,
+  parameters: { catalogue: { width: 1180 } },
+  render: (args) => <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 20 }}>
+    {QR_LOOKS.map((look) => <QrCode key={look} value={args.value} ecc="Q" look={look} mark={<SidevoiceMark />} size={192} showValue={false} />)}
+  </div>,
 };
 
 /** A text longer than any QR code holds (some 2,900 bytes): no symbol, the text alone, still copyable. */

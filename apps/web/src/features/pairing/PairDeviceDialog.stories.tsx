@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { PairDeviceDialog, PairDeviceSurface } from "./PairDeviceDialog";
 import { MachineList, ThisComputerSettings } from "../room/MachineList";
-import { Button } from "@sidevoice/ui/primitives";
+import { Button, QR_LOOKS } from "@sidevoice/ui/primitives";
 import type { LocalPairingCode } from "../../host";
 import type { HostDeviceView } from "../../state/room-types";
 import { AppHost, SeededRoom, desktopApp } from "../../journeys/catalogue-kit";
@@ -60,6 +60,21 @@ export const States: Story = {
       <Specimen name="Couldn’t make one" note="an Alert (danger), Retry in New code’s place"><PairDeviceSurface create={failing} onClose={noop} /></Specimen>
       <Specimen name="Being made" note="the room its QR will take, and that it is being made"><PairDeviceSurface create={making} onClose={noop} /></Specimen>
       <Specimen name="Others can’t reach this machine" note="the code, and under it that only this computer reaches it now"><PairDeviceSurface create={lasting(600, "local-only")} onClose={noop} /></Specimen>
+    </div>
+  ),
+};
+
+/** The QR's open look decision (T43, Primitives/QrCode › Styles) in its place: the same fresh code in each look — square
+ *  (the default), rounded, dots, and ink (the look before) — at Q with the brand's mark, the badge as large as the code
+ *  affords. Only the QR differs. */
+export const QrStyles: Story = {
+  name: "QR styles",
+  parameters: { catalogue: { width: 2080 } },
+  render: () => (
+    <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 32, flexWrap: "wrap" }}>
+      {QR_LOOKS.map((look) => <Specimen key={look} name={look} note={look === "square" ? "the default" : look === "ink" ? "the look before" : "an option"}>
+        <PairDeviceSurface create={lasting(600)} onClose={noop} qrLook={look} />
+      </Specimen>)}
     </div>
   ),
 };
