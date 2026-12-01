@@ -215,7 +215,7 @@ test("card look: while they speak, the icon pill (the microphone, the voice's ba
   expect(pill()!.querySelector("svg")).not.toBeNull();
   expect(pill()!.querySelector(".turn-bars")).not.toBeNull();
   // The microphone: five bars of the voice mark are transcribing's, not listening's.
-  expect(pill()!.querySelector('.ui-pill-lead > svg[data-icon-key="turnMic"]')).not.toBeNull();
+  expect(pill()!.querySelector('.turn-pill-lead [data-shown] > svg[data-icon-key="turnMic"]')).not.toBeNull();
   expect(pill()).not.toHaveTextContent(LONG.slice(0, 10));
   const cancel = pill()!.querySelector("button.turn-cancel")!;
   expect(cancel).toHaveAccessibleName("Cancel sending");
@@ -245,7 +245,9 @@ test("card look: transcribing keeps the pill's bars, pulsing and wordless, annou
   expect(pill()!.textContent).toBe(announcer.textContent);
   expect(bars).toHaveAttribute("role", "img");
   expect(bars).toHaveAccessibleName("Transcribing what you said");
-  expect(pill()!.querySelector(".ui-pill-lead > svg")).toBeNull();
+  // The microphone has turned into the transcript's lines, in the same place (one glyph, two faces).
+  expect(pill()!.querySelector(".turn-pill-lead [data-shown] > svg")).toHaveAttribute("data-icon-key", "transcriptLines");
+  expect(pill()!.querySelector('.turn-pill-lead svg[data-icon-key="turnMic"]')!.closest("[data-face]")).toHaveAttribute("aria-hidden", "true");
   expect(pill()!.querySelector("button.turn-cancel")).toHaveAccessibleName("Cancel sending");
 });
 

@@ -118,7 +118,7 @@
   min-width: 0; max-width: 82%; padding: 9px 14px 10px; border: 1px solid var(--bubble-edge, var(--tr-bubble-edge));
   border-radius: var(--bubble-r-tl, 20px) var(--bubble-r-tr, 20px) var(--bubble-r-br, 20px) var(--bubble-r-bl, 20px);
   background: var(--bubble-fill, var(--tr-bubble)); color: var(--bubble-ink, var(--tr-bubble-ink)); box-shadow: var(--bubble-inner, var(--tr-bubble-inner)), var(--tr-bubble-shadow);
-  font: 450 calc(15.5px * var(--sv-text-scale, 1)) / var(--bubble-line) var(--sv-font-sans); letter-spacing: -.01em; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 450 var(--bubble-fs, calc(15.5px * var(--sv-text-scale, 1))) / var(--bubble-line) var(--sv-font-sans); letter-spacing: -.01em; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 /* The agent's messages, once said, are laid over what follows them (their shadows over the next run's top), as the
  * reference stacks them; the person's and the live rows lie in the flow. */
@@ -255,10 +255,13 @@
 .working-label { display: inline-flex; align-items: center; gap: 7px; font-size: calc(13.5px * var(--sv-text-scale, 1)); color: var(--tr-tag-ink); }
 /* The working dot is the conversations' own (a StatusDot: its colour, its blink, its halo under reduced motion), in the row's flow. */
 
-/* ----- the person's open turn, without STT streaming (today): a pill with the microphone and its bars, then
- * the same five bars blinking while it is transcribed (TurnPill), and the round × that takes it back, until it is sent. */
-/* inline-flex, the Pill's own: this rule ties the Pill's (equal weight) and its sheet now loads with the components, first. */
-.chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
+/* ----- the person's open turn, without STT streaming (today): a pill with the microphone and its bars, then the
+ * transcript's lines and the same five bars blinking while it is transcribed (TurnPill), and the round × that takes it back,
+ * until it is sent. The bubble draws it as the pill says (turn-pill.css, --turn-*: the person's fill, a live edge while
+ * listening) at the pill's type (--pill-fs, line-height 1). inline-flex and the padding are the pill's own: this rule ties
+ * its (equal weight), whichever sheet loads first. */
+.chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px);
+  --bubble-fs: var(--pill-fs); --bubble-line: 1; --bubble-fill: var(--turn-fill); --bubble-ink: var(--turn-ink); --bubble-edge: var(--turn-edge); --bubble-inner: var(--turn-inner); }
 
 /* ----- back to the latest (T38): the JumpToLatest composite (ui/styles/components.css), over the messages' foot; its new-lines dot ringed in the panel */
 .message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--shell-tr-bg, var(--tr-panel)); }

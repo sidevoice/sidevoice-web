@@ -1,13 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useArgs } from "storybook/preview-api";
 import { useState, type ReactNode } from "react";
 import { Switch } from "./Switch";
 
-/* The switch and its animation (ds-polish/switch.md). A, "spring + stretch", is the default and the recommendation; B
- * (Material 3's growing handle) and C (Radix Themes' quiet classic) are scoped alternatives to compare: the story's own
- * "Animation" toggle on Interactive and States, or all three at once in Compare. Click and hold one to see the press stretch. */
-type Animation = "A · spring + stretch" | "B · grow (M3)" | "C · classic";
-const SCOPE: Record<Animation, string | undefined> = { "A · spring + stretch": undefined, "B · grow (M3)": "grow", "C · classic": "classic" };
+/* The switch and its animation (ds-polish/switch.md, T8b). A, "spring + stretch", is the default and the recommendation: its
+ * thumb rests a little smaller off and grows to full size as it travels on. B (Material 3's growing handle) is the scoped
+ * alternative to compare, its thumb off a bit bigger than before (.8), with or without its check. C (classic) was dropped
+ * (operator, 2026-12-01). The story's own args choose: `animation` (A or B) and `tick` (B's check), in the Controls panel
+ * or the toggles above Interactive and States; Compare shows them all at once. Click and hold one to see the press. */
+type Animation = "A · spring + stretch" | "B · grow (M3)";
+const SCOPE: Record<Animation, string | undefined> = { "A · spring + stretch": undefined, "B · grow (M3)": "grow" };
 const ANIMATIONS = Object.keys(SCOPE) as Animation[];
+
+type LookArgs = { animation: Animation; tick: boolean };
 
 const meta = {
   title: "Primitives/Switch",
@@ -17,63 +22,88 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Scoped({ animation, children }: { animation: Animation; children: ReactNode }) {
-  return <div data-sv-switch={SCOPE[animation]}>{children}</div>;
+/** The comparison's scope: B's `data-sv-switch`, and its check off where `tick` is false (A has none either way). */
+function Scoped({ animation, tick = true, children }: { animation: Animation; tick?: boolean; children: ReactNode }) {
+  const scope = SCOPE[animation];
+  return <div data-sv-switch={scope} data-sv-switch-check={scope && !tick ? "off" : undefined}>{children}</div>;
 }
 
-/** The story's own toggle between the three animations. */
-function Picker({ value, onChange }: { value: Animation; onChange: (next: Animation) => void }) {
+/** The story's own toggles, bound to its args (the Controls panel shows the same two). */
+function Picker() {
+  const [{ animation, tick }, update] = useArgs<LookArgs>();
   return (
     <fieldset className="catalogue-row" style={{ border: 0, padding: 0, margin: "0 0 16px" }}>
       <legend className="catalogue-label">Animation</legend>
-      {ANIMATIONS.map((animation) => <label key={animation} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-        <input type="radio" name="switch-animation" checked={value === animation} onChange={() => onChange(animation)} />{animation}
+      {ANIMATIONS.map((option) => <label key={option} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+        <input type="radio" name="switch-animation" checked={animation === option} onChange={() => update({ animation: option })} />{option}
       </label>)}
+      <label style={{ display: "inline-flex", gap: 6, alignItems: "center", opacity: SCOPE[animation] ? 1 : .5 }}>
+        <input type="checkbox" checked={tick} disabled={!SCOPE[animation]} onChange={(event) => update({ tick: event.currentTarget.checked })} />B&apos;s tick
+      </label>
     </fieldset>
   );
 }
+
+const LOOK_ARGS = {
+  args: { animation: ANIMATIONS[0], tick: true } as never,
+  argTypes: {
+    animation: { control: "inline-radio", options: ANIMATIONS, description: "Catalogue only: A (default) or B, scoped by data-sv-switch." },
+    tick: { control: "boolean", description: "Catalogue only: B's check in its thumb (data-sv-switch-check). A never shows one." },
+    checked: { table: { disable: true } }, onChange: { table: { disable: true } }, size: { table: { disable: true } },
+  } as never,
+};
 
 function Live({ size, initial = false }: { size?: "sm" | "md"; initial?: boolean }) {
   const [on, setOn] = useState(initial);
   return <Switch checked={on} onChange={setOn} size={size} aria-label="Thinking sound" />;
 }
 
-function InteractiveStory() {
-  const [animation, setAnimation] = useState<Animation>(ANIMATIONS[0]);
-  return <>
-    <Picker value={animation} onChange={setAnimation} />
-    <Scoped animation={animation}><div className="catalogue-row"><Live /><Live initial /><Live size="sm" /></div></Scoped>
-  </>;
-}
-export const Interactive: Story = { render: () => <InteractiveStory /> };
+export const Interactive: Story = {
+  ...LOOK_ARGS,
+  render: (args) => {
+    const { animation, tick } = args as unknown as LookArgs;
+    return <>
+      <Picker />
+      <Scoped animation={animation} tick={tick}><div className="catalogue-row"><Live /><Live initial /><Live size="sm" /><Live size="sm" initial /></div></Scoped>
+    </>;
+  },
+};
 
-function StatesStory() {
-  const [animation, setAnimation] = useState<Animation>(ANIMATIONS[0]);
-  return <>
-    <Picker value={animation} onChange={setAnimation} />
-    <Scoped animation={animation}>
-      <div className="catalogue-row">
-        <Switch checked onChange={() => {}} aria-label="On" />
-        <Switch checked={false} onChange={() => {}} aria-label="Off" />
-        <Switch checked disabled onChange={() => {}} aria-label="On, disabled" />
-        <Switch checked={false} disabled onChange={() => {}} aria-label="Off, disabled" />
-        <Switch checked size="sm" onChange={() => {}} aria-label="On, small" />
-        <Switch checked={false} size="sm" onChange={() => {}} aria-label="Off, small" />
-      </div>
-    </Scoped>
-  </>;
-}
-export const States: Story = { render: () => <StatesStory /> };
+export const States: Story = {
+  ...LOOK_ARGS,
+  render: (args) => {
+    const { animation, tick } = args as unknown as LookArgs;
+    return <>
+      <Picker />
+      <Scoped animation={animation} tick={tick}>
+        <div className="catalogue-row">
+          <Switch checked onChange={() => {}} aria-label="On" />
+          <Switch checked={false} onChange={() => {}} aria-label="Off" />
+          <Switch checked disabled onChange={() => {}} aria-label="On, disabled" />
+          <Switch checked={false} disabled onChange={() => {}} aria-label="Off, disabled" />
+          <Switch checked size="sm" onChange={() => {}} aria-label="On, small" />
+          <Switch checked={false} size="sm" onChange={() => {}} aria-label="Off, small" />
+        </div>
+      </Scoped>
+    </>;
+  },
+};
 
-/** The three animations side by side, each live. Open decision for the human; A is the default. */
+/** Every option side by side, each live: A, and B with and without its check. Open decision for the human; A is the default. */
+const OPTIONS: { name: string; animation: Animation; tick: boolean }[] = [
+  { name: "A · spring + stretch (recommended)", animation: "A · spring + stretch", tick: true },
+  { name: "B · grow (M3), with its tick", animation: "B · grow (M3)", tick: true },
+  { name: "B · grow (M3), without", animation: "B · grow (M3)", tick: false },
+];
+
 export const Compare: Story = {
-  name: "Compare A / B / C",
+  name: "Compare A / B",
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "max-content max-content max-content", gap: "16px 24px", alignItems: "center" }}>
-      {ANIMATIONS.map((animation) => <div key={animation} style={{ display: "contents" }}>
-        <p className="catalogue-label" style={{ margin: 0 }}>{animation}{animation === ANIMATIONS[0] ? " (recommended)" : ""}</p>
-        <Scoped animation={animation}><Live /></Scoped>
-        <Scoped animation={animation}><div className="catalogue-row">
+      {OPTIONS.map((option) => <div key={option.name} style={{ display: "contents" }}>
+        <p className="catalogue-label" style={{ margin: 0 }}>{option.name}</p>
+        <Scoped animation={option.animation} tick={option.tick}><div className="catalogue-row"><Live /><Live size="sm" /></div></Scoped>
+        <Scoped animation={option.animation} tick={option.tick}><div className="catalogue-row">
           <Switch checked onChange={() => {}} aria-label="On" /><Switch checked={false} onChange={() => {}} aria-label="Off" />
         </div></Scoped>
       </div>)}
@@ -81,15 +111,15 @@ export const Compare: Story = {
   ),
 };
 
-/** Pressed (held): A stretches the thumb toward its destination, B grows it, C does neither. */
+/** Pressed (held): A stretches the thumb toward its destination; B grows it. */
 export const Pressed: Story = {
   parameters: { pseudo: { hover: [".is-press"], active: [".is-press"] } },
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "max-content max-content max-content", gap: "16px 24px", alignItems: "center" }}>
-      {ANIMATIONS.map((animation) => <div key={animation} style={{ display: "contents" }}>
-        <p className="catalogue-label" style={{ margin: 0 }}>{animation}</p>
-        <Scoped animation={animation}><Switch className="is-press" checked={false} onChange={() => {}} aria-label="Off, pressed" /></Scoped>
-        <Scoped animation={animation}><Switch className="is-press" checked onChange={() => {}} aria-label="On, pressed" /></Scoped>
+      {OPTIONS.map((option) => <div key={option.name} style={{ display: "contents" }}>
+        <p className="catalogue-label" style={{ margin: 0 }}>{option.name}</p>
+        <Scoped animation={option.animation} tick={option.tick}><Switch className="is-press" checked={false} onChange={() => {}} aria-label="Off, pressed" /></Scoped>
+        <Scoped animation={option.animation} tick={option.tick}><Switch className="is-press" checked onChange={() => {}} aria-label="On, pressed" /></Scoped>
       </div>)}
     </div>
   ),
