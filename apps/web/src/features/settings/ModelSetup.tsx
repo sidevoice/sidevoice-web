@@ -1,12 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
-import { Alert, Button, IconButton, Popover, Textarea } from "@sidevoice/ui/primitives";
+import { Alert, Button, IconButton, IconSwap, Popover, Textarea } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { createMicLevelChannel } from "../../state/mic-level";
 import { endOfTurnModel, runs, type DeviceVoiceSettings as Settings } from "../../services/voice-settings.js";
 import type { Translate, MessageKey } from "../../i18n/translator";
 import type { PrepareStatus } from "./ModelPrepare";
 import { MAX_TAKE_MS } from "../../services/voice-trial.js";
-import { CheckIcon, EditIcon } from "@sidevoice/ui/icons";
+import { CheckIcon, EditIcon, StopIcon, TryIcon } from "@sidevoice/ui/icons";
 import { VoiceBars } from "../conversation/VoiceBars";
 import { wordEnd } from "../conversation/KaraokeText";
 import { readingMoves, readingPosition, readOn, type Reading } from "../call/speech-chunks";
@@ -225,7 +225,7 @@ export function TryButton({ task, handle, id, again = false, reason = "", reason
   const label = t(again || handle.trial.phase !== "idle" ? AGAIN[task] : FIRST[task]);
   const blocked = !running && !!reason;
   return <Button variant="tonal" size="sm" id={id} disabled={blocked} blockedBy={blocked ? reasonId : undefined} onClick={running ? handle.finish : handle.start}>
-    {running ? t("try.stop") : label}
+    <IconSwap show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />{running ? t("try.stop") : label}
   </Button>;
 }
 

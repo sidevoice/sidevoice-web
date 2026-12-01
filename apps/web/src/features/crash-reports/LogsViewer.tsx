@@ -184,7 +184,7 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
       {ready && <LogControls filters={filters} onChange={setFilters} events={windowed} shown={rows.length} />}
       <div className="logs-wrap" ref={view}>
         {read.status === "loading" ? <p className="logs-status-box" role="status">{t("logs.loading")}</p>
-          : read.status === "failed" ? <div className="logs-status-box" role="alert"><p>{t("logs.failed")}</p><Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button></div>
+          : read.status === "failed" ? <div className="logs-status-box" role="alert"><p>{t("logs.failed")}</p><Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button></div>
           : <LogView rows={rows} query={query} name={name} arrived={read.arrived} none={read.events.length === 0} onClear={() => setFilters(NO_FILTERS)} />}
       </div>
       {ready && <div className="logs-foot">

@@ -87,3 +87,19 @@ test("without the microphone allowed the call can still be joined, described by 
   expect(toggleCall).toHaveBeenCalledTimes(1);
   vi.doUnmock("../onboarding/onboarding-context");
 });
+
+test("the microphone, the captions and the call each keep both icons in one place, the one shown alone heard (the options cross them)", () => {
+  const store = toolbar();
+  const shown = (id: string) => [...document.getElementById(id)!.querySelectorAll<HTMLElement>(".ui-swap-face")].map((face) => [face.dataset.face, face.hasAttribute("data-shown"), face.getAttribute("aria-hidden")]);
+  act(() => { store.patch({ ws: {}, micEnabled: true, callNode: "n", roomBinding: { thread_id: "a", binding_id: "b" } }); });
+  expect(shown("mute")).toEqual([["on", true, null], ["off", false, "true"]]);
+  expect(shown("connect")).toEqual([["call", false, "true"], ["hangup", true, null]]);
+  expect(shown("captions-toggle")).toEqual([["on", true, null], ["off", false, "true"]]);
+  act(() => { store.patch({ micEnabled: false, ws: null }); });
+  expect(shown("mute")).toEqual([["on", false, "true"], ["off", true, null]]);
+  expect(shown("connect")).toEqual([["call", true, null], ["hangup", false, "true"]]);
+  // The names are the buttons' own, whichever face shows.
+  expect(screen.getByRole("button", { name: "Join the call" })).toBe(document.getElementById("connect"));
+  // Today's bar draws its hairlines nowhere; they are in the tray for the dock alone, hidden from assistive technology.
+  expect([...document.querySelectorAll(".call-actions > .call-divider")].map((divider) => divider.getAttribute("aria-hidden"))).toEqual(["true", "true"]);
+});

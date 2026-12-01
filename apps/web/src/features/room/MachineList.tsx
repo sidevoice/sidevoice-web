@@ -1,7 +1,7 @@
 import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Alert, Badge, Button, CopyButton, Group, hasDot, IconButton, Input, Row, Section, Snippet, StatusDot, statusTone, Switch, Tooltip, Truncate } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
-import { AddIcon, EditIcon, OtherMachineIcon, RefreshIcon, StopIcon, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
+import { AddIcon, EditIcon, LinkIcon, OtherMachineIcon, RefreshIcon, SaveIcon, StopIcon, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { currentDeviceName } from "../../state/device-name";
 import "./machines.css";
 import { host, type LocalHostStatus } from "../../host";
@@ -14,7 +14,7 @@ import { InstallCommandHere } from "../pairing/ConnectorSteps";
 import { CONNECTOR_PAIR_DEVICE } from "../pairing/connector-commands";
 import { PairDeviceDialog } from "../pairing/PairDeviceDialog";
 import { useThisComputerSection } from "../../state/this-computer";
-import { translator, type Translate } from "../../i18n/translator";
+import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { LocalMachineRow, RemoteMachineRow } from "../settings/MachineRows";
 import { AppRow, OfflineState, RunningState, ServiceCardTop, useLocalService, useRemoteService } from "../settings/service-version";
 import { HostAgentsPanel } from "../settings/HostAgentsPanel";
@@ -22,7 +22,7 @@ import { NewOnIcon, useHighlights } from "../highlights/highlights";
 import { motionOf, useSettingsLevels } from "../settings/settings-levels";
 import { machineStatus } from "../settings/machine-status";
 import { MachineEntryCopy, MachineState, StateOnIcon, machineEntryName, machineEntryTitle } from "../settings/MachineState";
-import { canRunLocalHostAction, hostCause, hostStatusText, localHostRecovery, runLocalHostAction, safeLocalHostStatusDetails, type LocalHostAction } from "../settings/local-host-status";
+import { canRunLocalHostAction, hostCause, hostStatusText, localHostActionIcon, localHostRecovery, runLocalHostAction, safeLocalHostStatusDetails, type LocalHostAction } from "../settings/local-host-status";
 import { uiLocale } from "../../i18n/locale";
 
 function dateText(value: string | number | null | undefined) {
@@ -296,7 +296,7 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
               <Input aria-label={t("hosts.renameLabel")} value={naming} maxLength={60} autoFocus onChange={(event) => setNaming(event.target.value)}
                 onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setNaming(null); } if (event.key === "Enter") { event.preventDefault(); saveAlias(); } }} />
               <Button size="sm" variant="ghost" tone="neutral" onClick={() => setNaming(null)}>{t("hosts.cancel")}</Button>
-              <Button size="sm" variant="primary" onClick={saveAlias}>{t("hosts.devices.renameSave")}</Button>
+              <Button size="sm" variant="primary" onClick={saveAlias}><SaveIcon />{t("hosts.devices.renameSave")}</Button>
             </div>
             : <h2 className="host-name">{name}
               {machine.pairingId && <IconButton size="sm" className="host-rename-open" label={t("hosts.rename", { machine: name })}
@@ -312,7 +312,7 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
           {/* No longer paired (the machine removed this device): pairing it again is a new code from it, in Add a
               machine; forgetting it is at the page's foot. */}
           {state.key === "unpaired" && !machine.local && <Button size="sm" variant="primary" className="host-pair-again"
-            onClick={() => window.sidevoiceActions?.openPairing()}>{t("hosts.machineState.unpaired.pair")}</Button>}
+            onClick={() => window.sidevoiceActions?.openPairing()}><LinkIcon />{t("hosts.machineState.unpaired.pair")}</Button>}
         </div>
       </header>
       {/* The app's own version, a row of its own on This device only: it is not the service's. */}
@@ -370,6 +370,12 @@ function RemoteHostCard({ machine, name, titleId }: { machine: MachineView; name
   );
 }
 
+/** The icon one of this computer's actions wears (localHostActionIcon), or none. */
+function ActionIcon({ label }: { label: MessageKey }) {
+  const Icon = localHostActionIcon(label);
+  return Icon ? <Icon /> : null;
+}
+
 /* This computer's service as a status card: its state with its dot, first, in This device's words (machineStatus, as
  * the app reads the service here), said as it changes; its version ("Sidevoice 0.8.1");
  * Start at sign-in as a switch; and the card's actions — Restart and Stop while it runs (Stop asks first when calls are
@@ -386,17 +392,18 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
   const service = useLocalService();
   // Unknown is not none: Stop asks unless the service says no call is on.
   const calls = details.calls;
-  const buttons: { action: LocalHostAction; label: string; variant: "primary" | "secondary" | "ghost" }[] = [];
+  // Each with the words it is said in, and so its icon (localHostActionIcon).
+  const buttons: { action: LocalHostAction; label: MessageKey; variant: "primary" | "secondary" | "ghost" }[] = [];
   if (status.state === "running") {
-    if (hasMethod("restart")) buttons.push({ action: "restart", label: t("hosts.restart"), variant: "secondary" });
-    if (hasMethod("stop")) buttons.push({ action: "stop", label: t("hosts.stop"), variant: "ghost" });
+    if (hasMethod("restart")) buttons.push({ action: "restart", label: "hosts.restart", variant: "secondary" });
+    if (hasMethod("stop")) buttons.push({ action: "stop", label: "hosts.stop", variant: "ghost" });
   }
   // Stopped, failed or refused: what brings it back.
   const recovery = localHostRecovery(status);
-  if (recovery) buttons.push({ action: recovery.action, label: t(recovery.label), variant: "primary" });
+  if (recovery) buttons.push({ action: recovery.action, label: recovery.label, variant: "primary" });
   // Any failure has the repair path too, whatever the system's service says of itself: reinstalling.
   if (["failed", "service-failed", "refused", "incompatible"].includes(status.state) && hasMethod("serviceInstall"))
-    buttons.push({ action: "serviceInstall", label: t("hosts.reinstall"), variant: "secondary" });
+    buttons.push({ action: "serviceInstall", label: "hosts.reinstall", variant: "secondary" });
   const installed = status.installed ?? (status.service !== "none" && status.service !== undefined);
   const loginAction: LocalHostAction | null = status.state === "absent" || (!installed && status.state === "not-installed") ? null
     : installed ? hasMethod("serviceUninstall") ? "serviceUninstall" : null
@@ -456,7 +463,7 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
       {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions">
           {buttons.map(({ action, label, variant }) => <Button key={action} size="sm" variant={variant} tone={action === "stop" ? "danger" : undefined} loading={busy === action} disabled={!!busy && busy !== action}
             aria-haspopup={action === "stop" && calls !== 0 ? "dialog" : undefined}
-            onClick={() => action === "stop" && calls !== 0 ? setConfirmStop(true) : void run(action)}>{action === "stop" && <StopIcon />}{label}</Button>)}
+            onClick={() => action === "stop" && calls !== 0 ? setConfirmStop(true) : void run(action)}><ActionIcon label={label} />{t(label)}</Button>)}
           {failed && hasMethod("revealLog") && <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => void run("revealLog")}>{t("hosts.viewLog")}</Button>}
           {/* The one copy action (CopyButton); its details are not on the card, so it has no text to select if refused. */}
           {failed && <CopyButton labelled variant="ghost" size="sm" disabled={!!busy} label={t("hosts.copyDetails")} text={() => JSON.stringify(details, null, 2)} />}

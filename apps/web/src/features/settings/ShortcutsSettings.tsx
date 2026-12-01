@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Alert, Button, Group, Row, Section, Select } from "@sidevoice/ui/primitives";
+import { AllowIcon } from "@sidevoice/ui/icons";
 import { ShortcutField } from "@sidevoice/ui/composites";
 import { useShortcutRecorder, type Captured } from "../shortcuts/use-shortcut-recorder";
 import { host, type GlobalShortcut, type HeadsetPress, type HeadsetStatus, type RecordHint, type ShortcutAction, type ShortcutsStatus } from "../../host";
@@ -198,7 +199,7 @@ function GlobalGroup({ t, global, set, words }: { t: Translate; global: Global; 
   })();
   return <Group title={t("settings.shortcuts.global")} note={<Alert tone="accent" className="shortcut-tip-note">{tip}</Alert>}>
     {rows.map((entry) => <GlobalRow key={entry.action} t={t} global={global} set={set} words={words} entry={entry} shortcut={value(entry.action)} clash={clashOf(entry.action)} />)}
-    {needsPermission && <Alert tone="warning" className="shortcut-note" action={global.request && <Button size="sm" variant="secondary" onClick={() => void global.request!().catch(() => {})}>{t("settings.shortcuts.allow")}</Button>}>
+    {needsPermission && <Alert tone="warning" className="shortcut-note" action={global.request && <Button size="sm" variant="secondary" onClick={() => void global.request!().catch(() => {})}><AllowIcon />{t("settings.shortcuts.allow")}</Button>}>
       {t(singleRows.length > 1 ? "settings.shortcuts.permissionMany" : "settings.shortcuts.permissionOne", { actions: names })}
       {singleRows.some((entry) => isFnKey(value(entry.action).accelerator)) && " " + t("settings.shortcuts.permissionFn")}
       {status?.permission?.state === "denied" && " " + t("settings.shortcuts.permissionDenied")}

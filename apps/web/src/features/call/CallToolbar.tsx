@@ -34,7 +34,8 @@ function CallMenu() {
 }
 
 /* The call's controls in the middle — the microphone with its level, captions, skip, the call, and ⋮ — in one tray under the
- * join's line, and the transcript's button at the right edge. */
+ * join's line, and the transcript's button at the right edge. The tray's hairlines part the call from what tunes it and ⋮
+ * from the call where an option of the call bar draws them (lib/callbar.ts: the dock); today they take no room. */
 export function CallToolbar() {
   const t = translator();
   const narrow = useMedia(NARROW_QUERY);
@@ -50,7 +51,9 @@ export function CallToolbar() {
           </MicControl>
           <CaptionsButton />
           <SkipButton />
+          <span className="call-divider" aria-hidden="true" />
           <CallButton />
+          <span className="call-divider" aria-hidden="true" />
           <CallMenu />
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { Button } from "@sidevoice/ui/primitives";
-import { VoicesIcon } from "@sidevoice/ui/icons";
+import { SettingsIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext } from "../../state/room-store";
 import { openSettings } from "../settings/open-settings";
 import { translator } from "../../i18n/translator";
@@ -23,7 +23,7 @@ export function VoiceSetupCard({ rows }: { rows: VoiceModelRow[] }) {
     <h1 id="voice-setup-title">{t("voiceSetup.title")}</h1>
     <p>{t("voiceSetup.body")}</p>
     {rows.length > 0 ? <VoiceModels rows={rows} states={states} />
-      : <Button variant="primary" onClick={() => openSettings({ section: "voice" }, store)}>{t("voiceModels.openSettings")}</Button>}
+      : <Button variant="primary" onClick={() => openSettings({ section: "voice" }, store)}><SettingsIcon />{t("voiceModels.openSettings")}</Button>}
     <p className="sr-only" role="status" aria-live="polite">{said}</p>
   </section>;
 }

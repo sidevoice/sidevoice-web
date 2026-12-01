@@ -82,12 +82,14 @@ main[tabindex="-1"]:focus { outline: none; }
  * list and transcript, a phone's sheets) stay raised over their scrim in every option. Light first; dark follows from the
  * same tokens. The colours are resolved where they are declared, so each scope says them again on whatever inside it
  * changes the theme or the palette (a catalogue column, an option's frame). Every scope first takes back what an outer
- * one set (a catalogue frame inside the toolbar's option), so "current" is all of them unset and each option only its own. */
+ * one set (a catalogue frame inside the toolbar's option), so "current" is all of them unset and each option only its own.
+ * The stage's inline inset is a token of its own (--shell-stage-inline) that its padding is made of, for the call bar's foot
+ * (an option of the call bar, call-view.css) is inset as the tile is. */
 [data-sv-shell] {
   --shell-canvas: initial; --shell-pad: initial; --shell-notices-inline: initial;
   --shell-side-bg: initial; --shell-side-edge: initial; --shell-side-edge-w: initial; --shell-side-radius: initial; --shell-side-shadow: initial;
   --shell-side-gap: initial; --shell-side-overlay-shadow: initial; --shell-header-bg: initial; --shell-header-edge: initial;
-  --shell-stage-pad: initial; --shell-title-inline: initial; --shell-tile-radius: initial; --shell-tile-edge: initial;
+  --shell-stage-pad: initial; --shell-stage-inline: initial; --shell-title-inline: initial; --shell-tile-radius: initial; --shell-tile-edge: initial;
   --shell-tile-edge-w: initial; --shell-tile-shadow: initial; --shell-speaking-ring: initial; --shell-speaking-inner: initial; --shell-speaking-inset: initial;
   --shell-bar-bg: initial; --shell-bar-inline: initial; --shell-bar-bottom: initial;
   --shell-tr-margin: initial; --shell-tr-margin-closed: initial; --shell-tr-radius: initial; --shell-tr-bg: initial; --shell-tr-edge: initial;
@@ -114,14 +116,14 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-side-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-xs);
   --shell-side-overlay-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg);
   /* (The stage's top stays the room's 12px, call-view.css: under the canvas's 12px, on the brand's band inside its card.) */
-  --shell-stage-pad: 0px 0px var(--sv-space-1); --shell-tile-radius: calc(var(--sv-radius-lg) + var(--sv-space-3));
+  --shell-stage-inline: 0px; --shell-stage-pad: 0px var(--shell-stage-inline) var(--sv-space-1); --shell-tile-radius: calc(var(--sv-radius-lg) + var(--sv-space-3));
   --shell-tile-edge: var(--sv-hairline); --shell-tile-shadow: var(--sv-shadow-xs);
   --shell-bar-bg: transparent; --shell-bar-inline: 0px; --shell-bar-bottom: 0px;
   --shell-tr-margin: 0 0 0 var(--sv-space-3); --shell-tr-margin-closed: 0; --shell-tr-radius: calc(var(--sv-radius-lg) + var(--sv-space-3));
   --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline); --shell-tr-shadow: var(--sv-shadow-xs); --shell-sheet-radius: var(--sv-radius-2xl);
 }
 [data-sv-shell="panes"], [data-sv-shell="panes"] :is([data-theme], [data-sv-palette]) {
-  --shell-stage-pad: 0px; --shell-title-inline: var(--sv-space-6); --shell-tile-radius: 0px; --shell-tile-edge-w: 1px 0;
+  --shell-stage-inline: 0px; --shell-stage-pad: 0px var(--shell-stage-inline); --shell-title-inline: var(--sv-space-6); --shell-tile-radius: 0px; --shell-tile-edge-w: 1px 0;
   /* (Lists of shadows: a transparent one, never none.) */
   --shell-tile-shadow: 0 0 0 0 transparent; --shell-speaking-ring: 0 0 0 0 transparent;
   --shell-speaking-inner: 3px solid color-mix(in srgb, var(--sv-state-speaking) 40%, transparent); --shell-speaking-inset: -3px;
@@ -132,7 +134,7 @@ main[tabindex="-1"]:focus { outline: none; }
 [data-sv-shell="float"], [data-sv-shell="float"] :is([data-theme], [data-sv-palette]) {
   --shell-canvas: var(--sv-bg-subtle); --shell-notices-inline: var(--sv-space-3);
   --shell-side-edge: transparent;
-  --shell-stage-pad: var(--sv-space-3) var(--sv-space-3) var(--sv-space-1); --shell-tile-edge: var(--sv-hairline); --shell-tile-shadow: var(--sv-shadow-md);
+  --shell-stage-inline: var(--sv-space-3); --shell-stage-pad: var(--sv-space-3) var(--shell-stage-inline) var(--sv-space-1); --shell-tile-edge: var(--sv-hairline); --shell-tile-shadow: var(--sv-shadow-md);
   --shell-bar-bg: transparent; --shell-bar-inline: var(--sv-space-3); --shell-bar-bottom: var(--sv-space-3);
   --shell-tr-margin: 0; --shell-tr-margin-closed: 0; --shell-tr-radius: 0px; --shell-tr-bg: var(--sv-bg-subtle); --shell-tr-edge: transparent;
   --shell-tr-edge-w: 0px; --shell-tr-shadow: none; --shell-sheet-radius: var(--sv-radius-2xl);
@@ -150,10 +152,10 @@ main[tabindex="-1"]:focus { outline: none; }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
   [data-sv-shell="canvas"], [data-sv-shell="canvas"] :is([data-theme], [data-sv-palette]) {
     --shell-pad: 0px; --shell-notices-inline: initial; --shell-header-bg: var(--sv-bg-sunken); --shell-header-edge: transparent;
-    --shell-stage-pad: initial; --shell-tile-radius: initial; --shell-tr-head-pad: initial; }
+    --shell-stage-pad: initial; --shell-stage-inline: initial; --shell-tile-radius: initial; --shell-tr-head-pad: initial; }
   [data-sv-shell="panes"], [data-sv-shell="panes"] :is([data-theme], [data-sv-palette]) { --shell-tile-edge-w: 0 0 1px; --shell-tr-bg: var(--sv-surface); --shell-tr-head-pad: initial; }
   [data-sv-shell="float"], [data-sv-shell="float"] :is([data-theme], [data-sv-palette]) {
-    --shell-notices-inline: initial; --shell-header-bg: var(--sv-bg-subtle); --shell-header-edge: transparent; --shell-stage-pad: initial;
+    --shell-notices-inline: initial; --shell-header-bg: var(--sv-bg-subtle); --shell-header-edge: transparent; --shell-stage-pad: initial; --shell-stage-inline: initial;
     --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline); --shell-tr-head-pad: initial; }
 }
 /* A full page (Settings) is opaque and covers the whole room: while it is open, what moves behind it waits (the creatures, the

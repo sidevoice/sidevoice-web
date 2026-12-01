@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, DisclosureButton, DisclosurePanel } from "@sidevoice/ui/primitives";
+import { InstallIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import { host } from "../../host";
 import {
@@ -38,7 +39,7 @@ export function PrepareThisComputer({ id, controller = localHostInstallControlle
   if (snapshot.phase === "installing" || snapshot.phase === "succeeded") return null;
   return (
     <div className="prepare-here" data-open={open || undefined}>
-      {!isVisibleLocalHostInstall(snapshot) && <Button variant="primary" id={id} onClick={() => controller.start("no-machine")}>{t("wizard.prepare")}</Button>}
+      {!isVisibleLocalHostInstall(snapshot) && <Button variant="primary" id={id} onClick={() => controller.start("no-machine")}><InstallIcon />{t("wizard.prepare")}</Button>}
       <DisclosureButton className="prepare-here-toggle" open={open} controls={manualId} onClick={() => setOpen((value) => !value)}>{t("agents.manual.toggle")}</DisclosureButton>
       <DisclosurePanel id={manualId} className="prepare-here-panel" open={open}><div className="prepare-here-manual">{steps}</div></DisclosurePanel>
     </div>

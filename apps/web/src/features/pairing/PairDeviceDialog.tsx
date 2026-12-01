@@ -1,7 +1,7 @@
 import { useEffect, useId, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Alert, Badge, Button, Dialog, DialogSurface, ProgressBar, QrCode, Snippet } from "@sidevoice/ui/primitives";
-import { SidevoiceMark } from "@sidevoice/ui/icons";
+import { RefreshIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import type { LocalPairingCode } from "../../host";
 import { pluralKey, translator } from "../../i18n/translator";
 import "./pairing.css";
@@ -157,7 +157,7 @@ function Pairing({ open, create, onClose, frame }: PairDeviceDialogProps & { fra
     titleId, title: t("hosts.devices.pair"), description: t("hosts.devices.pairScan"), onClose,
     footer: <>
       <Button variant="secondary" onClick={onClose}>{t("hosts.devices.close")}</Button>
-      {next && <Button ref={primary} variant="primary" loading={!!creating} onClick={() => { if (!creating) make(runOut ? shown : null, true); }}>{next}</Button>}
+      {next && <Button ref={primary} variant="primary" loading={!!creating} onClick={() => { if (!creating) make(runOut ? shown : null, true); }}><RefreshIcon />{next}</Button>}
     </>,
   };
   const body = <>

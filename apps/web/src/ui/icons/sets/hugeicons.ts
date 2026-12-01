@@ -4,7 +4,7 @@
 import type { IconSetData } from "../icon-sets";
 
 /** sha-256 of this file's table (sets/map.ts tableOf): the test fails a file its table has moved away from. */
-export const TABLE_HASH = "1d2b0fa450303f88459ef6410f036e5ee275d4fcc24473d9a5df2d2d775a3ea3";
+export const TABLE_HASH = "47b90b74315d48095637f72f01745bf21eb71b63eacab5741478fb1c89782fb8";
 
 const drawings = [
   /* undo */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 12a9 9 0 1 0 1.383-4.797m-1.09-4.202l.173 2.054c.124 1.479.186 2.218.668 2.634s1.193.343 2.615.197l2.044-.21\"/>",
@@ -69,6 +69,8 @@ const drawings = [
   /* filter-horizontal */ "<g fill=\"none\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 7h3M3 17h6m9 0h3M15 7h6\"/><path d=\"M6 7c0-.932 0-1.398.152-1.765a2 2 0 0 1 1.083-1.083C7.602 4 8.068 4 9 4s1.398 0 1.765.152a2 2 0 0 1 1.083 1.083C12 5.602 12 6.068 12 7s0 1.398-.152 1.765a2 2 0 0 1-1.083 1.083C10.398 10 9.932 10 9 10s-1.398 0-1.765-.152a2 2 0 0 1-1.083-1.083C6 8.398 6 7.932 6 7Zm6 10c0-.932 0-1.398.152-1.765a2 2 0 0 1 1.083-1.083C13.602 14 14.068 14 15 14s1.398 0 1.765.152a2 2 0 0 1 1.083 1.083C18 15.602 18 16.068 18 17s0 1.398-.152 1.765a2 2 0 0 1-1.083 1.083C16.398 20 15.932 20 15 20s-1.398 0-1.765-.152a2 2 0 0 1-1.083-1.083C12 18.398 12 17.932 12 17Z\"/></g>",
   /* folder-open */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3.938 21H14.94c2.194 0 3.29 0 4.095-.612c.805-.611 1.098-1.668 1.686-3.782l1.199-4.317A2.2 2.2 0 0 0 19.8 9.5h-7.237c-2.05 0-3.076 0-3.844.527a3 3 0 0 0-.357.288c-.678.638-.896 1.64-1.331 3.644l-1.2 5.515A1.94 1.94 0 0 1 3.939 21m0 0A1.94 1.94 0 0 1 2 19.062V7.766c0-2.23 0-3.345.684-4.044l.038-.038C3.422 3 4.536 3 6.766 3c.605 0 .907 0 1.179.111l.015.006c.271.114.485.328.912.755l.75.75c.433.433.65.65.925.764c.276.114.582.114 1.196.114H16.5c1.024 0 1.537 0 1.945.154a2.4 2.4 0 0 1 1.401 1.4C20 7.465 20 7.977 20 9\"/>",
   /* command-line */ "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 4h-4C6.229 4 4.343 4 3.172 5.172S2 8.229 2 12s0 5.657 1.172 6.828S6.229 20 10 20h4c3.771 0 5.657 0 6.828-1.172S22 15.771 22 12s0-5.657-1.172-6.828S17.771 4 14 4\"/><path d=\"m7 9l1.84 1.586c.773.666 1.16 1 1.16 1.414s-.387.748-1.16 1.414L7 15m6 1h4\"/></g>",
+  /* rotate-clockwise */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 2v3.132c0 .294.367.427.555.201A9.97 9.97 0 0 1 12.005 2C17.525 2 22 6.477 22 12c0 3.958-2.299 7.38-5.633 9m-4.632 1q.7 0 1.376-.092M2.265 8.667Q2.097 9.263 2 9.869m.035 3.67q.105.6.274 1.186m1.524 3.271q.358.531.774 1.019M7.43 21.36q.53.303 1.103.547\"/>",
+  /* computer-arrow-down */ "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 21h2m-2 0a1.5 1.5 0 0 1-1.5-1.5V17H12m2 4h-4m0 0H8m2 0a1.5 1.5 0 0 0 1.5-1.5V17h.5m0 0v4m4-18H8c-2.828 0-4.243 0-5.121.879C2 4.757 2 6.172 2 9v2c0 2.828 0 4.243.879 5.121C3.757 17 5.172 17 8 17h8c2.828 0 4.243 0 5.121-.879C22 15.243 22 13.828 22 11V9c0-2.828 0-4.243-.879-5.121C20.243 3 18.828 3 16 3\"/><path d=\"M9 10s2.21 3 3 3s3-3 3-3m-3 2.5V7\"/></g>",
   /* plus-sign */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 4v16m8-8H4\"/>",
   /* information-circle */ "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4m.125-3.75H12m.25 0a.25.25 0 1 0-.5 0a.25.25 0 0 0 .5 0\"/></g>",
   /* sparkle */ "<path fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.528 7.14c.78-1.427 1.17-2.14 1.468-2.14s.688.713 1.468 2.14c.803 1.468 1.875 2.553 3.385 3.38c1.429.783 2.143 1.174 2.143 1.472s-.715.69-2.145 1.474c-1.466.803-2.55 1.877-3.376 3.389C12.689 18.285 12.298 19 12 19s-.69-.716-1.472-2.147c-.803-1.468-1.876-2.554-3.385-3.38c-1.434-.786-2.15-1.178-2.15-1.477c0-.298.716-.69 2.15-1.476c1.51-.827 2.582-1.912 3.385-3.38\"/>",
@@ -159,19 +161,25 @@ const set: IconSetData = {
     filters: drawings[59],
     folder: drawings[60],
     developer: drawings[61],
+    try: drawings[26],
+    start: drawings[26],
+    restart: drawings[62],
+    allow: drawings[56],
+    install: drawings[63],
+    save: drawings[44],
     check: drawings[44],
     warning: drawings[47],
-    add: drawings[62],
-    info: drawings[63],
-    newSparkle: drawings[64],
-    transcriptLines: drawings[65],
+    add: drawings[64],
+    info: drawings[65],
+    newSparkle: drawings[66],
+    transcriptLines: drawings[67],
     transcriptClose: drawings[15],
-    replay: drawings[66],
+    replay: drawings[68],
     readTicks: drawings[45],
     sentTick: drawings[44],
     notPlayed: drawings[35],
     unfold: drawings[29],
-    toLatestArrow: drawings[67],
+    toLatestArrow: drawings[69],
     turnMic: drawings[19],
     turnCancel: drawings[15],
   },

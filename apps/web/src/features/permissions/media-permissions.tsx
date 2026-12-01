@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Badge, Button, Row } from "@sidevoice/ui/primitives";
-import { CheckIcon, PauseIcon, SpeakerIcon } from "@sidevoice/ui/icons";
+import { AllowIcon, CheckIcon, PauseIcon, RestartIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { host, type MediaDuckAccess, type MediaDuckPermission, type MediaDuckStatus } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { RoomStoreContext } from "../../state/room-store";
@@ -114,12 +114,12 @@ export function useMediaActions(bridge: MediaBridge | null, run: ReturnType<type
 
 /** The Allow of a permission, the same wherever it is: tonal, one per row (the step's Continue stays its only primary). */
 export function AllowButton({ asking, onClick, t }: { asking: boolean; onClick(): void; t: Translate }) {
-  return <Button size="sm" variant="tonal" loading={asking} onClick={onClick}>{t("perm.allow")}</Button>;
+  return <Button size="sm" variant="tonal" loading={asking} onClick={onClick}><AllowIcon />{t("perm.allow")}</Button>;
 }
 
 /** Restart now, the same wherever it is: waits (disabled) while a call is joined. */
 export function RestartButton({ restarting, inCall, onClick, t }: { restarting: boolean; inCall: boolean; onClick(): void; t: Translate }) {
-  return <Button size="sm" variant="tonal" loading={restarting} disabled={inCall} onClick={onClick}>{t("perm.capture.restartNow")}</Button>;
+  return <Button size="sm" variant="tonal" loading={restarting} disabled={inCall} onClick={onClick}><RestartIcon />{t("perm.capture.restartNow")}</Button>;
 }
 
 const ICON: Record<MediaDuckPermission, typeof SpeakerIcon> = { capture: SpeakerIcon, automation: PauseIcon };
