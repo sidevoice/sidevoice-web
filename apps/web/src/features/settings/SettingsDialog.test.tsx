@@ -12,6 +12,7 @@ import type { CatalogView } from "../../services/model-catalogs.js";
 import type { SidevoiceActions } from "../../state/room-types";
 import { chooseOption } from "../../test/select";
 import { tooltipOf } from "../../test/tooltip";
+import { MICROPHONE_PICKER } from "../call/AudioDevices";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 afterEach(cleanup);
@@ -716,4 +717,17 @@ test.each([
 ])("%s: the keep-the-screen-on row is shown: %s", (_, appHost, wakeLock, shown) => {
   const row = keepAwakeRow(appHost, wakeLock);
   if (shown) { expect(row).toBeEnabled(); expect(row).not.toBeChecked(); } else expect(row).toBeNull();
+});
+
+test("a silent microphone's place (Settings › Call, its microphone picker) lands on the picker itself, focused (T34)", async () => {
+  withMicrophone("granted");
+  const store = open("whisper-base");
+  window.sidevoiceActions = { ...window.sidevoiceActions, refreshAudioDevices: vi.fn(async () => undefined), setAudioDevices: vi.fn(async () => undefined) } as unknown as SidevoiceActions;
+  // As MicrophoneNotices' Choose microphone asks for it (openSettings), the devices known.
+  act(() => store.patch({ audioDevices: { inputs: [{ id: "mic-a", label: "Built-in" }], outputs: [], input: "mic-a", output: null, outputSelectable: true },
+    settingsSection: "call", settingsLevel: "page", settingsFocus: MICROPHONE_PICKER } as never));
+  await waitFor(() => expect(document.activeElement).toHaveAttribute("id", MICROPHONE_PICKER));
+  expect(document.getElementById("pane-call")).toContainElement(document.activeElement as HTMLElement);
+  expect(document.activeElement).toHaveAccessibleName(/^Microphone/);
+  expect(store.getState().facts.settingsFocus).toBeNull();
 });

@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NewConversation } from "./NewConversation";
+import { CallLayoutContext, createCallLayoutStore } from "../../state/call-layout";
 import { messages as en } from "../../i18n/locales/en";
 import { messages as es } from "../../i18n/locales/es";
 
@@ -148,10 +149,34 @@ test("the panel closes cleanly: Got it (primary, small) under what to say, or a 
   }
 });
 
-test("in a phone's header the panel closes the same way, the focus back on the header's +", async () => {
-  render(<NewConversation header />);
+test("held open by its own state, it still closes as a popover does: Escape (after the copy button's tooltip, the layer above it, if" +
+  " open), focus back on the button; a press outside, focus left where the press put it", async () => {
+  const first = render(<NewConversation />);
   const trigger = screen.getByRole("button", { name: "New conversation" });
   await press(trigger);
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  for (let tries = 0; tries < 2 && document.querySelector(".ui-popover"); tries++)
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: "Escape" }); await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(document.querySelector(".ui-popover")).toBeNull();
+  expect(trigger).toHaveFocus();
+  first.unmount();
+  render(<><NewConversation /><button type="button">elsewhere</button></>);
+  await press(screen.getByRole("button", { name: "New conversation" }));
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(document.querySelector(".ui-popover")).toBeInTheDocument();
+  await press(screen.getByRole("button", { name: "elsewhere" }));
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(document.querySelector(".ui-popover")).toBeNull();
+});
+
+test("in a phone's header the panel closes the same way, the focus back on the header's +; pressing it still puts the list away first", async () => {
+  const layout = createCallLayoutStore(null);
+  act(() => layout.getState().openConversations());
+  render(<CallLayoutContext.Provider value={layout}><NewConversation header /></CallLayoutContext.Provider>);
+  const trigger = screen.getByRole("button", { name: "New conversation" });
+  expect(layout.getState().conversationsOpen).toBe(true);
+  await press(trigger);
+  expect(layout.getState().conversationsOpen).toBe(false);
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   await press(screen.getByRole("button", { name: "Got it" }));
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });

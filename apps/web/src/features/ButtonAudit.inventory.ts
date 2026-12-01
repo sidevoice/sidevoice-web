@@ -88,8 +88,8 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/call/PersonTurn.tsx:126", label: "stage.cancelTurn", variant: "ghost", tone: "neutral", size: "sm" },
     ] },
     { where: "Audio devices panel", surface: "popover", buttons: [
-      { at: "features/call/AudioDevices.tsx:141", label: "devices.speaker", variant: "secondary", size: "md", block: true, icon: "SpeakerIcon" },
-      { at: "features/call/AudioDevices.tsx:217", label: "devices.gotIt", variant: "ghost", tone: "neutral", size: "sm" },
+      { at: "features/call/AudioDevices.tsx:137", label: "devices.speaker", variant: "secondary", size: "md", block: true, icon: "SpeakerIcon" },
+      { at: "features/call/AudioDevices.tsx:216", label: "devices.gotIt", variant: "ghost", tone: "neutral", size: "sm" },
     ] },
     { where: "Voice models panel · a model that needs something", surface: "popover", buttons: [
       { at: "features/call/VoiceModels.tsx:68", label: "voiceModels.addKey", variant: "tonal", size: "sm" },

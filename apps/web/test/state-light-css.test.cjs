@@ -87,13 +87,15 @@ test("the floating card's conversation picker wears the same dot, placed by the 
   const card = fs.readFileSync(__dirname + "/../src/call-controls/CallCard.tsx", "utf8");
   assert.match(card, /import \{ ConversationAvatar \} from "\.\.\/features\/call\/ConversationAvatar";/);
   assert.match(card, /lead=\{\(row: ParticipantView\) => <ConversationAvatar row=\{row\} \/>\}/);
-  // The card's sheet no longer hides it in its panels, nor restyles it: it sizes the avatar (30px) and gives the ring its ground.
+  // The card's sheet no longer hides it anywhere (T20 had: display none), nor places or restyles it: it sizes the avatar (30px)
+  // and gives the ring its ground, the row's.
   const sheet = read("call-controls/call-card.css");
-  const own = rules(sheet).filter((rule) => rule.selector.includes(".card-panel") && /\.(state-dot|ui-dot)\b/.test(rule.selector));
+  const own = rules(sheet).filter((rule) => /\.state-dot\b|\.conversation-avatar\s*>|\.conversation-avatar \.ui-dot/.test(rule.selector));
   assert.deepEqual(own.map((rule) => rule.selector), []);
   // Every rule for a selector, the theme's nested ones too.
   const bodies = (selector) => rules(sheet).filter((rule) => rule.selector === selector).map((rule) => rule.body).join(" ");
   assert.match(bodies(".card-panel .conversation-avatar"), /position: relative; flex: none; width: 30px; height: 30px;/);
-  assert.match(bodies(".card-panel .participant-row"), /--row-ground: rgb\(22 25 31\); --dot-ring: var\(--row-ground\)/);
-  assert.match(bodies(".card-panel .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\)/);
+  assert.match(bodies(".card-panel .participant-row"), /--row-ground: var\(--card-ground\);.*--dot-ring: var\(--row-ground\)/);
+  assert.match(bodies(".card-panel .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\); background: var\(--row-ground\)/);
+  assert.match(bodies(".call-card"), /--card-ground: rgb\(22 25 31 \/ 92%\);.*background: var\(--card-ground\)/);
 });

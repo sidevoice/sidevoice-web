@@ -462,6 +462,11 @@ test('Lock screen: the tile is the call\'s, set while it is up and gone when it 
  s.run('applyLockScreen(true)');
  assert.deepEqual(['play','pause','togglemicrophone'].map(action=>typeof handlers[action]),['function','function','function']);
  assert.equal(session.metadata.title,'Sidevoice');
+ // No conversation to name: the call, in the language spoken (the catalogue's, not a hard-coded word).
+ assert.equal(session.metadata.artist,'Call');
+ s.run('applyLockScreen(false)');
+ s.run("Translator.setUiLanguage('es')");s.run('applyLockScreen(true)');
+ assert.equal(session.metadata.artist,'Llamada');
  s.run('applyLockScreen(false)');
  assert.deepEqual(['play','pause','togglemicrophone'].map(action=>handlers[action]),[null,null,null]);
  assert.equal(session.metadata,null);
@@ -758,17 +763,24 @@ test('Stats say they are collecting in the language spoken, from the catalogue (
   s.run("$('connection-stats').close()");
  }
 });
-test('The runtime writes no words of its own into the page: every literal is English or punctuation, none set as text',()=>{
- // Its words come from the catalogues (translator()); a literal sentence in any language would skip them. Read as a
- // syntax tree, so comments and regular expressions are not taken for strings.
+test('The runtime says no words of its own: no literal reads as a word for people, none set as text, none outside English letters',()=>{
+ // Its words come from the catalogues (translator()); a literal word or sentence in any language would skip them
+ // ('Recogiendo mediciones…' set as the stats' status, 'Llamada' as the lock screen's fallback title). Read as a syntax
+ // tree, so comments and regular expressions are not taken for strings. The audio log's heading in the copied report is
+ // technical and English on purpose (statsAggregatesText), and is not a capitalised word or phrase alone.
  const ts=require('typescript'),file=__dirname+'/../src/services/room-session-controller.js';
  const tree=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
- const foreign=[],written=[];
+ const foreign=[],written=[],worded=[];
+ // What reads as a word for people (capitalised, letters and spaces, maybe a closing mark) but is not: the keys the page
+ // answers to (KeyboardEvent.key) and the brand, the lock screen's title.
+ const NOT_WORDS=new Set(['Enter','Escape','Sidevoice']);
  const at=node=>tree.getLineAndCharacterOfPosition(node.getStart()).line+1;
  const literal=node=>ts.isStringLiteral(node)||ts.isNoSubstitutionTemplateLiteral(node);
  (function visit(node){
   // A letter outside ASCII (an accent, another script) is no English word; the separators and dashes the tables use pass.
   if((literal(node)||ts.isTemplateHead(node)||ts.isTemplateMiddle(node)||ts.isTemplateTail(node))&&/[^\x00-\x7F—·→…]/u.test(node.text))foreign.push(at(node)+': '+node.text);
+  // A capitalised word or phrase alone is words for people, in whatever language: catalogue words instead.
+  if(literal(node)&&/^\p{Lu}\p{Ll}+([ ,'’]+\p{L}+)*[.…!?:]?$/u.test(node.text)&&!NOT_WORDS.has(node.text))worded.push(at(node)+': '+node.text);
   // Words set straight into the page skip the catalogues whatever their language.
   if(ts.isBinaryExpression(node)&&node.operatorToken.kind===ts.SyntaxKind.EqualsToken&&ts.isPropertyAccessExpression(node.left)
    &&/^(textContent|innerText|innerHTML|placeholder|title)$/.test(node.left.name.text)&&literal(node.right)&&/\p{L}{2}/u.test(node.right.text))written.push(at(node)+': '+node.getText());
@@ -778,6 +790,7 @@ test('The runtime writes no words of its own into the page: every literal is Eng
  })(tree);
  assert.deepEqual(foreign,[],'literals with letters outside English');
  assert.deepEqual(written,[],'literal words written into the page');
+ assert.deepEqual(worded,[],'literal words for people: a catalogue key, or (a key name, the brand) NOT_WORDS');
 });
 /* A pipeline change (who transcribes, in what language, how the turn ends) used to hang up. Now the
  * page opens a second socket while the first one is still carrying the call. */

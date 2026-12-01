@@ -3363,7 +3363,7 @@ function applyLockScreen(on){
  if(!on){for(const made of new Set([remote,usedRemote]))made?.clear();usedRemote=null;return}
  if(!remote)return;
  usedRemote=remote;
- lockScreenTitle=conversationTitle(targetId())||'Llamada';
+ lockScreenTitle=conversationTitle(targetId())||translator()('stage.label');
  stopRemote=remote.onCommand(remoteCommand);
  syncNowPlaying();
 }

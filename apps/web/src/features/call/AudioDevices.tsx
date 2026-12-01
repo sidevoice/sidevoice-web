@@ -159,11 +159,11 @@ function useDeviceChoices(shown = true) {
   return { t, devices, busy, error, setError, choose, inputs, outputs };
 }
 
-/** Settings › Call: the microphone and the speaker as rows, the same choices as the call's panel, the system's by
- *  default (operator, 2026-10-16: where people look for them). */
 /** The id of Settings › Call's microphone picker: where a silent microphone's notice sends the person (MicrophoneNotices). */
 export const MICROPHONE_PICKER = "settings-audio-input";
 
+/** Settings › Call: the microphone and the speaker as rows, the same choices as the call's panel, the system's by
+ *  default (operator, 2026-10-16: where people look for them). */
 export function AudioDeviceRows() {
   const { t, devices, busy, error, setError, choose, inputs, outputs } = useDeviceChoices(useSectionShown("call"));
   const route = useAudioRoute();
