@@ -32,3 +32,12 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 [data-sv-roles] .ui-button--secondary.ui-button--danger-text::after { content: "danger entry·secondary"; background: #dc2626; }
 [data-sv-roles] .ui-button--danger { --role: #b91c1c; } [data-sv-roles] .ui-button--danger::after { content: "danger confirm"; background: #b91c1c; }
 [data-sv-roles] .ui-button--link { --role: #db2777; } [data-sv-roles] .ui-button--link::after { content: "link"; background: #db2777; }
+
+/* A screen (catalogue-kit Screen): the story's viewport tall by default, and the containing block of what the page fixes to the
+ * screen (Settings' full page, a phone's sheet, a dimmed call), so each theme's column and each card of the overview board
+ * keeps its own. The column's padding goes: the screen is the page. The app's root is laid out as the page's (app.css), at
+ * the box's size rather than the window's. */
+.catalogue-column:has(> .catalogue-screen, > div > .catalogue-screen) { padding: 0; }
+.catalogue-screen { position: relative; height: 100vh; overflow: hidden; transform: translateZ(0); }
+.catalogue-screen > #root { height: 100%; max-height: none; }
+.catalogue-screen .ui-dialog[data-layout="page"] { height: 100%; }

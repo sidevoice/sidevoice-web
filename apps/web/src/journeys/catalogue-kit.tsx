@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { installApp, removeApp } from "../host/testing";
 import { installLogSources } from "../features/crash-reports/log-sources";
 import { createRoomStore, RoomStoreContext } from "../state/room-store";
+import { CallLayoutContext, createCallLayoutStore, type CallLayoutState } from "../state/call-layout";
+import { createOnboardingRepository, emptyOnboardingRecord } from "../services/onboarding-state";
+import { App } from "../app/App";
 import { fixtureLogSources, type FixtureOptions } from "./log-fixtures";
 
 /* What the catalogue's stories stand in for, as the journeys' storyboard does: an app (the members it gives the page), the
@@ -70,4 +73,51 @@ export const drawn = (ms = 120) => new Promise((resolve) => setTimeout(resolve, 
 export function typeInto(field: HTMLInputElement, value: string) {
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")!.set!.call(field, value);
   field.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** Set up on this release (the setup's record): no first-run setup over the room, and no news to show. */
+export const SET_UP = { basics_done: true, choice: "remote" as const, agents_done: true, turn_done: true, completed_at: 1, baseline_release: 2 };
+
+/** How the call is laid out for a story: the transcript open, the sidebar its rail, the conversations' list down. */
+export type SeededLayout = Partial<Pick<CallLayoutState, "transcriptOpen" | "sidebarCollapsed" | "conversationsOpen">>;
+
+/** A piece of the call on a room of its own: the room's store seeded with `facts`, and a layout store of the catalogue's own
+ *  (`layout`; nothing read from or saved to this browser's storage). */
+export function SeededRoom({ facts, layout, children }: { facts: Record<string, unknown>; layout?: SeededLayout; children: ReactNode }) {
+  const [store] = useState(() => {
+    const store = createRoomStore();
+    store.patch(facts as never);
+    return store;
+  });
+  const [layoutStore] = useState(() => {
+    const layoutStore = createCallLayoutStore(null);
+    if (layout) layoutStore.setState(layout);
+    return layoutStore;
+  });
+  return <RoomStoreContext.Provider value={store}><CallLayoutContext.Provider value={layoutStore}>{children}</CallLayoutContext.Provider></RoomStoreContext.Provider>;
+}
+
+/** A box the size of a screen that keeps what the page fixes to the screen (a full page such as Settings, a phone's sheet)
+ *  inside it: each theme's column, and each card of the overview board, holds its own. `height`: the screen's (the story's
+ *  viewport by default). */
+export function Screen({ height, children }: { height?: CSSProperties["height"]; children: ReactNode }) {
+  return <div className="catalogue-screen" style={height === undefined ? undefined : { height }}>{children}</div>;
+}
+
+/** The whole room page, the app's own (App) without its runtime, as the journeys' storyboard draws it: the room's store
+ *  seeded with `facts`, the setup done on this release (its record kept in memory), in a screen-sized box (Screen). The
+ *  page's own layout store is the app's: the sidebar's rail is remembered in this browser, as in the app. Pressing what
+ *  asks the runtime does nothing. */
+export function RoomPage({ facts, height }: { facts: Record<string, unknown>; height?: CSSProperties["height"] }) {
+  const [store] = useState(() => {
+    const store = createRoomStore();
+    store.patch(facts as never);
+    return store;
+  });
+  const [repository] = useState(() => {
+    const memory = new Map([["sidevoice.onboarding", JSON.stringify({ ...emptyOnboardingRecord(), ...SET_UP })]]);
+    return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
+  });
+  // The app's stylesheet lays the room out under #root (app.css), as the page's own root.
+  return <Screen height={height}><div id="root"><App store={store} runtime={false} onboarding={{ repository }} /></div></Screen>;
 }
