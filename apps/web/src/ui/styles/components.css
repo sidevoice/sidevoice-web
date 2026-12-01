@@ -232,7 +232,7 @@
  * edge and rounded as the control is, its 16px icon inset as the control's text is, as tight as a line allows. */
 .ui-alert.ui-field-alert { --a-icon: 16px; column-gap: var(--sv-space-2); padding: var(--sv-space-2) var(--sv-space-3); border-radius: var(--sv-radius-md); }
 /* C (V8b, open; Field.tsx): B's box, only where there are Details. Their toggle goes quiet to the end of the sentence's first
- * line — as tall as an Alert's × (24px), hanging out evenly over the 20px line, so the box stays one line tall — and their
+ * line, before the box's × — as tall as the × (24px), hanging out evenly over the 20px line, so the box stays one line tall — and their
  * panel under the sentence, as wide as the words with the toggle, small: the control's radius, a tight padding. The same
  * FailureDetails as B's, laid out by the words' grid (its own box gives way: display contents). */
 .ui-alert.ui-field-alert[data-look="hybrid"] > .ui-alert-content { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sv-space-2); align-items: start; }
@@ -243,8 +243,6 @@
 /* Small to the eye, not to a finger: on a touch screen it takes a tap 44px high, as the × does (only up and down, so it never
  * reaches into the ×'s). */
 @media (pointer: coarse) { .ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details > .ui-button.ui-disclosure::after { inset: -10px 0; } }
-/* With nothing after it in the box, it hangs into the box's padding by its own, so its word ends where the words do. */
-.ui-alert.ui-field-alert[data-look="hybrid"]:not(:has(> .ui-alert-end)) .ui-failure-details > .ui-button.ui-disclosure { margin-inline-end: calc(-1 * var(--sv-space-1-5)); }
 .ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details > .ui-disclosure-panel {
   grid-column: 1 / -1; --disclosure-before: var(--sv-space-1-5); --disclosure-pad: var(--sv-space-2) var(--sv-space-3); --disclosure-radius: var(--sv-radius-md);
 }
