@@ -72,13 +72,14 @@ export function Tooltip({ content, children, action, note, enabled }: TooltipPro
   // A note put away by Escape stays away until the caller takes it back or the trigger is pressed again.
   const [hushed, setHushed] = useState(false);
   if (!note && hushed) setHushed(false);
-  const on = enabled !== false;
-  // Turned off while open, it is closed: turned on again, it opens only as anything does (a hover, a key's focus).
+  // Off, or with nothing to say: Radix is not even asked (its hover and focus would still reset the shared delay and close
+  // any other tooltip open). Turned off while open, it is closed: turned on again, it opens only as anything does.
+  const on = enabled !== false && !!content;
   if (!on && open) setOpen(false);
   const noting = on && !!note && !hushed;
   // What it says as it fades out is what it said open: a note going away never turns into the content on its way out.
   const said = useRef<ReactNode>(content);
-  if (open || noting) said.current = noting ? note : content;
+  if (on && (open || noting)) said.current = noting ? note : content;
   if (!content && enabled === undefined) return children;
   // Under the app's provider, one shared delay (the next tooltip opens at once); outside it (a pattern page, a pane on its
   // own) a provider of its own, so it never throws.
@@ -88,9 +89,11 @@ export function Tooltip({ content, children, action, note, enabled }: TooltipPro
       // A press is ours to answer (onClick below): Radix's close on it is not taken.
       onOpenChange={(next) => { if (pressing.current || !on) return; setOpen(next); }}>
       <TooltipPrimitive.Trigger asChild ref={trigger}
-        onPointerDown={(event) => { pointer.current = event.pointerType; pressing.current = true; }}
-        // Before Radix's own, which opens it on any focus: only on focus the browser shows.
-        onFocus={(event) => { if (!focusVisible(event.currentTarget)) event.preventDefault(); }}
+        onPointerDown={(event) => { pointer.current = event.pointerType; if (on) pressing.current = true; }}
+        // Off, Radix's hover never starts (its own handler skips a move whose default is prevented).
+        onPointerMove={(event) => { if (!on) event.preventDefault(); }}
+        // Before Radix's own, which opens it on any focus: only on focus the browser shows, and only while it is on.
+        onFocus={(event) => { if (!on || !focusVisible(event.currentTarget)) event.preventDefault(); }}
         onClick={(event) => {
           if (hushed) setHushed(false);
           if (action || !on) { setOpen(false); window.setTimeout(() => { pressing.current = false; }, 0); return; }
