@@ -36,13 +36,17 @@ function Inputs() {
 export const InputsAndTextarea: Story = { name: "Input and Textarea", render: () => <Inputs /> };
 
 /* ----- The open field-error decision (V8, operator 2026-12-01): A, today, the sentence as text under the control with
- * Details after it; B, a compact danger inline Alert right under the control, the sentence its body and Details inside it.
- * The toolbar's "Field errors" switch puts every field of the catalogue in one or the other; here both, side by side.
+ * Details after it; B, a compact danger inline Alert right under the control, the sentence its body and Details inside it;
+ * C (V8b), A's text for an error with nothing raw about it and B's box for one with Details, their toggle quiet at the end of
+ * the sentence's first line and their small sunken panel under it. The toolbar's "Field errors" switch puts every field of the
+ * catalogue in one of them; here all three, side by side (the address and the code have no Details, the key and the long
+ * error do).
  * Not the errors that draw their own line rather than a Field's (ShortcutField's, the device name's in Settings): they stay A. */
 
 const LOOKS: { look: FieldErrorLook; name: string }[] = [
   { look: "text", name: "A · text under the control (today)" },
   { look: "alert", name: "B · compact inline Alert" },
+  { look: "hybrid", name: "C · text, or the inline Alert where there are Details" },
 ];
 
 /** The fields that refuse what was typed, as the app draws them (the words are the English catalogue's). */
@@ -83,15 +87,15 @@ function Specimens({ phone = false }: { phone?: boolean }) {
   );
 }
 
-/** A and B side by side: at a dialog's width, then at a phone's (360). */
+/** A, B and C side by side: at a dialog's width, then at a phone's (360). Open a Details to see each one's panel. */
 export const SideBySide: Story = {
-  name: "A/B · side by side",
+  name: "A/B/C · side by side",
   tags: ["!autodocs"],
-  parameters: { catalogue: { width: 900 } },
+  parameters: { catalogue: { width: 1240 } },
   render: () => (
     <div style={{ display: "grid", gap: 40 }}>
       {[false, true].map((phone) => (
-        <div key={String(phone)} style={{ display: "grid", gridTemplateColumns: `repeat(2, ${phone ? "360px" : "minmax(0, 420px)"})`, gap: 40, alignItems: "start" }}>
+        <div key={String(phone)} style={{ display: "grid", gridTemplateColumns: `repeat(${LOOKS.length}, ${phone ? "360px" : "minmax(0, 380px)"})`, gap: 40, alignItems: "start" }}>
           {LOOKS.map(({ look, name }) => (
             <section key={look} style={{ display: "grid", gap: 12, minWidth: 0 }}>
               <p className="catalogue-label" style={{ fontSize: "var(--sv-font-sm)", color: "var(--sv-text)" }}>{name}{phone ? " · phone, 360" : ""}</p>

@@ -17,8 +17,14 @@ import { WarningIcon } from "../icons/Icons";
  * toolbar's "Field errors" switch); a `FieldErrorLookScope` overrides that for what it holds, and a Field's own
  * `errorLook` overrides both (side-by-side comparisons). Deleted with whichever look loses. */
 
-/** A: the sentence as text under the control, Details after it (today). B: a compact danger inline Alert there. */
-export const FIELD_ERROR_LOOKS = ["text", "alert"] as const;
+/* C ("hybrid", V8b, operator 2026-12-01: B's way of showing Details is the win): an error with nothing raw about it is A's
+ * sentence under the control; one with Details is B's compact danger inline Alert, its Details quiet at the end of the
+ * sentence's first line and their small sunken panel under the sentence (styles/components.css). The control is described
+ * by the sentence alone, as in B. */
+
+/** A: the sentence as text under the control, Details after it (today). B: a compact danger inline Alert there. C: A
+ *  without Details, B with them, their toggle at the end of the line. */
+export const FIELD_ERROR_LOOKS = ["text", "alert", "hybrid"] as const;
 export type FieldErrorLook = (typeof FIELD_ERROR_LOOKS)[number];
 export const FIELD_ERROR_LOOK_ATTRIBUTE = "data-sv-field-error";
 
@@ -62,7 +68,7 @@ interface FieldProps {
   error?: ReactNode;
   /** What was raw about the error (a code, a provider's reply), closed behind "Details" under it; never the error itself. */
   errorDetails?: string;
-  /** How its error looks, over the scope's and the page's (V8, open): only for comparing the two side by side. */
+  /** How its error looks, over the scope's and the page's (V8, open): only for comparing the looks side by side. */
   errorLook?: FieldErrorLook;
   /** Something at the label's end: "(optional)", a link, a counter. */
   aside?: ReactNode;
@@ -93,12 +99,15 @@ export function Field({ label, hint, error, errorDetails, errorLook, aside, clas
 }
 
 /** The error under the control, in the look asked for. `id` is what the control is described by: in A the whole error
- *  (as it always was), in B the sentence alone, so the Alert's Details are not read as part of it. */
+ *  (as it always was), in B and C's Alert the sentence alone, so the Alert's Details are not read as part of it. */
 function FieldError({ id, details, look, children }: { id: string; details?: string; look?: FieldErrorLook; children: ReactNode }) {
   const scoped = useContext(Scope);
   const root = useSyncExternalStore(subscribe, rootLook, () => "text" as const);
-  if ((look ?? scoped ?? root) === "alert") {
-    return <Alert tone="danger" className="ui-field-alert" details={details}><span id={id}>{children}</span></Alert>;
+  const chosen = look ?? scoped ?? root;
+  if (chosen === "alert" || (chosen === "hybrid" && details)) {
+    return <Alert tone="danger" className="ui-field-alert" data-look={chosen === "hybrid" ? "hybrid" : undefined} details={details}>
+      <span id={id}>{children}</span>
+    </Alert>;
   }
   return <div className="ui-field-error" id={id}><WarningIcon /><div className="ui-field-error-text">{children}<FailureDetails details={details} /></div></div>;
 }

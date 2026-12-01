@@ -30,3 +30,10 @@ test("with nothing stored, a field's error is today's text: no attribute at all"
   expect(root().hasAttribute("data-sv-field-error")).toBe(false);
   stop();
 });
+
+test("the stored variant can pick C, the hybrid look (V8b)", () => {
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ "field-error-look": "hybrid" }));
+  const stop = startFieldErrorLook();
+  expect(root().getAttribute("data-sv-field-error")).toBe("hybrid");
+  stop();
+});

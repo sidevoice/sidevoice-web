@@ -113,10 +113,12 @@
  * speech hanging from its speaker. Its depth: a bottom shade inside its edge (a top-lit edge on a filled bubble and in dark),
  * and four soft layers under it, the long one in the brand's hue. */
 .chat-bubble {
+  /* One line of its words: their line-height, and the height of the line its time takes (.chat-meta). */
+  --bubble-line: calc(22px * var(--sv-line-k, 1));
   min-width: 0; max-width: 82%; padding: 9px 14px 10px; border: 1px solid var(--bubble-edge, var(--tr-bubble-edge));
   border-radius: var(--bubble-r-tl, 20px) var(--bubble-r-tr, 20px) var(--bubble-r-br, 20px) var(--bubble-r-bl, 20px);
   background: var(--bubble-fill, var(--tr-bubble)); color: var(--bubble-ink, var(--tr-bubble-ink)); box-shadow: var(--bubble-inner, var(--tr-bubble-inner)), var(--tr-bubble-shadow);
-  font: 450 calc(15.5px * var(--sv-text-scale, 1)) / calc(22px * var(--sv-line-k, 1)) var(--sv-font-sans); letter-spacing: -.01em; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 450 calc(15.5px * var(--sv-text-scale, 1)) / var(--bubble-line) var(--sv-font-sans); letter-spacing: -.01em; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 /* The agent's messages, once said, are laid over what follows them (their shadows over the next run's top), as the
  * reference stacks them; the person's and the live rows lie in the flow. */
@@ -144,11 +146,21 @@
 .chat-bubble[data-draft] { color: var(--tr-time); border-style: dashed; }
 
 /* Its time inside it, at its foot right after the words (T42), as a chat app has it: the agent's with the replay, the
- * person's with the ticks. */
+ * person's with the ticks. Always at the bubble's foot (T47), never level with a line of words nor centred on one: floated
+ * to the end and one line of the words high, it takes the end of their last line where it fits there and a line of its own
+ * under them where it does not; what it holds sits at that line's foot and goes 5px down into the bubble's padding (moved,
+ * not laid out: the bubble keeps its size), so the time and its marks hang below the words' baseline, 5px off the bubble's
+ * edge, with one line or many. Its marks are centred on one another: the replay by its 14px drawing (its 24px face hangs
+ * out evenly, so a bubble with one keeps 5px more under it). */
 .chat-meta {
-  float: right; display: inline-flex; align-items: center; gap: 5px; margin: 7px -5px -5px 12px;
+  float: right; position: relative; top: 5px; display: grid; grid-auto-flow: column; align-items: center; align-content: end; gap: 5px;
+  height: var(--bubble-line, calc(22px * var(--sv-line-k, 1))); margin: 0 -5px 0 12px;
   font-size: calc(11.5px * var(--sv-text-scale, 1)); line-height: 1; color: var(--bubble-subtle, var(--tr-time)); white-space: nowrap;
 }
+.chat-meta .listen-again { margin-block: -5px; }
+/* After "See more", whose line is 5px taller (its margin), it comes down as much, so it hangs as far as everywhere else. */
+.see-more + .chat-meta { margin-top: 5px; }
+.chat-meta:has(.listen-again) { margin-bottom: 5px; }
 /* Its colour turns with its mark (IconSwap fade: the tick that stays takes the accent as the second comes in). */
 .chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--tr-time)); transition: color var(--sv-dur-swap) var(--sv-ease); }
 .chat-receipt[data-state="read"] { color: var(--bubble-mark, var(--tr-accent)); }
@@ -164,6 +176,8 @@
 @media (prefers-reduced-motion: reduce) { .listen-again svg { rotate: none !important; } }
 :root[data-motion="still"] .listen-again svg { rotate: none !important; }
 .chat-audio-note { display: block; clear: both; padding-top: 4px; font-size: calc(12px * var(--sv-text-scale, 1)); line-height: calc(16px * var(--sv-line-k, 1)); color: var(--tr-time); white-space: normal; }
+/* Under the time, clear of what of it hangs into the padding. */
+.chat-meta + .chat-audio-note { padding-top: 9px; }
 
 /* Taking a written draft back: the person's round ×, its own line, at the end. */
 .chat-bubble[data-draft] > .turn-cancel { float: right; margin: 0 -6px 0 9px; }
@@ -232,7 +246,9 @@
 .unheard-badge { grid-column: 2; justify-self: start; }
 .unheard-snippet { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .unheard[data-open] .unheard-snippet { overflow: visible; white-space: pre-wrap; color: var(--tr-opened-ink); }
-.unheard[data-open] .chat-meta { float: none; display: flex; justify-content: flex-end; margin: 3px -5px -4px 0; }
+/* Its time and replay on a line of their own at its foot, the bubble's line no part of it. */
+.unheard[data-open] .chat-meta { float: none; position: static; display: flex; justify-content: flex-end; height: auto; margin: 3px -5px -4px 0; }
+.unheard[data-open] .chat-meta .listen-again { margin-block: 0; }
 
 /* ----- the conversation working on the person's turn ('label', T51): a quiet row, its dot in the creature's accent */
 .chat-bubble.working { display: flex; align-items: center; gap: 8px; width: 82%; border-color: transparent; background: none; box-shadow: none; }
