@@ -112,7 +112,7 @@ export const MachinePage: Story = { name: "Machines · a machine", args: { secti
  * A: an accent-soft pill with its accent mark at the inline start (per-component §25; the default). B: the mark alone, a
  * little taller. C: a raised white pill, as Segmented's. Each glides on the snappy spring, its edges one by one: the leading
  * edge first, the trailing one a few ms behind, so the shape stretches toward the entry it goes to, then catches up and
- * settles with the spring's slight bounce; a hop to the next entry takes 240ms, the length of the list 320ms (indicator.ts
+ * settles with the spring's slight bounce; a hop to the next entry takes 240ms, four entries or more 280ms (indicator.ts
  * glide). It resizes into a machine's indented, shorter sub-entry on the way; the page crossfades. The mark: a 3px capsule
  * rounded at both ends, centred, 60% of the pill's height, 4px in from its edge. The controls: Slow motion (five times
  * slower: the stretch and the settle can be followed), Stretch off (both edges together, as before: to compare), the mark's

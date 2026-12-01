@@ -24,8 +24,9 @@ const PLACED = "data-indicator-placed";
 const READY = "data-indicator-ready";
 const EDGES = "data-indicator-edges";
 
-/** A glide's time, in ms: a hop to the next entry the shortest, the length of a long list the longest. */
-const GLIDE_MIN = 240, GLIDE_MAX = 320;
+/** A glide's time, in ms: a hop to the next entry the shortest; four entries or more the longest, which with its lag stays
+ *  under the 300ms a moving control is given (best-practices §1.2). */
+const GLIDE_MIN = 240, GLIDE_MAX = 280;
 /** How far the shape stretches at the fastest of its way: this share of the way, never more than this many px. */
 const STRETCH_SHARE = 0.4, STRETCH_MAX = 36;
 /** The snappy spring's steepest slope (ui/styles/tokens.css --sv-spring-snappy: 0.107 of the way in a 32nd of its time). */

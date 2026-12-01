@@ -103,15 +103,20 @@ test("an entry shown above the current one moves it at once, without a glide (on
 
 const glideOf = (nav: HTMLElement) => ["--ind-dur", "--ind-lag-t", "--ind-lag-b", "--ind-lag-l", "--ind-lag-r"].map((name) => nav.style.getPropertyValue(name));
 
-test("a glide takes longer for a longer way, but less than in step with it: a hop 240ms, the length of a long list 320ms", () => {
+test("a glide takes longer for a longer way, but less than in step with it: a hop 240ms, four entries or more 280ms", () => {
   const hop = glide([12, 12, 216, 40], [12, 54, 216, 40]);
   const twoDown = glide([12, 12, 216, 40], [12, 96, 216, 40]);
   const long = glide([12, 12, 216, 40], [12, 412, 216, 40]);
   expect(hop.duration).toBe(240);
   expect(twoDown.duration).toBeGreaterThan(hop.duration);
   expect(twoDown.duration).toBeLessThan(2 * hop.duration);
-  expect(long.duration).toBe(320);
-  expect(glide([12, 12, 216, 40], [12, 4000, 216, 40]).duration).toBe(320);
+  expect(long.duration).toBe(280);
+  expect(glide([12, 12, 216, 40], [12, 4000, 216, 40]).duration).toBe(280);
+  // With the trailing edge's lag, every glide ends within the 300ms a moving control is given.
+  for (const to of [54, 96, 138, 180, 222, 412, 4000]) {
+    const { duration, lag } = glide([12, 12, 216, 40], [12, to, 216, 40]);
+    expect(duration + Math.max(lag.t, lag.b)).toBeLessThanOrEqual(300);
+  }
 });
 
 test("the trailing edge lags (down the list the top one, up it the bottom one), so the shape stretches and settles", () => {
@@ -143,7 +148,14 @@ test("a new choice says how it glides; the first place, and a place the layout g
   expect(parseFloat(top)).toBeGreaterThan(0);
   expect(bottom).toBe("0ms");
   rerender(<Nav current="general" />);
-  expect(glideOf(nav).slice(1, 3)).toEqual(["0ms", top]);
+  const back = glideOf(nav);
+  expect(back.slice(1, 3)).toEqual(["0ms", top]);
+  // The layout moving it (an entry shown above) is taken at once: not ready for that frame, and how it glides untouched.
+  await waitFor(() => expect(nav).toHaveAttribute("data-indicator-ready"));
+  rerender(<Nav current="general" above />);
+  await waitFor(() => expect(box(nav)[1]).toBe("54px"));
+  expect(nav).not.toHaveAttribute("data-indicator-ready");
+  expect(glideOf(nav)).toEqual(back);
 });
 
 test("the edges move one by one only where the engine animates a registered custom property", () => {

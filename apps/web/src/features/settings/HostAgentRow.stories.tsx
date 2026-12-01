@@ -217,9 +217,10 @@ export const NeedsAttention: Story = {
 };
 
 /** What a touch phone's tokens make of the type and the controls (ui/styles/tokens.css, pointer coarse under 768px: xs 13,
- *  sm 15, md 17, lines ×1.12, controls 36 / 44), set on a specimen so the catalogue's page draws it at a phone's sizes. */
-const PHONE_TYPE = { "--sv-font-xs": "13px", "--sv-font-sm": "15px", "--sv-font-md": "17px", "--sv-line-k": "1.12",
-  "--sv-control-sm": "36px", "--sv-control-md": "44px" } as CSSProperties;
+ *  sm 15, md and the body 17 (the body's is what an agent's name inherits), lines ×1.12, controls 36 / 44), set on a
+ *  specimen so the catalogue's page draws it at a phone's sizes. */
+const PHONE_TYPE = { "--sv-font-xs": "13px", "--sv-font-sm": "15px", "--sv-font-md": "17px", "--sv-font-body": "17px", "--sv-line-k": "1.12",
+  "--sv-control-sm": "36px", "--sv-control-md": "44px", fontSize: "var(--sv-font-body)" } as CSSProperties;
 const SCREENS = [320, 360, 390] as const;
 
 /** A screen `width` px wide, as Settings lays a machine's page out on it: the list 16px in from either side (settings.css). */
@@ -233,6 +234,8 @@ function Screen({ width, phoneType, children }: { width: number; phoneType: bool
 const PHONE_ROWS: Specimen[] = [
   { name: "Couldn’t connect", note: "the failure under the row, the steps by hand opened", agent: agent("codex"), facts: { actionErrors: { codex: { key: "connect-failed", action: "connect" } } } },
   { name: "Unknown", note: "the longest state: a line of its own under the name", agent: agent("claude", { registration: "unknown" }) },
+  { name: "Needs attention · readiness", note: "its line's words, their (i), then the readiness chip, under them when it does not fit",
+    agent: agent("codex", { registration: "outdated", readiness: { state: "needs_attention", reasons: [{ code: "other.future", message: "Restart Codex to load the new MCP server." }] } }) },
   { name: "Connected · readiness", note: "its line holds the readiness chip", agent: agent("claude", { registration: "connected", readiness: { state: "needs_attention", reasons: [{ code: "other.future", message: "Restart Claude Code to load the new MCP server." }] } }) },
   { name: "Manual only", note: "one action: the steps by hand", agent: agent("cursor", { can: { connect: false, update: false, disconnect: true } }) },
   { name: "Busy", note: "Connecting…: Connect loading", agent: agent("codex"), facts: { busy: { codex: "connect" } } },
@@ -242,15 +245,15 @@ const PHONE_ROWS: Specimen[] = [
  *  window) and the actions' order (Decision for the human). */
 function Phones() {
   const [phoneType, setPhoneType] = useState(true);
-  const [order, setOrder] = useState<"main-first" | "desktop-order">("main-first");
+  const [order, setOrder] = useState<"desktop" | "main-first">("desktop");
   return <div style={{ display: "grid", gap: 16 }}>
     <div className="catalogue-row" style={{ flexWrap: "wrap" }}>
       <Segmented size="sm" label="Type" value={phoneType ? "phone" : "desktop"} onChange={(value) => setPhoneType(value === "phone")}
         items={[{ value: "phone", label: "A touch phone’s" }, { value: "desktop", label: "A narrow desktop window’s" }]} />
       <Segmented size="sm" label="Actions" value={order} onChange={setOrder}
-        items={[{ value: "main-first", label: "The main action first" }, { value: "desktop-order", label: "In the desktop’s order" }]} />
+        items={[{ value: "desktop", label: "In the desktop’s order" }, { value: "main-first", label: "The main action first" }]} />
     </div>
-    <div data-host-agent-actions={order === "main-first" ? undefined : order} style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
+    <div data-host-agent-actions={order === "desktop" ? undefined : order} style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
       {SCREENS.map((width) => <Screen key={width} width={width} phoneType={phoneType}>
         <Seeded state={listing([agent("codex"), agent("claude", { registration: "connected" }), agent("cursor", { registration: "outdated" })])}>
           <HostAgentsPanel fp={FP} />
@@ -269,8 +272,9 @@ function Phones() {
  *  all starting at the words' edge, the agent's mark centred on the first: its name with where it stands (the Badge drops
  *  under the name whole when they do not fit side by side; cut short only where even a line of its own is too narrow, its
  *  whole label in its tooltip), the line of what there is more to say (wrapping, never cut), then the actions in a row of
- *  their own, the main one first, the next one under it when they do not fit (in a phone's type, two never fit side by
- *  side: doing it by hand ends up right over the steps it opens). What opens under the row keeps the row's inset. At 320,
+ *  their own, in the desktop's order (the order they are tabbed in), the next one under the first when they do not fit (in
+ *  a phone's type, two usually do not); the main one first is the comparison. What opens under the row keeps the row's
+ *  inset. At 320,
  *  360 and 390px, in a touch phone's type and controls (or a desktop's, as in the desktop app's narrow window). */
 export const OnAPhone: Story = {
   parameters: { catalogue: { width: 1120 } },

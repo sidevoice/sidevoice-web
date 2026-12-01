@@ -512,8 +512,9 @@
     transition-timing-function: var(--ui-indicator-ease, var(--sv-spring-snappy)); }
 }
 /* A navigation's indicator moves its four edges, each on its own (data-indicator-edges: the engine animates a registered
- * custom property), on the same spring: its time from indicator.ts (--ind-dur, a hop 240ms up to 320ms for the length of a
- * long list: speed that grows less than the way), and each trailing edge a little behind the leading one (--ind-lag-*), so
+ * custom property), on the same spring: its time from indicator.ts (--ind-dur, a hop 240ms up to 280ms for four entries or
+ * more: speed that grows less than the way; with its lag, under 300ms), and each trailing edge a little behind the leading
+ * one (--ind-lag-*), so
  * the pill stretches toward where it goes, then catches up and settles with the spring's bounce (per-component §25; Switch's
  * stretch language). For the catalogue's comparison, on an ancestor: --ui-indicator-stretch 0 (no stretch), and
  * --ui-indicator-slow (5: five times slower). Without registered properties it keeps the plain slide above. */

@@ -196,7 +196,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         </span>
         {/* Every action a button on the row, each with a hint: doing it by hand (add, replace, or take Sidevoice out), and
             Connect or Disconnect, which Sidevoice does itself — at the row's end, the same buttons as a provider's; in a
-            narrow list, a row of their own under the words, the main one (host-agent-primary-action) first. */}
+            narrow list, a row of their own under the words, in the same order (host-agents.css). */}
         <span className="host-agent-actions">
           {hasManualInstructions && <Tooltip content={handHint}>
             <DisclosureButton disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>

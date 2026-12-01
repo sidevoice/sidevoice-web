@@ -31,16 +31,19 @@ test("an agent's row in a narrow list: the list's width decides (a container), t
   assert.doesNotMatch(css, /@media \(max-width: 550px\)/);
   const narrow = block(css, "@container host-agent-rows (max-width: 560px)");
   // The mark's column, then the words'; the actions in the words' column, starting at its edge, wrapping whole.
-  assert.match(rule(narrow, ".host-agent-main"), /display: grid; grid-template-columns: 36px minmax\(0, 1fr\);/);
+  assert.match(rule(narrow, ".host-agent-main"), /display: grid; grid-template-columns: var\(--host-agent-mark\) minmax\(0, 1fr\);/);
+  assert.match(rule(css, ".host-agent-icon"), /width: var\(--host-agent-mark\); height: var\(--host-agent-mark\);/);
   const actions = rule(narrow, ".host-agent-actions");
   assert.match(actions, /grid-column: 2;/);
   assert.match(actions, /flex-wrap: wrap; justify-content: flex-start;/);
   assert.doesNotMatch(actions, /flex: 1 1 100%|width: 100%/, "no full-width buttons: that is a phone dialog's footer");
   assert.match(rule(narrow, ".host-agent-actions:empty"), /display: none;/);
-  // The main action first (it leads a group that starts at the words' edge); the desktop's order is the comparison.
-  assert.match(rule(narrow, ".host-agent-primary-action"), /order: -1;/);
-  assert.match(rule(narrow, '[data-host-agent-actions="desktop-order"] .host-agent-primary-action'), /order: 0;/);
-  assert.doesNotMatch(css.replace(narrow, ""), /host-agent-primary-action/, "the desktop's row keeps its order");
+  // In the order they are tabbed in; the main action first is only the catalogue's comparison (an ancestor's attribute).
+  assert.match(rule(narrow, '[data-host-agent-actions="main-first"] .host-agent-primary-action'), /order: -1;/);
+  assert.doesNotMatch(css.replace(rule(narrow, '[data-host-agent-actions="main-first"] .host-agent-primary-action'), ""), /[\s;{]order:/);
+  // The status line's words leave their (i) its room; the readiness chip goes under them, whole, when it does not fit.
+  assert.match(rule(narrow, ".host-agent-status-line"), /flex-wrap: wrap;/);
+  assert.match(rule(narrow, ".host-agent-status:not(:last-child)"), /max-width: calc\(100% - 28px\);/);
   // The name and the line under it wrap between words, never cut; the badge keeps its own rule (one line, T4).
   assert.match(rule(narrow, ".host-agent-name"), /white-space: normal;/);
   assert.match(rule(narrow, ".host-agent-status"), /white-space: normal;/);
@@ -48,7 +51,7 @@ test("an agent's row in a narrow list: the list's width decides (a container), t
   // The title is a wrapping line: the badge drops under the name whole before it is ever cut.
   assert.match(rule(css, ".host-agent-title"), /flex-wrap: wrap;/);
   // The mark centred on the first line, whatever follows it.
-  assert.match(rule(narrow, ".host-agent-copy"), /padding-block-start: max\(0px, calc\(\(36px - 1\.375rem \* var\(--sv-line-k, 1\)\) \/ 2\)\);/);
+  assert.match(rule(narrow, ".host-agent-copy"), /padding-block-start: max\(0px, calc\(\(var\(--host-agent-mark\) - 1\.375rem \* var\(--sv-line-k, 1\)\) \/ 2\)\);/);
   // What opens under the row keeps the row's inset.
   assert.match(rule(narrow, ".host-agent-failure, .host-agent-panel"), /margin-inline: var\(--sv-space-4\);/);
 });
