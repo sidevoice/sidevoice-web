@@ -1,5 +1,2 @@
-import { clsx, type ClassValue } from "clsx";
-
-export function cn(...values: ClassValue[]) {
-  return clsx(values);
-}
+// Moved (M1 S1a): the old path, until every importer names the door.
+export * from "@sidevoice/ui";

@@ -21,7 +21,7 @@ used.
 
 The web shows other products' marks to identify their integrations (OpenAI, ElevenLabs,
 Claude, Codex, Cursor, and the Model Context Protocol for any other agent): each is its owner's trademark, taken unaltered from its brand kit
-(`apps/web/src/assets/logos/`, with each source and its usage rules), and implies no
+(`apps/web/src/ui/icons/logos/`, with each source and its usage rules), and implies no
 endorsement.
 
 In particular, eSpeak NG has GPL license obligations when redistributing its

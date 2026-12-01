@@ -9,13 +9,13 @@ const outside = rules(css);
 const find = (list, selector) => list.find((rule) => rule.selector === selector);
 // The light is a StatusDot (T20): its colours, its blink and its stillness are the primitive's (components/ui/ui.css), the avatar
 // only places it and says which kind it is (ConversationAvatar.tsx).
-const ui = read("components/ui/ui.css");
+const ui = read("ui/styles/components.css");
 const dots = rules(ui).filter((rule) => rule.selector.includes(".ui-dot"));
 const avatar = fs.readFileSync(__dirname + "/../src/features/call/ConversationAvatar.tsx", "utf8");
 
 test("a conversation's light is the fixed colour of its state, from the tokens in one place", () => {
-  const tokens = read("styles/tokens.css");
-  // Scheme E (the operator's, 2026-11-05): one edit to swap (styles/tokens.css); nothing else spells a state's colour.
+  const tokens = read("ui/styles/tokens.css");
+  // Scheme E (the operator's, 2026-11-05): one edit to swap (ui/styles/tokens.css, the module's); nothing else spells a state's colour.
   const scheme = { listening: "#2fb67c", speaking: "#3d8bfd", working: "#6b4fd8", attention: "#e0a82e", muted: "#e5484d", idle: "#b9b3c4", offline: "#8a8594" };
   for (const [state, colour] of Object.entries(scheme)) assert.match(tokens, new RegExp(`--sv-state-${state}: ${colour};`), state);
   // The dot's kinds read the state tokens (the StatusDot's), and can't receive is the mustard of "needs you" (attention).
@@ -27,10 +27,10 @@ test("a conversation's light is the fixed colour of its state, from the tokens i
   // The room spells no colour for it: it only places it.
   for (const rule of outside.filter((rule) => rule.selector.includes(".state-dot"))) assert.doesNotMatch(rule.body, /background|animation|--dot-color/, rule.selector);
   // The dark theme lightens the chromatic ones, in the same file; the greys stay.
-  const dark = tokens.slice(tokens.indexOf('[data-theme="dark"]'));
+  const dark = tokens.slice(tokens.indexOf('[data-theme="dark"] { --sv-state-'));
   for (const state of ["listening", "speaking", "working", "attention", "muted"]) assert.match(dark, new RegExp(`--sv-state-${state}: #[0-9a-f]{6};`), state);
   for (const state of ["idle", "offline"]) assert.doesNotMatch(dark, new RegExp(`--sv-state-${state}:`), state);
-  assert.doesNotMatch(read("styles/theme.css"), /--sv-state-/);
+  assert.doesNotMatch(read("styles/tokens.css"), /--sv-state-/);
 });
 
 test("working blinks; where motion is reduced it holds still, with a halo that still tells it from the rest", () => {

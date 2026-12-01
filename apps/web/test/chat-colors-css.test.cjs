@@ -3,7 +3,7 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
 // The chat's colours (theme.css --sv-chat-*), in each theme as the page resolves it, and the two bubbles
 // that read them: the transcript's and the stage's person bubble.
 const read = (path) => fs.readFileSync(__dirname + "/../src/" + path, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-const theme = read("styles/theme.css");
+const theme = read("ui/styles/tokens.css");
 const rules = [...theme.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
   selector: selector.trim(),
   tokens: Object.fromEntries([...body.matchAll(/(--sv-chat-[a-z-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])),

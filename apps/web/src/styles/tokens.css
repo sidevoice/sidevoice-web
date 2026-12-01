@@ -1,5 +1,6 @@
-/* The older layer under theme.css: only what theme.css does not define (the floating card's --sv-muted/--sv-primary* and the
- * state colours). Every token theme.css also defines was deleted here, so no page can read a stale radius or colour. */
+/* The older layer under the design tokens (src/ui/styles/tokens.css): only what those do not define (the floating card's
+ * --sv-muted/--sv-primary*). Every token the module also defines was deleted here, so no page can read a stale radius or
+ * colour. The state and status colours are the module's (StatusDot's), in its tokens. */
 :root {
   --sv-muted: #a1acb9;
   /* The brand accent (from the Sidevoice brand kit): lila on dark, noche on lila, and mustard for the
@@ -12,39 +13,4 @@
   --sv-selected: #2a2438;
   --sv-selected-border: #8a76b3;
   --sv-shadow-dialog: 0 24px 80px rgb(0 0 0 / 55%);
-  /* The colour of an agent's state (the same wherever the app shows it as a colour: a conversation's dot and its light, the
-     floating card's), scheme E: green while it listens (and transcribes), blue while it speaks, violet while it works. The
-     operator chose it over the others (decided 2026-11-05; the alternatives were Sidevoice's violet for the voice, iOS system
-     colours and the call apps'). Swapping is these seven lines. A working conversation's dot blinks in its working colour (operator, final). Muted is the microphone's switch over any state, not a state.
-     The dark theme lightens the chromatic ones about 40% toward white (below), the greys as they are: they already read there. */
-  --sv-state-listening: #2fb67c;
-  --sv-state-speaking: #3d8bfd;
-  --sv-state-working: #6b4fd8;
-  --sv-state-attention: #e0a82e;
-  --sv-state-muted: #e5484d;
-  /* Muted as a filled mark with a white glyph on it (the floating card's avatar format): the light theme's muted in both themes,
-     white on it 3.9:1; the dark theme's lighter muted would give white only 2.3:1. Not lightened below. */
-  --sv-state-muted-solid: #e5484d;
-  --sv-state-idle: #b9b3c4;
-  --sv-state-offline: #8a8594;
-}
-[data-theme="dark"] {
-  --sv-state-listening: #82d3b0;
-  --sv-state-speaking: #8bb9fe;
-  --sv-state-working: #a695e8;
-  --sv-state-attention: #eccb82;
-  --sv-state-muted: #ef9194;
-}
-
-/* What a live state means, one colour each (operator, 2026-11-30; components/ui/status.ts): grey not connected, green
- * connected or ready, amber the person has something to do (mostaza, with an edge in the warning's ink for 3:1), red an
- * error. Here, beside the state colours two of them draw on (theme.css spells none); the green and the red are theme.css's.
- * Every dot that says a live state reads these. Declared again wherever a theme is set, so a light block inside a dark
- * page (or the other way) resolves its own. */
-:root, [data-theme] {
-  --sv-status-connected: var(--sv-positive);
-  --sv-status-disconnected: var(--sv-state-offline);
-  --sv-status-attention: var(--sv-state-attention);
-  --sv-status-attention-edge: var(--sv-warning);
-  --sv-status-error: var(--sv-danger);
 }

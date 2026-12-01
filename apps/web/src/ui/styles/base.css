@@ -1,0 +1,30 @@
+/* The page's base under the components (src/ui): what every themed box inherits, the root's size, the type scale. */
+
+/* What every themed box inherits: the theme's text, in the brand's type. */
+:root, [data-theme] {
+  color: var(--sv-text);
+  font-family: var(--sv-font-sans);
+  font-size: var(--sv-font-body);
+  line-height: 1.4667;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+  /* The browser/OS chooses the thumb, track and overlay behaviour, in this surface's color-scheme. */
+  scrollbar-color: auto;
+}
+
+/* The root's font-size is the 15px every rem is measured in (it was the body size, which is the same number at a text scale of
+ * 1): it must not follow the text scale, or spacing in rem would grow with it. The body takes the size that inherited text
+ * has, scaled. */
+:root, :root[data-theme] { font-size: .9375rem; }
+body { font-size: var(--sv-font-body); }
+
+/* The type scale, for text that is not inside a component. Sentence case throughout. */
+.sv-text-2xl { margin: 0; font-size: var(--sv-font-2xl); line-height: calc(2rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-heavy); letter-spacing: -.02em; }
+.sv-text-xl { margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; }
+.sv-text-lg { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; }
+.sv-text-md { margin: 0; font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
+.sv-text-sm { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.sv-text-xs { margin: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: 600; color: var(--sv-text-subtle); }
+
+/* Text for a screen reader only (VisuallyHidden's, and a component's own hidden words). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

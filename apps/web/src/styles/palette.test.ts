@@ -129,7 +129,7 @@ function contrast(a: Rgba, b: Rgba) {
   return (x + 0.05) / (y + 0.05);
 }
 
-const theme = rules(read("src/styles/theme.css"));
+const theme = rules(read("src/ui/styles/tokens.css"));
 const rule = (match: (selector: string) => boolean, what: string) => {
   const found = theme.filter(({ selector }) => match(selector));
   if (found.length !== 1) throw new Error(`${what}: ${found.length} rules`);
@@ -157,7 +157,7 @@ const TOOLTIP_D = rule((s) => s.startsWith('[data-sv-tooltip="brand"], '), "tool
 
 /* The tonal button's fill and text as ui.css writes them, at rest, hovered and pressed: the option's tonal tokens with the
  * accent's as the fallback. */
-const ui = rules(read("src/components/ui/ui.css"));
+const ui = rules(read("src/ui/styles/components.css"));
 const tonal = (match: (selector: string) => boolean, what: string) => {
   const found = ui.filter(({ selector }) => match(selector));
   if (found.length !== 1) throw new Error(`the tonal ${what}: ${found.length} rules`);

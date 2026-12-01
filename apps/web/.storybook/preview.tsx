@@ -6,8 +6,8 @@ import { useEffect, type ReactNode } from "react";
 import "../src/styles/tokens.css";
 import "../src/styles/call.css";
 import "../src/styles/bichos.css";
-import "../src/styles/theme.css";
-import "../src/components/ui/ui.css";
+import "../src/styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "../src/styles/app.css";
 import "./catalogue.css";
 

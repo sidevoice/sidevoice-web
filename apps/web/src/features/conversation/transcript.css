@@ -204,7 +204,8 @@
 
 /* ----- the person's open turn, without STT streaming (today): a pill with the microphone and its bars, then
  * the same five bars blinking while it is transcribed (TurnPill), and the round × that takes it back, until it is sent. */
-.chat-bubble.turn-pill { display: flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
+/* inline-flex, the Pill's own: this rule ties the Pill's (equal weight) and its sheet now loads with the components, first. */
+.chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
 
 /* ----- back to the latest (T38): the JumpToLatest composite (ui.css), over the messages' foot; its new-lines dot ringed in the panel */
 .message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--tr-panel); }

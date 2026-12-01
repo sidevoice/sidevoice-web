@@ -74,11 +74,11 @@ function elsewhere(selector: string) {
 test("the scan finds the stylesheets' focus rules", () => {
   const visible = each().filter((rule) => rule.selector.includes(":focus-visible"));
   expect(visible.length).toBeGreaterThan(40);
-  expect(sheets.some(([file]) => file.endsWith("components/ui/ui.css"))).toBe(true);
+  expect(sheets.some(([file]) => file.endsWith("ui/styles/components.css"))).toBe(true);
 });
 
 test("the root's pointer input takes every outline ring away, but a text field's", () => {
-  const ui = sheets.find(([file]) => file.endsWith("components/ui/ui.css"))![1];
+  const ui = sheets.find(([file]) => file.endsWith("ui/styles/components.css"))![1];
   expect(ui).toContain(':root[data-input="pointer"] :focus:not(:read-write) { outline: none !important; }');
 });
 

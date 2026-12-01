@@ -5,7 +5,9 @@ const fs=require("node:fs"),path=require("node:path"),test=require("node:test"),
  * size of its own that the scale does not reach. */
 
 const src=path.join(__dirname,"../src");
-const theme=fs.readFileSync(path.join(src,"styles/theme.css"),"utf8");
+// The design tokens, and the page's base under the components (the root's size, the type scale): the module's (src/ui/styles).
+const theme=fs.readFileSync(path.join(src,"ui/styles/tokens.css"),"utf8");
+const base=fs.readFileSync(path.join(src,"ui/styles/base.css"),"utf8");
 function cssFiles(dir){
  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
   const full=path.join(dir,entry.name);
@@ -35,7 +37,7 @@ test("a phone's bases are 13, 15 and 17px, and its line heights step with them",
 });
 
 test("the root's font-size is fixed: it does not follow the scale, or rem spacing would grow",()=>{
- const root=[...theme.matchAll(/(^|\n)(:root, :root\[data-theme\]) \{ font-size: ([^;]+); \}/g)];
+ const root=[...base.matchAll(/(^|\n)(:root, :root\[data-theme\]) \{ font-size: ([^;]+); \}/g)];
  assert.equal(root.length,1);
  assert.equal(root[0][3],".9375rem");
 });
@@ -46,7 +48,7 @@ test("the stage's text follows the scale only a little",()=>{
 
 /* Exceptions: a size that is not UI text (a drawing's glyph), or sized by the stage's own units (call-view.css's --fs) or
  * by the call card's own window, which does not read the scale. */
-const NOT_SCALED=[/^call-controls\//,/^model-picker-lab\//,/^styles\/bichos\.css$/,/^styles\/theme\.css$/,/^features\/call\/stage-voice\.css$/];
+const NOT_SCALED=[/^call-controls\//,/^model-picker-lab\//,/^styles\/bichos\.css$/,/^ui\/styles\/(tokens|base)\.css$/,/^features\/call\/stage-voice\.css$/];
 
 test("no UI text sets a px or rem size the scale does not reach",()=>{
  const bare=[];
@@ -68,7 +70,7 @@ test("no UI text sets a px or rem size the scale does not reach",()=>{
 });
 
 test("a fixed height on text is a minimum: a row, button, input or chip grows with its text",()=>{
- const ui=fs.readFileSync(path.join(src,"components/ui/ui.css"),"utf8");
+ const ui=fs.readFileSync(path.join(src,"ui/styles/components.css"),"utf8");
  for(const selector of [".ui-input, .ui-select",".ui-segmented",".ui-segmented--sm",".ui-button--sm",".ui-button--lg"]){
   const rule=ui.split("\n").find(line=>line.startsWith(selector+" {"));
   assert.ok(rule,selector);
@@ -87,15 +89,15 @@ test("a touch input is 16px at least (a rem is 15px) and the body's size where t
   for(const m of text.matchAll(/@media \(any-pointer: coarse\) \{[^}]*font-size: ([^;}]+)/g))floors.push([path.relative(src,file),m[1].trim()]);
  }
  // The shared fields' floor holds every field drawn on .ui-input, the searchable Select's (and so the LanguagePicker's) too.
- assert.match(fs.readFileSync(path.join(src,"components/ui/ui.css"),"utf8"),/@media \(any-pointer: coarse\) \{ \.ui-input, \.ui-select, \.ui-textarea \{ font-size: /);
- assert.match(fs.readFileSync(path.join(src,"components/ui/Select.tsx"),"utf8"),/<input [^>]*className="ui-input"[^>]*role="combobox"/,"the searchable Select's field is a .ui-input");
+ assert.match(fs.readFileSync(path.join(src,"ui/styles/components.css"),"utf8"),/@media \(any-pointer: coarse\) \{ \.ui-input, \.ui-select, \.ui-textarea \{ font-size: /);
+ assert.match(fs.readFileSync(path.join(src,"ui/primitives/Select.tsx"),"utf8"),/<input [^>]*className="ui-input"[^>]*role="combobox"/,"the searchable Select's field is a .ui-input");
  assert.ok(floors.length>=5,"the touch overrides: "+floors.length);
  for(const [file,value] of floors)assert.match(value,/^max\(16px, var\(--sv-font-md\)\)$/,file);
  assert.doesNotMatch(fs.readFileSync(path.join(src,"features/conversation/transcript.css"),"utf8"),/max\(1rem/);
 });
 
 test(".sv-text-* line heights grow with the scale, like the tokens",()=>{
- const rules=[...theme.matchAll(/\n\.sv-text-(\w+) \{([^}]*)\}/g)];
+ const rules=[...base.matchAll(/\n\.sv-text-(\w+) \{([^}]*)\}/g)];
  assert.equal(rules.length,6);
  for(const [,size,body] of rules)assert.match(body,/line-height: calc\([\d.]+rem \* var\(--sv-line-k, 1\)\)/,size);
 });

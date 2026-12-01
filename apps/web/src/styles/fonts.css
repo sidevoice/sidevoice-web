@@ -1,0 +1,3 @@
+/* The brand's typeface, bundled with its licence (public/fonts/OFL.txt), served from the app's base (/voice/). The design
+ * tokens name it (`--sv-font-sans`); the page loads it. */
+@font-face { font-family: "DM Sans"; src: url("/voice/fonts/DMSans-Variable-latin.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }

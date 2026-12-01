@@ -1,12 +1,12 @@
-// The avatars' palette (styles/tokens.css) and drawing (styles/call.css), then the design tokens, which win, the shared
-// components and the page — before anything that imports a feature, so each feature's own CSS comes after them and
+// The avatars' palette (styles/tokens.css) and drawing (styles/call.css), then the design tokens, which win, and the shared
+// components (both @sidevoice/ui/styles.css, after the brand's typeface), and the page — before anything that imports a feature, so each feature's own CSS comes after them and
 // wins a tie against a shared component's.
 import "./styles/tokens.css";
 import "./styles/call.css";
 // The bichos (the conversations' agents) and their stage: before the design tokens, which win a tie.
 import "./styles/bichos.css";
-import "./styles/theme.css";
-import "./components/ui/ui.css";
+import "./styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "./styles/app.css";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";

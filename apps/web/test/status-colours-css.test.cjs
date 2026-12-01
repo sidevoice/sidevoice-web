@@ -10,7 +10,7 @@ const rule = (css, selector) => {
 };
 
 test("a live state's colour is one token per meaning, in one place (components/ui/status.ts, the operator's rule)", () => {
-  const tokens = read("styles/tokens.css");
+  const tokens = read("ui/styles/tokens.css");
   const block = rule(tokens, ":root, [data-theme]");
   // Grey not connected, green connected or ready, amber (mostaza, with the warning's ink as its edge) needs the person, red errors only.
   assert.match(block, /--sv-status-connected: var\(--sv-positive\);/);
@@ -21,7 +21,7 @@ test("a live state's colour is one token per meaning, in one place (components/u
 });
 
 test("every status dot reads its meaning's token; the colours that were picked by hand are gone", () => {
-  const ui = read("components/ui/ui.css");
+  const ui = read("ui/styles/components.css");
   for (const [kind, token] of [["connected", "connected"], ["disconnected", "disconnected"], ["error", "error"], ["attention", "attention"]])
     assert.match(rule(ui, `.ui-dot[data-kind="${kind}"]`), new RegExp(`--dot-color: var\\(--sv-status-${token}\\)`), kind);
   // Attention's edge reaches 3:1 at every size.
@@ -35,7 +35,7 @@ test("every status dot reads its meaning's token; the colours that were picked b
 });
 
 test("a badge is one line: its label gives way with an ellipsis, it never wraps (T4)", () => {
-  const ui = read("components/ui/ui.css");
+  const ui = read("ui/styles/components.css");
   assert.match(rule(ui, ".ui-badge-label"), /overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/);
   assert.match(rule(ui, ".ui-badge"), /max-width: var\(--badge-max, 100%\);/);
   assert.ok(!ui.includes(".ui-badge[data-wrap]"));

@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
  * component of components/ui that no story imports fails here. A story imports it by name (`import { Badge } from
  * "./Badge"`), or a whole module (`import * as Icons from …/Icons`, the foundations' icon set). The few left out say why. */
 
-const sources = import.meta.glob<string>("../components/ui/*.tsx", { query: "?raw", import: "default", eager: true });
+const sources = import.meta.glob<string>("../ui/{primitives,composites,icons}/*.tsx", { query: "?raw", import: "default", eager: true });
 const stories = import.meta.glob<string>("../**/*.stories.tsx", { query: "?raw", import: "default", eager: true });
 
 const NOT_IN_THE_CATALOGUE: Record<string, string> = {

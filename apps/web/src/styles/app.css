@@ -38,7 +38,6 @@ code, kbd, pre, output { font-family: var(--sv-font-mono); }
 /* The main region holds focus only as where to read on from, once what had it closes (lib/focus-return.ts): no ring
  * around the whole page. */
 main[tabindex="-1"]:focus { outline: none; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .muted { color: var(--sv-text-muted); }
 
 /* The room (header, call, call bar) is one box, so the first-run setup can hide it whole. */

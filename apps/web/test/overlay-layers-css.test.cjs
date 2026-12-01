@@ -4,8 +4,8 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
  * every one from a token in theme.css, never a literal. A tooltip on a menu's item used to be drawn under the menu (the
  * menu at 100, the select at 90, the tooltip at 70). */
 const read = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-const ui = read("components/ui/ui.css");
-const theme = read("styles/theme.css");
+const ui = read("ui/styles/components.css");
+const theme = read("ui/styles/tokens.css");
 const rules = [...ui.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
 const zOf = (selector) => {
   const rule = rules.find((entry) => entry.selector === selector && /z-index:/.test(entry.body));

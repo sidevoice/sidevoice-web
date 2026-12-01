@@ -1,8 +1,8 @@
 import "../styles/tokens.css";
 import "../styles/call.css";
 import "../styles/bichos.css";
-import "../styles/theme.css";
-import "../components/ui/ui.css";
+import "../styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "../styles/app.css";
 import "./journeys.css";
 import { createRoot } from "react-dom/client";
