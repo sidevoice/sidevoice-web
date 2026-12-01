@@ -68,12 +68,12 @@ for (const [name, viewport, phone] of [["desktop", { width: 1280, height: 800 },
       // The interface's language is the basics' one list (the language spoken is the speech model's own setting).
       const language = page.locator("#wizard-ui-language");
       if (phone) await language.tap(); else await language.click();
-      const popup = page.locator(".language-picker-popover");
+      const popup = page.locator(".ui-select-popover");
       await expect(popup).toBeVisible();
       const box = await popup.boundingBox();
       const anchor = await language.boundingBox();
       expect(box && anchor).toBeTruthy();
-      expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".language-picker-popover"),
+      expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".ui-select-popover"),
         { x: box.x + box.width / 2, y: box.y + box.height / 2 })).toBe(true);
       const side = await popup.getAttribute("data-side");
       const gap = side === "top" ? anchor.y - (box.y + box.height) : box.y - (anchor.y + anchor.height);

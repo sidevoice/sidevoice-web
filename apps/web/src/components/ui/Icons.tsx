@@ -9,7 +9,7 @@ import {
   Download, RotateCcw, Trash2, Activity, Check, CheckCheck, ChevronDown, ChevronUp, Clock3, Copy, Keyboard, KeyRound,
   Monitor, Plus, Plug, RefreshCw, SlidersHorizontal, Wrench, X,
   Box, AudioWaveform, ArrowLeft, ArrowRight, RefreshCcwDot, Pencil, Laptop, Server,
-  Timer, Link, Unlink, Search, ChevronLeft, ChevronRight, Eye, EyeOff, Sparkle, ShieldCheck, PictureInPicture2, Terminal, FolderOpen,
+  Timer, Link, Unlink, Search, Languages, ChevronLeft, ChevronRight, Eye, EyeOff, Sparkle, ShieldCheck, PictureInPicture2, Terminal, FolderOpen,
 } from "lucide-react";
 import { useId, type ComponentType } from "react";
 // Other products' own marks, from their brand kits (assets/logos/README.md: where each comes from and its rules).
@@ -120,6 +120,8 @@ export const BackIcon = mark(ChevronLeft, 16);
 export const OpenPageIcon = mark(ChevronRight, 16);
 /** Searching a list. */
 export const SearchIcon = mark(Search, 16);
+/** A language: the language picker's box where no label names it (a filter). */
+export const LanguageIcon = mark(Languages, 16);
 export const SpeakerIcon = drawn(HAND.speaker, "0 0 24 24", 20, false, STROKE);
 /** An agent at work, wherever a state is shown as an icon: three dots (the operator's choice, 2026-11-05: not a cog, not an
  *  hourglass): the transcript's Working row, the floating card's state line (StateGlyph). The conversations' cards say it by

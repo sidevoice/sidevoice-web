@@ -182,9 +182,13 @@
 .ui-select { display: flex; align-items: center; gap: var(--sv-space-2); padding-inline-end: 10px; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Radix's value span, which takes no class of its own, fills the box up to the chevron. */
 .ui-select > span:first-child { flex: 1; min-width: 0; }
+/* The face: what is shown, and in the same cell the old value fading out after a pick (useFaceCrossfade in Select.tsx). */
+.ui-select-face { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ui-select-face > * { grid-area: 1 / 1; min-width: 0; }
+.ui-select-ghost { display: grid; pointer-events: none; }
 .ui-select-value { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; }
 .ui-select-value-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-select-placeholder { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sv-text-subtle); }
+.ui-select-placeholder { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sv-text-subtle); }
 .ui-select-chevron { display: flex; flex: none; color: var(--sv-text-muted); transition: transform 160ms var(--sv-ease); }
 .ui-select[data-state="open"] .ui-select-chevron { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .ui-select-chevron { transition: none; } }
@@ -779,7 +783,10 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 
 /* ----- Select's list: dropped from its box, at least as wide (wider for what its options say), up to 24rem tall and
  * never past the screen's edge; it goes up when there is no room below. Pointing at an option and moving to it with
- * the keyboard are one highlight; the chosen one has a check; a disabled one is greyed, with why under it. */
+ * the keyboard are one highlight; the chosen one has a check, every check in one column at the row's end, a badge just
+ * before it; a disabled one is greyed, with why under it. Its labels start where the box's value does (13px from the
+ * edge: the box's 1px border and 12px padding; 11px when small). It scales in from its box (140ms) and fades out (90ms);
+ * after a pick, the chosen row blinks once (the menus' 120ms) and then the list fades. */
 .ui-select-content {
   z-index: 90; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
   min-width: var(--radix-select-trigger-width); max-width: min(28rem, var(--radix-select-content-available-width, 28rem));
@@ -787,13 +794,22 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   transform-origin: var(--radix-select-content-transform-origin); animation: ui-pop-in 140ms var(--sv-ease-out);
 }
-@media (prefers-reduced-motion: reduce) { .ui-select-content { animation: ui-appear 90ms; } }
+.ui-select-content[data-state="closed"] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; }
+.ui-select-content[data-state="closed"][data-picked] { animation: ui-select-out 210ms var(--sv-ease-in) forwards; }
+@keyframes ui-select-out { 0%, 57% { opacity: 1; } 100% { opacity: 0; } }
+.ui-select-item[data-picked] { background: var(--sv-menu-highlight); animation: ui-menu-blink 120ms steps(1, end); }
+@media (prefers-reduced-motion: reduce) {
+  .ui-select-content { animation: ui-appear 90ms; }
+  .ui-select-content[data-state="closed"], .ui-select-content[data-state="closed"][data-picked] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; }
+  .ui-select-item[data-picked] { animation: none; }
+}
 .ui-select-viewport { padding: var(--sv-space-1-5); }
 .ui-select-item {
-  position: relative; display: flex; align-items: flex-start; gap: 10px; min-height: 36px; padding: 7px var(--sv-space-2) 7px 10px;
+  position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-2); min-height: 36px; padding-block: 7px; padding-inline: 7px var(--sv-space-2);
   border-radius: var(--sv-radius-sm); color: var(--sv-text); outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .ui-select-item[data-highlighted] { background: var(--sv-menu-highlight); }
+.ui-select-item[data-highlighted]:not([data-disabled]) .ui-select-icon { color: var(--sv-text); }
 .ui-select-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-select:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-select-item[data-state="checked"] { font-weight: var(--sv-weight-medium); }
@@ -807,16 +823,28 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-select-icon > svg { width: 16px; height: 16px; }
 .ui-select-item[data-disabled] .ui-select-icon { color: var(--sv-disabled-text); }
 .ui-select-item-check { justify-content: center; width: 16px; color: var(--sv-accent-text); }
-.ui-select-label { padding: var(--sv-space-2) 10px var(--sv-space-1); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-subtle); }
+.ui-select-label { display: block; padding-block: var(--sv-space-2) var(--sv-space-1); padding-inline: 7px var(--sv-space-2); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-subtle); }
 .ui-select-separator { height: 1px; margin: 6px -6px; background: var(--sv-hairline); }
 .ui-select-scroll { display: flex; flex: none; align-items: center; justify-content: center; height: 24px; color: var(--sv-text-muted); cursor: default; }
 .ui-select-content[data-size="sm"] { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.ui-select-content[data-size="sm"] .ui-select-item { min-height: 32px; padding-block: 6px; }
+.ui-select-content[data-size="sm"] .ui-select-item { min-height: 32px; padding-block: 6px; padding-inline-start: 5px; gap: var(--sv-space-1-5); }
+.ui-select-content[data-size="sm"] .ui-select-label { padding-inline-start: 5px; }
 .ui-select-content[data-size="sm"] :is(.ui-select-icon, .ui-select-item-badge, .ui-select-item-check) { height: 1.25rem; }
 /* A finger's size where there is no mouse. */
 @media (pointer: coarse) {
   .ui-select-item, .ui-select-content[data-size="sm"] .ui-select-item { min-height: 44px; padding-block: 11px; }
 }
+/* With search (a popover): the field on top, 40px with its magnifier and its ×; the options under it scroll on their
+ * own. As wide as its box, and never narrower than a search needs; the height it opened with stays while it is open
+ * (Select.tsx), so the field never moves as what it lists shrinks. */
+.ui-select-popover {
+  width: max(var(--radix-popover-trigger-width), 16rem); min-width: 0; max-width: min(28rem, var(--radix-popover-content-available-width, 28rem));
+  max-height: min(24rem, var(--radix-popover-content-available-height, 24rem)); transform-origin: var(--radix-popover-content-transform-origin);
+}
+.ui-select-search { flex: none; padding: var(--sv-space-1-5) var(--sv-space-1-5) 0; }
+.ui-select-popover .ui-select-viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ui-select-popover .ui-select-viewport[hidden] { display: none; }
+.ui-select-empty { flex: 1 1 auto; margin: 0; padding: var(--sv-space-4) var(--sv-space-3); color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-align: center; overflow-wrap: anywhere; }
 
 /* ----- Snippet: a command or a file's lines to copy as it is (Snippet.tsx), in monospace, wrapping, scrolling once tall.
  * One line is selected whole on a tap or a click. Its copy button stays at the top right however many lines it has
@@ -875,10 +903,6 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 .ui-tooltip-arrow { fill: var(--sv-tooltip-bg); stroke: var(--sv-tooltip-border); stroke-width: 1px; paint-order: stroke; clip-path: inset(1px 0 0 0); margin-top: -1px; }
 .ui-infotip { width: 24px; height: 24px; color: var(--sv-text-subtle); vertical-align: middle; }
 .ui-infotip svg { width: 16px; height: 16px; }
-/* A row with a trailing badge (the Model list's size): the check sits next to the label and the badge stays alone at the far end. */
-.ui-select-item:has(.ui-select-item-badge) .ui-select-item-text { flex: 0 1 auto; }
-.ui-select-item:has(.ui-select-item-badge) .ui-select-item-check { order: 1; margin-left: calc(-1 * var(--sv-space-1)); }
-.ui-select-item:has(.ui-select-item-badge) .ui-select-item-badge { order: 2; margin-left: auto; }
 
 /* ----- a state's icon (StateGlyph in Icons.tsx): the colour of the state it tells, from the one set of tokens (styles/tokens.css
  * --sv-state-*), on every surface that draws one. Only the icon wears it: the words beside it are never tinted. Listening and
