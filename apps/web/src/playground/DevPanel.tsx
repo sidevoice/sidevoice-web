@@ -35,11 +35,14 @@ type Primary = (typeof PRIMARIES)[number];
 const TOOLTIPS = ["soft", "ink", "surface", "brand"] as const;
 type TooltipColour = (typeof TOOLTIPS)[number];
 
+const phoneLike = () => !!globalThis.matchMedia?.("(pointer: coarse)").matches || (globalThis.innerWidth ?? 1024) < 700;
+
 export function readPrefs(): PlaygroundPrefs {
   let stored: Partial<PlaygroundPrefs> = {};
   try { stored = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") ?? {}; } catch { /* the defaults */ }
   return {
-    host: stored.host === "browser" ? "browser" : "app",
+    // A phone (a coarse pointer, a narrow screen) is a browser's page by default: the desktop app's is the computer's.
+    host: stored.host === "browser" || stored.host === "app" ? stored.host : phoneLike() ? "browser" : "app",
     primary: PRIMARIES.includes(stored.primary as Primary) ? stored.primary as Primary : "brand",
     tooltip: TOOLTIPS.includes(stored.tooltip as TooltipColour) ? stored.tooltip as TooltipColour : "soft",
     // Open at first where there is room beside the app; a phone's width starts with its button alone.
@@ -167,11 +170,12 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
                 options={(Object.keys(UPDATE_LABELS) as AppUpdateState[]).map((value) => ({ value, label: UPDATE_LABELS[value] }))} />
             </Row>}
             <RoomStoreContext.Provider value={mock.store}><PageUpdateRow mock={mock} /></RoomStoreContext.Provider>
-            <Row label="A machine's pairing code" description="Paste it in Pair a machine: it adds the Workstation." block>
+            <Row label="A machine's pairing code" description="Copy it first, then paste it in Pair a machine (this panel waits behind other dialogs): it adds the Workstation." block>
               <Button size="sm" variant="secondary" onClick={() => { void navigator.clipboard?.writeText(sampleCode()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); }}>
                 <CopyIcon />{copied ? "Copied" : "Copy a pairing code"}
               </Button>
             </Row>
+            <Row label="Provider keys" description="Any key connects after a moment; one with “bad” or “wrong” in it is refused, as a provider would." />
             <Row label="First-run setup" description={setup ? "Leaving it reloads the room, set up." : "Reloads into the setup, from its first step."} block>
               <Button size="sm" variant="secondary" onClick={() => reloadWith({ setup: setup ? null : "1" })}>{setup ? "Leave the setup" : "Start the setup"}</Button>
             </Row>

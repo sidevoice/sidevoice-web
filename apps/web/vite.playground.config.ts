@@ -22,7 +22,8 @@ const playgroundFiles: Plugin = {
   name: "sidevoice-playground-files",
   apply: "build",
   configResolved(resolved) { out = path.resolve(resolved.root, resolved.build.outDir); },
-  closeBundle() {
+  // After the bundle is written (not on a failed build, whose own error then shows).
+  writeBundle() {
     cpSync(publicDir, path.join(out, "voice"), { recursive: true });
     copyFileSync(path.join(out, "playground.html"), path.join(out, "index.html"));
   },

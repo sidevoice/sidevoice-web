@@ -4,6 +4,7 @@ import { Playground, preparePlayground } from "./Playground";
 import type { HostKind } from "./mock-room";
 import { chooseOption } from "../test/select";
 import { startPalette } from "../lib/palette";
+import { working } from "../state/room-session-state.js";
 
 // The runtime never loads here: the playground runs without it (App runtime={false}).
 vi.mock("../services/room-session-controller.js", () => ({}));
@@ -76,12 +77,17 @@ test("what is typed in the call is sent, and the agent answers", async () => {
     box.value = "Can you run the tests?";
     await act(async () => { fireEvent.submit(document.getElementById("text-composer")!); });
     expect(mock.store.getState().facts.history.at(-1)).toMatchObject({ role: "user", text: "Can you run the tests?" });
-    await act(async () => { vi.advanceTimersByTime(4500); });
+    // The agent works meanwhile: Working shows once its wait is over, and goes with the reply.
+    await act(async () => { vi.advanceTimersByTime(3500); });
+    expect(working(mock.store.getState().facts, "fp-nuc|t-web")).toBe(true);
+    await act(async () => { vi.advanceTimersByTime(3500); });
     expect(mock.store.getState().facts.history).toHaveLength(before + 2);
+    expect(working(mock.store.getState().facts, "fp-nuc|t-web")).toBe(false);
     expect(mock.store.getState().facts.history.at(-1)?.role).toBe("assistant");
-    // Out of the call the box waits again, as the runtime has it.
+    // Out of the call the box waits again, and says why, as the runtime has it.
     await act(async () => { await mock.actions.toggleCall(); });
     expect(box).toHaveAttribute("disabled");
+    expect(box).toHaveAttribute("placeholder", "Join the call to write");
   } finally { vi.useRealTimers(); }
 }, 30_000);
 

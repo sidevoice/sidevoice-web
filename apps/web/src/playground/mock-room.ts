@@ -1,10 +1,11 @@
-import { BASE_FACTS, CATALOGS } from "../journeys/shots";
+import { BASE_FACTS, CATALOGS, LAPTOP, NUC, THIS } from "../journeys/shots";
 import { fixtureLogSources } from "../journeys/log-fixtures";
 import { installLogSources } from "../features/crash-reports/log-sources";
 import { createRoomStore, type RoomStore } from "../state/room-store";
 import { conversationKey, conversationOf, focusedThread, selectedThread } from "../state/room-session-state.js";
 import { defaultVoiceSettings, editVoiceSettings } from "../services/voice-settings.js";
-import { setUiLanguage } from "../i18n/translator";
+import { setUiLanguage, translator } from "../i18n/translator";
+import { followWorking } from "../services/working-clock";
 import type { HostAgentsState, HostDeviceView, SidevoiceActions } from "../state/room-types";
 import type { SessionFacts } from "../state/room-session-state.js";
 import type { PairingSummary } from "../services/device-pairing.js";
@@ -27,10 +28,7 @@ export type AppUpdateState = "idle" | "available" | "downloading" | "ready" | "f
 const APP_VERSION = "0.34.1";
 const NEXT_VERSION = "0.35.0";
 
-const THIS: PairingSummary = { fp: "fp-local", host: "MacBook", urls: ["http://127.0.0.1:45781"], device_id: "d-local", paired_at: 1_700_000_000, revoked: false, local: true };
-const NUC: PairingSummary = { fp: "fp-nuc", host: "NUC", urls: ["https://nuc.example"], device_id: "d-nuc", paired_at: 1_700_000_000, revoked: false };
-const LAPTOP: PairingSummary = { fp: "fp-old", host: "Old laptop", urls: ["https://laptop.example"], device_id: "d-old", paired_at: 1_690_000_000, revoked: false };
-/** A machine a pairing code adds (the dev panel copies one: `sampleCode`). */
+/** This computer (MacBook, in the app), the NUC and the old laptop are the journeys' (shots.ts). A machine a pairing code adds (the dev panel copies one: `sampleCode`). */
 const WORKSTATION = { fp: "fp-ws", host: "Workstation", urls: ["https://workstation.example:8768"] };
 
 const RUNNING: LocalHostStatus = { state: "running", reachable: true, installed: true, service: "launchd", core: { version: "0.21.4", api: 1 }, product_version: "0.21.4", calls: 0 };
@@ -199,7 +197,9 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
         patch({ joinStep: "conversation" } as never);
         join = after(600, () => {
           join = null;
-          patch({ connecting: false, joinStep: null, ws: {}, sessionId: "s" + Date.now().toString(36), callNode: conversationOf(key)?.node ?? NUC.fp, roomBinding: target, viewedThread: null } as never);
+          // The call's conversation is on screen (viewedThread null follows it), unless another was picked meanwhile.
+          patch({ connecting: false, joinStep: null, ws: {}, sessionId: "s" + Date.now().toString(36), callNode: conversationOf(key)?.node ?? NUC.fp, roomBinding: target,
+            viewedThread: facts().viewedThread === key ? null : facts().viewedThread } as never);
         });
       });
     });
@@ -217,19 +217,18 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     });
   }
 
-  /* What the person types: in the conversation on screen, and a reply a moment later (working shows after 3 s). */
+  /* What the person types: in the conversation on screen, and the agent's reply a few seconds later. Meanwhile its
+   * harness says it works, and the runtime's working clock (followWorking) shows Working once the wait is over. */
+  const stopWorking = followWorking(store);
   function say(text: string) {
     // The conversation on screen (the call's, unless another is being looked at).
     const thread = focusedThread(facts());
     if (!thread) return;
     const title = binding(thread)?.title ?? "";
-    patch({ history: [...facts().history, line(thread, "user", text, "", 0)], workingSince: { ...facts().workingSince, [thread]: Date.now() }, now: Date.now() } as never);
-    const tick = every(1000, () => patch({ now: Date.now() }));
-    after(1200 + Math.round(Math.random() * 2600), () => {
-      stop(tick);
-      const { [thread]: _done, ...working } = facts().workingSince;
+    patch({ history: [...facts().history, line(thread, "user", text, "", 0)], harness: { ...facts().harness, [thread]: true } } as never);
+    after(4000 + Math.round(Math.random() * 2500), () => {
       const reply = REPLIES[seq % REPLIES.length];
-      patch({ history: [...facts().history, line(thread, "assistant", reply, title, 0)], workingSince: working, roomSeen: { ...facts().roomSeen, [thread]: Date.now() } } as never);
+      patch({ history: [...facts().history, line(thread, "assistant", reply, title, 0)], harness: { ...facts().harness, [thread]: false }, roomSeen: { ...facts().roomSeen, [thread]: Date.now() } } as never);
     });
   }
 
@@ -345,20 +344,24 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       const wasCall = selectedThread(facts()) === key;
       patch({ people, ...(facts().viewedThread === key ? { viewedThread: null } : {}) } as never);
       if (wasCall && people[0]) select(conversationKey(people[0].node, people[0].thread_id)!);
+      else if (wasCall) patch({ roomBinding: null });
     },
     forgetMachine: async (fp) => {
+      // This computer's pairing is the app's: it is never forgotten here (the real runtime refuses too).
+      if (facts().pairings.some((pairing) => pairing.fp === fp && pairing.local)) return;
       await later(500);
       const { [fp]: _gone, ...links } = facts().machineLinks;
       const people = (facts().people as { node: string }[]).filter((row) => row.node !== fp);
       patch({ pairings: facts().pairings.filter((pairing) => pairing.fp !== fp), machineLinks: links, people,
-        history: facts().history.filter((entry) => conversationOf(entry.thread)?.node !== fp) } as never);
+        history: facts().history.filter((entry) => conversationOf(entry.thread)?.node !== fp),
+        ...(conversationOf(facts().viewedThread)?.node === fp ? { viewedThread: null } : {}) } as never);
       if (facts().callNode === fp) { leave(); patch({ callNode: facts().pairings.find((pairing) => !pairing.local)?.fp ?? null, roomBinding: null }); }
     },
     pairDevice: async (code) => {
       await later(1200);
       let host = WORKSTATION.host;
       try { host = JSON.parse(atob(code.slice(4).replace(/-/g, "+").replace(/_/g, "/"))).host || host; } catch { /* the sample's */ }
-      if (/fail|unreach/i.test(host)) throw new Error("unreachable");
+      if (/fail|unreach/i.test(host)) throw refused("unreachable");
       if (!facts().pairings.some((pairing) => pairing.fp === WORKSTATION.fp)) {
         const pairing: PairingSummary = { fp: WORKSTATION.fp, host, urls: WORKSTATION.urls, device_id: "d-ws", paired_at: Math.floor(Date.now() / 1000), revoked: false };
         patch({ pairings: [...facts().pairings, pairing], machineLinks: { ...facts().machineLinks, [WORKSTATION.fp]: ok },
@@ -377,7 +380,10 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
         const finish = () => {
           stop(levels); stop(heard);
           options.onTranscribing?.(true);
-          after(700, () => { end(); options.onTranscribing?.(false); resolve({ text: "Hello, can you hear me?", timings: { ready_ms: 310, recognition_ms: 420 } as never }); });
+          after(700, () => {
+            if (trying?.cancel !== cancel) return;
+            end(); options.onTranscribing?.(false); resolve({ text: "Hello, can you hear me?", timings: { ready_ms: 310, recognition_ms: 420 } as never });
+          });
         };
         trying = { cancel, finish };
         after(400, () => { if (trying?.cancel !== cancel) return; options.onListening?.(); levels = level(options); heard = after(3500, finish); });
@@ -429,7 +435,6 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     cancelVoiceTry: () => trying?.cancel(),
     finishVoiceTry: () => trying?.finish(),
     loadHostAgents: async () => undefined,
-    hostFetch: async () => new Response("{}", { status: 404, headers: { "content-type": "application/json" } }),
     hostAgentAction: async (fp, id, action) => {
       const before = facts().hostAgents[fp];
       if (!before?.value) return;
@@ -437,10 +442,11 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       set({ ...before, busy: { ...before.busy, [id]: action } } as HostAgentsState);
       await later(1000);
       const now = facts().hostAgents[fp];
-      const agents = (now.value!.agents as { id: string; registration: string }[]).flatMap((agent) => agent.id !== id ? [agent]
+      if (!now?.value) return;
+      const agents = (now.value.agents as { id: string; registration: string }[]).flatMap((agent) => agent.id !== id ? [agent]
         : action === "dismiss" ? [] : [{ ...agent, registration: action === "connect" ? "connected" : "not-connected" }]);
       const { [id]: _done, ...busy } = now.busy;
-      set({ ...now, busy, value: { ...now.value!, agents } } as HostAgentsState);
+      set({ ...now, busy, value: { ...now.value, agents } } as HostAgentsState);
     },
     openAgentSettings: (fp) => { document.getElementById("settings-open")?.click(); patch({ settingsSection: "machines", settingsLevel: "page", machinesView: { machine: fp } } as never); },
     showSettingsSection: (section) => patch({ settingsSection: section, settingsLevel: "page" }),
@@ -498,14 +504,30 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       patch({ voiceDraft: facts().voiceDraft || facts().voiceSettings, settingsError: null } as never);
       open("language-settings");
     };
+    // The statistics: what the runtime measures, made up here — the two medians and when, refreshed by Refresh.
+    const measure = () => {
+      const t = translator();
+      const live = inCall();
+      const set = (id: string, text: string) => { const node = doc.getElementById(id); if (node) node.textContent = text; };
+      set("stats-status", t(live ? "stats.status.live" : "stats.status.join"));
+      set("stats-recognition", live ? `${380 + Math.round(Math.random() * 120)} ms` : "—");
+      set("stats-response", live ? `${(1.6 + Math.random() * 0.8).toFixed(1)} s` : "—");
+      set("stats-updated", new Date().toLocaleTimeString(doc.documentElement.lang || undefined));
+    };
     const onClick = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
       closeMenus(target);
       if (target.closest("#settings-open")) openSettings();
       else if (target.closest("#settings-close")) close("language-settings");
-      else if (target.closest("#stats-open")) { closeMenus(); open("connection-stats"); }
+      else if (target.closest("#stats-open")) { closeMenus(); measure(); open("connection-stats"); }
       else if (target.closest("#stats-close")) close("connection-stats");
+      else if (target.closest("#stats-refresh")) measure();
+      // A click on the statistics' backdrop closes them, as the runtime has it.
+      else if (target.id === "connection-stats") {
+        const box = target.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close("connection-stats");
+      }
     };
     const onSubmit = (event: Event) => {
       const form = event.target instanceof HTMLFormElement ? event.target : null;
@@ -527,13 +549,21 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
         (doc.getElementById("text-composer") as HTMLFormElement | null)?.requestSubmit?.();
       }
     };
-    // The text box and Send: the runtime's, enabled in a call. React draws them disabled once and leaves them alone.
+    // The text box and Send: the runtime's, enabled in a call, and what the box says (join to write; kept until an agent
+    // that is away is back). React draws them disabled once and leaves them alone.
     const syncComposer = () => {
       const live = inCall();
       for (const id of ["text-message", "text-send"]) {
         const node = doc.getElementById(id);
         if (node && node.hasAttribute("disabled") === live) node.toggleAttribute("disabled", !live);
       }
+      const box = doc.getElementById("text-message");
+      if (!box) return;
+      const to = conversationOf(focusedThread(facts()));
+      const away = (facts().people as { node: string; thread_id: string; reach?: { state?: string } }[])
+        .find((row) => row.node === to?.node && row.thread_id === to?.thread)?.reach?.state === "holding";
+      const words = translator()(!live ? "transcript.joinToWrite" : away ? "transcript.placeholderWaits" : "transcript.placeholder");
+      if (box.getAttribute("placeholder") !== words) box.setAttribute("placeholder", words);
     };
     doc.addEventListener("click", onClick);
     doc.addEventListener("submit", onSubmit);
@@ -555,7 +585,7 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     kind, store, actions, members, bind, showAppUpdate, appUpdate,
     subscribeAppUpdate: (listener) => updater.subscribe(() => listener()),
     showPageUpdate: (on) => patch({ webUpdate: on ? "b-next" : null } as never),
-    dispose: () => { for (const timer of timers) { clearTimeout(timer); clearInterval(timer); } timers.clear(); trying = null; },
+    dispose: () => { stopWorking(); for (const timer of timers) { clearTimeout(timer); clearInterval(timer); } timers.clear(); trying = null; },
   };
 }
 
