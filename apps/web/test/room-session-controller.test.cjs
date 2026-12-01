@@ -26,6 +26,8 @@ function setup({readThrows=null,strictDOM=false,paired=true,stored=paired?{pairi
   // The catalogues the translator finds by file (Vite's import.meta.glob): each one already loaded, by its path.
   text=text.replace(/import\.meta\.glob<\w+>\("\.\/locales\/\*\.ts", \{ eager: true \}\)/,()=>'({'+fs.readdirSync(sourceRoot+'/i18n/locales').map(file=>JSON.stringify('./locales/'+file)+':Locale'+file.slice(0,-3).split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('')).join(',')+'})');
   if(files[name].endsWith('.ts'))text=require('typescript').transpileModule(text,{compilerOptions:{target:99,module:99}}).outputText;
+  // Vite's build flags (import.meta.env): a script run here is no module, and has none.
+  text=text.replace(/import\.meta\.env/g,'({})');
   const dependency=imports(text,require('node:path').dirname(files[name]));
   const exports=[...dependency.matchAll(/^export (?:async function|function|const|class) (\w+)/gm)].map(m=>m[1]);
   vm.runInContext('const '+name+'=(()=>{'+dependency.replace(/^export /gm,'')+';return {'+exports.join(',')+'}})();',context);

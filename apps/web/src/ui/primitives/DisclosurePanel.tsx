@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "./menu-motion";
  * disclosure opens is left loose on the page: the ground a step darker, a hairline inside its edge, the scale's padding,
  * 8px under what opens it.
  *
- * Motion (ui.css): the track grows from nothing to its content (`grid-template-rows` 0fr → 1fr) and the content fades in
+ * Motion (styles/components.css): the track grows from nothing to its content (`grid-template-rows` 0fr → 1fr) and the content fades in
  * once the card has started to open; closing is shorter, the content going first. The trigger's chevron turns on the same
  * time and curve. Under reduced motion, or where the page holds still (data-motion="still"), it opens and closes at once.
  *

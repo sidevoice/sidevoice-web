@@ -47,7 +47,7 @@
 .logs-pop-chips { display: flex; flex-wrap: wrap; gap: var(--sv-space-1-5); }
 .ui-popover .logs-pop-hint, .ui-popover .logs-pop-foot { margin: 0; color: var(--sv-text-muted); }
 .logs-pop-foot { padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); font-variant-numeric: tabular-nums; }
-/* The log: the way back to the latest floats over it (JumpToLatest, ui.css), its new-lines dot ringed in the log's own ground. */
+/* The log: the way back to the latest floats over it (JumpToLatest, ui/styles/components.css), its new-lines dot ringed in the log's own ground. */
 .logs-wrap { position: relative; }
 .logs-wrap > .ui-jump-latest { --dot-ring: var(--sv-bg-subtle); }
 .logview, .logs-status-box { height: 540px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
@@ -97,6 +97,6 @@
   .logs-piece { justify-self: start; margin-top: 3px; }
 }
 
-/* ----- the room's notices (inline Alerts); the link inside a notice's sentence is a Button link (ui.css). */
+/* ----- the room's notices (inline Alerts); the link inside a notice's sentence is a Button link (ui/styles/components.css). */
 .service-failure-notices { display: grid; }
 .crash-count { margin-inline-start: var(--sv-space-1); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -117,7 +117,7 @@ test("an action that can't run now stays in sight, disabled", () => {
 test("as it closes it keeps what it said for as long as its way out lasts, then goes; reopened, it is the new question", async () => {
   vi.useFakeTimers();
   try {
-    // A browser's computed transition on the dialog (ui.css: 150ms out); a test's DOM has none.
+    // A browser's computed transition on the dialog (styles/components.css: 150ms out); a test's DOM has none.
     const computed = window.getComputedStyle;
     vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
       const style = computed(element, pseudo);

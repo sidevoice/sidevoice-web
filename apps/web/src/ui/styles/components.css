@@ -1193,7 +1193,7 @@ button.ui-chip { cursor: pointer; }
 .ui-infotip { width: 24px; height: 24px; color: var(--sv-text-subtle); vertical-align: middle; }
 .ui-infotip svg { width: 16px; height: 16px; }
 
-/* ----- a state's icon (StateGlyph in Icons.tsx): the colour of the state it tells, from the one set of tokens (styles/tokens.css
+/* ----- a state's icon (StateGlyph in Icons.tsx): the colour of the state it tells, from the one set of tokens (tokens.css
  * --sv-state-*), on every surface that draws one. Only the icon wears it: the words beside it are never tinted. Listening and
  * transcribing are one state's colour (it is the person's turn); working blinks as its dot does everywhere (1.2 s). */
 .state-glyph { flex: none; }

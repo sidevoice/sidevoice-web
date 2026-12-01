@@ -21,7 +21,7 @@ interface DropdownMenuProps {
 /** The keys that open a menu from its trigger (Radix's own). */
 const OPEN_KEYS: ReadonlySet<string> = new Set(["Enter", " ", "ArrowDown"]);
 
-/* A button's menu (the Radix menu-button pattern). One surface and item recipe with the context menu (ui.css, Menu): it
+/* A button's menu (the Radix menu-button pattern). One surface and item recipe with the context menu (styles/components.css, Menu): it
  * scales in from its trigger's side in 140ms and leaves in 90ms, shrinking a little toward it. Opened from the keyboard it
  * shows and goes at once, with no motion (R1 §1.5: what the keys drive many times a day does not animate). */
 export function DropdownMenu({ label, trigger, children, onCloseAutoFocus, defaultOpen = false, align = "center" }: DropdownMenuProps) {

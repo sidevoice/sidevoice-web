@@ -25,7 +25,7 @@ const tooltip = () => document.querySelector<HTMLElement>(".ui-tooltip");
 const PHRASE = "Connect this conversation to Sidevoice.";
 
 /** Radix keeps a closing tooltip in the page while its exit animation runs; jsdom runs none and computes no style from
- *  ui.css: a tooltip here says it fades out once closed (ui.css .ui-tooltip[data-state="closed"]), so it stays to be read. */
+ *  styles/components.css: a tooltip here says it fades out once closed (styles/components.css .ui-tooltip[data-state="closed"]), so it stays to be read. */
 function exitAnimations() {
   const real = window.getComputedStyle.bind(window);
   vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
@@ -47,7 +47,7 @@ test("copied, its tooltip says Copied over it while the check shows, then goes; 
   expect(tooltip()).toBeNull();
   await act(async () => { fireEvent.click(button); });
   expect(button).toHaveAttribute("data-state", "copied");
-  // In sight, where the eye is, marked as a note (ui.css: it scales in from the button, or fades in under reduced motion).
+  // In sight, where the eye is, marked as a note (styles/components.css: it scales in from the button, or fades in under reduced motion).
   expect(tooltip()).toHaveTextContent(/^Copied/);
   expect(tooltip()).toHaveAttribute("data-note");
   // Said to a screen reader in the live region, as before; the button's name is still what it does.

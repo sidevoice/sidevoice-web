@@ -1,27 +1,27 @@
 {
  "call-controls/call-card.css": {
   "uiSelectors": 1,
-  "paint": 114
+  "paint": 131
  },
  "features/AlertsPlacement.css": {
   "uiSelectors": 0,
-  "paint": 32
+  "paint": 35
  },
  "features/ButtonAudit.css": {
   "uiSelectors": 1,
-  "paint": 19
+  "paint": 21
  },
  "features/ButtonRoles.css": {
   "uiSelectors": 1,
-  "paint": 62
+  "paint": 64
  },
  "features/ButtonScreens.css": {
   "uiSelectors": 1,
-  "paint": 19
+  "paint": 20
  },
  "features/conversation/transcript.css": {
   "uiSelectors": 8,
-  "paint": 99
+  "paint": 111
  },
  "features/conversation/turn-pill.css": {
   "uiSelectors": 1,
@@ -29,11 +29,11 @@
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 7,
-  "paint": 56
+  "paint": 62
  },
  "features/diagnostics/diagnostics.css": {
   "uiSelectors": 4,
-  "paint": 46
+  "paint": 52
  },
  "features/highlights/highlights.css": {
   "uiSelectors": 6,
@@ -41,11 +41,11 @@
  },
  "features/onboarding/onboarding.css": {
   "uiSelectors": 16,
-  "paint": 71
+  "paint": 80
  },
  "features/pairing/pairing.css": {
   "uiSelectors": 17,
-  "paint": 64
+  "paint": 70
  },
  "features/permissions/permissions.css": {
   "uiSelectors": 4,
@@ -53,7 +53,7 @@
  },
  "features/room/agent-message.css": {
   "uiSelectors": 2,
-  "paint": 12
+  "paint": 13
  },
  "features/room/connect-agent.css": {
   "uiSelectors": 0,
@@ -61,7 +61,7 @@
  },
  "features/room/machines.css": {
   "uiSelectors": 10,
-  "paint": 85
+  "paint": 96
  },
  "features/room/new-conversation.css": {
   "uiSelectors": 2,
@@ -69,11 +69,11 @@
  },
  "features/room/room.css": {
   "uiSelectors": 5,
-  "paint": 97
+  "paint": 110
  },
  "features/settings/host-agents.css": {
   "uiSelectors": 3,
-  "paint": 33
+  "paint": 39
  },
  "features/settings/machine-state.css": {
   "uiSelectors": 0,
@@ -81,23 +81,23 @@
  },
  "features/settings/model-prepare.css": {
   "uiSelectors": 10,
-  "paint": 92
+  "paint": 105
  },
  "features/settings/service-version.css": {
   "uiSelectors": 4,
-  "paint": 9
+  "paint": 10
  },
  "features/settings/settings.css": {
   "uiSelectors": 48,
-  "paint": 146
+  "paint": 165
  },
  "features/settings/try-take.css": {
   "uiSelectors": 0,
-  "paint": 43
+  "paint": 46
  },
  "features/settings/turn-try.css": {
   "uiSelectors": 0,
-  "paint": 7
+  "paint": 8
  },
  "features/settings/updates-settings.css": {
   "uiSelectors": 0,
@@ -105,14 +105,14 @@
  },
  "features/settings/voice-picker.css": {
   "uiSelectors": 1,
-  "paint": 18
+  "paint": 24
  },
  "features/updates/updates.css": {
   "uiSelectors": 12,
-  "paint": 8
+  "paint": 10
  },
  "styles/app.css": {
   "uiSelectors": 10,
-  "paint": 7
+  "paint": 9
  }
 }

@@ -26,7 +26,7 @@
 .model-languages-list strong { font-weight: 600; }
 /* The language in use is not one of the model's: in the warning's colour and with its mark, so not by colour alone. Its
    region stays in the block, empty while there is nothing to say. */
-/* An Alert placed quiet, in the warning's tone (ui.css); the region stays, empty, while there is nothing to say. */
+/* An Alert placed quiet, in the warning's tone (ui/styles/components.css); the region stays, empty, while there is nothing to say. */
 .model-prepare-notice:empty { display: none; }
 .model-prepare-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: 48px; min-width: 0; }
 .model-prepare-state { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; }
@@ -146,7 +146,7 @@
 /* The recommended model's «Recomendado» before its size, on the same line (VoiceSettings.tsx ModelPickers). */
 .model-list-badges { display: inline-flex; align-items: center; gap: var(--sv-space-2); }
 /* A model's name stays on its line in the Model list: too long for the room «Recomendado» and its size leave, it ends in
-   an ellipsis (the list itself is as wide as the screen allows, up to 28rem: ui.css). */
+   an ellipsis (the list itself is as wide as the screen allows, up to 28rem: ui/styles/components.css). */
 .ui-select-item:has(.model-list-size, .model-list-badges) .ui-select-item-text { grid-template-columns: minmax(0, 1fr); }
 .ui-select-item:has(.model-list-size, .model-list-badges) .ui-select-item-text > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* That the model does not speak the language in use: its own line under the hardware, as quiet. */

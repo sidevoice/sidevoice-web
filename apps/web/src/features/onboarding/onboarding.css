@@ -14,7 +14,7 @@
 .wizard-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex: none; min-height: 32px; padding: var(--sv-space-5) var(--sv-space-6) 0; }
 .wizard-brand { display: inline-flex; align-items: center; gap: var(--sv-space-2); font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
 .wizard-brand svg { color: var(--sv-logo, var(--sv-accent-text)); }
-/* Feature styles load before ui.css: a rule that moves a shared button says where it is, to outweigh the button's own. */
+/* Feature styles load before ui/styles/components.css: a rule that moves a shared button says where it is, to outweigh the button's own. */
 
 .wizard-stepper { display: grid; gap: var(--sv-space-2); flex: none; padding: var(--sv-space-4) var(--sv-space-6) 0; }
 .wizard-stepper-label { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }

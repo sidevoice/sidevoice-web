@@ -8,7 +8,7 @@ export type MenuItemLook = { children: ReactNode } & ({ danger: true; icon: Reac
 
 /** An item's inside, the same in the dropdown and the context menu: [icon] label [›]. The label is one line, cut short
  *  with an ellipsis (its whole text stays its accessible name); an item with no icon in a menu where others have one keeps
- *  their label column (ui.css). `sub`: it opens a submenu, and says so with a chevron at its end. */
+ *  their label column (styles/components.css). `sub`: it opens a submenu, and says so with a chevron at its end. */
 export function MenuItemBody({ icon, children, sub = false }: { icon?: ReactNode; children: ReactNode; sub?: boolean }) {
   return (
     <>

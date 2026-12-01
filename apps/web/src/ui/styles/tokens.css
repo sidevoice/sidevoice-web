@@ -209,7 +209,7 @@
   --sv-shadow-sm: 0 1px 2px rgb(42 26 64 / 5%), 0 8px 20px -14px rgb(42 26 64 / 22%);
   --sv-shadow-md: 0 2px 6px rgb(42 26 64 / 6%), 0 16px 34px rgb(42 26 64 / 14%);
   --sv-shadow-lg: 0 8px 24px rgb(42 26 64 / 10%), 0 30px 70px -30px rgb(42 26 64 / 50%);
-  /* Buttons (ui.css): a fill's top-lit gloss (10% white over 55% of the height; more reads as 2012), its 1px inner highlight
+  /* Buttons (styles/components.css): a fill's top-lit gloss (10% white over 55% of the height; more reads as 2012), its 1px inner highlight
    * and bottom shade, an edge a step darker than the fill, a hue-tinted raise; the secondary's surface, ring and depth. */
   --sv-button-highlight: rgb(255 255 255 / 18%); --sv-button-shade: rgb(0 0 0 / 12%); --sv-button-gloss: rgb(255 255 255 / 10%);
   --sv-button-raise: 0 1px 2px rgb(42 26 64 / 10%);
@@ -219,7 +219,7 @@
   --sv-button-secondary-bg: #ffffff; --sv-button-secondary-hover: #f7f4fb; --sv-button-secondary-active: #efe9f6;
   --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: rgb(74 47 107 / 32%);
   --sv-button-secondary-depth: inset 0 -1px 0 rgb(42 26 64 / 5%);
-  /* Switch (ui.css): a sunken track, a white thumb with a hairline and a layered shadow. */
+  /* Switch (styles/components.css): a sunken track, a white thumb with a hairline and a layered shadow. */
   --sv-switch-track-off: var(--sv-bg-sunken); --sv-switch-track-off-depth: inset 0 1px 2px rgb(42 26 64 / 10%);
   --sv-switch-track-on-edge: color-mix(in srgb, var(--sv-accent) 80%, black); --sv-switch-track-on-depth: inset 0 1px 2px rgb(0 0 0 / 18%);
   --sv-switch-thumb-off: #6f6a7d; --sv-switch-thumb-on: #ffffff;
@@ -333,7 +333,7 @@
   --sv-button-gloss: transparent; --sv-button-highlight: rgb(255 255 255 / 100%); --sv-button-shade: rgb(42 26 64 / 6%);
 }
 /* D, E, F (operator, 2026-11-30): three primaries that are not violet, light only, each flat — no gloss gradient, a 1px
- * edge and one tight shadow, no coloured glow — and each with a tonal to match (--sv-button-tonal-*, which ui.css reads
+ * edge and one tight shadow, no coloured glow — and each with a tonal to match (--sv-button-tonal-*, which styles/components.css reads
  * with the accent's soft fill as the fallback, so A, B and C leave tonal as it is). Ratios are WCAG 2, text on fill.
  * D plum: berenjena taken to near-black and towards red (hsl 303 22% 17%), the brand's hue without the violet. White
  *   on it 14.7:1 (hover 12.0, pressed 17.1). Tonal: the plum on a greyed mauve, 12.7:1 (hover 11.3, pressed 9.8). */
@@ -432,7 +432,7 @@
   --sv-accent-hover: color-mix(in srgb, var(--sv-pal-accent) 80%, black); --sv-accent-active: color-mix(in srgb, var(--sv-pal-accent) 64%, black);
   --sv-accent-soft: color-mix(in srgb, var(--sv-pal-light) 35%, white); --sv-accent-soft-hover: color-mix(in srgb, var(--sv-pal-light) 50%, white);
   --sv-accent-text: var(--sv-pal-accent);
-  /* The tonal is the accent's own (ui.css's fallbacks), not E's or F's: unset; but pressed, where ui.css mixes a fifth of the
+  /* The tonal is the accent's own (styles/components.css's fallbacks), not E's or F's: unset; but pressed, where styles/components.css mixes a fifth of the
    * accent in (5.7:1 under berenjena's text, under 4.5 under these), a twelfth, which holds the accent text at AA. */
   --sv-button-tonal-bg: initial; --sv-button-tonal-fg: initial; --sv-button-tonal-hover: initial;
   --sv-button-tonal-active: color-mix(in srgb, var(--sv-accent-soft-hover) 92%, var(--sv-accent));

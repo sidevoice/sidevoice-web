@@ -51,7 +51,7 @@
 }
 .pairing-address-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
 /* Its chevron after its words says it opens and turns as it does, as every disclosure's: down while shut, up while open, on
- * the panel's time and curve (ui.css, --ui-disclosure-in / -out). Pressed again, it closes. */
+ * the panel's time and curve (ui/styles/components.css, --ui-disclosure-in / -out). Pressed again, it closes. */
 .pairing-address-link svg { flex: none; transition: rotate var(--ui-disclosure-out); }
 .pairing-address-link[aria-expanded="true"] svg { rotate: 180deg; transition: rotate var(--ui-disclosure-in); }
 /* Open, the field has no visible label: the toggle above says what it is, the placeholder how it looks. */
@@ -126,5 +126,5 @@
 }
 /* The address's disclosure and, beside it, when it is worth using. */
 .pairing-address-head { display: inline-flex; align-items: center; gap: var(--sv-space-1); justify-self: start; max-width: 100%; margin-top: calc(-1 * var(--sv-space-2)); }
-/* On touch a field is 16px (`ui.css`), or iOS zooms in on it; this one's own size is more specific than that rule. */
+/* On touch a field is 16px (`ui/styles/components.css`), or iOS zooms in on it; this one's own size is more specific than that rule. */
 @media (any-pointer: coarse) { .ui-textarea.pairing-code { font-size: max(16px, var(--sv-font-md)); } }

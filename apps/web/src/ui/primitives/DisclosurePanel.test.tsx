@@ -41,7 +41,7 @@ test("pressed, it opens with its content in the sunken card and the focus stays 
   // Grown (at once here: jsdom runs no transition), what it holds may reach past its edge again.
   expect(panel()).toHaveAttribute("data-settled");
   expect(document.activeElement).toBe(trigger());
-  // The chevron ends the button's content, turned by the button's own state (ui.css).
+  // The chevron ends the button's content, turned by the button's own state (styles/components.css).
   expect(trigger().querySelector(".ui-button-content")!.lastElementChild).toHaveClass("ui-disclosure-chevron");
   fireEvent.click(trigger());
   expect(trigger()).toHaveAttribute("aria-expanded", "false");

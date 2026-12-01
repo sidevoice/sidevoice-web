@@ -17,19 +17,19 @@ test("before anything registers, a key is drawn as itself, said once per key on 
 });
 
 test("registered, a key is read through the page's words as it is drawn, with its params", async () => {
-  const { configureUi, uiText, uiLocale } = await fresh();
+  const { configureUi, uiText, uiFormatLocale } = await fresh();
   let language = "en";
   configureUi({ text: (key, params) => `${language}:${key}:${JSON.stringify(params ?? {})}`, locale: () => language });
   expect(uiText("ui.closeNamed", { name: "Settings" })).toBe('en:ui.closeNamed:{"name":"Settings"}');
   language = "es";
   expect(uiText("ui.close")).toBe("es:ui.close:{}");
-  expect(uiLocale()).toBe("es");
+  expect(uiFormatLocale()).toBe("es");
 });
 
 test("the locale falls back to the page's language when the page gives none", async () => {
-  const { configureUi, uiLocale } = await fresh();
+  const { configureUi, uiFormatLocale } = await fresh();
   document.documentElement.lang = "pl";
-  expect(uiLocale()).toBe("pl");
+  expect(uiFormatLocale()).toBe("pl");
   configureUi({ text: (key) => key, locale: () => undefined });
-  expect(uiLocale()).toBe("pl");
+  expect(uiFormatLocale()).toBe("pl");
 });

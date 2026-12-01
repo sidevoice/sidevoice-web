@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
-/* Focus rings are for the keyboard (operator, 2026-12-01; ui.css "Rings are for the keyboard", lib/input-modality.ts). What
+/* Focus rings are for the keyboard (operator, 2026-12-01; ui/styles/components.css "Rings are for the keyboard", lib/input-modality.ts). What
  * the stylesheets may write for it, so no ring is left behind after a press or a tap:
  *  - a ring is drawn on :focus-visible, never on :focus, which every click on a button matches (a bare :focus may only take
  *    the browser's own ring away);

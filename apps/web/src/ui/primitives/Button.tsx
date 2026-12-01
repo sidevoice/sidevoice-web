@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, typ
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/cn";
 
-/* The one button (ui.css), its content — a label, an icon, both — always centred. There is no default look: every call
+/* The one button (styles/components.css), its content — a label, an icon, both — always centred. There is no default look: every call
  * site names its role, so a main action can't end up white by omission.
  *   primary    the region's most likely next step; one per region (a dialog's footer, a page's, a step, an empty state).
  *   tonal      an affirmative action repeated per row or inside a dense card (Connect on each provider, Install, Try it).

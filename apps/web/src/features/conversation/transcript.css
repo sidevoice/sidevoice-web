@@ -128,7 +128,7 @@
 .chat-receipt[data-state="read"] { color: var(--tr-accent); }
 .chat-receipt[data-state="unconfirmed"] { color: var(--sv-disabled-text); }
 .chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-danger); }
-/* Replay: an IconButton xs, circle (ui.css); small to the eye, not to a finger: its tap area reaches past what it draws. */
+/* Replay: an IconButton xs, circle (ui/styles/components.css); small to the eye, not to a finger: its tap area reaches past what it draws. */
 .listen-again::after { content: ""; position: absolute; inset: -10px; }
 .chat-audio-note { display: block; clear: both; padding-top: 4px; font-size: calc(12px * var(--sv-text-scale, 1)); line-height: calc(16px * var(--sv-line-k, 1)); color: var(--tr-time); white-space: normal; }
 
@@ -207,7 +207,7 @@
 /* inline-flex, the Pill's own: this rule ties the Pill's (equal weight) and its sheet now loads with the components, first. */
 .chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
 
-/* ----- back to the latest (T38): the JumpToLatest composite (ui.css), over the messages' foot; its new-lines dot ringed in the panel */
+/* ----- back to the latest (T38): the JumpToLatest composite (ui/styles/components.css), over the messages' foot; its new-lines dot ringed in the panel */
 .message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--tr-panel); }
 
 /* ----- the text box, always there, under the messages: a rounded white field, Send an icon inside its end, waiting for
@@ -223,7 +223,7 @@
   font-size: calc(15px * var(--sv-text-scale, 1)); line-height: 1.42; letter-spacing: inherit; color: var(--tr-ink);
 }
 .text-composer .composer-field .ui-textarea::placeholder { color: var(--tr-field-ink); }
-/* A touch screen keeps the field's text at 16px (ui.css), or Safari zooms the page in as it is focused: the field stays
+/* A touch screen keeps the field's text at 16px (ui/styles/components.css), or Safari zooms the page in as it is focused: the field stays
  * 44px tall all the same. */
 @media (any-pointer: coarse) { .text-composer .composer-field .ui-textarea { padding-block: 4.64px; font-size: max(16px, var(--sv-font-md)); } }
 .text-composer .composer-field .ui-textarea:focus, .text-composer .composer-field .ui-textarea:focus-visible { outline: none; }

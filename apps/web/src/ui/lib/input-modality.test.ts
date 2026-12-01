@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { fireEvent } from "@testing-library/react";
 import { keyboardFocus, startInputModality } from "./input-modality";
 
-/* Focus rings are for the keyboard: the root's data-input follows the person's last input, and ui.css hides every ring under
+/* Focus rings are for the keyboard: the root's data-input follows the person's last input, and styles/components.css hides every ring under
  * "pointer". A test's events are all made up (jsdom has no trusted ones), so the tracker is told to take them. */
 let stop: () => void = () => {};
 const input = () => document.documentElement.dataset.input;

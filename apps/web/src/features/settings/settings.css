@@ -129,7 +129,7 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .provider-row + .provider-row::before { content: ""; position: absolute; top: 0; inset-inline: calc(var(--sv-space-4) + 40px + var(--sv-space-3)) 0; height: 1px; background: var(--sv-hairline); }
 .provider-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .provider-row-copy { display: grid; gap: 2px; flex: 1; min-width: 0; min-height: 40px; align-content: center; }
-/* Its pills are outline Badges (ui.css), as an agent's row says where it stands. */
+/* Its pills are outline Badges (ui/styles/components.css), as an agent's row says where it stands. */
 .provider-row-title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); }
 .provider-card-purpose { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 /* What is wrong with its key: an inline Alert under the whole row (its mark, name and Disconnect stay centred on one line),

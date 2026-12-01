@@ -12,7 +12,7 @@ import {
   Timer, Link, Unlink, Search, Languages, ChevronLeft, ChevronRight, Eye, EyeOff, Sparkle, ShieldCheck, PictureInPicture2, Terminal, FolderOpen,
 } from "lucide-react";
 import { useId, type ComponentType } from "react";
-// Other products' own marks, from their brand kits (assets/logos/README.md: where each comes from and its rules).
+// Other products' own marks, from their brand kits (logos/README.md: where each comes from and its rules).
 import claudeLogo from "./logos/claude.svg?raw";
 import codexLogo from "./logos/codex.svg?raw";
 import cursorLogo from "./logos/cursor.svg?raw";
@@ -43,7 +43,7 @@ const HAND = {
   speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
   cog: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   dots: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.4"/>',
-  // The voice mark's five bars (assets/logos: the brand kit's, 3 wide, rounded): the voice going in, as transcribing is told.
+  // The voice mark's five bars (the brand kit's, 3 wide, rounded): the voice going in, as transcribing is told.
   bars: '<path d="M3 10.5v3M7.5 7.5v9M12 3.5v17M16.5 7.5v9M21 10.5v3" stroke-width="3"/>',
   // A circle struck through: offline.
   offline: '<circle cx="12" cy="12" r="8.8"/><path d="M5.8 5.8l12.4 12.4"/>',
@@ -140,7 +140,7 @@ export const OfflineIcon = drawn(HAND.offline, "0 0 24 24", 16, false, STROKE);
 /** What an agent is doing, or cannot do, as an icon (the decided state icons): the microphone while it
  *  listens, the voice mark's bars while it transcribes, a speaker while it speaks, three dots while it works, a struck microphone
  *  while the person is muted, a struck tray while it cannot receive, a struck circle while it is offline. Its colour is the
- *  state's, the only one it wears (ui.css `.state-glyph`: the `--sv-state-*` tokens): the words beside it are never tinted. */
+ *  state's, the only one it wears (styles/components.css `.state-glyph`: the `--sv-state-*` tokens): the words beside it are never tinted. */
 export type StateGlyphKind = "listening" | "transcribing" | "speaking" | "working" | "muted" | "holding" | "offline";
 export function StateGlyph({ kind, size, className }: { kind: StateGlyphKind; size?: number; className?: string }) {
   const classes = "state-glyph state-glyph-" + kind + (className ? " " + className : "");

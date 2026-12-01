@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { cn } from "../lib/cn";
 import { formatBytes } from "../lib/bytes";
-import { uiLocale, uiText } from "../text";
+import { uiFormatLocale, uiText } from "../text";
 import { CheckIcon, PauseIcon, WarningIcon } from "../icons/Icons";
 
 /** Where the work stands, in the status colours (ui/primitives/status.ts): `active` it moves (the accent; its words grey,
@@ -57,7 +57,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** A percentage in the interface's language ("42%", "42 %"): one formatter per language, not one per figure. */
 const percentFormats = new Map<string, Intl.NumberFormat>();
 function percentText(percent: number) {
-  const locale = uiLocale() ?? "";
+  const locale = uiFormatLocale() ?? "";
   let format = percentFormats.get(locale);
   if (!format) percentFormats.set(locale, format = new Intl.NumberFormat(locale || undefined, { style: "percent" }));
   return format.format(percent / 100);
@@ -66,7 +66,7 @@ function percentText(percent: number) {
 /* How far something has got, the same everywhere (ds R1 §6.3): a head — the label at its start, the value text at its end
  * (with the state's icon and word once it is not simply moving) — over a track in the sunken surface. The value text is
  * hidden from assistive technology, which hears it as the bar's aria-valuetext; the label names the bar. A figure
- * that goes down jumps rather than running the fill back. Motion and colours: ui.css. */
+ * that goes down jumps rather than running the fill back. Motion and colours: styles/components.css. */
 export function ProgressBar({ label, value, max = 1, units = "percent", valueText, state = "active", stateText, size = "md",
   hideLabel = false, compact = false, announce = true, labelId, id, className }: ProgressBarProps) {
   const t = uiText;
@@ -77,7 +77,7 @@ export function ProgressBar({ label, value, max = 1, units = "percent", valueTex
   const fraction = done ? 1 : value != null && Number.isFinite(value) && max > 0 && Number.isFinite(max) ? clamp(value / max) : null;
   const percent = fraction == null ? null : Math.floor(fraction * 100 + 1e-6);
   const shownValue = valueText ?? (fraction == null ? ""
-    : units === "bytes" ? t("ui.progress.amount", { done: formatBytes(fraction * max, uiLocale()), total: formatBytes(max, uiLocale()) })
+    : units === "bytes" ? t("ui.progress.amount", { done: formatBytes(fraction * max, uiFormatLocale()), total: formatBytes(max, uiFormatLocale()) })
     : percentText(percent!));
   const word = stateText ?? (state === "active" ? "" : t(WORD[state]));
   // Done says only that; paused and failed say it before where they stopped.

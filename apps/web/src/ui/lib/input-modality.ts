@@ -6,7 +6,7 @@ import { typesText } from "./text-field";
  * tap; Chromium rings a pressed button as soon as a key is typed into it, as into a shortcut being recorded.
  *
  * The root says which the person used last: `data-input="pointer"` from a press until the next key that moves around the
- * page, `"keyboard"` from then; neither until the first. The stylesheet turns every ring off under "pointer" (ui.css, "Rings
+ * page, `"keyboard"` from then; neither until the first. The stylesheet turns every ring off under "pointer" (styles/components.css, "Rings
  * are for the keyboard"); under "keyboard", and with neither, the browser's own `:focus-visible` decides. Focus that comes
  * into the page from outside it with no press (Tab from the browser's toolbar) says neither again: the browser decides.
  *

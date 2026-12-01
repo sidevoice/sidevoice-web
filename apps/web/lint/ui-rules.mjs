@@ -25,10 +25,15 @@
  *
  * Known limitations, as the host rules': a path or a name put together at run time is not followed. */
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 import { UI_EXCEPTIONS } from "./ui-exceptions.mjs";
 
-const DOORS = new Set(["@sidevoice/ui", "@sidevoice/ui/primitives", "@sidevoice/ui/composites", "@sidevoice/ui/icons", "@sidevoice/ui/styles.css"]);
+/** The web (apps/web), wherever ESLint runs from: this file's folder's parent. */
+const WEB = fileURLToPath(new URL("..", import.meta.url));
+/** The doors, as vite.config.ts and tsconfig.app.json spell them (test/ui-doors.test.cjs holds the four lists together). */
+export const UI_DOORS = ["@sidevoice/ui", "@sidevoice/ui/primitives", "@sidevoice/ui/composites", "@sidevoice/ui/icons", "@sidevoice/ui/styles.css"];
+const DOORS = new Set(UI_DOORS);
 const WRAPPED = /^(@radix-ui\/|cmdk$|lucide-react$|class-variance-authority$)/;
 const MODULE_DEPENDS = /^(react|react-dom|react\/jsx-runtime|react-dom\/client|clsx|class-variance-authority|lucide-react|cmdk)$|^@radix-ui\//;
 const STORY_DEPENDS = /^(@storybook\/|storybook(\/|$))/;
@@ -38,14 +43,14 @@ const TIERS = { lib: 0, text: 0, index: 0, styles: 0, icons: 1, primitives: 2, c
 const isTest = (file) => /\.test(-util)?\.[cm]?[jt]sx?$/.test(file);
 const isStory = (file) => /\.stories\.[jt]sx?$/.test(file);
 
-/** Where a file sits, relative to the web (apps/web): its `src` and, inside the module, its tier. */
+/** Where a file sits, relative to the web (apps/web, whichever folder ESLint was started in): its `src` and whether it is in
+ *  the module. */
 function place(context) {
-  const cwd = context.cwd;
-  const file = path.resolve(cwd, context.filename);
-  const src = path.join(cwd, "src");
+  const file = path.resolve(context.cwd, context.filename);
+  const src = path.join(WEB, "src");
   const ui = path.join(src, "ui");
   const inUi = file.startsWith(ui + path.sep);
-  return { file, src, ui, inUi, rel: path.relative(cwd, file).split(path.sep).join("/") };
+  return { file, src, ui, inUi, rel: path.relative(WEB, file).split(path.sep).join("/") };
 }
 const tierOf = (ui, file) => {
   const first = path.relative(ui, file).split(path.sep)[0].replace(/\.[^.]+$/, "");
@@ -71,7 +76,7 @@ function specifiers(listener) {
         if (raw) return;
         const first = node.arguments[0];
         const patterns = first?.type === "ArrayExpression" ? first.elements : [first];
-        for (const p of patterns) { const s = literal(p); if (s) listener(s, true); }
+        for (const p of patterns) { const s = literal(p); if (s) listener(s); }
       }
     },
   };
@@ -173,10 +178,12 @@ const boundary = capped("boundary", {
     const { file, src, ui, inUi } = place(context);
     const test = isTest(file), story = isStory(file);
     const report = (node, messageId, data) => held({ node, messageId, data });
-    return specifiers((node, glob) => {
-      const spec = node.value;
-      const relative = spec.startsWith(".");
-      const target = relative ? path.resolve(path.dirname(file), spec.split("?")[0]) : null;
+    return specifiers((node) => {
+      // A glob's exclusion (`!../x`) names a path as much as an inclusion does.
+      const spec = node.value.replace(/^!/, "");
+      // A path: relative to the file, or from the web's root as Vite reads `/src/...`.
+      const bare = spec.split("?")[0];
+      const target = spec.startsWith(".") ? path.resolve(path.dirname(file), bare) : spec.startsWith("/") ? path.join(WEB, bare) : null;
       if (!inUi) {
         if (/(^|\/)components\/ui(\/|$)/.test(spec)) return report(node, "old", { spec });
         if (spec.startsWith("@sidevoice/ui") && !DOORS.has(spec)) return report(node, "deep", { spec });
@@ -198,7 +205,6 @@ const boundary = capped("boundary", {
         }
         return;
       }
-      if (glob) return;
       if (MODULE_DEPENDS.test(spec) || (story && STORY_DEPENDS.test(spec)) || (test && TEST_DEPENDS.test(spec))) return;
       report(node, "package", { spec });
     });

@@ -37,6 +37,9 @@ const outside=[
  ['a glob in a list','const all = import.meta.glob(["../../ui/**/*.ts"], { eager: true });'],
  ['a type that names a file inside','type P = import("../../ui/primitives/Button").ButtonProps;'],
  ['the old components/ui','import { Button } from "../../components/ui/Button";'],
+ ['a path from the web\'s root, as Vite reads it','import { Button } from "/src/ui/primitives/Button.tsx";'],
+ ['a glob from the web\'s root','const all = import.meta.glob("/src/ui/**/*.tsx");'],
+ ['a glob\'s exclusion inside the module','const all = import.meta.glob(["../*.tsx", "!../../ui/primitives/*.tsx"]);'],
  ['Radix directly','import * as Popover from "@radix-ui/react-popover";'],
  ['cmdk directly','import { Command } from "cmdk";'],
  ['lucide directly','import { Search } from "lucide-react";'],
@@ -78,6 +81,9 @@ const inside=[
  ['the engine','import type { ModelBuild } from "@sidevoice/engine";'],
  ['a dynamic import out','const m = import("../../host");'],
  ['require out','const m = require("../../i18n/translator");'],
+ ['a path out from the web\'s root','import { host } from "/src/host/index.ts";'],
+ ['a glob out','const all = import.meta.glob("../../features/**/*.tsx");'],
+ ['a glob of something that is not a path','const all = import.meta.glob("some-package/*");'],
 ];
 for(const [name,code] of inside)test(`boundary, inside src/ui: ${name}`,async()=>assert.deepEqual(await rules(code,PRIMITIVE),['ui/boundary']));
 const insideAllowed=[
@@ -100,6 +106,18 @@ test('boundary, inside: a story may use Storybook, a test its runner and src/tes
  assert.deepEqual(await rules('import { translator } from "../../i18n/translator";','src/ui/primitives/Example.stories.tsx'),['ui/boundary']);
  assert.deepEqual(await rules('import { host } from "../../host";','src/ui/primitives/Example.test.tsx'),['ui/boundary']);
  assert.deepEqual(await rules('import { create } from "zustand";','src/ui/primitives/Example.stories.tsx'),['ui/boundary']);
+});
+
+test('the web is the same wherever ESLint starts: from the repository\'s root, a module file is inside and an exception still holds',async()=>{
+ const {Linter,uiRulesWith}=await load();
+ const root=path.resolve(web,'../..');
+ const linter=new Linter({configType:'flat',cwd:root});
+ // The config's globs are the web's (as eslint.config.mjs found from the web, or passed with -c from the root).
+ const verify=(code,file,exceptions=[])=>linter.verify(code,uiRulesWith(exceptions).map(c=>({...c,basePath:web})),{filename:path.join(web,file)}).filter(m=>m.ruleId).map(m=>m.ruleId);
+ assert.deepEqual(verify('import { host } from "../../host";',FEATURE.replace('Example.tsx','Other.tsx')).length,0,'a feature may import the host');
+ assert.deepEqual(verify('import { cva } from "class-variance-authority"; import { cn } from "../lib/cn";',PRIMITIVE),[]);
+ assert.deepEqual(verify('import { host } from "../../host";',PRIMITIVE),['ui/boundary']);
+ assert.deepEqual(verify('import * as P from "@radix-ui/react-popover";',FEATURE,[{file:FEATURE,rule:'ui/boundary',max:1,reason:'a fixture'}]),[]);
 });
 
 // The markup rules: warnings until the sweep, reported outside src/ui, stories included, tests not.

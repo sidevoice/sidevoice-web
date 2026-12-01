@@ -86,7 +86,7 @@
 
 /* The machines under Machines in Settings' navigation: each one's icon, with the connected dot where VARIANTS
  * `machine-state` has one, its name, and its state in words on the line under it where it is said (machine-state.css);
- * Add a machine last. Sub-entries (ui.css `.ui-nav-item--sub`: 34, 40 on touch), indented 28 (an icon and its gap), so
+ * Add a machine last. Sub-entries (ui/styles/components.css `.ui-nav-item--sub`: 34, 40 on touch), indented 28 (an icon and its gap), so
  * their icons stand under Machines' label. A phone lists them on Machines' own page instead, a row each (MachineList,
  * settings.css). */
 .machine-nav { display: grid; gap: 2px; margin: 2px 0 var(--sv-space-2) 28px; }

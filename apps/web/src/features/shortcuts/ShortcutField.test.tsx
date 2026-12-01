@@ -6,7 +6,7 @@ import { startInputModality } from "@sidevoice/ui";
 import { useShortcutRecorder } from "./use-shortcut-recorder";
 
 /* The field (the module's ShortcutField) with the room's recorder hearing the keys. A field pressed to record keeps no focus ring, not even once keys are typed into it (Chromium rings a pressed button as
- * soon as a key reaches it; ui.css hides every ring while the root says data-input="pointer", lib/input-modality.ts). A
+ * soon as a key reaches it; ui/styles/components.css hides every ring while the root says data-input="pointer", lib/input-modality.ts). A
  * test's events are all made up, so the tracker is told to take them. */
 let stop: () => void = () => {};
 const input = () => document.documentElement.dataset.input;

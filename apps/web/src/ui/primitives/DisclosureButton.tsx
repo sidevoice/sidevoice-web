@@ -5,7 +5,7 @@ import { ChevronIcon } from "../icons/Icons";
 
 /* What shows or hides something under it — a how-to, steps, a field, a preview, a failure's raw text — in a
  * DisclosurePanel: a small ghost button, its chevron at the end turning to point up while what it opens shows, on the
- * panel's own time and curve (ui.css). `controls`: the panel's id (useDisclosure wires both). Pressing it is the
+ * panel's own time and curve (styles/components.css). `controls`: the panel's id (useDisclosure wires both). Pressing it is the
  * caller's (`onClick`), so a tooltip around it still hears the press. */
 export const DisclosureButton = forwardRef<HTMLButtonElement, Omit<ButtonProps, "variant" | "size"> & { open: boolean; controls: string }>(
   function DisclosureButton({ open, controls, className, children, ...props }, ref) {

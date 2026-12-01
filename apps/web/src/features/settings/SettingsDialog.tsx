@@ -440,7 +440,7 @@ export function SettingsDialog() {
   const shownMachine = useRoomStore((state) => state.machines.find((entry) => entry.id === machine) ?? null);
   const title = !phone || level === 1 ? t("settings.title") : level === 3 && shownMachine ? machineName(shownMachine, t) : label(current);
   const parent = level === 3 ? label("machines") : t("settings.title");
-  // The current section's indicator in a desktop's nav (ui.css `.ui-nav-indicator`): it slides to the section or machine shown.
+  // The current section's indicator in a desktop's nav (ui/styles/components.css `.ui-nav-indicator`): it slides to the section or machine shown.
   useIndicator(nav, () => currentEntry(nav.current), `${current}/${machine}/${phone}`, ".ui-nav-item");
   // A slide between the list and a page moves them both; between Machines' list and a machine's page, only what is in it.
   const across = motion && (motion.from === 1 || motion.to === 1) ? motion : null;

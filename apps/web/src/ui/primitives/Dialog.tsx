@@ -76,7 +76,7 @@ function longest(durations: string) {
 
 export function Dialog({ id, open, layout = "dialog", size = "md", className, onClose, initialFocus, role, descriptionId, closeOnScrim = false, ...surface }: DialogProps) {
   const [node, setNode] = useState<HTMLDialogElement | null>(null);
-  // Drawn while open, and as it closes for as long as its way out lasts (ui.css: the card fades and shrinks as the scrim
+  // Drawn while open, and as it closes for as long as its way out lasts (styles/components.css: the card fades and shrinks as the scrim
   // fades), with what it said last: what it was about may be gone already (the device revoked). Where nothing moves (no
   // transition: reduced to none, a test's DOM) it goes with the close.
   const [drawn, setDrawn] = useState(open);

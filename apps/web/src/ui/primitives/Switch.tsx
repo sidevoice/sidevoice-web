@@ -9,7 +9,7 @@ type SwitchProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onChange"> & {
 };
 
 /* An on/off setting that applies at once. Something that waits for Save is a checkbox, not this. The thumb's in-flight
- * squash (ui.css) plays only once the person has changed it (`data-touched`), never as the page draws. */
+ * squash (styles/components.css) plays only once the person has changed it (`data-touched`), never as the page draws. */
 export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
   function Switch({ checked, onChange, size = "md", className, ...props }, ref) {
     const [touched, setTouched] = useState(false);

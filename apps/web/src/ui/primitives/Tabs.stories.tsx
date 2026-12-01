@@ -52,7 +52,7 @@ const SPRINGS: { name: string; note: string; spring?: string }[] = [
   { name: "Standard spring (before)", note: "160ms, no overshoot", spring: "standard" },
   { name: "Bouncy spring", note: "350ms, 9.4% overshoot", spring: "bouncy" },
 ];
-/** --ui-indicator-ease / -dur on an ancestor choose the spring of the indicators under it (ui.css). */
+/** --ui-indicator-ease / -dur on an ancestor choose the spring of the indicators under it (styles/components.css). */
 const springStyle = (spring?: string) => (spring ? { "--ui-indicator-ease": `var(--sv-spring-${spring})`, "--ui-indicator-dur": `var(--sv-spring-${spring}-dur)` } : undefined) as CSSProperties | undefined;
 
 function MotionDemo() {

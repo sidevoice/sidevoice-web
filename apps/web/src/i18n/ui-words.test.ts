@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, test } from "vitest";
-import { uiLocale, uiText } from "@sidevoice/ui";
+import { uiFormatLocale, uiText } from "@sidevoice/ui";
 import { setUiLanguage } from "./translator";
 
 /* The components module reads its words through the one registration this app makes (translator.ts `configureUi`): the
@@ -18,7 +18,7 @@ test("the module's words are the catalogue's, in the language spoken now", () =>
   expect(uiText("ui.languagePicker.search")).toBe("Search languages");
   setUiLanguage("es");
   expect(uiText("ui.cancel")).toBe("Cancelar");
-  expect(uiLocale()).toBe("es");
+  expect(uiFormatLocale()).toBe("es");
 });
 
 test("a counted key takes the form its count asks for, by the language's rules", () => {

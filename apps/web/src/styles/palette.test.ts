@@ -155,7 +155,7 @@ const TONES = {
 const DARK_PRIMARIES = rule((s) => s.startsWith('[data-theme="dark"]:is(') && s.includes("[data-sv-palette]"), "C to F in dark");
 const TOOLTIP_D = rule((s) => s.startsWith('[data-sv-tooltip="brand"], '), "tooltip D");
 
-/* The tonal button's fill and text as ui.css writes them, at rest, hovered and pressed: the option's tonal tokens with the
+/* The tonal button's fill and text as ui/styles/components.css writes them, at rest, hovered and pressed: the option's tonal tokens with the
  * accent's as the fallback. */
 const ui = rules(read("src/ui/styles/components.css"));
 const tonal = (match: (selector: string) => boolean, what: string) => {

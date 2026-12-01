@@ -34,7 +34,7 @@
 .host-agent-howto-label { font-weight: 600; color: var(--sv-text-muted); }
 /* The way to an agent the list does not show: a quiet link under it, its instructions opening below in the disclosure's
  * panel (which brings its own space above it: the section's gap is taken back). Its chevron turns as the panel opens,
- * on the panel's time and curve (ui.css, --ui-disclosure-in / -out). */
+ * on the panel's time and curve (ui/styles/components.css, --ui-disclosure-in / -out). */
 .host-agent-other { display: grid; gap: var(--sv-space-2); min-width: 0; }
 .host-agent-other > .ui-disclosure-panel { margin-top: calc(-1 * var(--sv-space-2)); }
 .host-agent-other-link svg { flex: none; transition: rotate var(--ui-disclosure-out); }

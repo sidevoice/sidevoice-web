@@ -67,7 +67,7 @@ const FOCUSABLE = "button:not(:disabled), a[href], input:not(:disabled), select:
 /* One message primitive (ds-polish/alert.md; R2 §13): an icon, a title, a body, its Details, at most one action and a ×.
  * The icon and a hue ring carry the tone — no coloured stripe; red is for errors only, amber for what needs attention.
  * The icon, the action and the × sit on the first line, whatever follows it: each in a box as tall as that line (the
- * title's, else the body's), or as the action where it is taller, the text's first line centred in it (ui.css).
+ * title's, else the body's), or as the action where it is taller, the text's first line centred in it (styles/components.css).
  * `live` for a failure that just happened (read out at once); a standing notice is not. A failure's raw text is
  * `details` (or `failure.details`): closed behind "Details" under the rest, never the title. `footer`: what goes under
  * the words, in the message's own column (a command to copy). Put away by its ×, focus lost with it goes on to the

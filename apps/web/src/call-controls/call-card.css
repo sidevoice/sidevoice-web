@@ -199,7 +199,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-size=l] .title-card .card-title { font-size: 15px; }
 .floating-card[data-size=l] .title-card .card-sub { font-size: 12px; }
 .title-card .card-title-text { min-width: 0; }
-/* What is happening: the state's icon in the state's colour (StateGlyph, ui.css: the `--sv-state-*` tokens), then its words in the card's
+/* What is happening: the state's icon in the state's colour (StateGlyph, ui/styles/components.css: the `--sv-state-*` tokens), then its words in the card's
    ink, never tinted. Resting, present and reconnecting have no icon: the plain dot, the idle grey. */
 .card-state { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 /* Resting, present, reconnecting: the idle StatusDot (sm), in the 14px an icon takes. */

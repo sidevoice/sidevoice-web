@@ -26,7 +26,7 @@ test("a Snippet is a command or a file's lines in monospace, with its copy butto
     <Snippet text={'{\n  "mcpServers": {}\n}'} label="Copy the configuration" />
     <Snippet text="npx sidevoice@latest install" label="Copy the command" />
   </>);
-  // As it is, line breaks and all. Several lines may be selected in part (ui.css); one line, a tap selects whole.
+  // As it is, line breaks and all. Several lines may be selected in part (styles/components.css); one line, a tap selects whole.
   expect(document.querySelector(".ui-snippet pre code")?.textContent).toBe('{\n  "mcpServers": {}\n}');
   expect(document.querySelector(".ui-snippet pre")).toHaveAttribute("data-lines", "many");
   expect(document.querySelectorAll(".ui-snippet pre")[1]).not.toHaveAttribute("data-lines");
@@ -117,7 +117,7 @@ test("the design-system page can keep one in a state", () => {
 });
 
 
-/** ui.css, comments out. */
+/** styles/components.css, comments out. */
 const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../styles/components.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const declarations = (selector: string) => css.match(new RegExp("(?:^|[}\\s])" + selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{([^}]*)\\}"))?.[1] ?? "";
 

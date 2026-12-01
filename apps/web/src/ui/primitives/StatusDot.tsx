@@ -2,7 +2,7 @@ import type { HTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 import type { DottedStatus } from "./status";
 
-/** What an agent is doing (styles/tokens.css `--sv-state-*`): the agent's own palette, for agent states only. */
+/** What an agent is doing (styles/tokens.css `--sv-state-*`, the module's): the agent's own palette, for agent states only. */
 export type AgentStateKind = "listening" | "speaking" | "working" | "attention" | "muted" | "idle" | "offline";
 
 /** Two families and a mark: an agent's state; a live state's meaning (ui/primitives/status.ts: connected, disconnected,
