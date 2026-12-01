@@ -38,54 +38,35 @@ const withRoom: Decorator = (Story, context) => {
   const theme = context.globals.theme as Theme;
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
-  const primary = context.globals.primary as Primary;
   const roles = context.globals.roles === "on";
-  const tooltip = context.globals.tooltip as TooltipColour;
-  const palette = context.globals.palette as Palette;
-  const mustardText = context.globals.mustardText as MustardText;
-  const icons = context.globals.icons as IconSet;
-  const iconLine = context.globals.iconLine as IconLine;
   const fieldError = context.globals.fieldError as FieldErrorLook;
   const shell = context.globals.shell as Shell;
-  const personBubble = context.globals.personBubble as PersonBubble;
-  const popover = context.globals.popover as PopoverLook;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
     root.setAttribute("data-motion", motion);
-    // The open primary decision (web#644): A berenjena everywhere (default, no scope); B to F the ui/styles/tokens.css data-sv-primary scopes.
-    // A palette option (below) brings its own primary, so the Primary switch steps aside while one is on.
-    const paletteOn = !!palette && palette !== "berenjena";
-    if (primary && primary !== "brand" && !paletteOn) root.setAttribute("data-sv-primary", primary); else root.removeAttribute("data-sv-primary");
+    // Decided (operator 2026-12-01): palette = mustard, primary only, with ink on the fill; no separate primary scope.
+    root.removeAttribute("data-sv-primary");
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-    // The open tooltip colour decision (V6): A the soft lavender of today (default, no scope); B to D the ui/styles/tokens.css
-    // data-sv-tooltip scopes. Every tooltip is drawn in the page's portal, under the root, so the root's scope reaches it.
-    if (tooltip && tooltip !== "soft") root.setAttribute("data-sv-tooltip", tooltip); else root.removeAttribute("data-sv-tooltip");
-    // The open palette decision (V4): berenjena (default, no scope); mustard and petrol, each with only its primary or with the
-    // whole palette derived from it, and mustard's ink (ui/styles/tokens.css data-sv-palette, data-sv-mustard-text; the app's own switch
-    // is lib/palette.ts). A palette option brings its own primary: the Primary switch steps aside (above).
-    applyPalette(root, palette ?? "berenjena", mustardText ?? "noche");
-    // The open icon-set decision (V2): today's set (default, no attribute), or a candidate at its own line or the room's
-    // (data-sv-icons, data-sv-icon-line: every icon reads them, @sidevoice/ui/icons; the app's own switch is lib/icon-set.ts).
-    applyIconSet(root, icons ?? "current", iconLine ?? "set");
+    // Decided (operator 2026-12-01): tooltip colour C, raised white.
+    root.setAttribute("data-sv-tooltip", "surface");
+    applyPalette(root, "mustard", "ink");
+    // Decided (operator 2026-12-01): icon set Tabler, at its own line.
+    applyIconSet(root, "tabler", "set");
     // The open field-error decision (V8): A the sentence as text under the control (default, no attribute), B a compact danger
     // inline Alert there (data-sv-field-error, which every Field's error reads; the app's own switch is lib/field-error-look.ts).
     applyFieldErrorLook(root, fieldError ?? "text");
     // The open room-composition decision (V3): today's (default, no attribute), or an option's scope (data-sv-shell, whose tokens the
     // room's stylesheets read: styles/app.css "The room's composition"; the app's own switch is lib/shell.ts). Every room story wears it.
     applyShell(root, shell ?? "current");
-    // The open person-bubble decision (T40): white as the agent's (default, no attribute), the accent's soft fill, or the palette's
-    // person fill (data-sv-person-bubble, which the transcript's and the stage's person bubbles read; the app's own switch is
-    // lib/person-bubble.ts).
-    applyPersonBubble(root, personBubble ?? "white");
-    // The open popover-branding decision (V5): the plain raised surface (default, no attribute), a 2px accent edge on top, or a
-    // faint brand wash at the top (data-sv-popover, which every popover reads, drawn in the page's portal under the root; the
-    // app's own switch is lib/popover-look.ts).
-    applyPopoverLook(root, popover ?? "plain");
-  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError, shell, personBubble, popover]);
+    // Decided (operator 2026-12-01): the person's bubble wears the accent's soft fill.
+    applyPersonBubble(root, "soft");
+    // Decided (operator 2026-12-01): popover C, the brand wash at the top.
+    applyPopoverLook(root, "tint");
+  }, [theme, motion, roles, fieldError, shell]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -125,60 +106,6 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
-    primary: {
-      description: "Primary button colour (open decision, web#644)",
-      toolbar: { title: "Primary", icon: "paintbrush", dynamicTitle: true, items: [
-        { value: "brand", title: "A · berenjena (recommended)" },
-        { value: "ink", title: "B · ink in the product" },
-        { value: "white", title: "C · white (light)" },
-        { value: "plum", title: "D · plum (light)" },
-        { value: "mustard", title: "E · mustard (light)" },
-        { value: "petrol", title: "F · petrol (light)" },
-      ] },
-    },
-    tooltip: {
-      description: "Tooltip colour (open decision, V6)",
-      toolbar: { title: "Tooltip", icon: "comment", dynamicTitle: true, items: [
-        { value: "soft", title: "A · soft lavender (today)" },
-        { value: "ink", title: "B · ink" },
-        { value: "surface", title: "C · raised white" },
-        { value: "brand", title: "D · berenjena" },
-      ] },
-    },
-    palette: {
-      description: "Brand palette (open decision, V4): primary only, or the whole palette derived from it",
-      toolbar: { title: "Palette", icon: "paintbrushalt", dynamicTitle: true, items: [
-        { value: "berenjena", title: "Berenjena (today)" },
-        { value: "mustard", title: "Mustard · primary only" },
-        { value: "mustard-full", title: "Mustard · full palette" },
-        { value: "petrol", title: "Petrol · primary only" },
-        { value: "petrol-full", title: "Petrol · full palette" },
-      ] },
-    },
-    mustardText: {
-      description: "The ink on mustard's fill (open decision, V4)",
-      toolbar: { title: "Mustard text", icon: "type", dynamicTitle: true, items: [
-        { value: "noche", title: "Noche (today)" },
-        { value: "umber", title: "Umber" },
-        { value: "ink", title: "Ink" },
-      ] },
-    },
-    icons: {
-      description: "Icon set (open decision, V2)",
-      toolbar: { title: "Icons", icon: "star", dynamicTitle: true, items: [
-        { value: "current", title: "A · today (lucide + hand-drawn)" },
-        { value: "phosphor", title: "B · Phosphor" },
-        { value: "hugeicons", title: "C · Hugeicons" },
-        { value: "tabler", title: "D · Tabler" },
-      ] },
-    },
-    iconLine: {
-      description: "A candidate icon set's line (open decision, V2): its own, or the room's 2.2",
-      toolbar: { title: "Icon line", icon: "edit", dynamicTitle: true, items: [
-        { value: "set", title: "The set's own line" },
-        { value: "room", title: "The room's line (2.2)" },
-      ] },
-    },
     fieldError: {
       description: "Field errors (open decision, V8)",
       toolbar: { title: "Field errors", icon: "alert", dynamicTitle: true, items: [
@@ -195,22 +122,6 @@ const preview: Preview = {
         { value: "float", title: "Float · the stage raised" },
       ] },
     },
-    personBubble: {
-      description: "The person's bubble (open decision, T40)",
-      toolbar: { title: "Person bubble", icon: "comment", dynamicTitle: true, items: [
-        { value: "white", title: "A · white, as the agent's (today)" },
-        { value: "soft", title: "B · the accent's soft fill" },
-        { value: "fill", title: "C · the palette's person fill" },
-      ] },
-    },
-    popover: {
-      description: "Popover branding (open decision, V5)",
-      toolbar: { title: "Popover", icon: "browser", dynamicTitle: true, items: [
-        { value: "plain", title: "A · plain (today)" },
-        { value: "edge", title: "B · accent edge on top" },
-        { value: "tint", title: "C · brand wash at the top" },
-      ] },
-    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -219,7 +130,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", shell: "current", personBubble: "white", popover: "plain", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", shell: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
