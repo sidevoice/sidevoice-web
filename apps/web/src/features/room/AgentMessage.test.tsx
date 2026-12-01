@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AgentMessage } from "./AgentMessage";
-import { COPY_FEEDBACK_MS } from "../../components/ui/Snippet";
+import { COPY_FEEDBACK_MS } from "../../components/ui/CopyButton";
 
 /* The phrase to say to an agent (the landing's message for the agent): the mark, the phrase, its copy button. */
 

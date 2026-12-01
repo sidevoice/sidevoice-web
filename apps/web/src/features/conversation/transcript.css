@@ -102,8 +102,6 @@
 .chat-face { position: absolute; z-index: 2; left: -12px; bottom: -14px; width: 44px; height: 44px; }
 .chat-face > .sv-avatar { display: block; width: 100%; height: 100%; background: none; }
 .chat-face > .sv-avatar > :is(canvas, .creature-fallback) { filter: drop-shadow(0 2px 2px rgb(42 26 64 / 22%)); }
-/* A run from no known conversation keeps its initials, where the face would be. */
-.chat-face > .ui-avatar { display: grid; place-items: center; width: 32px; height: 32px; margin: 6px; border-radius: 50%; background: var(--tr-icon-bg); color: var(--tr-play-ink); font-size: calc(12px * var(--sv-text-scale, 1)); font-weight: 700; }
 
 /* ----- a message (T40): the stage cards' face, colours and edge in a chat bubble's shape; the run's last tucked toward
  * its speaker. */

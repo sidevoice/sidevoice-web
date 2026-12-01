@@ -6,8 +6,8 @@ import { translator } from "../../i18n/translator";
  * its start, the phrase a step above the body in the text colour, in a raised box with a lila edge and its soft ring, and
  * its copy button at the end, vertically centred. About 480px at most: one line where it fits, balanced over two where it
  * does not. The copy button is quiet (no fill, its icon in the strong border colour) until the pointer is over the line
- * or the keyboard is on the button — point at it to see — and always in its own look on a touch screen. It copies as a
- * Quote does (CopyButton): the ✓ and the failure are pinned with `feedback` (Playground), since pressing it here writes
+ * or the keyboard is on the button — point at it to see — and always in its own look on a touch screen. It copies with
+ * the CopyButton: the ✓ (and its Copied) and the failure are pinned with `feedback` (Playground), since pressing it here writes
  * to the clipboard. Shown by ConnectYourAgent: the New conversation panel and the setup's last step. */
 
 type Args = { text: string; label: string; feedback?: "copied" | "failed" };
