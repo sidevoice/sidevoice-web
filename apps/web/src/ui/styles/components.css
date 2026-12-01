@@ -1008,6 +1008,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-popover:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .ui-popover-title { margin: 0; font-size: var(--sv-font-md); font-weight: 650; line-height: calc(1.375rem * var(--sv-line-k, 1)); }
 .ui-popover p { margin: 0; color: var(--sv-text-muted); }
+/* The title in the text colour, over the muted paragraphs above (a title is a <p> too). */
+.ui-popover .ui-popover-title { color: var(--sv-text); }
 /* Its branding (open decision V5; the looks and their ratios: ui/styles/tokens.css data-sv-popover). Drawn only under a scope,
  * so with none a popover is exactly as above. B's edge is a top border in the accent: it follows the corners, thinning into
  * them, and stays above what scrolls inside (the call's details) where an inset shadow would pass under it; the panel grows

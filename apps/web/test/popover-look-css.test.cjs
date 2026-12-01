@@ -36,18 +36,36 @@ const channel = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055
 const luminance = (rgb) => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
 const ratio = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test("C keeps the body, muted and subtle text at AA where its wash is strongest, in both themes", () => {
+const mix = (a, b, amount) => a.map((c, i) => c * amount + b[i] * (1 - amount));
+const WHITE = [255, 255, 255];
+
+test("C keeps the body, muted and subtle text at AA where its wash is strongest, in both themes and under the full palettes", () => {
   const amount = parseFloat(value(scope("tint"), "--sv-popover-tint")) / 100;
-  const themes = {
-    light: tokens.find((rule) => rule.selector === ':root, [data-theme="light"]').body,
-    dark: tokens.find((rule) => rule.selector.startsWith('[data-theme="dark"], [data-theme="dark"][data-sv-palette]')).body,
+  const light = tokens.find((rule) => rule.selector === ':root, [data-theme="light"]').body;
+  const dark = tokens.find((rule) => rule.selector.startsWith('[data-theme="dark"], [data-theme="dark"][data-sv-palette]')).body;
+  // A full palette's soft partner, as its rules derive it (tokens.css data-sv-palette$="-full"): its light seed, a hex or a mix
+  // of the brand's mustard with white, then that seed with white again. Its surface and its inks are the light theme's.
+  const full = tokens.find((rule) => rule.selector.startsWith('[data-sv-palette$="-full"]')).body;
+  const softMix = value(full, "--sv-accent-soft").match(/^color-mix\(in srgb, var\(--sv-pal-light\) (\d+)%, white\)$/);
+  assert.ok(softMix, "a full palette's soft partner is its light seed mixed with white");
+  const seed = (palette) => {
+    const raw = value(tokens.find((rule) => rule.selector.startsWith(`[data-sv-palette="${palette}"]`)).body, "--sv-pal-light");
+    if (/^#[0-9a-f]{6}$/i.test(raw)) return hex(raw);
+    const voice = raw.match(/^color-mix\(in srgb, var\(--sv-voice\) (\d+)%, white\)$/);
+    assert.ok(voice, `${palette}'s light seed is a hex or the mustard mixed with white: ${raw}`);
+    return mix(hex(value(light, "--sv-voice")), WHITE, Number(voice[1]) / 100);
   };
-  for (const [theme, body] of Object.entries(themes)) {
-    const surface = hex(value(body, "--sv-surface-raised")), soft = hex(value(body, "--sv-accent-soft"));
-    const top = soft.map((c, i) => c * amount + surface[i] * (1 - amount));
+  const grounds = {
+    light: { body: light, soft: hex(value(light, "--sv-accent-soft")) },
+    dark: { body: dark, soft: hex(value(dark, "--sv-accent-soft")) },
+    "mustard-full": { body: light, soft: mix(seed("mustard-full"), WHITE, Number(softMix[1]) / 100) },
+    "petrol-full": { body: light, soft: mix(seed("petrol-full"), WHITE, Number(softMix[1]) / 100) },
+  };
+  for (const [ground, { body, soft }] of Object.entries(grounds)) {
+    const top = mix(soft, hex(value(body, "--sv-surface-raised")), amount);
     for (const ink of ["--sv-text", "--sv-text-muted", "--sv-text-subtle"]) {
       const r = ratio(hex(value(body, ink)), top);
-      assert.ok(r >= 4.5, `${theme} ${ink} ${r.toFixed(2)}:1 on the wash's top`);
+      assert.ok(r >= 4.5, `${ground} ${ink} ${r.toFixed(2)}:1 on the wash's top`);
     }
   }
 });

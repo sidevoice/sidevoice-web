@@ -4,6 +4,7 @@ import { Button, POPOVER_LOOKS, PopoverSurface, type PopoverLook } from "@sidevo
 import { TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { translator } from "../i18n/translator";
 import { createRoomStore, RoomStoreContext } from "../state/room-store";
+import type { SessionFacts } from "../state/room-session-state.js";
 import type { ParticipantView } from "../state/room-types";
 import { DeviceChoices } from "./call/AudioDevices";
 import { CallDetails } from "./call/CallDetails";
@@ -33,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 const LOOKS: Record<PopoverLook, { name: string; note: string }> = {
   plain: { name: "A · plain (today)", note: "The raised surface, its hairline and its shadow. Body 16.8:1 · muted 7.2 · subtle 5.3 (Grafito 15.4 · 8.1 · 5.3)." },
   edge: { name: "B · accent edge on top", note: "2px of the accent along the top, thinning into the corners; it stays above what scrolls inside. The surface is A's, so are its ratios." },
-  tint: { name: "C · brand wash at the top", note: "40% of the accent's soft partner at the top, gone by the foot. At the top: body 15.5:1 · muted 6.6 · subtle 4.9 (Grafito 14.7 · 7.8 · 5.0)." },
+  tint: { name: "C · brand wash at the top", note: "60% of the accent's soft partner at the top, gone by the foot. At the top: body 14.9:1 · muted 6.3 · subtle 4.7 (Grafito 14.3 · 7.6 · 4.9)." },
 };
 
 /** The call's agent and its voice, as the stage hands them to its details: speech to text ready on this device, the voice a
@@ -53,7 +54,7 @@ function voiceRows(): VoiceModelRow[] {
 }
 
 /** The microphone and the speaker the panel lists, the chosen microphone gone a moment ago. */
-const DEVICES = { audioDevices: { inputs: [{ id: "mic-a", label: "MacBook Pro Microphone" }, { id: "mic-b", label: "AirPods Pro" }], outputs: [{ id: "out-a", label: "MacBook Pro Speakers" }, { id: "out-b", label: "AirPods Pro" }],
+const DEVICES: Partial<SessionFacts> = { audioDevices: { inputs: [{ id: "mic-a", label: "MacBook Pro Microphone" }, { id: "mic-b", label: "AirPods Pro" }], outputs: [{ id: "out-a", label: "MacBook Pro Speakers" }, { id: "out-b", label: "AirPods Pro" }],
   input: null, output: "out-b", outputSelectable: true }, audioLost: { input: "mic-b" } };
 
 function Option({ look }: { look: PopoverLook }) {
@@ -78,7 +79,7 @@ function Option({ look }: { look: PopoverLook }) {
 function Board() {
   const [store] = useState(() => {
     const store = createRoomStore();
-    store.patch(DEVICES as never);
+    store.patch(DEVICES);
     return store;
   });
   return (
