@@ -418,7 +418,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/settings/HostAgentsPanel.tsx:230", label: "agents.disconnectYes", params: { agent: "Claude Code" }, variant: "danger", size: "sm" },
     ] },
     { where: "Doing it by hand · the steps", surface: "card", buttons: [
-      { at: "ui/primitives/CopyButton.tsx:97", label: "ui.copy", variant: "tonal", icon: "CopyIcon", iconButton: { size: "sm" } },
+      { at: "ui/primitives/CopyButton.tsx:141", label: "ui.copy", variant: "ghost", icon: "CopyIcon", iconButton: { size: "sm" } },
       { at: "features/settings/HostAgentsPanel.tsx:102", label: "agents.close", variant: "ghost", size: "sm", note: "a Close in the accent tone, not neutral" },
     ] },
     { where: "Search · scanned, search again", surface: "card", buttons: [
@@ -470,7 +470,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "ui/primitives/Alert.tsx:37", label: "ui.closeNotice", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
       { at: "ui/primitives/Dialog.tsx:43", label: "ui.close", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "md" } },
       { at: "ui/primitives/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
-      { at: "ui/primitives/CopyButton.tsx:97", label: "ui.copy", variant: "tonal", icon: "CopyIcon", iconButton: { size: "sm" } },
+      { at: "ui/primitives/CopyButton.tsx:141", label: "ui.copy", variant: "ghost", icon: "CopyIcon", iconButton: { size: "sm" } },
       { at: "ui/primitives/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
     ] },
   ] },

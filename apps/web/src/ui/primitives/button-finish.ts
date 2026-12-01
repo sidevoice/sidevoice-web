@@ -192,6 +192,10 @@ export function lowestContrast(tokens: ThemeTokens, theme: FinishTheme, role: Fi
   }));
 }
 
+/** The tonal edge's strength as shipped (%): the light theme's token's alpha, Grafito's fallback in styles/components.css
+ *  (button-finish.test.ts holds both to these). */
+export const SHIPPED_TONAL_EDGE: Record<FinishTheme, number> = { light: 28, dark: 24 };
+
 /** The visibility of a tonal edge on the page: its contrast laid over the page's ground (--sv-bg). */
 export function edgeOnPage(tokens: ThemeTokens, theme: FinishTheme, edge: Rgba) {
   const page = colour(resolve(tokens[theme], "var(--sv-bg)"));

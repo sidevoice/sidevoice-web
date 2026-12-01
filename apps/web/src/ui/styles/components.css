@@ -41,7 +41,7 @@
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
     box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out);
 }
-.ui-button-content { display: inline-flex; align-items: center; justify-content: center; gap: inherit; min-width: 0; transition: opacity var(--sv-dur-fast) var(--sv-ease); }
+.ui-button-content { display: inline-flex; align-items: center; justify-content: center; gap: inherit; min-width: 0; transition: opacity var(--sv-dur-fast) var(--sv-ease-out); }
 .ui-button svg { flex: none; width: 18px; height: 18px; }
 .ui-button:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 /* An icon adds visual weight: the side that carries one gets 2px less padding, at every size (an IconSwap is an icon). A
@@ -140,8 +140,8 @@
  * spinner) is unavailable too but keeps its own colours: it is doing what was asked, not refusing. */
 .ui-button:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: var(--sv-disabled-bg); --b-fg: var(--sv-disabled-text); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: 0 0 0 0 transparent; --b-ring: transparent; cursor: not-allowed; }
 .ui-button:is(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: transparent; }
-/* Busy: its words fade out as the spinner fades in over them (--sv-dur-fast, below), and back after. Faded, not hidden, so the
- * button keeps its name for assistive tech and its width for the row. */
+/* Busy: its words fade out as the spinner fades in over them (--sv-dur-fast, below), and back after on an ease-out, so the
+ * spinner's going leaves no blank frame. Faded, not hidden, so the button keeps its name for assistive tech and its width. */
 .ui-button:is([aria-busy="true"], [data-loading]) { cursor: progress; }
 .ui-button[data-loading] .ui-button-content { opacity: 0; }
 /* Sizes: 32/40/48 high, 12/16/20 padding (--b-pad), icons 16/18/20 with a 6/8/8 gap, radius 8/10/12, and a minimum width at
@@ -233,9 +233,11 @@
 .ui-button--block { display: flex; width: 100%; }
 .ui-spinner { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ui-spin .7s linear infinite; }
 .ui-spinner--inline { position: static; flex: none; margin: 0; }
-/* In a button the spinner shows only once the wait has lasted 150ms, so a quick action never flashes one, and stays at least
- * 400ms once shown, so it never blinks (Button.tsx); it fades in over the fading words. 18px in a large button. */
-.ui-button > .ui-spinner { animation: ui-spin .7s linear infinite, ui-appear var(--sv-dur-fast) var(--sv-ease-out) both; }
+/* In a button the spinner is there from the press but shows only once the wait has lasted 150ms (data-loading), so a quick
+ * action never flashes one, and stays at least 400ms once shown, so it never blinks (Button.tsx); it fades in over the fading
+ * words. 18px in a large button. */
+.ui-button > .ui-spinner { opacity: 0; transition: opacity var(--sv-dur-fast) var(--sv-ease-out); }
+.ui-button[data-loading] > .ui-spinner { opacity: 1; }
 .ui-button--lg > .ui-spinner { width: 18px; height: 18px; }
 @keyframes ui-appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ui-spin { to { transform: rotate(360deg); } }
@@ -1080,7 +1082,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-swap > .ui-swap-face:not([data-shown]) { transform: none; filter: none; } .ui-swap-face:not(:where([data-shown])) { transition: opacity var(--sv-dur-fast) var(--sv-ease); } .ui-swap--rotate { rotate: none !important; } }
 :root[data-motion="still"] .ui-swap-face:not([data-shown]) { filter: none; transform: none; }
 :root[data-motion="still"] .ui-swap--rotate { rotate: none !important; }
-@media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, var(--sv-dur-fast); } }
+@media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 2s; } }
 
 /* ----- Dialog and the full-screen page: a head, a body that alone scrolls, a footer in sight. */
 .ui-dialog { padding: 0; border: 0; background: transparent; color: var(--sv-text); max-width: none; max-height: none; overflow: visible; }
@@ -1396,7 +1398,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 
 /* ----- CopyButton (CopyButton.tsx): a ✓ once copied, a warning when the clipboard refused, then the copy button again.
  * Copied, its tooltip says so over it (Tooltip `note`, below). An icon (.ui-copy-button) or labelled (.ui-copy-labelled). */
-/* An IconButton sm, ghost (above); how a copy went changes only the icon (operator, 2026-11-30): a ✓ in the accent once copied,
+/* An IconButton sm, ghost in the accent's tone (its press tints the ground alone, so a ✓ keeps its ink); how a copy went changes only the icon (operator, 2026-11-30): a ✓ in the accent once copied,
  * a warning in the danger's colour when refused. The button's surface stays as it was. */
 /* Quiet at rest and on hover: no fill of its own, a neutral tint under the pointer (operator, 2026-11-30: the tonal fill and
  * hover read too strong). */

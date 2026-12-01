@@ -4,7 +4,7 @@ import { fn } from "storybook/test";
 import tokensCss from "../styles/tokens.css?raw";
 import { Button } from "./Button";
 import { CopyButton } from "./CopyButton";
-import { FINISHES, FINISH_ROLES, colour, edgeOnPage, finishCss, lowestContrast, resolve, themeTokens, type Finish, type FinishRole, type FinishTheme } from "./button-finish";
+import { FINISHES, FINISH_ROLES, SHIPPED_TONAL_EDGE, colour, edgeOnPage, finishCss, lowestContrast, resolve, themeTokens, type Finish, type FinishRole, type FinishTheme } from "./button-finish";
 import { AddIcon, ArrowRightIcon, DownloadsIcon, LinkIcon, RefreshIcon, SaveIcon, UnlinkIcon } from "../icons/Icons";
 
 /* The one button, and its hierarchy (ds-polish/button.md). There is no default look: every call site names its role.
@@ -86,7 +86,8 @@ export const Sizes: Story = {
 
 /** Busy, pressed for real: a wait under 150ms shows no spinner at all (Save); a longer one shows it from 150ms and keeps it 400ms
  *  from then, though the wait ends sooner (Connect: done at 220ms, spinner until 550ms); a long one ends with the wait (Retry).
- *  The words fade under the spinner, not away: the button keeps its width and its name, and a press while it spins does nothing. */
+ *  The words fade under the spinner, not away: the button keeps its width and its name. A press does nothing while it waits;
+ *  once the wait is over it counts again, even while the spinner is still held for the eye. */
 export const Busy: Story = {
   name: "Busy (press them)",
   render: function Render() {
@@ -236,7 +237,6 @@ export const FinishOptions: StoryObj<{ finish: Finish }> = {
  * ink in light (the deep ochre), the accent's hue in Grafito, drawn as a ring so nothing moves, firmer by 8 points hovered.
  * Each strength with its contrast on the page; the secondary's ring is 1.55:1 in light, 1.43:1 in Grafito. */
 const EDGE_STRENGTHS: Record<FinishTheme, readonly number[]> = { light: [22, 28, 36], dark: [18, 24, 32] };
-const SHIPPED_EDGE: Record<FinishTheme, number> = { light: 28, dark: 24 };
 function edgeColour(theme: FinishTheme, strength: number) {
   return theme === "light" ? `rgb(107 70 0 / ${strength}%)` : `color-mix(in srgb, var(--sv-accent) ${strength}%, transparent)`;
 }
@@ -254,7 +254,7 @@ export const TonalEdge: Story = {
         {EDGE_STRENGTHS[theme].map((strength) => <div key={strength} style={{ display: "grid", gap: 6, justifyItems: "start",
           ["--sv-button-tonal-edge" as string]: edgeColour(theme, strength), ["--sv-button-tonal-edge-hover" as string]: edgeColour(theme, strength + 8) } as CSSProperties}>
           <Button variant="tonal"><LinkIcon />Connect</Button>
-          <span style={{ fontSize: "var(--sv-font-xs)", color: "var(--sv-text-muted)" }}>{strength}%{strength === SHIPPED_EDGE[theme] ? " (shipped)" : ""} · {ratio(edgeRatio(theme, strength))} on the page</span>
+          <span style={{ fontSize: "var(--sv-font-xs)", color: "var(--sv-text-muted)" }}>{strength}%{strength === SHIPPED_TONAL_EDGE[theme] ? " (shipped)" : ""} · {ratio(edgeRatio(theme, strength))} on the page</span>
         </div>)}
       </div>)}
     </div>

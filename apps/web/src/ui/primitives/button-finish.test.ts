@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 import { describe, expect, test } from "vitest";
-import { FINISH_ROLES, FINISH_THEMES, ROLE_COLOURS, finishCss, lowestContrast as lowest, themeTokens, type Finish, type FinishRole, type FinishTheme } from "./button-finish";
+import { FINISH_ROLES, FINISH_THEMES, ROLE_COLOURS, SHIPPED_TONAL_EDGE, colour, finishCss, lowestContrast as lowest, resolve, themeTokens, type Finish, type FinishRole, type FinishTheme } from "./button-finish";
 
 /* Primitives/Button › Finish options holds AA (T8a): every option's text against every stop of its gradient, at rest and
  * hovered, in both themes; today's finish against what lies under its words. The roles' colours it checks are the ones
@@ -41,6 +41,12 @@ test("the roles' fill and text are the ones the stylesheet gives them", () => {
   expect(components).toContain(`.ui-button--danger:not(:disabled, [aria-disabled="true"]):hover { --b-bg: ${ROLE_COLOURS.danger.hover}; }`);
   // Today's gloss on danger, which the check lays under its text: 10% white, clear by 55%.
   expect(rule(".ui-button--danger")["--b-gloss"]).toBe("linear-gradient(180deg, rgb(255 255 255 / 10%) 0%, transparent 55%)");
+});
+
+test("the tonal edge the story marks as shipped is the one the tokens and the stylesheet ship", () => {
+  expect(Math.round(colour(resolve(tokens.light, "var(--sv-button-tonal-edge)"))[3] * 100)).toBe(SHIPPED_TONAL_EDGE.light);
+  expect(tokens.dark["--sv-button-tonal-edge"]).toBe("initial");
+  expect(rule(".ui-button--tonal")["--b-ring"]).toBe(`var(--sv-button-tonal-edge, color-mix(in srgb, var(--sv-accent) ${SHIPPED_TONAL_EDGE.dark}%, transparent))`);
 });
 
 test("the options live in the story's own stylesheet, scoped to its panels, never pressed or unavailable", () => {
