@@ -14,6 +14,7 @@ import {
   Monitor, Plus, Plug, RefreshCw, SlidersHorizontal, Wrench, X,
   Box, AudioWaveform, ArrowLeft, ArrowRight, RefreshCcwDot, Pencil, Laptop, Server,
   Timer, Link, Unlink, Search, Languages, ChevronLeft, ChevronRight, Eye, EyeOff, Sparkle, ShieldCheck, PictureInPicture2, Terminal, FolderOpen,
+  RotateCw, MonitorDown,
 } from "lucide-react";
 import { useId, type ComponentType } from "react";
 import { ROOM_STROKE, swappable } from "./icon-sets";
@@ -101,6 +102,7 @@ export const MoreIcon = drawn("more", HAND.dots, "0 0 24 24", 18, false, STROKE)
 export const MoreVerticalIcon = drawn("moreVertical", '<path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3.4"/>', "0 0 24 24", 18, false, STROKE);
 export const CloseIcon = mark("close", X, 18);
 export const CopyIcon = mark("copy", Copy, 18);
+/** Doing it again: Retry, Try again, Check again, Reconnect, Reload, a new code. */
 export const RefreshIcon = mark("refresh", RefreshCw, 18);
 export const SettingsIcon = drawn("settings", HAND.cog, "0 0 24 24", 22, false, STROKE);
 
@@ -111,13 +113,13 @@ export const MicrophoneOffIcon = drawn("microphoneOff", HAND.micOff, "0 0 24 24"
 export const OpenAppIcon = drawn("openApp", HAND.external, "0 0 24 24", 16, false, STROKE);
 /** A link that opens somewhere else, in a new tab. */
 export const ExternalLinkIcon = drawn("externalLink", HAND.external, "0 0 24 24", 14, false, STROKE);
-/** Connecting something (a provider's key), and taking it back. */
+/** Connecting something — a provider's key (Connect, Add the key), an agent, a machine (Pair again) — and taking it back. */
 export const LinkIcon = mark("link", Link, 16);
 export const UnlinkIcon = mark("unlink", Unlink, 16);
 /** Showing what a secret field holds, and hiding it again. */
 export const EyeIcon = mark("eye", Eye, 16);
 export const EyeOffIcon = mark("eyeOff", EyeOff, 16);
-/** Playing something to hear, and stopping it. */
+/** Playing something to hear, and stopping it (StopIcon also stops a try, and this computer's service). */
 export const PlayIcon = drawn("play", HAND.play, "0 0 24 24", 16, false, STROKE);
 export const StopIcon = drawn("stop", HAND.stop, "0 0 24 24", 14, false, STROKE);
 /** Back a step. */
@@ -200,7 +202,7 @@ export const VoicesIcon = mark("voices", AudioWaveform, 16);
 export const TranscriptionIcon = drawn("transcription", HAND.mic, "0 0 24 24", 16, false, STROKE);
 /** When the person's turn ends: the smart end of turn's model. */
 export const EndOfTurnIcon = mark("endOfTurn", Timer, 16);
-/** On into what comes next: the setup's last button. */
+/** On into what comes next: Continue, Enter Sidevoice. It follows its words, where the eye goes on. */
 export const ArrowRightIcon = mark("arrowRight", ArrowRight, 18);
 /** Leaving a page for where it was opened from (Settings back to the room). */
 export const ArrowLeftIcon = mark("arrowLeft", ArrowLeft, 20);
@@ -226,6 +228,20 @@ export const FiltersIcon = mark("filters", SlidersHorizontal, 16);
 export const FolderIcon = mark("folder", FolderOpen, 16);
 /** Developer options (Settings, in a nightly with developer mode on). */
 export const DeveloperIcon = mark("developer", Terminal, 16);
+
+// ----- what a button does: the action's own mark, worn in every role the button takes (Button's icon rule)
+/** Trying something out to see it work: a voice, a transcription, the end of a turn, the thinking sound; its Stop is StopIcon. */
+export const TryIcon = drawn("try", HAND.play, "0 0 24 24", 16, false, STROKE);
+/** Starting what runs on its own, this computer's service, as Stop (StopIcon) ends it. */
+export const StartIcon = drawn("start", HAND.play, "0 0 24 24", 16, false, STROKE);
+/** Starting something over, now: the service (Restart), the app (Restart now, Restart to update). */
+export const RestartIcon = mark("restart", RotateCw, 18);
+/** Letting Sidevoice use something of this device's: the microphone, the screen's sound, other apps' media. */
+export const AllowIcon = mark("allow", ShieldCheck, 18);
+/** Putting Sidevoice on this computer: the app installs it (Use agents on this computer, Prepare this computer). */
+export const InstallIcon = mark("install", MonitorDown, 18);
+/** Keeping what was typed: a name. */
+export const SaveIcon = mark("save", Check, 18);
 
 // ----- a state, said beside its words
 export const CheckIcon = mark("check", Check, 18);

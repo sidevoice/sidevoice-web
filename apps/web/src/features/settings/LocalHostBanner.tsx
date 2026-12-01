@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Alert, Button } from "@sidevoice/ui/primitives";
-import { RefreshIcon } from "@sidevoice/ui/icons";
+import { RefreshIcon, StartIcon } from "@sidevoice/ui/icons";
 import type { LocalHostAction } from "./local-host-status";
 import { canRunLocalHostAction, hostStatusText, knownLocalHostState, runLocalHostAction } from "./local-host-status";
 import { translator } from "../../i18n/translator";
@@ -47,7 +47,7 @@ export function LocalHostBanner() {
   return (
     <aside className="local-host-banner" role="status">
       <Alert tone="danger" title={t("noMachine.retryBanner", { cause })} onDismiss={() => setDismissed(status.state)}
-        action={available ? <Button variant="secondary" size="sm" loading={busy} onClick={() => void retry()}>{starts ? t("hosts.start") : <><RefreshIcon />{t("hosts.retry")}</>}</Button> : undefined}>
+        action={available ? <Button variant="secondary" size="sm" loading={busy} onClick={() => void retry()}>{starts ? <><StartIcon />{t("hosts.start")}</> : <><RefreshIcon />{t("hosts.retry")}</>}</Button> : undefined}>
         {error ? t("hosts.actionFailed") : undefined}
       </Alert>
     </aside>

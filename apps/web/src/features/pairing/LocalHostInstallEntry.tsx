@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { Alert, Button, CopyButton, ProgressBar } from "@sidevoice/ui/primitives";
+import { InstallIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { cn } from "@sidevoice/ui";
 import { host, type LocalHostInstallProgress } from "../../host";
 import {
@@ -82,7 +83,7 @@ export function LocalHostInstallEntry({
     <div className={cn("local-install-entry", className)}>
       {showCta && !attemptActive && (
         <div className="local-install-cta">
-          <Button variant="primary" onClick={start}>{t("localInstall.cta")}</Button>
+          <Button variant="primary" onClick={start}><InstallIcon />{t("localInstall.cta")}</Button>
           <p className="muted">{t("localInstall.description")}</p>
         </div>
       )}
@@ -110,7 +111,7 @@ export function LocalHostInstallEntry({
           <div className="local-install-actions">
             {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="ghost" tone="neutral" size="sm" disabled={snapshot.cancelling}
               onClick={() => void controller.cancel()}>{t("localInstall.cancel")}</Button>}
-            {(snapshot.phase === "failed" || snapshot.phase === "cancelled") && <Button variant="primary" size="sm" onClick={start}>{t("localInstall.retry")}</Button>}
+            {(snapshot.phase === "failed" || snapshot.phase === "cancelled") && <Button variant="primary" size="sm" onClick={start}><RefreshIcon />{t("localInstall.retry")}</Button>}
             {/* The one copy action (CopyButton): what failed, as the bridge said it; not on screen, so nothing to select if refused. */}
             {error && <CopyButton labelled variant="ghost" size="sm" label={t("localInstall.copyDetails")} text={() => JSON.stringify(error, null, 2)} />}
             {anotherMachine && <Button variant="ghost" size="sm" onClick={() => void connectAnotherMachine()}>{t("localInstall.connectAnother")}</Button>}

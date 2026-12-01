@@ -3,7 +3,7 @@ import { Alert, Badge, Button, Dialog, Field, IconButton, Input, type InputProps
 import { createPortal } from "react-dom";
 import { useRoomStore } from "../../state/room-store";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
-import { ExternalLinkIcon, EyeIcon, EyeOffIcon, ProviderLogo, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
+import { ExternalLinkIcon, EyeIcon, EyeOffIcon, LinkIcon, ProviderLogo, ReplaceKeyIcon, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { errorMessage, type ErrorMessage } from "./error-message";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
@@ -140,7 +140,7 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
       footer={<>
         <p className="ui-dialog-reason" role="status">{testing ? t("keys.testingWith", { provider: name }) : ""}</p>
         <Button variant="ghost" tone="neutral" disabled={testing} onClick={onCancel}>{t("hosts.cancel")}</Button>
-        <Button variant="primary" disabled={!value.trim()} loading={testing} onClick={() => void submit()}>{t(replacing ? "keys.replace" : "keys.connect")}</Button>
+        <Button variant="primary" disabled={!value.trim()} loading={testing} onClick={() => void submit()}>{replacing ? <ReplaceKeyIcon /> : <LinkIcon />}{t(replacing ? "keys.replace" : "keys.connect")}</Button>
       </>}>
       {replacing && <p className="provider-key-replacing">{t("keys.replacing", { last4: replacing })}</p>}
       <Field label={t("keys.apiKey")} error={error ? <>{error.text}{error.said && <span className="provider-key-detail" translate="no"> {error.said}</span>}</> : undefined} errorDetails={error?.details}
@@ -206,7 +206,7 @@ export function ProviderKeyNeeded({ provider, name, needed, onDone }: { provider
   return <Row label={t("keys.label", { provider: name })} className="provider-key-needed">
     <Badge status="attention">{t("voice.prepare.badge.needsKey")}</Badge>
     <Button ref={connect} variant="primary" size="sm" aria-label={t("keys.connectNamed", { provider: name })} aria-haspopup="dialog"
-      onClick={() => setOpen(true)}>{t("keys.connect")}</Button>
+      onClick={() => setOpen(true)}><LinkIcon />{t("keys.connect")}</Button>
     {open && <KeyDialog provider={provider} name={name} replacing={null} onDone={() => { setOpen(false); onDone(); }} onCancel={() => { setOpen(false); focusBack(); }} />}
   </Row>;
 }

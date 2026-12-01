@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Badge, Button, DisclosureButton, DisclosurePanel, IconButton, InfoTip, Snippet, type Status, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { cn } from "@sidevoice/ui";
-import { ChevronIcon, ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon } from "@sidevoice/ui/icons";
+import { ChevronIcon, ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import type { AgentManualStep, DetectedAgent, HostAgentsListing, HostAgentsState } from "../../state/room-types";
 import { useRoomStore } from "../../state/room-store";
 import { actionableAgent, scanFailed } from "../../services/host-agents";
@@ -205,10 +205,10 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
                 aria-haspopup="dialog" onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
             </Tooltip>
             // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
-            // what it has, as a provider's Replace key: the same button, without Connect's link.
+            // what it has, as a provider's Replace key: the same button, with its own mark rather than Connect's link.
             : !readOnly && (outdated ? can.update ?? can.connect : can.connect) && <Tooltip content={t(outdated ? "agents.hint.update" : "agents.hint.connect", { agent: agent.label })}>
               <Button ref={action} variant="tonal" size="sm" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
-                onClick={() => run("connect")}>{outdated ? t("agents.update") : <><LinkIcon />{t("agents.connect")}</>}</Button>
+                onClick={() => run("connect")}>{outdated ? <><UpdateIcon />{t("agents.update")}</> : <><LinkIcon />{t("agents.connect")}</>}</Button>
             </Tooltip>}
           {hasManualInstructions && <Tooltip content={handHint}>
             <DisclosureButton disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>

@@ -1,5 +1,6 @@
 import { useContext, useEffect, useId, useState } from "react";
 import { Alert, Button, ProgressBar, Segmented } from "@sidevoice/ui/primitives";
+import { DownloadsIcon, RefreshIcon, RestartIcon } from "@sidevoice/ui/icons";
 import { host } from "../../host";
 import { RoomStoreContext } from "../../state/room-store";
 import { updaterFailure } from "../settings/error-message";
@@ -126,9 +127,9 @@ function AppUpdateRow({ status, can, busy, error, act, t }: { status: UpdaterSta
   const copyId = useId();
   const moving = status.state === "downloading";
   const button = status.state === "ready" ? can.restart && <Button size="sm" variant="primary" loading={busy === "restart"} aria-describedby={copyId}
-      onClick={() => act("restart")}>{t("updates.action.restartAll")}</Button>
+      onClick={() => act("restart")}><RestartIcon />{t("updates.action.restartAll")}</Button>
     : status.state === "available" && hasAction(status, can) ? <Button size="sm" variant="primary" loading={busy === "download"}
-        aria-describedby={copyId} onClick={() => act("download")}>{t(downloadFailed ? "updates.action.retryDownload" : "updates.action.download")}</Button>
+        aria-describedby={copyId} onClick={() => act("download")}>{downloadFailed ? <RefreshIcon /> : <DownloadsIcon />}{t(downloadFailed ? "updates.action.retryDownload" : "updates.action.download")}</Button>
       : status.state === "downloading" ? <Button size="sm" variant="ghost" tone="neutral" loading={busy === "cancel"} aria-describedby={copyId}
         onClick={() => act("cancel")}>{t("updates.action.cancelDownload")}</Button>
       : null;

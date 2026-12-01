@@ -1,7 +1,9 @@
+import type { ComponentType } from "react";
 import type { LocalHostBridge, LocalHostBridgeError, LocalHostStatus, LocalHostStatusName } from "../../host";
 import { host } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { errorMessage, type ErrorMessage } from "./error-message";
+import { RefreshIcon, RestartIcon, StartIcon, StopIcon } from "@sidevoice/ui/icons";
 
 const CAUSES = new Set([
   "import.missing-module", "bind.port-in-use", "identity.unreadable", "identity.unsafe-directory", "start.failed",
@@ -203,6 +205,14 @@ export function localHostRecovery(status: LocalHostStatus, bridge = host().local
         : status.state === "backoff" || status.state === "failed" || status.state === "service-failed" ? { action: "restart", label: "hosts.retry" }
           : status.state === "refused" ? { action: "reconnect", label: "hosts.reconnect" } : null;
   return recovery && canRunLocalHostAction(recovery.action, bridge) ? recovery : null;
+}
+
+/** The icon one of this computer's actions wears, by the words it is said in (the Button's icon rule): Start, Start's play;
+ *  Retry and Reconnect, a retry's arrows; Restart, its own turn (Retry is a restart too, said and drawn as a retry); Stop,
+ *  its square. None for Reinstall, a supporting action. */
+export function localHostActionIcon(label: MessageKey): ComponentType<{ size?: number }> | null {
+  return label === "hosts.start" ? StartIcon : label === "hosts.retry" || label === "hosts.reconnect" ? RefreshIcon
+    : label === "hosts.restart" ? RestartIcon : label === "hosts.stop" ? StopIcon : null;
 }
 
 export async function runLocalHostAction(action: LocalHostAction, bridge = host().localHost) {

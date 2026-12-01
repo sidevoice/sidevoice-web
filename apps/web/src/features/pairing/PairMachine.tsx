@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Alert, Button, CopyButton, DisclosureButton, DisclosurePanel, Field, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
-import { CheckIcon, ChevronIcon } from "@sidevoice/ui/icons";
+import { CheckIcon, ChevronIcon, LinkIcon } from "@sidevoice/ui/icons";
 import { host as hostOfPage } from "../../host";
 import { currentDeviceName } from "../../state/device-name";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -251,7 +251,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
 
   const formId = `${idPrefix}-form`, howId = `${idPrefix}-how`, addressBodyId = `${idPrefix}-address-body`;
   // Connect only ever tries https: no encryption is never the default, nor what Enter does.
-  const connect = <Button ref={connectButton} type="submit" form={formId} variant="primary" loading={busy === "https"} disabled={busy === "insecure"}>{t("pairing.connect")}</Button>;
+  const connect = <Button ref={connectButton} type="submit" form={formId} variant="primary" loading={busy === "https"} disabled={busy === "insecure"}><LinkIcon />{t("pairing.connect")}</Button>;
   const status = busy === "https" ? t("pairing.connectingTo", { host: named(preview?.host, t) }) : busy ? "" : connected;
   // The machine's address (an IP or a domain): optional while the code carries addresses that reach it, needed when not.
   // Its label is for assistive tech only (the toggle says it, the placeholder shows it); when to use it, the toggle's tip.

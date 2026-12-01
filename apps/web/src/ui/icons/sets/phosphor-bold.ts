@@ -4,7 +4,7 @@
 import type { IconSetData } from "../icon-sets";
 
 /** sha-256 of this file's table (sets/map.ts tableOf): the test fails a file its table has moved away from. */
-export const TABLE_HASH = "d8f54830fabe912e52ce3071e5e8ed9b0daab05b6eadf3d963bfa6c99ac4290a";
+export const TABLE_HASH = "368b1a1ddaf003357b68ff6cb2a1728b8ca0f81f1a1fb7f5958a6f0df846a128";
 
 const drawings = [
   /* arrow-counter-clockwise-bold */ "<path fill=\"currentColor\" d=\"M228 128a100 100 0 0 1-98.66 100H128a99.4 99.4 0 0 1-68.62-27.29a12 12 0 0 1 16.48-17.45a76 76 0 1 0-1.57-109c-.13.13-.25.25-.39.37L54.89 92H72a12 12 0 0 1 0 24H24a12 12 0 0 1-12-12V56a12 12 0 0 1 24 0v20.72l21.48-19.66A100 100 0 0 1 228 128\"/>",
@@ -70,6 +70,8 @@ const drawings = [
   /* funnel-simple-bold */ "<path fill=\"currentColor\" d=\"M204 136a12 12 0 0 1-12 12H64a12 12 0 0 1 0-24h128a12 12 0 0 1 12 12m28-60H24a12 12 0 0 0 0 24h208a12 12 0 0 0 0-24m-80 96h-48a12 12 0 0 0 0 24h48a12 12 0 0 0 0-24\"/>",
   /* folder-open-bold */ "<path fill=\"currentColor\" d=\"M248.23 112.31A20 20 0 0 0 232 104h-12V88a20 20 0 0 0-20-20h-68l-26.66-20a20.12 20.12 0 0 0-12-4H40a20 20 0 0 0-20 20v144a12 12 0 0 0 12 12h179.1a12 12 0 0 0 11.33-8l28.49-81.47l.06-.17a20 20 0 0 0-2.75-18.05M92 68l28.8 21.6A12 12 0 0 0 128 92h68v12H69.77a20 20 0 0 0-18.94 13.58L44 137.15V68Zm110.59 128H48.89l23.72-68h153.76Z\"/>",
   /* terminal-window-bold */ "<path fill=\"currentColor\" d=\"M72.5 150.63L100.79 128L72.5 105.37a12 12 0 1 1 15-18.74l40 32a12 12 0 0 1 0 18.74l-40 32a12 12 0 0 1-15-18.74M144 172h32a12 12 0 0 0 0-24h-32a12 12 0 0 0 0 24m92-116v144a20 20 0 0 1-20 20H40a20 20 0 0 1-20-20V56a20 20 0 0 1 20-20h176a20 20 0 0 1 20 20m-24 4H44v136h168Z\"/>",
+  /* arrow-clockwise-bold */ "<path fill=\"currentColor\" d=\"M244 56v48a12 12 0 0 1-12 12h-48a12 12 0 1 1 0-24h17.1l-19-17.38c-.13-.12-.26-.24-.38-.37A76 76 0 1 0 127 204h1a75.53 75.53 0 0 0 52.15-20.72a12 12 0 0 1 16.49 17.45A99.45 99.45 0 0 1 128 228h-1.37a100 100 0 1 1 71.88-170.94L220 76.72V56a12 12 0 0 1 24 0\"/>",
+  /* download-bold */ "<path fill=\"currentColor\" d=\"M71.51 88.49a12 12 0 0 1 17-17L116 99V24a12 12 0 0 1 24 0v75l27.51-27.52a12 12 0 0 1 17 17l-48 48a12 12 0 0 1-17 0ZM224 116h-36a12 12 0 0 0 0 24h32v56H36v-56h32a12 12 0 0 0 0-24H32a20 20 0 0 0-20 20v64a20 20 0 0 0 20 20h192a20 20 0 0 0 20-20v-64a20 20 0 0 0-20-20m-20 52a16 16 0 1 0-16 16a16 16 0 0 0 16-16\"/>",
   /* plus-bold */ "<path fill=\"currentColor\" d=\"M228 128a12 12 0 0 1-12 12h-76v76a12 12 0 0 1-24 0v-76H40a12 12 0 0 1 0-24h76V40a12 12 0 0 1 24 0v76h76a12 12 0 0 1 12 12\"/>",
   /* info-bold */ "<path fill=\"currentColor\" d=\"M108 84a16 16 0 1 1 16 16a16 16 0 0 1-16-16m128 44A108 108 0 1 1 128 20a108.12 108.12 0 0 1 108 108m-24 0a84 84 0 1 0-84 84a84.09 84.09 0 0 0 84-84m-72 36.68V132a20 20 0 0 0-20-20a12 12 0 0 0-4 23.32V168a20 20 0 0 0 20 20a12 12 0 0 0 4-23.32\"/>",
   /* star-four-fill */ "<path fill=\"currentColor\" d=\"M240 128a15.79 15.79 0 0 1-10.5 15l-63.44 23.07L143 229.5a16 16 0 0 1-30 0l-23.06-63.44L26.5 143a16 16 0 0 1 0-30l63.44-23.06L113 26.5a16 16 0 0 1 30 0l23.07 63.44L229.5 113a15.79 15.79 0 0 1 10.5 15\"/>",
@@ -160,19 +162,25 @@ const set: IconSetData = {
     filters: drawings[60],
     folder: drawings[61],
     developer: drawings[62],
+    try: drawings[26],
+    start: drawings[26],
+    restart: drawings[63],
+    allow: drawings[57],
+    install: drawings[64],
+    save: drawings[45],
     check: drawings[45],
     warning: drawings[48],
-    add: drawings[63],
-    info: drawings[64],
-    newSparkle: drawings[65],
-    transcriptLines: drawings[66],
+    add: drawings[65],
+    info: drawings[66],
+    newSparkle: drawings[67],
+    transcriptLines: drawings[68],
     transcriptClose: drawings[15],
-    replay: drawings[67],
+    replay: drawings[69],
     readTicks: drawings[46],
     sentTick: drawings[45],
     notPlayed: drawings[35],
     unfold: drawings[29],
-    toLatestArrow: drawings[68],
+    toLatestArrow: drawings[70],
     turnMic: drawings[19],
     turnCancel: drawings[15],
   },

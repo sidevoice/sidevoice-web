@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Button, IconSwap, ProgressBar, Row, Select, Slider, TextSwap } from "@sidevoice/ui/primitives";
-import { PlayIcon, StopIcon } from "@sidevoice/ui/icons";
+import { StopIcon, TryIcon } from "@sidevoice/ui/icons";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
 import { THINKING_SOUNDS, THINKING_SOUND_GAIN, THINKING_SOUND_INTERVAL_SCALES, scaledInterval, thinkingSound, thinkingSoundIntervalScale } from "../../services/thinking-sounds";
@@ -178,7 +178,7 @@ function ThinkingSoundTry({ t, sound, gainDb, intervalScale, disabled, active, p
   return <Row label={t("settings.call.soundTry")} description={t("settings.call.soundTry.hint", { seconds: TRY_SECONDS })} disabled={disabled} wide>
     <span className="thinking-sound-try">
       <Button id="thinking-sound-try" variant="tonal" size="sm" disabled={disabled} onClick={() => (playing ? end() : begin({ sound, gainDb, intervalScale }))}>
-        <IconSwap show={playing ? "stop" : "play"} faces={{ play: <PlayIcon />, stop: <StopIcon /> }} />
+        <IconSwap show={playing ? "stop" : "play"} faces={{ play: <TryIcon />, stop: <StopIcon /> }} />
         <TextSwap show={playing ? "stop" : "start"} faces={{ start: t("settings.call.soundTry.start"), stop: t("settings.call.soundTry.stop") }} />
       </Button>
       {/* How long it has played, and what is left of it as the bar's value; named Try for assistive technology only (the

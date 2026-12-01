@@ -1,5 +1,5 @@
 import { useContext, type ReactNode, useEffect } from "react";
-import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
+import { DownloadsIcon, EndOfTurnIcon, LinkIcon, RefreshIcon, SettingsIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { Button, ProgressBar } from "@sidevoice/ui/primitives";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { voiceSettingsHere } from "../../services/voice-settings.js";
@@ -65,10 +65,10 @@ function SlotAction({ slot, t }: { slot: Slot; t: Translate }) {
   const store = useContext(RoomStoreContext);
   const settings = (where: string) => openSettings({ section: where }, store);
   if (slot.status === "downloading" || slot.status === "verifying" || slot.status === "loading") return null;
-  if (slot.status === "needsKey") return <Button variant="tonal" size="sm" onClick={() => settings("providers")}>{t("voiceModels.addKey")}</Button>;
+  if (slot.status === "needsKey") return <Button variant="tonal" size="sm" onClick={() => settings("providers")}><LinkIcon />{t("voiceModels.addKey")}</Button>;
   if (slot.status === "absent" || slot.status === "failed") return <Button variant="tonal" size="sm" onClick={() => void window.sidevoiceActions?.installVoiceModel?.(slot.task as never)}>
-    {t(slot.status === "failed" ? "voiceModels.retry" : "voiceModels.download")}</Button>;
-  return <Button size="sm" variant="secondary" onClick={() => settings(section)}>{t("voiceModels.openSettings")}</Button>;
+    {slot.status === "failed" ? <RefreshIcon /> : <DownloadsIcon />}{t(slot.status === "failed" ? "voiceModels.retry" : "voiceModels.download")}</Button>;
+  return <Button size="sm" variant="secondary" onClick={() => settings(section)}><SettingsIcon />{t("voiceModels.openSettings")}</Button>;
 }
 
 export interface VoiceModelRow { slot: Slot; label: string; icon: ReactNode }

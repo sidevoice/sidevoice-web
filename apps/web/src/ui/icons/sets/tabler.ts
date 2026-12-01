@@ -4,7 +4,7 @@
 import type { IconSetData } from "../icon-sets";
 
 /** sha-256 of this file's table (sets/map.ts tableOf): the test fails a file its table has moved away from. */
-export const TABLE_HASH = "2a7ddee1b06988eda44a0172f3ec308f9101b6c4cd4c864f4e365b1dd111f247";
+export const TABLE_HASH = "1cfecf60875530a87ad078b8f5213c7ae009ba825559f0aed76adb21d9511cf5";
 
 const drawings = [
   /* rotate */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19.95 11a8 8 0 1 0-.5 4m.5 5v-5h-5\"/>",
@@ -69,6 +69,8 @@ const drawings = [
   /* filter */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 4h16v2.172a2 2 0 0 1-.586 1.414L15 12v7l-6 2v-8.5L4.52 7.572A2 2 0 0 1 4 6.227z\"/>",
   /* folder-open */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m5 19l2.757-7.351A1 1 0 0 1 8.693 11H21a1 1 0 0 1 .986 1.164l-.996 5.211A2 2 0 0 1 19.026 19za2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v2\"/>",
   /* terminal-2 */ "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 9l3 3l-3 3m5 0h3\"/><path d=\"M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></g>",
+  /* rotate-clockwise */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\"/>",
+  /* device-desktop-down */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7.5M7 20h5m-3-4v4m10-4v6m3-3l-3 3l-3-3\"/>",
   /* plus */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 5v14m-7-7h14\"/>",
   /* info-circle */ "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0m9-3h.01\"/><path d=\"M11 12h1v4h1\"/></g>",
   /* sparkle */ "<path fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21 12c-6.597 0-9 2.403-9 9c0-6.597-2.403-9-9-9c6.597 0 9-2.403 9-9c0 6.597 2.403 9 9 9\"/>",
@@ -159,19 +161,25 @@ const set: IconSetData = {
     filters: drawings[59],
     folder: drawings[60],
     developer: drawings[61],
+    try: drawings[26],
+    start: drawings[26],
+    restart: drawings[62],
+    allow: drawings[56],
+    install: drawings[63],
+    save: drawings[45],
     check: drawings[45],
     warning: drawings[48],
-    add: drawings[62],
-    info: drawings[63],
-    newSparkle: drawings[64],
-    transcriptLines: drawings[65],
+    add: drawings[64],
+    info: drawings[65],
+    newSparkle: drawings[66],
+    transcriptLines: drawings[67],
     transcriptClose: drawings[15],
-    replay: drawings[66],
+    replay: drawings[68],
     readTicks: drawings[46],
     sentTick: drawings[45],
     notPlayed: drawings[35],
     unfold: drawings[29],
-    toLatestArrow: drawings[67],
+    toLatestArrow: drawings[69],
     turnMic: drawings[19],
     turnCancel: drawings[15],
   },

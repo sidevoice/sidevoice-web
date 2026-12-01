@@ -133,9 +133,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
 /** A module with components that no story draws, and why. */
 const NOT_DRAWN: Record<string, string> = {
   "app/ErrorBoundary": "draws only when a panel fails: its Alert, Primitives/Alert",
-  "features/onboarding/Wizard": "the first-run setup: brought into the catalogue with its steps by T22 (night shift 2026-12-01); the journeys' storyboard shows each step",
-  "features/onboarding/PermissionsStep": "a step of the first-run setup: T22, as the Wizard",
-  "features/onboarding/ReadyStep": "a step of the first-run setup: T22, as the Wizard",
   "features/pairing/LocalHostInstallEntry": "the app installing Sidevoice on this computer: drawn only while an install runs or after it fails, which takes the runtime; the journeys' storyboard shows it (w2, w2-failed)",
   "features/call/PresenceSound": "the sound while the agent works: App mounts it (Product/Room/RoomShell), and it draws nothing",
   "features/settings/DeveloperOptions": "Settings' Developer options: a nightly with developer mode on, English only and outside the catalogues",
@@ -242,14 +239,17 @@ test("what is listed as drawn inside or not drawn still exists, and a piece with
 });
 
 /* Pieces asked for in the catalogue on their own (operator, 2026-12-01, night shift T40: the person's live captions, the agent's
- * creature on the stage and the chat bubbles), not only inside the screen that holds them: each module is drawn by the story file
- * of the title given (it imports a component of it by name). */
+ * creature on the stage and the chat bubbles; T22: the first-run setup, every step), not only inside the screen that holds them:
+ * each module is drawn by the story file of the title given (it imports a component of it by name). */
 const OWN_STORY: Record<string, string> = {
   "features/call/StageCaptions": "Product/Call/Captions",
   "features/call/LiveVoiceBalloon": "Product/Call/Captions",
   "features/call/StageFigure": "Product/Call/Stage creature",
   "features/conversation/MessageGroup": "Product/Conversation/Bubbles",
   "features/conversation/MessageBubble": "Product/Conversation/Bubbles",
+  "features/onboarding/Wizard": "Product/Onboarding",
+  "features/onboarding/PermissionsStep": "Product/Onboarding",
+  "features/onboarding/ReadyStep": "Product/Onboarding",
 };
 
 test("the pieces asked for on their own have a story of their own that draws them", () => {

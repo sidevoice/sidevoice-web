@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Alert, Badge, Button, Tooltip } from "@sidevoice/ui/primitives";
-import { HarnessIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
+import { ConversationsIcon, HarnessIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
@@ -202,7 +202,7 @@ export function CallStage() {
         <BootError />
         <div ref={emptyRef} className="stage-tile stage-empty">
           <p>{t("stage.empty")}</p>
-          <Button variant="primary" className="stage-choose" onClick={showConversations}>{t("stage.chooseConversation")}</Button>
+          <Button variant="primary" className="stage-choose" onClick={showConversations}><ConversationsIcon />{t("stage.chooseConversation")}</Button>
           {narrow && <TranscriptEntry />}
         </div>
       </section>

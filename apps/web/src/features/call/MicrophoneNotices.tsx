@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Alert, Button } from "@sidevoice/ui/primitives";
-import { MicrophoneIcon } from "@sidevoice/ui/icons";
+import { AllowIcon, MicrophoneIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import { RoomStoreContext } from "../../state/room-store";
 import { openSettings } from "../settings/open-settings";
@@ -35,7 +35,7 @@ function AllowMicrophone() {
   const t = translator();
   const store = useContext(RoomStoreContext);
   return <Button variant="secondary" size="sm" onClick={() => openSettings({ section: "permissions" }, store)}>
-    <MicrophoneIcon />{t("call.allowMicrophone")}
+    <AllowIcon />{t("call.allowMicrophone")}
   </Button>;
 }
 

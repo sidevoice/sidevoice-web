@@ -11,7 +11,25 @@ import { cn } from "../lib/cn";
  *   danger     only the confirming step of a destructive action; the entry that opens it is ghost or secondary + tone danger.
  *              Both lead with the action's icon (Unlink, Delete, Stop, Restore).
  *   link       inline text inside a sentence.
- * A loading button keeps its width and shows a spinner over its hidden label, so nothing around it moves. */
+ * A loading button keeps its width and shows a spinner over its hidden label, so nothing around it moves.
+ *
+ * Its icon (operator, 2026-12-01: "almost every primary action carries an icon"). The icon says what the button does, so an
+ * action wears the same one in every role it takes — Connect is a link as a row's tonal and as a dialog's primary — before
+ * its words; an arrow that goes on (Continue, Enter Sidevoice) comes after them. Which buttons carry one:
+ *   primary    always, except an acknowledgement that only puts away what is open (Got it, Done): an icon would promise
+ *              something done. "Got it" in a popover follows its popover's decision, not this list.
+ *   tonal      always: it is its row's affirmative action.
+ *   danger     always, entry and confirm (Unlink, Delete, Stop, Restore).
+ *   a retry    always, in any role: Retry, Try again, Check again, Reconnect, Reload, New code (Refresh).
+ *   secondary, ghost · accent   only when the action is one of the list below (Start in a notice keeps its play); a
+ *              supporting action or a helper is its words alone (Reinstall, View log, Open System Settings).
+ *   ghost · neutral (Cancel, Close, Skip for now, Continue without trying) and link: never — Back's chevron aside.
+ * Which icon (@sidevoice/ui/icons, each named for its meaning): Continue, Enter → ArrowRight (after); Try → Try, and its
+ * Stop → Stop; Start → Start, Stop → Stop; Restart, Restart now, Restart to update → Restart; Download → Downloads; Use
+ * agents on / Prepare this computer → Install; Connect, Add the key, Pair again → Link; Allow → Allow; Save → Save; Add,
+ * Pair a device → Add; Replace key → ReplaceKey; Update (an agent's entry) → Update; Open its settings → Settings; Choose
+ * a conversation → Conversations. A new action names its icon here first. An icon alone is IconButton, never this. The
+ * catalogue's Product/Button roles › Rules draws all of it; design-system/button-icons.test.ts holds the app to it. */
 const buttonVariants = cva("ui-button", {
   variants: {
     variant: {

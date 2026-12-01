@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { returnFocus } from "@sidevoice/ui";
 import { Alert, Button, ProgressBar } from "@sidevoice/ui/primitives";
-import { DownloadsIcon, RefreshIcon, SettingsIcon, StopIcon, UpdateIcon } from "@sidevoice/ui/icons";
+import { DownloadsIcon, RefreshIcon, RestartIcon, SettingsIcon, StopIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext } from "../../state/room-store";
 import { updaterFailure } from "../settings/error-message";
 import { translator, type MessageKey, type Translate } from "../../i18n/translator";
@@ -80,7 +80,7 @@ const ACTIONS: Record<NoticeActionKind, { label: MessageKey; aria?: MessageKey; 
   download: { label: "updates.action.download", Icon: DownloadsIcon },
   retry: { label: "updates.action.retryDownload", Icon: RefreshIcon },
   cancel: { label: "updates.action.cancelDownload", Icon: StopIcon, back: true },
-  restart: { label: "updates.notice.restart", Icon: RefreshIcon },
+  restart: { label: "updates.notice.restart", Icon: RestartIcon },
   reload: { label: "updates.reload", aria: "updates.reloadNamed", Icon: RefreshIcon },
   see: { label: "settings.updates.see", Icon: SettingsIcon },
 };

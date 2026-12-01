@@ -2,7 +2,7 @@ import { expect, test, vi, afterEach } from "vitest";
 import type { ReactElement } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { HostAgentsPanel, sidevoiceEntry } from "./HostAgentsPanel";
-import { LinkIcon, UnlinkIcon } from "@sidevoice/ui/icons";
+import { LinkIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import { createHostAgentsController } from "../../services/host-agents";
 import { RoomHeader } from "../room/RoomHeader";
 import { MachineList } from "../room/MachineList";
@@ -382,12 +382,12 @@ test("a failed Update reads Couldn't update; an error from before actions were r
   expect(tagOf(row())).toEqual({ text: "Connecting…", tone: "neutral", dot: false, tag: true });
 });
 
-test("Connect, Update and Disconnect are a provider's buttons: Connect and Update tonal, Disconnect a destructive entry; Connect with its link, Disconnect with the link broken", async () => {
+test("Connect, Update and Disconnect are a provider's buttons: Connect and Update tonal, Disconnect a destructive entry; Connect with its link, Update with its own mark, Disconnect with the link broken", async () => {
   const store = createRoomStore();
   const hostAgentAction = vi.fn(async () => {});
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction });
   const drawn = (icon: ReactElement) => { const view = render(icon); const markup = view.container.innerHTML; view.unmount(); return markup; };
-  const link = drawn(<LinkIcon />), unlink = drawn(<UnlinkIcon />);
+  const link = drawn(<LinkIcon />), unlink = drawn(<UnlinkIcon />), updated = drawn(<UpdateIcon />);
   act(() => store.patch({ hostAgents: { fp: ready([known("codex"), known("cursor", { registration: "connected" }), known("claude", { registration: "outdated", actionable: false })]) } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const connect = screen.getByRole("button", { name: "Connect Codex to Sidevoice" });
@@ -403,9 +403,10 @@ test("Connect, Update and Disconnect are a provider's buttons: Connect and Updat
   expect(connect.querySelector("svg")?.outerHTML).toBe(link);
   expect(disconnect).toHaveTextContent(/^Disconnect$/);
   expect(disconnect.querySelector("svg")?.outerHTML).toBe(unlink);
-  // Update fixes what is there, as a provider's Replace key: the same button, without Connect's link.
+  // Update fixes what is there, as a provider's Replace key: the same button with its own mark (the Button's icon rule: a tonal
+  // button carries its action's icon), not Connect's link.
   expect(update).toHaveTextContent(/^Update$/);
-  expect(update.querySelector("svg")).toBeNull();
+  expect(update.querySelector("svg")?.outerHTML).toBe(updated);
   // Each still does what it did: Connect runs the connector's connect; Disconnect asks first.
   await act(async () => { fireEvent.click(connect); });
   expect(hostAgentAction).toHaveBeenCalledWith("fp", "codex", "connect");
