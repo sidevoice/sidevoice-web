@@ -149,10 +149,12 @@ const PROVIDERS = ["openai", "elevenlabs"];
 const HARNESSES = ["claude-code", "codex", "cursor"];
 const PLATFORMS = ["macos", "windows", "linux"];
 const NEEDS_PROPS = new Set(["StateGlyph", "ProviderLogo", "HarnessIcon", "PlatformIcon"]);
+// Not a mark: the icon-set decision's scope (V2), drawn by Foundations/Icon sets.
+const NOT_MARKS = new Set(["IconSetScope"]);
 
 function IconSet() {
   const entries = Object.entries(Icons)
-    .filter(([name, value]) => /^[A-Z]/.test(name) && typeof value === "function" && !NEEDS_PROPS.has(name)) as [string, ComponentType][];
+    .filter(([name, value]) => /^[A-Z]/.test(name) && typeof value === "function" && !NEEDS_PROPS.has(name) && !NOT_MARKS.has(name)) as [string, ComponentType][];
   const cell = (name: string, node: ReactNode) => (
     <div className="fd-icon" key={name}><div className="fd-icon-art"><Guard>{node}</Guard></div><span className="fd-name" title={name}>{name}</span></div>
   );
