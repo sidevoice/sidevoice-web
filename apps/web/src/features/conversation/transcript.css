@@ -217,7 +217,7 @@
 .chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
 
 /* ----- back to the latest (T38): the JumpToLatest composite (ui/styles/components.css), over the messages' foot; its new-lines dot ringed in the panel */
-.message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--tr-panel); }
+.message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--shell-tr-bg, var(--tr-panel)); }
 
 /* ----- the text box, always there, under the messages: a rounded white field, Send an icon inside its end, waiting for
  * something to send. The runtime owns its value and its disabled state (Composer). */

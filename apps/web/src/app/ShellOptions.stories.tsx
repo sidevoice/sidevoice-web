@@ -29,6 +29,8 @@ import { WORKING_SHOWN_AFTER_MS } from "../state/room-session-state.js";
  * conversations into their rail in the same gesture. The three columns' heads share one band. Overlays (the compact window's
  * list and transcript, a phone's sheets) stay raised over their scrim. Each frame is live: the transcript's button, the
  * rail's toggle and the list open and close, so the motion can be watched (held still or under reduced motion, it jumps).
+ * (The four frames share one document: what the room finds by id or class — the phone's header under its list, the button
+ * focus returns to — is the first frame's, so open the phone's list or follow focus in Product/Room/RoomShell instead.)
  * Light first; "Light + dark" shows both. The captions are the catalogue's, not the product's. */
 
 interface Option { shell: Shell; name: string; note: string }

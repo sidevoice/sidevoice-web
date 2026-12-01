@@ -69,10 +69,13 @@
 .stage-canvas { position: absolute; inset: 0; overflow: hidden;
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg); }
 /* Speaking: a quiet ring in speaking's blue (the state tokens, tokens.css) around the whole tile. */
-/* (A full-bleed tile, the composition's panes, rings itself inside: outside, the ring would lie over its neighbours. A raised
-   tile keeps its elevation under the ring.) */
+/* (Under a composition option the ring is the option's: a raised tile keeps its elevation under it; a full-bleed tile, the
+   panes', has none outside, where it would lie over its neighbours, and rings itself inside, over its scene — on a layer
+   of its own, since an inset shadow on the tile would lie under its canvas. Today's draws no such layer.) */
 .stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border));
-  box-shadow: var(--shell-speaking-ring, 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent)), var(--shell-tile-shadow, 0 0 #0000); }
+  box-shadow: var(--shell-speaking-ring, 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent)); }
+.stage-tile[data-mood="speaking"]::after { content: var(--shell-speaking-inner-on); position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: var(--shell-speaking-inner); pointer-events: none; }
 
 /* The conversation's name and its machine, in the tile's top corner as a call names whoever is on screen. */
 .stage-name { position: absolute; z-index: 2; top: var(--stage-inset); left: calc(var(--stage-inset) + 4 * var(--u)); display: grid; max-width: min(60%, calc(100% - 2 * var(--stage-inset)));
@@ -230,7 +233,7 @@
 /* ---------- the call bar: one tray of round buttons in the middle, under the join's line; the transcript at the
  * right edge. The call's own colour says join (positive) or leave (danger). ---------- */
 .call-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: var(--sv-space-3);
-  padding: var(--shell-bar-top, var(--sv-space-3)) var(--shell-bar-inline, var(--sv-space-4)) calc(var(--shell-bar-bottom, var(--sv-space-4)) + var(--sv-inset-bottom));
+  padding: var(--sv-space-3) var(--shell-bar-inline, var(--sv-space-4)) calc(var(--shell-bar-bottom, var(--sv-space-4)) + var(--sv-inset-bottom));
   background: var(--shell-bar-bg, var(--sv-bg)); }
 /* The join's line keeps its row whether or not it says anything, so the tray never moves when it comes and goes. */
 .call-bar .controls { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: minmax(var(--sv-space-5), auto) auto; justify-items: center; row-gap: var(--sv-space-2); min-width: 0; }

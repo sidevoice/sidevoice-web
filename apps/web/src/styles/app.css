@@ -81,14 +81,15 @@ main[tabindex="-1"]:focus { outline: none; }
  * centred on the brand's and the stage title's (12px from the column's top, 40px tall). Overlays (the compact window's
  * list and transcript, a phone's sheets) stay raised over their scrim in every option. Light first; dark follows from the
  * same tokens. The colours are resolved where they are declared, so each scope says them again on whatever inside it
- * changes the theme or the palette (a catalogue column, an option's frame). */
-[data-sv-shell="current"] {
+ * changes the theme or the palette (a catalogue column, an option's frame). Every scope first takes back what an outer
+ * one set (a catalogue frame inside the toolbar's option), so "current" is all of them unset and each option only its own. */
+[data-sv-shell] {
   --shell-canvas: initial; --shell-pad: initial; --shell-notices-inline: initial;
   --shell-side-bg: initial; --shell-side-edge: initial; --shell-side-edge-w: initial; --shell-side-radius: initial; --shell-side-shadow: initial;
   --shell-side-gap: initial; --shell-side-overlay-shadow: initial; --shell-header-bg: initial; --shell-header-edge: initial;
   --shell-stage-pad: initial; --shell-title-inline: initial; --shell-tile-radius: initial; --shell-tile-edge: initial;
-  --shell-tile-edge-w: initial; --shell-tile-shadow: initial; --shell-speaking-ring: initial;
-  --shell-bar-bg: initial; --shell-bar-top: initial; --shell-bar-inline: initial; --shell-bar-bottom: initial;
+  --shell-tile-edge-w: initial; --shell-tile-shadow: initial; --shell-speaking-ring: initial; --shell-speaking-inner: initial; --shell-speaking-inner-on: initial;
+  --shell-bar-bg: initial; --shell-bar-inline: initial; --shell-bar-bottom: initial;
   --shell-tr-margin: initial; --shell-tr-margin-closed: initial; --shell-tr-radius: initial; --shell-tr-bg: initial; --shell-tr-edge: initial;
   --shell-tr-edge-w: initial; --shell-tr-shadow: initial; --shell-tr-head-pad: initial; --shell-sheet-radius: initial;
   --shell-move: initial; --shell-fade: initial; --shell-ease: initial;
@@ -112,15 +113,17 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-side-radius: calc(var(--sv-radius-lg) + var(--sv-space-3)); --shell-side-gap: var(--sv-space-3);
   --shell-side-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-xs);
   --shell-side-overlay-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg);
+  /* (The stage's top stays the room's 12px, call-view.css: under the canvas's 12px, on the brand's band inside its card.) */
   --shell-stage-pad: 0px 0px var(--sv-space-1); --shell-tile-radius: calc(var(--sv-radius-lg) + var(--sv-space-3));
   --shell-tile-edge: var(--sv-hairline); --shell-tile-shadow: var(--sv-shadow-xs);
+  --shell-speaking-ring: 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent), var(--sv-shadow-xs);
   --shell-bar-bg: transparent; --shell-bar-inline: 0px; --shell-bar-bottom: 0px;
   --shell-tr-margin: 0 0 0 var(--sv-space-3); --shell-tr-margin-closed: 0; --shell-tr-radius: calc(var(--sv-radius-lg) + var(--sv-space-3));
   --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline); --shell-tr-shadow: var(--sv-shadow-xs); --shell-sheet-radius: var(--sv-radius-2xl);
 }
 [data-sv-shell="panes"], [data-sv-shell="panes"] :is([data-theme], [data-sv-palette]) {
   --shell-stage-pad: 0px; --shell-title-inline: var(--sv-space-6); --shell-tile-radius: 0px; --shell-tile-edge-w: 1px 0;
-  --shell-speaking-ring: inset 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent);
+  --shell-speaking-ring: none; --shell-speaking-inner-on: ""; --shell-speaking-inner: inset 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 40%, transparent);
   --shell-bar-inline: var(--sv-space-4); --shell-bar-bottom: var(--sv-space-3);
   --shell-tr-margin: 0; --shell-tr-margin-closed: 0; --shell-tr-radius: 0px; --shell-tr-bg: var(--sv-bg-subtle); --shell-tr-edge: var(--sv-border);
   --shell-tr-edge-w: 0 0 0 1px; --shell-tr-shadow: none; --shell-sheet-radius: var(--sv-radius-2xl);
@@ -129,6 +132,7 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-canvas: var(--sv-bg-subtle); --shell-notices-inline: var(--sv-space-3);
   --shell-side-edge: transparent;
   --shell-stage-pad: var(--sv-space-3) var(--sv-space-3) var(--sv-space-1); --shell-tile-edge: var(--sv-hairline); --shell-tile-shadow: var(--sv-shadow-md);
+  --shell-speaking-ring: 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent), var(--sv-shadow-md);
   --shell-bar-bg: transparent; --shell-bar-inline: var(--sv-space-3); --shell-bar-bottom: var(--sv-space-3);
   --shell-tr-margin: 0; --shell-tr-margin-closed: 0; --shell-tr-radius: 0px; --shell-tr-bg: var(--sv-bg-subtle); --shell-tr-edge: transparent;
   --shell-tr-edge-w: 0px; --shell-tr-shadow: none; --shell-sheet-radius: var(--sv-radius-2xl);
