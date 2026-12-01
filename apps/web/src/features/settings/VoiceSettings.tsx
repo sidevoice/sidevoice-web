@@ -244,7 +244,7 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
   // The model's own settings (language; voice and speed), in a card of their own under the model once it can take them.
   const modelSettings = model.ready ? <>
     {model.ready && task === "stt" && <Row label={<>{t("voice.language")}<NewMark id="feature:speech-language" /></>} description={t("voice.language.hint")} htmlFor="stt-language">
-      <LanguagePicker id="stt-language" value={draft.stt.language ?? ""} label={t("voice.language")} onValueChange={(language) => edit({ stt: { language: language || null } })}
+      <LanguagePicker id="stt-language" value={draft.stt.language ?? ""} onValueChange={(language) => edit({ stt: { language: language || null } })}
         options={[{ value: "", label: t("voice.language.detect") }, ...choices.stt.languages.map((tag: string) => ({ value: tag, label: languageName(tag) }))]} />
     </Row>}
     {/* Always a list, even with the automatic voice alone in it: what the voice is, and that it is a choice. */}

@@ -1,55 +1,51 @@
-import { Command } from "cmdk";
-import { Check, ChevronDown, Languages, Search } from "lucide-react";
-import { useState } from "react";
 import { translator } from "../../i18n/translator";
-import { cn } from "../../lib/cn";
-import { Popover } from "./Popover";
-import "./language-picker.css";
+import { LanguageIcon } from "./Icons";
+import { Select, type SelectOption, type SelectProps } from "./Select";
 
-export interface LanguageOption { value: string; label: string }
+export interface LanguageOption {
+  value: string;
+  label: string;
+  /** The language the label is written in, where the label is the language's own name ("Deutsch", "日本語"): it is
+   *  then read aloud in that language. Left out where the label is in the interface's language. */
+  lang?: string;
+}
 
-interface LanguagePickerProps {
+type LanguagePickerProps = Omit<SelectProps, "options" | "searchable" | "searchLabel" | "noMatch" | "leading" | "value" | "onValueChange" | "defaultValue"> & {
   id: string;
   value: string;
   onValueChange: (value: string) => void;
   options: LanguageOption[];
-  label: string;
-  showLanguageIcon?: boolean;
-  size?: "sm" | "md";
-  className?: string;
+  /** Its name where no visible label gives it one (a filter in a toolbar); it then wears the language icon, which says
+   *  what the box holds. Named by a visible label (a Field's, a settings row's), it has none. */
+  "aria-label"?: string;
+};
+
+/* Languages to choose from: a Select with its search on, for every list of languages. Decided here once: the search
+ * finds a language by the name listed, its English name and its code; the language icon shows only where no visible
+ * label names the box; a language's own name is read in that language. The order is the caller's (a speech model lists
+ * its languages in an order of its own). Whatever else a Select takes (a Field's description and invalid mark, disabled,
+ * a placeholder) goes through to it. */
+export function LanguagePicker({ options, "aria-label": label, ...select }: LanguagePickerProps) {
+  const t = translator();
+  const items: SelectOption[] = options.map((option) => ({
+    value: option.value,
+    label: option.lang ? <span lang={option.lang}>{option.label}</span> : option.label,
+    textValue: option.label,
+    keywords: option.value ? [option.value, englishName(option.value)] : undefined,
+  }));
+  return <Select {...select} searchable options={items} aria-label={label} leading={label ? <LanguageIcon /> : undefined}
+    searchLabel={t("languagePicker.search")} noMatch={(query) => t("languagePicker.noMatch", { query })} />;
 }
 
-const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
+let english: Intl.DisplayNames | undefined;
 
-/** Searchable language choices, shared by interface, transcription and voice filtering. */
-export function LanguagePicker({ id, value, onValueChange, options, label, showLanguageIcon = false, size = "md", className }: LanguagePickerProps) {
-  const t = translator();
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const chosen = options.find((option) => option.value === value);
-  const shown = options.filter((option) => !query || fold(`${option.label} ${option.value}`).includes(fold(query)));
-  const changeOpen = (next: boolean) => { setOpen(next); if (!next) setQuery(""); };
-  const choose = (next: string) => { onValueChange(next); changeOpen(false); };
-
-  return <Popover label={label} side="bottom" align="start" open={open} onOpenChange={changeOpen} className="language-picker-popover"
-    trigger={<button id={id} type="button" className={cn("language-picker-trigger", size === "sm" && "language-picker-trigger--sm", className)}
-      data-value={value} aria-label={`${label}: ${chosen?.label ?? ""}`}>
-      {showLanguageIcon && <Languages size={18} aria-hidden="true" />}
-      <span className="language-picker-value">{chosen?.label ?? t("languagePicker.search")}</span>
-      <ChevronDown size={16} aria-hidden="true" className="language-picker-chevron" />
-    </button>}>
-    <Command className="language-picker-command" shouldFilter={false} loop label={t("languagePicker.search")}>
-      <div className="language-picker-search"><Search size={18} aria-hidden="true" />
-        <Command.Input autoFocus value={query} onValueChange={setQuery} aria-label={t("languagePicker.search")}
-          placeholder={t("languagePicker.search")} />
-      </div>
-      <Command.List className="language-picker-list">
-        {shown.map((option) => <Command.Item key={option.value} value={`${option.label} ${option.value}`} onSelect={() => choose(option.value)}
-          className="language-picker-option" data-current={option.value === value || undefined}>
-          <span>{option.label}</span>{option.value === value && <Check size={17} aria-hidden="true" />}
-        </Command.Item>)}
-        {shown.length === 0 && <Command.Empty className="language-picker-empty">{t("languagePicker.noResults")}</Command.Empty>}
-      </Command.List>
-    </Command>
-  </Popover>;
+/** A language's name in English, which a search finds it by whatever language the list is in; "" when there is none. */
+function englishName(tag: string) {
+  try {
+    english ??= new Intl.DisplayNames(["en"], { type: "language" });
+    return english.of(tag) ?? "";
+  } catch {
+    // Not a language tag (a placeholder value), or no Intl.DisplayNames here.
+    return "";
+  }
 }

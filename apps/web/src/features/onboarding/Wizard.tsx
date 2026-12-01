@@ -83,14 +83,14 @@ function BasicsStep({ t }: { t: Translate }) {
   const [language, setLanguage] = useState(() => window.sidevoiceActions?.interfaceLanguage?.() ?? "");
   // Each language in its own name, as language pickers have them. The language spoken is no basic (operator,
   // 2026-10-16): it is the speech-to-text model's own setting, among the languages that model hears.
-  const languages = [{ value: "", label: t("wizard.languageAuto") }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value) }))];
+  const languages = [{ value: "", label: t("wizard.languageAuto") }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value), lang: value }))];
   return <section className="wizard-basics">
     <p>{t("wizard.basics.body")}</p>
     <Group>
       <Row label={t("settings.appearance")} description={t("settings.appearance.hint")}><Appearance t={t} /></Row>
       <Row label={t("settings.deviceName")} description={t("settings.deviceName.hint")} htmlFor="wizard-device-name"><DeviceNameField id="wizard-device-name" /></Row>
       <Row label={t("wizard.basics.uiLanguage")} htmlFor="wizard-ui-language">
-        <LanguagePicker id="wizard-ui-language" value={language} label={t("wizard.basics.uiLanguage")} onValueChange={(next) => { setLanguage(next); window.sidevoiceActions?.setInterfaceLanguage?.(next); }} options={languages} />
+        <LanguagePicker id="wizard-ui-language" value={language} onValueChange={(next) => { setLanguage(next); window.sidevoiceActions?.setInterfaceLanguage?.(next); }} options={languages} />
       </Row>
     </Group>
   </section>;

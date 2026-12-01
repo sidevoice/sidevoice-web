@@ -1,24 +1,44 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { LanguagePicker } from "./LanguagePicker";
+import { Field } from "./Field";
+import { LanguagePicker, type LanguageOption } from "./LanguagePicker";
 import { UI_LANGUAGES, languageName } from "../../i18n/translator";
 
-const OPTIONS = UI_LANGUAGES.map((value) => ({ value, label: languageName(value) }));
+// The interface's languages: each in its own name, read in its own language.
+const OWN_NAMES: LanguageOption[] = [{ value: "", label: "Automatic" }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value), lang: value }))];
+// A speech model's languages, named in the interface's language (here English), in the model's own order.
+const SPOKEN: LanguageOption[] = [{ value: "", label: "Detect automatically" },
+  ...["en", "zh", "de", "es", "ru", "ko", "fr", "ja", "pt", "tr", "pl", "ca", "nl", "ar", "sv", "it", "id", "hi", "fi", "vi"]
+    .map((value) => ({ value, label: new Intl.DisplayNames(["en"], { type: "language" }).of(value) ?? value }))];
 
-function Picker({ size = "md", showLanguageIcon = false }: { size?: "sm" | "md"; showLanguageIcon?: boolean }) {
-  const [value, setValue] = useState("en");
-  return <div style={{ maxWidth: 320 }}><LanguagePicker id={`ds-lang-${size}`} label="Interface language" value={value} onValueChange={setValue} options={OPTIONS} size={size} showLanguageIcon={showLanguageIcon} /></div>;
+function InField({ id, label, options }: { id: string; label: string; options: LanguageOption[] }) {
+  const [value, setValue] = useState("");
+  return <Field label={label}><LanguagePicker id={id} value={value} onValueChange={setValue} options={options} /></Field>;
 }
 
-/* Searchable language list in a popover: the interface's, the transcription's and the voices' filter. */
+function AsFilter() {
+  const [value, setValue] = useState("");
+  return <LanguagePicker id="ds-lang-filter" size="sm" aria-label="Language" value={value} onValueChange={setValue}
+    options={[{ value: "", label: "All languages" }, ...SPOKEN.slice(1, 8)]} />;
+}
+
+/* Languages to choose from: a Select with its search on, built once for every language list. The search finds a
+ * language by the name shown, its English name or its code ("spanish", "es" and "Español" all find Español). Named by a
+ * visible label it has no icon; where nothing names it (a filter in a toolbar) it wears the language icon. */
 const meta = {
-  title: "Primitives/LanguagePicker",
+  title: "Composites/LanguagePicker",
   component: LanguagePicker,
-  args: { id: "ds-lang", label: "Interface language", value: "en", onValueChange: () => {}, options: OPTIONS },
+  args: { id: "ds-lang", value: "", onValueChange: () => {}, options: OWN_NAMES },
+  decorators: [(Story) => <div style={{ maxWidth: 320 }}><Story /></div>],
 } satisfies Meta<typeof LanguagePicker>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { render: () => <Picker /> };
-export const WithIcon: Story = { render: () => <Picker showLanguageIcon /> };
-export const Small: Story = { render: () => <Picker size="sm" /> };
+/** The interface's language, in a field: its label names it, so no icon. */
+export const InAField: Story = { name: "In a field", render: () => <InField id="ds-lang-interface" label="Interface language" options={OWN_NAMES} /> };
+
+/** A speech model's languages, named in the interface's language. */
+export const SpokenLanguages: Story = { name: "Spoken languages", render: () => <InField id="ds-lang-spoken" label="Language you speak" options={SPOKEN} /> };
+
+/** A filter where no label names it (the voice picker's): small, and the language icon says what it is. */
+export const AsAFilter: Story = { name: "As a filter", render: () => <AsFilter /> };
