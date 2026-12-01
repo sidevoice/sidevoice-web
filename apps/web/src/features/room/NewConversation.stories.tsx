@@ -5,8 +5,10 @@ import { ConnectYourAgent } from "./ConnectYourAgent";
 import { OverlayPortalProvider } from "../../components/ui/Tooltip";
 import "./new-conversation.css";
 
-/* A new conversation, from the foot of the conversations: the sidebar's button, or a "+" in its rail (a phone's header
- * has a third trigger, a dashed circle in the avatars' row, styled only at a phone's width: not shown). The page cannot
+/* A new conversation, from the foot of the conversations: the sidebar's button, its "+" on the avatars' column and its
+ * words after it; in the rail the same button, narrowed by the column to its "+" (its words and frame gone, its name its
+ * tooltip: ConversationSidebar › Rail; T9). A phone's header has another trigger, a dashed circle in the avatars' row,
+ * styled only at a phone's width: not shown. The page cannot
  * start one yet, so its panel says what to tell the agent (ConnectYourAgent with `why`), wider than a popover (30rem) so
  * the phrase to copy has room. "Panel" draws it as its popover does (`.ui-popover.connect-popover`) but in the page, so it
  * shows open in both themes: an open popover closes when another takes the focus. "Triggers" are the real ones: press one
@@ -33,15 +35,14 @@ export const Panel: Story = {
   render: () => <div className="ui-popover connect-popover" style={{ position: "static" }}><ConnectYourAgent why /></div>,
 };
 
-/** The sidebar's button (secondary, the column's width) and the rail's "+" (ghost icon): each opens the panel, above the
- *  button and to the right of the "+". */
+/** The sidebar's button (secondary, the column's width): it opens the panel above it (in the rail, to the right of its
+ *  "+": ConversationSidebar › Rail). */
 export const Triggers: Story = {
   parameters: { layout: "fullscreen" },
   render: () => (
     <Overlays>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 48, minHeight: 560, padding: 24 }}>
         <div style={{ width: 240 }}><p className="catalogue-label">Sidebar</p><NewConversation /></div>
-        <div><p className="catalogue-label">Rail</p><NewConversation rail /></div>
       </div>
     </Overlays>
   ),

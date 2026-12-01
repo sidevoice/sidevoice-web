@@ -52,14 +52,13 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/room/RoomHeader.tsx:160", label: "header.settings", alt: ["settings.attention", "highlights.gear", "settings.updateAvailable"], variant: "ghost", tone: "neutral", size: "icon", icon: "SettingsIcon", iconOnly: true },
     ] },
     { where: "Conversations sidebar · logo row and head", surface: "page", buttons: [
-      { at: "features/room/conversations-toggle.tsx:42", label: "sidebar.collapse", alt: ["sidebar.expand"], variant: "ghost", tone: "neutral", icon: "SidebarCollapseIcon", iconButton: { size: "sm" }, note: "In the logo row (web#645); md with SidebarExpandIcon in the rail, in the logo's slot" },
-      { at: "features/room/ConversationSidebar.tsx:126", label: "sidebar.close", variant: "ghost", tone: "neutral", icon: "CloseUpIcon", iconButton: { size: "sm" } },
-      { at: "features/room/ConversationSidebar.tsx:158", label: "sidebar.options", params: { title: "sidevoice-web" }, variant: "ghost", tone: "neutral", icon: "MoreIcon", iconButton: { size: "sm" } },
-      { at: "features/room/NewConversation.tsx:22", label: "sidebar.new", variant: "ghost", tone: "neutral", icon: "AddIcon", iconButton: { size: "md" }, when: "rail (collapsed)" },
+      { at: "features/room/conversations-toggle.tsx:48", label: "sidebar.collapse", alt: ["sidebar.expand"], variant: "ghost", tone: "neutral", icon: "SidebarCollapseIcon", iconButton: { size: "md" }, note: "In the logo row (web#645); md open and in the rail (T9), riding the column's edge to the logo's slot, its glyph crossfading to SidebarExpandIcon" },
+      { at: "features/room/ConversationSidebar.tsx:122", label: "sidebar.close", variant: "ghost", tone: "neutral", icon: "CloseUpIcon", iconButton: { size: "sm" } },
+      { at: "features/room/ConversationSidebar.tsx:161", label: "sidebar.options", params: { title: "sidevoice-web" }, variant: "ghost", tone: "neutral", icon: "MoreIcon", iconButton: { size: "sm" } },
     ] },
     { where: "Conversations sidebar · new conversation, settings", surface: "page", buttons: [
-      { at: "features/room/NewConversation.tsx:23", label: "sidebar.new", variant: "secondary", block: true, icon: "AddIcon" },
-      { at: "features/room/ConversationSidebar.tsx:192", label: "header.settings", variant: "ghost", tone: "neutral", block: true, icon: "SettingsIcon", note: "size icon on the rail" },
+      { at: "features/room/NewConversation.tsx:21", label: "sidebar.new", variant: "secondary", block: true, icon: "AddIcon", note: "The same button in the rail (T9): narrowed to its +, its frame and words gone, its name its tooltip" },
+      { at: "features/room/ConversationSidebar.tsx:195", label: "header.settings", variant: "ghost", tone: "neutral", block: true, icon: "SettingsIcon", note: "The same button in the rail (T9): narrowed to its gear, its name its tooltip" },
     ] },
     { where: "Settings · a “New” mark", surface: "card", buttons: [
       { at: "features/highlights/highlights.tsx:202", label: "highlights.dismiss", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
