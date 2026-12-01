@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { VoiceTake } from "@sidevoice/voice";
 import { VoiceBars, type WaveformPhase } from "./VoiceBars";
 import { TurnPill } from "./TurnPill";
 import { TryTake } from "../settings/TryTake";
 import { takeColumns } from "../settings/take-audio";
 import { translator } from "../../i18n/translator";
+import { syntheticTake } from "../../journeys/take-fixtures";
 import "../call/call-view.css";
 import "../call/stage-voice.css";
 import "../settings/model-prepare.css";
@@ -53,20 +53,6 @@ function CardMeter() {
   return <span style={{ display: "inline-flex", color: "var(--sv-accent)" }}><VoiceBars variant="meter" size={16} levels={levels} /></span>;
 }
 
-/** Three seconds at the call's rate: speech, a pause, speech again, a tone shaped by a syllable-like envelope. */
-function syntheticTake(): VoiceTake {
-  const sampleRate = 16000, seconds = 3.2;
-  const samples = new Float32Array(Math.round(sampleRate * seconds));
-  for (let i = 0; i < samples.length; i++) {
-    const at = i / sampleRate;
-    const speaking = (at > 0.3 && at < 1.3) || (at > 1.75 && at < 2.8);
-    const syllable = Math.abs(Math.sin(at * Math.PI * 4.2)) * (0.5 + 0.5 * Math.sin(at * 7.3));
-    samples[i] = speaking ? 0.4 * syllable * Math.sin(2 * Math.PI * 190 * at) : 0.002 * Math.sin(2 * Math.PI * 50 * at);
-  }
-  const started = Date.UTC(2026, 10, 7, 10);
-  return { sampleRate, samples, started_at: started, ended_at: started + seconds * 1000,
-    turns: [{ turn_id: "turn-1", speech_ms: 300, pauses: [{ from_ms: 1300, to_ms: 1750 }], end_ms: 2900 }] };
-}
 const TAKE = syntheticTake();
 
 function Label({ children }: { children: ReactNode }) {
@@ -150,7 +136,10 @@ export const Mark: Story = {
   ),
 };
 
-/** The take, in a try's player (TryTake): full, with its marks, and in the try's first row. */
+/** The take, in a try's player (TryTake): a voice note — one raised capsule holding Play (the IconButton, a circle concentric
+ *  with its ends), the bars and the clock. Full, with its marks over it and in words; and in the try's first row, as the
+ *  transcription try has it (its ends only). Press Play: it crossfades into Pause, the capsule's edge takes the accent and
+ *  the playhead fades in. The take in its tries, and Play's options: Product/Settings/TryTake. */
 export const Take: Story = {
   render: () => {
     const t = translator();

@@ -17,9 +17,10 @@ export type ChipProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: "sm" | "md";
 };
 
-/* A pressable pill (ds-polish/chip.md): a filter turned on or off, or one applied that comes off. A label that only says
- * something is a Badge. 28/32 high (36/40 on touch), the pill of the badges, segmented control and switch. Raised by a hue
- * hairline and the control shadow at rest; selected, flat in its own hue. */
+/* A pressable pill (ds-polish/chip.md, T30): a filter turned on or off, or one applied that comes off. A label that only says
+ * something is a Badge. 28/32 high (36/40 on touch), the pill of the badges, segmented control and switch. Raised at rest as
+ * the secondary Button is (a hue hairline, its whisper of depth, the control shadow), sinking when pressed; selected, flat in
+ * its own hue with an inset edge, the check popping in on a spring (styles/components.css). */
 export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
   { pressed, selected, onRemove, removeLabel, icon, count, size = "md", className, children, onClick, ...props }, ref) {
   const parts = <>

@@ -638,16 +638,26 @@
 @keyframes ui-badge-in { from { opacity: 0; scale: .9; } }
 @media (prefers-reduced-motion: reduce) { .ui-badge[data-count], .ui-badge[data-animate] { animation: none; } }
 
-/* ----- Chip (ds-polish/chip.md): a pressable pill — a filter on or off, or one applied that comes off. Raised at rest by a
- * hue hairline and the control shadow (a chip is named by its words: no 3:1 boundary needed); on, flat in its hue, with a
- * check that grows in. */
+/* ----- Chip (ds-polish/chip.md; T30 "less flat, more crafted"): a pressable pill — a filter on or off, or one applied that
+ * comes off. Its look is a handful of custom properties each state swaps (as the Button's --b-*):
+ *   rest      raised as the secondary Button is, one recipe for a neutral control: its surface, a hue hairline (a chip is
+ *             named by its words: no 3:1 boundary needed), its whisper of depth — a bottom shade in light, a top highlight in
+ *             Grafito — and the control shadow; no gradient (light fills look dirty with one: best-practices §4.3);
+ *   hover     (a pointer that hovers) the secondary's hover surface, its firmer hairline, the text's full ink;
+ *   pressed   it sinks: the active surface, an inner shade instead of its lift, .97 in 60ms and out in 120ms;
+ *   on        flat in its hue: the accent's soft fill, an inset accent edge, no lift; a check pops in on the snappy spring
+ *             (per-component §7), so it never rests on colour alone; hovered, a step deeper; pressed, deeper still and sunk;
+ *   disabled  its own colours, no edge, no depth.
+ * The shadow list keeps one shape in every state (ring, inner, lift), so a change of state fades rather than jumps. */
 .ui-chip {
   --chip-h: 32px; --chip-px: 12px; --chip-icon: 16px; --chip-x: 24px;
+  --chip-bg: var(--sv-button-secondary-bg); --chip-fg: var(--sv-text-muted); --chip-edge: var(--sv-button-border);
+  --chip-inner: var(--sv-button-secondary-depth); --chip-lift: var(--sv-shadow-control);
   position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; box-sizing: border-box;
   height: var(--chip-h); padding: 0 var(--chip-px); margin: 0; border: 0; border-radius: var(--sv-radius-pill);
   font: var(--sv-weight-medium) var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap;
-  background: var(--sv-surface); color: var(--sv-text-muted);
-  box-shadow: inset 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-control);
+  background: var(--chip-bg); color: var(--chip-fg);
+  box-shadow: inset 0 0 0 1px var(--chip-edge), var(--chip-inner), var(--chip-lift);
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
     box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out), padding var(--sv-dur-fast) var(--sv-ease-out);
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
@@ -657,45 +667,59 @@ button.ui-chip { cursor: pointer; }
 @media (pointer: coarse) { .ui-chip { --chip-h: 40px; } .ui-chip[data-size="sm"] { --chip-h: 36px; } }
 .ui-chip > svg, .ui-chip-check svg { flex: none; width: var(--chip-icon); height: var(--chip-icon); }
 .ui-chip[data-icon] { padding-inline-start: calc(var(--chip-px) - 2px); }
-@media (hover: hover) { button.ui-chip:not(:disabled):hover { color: var(--sv-text); background-color: var(--sv-button-secondary-hover); } }
-@media (hover: hover) { button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
-@media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
-.ui-chip:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+.ui-chip:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
+/* On (a toggle pressed, or an applied filter): flat in its hue. Grafito's edge a little quieter (its soft fill is darker). */
 .ui-chip:is([aria-pressed="true"], [data-selected]) {
-  background: var(--sv-accent-soft); color: var(--sv-accent-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 45%, transparent);
+  --chip-bg: var(--sv-accent-soft); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 45%, transparent);
+  --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent;
 }
-@media (hover: hover) { button.ui-chip[aria-pressed="true"]:not(:disabled):hover { background-color: var(--sv-accent-soft-hover); color: var(--sv-accent-text); } }
-[data-theme="dark"] .ui-chip { background: rgb(255 255 255 / 4%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%), var(--sv-highlight-top); }
-[data-theme="dark"] .ui-chip:is([aria-pressed="true"], [data-selected]) { background: var(--sv-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 40%, transparent); }
-.ui-chip:disabled { background: var(--sv-disabled-bg); color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
-/* The check: its slot grows from nothing as the chip turns on (160ms, easing out), and shrinks away faster (110ms, easing in). */
+[data-theme="dark"] .ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled) { --chip-edge: color-mix(in srgb, var(--sv-accent) 40%, transparent); }
+@media (hover: hover) {
+  button.ui-chip:not(:disabled):hover { --chip-bg: var(--sv-button-secondary-hover); --chip-fg: var(--sv-text); --chip-edge: var(--sv-button-border-hover); }
+  button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):hover { --chip-bg: var(--sv-accent-soft-hover); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 60%, transparent); }
+  button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
+}
+@media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
+/* Pressed, wherever the press shows: the fill steps to its active colour and the chip sinks (its lift gives way to an inner shade). */
+button.ui-chip:not(:disabled):active { --chip-bg: var(--sv-button-secondary-active); --chip-inner: var(--sv-shadow-sunken); --chip-lift: 0 0 0 0 transparent; }
+button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active { --chip-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); }
+.ui-chip:disabled { --chip-bg: var(--sv-disabled-bg); --chip-fg: var(--sv-disabled-text); --chip-edge: transparent; --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; cursor: not-allowed; }
+/* The check: its slot grows from nothing as the chip turns on (160ms, easing out) while the check pops in from .6 on the
+ * snappy spring (its cubic fallback first), and both go faster (110ms, easing in) as it turns off. */
 .ui-chip-check { display: inline-grid; place-items: center; flex: none; width: 0; margin-inline-end: -6px; overflow: hidden; opacity: 0; scale: .6;
   transition: width 110ms var(--sv-ease-in), margin 110ms var(--sv-ease-in), opacity 110ms var(--sv-ease-in), scale 110ms var(--sv-ease-in); }
 .ui-chip[aria-pressed="true"] .ui-chip-check { width: var(--chip-icon); margin-inline-end: 0; opacity: 1; scale: 1;
-  transition-duration: 160ms; transition-timing-function: var(--sv-ease-out); }
+  transition: width 160ms var(--sv-ease-out), margin 160ms var(--sv-ease-out), opacity var(--sv-dur-fast) var(--sv-ease-out), scale 160ms var(--sv-ease-out);
+  transition: width 160ms var(--sv-ease-out), margin 160ms var(--sv-ease-out), opacity var(--sv-dur-fast) var(--sv-ease-out), scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 .ui-chip[aria-pressed="true"] { padding-inline-start: calc(var(--chip-px) - 2px); }
 .ui-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* The count: after a hairline at 25% of its ink, tabular. */
 .ui-chip-count { padding-inline-start: 6px; border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1; }
 .ui-chip[aria-pressed="true"] .ui-chip-count { font-weight: 650; }
-/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 32 on touch. */
+/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 32 on touch. Its own hover and press are a wash of the chip's
+ * own ink (14%, then 22%), so they read on any fill — the neutral rest, the accent's soft one — in light and in Grafito. */
 .ui-chip[data-removable] { gap: 4px; padding-inline-end: calc((var(--chip-h) - var(--chip-x)) / 2); }
 .ui-chip-remove { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--chip-x); height: var(--chip-x); padding: 0; margin: 0;
   border: 0; border-radius: 50%; background: transparent; color: color-mix(in srgb, currentColor 70%, transparent); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out); }
 .ui-chip-remove svg { width: calc(var(--chip-x) * .58); height: calc(var(--chip-x) * .58); }
 @media (hover: hover) {
-  .ui-chip-remove:hover { background: var(--sv-hover); color: currentColor; }
-  .ui-chip-remove:hover:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: var(--sv-pressed); }
+  .ui-chip-remove:hover { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
+  .ui-chip-remove:hover:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: color-mix(in srgb, currentColor 22%, transparent); }
 }
-.ui-chip-remove:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 1px; }
+.ui-chip-remove:focus-visible { outline: var(--sv-focus-ring); outline-offset: 1px; color: inherit; }
 @media (pointer: coarse) {
   .ui-chip-remove::after { content: ""; position: absolute; inset: -6px; }
-  .ui-chip-remove:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: var(--sv-pressed); }
+  .ui-chip-remove:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: color-mix(in srgb, currentColor 22%, transparent); }
 }
-@media (prefers-reduced-motion: reduce) { .ui-chip, .ui-chip-check, .ui-chip-remove { transition-duration: 0ms !important; } }
+/* Reduced motion: nothing scales or grows (the press, the check's pop and its slot jump), colours still fade, the check too. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-chip, .ui-chip-remove { transform: none !important; }
+  .ui-chip { transition-property: background-color, color, box-shadow; }
+  .ui-chip-check, .ui-chip[aria-pressed="true"] .ui-chip-check { scale: 1; transition: opacity var(--sv-dur-fast) var(--sv-ease); }
+}
 
 /* ----- StatusDot (ds-polish/status-dot.md): 6/8/10/12, a ring in the ground behind it, blink or pulse for live states only. */
 .ui-dot { position: relative; display: inline-block; flex: none; width: var(--dot, 8px); height: var(--dot, 8px); border-radius: 50%;
