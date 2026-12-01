@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps, ReactNode } from "react";
 import { fn } from "storybook/test";
 import { Button } from "./Button";
-import { AddIcon, CopyIcon, DownloadsIcon, LinkIcon, RefreshIcon, UnlinkIcon } from "../icons/Icons";
+import { CopyButton } from "./CopyButton";
+import { AddIcon, DownloadsIcon, LinkIcon, RefreshIcon, UnlinkIcon } from "../icons/Icons";
 
 /* The one button, and its hierarchy (ds-polish/button.md). There is no default look: every call site names its role.
  * Catalogue labels are English; what the product says comes from the catalogue (`t`). */
@@ -28,6 +29,8 @@ function Role({ name, use, children }: { name: string; use: string; children: Re
   </>;
 }
 const roles = { display: "grid", gridTemplateColumns: "minmax(180px, 260px) minmax(0, 1fr)", gap: "18px 24px", alignItems: "center" } as const;
+/** What the catalogue's Copy details copies: a failed service's details, as JSON. */
+const DETAILS = JSON.stringify({ state: "service-failed", service: "launchd", attempts: 2, limit: 3 }, null, 2);
 
 /** The hierarchy, from loudest to quietest, with what each role is for. */
 export const Hierarchy: Story = {
@@ -35,7 +38,7 @@ export const Hierarchy: Story = {
     <div style={roles}>
       <Role name="primary" use="The region's most likely next step. One per region."><Button variant="primary">Continue</Button><Button variant="primary"><DownloadsIcon />Download</Button></Role>
       <Role name="tonal (new)" use="An affirmative action repeated per row: Connect, Install, Try it."><Button variant="tonal"><LinkIcon />Connect</Button><Button variant="tonal">Try it</Button></Role>
-      <Role name="secondary" use="A supporting action beside a primary; an Alert's action."><Button variant="secondary"><CopyIcon />Copy details</Button><Button variant="secondary"><RefreshIcon />Retry</Button></Role>
+      <Role name="secondary" use="A supporting action beside a primary; an Alert's action. Copy details is the real copy action (Primitives/CopyButton, labelled): press it."><CopyButton labelled variant="secondary" size="md" label={"Copy details"} text={DETAILS} /><Button variant="secondary"><RefreshIcon />Retry</Button></Role>
       <Role name="ghost (tertiary)" use="Cancel, Close, Back (neutral); inline actions (accent)."><Button variant="ghost" tone="neutral">Cancel</Button><Button variant="ghost">Test again</Button></Role>
       <Role name="destructive entry" use="Opens the confirmation: danger text, no fill."><Button variant="ghost" tone="danger"><UnlinkIcon />Disconnect</Button><Button variant="secondary" tone="danger">Delete all data…</Button></Role>
       <Role name="danger" use="Only the confirming step of a destructive action."><Button variant="danger">Forget this machine</Button></Role>
@@ -74,7 +77,7 @@ export const PrimaryAOrB: Story = {
       <div data-sv-primary={scope} style={{ display: "grid", gap: 10 }}>
         <p className="catalogue-label" style={{ margin: 0 }}>{title}</p>
         <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>{note}</span>
-        <div className="catalogue-row"><Button variant="primary">Choose a conversation</Button><Button variant="tonal">Connect</Button><Button variant="secondary">Copy details</Button><Button variant="ghost" tone="neutral">Cancel</Button></div>
+        <div className="catalogue-row"><Button variant="primary">Choose a conversation</Button><Button variant="tonal">Connect</Button><CopyButton labelled variant="secondary" size="md" label={"Copy details"} text={DETAILS} /><Button variant="ghost" tone="neutral">Cancel</Button></div>
       </div>
     );
     return (

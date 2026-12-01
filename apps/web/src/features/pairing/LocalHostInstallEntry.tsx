@@ -1,5 +1,5 @@
-import { useState, useSyncExternalStore } from "react";
-import { Alert, Button, ProgressBar } from "@sidevoice/ui/primitives";
+import { useSyncExternalStore } from "react";
+import { Alert, Button, CopyButton, ProgressBar } from "@sidevoice/ui/primitives";
 import { cn } from "@sidevoice/ui";
 import { host, type LocalHostInstallProgress } from "../../host";
 import {
@@ -54,32 +54,18 @@ export function LocalHostInstallEntry({
   const supportsInstall = typeof bridge?.install === "function";
   const showingAttempt = isVisibleLocalHostInstall(snapshot, source);
   const attemptActive = isVisibleLocalHostInstall(snapshot);
-  const [note, setNote] = useState("");
 
   // A desktop app that does not install Sidevoice itself offers the command to run here instead; a browser, nothing.
   if (showCta && !supportsInstall && !showingAttempt) return bridge ? <div className={cn("local-install-entry", className)}><InstallCommandHere /></div> : null;
   if ((!supportsInstall && !showingAttempt) || (!showCta && !showingAttempt) || (snapshot.phase === "succeeded" && !holdSuccess)) return null;
 
   function start() {
-    setNote("");
     controller.start(source);
   }
 
   async function connectAnotherMachine() {
     if (snapshot.phase !== "installing") controller.clear();
     window.sidevoiceActions?.openPairing();
-  }
-
-  async function copyDetails() {
-    if (snapshot.phase !== "failed") return;
-    const details = JSON.stringify(snapshot.error, null, 2);
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
-      await navigator.clipboard.writeText(details);
-      setNote(t("localInstall.detailsCopied"));
-    } catch {
-      setNote(t("localInstall.detailsCopyFailed"));
-    }
   }
 
   const progress: LocalHostInstallProgress | null = snapshot.phase === "installing" && snapshot.step
@@ -125,10 +111,10 @@ export function LocalHostInstallEntry({
             {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="ghost" tone="neutral" size="sm" disabled={snapshot.cancelling}
               onClick={() => void controller.cancel()}>{t("localInstall.cancel")}</Button>}
             {(snapshot.phase === "failed" || snapshot.phase === "cancelled") && <Button variant="primary" size="sm" onClick={start}>{t("localInstall.retry")}</Button>}
-            {snapshot.phase === "failed" && <Button variant="ghost" size="sm" onClick={() => void copyDetails()}>{t("localInstall.copyDetails")}</Button>}
+            {/* The one copy action (CopyButton): what failed, as the bridge said it; not on screen, so nothing to select if refused. */}
+            {error && <CopyButton labelled variant="ghost" size="sm" label={t("localInstall.copyDetails")} text={() => JSON.stringify(error, null, 2)} />}
             {anotherMachine && <Button variant="ghost" size="sm" onClick={() => void connectAnotherMachine()}>{t("localInstall.connectAnother")}</Button>}
           </div>
-          {note && <p className="muted" role="status">{note}</p>}
         </section>
       )}
     </div>

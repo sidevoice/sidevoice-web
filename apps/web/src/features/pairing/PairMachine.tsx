@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Alert, Button, DisclosureButton, DisclosurePanel, Field, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
+import { Alert, Button, CopyButton, DisclosureButton, DisclosurePanel, Field, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
 import { CheckIcon, ChevronIcon } from "@sidevoice/ui/icons";
 import { host as hostOfPage } from "../../host";
 import { currentDeviceName } from "../../state/device-name";
@@ -65,14 +65,11 @@ const upperFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 /** A phone or a tablet: the keyboard would cover the screen, so nothing takes the focus by itself. */
 const touchFirst = () => typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 
-/** The command that prints a new code, copied from the alert that says the old one is spent. */
+/** The command that prints a new code, copied from the alert that says the old one is spent: the alert's action, the one
+ *  copy action (CopyButton). The command is not on screen there, so a refusal has nothing to select. */
 function CopyCommand() {
   const t = translator();
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try { await navigator.clipboard.writeText(CONNECTOR_PAIR_DEVICE); setCopied(true); } catch { setCopied(false); }
-  }
-  return <Button variant="secondary" size="sm" onClick={() => void copy()}>{t(copied ? "noMachine.commandCopied" : "pairing.copyCommand")}</Button>;
+  return <CopyButton labelled variant="secondary" size="sm" label={t("pairing.copyCommand")} text={CONNECTOR_PAIR_DEVICE} />;
 }
 
 /** The pairing screen's content: the code, the machine's address when it is needed, and what came of connecting, and how

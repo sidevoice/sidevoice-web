@@ -60,7 +60,7 @@ export const PROPOSALS: Proposal[] = [
   { at: "features/updates/UpdateNotice.tsx:106", label: "updates.action.cancelDownload", variant: "ghost", tone: "neutral", change: ["role"],
     reason: "A back-out is never primary; Settings › Updates already draws it neutral." },
   // No machine and preparing this computer
-  { at: "features/pairing/LocalHostInstallEntry.tsx:138", label: "localInstall.copyDetails", variant: "ghost", tone: "accent", change: ["role"],
+  { at: "features/pairing/LocalHostInstallEntry.tsx:115", label: "localInstall.copyDetails", variant: "ghost", tone: "accent", change: ["role"],
     reason: "Copy details is a helper: ghost · accent, as on This computer's card." },
   // Onboarding
   { at: "features/onboarding/Wizard.tsx:414", change: ["token"],

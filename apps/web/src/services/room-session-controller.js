@@ -1846,7 +1846,6 @@ let statsReplies=[];
 function renderLatencyAggregates(replies){
  const host=$('stats-aggregates');if(!host)return;
  statsReplies=(Array.isArray(replies)?replies:[]).filter(Boolean);
- $('stats-aggregates-copied').textContent='';
  $('stats-aggregates-copy').disabled=!statsReplies.length;
  const t=translator();
  if(!statsReplies.length){host.replaceChildren();$('stats-aggregates-note').textContent=t('stats.noRepliesCall');return}
@@ -1878,17 +1877,9 @@ function statsAggregatesText(replies){
  if(audio)blocks.push('Sidevoice · audio diagnostics (last events, oldest first)\n'+audio);
  return [t('stats.copyHeading'),...blocks].join('\n\n');
 }
-async function copyLatencyAggregates(){
- const status=$('stats-aggregates-copied');
- const t=translator();
- if(!statsReplies.length){status.textContent=t('stats.nothingToCopy');return}
- try{
-  const clipboard=globalThis.navigator?.clipboard;
-  if(!clipboard?.writeText)throw Error('no clipboard');
-  await clipboard.writeText(statsAggregatesText(statsReplies));
-  status.textContent=t('stats.copiedAsText');
- }catch{status.textContent=t('stats.copyFailedTable')}
-}
+// What the dialog's copy button copies (a CopyButton, the one copy action: it writes, and says how that went): nothing
+// while nothing is measured, when its button is disabled too.
+function latencyAggregatesText(){return statsReplies.length?statsAggregatesText(statsReplies):''}
 
 /* ----- the turn in the conversation's hands -----
  * Receipts and replies record turn work; the store derives from them, and from what the harness reports, whether the
@@ -2000,7 +1991,6 @@ function openConnectionStats(){
  if(!$('connection-stats').open)$('connection-stats').showModal();
  return refreshConnectionStats();
 }
-$('stats-aggregates-copy').onclick=copyLatencyAggregates;
 $('stats-open').onclick=openConnectionStats;
 $('stats-close').onclick=()=>$('connection-stats').close();
 $('stats-refresh').onclick=()=>{clearTimeout(statsTimer);return refreshConnectionStats()};
@@ -3332,6 +3322,7 @@ window.sidevoiceActions={
  machineDevices,
  revokeMachineDevice,
  openPairing:()=>openPairing(),
+ statsAggregatesText:latencyAggregatesText,
  closePairing,
 };
 // ----- the lock screen and the headphones' button (sidevoice/sidevoice-web#8) -----

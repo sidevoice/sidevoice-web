@@ -54,9 +54,15 @@ test("copied, the button itself turns into a check and says so out of sight, the
   expect(screen.getByRole("status")).toHaveTextContent("");
 });
 
-/** The older way to copy (a hidden field and execCommand), answering `works`; jsdom has none of its own. */
+/** The older way to copy (execCommand on a hidden selection), answering `works` — and, when it does, raising the copy event
+ *  a browser raises where the selection is; jsdom has none of its own. */
 function legacy(works: boolean) {
-  const execCommand = vi.fn((_command: string) => works);
+  const execCommand = vi.fn((_command: string) => {
+    if (!works) return false;
+    const node = window.getSelection()!.getRangeAt(0).commonAncestorContainer;
+    (node instanceof Element ? node : node.parentElement)!.dispatchEvent(new Event("copy", { bubbles: true, cancelable: true }));
+    return true;
+  });
   Object.defineProperty(document, "execCommand", { configurable: true, value: execCommand });
   onTestFinished(() => { Reflect.deleteProperty(document, "execCommand"); });
   return execCommand;
