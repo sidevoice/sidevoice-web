@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { Alert, Badge, Button, CopyButton, Group, hasDot, IconButton, Input, Section, StatusDot, statusTone, Switch, Tooltip, Truncate } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, CopyButton, Group, hasDot, IconButton, Input, Row, Section, Snippet, StatusDot, statusTone, Switch, Tooltip, Truncate } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { AddIcon, EditIcon, OtherMachineIcon, RefreshIcon, StopIcon, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { currentDeviceName } from "../../state/device-name";
@@ -11,6 +11,8 @@ import { LocalHostInstallEntry, useLocalInstallOffer } from "../pairing/LocalHos
 import { localHostInstallController } from "../../services/local-host-install";
 import { PrepareThisComputer } from "../pairing/PrepareThisComputer";
 import { InstallCommandHere } from "../pairing/ConnectorSteps";
+import { CONNECTOR_PAIR_DEVICE } from "../pairing/connector-commands";
+import { PairDeviceDialog } from "../pairing/PairDeviceDialog";
 import { useThisComputerSection } from "../../state/this-computer";
 import { translator, type Translate } from "../../i18n/translator";
 import { LocalMachineRow, RemoteMachineRow } from "../settings/MachineRows";
@@ -469,9 +471,13 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
   );
 }
 
+/* The devices paired with a machine (its page's Paired devices): each with when it paired and was last seen, and Revoke for
+ * any but this device. Pairing another starts here too. On this computer, where the app makes pairing codes, Pair a device
+ * at the list's head opens its code (PairDeviceDialog), and the list is read again as it closes: the device it paired
+ * shows. Anywhere else (another machine, or a host that makes no codes: a browser) codes are made on the machine itself:
+ * the command to run there, under the list. */
 function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: string }) {
   const t = translator();
-  const status = useRoomStore((state) => state.facts.localHostStatus);
   const [devices, setDevices] = useState<HostDeviceView[]>([]);
   const [devicesFor, setDevicesFor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -480,9 +486,12 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   const [deviceNote, setDeviceNote] = useState("");
   const deviceEpoch = useRef(0);
   const devicesHeading = useRef<HTMLHeadingElement>(null);
-  const bridge = host().localHost;
   const local = !!machine.local;
   const usable = machine.state === "connected" && !!machine.pairingId;
+  // This computer's codes, where the app makes them; none for another machine's page.
+  const bridge = local ? host().localHost : null;
+  const canPair = typeof bridge?.pairingCode === "function";
+  const [pairing, setPairing] = useState(false);
   const list = () => local ? window.sidevoiceActions?.localHostDevices?.() : window.sidevoiceActions?.machineDevices?.(machine.pairingId!);
   // This device by the name it has here (its setting, else its default), however the machine last heard it.
   useRoomStore((state) => state.facts.deviceName);
@@ -501,6 +510,14 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
     try { const next = await list() ?? [];if (deviceEpoch.current === epoch && usable) {setDevices(next);setDevicesFor(pairingKey)} }
     catch { if (deviceEpoch.current === epoch && usable) setError(true); }
     finally { if (deviceEpoch.current === epoch) setLoading(false); }
+  }
+  // Read again where nothing is under way (Pair a device closed): quietly — the list as it was until the new one comes,
+  // and as it was if that fails.
+  async function reread() {
+    if (!usable || loading) return;
+    const epoch = ++deviceEpoch.current;
+    try { const next = await list() ?? []; if (deviceEpoch.current === epoch) { setDevices(next); setDevicesFor(pairingKey); setError(false); } }
+    catch { /* The list stays as it was. */ }
   }
   useEffect(() => {
     deviceEpoch.current++;
@@ -539,14 +556,17 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   // The device whose revoking is asked (one question for the list), named as its button names it.
   const asked = visibleDevices.find((device) => device.device_id === confirmId);
   const askedName = asked ? asked.name || asked.device_id : "";
+  const unavailableId = `host-devices-unavailable-${machine.id}`;
   return (
     <div className="host-devices-panel">
       <div className="host-devices-head">
         <h4 ref={devicesHeading} tabIndex={-1}>{t("hosts.tab.devices")}</h4>
+        {canPair && <Button variant="secondary" size="sm" aria-haspopup="dialog" disabled={!usable} blockedBy={usable ? undefined : unavailableId}
+          onClick={() => setPairing(true)}><AddIcon />{t("hosts.devices.pair")}</Button>}
       </div>
       {usable && loading && <p className="muted" role="status">{t("hosts.working")}</p>}
       {/* The list is read once as the page opens; reading it again is offered only when that failed. */}
-      {!usable && <p className="muted" role="alert">{t("hosts.devices.unavailable")}</p>}
+      {!usable && <p className="muted" role="alert" id={unavailableId}>{t("hosts.devices.unavailable")}</p>}
       {usable && error && !loading && <Alert tone="danger" live title={t("hosts.devices.loadFailed")}
         action={<Button variant="secondary" size="sm" onClick={() => void refresh()}><RefreshIcon />{t("hosts.retry")}</Button>} />}
       {usable && deviceNote && <p className="muted" role="status">{deviceNote}</p>}
@@ -569,6 +589,11 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
           </li>
         ))}
       </ul>
+      {/* Codes made on the machine itself: the command to run there (or to have an agent there run). */}
+      {!canPair && <Group><Row label={t("hosts.devices.pairAnother")} description={t("hosts.devices.pairOnMachine", { machine: name })} block>
+        <Snippet text={CONNECTOR_PAIR_DEVICE} label={t("noMachine.copyPairCommand")} />
+      </Row></Group>}
+      {canPair && <PairDeviceDialog open={pairing} create={() => bridge!.pairingCode!()} onClose={() => { setPairing(false); void reread(); }} />}
       <ConfirmDialog open={!!asked} className="device-revoke-dialog" title={t("hosts.devices.revokeTitle", { device: askedName })}
         confirm={t("hosts.devices.revoke", { device: askedName })} icon={<UnlinkIcon />} busy={loading} status={t("hosts.working")}
         onCancel={() => setConfirmId(null)} onConfirm={() => { if (asked) void revoke(asked.device_id); }}>

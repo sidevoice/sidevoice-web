@@ -7,7 +7,7 @@ import { MOTION_KEY, startMotion } from "../lib/motion";
 import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
-import { sampleCode, type AppUpdateState, type HostKind, type PlaygroundMock } from "./mock-room";
+import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
@@ -120,6 +120,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const [motion, setMotion] = useState(() => { try { return localStorage.getItem(MOTION_KEY) ?? "auto"; } catch { return "auto"; } });
   // The app's update as it stands: the panel picks one, and the app's own buttons (Download, Cancel, Restart) move it on.
   const update = useSyncExternalStore(mock.subscribeAppUpdate, mock.appUpdate, mock.appUpdate);
+  const [codeLife, setCodeLife] = useState<PairingCodeLife>(() => mock.pairingCodes());
   const container = usePageDialog();
 
   const panel = (
@@ -179,6 +180,10 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
                 options={(Object.keys(UPDATE_LABELS) as AppUpdateState[]).map((value) => ({ value, label: UPDATE_LABELS[value] }))} />
             </Row>}
             <RoomStoreContext.Provider value={mock.store}><PageUpdateRow mock={mock} /></RoomStoreContext.Provider>
+            {mock.kind === "app" && <Row label="This computer's pairing codes" description="Settings › This device › Paired devices › Pair a device: a code that lasts ten minutes, as the app's do; one that runs out in forty seconds; or the app failing to make one." block>
+              <Segmented<PairingCodeLife> label="This computer's pairing codes" size="sm" value={codeLife} onChange={(value) => { setCodeLife(value); mock.setPairingCodes(value); }}
+                items={[{ value: "ten-minutes", label: "10 minutes" }, { value: "short", label: "40 seconds" }, { value: "fails", label: "Fails" }]} />
+            </Row>}
             <Row label="A machine's pairing code" description="Copy it first, then paste it in Pair a machine (this panel waits behind other dialogs): it adds the Workstation." block>
               <CopyButton labelled variant="secondary" size="sm" label="Copy a pairing code" text={() => sampleCode()} />
             </Row>

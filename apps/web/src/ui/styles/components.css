@@ -1143,14 +1143,19 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * to it: the SVG is in module units, sharp at any size. */
 .ui-qr { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sv-space-3); min-width: 0; }
 .ui-qr > .ui-snippet { justify-self: stretch; }
-.ui-qr-tile { --ui-qr-ink: #1b1d24; position: relative; width: var(--ui-qr-size, 192px); max-width: 100%; aspect-ratio: 1;
+.ui-qr-tile { --ui-qr-ink: #1b1d24; --ui-qr-brand: #4a2f6b; --ui-qr-voice: #e0a82e; position: relative; width: var(--ui-qr-size, 192px); max-width: 100%; aspect-ratio: 1;
   border-radius: min(var(--sv-radius-xl), var(--ui-qr-zone, 0px)); background: #ffffff; box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm);
   forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-.ui-qr-tile svg { display: block; width: 100%; height: 100%; }
-.ui-qr-tile path { fill: var(--ui-qr-ink); }
-/* The mark sits in the square of modules left white for it, its content a little inside that square. */
-.ui-qr-mark { position: absolute; display: grid; place-items: center; aspect-ratio: 1; color: var(--ui-qr-ink); }
-.ui-qr-mark > * { width: 76%; height: 76%; }
+/* The symbol only (the tile's own SVG): the mark's drawing keeps its size and its colours. */
+.ui-qr-tile > svg { display: block; width: 100%; height: 100%; }
+.ui-qr-tile > svg path { fill: var(--ui-qr-ink); }
+/* The mark: a white badge half a module inside the square of modules left white for it (QrCode.tsx), rounded, with a
+ * hairline and a soft shadow in the brand's hue — light enough that a module it falls on stays the colour it is — and the
+ * brand's mark on it in the brand's colours, fixed as the tile's white (the favicon's berenjena and mostaza; the mark's
+ * bars are currentColor and --sv-voice). */
+.ui-qr-mark { position: absolute; display: grid; place-items: center; aspect-ratio: 1; border-radius: 26%; background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(74 47 107 / 16%), 0 1px 3px rgb(74 47 107 / 14%); color: var(--ui-qr-brand); --sv-voice: var(--ui-qr-voice); }
+.ui-qr-mark > * { width: 64%; height: 64%; }
 
 /* ----- JumpToLatest (JumpToLatest.tsx): the way back to the newest line, over the foot of the box it belongs to (its positioned
  * ancestor). An IconButton md circle secondary elevated (above); it rises in by translate and scale, and only fades under reduced

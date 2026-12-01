@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { createHash } from "node:crypto";
-import { QR_QUIET_ZONE, QrCode } from "./QrCode";
+import { encode } from "uqr";
+import { QR_MARK_INSET, QR_QUIET_ZONE, QrCode, type QrEcc } from "./QrCode";
 
 /* The symbol is the connector's (`pair-device` draws its terminal QR with qrcodegen 1.8, `QrCode::encode_text(code,
  * QrCodeEcc::Low)`): the references below are that crate's output for these codes, each module 1 for dark, rows joined by
@@ -104,23 +105,35 @@ test("the size is about the tile's side in pixels, a whole number of them per mo
   expect(sizeOf()).toBe(`${73 * 4}px`);
 });
 
-test.each([["Q", 0.2], ["H", 0.24]] as const)("a centre mark at %s: a centred square of whole modules, an odd number wide, left white under it", (ecc, share) => {
+/** The mark's badge as drawn, in modules of the symbol (no quiet zone): where it starts (both ways) and how wide it is;
+ *  and the square left white under it, half a module wider each side (QR_MARK_INSET). */
+function markOf(tile: Element, side: number) {
+  const box = tile.querySelector<HTMLElement>(".ui-qr-mark")!;
+  const inModules = (percent: string) => Math.round((parseFloat(percent) / 100) * side * 1000) / 1000;
+  const left = inModules(box.style.left) - QR_QUIET_ZONE, top = inModules(box.style.top) - QR_QUIET_ZONE, width = inModules(box.style.width);
+  return { box, left, top, width, hole: { from: left - QR_MARK_INSET, span: width + 2 * QR_MARK_INSET } };
+}
+
+test.each([["Q", 0.2], ["H", 0.24]] as const)("a centre mark at %s: a centred square of whole modules, an odd number wide, left white, its badge half a module inside it", (ecc, share) => {
   const { unmount } = render(<QrCode value={PAIRING} ecc={ecc} />);
   const plain = drawn(tile());
   unmount();
   render(<QrCode value={PAIRING} ecc={ecc} mark={<svg data-testid="logo" />} />);
   const marked = drawn(tile());
-  const box = screen.getByTestId("logo").closest<HTMLElement>(".ui-qr-mark")!;
+  const { box, left, top, width, hole: { from, span } } = markOf(tile(), marked.side);
+  expect(box).toContainElement(screen.getByTestId("logo"));
   expect(box).toHaveAttribute("aria-hidden", "true");
   expect(marked.modules).toBe(plain.modules);
-  // Its box, in modules: where it starts (both ways) and how wide it is.
-  const inModules = (percent: string) => Math.round((parseFloat(percent) / 100) * marked.side * 1000) / 1000;
-  const span = inModules(box.style.width), from = inModules(box.style.left) - QR_QUIET_ZONE;
-  expect(inModules(box.style.top) - QR_QUIET_ZONE).toBe(from);
+  // The badge: square, centred, half a module of white all round it inside the square left white.
+  expect(top).toBe(left);
+  expect(left).toBe(from + QR_MARK_INSET);
+  expect(width).toBe(span - 2 * QR_MARK_INSET);
+  // The square: whole modules, an odd number wide, centred.
+  expect(Number.isInteger(from)).toBe(true);
   expect(span % 2).toBe(1);
   expect(span).toBe(Math.floor(marked.modules * share) - (Math.floor(marked.modules * share) % 2 ? 0 : 1));
   expect(from).toBe((marked.modules - span) / 2);
-  // Inside the box every module is white; outside it, the symbol is untouched; and the box did cover dark modules.
+  // Inside it every module is white; outside it, the symbol is untouched; and it did cover dark modules.
   let covered = 0;
   marked.rows.forEach((row, y) => [...row].forEach((module, x) => {
     const inside = x >= from && x < from + span && y >= from && y < from + span;
@@ -128,6 +141,99 @@ test.each([["Q", 0.2], ["H", 0.24]] as const)("a centre mark at %s: a centred sq
     else expect(module).toBe(plain.rows[y][x]);
   }));
   expect(covered).toBeGreaterThan(span);
+});
+
+/* What a reader must mend where the mark sits. ISO/IEC 18004's tables (table 9; qrcodegen's, which uqr's are): per version,
+ * the error-correction codewords of each block and the number of blocks, at Q and at H. */
+const ECC_PER_BLOCK: Record<"Q" | "H", number[]> = {
+  Q: [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  H: [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+};
+const BLOCKS: Record<"Q" | "H", number[]> = {
+  Q: [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+  H: [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+};
+
+/** The level a symbol says it is at: its format bits (the copy by the top-left finder), unmasked. */
+function levelOf(data: boolean[][]): QrEcc {
+  const at = [...Array.from({ length: 6 }, (_, i) => data[i][8]), data[7][8], data[8][8], data[8][7], ...Array.from({ length: 6 }, (_, i) => data[8][5 - i])];
+  const bits = at.reduce((sum, dark, i) => sum | (+dark << i), 0) ^ 0x5412;
+  return (["M", "L", "H", "Q"] as const)[bits >> 13];
+}
+
+/** The modules that carry codewords at a version (all but the function patterns), counted on a symbol of that version. */
+const dataModules = (version: number) => encode("a", { ecc: "L", minVersion: version, maxVersion: version, border: 0 }).types.flat().filter((type) => type === 0).length;
+
+/** The shortest text that takes version `version` at `ecc` (bytes, a pairing code's mode): one byte more than the version
+ *  before holds — its data codewords, less the mode and the count (8 bits up to version 9, 16 after). */
+function textOfVersion(version: number, ecc: "Q" | "H") {
+  if (version === 1) return "a";
+  const before = version - 1;
+  const data = Math.floor(dataModules(before) / 8) - ECC_PER_BLOCK[ecc][before] * BLOCKS[ecc][before];
+  return "a".repeat(Math.floor((data * 8 - 4 - (before < 10 ? 8 : 16)) / 8) + 1);
+}
+
+/** For a symbol and a square of it (`from`, `span`, in modules): the most codewords of any one block with a module in the
+ *  square, and what that block's error correction mends. Every codeword touching the square counts as wrong, whatever
+ *  the mark draws there (white, or the logo's coloured bars, which a camera may read as dark). Codewords are placed as
+ *  the standard places them (two columns at a time, up then down, right to left, skipping the timing column) over the
+ *  modules that are not function patterns, then dealt to their blocks as they were interleaved; a Reed–Solomon block mends
+ *  up to half its error-correction codewords, less the one kept against misreading at version 1. */
+function errorBudget(value: string, ecc: QrEcc, square: { from: number; span: number }) {
+  const { data, types, version } = encode(value, { ecc, boostEcc: true, border: 0 });
+  const level = levelOf(data) as "Q" | "H";
+  const size = data.length;
+  const under = (x: number, y: number) => x >= square.from && x < square.from + square.span && y >= square.from && y < square.from + square.span;
+  // The square covers data and alignment modules only: never a finder, the timing, the format or the version.
+  const covered = new Set<number>();
+  types.forEach((row, y) => row.forEach((type, x) => { if (under(x, y)) covered.add(type); }));
+  const codewords = Math.floor(types.flat().filter((type) => type === 0).length / 8);
+  const touched = new Array<boolean>(codewords).fill(false);
+  let bit = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let step = 0; step < size; step++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - step : step;
+      if (types[y][x] !== 0 || bit >= codewords * 8) continue;
+      if (under(x, y)) touched[bit >> 3] = true;
+      bit++;
+    }
+  }
+  const blocks = BLOCKS[level][version], eccLength = ECC_PER_BLOCK[level][version];
+  const short = blocks - (codewords % blocks), shortLength = Math.floor(codewords / blocks);
+  const owner: number[] = [];
+  for (let i = 0; i <= shortLength; i++) for (let j = 0; j < blocks; j++) if (i !== shortLength - eccLength || j >= short) owner.push(j);
+  const wrong = new Array<number>(blocks).fill(0);
+  touched.forEach((hit, k) => { if (hit) wrong[owner[k]]++; });
+  return { version, level, codewords, owners: owner.length, covered, worst: Math.max(...wrong), mends: Math.floor((eccLength - (version === 1 ? 1 : 0)) / 2) };
+}
+
+// Eighty symbols, each encoded three times: longer than a test's usual five seconds.
+test.each(["Q", "H"] as const)("at %s, on every version from 1 to 40, no block loses more under the mark and its badge than its error correction mends", { timeout: 60_000 }, (ecc) => {
+  for (let version = 1; version <= 40; version++) {
+    const value = textOfVersion(version, ecc);
+    const { unmount } = render(<QrCode value={value} ecc={ecc} mark={<svg />} showValue={false} />);
+    const symbol = drawn(tile());
+    const { hole } = markOf(tile(), symbol.side);
+    unmount();
+    const budget = errorBudget(value, ecc, hole);
+    expect(budget.version).toBe(version);
+    expect(budget.owners).toBe(budget.codewords);
+    expect([...budget.covered].every((type) => type === 0 || type === 4), `version ${version}: the mark covers a function pattern`).toBe(true);
+    // Within what it mends, with a third to spare (a smudge, a glare): the most any block loses is two thirds of it.
+    expect(budget.worst, `version ${version} at ${budget.level}`).toBeLessThanOrEqual(Math.floor((budget.mends * 2) / 3));
+  }
+});
+
+test("the budget is the symbol's own: a square three times as wide is more than the error correction mends", () => {
+  const value = textOfVersion(16, "Q");
+  const { unmount } = render(<QrCode value={value} ecc="Q" mark={<svg />} showValue={false} />);
+  const symbol = drawn(tile());
+  const { hole } = markOf(tile(), symbol.side);
+  unmount();
+  const wide = { from: hole.from - hole.span, span: hole.span * 3 };
+  const budget = errorBudget(value, "Q", wide);
+  expect(budget.worst).toBeGreaterThan(budget.mends);
 });
 
 test("a mark only at Q or H, and only when there is one", () => {

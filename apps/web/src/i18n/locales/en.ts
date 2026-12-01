@@ -1342,6 +1342,18 @@ export const messages = {
   "hosts.devices.done": "Done",
   "hosts.devices.pairIntro": "Create a one-time code here, then enter it on the device you are pairing.",
   "hosts.devices.codeExpiresIn": "Expires in {time}. Share it only with the device you are pairing.",
+  // Pair a device (PairDeviceDialog): this computer's one-time code for another device; the minutes are what a screen reader is told.
+  "hosts.devices.pair": "Pair a device",
+  "hosts.devices.pairScan": "Scan this with the Sidevoice app on your phone, or paste the code in Add a machine on the other device. Share it with no one else.",
+  "hosts.devices.qrLabel": "Pairing code as a QR code",
+  "hosts.devices.expiresIn": "Expires in {time}",
+  "hosts.devices.creating": "Creating a pairing code…",
+  "hosts.devices.codeMinutes.one": "The code expires in {n} minute.",
+  "hosts.devices.codeMinutes.few": "The code expires in {n} minutes.",
+  "hosts.devices.codeMinutes.other": "The code expires in {n} minutes.",
+  "hosts.devices.codeSoon": "The code expires in less than 30 seconds.",
+  "hosts.devices.codeExpired": "This code has expired. Make a new one to pair a device.",
+  "hosts.devices.newCode": "New code",
   // What wants updating (UpdateNotice).
   "updates.web": "A new version of Sidevoice is ready",
   "updates.reload": "Reload",

@@ -21,6 +21,12 @@ export const Surface: Story = {
   ),
 };
 
+/** With a line of description: first in its body, and read out with the title as it opens (aria-describedby). */
+export const WithDescription: Story = {
+  args: { title: "Pair a phone", description: "Scan the code with the phone, or paste it there.", children: <p>The rest of the body follows the line.</p> },
+  render: Surface.render,
+};
+
 function Modal({ layout }: { layout: "dialog" | "page" }) {
   const [open, setOpen] = useState(false);
   return (
