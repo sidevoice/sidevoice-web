@@ -25,16 +25,9 @@
 .pt-avatar[data-size="stage"] { width: 168px; height: 168px; background: none; }
 /* The showcase row's unread mark (the room's cards now say it with the burst on the creature: room.css). */
 .pt-row .sidebar-unread { width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: var(--sv-accent); flex: none; }
-.pt-state-dot { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--sv-surface); border-radius: 50%; background: var(--sv-state-offline); }
-/* The light (the room's .state-dot), in the fixed state colours: listening while the agent is in the call, resting while it
-   waits, blinking working while it works; still, with a halo, where motion is reduced. */
-.pt-state-dot[data-state="in-call"] { background: var(--sv-state-listening); }
-.pt-state-dot:is([data-state="waiting"], [data-state="idle"]) { background: var(--sv-state-idle); }
-.pt-state-dot[data-state="working"] { background: var(--sv-state-working); animation: pt-state-dot-blink 1.2s ease-in-out infinite; }
-@keyframes pt-state-dot-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) {
-  .pt-state-dot[data-state="working"] { animation: none !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--sv-state-working) 45%, transparent); }
-}
+/* The light: a StatusDot sm, ringed (the room's), listening while the agent is in the call, resting while it waits, blinking working
+   while it works; still, with a halo, where motion is reduced. Placed as the room places it. */
+.pt-state-dot { position: absolute; right: 1px; bottom: 1px; --dot-ring: var(--sv-surface); }
 
 /* ----- header */
 .pt-header { display: flex; align-items: center; gap: var(--sv-space-3); height: var(--sv-header-height); padding: 0 var(--sv-space-4) 0 var(--sv-space-5); background: var(--sv-bg); border-bottom: 1px solid var(--sv-border); }

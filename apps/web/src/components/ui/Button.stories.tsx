@@ -39,7 +39,7 @@ export const Hierarchy: Story = {
       <Role name="ghost (tertiary)" use="Cancel, Close, Back (neutral); inline actions (accent)."><Button variant="ghost" tone="neutral">Cancel</Button><Button variant="ghost">Test again</Button></Role>
       <Role name="destructive entry" use="Opens the confirmation: danger text, no fill."><Button variant="ghost" tone="danger"><UnlinkIcon />Disconnect</Button><Button variant="secondary" tone="danger">Delete all data…</Button></Role>
       <Role name="danger" use="Only the confirming step of a destructive action."><Button variant="danger">Forget this machine</Button></Role>
-      <Role name="link" use="Inline, inside a sentence (the crash reports notice's link to Settings was a hand-made .crash-link until T20)."><p style={{ margin: 0 }}>Crash reports are on. <Button variant="link">Learn more</Button></p></Role>
+      <Role name="link" use="Inline, inside a sentence (the crash reports notice's link to Settings was a hand-made link of its own until T20)."><p style={{ margin: 0 }}>Crash reports are on. <Button variant="link">Learn more</Button></p></Role>
     </div>
   ),
 };

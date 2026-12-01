@@ -4,7 +4,6 @@ import { LogsViewer } from "./LogsViewer";
 import { AppHost, desktopApp, LogSourcesHost, LogsRoom, drawn, typeInto } from "../../journeys/catalogue-kit";
 import { fixtureLogSources, type FixtureOptions } from "../../journeys/log-fixtures";
 import { installLogSources } from "./log-sources";
-import "../conversation/transcript.css";
 import "./crash-reports.css";
 
 /* The logs, as Settings › Crash reports opens them under "See logs": one tab per place (this device, then each paired machine,

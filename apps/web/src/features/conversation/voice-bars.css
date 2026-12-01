@@ -54,3 +54,6 @@
 .voice-meter i:nth-child(2) { --bar: .8; }
 .voice-meter i:nth-child(4) { --bar: .7; }
 .voice-meter i:nth-child(5) { --bar: .4; }
+
+/* ----- take: a recording, drawn once; it fills the box it is given, in the current colour */
+.voice-take { display: block; width: 100%; height: 100%; fill: currentColor; }

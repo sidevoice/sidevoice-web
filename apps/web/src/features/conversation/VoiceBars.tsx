@@ -338,13 +338,13 @@ function Meter({ size = 22, levels, className, style, ...rest }: MeterProps) {
   );
 }
 
-/* ----- take: a recording's loudness, one column per value (0 to 1), drawn once as SVG at the wave's pitch, `height` px tall; it
- * stretches to its box (the caller sizes it). */
+/* ----- take: a recording's loudness, one column per value (0 to 1), drawn once as SVG at the wave's pitch, `height` px tall in its
+ * own units; it fills its box (the caller sizes and places the box) in the current colour. */
 
 type TakeProps = { columns: readonly number[]; height?: number; className?: string };
 
 const Take = memo(function Take({ columns, height = 40, className }: TakeProps) {
-  return <svg className={className} viewBox={`0 0 ${columns.length * CELL} ${height}`} preserveAspectRatio="none" aria-hidden focusable="false">
+  return <svg className={cn("voice-take", className)} viewBox={`0 0 ${columns.length * CELL} ${height}`} preserveAspectRatio="none" aria-hidden focusable="false">
     {columns.map((value, column) => {
       const tall = Math.max(FLOOR, value * (height - 2));
       return <rect key={column} x={column * CELL + (CELL - BAR) / 2} y={(height - tall) / 2} width={BAR} height={tall} rx={BAR / 2} />;

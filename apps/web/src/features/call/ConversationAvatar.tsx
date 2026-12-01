@@ -8,6 +8,15 @@ import { useAnimatedThumbnails } from "../../lib/animated-thumbnails";
 import { useConversationAvatar, useConversationAvatars } from "./conversation-avatars";
 import { conversationState, isHolding, stateKind, type StateKind } from "./conversation-state";
 import { selectInCall } from "./stage-view";
+import "./conversation-avatar.css";
+
+/** The dot's colour: the agent's state (can't receive is the mustard of "needs you"); on a card, the connected green while
+ *  the agent is reachable and the working colour while it works. */
+function dotKind(kind: StateKind, pop: boolean): StatusDotKind {
+  if (kind === "working") return "working";
+  if (pop) return "connected";
+  return kind === "holding" ? "attention" : kind;
+}
 
 /** A conversation's agent, small, with the dot that says its state: the sidebar, its rail, a phone's header and its
  *  panel all draw a conversation with this. The agent is the one on the stage, in the same state (conversation-avatars.ts):
@@ -19,14 +28,6 @@ import { selectInCall } from "./stage-view";
  *  (`attention`: it said something they have not seen), the burst with its "!" at the top-right. The dot is the connected
  *  green while the agent is reachable, blinks in the working colour while it works, and is not there when it is offline;
  *  the rest of the state is said by the card's words and the avatar's own face. */
-/** The dot's colour: the agent's state (can't receive is the mustard of "needs you"); on a card, the connected green while
- *  the agent is reachable and the working colour while it works. */
-function dotKind(kind: StateKind, pop: boolean): StatusDotKind {
-  if (kind === "working") return "working";
-  if (pop) return "connected";
-  return kind === "holding" ? "attention" : kind;
-}
-
 export function ConversationAvatar({ row, pop = false, attention = false }: { row: ParticipantView; pop?: boolean; attention?: boolean }) {
   const inCall = useRoomStore(selectInCall);
   const avatar = useConversationAvatar(row.threadId);

@@ -37,7 +37,7 @@ export function CrashReportsNotice() {
   return (
     <div className="crash-reports-notice" role="status">
       {due && <Alert tone="accent" className="crash-notice"
-        title={<>{before}<Button variant="link" className="crash-link" onClick={goToSettings}>{t("crashReports.notice.settings")}</Button>{after}</>}
+        title={<>{before}<Button variant="link" onClick={goToSettings}>{t("crashReports.notice.settings")}</Button>{after}</>}
         onDismiss={markCrashReportsNoticeSeen} />}
     </div>
   );

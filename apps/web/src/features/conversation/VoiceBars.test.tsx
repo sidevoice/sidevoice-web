@@ -296,3 +296,39 @@ test("transcribing keeps the bars as they were, and the phase change does not re
   await view.frame(100);
   expect(view.drawn(container)).toEqual(showing([10, 2, 2, 2, 2, 2]));
 });
+
+test("the meter reads --mic-level unless given readings, and is hidden from assistive tech unless it is named", () => {
+  const { container, rerender } = render(<VoiceBars variant="meter" />);
+  const meter = container.querySelector<HTMLElement>(".voice-meter")!;
+  expect(meter).toHaveAttribute("aria-hidden", "true");
+  expect(meter.style.getPropertyValue("--vm-max")).toBe("22");
+  const bars = [...meter.querySelectorAll<HTMLElement>(":scope > i")];
+  expect(bars).toHaveLength(5);
+  // No reading of its own: each bar's height is the stylesheet's, from the level the runtime writes on an ancestor.
+  expect(bars.every((bar) => bar.style.getPropertyValue("--h") === "")).toBe(true);
+  // Readings: each bar one of them, never under the floor; none at all (muted) is the floor everywhere.
+  rerender(<VoiceBars variant="meter" size={16} levels={[0.5, 1, 0]} role="img" aria-label="Your microphone" />);
+  expect(meter).not.toHaveAttribute("aria-hidden");
+  expect(meter).toHaveAttribute("role", "img");
+  expect(meter).toHaveAccessibleName("Your microphone");
+  expect(meter.style.getPropertyValue("--vm-max")).toBe("16");
+  expect(bars.map((bar) => bar.style.getPropertyValue("--h"))).toEqual(["8", "16", "3", "3", "3"]);
+  rerender(<VoiceBars variant="meter" size={16} levels={[]} />);
+  expect(bars.map((bar) => bar.style.getPropertyValue("--h"))).toEqual(["3", "3", "3", "3", "3"]);
+  expect(meter).toHaveAttribute("aria-hidden", "true");
+});
+
+test("a take is drawn once for its columns: a render with the same columns draws nothing again", () => {
+  const columns = [0.1, 0.6, 0];
+  const map = vi.spyOn(columns, "map");
+  const { container, rerender } = render(<VoiceBars variant="take" columns={columns} className="extra" />);
+  const svg = container.querySelector("svg.voice-take.extra")!;
+  expect(svg).toHaveAttribute("aria-hidden", "true");
+  expect(svg.querySelectorAll("rect")).toHaveLength(3);
+  // The silent column is still a line (the floor), never a gap.
+  expect(Number(svg.querySelectorAll("rect")[2].getAttribute("height"))).toBe(2);
+  rerender(<VoiceBars variant="take" columns={columns} className="extra" />);
+  expect(map).toHaveBeenCalledTimes(1);
+  rerender(<VoiceBars variant="take" columns={[0.2, 0.2]} className="extra" />);
+  expect(container.querySelectorAll("rect")).toHaveLength(2);
+});

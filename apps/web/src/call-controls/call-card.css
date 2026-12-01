@@ -177,6 +177,9 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .card-panel-card .card-panel { margin: 0; padding: 0; border: 0; }
 .card-panel .conversation-avatar { position: relative; flex: none; width: 30px; height: 30px; }
 .card-panel .conversation-avatar .sv-avatar { width: 100%; height: 100%; }
+/* The picker's avatar has never worn its state dot here (this page loaded none of its placement, so it drew nothing; the row's words
+   say the state): kept so until it is decided (T20, a decision for the human). */
+.card-panel .conversation-avatar > .state-dot { display: none; }
 
 /* ---------- A1: the title card ---------- */
 .title-card { position: relative; width: var(--card-w); --face: 64px; }

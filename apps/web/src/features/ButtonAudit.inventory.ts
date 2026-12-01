@@ -101,8 +101,8 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     ] },
     { where: "Messages · listen again, cancel a turn, jump to the latest", surface: "page", buttons: [
       { at: "features/conversation/ListenAgain.tsx:10", label: "messages.listenAgain", variant: "ghost", tone: "neutral", icon: "ReplayIcon", iconButton: { size: "xs", shape: "circle" } },
-      { at: "features/conversation/MessageBubble.tsx:45", label: "messages.cancel", variant: "secondary", icon: "TurnCancelIcon", iconButton: { size: "xs", shape: "circle" } },
-      { at: "features/conversation/MessageList.tsx:134", label: "messages.toLatest", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true } },
+      { at: "features/conversation/MessageBubble.tsx:47", label: "messages.cancel", variant: "secondary", icon: "TurnCancelIcon", iconButton: { size: "xs", shape: "circle" }, also: ["features/call/PersonTurn.tsx:105"], note: "CancelTurn: the stage pill's × too (T20)" },
+      { at: "features/conversation/MessageList.tsx:134", label: "messages.toLatest", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true }, note: "JumpToLatest (components/ui)" },
     ] },
   ] },
   { screen: "Connection statistics dialog", rows: [
@@ -117,6 +117,9 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Banner · this computer unavailable", surface: "alert-danger", buttons: [
       { at: "features/settings/LocalHostBanner.tsx:46", label: "hosts.start", variant: "primary", size: "sm", when: "it can be started" },
       { at: "features/settings/LocalHostBanner.tsx:46", label: "hosts.retry", variant: "secondary", size: "sm", icon: "RefreshIcon", when: "otherwise" },
+    ] },
+    { where: "Crash reports notice · its link to Settings", surface: "alert-accent", buttons: [
+      { at: "features/crash-reports/CrashReportsNotice.tsx:40", label: "crashReports.notice.settings", variant: "link", note: "A hand-made .crash-link until T20" },
     ] },
     { where: "Update toast · its action, then hide", surface: "alert-accent", buttons: [
       { at: "features/updates/UpdateNotice.tsx:106", label: "updates.action.download", alt: ["updates.notice.restart", "updates.reload", "updates.action.cancelDownload"], variant: "primary", size: "sm", when: "acts here" },
@@ -279,8 +282,8 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Microphone not allowed", surface: "alert-warning", buttons: [
       { at: "features/settings/SettingsDialog.tsx:135", label: "settings.call.openPermissions", variant: "secondary", size: "sm" },
     ] },
-    { where: "Pause media · a permission needed", surface: "card", buttons: [
-      { at: "features/settings/MediaDuckRow.tsx:75", label: "settings.call.openPermissionsLink", variant: "ghost", size: "sm" },
+    { where: "Pause media · a permission needed", surface: "alert-warning", buttons: [
+      { at: "features/settings/MediaDuckRow.tsx:84", label: "settings.call.openPermissionsLink", variant: "link", note: "Inside a warning Alert since T20" },
     ] },
     { where: "Thinking sound · try", surface: "card", buttons: [
       { at: "features/settings/ThinkingSoundRows.tsx:138", label: "settings.call.soundTry.start", alt: ["settings.call.soundTry.stop"], variant: "secondary", size: "sm" },
@@ -449,7 +452,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     ] },
     { where: "Logs · no line matches", surface: "card", buttons: [
       { at: "features/crash-reports/LogsViewer.tsx:294", label: "logs.filters.clear", variant: "secondary", size: "sm" },
-      { at: "features/crash-reports/LogsViewer.tsx:298", label: "logs.toEnd", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true } },
+      { at: "features/crash-reports/LogsViewer.tsx:298", label: "logs.toEnd", variant: "secondary", icon: "ToLatestArrowIcon", iconButton: { size: "md", shape: "circle", elevated: true }, note: "JumpToLatest (components/ui)" },
     ] },
   ] },
   { screen: "Shared primitives (drawn wherever they are used)", rows: [

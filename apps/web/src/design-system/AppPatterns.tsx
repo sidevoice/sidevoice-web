@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Alert } from "../components/ui/Alert";
 import { Badge } from "../components/ui/Badge";
+import { StatusDot } from "../components/ui/StatusDot";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ChoiceCard, Group, Row, Section } from "../components/ui/Card";
@@ -45,7 +46,7 @@ function Avatar({ id, mood = "idle", state, size = "small", person = false }: { 
   return (
     <span className="pt-avatar" data-size={size} style={tone}>
       <CharacterAvatar spec={spec} state={avatar} size={size} />
-      {state && <span className="pt-state-dot" data-state={state} aria-hidden />}
+      {state && <StatusDot className="pt-state-dot" kind={state === "in-call" ? "listening" : state === "working" ? "working" : "idle"} size="sm" ring live={state === "working" ? "blink" : false} />}
     </span>
   );
 }

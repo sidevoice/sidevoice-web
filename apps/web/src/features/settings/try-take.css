@@ -8,7 +8,8 @@
 .try-take-play { flex: none; }
 .try-take-wave { position: relative; flex: 1; min-width: 0; height: 40px; border-radius: var(--sv-radius-xs); color: var(--sv-text-subtle); cursor: pointer; touch-action: none; }
 .try-take-wave:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 4px; }
-.try-take-bars { position: absolute; inset: 0; width: 100%; height: 100%; fill: currentColor; }
+/* The take's bars (VoiceBars take: its fill and size are its own), laid over the whole waveform box. */
+.try-take-bars { position: absolute; inset: 0; }
 .try-take-played { position: absolute; inset: 0; color: var(--sv-accent); clip-path: inset(0 100% 0 0); }
 .try-take-pause { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: color-mix(in srgb, var(--sv-text-muted) 18%, transparent); pointer-events: none; }
 .try-take-mark { position: absolute; top: 2px; bottom: 0; width: 2px; margin-left: -1px; border-radius: 1px; pointer-events: none; }
