@@ -8,7 +8,8 @@
 
 /* B: the list. A row opens its machine; Use switches to it. */
 .machine-row { display: flex; align-items: center; gap: var(--sv-space-3); padding: 0 var(--sv-space-4) 0 0; }
-@media (hover: hover) { .machine-row:not(.machine-row--shown):hover { background: var(--sv-hover); } }
+/* The row is tinted while its open button (the row but its actions) is pointed at: not while Use, beside it, is. */
+@media (hover: hover) { .machine-row:not(.machine-row--shown):has(> .machine-open:hover) { background: var(--sv-hover); } }
 .ui-group-card > .machine-row:first-child { border-radius: var(--sv-radius-xl) var(--sv-radius-xl) 0 0; }
 .ui-group-card > .machine-row:last-child { border-radius: 0 0 var(--sv-radius-xl) var(--sv-radius-xl); }
 .ui-group-card > .machine-row:only-child { border-radius: var(--sv-radius-xl); }
@@ -26,6 +27,11 @@
 .host-back { justify-self: start; margin-inline-start: calc(-1 * var(--sv-space-3)); }
 .host-back-icon { transform: rotate(90deg); }
 .host-detail-header { display: flex; align-items: center; gap: var(--sv-space-3); flex-wrap: wrap; }
+/* A machine's own page (named): the icon stands level with the name's row (below), not centred on everything under it, so
+ * it stays where it is whether the row is read or renamed, the alias line shown or not, Cancel and Save beside the field or
+ * under it — on a desktop and on a phone (whose grid, below, keeps this). This device's page, unnamed, centres it. */
+.host-detail-header--named { align-items: flex-start; }
+.host-detail-header--named > .machine-icon { margin-top: calc((var(--sv-control-sm) - 36px) / 2); }
 .host-detail-copy { display: grid; flex: 1; min-width: 12rem; }
 .host-detail-header h2 { display: flex; align-items: center; margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; }
 .host-detail-header p { margin: 0; font-size: var(--sv-font-sm); }
@@ -127,9 +133,14 @@
 .host-device-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .host-device-title .ui-badge { flex: none; --badge-max: 60%; }
 .host-device-copy { flex: 1 1 12rem; }
-.host-name { display: flex; align-items: center; gap: var(--sv-space-1); min-width: 0; }
-.host-rename { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }
-.host-rename .ui-input { flex: 1 1 12rem; min-width: 0; }
+/* Its name's row, read (the name and its pencil) or renamed (the field, Cancel and Save): one height, a small control's,
+ * so the icon, the name or the field's text, and the buttons share one centre line in both, and nothing moves as one
+ * becomes the other. The field is a small one, as the buttons beside it; where the row is too narrow for the three, Cancel
+ * and Save go under the field, together, at its end — the field keeps the row, level with the icon. */
+.host-name { display: flex; align-items: center; gap: var(--sv-space-1); min-width: 0; min-height: var(--sv-control-sm); }
+.host-rename { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); min-height: var(--sv-control-sm); }
+.host-rename > :first-child { flex: 1 1 12rem; min-width: 0; }
+.host-rename-actions { display: flex; align-items: center; gap: var(--sv-space-2); margin-inline-start: auto; }
 .host-rename-open { opacity: .7; }
 .host-rename-open:focus-visible { opacity: 1; }
 @media (hover: hover) { .host-rename-open:hover { opacity: 1; } }

@@ -297,8 +297,10 @@
   border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); color: var(--sv-text); box-shadow: none; cursor: pointer;
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease); }
 :is(#call-controls, .call-bar-end) .call-button svg { width: 22px; height: 22px; }
-@media (hover: hover) { :is(#call-controls, .call-bar-end) .call-button:not(:disabled):hover { background: var(--sv-accent-soft); } }
-:is(#call-controls, .call-bar-end) .call-button:not(:disabled):active { background: var(--sv-accent-soft-hover); }
+/* Hover and press lay the theme's neutral wash over the button's own fill (sunken, or the accent's soft while what it opens is
+ * open), as `ui-state` does: the button alone, never an accent fill on a control that is not the primary (operator, 2026-12-01). */
+@media (hover: hover) { :is(#call-controls, .call-bar-end) .call-button:not(:disabled):hover { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); } }
+:is(#call-controls, .call-bar-end) .call-button:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 :is(#call-controls, .call-bar-end) .call-button:disabled { background: var(--sv-bg-sunken); color: var(--sv-disabled-text); cursor: not-allowed; }
 :is(#call-controls, .call-bar-end) .call-button:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .call-bar-end #transcript-toggle[aria-expanded="true"], #call-menu[open] > summary { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
@@ -502,8 +504,9 @@
   font-size: .6em; line-height: 1.3333em; font-weight: var(--sv-weight-semibold); white-space: nowrap; color: var(--sv-text-muted); }
 .stage-machine > svg { flex: none; width: 1em; height: 1em; }
 .stage-machine > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Two rows, the name over its machine, as one quiet button that opens what the call runs on (CallDetails): no wash on hover,
- * a wash in the accent while its details are open, a chevron after the name, and the warning dot
+/* Two rows, the name over its machine, as one quiet button that opens what the call runs on (CallDetails): the theme's
+ * neutral wash on hover and on press (`ui-state`) and while its details are open — never an accent block over the title
+ * (operator, 2026-12-01) —, a chevron after the name that turns while they are, and the warning dot
  * while a voice model needs something (said in words to assistive tech). The stage carries nothing else of the models
  * (operator, 2026-10-15); the agent's badge keeps the tile's foot. */
 .stage-name { display: grid; gap: .3em; justify-items: start; }
@@ -511,12 +514,20 @@
   border-radius: var(--sv-radius-md); background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer;
   transition: background-color var(--sv-dur-fast) var(--sv-ease); }
 .stage-heading:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.stage-heading[aria-expanded="true"] { background: var(--sv-accent-soft); }
-/* On a phone the heading sits inside the name's frosted frame: the wash goes on that one surface, the frame itself, and
- * not on the heading inside it (two layers, one inset in the other). */
-.stage-name { transition: background-color var(--sv-dur-fast) var(--sv-ease); }
+.stage-heading[aria-expanded="true"] { background-color: var(--sv-hover); }
+/* On a phone the heading sits inside the name's card: the card is the one surface. Every wash — hover, press, open — goes on
+ * the card, never on the heading inset in it (a box inside a box, which read oddly), and so does the focus ring; the heading
+ * reaches the card's edges, so the whole card is what is pressed and the details open under the card, not over its foot. */
+.stage-name .stage-heading { max-width: calc(100% + 1.3em); margin: -.35em -.65em -.2em; padding: .35em .65em .2em; border-radius: calc(var(--sv-radius-lg) - 1px); }
+.stage-name > h2:only-child .stage-heading { margin-bottom: -.35em; padding-bottom: .35em; }
 .stage-name .stage-heading[aria-expanded="true"] { background: none; }
-.stage-name:has(.stage-heading[aria-expanded="true"]) { background: color-mix(in srgb, var(--sv-accent-soft) 84%, transparent); }
+@media (hover: hover) { .stage-name .stage-heading.ui-state:hover { background-image: none; } }
+.stage-name .stage-heading.ui-state:active { background-image: none; }
+.stage-name .stage-heading:focus-visible { outline: none; }
+@media (hover: hover) { .stage-name:has(.stage-heading:hover) { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); } }
+.stage-name:has(.stage-heading[aria-expanded="true"]) { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); }
+.stage-name:has(.stage-heading:active) { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+.stage-name:has(.stage-heading:focus-visible) { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .stage-heading-name { display: flex; align-items: center; gap: .3em; min-width: 0; max-width: 100%; }
 .stage-heading-name > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .stage-heading-chevron { flex: none; width: .7em; height: .7em; color: var(--sv-text-muted); transition: transform var(--sv-dur-fast) var(--sv-ease); }
@@ -557,9 +568,9 @@
 .voice-model[data-attention] .voice-model-state { font-weight: var(--sv-weight-semibold); color: var(--sv-text); }
 .voice-model-action { grid-column: 2; justify-self: start; }
 .ui-popover.call-details-popover { width: min(22rem, calc(100vw - 24px)); max-height: min(70dvh, 34rem); overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-4); }
-/* The sheet: the window's height at its right edge, sliding in; a phone's from its foot, as tall as it needs. */
-@media (max-width: 899px) {
-}
+/* A phone: the screen's width less an even margin each side (it is moved in from the card's start to keep it), so it reads
+ * as the phone's own panel under the name's card rather than a desktop box set off to one side. */
+@media (max-width: 559px) { .ui-popover.call-details-popover { width: calc(100vw - 2 * var(--sv-space-3)); } }
 
 /* The microphone and the speaker (AudioDevices): the devices' button at the microphone's left, in its pill, and the
  * small panel it opens right above it, its left edge on the pill's. The level and the chevron share the button's

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Alert, Badge, Group, ProgressBar, Snippet, type Status, StatusDot } from "@sidevoice/ui/primitives";
 import { host } from "../../host";
 import type { Translate } from "../../i18n/translator";
@@ -82,17 +82,21 @@ function useDismissal(who: string, info: ServiceInfo) {
   return { closable, dismissed: closable && isDismissed(raw, who, info.version), dismiss: () => dismissNotice(who, info.version) };
 }
 
-/** The notice, in the permissions notice's own Alert, the command that updates it inside to copy. Out of date cannot be
- *  closed; newer than supported can (×, named for the notice it closes), and stays closed for that version of that machine.
+/** The notice, in the permissions notice's own Alert, the command that updates it inside to copy, and its × (every Alert has
+ *  one), named for the notice it closes. Newer than supported stays closed for that version of that machine; out of date,
+ *  while it is on the page (it comes back as Settings is opened again, or as the version changes: it still needs doing).
  *  `who`: whose service it is, for that. `onClosed`: told as it is closed, while focus is still on its ×: where focus goes
  *  rather than being lost with it. */
 export function ServiceNotice({ who, info, machine, command, onClosed, t }: { who: string; info: ServiceInfo; machine?: string; command?: string; onClosed?: () => void; t: Translate }) {
   const notice = noticeOf(info, machine, command, t);
   const close = useDismissal(who, info);
-  if (!notice || close.dismissed) return null;
-  const closeNotice = () => { onClosed?.(); close.dismiss(); };
+  // The out-of-date notice put away here: whose and for which version.
+  const [put, setPut] = useState<string | null>(null);
+  const which = `${who}\u0000${info.version ?? ""}`;
+  if (!notice || close.dismissed || put === which) return null;
+  const closeNotice = () => { onClosed?.(); if (close.closable) close.dismiss(); else setPut(which); };
   return <Alert tone="warning" title={notice.title}
-    onDismiss={close.closable ? closeNotice : undefined} dismissLabel={t("ui.closeNamed", { name: notice.title })}
+    onDismiss={closeNotice} dismissLabel={t("ui.closeNamed", { name: notice.title })}
     footer={notice.command ? <Snippet text={notice.command} label={t("settings.updates.copyCommand", { machine: notice.machine })} /> : undefined}>{notice.body}</Alert>;
 }
 
