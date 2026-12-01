@@ -27,7 +27,7 @@ const COLUMNS: Column[] = [
   { set: "tabler", line: "room", name: "D · Tabler", note: "at 2.2" },
 ];
 /** One column per set, each at the toolbar's line: the screens. */
-const SETS: Column[] = COLUMNS.filter((column) => column.line === "set").map((column) => ({ ...column, note: column.set === "current" ? column.note : ICON_SET_CANDIDATES[column.set].label }));
+const SETS: Column[] = COLUMNS.filter((column) => column.line === "set").map((column) => ({ ...column, note: column.set === "current" ? column.note : "at the toolbar's Icon line" }));
 
 const componentOf = (key: IconKey) => (Icons as unknown as Record<string, ComponentType>)[key[0].toUpperCase() + key.slice(1) + "Icon"];
 

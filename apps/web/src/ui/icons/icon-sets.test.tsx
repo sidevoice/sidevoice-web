@@ -5,6 +5,7 @@ import * as Icons from "./index";
 import { CallIcon, CaptionsOffIcon, CantReceiveIcon, MicrophoneIcon, ReadTicksIcon, RestoreIcon, StateGlyph, type StateGlyphKind } from "./Icons";
 import { ICON_SETS, IconSetScope, applyIconSet, loadIconSet, type IconLine, type IconSet } from "./icon-sets";
 import { CANDIDATES, ICON_KEYS } from "./sets/map";
+import tabler from "./sets/tabler";
 
 /* The icon-set switch (V2): today's set unless the page's root, or a scope, asks for a candidate; each candidate in the same
  * box as today's drawing, at its own line or the room's. */
@@ -125,6 +126,9 @@ test("every meaning is an icon of Icons.tsx, and every icon of a set's is a mean
   const svgs = [...container.querySelectorAll("svg")];
   expect(svgs).toHaveLength(ICON_KEYS.length);
   expect(svgs.filter((svg) => svg.getAttribute("data-icon-set") !== "tabler")).toEqual([]);
+  // …each in the drawing its own key gives it (Tabler strikes none: every one is the drawing as written).
+  const markup = (body: string) => { const box = document.createElementNS("http://www.w3.org/2000/svg", "svg"); box.innerHTML = body; return box.innerHTML; };
+  expect(ICON_KEYS.filter((key, index) => svgs[index].innerHTML !== markup(tabler.icons[key]))).toEqual([]);
   // The table names a drawing for every meaning in every candidate.
   for (const candidate of Object.values(CANDIDATES)) expect(Object.keys(candidate.icons).sort()).toEqual([...ICON_KEYS].sort());
 });

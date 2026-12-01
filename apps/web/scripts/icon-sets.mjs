@@ -9,7 +9,8 @@
  *
  * What it writes is checked: every meaning has a drawing, each drawing is plain shapes (path, circle, rect…, with drawing
  * attributes only: what the page injects as markup), a line set's own line is lifted off its drawings so the page can set it,
- * and a drawing it fills had a fill to change. Needs a Node that runs TypeScript (22.18 or later). */
+ * and a drawing it fills had a fill to change. Needs a Node that runs TypeScript (22.18 or later). The files' hash (their
+ * TABLE_HASH, held by the web's tests) covers the table; a change to this script is seen by `--check` only. */
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,7 +18,13 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CANDIDATES, ICON_KEYS, SET_FILES, tableOf } from "../src/ui/icons/sets/map.ts";
+
+const [major, minor] = process.versions.node.split(".").map(Number);
+if (major < 22 || (major === 22 && minor < 18)) {
+  console.error(`icon-sets: Node ${process.versions.node} cannot run TypeScript; use 22.18 or later.`);
+  process.exit(1);
+}
+const { CANDIDATES, ICON_KEYS, SET_FILES, tableOf } = await import("../src/ui/icons/sets/map.ts");
 
 const WEB = fileURLToPath(new URL("..", import.meta.url));
 const OUT = path.join(WEB, "src/ui/icons/sets");
@@ -26,32 +33,38 @@ const check = args.includes("--check");
 const fromAt = args.indexOf("--from");
 const FROM = fromAt >= 0 ? path.resolve(args[fromAt + 1]) : path.join(tmpdir(), "sidevoice-icon-sets");
 
-/** The pinned packages, in FROM: fetched there when one is missing or at another version. */
+/** The pinned packages, in FROM: when one is missing or at another version, every pin is installed there at once (npm
+ *  keeps only what it is told to install: installing just the missing one would take the others away). */
 function packages() {
-  const pins = [...new Set(Object.values(CANDIDATES).map((c) => `${c.package}@${c.version}`))];
+  const pins = Object.fromEntries(Object.values(CANDIDATES).map((c) => [c.package, c.version]));
   const require = createRequire(path.join(FROM, "package.json"));
   const version = (name) => { try { return require(`${name}/package.json`).version; } catch { return null; } };
-  const missing = pins.filter((pin) => { const at = pin.lastIndexOf("@"); return version(pin.slice(0, at)) !== pin.slice(at + 1); });
+  const missing = Object.entries(pins).filter(([name, pinned]) => version(name) !== pinned).map(([name, pinned]) => `${name}@${pinned}`);
   if (missing.length) {
     mkdirSync(FROM, { recursive: true });
-    if (!existsSync(path.join(FROM, "package.json"))) writeFileSync(path.join(FROM, "package.json"), '{ "private": true }\n');
+    writeFileSync(path.join(FROM, "package.json"), JSON.stringify({ private: true, dependencies: pins }, null, 2) + "\n");
     console.log(`fetching ${missing.join(", ")} into ${FROM}`);
-    const npm = spawnSync("npm", ["install", "--prefix", FROM, "--no-save", "--no-package-lock", "--ignore-scripts", "--no-audit", "--no-fund", ...missing], { stdio: "inherit", shell: process.platform === "win32" });
-    if (npm.status !== 0) throw new Error("npm install failed");
+    const windows = process.platform === "win32";
+    const npm = spawnSync("npm", ["install", "--prefix", windows ? `"${FROM}"` : FROM, "--no-package-lock", "--ignore-scripts", "--no-audit", "--no-fund"],
+      { stdio: "inherit", shell: windows });
+    if (npm.status !== 0) throw new Error(`npm install into ${FROM} failed (its output is above)`);
   }
   return (name) => require(`${name}/icons.json`);
 }
 
-/** A drawing by name, through the set's aliases (none of the table's may turn or flip what it points to). */
+/** What moves or reshapes a drawing outside its body: none of the table's may carry it (it would be lost here). */
+const TRANSFORMS = ["rotate", "hFlip", "vFlip", "left", "top", "width", "height"];
+/** A drawing by name, through the set's aliases, drawn on the set's own square as it is. */
 function drawingOf(json, name) {
   let at = name;
   for (let hops = 0; !json.icons[at]; hops++) {
     const alias = json.aliases?.[at];
     if (!alias || hops > 8) throw new Error(`${json.prefix}:${name} is not in the set`);
-    if (alias.rotate || alias.hFlip || alias.vFlip) throw new Error(`${json.prefix}:${name} is a turned alias`);
+    if (TRANSFORMS.some((key) => key in alias)) throw new Error(`${json.prefix}:${name} is an alias that turns, moves or resizes its drawing`);
     at = alias.parent;
   }
   const icon = json.icons[at];
+  if (TRANSFORMS.some((key) => key !== "width" && key !== "height" && icon[key])) throw new Error(`${json.prefix}:${name} is turned or moved`);
   return { body: icon.body, width: icon.width ?? json.width ?? 16, height: icon.height ?? json.height ?? 16 };
 }
 
@@ -113,7 +126,7 @@ function build(file, load) {
  * THIRD_PARTY_NOTICES.md). Only the drawings the table names. */
 import type { IconSetData } from "../icon-sets";
 
-/** sha-256 of what this file is made from (sets/map.ts tableOf): the test fails a file its table has moved away from. */
+/** sha-256 of this file's table (sets/map.ts tableOf): the test fails a file its table has moved away from. */
 export const TABLE_HASH = "${hash}";
 
 const drawings = [

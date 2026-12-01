@@ -3,7 +3,7 @@
  * THIRD_PARTY_NOTICES.md). Only the drawings the table names. */
 import type { IconSetData } from "../icon-sets";
 
-/** sha-256 of what this file is made from (sets/map.ts tableOf): the test fails a file its table has moved away from. */
+/** sha-256 of this file's table (sets/map.ts tableOf): the test fails a file its table has moved away from. */
 export const TABLE_HASH = "2a7ddee1b06988eda44a0172f3ec308f9101b6c4cd4c864f4e365b1dd111f247";
 
 const drawings = [

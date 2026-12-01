@@ -1,9 +1,9 @@
 /* The icon-set candidates (V2, an open decision): which drawing of each candidate set every meaning in Icons.tsx wears.
  * Icons.tsx draws today's set (A: lucide at the room's stroke, and the hand-drawn marks of the state-colours demo) and names
- * each meaning with a key; this table gives each key a drawing in each candidate set. scripts/icon-sets.mjs reads it, takes
- * only those drawings from the set's Iconify package (pinned below) and writes them to sets/<set>.ts, which the page loads
- * only when that set is picked. Change a drawing here, then run `npm run icons:sets`; the test fails a set whose file
- * no longer matches this table. Deleted with whichever candidates lose.
+ * each meaning with a key; this table gives each key a drawing in each candidate set. The web's `npm run icons:sets` reads
+ * it, takes only those drawings from the set's Iconify package (pinned below) and writes them to sets/<set>.ts, which the
+ * page loads only when that set is picked. Change a drawing here, then run it again; the test fails a set whose file no
+ * longer matches this table. Deleted with whichever candidates lose.
  *
  * Plain TypeScript with nothing but erasable types: node runs the generator on it as it is. */
 
@@ -35,7 +35,7 @@ export type IconKey = (typeof ICON_KEYS)[number];
 
 /** A drawing of the set by its Iconify name; `strike` puts the room's slash through it (cut out of it, as A's struck marks are)
  *  where the set has no struck drawing of its own; `fill` fills a line drawing, as A fills its sparkle and its replay mark. */
-export type Pick = string | { name: string; strike?: true; fill?: true };
+export type Choice = string | { name: string; strike?: true; fill?: true };
 
 /** A weight of a fill set: the suffix its drawings' names take, and the line it is drawn at, in its grid (for the slash). */
 export type Weight = { suffix: string; stroke: number };
@@ -56,7 +56,7 @@ export type Candidate = {
   line?: number;
   /** A fill set (filled outlines: no line to set): the weight drawn at its own line, and the one nearest the room's. */
   weights?: { set: Weight; room: Weight };
-  icons: Record<IconKey, Pick>;
+  icons: Record<IconKey, Choice>;
 };
 
 export const CANDIDATES = {
@@ -202,10 +202,10 @@ export const CANDIDATES = {
       microphoneOff: "mic-off-01",
       openApp: "link-square-02",
       externalLink: "link-square-02",
-      link: "link-01",
-      unlink: "unlink-01",
+      link: "link-04",
+      unlink: "unlink-02",
       eye: "view",
-      eyeOff: "view-off",
+      eyeOff: "view-off-slash",
       play: "play",
       stop: "stop",
       back: "arrow-left-01",
@@ -379,8 +379,8 @@ export const CANDIDATES = {
 
 export type CandidateSet = keyof typeof CANDIDATES;
 
-/** The files scripts/icon-sets.mjs writes (sets/<file>.ts): one per set at its own line, and a fill set's room weight
- *  besides (a line set takes the room's line on the same file). */
+/** The files made from this table (sets/<file>.ts): one per set at its own line, and a fill set's room weight besides (a
+ *  line set takes the room's line on the same file). */
 export const SET_FILES = [
   { file: "phosphor", set: "phosphor", line: "set" },
   { file: "phosphor-bold", set: "phosphor", line: "room" },
@@ -388,7 +388,8 @@ export const SET_FILES = [
   { file: "tabler", set: "tabler", line: "set" },
 ] as const satisfies readonly { file: string; set: CandidateSet; line: "set" | "room" }[];
 
-/** What a file is made from, as one string: its hash, written into the file, is what the test holds it to. */
+/** This table's part in a file, as one string: its hash, written into the file, is what the test holds it to (a change to
+ *  how a file is made from it is seen by `npm run icons:sets -- --check`, not by the test). */
 export function tableOf(file: (typeof SET_FILES)[number]) {
   return JSON.stringify({ ...file, candidate: CANDIDATES[file.set] });
 }

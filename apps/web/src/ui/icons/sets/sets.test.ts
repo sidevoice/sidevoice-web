@@ -3,8 +3,9 @@ import { expect, test } from "vitest";
 import type { IconSetData } from "../icon-sets";
 import { CANDIDATES, ICON_KEYS, SET_FILES, tableOf } from "./map";
 
-/* The candidates' files (written by scripts/icon-sets.mjs from map.ts) are what their table makes: a table changed without
- * running `npm run icons:sets` fails here, and so does a file that holds anything but plain shapes in the text's colour. */
+/* The candidates' files are made from their table (map.ts) by `npm run icons:sets`: a table changed without running it fails
+ * here (a change to how the files are made is `--check`'s to see), and so does a file that holds anything but plain shapes in
+ * the text's colour. */
 
 const files = import.meta.glob<{ default: IconSetData; TABLE_HASH: string }>(["./*.ts", "!./*.test.ts", "!./map.ts"], { eager: true });
 const fileOf = (name: string) => files[`./${name}.ts`];

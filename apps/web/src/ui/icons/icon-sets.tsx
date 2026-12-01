@@ -1,13 +1,13 @@
 /* The icon-set switch (V2, an open decision, operator 2026-12-01: today's set against cleaner candidates). Every icon of
  * Icons.tsx is drawn by today's set (A, "current") unless the page picks a candidate: `data-sv-icons` on the page's root
  * ("phosphor", "hugeicons", "tabler"), and `data-sv-icon-line` ("room") to draw the candidate at the room's line instead of
- * its own. The attributes are the only switch: the app sets them from its variants (lib/icon-set.ts), the catalogue from
- * its toolbar, and an `IconSetScope` overrides them for what it holds (the catalogue's side-by-side boards).
+ * its own. The attributes are the only switch, set by whoever draws the page (`applyIconSet`); an `IconSetScope` overrides
+ * them for what it holds (side-by-side comparisons).
  *
- * A candidate's drawings are not in the page until it is picked: each set is a file of its own (sets/<set>.ts, written by
- * scripts/icon-sets.mjs from sets/map.ts), loaded when first asked for; until it arrives, today's drawing stands in. With
- * nothing picked, an icon reads one attribute and draws as it always has. Deleted with whichever candidates lose. */
-import { createContext, useContext, useEffect, useId, useMemo, useSyncExternalStore, type ComponentType, type ReactNode, type SVGProps } from "react";
+ * A candidate's drawings are not in the page until it is picked: each set is a file of its own (sets/<set>.ts, made from the
+ * table in sets/map.ts), loaded when first asked for; until it arrives, today's drawing stands in. With nothing picked, an
+ * icon reads one attribute and draws as it always has. Deleted with whichever candidates lose. */
+import { createContext, useContext, useId, useMemo, useSyncExternalStore, type ComponentType, type ReactNode, type SVGProps } from "react";
 import type { IconKey } from "./sets/map";
 
 /** The room's line: what today's set is drawn at (2.2 on 24, as the state-colours demo draws its icons), and what a
@@ -32,7 +32,7 @@ export function applyIconSet(element: HTMLElement, set: IconSet, line: IconLine 
   else element.setAttribute(ICON_LINE_ATTRIBUTE, line);
 }
 
-/** One candidate's drawings, as scripts/icon-sets.mjs writes them (sets/<file>.ts). */
+/** One candidate's drawings, as its file holds them (sets/<file>.ts). */
 export type IconSetData = {
   /** The side of the square its drawings are drawn in (24, or Phosphor's 256). */
   grid: number;
@@ -63,6 +63,8 @@ type View = { set: Candidate; data: IconSetData; stroke: number };
 
 const loaded = new Map<File, IconSetData>();
 const loading = new Map<File, Promise<void>>();
+/** Files that failed to load: an icon does not ask again (every redraw would); `loadIconSet` does. */
+const failed = new Set<File>();
 const views = new Map<string, View>();
 const listeners = new Set<() => void>();
 let observer: MutationObserver | null = null;
@@ -70,14 +72,19 @@ let observer: MutationObserver | null = null;
 function emit() { for (const listener of [...listeners]) listener(); }
 
 /** Fetches a candidate's drawings (once); every icon showing it redraws when they arrive. A file that fails to load leaves
- *  today's drawings, and the next icon that asks tries again. */
+ *  today's drawings; asking here again tries again. */
 export function loadIconSet(set: IconSet, line: IconLine = "set"): Promise<void> {
   if (set === "current") return Promise.resolve();
   const file = fileOf(set, line);
+  failed.delete(file);
+  return load(file);
+}
+
+function load(file: File): Promise<void> {
   if (loaded.has(file)) return Promise.resolve();
   let pending = loading.get(file);
   if (!pending) {
-    pending = FILES[file]().then((module) => { loaded.set(file, module.default); emit(); }, () => { loading.delete(file); });
+    pending = FILES[file]().then((module) => { loaded.set(file, module.default); emit(); }, () => { loading.delete(file); failed.add(file); });
     loading.set(file, pending);
   }
   return pending;
@@ -92,11 +99,13 @@ function rootChoice(): [IconSet, IconLine] {
   return [valid(root?.getAttribute(ICON_SET_ATTRIBUTE), ICON_SETS, "current"), valid(root?.getAttribute(ICON_LINE_ATTRIBUTE), ICON_LINES, "set")];
 }
 
-/** The candidate to draw with, or null for today's set (picked, or the candidate not here yet: asking starts its load). */
+/** The candidate to draw with, or null for today's set (picked, or the candidate not here yet: asking starts its load, once;
+ *  it only starts a fetch, whose arrival is told to the store's listeners, so the snapshot itself stays what it was). */
 function viewOf(set: IconSet, line: IconLine): View | null {
   if (set === "current") return null;
-  const data = loaded.get(fileOf(set, line));
-  if (!data) { void loadIconSet(set, line); return null; }
+  const file = fileOf(set, line);
+  const data = loaded.get(file);
+  if (!data) { if (!failed.has(file)) void load(file); return null; }
   const key = set + " " + line;
   let view = views.get(key);
   if (view?.data !== data) {
@@ -121,20 +130,20 @@ function subscribe(changed: () => void) {
 
 const Scope = createContext<{ set: IconSet; line?: IconLine } | null>(null);
 
-/** Draws what it holds in `set` (and `line`, else the root's), whatever the page's root asks: the catalogue's side-by-side
- *  boards. What it holds opens (a tooltip, a menu) is held too: React's context crosses portals. */
+/** Draws what it holds in `set` (and `line`, else the root's), whatever the page's root asks: side-by-side comparisons. What it holds opens (a tooltip, a menu) is held too: React's context crosses portals. */
 export function IconSetScope({ set, line, children }: { set: IconSet; line?: IconLine; children: ReactNode }) {
   const value = useMemo(() => ({ set, line }), [set, line]);
-  useEffect(() => { void loadIconSet(set, line ?? rootChoice()[1]); }, [set, line]);
   return <Scope.Provider value={value}>{children}</Scope.Provider>;
 }
 
 function useView(): View | null {
   const scope = useContext(Scope);
-  return useSyncExternalStore(subscribe, () => {
+  // The same on a server (no root there: today's set, unless a scope asks for a candidate already loaded).
+  const snapshot = () => {
     const [set, line] = rootChoice();
     return viewOf(scope?.set ?? set, scope?.line ?? line);
-  }, () => null);
+  };
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 
 type IconProps = { className?: string; size?: number };
@@ -162,8 +171,8 @@ function CandidateIcon({ view, drawing, struck, className, width, height }: Cand
   const { data, stroke, set } = view;
   const svg: SvgProps = {
     className, width, height, viewBox: `0 0 ${data.grid} ${data.grid}`, "aria-hidden": true, "data-icon-set": set,
+    // Caps and joins are the drawings' own (each set says them where it means them).
     fill: data.fill ? "currentColor" : "none", stroke: data.fill ? undefined : "currentColor", strokeWidth: data.fill ? undefined : stroke,
-    strokeLinecap: "round", strokeLinejoin: "round",
   };
   if (struck) return <StruckCandidate svg={svg} drawing={drawing} grid={data.grid} stroke={stroke} />;
   return <svg {...svg} dangerouslySetInnerHTML={{ __html: drawing }} />;
