@@ -16,6 +16,7 @@ export const messages: Messages = {
   "ui.copied": "कॉपी हो गया",
   "ui.copyFailed": "चुनकर कॉपी करें",
   "ui.copyRefused": "कॉपी नहीं हो सका",
+  "ui.qrCode": "QR कोड",
   "ui.details": "ब्योरा",
   "ui.progress.amount": "{total} में से {done}",
   "ui.progress.paused": "रोका गया",

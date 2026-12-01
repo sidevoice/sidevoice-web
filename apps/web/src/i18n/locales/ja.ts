@@ -17,6 +17,7 @@ export const messages: Messages = {
   "ui.copied": "コピーしました",
   "ui.copyFailed": "選択してコピーしてください",
   "ui.copyRefused": "コピーできませんでした",
+  "ui.qrCode": "QRコード",
   "ui.details": "詳細",
   "ui.progress.amount": "{done} / {total}",
   "ui.progress.paused": "一時停止中",

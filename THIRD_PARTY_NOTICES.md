@@ -31,6 +31,10 @@ loaded only when picked. All three are MIT-licensed (notices below): Phosphor Ic
 (`@iconify-json/ph` 1.2.2), Hugeicons' free stroke-rounded set (`@iconify-json/hugeicons` 1.2.36)
 and Tabler Icons (`@iconify-json/tabler` 1.2.48). The sets that are not chosen, and their notices, go.
 
+The web's QR codes (`QrCode`, `apps/web/src/ui/primitives/`) are encoded with uqr (MIT, notice below), UnJS's
+TypeScript port of Project Nayuki's QR Code generator; the connector draws its terminal QR with the same generator's
+Rust crate (`qrcodegen`).
+
 In particular, eSpeak NG has GPL license obligations when redistributing its
 generated WASM/bundles. Review upstream licenses and model cards before
 redistributing compiled assets or weights; the repository's Apache-2.0 license does
@@ -49,6 +53,7 @@ not replace those terms.
 - https://github.com/miguelgrinberg/python-socketio
 - https://github.com/modelcontextprotocol/typescript-sdk
 - https://github.com/mrdoob/three.js
+- https://github.com/unjs/uqr
 - https://github.com/PLAYER99-void/void
 - https://github.com/phosphor-icons/core
 - https://icon-sets.iconify.design/hugeicons/
@@ -80,6 +85,35 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+## uqr
+
+Bundled into the web app (`uqr`, `apps/web`) — https://github.com/unjs/uqr
+
+```text
+MIT License
+
+Copyright (c) Project Nayuki
+Copyright (c) 2023 Anthony Fu <https://github.com/antfu>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ## Phosphor Icons
