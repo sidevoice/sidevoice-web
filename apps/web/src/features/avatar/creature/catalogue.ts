@@ -40,6 +40,8 @@ export interface RigSpec {
   marking: null;
   accessory: null;
   mouth: "smile";
+  /** The upper lids' least cover at rest (0..1): sleepy eyes. Unset: open. */
+  lidRest?: number;
   state?: string;
   expr?: string;
 }
@@ -72,6 +74,32 @@ export const SLOTS: readonly Slot[] = [
 
 /** The eye types a creature can have (reactions — hearts, stars, sparkles — are things the eyes do, not types). */
 export const EYE_OPTS: readonly (readonly [label: string, style: string | null])[] = [["normal", null], ["tomoe", "tomoe"], ["ripple", "ripple"], ["LED", "led"]];
+
+/* VARIANTS (operator to pick, night shift 2026-11-29, sidevoice-web#643): parts and colours offered for a decision. A
+ * creature can wear any of them (a choice names them by label, as any other option, and they combine with everything),
+ * but no conversation rolls them: rollCreature draws from SLOTS, EYE_OPTS, PAL and IRIS only, so every conversation keeps
+ * the creature it has today. accessories.js registers their parts and eye styles marked `candidate`. Once the operator
+ * picks, the chosen ones move into the tables above (which rolls every conversation afresh: a decision of its own) and
+ * the rest go. */
+export const CANDIDATE_SLOTS: Readonly<Record<SlotKey, readonly SlotOption[]>> = {
+  ears: [["bunny flop", ["bunny-flop"]], ["bunny round", ["bunny-round"]], ["bunny fold", ["bunny-fold"]],
+    ["bunny lop", ["bunny-lop"]], ["bunny tall", ["bunny-tall"]], ["bunny tipped", ["bunny-tipped"]], ["bunny one up", ["bunny-one-up"]], ["bunny tuft", ["bunny-tuft"]],
+    ["fox", ["fox-ears"]], ["lynx", ["lynx-ears"]], ["elf", ["elf-ears"]], ["mouse", ["mouse-ears"]], ["teddy", ["teddy-ears"]], ["feelers", ["feelers"]]],
+  head: [["headset", ["headset"]], ["daisy crown", ["daisy-crown"]]],
+  face: [["scarf", ["scarf"]], ["bow tie", ["bow-tie"]], ["rosy cheeks", ["rosy-cheeks"]], ["freckles", ["freckles"]]],
+  eyewear: [["sunglasses", ["sunglasses"]]],
+};
+/** Candidate eye types: label, the eye style it paints (null: the default iris), and what else the rig takes for it. */
+export const CANDIDATE_EYES: readonly (readonly [label: string, style: string | null, over?: Partial<RigSpec>])[] = [
+  ["button", "button"], ["slit", "slit"], ["petal", "petal"], ["gem", "gem"], ["sleepy", null, { lidRest: 0.42 }],
+];
+/** Candidate colour sets: body colours that stay on the brand (its lila and mostaza, and soft and earthy tones round
+ *  them), with irises for them. A set is what is offered together. */
+export const CANDIDATE_COLOURS: Readonly<Record<string, { body: readonly string[]; iris: readonly string[] }>> = {
+  brand: { body: ["#c9b6ec", "#e0a82e", "#8f72b8", "#bdb3d6"], iris: ["#4a2f6b", "#6a4a9c"] },
+  soft: { body: ["#f4b89a", "#a9c9a4", "#9fcbe8", "#f3dc8a"], iris: ["#c98a1e", "#3f6f8f"] },
+  earth: { body: ["#c9785a", "#a3a35c", "#d9bf94", "#8a6a58"], iris: ["#8a7a3a", "#2f6f6a"] },
+};
 
 // Rarity (operator, 2026-11-03): special eyes ~1%; accessories in three tiers, weights common 10 · uncommon 4 · rare 1
 // (the product's own scale); a slot is filled with its own probability; a gold "shiny" body at 0.5%, as the product has.
@@ -160,17 +188,51 @@ export function creatureFromSeed(seed: string): CreatureChoice {
 }
 
 const chosen = (choice: CreatureChoice, key: SlotKey) => String(choice[key] || "none").split(",");
-/** The part names the rig builds for a choice's slots. */
+/** The part names the rig builds for a choice's slots (a candidate's too). */
 export const partsOf = (choice: CreatureChoice): string[] =>
-  SLOTS.flatMap(([key, , opts]) => chosen(choice, key).flatMap((v) => (opts.find((o) => o[0] === v) || opts[0])[1]));
+  SLOTS.flatMap(([key, , opts]) => chosen(choice, key).flatMap((v) => (opts.find((o) => o[0] === v) || CANDIDATE_SLOTS[key].find((o) => o[0] === v) || opts[0])[1]));
+
+const eyesOf = (label: string): readonly [string, string | null, Partial<RigSpec>?] =>
+  CANDIDATE_EYES.find((o) => o[0] === label) ?? EYE_OPTS.find((o) => o[0] === label) ?? EYE_OPTS[0];
 
 /** What the rig builds for a choice: the creator's specOf, with its fixed look (the 'v1' ink, big eyes, no cheeks, a smile). */
 export function rigSpec(choice: CreatureChoice, over: Partial<RigSpec> = {}): RigSpec {
+  const eyes = eyesOf(choice.eyes);
   return Object.assign({
     body: choice.body, color: choice.color, accent: choice.accent, iris: choice.iris, parts: partsOf(choice),
-    eyeStyle: (EYE_OPTS.find((o) => o[0] === choice.eyes) || EYE_OPTS[0])[1],
+    eyeStyle: eyes[1],
     level: "v1", eyeScale: 1.35, cheeks: false, marking: null, accessory: null, mouth: "smile",
-  } satisfies RigSpec, over);
+  } satisfies RigSpec, eyes[2], over);
+}
+
+/** What the preview's VARIANTS cards put on every creature (sidevoice-web#643): an option of each open choice, or
+ *  nothing. */
+export interface CandidatePicks {
+  ears?: string;
+  eyes?: string;
+  /** A candidate accessory's label: worn in its own slot. */
+  accessory?: string;
+  /** A CANDIDATE_COLOURS set. */
+  colours?: string;
+}
+
+/** `choice` wearing the picks: an ear or eye type, an accessory in its slot, a body colour of a set (which one, by
+ *  `seed`, so the creatures on a page differ) with its accent in harmony and an iris of the set. */
+export function withCandidates(choice: CreatureChoice, picks: CandidatePicks, seed: string): CreatureChoice {
+  const out = { ...choice };
+  if (picks.ears) out.ears = picks.ears;
+  if (picks.eyes) out.eyes = picks.eyes;
+  const slot = (Object.keys(CANDIDATE_SLOTS) as SlotKey[]).find((key) => CANDIDATE_SLOTS[key].some((o) => o[0] === picks.accessory));
+  // a multi slot (face) keeps what the creature has (its muzzle, its whiskers) and adds the pick
+  if (slot) out[slot] = SLOTS.find((s) => s[0] === slot)?.[3]?.multi ? [...new Set([...chosen(out, slot), picks.accessory!])].filter((v) => v !== "none").join(",") : picks.accessory!;
+  const set = picks.colours ? CANDIDATE_COLOURS[picks.colours] : undefined;
+  if (set) {
+    const random = creatureStream("candidate-colours|" + seed), pick = <T,>(a: readonly T[]) => a[Math.floor(random() * a.length)];
+    out.color = pick(set.body);
+    out.accent = harmonyAccent(out.color, random);
+    out.iris = pick(set.iris);
+  }
+  return out;
 }
 
 /** The choice's keys in the creator's URL hash (a creature shared as a link, or matched against the reference). */

@@ -11,6 +11,8 @@ import type { CreatureStep, FaceBox, LiveCreature, Slot } from "./creature/host"
 import { popFit } from "./fit-pop";
 import { creatureHostNow, loadCreatureHost, watchCreatureHost, type CreatureHost, type CreatureHostLoading } from "./creature-loader";
 import type { StageFrame } from "./creature/stage-frame";
+import { creatureFromSeed, withCandidates } from "./creature/catalogue";
+import { useCreatureCandidates } from "./creature-variants";
 
 /** The creature host once it has loaded (null until then) and whether its last load failed (creature-loader.ts). A
  *  component that mounts asks for it, and asks again if the last load failed. */
@@ -157,6 +159,11 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
     return hearLevel((level) => { heard.current = level; });
   }, [moving, hearLevel]);
   const mood = state.mood;
+  // VARIANTS (sidevoice-web#643): what the preview's cards put on it, drawn as a creature of its own (keyed apart from
+  // the one its conversation rolls, so neither's still faces stand in for the other's). Nothing by default.
+  const { picks, key: picked } = useCreatureCandidates();
+  const choice = useMemo(() => (picked ? withCandidates(creatureFromSeed(seed), picks, seed) : undefined), [seed, picked, picks]);
+  const drawSeed = picked ? seed + "\u0001" + picked : seed;
   // The host (three.js and the rig) loads the first time a creature is drawn; the room does not wait for it.
   const { host, failed } = useCreatureHost();
   const canDraw = useDrawable(host, slot);
@@ -180,7 +187,7 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
     const element = canvas.current;
     if (!drawn || !element || !host) return;
     // Mounted even where the page last found it could not draw: a mount is what tries again (null until it can).
-    const live = host.mountCreature({ seed, canvas: element, framing, sharp, whole, mood: now.current.mood, step: now.current.step, moving: now.current.moving, scene: () => {
+    const live = host.mountCreature({ seed: drawSeed, choice, canvas: element, framing, sharp, whole, mood: now.current.mood, step: now.current.step, moving: now.current.moving, scene: () => {
       // its feet on the figure's, the top of its body at the figure's crown, in the scene's own pixels
       const figure = root.current, sceneBox = figure?.parentElement;
       if (!figure || !sceneBox?.offsetHeight || !figure.offsetHeight) return null;
@@ -193,9 +200,9 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
     return () => { live?.dispose(); creature.current = null; };
     // Its mood, what it has on the go and whether it moves are applied below without building the creature again. It is
     // built again when the page can draw creatures again (canDraw).
-  }, [drawn, seed, framing, sharp, whole, scene, host, canDraw, frame]);
-  useEffect(() => { creature.current?.setMood(mood, { step }); }, [mood, step, drawn, seed, framing, sharp]);
-  useEffect(() => { creature.current?.setMoving(moving); }, [moving, drawn, seed, framing, sharp]);
+  }, [drawn, drawSeed, choice, framing, sharp, whole, scene, host, canDraw, frame]);
+  useEffect(() => { creature.current?.setMood(mood, { step }); }, [mood, step, drawn, drawSeed, framing, sharp]);
+  useEffect(() => { creature.current?.setMoving(moving); }, [moving, drawn, drawSeed, framing, sharp]);
   // A still face: its state's expression (the card's states row, T34), surprised while it has something unread.
   const expr = state.unread ? ATTENTION_EXPR : STILL_EXPR[mood];
   // Before paint: a face already rendered is put at once (drawFace), so a face newly mounted never shows blank for a
@@ -204,8 +211,8 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
     const element = canvas.current;
     if (drawn || !element || !host) return;
     const drawing = immediate || pop ? { now: immediate, drawn: (face: HTMLCanvasElement) => { if (immediate) setPainted(true); if (pop) setExtent(host.faceBox(face)); } } : undefined;
-    return host.drawFace(element, seed, expr, undefined, drawing);
-  }, [drawn, seed, expr, host, canDraw, immediate, pop]);
+    return host.drawFace(element, drawSeed, expr, choice, drawing);
+  }, [drawn, drawSeed, choice, expr, host, canDraw, immediate, pop]);
   const fit = pop && !drawn && extent ? popFit(extent) : null;
   // The state as the root says it, the same words as the engine's drawings (what it acts out, what it has on the go, its
   // entrance).
