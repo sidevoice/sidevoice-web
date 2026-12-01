@@ -25,6 +25,7 @@ import { OnboardingProvider, useOnboarding } from "../features/onboarding/onboar
 import { Wizard } from "../features/onboarding/Wizard";
 import { callArea } from "../features/onboarding/onboarding-flow";
 import { VoiceSetupCard } from "../features/call/VoiceSetupCard";
+import { MicrophoneNotices } from "../features/call/MicrophoneNotices";
 import { useRoomStore } from "../state/room-store";
 import type { OnboardingRepository, OnboardingStep } from "../services/onboarding-state";
 import { useUiLanguage } from "../i18n/use-ui-language";
@@ -91,12 +92,15 @@ function RoomContent() {
           <ErrorBoundary area="participants"><ConversationSidebar blocked={blocked} /></ErrorBoundary>
           <div className="call-main">
             {/* The room's notices, inline Alerts stacked at the top of the content (operator, 2026-11-30: no banners):
-                over the stage or what the call's space waits on, beside the conversations, never over them. The update
-                notice last, where its look is B (V1: an inline info Alert); A hangs under the stage's title (CallStage). */}
+                over the stage or what the call's space waits on, beside the conversations, never over them. What keeps the
+                agents from hearing the person (the microphone not allowed, or silent) only with the call's own space, as the
+                call bar it speaks of. The update notice last, where its look is B (V1: an inline info Alert); A hangs under
+                the stage's title (CallStage). */}
             <div className="room-notices">
               <StorageBlockedBanner />
               <LocalHostBanner />
               <ServiceFailureNotices />
+              {!callBlocked && <MicrophoneNotices />}
               <CrashReportsNotice />
               <UpdateNotice place="notices" />
             </div>

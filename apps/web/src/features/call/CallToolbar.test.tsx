@@ -39,17 +39,22 @@ test("the call bar says what the session facts say, and asks the runtime to act"
   expect(toggleCall).toHaveBeenCalledTimes(1);
 });
 
-test("a microphone the system or another app holds is said where the microphone is; the person's own mute is not that", () => {
+test("a microphone the system or another app holds is worn by the microphone's button, not said over the bar; the person's own mute is not that", () => {
   const store = toolbar();
   const silent = "Your microphone isn't sending sound — another app may be using it";
+  const mute = () => document.getElementById("mute");
   act(() => store.patch({ ws: {}, sessionId: "s", micEnabled: true, voiceState: { listening: "listening", recognising: 0, playback: "idle", microphone: "muted" } } as never));
-  expect(screen.getByRole("status")).toHaveTextContent(silent);
-  expect(document.getElementById("mute")).toHaveAttribute("aria-description", silent);
+  expect(mute()).toHaveAttribute("aria-description", silent);
+  expect(document.getElementById("mic-control")).toHaveAttribute("data-silent");
+  // The notice that says why is the room's (MicrophoneNotices), no longer a note over the pill.
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.queryByText(silent)).toBeNull();
   // Muted by the person: their own mute, nothing more to say.
   act(() => store.patch({ micEnabled: false } as never));
-  expect(screen.queryByText(silent)).toBeNull();
+  expect(mute()).not.toHaveAttribute("aria-description");
+  expect(document.getElementById("mic-control")).not.toHaveAttribute("data-silent");
   act(() => store.patch({ micEnabled: true, voiceState: { listening: "listening", recognising: 0, playback: "idle", microphone: "live" } } as never));
-  expect(screen.queryByText(silent)).toBeNull();
+  expect(mute()).not.toHaveAttribute("aria-description");
 });
 
 test("call menu only offers connection statistics, including when output is unavailable", () => {
@@ -64,16 +69,18 @@ test("call menu only offers connection statistics, including when output is unav
   expect(menu.querySelectorAll("button")).toHaveLength(1);
 });
 
-test("without the microphone allowed the call can still be joined, and a calm note says the agents cannot hear the person", async () => {
+test("without the microphone allowed the call can still be joined, described by the room's notice that says so", async () => {
   vi.resetModules();
-  vi.doMock("../onboarding/onboarding-context", () => ({ useOnboardingIfAny: () => ({ microphone: { ready: false } }) }));
+  vi.doMock("../onboarding/onboarding-context", () => ({ useOnboardingIfAny: () => ({ microphone: { ready: false, state: "denied" } }) }));
   const { CallButton } = await import("./CallIndicators");
   const { RoomProvider: Provider } = await import("../../app/RoomProvider");
   const toggleCall = vi.fn().mockResolvedValue(undefined);
   window.sidevoiceActions = { toggleCall } as unknown as typeof window.sidevoiceActions;
   render(<Provider store={createRoomStore()}><CallButton /></Provider>);
-  expect(screen.getByRole("status")).toHaveTextContent("The agents can’t hear you without the microphone. Allow it in Settings › Permissions.");
+  // No note of its own over the bar: the words are the room's notice's (MicrophoneNotices.test.tsx).
+  expect(screen.queryByRole("status")).toBeNull();
   const join = screen.getByRole("button", { name: "Join the call" });
+  expect(join).toHaveAttribute("aria-describedby", "connect-why");
   expect(join).not.toBeDisabled();
   expect(join).not.toHaveAttribute("aria-disabled", "true");
   join.click();

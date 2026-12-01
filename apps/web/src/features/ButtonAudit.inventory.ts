@@ -73,7 +73,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Call bar · microphone, skip, call, transcript", surface: "call", buttons: [
       { at: "features/call/CallIndicators.tsx:91", label: "session.mic.mute", alt: ["session.mic.unmute"], variant: "ghost", size: "icon", icon: "MicrophoneIcon", iconOnly: true, callButton: true },
       { at: "features/call/CallIndicators.tsx:38", label: "toolbar.skip", variant: "ghost", size: "icon", icon: "SkipIcon", iconOnly: true, callButton: true },
-      { at: "features/call/CallIndicators.tsx:112", label: "session.call.join", alt: ["session.call.leave"], variant: "primary", size: "icon", icon: "CallIcon", iconOnly: true, callButton: "connect", note: "variant primary, painted green/red in place: the primary scope never reaches it" },
+      { at: "features/call/CallIndicators.tsx:101", label: "session.call.join", alt: ["session.call.leave"], variant: "primary", size: "icon", icon: "CallIcon", iconOnly: true, callButton: "connect", note: "variant primary, painted green/red in place: the primary scope never reaches it" },
       { at: "features/call/CallIndicators.tsx:55", label: "toolbar.captionsHide", alt: ["toolbar.captionsShow"], variant: "ghost", size: "icon", icon: "CaptionsIcon", iconOnly: true, callButton: true },
       { at: "features/call/TranscriptEntry.tsx:17", label: "transcript.show", alt: ["transcript.hide"], variant: "secondary", size: "icon", icon: "TranscriptLinesIcon", iconOnly: true },
     ] },
@@ -115,6 +115,9 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Banner · this computer unavailable", surface: "alert-danger", buttons: [
       { at: "features/settings/LocalHostBanner.tsx:46", label: "hosts.start", variant: "primary", size: "sm", when: "it can be started" },
       { at: "features/settings/LocalHostBanner.tsx:46", label: "hosts.retry", variant: "secondary", size: "sm", icon: "RefreshIcon", when: "otherwise" },
+    ] },
+    { where: "Microphone notices · listening only, or silent", surface: "alert-warning", buttons: [
+      { at: "features/call/MicrophoneNotices.tsx:30", label: "call.allowMicrophone", variant: "secondary", size: "sm", icon: "MicrophoneIcon", note: "opens Settings › Permissions" },
     ] },
     { where: "Crash reports notice · its link to Settings", surface: "alert-accent", buttons: [
       { at: "features/crash-reports/CrashReportsNotice.tsx:40", label: "crashReports.notice.settings", variant: "link", note: "A hand-made .crash-link until T20" },

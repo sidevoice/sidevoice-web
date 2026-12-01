@@ -45,6 +45,12 @@ const THIS_STOPPED = { inApp: true, localHostAvailable: true, pairings: [THIS, .
   machineLinks: { [THIS.fp]: { reach: "offline", via: "node" }, "fp-nuc": { reach: "offline", via: "node" } },
   localHostStatus: { state: "stopped-by-person", reachable: false, installed: true, service: "launchd" } };
 
+/** The desktop app as the catalogue stands it in, saying how its microphone stands (`state`): the room's microphone notices
+ *  are drawn the same whatever the browser showing the catalogue has allowed. */
+const microphoneApp = (state: "granted" | "denied") => ({ ...desktopApp(), microphone: { state: async () => state, request: async () => state } });
+/** The voice reports no sound from a microphone the person has not muted (another app holds it). */
+const SILENT = { micEnabled: true, voiceState: { listening: "listening", recognising: 0, playback: "idle", microphone: "muted" } };
+
 /** The desktop app as the catalogue stands it in, Sidevoice not on this computer yet, and able to install it here. */
 function installsHere() {
   const app = desktopApp();
@@ -104,6 +110,15 @@ export const VoiceNotReady: Story = { render: () => <RoomPage facts={{ ...BASE_F
 
 /** A room's notice: this browser keeps nothing (storage blocked), an inline Alert at the top of the call's column. */
 export const WithANotice: Story = { render: () => <RoomPage facts={{ ...BASE_FACTS, storageBlocked: true }} /> };
+
+/** The microphone not allowed here: the call is joined anyway, to listen. A warning in the room's notices says the agents
+ *  can't hear the person, with Allow microphone (it opens Settings › Permissions) and a ×; its words describe the call
+ *  button. */
+export const ListenOnly: Story = { render: () => <AppHost members={microphoneApp("denied")}><RoomPage facts={BASE_FACTS} /></AppHost> };
+
+/** In the call, the microphone allowed and not muted, but giving no sound (another app holds it): a warning in the room's
+ *  notices, with Allow microphone and a ×; the microphone's button wears the warning ring. */
+export const MicrophoneSilent: Story = { render: () => <AppHost members={microphoneApp("granted")}><RoomPage facts={{ ...BASE_FACTS, ...SILENT }} /></AppHost> };
 
 /** In the desktop app with this computer's service stopped and no other machine answering: its notice, with Start. Under it,
  *  until it is put away (remembered in this browser, as in the app), the crash reports' first-run notice. */

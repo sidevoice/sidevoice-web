@@ -1,6 +1,6 @@
 import { useRoomStore } from "../../state/room-store";
 import { Button, Keys, Tooltip } from "@sidevoice/ui/primitives";
-import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon, WarningIcon } from "@sidevoice/ui/icons";
+import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon } from "@sidevoice/ui/icons";
 import { setCaptions, useCaptions } from "../../state/captions";
 import { translator } from "../../i18n/translator";
 import { shortcutTip } from "../shortcuts/ShortcutKeys";
@@ -10,8 +10,8 @@ import { host } from "../../host";
 import { cn } from "@sidevoice/ui";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
 
-/* The lights and notes of the call bar. Each one is a projection of the session store and nothing else
- * writes them: the runtime records the fact, React paints it. The microphone level is the one
+/* The lights of the call bar, and the facts the room's notices say about the microphone (MicrophoneNotices). Each one is a
+ * projection of the session store and nothing else writes them: the runtime records the fact, React paints it. The microphone level is the one
  * exception, and it is not in the store — it changes with every reading, so the runtime writes it onto the page
  * itself (`--mic-level` on #mic-control, which the devices button's VoiceBars meter reads). */
 
@@ -48,7 +48,8 @@ export function CaptionsButton() {
 }
 
 /** The microphone gives no sound though the person has not muted it: its device is held elsewhere (another app, the
- *  system), as the voice reports it (microphone "muted"). */
+ *  system), as the voice reports it (microphone "muted"). Said by the room's notices (MicrophoneNotices), and by the
+ *  microphone's button itself (its tooltip, its description, the warning it wears). */
 export function useMicSilent() {
   const t = translator();
   const silent = useRoomStore((state) => !!state.facts.ws && state.mic.enabled && state.facts.voiceState?.microphone === "muted");
@@ -79,30 +80,37 @@ export function MuteButton() {
   );
 }
 
+/** The microphone not allowed here: the call is joined anyway, to listen (operator, 2026-10-28, replacing the hold of
+ *  2026-10-16), and the runtime gives the call its microphone as soon as it can be had. Not while its state is still being
+ *  read at start: nothing is claimed before it is known. Outside the setup's provider (a piece drawn alone), never. */
+export function useListenOnly() {
+  const microphone = useOnboardingIfAny()?.microphone;
+  return !!microphone && !microphone.ready && microphone.state !== "checking";
+}
+
+/** The id of the words that say the call listens only (the room's notice, MicrophoneNotices): the call button's description. */
+export const LISTEN_ONLY_WHY = "connect-why";
+
 export function CallButton() {
-  const t = translator();
   const call = useRoomStore((state) => state.call);
-  const onboarding = useOnboardingIfAny();
-  // The microphone not allowed: the call is joined anyway, to listen (operator, 2026-10-28, replacing the hold of
-  // 2026-10-16). A calm note says the agents cannot hear the person and where to allow it; the runtime gives the call
-  // its microphone as soon as it can be had.
-  const listenOnly = !(onboarding?.microphone?.ready ?? true);
-  return (<span className="call-held">
-    {listenOnly && <span id="connect-why" className="call-listen-note" role="status"><MicrophoneOffIcon size={14} />{t("call.listenOnly")}</span>}
+  // Listening only, the button is described by the room's notice that says so (operator, 2026-12-01: an Alert in the room's
+  // notices, no longer a note over the bar); its words stay in the page, hidden, once the notice is put away.
+  const listenOnly = useListenOnly();
+  return (
     <Tooltip action content={call.label}>
       <Button id="connect" variant="primary" size="icon" className={cn("call-button", call.joined && "joined", call.busy && "reconnecting")}
-        aria-label={call.label} aria-describedby={listenOnly ? "connect-why" : undefined} onClick={() => void window.sidevoiceActions?.toggleCall()}>
+        aria-label={call.label} aria-describedby={listenOnly ? LISTEN_ONLY_WHY : undefined} onClick={() => void window.sidevoiceActions?.toggleCall()}>
         {call.joined ? <HangupIcon /> : <CallIcon />}
       </Button>
     </Tooltip>
-  </span>);
+  );
 }
 
+/** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; the room's notices say why. */
 export function MicControl({ children }: { children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
   return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined}>
-    {silent && <span className="mic-silent-note" role="status"><WarningIcon size={14} />{silent}</span>}
     {children}
   </div>;
 }

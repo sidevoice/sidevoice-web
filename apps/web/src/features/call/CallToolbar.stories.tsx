@@ -11,8 +11,9 @@ import "./call-view.css";
  * the room's store (CallIndicators: MuteButton, CaptionsButton, SkipButton, CallButton; JoinStatus), so each story seeds
  * the facts of one moment of a call. Its controls keep the ids the runtime binds (#mute, #connect…), so one bar per story.
  * Pressing them asks the runtime, which is not here; Captions is the one that acts (it is this device's choice, kept in
- * this browser). The microphone's level is written by the runtime on #mic-control: here the bars rest. Not shown: the
- * listen-only note (the call joined without the microphone allowed), which is the first-run setup's state. */
+ * this browser). The microphone's level is written by the runtime on #mic-control: here the bars rest. What keeps the agents
+ * from hearing the person (the microphone not allowed, or silent) is said by the room's notices, not by the bar: see
+ * Product/Room/RoomShell's Listen Only and Microphone Silent. */
 
 const NUC = { fp: "fp-nuc", host: "NUC", urls: [], device_id: "d-nuc", paired_at: 1_700_000_000, revoked: false };
 const PAIRED = { machinesReady: true, pairings: [NUC], callNode: NUC.fp, machineLinks: { [NUC.fp]: { reach: "ok", via: "node" } },
@@ -54,7 +55,8 @@ export const ReplyPlaying = moment(() => ({ ...IN_CALL, botLive: true }));
 export const Muted = moment(() => ({ ...IN_CALL, micEnabled: false }));
 /** Held to talk while muted: listening's green, ringed. */
 export const HoldingToTalk = moment(() => ({ ...IN_CALL, micEnabled: false, holding: true }));
-/** The microphone gives no sound though it is not muted (another app holds it): its note over the pill. */
+/** The microphone gives no sound though it is not muted (another app holds it): its button wears the warning ring, and
+ *  its tooltip says why; the notice is the room's (Product/Room/RoomShell/MicrophoneSilent). */
 export const MicSilent = moment(() => ({ ...IN_CALL, voiceState: { microphone: "muted" } }));
 /** In the call with no conversation chosen: the microphone is off and says why. */
 export const NoConversation = moment(() => ({ ...IN_CALL, roomBinding: null }));
