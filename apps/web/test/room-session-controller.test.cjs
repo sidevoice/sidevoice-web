@@ -745,6 +745,40 @@ test('Stats handle old servers, network failures and other call sessions without
   s.run("$('connection-stats').close()");
  }
 });
+test('Stats say they are collecting in the language spoken, from the catalogue (it was hard-coded Spanish)',()=>{
+ for(const [language,words] of [['en','Collecting measurements…'],['es','Recogiendo mediciones…'],['ja',null]]){
+  const s=setup({strictDOM:true});s.context.setTimeout=()=>1;s.context.clearTimeout=()=>{};
+  s.run(`Translator.setUiLanguage('${language}')`);
+  // The measurements never answer: what the dialog says while it waits for them.
+  s.run('openConnectionStats()');
+  const said=s.run("$('stats-status').textContent");
+  assert.equal(said,s.run("Translator.translator()('stats.collecting')"),language);
+  if(words)assert.equal(said,words,language);
+  else assert.notEqual(said,'Collecting measurements…',language);
+  s.run("$('connection-stats').close()");
+ }
+});
+test('The runtime writes no words of its own into the page: every literal is English or punctuation, none set as text',()=>{
+ // Its words come from the catalogues (translator()); a literal sentence in any language would skip them. Read as a
+ // syntax tree, so comments and regular expressions are not taken for strings.
+ const ts=require('typescript'),file=__dirname+'/../src/services/room-session-controller.js';
+ const tree=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
+ const foreign=[],written=[];
+ const at=node=>tree.getLineAndCharacterOfPosition(node.getStart()).line+1;
+ const literal=node=>ts.isStringLiteral(node)||ts.isNoSubstitutionTemplateLiteral(node);
+ (function visit(node){
+  // A letter outside ASCII (an accent, another script) is no English word; the separators and dashes the tables use pass.
+  if((literal(node)||ts.isTemplateHead(node)||ts.isTemplateMiddle(node)||ts.isTemplateTail(node))&&/[^\x00-\x7F—·→…]/u.test(node.text))foreign.push(at(node)+': '+node.text);
+  // Words set straight into the page skip the catalogues whatever their language.
+  if(ts.isBinaryExpression(node)&&node.operatorToken.kind===ts.SyntaxKind.EqualsToken&&ts.isPropertyAccessExpression(node.left)
+   &&/^(textContent|innerText|innerHTML|placeholder|title)$/.test(node.left.name.text)&&literal(node.right)&&/\p{L}{2}/u.test(node.right.text))written.push(at(node)+': '+node.getText());
+  if(ts.isCallExpression(node)&&ts.isPropertyAccessExpression(node.expression)&&node.expression.name.text==='setAttribute'&&node.arguments.length===2
+   &&literal(node.arguments[0])&&/^(aria-label|aria-description|title|placeholder|alt)$/.test(node.arguments[0].text)&&literal(node.arguments[1]))written.push(at(node)+': '+node.getText());
+  ts.forEachChild(node,visit);
+ })(tree);
+ assert.deepEqual(foreign,[],'literals with letters outside English');
+ assert.deepEqual(written,[],'literal words written into the page');
+});
 /* A pipeline change (who transcribes, in what language, how the turn ends) used to hang up. Now the
  * page opens a second socket while the first one is still carrying the call. */
 test('Every room query names the browser asking, so the answer is never another device\'s',async()=>{

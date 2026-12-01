@@ -123,6 +123,7 @@ export const messages: Messages = {
   "devices.needsMic": "Autorisez le micro pour choisir vos appareils. Vous pouvez le faire dans Autorisations.",
   "call.listenOnly": "Les agents ne peuvent pas vous entendre sans le micro.",
   "call.allowMicrophone": "Autoriser le micro",
+  "call.chooseMicrophone": "Choisir le micro",
   "devices.loading": "Recherche des appareils…",
   "devices.unnamedMic": "Micro {n}",
   "devices.unnamedSpeaker": "Haut-parleur {n}",

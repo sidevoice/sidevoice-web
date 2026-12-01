@@ -279,6 +279,14 @@ test("the conversations control opens them below the controls, in the card's wor
   expect(document.querySelector(".card-conversations .card-unread")).toHaveAccessibleName("Unread message");
   expect(screen.getByText(/offline/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /landing/ })).toBeDisabled();
+  // Each conversation's avatar wears its state dot, as everywhere else (T33): ConversationAvatar's StatusDot, for the eye only
+  // (the row's words say the state); the one whose agent works blinks in the working colour.
+  const dots = [...panel.querySelectorAll(".participant-row")].map((row) => row.querySelectorAll(".conversation-avatar > .ui-dot.state-dot"));
+  expect(dots.map((found) => found.length)).toEqual([1, 1, 1]);
+  dots.forEach(([dot]) => expect(dot).toHaveAttribute("aria-hidden", "true"));
+  expect(dots[1][0]).toHaveAttribute("data-kind", "working");
+  expect(dots[1][0]).toHaveAttribute("data-live", "blink");
+  expect(dots[1][0]).toHaveAttribute("data-ring");
   fireEvent.click(screen.getByRole("button", { name: /brand\/web/ }));
   expect(host.run).toHaveBeenCalledWith({ command: "select-participant", threadId: "b" });
   expect(screen.queryByText("brand/web")).not.toBeInTheDocument();

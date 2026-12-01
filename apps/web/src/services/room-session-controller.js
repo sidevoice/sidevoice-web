@@ -1987,7 +1987,7 @@ function stopConnectionStats(){
 }
 function openConnectionStats(){
  stopConnectionStats();const menu=$('call-menu');if(menu)menu.open=false;resetStats();
- $('stats-status').textContent='Recogiendo mediciones…';
+ $('stats-status').textContent=translator()('stats.collecting');
  if(!$('connection-stats').open)$('connection-stats').showModal();
  return refreshConnectionStats();
 }

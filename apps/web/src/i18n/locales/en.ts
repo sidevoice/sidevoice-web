@@ -135,6 +135,7 @@ export const messages = {
   "devices.needsMic": "Allow the microphone to choose your devices. You can do it in Permissions.",
   "call.listenOnly": "The agents can’t hear you without the microphone.",
   "call.allowMicrophone": "Allow microphone",
+  "call.chooseMicrophone": "Choose microphone",
   "devices.loading": "Looking for devices…",
   "devices.unnamedMic": "Microphone {n}",
   "devices.unnamedSpeaker": "Speaker {n}",

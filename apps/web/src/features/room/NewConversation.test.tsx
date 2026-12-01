@@ -122,3 +122,39 @@ test("in a phone's header it is the empty avatar's slot, named, and opens the sa
   fireEvent.click(button);
   expect(document.querySelector(".ui-popover .agent-message")).toBeInTheDocument();
 });
+
+test("the panel closes cleanly: Got it (primary, small) under what to say, or a × named Close at its top; either gives the focus back to the button", async () => {
+  for (const [way, close] of [
+    ["Got it", () => press(screen.getByRole("button", { name: "Got it" }))],
+    ["the ×", () => press(screen.getByRole("button", { name: "Close" }))],
+  ] as const) {
+    const view = render(<NewConversation />);
+    const trigger = screen.getByRole("button", { name: "New conversation" });
+    await press(trigger);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    const panel = document.querySelector(".ui-popover") as HTMLElement;
+    // Opened, the focus goes to the phrase's copy button, the panel's purpose, not to the × (last in the page).
+    expect(screen.getByRole("button", { name: "Copy the message for your agent" }), way).toHaveFocus();
+    const done = screen.getByRole("button", { name: "Got it" });
+    expect(done, way).toHaveClass("ui-button--primary", "ui-button--sm", "connect-popover-done");
+    // After what to say, inside the panel; the × too, for its top corner (new-conversation.css).
+    expect(panel.querySelector(".connect-agent")!.compareDocumentPosition(done) & Node.DOCUMENT_POSITION_FOLLOWING, way).toBeTruthy();
+    expect(panel.querySelector(".connect-popover-close"), way).toHaveAccessibleName("Close");
+    await close();
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(document.querySelector(".ui-popover"), way).toBeNull();
+    expect(trigger, way).toHaveFocus();
+    view.unmount();
+  }
+});
+
+test("in a phone's header the panel closes the same way, the focus back on the header's +", async () => {
+  render(<NewConversation header />);
+  const trigger = screen.getByRole("button", { name: "New conversation" });
+  await press(trigger);
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  await press(screen.getByRole("button", { name: "Got it" }));
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(document.querySelector(".ui-popover")).toBeNull();
+  expect(trigger).toHaveFocus();
+});

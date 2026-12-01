@@ -56,8 +56,12 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/room/ConversationSidebar.tsx:162", label: "sidebar.options", params: { title: "sidevoice-web" }, variant: "ghost", tone: "neutral", icon: "MoreIcon", iconButton: { size: "sm" } },
     ] },
     { where: "Conversations sidebar · new conversation, settings", surface: "page", buttons: [
-      { at: "features/room/NewConversation.tsx:21", label: "sidebar.new", variant: "secondary", block: true, icon: "AddIcon", note: "The same button in the rail (T9): narrowed to its +, its frame and words gone, its name its tooltip" },
+      { at: "features/room/NewConversation.tsx:24", label: "sidebar.new", variant: "secondary", block: true, icon: "AddIcon", note: "The same button in the rail (T9): narrowed to its +, its frame and words gone, its name its tooltip" },
       { at: "features/room/ConversationSidebar.tsx:196", label: "header.settings", variant: "ghost", tone: "neutral", block: true, icon: "SettingsIcon", note: "The same button in the rail (T9): narrowed to its gear, its name its tooltip" },
+    ] },
+    { where: "New conversation panel · closing it", surface: "popover", buttons: [
+      { at: "features/room/NewConversation.tsx:42", label: "devices.gotIt", variant: "primary", size: "sm", note: "Under what to tell the agent, centred (T27)" },
+      { at: "features/room/NewConversation.tsx:43", label: "ui.close", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "sm" }, note: "At the panel's top corner (T27)" },
     ] },
     { where: "Settings · a “New” mark", surface: "card", buttons: [
       { at: "features/highlights/highlights.tsx:202", label: "highlights.dismiss", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs" } },
@@ -117,7 +121,8 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/settings/LocalHostBanner.tsx:46", label: "hosts.retry", variant: "secondary", size: "sm", icon: "RefreshIcon", when: "otherwise" },
     ] },
     { where: "Microphone notices · listening only, or silent", surface: "alert-warning", buttons: [
-      { at: "features/call/MicrophoneNotices.tsx:34", label: "call.allowMicrophone", variant: "secondary", size: "sm", icon: "MicrophoneIcon", note: "opens Settings › Permissions; not offered where there is no microphone permission to allow" },
+      { at: "features/call/MicrophoneNotices.tsx:37", label: "call.allowMicrophone", variant: "secondary", size: "sm", icon: "MicrophoneIcon", note: "Listening only: opens Settings › Permissions; not offered where there is no microphone permission to allow" },
+      { at: "features/call/MicrophoneNotices.tsx:46", label: "call.chooseMicrophone", variant: "secondary", size: "sm", icon: "MicrophoneIcon", note: "Silent: opens Settings › Call, its microphone picker focused (T34)" },
     ] },
     { where: "Crash reports notice · its link to Settings", surface: "alert-accent", buttons: [
       { at: "features/crash-reports/CrashReportsNotice.tsx:40", label: "crashReports.notice.settings", variant: "link", note: "A hand-made .crash-link until T20" },

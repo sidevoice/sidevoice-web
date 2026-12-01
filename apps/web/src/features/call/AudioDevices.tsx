@@ -161,6 +161,9 @@ function useDeviceChoices(shown = true) {
 
 /** Settings › Call: the microphone and the speaker as rows, the same choices as the call's panel, the system's by
  *  default (operator, 2026-10-16: where people look for them). */
+/** The id of Settings › Call's microphone picker: where a silent microphone's notice sends the person (MicrophoneNotices). */
+export const MICROPHONE_PICKER = "settings-audio-input";
+
 export function AudioDeviceRows() {
   const { t, devices, busy, error, setError, choose, inputs, outputs } = useDeviceChoices(useSectionShown("call"));
   const route = useAudioRoute();
@@ -174,7 +177,7 @@ export function AudioDeviceRows() {
   // Why a choice failed: the group's note, over its rows (Alert, danger), until put away or the next choice.
   return <Group title={t("devices.toggle")} note={error && <Alert tone="danger" live failure={error} onDismiss={() => setError(null)} />}>
     <Row label={t("devices.mic")} description={why}>
-      <Select id="settings-audio-input" aria-label={t("devices.mic")} leading={<MicrophoneIcon />} value={usable ? devices.input ?? "" : ""} disabled={busy || !usable}
+      <Select id={MICROPHONE_PICKER} aria-label={t("devices.mic")} leading={<MicrophoneIcon />} value={usable ? devices.input ?? "" : ""} disabled={busy || !usable}
         onValueChange={(input) => void choose({ input: input || null })} options={usable ? inputs : fallback} />
     </Row>
     <Row label={t("devices.speaker")} description={usable && !devices.outputSelectable && !pickable ? t("devices.speakerFixed") : undefined}>

@@ -3,3 +3,10 @@
  * narrower than the 34rem first tried, picked live among 34, 30, 28 and 26 (operator, 2026-11-08). */
 .ui-popover.connect-popover { width: min(30rem, calc(100vw - 24px)); padding: var(--sv-space-5); }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .ui-popover.connect-popover { padding: var(--sv-space-4); } }
+/* Its two ways to close (NewConversationPanel): Got it under the note (primary, sm), centred as the panel is; and a × (an
+ * IconButton sm, 32px, 36 on touch) over the padding's top corner, out of the flow, the title kept clear of it on both sides
+ * so it stays centred (the × reaches 40px in from the edge, 44 on touch; the padding gives back 20, 16 on a phone). */
+.ui-popover.connect-popover { position: relative; }
+.connect-popover .connect-agent-title { padding-inline: var(--sv-space-8); }
+.connect-popover .connect-popover-done { justify-self: center; }
+.connect-popover .connect-popover-close { position: absolute; top: var(--sv-space-2); inset-inline-end: var(--sv-space-2); }

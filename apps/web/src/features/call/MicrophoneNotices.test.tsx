@@ -5,8 +5,9 @@ import { CallButton } from "./CallIndicators";
 import { createRoomStore, RoomStoreContext, type RoomStore } from "../../state/room-store";
 
 /* What keeps the agents from hearing the person, said in the room's notices (operator, 2026-12-01): the microphone not
- * allowed (listening only) and the microphone silent, each a warning Alert with Allow microphone (Settings › Permissions)
- * and a ×, put away while it stays true and said again the next time it becomes true. */
+ * allowed (listening only), a warning Alert with Allow microphone (Settings › Permissions), and the microphone silent, one
+ * with Choose microphone (Settings › Call, its microphone picker; T34); each with a ×, put away while it stays true and
+ * said again the next time it becomes true. */
 
 /** How the setup reads the microphone (onboarding-context's `microphone`), changed by the test as the platform would. */
 const mic = vi.hoisted(() => {
@@ -22,6 +23,9 @@ vi.mock("../onboarding/onboarding-context", async () => {
   const { useSyncExternalStore } = await import("react");
   return { useOnboardingIfAny: () => ({ microphone: useSyncExternalStore(mic.subscribe, mic.get) }) };
 });
+
+/** Every language's catalogue, by its file. */
+const catalogues = import.meta.glob<{ messages: Record<string, string> }>("../../i18n/locales/*.ts", { eager: true });
 
 const ALLOWED = { ready: true, state: "granted" };
 const DENIED = { ready: false, state: "denied" };
@@ -69,6 +73,7 @@ test("listening only: a warning with Allow microphone and a ×, its words the ca
   expect(notice).toHaveTextContent(LISTEN_ONLY);
   expect(notice).not.toHaveTextContent("Settings › Permissions");
   expect(within(notice).getByRole("button", { name: "Allow microphone" })).toBeInTheDocument();
+  expect(within(notice).queryByRole("button", { name: "Choose microphone" })).toBeNull();
   expect(within(notice).getByRole("button", { name: "Close notice" })).toBeInTheDocument();
   expect(join()).toHaveAttribute("aria-describedby", "connect-why");
   expect(join()).toHaveAccessibleDescription(LISTEN_ONLY);
@@ -109,12 +114,13 @@ test("put away, listening only stays away while it lasts, the call button still 
   expect(join()).toHaveAccessibleDescription(LISTEN_ONLY);
 });
 
-test("a silent microphone in the call: a warning with Allow microphone and a ×; the person's own mute is not that", () => {
+test("a silent microphone in the call: a warning with Choose microphone (not Allow microphone) and a ×; the person's own mute is not that", () => {
   const store = room({ ws: {}, sessionId: "s", micEnabled: true, ...voice("muted") });
   const notice = silent()!;
   expect(notice).toHaveAttribute("data-tone", "warning");
   expect(notice).toHaveTextContent(SILENT);
-  expect(within(notice).getByRole("button", { name: "Allow microphone" })).toBeInTheDocument();
+  expect(within(notice).getByRole("button", { name: "Choose microphone" })).toBeInTheDocument();
+  expect(within(notice).queryByRole("button", { name: "Allow microphone" })).toBeNull();
   expect(within(notice).getByRole("button", { name: "Close notice" })).toBeInTheDocument();
   act(() => store.patch({ micEnabled: false } as never));
   expect(silent()).toBeNull();
@@ -173,11 +179,33 @@ test("while the call's space waits on something else, nothing is said; what was 
   expect(silent()).toHaveTextContent(SILENT);
 });
 
-test("where this device has no microphone permission to allow (no Settings › Permissions), a silent microphone is said with its × alone", () => {
+test("where this device has no microphone permission to allow (no Settings › Permissions), a silent microphone still offers Choose microphone", () => {
   mic.set({ ready: true, state: "none" });
   room({ ws: {}, sessionId: "s", micEnabled: true, ...voice("muted") });
   const notice = silent()!;
   expect(notice).toHaveTextContent(SILENT);
+  expect(within(notice).getByRole("button", { name: "Choose microphone" })).toBeInTheDocument();
   expect(within(notice).queryByRole("button", { name: "Allow microphone" })).toBeNull();
   expect(within(notice).getByRole("button", { name: "Close notice" })).toBeInTheDocument();
+});
+
+test("Choose microphone opens Settings at Call, its microphone picker the place asked for, the one way Settings opens from anywhere", () => {
+  const opener = document.createElement("button");
+  opener.id = "settings-open";
+  const opened = vi.fn();
+  opener.addEventListener("click", opened);
+  document.body.append(opener);
+  onTestFinished(() => opener.remove());
+  const store = room({ ws: {}, sessionId: "s", micEnabled: true, ...voice("muted") });
+  const patch = vi.spyOn(store, "patch");
+  fireEvent.click(within(silent()!).getByRole("button", { name: "Choose microphone" }));
+  expect(opened).toHaveBeenCalledTimes(1);
+  expect(patch).toHaveBeenCalledWith(expect.objectContaining({ settingsSection: "call", settingsLevel: "page", settingsFocus: "settings-audio-input" }));
+});
+
+test("Choose microphone, in every language, is its own words, not Allow microphone's", () => {
+  for (const [file, { messages }] of Object.entries(catalogues)) {
+    expect(messages["call.chooseMicrophone"], file).toBeTruthy();
+    expect(messages["call.chooseMicrophone"], file).not.toBe(messages["call.allowMicrophone"]);
+  }
 });

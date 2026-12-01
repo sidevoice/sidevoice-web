@@ -77,3 +77,23 @@ test("the transcript's Working row is led by the conversations' own working dot,
   assert.doesNotMatch(transcript, /transcript-ell/, "no animated three dots");
   assert.match(fs.readFileSync(__dirname + "/../src/features/conversation/LiveRows.tsx", "utf8"), /<StatusDot className="state-dot" kind="working" size="sm" live="blink" \/>/);
 });
+
+test("the floating card's conversation picker wears the same dot, placed by the avatar itself and ringed in its row's ground (T33)", () => {
+  // The avatar places its own dot (conversation-avatar.css, imported by ConversationAvatar.tsx), and the card's page draws the
+  // avatar, so the placement reaches the call-controls bundle with it.
+  assert.match(avatar, /^import "\.\/conversation-avatar\.css";$/m);
+  const placement = rules(read("features/call/conversation-avatar.css"));
+  assert.match(find(placement, ".conversation-avatar > .state-dot").body, /position: absolute; right: 1px; bottom: 1px/);
+  const card = fs.readFileSync(__dirname + "/../src/call-controls/CallCard.tsx", "utf8");
+  assert.match(card, /import \{ ConversationAvatar \} from "\.\.\/features\/call\/ConversationAvatar";/);
+  assert.match(card, /lead=\{\(row: ParticipantView\) => <ConversationAvatar row=\{row\} \/>\}/);
+  // The card's sheet no longer hides it in its panels, nor restyles it: it sizes the avatar (30px) and gives the ring its ground.
+  const sheet = read("call-controls/call-card.css");
+  const own = rules(sheet).filter((rule) => rule.selector.includes(".card-panel") && /\.(state-dot|ui-dot)\b/.test(rule.selector));
+  assert.deepEqual(own.map((rule) => rule.selector), []);
+  // Every rule for a selector, the theme's nested ones too.
+  const bodies = (selector) => rules(sheet).filter((rule) => rule.selector === selector).map((rule) => rule.body).join(" ");
+  assert.match(bodies(".card-panel .conversation-avatar"), /position: relative; flex: none; width: 30px; height: 30px;/);
+  assert.match(bodies(".card-panel .participant-row"), /--row-ground: rgb\(22 25 31\); --dot-ring: var\(--row-ground\)/);
+  assert.match(bodies(".card-panel .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\)/);
+});

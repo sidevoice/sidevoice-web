@@ -117,7 +117,8 @@ export const WithANotice: Story = { render: () => <RoomPage facts={{ ...BASE_FAC
 export const ListenOnly: Story = { render: () => <AppHost members={microphoneApp("denied")}><RoomPage facts={BASE_FACTS} /></AppHost> };
 
 /** In the call, the microphone allowed and not muted, but giving no sound (another app holds it): a warning in the room's
- *  notices, with Allow microphone and a ×; the microphone's button wears the warning ring. */
+ *  notices, with Choose microphone (it opens Settings › Call, its microphone picker in view and focused: another device may
+ *  give sound) and a ×; the microphone's button wears the warning ring. "Allow microphone" is the listening-only notice's. */
 export const MicrophoneSilent: Story = { render: () => <AppHost members={microphoneApp("granted")}><RoomPage facts={{ ...BASE_FACTS, ...SILENT }} /></AppHost> };
 
 /** In the desktop app with this computer's service stopped and no other machine answering: its notice, with Start. Under it,

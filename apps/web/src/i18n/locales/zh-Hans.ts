@@ -123,6 +123,7 @@ export const messages: Messages = {
   "devices.needsMic": "请允许使用麦克风以选择设备。可以在“权限”中允许。",
   "call.listenOnly": "没有麦克风，智能体听不到你的声音。",
   "call.allowMicrophone": "允许麦克风",
+  "call.chooseMicrophone": "选择麦克风",
   "devices.loading": "正在查找设备…",
   "devices.unnamedMic": "麦克风 {n}",
   "devices.unnamedSpeaker": "扬声器 {n}",
