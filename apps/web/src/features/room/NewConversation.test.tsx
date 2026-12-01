@@ -98,9 +98,16 @@ test("copying the phrase never closes the panel, either way it copies, and moves
   }
 });
 
-test("in the rail it is a + with its name for those who cannot see it", () => {
-  render(<NewConversation rail />);
-  expect(screen.getByRole("button", { name: "New conversation" })).not.toHaveTextContent("New conversation");
+test("in the rail it is the same button, named, its words still there for the rail to fade (T9: never swapped mid-fold)", () => {
+  const view = render(<NewConversation />);
+  const open = screen.getByRole("button", { name: "New conversation" });
+  view.rerender(<NewConversation rail />);
+  const rail = screen.getByRole("button", { name: "New conversation" });
+  // The same element: folding into the rail draws nothing again (room.css narrows it and fades its words).
+  expect(rail).toBe(open);
+  expect(rail).toHaveClass("new-conversation");
+  expect(rail.querySelector(".sidebar-label")).toHaveTextContent(/^New conversation$/);
+  expect(rail.querySelector("svg")).not.toBeNull();
 });
 
 test("in a phone's header it is the empty avatar's slot, named, and opens the same panel", () => {

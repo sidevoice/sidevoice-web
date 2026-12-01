@@ -32,8 +32,9 @@ for (const width of [1280, 720]) {
   }
 }
 
-// The rail mirrors the open list row by row (operator, 2026-11-30): the brand band, the title row and its chip, each
-// machine's row and its icon, each card and its creature, and the foot keep their top and height; only the words go.
+// The rail mirrors the open list row by row (operator, 2026-11-30; T9): the brand band, the heading with its icon and
+// count, each machine's row and its icon, each card and its creature, New conversation and the foot keep their top and
+// height; only the words go.
 test("every row of the rail stands where it stands in the open list", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const rows = async (state) => {
@@ -42,7 +43,7 @@ test("every row of the rail stands where it stands in the open list", async ({ p
     return page.evaluate(() => {
       const pick = (selector) => [...document.querySelectorAll(selector)].map((el) => { const r = el.getBoundingClientRect(); return [r.top, r.height]; });
       return {
-        band: pick(".sidebar-brand"), title: pick(".sidebar-head"), chip: pick(".sidebar-head .conversations-chip"),
+        band: pick(".sidebar-brand"), title: pick(".sidebar-head"), icon: pick(".sidebar-heading > svg"), count: pick(".sidebar-heading .conversations-count"),
         machines: pick(".sidebar-group-label"), machineIcons: pick(".sidebar-group-label svg"), cards: pick(".sidebar-rows .participant-row"),
         creatures: pick(".sidebar-rows .conversation-avatar"), add: pick(".sidebar-new"), foot: pick(".sidebar-foot > *"),
       };

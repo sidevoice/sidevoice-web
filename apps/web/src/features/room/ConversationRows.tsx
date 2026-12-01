@@ -39,7 +39,8 @@ function reachKind(row: ParticipantView): StatusDotKind {
 
 /** The conversations of the call, as rows to choose from: the room's sidebar (ConversationSidebar) and the desktop app's
  *  call controls card both show them through this, each with its own words, actions and styles. A row is a plain
- *  button, not the system's Button: it is a list entry laid out by whoever shows it, and its parts are its own children. */
+ *  button, not the system's Button: it is a list entry laid out by whoever shows it, and its parts are its own children.
+ *  Choosing one moves the call to it: the chosen one is where the call is (aria-current), not a toggle that is on. */
 export function ConversationRows({ rows, onSelect, sub, disabled = (row) => row.switching, aside, wrap = (_row, node) => node, end, tooltip = (row) => row.title, label, lead, id, className }: ConversationRowsProps) {
   return (
     <div id={id} className={className}>
@@ -49,7 +50,7 @@ export function ConversationRows({ rows, onSelect, sub, disabled = (row) => row.
             type="button"
             className="person"
             data-reach={row.reach}
-            aria-pressed={row.selected}
+            aria-current={row.selected || undefined}
             disabled={disabled(row)}
             title={tooltip(row)}
             aria-label={label?.(row)}

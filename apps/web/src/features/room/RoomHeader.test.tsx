@@ -232,15 +232,18 @@ test("\"+\" opens what a new conversation needs, below it; with the list down, t
   expect(panel).toHaveAttribute("data-side", "bottom");
 });
 
-test("the sidebar wears the count inside the conversations icon, as the card's switcher, not beside the title", () => {
+test("the sidebar's heading is its icon, its title and the count as part of the title (T9: no chip of its own)", () => {
   phone(284);
   room();
   const head = document.querySelector(".sidebar-head h2")!;
-  const chip = head.querySelector(".conversations-chip")!;
-  expect(chip.querySelector("svg")).not.toBeNull();
-  expect(chip.querySelector(".conversations-count")).toHaveTextContent(/^4$/);
+  expect(head.querySelector(".conversations-chip")).toBeNull();
+  // The icon leads, on the avatars' column; then the title; then how many, after the title, once.
+  expect(head.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+  expect(head.querySelector(".sidebar-title-text")).toHaveTextContent(/^Conversations$/);
   expect(head.querySelectorAll(".conversations-count")).toHaveLength(1);
-  expect(chip.nextSibling).toHaveTextContent("Conversations");
+  expect(head.querySelector(".sidebar-title")?.nextElementSibling).toHaveClass("conversations-count");
+  expect(head.querySelector(".conversations-count")).toHaveTextContent(/^4$/);
+  expect(head).toHaveTextContent(/^Conversations 4$/);
 });
 
 test("an agent that cannot receive says so on its card with the slashed tray, in the state's own colour; the dot stays the connected green", () => {

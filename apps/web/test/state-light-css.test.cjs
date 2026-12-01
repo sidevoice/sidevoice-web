@@ -44,11 +44,14 @@ test("working blinks; where motion is reduced it holds still, with a halo that s
   assert.match(still, /\.ui-dot\[data-live="blink"\] \{ --dot-still: 0 0 0 calc\(var\(--dot-ring-width, 0px\) \+ 2px\) color-mix\(in srgb, var\(--dot-color, currentColor\) 45%, transparent\); \}/);
 });
 
-test("a card's creature stands out of its square; the card is ringed in mustard when it needs the person", () => {
+test("a card's creature stands out of its square; the card is ringed in amber when it needs the person", () => {
   assert.match(find(outside, ".conversation-avatar[data-pop]").body, /width: 34px; height: 34px; margin-top: 7px; overflow: visible/);
   assert.match(find(outside, ".conversation-avatar[data-pop] .sv-avatar").body, /border-radius: 30%/);
   assert.match(find(outside, ".conversation-avatar[data-pop] .sv-avatar").body, /radial-gradient\(circle at 50% 70%, color-mix\(in srgb, var\(--av-color\) 34%, transparent\), var\(--sv-accent-soft\) 72%\)/);
-  assert.match(find(outside, ".sidebar-rows .participant-row:has(.conversation-avatar[data-attention])").body, /border-color: var\(--sv-state-attention\)/);
+  // The status rule's amber (T9): the mustard as a halo, the edge half way to the warning's ink so the ring holds 3:1.
+  const ring = find(outside, ".sidebar-rows .participant-row:has(.conversation-avatar[data-attention])").body;
+  assert.match(ring, /border-color: color-mix\(in srgb, var\(--sv-status-attention-edge\) 50%, var\(--sv-status-attention\)\)/);
+  assert.match(ring, /box-shadow: 0 0 0 3px color-mix\(in srgb, var\(--sv-status-attention\) 24%, transparent\)/);
 });
 
 test("a card's dot is the connected green, blinks in the working colour, and the state's words stay uncoloured", () => {

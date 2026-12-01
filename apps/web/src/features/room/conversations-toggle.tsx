@@ -1,5 +1,8 @@
+import { forwardRef } from "react";
+import { Button, type ButtonProps } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
 import { SidebarCollapseIcon, SidebarExpandIcon } from "../../components/ui/Icons";
+import { Tooltip } from "../../components/ui/Tooltip";
 import { translator } from "../../i18n/translator";
 import { COMPACT_QUERY, NARROW_QUERY, RAIL_WITH_TRANSCRIPT_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 
@@ -30,18 +33,39 @@ export function useConversationsRail() {
 
 /** The control that collapses the list into its rail and expands it again (operator, 2026-11-30, sidevoice-web#645):
  *  open, a panel icon at the logo row's end; collapsed, it takes the logo's own slot, so nothing below shifts. A phone
- *  has no rail (its conversations drop from the header) and no such control. */
+ *  has no rail (its conversations drop from the header) and no such control.
+ *
+ *  One IconButton, the same size open and in the rail (md: the rail's control size, #645), so it never changes size as
+ *  the column folds: it rides the column's end edge from the logo row's end to the logo's slot (room.css), and its glyph
+ *  crossfades between the two panel drawings, which differ only in the chevron, so the chevron is seen to turn round. Its
+ *  label is its name and its tooltip. */
 export function ConversationsToggle() {
   const t = translator();
   const { rail, toggle, narrow } = useConversationsRail();
   if (narrow) return null;
   const label = rail ? t("sidebar.expand") : t("sidebar.collapse");
-  // An IconButton: its label is its name and its tooltip. Open it is the logo row's small control; in the rail it takes the
-  // logo's slot at the rail's control size.
   return (
-    <IconButton size={rail ? "md" : "sm"} className="sidebar-toggle" data-conversations-toggle=""
+    <IconButton size="md" className="sidebar-toggle" data-conversations-toggle=""
       aria-controls="conversations" aria-expanded={!rail} label={label} onClick={toggle}>
-      {rail ? <SidebarExpandIcon size={20} /> : <SidebarCollapseIcon size={20} />}
+      <span className="sidebar-toggle-glyphs" aria-hidden="true">
+        <SidebarCollapseIcon className="sidebar-glyph-collapse" />
+        <SidebarExpandIcon className="sidebar-glyph-expand" />
+      </span>
     </IconButton>
   );
 }
+
+export type RailButtonProps = ButtonProps & {
+  /** The list is its rail: the visible words have gone, so they become the tooltip. */
+  rail: boolean;
+  /** What the tooltip says in the rail: the button's name. */
+  tip: string;
+};
+
+/** A button of the conversations' column that keeps its shape in the rail (New conversation, Settings): its icon stays on
+ *  the avatars' column and only its words go (they fade, room.css), so nothing is swapped mid-fold for another button.
+ *  With the words gone, its name is its tooltip there, as an IconButton's is; open, the words say it and no tooltip
+ *  repeats them. Its props and ref are the Button's, so it can be another component's trigger (a Popover's). */
+export const RailButton = forwardRef<HTMLButtonElement, RailButtonProps>(function RailButton({ rail, tip, ...props }, ref) {
+  return <Tooltip action content={tip} enabled={rail}><Button ref={ref} {...props} /></Tooltip>;
+});
