@@ -60,7 +60,7 @@
   "paint": 9
  },
  "features/room/machines.css": {
-  "uiSelectors": 10,
+  "uiSelectors": 9,
   "paint": 96
  },
  "features/room/new-conversation.css": {

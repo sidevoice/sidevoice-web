@@ -33,7 +33,6 @@
    the line under. */
 .host-detail-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-height: 1.25rem; }
 .host-detail-state .machine-state { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); }
-.host-detail-state .ui-badge.machine-state-pill { height: 22px; padding: 0 var(--sv-space-2); }
 .host-detail-hint { color: var(--sv-text-muted); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 /* No longer paired: Pair again under what to do about it, its own width. */
 .host-pair-again { justify-self: start; margin-top: var(--sv-space-2); }

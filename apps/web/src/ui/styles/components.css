@@ -586,9 +586,14 @@
  * One line, always: never wider than its row (`--badge-max`, 100% by default) and, in a row that does not wrap, giving
  * way as the row runs out of room (a row that wants its name to give way first says `flex: none`); its label is cut
  * short with an ellipsis (the whole label in a Tooltip, Badge.tsx), its dot or icon never. A group of badges wraps as a
- * group (its row's `flex-wrap`), never a badge. */
+ * group (its row's `flex-wrap`), never a badge.
+ * Its box grows with its text: each size's height (16 / 20 / 24px) is the default text size's, times the phone's text
+ * scale (--sv-text-scale, lib/text-scale.ts) where that is larger, never smaller (a control's height is a minimum, as a
+ * button's: it does not shrink with small text). --badge-scale is the scale its type and box follow: the phone's, or, for
+ * a count on an icon, less (below). Its padding, dot and icon keep their size, as spacing and icons do (tokens.css). */
 .ui-badge {
-  --badge-h: 24px; --badge-px: 9px; --badge-gap: 6px; --badge-icon: 14px;
+  --badge-scale: var(--sv-text-scale, 1);
+  --badge-h: calc(24px * max(1, var(--badge-scale))); --badge-px: 9px; --badge-gap: 6px; --badge-icon: 14px;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--badge-gap); flex: 0 1 auto; box-sizing: border-box;
   min-width: 0; max-width: var(--badge-max, 100%);
   height: var(--badge-h); padding: 0 var(--badge-px); border: 0; border-radius: var(--sv-radius-pill);
@@ -604,14 +609,18 @@
 .ui-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 /* An icon at the start: 2px less padding on its side (optical balance). */
 .ui-badge[data-icon] { padding-inline-start: calc(var(--badge-px) - 2px); }
-.ui-badge[data-size="xs"] { --badge-h: 16px; --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(10.5px * var(--sv-text-scale, 1)); }
+.ui-badge[data-size="xs"] { --badge-h: calc(16px * max(1, var(--badge-scale))); --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(10.5px * var(--badge-scale)); }
 .ui-badge[data-size="xs"] .ui-dot { --dot: 5px; }
-.ui-badge[data-size="sm"] { --badge-h: 20px; --badge-px: 7px; --badge-gap: 4px; --badge-icon: 12px; }
+.ui-badge[data-size="sm"] { --badge-h: calc(20px * max(1, var(--badge-scale))); --badge-px: 7px; --badge-gap: 4px; --badge-icon: 12px; }
 .ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
 .ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
-/* A count: as tall as wide while it is one digit. */
-.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--sv-text-scale, 1)); font-weight: 650; letter-spacing: 0; }
+/* A count: as tall as wide while it is one digit, and as it grows with the text ("99+" stays inside its pill). */
+.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: 650; letter-spacing: 0; }
 .ui-badge[data-count="many"] { padding-inline: 5px; }
+/* A count on an icon (`ring`) follows the text only a little: the icon it sits on keeps its size (tokens.css: only type
+ * scales), so the count grows to 1.25× at most (as the stage's text, --sv-stage-text-scale), type and pill together. A
+ * placement with less room around the icon says less (`--badge-scale-max`, set where the badge is placed). */
+.ui-badge[data-count][data-ring] { --badge-scale: min(var(--sv-text-scale, 1), var(--badge-scale-max, 1.25)); }
 .ui-badge[data-tone="accent"] { --badge-soft: var(--sv-accent-soft); --badge-ink: var(--sv-accent-text); --badge-solid: var(--sv-accent); --badge-on-solid: var(--sv-on-accent); }
 .ui-badge[data-tone="positive"] { --badge-soft: var(--sv-positive-soft); --badge-ink: var(--sv-positive); }
 .ui-badge[data-tone="warning"] { --badge-soft: var(--sv-warning-soft); --badge-ink: var(--sv-warning); }

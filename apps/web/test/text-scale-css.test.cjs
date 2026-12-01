@@ -109,3 +109,45 @@ test("the stage's Cancel follows the stage's capped scale",()=>{
  const view=fs.readFileSync(path.join(src,"features/call/call-view.css"),"utf8");
  assert.match(view,/\.cancel-input \{[^}]*font-size: calc\(clamp\(13px, calc\(15 \* var\(--u\)\), 18px\) \* var\(--sv-stage-text-scale, 1\)\)/);
 });
+
+test("a badge's box grows with its text, never shrinks; a count on an icon follows it only a little",()=>{
+ const ui=fs.readFileSync(path.join(src,"ui/styles/components.css"),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+ const rule=selector=>{const found=[...ui.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([,head])=>head.trim()===selector);assert.ok(found.length,selector);return found.map(m=>m[2]).join(" ")};
+ // One scale for its type and its box: the phone's by default.
+ const badge=rule(".ui-badge");
+ assert.match(badge,/--badge-scale: var\(--sv-text-scale, 1\);/);
+ // Each size's height is the default text size's, times the scale where that is larger (a minimum, as a button's).
+ assert.match(badge,/--badge-h: calc\(24px \* max\(1, var\(--badge-scale\)\)\);/);
+ assert.match(rule('.ui-badge[data-size="sm"]'),/--badge-h: calc\(20px \* max\(1, var\(--badge-scale\)\)\);/);
+ const xs=rule('.ui-badge[data-size="xs"]');
+ assert.match(xs,/--badge-h: calc\(16px \* max\(1, var\(--badge-scale\)\)\);/);
+ assert.match(xs,/font-size: calc\(10\.5px \* var\(--badge-scale\)\);/);
+ // A count's pill is as wide as tall at least, its type on the same scale: "99+" stays inside it.
+ const count=rule(".ui-badge[data-count]");
+ assert.match(count,/min-width: var\(--badge-h\);/);
+ assert.match(count,/font-size: calc\(11px \* var\(--badge-scale\)\);/);
+ // No px height of its own anywhere else in the Badge (the stage's is in em, its text's own frame).
+ for(const [,head,body] of ui.matchAll(/([^{}]+)\{([^{}]*)\}/g))if(/\.ui-badge/.test(head)&&!/data-size="stage"/.test(head))assert.doesNotMatch(body,/--badge-h: [\d.]+px|(^|[\s;])height: [\d.]+px/,head.trim());
+ // Nor does a feature pin one (a chip a size down says its --badge-h on the scale, host-agents.css).
+ for(const file of cssFiles(src)){
+  const rel=path.relative(src,file);
+  if(rel.startsWith("ui"+path.sep))continue;
+  const text=fs.readFileSync(file,"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+  for(const [,head,body] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g))if(/\.ui-badge/.test(head))assert.doesNotMatch(body,/--badge-h: [\d.]+px|(^|[\s;])(min-|max-)?height: [\d.]+px/,`${rel}: ${head.trim()}`);
+ }
+ // A count on an icon (ring): the icon keeps its size, so the count grows to 1.25× at most, or less where it is placed.
+ assert.match(rule(".ui-badge[data-count][data-ring]"),/--badge-scale: min\(var\(--sv-text-scale, 1\), var\(--badge-scale-max, 1\.25\)\);/);
+ // The conversations rail (room.css): 2 × --sidebar-lead + its 1px edge wide, clipped inside that edge; the badge starts
+ // 3px past the avatars' column (--sidebar-pad + --sidebar-lead-in + 3px). Its 99+ is 20.3px of type at 11px (DM Sans 650,
+ // measured from the font), a 5px pad each side and a 2px ring: room to its cap before the ring comes within 2px of the edge.
+ const room=fs.readFileSync(path.join(src,"features/room/room.css"),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+ const px=name=>Number(room.match(new RegExp(`--${name}: (\\d+)px;`))[1]);
+ const lead=px("sidebar-lead"),pad=room.match(/--sidebar-pad: var\(--sv-space-3\);/)?12:NaN;
+ assert.match(room,/--sidebar-rail: calc\(2 \* var\(--sidebar-lead\) \+ 1px\);/);
+ assert.match(room,/--sidebar-lead-in: calc\(var\(--sidebar-lead\) - var\(--sidebar-pad\)\);/);
+ assert.match(room,/\.sidebar-heading \.conversations-badge \{[^}]*inset-inline-start: calc\(var\(--sidebar-lead-in\) \+ 3px\);/);
+ const clip=2*lead,start=pad+(lead-pad)+3;
+ const cap=Number(room.match(/\.sidebar-heading \.conversations-badge \{[^}]*--badge-scale-max: ([\d.]+);/)[1]);
+ assert.ok(start+20.3*cap+10+2<=clip-2,`the rail's 99+ at ${cap}x keeps 2px clear of the rail's edge`);
+ assert.ok(start+20.3*1.25+10+2>clip-2,"the default cap would not: the rail needs its own");
+});

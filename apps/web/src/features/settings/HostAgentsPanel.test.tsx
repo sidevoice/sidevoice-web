@@ -423,20 +423,23 @@ test("Connect, Update and Disconnect are a provider's buttons: Connect and Updat
   expect(loading).toHaveAttribute("aria-busy", "true");
 });
 
-test("the row's actions: doing it by hand, and Connect or Disconnect, are buttons on the row, as the connector can", () => {
+test("the row's actions: Connect or Disconnect, then doing it by hand, are buttons on the row, as the connector can", () => {
   const store = createRoomStore();
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction: vi.fn(async () => {}) });
   act(() => store.patch({ hostAgents: { fp: ready() } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const row = () => document.querySelector(".host-agent-row") as HTMLElement;
   const actions = () => [...row().querySelectorAll(".host-agent-actions button")].map((button) => button.textContent);
-  expect(actions()).toEqual(["I’ll do it myself", "Connect"]);
+  // The main one first in the markup (T42): the order they are seen in is the order they are tabbed in, on every width
+  // (host-agents.css never reorders them, settings-rows-css.test.cjs), and none takes a tab stop out of that order.
+  expect(actions()).toEqual(["Connect", "I’ll do it myself"]);
+  expect([...row().querySelectorAll(".host-agent-actions [tabindex]")].filter((element) => Number(element.getAttribute("tabindex")) > 0)).toEqual([]);
   fireEvent.click(within(row()).getByText("I’ll do it myself"));
   expect(steps(row())[0]).toBe("/opt/sidevoice/bin/connector mcp --stdio");
 
   // Connected: taking Sidevoice out, by hand (its own steps) or by Disconnect.
   act(() => store.patch({ hostAgents: { fp: ready([known("codex", { registration: "connected" })]) } }));
-  expect(actions()).toEqual(["I’ll do it myself", "Disconnect"]);
+  expect(actions()).toEqual(["Disconnect", "I’ll do it myself"]);
   fireEvent.click(within(row()).getByText("I’ll do it myself"));
   expect(steps(row())).toEqual(["codex mcp remove sidevoice"]);
   expect(row()).toHaveTextContent("after you remove it");
