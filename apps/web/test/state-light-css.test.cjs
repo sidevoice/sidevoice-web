@@ -46,8 +46,20 @@ test("working blinks; where motion is reduced it holds still, with a halo that s
 
 test("a card's creature stands out of its square; the card is ringed in amber when it needs the person", () => {
   assert.match(find(outside, ".conversation-avatar[data-pop]").body, /width: 34px; height: 34px; margin-top: 7px; overflow: visible/);
-  assert.match(find(outside, ".conversation-avatar[data-pop] .sv-avatar").body, /border-radius: 30%/);
-  assert.match(find(outside, ".conversation-avatar[data-pop] .sv-avatar").body, /radial-gradient\(circle at 50% 70%, color-mix\(in srgb, var\(--av-color\) 34%, transparent\), var\(--sv-accent-soft\) 72%\)/);
+  // The square is a layer of its own under the creature (T41: the rail fades it): the creature's box's ::before, where its
+  // colour is (--av-color is set on .sv-avatar by CharacterAvatar, so a layer on .conversation-avatar would never see it),
+  // under the drawing in the box's own stacking context; the box itself paints nothing.
+  const square = find(outside, ".conversation-avatar[data-pop] .sv-avatar::before").body;
+  assert.match(square, /content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 30%/);
+  assert.match(square, /radial-gradient\(circle at 50% 70%, color-mix\(in srgb, var\(--av-color\) 34%, transparent\), var\(--sv-accent-soft\) 72%\)/);
+  const box = find(outside, ".conversation-avatar[data-pop] .sv-avatar").body;
+  assert.match(box, /isolation: isolate/);
+  assert.doesNotMatch(box, /background|border-radius/);
+  assert.match(fs.readFileSync(__dirname + "/../src/features/avatar/CharacterAvatar.tsx", "utf8"), /style=\{avatarTone\(/, "--av-color is set on the creature's box");
+  // The round avatar's tint (a phone's header) is the other avatars' alone: none is under a card's creature.
+  assert.doesNotMatch(find(outside, ".conversation-avatar .sv-avatar").body, /background/);
+  assert.match(find(outside, ".conversation-avatar:not([data-pop]) .sv-avatar").body, /background: color-mix\(in srgb, var\(--av-color\) 22%, var\(--sv-surface\)\)/);
+  assert.match(find(outside, '[data-theme="dark"] .conversation-avatar:not([data-pop]) .sv-avatar').body, /background: var\(--av-bg\)/);
   // The status rule's amber (T9): the mustard as a halo, the edge half way to the warning's ink so the ring holds 3:1.
   const ring = find(outside, ".sidebar-rows .participant-row:has(.conversation-avatar[data-attention])").body;
   assert.match(ring, /border-color: color-mix\(in srgb, var\(--sv-status-attention-edge\) 50%, var\(--sv-status-attention\)\)/);
@@ -98,4 +110,36 @@ test("the floating card's conversation picker wears the same dot, placed by the 
   assert.match(bodies(".card-panel .participant-row"), /--row-ground: var\(--card-ground\);.*--dot-ring: var\(--row-ground\)/);
   assert.match(bodies(".card-panel .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\); background: var\(--row-ground\)/);
   assert.match(bodies(".call-card"), /--card-ground: rgb\(22 25 31 \/ 92%\);.*background: var\(--card-ground\)/);
+});
+
+// T41 (operator's screenshot of the rail): a card in the rail is just its creature, and the count is a badge on the heading's
+// icon. The rail's rules are the desktop's (the rail media query); a phone has no rail.
+test("in the rail a card is just its creature (its square fades), and the count is a badge on the heading's icon", () => {
+  const at = css.indexOf("@media (min-width: 900px), (min-width: 560px) and (pointer: fine) { .conversation-sidebar[data-collapsed] { width: var(--sidebar-rail); }");
+  assert.notEqual(at, -1, "the rail's media block");
+  const rail = rules(css.slice(at, css.indexOf("@media (max-width: 559px)", at)));
+  // The square fades with the card's frame (only the chosen row keeps a shape: its pill), on the card's own curve.
+  assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before").body, /^ ?opacity: 0; ?$/);
+  assert.match(find(outside, ".conversation-avatar[data-pop] .sv-avatar::before").body, /transition: opacity var\(--sv-dur-fast\) var\(--sv-ease\)/);
+  // What is not chosen stands on the rail's ground: its dot is ringed in that, not in the card's white.
+  assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected])").body, /--dot-ring: var\(--sv-bg-subtle\)/);
+  // The badge waits unseen out of the rail, at the icon's corner (its start edge on the avatars' column); in the rail it is
+  // shown, once the words have gone, popping on the snappy spring after its cubic fallback.
+  const badge = find(outside, ".sidebar-heading .conversations-badge").body;
+  assert.match(badge, /position: absolute; top: calc\(50% - 18px\); inset-inline-start: calc\(var\(--sidebar-lead-in\) \+ 3px\)/);
+  assert.match(badge, /opacity: 0; scale: \.6/);
+  const shown = find(rail, ".conversation-sidebar[data-collapsed] .sidebar-heading .conversations-badge").body;
+  assert.match(shown, /opacity: 1; scale: 1;/);
+  assert.match(shown, /scale var\(--sv-dur-base\) var\(--sv-ease-out\) var\(--sidebar-fade\);.*scale var\(--sv-spring-snappy-dur\) var\(--sv-spring-snappy\) var\(--sidebar-fade\)/);
+  // The words and the count fade but stay in the page (the heading's name): no visibility: hidden for them.
+  const words = find(rail, ".conversation-sidebar[data-collapsed] :is(.sidebar-title-text, .conversations-count)").body;
+  assert.match(words, /opacity: 0/);
+  assert.doesNotMatch(words, /visibility/);
+  // Held still, the badge and the square come and go at once.
+  assert.match(css, /:root\[data-motion="still"\] \.conversation-sidebar \.sidebar-heading \.conversations-badge, :root\[data-motion="still"\] \.conversation-sidebar \.sidebar-rows \.conversation-avatar\[data-pop\] \.sv-avatar::before \{ transition: none; \}/);
+  // The ring is the Badge's own (after its appearances, so it wins over solid's none), not a shadow the room paints.
+  const badgeCss = ui.slice(ui.indexOf(".ui-badge {"));
+  assert.ok(badgeCss.indexOf(".ui-badge[data-ring]") > badgeCss.indexOf('.ui-badge[data-appearance="solid"]'), "the ring after solid");
+  assert.match(ui, /\.ui-badge\[data-ring\], \[data-theme="dark"\] \.ui-badge\[data-ring\] \{ box-shadow: 0 0 0 2px var\(--dot-ring, var\(--sv-surface\)\); \}/);
+  for (const rule of outside.filter((rule) => rule.selector.includes("conversations-badge"))) assert.doesNotMatch(rule.body, /box-shadow|background|color:/, rule.selector);
 });

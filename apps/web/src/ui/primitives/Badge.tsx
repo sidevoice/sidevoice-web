@@ -26,6 +26,13 @@ export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
   icon?: ReactNode;
   /** A count instead of a word: tabular, a circle while it is one digit. */
   count?: number;
+  /** A count past it (a whole number above 0) shows as `max+` ("99+"), so a count on an icon never grows past its corner;
+   *  the whole count is the caller's to say (a count on an icon is `aria-hidden` and its number is in its control's name).
+   *  None: every digit. */
+  max?: number;
+  /** A count on an icon: a 2px ring in the ground behind it (`--dot-ring`, as a ringed StatusDot's), so it sits apart from
+   *  the icon it overlaps. It takes the place of the appearance's own edge: meant for solid. */
+  ring?: boolean;
   /** Dense columns line up (the logs' piece names): the badge never narrower than this. */
   minWidth?: string;
   /** Its whole label in a Tooltip while it is cut short. False where the caller wraps it in a tooltip of its own, which
@@ -50,8 +57,9 @@ function measure(label: HTMLElement | null): Cut {
  * reachable by keyboard for its tooltip; inside a control (a button, an option, a label) the control keeps the press and
  * the focus. Cut short or not, it is the same element (the Tooltip stays, turned on and off), so nothing is drawn again
  * as it crosses the line. */
-export function Badge({ tone, status, appearance = "soft", size = "md", icon, count, minWidth, tooltip = true, className, style, children, tabIndex, ...props }: BadgeProps) {
+export function Badge({ tone, status, appearance = "soft", size = "md", icon, count, max, ring = false, minWidth, tooltip = true, className, style, children, tabIndex, ...props }: BadgeProps) {
   const isCount = count !== undefined;
+  const shown = isCount ? (max !== undefined && count > max ? `${max}+` : String(count)) : "";
   const measured = tooltip && !isCount;
   const [label, setLabel] = useState<HTMLSpanElement | null>(null);
   const [cut, setCut] = useState<Cut>(null);
@@ -68,11 +76,11 @@ export function Badge({ tone, status, appearance = "soft", size = "md", icon, co
   // Its own attributes after the caller's: no data-tone or tabIndex from outside paints a state or a stop of its own.
   const badge = (
     <span {...props} className={cn("ui-badge", className)} data-tone={status ? statusTone(status) : tone ?? "neutral"} data-status={status}
-      data-appearance={appearance} data-size={size} data-count={isCount ? (String(count).length > 1 ? "many" : "one") : undefined}
+      data-appearance={appearance} data-size={size} data-count={isCount ? (shown.length > 1 ? "many" : "one") : undefined} data-ring={ring || undefined}
       data-icon={icon ? "" : undefined} data-cut={cut ? "" : undefined} tabIndex={reachable ? 0 : tabIndex}
       style={minWidth ? { ...style, minWidth } : style}>
       {mark}
-      {isCount ? count : <span ref={setLabel} className="ui-badge-label">{children}</span>}
+      {isCount ? shown : <span ref={setLabel} className="ui-badge-label">{children}</span>}
     </span>
   );
   return measured ? <Tooltip content={cut?.text} enabled={!!cut} action={!cut || cut.nested}>{badge}</Tooltip> : badge;

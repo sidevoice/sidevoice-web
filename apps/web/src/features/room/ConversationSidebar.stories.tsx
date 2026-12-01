@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ConversationSidebar } from "./ConversationSidebar";
+import { ConversationSidebar, type RailCountLook } from "./ConversationSidebar";
 import { RoomHeader } from "./RoomHeader";
 import { createRoomStore, RoomStoreContext } from "../../state/room-store";
 import { CallLayoutContext, createCallLayoutStore, type CallLayoutState } from "../../state/call-layout";
@@ -9,8 +9,9 @@ import { CallLayoutContext, createCallLayoutStore, type CallLayoutState } from "
  * that collapses the list into its rail at the logo row's end (sidevoice-web#645); then the heading (its icon, its title
  * and how many there are), and the list grouped by machine (its connected mark on the machine's icon), each conversation
  * a card with its agent popping out of a square, its harness, its state in words. The rail mirrors the list row by row:
- * the control comes to the logo's slot, the heading keeps its icon and its count, a machine keeps its icon, a card its
- * creature, New conversation its "+" and the foot its gear; only the width changes, and the words go. Seeded with a room
+ * the control comes to the logo's slot, the heading keeps its icon and its count (a badge on the icon's corner there, T41),
+ * a machine keeps its icon, a card its creature (without its square), New conversation its "+" and the foot its gear; only
+ * the width changes, and the words go. Seeded with a room
  * in a call on the NUC: the call's own conversation, one working, one that can't receive, one with a reply not seen yet,
  * and one on a machine that is away. Drawn inside the room's shell (`.room-shell`), where a desktop shows the brand; the
  * layout store is the catalogue's own (nothing read from or saved to this browser's storage), so the control collapses
@@ -77,6 +78,12 @@ const meta = {
       "- **Before:** collapsing swapped things mid-fold. The words vanished at once (`display: none`) while the text re-wrapped in the narrowing column; New conversation turned from a button into a different `+` button and Settings from a wide button into an icon button; the control grew from 32 to 40px as it jumped to the logo's slot; the avatars moved sideways (the rail was 84px, its avatars centred, the open list's 2px off). The heading wore its count as a separate chip (a Badge with an icon). The chosen row was an `aria-pressed` toggle, a row waiting while the call moved was faded to 60%, and the ⋯ had no tooltip.",
       "- **After:** the column narrows and nothing else changes place or height. Everything that leads a row stands on one column, the avatars' (40px in): the logo, the heading's icon, the machines' icons, the creatures, the `+` and the gear; the rail is twice that (80px, plus its 1px edge), so that column is the rail's middle. The list keeps its open width while the column folds over it (nothing re-wraps); each row narrows on the same 260ms curve; the words fade out in the first 120ms and back in over the last 120ms. The control is one md IconButton that rides the column's end edge into the logo's slot, its chevron crossfading round. New conversation and Settings are the same buttons all the way, their words fading (their name is their tooltip in the rail). The count is part of the title and slides beside the icon as the title folds away. The chosen row is `aria-current` with a bar at its start (a cue beyond colour); a row that needs you is ringed amber per the status rule (3:1 edge); while the call moves the rows keep their colours and the one it moves to shows a spinner on its avatar. Reduced motion: the width jumps, the words still fade; `data-motion=\"still\"`: all at once.",
       "",
+      "",
+      "**Before / after (T41, 2026-12-01).**",
+      "",
+      "- **Before:** in the rail the count floated to the right of the conversations icon, a loose number. A short, wide creature (whose width cap keeps its head inside its square) showed the top half of its square above it: a lighter rounded box, read as a clipped hover.",
+      "- **After:** in the rail the count is a count Badge (xs, ringed in the rail's ground) on the icon's top-right corner, as a notification count: its start edge on the avatars' column, growing away from the icon, \"99+\" past 99, none at 0; the heading's words and count fade and stay its name (\"Conversations 5\"). It comes in once the words have gone (fading, popping from .6 on the snappy spring) and leaves first as the list opens. Open, the count is part of the title as before. In the rail a card is just its creature: its square fades with the card's frame, so only the chosen row has a shape behind it (and a hovered one, the whole pill). Its look is the human's to pick: `Rail count options`.",
+      "",
       "The `Transition` story plays the fold, slowed down if you like, with the avatars' column and the rows' tops drawn as guides.",
     ].join("\n") } },
   },
@@ -90,10 +97,52 @@ export const Expanded: Story = {
   render: (args) => <Room facts={ROOM}><ConversationSidebar {...args} /></Room>,
 };
 
-/** Collapsed to its rail: the control to expand it in the logo's slot, the heading's icon and count, the machines' icons
- *  and the avatars, each where the open list has it; New conversation's "+" and Settings' gear on the same column. */
+/** Collapsed to its rail: the control to expand it in the logo's slot, the heading's icon with the count on its corner,
+ *  the machines' icons and the creatures, each where the open list has it; New conversation's "+" and Settings' gear on the
+ *  same column. */
 export const Rail: Story = {
   render: (args) => <Room facts={ROOM} collapsed><ConversationSidebar {...args} /></Room>,
+};
+
+/** `n` conversations on the NUC, the call's own first: for the counts. */
+function roomOf(n: number) {
+  return { ...ROOM, harness: {}, workingSince: {}, history: [],
+    people: Array.from({ length: n }, (_, index) => index === 0 ? person(NUC, "t-web", "sidevoice-web")
+      : person(NUC, `t-n${index}`, `${TITLES[index % TITLES.length]} ${index}`, { harness: HARNESSES[index % HARNESSES.length] })) };
+}
+
+/** The rail's count on the heading's icon (T41), as a notification count: one digit a circle, two a pill, past 99 "99+"
+ *  (here 100), never wider than the rail; the heading's name says the whole count. Each rail's top only. */
+export const RailCounts: Story = {
+  name: "Rail counts (1, 3, 12, 99+)",
+  render: (args) => <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
+    {[1, 3, 12, 100].map((n) => <div key={n} style={{ display: "grid", gap: 6 }}>
+      <p className="catalogue-label" style={{ margin: 0 }}>{n} conversation{n === 1 ? "" : "s"}</p>
+      <Room facts={roomOf(n)} collapsed style={{ height: 240 }}><ConversationSidebar {...args} /></Room>
+    </div>)}
+  </div>,
+};
+
+const LOOKS: { look: RailCountLook; name: string }[] = [
+  { look: "neutral", name: "A · neutral solid (default)" },
+  { look: "accent", name: "B · accent solid (as the gear's \"new\" count)" },
+  { look: "soft", name: "C · neutral soft" },
+];
+
+/** Decision for the human (T41): the rail count's look. A, the default, is the count recipe's solid in the neutral tone (a
+ *  fact, not news); B is the accent of the gear's count, which says "new" (beside it a total reads as new conversations); C
+ *  is the quietest, the soft neutral (its fill is close to the rail's ground: the number carries it). Each at 3 and 12; the
+ *  toolbar's theme shows them in Grafito. */
+export const RailCountOptions: Story = {
+  name: "Rail count options",
+  render: (args) => <div style={{ display: "flex", gap: 32, alignItems: "flex-start" }}>
+    {LOOKS.map(({ look, name }) => <div key={look} style={{ display: "grid", gap: 6 }}>
+      <p className="catalogue-label" style={{ margin: 0 }}>{name}</p>
+      <div style={{ display: "flex", gap: 12 }}>
+        {[3, 12].map((n) => <Room key={n} facts={roomOf(n)} collapsed style={{ height: 240 }}><ConversationSidebar {...args} countLook={look} /></Room>)}
+      </div>
+    </div>)}
+  </div>,
 };
 
 /** Folds and unfolds by itself (or press the control). Slow motion stretches the fold five times; the guides are the

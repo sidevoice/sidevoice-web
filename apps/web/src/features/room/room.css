@@ -8,8 +8,9 @@
 /* ----- a conversation's agent, small, and the dot of its state. The dot is ringed in what is behind it (--dot-ring),
  * so it reads as cut out of the avatar on a row, a selected row, the header or the panel alike. */
 .conversation-avatar { position: relative; display: block; flex: none; width: 40px; height: 40px; }
-.conversation-avatar .sv-avatar { width: 100%; height: 100%; border-radius: 50%; background: color-mix(in srgb, var(--av-color) 22%, var(--sv-surface)); }
-[data-theme="dark"] .conversation-avatar .sv-avatar { background: var(--av-bg); }
+.conversation-avatar .sv-avatar { width: 100%; height: 100%; border-radius: 50%; }
+.conversation-avatar:not([data-pop]) .sv-avatar { background: color-mix(in srgb, var(--av-color) 22%, var(--sv-surface)); }
+[data-theme="dark"] .conversation-avatar:not([data-pop]) .sv-avatar { background: var(--av-bg); }
 /* The creature and its halo are a picture on a card, not text: choosing a conversation, a double click or a drag across
    the list never selects or highlights them, and they cannot be dragged or copied away; nor does a long press on iOS
    bring up its image menu. The drawing is a canvas (an SVG while it loads), so there is no img to mark draggable. */
@@ -25,10 +26,14 @@
    agent that cannot receive is still connected, its slashed tray is in its state line)
    and, when the agent needs the person, the burst with its "!" at its top-right. */
 /* Compact (operator, 2026-11-05): a 34px square, so the creature (120% of it, fit-pop.ts) stays smaller than the card's title and
-   never reaches the card's edges; the margin above is what its head stands out by. */
+   never reaches the card's edges; the margin above is what its head stands out by. The square is a layer of its own under the
+   creature, so the rail can fade it with the card's frame (T41): the creature's box's ::before (where its colour, --av-color,
+   is set: CharacterAvatar), below the drawing in the box's own stacking context (isolation). */
 .conversation-avatar[data-pop] { width: 34px; height: 34px; margin-top: 7px; overflow: visible; }
-.conversation-avatar[data-pop] .sv-avatar { position: absolute; inset: 0; width: auto; height: auto; overflow: visible; border-radius: 30%;
-  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--av-color) 34%, transparent), var(--sv-accent-soft) 72%); }
+.conversation-avatar[data-pop] .sv-avatar { position: absolute; inset: 0; width: auto; height: auto; overflow: visible; isolation: isolate; }
+.conversation-avatar[data-pop] .sv-avatar::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 30%; pointer-events: none;
+  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--av-color) 34%, transparent), var(--sv-accent-soft) 72%);
+  transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 .conversation-avatar[data-pop] .sv-avatar[data-style="creature"] canvas { position: absolute; }
 .conversation-avatar[data-pop] .sv-avatar[data-pop="fitting"] canvas { visibility: hidden; }
 .conversation-avatar[data-pop] .creature-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -74,15 +79,21 @@
 /* The list's heading: its icon on the avatars' column, its title, and how many there are as part of the title, in the
  * title's size and a lighter grey (T9: the chip it was is gone). */
 .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-2); flex: none; min-height: var(--sv-space-8); }
-.sidebar-heading { display: flex; align-items: center; flex: 1; min-width: 0; margin: 0; padding-inline-start: calc(var(--sidebar-lead-in) - 8px);
+.sidebar-heading { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; margin: 0; padding-inline-start: calc(var(--sidebar-lead-in) - 8px);
   font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); white-space: nowrap; }
 .sidebar-heading > svg { flex: none; width: 16px; height: 16px; }
 /* The title in a track of its own (a one-column grid): the rail folds the track to nothing, so the count follows the
-   words out and in, beside the icon, instead of jumping there. */
+   words out and in, fading with them (the rail's count is the badge on the icon, T41), instead of jumping. */
 .sidebar-title { display: grid; grid-template-columns: 1fr; flex: 0 1 auto; min-width: 0; }
 .sidebar-title-text { min-width: 0; overflow: hidden; padding-inline-start: var(--sv-space-2); text-overflow: ellipsis; }
 .sidebar-heading .conversations-count { margin-inline-start: var(--sv-space-1-5); font-weight: var(--sv-weight-medium); color: var(--sv-text-subtle); }
 .conversations-count { flex: none; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
+/* The rail's count (T41): a count Badge on the icon's top-right corner, as a notification count. Its start edge 3px past the
+   icon's middle (the avatars' column) and 10px over the icon's top, so it takes the icon's corner and both bubbles stay
+   legible; a longer count grows away from the icon, never past the rail (99+ ends 7px short of its edge). Out of the rail it
+   waits unseen, smaller. */
+.sidebar-heading .conversations-badge { position: absolute; top: calc(50% - 18px); inset-inline-start: calc(var(--sidebar-lead-in) + 3px); pointer-events: none;
+  opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in); }
 .conversation-sidebar .sidebar-close { display: none; }
 
 /* The list, by machine: each machine's row (its icon on the avatars' column, its connected mark on the icon, its name),
@@ -117,6 +128,9 @@
 @media (prefers-reduced-motion: reduce) { .sidebar-rows .participant-row::before { scale: 1; } }
 :root[data-motion="still"] .sidebar-rows .participant-row::before { scale: 1; transition: none; }
 :root[data-motion="still"] .conversation-sidebar .sidebar-rows :is(.participant-row, .participant-more) { transition: none; }
+/* Held still, the rail's count badge and a creature's square come and go at once with the rest (T41). */
+:root[data-motion="still"] .conversation-sidebar .sidebar-heading .conversations-badge,
+:root[data-motion="still"] .conversation-sidebar .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before { transition: none; }
 /* The creature's square on the avatars' column (the card's 1px edge, then half the 34px square), and room at the end for
    the ⋯ (its size and an inset each side). */
 .sidebar-rows .person { display: flex; align-items: center; gap: var(--sv-space-3); flex: 1; min-width: 0; margin: 0;
@@ -163,10 +177,10 @@
 
 /* The rail mirrors the open list row by row (operator, 2026-11-30, sidevoice-web#645; T9): only the width changes. Every
    row keeps its place and its height, and whatever leads it stays where it stood: the toggle comes to the logo's slot,
-   the heading keeps its icon and its count, a machine its icon, a card its creature, New conversation its "+" and the foot
-   its gear. The words fade out first (and come back last), cut short by the narrowing row rather than ellipsized letter by
-   letter; then they are hidden, out of a pointer's and the keyboard's way. A card has no white card and no border there:
-   just the creature; the chosen one has a soft lilac rounded background (and its bar), a hovered one a very faint tint; one
+   the heading keeps its icon and its count (a badge on the icon there, T41), a machine its icon, a card its creature, New
+   conversation its "+" and the foot its gear. The words fade out first (and come back last), cut short by the narrowing
+   row rather than ellipsized letter by letter; then they are hidden, out of a pointer's and the keyboard's way. A card
+   has no white card, no border and no square there (T41): just the creature; the chosen one has a soft lilac rounded background (and its bar), a hovered one a very faint tint; one
    that needs the person says so by its burst alone. */
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .conversation-sidebar[data-collapsed] { width: var(--sidebar-rail); }
@@ -179,17 +193,27 @@
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row, .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:has(.conversation-avatar[data-attention]) {
     width: var(--sidebar-rail-item); border-color: transparent; background: none; box-shadow: none; }
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected] { background: var(--sv-accent-soft); }
+  /* Just the creature (T41): its square goes with the card's frame. Left, it showed above a short, wide creature (whose width
+     cap keeps its head inside the square, fit-pop.ts) as a lighter box behind its top half alone, read as a clipped hover.
+     What is not chosen stands on the rail's own ground, so its dot is ringed in that. */
+  .conversation-sidebar[data-collapsed] .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before { opacity: 0; }
+  .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]) { --dot-ring: var(--sv-bg-subtle); }
   @media (hover: hover) {
     .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]):hover { border-color: transparent; background: color-mix(in srgb, var(--sv-accent) 6%, transparent); }
     .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); }
   }
   /* The words, and what is only there beside them (the logo, the ⋯): out in the first 120ms, back in over the last. */
-  .conversation-sidebar :is(.sidebar-brand-mark, .sidebar-brand-name, .sidebar-title-text, .sidebar-group-name, .participant-copy, .sidebar-empty, .sidebar-label) {
+  .conversation-sidebar :is(.sidebar-brand-mark, .sidebar-brand-name, .sidebar-title-text, .conversations-count, .sidebar-group-name, .participant-copy, .sidebar-empty, .sidebar-label) {
     transition: opacity var(--sidebar-fade) var(--sv-ease-out) var(--sidebar-fade-in-at), visibility 0s linear var(--sidebar-fade-in-at); }
   .conversation-sidebar[data-collapsed] :is(.sidebar-brand-mark, .sidebar-brand-name, .sidebar-group-name, .participant-copy, .sidebar-empty, .sidebar-label) {
     opacity: 0; visibility: hidden; transition: opacity var(--sidebar-fade) var(--sv-ease-in), visibility 0s linear var(--sidebar-fade); }
-  /* The heading's title only fades: it stays the heading's name for assistive tech, the count beside the icon. */
-  .conversation-sidebar[data-collapsed] .sidebar-title-text { opacity: 0; transition: opacity var(--sidebar-fade) var(--sv-ease-in); }
+  /* The heading's title and its count only fade: they stay the heading's name for assistive tech ("Conversations 5"). The
+     count is then the badge on the icon's corner (T41): it comes in once the words have gone, fading and popping from .6 on the
+     snappy spring (its cubic fallback first), and leaves first as the list opens, before the words come back. */
+  .conversation-sidebar[data-collapsed] :is(.sidebar-title-text, .conversations-count) { opacity: 0; transition: opacity var(--sidebar-fade) var(--sv-ease-in); }
+  .conversation-sidebar[data-collapsed] .sidebar-heading .conversations-badge { opacity: 1; scale: 1;
+    transition: opacity var(--sv-dur-fast) var(--sv-ease-out) var(--sidebar-fade), scale var(--sv-dur-base) var(--sv-ease-out) var(--sidebar-fade);
+    transition: opacity var(--sv-dur-fast) var(--sv-ease-out) var(--sidebar-fade), scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy) var(--sidebar-fade); }
   .sidebar-title { transition: grid-template-columns var(--sidebar-move) var(--sv-ease); }
   .conversation-sidebar[data-collapsed] .sidebar-title { grid-template-columns: 0fr; }
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-more { opacity: 0; visibility: hidden; transition: opacity var(--sidebar-fade) var(--sv-ease-in), visibility 0s linear var(--sidebar-fade); }

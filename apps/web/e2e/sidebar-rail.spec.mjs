@@ -39,6 +39,16 @@ test("the rail keeps every creature where the list had it, and the same chip and
   expect(list.heading.count).toBe(String(people.length));
   expect(list.heading.icon.height).toBe(16);
   expect(list.machineIcon.height).toBe(16);
+  // T41: the rail's count badge waits unseen while the list is open (the heading's words say the count).
+  const badge = () => aside.locator(".sidebar-heading .conversations-badge").evaluate((el) => {
+    const r = el.getBoundingClientRect(), a = el.closest("#conversations").getBoundingClientRect();
+    return { opacity: getComputedStyle(el).opacity, text: el.textContent, inside: r.left >= a.left && r.right <= a.right - 1 };
+  });
+  expect((await badge()).opacity).toBe("0");
+  // Each creature's square (its box's ::before, in the creature's colour): drawn in the open list, gone in the rail (T41).
+  const squares = () => aside.locator("#participants .conversation-avatar .sv-avatar").evaluateAll((boxes) =>
+    boxes.map((box) => { const square = getComputedStyle(box, "::before"); return { drawn: square.backgroundImage !== "none", opacity: square.opacity }; }));
+  expect(await squares()).toEqual(people.map(() => ({ drawn: true, opacity: "1" })));
 
   await page.locator("[data-conversations-toggle]").click();
   await expect(aside).toHaveAttribute("data-collapsed", "true");
@@ -54,4 +64,7 @@ test("the rail keeps every creature where the list had it, and the same chip and
   const railBox = await aside.evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, width: r.width }; });
   for (const avatar of rail.avatars) expect(Math.abs(avatar.centre - (railBox.left + (railBox.width - 1) / 2))).toBeLessThanOrEqual(0.5);
   expect(rail.heading).toEqual(list.heading);
+  // In the rail the count is a badge on the icon's corner, shown (held still: at once), never past the rail's edge.
+  expect(await badge()).toEqual({ opacity: "1", text: String(people.length), inside: true });
+  expect(await squares()).toEqual(people.map(() => ({ drawn: true, opacity: "0" })));
 });

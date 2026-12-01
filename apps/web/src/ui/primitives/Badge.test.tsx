@@ -148,3 +148,24 @@ test("a count is never cut short and has no label to measure", () => {
   expect(badge().querySelector(".ui-badge-label")).toBeNull();
   expect(badge()).not.toHaveAttribute("data-cut");
 });
+
+test("a count past its max says max+, and is a pill; at or under it, every digit", () => {
+  const { rerender } = render(<Badge appearance="solid" size="xs" count={100} max={99} />);
+  expect(badge()).toHaveTextContent(/^99\+$/);
+  expect(badge()).toHaveAttribute("data-count", "many");
+  rerender(<Badge appearance="solid" size="xs" count={99} max={99} />);
+  expect(badge()).toHaveTextContent(/^99$/);
+  rerender(<Badge appearance="solid" size="xs" count={3} max={99} />);
+  expect(badge()).toHaveTextContent(/^3$/);
+  expect(badge()).toHaveAttribute("data-count", "one");
+  // No max: the whole count, however long.
+  rerender(<Badge appearance="solid" size="xs" count={1234} />);
+  expect(badge()).toHaveTextContent(/^1234$/);
+});
+
+test("a count on an icon is ringed only when asked (the gear's, the conversations rail's)", () => {
+  const { rerender } = render(<Badge appearance="solid" size="xs" count={3} />);
+  expect(badge()).not.toHaveAttribute("data-ring");
+  rerender(<Badge appearance="solid" size="xs" count={3} ring />);
+  expect(badge()).toHaveAttribute("data-ring");
+});

@@ -55,6 +55,7 @@ test("folding into the rail swaps no element: the toggle, New conversation, Sett
     copies: [...sidebar.querySelectorAll(".participant-copy")],
     labels: [...sidebar.querySelectorAll(".sidebar-label")].map((label) => label.textContent),
     count: sidebar.querySelector(".sidebar-heading .conversations-count")?.textContent,
+    badge: sidebar.querySelector(".sidebar-heading .conversations-badge"),
   });
   const open = pick();
   expect(open.rows).toHaveLength(3);
@@ -69,6 +70,9 @@ test("folding into the rail swaps no element: the toggle, New conversation, Sett
   rail.copies.forEach((copy, index) => expect(copy).toBe(open.copies[index]));
   expect(rail.labels).toEqual(open.labels);
   expect(rail.count).toBe("3");
+  // The rail's count badge (T41) is there open too, unseen (room.css): it fades in, it is not mounted mid-fold.
+  expect(open.badge).not.toBeNull();
+  expect(rail.badge).toBe(open.badge);
   // The control is the same size open and folded (md): it rides the column's edge, it never changes size.
   expect(open.toggle).toHaveClass("ui-icon-button--md");
   // Its two drawings are both there, one shown at a time (a crossfade, room.css), the chevron turning round.
@@ -91,4 +95,40 @@ test("while the call moves, the rows wait unfaded and the one it moves to wears 
   rows.forEach((row) => expect(row).toBeDisabled());
   expect(rows[0].querySelector(".sidebar-lead .sidebar-switching")).not.toBeNull();
   expect(rows.slice(1).map((row) => row.querySelector(".sidebar-switching"))).toEqual([null, null]);
+});
+
+// T41: in the rail the count is a count Badge on the heading icon's corner, as a notification count; the heading's words
+// and count stay its name. Shown and hidden by room.css (jsdom draws nothing): here, what is in the page.
+test("the rail's count is a ringed count badge on the heading's icon, hidden from assistive tech; the heading keeps its name", async () => {
+  render(<App store={seeded()} />);
+  const sidebar = document.getElementById("conversations")!;
+  const heading = () => screen.getByRole("heading", { level: 2, name: "Conversations 3" });
+  const badge = sidebar.querySelector<HTMLElement>(".sidebar-heading .conversations-badge")!;
+  expect(heading()).toContainElement(badge);
+  expect(badge).toHaveClass("ui-badge");
+  expect(badge).toHaveAttribute("aria-hidden", "true");
+  expect(badge).toHaveAttribute("data-appearance", "solid");
+  expect(badge).toHaveAttribute("data-tone", "neutral");
+  expect(badge).toHaveAttribute("data-size", "xs");
+  expect(badge).toHaveAttribute("data-ring");
+  expect(badge).toHaveTextContent(/^3$/);
+  // After the icon and the words: the heading still opens with its icon, and its count still follows its title.
+  expect(heading().firstElementChild?.tagName.toLowerCase()).toBe("svg");
+  expect(sidebar.querySelector(".sidebar-title")?.nextElementSibling).toHaveClass("conversations-count");
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Collapse conversations" })); });
+  expect(sidebar).toHaveAttribute("data-collapsed");
+  expect(heading()).toContainElement(badge);
+});
+
+test("past 99 the rail's badge says 99+ while the heading says the whole count; none at 0", () => {
+  const many = Array.from({ length: 100 }, (_, index) => person(`t-${index}`, `Conversation ${index}`));
+  render(<App store={seeded({ people: many, roomBinding: { thread_id: "t-0", title: "Conversation 0", binding_id: "b1" } })} />);
+  expect(screen.getByRole("heading", { level: 2, name: "Conversations 100" })).toBeInTheDocument();
+  const badge = document.querySelector(".sidebar-heading .conversations-badge")!;
+  expect(badge).toHaveTextContent(/^99\+$/);
+  expect(badge).toHaveAttribute("data-count", "many");
+  cleanup();
+  render(<App store={seeded({ people: [], roomBinding: null })} />);
+  expect(document.querySelector(".sidebar-heading .conversations-count")).toHaveTextContent(/^0$/);
+  expect(document.querySelector(".sidebar-heading .conversations-badge")).toBeNull();
 });

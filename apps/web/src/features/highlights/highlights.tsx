@@ -156,7 +156,7 @@ export function GearNewMark({ count, attention = false, update = false }: { coun
   if (attention) return <StatusDot kind="attention" size="sm" ring className="settings-notice settings-attention" data-mark="attention" />;
   // An update waiting (the app's, unseen in Updates) is the accent's dot, after the count.
   if (count <= 0) return update ? <StatusDot kind="accent" size="sm" ring className="settings-notice" data-mark="update" /> : null;
-  return <Badge tone="accent" appearance="solid" size="xs" count={count} className="settings-notice" data-mark="count" aria-hidden="true" />;
+  return <Badge tone="accent" appearance="solid" size="xs" count={count} ring className="settings-notice" data-mark="count" aria-hidden="true" />;
 }
 
 /** The word "New" as the thing itself wears it. */
