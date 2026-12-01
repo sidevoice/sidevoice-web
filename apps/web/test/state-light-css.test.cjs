@@ -143,3 +143,23 @@ test("in the rail a card is just its creature (its square fades), and the count 
   assert.match(ui, /\.ui-badge\[data-ring\], \[data-theme="dark"\] \.ui-badge\[data-ring\] \{ box-shadow: 0 0 0 2px var\(--dot-ring, var\(--sv-surface\)\); \}/);
   for (const rule of outside.filter((rule) => rule.selector.includes("conversations-badge"))) assert.doesNotMatch(rule.body, /box-shadow|background|color:/, rule.selector);
 });
+
+// S5 (T41's follow-up): the gear's dots set --dot-ring from a variable that read --dot-ring back, a loop that left their ring
+// always the surface's colour. Each of the gear's marks (count, update, attention) is ringed by its own `ring`, in the
+// --dot-ring its place names, inherited as it is.
+test("the gear's marks are ringed in the ground behind the gear: nothing on them sets --dot-ring, the gear's places name it", () => {
+  const highlights = rules(read("features/highlights/highlights.css")).filter((rule) => rule.selector.includes(".settings-notice"));
+  assert.ok(highlights.length >= 3, "the gear's marks' rules");
+  for (const rule of highlights) assert.doesNotMatch(rule.body, /--dot-ring|--new-ground/, rule.selector);
+  for (const rule of outside.filter((rule) => rule.selector.includes(".settings-notice"))) assert.doesNotMatch(rule.body, /--dot-ring/, rule.selector);
+  // Where a gear stands, its ground is named: the phone's header, the conversations' column (the catalogue's gear too).
+  assert.match(find(outside, ".room-header").body, /--dot-ring: var\(--sv-bg\);/);
+  assert.match(find(outside, ".conversation-sidebar").body, /--dot-ring: var\(--sv-bg-subtle\);/);
+  assert.match(read("design-system/design-system.css"), /\.ds-gear \{ --dot-ring: var\(--sv-bg\);/);
+  // Every mark is the primitive's ringed one; the attention dot is not the Settings nav's (.settings-attention rings in
+  // the surface, settings.css), which would take its ring from the dialog's sheet once that is loaded.
+  const gear = fs.readFileSync(__dirname + "/../src/features/highlights/highlights.tsx", "utf8");
+  const marks = gear.slice(gear.indexOf("export function GearNewMark"), gear.indexOf("/** The word \"New\""));
+  assert.equal((marks.match(/ ring className="settings-notice"/g) || []).length, 3);
+  assert.doesNotMatch(marks, /settings-attention/);
+});
