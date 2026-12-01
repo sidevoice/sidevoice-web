@@ -57,9 +57,9 @@ const LOOK_NOTES: Record<QrLook, string> = {
 /** The open decision (T43; the operator's references: a cleaner, branded symbol), every look side by side on one real
  *  pairing code, as the pairing dialog draws it: at Q with the brand's mark, the badge as large as the error correction
  *  affords (here three tenths of the side; a third at most). Then each without a mark, at L. Every look draws the same
- *  modules; a decoder read every one of them on 1,400 rasters of real-length codes (clean, at three pixels a module, and
- *  as a camera frame), and the ink and square looks hold up best on a rough one. Which one, and its colours, is the
- *  human's. */
+ *  modules; three decoders read every look of 70 real-length codes (sharp, at three pixels a module, softened as a camera's
+ *  frame), but for jsQR on dots; on a rough frame ink holds best, then square, then rounded and dots. Which one, and its
+ *  colours, is the human's. */
 export const Styles: Story = {
   parameters: { catalogue: { width: 1180 } },
   render: (args) => <div className="catalogue-stack" style={{ maxWidth: "none", gap: 32 }}>

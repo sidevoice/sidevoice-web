@@ -37,7 +37,13 @@ import { uiText } from "../text";
  * pattern in the centre (versions 7–13, 21–27, 35–40), as any logo does; a reader finds the grid by the others. So the
  * mark is larger on some versions than on others, and the same for every code of the same length (a machine's codes are).
  * Its badge sits half a module inside that circle. The tests hold the budget with ISO's own tables on every version at
- * both levels (QrCode.test.tsx); a decoder read every look on 1,400 rasters of real-length pairing codes (T43). */
+ * both levels (QrCode.test.tsx). Read back by three decoders (T43: paulmillr's qr, jsQR, ZXing-js, on rasters of the SVG):
+ * 70 real-length pairing codes (215–415 characters) at Q and H with the mark, and at L without, in every look, at four and
+ * three pixels a module and softened as a camera's frame is — all read, but for jsQR on dots (half of them) and ZXing-js on
+ * a few perfectly sharp rasters (a plain symbol's too). On a rough frame ink holds best, square next, rounded and dots
+ * least. One decoder's blind spot: paulmillr's misreads a brand look's white mark over the centre's alignment pattern at
+ * versions 9–11 (texts of some 110–180 characters at Q); a pairing code, 180 characters at the very least, is version 12
+ * or more. */
 
 export type QrEcc = "L" | "M" | "Q" | "H";
 
