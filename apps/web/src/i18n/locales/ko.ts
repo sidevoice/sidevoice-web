@@ -9,7 +9,6 @@ export const messages: Messages = {
   "ui.close": "닫기",
   "ui.closeNamed": "{name} 닫기",
   "ui.closeNotice": "알림 닫기",
-  "ui.notifications": "알림",
   "ui.cancel": "취소",
   "ui.loading": "처리 중…",
   "ui.copy": "복사",

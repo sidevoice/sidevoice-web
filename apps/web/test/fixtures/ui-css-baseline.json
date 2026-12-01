@@ -108,8 +108,8 @@
   "paint": 24
  },
  "features/updates/updates.css": {
-  "uiSelectors": 12,
-  "paint": 10
+  "uiSelectors": 1,
+  "paint": 9
  },
  "styles/app.css": {
   "uiSelectors": 10,

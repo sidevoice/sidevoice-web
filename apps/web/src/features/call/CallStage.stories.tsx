@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CallStage } from "./CallStage";
 import { CallToolbar } from "./CallToolbar";
 import { BASE_FACTS, LONG_REPLY } from "../../journeys/shots";
-import { AppHost, Screen, SeededRoom } from "../../journeys/catalogue-kit";
+import { Screen, SeededRoom } from "../../journeys/catalogue-kit";
 import { WORKING_SHOWN_AFTER_MS } from "../../state/room-session-state.js";
 import "./call-view.css";
 
@@ -82,16 +82,6 @@ export const NoConversation: Story = { render: () => <Column facts={{ ...BASE_FA
 
 /** Not in the call yet: the conversation chosen, the stage waiting for the join. */
 export const NotJoined: Story = { render: () => <Column facts={{ ...BASE_FACTS, ws: null, sessionId: null }} /> };
-
-const noop = () => undefined;
-const later = () => Promise.resolve(undefined);
-/** A desktop app whose updater has its next version downloaded and ready. */
-const UPDATE_READY = { updater: { status: async () => ({ state: "ready", version: "0.36.0" }), settings: async () => ({ mode: "automatic" }), setMode: async (mode: string) => ({ mode }),
-  subscribe: () => noop, check: async () => ({ state: "ready", version: "0.36.0" }), download: later, cancel: later, restart: later } };
-
-/** In the desktop app, its update downloaded: the notice hanging under the conversation's title over the tile's top edge,
- *  Restart, and its × (which hides it for this browser session, as in the app). */
-export const UpdateReady: Story = { render: () => <AppHost members={UPDATE_READY}><Column facts={BASE_FACTS} /></AppHost> };
 
 /** A phone: no title above the tile (the header has the conversations), the transcript's button in the tile's corner. */
 export const Phone: Story = {

@@ -1,7 +1,9 @@
-/* The update notice's A/B board (UpdateNotice.stories.tsx): catalogue-only, on the placement boards' frame (MockRoom,
- * AlertsPlacement.css). One section per state, one row per width, A and B side by side; each frame cropped to the room's
- * top, where a notice is (a desktop's conversations' column narrower, so two fit side by side). */
+/* The update notice's boards (UpdateNotice.stories.tsx): catalogue-only, on the placement boards' frame (MockRoom,
+ * AlertsPlacement.css). One section per state (a desktop and a phone side by side), and V9's A and B side by side at each
+ * width; each frame cropped to the room's top, where a notice is (a desktop's conversations' column narrower). */
 .ap-row.un-row { grid-template-columns: repeat(2, max-content); }
 .ap-frame.un-frame[data-size="desktop"] { width: 760px; height: 360px; }
 .ap-frame.un-frame[data-size="phone"] { width: 390px; height: 440px; }
 .ap-frame.un-frame .ap-sidebar { width: 220px; }
+/* The notice and what failed of it, apart as the room's notices are (app.css .room-notices). */
+.ap-stack .update-notice-alerts { display: grid; gap: var(--sv-space-2); }

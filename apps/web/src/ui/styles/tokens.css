@@ -79,8 +79,9 @@
   --sv-header-height: 64px;
 
   /* Layers: what floats over the page, in the order it stacks (per-component §0, R1 §4.6). A popover, a menu and a
-   * select's list share a level (the one opened last is drawn last, so on top); a notification is above them; a tooltip
-   * is above everything, so the one on a menu's item or on what a popover holds is never drawn under it. An open modal
+   * select's list share a level (the one opened last is drawn last, so on top); a notice raised over the page (the data
+   * reset's result, Settings) is above them; a tooltip is above everything, so the one on a menu's item or on what a
+   * popover holds is never drawn under it. An open modal
    * dialog is in the browser's top layer, above all of these, and what opens from inside it is drawn inside it
    * (overlayContainer, Tooltip.tsx), in this same order. */
   --sv-z-popover: 60;

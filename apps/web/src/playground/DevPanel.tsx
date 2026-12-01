@@ -6,13 +6,12 @@ import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
-import { UPDATE_NOTICE_LOOKS, type UpdateNoticeLook } from "../features/updates/UpdateNotice";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
- * tooltip colour, icon set, update notice, field errors), and what the mock can make happen (an app update, a new build of the page, a pairing
+ * tooltip colour, icon set, field errors), and what the mock can make happen (an app update, a new build of the page, a pairing
  * code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -111,7 +110,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
   const palette = useVariantValue("palette", PALETTES);
   const mustardText = useVariantValue("mustardText", MUSTARD_TEXTS);
-  const look = useVariantValue("update-notice-look", UPDATE_NOTICE_LOOKS);
   const icons = useVariantValue("icons", ICON_SETS);
   const iconLine = useVariantValue("icon-line", ICON_LINES);
   const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
@@ -170,17 +168,13 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Segmented label="Icon line" size="sm" value={iconLine} onChange={(value) => setVariants({ "icon-line": value })}
                 items={[{ value: "set", label: "The set's own" }, { value: "room", label: "The room's (2.2)" }]} />
             </Row>}
-            <Row label="Update notice" block>
-              <Segmented<UpdateNoticeLook> label="Update notice" size="sm" value={look} onChange={(value) => setVariants({ "update-notice-look": value })}
-                items={[{ value: "notification", label: "A · Notification" }, { value: "alert", label: "B · inline Alert" }]} />
-            </Row>
             <Row label="Field errors" description="Seen where a field refuses what was typed: a provider key with “bad” in it, or anything but a code in Pair a machine." block>
               <Segmented<FieldErrorLook> label="Field errors" size="sm" value={fieldError} onChange={(value) => setVariants({ "field-error-look": value })}
                 items={[{ value: "text", label: "A · text" }, { value: "alert", label: "B · inline Alert" }]} />
             </Row>
           </Group>
           <Group title="Make it happen">
-            {mock.kind === "app" && <Row label="Desktop app update" htmlFor="pg-update" description="The room says it once ready (automatic) or as soon as found (manual, Settings › Updates); a phone's width says none." block>
+            {mock.kind === "app" && <Row label="Desktop app update" htmlFor="pg-update" description="The room says it once ready (automatic) or as soon as found (manual, Settings › Updates), with its other notices." block>
               <Select id="pg-update" size="sm" value={update} onValueChange={(value) => mock.showAppUpdate(value as AppUpdateState)}
                 options={(Object.keys(UPDATE_LABELS) as AppUpdateState[]).map((value) => ({ value, label: UPDATE_LABELS[value] }))} />
             </Row>}

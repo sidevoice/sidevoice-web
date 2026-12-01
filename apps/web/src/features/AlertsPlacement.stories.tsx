@@ -14,14 +14,13 @@ import { MockRoom, type MockRoomSize } from "./MockRoom";
  * the banner placement is gone, so only Inline is left. The alerts are the Alert primitive with each notice's own tone,
  * words, action and details, as its component draws them (StorageBlockedBanner, LocalHostBanner, ServiceFailureNotices,
  * CrashReportsNotice, UpdateNotice), not the store-driven components themselves.
- * - The update notice is an open A/B (V1, Product/Updates/UpdateNotice): A a Notification hanging under the stage's
- *   title, B a plain inline info Alert with these notices. Drawn here as B, beside the others.
+ * - The update notice is one of them (V1, decided: Product/Updates/UpdateNotice), last.
  * The board's captions are the catalogue's, not the product's: they are not in the message catalogues. */
 
 type Kind = "storage" | "host" | "failure" | "crash" | "update" | "downloading";
 type Size = MockRoomSize;
 
-/** App.tsx's order, the update last (it is the stage's, below the notices). */
+/** App.tsx's order, the update last. */
 const ORDER: Kind[] = ["storage", "host", "failure", "crash", "update", "downloading"];
 const VERSION = "0.4.0";
 const FAILURE: ServiceFailure = { id: "story", piece: "connector", machine: null, code: "connector.process_exited", at: Date.UTC(2026, 10, 30, 9, 41, 7), version: "0.3.2", exit: { code: 137 } };
@@ -85,7 +84,7 @@ const CASES: { key: string; title: string; note: string; rows: Row[] }[] = [
       { size: "phone", kinds: ["host"], label: "this computer unavailable" }, { size: "desktop", kinds: ["host"], label: "this computer unavailable" },
     ] },
   { key: "update", title: "2 · The update notice",
-    note: "Option B of the update notice's A/B (Product/Updates/UpdateNotice, beside A: a Notification under the stage's title). A desktop's only in the app today; shown on the phone too, to see it fit.",
+    note: "An inline info Alert with the room's other notices (V1, decided; each state: Product/Updates/UpdateNotice), at a phone's width too.",
     rows: [
       { size: "phone", kinds: ["update"], label: "available" }, { size: "desktop", kinds: ["update"], label: "available" },
       { size: "desktop", kinds: ["downloading"], label: "downloading" },

@@ -12,7 +12,6 @@ import "../src/styles/app.css";
 import "./catalogue.css";
 
 import { TooltipProvider, applyFieldErrorLook, type FieldErrorLook } from "@sidevoice/ui/primitives";
-import { UpdateNoticeOptions, type UpdateNoticeLook } from "../src/features/updates/UpdateNotice";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
@@ -45,9 +44,6 @@ const withRoom: Decorator = (Story, context) => {
   const icons = context.globals.icons as IconSet;
   const iconLine = context.globals.iconLine as IconLine;
   const fieldError = context.globals.fieldError as FieldErrorLook;
-  // The open update notice decision (V1): A a Notification under the stage's title, B an inline info Alert with the room's
-  // notices. Every story that draws the real room follows it; Product/Updates/UpdateNotice › A/B · side by side draws both.
-  const updateNotice = (context.globals.updateNotice ?? "notification") as UpdateNoticeLook;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -84,11 +80,9 @@ const withRoom: Decorator = (Story, context) => {
   const story = room(<Story key={language} />);
   return (
     <TooltipProvider>
-      <UpdateNoticeOptions look={updateNotice}>
-        {theme === "both"
-          ? <div className="catalogue-columns">{column("light", story)}{column("dark", room(<Story key={language + "-dark"} />))}</div>
-          : column(theme, story)}
-      </UpdateNoticeOptions>
+      {theme === "both"
+        ? <div className="catalogue-columns">{column("light", story)}{column("dark", room(<Story key={language + "-dark"} />))}</div>
+        : column(theme, story)}
     </TooltipProvider>
   );
 };
@@ -169,13 +163,6 @@ const preview: Preview = {
         { value: "room", title: "The room's line (2.2)" },
       ] },
     },
-    updateNotice: {
-      description: "Update notice (open decision, V1)",
-      toolbar: { title: "Update notice", icon: "bell", dynamicTitle: true, items: [
-        { value: "notification", title: "A · Notification (default)" },
-        { value: "alert", title: "B · inline Alert" },
-      ] },
-    },
     fieldError: {
       description: "Field errors (open decision, V8)",
       toolbar: { title: "Field errors", icon: "alert", dynamicTitle: true, items: [
@@ -191,7 +178,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", updateNotice: "notification", fieldError: "text", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

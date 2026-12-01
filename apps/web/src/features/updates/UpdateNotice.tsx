@@ -1,8 +1,7 @@
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
-import { Alert, Button, Notification, NotificationRegion, useNotificationPresence } from "@sidevoice/ui/primitives";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
+import { returnFocus } from "@sidevoice/ui";
+import { Alert, Button, ProgressBar } from "@sidevoice/ui/primitives";
 import { DownloadsIcon, RefreshIcon, SettingsIcon, StopIcon, UpdateIcon } from "@sidevoice/ui/icons";
-import { useVariant } from "../../lib/variants";
-import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { RoomStoreContext } from "../../state/room-store";
 import { updaterFailure } from "../settings/error-message";
 import { translator, type MessageKey, type Translate } from "../../i18n/translator";
@@ -11,42 +10,33 @@ import { UPDATE_PLACE, useUpdates } from "./useUpdates";
 import type { UpdaterStatus } from "../../host";
 import "./updates.css";
 
-/* Where the room says an update waits, on a desktop (a phone has none: its page picks up a new version when next opened —
- * where it would hang there is the catalogue's to show, a Decision for the human). It says this computer's most pressing
- * update and its action, then × — the desktop app's (manual: Version 0.4.0 available · Download once a check found one;
- * either mode, while it downloads: Sidevoice 0.4.0 · Downloading… · Cancel download; automatic: nothing otherwise, it
- * downloads by itself; once downloaded: Sidevoice 0.4.0 is ready · Restart to update; nothing while the person's own check
- * runs: appUpdateShown), the page's (Reload). Only this computer's: a machine elsewhere that is out of date has its page's
- * notice in Settings, never the room's. This computer's service is updated by the app itself, in the background: it has no
- * notice of its own. Restarting is only ever the person's press. × hides it until a newer version, until the app says none
- * waits, or until the app restarts. Never the voice's colour, which is the agents' waiting.
+/* Where the room says an update waits: an inline info Alert at the top of the room's content, with the room's other notices
+ * (App.tsx .room-notices), which pushes the stage down as they do (V1's B, decided by the operator 2026-12-01: T28). At
+ * every width, as the other notices in that stack are: a phone's page has the page's Reload to say while a call holds a
+ * new build back (it reloads by itself out of a call), and a desktop window made narrow keeps its update in view.
+ * It says this computer's most pressing update and its action, then × — the desktop app's (manual: Version 0.4.0
+ * available · Download once a check found one; either mode, while it downloads: Sidevoice 0.4.0 · Downloading… · Cancel
+ * download; automatic: nothing otherwise, it downloads by itself; once downloaded: Sidevoice 0.4.0 is ready · Restart to
+ * update; nothing while the person's own check runs: appUpdateShown), the page's (Reload). Only this computer's: a machine
+ * elsewhere that is out of date has its page's notice in Settings, never the room's. This computer's service is updated by
+ * the app itself, in the background: it has no notice of its own. Restarting is only ever the person's press. × hides it
+ * until a newer version, until the app says none waits, or until the app restarts. Never the voice's colour, which is the
+ * agents' waiting.
  *
- * How it says it is an open A/B (V1, operator 2026-12-01): A, a Notification (ui/primitives/Notification.tsx) hanging under
- * the conversation's title over the tile's top edge, where the pill was — it floats, the stage never moves for it; B, a
- * plain inline info Alert at the top of the room's content with the room's other notices (App.tsx .room-notices), which
- * pushes the stage down as they do. The app picks one by the variant `update-notice-look` (lib/variants: this page's
- * storage, as the playground's VARIANTS panel sets it), A by default: ready for an A/B in the app. The catalogue picks one
- * with its toolbar's "Update notice" switch, or a story with UpdateNoticeOptions. Once one is chosen the variant goes, and
- * so does the look that lost. (The variant `update-notice` was another one, decided in 2026-10: a value still stored for it
- * changes nothing.) */
+ * While it downloads, whether the alert's body holds the download's progress bar is an open A/B (V9): without (the app's,
+ * until the operator picks) or with. The catalogue shows both (Product/Updates/UpdateNotice) and picks one for a story with
+ * UpdateNoticeOptions; the app has no switch for it. (The variants `update-notice` and `update-notice-look` were earlier
+ * decisions: a value still stored for either changes nothing.) */
 
-export const UPDATE_NOTICE_LOOKS = ["notification", "alert"] as const;
-export type UpdateNoticeLook = (typeof UPDATE_NOTICE_LOOKS)[number];
-type Options = { look?: UpdateNoticeLook; phone?: boolean };
+type Options = { progress?: boolean };
 const OptionsContext = createContext<Options>({});
 
-/** The catalogue's say over the room's update notice, over the app's: the look its toolbar or a story picked, and `phone`,
- *  to show where it would hang on a phone (which shows none today). The app uses neither; nested, the inner one wins. */
-export function UpdateNoticeOptions({ look, phone, children }: Options & { children: ReactNode }) {
+/** The catalogue's say over the room's update notice, over the app's: `progress`, the download's progress bar in the
+ *  alert's body while it downloads (V9's open A/B; none in the app). Nested, the inner one wins. */
+export function UpdateNoticeOptions({ progress, children }: Options & { children: ReactNode }) {
   const outer = useContext(OptionsContext);
-  const value = useMemo(() => ({ look: look ?? outer.look, phone: phone ?? outer.phone }), [look, phone, outer.look, outer.phone]);
+  const value = useMemo(() => ({ progress: progress ?? outer.progress }), [progress, outer.progress]);
   return <OptionsContext.Provider value={value}>{children}</OptionsContext.Provider>;
-}
-
-/** The look of the room's update notice: what the catalogue says, else the app's variant `update-notice-look`, else A. */
-export function useUpdateNoticeLook(): UpdateNoticeLook {
-  const picked = useVariant("update-notice-look", UPDATE_NOTICE_LOOKS);
-  return useContext(OptionsContext).look ?? picked;
 }
 
 export type Notice =
@@ -137,15 +127,17 @@ function useNoticeAct(notice: Notice | null, kind: NoticeActionKind | null, data
   return { busy: busy !== null && busy === kind, error: said ?? (notice?.kind === "app" ? appFailure(notice.status) : null), act };
 }
 
-/** What the room draws of one update (`notice`; null while none is said, the place kept), in `look`:
- *  - A, "notification": the Notification in its region, its words on one line cut short before its action (two lines
- *    across the stage where `narrow`, a phone's width), what failed hanging under it, raised over the stage as it is.
- *  - B, "alert": an inline info Alert in a polite region of its own, what failed under it, as the room's other notices.
- *  Its one action (`action`), and × (`onHide`). `box`: the place it is drawn in, what failed included (focus in either as
- *  it goes moves on). UpdateNotice draws it with this computer's updates; the catalogue's A/B board with each state. */
-export function UpdateNoticeView({ look, narrow = false, notice, action, busy = false, error = null, leaving = false, box, onAct, onHide }: {
-  look: UpdateNoticeLook; narrow?: boolean; notice: Notice | null; action: NoticeActionKind | null; busy?: boolean; error?: unknown;
-  leaving?: boolean; box?: RefObject<HTMLDivElement | null>; onAct?: () => void; onHide?: () => void }) {
+/** What the room draws of one update (`notice`; null while none is said, its region kept): an inline info Alert in a polite
+ *  region of its own, what failed under it, as the room's other notices. Its one action (`action`), and × (`onHide`).
+ *  `progress` (V9's open A/B, off by default): while the app's update downloads, its progress bar in the alert's body —
+ *  the figure in sight, the words the title's already (the bar names itself with them for assistive technology alone),
+ *  and silent: the title said it downloads, and quarters read out in a call would talk over the agents (its own region
+ *  is off, so neither its arrival nor its figure is read out by the notice's). `leaving`: the
+ *  moment it takes to move focus on as it goes, out of reach. `box`: the place it is drawn in, what failed included.
+ *  UpdateNotice draws it with this computer's updates; the catalogue's board with each state. */
+export function UpdateNoticeView({ notice, action, busy = false, error = null, leaving = false, progress = false, box, onAct, onHide }: {
+  notice: Notice | null; action: NoticeActionKind | null; busy?: boolean; error?: unknown; leaving?: boolean; progress?: boolean;
+  box?: RefObject<HTMLDivElement | null>; onAct?: () => void; onHide?: () => void }) {
   const t = translator();
   const textId = useId();
   const words = notice ? noticeText(notice, t) : "";
@@ -157,50 +149,31 @@ export function UpdateNoticeView({ look, narrow = false, notice, action, busy = 
   // going with the notice, out of reach as it does.
   const failure = notice && !!error && <Alert tone="danger" live className="update-notice-error" failure={updaterFailure(error, { t })}
     data-leaving={leaving || undefined} inert={leaving || undefined} />;
-  // B's polite region is in the page a commit before what it says, as A's (NotificationRegion): one that arrives with its
-  // words is not reliably read out.
+  const downloading = notice?.kind === "app" && notice.status.state === "downloading" ? notice.status : null;
+  const bar = progress && downloading && <div aria-live="off"><ProgressBar className="update-notice-progress" size="sm" hideLabel label={words}
+    value={downloading.progress ?? null} announce={false} /></div>;
+  // The polite region is in the page a commit before what it says: one that arrives with its words is not reliably read out.
+  // Only what is added or changed in it is read (not atomic): the notice as it arrives, then the words it changes to —
+  // not the whole of it again as its action turns busy.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  if (look === "alert") return (
+  return (
     <div ref={box} className="update-notice-alerts">
-      <div role="status" className="update-notice-live">
+      <div role="status" aria-atomic="false" className="update-notice-live">
         {ready && notice && <Alert tone="accent" className="update-notice" data-kind={notice.kind} data-leaving={leaving || undefined} inert={leaving || undefined}
-          icon={<UpdateIcon className="update-notice-icon" />} title={<span id={textId}>{words}</span>} action={button}
-          onDismiss={onHide} dismissLabel={t("updates.notice.hide")} />}
+          icon={<UpdateIcon />} title={<span id={textId} className="update-notice-words">{words}</span>} action={button}
+          onDismiss={onHide} dismissLabel={t("updates.notice.hide")}>{bar}</Alert>}
       </div>
       {failure}
     </div>
   );
-  return (
-    <div ref={box} className="update-notice-stack" data-narrow={narrow || undefined}>
-      <NotificationRegion>
-        {notice && <Notification className="update-notice" data-kind={notice.kind} leaving={leaving} lines={narrow ? 2 : 1}
-          icon={<UpdateIcon size={16} className="update-notice-icon" />} messageId={textId} action={button}
-          onDismiss={onHide} dismissLabel={t("updates.notice.hide")}>{words}</Notification>}
-      </NotificationRegion>
-      {failure}
-    </div>
-  );
 }
 
-/** The room's update notice where `place` is — "stage", under the conversation's title (CallStage), or "notices", with the
- *  room's notices at the top of its content (App.tsx) — drawn only in its look's own place: A's on the stage, B's in the
- *  notices. The stage keeps its zero-height anchor whatever the look, so it is laid out the same with either. Never on the
- *  floating card. A phone's width draws none (unless the catalogue asks where it would hang). */
-export function UpdateNotice({ place = "stage" }: { place?: "stage" | "notices" }) {
-  const look = useUpdateNoticeLook();
-  const narrow = useMedia(NARROW_QUERY);
-  const { phone } = useContext(OptionsContext);
-  if (narrow && !phone) return null;
-  const own = look === (place === "stage" ? "notification" : "alert");
-  if (place === "notices") return own ? <NoticeLive look={look} narrow={narrow} /> : null;
-  return <div className="update-anchor" data-narrow={narrow || undefined}>{own && <NoticeLive look={look} narrow={narrow} />}</div>;
-}
-
-/** The most pressing update that × did not hide (hidden, the next one waiting shows), drawn in `look`. A comes and goes
- *  softly (useNotificationPresence: a fade alone where the page holds still, at once under reduced motion); B, inline, goes
- *  at once. Going while focus is in it or in what failed of it — hidden, or acted on — focus goes to the room's main region. */
-function NoticeLive({ look, narrow }: { look: UpdateNoticeLook; narrow: boolean }) {
+/** The room's update notice, with the room's notices at the top of its content (App.tsx). Never on the floating card. The
+ *  most pressing update that × did not hide (hidden, the next one waiting shows). It goes at once; going while focus is in
+ *  it or in what failed of it — hidden, or acted on — focus goes to the room's main region. */
+export function UpdateNotice() {
+  const { progress = false } = useContext(OptionsContext);
   const data = useNotices();
   const [hidden, hideNotice, forget] = useHidden();
   // The app saying none waits (idle: installed, or gone) spends what × hid of its update: what it finds next shows.
@@ -208,11 +181,28 @@ function NoticeLive({ look, narrow }: { look: UpdateNoticeLook; narrow: boolean 
   useEffect(() => { if (appIdle) forget("app"); }, [appIdle]);
   const box = useRef<HTMLDivElement>(null);
   const lead = data.notices.find((each) => !hidden.includes(hideKey(each))) ?? null;
-  const { item: notice, leaving } = useNotificationPresence(lead, box, { instant: look === "alert" });
+  const { item: notice, leaving } = useLeaving(lead, box);
   const action = notice ? actionKind(notice, data.appUpdate) : null;
   const { busy, error, act } = useNoticeAct(notice, action, data);
-  return <UpdateNoticeView look={look} narrow={narrow} notice={notice} action={action} busy={busy} error={error} leaving={leaving} box={box}
+  return <UpdateNoticeView notice={notice} action={action} busy={busy} error={error} leaving={leaving} progress={progress} box={box}
     onAct={() => void act()} onHide={() => { if (notice) hideNotice(notice); }} />;
+}
+
+/** `item` while it is shown, or the one just gone (`leaving`) for the moment it takes to move focus on: focus that was in
+ *  `box` as it goes moves on to the page's main region (returnFocus), never to nothing (its × alone would put it there;
+ *  an action that ends it, or the app moving on, would not). Another arriving while one leaves is shown at once. */
+function useLeaving<Item>(item: Item | null, box: RefObject<HTMLElement | null>) {
+  const last = useRef<Item | null>(null);
+  const [, gone] = useReducer((n: number) => n + 1, 0);
+  if (item !== null) last.current = item;
+  const leaving = item === null && last.current !== null;
+  useLayoutEffect(() => {
+    if (!leaving) return;
+    if (box.current?.contains(document.activeElement)) returnFocus();
+    const timer = setTimeout(() => { last.current = null; gone(); }, 0);
+    return () => clearTimeout(timer);
+  }, [leaving, box]);
+  return { item: item ?? last.current, leaving };
 }
 
 /** The updates hidden by the notice's ×, this window's — an app restarted starts over — each until a newer version of

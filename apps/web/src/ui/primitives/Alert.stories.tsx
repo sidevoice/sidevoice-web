@@ -8,7 +8,7 @@ import { Snippet } from "./Snippet";
 /* One structure, inline first: an icon, a title, a body, its Details, at most one action (secondary, with its icon) and a ×.
  * The tone is the icon and the ring: neutral, accent, positive, warning (amber: needs attention), danger (red: errors only).
  * From the simplest to the most complex, then the alignment board (every variant, side by side), then the other placement:
- * quiet. What is said outside the page's flow, raised over it, is a Notification (Primitives/Notification), not an Alert. */
+ * quiet. */
 const meta = {
   title: "Primitives/Alert",
   component: Alert,
