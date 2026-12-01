@@ -3,6 +3,10 @@
  * standard set for React — and this file is the only place that decides which of its drawings each thing
  * in Sidevoice wears. Swapping the set is a change to this file and to nothing else.
  *
+ * Each icon below names its meaning with a key (`RestoreIcon` → "restore"). While the icon-set decision is open (V2), a
+ * page can ask for a candidate set instead (icon-sets.tsx: `data-sv-icons` on the root), and each key then wears the
+ * candidate's drawing that sets/map.ts gives it, in the same box; with none asked for, this file's drawing is the one.
+ *
  * The exceptions are below: a product's own mark and the logos of other people's products are not
  * generic icons and are drawn here. */
 import {
@@ -12,6 +16,8 @@ import {
   Timer, Link, Unlink, Search, Languages, ChevronLeft, ChevronRight, Eye, EyeOff, Sparkle, ShieldCheck, PictureInPicture2, Terminal, FolderOpen,
 } from "lucide-react";
 import { useId, type ComponentType } from "react";
+import { ROOM_STROKE, swappable } from "./icon-sets";
+import type { IconKey } from "./sets/map";
 // Other products' own marks, from their brand kits (logos/README.md: where each comes from and its rules).
 import claudeLogo from "./logos/claude.svg?raw";
 import codexLogo from "./logos/codex.svg?raw";
@@ -24,14 +30,14 @@ type IconProps = { className?: string; size?: number };
 type LucideLike = ComponentType<{ className?: string; size?: number; strokeWidth?: number; strokeLinecap?: "round"; strokeLinejoin?: "round"; "aria-hidden"?: boolean }>;
 
 /** The room's stroke, as the state-colours demo draws its icons (2.2, round caps and joins: softer, and still legible at 12px). */
-const STROKE = 2.2;
+const STROKE = ROOM_STROKE;
 
 /** One drawing, wearing the room's stroke and hidden from anything that reads the page aloud. lucide draws with round caps
  *  and joins already; the demo's own paths below (`HAND`) are drawn with the same. */
-function mark(Drawing: LucideLike, fallbackSize: number) {
-  return function Mark({ className, size = fallbackSize }: IconProps) {
+function mark(key: IconKey, Drawing: LucideLike, fallbackSize: number) {
+  return swappable(key, function Mark({ className, size = fallbackSize }: IconProps) {
     return <Drawing className={className} size={size} strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" aria-hidden />;
-  };
+  }, fallbackSize);
 }
 
 /** The hand-drawn paths of the state-colours demo (24 grid) and, after them, the room's own in the same line (stroke 2.2, round
@@ -65,77 +71,77 @@ const HAND = {
 
 // ----- the room
 /** Puts a setting back to what it was before a person chose. */
-export const RestoreIcon = mark(RotateCcw, 12);
-export const ConversationsIcon = drawn(HAND.chats, "0 0 24 24", 16, false, STROKE);
-export const MachinesIcon = mark(Monitor, 16);
+export const RestoreIcon = mark("restore", RotateCcw, 12);
+export const ConversationsIcon = drawn("conversations", HAND.chats, "0 0 24 24", 16, false, STROKE);
+export const MachinesIcon = mark("machines", Monitor, 16);
 /** This computer, wherever a machine is shown (the setup's choice, Settings › Machines, the recap): a laptop. */
-export const ThisComputerIcon = mark(Laptop, 18);
+export const ThisComputerIcon = mark("thisComputer", Laptop, 18);
 /** Another machine (one paired with this device): a server — never the same glyph as this computer's. Its square fills
  *  the whole grid where the laptop is wide and short, so it is drawn at 0.86 of its box (the laptop's area), its
  *  stroke thickened to match: the same footprint, the same weight on screen (2.2 / 0.86). */
-export function OtherMachineIcon({ className, size = 18 }: IconProps) {
+export const OtherMachineIcon = swappable("otherMachine", function OtherMachine({ className, size = 18 }: IconProps) {
   return <Server className={className} size={size} viewBox="-1.95 -1.95 27.9 27.9" strokeWidth={2.56} aria-hidden />;
-}
+}, 18);
 /** Renames what it sits beside. */
-export const EditIcon = mark(Pencil, 14);
-export const DeleteIcon = mark(Trash2, 16);
+export const EditIcon = mark("edit", Pencil, 14);
+export const DeleteIcon = mark("delete", Trash2, 16);
 /** The voice detector (Silero VAD): it hears when someone speaks. */
-export const VoiceDetectionIcon = mark(Activity, 16);
-export const ConnectorIcon = mark(Plug, 12);
-export const ChevronIcon = mark(ChevronDown, 16);
+export const VoiceDetectionIcon = mark("voiceDetection", Activity, 16);
+export const ConnectorIcon = mark("connector", Plug, 12);
+export const ChevronIcon = mark("chevron", ChevronDown, 16);
 /** Puts away what dropped from above: a phone's conversations panel. */
-export const CloseUpIcon = mark(ChevronUp, 18);
+export const CloseUpIcon = mark("closeUp", ChevronUp, 18);
 /** More of a list above, or below, what it shows: a select's long list. */
-export const MoreAboveIcon = mark(ChevronUp, 14);
-export const MoreBelowIcon = mark(ChevronDown, 14);
+export const MoreAboveIcon = mark("moreAbove", ChevronUp, 14);
+export const MoreBelowIcon = mark("moreBelow", ChevronDown, 14);
 /** The side panel, folding away (the chevron points into it) and coming back. */
-export const SidebarCollapseIcon = drawn(HAND.panel + '<path d="M16.4 9.4 13.8 12l2.6 2.6"/>', "0 0 24 24", 18, false, STROKE);
-export const SidebarExpandIcon = drawn(HAND.panel + '<path d="M13.8 9.4 16.4 12l-2.6 2.6"/>', "0 0 24 24", 18, false, STROKE);
-export const MoreIcon = drawn(HAND.dots, "0 0 24 24", 18, false, STROKE);
-export const MoreVerticalIcon = drawn('<path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3.4"/>', "0 0 24 24", 18, false, STROKE);
-export const CloseIcon = mark(X, 18);
-export const CopyIcon = mark(Copy, 18);
-export const RefreshIcon = mark(RefreshCw, 18);
-export const SettingsIcon = drawn(HAND.cog, "0 0 24 24", 22, false, STROKE);
+export const SidebarCollapseIcon = drawn("sidebarCollapse", HAND.panel + '<path d="M16.4 9.4 13.8 12l2.6 2.6"/>', "0 0 24 24", 18, false, STROKE);
+export const SidebarExpandIcon = drawn("sidebarExpand", HAND.panel + '<path d="M13.8 9.4 16.4 12l-2.6 2.6"/>', "0 0 24 24", 18, false, STROKE);
+export const MoreIcon = drawn("more", HAND.dots, "0 0 24 24", 18, false, STROKE);
+export const MoreVerticalIcon = drawn("moreVertical", '<path d="M12 6h.01M12 12h.01M12 18h.01" stroke-width="3.4"/>', "0 0 24 24", 18, false, STROKE);
+export const CloseIcon = mark("close", X, 18);
+export const CopyIcon = mark("copy", Copy, 18);
+export const RefreshIcon = mark("refresh", RefreshCw, 18);
+export const SettingsIcon = drawn("settings", HAND.cog, "0 0 24 24", 22, false, STROKE);
 
 // ----- the call
-export const MicrophoneIcon = drawn(HAND.mic, "0 0 24 24", 24, false, STROKE);
-export const MicrophoneOffIcon = drawn(HAND.micOff, "0 0 24 24", 24, false, STROKE);
+export const MicrophoneIcon = drawn("microphone", HAND.mic, "0 0 24 24", 24, false, STROKE);
+export const MicrophoneOffIcon = drawn("microphoneOff", HAND.micOff, "0 0 24 24", 24, false, STROKE);
 /** Back to the whole app, from the desktop app's call controls card. */
-export const OpenAppIcon = drawn(HAND.external, "0 0 24 24", 16, false, STROKE);
+export const OpenAppIcon = drawn("openApp", HAND.external, "0 0 24 24", 16, false, STROKE);
 /** A link that opens somewhere else, in a new tab. */
-export const ExternalLinkIcon = drawn(HAND.external, "0 0 24 24", 14, false, STROKE);
+export const ExternalLinkIcon = drawn("externalLink", HAND.external, "0 0 24 24", 14, false, STROKE);
 /** Connecting something (a provider's key), and taking it back. */
-export const LinkIcon = mark(Link, 16);
-export const UnlinkIcon = mark(Unlink, 16);
+export const LinkIcon = mark("link", Link, 16);
+export const UnlinkIcon = mark("unlink", Unlink, 16);
 /** Showing what a secret field holds, and hiding it again. */
-export const EyeIcon = mark(Eye, 16);
-export const EyeOffIcon = mark(EyeOff, 16);
+export const EyeIcon = mark("eye", Eye, 16);
+export const EyeOffIcon = mark("eyeOff", EyeOff, 16);
 /** Playing something to hear, and stopping it. */
-export const PlayIcon = drawn(HAND.play, "0 0 24 24", 16, false, STROKE);
-export const StopIcon = drawn(HAND.stop, "0 0 24 24", 14, false, STROKE);
+export const PlayIcon = drawn("play", HAND.play, "0 0 24 24", 16, false, STROKE);
+export const StopIcon = drawn("stop", HAND.stop, "0 0 24 24", 14, false, STROKE);
 /** Back a step. */
-export const BackIcon = mark(ChevronLeft, 16);
+export const BackIcon = mark("back", ChevronLeft, 16);
 /** Into a page of its own, at a row's end (a phone's Settings): turned for a right-to-left page where it is drawn. */
-export const OpenPageIcon = mark(ChevronRight, 16);
+export const OpenPageIcon = mark("openPage", ChevronRight, 16);
 /** Searching a list. */
-export const SearchIcon = mark(Search, 16);
+export const SearchIcon = mark("search", Search, 16);
 /** A language: the language picker's box where no label names it (a filter). */
-export const LanguageIcon = mark(Languages, 16);
-export const SpeakerIcon = drawn(HAND.speaker, "0 0 24 24", 20, false, STROKE);
+export const LanguageIcon = mark("language", Languages, 16);
+export const SpeakerIcon = drawn("speaker", HAND.speaker, "0 0 24 24", 20, false, STROKE);
 /** An agent at work, wherever a state is shown as an icon: three dots (the operator's choice, 2026-11-05: not a cog, not an
  *  hourglass): the transcript's Working row, the floating card's state line (StateGlyph). The conversations' cards say it by
  *  their blinking dot. */
-export const WorkingIcon = drawn(HAND.dots, "0 0 24 24", 16, false, STROKE);
+export const WorkingIcon = drawn("working", HAND.dots, "0 0 24 24", 16, false, STROKE);
 /** Can't receive (reach holding: the agent is there and cannot take what is said): a tray with a slash through it, the slash
  *  cut out of the tray (decided 2026-11-05, replacing the pause). The live-activity design's `traySlash`: the tray's outline at
  *  stroke 2, the slash 2.2. */
-export const CantReceiveIcon = struck('<path d="M3 13.5h4.3l1.3 2.5h4.8l1.3-2.5H21M5.6 5.5h12.8L21 13.5v5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-5z"/>',
+export const CantReceiveIcon = struck("cantReceive", '<path d="M3 13.5h4.3l1.3 2.5h4.8l1.3-2.5H21M5.6 5.5h12.8L21 13.5v5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-5z"/>',
   "M3.5 2.5l17 17", 16, 2, 5, 2.2);
 /** Transcribing: the voice mark's bars, the voice going in. */
-export const VoiceBarsIcon = drawn(HAND.bars, "0 0 24 24", 14, false, STROKE);
+export const VoiceBarsIcon = drawn("voiceBars", HAND.bars, "0 0 24 24", 14, false, STROKE);
 /** Offline: a circle struck through. */
-export const OfflineIcon = drawn(HAND.offline, "0 0 24 24", 16, false, STROKE);
+export const OfflineIcon = drawn("offline", HAND.offline, "0 0 24 24", 16, false, STROKE);
 
 /** What an agent is doing, or cannot do, as an icon (the decided state icons): the microphone while it
  *  listens, the voice mark's bars while it transcribes, a speaker while it speaks, three dots while it works, a struck microphone
@@ -154,83 +160,83 @@ export function StateGlyph({ kind, size, className }: { kind: StateGlyphKind; si
     case "offline": return <OfflineIcon className={classes} size={size ?? 16} />;
   }
 }
-export const CallIcon = drawn(HAND.phone, "0 0 24 24", 22, false, STROKE);
-export const HangupIcon = drawn(HAND.hangup, "0 0 24 24", 22, false, STROKE);
-export const SkipIcon = drawn(HAND.skip, "0 0 24 24", 22, false, STROKE);
-export const DownloadsIcon = mark(Download, 18);
-export const ListenAgainIcon = drawn(HAND.play, "0 0 24 24", 14, false, STROKE);
-export const PauseIcon = drawn(HAND.pause, "0 0 24 24", 16, false, STROKE);
+export const CallIcon = drawn("call", HAND.phone, "0 0 24 24", 22, false, STROKE);
+export const HangupIcon = drawn("hangup", HAND.hangup, "0 0 24 24", 22, false, STROKE);
+export const SkipIcon = drawn("skip", HAND.skip, "0 0 24 24", 22, false, STROKE);
+export const DownloadsIcon = mark("downloads", Download, 18);
+export const ListenAgainIcon = drawn("listenAgain", HAND.play, "0 0 24 24", 14, false, STROKE);
+export const PauseIcon = drawn("pause", HAND.pause, "0 0 24 24", 16, false, STROKE);
 /** A try's recording, played and paused (TryTake). */
-export const PlayRecordingIcon = drawn(HAND.play, "0 0 24 24", 16, false, STROKE);
-export const PauseRecordingIcon = drawn(HAND.pause, "0 0 24 24", 16, false, STROKE);
-export const KeyboardIcon = mark(Keyboard, 20);
+export const PlayRecordingIcon = drawn("playRecording", HAND.play, "0 0 24 24", 16, false, STROKE);
+export const PauseRecordingIcon = drawn("pauseRecording", HAND.pause, "0 0 24 24", 16, false, STROKE);
+export const KeyboardIcon = mark("keyboard", Keyboard, 20);
 /** What is said, shown on the stage as it is said: on, or turned off. */
-export const CaptionsIcon = drawn(HAND.captions, "0 0 24 24", 22, false, STROKE);
-export const CaptionsOffIcon = struck(HAND.captions, "M4 3.8l16.4 16.4", 22, STROKE, 5.4);
+export const CaptionsIcon = drawn("captions", HAND.captions, "0 0 24 24", 22, false, STROKE);
+export const CaptionsOffIcon = struck("captionsOff", HAND.captions, "M4 3.8l16.4 16.4", 22, STROKE, 5.4);
 /** Sends what was written: the paper plane of the transcript's composer in the frozen design reference (reference/2026-11-04,
  *  src/creator.js: its `send` mark, `M4 12l16-8-6 16-2.5-6.5z`), filled, its corners softened by a round-joined hairline of the
  *  room's line. */
-export function SendIcon({ className, size = 18 }: IconProps) {
+export const SendIcon = swappable("send", function Send({ className, size = 18 }: IconProps) {
   return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth={1.6}
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" /></svg>;
-}
+}, 18);
 
 // ----- a message's delivery, drawn like the play mark beside it so both sit on the time's line at one size
-export const SentIcon = mark(Check, 12);
-export const ReadIcon = mark(CheckCheck, 12);
-export const PendingIcon = mark(Clock3, 12);
-export const UncertainIcon = drawn(HAND.alert, "0 0 24 24", 12, false, STROKE);
+export const SentIcon = mark("sent", Check, 12);
+export const ReadIcon = mark("read", CheckCheck, 12);
+export const PendingIcon = mark("pending", Clock3, 12);
+export const UncertainIcon = drawn("uncertain", HAND.alert, "0 0 24 24", 12, false, STROKE);
 
 // ----- what answers, when a row names it
 // One object each, in one stroke: what you say going in is the microphone, the voice coming out its waveform, a model a
 // box you download — the same drawing wherever the meaning shows.
-export const ModelsIcon = mark(Box, 16);
-export const ListensIcon = drawn(HAND.mic, "0 0 24 24", 12, false, STROKE);
-export const SpeaksIcon = mark(AudioWaveform, 12);
+export const ModelsIcon = mark("models", Box, 16);
+export const ListensIcon = drawn("listens", HAND.mic, "0 0 24 24", 12, false, STROKE);
+export const SpeaksIcon = mark("speaks", AudioWaveform, 12);
 
 // ----- the settings, one mark per section
-export const GeneralIcon = mark(SlidersHorizontal, 16);
-export const VoicesIcon = mark(AudioWaveform, 16);
-export const TranscriptionIcon = drawn(HAND.mic, "0 0 24 24", 16, false, STROKE);
+export const GeneralIcon = mark("general", SlidersHorizontal, 16);
+export const VoicesIcon = mark("voices", AudioWaveform, 16);
+export const TranscriptionIcon = drawn("transcription", HAND.mic, "0 0 24 24", 16, false, STROKE);
 /** When the person's turn ends: the smart end of turn's model. */
-export const EndOfTurnIcon = mark(Timer, 16);
+export const EndOfTurnIcon = mark("endOfTurn", Timer, 16);
 /** On into what comes next: the setup's last button. */
-export const ArrowRightIcon = mark(ArrowRight, 18);
+export const ArrowRightIcon = mark("arrowRight", ArrowRight, 18);
 /** Leaving a page for where it was opened from (Settings back to the room). */
-export const ArrowLeftIcon = mark(ArrowLeft, 20);
+export const ArrowLeftIcon = mark("arrowLeft", ArrowLeft, 20);
 /** Something of Sidevoice's own has a newer version: the app, the page, a machine's service. Not a model's download. */
-export const UpdateIcon = mark(RefreshCcwDot, 18);
+export const UpdateIcon = mark("update", RefreshCcwDot, 18);
 /** The call's own behaviour: your turn, the sound while the agent works, the screen. */
-export const CallSettingsIcon = drawn(HAND.phone, "0 0 24 24", 16, false, STROKE);
+export const CallSettingsIcon = drawn("callSettings", HAND.phone, "0 0 24 24", 16, false, STROKE);
 /** The desktop app's floating call card, over the other apps. */
-export const FloatingCardIcon = mark(PictureInPicture2, 16);
+export const FloatingCardIcon = mark("floatingCard", PictureInPicture2, 16);
 /** The keys for the microphone: the desktop app's global one, and those the room answers while it is in front. */
-export const ShortcutsIcon = mark(Keyboard, 16);
+export const ShortcutsIcon = mark("shortcuts", Keyboard, 16);
 /** What this device lets Sidevoice use (Settings › Permissions). */
-export const PermissionsIcon = mark(ShieldCheck, 16);
-export const IntegrationsIcon = mark(KeyRound, 16);
+export const PermissionsIcon = mark("permissions", ShieldCheck, 16);
+export const IntegrationsIcon = mark("integrations", KeyRound, 16);
 /** Replace a provider's key. */
-export const ReplaceKeyIcon = mark(KeyRound, 18);
-export const AdvancedIcon = mark(Wrench, 16);
+export const ReplaceKeyIcon = mark("replaceKey", KeyRound, 18);
+export const AdvancedIcon = mark("advanced", Wrench, 16);
 /** What Sidevoice does when something fails, and what it writes down while it works (Settings › Crash reports). */
-export const CrashReportsIcon = mark(Activity, 16);
+export const CrashReportsIcon = mark("crashReports", Activity, 16);
 /** What narrows a list: the logs' filters. */
-export const FiltersIcon = mark(SlidersHorizontal, 16);
+export const FiltersIcon = mark("filters", SlidersHorizontal, 16);
 /** Showing a folder in the system's file manager (the logs'). */
-export const FolderIcon = mark(FolderOpen, 16);
+export const FolderIcon = mark("folder", FolderOpen, 16);
 /** Developer options (Settings, in a nightly with developer mode on). */
-export const DeveloperIcon = mark(Terminal, 16);
+export const DeveloperIcon = mark("developer", Terminal, 16);
 
 // ----- a state, said beside its words
-export const CheckIcon = mark(Check, 18);
-export const WarningIcon = drawn(HAND.alert, "0 0 24 24", 18, false, STROKE);
-export const AddIcon = mark(Plus, 18);
-export const InfoIcon = drawn(HAND.info, "0 0 24 24", 18, false, STROKE);
+export const CheckIcon = mark("check", Check, 18);
+export const WarningIcon = drawn("warning", HAND.alert, "0 0 24 24", 18, false, STROKE);
+export const AddIcon = mark("add", Plus, 18);
+export const InfoIcon = drawn("info", HAND.info, "0 0 24 24", 18, false, STROKE);
 /** Something new under it (VARIANTS `new-mark` A): a filled sparkle, as a star is never a state anywhere in the room.
  *  The outline in the ground behind it is the stylesheet's. */
-export function NewSparkleIcon({ className, size = 12 }: IconProps) {
+export const NewSparkleIcon = swappable("newSparkle", function NewSparkle({ className, size = 12 }: IconProps) {
   return <Sparkle className={className} size={size} strokeWidth={STROKE} fill="currentColor" aria-hidden />;
-}
+}, 12);
 
 /* The transcript's own marks (features/conversation), drawn as the creature redesign's frozen reference draws them
  * (research creature-void-design-2026-11-01, reference/2026-11-04: creator.js ICON, micSvg, the transcript's markup;
@@ -238,44 +244,44 @@ export function NewSparkleIcon({ className, size = 12 }: IconProps) {
  * The rest of the room's marks follow that line (`HAND`, above): the state icons and those in view during a call are drawn here;
  * the others (settings sections, machines, the model list) are lucide's, at the room's stroke, until their own pass. */
 type DrawnProps = IconProps & { stroke?: number };
-function drawn(paths: string, viewBox: string, fallbackSize: number | [number, number], fill = false, fallbackStroke = 2) {
-  return function Drawn({ className, size, stroke = fallbackStroke }: DrawnProps) {
+function drawn(key: IconKey, paths: string, viewBox: string, fallbackSize: number | [number, number], fill = false, fallbackStroke = 2) {
+  return swappable(key, function Drawn({ className, size, stroke = fallbackStroke }: DrawnProps) {
     const [w, h] = typeof fallbackSize === "number" ? [size ?? fallbackSize, size ?? fallbackSize] : size ? [size, size * fallbackSize[1] / fallbackSize[0]] : fallbackSize;
     return <svg className={className} width={w} height={h} viewBox={viewBox} fill={fill ? "currentColor" : "none"} stroke={fill ? undefined : "currentColor"}
       strokeWidth={fill ? undefined : stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: paths }} />;
-  };
+  }, fallbackSize);
 }
 /** A drawing with a slash through it, the slash cut out of whatever it crosses (a mask, so it stays legible on any ground): a
  *  caption box turned off, the tray that cannot receive. `stroke`: the drawing's line; `cut`: the width of the gap round the slash
  *  (its own line and a margin each side); `slashStroke`: the slash's line. */
-function struck(paths: string, slash: string, fallbackSize: number, stroke = STROKE, cut = 5, slashStroke = stroke) {
-  return function Struck({ className, size = fallbackSize }: IconProps) {
+function struck(key: IconKey, paths: string, slash: string, fallbackSize: number, stroke = STROKE, cut = 5, slashStroke = stroke) {
+  return swappable(key, function Struck({ className, size = fallbackSize }: IconProps) {
     const mask = "struck-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
     return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <mask id={mask}><rect width="24" height="24" fill="#fff" /><path d={slash} stroke="#000" strokeWidth={cut} /></mask>
       <g mask={`url(#${mask})`} dangerouslySetInnerHTML={{ __html: paths }} />
       <path d={slash} strokeWidth={slashStroke} />
     </svg>;
-  };
+  }, fallbackSize);
 }
 /** The transcript, by its three lines (its head, T59: the stage's transcript button's, the empty transcript's). */
-export const TranscriptLinesIcon = drawn('<path d="M4 6h16M4 12h16M4 18h10"/>', "0 0 24 24", 16, false, 2.2);
+export const TranscriptLinesIcon = drawn("transcriptLines", '<path d="M4 6h16M4 12h16M4 18h10"/>', "0 0 24 24", 16, false, 2.2);
 /** Puts the transcript away (its head's ×). */
-export const TranscriptCloseIcon = drawn('<path d="M6 6l12 12M18 6L6 18"/>', "0 0 24 24", 15, false, 2.4);
+export const TranscriptCloseIcon = drawn("transcriptClose", '<path d="M6 6l12 12M18 6L6 18"/>', "0 0 24 24", 15, false, 2.4);
 /** Plays a reply again, inside its message (T42). */
-export const ReplayIcon = drawn('<path d="M7 5v14l11-7z"/>', "0 0 24 24", 12, true);
+export const ReplayIcon = drawn("replay", '<path d="M7 5v14l11-7z"/>', "0 0 24 24", 12, true);
 /** A message the agent has read: the two ticks; one, delivered. */
-export const ReadTicksIcon = drawn('<path d="M2 11l5 5L18 4M13 15l1 1L26 4"/>', "0 0 30 20", [15, 10], false, 3);
-export const SentTickIcon = drawn('<path d="M2 11l5 5L18 4"/>', "0 0 30 20", [15, 10], false, 3);
+export const ReadTicksIcon = drawn("readTicks", '<path d="M2 11l5 5L18 4M13 15l1 1L26 4"/>', "0 0 30 20", [15, 10], false, 3);
+export const SentTickIcon = drawn("sentTick", '<path d="M2 11l5 5L18 4"/>', "0 0 30 20", [15, 10], false, 3);
 /** A reply that never played (T49): a circle struck through. */
-export const NotPlayedIcon = drawn('<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>', "0 0 24 24", 15, false, 2.2);
+export const NotPlayedIcon = drawn("notPlayed", '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>', "0 0 24 24", 15, false, 2.2);
 /** Opens and closes what is folded: the arrow the not-played mark turns into. */
-export const UnfoldIcon = drawn('<path d="M9 5.5l6.5 6.5L9 18.5"/>', "0 0 24 24", 15, false, 2.4);
+export const UnfoldIcon = drawn("unfold", '<path d="M9 5.5l6.5 6.5L9 18.5"/>', "0 0 24 24", 15, false, 2.4);
 /** Back to the latest message (T38). */
-export const ToLatestArrowIcon = drawn('<path d="M12 5v13M6 12l6 6 6-6"/>', "0 0 24 24", 16, false, 2.6);
+export const ToLatestArrowIcon = drawn("toLatestArrow", '<path d="M12 5v13M6 12l6 6 6-6"/>', "0 0 24 24", 16, false, 2.6);
 /** The person's open turn: the microphone, and the × that takes the turn back. */
-export const TurnMicIcon = drawn('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', "0 0 24 24", 13, false, 2.4);
-export const TurnCancelIcon = drawn('<path d="M6 6l12 12M18 6L6 18"/>', "0 0 24 24", 11, false, 3);
+export const TurnMicIcon = drawn("turnMic", '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', "0 0 24 24", 13, false, 2.4);
+export const TurnCancelIcon = drawn("turnCancel", '<path d="M6 6l12 12M18 6L6 18"/>', "0 0 24 24", 11, false, 3);
 
 /** The cartoon burst with its "!" that says a conversation needs the person (the state-colours demo's `BANG`): a yellow burst in a dark ink
  *  outline, a little tilted, on the corner of the creature's square. Its colours are its own, not the theme's: it reads on any card. */

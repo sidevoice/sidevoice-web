@@ -24,6 +24,13 @@ Claude, Codex, Cursor, and the Model Context Protocol for any other agent): each
 (`apps/web/src/ui/icons/logos/`, with each source and its usage rules), and implies no
 endorsement.
 
+While the icon-set decision is open, the web carries three candidate icon sets beside its own
+(`apps/web/src/ui/icons/sets/`): only the drawings it uses, copied from each set's Iconify package
+at a pinned version by `apps/web/scripts/icon-sets.mjs`, each file naming its source. Each is
+loaded only when picked. All three are MIT-licensed (notices below): Phosphor Icons
+(`@iconify-json/ph` 1.2.2), Hugeicons' free stroke-rounded set (`@iconify-json/hugeicons` 1.2.36)
+and Tabler Icons (`@iconify-json/tabler` 1.2.48). The sets that are not chosen, and their notices, go.
+
 In particular, eSpeak NG has GPL license obligations when redistributing its
 generated WASM/bundles. Review upstream licenses and model cards before
 redistributing compiled assets or weights; the repository's Apache-2.0 license does
@@ -43,6 +50,9 @@ not replace those terms.
 - https://github.com/modelcontextprotocol/typescript-sdk
 - https://github.com/mrdoob/three.js
 - https://github.com/PLAYER99-void/void
+- https://github.com/phosphor-icons/core
+- https://icon-sets.iconify.design/hugeicons/
+- https://github.com/tabler/tabler-icons
 
 ## three.js
 
@@ -70,4 +80,91 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+## Phosphor Icons
+
+A candidate icon set, its drawings copied into the web (`apps/web/src/ui/icons/sets/phosphor*.ts`) — https://github.com/phosphor-icons/core
+(license: https://github.com/phosphor-icons/core/blob/main/LICENSE)
+
+```text
+The MIT License
+
+Copyright (c) Phosphor Icons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Hugeicons
+
+A candidate icon set, its drawings copied into the web (`apps/web/src/ui/icons/sets/hugeicons.ts`) — the free set as
+published on Iconify, https://icon-sets.iconify.design/hugeicons/ (MIT, as `@iconify-json/hugeicons` declares it)
+
+```text
+The MIT License
+
+Copyright (c) Hugeicons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Tabler Icons
+
+A candidate icon set, its drawings copied into the web (`apps/web/src/ui/icons/sets/tabler.ts`) — https://github.com/tabler/tabler-icons
+(license: https://github.com/tabler/tabler-icons/blob/master/LICENSE)
+
+```text
+The MIT License
+
+Copyright (c) Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

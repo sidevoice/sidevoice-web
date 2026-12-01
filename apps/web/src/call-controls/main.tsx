@@ -16,6 +16,7 @@ import { RoomProvider } from "../app/RoomProvider";
 import { SETTINGS_STORAGE_KEY, setUiLanguage, translator } from "../i18n/translator";
 import { applyTheme, readThemePreference, THEME_KEY } from "../lib/theme";
 import { startMotion } from "../lib/motion";
+import { startIconSet } from "../lib/icon-set";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../lib/native-menu";
 import { cardLanguage } from "./i18n";
@@ -32,6 +33,8 @@ if (host) {
   let stopTheme = applyTheme(readThemePreference());
   // Whether its creature moves: only where the GPU moves it (lib/motion.ts).
   startMotion();
+  // As the room: today's icons, unless the variants store picks a candidate set (lib/icon-set.ts).
+  startIconSet();
   // As the room: focus rings for the keyboard only, and never the webview's own context menu (Reload, Inspect).
   startInputModality();
   startNativeMenuGuard(document, { inspect: import.meta.env.DEV });

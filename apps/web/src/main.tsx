@@ -16,6 +16,7 @@ import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
 import { startPalette } from "./lib/palette";
+import { startIconSet } from "./lib/icon-set";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -44,6 +45,8 @@ applyViewport(document, host().identity.build !== null);
 startPageTheme();
 // The brand palette: berenjena, unless the variants store picks one of the open options (lib/palette.ts).
 startPalette();
+// The icon set: today's, unless the variants store picks one of the open candidates (lib/icon-set.ts).
+startIconSet();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).

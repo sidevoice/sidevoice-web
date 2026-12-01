@@ -17,6 +17,7 @@ import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyPalette, type MustardText, type Palette } from "../src/lib/palette";
+import { applyIconSet, type IconLine, type IconSet } from "@sidevoice/ui/icons";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -41,6 +42,8 @@ const withRoom: Decorator = (Story, context) => {
   const tooltip = context.globals.tooltip as TooltipColour;
   const palette = context.globals.palette as Palette;
   const mustardText = context.globals.mustardText as MustardText;
+  const icons = context.globals.icons as IconSet;
+  const iconLine = context.globals.iconLine as IconLine;
   // The open update notice decision (V1): A a Notification under the stage's title, B an inline info Alert with the room's
   // notices. Every story that draws the real room follows it; Product/Updates/UpdateNotice › A/B · side by side draws both.
   const updateNotice = (context.globals.updateNotice ?? "notification") as UpdateNoticeLook;
@@ -63,7 +66,10 @@ const withRoom: Decorator = (Story, context) => {
     // whole palette derived from it, and mustard's ink (ui/styles/tokens.css data-sv-palette, data-sv-mustard-text; the app's own switch
     // is lib/palette.ts). A palette option brings its own primary: the Primary switch steps aside (above).
     applyPalette(root, palette ?? "berenjena", mustardText ?? "noche");
-  }, [theme, motion, primary, roles, tooltip, palette, mustardText]);
+    // The open icon-set decision (V2): today's set (default, no attribute), or a candidate at its own line or the room's
+    // (data-sv-icons, data-sv-icon-line: every icon reads them, @sidevoice/ui/icons; the app's own switch is lib/icon-set.ts).
+    applyIconSet(root, icons ?? "current", iconLine ?? "set");
+  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -143,6 +149,22 @@ const preview: Preview = {
         { value: "ink", title: "Ink" },
       ] },
     },
+    icons: {
+      description: "Icon set (open decision, V2)",
+      toolbar: { title: "Icons", icon: "star", dynamicTitle: true, items: [
+        { value: "current", title: "A · today (lucide + hand-drawn)" },
+        { value: "phosphor", title: "B · Phosphor" },
+        { value: "hugeicons", title: "C · Hugeicons" },
+        { value: "tabler", title: "D · Tabler" },
+      ] },
+    },
+    iconLine: {
+      description: "A candidate icon set's line (open decision, V2): its own, or the room's 2.2",
+      toolbar: { title: "Icon line", icon: "edit", dynamicTitle: true, items: [
+        { value: "set", title: "The set's own line" },
+        { value: "room", title: "The room's line (2.2)" },
+      ] },
+    },
     updateNotice: {
       description: "Update notice (open decision, V1)",
       toolbar: { title: "Update notice", icon: "bell", dynamicTitle: true, items: [
@@ -158,7 +180,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", updateNotice: "notification", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", updateNotice: "notification", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
@@ -166,7 +188,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     a11y: { test: "todo" },
     options: {
-      storySort: { order: ["Overview", "Foundations", ["Colour", "Palette options", "Type", "Spacing", "Radii", "Icons", "Motion"], "Primitives", "Composites", "Product"] },
+      storySort: { order: ["Overview", "Foundations", ["Colour", "Palette options", "Type", "Spacing", "Radii", "Icons", "Icon sets", "Motion"], "Primitives", "Composites", "Product"] },
     },
   },
   tags: ["autodocs"],
