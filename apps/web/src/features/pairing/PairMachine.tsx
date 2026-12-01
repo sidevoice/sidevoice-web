@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import { createPortal } from "react-dom";
 import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
+import { DisclosureButton } from "../../components/ui/DisclosureButton";
+import { DisclosurePanel } from "../../components/ui/DisclosurePanel";
 import { Field } from "../../components/ui/Field";
 import { CheckIcon, ChevronIcon } from "../../components/ui/Icons";
 import { InfoTip } from "../../components/ui/InfoTip";
@@ -281,8 +283,8 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
           onChange={(event) => changeCode(event.currentTarget.value)} onKeyDown={enterSubmits} />
       </Field>
       <p className="sr-only" role="status">{heard}</p>
-      {/* The address, a quiet link under the code that opens its field and closes it again; open by itself, and needed,
-          where the code carries no usable address or its addresses did not reach the machine. */}
+      {/* The address, a quiet link under the code that opens its field (in the disclosure's panel) and closes it again;
+          open by itself, and needed, where the code carries no usable address or its addresses did not reach the machine. */}
       <span className="pairing-address-head">
         <button type="button" className="pairing-address-link" aria-expanded={addressOpen} aria-controls={addressBodyId}
           onClick={() => { addressOpenedByUser.current = !addressOpen; if (!addressOpen) focusAddress.current = true; setAddressOpen(!addressOpen); }}>
@@ -290,15 +292,13 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
         </button>
         <InfoTip label={t("pairing.addressWhenAbout")}>{t("pairing.addressWhen")}</InfoTip>
       </span>
-      <div id={addressBodyId} className="pairing-address-body" hidden={!addressOpen}>{addressInput}</div>
+      <DisclosurePanel id={addressBodyId} className="pairing-address-body" open={addressOpen} keepMounted>{addressInput}</DisclosurePanel>
       <p className="pairing-status" role="status" data-connected={(!busy && !!connected) || undefined}>{!busy && connected && <CheckIcon size={16} />}{status}</p>
       <div ref={alertBox} className="pairing-alert">{alertView()}</div>
-      {/* How to get a code, last. */}
+      {/* How to get a code, last: a disclosure, the commands in its panel. */}
       <div className="pairing-how">
-        <Button variant="ghost" size="sm" className="pairing-how-toggle" aria-expanded={how} aria-controls={howId} onClick={() => setHow(!how)}>
-          <ChevronIcon size={16} />{t("pairing.howToggle")}
-        </Button>
-        <div id={howId} className="pairing-how-body" hidden={!how}><ConnectorSteps /></div>
+        <DisclosureButton className="pairing-how-toggle" open={how} controls={howId} onClick={() => setHow(!how)}>{t("pairing.howToggle")}</DisclosureButton>
+        <DisclosurePanel id={howId} className="pairing-how-body" open={how}><ConnectorSteps /></DisclosurePanel>
       </div>
       {submitIn === undefined ? <div className="pairing-form-actions">{connect}</div> : submitIn && createPortal(connect, submitIn)}
     </form>

@@ -143,7 +143,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     ] },
     { where: "Prepare this computer", surface: "page", buttons: [
       { at: "features/pairing/PrepareThisComputer.tsx:41", label: "wizard.prepare", variant: "primary" },
-      { at: "components/ui/DisclosureButton.tsx:13", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "components/ui/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
     ] },
     { where: "Local install · call to action (also Settings › Machines)", surface: "page", buttons: [
       { at: "features/pairing/LocalHostInstallEntry.tsx:106", label: "localInstall.cta", variant: "primary" },
@@ -159,7 +159,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Pairing dialog (connect to a machine)", rows: [
     { where: "Form · how do I get a code, address info", surface: "dialog", buttons: [
-      { at: "features/pairing/PairMachine.tsx:306", label: "pairing.howToggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "components/ui/DisclosureButton.tsx:14", label: "pairing.howToggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
       { at: "components/ui/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
     ] },
     { where: "Code expired", surface: "alert-danger", buttons: [
@@ -394,7 +394,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Settings › Agents (on a machine)", rows: [
     { where: "An agent connected", surface: "card", buttons: [
-      { at: "components/ui/DisclosureButton.tsx:13", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "components/ui/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
       { at: "features/settings/HostAgentsPanel.tsx:213", label: "agents.disconnect", variant: "ghost", tone: "danger", size: "sm", icon: "UnlinkIcon" },
     ] },
     { where: "An agent to connect (one row each)", surface: "card", buttons: [
@@ -430,7 +430,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   ] },
   { screen: "Settings › Crash reports and logs", rows: [
     { where: "Crash reports · the report, the logs", surface: "card", buttons: [
-      { at: "components/ui/DisclosureButton.tsx:13", label: "crashReports.report.toggle", alt: ["logs.toggle"], variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "components/ui/DisclosureButton.tsx:14", label: "crashReports.report.toggle", alt: ["logs.toggle"], variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
     ] },
     { where: "Logs · search and filters", surface: "card", buttons: [
       { at: "features/crash-reports/LogFilters.tsx:47", label: "logs.search.clear", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "xs", shape: "circle" } },
@@ -458,7 +458,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "components/ui/Dialog.tsx:43", label: "ui.close", variant: "ghost", tone: "neutral", icon: "CloseIcon", iconButton: { size: "md" } },
       { at: "components/ui/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
       { at: "components/ui/CopyButton.tsx:97", label: "ui.copy", variant: "tonal", icon: "CopyIcon", iconButton: { size: "sm" } },
-      { at: "components/ui/DisclosureButton.tsx:13", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
+      { at: "components/ui/DisclosureButton.tsx:14", label: "agents.manual.toggle", variant: "ghost", size: "sm", iconEnd: "ChevronIcon" },
     ] },
   ] },
   { screen: "Developer options (developer mode only)", rows: [

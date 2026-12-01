@@ -79,21 +79,18 @@
 .model-try-summary q { color: var(--sv-text); }
 .model-try-summary[data-failed] { color: var(--sv-danger); }
 
-/* How a model runs (ModelRuntime): folded under its block; this device's capabilities, then each build to choose. */
+/* How a model runs (ModelRuntime): folded under its block, a disclosure (its text lined up with the block's, its own
+ * padding pulled back) opening its panel; this device's capabilities, then each build to choose, each on the surface. */
 .model-runtime { margin-top: var(--sv-space-2); }
 .model-runtime-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sv-space-1); min-width: 0; }
 .model-runtime-info { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.model-runtime-toggle { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); max-width: 100%; padding: var(--sv-space-1) var(--sv-space-2) var(--sv-space-1) var(--sv-space-1); border: 0; border-radius: var(--sv-radius-sm); background: none; color: var(--sv-text-muted); font: 600 var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans); cursor: pointer; }
-@media (hover: hover) { .model-runtime-toggle:hover { background: var(--sv-hover); color: var(--sv-text); } }
-.model-runtime-toggle svg { transform: rotate(-90deg); transition: transform var(--sv-dur-fast) var(--sv-ease); }
-.model-runtime-toggle svg.model-runtime-chevron-open { transform: none; }
-.model-runtime-toggle:active { background: var(--sv-pressed); color: var(--sv-text); }
+.model-runtime-toggle { max-width: 100%; margin-inline-start: calc(-1 * var(--sv-space-3)); }
 .model-runtime-summary { min-width: 0; max-width: 100%; overflow: hidden; font-weight: 400; color: var(--sv-text-subtle); white-space: nowrap; text-overflow: ellipsis; }
 .model-runtime-summary:not(:empty)::before { content: "· "; }
-.model-runtime-panel { display: grid; gap: var(--sv-space-3); margin-top: var(--sv-space-2); padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface); }
+.model-runtime-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
 .model-runtime-device { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .model-runtime-options { display: grid; gap: var(--sv-space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
-.model-runtime-option { display: flex; align-items: flex-start; gap: var(--sv-space-3); padding: var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); cursor: pointer; }
+.model-runtime-option { display: flex; align-items: flex-start; gap: var(--sv-space-3); padding: var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); cursor: pointer; }
 @media (hover: hover) { .model-runtime-option:hover { border-color: var(--sv-border-strong); } }
 .model-runtime-option[data-checked] { border-color: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-accent); background: color-mix(in srgb, var(--sv-accent-soft) 50%, transparent); }
 .model-runtime-option[data-disabled] { cursor: not-allowed; opacity: 1; }

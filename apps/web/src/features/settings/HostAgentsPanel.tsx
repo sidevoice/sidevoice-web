@@ -3,6 +3,7 @@ import { IconButton } from "../../components/ui/IconButton";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DisclosureButton } from "../../components/ui/DisclosureButton";
+import { DisclosurePanel, useDisclosure } from "../../components/ui/DisclosurePanel";
 import { cn } from "../../lib/cn";
 import { Badge } from "../../components/ui/Badge";
 import type { Status } from "../../components/ui/status";
@@ -76,7 +77,7 @@ function groupedSteps(steps: AgentManualStep[]): AgentManualStep[] {
   return grouped;
 }
 
-function Instructions({ agent, fp, id, kind, onClose }: { agent: DetectedAgent; fp: string; id: string; kind: ManualKind; onClose: () => void }) {
+function Instructions({ agent, fp, kind, onClose }: { agent: DetectedAgent; fp: string; kind: ManualKind; onClose: () => void }) {
   const t = translator();
   const status = useRoomStore((state) => state.facts.hostAgents[fp]?.status ?? "idle");
   const steps = manualSteps(agent, kind);
@@ -91,7 +92,7 @@ function Instructions({ agent, fp, id, kind, onClose }: { agent: DetectedAgent; 
     return () => window.clearInterval(timer);
   }, [fp, agent.id, steps.length, status]);
   return (
-    <div className="host-agent-howto" id={id}>
+    <div className="host-agent-howto">
       {!steps.length ? <p className="muted">{t("agents.manual.none")}</p> : <>
         {/* The connector's steps, in order, each one to copy: commands one after another are one step, one per line,
             copied at once; anything else (a file to edit, a snippet to paste) is a step of its own. */}
@@ -223,15 +224,19 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         </span>
       </div>
       {failure && <Alert tone={unchecked ? "warning" : "danger"} live className="host-agent-failure" failure={failure} />}
-      {agent.readiness && readinessOpen && <AgentReadinessDetails readiness={agent.readiness} id={readinessId} />}
+      {/* What it opens, each in the disclosure's panel under the row: why it needs attention, and the steps by hand. */}
+      {agent.readiness && <DisclosurePanel id={readinessId} className="host-agent-panel" open={readinessOpen && agent.readiness.state !== "ready"}>
+        <AgentReadinessDetails readiness={agent.readiness} />
+      </DisclosurePanel>}
       {/* Disconnect asks first, in its question; it goes as the row stops being connected or starts something else. */}
       <ConfirmDialog open={confirming && connected && !busy} className="host-agent-dialog" title={t("agents.disconnectTitle", { agent: agent.label })}
         confirm={t("agents.disconnectYes", { agent: agent.label })} icon={<UnlinkIcon />} onCancel={() => setConfirming(false)}
         onConfirm={() => { setConfirming(false); run("disconnect"); requestAnimationFrame(() => action.current?.focus()); }}>
         <p>{t("agents.disconnectConfirm", { agent: agent.label })}</p>
       </ConfirmDialog>
-      {open && recognized && agent.registration !== "unknown" &&
-        <Instructions agent={agent} fp={fp} id={panelId} kind={kind} onClose={() => setOpen(false)} />}
+      <DisclosurePanel id={panelId} className="host-agent-panel" open={open && recognized && agent.registration !== "unknown"}>
+        <Instructions agent={agent} fp={fp} kind={kind} onClose={() => setOpen(false)} />
+      </DisclosurePanel>
     </li>
   );
 }
@@ -252,17 +257,19 @@ export function sidevoiceEntry(snippet: string): string {
  *  the entry holds it with its arguments and the environment it needs, which the command line leaves out. */
 function OtherAgentSection({ custom }: { custom: HostAgentsListing["custom"] }) {
   const t = translator();
-  const [open, setOpen] = useState(false);
+  const { open, buttonProps: { controls, onClick }, panelProps } = useDisclosure({ id: "host-agent-other-howto" });
   if (!custom?.snippet) return null;
   return (
     <section className="host-agent-other">
-      <button type="button" className="host-agent-other-link" aria-expanded={open} aria-controls="host-agent-other-howto" onClick={() => setOpen((value) => !value)}>
-        {t("agents.other.link")}<ChevronIcon size={14} className={open ? "host-agent-chevron-up" : undefined} />
+      <button type="button" className="host-agent-other-link" aria-expanded={open} aria-controls={controls} onClick={onClick}>
+        {t("agents.other.link")}<ChevronIcon size={14} />
       </button>
-      {open && <div className="host-agent-howto" id="host-agent-other-howto">
-        <p className="muted">{t("agents.other.detail")}</p>
-        <Snippet text={sidevoiceEntry(custom.snippet)} label={t("agents.other.copy")} />
-      </div>}
+      <DisclosurePanel {...panelProps}>
+        <div className="host-agent-howto">
+          <p className="muted">{t("agents.other.detail")}</p>
+          <Snippet text={sidevoiceEntry(custom.snippet)} label={t("agents.other.copy")} />
+        </div>
+      </DisclosurePanel>
     </section>
   );
 }

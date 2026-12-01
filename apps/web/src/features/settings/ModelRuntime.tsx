@@ -1,6 +1,6 @@
-import { useId, useState } from "react";
 import { Badge } from "../../components/ui/Badge";
-import { ChevronIcon } from "../../components/ui/Icons";
+import { DisclosureButton } from "../../components/ui/DisclosureButton";
+import { DisclosurePanel, useDisclosure } from "../../components/ui/DisclosurePanel";
 import { useRoomStore } from "../../state/room-store";
 import type { ModelBuild } from "@sidevoice/engine";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -12,7 +12,7 @@ declare global {
   interface Navigator { deviceMemory?: number; gpu?: unknown }
 }
 
-/* How a model of this device runs, under its block, folded until asked for: what this device offers (a graphics card
+/* How a model of this device runs, under its block, folded until asked for (a disclosure, its panel under the toggle): what this device offers (a graphics card
  * the browser can use, its memory and cores — read at once, no benchmark) and each build of the model the engine has —
  * its engine, precision and what it runs on, its download and memory, whether it is the recommended one, on disk, or
  * why it does not run here. Automatic is the engine's recommended build; another can be chosen, and is downloaded and
@@ -30,8 +30,7 @@ function DeviceLine({ t }: { t: Translate }) {
 
 export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; state: ModelState; locked: boolean }) {
   const t = translator();
-  const [open, setOpen] = useState(false);
-  const panel = useId();
+  const { buttonProps, panelProps } = useDisclosure();
   const builds = state.model?.builds ?? [];
   // The builds are this model's, where it is one of this device's.
   const hasBuilds = state.local && builds.length > 0;
@@ -60,13 +59,11 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
   return (
     <div className="model-runtime">
       <div className="model-runtime-head">
-        <button type="button" className="model-runtime-toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
-          <ChevronIcon size={16} className={open ? "model-runtime-chevron-open" : undefined} />{t("runtime.advanced")}
-        </button>
+        <DisclosureButton className="model-runtime-toggle" {...buttonProps}>{t("runtime.advanced")}</DisclosureButton>
         {/* Its line, closed or open: engine and precision; the spec sheet says its hardware and sizes. */}
         <span className="model-runtime-summary">{hasBuilds && state.build ? engineOf(state.build) : ""}</span>
       </div>
-      {open && <div className="model-runtime-panel" id={panel}>
+      <DisclosurePanel {...panelProps}><div className="model-runtime-panel">
         {/* What this is, and that most people can leave it. */}
         {hasBuilds && <p className="model-runtime-info">{t("runtime.info")}</p>}
         <DeviceLine t={t} />
@@ -79,7 +76,7 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
           ], build.available, reasons(build) || (stopsInBackground(build) ? t("runtime.stopsInBackground") : "")))}
         </fieldset>}
         {locked && <p className="model-runtime-device">{t("voice.prepare.lockedHint")}</p>}
-      </div>}
+      </div></DisclosurePanel>
     </div>
   );
 }

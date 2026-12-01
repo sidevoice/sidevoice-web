@@ -1,5 +1,6 @@
 import { useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { DisclosureButton } from "../../components/ui/DisclosureButton";
+import { DisclosurePanel } from "../../components/ui/DisclosurePanel";
 import { Group, Section } from "../../components/ui/Card";
 import { CheckIcon } from "../../components/ui/Icons";
 import { Alert } from "../../components/ui/Alert";
@@ -16,7 +17,7 @@ import "./crash-reports.css";
  * setting says so and lets the person stop it ("Send automatically", "Don't send"), with "See what is sent" under its words.
  * Under it, the logs: what Sidevoice writes down while it works, on this device and on each machine, opening in this very
  * panel ("See logs"), with the line of advice for when something does not work. Each opens like the agents' "I'll do it
- * myself": a ghost button under the row's words, its panel under the row with no rule above it.
+ * myself": a ghost button under the row's words, its DisclosurePanel under the row, the row's whole width.
  *
  * Only where the app sends crash reports (it offers `host().crashReports`, possibly after the page loaded): a browser sends
  * none, so offers no choice. The setting is the app's: this shows what the app says, and none is claimed until it has said. */
@@ -25,8 +26,8 @@ export function useCrashReportsSection(): boolean {
   return useCrashReportsOffered();
 }
 
-/** A row of a group whose words carry a disclosure (the agents' DisclosureButton), and what it opens below the row's whole
- *  width. `control` is the row's own, at its end. */
+/** A row of a group whose words carry a disclosure (the agents' DisclosureButton), and what it opens in its panel below
+ *  the row's whole width. `control` is the row's own, at its end. */
 function DisclosureRow({ label, description, note, toggle, open, onToggle, panel, control, block }: {
   label: ReactNode; description: ReactNode; note?: ReactNode; toggle: ReactNode; open: boolean; onToggle: () => void; panel: ReactNode; control?: ReactNode; block?: boolean;
 }) {
@@ -40,7 +41,7 @@ function DisclosureRow({ label, description, note, toggle, open, onToggle, panel
         <DisclosureButton className="crash-disclosure" open={open} controls={panelId} onClick={onToggle}>{toggle}</DisclosureButton>
       </div>
       {control && <div className="ui-row-control">{control}</div>}
-      {open && <div className="crash-row-panel" id={panelId}>{panel}</div>}
+      <DisclosurePanel id={panelId} className="crash-row-panel" open={open}>{panel}</DisclosurePanel>
     </div>
   );
 }

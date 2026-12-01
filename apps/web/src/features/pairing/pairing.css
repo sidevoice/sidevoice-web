@@ -17,12 +17,13 @@
 .install-here > .install-here-agent { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 
 /* ----- preparing this computer, two ways one under the other (PrepareThisComputer): the app's Prepare, then "I'll do it
- * myself" opening the command and the wait, as an agent's manual option opens its steps: under a hairline. The toggle's
- * text lines up with the text above it (its own padding pulled back), as the pairing's "how to get a code" does. */
+ * myself" opening the command and the wait, as an agent's manual option opens its steps: in the disclosure's panel (which
+ * brings its own space above it: the gap is taken back). The toggle's text lines up with the text above it (its own
+ * padding pulled back), as the pairing's "how to get a code" does. */
 .prepare-here { display: grid; justify-items: start; gap: var(--sv-space-3); min-width: 0; }
 .prepare-here > .prepare-here-toggle { margin-inline-start: calc(-1 * var(--sv-space-3)); }
 .prepare-here-manual { display: grid; gap: var(--sv-space-3); justify-self: stretch; min-width: 0; }
-.prepare-here-toggle + .prepare-here-manual { padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); }
+.prepare-here > .prepare-here-panel { justify-self: stretch; margin-top: calc(-1 * var(--sv-space-3)); }
 .prepare-here-wait { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 
 /* ----- "Connect to your machine" (PairMachine): the form */
@@ -32,26 +33,27 @@
 .ui-textarea.pairing-code { font-family: var(--sv-font-mono); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); word-break: break-all; }
 .pairing-recognised { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); color: var(--sv-positive); font-variant-numeric: tabular-nums; }
 .pairing-recognised svg { flex: none; }
-/* How to get a code: a quiet toggle, its chevron pointing where the commands are. */
+/* How to get a code: a disclosure (DisclosureButton), its text lined up with the form's (its own padding pulled back), the
+ * commands in its panel the form's whole width (which brings its own space above it: the gap is taken back). */
 .pairing-how { display: grid; justify-items: start; gap: var(--sv-space-3); min-width: 0; margin-top: calc(-1 * var(--sv-space-2)); }
 .pairing-how-toggle { margin-inline-start: calc(-1 * var(--sv-space-3)); }
-.pairing-how-toggle svg { transform: rotate(-90deg); transition: transform var(--sv-dur-base) var(--sv-ease); }
-.pairing-how-toggle[aria-expanded="true"] svg { transform: none; }
-.pairing-how-body { justify-self: stretch; min-width: 0; padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
+.pairing-how > .pairing-how-body { justify-self: stretch; margin-top: calc(-1 * var(--sv-space-3)); }
 /* The address's (i) right by its label, not at the far end of the row. */
 .pairing-address .ui-field-head { justify-content: flex-start; align-items: center; gap: var(--sv-space-1); }
 .pairing-address .ui-infotip { margin-block: -4px; }
-/* Where the address goes (VARIANTS `pair-address`): A, a disclosure like How's (its toggle is How's; its body, the field
- * alone, no box); B, a quiet link under the code that brings the field in, in its place. */
-.pairing-address-body { justify-self: stretch; min-width: 0; }
+/* Where the address goes (VARIANTS `pair-address`): A, a disclosure like How's (its toggle is How's); B, a quiet link under
+ * the code that brings the field in. Either way the field is in the disclosure's panel (DisclosurePanel), the form's whole
+ * width, which brings its own space above it (the form's gap is taken back). */
+.pairing-form > .pairing-address-body { justify-self: stretch; margin-top: calc(-1 * var(--sv-space-4)); }
 .pairing-address-link {
   padding: var(--sv-space-1) 0; border: 0; background: none; color: var(--sv-text-muted);
   font: inherit; font-size: var(--sv-font-sm); text-align: start; text-decoration: underline; text-decoration-color: var(--sv-border-strong); text-underline-offset: 3px; cursor: pointer;
 }
 .pairing-address-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
-/* Its chevron says it opens, and turns as it does: pressed again, it closes. */
-.pairing-address-link svg { flex: none; transform: rotate(-90deg); transition: transform var(--sv-dur-base) var(--sv-ease); }
-.pairing-address-link[aria-expanded="true"] svg { transform: none; }
+/* Its chevron says it opens, and turns as it does, on the panel's time and curve (ui.css, --ui-disclosure-in / -out):
+ * pressed again, it closes. */
+.pairing-address-link svg { flex: none; transform: rotate(-90deg); transition: transform var(--ui-disclosure-out); }
+.pairing-address-link[aria-expanded="true"] svg { transform: none; transition: transform var(--ui-disclosure-in); }
 .pairing-address-link svg:dir(rtl) { transform: rotate(90deg); }
 .pairing-address-link[aria-expanded="true"] svg:dir(rtl) { transform: none; }
 /* Open, the field has no visible label: the toggle above says what it is, the placeholder how it looks. */

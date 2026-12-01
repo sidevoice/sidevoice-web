@@ -493,7 +493,8 @@ test("how a model runs folds under it: each build with what it runs on and its s
   expect(document.querySelector(".model-runtime-info")).toBeNull();
   fireEvent.click(toggle);
   // Its first line, muted: what this is, and that most people can leave it.
-  const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  // In the disclosure's panel (DisclosurePanel), whose content is the runtime's own.
+  const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!.querySelector(".model-runtime-panel")!;
   expect(panel.firstElementChild).toHaveClass("model-runtime-info");
   expect(panel.firstElementChild).toHaveTextContent(/^Which engine and format run this model on your device/);
   const options = [...document.querySelectorAll(".model-runtime-option")].slice(0, 2);

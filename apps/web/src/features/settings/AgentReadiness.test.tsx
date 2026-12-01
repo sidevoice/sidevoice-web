@@ -8,7 +8,7 @@ import type { AgentReadinessStatus } from "../../state/room-types";
 function Card({ readiness }: { readiness: AgentReadinessStatus }) {
   const [open, setOpen] = useState(false);
   return <><AgentReadiness readiness={readiness} id="agent-readiness" open={open} onToggle={() => setOpen((value) => !value)} />
-    {open && <AgentReadinessDetails readiness={readiness} id="agent-readiness" />}</>;
+    {open && <AgentReadinessDetails readiness={readiness} />}</>;
 }
 const show = (readiness: AgentReadinessStatus) => render(<Card readiness={readiness} />);
 afterEach(() => setUiLanguage("en"));
