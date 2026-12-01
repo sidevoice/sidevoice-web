@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Button, Card, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider } from "@sidevoice/ui/primitives";
-import { CloseIcon, CopyIcon, DeveloperIcon, RefreshIcon } from "@sidevoice/ui/icons";
+import { CloseIcon, CopyIcon, DeveloperIcon, ICON_LINES, ICON_SETS, RefreshIcon, type IconSet } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
@@ -12,7 +12,7 @@ import { sampleCode, type AppUpdateState, type HostKind, type PlaygroundMock } f
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
- * tooltip colour, update notice), and what the mock can make happen (an app update, a new build of the page, a pairing
+ * tooltip colour, icon set, update notice), and what the mock can make happen (an app update, a new build of the page, a pairing
  * code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -103,6 +103,7 @@ const PALETTE_LABELS: Record<Palette, string> = { berenjena: "Berenjena (today)"
 const MUSTARD_LABELS: Record<MustardText, string> = { noche: "Noche (today)", umber: "Umber", ink: "Ink" };
 const PRIMARY_LABELS: Record<Primary, string> = { brand: "A · berenjena", ink: "B · ink", white: "C · white", plum: "D · plum", mustard: "E · mustard", petrol: "F · petrol" };
 const TOOLTIP_LABELS: Record<TooltipColour, string> = { soft: "A · soft lavender (today)", ink: "B · ink", surface: "C · raised white", brand: "D · berenjena" };
+const ICON_SET_LABELS: Record<IconSet, string> = { current: "A · today (lucide + hand-drawn)", phosphor: "B · Phosphor", hugeicons: "C · Hugeicons", tabler: "D · Tabler" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
@@ -111,6 +112,8 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const palette = useVariantValue("palette", PALETTES);
   const mustardText = useVariantValue("mustardText", MUSTARD_TEXTS);
   const look = useVariantValue("update-notice-look", UPDATE_NOTICE_LOOKS);
+  const icons = useVariantValue("icons", ICON_SETS);
+  const iconLine = useVariantValue("icon-line", ICON_LINES);
   // Kept, and put on the page; again when the palette changes, which brings its own primary (applyPrefs).
   useEffect(() => { writePrefs(prefs); applyPrefs(document.documentElement, prefs); }, [prefs, palette]);
   // What the page wears now: Settings › General changes it too.
@@ -159,6 +162,14 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Select id="pg-tooltip" size="sm" value={prefs.tooltip} onValueChange={(value) => change({ tooltip: value as TooltipColour })}
                 options={TOOLTIPS.map((value) => ({ value, label: TOOLTIP_LABELS[value] }))} />
             </Row>
+            <Row label="Icon set" htmlFor="pg-icons" block>
+              <Select id="pg-icons" size="sm" value={icons} onValueChange={(value) => setVariants({ icons: value })}
+                options={ICON_SETS.map((value) => ({ value, label: ICON_SET_LABELS[value] }))} />
+            </Row>
+            {icons !== "current" && <Row label="Icon line" block>
+              <Segmented label="Icon line" size="sm" value={iconLine} onChange={(value) => setVariants({ "icon-line": value })}
+                items={[{ value: "set", label: "The set's own" }, { value: "room", label: "The room's (2.2)" }]} />
+            </Row>}
             <Row label="Update notice" block>
               <Segmented<UpdateNoticeLook> label="Update notice" size="sm" value={look} onChange={(value) => setVariants({ "update-notice-look": value })}
                 items={[{ value: "notification", label: "A · Notification" }, { value: "alert", label: "B · inline Alert" }]} />
