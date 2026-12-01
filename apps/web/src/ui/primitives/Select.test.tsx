@@ -330,31 +330,220 @@ test("every row keeps its check in the last place, a badge just before it, with 
   }
 });
 
-test("a pick crossfades the box's value: the old one fades out, hidden from assistive tech, and goes once it has", () => {
-  const played: { node: Element; finish: () => void }[] = [];
-  const animate = vi.fn(function (this: Element) {
-    const animation = { onfinish: null as null | (() => void), oncancel: null as null | (() => void) };
-    played.push({ node: this, finish: () => animation.onfinish?.() });
+/* After a pick, the box's value changes with continuity and never two readable texts at once (T38). Element.animate as a
+ * recorder: each call with what the page showed at that very moment, so the order of the box's attributes and the change's
+ * start is what is checked. */
+
+interface Played {
+  node: Element;
+  keyframes: Keyframe[];
+  options: KeyframeAnimationOptions;
+  animation: { playState: string; currentTime: number; finish: () => void; cancel: () => void };
+  /** The box as the call found it. */
+  box: { state: string | null; typing: boolean; field: string | null; ghost: string; face: string };
+}
+
+function recordAnimations() {
+  const played: Played[] = [];
+  const animate = vi.fn(function (this: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
+    const animation = {
+      playState: "running", currentTime: 0, onfinish: null as null | (() => void), oncancel: null as null | (() => void),
+      finish() { this.playState = "finished"; this.onfinish?.(); },
+      cancel() { this.playState = "idle"; this.oncancel?.(); },
+    };
+    const box = document.querySelector(".ui-select")!;
+    played.push({ node: this, keyframes, options, animation, box: {
+      state: box.getAttribute("data-state"), typing: !!box.querySelector(".ui-select-field[data-typing]"),
+      field: box.querySelector("input")?.value ?? null, ghost: box.querySelector(".ui-select-ghost")!.textContent ?? "",
+      face: box.querySelector("[data-face]")!.textContent ?? "",
+    } });
     return animation;
   });
   Object.defineProperty(Element.prototype, "animate", { configurable: true, value: animate });
+  return played;
+}
+afterEach(() => { delete (Element.prototype as { animate?: unknown }).animate; });
+
+/** A CSS cubic-bezier(x1, y1, x2, y2) easing, at time `t` (0..1). */
+function bezier(easing: string, t: number) {
+  const [x1, y1, x2, y2] = easing.match(/-?[\d.]+/g)!.map(Number);
+  const at = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s ** 2 * (1 - s) + s ** 3;
+  let low = 0, high = 1;
+  for (let i = 0; i < 40; i += 1) { const mid = (low + high) / 2; if (at(x1, x2, mid) < t) low = mid; else high = mid; }
+  return at(y1, y2, (low + high) / 2);
+}
+
+/** The opacity an animation that goes from `from` to `to` has at `ms` after it was started. */
+function opacityAt(played: Played, ms: number) {
+  const { duration, delay = 0, easing = "linear" } = played.options as { duration: number; delay?: number; easing?: string };
+  const [from, to] = played.keyframes.map((frame) => Number(frame.opacity));
+  const progress = Math.min(1, Math.max(0, (ms - delay) / duration));
+  return from + (to - from) * bezier(easing, progress);
+}
+
+/** What leaves and what comes, in that order, and how: never both legible (over half seen) at once, the old one always
+ *  blurred out and the new one blurred in. */
+function expectNeverTwoReadable(leaving: Played, entering: Played) {
+  expect(leaving.keyframes.at(-1)).toMatchObject({ opacity: 0, filter: "blur(3px)" });
+  expect(entering.keyframes[0]).toMatchObject({ opacity: 0, filter: "blur(3px)" });
+  // Unseen until it starts, so nothing of it shows while the old one is still there.
+  expect(entering.options).toMatchObject({ fill: "backwards" });
+  expect(entering.options.delay).toBeGreaterThan(0);
+  for (let ms = 0; ms <= 250; ms += 1) expect(Math.min(opacityAt(leaving, ms), opacityAt(entering, ms)), `at ${ms}ms`).toBeLessThan(0.5);
+  // It ends with the list's fade after a pick (210ms).
+  expect((entering.options.delay as number) + (entering.options.duration as number)).toBe(210);
+}
+
+const PAIR = [{ value: "en", label: "English" }, { value: "fr", label: "Français" }];
+
+test("a pick changes the box's value: the old one leaves, hidden from assistive tech, and goes once it has; the new one comes once it has all but gone", () => {
+  const played = recordAnimations();
+  for (const searchable of [false, true]) {
+    render(<Select id="lang" aria-label="Language" defaultValue="en" options={PAIR} searchable={searchable} />);
+    chooseOption("lang", "fr");
+    const box = screen.getByRole("combobox", { name: "Language" }).closest(".ui-select")!;
+    const ghost = box.querySelector(".ui-select-ghost")!;
+    expect(ghost).toHaveAttribute("aria-hidden", "true");
+    expect(ghost).toHaveTextContent("English");
+    expect(box.querySelector("[data-face]")).toHaveTextContent("Français");
+    expect(played.map((animation) => animation.node.textContent)).toEqual(["English", "Français"]);
+    expectNeverTwoReadable(played[0], played[1]);
+    played[0].animation.finish();
+    expect(ghost).toBeEmptyDOMElement();
+    played.length = 0;
+    cleanup();
+  }
+});
+
+test("with search: a pick after typing — what was typed is what leaves, from where it was, and the field is unseen and its typing gone in the frame the change starts", () => {
+  const played = recordAnimations();
+  const change = vi.fn();
+  render(<Select id="lang" aria-label="Language" defaultValue="en" onValueChange={change} options={PAIR} searchable />);
+  const field = screen.getByRole("combobox", { name: "Language" });
+  fireEvent.click(field);
+  fireEvent.change(field, { target: { value: "fra" } });
+  expect(boxOf(field).querySelector(".ui-select-field")).toHaveAttribute("data-typing");
+  fireEvent.click(screen.getByRole("option", { name: "Français" }));
+  expect(change).toHaveBeenLastCalledWith("fr");
+  const [leaving, entering] = played;
+  // What leaves is the typed "fra" (what was seen), never the old value, which was hidden under it, coming back to do it.
+  expect(leaving.node.textContent).toBe("fra");
+  expect(leaving.node.parentElement).toHaveClass("ui-select-ghost");
+  expect(leaving.keyframes[0]).toMatchObject({ opacity: 1, filter: "none" });
+  // As it starts: the box is closed (its field unseen: the stylesheet shows it only open), nothing marked typing, the field
+  // holding the new name; the old value nowhere.
+  expect(leaving.box).toEqual({ state: "closed", typing: false, field: "Français", ghost: "fra", face: "Français" });
+  expect(entering.node).toBe(boxOf(field).querySelector("[data-face]"));
+  expect(entering.box).toEqual(leaving.box);
+  expectNeverTwoReadable(leaving, entering);
+  expect(played).toHaveLength(2);
+});
+
+test("with search: picked without typing, the value dimmed under the caret leaves with the look it had; typed over and picked again, the typing gives way to the same value", () => {
+  // The two rules that change the face's look while open, as the stylesheet has them.
+  const sheet = document.head.appendChild(document.createElement("style"));
+  sheet.textContent = `.ui-select[data-state="open"] .ui-select-value-text { color: rgb(1, 2, 3); }
+    .ui-select-field[data-typing] .ui-select-value > :not(.ui-select-icon) { visibility: hidden; }`;
   try {
-    for (const searchable of [false, true]) {
-      render(<Select id="lang" aria-label="Language" defaultValue="en" options={[{ value: "en", label: "English" }, { value: "fr", label: "Français" }]} searchable={searchable} />);
-      chooseOption("lang", "fr");
-      const box = screen.getByRole("combobox", { name: "Language" }).closest(".ui-select")!;
-      const ghost = box.querySelector(".ui-select-ghost")!;
-      expect(ghost).toHaveAttribute("aria-hidden", "true");
-      expect(ghost).toHaveTextContent("English");
-      expect(box.querySelector("[data-face]")).toHaveTextContent("Français");
-      expect(played.map((animation) => animation.node.textContent)).toEqual(["English", "Français"]);
-      played[0].finish();
-      expect(ghost).toBeEmptyDOMElement();
-      played.length = 0;
-      cleanup();
-    }
+    const played = recordAnimations();
+    const change = vi.fn();
+    render(<Select id="lang" aria-label="Language" defaultValue="en" onValueChange={change} options={PAIR} searchable />);
+    const field = screen.getByRole("combobox", { name: "Language" });
+    fireEvent.click(field);
+    fireEvent.click(screen.getByRole("option", { name: "Français" }));
+    const dimmed = played[0].node.querySelector<HTMLElement>(".ui-select-value-text")!;
+    expect(dimmed).toHaveTextContent("English");
+    expect(dimmed.style.color).toBe("rgb(1, 2, 3)");
+    played.length = 0;
+    // The value it already has, after typing: no change of value, but what was typed gives way to it, as any pick.
+    fireEvent.click(field);
+    fireEvent.change(field, { target: { value: "fr" } });
+    fireEvent.click(screen.getByRole("option", { name: "Français" }));
+    expect(change.mock.calls).toEqual([["fr"]]);
+    expect(played.map((animation) => animation.node.textContent)).toEqual(["fr", "Français"]);
+    expect(played[0].node.querySelector(".ui-select-value-text")).not.toHaveStyle({ visibility: "hidden" });
+    // The same value, nothing typed: nothing to change.
+    played.length = 0;
+    fireEvent.click(field);
+    fireEvent.click(screen.getByRole("option", { name: "Français" }));
+    expect(played).toEqual([]);
   } finally {
-    delete (Element.prototype as { animate?: unknown }).animate;
+    sheet.remove();
+  }
+});
+
+test("with search: opened again while the change plays, the change ends where it was going (the old value gone)", () => {
+  const played = recordAnimations();
+  render(<Select id="lang" aria-label="Language" defaultValue="en" options={PAIR} searchable />);
+  const field = screen.getByRole("combobox", { name: "Language" });
+  fireEvent.click(field);
+  fireEvent.change(field, { target: { value: "fra" } });
+  fireEvent.click(screen.getByRole("option", { name: "Français" }));
+  const ghost = boxOf(field).querySelector(".ui-select-ghost")!;
+  expect(ghost).toHaveTextContent("fra");
+  fireEvent.click(field);
+  expect(played.map((animation) => animation.animation.playState)).toEqual(["idle", "idle"]);
+  expect(ghost).toBeEmptyDOMElement();
+});
+
+test("a value kept elsewhere that comes back a moment after the pick rides in with the change while that is all but unseen, else comes in from what the box held meanwhile", () => {
+  const played = recordAnimations();
+  let give: (value: string) => void = () => {};
+  function Late() {
+    const [value, setValue] = useState("en");
+    give = setValue;
+    return <Select id="lang" aria-label="Language" value={value} options={PAIR} searchable />;
+  }
+  render(<Late />);
+  const field = screen.getByRole("combobox", { name: "Language" });
+  const pick = () => {
+    fireEvent.click(field);
+    fireEvent.change(field, { target: { value: "fr" } });
+    fireEvent.click(screen.getByRole("option", { name: "Français" }));
+  };
+  // Picked, its value not back yet: what was typed gives way to the value the box still has.
+  pick();
+  expect(played.map((animation) => animation.node.textContent)).toEqual(["fr", "English"]);
+  // Back while that is still all but unseen: it rides in with it, no second change.
+  act(() => give("fr"));
+  expect(boxOf(field).querySelector("[data-face]")).toHaveTextContent("Français");
+  expect(played).toHaveLength(2);
+  // Back once that is well on its way in, or has ended: it comes in from what the box held meanwhile, the change before
+  // it cut short.
+  for (const late of ["coming in", "ended"]) {
+    act(() => give("en"));
+    played.length = 0;
+    pick();
+    const before = played.slice();
+    if (late === "ended") for (const animation of before) animation.animation.finish();
+    else before[1].animation.currentTime = 120;
+    played.length = 0;
+    act(() => give("fr"));
+    expect(played.map((animation) => animation.node.textContent), late).toEqual(["English", "Français"]);
+    if (late === "coming in") expect(before.map((animation) => animation.animation.playState)).toEqual(["idle", "idle"]);
+    expect(boxOf(field).querySelector(".ui-select-ghost")!.textContent).toBe("English");
+  }
+});
+
+test("reduced motion, or a page held still: the new value at once, nothing moving", () => {
+  const played = recordAnimations();
+  const reduced = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({ matches: query === "(prefers-reduced-motion: reduce)", media: query } as MediaQueryList));
+  try {
+    for (const still of [false, true]) {
+      if (still) { reduced.mockRestore(); document.documentElement.setAttribute("data-motion", "still"); }
+      for (const searchable of [false, true]) {
+        render(<Select id="lang" aria-label="Language" defaultValue="en" options={PAIR} searchable={searchable} />);
+        chooseOption("lang", "fr");
+        const box = screen.getByRole("combobox", { name: "Language" }).closest(".ui-select")!;
+        expect(box.querySelector("[data-face]")).toHaveTextContent("Français");
+        expect(box.querySelector(".ui-select-ghost")).toBeEmptyDOMElement();
+        cleanup();
+      }
+    }
+    expect(played).toEqual([]);
+  } finally {
+    reduced.mockRestore();
+    document.documentElement.removeAttribute("data-motion");
   }
 });
 
