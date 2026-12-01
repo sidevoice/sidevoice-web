@@ -1322,7 +1322,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * The looks (T43, an open decision; QrCode.tsx): the modules in a radial gradient from noche (--ui-qr-deep, 15.9:1 on the
  * white) to the brand's violet (--ui-qr-edge, 6.7:1), every one of them darker than 4.5:1; the eyes berenjena (11:1: a
  * lighter eye loses a reader the symbol sooner); the badge lila→berenjena, or berenjena→violet→mostaza in dots (the
- * mostaza, 2.1:1, never on a module), the mark white on it. Ink, the look before: ink modules and eyes, a white badge with
+ * mostaza, 2.1:1, never on a module), the mark white on it. Ink, the colours before: ink modules and eyes, a white badge with
  * a hairline in the brand's hue, the mark in the brand's colours — the logo's berenjena (currentColor) and mostaza
  * (--sv-voice, the same token in every theme). */
 .ui-qr { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sv-space-3); min-width: 0; }
@@ -1337,7 +1337,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The symbol only (the tile's own SVG): the mark's drawing keeps its size and its colours. */
 .ui-qr-tile > svg { display: block; width: 100%; height: 100%; }
 .ui-qr-eyes { fill: var(--ui-qr-eye); }
-.ui-qr-tile[data-look="ink"] .ui-qr-badge { stroke: rgb(74 47 107 / 16%); stroke-width: .1; }
+.ui-qr-tile[data-look="ink"] .ui-qr-badge { stroke: rgb(74 47 107 / 16%); stroke-width: .3; }
 /* The mark, on the badge's square: white on a brand look's badge, its other voice too; on ink's white badge, the brand's. */
 .ui-qr-mark { position: absolute; display: grid; place-items: center; aspect-ratio: 1; color: var(--ui-qr-mark); }
 .ui-qr-tile:not([data-look="ink"]) > .ui-qr-mark { --sv-voice: currentColor; }

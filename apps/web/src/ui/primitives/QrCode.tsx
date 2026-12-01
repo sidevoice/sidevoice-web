@@ -1,5 +1,5 @@
 import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
-import { encode } from "uqr";
+import { QrCodeDataType, encode } from "uqr";
 import { Snippet } from "./Snippet";
 import { cn } from "../lib/cn";
 import { uiText } from "../text";
@@ -17,7 +17,8 @@ import { uiText } from "../text";
  *   rounded — the same, the modules joined and rounded: a corner is rounded where neither of its two sides has a module
  *             next to it, so a lone module is a dot and a run ends round; the eyes a little rounder;
  *   dots    — the same, every module a dot; the eyes' centres round; the badge berenjena→violet→mostaza;
- *   ink     — the look before T43: ink modules and square eyes, the mark in the brand's colours on a white badge.
+ *   ink     — the colours before T43: ink modules and square eyes, the mark in the brand's colours on a white badge with
+ *             a hairline — round now, and as large as the others' (before, a smaller rounded square with a shadow).
  * Every colour is fixed (styles/components.css, the tile's), whatever the theme: a camera reads dark on light, so the tile
  * stays white and every module colour keeps at least 4.5:1 on it (the gradient's lightest, its edge, is 6.7:1); the
  * mostaza, too light for a module, only ever goes on the badge. The eyes are no lighter than berenjena and no rounder than
@@ -33,8 +34,9 @@ import { uiText } from "../text";
  * correction brings their data back — so only at Q or H. The circle is as large as the symbol allows, up to MARK_MAX_SHARE
  * of its side: every codeword with a module under it counts as lost (whatever the badge draws there, a camera may read
  * it as dark), and no Reed–Solomon block may lose more than two thirds of what it mends (the third left over is for a
- * smudge, a glare, a camera at an angle); nor may it cover a finder, the timing, the format or the version — an alignment
- * pattern in the centre (versions 7–13, 21–27, 35–40), as any logo does; a reader finds the grid by the others. So the
+ * smudge, a glare, a camera at an angle); nor may it cover a finder, the timing, the format or the version. It may cover
+ * alignment patterns, as any logo does — the one in the centre from version 7 (7–13, 21–27, 35–40), and on some larger
+ * versions part of those round it (a pairing code's at version 15) —; a reader finds the grid by the others. So the
  * mark is larger on some versions than on others, and the same for every code of the same length (a machine's codes are).
  * Its badge sits half a module inside that circle. The tests hold the budget with ISO's own tables on every version at
  * both levels (QrCode.test.tsx). Read back by three decoders (T43: paulmillr's qr, jsQR, ZXing-js, on rasters of the SVG):
@@ -83,8 +85,6 @@ const RS = {
   },
 } as const;
 
-/** uqr's kinds of module: data (codewords), and the alignment patterns; the rest are function patterns. */
-const DATA = 0, ALIGNMENT = 4;
 
 /** A mark only where the error correction can afford it: at Q or H. */
 type Mark = { ecc?: "L" | "M"; mark?: never } | {
@@ -141,8 +141,8 @@ function affords({ data, types, version }: Encoded, level: "Q" | "H", lost: (x: 
   const size = data.length;
   let dataModules = 0;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    if (types[y][x] === DATA) dataModules++;
-    else if (lost(x, y) && types[y][x] !== ALIGNMENT) return false;
+    if (types[y][x] === QrCodeDataType.Data) dataModules++;
+    else if (lost(x, y) && types[y][x] !== QrCodeDataType.Alignment) return false;
   }
   const codewords = Math.floor(dataModules / 8);
   const blocks = RS[level].blocks[version - 1], eccLength = RS[level].ecc[version - 1];
@@ -158,7 +158,7 @@ function affords({ data, types, version }: Encoded, level: "Q" | "H", lost: (x: 
     if (right === 6) right = 5;
     for (let step = 0; step < size; step++) for (let j = 0; j < 2; j++) {
       const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - step : step;
-      if (types[y][x] !== DATA || bit >= codewords * 8) continue;
+      if (types[y][x] !== QrCodeDataType.Data || bit >= codewords * 8) continue;
       const codeword = bit >> 3;
       if (codeword !== counted && lost(x, y)) {
         counted = codeword;

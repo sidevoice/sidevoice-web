@@ -65,14 +65,14 @@ export const States: Story = {
 };
 
 /** The QR's open look decision (T43, Primitives/QrCode › Styles) in its place: the same fresh code in each look — square
- *  (the default), rounded, dots, and ink (the look before) — at Q with the brand's mark, the badge as large as the code
+ *  (the default), rounded, dots, and ink (the colours before) — at Q with the brand's mark, the badge as large as the code
  *  affords. Only the QR differs. */
 export const QrStyles: Story = {
   name: "QR styles",
   parameters: { catalogue: { width: 2080 } },
   render: () => (
     <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 32, flexWrap: "wrap" }}>
-      {QR_LOOKS.map((look) => <Specimen key={look} name={look} note={look === "square" ? "the default" : look === "ink" ? "the look before" : "an option"}>
+      {QR_LOOKS.map((look) => <Specimen key={look} name={look} note={look === "square" ? "the default" : look === "ink" ? "the colours before" : "an option"}>
         <PairDeviceSurface create={lasting(600)} onClose={noop} qrLook={look} />
       </Specimen>)}
     </div>

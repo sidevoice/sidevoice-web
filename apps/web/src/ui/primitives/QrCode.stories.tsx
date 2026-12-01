@@ -8,7 +8,7 @@ import { SidevoiceMark } from "../icons/Icons";
  * any size. Error correction L by default, as the connector's terminal QR (the same encoder: the same modules for the same
  * code). How they are drawn is a look (T43, an open decision: Styles shows them side by side): square by default — square
  * modules in a gradient from noche to the brand's violet, rounded eyes in berenjena, the mark on a round berenjena badge —,
- * rounded, dots, and ink (the look before). The pairing stories below are this primitive in a place it goes, with the
+ * rounded, dots, and ink (the colours before). The pairing stories below are this primitive in a place it goes, with the
  * story's own words. */
 
 /** A pairing code as `npx sidevoice pair-device` prints it: `SV1.` and the payload, base64url (some 300 characters). */
@@ -51,7 +51,7 @@ const LOOK_NOTES: Record<QrLook, string> = {
   square: "Default. Square modules, noche → violet; rounded eyes; berenjena → lila badge",
   rounded: "Modules joined and rounded; rounder eyes; the same badge",
   dots: "A dot per module; round centres in the eyes; berenjena → mostaza badge",
-  ink: "The look before T43: ink, square eyes, the brand's mark on a white badge",
+  ink: "The colours before T43: ink, square eyes, the brand's mark on a white badge",
 };
 
 /** The open decision (T43; the operator's references: a cleaner, branded symbol), every look side by side on one real

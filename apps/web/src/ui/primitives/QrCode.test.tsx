@@ -26,10 +26,12 @@ const SMALL_SYMBOL = [
 
 /** The tile's modules as drawn, in any look, back to rows of 0 and 1 without the quiet zone; and the viewBox's side. Square
  *  and ink draw a rectangle per run along a row (`M x y h w v1 h-w z`); rounded, a shape per run from the middle of its
- *  left side, its first corner, then its top across the modules inside it (`M x y.5 <corner> h n …`); dots, a dot per
- *  module from its left (`M x.05 y.5 a…`). Where the look draws the finder
+ *  left side, clockwise, its top and bottom straight across the modules inside it and each of its four corners round
+ *  exactly where neither side it joins has a drawn module (the run's end, nothing above or below it there), checked
+ *  against the modules drawn; dots, a dot per module from its left, its radius 0.45. Where the look draws the finder
  *  patterns apart (`.ui-qr-eyes`), each is three rounded rectangles — its ring's outside and inside, its centre — 7, 5
- *  and 3 modules wide, each a module inside the last; they are put back as the pattern they stand for. */
+ *  and 3 modules wide, each a module inside the last; they are put back as the pattern they stand for. What is wrong is
+ *  collected and asserted once (a symbol has thousands of modules). */
 function drawn(tile: Element) {
   const svg = tile.querySelector("svg")!;
   const side = Number(svg.getAttribute("viewBox")!.split(" ")[2]);
@@ -38,30 +40,43 @@ function drawn(tile: Element) {
   const look = tile.getAttribute("data-look") as QrLook;
   const d = svg.querySelector(".ui-qr-modules")!.getAttribute("d")!;
   const runs = [...d.matchAll(/M(\d+) (\d+)h(\d+)v1h-(\d+)z/g)];
+  const wrong: string[] = [];
   const set = (x: number, y: number) => {
-    expect(x >= 0 && y >= 0 && x < modules && y < modules, `module ${x},${y} inside the symbol`).toBe(true);
-    expect(grid[y][x], `module ${x},${y} drawn once`).toBe("0");
-    grid[y][x] = "1";
+    if (!(x >= 0 && y >= 0 && x < modules && y < modules)) wrong.push(`module ${x},${y} outside the symbol`);
+    else if (grid[y][x] === "1") wrong.push(`module ${x},${y} drawn twice`);
+    else grid[y][x] = "1";
   };
+  const Z = QR_QUIET_ZONE;
   if (look === "square" || look === "ink") {
-    expect(runs.map(([run]) => run).join("")).toBe(d);
+    if (runs.map(([run]) => run).join("") !== d) wrong.push("something other than runs in the path");
     for (const [, x, y, width, back] of runs) {
-      expect(back).toBe(width);
-      for (let i = 0; i < Number(width); i++) set(Number(x) - QR_QUIET_ZONE + i, Number(y) - QR_QUIET_ZONE);
+      if (back !== width) wrong.push(`run at ${x},${y} does not close`);
+      for (let i = 0; i < Number(width); i++) set(Number(x) - Z + i, Number(y) - Z);
     }
   } else if (look === "rounded") {
-    for (const shape of d.split("M").slice(1)) {
-      // From the middle of the run's left side: its first corner, then the straight top across the modules inside it.
-      const [, x, y, inner] = shape.match(/^(\d+) ([\d.]+)(?:a\.5 \.5 0 0 1 \.5-\.5|v-\.5h\.5)h(\d+)/)!;
-      expect(Number(y) % 1).toBe(0.5);
-      for (let i = 0; i <= Number(inner); i++) set(Number(x) - QR_QUIET_ZONE + i, Math.floor(Number(y)) - QR_QUIET_ZONE);
+    const shapes = d.split("M").slice(1).map((shape) => {
+      const [, x, y, inner] = shape.match(/^(\d+) (\d+)\.5(?:a\.5 \.5 0 0 1 \.5-\.5|v-\.5h\.5)h(\d+)/) ?? [];
+      if (x === undefined) wrong.push(`not a run: M${shape.slice(0, 40)}`);
+      return { shape, x: Number(x) - Z, y: Number(y) - Z, width: Number(inner) + 1 };
+    });
+    for (const { x, y, width } of shapes) for (let i = 0; i < width; i++) set(x + i, y);
+    // Every shape is the run it should be, given the modules drawn round it.
+    const at = (x: number, y: number) => grid[y]?.[x] === "1";
+    for (const { shape, x, y, width } of shapes) {
+      const last = x + width - 1, inner = width - 1;
+      const expected = `${x + Z} ${y + Z}.5`
+        + (!at(x, y - 1) ? "a.5 .5 0 0 1 .5-.5" : "v-.5h.5") + `h${inner}`
+        + (!at(last, y - 1) ? "a.5 .5 0 0 1 .5 .5" : "h.5v.5")
+        + (!at(last, y + 1) ? "a.5 .5 0 0 1-.5 .5" : "v.5h-.5") + `h${-inner}`
+        + (!at(x, y + 1) ? "a.5 .5 0 0 1-.5-.5" : "h-.5v-.5") + "z";
+      if (shape !== expected) wrong.push(`run at ${x},${y}: M${shape} is not M${expected}`);
+      if (at(x - 1, y) || at(last + 1, y)) wrong.push(`run at ${x},${y} stops short of a module next to it`);
     }
   } else {
     for (const shape of d.split("M").slice(1)) {
-      // A dot from its left, just right of its module's edge, half way down.
-      const [, x, y] = shape.match(/^([\d.]+) ([\d.]+)a/)!;
-      expect(Number(y) % 1).toBe(0.5);
-      set(Math.floor(Number(x)) - QR_QUIET_ZONE, Math.floor(Number(y)) - QR_QUIET_ZONE);
+      const [, x, y] = shape.match(/^(\d+)\.05 (\d+)\.5a\.45 \.45 0 1 0 \.9 0a\.45 \.45 0 1 0 -\.9 0z$/) ?? [];
+      if (x === undefined) wrong.push(`not a dot: M${shape}`);
+      else set(Number(x) - Z, Number(y) - Z);
     }
   }
   const eyes = svg.querySelector(".ui-qr-eyes");
@@ -84,6 +99,7 @@ function drawn(tile: Element) {
       if (ring || centre) set(cx + x, cy + y);
     }
   }
+  expect(wrong.slice(0, 5)).toEqual([]);
   return { side, modules, rows: grid.map((row) => row.join("")), runs, look };
 }
 const sha256 = (rows: string[]) => createHash("sha256").update(rows.join(",")).digest("hex");
@@ -263,6 +279,10 @@ function textOfVersion(version: number, ecc: "Q" | "H") {
   return "a".repeat(Math.floor((data * 8 - 4 - (before < 10 ? 8 : 16)) / 8) + 1);
 }
 
+/** The longest text that takes version `version` at `ecc`: one byte less than the next version's shortest. Too long for
+ *  the level above in the same size, so it stays at `ecc` (the shortest of a small version at Q is raised to H). */
+const longestOfVersion = (version: number, ecc: "Q" | "H") => (version < 40 ? textOfVersion(version + 1, ecc).slice(1) : textOfVersion(40, ecc));
+
 /** For a symbol and the modules counted lost (`lost(x, y)`, in modules of the symbol): the most codewords of any one block
  *  with a lost module, and what that block's error correction mends. Every codeword touching a lost module counts as
  *  wrong, whatever the mark draws there (white, or the badge's colours, which a camera reads as dark). Codewords are
@@ -300,16 +320,18 @@ function errorBudget(value: string, ecc: QrEcc, lost: (x: number, y: number) => 
   return { version, level, codewords, owners: owner.length, functionPattern, worst: wrong.length ? Math.max(...wrong) : 0, mends, fits: !functionPattern && Math.max(...wrong) <= Math.floor((mends * 2) / 3) };
 }
 
-// Eighty symbols, each encoded and searched several times: longer than a test's usual five seconds.
-test.each(["Q", "H"] as const)("at %s, on every version from 1 to 40, the mark is as large as the error correction affords, and no larger", { timeout: 120_000 }, (ecc) => {
-  for (let version = 1; version <= 40; version++) {
-    const value = textOfVersion(version, ecc);
+// Every version at both levels, ten to a test: each symbol encoded, searched and checked several times.
+const SWEEP = (["Q", "H"] as const).flatMap((ecc) => [1, 11, 21, 31].map((from) => [ecc, from, from + 9] as const));
+test.each(SWEEP)("at %s, on versions %i to %i, the mark is as large as the error correction affords, and no larger", { timeout: 60_000 }, (ecc, from, to) => {
+  for (let version = from; version <= to; version++) {
+    const value = longestOfVersion(version, ecc);
     const { unmount } = render(<QrCode value={value} ecc={ecc} mark={<svg />} showValue={false} />);
     const symbol = drawn(tile());
     const { hole } = markOf(tile(), symbol.side);
     unmount();
     const budget = errorBudget(value, ecc, touches(symbol.modules, hole));
     expect(budget.version).toBe(version);
+    expect(budget.level, `version ${version}`).toBe(ecc);
     expect(budget.owners).toBe(budget.codewords);
     expect(budget.functionPattern, `version ${version}: the mark covers a function pattern`).toBe(false);
     expect(budget.worst, `version ${version} at ${budget.level}`).toBeLessThanOrEqual(Math.floor((budget.mends * 2) / 3));
