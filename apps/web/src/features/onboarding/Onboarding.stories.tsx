@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@sidevoice/ui/primitives";
 import { ArrowRightIcon } from "@sidevoice/ui/icons";
 import { Wizard } from "./Wizard";
@@ -8,7 +8,8 @@ import { ReadyStep } from "./ReadyStep";
 import { OnboardingProvider } from "./onboarding-context";
 import { AppHost, SeededRoom, desktopApp, drawn } from "../../journeys/catalogue-kit";
 import { BASE_FACTS, THIS, absent } from "../../journeys/shots";
-import { createOnboardingRepository, emptyOnboardingRecord, trialKey, type OnboardingRecord, type OnboardingStep } from "../../services/onboarding-state";
+import { ONBOARDING_STORAGE_KEY, createOnboardingRepository, emptyOnboardingRecord, trialKey, type OnboardingRecord, type OnboardingStep } from "../../services/onboarding-state";
+import { localHostInstallController } from "../../services/local-host-install";
 import { defaultVoiceSettings } from "../../services/voice-settings.js";
 import type { MicrophoneSnapshot } from "../../services/microphone-access";
 import { translator } from "../../i18n/translator";
@@ -27,17 +28,23 @@ import { translator } from "../../i18n/translator";
  * (PermissionsStep, MicrophoneContinue), and Ready's recap all set and partly (ReadyStep). */
 
 type Mic = "prompt" | "granted" | "denied" | "missing";
-/** The system's answer for the microphone, as an app's bridge gives it (host `microphone`); asking allows it. */
-const microphone = (state: Mic) => ({ state: async () => state, request: async () => (state === "prompt" ? "granted" : state) });
+/** The system's answer for the microphone, as an app's bridge gives it (host `microphone`); asking allows it. Blocked, how to
+ *  allow it is the app's own words (an app answers them itself, in its language), not the viewing browser's. */
+const microphone = (state: Mic) => ({ state: async () => state, request: async () => (state === "prompt" ? "granted" : state),
+  help: () => ({ steps: ["Open System Settings › Privacy & Security › Microphone, and turn Sidevoice on."] }) });
 const RUNNING = { state: "running", reachable: true, installed: true, service: "launchd", core: { version: "0.4.0", api: 1 }, calls: 0 };
 const STOPPED = { ...RUNNING, state: "stopped-by-person", reachable: false, installed: false, service: "none" };
 
+/** Installs pressed in a story: each runs on until its story goes, and then fails, so the page's install (module state) can be
+ *  forgotten (Setup) and the next story starts where it says. */
+const pressed = new Set<(reason: unknown) => void>();
+
 /** The desktop app: this computer's service as `local` says (or nothing installed yet), installing Sidevoice itself where
- *  `installs` (an install that runs on, never pressed here), and the microphone as `mic`. */
+ *  `installs` (an install that runs on while the story shows), and the microphone as `mic`. */
 function computer({ mic = "granted", local, installs = false }: { mic?: Mic; local?: Record<string, unknown>; installs?: boolean } = {}) {
   const app = desktopApp();
   const localHost = { ...(app.localHost as Record<string, unknown>), state: async () => local ?? { state: "absent" },
-    ...(installs ? { install: () => Object.assign(new Promise(() => undefined), { job: "j" }) } : {}) };
+    ...(installs ? { install: () => Object.assign(new Promise((_, reject) => { pressed.add(reject); }), { job: "j" }) } : {}) };
   return { ...app, localHost, microphone: microphone(mic) };
 }
 /** A phone's app: it asks for the microphone, and runs no agents. */
@@ -53,9 +60,16 @@ const VOICE = BASE_FACTS.voiceSettings as ReturnType<typeof defaultVoiceSettings
  *  `app` standing in for the app. */
 function Setup({ step, record = {}, facts = {}, app }: { step: OnboardingStep; record?: Partial<OnboardingRecord>; facts?: Record<string, unknown>; app: Record<string, unknown> }) {
   const [repository] = useState(() => {
-    const memory = new Map([["sidevoice.onboarding", JSON.stringify({ ...emptyOnboardingRecord(), ...record })]]);
+    const memory = new Map([[ONBOARDING_STORAGE_KEY, JSON.stringify({ ...emptyOnboardingRecord(), ...record })]]);
     return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
   });
+  // The app's install of this computer is the page's one (module state): one pressed in a story (Prepare this computer) ends
+  // with it and is forgotten, so the next story starts where it says.
+  useEffect(() => () => {
+    for (const reject of pressed) reject({ key: "install.cancelled" });
+    pressed.clear();
+    setTimeout(() => localHostInstallController.clear(), 0);
+  }, []);
   return <AppHost members={app}><SeededRoom facts={{ ...BASE_FACTS, ...facts }}>
     <OnboardingProvider repository={repository} startAt={step}><Wizard /></OnboardingProvider>
   </SeededRoom></AppHost>;

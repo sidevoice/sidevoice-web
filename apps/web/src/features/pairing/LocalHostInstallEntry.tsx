@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { Alert, Button, CopyButton, ProgressBar } from "@sidevoice/ui/primitives";
-import { InstallIcon, RefreshIcon } from "@sidevoice/ui/icons";
+import { AddIcon, InstallIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { cn } from "@sidevoice/ui";
 import { host, type LocalHostInstallProgress } from "../../host";
 import {
@@ -114,7 +114,7 @@ export function LocalHostInstallEntry({
             {(snapshot.phase === "failed" || snapshot.phase === "cancelled") && <Button variant="primary" size="sm" onClick={start}><RefreshIcon />{t("localInstall.retry")}</Button>}
             {/* The one copy action (CopyButton): what failed, as the bridge said it; not on screen, so nothing to select if refused. */}
             {error && <CopyButton labelled variant="ghost" size="sm" label={t("localInstall.copyDetails")} text={() => JSON.stringify(error, null, 2)} />}
-            {anotherMachine && <Button variant="ghost" size="sm" onClick={() => void connectAnotherMachine()}>{t("localInstall.connectAnother")}</Button>}
+            {anotherMachine && <Button variant="ghost" size="sm" onClick={() => void connectAnotherMachine()}><AddIcon />{t("localInstall.connectAnother")}</Button>}
           </div>
         </section>
       )}

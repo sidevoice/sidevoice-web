@@ -20,15 +20,19 @@ import { cn } from "../lib/cn";
  *              something done. "Got it" in a popover follows its popover's decision, not this list.
  *   tonal      always: it is its row's affirmative action.
  *   danger     always, entry and confirm (Unlink, Delete, Stop, Restore).
- *   a retry    always, in any role: Retry, Try again, Check again, Reconnect, Reload, New code (Refresh).
+ *   a retry    always, in any role: Retry, Try again after a failure, Check again, Reconnect, Reload, New code (Refresh).
  *   secondary, ghost · accent   only when the action is one of the list below (Start in a notice keeps its play); a
- *              supporting action or a helper is its words alone (Reinstall, View log, Open System Settings).
- *   ghost · neutral (Cancel, Close, Skip for now, Continue without trying) and link: never — Back's chevron aside.
- * Which icon (@sidevoice/ui/icons, each named for its meaning): Continue, Enter → ArrowRight (after); Try → Try, and its
- * Stop → Stop; Start → Start, Stop → Stop; Restart, Restart now, Restart to update → Restart; Download → Downloads; Use
- * agents on / Prepare this computer → Install; Connect, Add the key, Pair again → Link; Allow → Allow; Save → Save; Add,
- * Pair a device → Add; Replace key → ReplaceKey; Update (an agent's entry) → Update; Open its settings → Settings; Choose
- * a conversation → Conversations. A new action names its icon here first. An icon alone is IconButton, never this. The
+ *              supporting action or a helper is its words alone (Reinstall, View log, Open System Settings). Connect
+ *              without encryption, in its warning, stays words alone too: an icon would push the risky choice.
+ *   ghost · neutral (Cancel, Close, Skip for now, Continue without trying) and link: never — Back's chevron aside (the
+ *              update notice's Cancel download still wears Stop: its notice's own decision, not this list).
+ * Which icon (@sidevoice/ui/icons, each named for its meaning; the meaning decides where words repeat): Continue, Enter →
+ * ArrowRight (after); Try, and a try run again (Try again, Speak again, Play again) → Try, its Stop → Stop; Start → Start,
+ * Stop → Stop; Restart, Restart now, Restart to update → Restart; Download → Downloads; Use agents on / Prepare this
+ * computer → Install; Connect (a key, an agent, the pairing's own), Add the key, Pair again (a machine paired before) →
+ * Link; Allow → Allow; Save → Save; Add, Pair a device, Connect to a machine (a new one) → Add; Replace key → ReplaceKey;
+ * Update (an agent's entry) → Update; Open its settings → Settings; Choose a conversation → Conversations. A new action
+ * names its icon here first. An icon alone is IconButton, never this. The
  * catalogue's Product/Button roles › Rules draws all of it; design-system/button-icons.test.ts holds the app to it. */
 const buttonVariants = cva("ui-button", {
   variants: {

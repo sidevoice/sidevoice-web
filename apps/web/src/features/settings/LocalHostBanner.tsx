@@ -1,8 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Alert, Button } from "@sidevoice/ui/primitives";
-import { RefreshIcon, StartIcon } from "@sidevoice/ui/icons";
 import type { LocalHostAction } from "./local-host-status";
-import { canRunLocalHostAction, hostStatusText, knownLocalHostState, runLocalHostAction } from "./local-host-status";
+import { canRunLocalHostAction, hostStatusText, knownLocalHostState, localHostActionIcon, runLocalHostAction } from "./local-host-status";
 import { translator } from "../../i18n/translator";
 import { useRoomStore } from "../../state/room-store";
 import { localHostInstallController } from "../../services/local-host-install";
@@ -35,6 +34,8 @@ export function LocalHostBanner() {
   const available = action ? canRunLocalHostAction(action) : false;
   // Stopped (or its service not set up, which setting up starts), what brings it back is Start, as on its card; else Retry.
   const starts = action === "start" || action === "serviceInstall";
+  const label = starts ? "hosts.start" : "hosts.retry";
+  const Icon = localHostActionIcon(label);
   // No install command follows a banner's line: incompatible is said without "Update it:".
   const cause = hostStatusText(status, t, { command: false });
   async function retry() {
@@ -47,7 +48,7 @@ export function LocalHostBanner() {
   return (
     <aside className="local-host-banner" role="status">
       <Alert tone="danger" title={t("noMachine.retryBanner", { cause })} onDismiss={() => setDismissed(status.state)}
-        action={available ? <Button variant="secondary" size="sm" loading={busy} onClick={() => void retry()}>{starts ? <><StartIcon />{t("hosts.start")}</> : <><RefreshIcon />{t("hosts.retry")}</>}</Button> : undefined}>
+        action={available ? <Button variant="secondary" size="sm" loading={busy} onClick={() => void retry()}>{Icon && <Icon />}{t(label)}</Button> : undefined}>
         {error ? t("hosts.actionFailed") : undefined}
       </Alert>
     </aside>

@@ -370,16 +370,16 @@ function RemoteHostCard({ machine, name, titleId }: { machine: MachineView; name
   );
 }
 
-/* This computer's service as a status card: its state with its dot, first, in This device's words (machineStatus, as
- * the app reads the service here), said as it changes; its version ("Sidevoice 0.8.1");
- * Start at sign-in as a switch; and the card's actions — Restart and Stop while it runs (Stop asks first when calls are
- * active, as they end), Start when stopped, Retry or Reinstall when it failed. What failed, its log and details below. */
 /** The icon one of this computer's actions wears (localHostActionIcon), or none. */
 function ActionIcon({ label }: { label: MessageKey }) {
   const Icon = localHostActionIcon(label);
   return Icon ? <Icon /> : null;
 }
 
+/* This computer's service as a status card: its state with its dot, first, in This device's words (machineStatus, as
+ * the app reads the service here), said as it changes; its version ("Sidevoice 0.8.1");
+ * Start at sign-in as a switch; and the card's actions — Restart and Stop while it runs (Stop asks first when calls are
+ * active, as they end), Start when stopped, Retry or Reinstall when it failed. What failed, its log and details below. */
 function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineView; status: LocalHostStatus; titleId: string }) {
   const t = translator();
   const [busy, setBusy] = useState<LocalHostAction | null>(null);
