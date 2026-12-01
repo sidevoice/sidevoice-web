@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -10,7 +10,7 @@ import { translator, type Translate } from "../../i18n/translator";
 import type { MessageKey } from "../../i18n/locales/en";
 import type { MachineView } from "../../state/room-types";
 import {
-  ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_INSECURE, ADDRESS_INVALID, ADDRESS_LAST, ADDRESS_UNPROVEN, MAX_PAIRING_URLS, PAIRING_HTTP_BLOCKED, PAIRING_HTTP_PRIVATE,
+  ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_INSECURE, ADDRESS_INVALID, ADDRESS_LAST, ADDRESS_LOOPBACK, ADDRESS_TOO_LONG, ADDRESS_UNPROVEN, MAX_PAIRING_URLS, PAIRING_HTTP_BLOCKED, PAIRING_HTTP_PRIVATE,
 } from "../../services/device-pairing.js";
 
 /* A machine's addresses (web#592), on its page: the list this device keeps of where the machine can be reached, which
@@ -26,7 +26,7 @@ type Problem = { kind: "field"; key: MessageKey } | { kind: "unproven" } | { kin
 
 const FIELD_ERRORS: Record<string, MessageKey> = {
   [ADDRESS_INVALID]: "pairing.addressInvalid", [ADDRESS_INSECURE]: "pairing.addressInsecure", [ADDRESS_DUPLICATE]: "addresses.duplicate",
-  [ADDRESS_FULL]: "addresses.full", [ADDRESS_LAST]: "addresses.lastOne", [PAIRING_HTTP_BLOCKED]: "pairing.httpBlocked",
+  [ADDRESS_FULL]: "addresses.full", [ADDRESS_LAST]: "addresses.lastOne", [ADDRESS_LOOPBACK]: "addresses.loopback", [ADDRESS_TOO_LONG]: "addresses.tooLong", [PAIRING_HTTP_BLOCKED]: "pairing.httpBlocked",
 };
 function problemOf(error: unknown): Problem {
   const code = (error as { code?: string } | null)?.code ?? "";
@@ -49,19 +49,21 @@ function useAddresses(machine: MachineView) {
   const check = async (url: string) => {
     setStatus((current) => ({ ...current, [url]: "checking" }));
     let result: Status = "unreachable";
-    try { result = (await actions?.checkMachineAddress?.(fp, url)) ?? "unreachable"; } catch { /* not answering is the answer */ }
+    setNote(null);
+    try { result = (await actions?.checkMachineAddress?.(fp, url)) ?? "unreachable"; } catch { setNote("addresses.failed"); }
     setStatus((current) => ({ ...current, [url]: result }));
   };
+  /** Whether it was removed: a failure is said in `note`. */
   const remove = async (url: string) => {
     setNote(null);
-    try { await actions?.removeMachineAddress?.(fp, url); }
-    catch (error) { const problem = problemOf(error); setNote(problem.kind === "field" ? problem.key : "addresses.failed"); }
+    try { await actions?.removeMachineAddress?.(fp, url); return true; }
+    catch (error) { const problem = problemOf(error); setNote(problem.kind === "field" ? problem.key : "addresses.failed"); return false; }
   };
   const save = (text: string, options: { replacing?: string | null; insecure?: boolean; saveUnproven?: boolean }) => {
     setNote(null);
     return actions?.addMachineAddress?.(fp, text, options) ?? Promise.reject(new Error("unavailable"));
   };
-  return { urls, last: machine.lastUrl ?? null, unproven: machine.unprovenUrls ?? [], status, check, remove, save, note, full: (machine.urls ?? urls).length >= MAX_PAIRING_URLS };
+  return { urls, last: machine.lastUrl ?? null, unproven: machine.unprovenUrls ?? [], status, check, remove, save, note, full: urls.length >= MAX_PAIRING_URLS };
 }
 type Addresses = ReturnType<typeof useAddresses>;
 
@@ -72,6 +74,11 @@ function StatusBadge({ url, list, t }: { url: string; list: Addresses; t: Transl
     {list.unproven.includes(url) && <Badge tone="warning" tag title={t("addresses.unverifiedHint")}>{t("addresses.unverified")}</Badge>}
     {status ? <Badge tone={status === "reachable" ? "positive" : status === "checking" ? "neutral" : "danger"} dot role="status">{status === "checking" ? t("addresses.checking") : t(STATUS_WORDS[status])}</Badge> : null}
   </>;
+}
+
+/** What went wrong with a Remove or a Check, said where the person is looking (in a dialog, inside it). */
+function Note({ list, t }: { list: Addresses; t: Translate }) {
+  return list.note ? <p className="address-note" role="alert">{t(list.note)}</p> : null;
 }
 
 /** The address as the person wrote it, tried before it is kept. A failure is said under the field; one that is the person's to decide
@@ -142,14 +149,15 @@ function AddressDialog({ list, name, open, onClose }: { list: Addresses; name: s
   const t = translator();
   return <Dialog open titleId="machine-addresses-title" size="sm" title={t("addresses.dialogTitle", { machine: name })} onClose={onClose}
     footer={<Button variant="primary" onClick={onClose}>{t("addresses.done")}</Button>}>
-    {open === "all" ? <RowsList list={list} name={name} />
+    {open === "all" ? <><RowsList list={list} name={name} /><Note list={list} t={t} /></>
       : <>
         <AddressEditor list={list} initial={open === "new" ? "" : open} replacing={open === "new" ? null : open} onDone={onClose} onCancel={onClose} />
         {open !== "new" && <div className="address-dialog-actions">
           <StatusBadge url={open} list={list} t={t} />
           <Button size="sm" variant="ghost" tone="neutral" onClick={() => void list.check(open)}>{t("addresses.check")}</Button>
-          <Button size="sm" variant="ghost" onClick={() => { void list.remove(open).then(onClose); }}>{t("addresses.remove")}</Button>
+          <Button size="sm" variant="ghost" onClick={() => { void list.remove(open).then((removed) => { if (removed) onClose(); }); }}>{t("addresses.remove")}</Button>
         </div>}
+        {open !== "new" && <Note list={list} t={t} />}
       </>}
   </Dialog>;
 }
@@ -158,11 +166,12 @@ function AddressDialog({ list, name, open, onClose }: { list: Addresses; name: s
 function CompactList({ list, name }: { list: Addresses; name: string }) {
   const t = translator();
   const [open, setOpen] = useState<string | "new" | null>(null);
+  const prefix = useId();
   return <>
     <div className="address-list address-list--compact" role="list" aria-label={t("addresses.title")}>
-      {list.urls.map((url) => <div key={url} role="listitem" className="address-row" data-address={url}>
-        <button type="button" className="address-open" aria-label={t("addresses.editNamed", { address: url })} onClick={() => setOpen(url)}>
-          <span className="address-url">{url}</span><span className="address-state"><StatusBadge url={url} list={list} t={t} /></span>
+      {list.urls.map((url, index) => <div key={url} role="listitem" className="address-row" data-address={url}>
+        <button type="button" className="address-open" aria-label={t("addresses.editNamed", { address: url })} aria-describedby={prefix + "-" + index} onClick={() => setOpen(url)}>
+          <span className="address-url">{url}</span><span className="address-state" id={prefix + "-" + index}><StatusBadge url={url} list={list} t={t} /></span>
         </button>
       </div>)}
     </div>
@@ -194,6 +203,6 @@ export function MachineAddresses({ machine, name }: { machine: MachineView; name
     <h4 id={"host-addresses-" + machine.id}>{t("addresses.title")}</h4>
     <p className="muted host-addresses-hint">{t("addresses.hint", { machine: name })}</p>
     {variant === "rows" ? <RowsList list={list} name={name} /> : variant === "dialog" ? <CompactList list={list} name={name} /> : <ChipList list={list} name={name} />}
-    {list.note && <p className="address-note" role="alert">{t(list.note)}</p>}
+    {variant === "rows" && <Note list={list} t={t} />}
   </section>;
 }

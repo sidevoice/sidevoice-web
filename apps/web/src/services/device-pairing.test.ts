@@ -4,7 +4,7 @@ import {
   pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyIdentitySignature,
   withPairing, withoutPairing, withLastUrl, typedAddress, NO_WEBCRYPTO, type Pairing,
   listeningPort, privateHost, previewPairingCode, proveNewAddress, checkAddress, withAddressList, withoutAddress, editableAddresses,
-  ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_LAST, PAIRING_HTTP_PRIVATE, PAIRING_HTTP_ONLY, PAIRING_HTTP_BLOCKED,
+  ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_LAST, ADDRESS_LOOPBACK, ADDRESS_TOO_LONG, usableAddresses, withProvenAddress, PAIRING_HTTP_PRIVATE, PAIRING_HTTP_ONLY, PAIRING_HTTP_BLOCKED,
 } from "./device-pairing.js";
 import { PAIRINGS_KEY, pagePairings } from "../host/browser-storage";
 
@@ -782,9 +782,9 @@ test("add, edit and remove persist on the stored pairing, in place, with last_ur
   const store = pagePairings(), pairing = stored(node, { last_url: "https://mac.example" });
   let book = { list: [pairing, stored(await fakeNode("other"))] };
   // Added (proven), then another kept without proof.
-  book = withAddressList(book, pairing.fp, { urls: [...pairing.urls, "https://nas.example", "https://proxy.example"], unproven: ["https://proxy.example"] });
+  book = withAddressList(book, pairing.fp, { urls: [...pairing.urls, "https://nas.example"], unproven: ["https://proxy.example"] });
   expect(store.write(book)).toBe(true);
-  expect(store.readState().list[0]).toMatchObject({ urls: ["https://mac.example", "http://127.0.0.1:10829", "https://nas.example", "https://proxy.example"], unproven_urls: ["https://proxy.example"], last_url: "https://mac.example" });
+  expect(store.readState().list[0]).toMatchObject({ urls: ["https://mac.example", "http://127.0.0.1:10829", "https://nas.example"], unproven_urls: ["https://proxy.example"], last_url: "https://mac.example" });
   expect(pairingSummary(store.readState().list[0]).addresses).toEqual(["https://mac.example", "https://nas.example", "https://proxy.example"]);
   // Edited in place (same position); the edited one was the last good: that mark goes with it, and so does its unproven mark.
   book = withAddressList(book, pairing.fp, { urls: book.list[0].urls.map((url) => url === "https://mac.example" ? "https://home.example" : url), unproven: ["https://proxy.example"] });
@@ -811,4 +811,28 @@ test("the last address a person can see is never removed; a stored loopback does
   expect(withAddressList(book, node.fp, { urls: [...book.list[0].urls, "http://192.168.1.30:10829"], insecure: true }).list[0].insecure).toBe(true);
   // A local or revoked pairing is never edited.
   expect(withAddressList({ list: [{ ...book.list[0], revoked: true }] }, node.fp, { urls: ["https://x.example"] }).list[0].urls).toEqual(book.list[0].urls);
+});
+
+test("plain-http private addresses without consent are not usable: the last usable address is never removed", async () => {
+  const node = await fakeNode();
+  const book = { list: [stored(node, { urls: ["https://mac.example", "http://192.168.1.30:10829"] })] };
+  expect(usableAddresses(book.list[0])).toEqual(["https://mac.example"]);
+  expect(() => withoutAddress(book, node.fp, "https://mac.example")).toThrow(ADDRESS_LAST);
+  const consent = { list: [{ ...book.list[0], insecure: true as const }] };
+  expect(withoutAddress(consent, node.fp, "https://mac.example").list[0].urls).toEqual(["http://192.168.1.30:10829"]);
+  // One kept without proof is never usable, and is always removable.
+  const unproven = withAddressList(book, node.fp, { urls: ["https://mac.example"], unproven: ["https://proxy.example"] });
+  expect(withoutAddress(unproven, node.fp, "https://proxy.example").list[0].unproven_urls).toBeUndefined();
+});
+
+test("a loopback or over-long address is refused with its own message, and an address that proves itself is promoted", async () => {
+  const node = await fakeNode(), get = network({ "https://nas.example": node }, []);
+  const why = (text: string) => proveNewAddress(stored(node), text, { get, subtle, origin: HERE }).catch((error) => (error as { code: string }).code);
+  expect(await why("localhost")).toBe(ADDRESS_LOOPBACK);
+  expect(await why("http://127.0.0.1:8768")).toBe(ADDRESS_LOOPBACK);
+  expect(await why("https://" + "a".repeat(2050) + ".example")).toBe(ADDRESS_TOO_LONG);
+  const book = withAddressList({ list: [stored(node)] }, node.fp, { urls: ["https://mac.example"], unproven: ["https://proxy.example"] });
+  const proven = withProvenAddress(book, node.fp, "https://proxy.example").list[0];
+  expect(proven.urls).toEqual(["https://mac.example", "https://proxy.example"]);
+  expect(proven.unproven_urls).toBeUndefined();
 });
