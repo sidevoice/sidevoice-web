@@ -8,7 +8,6 @@ import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { avatarFor, type AvatarMood } from "../avatar/avatar-spec";
 import { stillAvatar } from "../avatar/avatar-state";
 import { voiceType } from "../avatar/creature/stage-frame";
-import { PERSON_BUBBLES, type PersonBubble } from "../../lib/person-bubble";
 import { LONG_REPLY } from "../../journeys/shots";
 import "./call-view.css";
 
@@ -121,20 +120,6 @@ function TurnByTurnLoop() {
   </Strip>;
 }
 export const TurnByTurn: Story = { render: () => <TurnByTurnLoop /> };
-
-const BUBBLE_LABELS: Record<PersonBubble, string> = { white: "A · white, as the agent's (today)", soft: "B · the accent's soft fill", fill: "C · the palette's person fill" };
-
-/** The person's card under each option of the open Person bubble decision, side by side (the toolbar's switch sets it for every
- *  story; the transcript's messages follow it too: Product/Conversation/Bubbles). */
-export const PersonBubbleOptions: Story = {
-  render: () => <div style={{ display: "grid", gap: 16 }}>
-    {/* Each option set on its own column ("white" too, so the toolbar's choice on the page does not reach it: the nearest wins). */}
-    {PERSON_BUBBLES.map((look) => <div key={look} data-sv-person-bubble={look} style={{ display: "grid", gap: 6 }}>
-      <span style={{ font: "var(--sv-font-sm) var(--sv-font-sans)", color: "var(--sv-text-muted)" }}>{BUBBLE_LABELS[look]}</span>
-      <Strip mood="idle" height={150} face={false}><SentCaption text={SAID} delivery="read" /></Strip>
-    </div>)}
-  </div>,
-};
 
 /** The earlier balloon look (2026-10-15), drawn only by PersonTurn's default "balloon" look, which the stage no longer asks for
  *  (it draws the cards above since 2026-11-04): the person's balloon, in their own fill and the bichos' ink, its tail out to the

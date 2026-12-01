@@ -1,21 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ComponentType, CSSProperties, ReactNode } from "react";
+import type { ComponentType, CSSProperties } from "react";
 import { Alert, Button, type ButtonVariant, IconButton } from "@sidevoice/ui/primitives";
 import * as Icons from "@sidevoice/ui/icons";
 import { translator, type MessageKey, type Translate } from "../i18n/translator";
 import { cn } from "@sidevoice/ui";
 import { BUTTON_AUDIT, type AuditButton, type AuditIcon, type AuditRow } from "./ButtonAudit.inventory";
-import { PRIMARY_OPTIONS as OPTIONS, type PrimaryOption } from "./ButtonAudit.options";
 import "./ButtonAudit.css";
 
-/* The open primary decision (web#644), on every button the product draws: each screen's buttons with their real variant,
- * tone, size, icon and words (ButtonAudit.inventory.ts), on the surface they sit on, once per option side by side — A
- * berenjena (the default, no scope), then B to F, the data-sv-primary scopes of ui/styles/tokens.css (ButtonAudit.options.ts). Light
- * only: dark is not under review. A scope swaps the primary's tokens, and D to F the tonal's too: secondary, ghost and
- * danger look the same in all six. */
-
-/** The columns: as many as there are options. */
-const COLUMNS = { "--audit-options": OPTIONS.length } as CSSProperties;
+/* Every button the product draws, in the decided primary (2026-12-01: mustard with the body's ink in light, the lila accent in
+ * Grafito; ui/styles/tokens.css): each screen's buttons with their real variant, tone, size, icon and words
+ * (ButtonAudit.inventory.ts), on the surface they sit on. */
 
 const icon = (name: AuditIcon | undefined) => (name ? Icons[name] as ComponentType<{ size?: number }> : null);
 
@@ -67,36 +61,26 @@ function Surface({ row, t }: { row: AuditRow; t: Translate }) {
   return <div>{where}<div className={cn("audit-surface", row.surface === "call" && "call-bar-end")} data-surface={row.surface}>{buttons}</div></div>;
 }
 
-/** The same content once per option, each column in its scope. */
-function Columns({ children }: { children: ReactNode }) {
-  return <div className="audit-cols" style={COLUMNS}>{OPTIONS.map(({ scope, name }) => <div key={name} className="audit-col" data-sv-primary={scope}>{children}</div>)}</div>;
-}
-
-const Option = ({ name, note }: PrimaryOption) => <div className="audit-option"><strong>{name}</strong><span>{note}</span></div>;
-
 const meta = {
   title: "Product/Button audit",
   tags: ["!autodocs"],
-  // Light, and the toolbar's primary at A and palette at berenjena, so each column's scope is the only one in play.
-  globals: { theme: "light", primary: "brand", palette: "berenjena" },
-  // About 400px a column, so a screen's buttons keep their row; the frame scrolls sideways.
-  parameters: { catalogue: { width: 2480 } },
+  // About 600px, so a screen's buttons keep their row; the frame scrolls sideways.
+  parameters: { catalogue: { width: 600 } },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every button the product draws, grouped by screen, in the six options at once. A caption's * marks a note (hover it). */
+/** Every button the product draws, grouped by screen. A caption's * marks a note (hover it). */
 export const ByScreen: Story = {
   name: "By screen",
   render: () => {
     const t = translator();
     return (
       <div className="audit">
-        <div className="audit-cols audit-head" style={COLUMNS}>{OPTIONS.map((option) => <Option key={option.name} {...option} />)}</div>
         {BUTTON_AUDIT.map(({ screen, rows }) => (
           <section key={screen} className="audit-screen">
             <h2>{screen}</h2>
-            <Columns>{rows.map((row, index) => <Surface key={index} row={row} t={t} />)}</Columns>
+            <div className="audit-col">{rows.map((row, index) => <Surface key={index} row={row} t={t} />)}</div>
           </section>
         ))}
       </div>
@@ -113,29 +97,22 @@ const LADDER: { variant: ButtonVariant; tone?: "neutral"; label: MessageKey; ico
   { variant: "link", label: "try.seeAll" },
 ];
 
-/** The hierarchy, loudest to quietest, once per option: what each option does to the primary's place in it. */
+/** The hierarchy, loudest to quietest: the primary's place in it. */
 export const Hierarchy: Story = {
-  parameters: { catalogue: { width: 860 } },
+  parameters: { catalogue: { width: 700 } },
   render: () => {
     const t = translator();
     return (
-      <div className="audit-ladder">
-        {OPTIONS.map((option) => (
-          <div key={option.name} className="audit-ladder-row" data-sv-primary={option.scope}>
-            <Option {...option} />
-            <div className="ui-group-card audit-surface">
-              <div className="audit-buttons">
-                {LADDER.map(({ variant, tone, label, icon: name }) => {
-                  const Lead = icon(name);
-                  return <figure key={variant} className="audit-specimen">
-                    <Button variant={variant} tone={tone}>{Lead && <Lead />}{t(label)}</Button>
-                    <figcaption><b>{[variant, tone].filter(Boolean).join(" · ")}</b></figcaption>
-                  </figure>;
-                })}
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="ui-group-card audit-surface">
+        <div className="audit-buttons">
+          {LADDER.map(({ variant, tone, label, icon: name }) => {
+            const Lead = icon(name);
+            return <figure key={variant} className="audit-specimen">
+              <Button variant={variant} tone={tone}>{Lead && <Lead />}{t(label)}</Button>
+              <figcaption><b>{[variant, tone].filter(Boolean).join(" · ")}</b></figcaption>
+            </figure>;
+          })}
+        </div>
       </div>
     );
   },

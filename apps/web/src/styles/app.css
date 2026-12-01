@@ -81,7 +81,7 @@ main[tabindex="-1"]:focus { outline: none; }
  * centred on the brand's and the stage title's (12px from the column's top, 40px tall). Overlays (the compact window's
  * list and transcript, a phone's sheets) stay raised over their scrim in every option. Light first; dark follows from the
  * same tokens. The colours are resolved where they are declared, so each scope says them again on whatever inside it
- * changes the theme or the palette (a catalogue column, an option's frame). Every scope first takes back what an outer
+ * changes the theme (a catalogue column, an option's frame). Every scope first takes back what an outer
  * one set (a catalogue frame inside the toolbar's option), so "current" is all of them unset and each option only its own.
  * The stage's inline inset is a token of its own (--shell-stage-inline) that its padding is made of, for the call bar's foot
  * (an option of the call bar, call-view.css) is inset as the tile is. */
@@ -108,7 +108,7 @@ main[tabindex="-1"]:focus { outline: none; }
 :root[data-motion="still"]:is([data-sv-shell="canvas"], [data-sv-shell="panes"], [data-sv-shell="float"]),
 :root[data-motion="still"] :is([data-sv-shell="canvas"], [data-sv-shell="panes"], [data-sv-shell="float"]) { --shell-move: 0s; --shell-fade: 0s; }
 
-[data-sv-shell="canvas"], [data-sv-shell="canvas"] :is([data-theme], [data-sv-palette]) {
+[data-sv-shell="canvas"], [data-sv-shell="canvas"] [data-theme] {
   --shell-canvas: var(--sv-bg-sunken); --shell-pad: var(--sv-space-3); --shell-notices-inline: 0px;
   /* The column's 1px end edge becomes padding (room.css), so its rail measures stay; its card edge is an inset hairline. */
   --shell-side-bg: var(--sv-surface); --shell-side-edge: transparent; --shell-side-edge-w: 0px;
@@ -122,7 +122,7 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-tr-margin: 0 0 0 var(--sv-space-3); --shell-tr-margin-closed: 0; --shell-tr-radius: calc(var(--sv-radius-lg) + var(--sv-space-3));
   --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline); --shell-tr-shadow: var(--sv-shadow-xs); --shell-sheet-radius: var(--sv-radius-2xl);
 }
-[data-sv-shell="panes"], [data-sv-shell="panes"] :is([data-theme], [data-sv-palette]) {
+[data-sv-shell="panes"], [data-sv-shell="panes"] [data-theme] {
   --shell-stage-inline: 0px; --shell-stage-pad: 0px var(--shell-stage-inline); --shell-title-inline: var(--sv-space-6); --shell-tile-radius: 0px; --shell-tile-edge-w: 1px 0;
   /* (Lists of shadows: a transparent one, never none.) */
   --shell-tile-shadow: 0 0 0 0 transparent; --shell-speaking-ring: 0 0 0 0 transparent;
@@ -131,7 +131,7 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-tr-margin: 0; --shell-tr-margin-closed: 0; --shell-tr-radius: 0px; --shell-tr-bg: var(--sv-bg-subtle); --shell-tr-edge: var(--sv-border);
   --shell-tr-edge-w: 0 0 0 1px; --shell-tr-shadow: none; --shell-sheet-radius: var(--sv-radius-2xl);
 }
-[data-sv-shell="float"], [data-sv-shell="float"] :is([data-theme], [data-sv-palette]) {
+[data-sv-shell="float"], [data-sv-shell="float"] [data-theme] {
   --shell-canvas: var(--sv-bg-subtle); --shell-notices-inline: var(--sv-space-3);
   --shell-side-edge: transparent;
   --shell-stage-inline: var(--sv-space-3); --shell-stage-pad: var(--sv-space-3) var(--shell-stage-inline) var(--sv-space-1); --shell-tile-edge: var(--sv-hairline); --shell-tile-shadow: var(--sv-shadow-md);
@@ -141,20 +141,20 @@ main[tabindex="-1"]:focus { outline: none; }
 }
 /* A compact desktop window: the transcript is an overlay, raised over its scrim, its head its own. */
 @media (min-width: 560px) and (max-width: 899px) and (pointer: fine) {
-  [data-sv-shell="canvas"], [data-sv-shell="canvas"] :is([data-theme], [data-sv-palette]) { --shell-tr-margin: var(--sv-space-3); --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
-  [data-sv-shell="panes"], [data-sv-shell="panes"] :is([data-theme], [data-sv-palette]) { --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
-  [data-sv-shell="float"], [data-sv-shell="float"] :is([data-theme], [data-sv-palette]) {
+  [data-sv-shell="canvas"], [data-sv-shell="canvas"] [data-theme] { --shell-tr-margin: var(--sv-space-3); --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
+  [data-sv-shell="panes"], [data-sv-shell="panes"] [data-theme] { --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
+  [data-sv-shell="float"], [data-sv-shell="float"] [data-theme] {
     --shell-tr-margin: var(--sv-space-3); --shell-tr-radius: var(--sv-radius-2xl); --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline);
     --shell-tr-edge-w: 1px; --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
 }
 /* A phone: one column, no outer gutter; the header on the room's ground; the stage as each option draws it; the sheets
  * opaque, on the 24px corner of the scale (26px today). */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
-  [data-sv-shell="canvas"], [data-sv-shell="canvas"] :is([data-theme], [data-sv-palette]) {
+  [data-sv-shell="canvas"], [data-sv-shell="canvas"] [data-theme] {
     --shell-pad: 0px; --shell-notices-inline: initial; --shell-header-bg: var(--sv-bg-sunken); --shell-header-edge: transparent;
     --shell-stage-pad: initial; --shell-stage-inline: initial; --shell-tile-radius: initial; --shell-tr-head-pad: initial; }
-  [data-sv-shell="panes"], [data-sv-shell="panes"] :is([data-theme], [data-sv-palette]) { --shell-tile-edge-w: 0 0 1px; --shell-tr-bg: var(--sv-surface); --shell-tr-head-pad: initial; }
-  [data-sv-shell="float"], [data-sv-shell="float"] :is([data-theme], [data-sv-palette]) {
+  [data-sv-shell="panes"], [data-sv-shell="panes"] [data-theme] { --shell-tile-edge-w: 0 0 1px; --shell-tr-bg: var(--sv-surface); --shell-tr-head-pad: initial; }
+  [data-sv-shell="float"], [data-sv-shell="float"] [data-theme] {
     --shell-notices-inline: initial; --shell-header-bg: var(--sv-bg-subtle); --shell-header-edge: transparent; --shell-stage-pad: initial; --shell-stage-inline: initial;
     --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline); --shell-tr-head-pad: initial; }
 }

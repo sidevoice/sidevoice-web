@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef, useState, type ReactNode } from "react";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
+import { PopoverSurface } from "./Popover";
 import { CopyButton } from "./CopyButton";
 import { IconButton } from "./IconButton";
 import { CloseIcon, CopyIcon, MicrophoneIcon, SettingsIcon, SkipIcon } from "../icons/Icons";
@@ -28,16 +29,16 @@ export const LongContent: Story = { args: { content: "Plays while the agent work
 /** Hovered, the pointer can move onto the bubble and it stays (WCAG 1.4.13); Escape puts it away without moving focus. */
 export const Hoverable: Story = { args: { content: "Move onto me: I stay while the pointer is on me or on the button.", children: <Button variant="secondary">Hover me</Button> } };
 
-type Option = { id: "soft" | "ink" | "surface" | "brand"; name: string; ratio: string };
+type Option = { id: "surface" | "wash"; name: string; ratio: string };
 
-/* The open decision (V6): the tooltip's colour, every option side by side, each over the grounds it opens on (the page, a
- * card, the call's stage) and on what it opens from: icon buttons (one with its keys), an (i), a badge cut short, the copy
- * button's Copied. The toolbar's "Tooltip" switch puts one option on the whole catalogue. Ratios: WCAG 2, text on bubble. */
+/* The tooltip's colour is decided (V6 C, the raised white: ui/styles/tokens.css --sv-tooltip-*). One option is open beside it, to
+ * compare (operator 2026-12-01): the same tooltip with the popover's brand wash at its top (ui/styles/components.css .ui-popover),
+ * drawn by the catalogue only (.storybook/catalogue.css, data-option="wash"), not a switch of the product. Each over the grounds it
+ * opens on (the page, a card, the call's stage) and on what it opens from: icon buttons (one with its keys), an (i), a badge cut
+ * short, the copy button's Copied. Ratios: WCAG 2, the text where the bubble is darkest. */
 const OPTIONS: Option[] = [
-  { id: "soft", name: "A · soft lavender (today)", ratio: "13.6:1 · dark 13.5:1" },
-  { id: "ink", name: "B · ink", ratio: "16.8:1 · dark (inverse) 17.0:1" },
-  { id: "surface", name: "C · raised white", ratio: "16.8:1 · dark 15.4:1" },
-  { id: "brand", name: "D · berenjena", ratio: "11.0:1 · dark 10.5:1" },
+  { id: "surface", name: "C · raised white (decided)", ratio: "16.8:1 · dark 15.4:1" },
+  { id: "wash", name: "C + the popover's brand wash (to compare)", ratio: "14.9:1 at its top · dark 14.3:1" },
 ];
 
 /** A tooltip that says its keys, laid out as the room's shortcut tips are (the room's own read its shortcuts table). */
@@ -53,7 +54,7 @@ function OptionColumn({ option }: { option: Option }) {
   const holdHint: ReactNode = <>Hold <Keys combo="Space" /> to speak while muted.</>;
   const ground = (kind: "page" | "card" | "stage", children: ReactNode, tall = false) =>
     <div className={`tooltip-option-ground tooltip-option-ground--${kind}${tall ? " tooltip-option-ground--tall" : ""}`}>{children}</div>;
-  return <section className="tooltip-option" data-sv-tooltip={option.id}>
+  return <section className="tooltip-option" data-option={option.id}>
     <h3 className="tooltip-option-name">{option.name}</h3>
     <p className="tooltip-option-ratio">{option.ratio}</p>
     <div ref={setPortal} />
@@ -74,8 +75,18 @@ function OptionColumn({ option }: { option: Option }) {
   </section>;
 }
 
-/** Every colour option side by side, in context (open decision V6; the default stays A until one is picked). */
-export const ColourOptions: Story = {
-  parameters: { layout: "fullscreen", catalogue: { width: 1300 } },
-  render: () => <div className="tooltip-options">{OPTIONS.map((option) => <OptionColumn key={option.id} option={option} />)}</div>,
+/** The decided tooltip beside one wearing the popover's brand wash, in context, and the popover it borrows the wash from. */
+export const BrandWashOption: Story = {
+  name: "Brand wash option",
+  parameters: { layout: "fullscreen", catalogue: { width: 760 } },
+  render: () => <div className="tooltip-options-board">
+    <div className="tooltip-options">{OPTIONS.map((option) => <OptionColumn key={option.id} option={option} />)}</div>
+    <section className="tooltip-option">
+      <h3 className="tooltip-option-name">{"The popover's wash, for reference"}</h3>
+      <PopoverSurface label={"Connect your agent"}>
+        <p className="ui-popover-title">{"Connect your agent"}</p>
+        <p>{"Paste this into a conversation with your coding agent."}</p>
+      </PopoverSurface>
+    </section>
+  </div>,
 };

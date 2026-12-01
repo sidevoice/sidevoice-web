@@ -13,8 +13,8 @@ const rules = [...theme.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, bod
 function resolve(mode) {
   const steps = [
     (s) => s.includes(":root") && s.includes('[data-theme="light"]'),
-    // The dark block (it also names the elements a light palette option sits on in a dark page: ui/styles/tokens.css data-sv-palette).
-    (s) => mode === "dark" && (s === '[data-theme="dark"]' || s.startsWith('[data-theme="dark"], ')),
+    // The dark block.
+    (s) => mode === "dark" && s === '[data-theme="dark"]',
   ];
   return Object.assign({}, ...steps.flatMap((step) => rules.filter((rule) => step(rule.selector)).map((rule) => rule.tokens)));
 }
@@ -68,19 +68,18 @@ test("the person's bubble on the stage is one rule on the chat's tokens; the tra
   assert.match(transcript, /--tr-bubble: #fff;/);
 });
 
-test("the person's bubble options (T40): white by default; the soft fill and the palette's person fill are scoped tokens the transcript and the stage read, falling back to white", () => {
+test("the person's bubble (T40 B, decided): the accent's soft fill as tokens every theme declares, which the transcript's person messages and the stage's sent card read", () => {
   const transcript = read("features/conversation/transcript.css");
   const stage = read("features/call/stage-voice.css");
-  // The options are tokens under data-sv-person-bubble (nearest scope wins, declared again on a themed block), and "white" unsets them.
-  for (const look of ["white", "soft", "fill"]) assert.match(theme, new RegExp(`\\[data-sv-person-bubble="${look}"\\], \\[data-sv-person-bubble="${look}"\\] \\[data-theme\\] \\{`));
-  assert.match(theme, /\[data-sv-person-bubble="white"\][^{]*\{ --sv-person-bubble-bg: initial;/);
-  assert.match(theme, /\[data-sv-person-bubble="fill"\][^{]*\{ --sv-person-bubble-bg: var\(--sv-chat-person-bg\); --sv-person-bubble-fg: var\(--sv-chat-person-fg\);/);
-  // The transcript's bubble falls back to its own white; only the person's sent messages read the option.
+  // Tokens declared wherever a theme is set, so a light block in a dark page resolves its own; no scope picks among looks.
+  assert.match(theme, /:root, \[data-theme\] \{ --sv-person-bubble-bg: var\(--sv-accent-soft\); --sv-person-bubble-fg: var\(--sv-text\);/);
+  assert.doesNotMatch(theme, /data-sv-person-bubble/);
+  // The transcript's bubble keeps its own white for the agent; only the person's sent messages read the person's bubble.
   assert.match(transcript, /\.chat-bubble \{[^}]*background: var\(--bubble-fill, var\(--tr-bubble\)\)/);
   assert.match(transcript, /\.message-group\[data-role="user"\] \.chat-bubble:not\(\.turn-pill, \[data-draft\]\) \{ --bubble-fill: var\(--sv-person-bubble-bg\);/);
   assert.doesNotMatch(transcript, /data-role="assistant"[^{]*\{[^}]*--sv-person-bubble/);
-  // The stage's sent card the same, over the card's own (themed) white.
-  assert.match(stage, /\.vcap\.card\.person\.sent \{ --vcap-fill: var\(--sv-person-bubble-bg, var\(--vcap-card-fill\)\);/);
+  // The stage's sent card the same.
+  assert.match(stage, /\.vcap\.card\.person\.sent \{ --vcap-fill: var\(--sv-person-bubble-bg\);/);
 });
 
 test("the transcript's time and marks are AA on its bubbles and its panel, in both themes", () => {

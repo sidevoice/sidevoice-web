@@ -8,7 +8,7 @@ const LEGACY = "The legacy pre-Storybook page (design-system.html) with hand-mad
 
 export const UI_EXCEPTIONS = [
   { file: "src/features/call/AudioDevices.tsx", rule: "ui/boundary", max: 1, reason: "Its device list opens on Radix's Popover directly; the sweep (M1 S5) moves it onto the module's Popover." },
-  { file: "src/features/settings/VoicePicker.tsx", rule: "ui/boundary", max: 2, reason: "Built on cmdk and lucide directly; the sweep (M1 S5) rebuilds it on the searchable Select and the module's icons." },
+  { file: "src/features/settings/VoicePicker.tsx", rule: "ui/boundary", max: 1, reason: "Built on cmdk directly; the sweep (M1 S5) rebuilds it on the searchable Select." },
   { file: "src/call-controls/CallCard.tsx", rule: "ui/no-raw-control", max: 10, reason: CARD },
   { file: "src/call-controls/CallCard.tsx", rule: "ui/no-native-title", max: 11, reason: CARD },
   { file: "src/call-controls/card-shell.tsx", rule: "ui/no-raw-control", max: 3, reason: CARD },
@@ -28,7 +28,7 @@ export const UI_EXCEPTIONS = [
   { file: "src/design-system/DesignSystemPage.tsx", rule: "ui/no-raw-control", max: 3, reason: LEGACY },
   { file: "src/design-system/DesignSystemPage.tsx", rule: "ui/no-ui-class", max: 4, reason: LEGACY },
   { file: "src/design-system/DesignSystemPage.tsx", rule: "ui/no-raw-text", max: 24, reason: LEGACY },
-  { file: "src/design-system/foundations/Foundations.stories.tsx", rule: "ui/no-native-title", max: 3, reason: "Foundations draws the tokens themselves: a swatch names its token in a title." },
+  { file: "src/design-system/foundations/Foundations.stories.tsx", rule: "ui/no-native-title", max: 2, reason: "Foundations draws the tokens themselves: a swatch names its token in a title." },
   { file: "src/design-system/foundations/InteractionStates.stories.tsx", rule: "ui/no-raw-control", max: 2, reason: "Draws raw boxes in the module's ui-state classes on purpose, to show each pseudo-state at rest." },
   { file: "src/design-system/foundations/InteractionStates.stories.tsx", rule: "ui/no-ui-class", max: 2, reason: "Draws raw boxes in the module's ui-state classes on purpose, to show each pseudo-state at rest." },
 ];

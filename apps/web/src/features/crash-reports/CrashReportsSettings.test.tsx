@@ -36,7 +36,7 @@ describe("where it is", () => {
     await settle();
     const entry = document.getElementById("settings-crash-reports")!;
     expect(entry).toHaveTextContent(/^Crash reports$/);
-    expect(entry.querySelector("svg.lucide-activity")).not.toBeNull();
+    expect(entry.querySelector('svg[data-icon-key="crashReports"]')).not.toBeNull();
     expect(navOrder().slice(-3)).toEqual(["updates", "crash-reports", "advanced"]);
   });
 

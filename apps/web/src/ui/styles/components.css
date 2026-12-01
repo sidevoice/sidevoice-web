@@ -44,16 +44,16 @@
 .ui-button:not(.ui-button--icon):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--sv-space-4) - 2px); }
 .ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-4) - 2px); }
 
-/* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css), so the A/B decision (berenjena everywhere, or ink in the
- * product) is a scope that swaps them, not a second variant. */
+/* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css: the brand's mustard with the body's ink in light, the
+ * lila accent in Grafito), not the accent's. */
 .ui-button--primary {
   --b-bg: var(--sv-button-primary-bg); --b-fg: var(--sv-button-primary-fg);
   --b-gloss: linear-gradient(180deg, var(--sv-button-gloss) 0%, transparent 55%);
   --b-ring: var(--sv-button-primary-edge);
   --b-shadow: inset 0 1px 0 var(--sv-button-highlight), inset 0 -1px 0 var(--sv-button-shade), var(--sv-button-primary-raise);
 }
-/* Tonal: the accent's soft fill and its text (8.9:1 light, 8.0:1 dark). A primary option (ui/styles/tokens.css, data-sv-primary) may bring
- * a tonal of its own (--sv-button-tonal-*); unset, the accent's, resolved where the button is. */
+/* Tonal: the light theme's primary brings a tonal of its own (--sv-button-tonal-*, ui/styles/tokens.css: deep ochre on cream, 7.3:1);
+ * unset (Grafito), the accent's soft fill and its text (8.0:1), resolved where the button is. */
 .ui-button--tonal { --b-bg: var(--sv-button-tonal-bg, var(--sv-accent-soft)); --b-fg: var(--sv-button-tonal-fg, var(--sv-accent-text)); }
 /* Secondary: neutral surface, a hue ring, the control shadow and a whisper of bottom shade (Grafito: a top highlight). */
 .ui-button--secondary {
@@ -1126,9 +1126,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 
 
 /* ----- Popover (level 2, ds-polish/tooltip-popover.md): radius 14, padding 16, the raised surface, a hairline ring and the
- * menu's shadow; it scales in from its trigger's side (150ms) and fades out (100ms). */
+ * menu's shadow; it scales in from its trigger's side (150ms) and fades out (100ms). Its branding (decided 2026-12-01, V5 C): a
+ * wash of the accent's soft partner at its top, fading out by its foot — 60% of --sv-accent-soft over the surface at the top
+ * (#f4effa; Grafito #292536), where it is strongest: body 14.9:1, muted 6.3, subtle 4.7 (dark 14.3, 7.6, 4.9;
+ * test/popover-look-css.test.cjs). The wash is an image over the surface colour, so a panel that draws its own background image
+ * keeps its own (the model's languages, whose scroll shadows are painted in the surface colour) and shows plain. */
 .ui-popover { z-index: var(--sv-z-popover); display: grid; gap: var(--sv-space-3); width: min(20rem, calc(100vw - 24px)); padding: var(--sv-space-4); border: 0; border-radius: var(--sv-radius-lg);
-  background: var(--sv-surface-raised); color: var(--sv-text); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
+  background: var(--sv-surface-raised); background-image: linear-gradient(color-mix(in srgb, var(--sv-accent-soft) 60%, transparent), transparent); color: var(--sv-text); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
   transform-origin: var(--radix-popover-content-transform-origin); }
 [data-theme="dark"] .ui-popover { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
 .ui-popover[data-state="open"] { animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out); }
@@ -1138,13 +1142,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-popover p { margin: 0; color: var(--sv-text-muted); }
 /* The title in the text colour, over the muted paragraphs above (a title is a <p> too). */
 .ui-popover .ui-popover-title { color: var(--sv-text); }
-/* Its branding (open decision V5; the looks and their ratios: ui/styles/tokens.css data-sv-popover). Drawn only under a scope,
- * so with none a popover is exactly as above. B's edge is a top border in the accent: it follows the corners, thinning into
- * them, and stays above what scrolls inside (the call's details) where an inset shadow would pass under it; the panel grows
- * by its 2px. C's wash is an image over the surface colour, so a panel that draws its own background image keeps its own
- * (the model's languages, whose scroll shadows are painted in the surface colour) and shows plain. */
-[data-sv-popover] .ui-popover { border-top: var(--sv-popover-edge, 0px) solid var(--sv-accent);
-  background-image: linear-gradient(color-mix(in srgb, var(--sv-accent-soft) var(--sv-popover-tint, 0%), transparent), transparent); }
 /* A specimen drawn in the page (PopoverSurface): where it is put rather than over it, and already open. */
 .ui-popover--still { position: relative; z-index: auto; animation: none; }
 @keyframes ui-pop-in { from { opacity: 0; scale: var(--pop-scale, .96); translate: 0 var(--pop-from, -4px); } }
@@ -1388,7 +1385,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-copy-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ----- Tooltip (ds-polish/tooltip-popover.md): a few words more about what it points at, on hover or focus; never what one
- * must know to act. Its colours are the --sv-tooltip-* tokens (ui/styles/tokens.css: the soft brand look, or a V6 option's scope), its
+ * must know to act. Its colours are the --sv-tooltip-* tokens (ui/styles/tokens.css: the raised white, decided V6 C), its
  * edge a ring rather than a border, so the stem joins it with no seam (the stem drops the ring on its side); 280px at most
  * (~40 characters a line). It opens after 500ms, scaling in from its trigger in 125ms; moving along a toolbar, the next
  * opens at once with no animation; it leaves in 80ms, fading. The pointer can rest on it (WCAG 1.4.13): it takes the
@@ -1444,8 +1441,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .shortcut-keys { display: inline-flex; align-items: center; gap: 4px; font: inherit; }
 .shortcut-key { display: inline-grid; place-items: center; min-width: 26px; min-height: 26px; padding: 0 7px; border: 1px solid var(--sv-border-strong); border-bottom-width: 2px; border-radius: 7px; background: var(--sv-surface); font: 600 calc(12.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); color: var(--sv-text); white-space: nowrap; }
 .ui-tooltip .shortcut-keys { gap: 3px; }
-/* The keycaps take the tooltip's colour option where one sets them (tokens.css, data-sv-tooltip); the soft look's otherwise. */
-.ui-tooltip .shortcut-key { min-width: 20px; min-height: 20px; padding: 0 5px; border: 1px solid var(--sv-tooltip-key-edge, color-mix(in srgb, var(--sv-accent) 35%, transparent)); border-bottom-width: 2px; border-radius: 6px; background: var(--sv-tooltip-key-bg, var(--sv-surface)); color: var(--sv-tooltip-key-text, var(--sv-accent-text)); font: 600 calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); opacity: 1; }
+/* The keycaps take the tooltip's own (tokens.css, --sv-tooltip-key-*). */
+.ui-tooltip .shortcut-key { min-width: 20px; min-height: 20px; padding: 0 5px; border: 1px solid var(--sv-tooltip-key-edge); border-bottom-width: 2px; border-radius: 6px; background: var(--sv-tooltip-key-bg); color: var(--sv-tooltip-key-text); font: 600 calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); opacity: 1; }
 
 /* The shortcut field (ShortcutField.tsx): the whole field is the button; the keys as caps, a ↺ and a round quiet × inside it,
    a clear margin from its right edge. */

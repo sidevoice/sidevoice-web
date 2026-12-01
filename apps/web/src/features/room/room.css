@@ -47,7 +47,7 @@
 /* ----- the header: the mark, and Settings at its end; on the room's ground (its own white today) */
 .room-header { --dot-ring: var(--shell-header-bg, var(--sv-bg)); display: flex; align-items: center; gap: var(--sv-space-3); height: calc(var(--sv-header-height) + var(--sv-inset-top)); padding: var(--sv-inset-top) var(--sv-space-4) 0 var(--sv-space-5); border-bottom: 1px solid var(--shell-header-edge, var(--sv-border)); background: var(--shell-header-bg, var(--sv-bg)); }
 .room-header .brand { display: inline-flex; align-items: center; gap: var(--sv-space-2); flex: none; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--sv-text); }
-.room-header .brand svg { flex: none; color: var(--sv-logo, var(--sv-accent-text)); }
+.room-header .brand svg { flex: none; color: var(--sv-accent-text); }
 .header-settings { flex: none; margin-inline-start: auto; }
 /* Something new under Settings: its mark on the gear's top-right corner (highlights.tsx GearNewMark, highlights.css),
    never the only word (the label says it too) and never a dot beside the conversations' state dots. */
@@ -362,7 +362,7 @@
      the rail keeps. */
   .room-shell .sidebar-brand { position: relative; display: flex; align-items: center; gap: 10px; flex: none; min-height: var(--sv-space-10); padding-inline-start: calc(var(--sidebar-lead-in) - 14px);
     font-size: var(--sv-font-xl); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.015em; color: var(--sv-text); white-space: nowrap; }
-  .room-shell .sidebar-brand-mark { display: grid; place-items: center; flex: none; color: var(--sv-logo, var(--sv-accent-text)); }
+  .room-shell .sidebar-brand-mark { display: grid; place-items: center; flex: none; color: var(--sv-accent-text); }
   .room-shell .sidebar-brand-name { flex: none; }
 }
 
