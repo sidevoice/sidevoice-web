@@ -53,27 +53,29 @@ test("the options keep every state's own colours: muted, held, silent, the call'
   assert.match(css, /#mic-control\[data-muted="true"\] #mute \{ background: var\(--sv-danger-soft\); color: var\(--sv-state-muted\); \}/);
 });
 
-test("the options cross their icons, the call's turning; reduced motion fades only, a page held still never turns", () => {
+test("the options cross their icons, the call's turning; under reduced motion nothing turns (and the page makes it at once), held still neither", () => {
   const motion = scoped.find((rule) => /\.ui-swap-face$/.test(rule.selector) && /rotate 220ms/.test(rule.body));
   assert.ok(motion, "the crossfade and the turn");
   assert.match(css, /#connect \.ui-swap-face\[data-face="call"\]:not\(\[data-shown\]\) \{ rotate: 30deg; \}/);
   assert.match(css, /#connect \.ui-swap-face\[data-face="hangup"\]:not\(\[data-shown\]\) \{ rotate: -30deg; \}/);
   const reduced = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce) { :is([data-sv-callbar"));
-  assert.match(reduced, /^@media \(prefers-reduced-motion: reduce\) \{ :is\(\[data-sv-callbar="dock"\], \[data-sv-callbar="pill"\], \[data-sv-callbar="stage"\]\) \.call-bar:not\(\.card-call-bar\) \.ui-swap-face \{ transition: opacity var\(--sv-dur-fast\) var\(--sv-ease\); \}/);
-  assert.match(reduced, /#connect \.ui-swap-face\[data-face\]:not\(\[data-shown\]\) \{ rotate: none; \}/);
+  assert.match(reduced, /^@media \(prefers-reduced-motion: reduce\) \{ :is\(\[data-sv-callbar="dock"\], \[data-sv-callbar="pill"\], \[data-sv-callbar="stage"\]\) \.call-bar:not\(\.card-call-bar\) #connect \.ui-swap-face\[data-face\]:not\(\[data-shown\]\) \{ rotate: none; \} \}/);
+  // The page's own reduced-motion rule makes every transition at once (styles/app.css): no option says otherwise.
+  assert.match(app, /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ scroll-behavior: auto !important; transition-duration: \.01ms !important;/);
   assert.match(css, /:root\[data-motion="still"\] \.call-bar:not\(\.card-call-bar\) #connect \.ui-swap-face\[data-face\]:not\(\[data-shown\]\) \{ rotate: none; \}/);
 });
 
 test("the stage's foot is inset as the tile is, from the room's composition, whatever it is", () => {
   const foot = scoped.find((rule) => /::before$/.test(rule.selector) && /inset: 0 /.test(rule.body));
   assert.ok(foot, "the foot");
-  assert.match(foot.body, /inset: 0 var\(--shell-stage-inline, var\(--sv-space-4\)\)/);
+  // As far off the room's foot as off its sides: none edge to edge (panes), the canvas's gutter, today's 16px (12 on a phone).
+  assert.match(foot.body, /inset: 0 var\(--shell-stage-inline, var\(--sv-space-4\)\) calc\(var\(--shell-stage-inline, var\(--sv-space-4\)\) \+ var\(--sv-inset-bottom\)\);/);
+  assert.match(css, /::before \{ inset-inline: var\(--shell-stage-inline, var\(--sv-space-3\)\); bottom: calc\(var\(--shell-stage-inline, var\(--sv-space-3\)\) \+ var\(--sv-inset-bottom\)\); \}/);
   assert.match(foot.body, /border: 1px solid var\(--shell-tile-edge, var\(--sv-border\)\); border-width: var\(--shell-tile-edge-w, 1px\); border-top-width: 0;/);
   assert.match(foot.body, /border-radius: 0 0 var\(--shell-tile-radius, var\(--sv-radius-2xl\)\) var\(--shell-tile-radius, var\(--sv-radius-2xl\)\);/);
   assert.match(foot.body, /box-shadow: var\(--shell-tile-shadow, var\(--sv-shadow-sm\)\);/);
   // Today's stage: 16px a side, 12 on a phone; each composition says its inset once and makes its padding of it.
   assert.match(css, /\.call-stage \{[^}]*padding: var\(--shell-stage-pad, var\(--sv-space-4\) var\(--sv-space-4\) var\(--sv-space-1\)\); \}/);
-  assert.match(css, /::before \{ inset-inline: var\(--shell-stage-inline, var\(--sv-space-3\)\); \}/);
   for (const shell of ["canvas", "panes", "float"]) {
     const block = app.slice(app.indexOf(`[data-sv-shell="${shell}"], [data-sv-shell="${shell}"] :is(`), app.indexOf("}", app.indexOf(`[data-sv-shell="${shell}"], [data-sv-shell="${shell}"] :is(`)));
     assert.match(block, /--shell-stage-inline: [^;]+; --shell-stage-pad: [^;]*var\(--shell-stage-inline\)/, `${shell}: the padding is made of the inset`);

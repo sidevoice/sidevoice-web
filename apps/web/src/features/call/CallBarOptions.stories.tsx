@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Button, Switch } from "@sidevoice/ui/primitives";
+import { PlayIcon } from "@sidevoice/ui/icons";
 import { CallToolbar } from "./CallToolbar";
 import { App } from "../../app/App";
 import { BASE_FACTS } from "../../journeys/shots";
@@ -30,9 +32,9 @@ import "./call-view.css";
  *
  * In every option the microphone, the captions and the call trade their icons by a crossfade the eye follows (IconSwap), the
  * call's handset turning 30° as it goes (clockwise to hang up, back to call); muting crossfades the pair's well to red. Today
- * swaps them at once, as it does now. Press Mute, Captions and the call in the "Press them" story to watch it (the bars here
- * have no runtime: the call and the microphone are toggled by the story itself). Reduced motion: a 120ms fade; "Still" in the
- * toolbar: no blur, no turn. The floating card keeps today's bar under every option (its own composition). The frames share
+ * swaps them at once, as it does now. "Press them" (first) has a bar per option to press — Mute, Leave / Join, Skip (after "A
+ * reply starts"), Captions — with "Slow motion ×5" to follow each move; the story stands in for the runtime. Reduced motion:
+ * every change at once; "Still" in the toolbar: no blur, no turn. The floating card keeps today's bar under every option (its own composition). The frames share
  * one document, so what the page finds by id is the first frame's; the captions are the catalogue's, not the product's. */
 
 interface Option { look: Callbar; name: string; note: string }
@@ -122,6 +124,71 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** The bars to press, one room per option, all in the call: Mute, the call (leave and join again) and Skip act as the runtime
+ *  would, the story standing in for it (Skip needs a reply sounding: "A reply starts" sounds one in every bar that is in the
+ *  call); Captions acts as in the app, this device's choice, so every bar follows it. A press acts on its own bar, or on all
+ *  four with "All four together", to compare them mid-move. "Slow motion ×5" stretches every transition of the bars five
+ *  times over (not where the device asks for reduced motion: there everything is at once). Today swaps its icons at once. */
+export const Press: Story = {
+  name: "Press them",
+  render: () => <Pressable />,
+};
+
+/** Every transition of the bars five times longer, for the eye to follow: the icons' crossfade (opacity, blur, scale, and the
+ *  call's turn), the buttons' colours and press, the microphone's well. Catalogue only. */
+const SLOW_MOTION = `@media (prefers-reduced-motion: no-preference) {
+  .callbar-slow .ui-swap-face { transition-duration: 800ms, 800ms, 800ms, 1100ms !important; }
+  .callbar-slow :is(.call-button, .mic-control, .audio-devices-toggle, .transcript-entry) { transition-duration: 600ms !important; }
+}`;
+
+function Pressable() {
+  const [stores] = useState(() => OPTIONS.map(() => { const store = createRoomStore(); store.patch(IN_CALL as never); return store; }));
+  const [layout] = useState(() => createCallLayoutStore(null));
+  const [slow, setSlow] = useState(false);
+  const [together, setTogether] = useState(false);
+  // The bar last pressed (a press reaches its frame before its button), and whether a press moves all four.
+  const pressed = useRef(0);
+  const all = useRef(false);
+  useEffect(() => {
+    const before = window.sidevoiceActions;
+    const bars = () => (all.current ? stores : [stores[pressed.current]]);
+    const toggleMic = () => { for (const store of bars()) store.patch({ micEnabled: !store.facts.micEnabled } as never); };
+    const toggleCall = async () => {
+      for (const store of bars()) store.patch((store.facts.ws ? { ws: null, sessionId: null, botLive: false } : { ws: {}, sessionId: "s1" }) as never);
+    };
+    const skipReply = () => { for (const store of bars()) store.patch({ botLive: false } as never); };
+    window.sidevoiceActions = { ...before, toggleMic, toggleCall, skipReply } as typeof window.sidevoiceActions;
+    return () => { window.sidevoiceActions = before; };
+  }, [stores]);
+  const replyStarts = () => { for (const store of stores) if (store.facts.ws) store.patch({ botLive: true } as never); };
+  return (
+    <CallLayoutContext.Provider value={layout}>
+      <style>{SLOW_MOTION}</style>
+      <div className="catalogue-row" style={{ marginBottom: 20 }}>
+        <Switch checked={slow} onChange={setSlow} aria-labelledby="callbar-slow" />
+        <span id="callbar-slow" className="catalogue-label" style={{ margin: 0 }}>Slow motion ×5</span>
+        <Switch checked={together} onChange={(next) => { all.current = next; setTogether(next); }} aria-labelledby="callbar-together" />
+        <span id="callbar-together" className="catalogue-label" style={{ margin: 0 }}>All four together</span>
+        <Button variant="tonal" size="sm" onClick={replyStarts}><PlayIcon />A reply starts</Button>
+      </div>
+      <div className={slow ? "callbar-slow" : undefined} style={{ display: "grid", gap: 20 }}>
+        {OPTIONS.map((option, index) => (
+          <div key={option.look} onClickCapture={() => { pressed.current = index; }} onKeyDownCapture={() => { pressed.current = index; }}>
+            <Frame option={option}>
+              <RoomStoreContext.Provider value={stores[index]}>
+                <div className="call-column" style={{ height: 230 }}>
+                  <section className="call-stage"><div className="stage-slot"><div className="stage-tile stage-empty" /></div></section>
+                  <CallToolbar />
+                </div>
+              </RoomStoreContext.Provider>
+            </Frame>
+          </div>
+        ))}
+      </div>
+    </CallLayoutContext.Provider>
+  );
+}
+
 /** Every moment of a call in every option: the bar under a tile's foot, one column per option, one row per moment. */
 export const States: Story = {
   name: "Every state",
@@ -140,43 +207,6 @@ export const States: Story = {
     </div>
   ),
 };
-
-/** The bars to press: Mute and the call toggle here (the story stands in for the runtime), Captions as in the app, so the
- *  icons' crossfade and the call's turn can be watched in each option (today swaps them at once). */
-export const Press: Story = {
-  name: "Press them",
-  render: () => <Pressable />,
-};
-
-function Pressable() {
-  // One room per frame, each in the call; the story answers the runtime's two toggles on all of them, so the four bars change
-  // together and can be compared mid-move.
-  const [stores] = useState(() => OPTIONS.map(() => { const store = createRoomStore(); store.patch(IN_CALL as never); return store; }));
-  const [layout] = useState(() => createCallLayoutStore(null));
-  useEffect(() => {
-    const before = window.sidevoiceActions;
-    const toggleMic = () => { for (const store of stores) store.patch({ micEnabled: !store.facts.micEnabled } as never); };
-    const toggleCall = async () => { for (const store of stores) store.patch((store.facts.ws ? { ws: null, sessionId: null } : { ws: {}, sessionId: "s1" }) as never); };
-    window.sidevoiceActions = { ...before, toggleMic, toggleCall } as typeof window.sidevoiceActions;
-    return () => { window.sidevoiceActions = before; };
-  }, [stores]);
-  return (
-    <CallLayoutContext.Provider value={layout}>
-      <div style={{ display: "grid", gap: 20 }}>
-        {OPTIONS.map((option, index) => (
-          <Frame key={option.look} option={option}>
-            <RoomStoreContext.Provider value={stores[index]}>
-              <div className="call-column" style={{ height: 230 }}>
-                <section className="call-stage"><div className="stage-slot"><div className="stage-tile stage-empty" /></div></section>
-                <CallToolbar />
-              </div>
-            </RoomStoreContext.Provider>
-          </Frame>
-        ))}
-      </div>
-    </CallLayoutContext.Provider>
-  );
-}
 
 /** A desktop in a call: the whole room, the bar under the stage. */
 export const Desktop: Story = { name: "Desktop · in the call", render: () => <Options height={720} draw={room(BASE_FACTS)(720)} /> };
