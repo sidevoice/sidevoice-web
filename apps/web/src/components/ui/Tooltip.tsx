@@ -1,7 +1,7 @@
 import { collisionPadding } from "../../lib/safe-area";
 import { keyboardFocus } from "../../lib/input-modality";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { cloneElement, createContext, forwardRef, useCallback, useContext, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent,
+import { cloneElement, createContext, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent,
   type PropsWithChildren, type ReactElement, type ReactNode, type Ref } from "react";
 
 const OverlayPortalContext = createContext<HTMLElement | null>(null);
@@ -52,10 +52,9 @@ interface TooltipProps {
   enabled?: boolean;
   /** Held open whatever the pointer does: the catalogue's specimens, several side by side. */
   pinned?: boolean;
-  /** The trigger's press is heard by a handler set on it outside React, as its `onclick` (room-session-controller.js binds
-   *  #settings-open, #settings-close and #stats-close so): the tooltip hears the press on the element itself, so React is
-   *  never given a press handler for it — rendering one resets `onclick` (NativePress, below). Such a trigger has no
-   *  `onClick` of its own either. */
+  /** The trigger's press is heard by a handler set on the element outside React, as its `onclick`: the tooltip hears the
+   *  press on the element itself, so React is never given a press handler for it — rendering one resets `onclick`
+   *  (NativePress, below). Such a trigger has no `onClick` of its own either. */
   boundClick?: boolean;
   /** Where the bubble opens: above by default; beside (`right`) along a vertical list, so it covers no neighbour. */
   side?: "top" | "right" | "bottom" | "left";
@@ -81,6 +80,8 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
   const setOpen = (next: boolean) => { openRef.current = next; setOpenState(next); };
   const pointer = useRef<string>("mouse");
   const pressing = useRef(false);
+  // Whether the pointer opened it (hovering), rather than the keyboard's focus.
+  const hovered = useRef(false);
   // Typed as Radix types its trigger; it is whatever element the tooltip is on.
   const trigger = useRef<HTMLButtonElement>(null);
   const shared = useContext(Provided);
@@ -96,6 +97,23 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
   // What it says as it fades out is what it said open: a note going away never turns into the content on its way out.
   const said = useRef<ReactNode>(content);
   if (shown) said.current = noting ? note : content;
+  // Open, it closes as the page is left: the pointer out of the window while it is the pointer's (Radix's way from the
+  // trigger to the bubble waits for a move in the page, which never comes), the window put behind another, the page hidden.
+  useEffect(() => {
+    if (!open) return;
+    const close = () => { openRef.current = false; setOpenState(false); };
+    const leave = (event: MouseEvent) => { if (!event.relatedTarget && hovered.current) close(); };
+    const away = () => close();
+    const hidden = () => { if (document.hidden) close(); };
+    document.addEventListener("mouseout", leave);
+    window.addEventListener("blur", away);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      document.removeEventListener("mouseout", leave);
+      window.removeEventListener("blur", away);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [open]);
   if (!content && enabled === undefined) return children;
   if (!awake) {
     const own = (children.props as { onPointerEnter?: (event: ReactPointerEvent) => void }).onPointerEnter;
@@ -123,9 +141,9 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
       <TooltipPrimitive.Trigger asChild ref={trigger}
         onPointerDown={(event) => { pointer.current = event.pointerType; if (on) pressing.current = true; }}
         // Off, Radix's hover never starts (its own handler skips a move whose default is prevented).
-        onPointerMove={(event) => { if (!on) event.preventDefault(); }}
+        onPointerMove={(event) => { if (!on) event.preventDefault(); else if (event.pointerType !== "touch") hovered.current = true; }}
         // Before Radix's own, which opens it on any focus: only on the keyboard's, and only while it is on.
-        onFocus={(event) => { if (!on || !keyboardFocus(event.currentTarget)) event.preventDefault(); }}
+        onFocus={(event) => { if (!on || !keyboardFocus(event.currentTarget)) event.preventDefault(); else hovered.current = false; }}
         onClick={press}>{boundClick ? <NativePress>{children as ReactElement<Props>}</NativePress> : children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
         {/* The arrow keeps 8px off the bubble's ends, so a bubble pushed along by the screen's edge never puts it on a
@@ -146,9 +164,10 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
 type Props = Record<string, unknown>;
 type Handler = (...args: unknown[]) => unknown;
 
-function assign<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
+/** Gives `value` to `ref`; what a callback ref hands back (React 19's cleanup) is returned, to be called in its place. */
+function assign<T>(ref: Ref<T> | undefined, value: T | null): (() => void) | void {
+  if (typeof ref === "function") return ref(value) as (() => void) | void;
+  if (ref) (ref as { current: T | null }).current = value;
 }
 
 /** Its one child, given every prop it is given but the press, which it hears on the element itself (`addEventListener`).
@@ -165,11 +184,18 @@ const NativePress = forwardRef<HTMLElement, { children: ReactElement<Props>; onC
   const listen = useCallback((event: Event) => { handler.current?.(event); }, []);
   const own = children.props;
   const childRef = own.ref as Ref<HTMLElement> | undefined;
+  // Its listener goes with the element; the refs it passes on get the element, and on its way out their cleanups (React 19)
+  // or null, whichever way React lets it go (a cleanup handed back, or a call with null).
   const setRef = useCallback((node: HTMLElement | null) => {
     if (element.current !== node) { element.current?.removeEventListener("click", listen); node?.addEventListener("click", listen); }
     element.current = node;
-    assign(ref, node);
-    assign(childRef, node);
+    if (!node) { assign(ref, null); assign(childRef, null); return; }
+    const theirs = [assign(ref, node), assign(childRef, node)];
+    return () => {
+      node.removeEventListener("click", listen);
+      if (element.current === node) element.current = null;
+      [ref, childRef].forEach((each, index) => { const cleanup = theirs[index]; if (typeof cleanup === "function") cleanup(); else assign(each, null); });
+    };
   }, [ref, childRef, listen]);
   const merged: Props = { ...given };
   for (const [name, value] of Object.entries(own)) {

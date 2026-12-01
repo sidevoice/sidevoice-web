@@ -73,8 +73,8 @@ test("a press on the scrim leaves a dialog open unless it is one a press outside
   expect(closing).not.toHaveAttribute("open");
 });
 
-/* A close whose click the runtime binds by id (`closeable`, no `onClose`: Connection statistics' #stats-close) keeps the
- * handler it set: its tooltip opening drew the button again with a press handler of React's, which resets `onclick`. */
+/* A close whose click is bound outside React (`closeable`, no `onClose`: a handler set as its `onclick`) keeps that
+ * handler: its tooltip opening drew the button again with a press handler of React's, which resets `onclick`. */
 test("a close the runtime binds keeps its handler as its tooltip opens and goes", async () => {
   render(<DialogSurface titleId="stats-title" title="Connection statistics" closeId="stats-close" closeable closeLabel="Close connection statistics">body</DialogSurface>);
   const close = document.getElementById("stats-close") as HTMLButtonElement;

@@ -440,9 +440,10 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
                 aria-activedescendant={activeOption ? optionId(activeOption) : undefined} aria-label={label} placeholder={label}
                 autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} value={query} onChange={(event) => search(event.target.value)} />
               <span className="ui-input-trailing">
-                {/* Its name is its tooltip, drawn above the list (--sv-z-tooltip over --sv-z-popover). Out of the Tab order:
-                  * Escape clears the search from the field. */}
-                {query && <IconButton size="xs" shape="circle" label={t("ui.select.clear")} tabIndex={-1}
+                {/* No tooltip, its name is its label: open on hover it would be the topmost layer and take the first Escape,
+                  * which clears the search (the list's own Escape, below the tooltip's). Out of the Tab order: Escape in the
+                  * field clears it. */}
+                {query && <IconButton size="xs" shape="circle" label={t("ui.select.clear")} tooltip={false} tabIndex={-1}
                   onMouseDown={(event) => event.preventDefault()} onClick={() => { search(""); field.current?.focus(); }}><CloseIcon size={14} /></IconButton>}
               </span>
             </span>

@@ -40,7 +40,7 @@ export function DialogSurface({ titleId, title, eyebrow, leading, footer, closeI
           {eyebrow && <span className="ui-dialog-eyebrow">{eyebrow}</span>}
           <h2 className="ui-dialog-title" id={titleId} tabIndex={titleFocusable ? -1 : undefined}>{title}</h2>
         </div>
-        {/* A close the runtime binds (`closeable`, no `onClose`) keeps the handler it sets on it: its tooltip gives React no press. */}
+        {/* A close bound outside React (`closeable`, no `onClose`) keeps the handler set on it: its tooltip gives React no press. */}
         {(onClose || closeable) && <IconButton id={closeId} className="ui-dialog-close" label={closeLabel ?? (typeof title === "string" ? t("ui.closeNamed", { name: title }) : t("ui.close"))}
           onClick={onClose} boundClick={!onClose}><CloseIcon /></IconButton>}
       </header>

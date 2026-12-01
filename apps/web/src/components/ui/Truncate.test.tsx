@@ -44,3 +44,11 @@ test("inside a control, the control keeps the focus: no Tab stop of its own", ()
   expect(document.querySelector(".line")).not.toHaveAttribute("tabindex");
   expect(document.querySelector(".line")).toHaveAttribute("data-cut");
 });
+
+test("its words changed while cut, its tooltip says the new ones", () => {
+  widths(300, 120);
+  const { rerender } = render(<Truncate><span className="line">The first long conversation title</span></Truncate>);
+  rerender(<Truncate><span className="line">A second, different long title</span></Truncate>);
+  act(() => { document.querySelector<HTMLElement>(".line")!.focus(); });
+  expect(screen.getByRole("tooltip")).toHaveTextContent("A second, different long title");
+});

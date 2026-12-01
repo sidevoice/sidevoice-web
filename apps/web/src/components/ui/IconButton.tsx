@@ -19,7 +19,7 @@ export type IconButtonProps = Omit<ButtonProps, "variant" | "size" | "block" | "
   elevated?: boolean;
   /** Leave the tooltip out where the label already shows beside it. */
   tooltip?: boolean;
-  /** Its press is heard by a handler set on it outside React, as its `onclick` (the runtime's, by id): no `onClick` here, and
+  /** Its press is heard by a handler set on it outside React, as its `onclick`: no `onClick` here, and
    *  its tooltip hears the press without giving React a handler that would reset that one (Tooltip `boundClick`). */
   boundClick?: boolean;
 };

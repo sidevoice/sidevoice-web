@@ -839,7 +839,6 @@ export const messages: Messages = {
   "settings.updates.upToDate": "已是最新",
   "settings.updates.copyCommand": "复制 {machine} 的命令",
   "settings.updates.see": "查看更新",
-  "settings.back": "返回",
   "settings.leave": "返回",
   "settings.backTo": "返回{page}",
   "settings.summary.noModel": "未选择模型",

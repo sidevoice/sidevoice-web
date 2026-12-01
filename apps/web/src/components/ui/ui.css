@@ -1157,7 +1157,8 @@ button.ui-chip { cursor: pointer; }
   box-shadow: 0 0 0 1px var(--sv-tooltip-border), var(--sv-tooltip-shadow); transform-origin: var(--radix-tooltip-content-transform-origin); }
 .ui-tooltip[data-state="delayed-open"] { animation: ui-tip-in 125ms var(--sv-ease-out); }
 .ui-tooltip[data-state="instant-open"] { animation: none; }
-.ui-tooltip[data-state="closed"] { animation: ui-fade-out 80ms linear forwards; }
+/* Fading out, it takes the pointer no more: what is under it is pressed at once. */
+.ui-tooltip[data-state="closed"] { animation: ui-fade-out 80ms linear forwards; pointer-events: none; }
 @keyframes ui-tip-in { from { opacity: 0; scale: .97; } }
 @media (prefers-reduced-motion: reduce) { .ui-tooltip[data-state="delayed-open"] { animation-name: ui-appear; } }
 /* A note (what a press just did) scales in from its trigger however the tooltip was open before, so the words that

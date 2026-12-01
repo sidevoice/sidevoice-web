@@ -861,7 +861,6 @@ export const messages = {
   "settings.updates.copyCommand": "Copy the command for {machine}",
   "settings.updates.see": "See updates",
   // A phone's Settings as a menu (settings-levels.tsx): Back to the level above, and what each row says under its name.
-  "settings.back": "Back",
   "settings.leave": "Back",
   "settings.backTo": "Back to {page}",
   "settings.summary.noModel": "No model chosen",

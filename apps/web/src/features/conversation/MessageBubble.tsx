@@ -39,9 +39,11 @@ export function TranscriptReceipt({ state, className = "chat-receipt delivery" }
 
 /** A message's time, as the interface's language writes it. */
 export function MessageTime({ time }: { time: number }) {
-  // The whole date and time in a tooltip, on hover; set up only once hovered, for there is one on every message.
-  return <Tooltip lazy content={new Date(time).toLocaleString(uiLocale())}>
-    <time dateTime={new Date(time).toISOString()}>{new Date(time).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" })}</time>
+  // The whole date and time in a tooltip, on hover (set up only once hovered, for there is one on every message), and as
+  // its description, for a screen reader.
+  const whole = new Date(time).toLocaleString(uiLocale());
+  return <Tooltip lazy content={whole}>
+    <time dateTime={new Date(time).toISOString()} aria-description={whole}>{new Date(time).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" })}</time>
   </Tooltip>;
 }
 

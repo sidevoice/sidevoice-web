@@ -832,7 +832,6 @@ export const messages: Messages = {
   "settings.updates.upToDate": "최신 버전",
   "settings.updates.copyCommand": "{machine}용 명령 복사",
   "settings.updates.see": "업데이트 보기",
-  "settings.back": "뒤로",
   "settings.leave": "뒤로",
   "settings.backTo": "{page}(으)로 돌아가기",
   "settings.summary.noModel": "선택한 모델 없음",

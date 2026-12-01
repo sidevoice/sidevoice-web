@@ -149,7 +149,7 @@ test("pinned, it is open at once, and stays open as another opens (the catalogue
   expect(screen.getAllByRole("tooltip").map((tip) => tip.textContent)).toEqual(["Settings", "Copy"]);
 });
 
-/* A control the runtime binds by id (`element.onclick`, room-session-controller.js) keeps that handler: React resets
+/* A control whose press is bound outside React (`element.onclick`) keeps that handler: React resets
  * `onclick` on any element it renders a press handler on, and a tooltip opening renders its trigger again. */
 test("a trigger whose press is bound outside React keeps its handler as its tooltip opens, and a press still puts the tooltip away", async () => {
   render(<Tooltip action boundClick content="Close connection statistics"><button type="button" id="bound-close">×</button></Tooltip>);
@@ -181,4 +181,21 @@ test("lazy, nothing of it is set up until the pointer first comes over; then it 
   document.removeEventListener("tooltip.open", opened);
   expect(screen.getByRole("tooltip")).toHaveTextContent("1 December 2026, 12:34:56");
   expect(opened).toHaveBeenCalledTimes(1);
+});
+
+test("opened by the pointer, it closes as the pointer leaves the window, and as the window is put behind another", async () => {
+  hovered();
+  await wait();
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+  // Out of the page: a mouseout with nowhere it went to.
+  fireEvent.mouseOut(document.querySelector(".hint")!, { relatedTarget: null });
+  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  cleanup();
+  hovered();
+  await wait();
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+  act(() => { window.dispatchEvent(new Event("blur")); });
+  await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+  expect(screen.queryByRole("tooltip")).toBeNull();
 });
