@@ -95,7 +95,7 @@ test("the basics come first: appearance and the interface's language, Automatic 
   expect(title()).toHaveTextContent("The basics");
   expect(screen.getByRole("radio", { name: "System" })).toHaveAttribute("aria-checked", "true");
   expect(selectedValue("wizard-ui-language")).toBe("");
-  expect(document.getElementById("wizard-ui-language")).toHaveTextContent("Automatic");
+  expect(document.getElementById("wizard-ui-language")).toHaveValue("Automatic");
   expect(document.getElementById("wizard-speech-language")).toBeNull();
   fireEvent.click(document.getElementById("wizard-ui-language")!);
   fireEvent.click(screen.getByRole("option", { name: "Español" }));

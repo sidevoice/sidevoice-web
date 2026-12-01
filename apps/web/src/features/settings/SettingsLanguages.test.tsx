@@ -31,7 +31,7 @@ test.each(UI_LANGUAGES)("Settings in %s: every section renders in it, with no ke
   const t = translator(language);
   const own = new Set<string>(Object.keys(en).map((key) => t(key as MessageKey)));
   const english = new Set<string>(Object.values(en).filter((text) => !/\{\w+\}/.test(text)));
-  expect(document.getElementById("ui-language")).toHaveTextContent(languageName(language));
+  expect(document.getElementById("ui-language")).toHaveValue(languageName(language));
   const sections = [...document.querySelectorAll<HTMLButtonElement>(".settings-nav > button")];
   expect(sections.length).toBeGreaterThan(3);
   for (const section of sections) {

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { useState } from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { Select, type SelectItems } from "./Select";
 import { Field } from "./Field";
 import { chooseOption, listOptions, selectedValue } from "../../test/select";
@@ -141,7 +141,7 @@ test("in a form, only what the person picks is a choice: not the hidden select's
   expect(change.mock.calls.at(-1)).toEqual(["en"]);
 });
 
-/* With search: a field on top of the list (an editable combobox), focus staying in it. */
+/* With search: the box is the field the search is typed in (an editable combobox), focus staying in it. */
 
 const ZONES: SelectItems = [
   { value: "", label: "Automatic" },
@@ -150,52 +150,80 @@ const ZONES: SelectItems = [
   { label: "America", options: [{ value: "America/Bogota", label: "Bogotá", keywords: ["Colombia"] }, { value: "America/Lima", label: "Lima", keywords: ["Peru"] }] },
 ];
 const tick = (ms = 0) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
-const field = () => screen.getByRole("combobox", { name: "Search" });
+const zone = () => screen.getByRole("combobox", { name: "Time zone" });
 const shownOptions = () => screen.queryAllByRole("option").map((option) => option.getAttribute("data-value"));
-const highlighted = () => document.getElementById(field().getAttribute("aria-activedescendant") ?? "")?.getAttribute("data-value");
+const highlighted = () => document.getElementById(zone().getAttribute("aria-activedescendant") ?? "")?.getAttribute("data-value");
+const boxOf = (field: HTMLElement) => field.closest(".ui-select")!;
 
-test("with search: it opens with focus in its field on the chosen option; typing filters by name, value and other words, accents ignored", () => {
-  const change = vi.fn();
-  render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" onValueChange={change} options={ZONES} searchable />);
-  const box = screen.getByRole("combobox", { name: "Time zone" });
-  expect(box).toHaveTextContent("Paris");
-  fireEvent.click(box);
-  expect(box).toHaveAttribute("aria-expanded", "true");
-  expect(field()).toHaveFocus();
-  expect(field()).toHaveAttribute("aria-autocomplete", "list");
-  expect(field()).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
+test("with search: the box is the field; closed it holds the chosen name, open it is emptied for a search on the chosen option", () => {
+  render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" options={ZONES} searchable />);
+  const field = zone();
+  expect(field.tagName).toBe("INPUT");
+  expect(field).toBe(document.getElementById("zone"));
+  // Closed: the chosen name, which a screen reader reads as its value; what shows is the face, hidden from assistive tech.
+  expect(field).toHaveValue("Paris");
+  expect(field).toHaveAttribute("aria-expanded", "false");
+  expect(field).toHaveAttribute("aria-autocomplete", "list");
+  expect(boxOf(field).querySelector(".ui-select-face")).toHaveAttribute("aria-hidden", "true");
+  expect(boxOf(field).querySelector("[data-face]")).toHaveTextContent("Paris");
+  // No field of its own in the list: the options alone.
+  fireEvent.click(field);
+  expect(field).toHaveAttribute("aria-expanded", "true");
+  expect(field).toHaveFocus();
+  expect(field).toHaveValue("");
+  expect(screen.getAllByRole("combobox")).toEqual([field]);
+  expect(document.querySelector(".ui-select-popover input")).toBeNull();
+  expect(field).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
   expect(shownOptions()).toEqual(["", "Europe/Madrid", "Europe/Paris", "Europe/Lisbon", "America/Bogota", "America/Lima"]);
   expect(highlighted()).toBe("Europe/Paris");
+  // A press on the field again keeps it open (it is where the caret goes); one on the chevron closes it.
+  fireEvent.click(field);
+  expect(field).toHaveAttribute("aria-expanded", "true");
+  fireEvent.click(boxOf(field).querySelector(".ui-select-chevron")!);
+  expect(field).toHaveAttribute("aria-expanded", "false");
+  expect(field).toHaveValue("Paris");
   expect(listOptions("zone").find((option) => option.selected)?.value).toBe("Europe/Paris");
-  fireEvent.click(box);
-  fireEvent.change(field(), { target: { value: "bogota" } });
+});
+
+test("with search: typing filters by name, value and other words, accents ignored; the label gives way to what is typed", () => {
+  const change = vi.fn();
+  render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" onValueChange={change} options={ZONES} searchable />);
+  const field = zone();
+  fireEvent.click(field);
+  const where = boxOf(field).querySelector(".ui-select-field")!;
+  expect(where).not.toHaveAttribute("data-typing");
+  fireEvent.change(field, { target: { value: "bogota" } });
+  expect(where).toHaveAttribute("data-typing");
   expect(shownOptions()).toEqual(["America/Bogota"]);
   // A group with nothing left in it goes with its options; one with some keeps its label.
   expect(screen.getAllByRole("group").map((group) => document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent)).toEqual(["America"]);
-  fireEvent.change(field(), { target: { value: "spain" } });
+  fireEvent.change(field, { target: { value: "spain" } });
   expect(shownOptions()).toEqual(["Europe/Madrid"]);
-  fireEvent.change(field(), { target: { value: "europe/" } });
+  fireEvent.change(field, { target: { value: "europe/" } });
   expect(shownOptions()).toEqual(["Europe/Madrid", "Europe/Paris", "Europe/Lisbon"]);
   // The first that can be chosen is highlighted, and Enter picks it.
   expect(highlighted()).toBe("Europe/Madrid");
-  fireEvent.keyDown(field(), { key: "Enter" });
+  fireEvent.keyDown(field, { key: "Enter" });
   expect(change).toHaveBeenLastCalledWith("Europe/Madrid");
-  expect(box).toHaveAttribute("aria-expanded", "false");
+  expect(field).toHaveAttribute("aria-expanded", "false");
+  expect(where).not.toHaveAttribute("data-typing");
 });
 
 test("with search: arrows move past disabled options and wrap; a press picks, and a disabled option is not picked", async () => {
   const change = vi.fn();
   render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" onValueChange={change} options={ZONES} searchable />);
-  const box = screen.getByRole("combobox", { name: "Time zone" });
-  fireEvent.keyDown(box, { key: "ArrowDown" });
-  expect(field()).toHaveFocus();
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  const field = zone();
+  field.focus();
+  fireEvent.keyDown(field, { key: "ArrowDown" });
+  expect(field).toHaveAttribute("aria-expanded", "true");
+  expect(field).toHaveFocus();
+  fireEvent.keyDown(field, { key: "ArrowDown" });
   // Lisbon is disabled: the next is Bogotá.
   expect(highlighted()).toBe("America/Bogota");
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
+  fireEvent.keyDown(field, { key: "ArrowDown" });
+  fireEvent.keyDown(field, { key: "ArrowDown" });
   expect(highlighted()).toBe("");
-  fireEvent.keyDown(field(), { key: "ArrowUp" });
+  fireEvent.keyDown(field, { key: "ArrowUp" });
   expect(highlighted()).toBe("America/Lima");
   fireEvent.click(screen.getByRole("option", { name: "Lisbon" }));
   expect(change).not.toHaveBeenCalled();
@@ -204,55 +232,84 @@ test("with search: arrows move past disabled options and wrap; a press picks, an
   expect(change).toHaveBeenLastCalledWith("America/Lima");
   expect(screen.queryByRole("listbox")).toBeNull();
   await tick();
-  expect(box).toHaveFocus();
+  expect(field).toHaveFocus();
 });
 
-test("with search: Escape clears the search first, then closes the list and only the list; Tab leaves it with nothing picked", async () => {
+test("with search: Escape takes back what was typed first, then closes the list and only the list; Tab leaves it with nothing picked", async () => {
   const change = vi.fn();
   const outer = vi.fn();
   window.addEventListener("keydown", outer);
-  render(<Select id="zone" aria-label="Time zone" value="" onValueChange={change} options={ZONES} searchable />);
-  const box = screen.getByRole("combobox", { name: "Time zone" });
-  fireEvent.click(box);
-  fireEvent.change(field(), { target: { value: "lim" } });
-  fireEvent.keyDown(field(), { key: "Escape" });
-  expect(box).toHaveAttribute("aria-expanded", "true");
-  expect(field()).toHaveValue("");
+  render(<Select id="zone" aria-label="Time zone" value="Europe/Madrid" onValueChange={change} options={ZONES} searchable />);
+  const field = zone();
+  fireEvent.click(field);
+  fireEvent.change(field, { target: { value: "lim" } });
+  expect(highlighted()).toBe("America/Lima");
+  fireEvent.keyDown(field, { key: "Escape" });
+  expect(field).toHaveAttribute("aria-expanded", "true");
+  expect(field).toHaveValue("");
+  expect(boxOf(field).querySelector(".ui-select-field")).not.toHaveAttribute("data-typing");
   expect(shownOptions()).toHaveLength(6);
-  fireEvent.keyDown(field(), { key: "Escape" });
-  expect(box).toHaveAttribute("aria-expanded", "false");
+  expect(highlighted()).toBe("Europe/Madrid");
+  expect(outer.mock.calls.at(-1)?.[0].defaultPrevented).toBe(true);
+  fireEvent.keyDown(field, { key: "Escape" });
+  expect(field).toHaveAttribute("aria-expanded", "false");
+  expect(field).toHaveValue("Madrid");
   // What else listens for Escape is told it was taken (a dialog it is in stays open).
   expect(outer.mock.calls.at(-1)?.[0].defaultPrevented).toBe(true);
   window.removeEventListener("keydown", outer);
-  fireEvent.click(box);
-  fireEvent.keyDown(field(), { key: "ArrowDown" });
-  fireEvent.keyDown(field(), { key: "Tab" });
-  expect(box).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(field);
+  fireEvent.change(field, { target: { value: "par" } });
+  fireEvent.keyDown(field, { key: "Tab" });
+  expect(field).toHaveAttribute("aria-expanded", "false");
+  expect(field).toHaveValue("Madrid");
   expect(change).not.toHaveBeenCalled();
 });
 
-test("with search: a letter typed on the closed box opens the list searching for it", () => {
-  render(<Select id="zone" aria-label="Time zone" value="" options={ZONES} searchable />);
-  fireEvent.keyDown(screen.getByRole("combobox", { name: "Time zone" }), { key: "m" });
-  expect(field()).toHaveValue("m");
-  expect(field()).toHaveFocus();
+test("with search: what is typed in the closed box opens the list searching for it; its keys open it, Space and Enter too", () => {
+  render(<form onSubmit={() => { throw new Error("sent"); }}><Select id="zone" aria-label="Time zone" value="Europe/Madrid" options={ZONES} searchable /></form>);
+  const field = zone();
+  field.focus();
+  // Focused while closed, its name is selected whole: what is typed replaces it.
+  expect([field as HTMLInputElement].map((node) => [node.selectionStart, node.selectionEnd])).toEqual([[0, "Madrid".length]]);
+  fireEvent.change(field, { target: { value: "m" } });
+  expect(field).toHaveAttribute("aria-expanded", "true");
+  expect(field).toHaveValue("m");
+  expect(field).toHaveFocus();
   expect(shownOptions()).toEqual(["", "Europe/Madrid", "America/Bogota", "America/Lima"]);
+  fireEvent.keyDown(field, { key: "Escape" });
+  fireEvent.keyDown(field, { key: "Escape" });
+  expect(field).toHaveAttribute("aria-expanded", "false");
+  // Typed after the name (nothing selected), what follows the name is the search.
+  fireEvent.change(field, { target: { value: "Madridli" } });
+  expect(field).toHaveValue("li");
+  fireEvent.keyDown(field, { key: "Escape" });
+  fireEvent.keyDown(field, { key: "Escape" });
+  for (const key of [" ", "Enter", "ArrowUp", "Backspace"]) {
+    const event = createEvent.keyDown(field, { key });
+    fireEvent(field, event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(field).toHaveAttribute("aria-expanded", "true");
+    expect(field).toHaveValue("");
+    fireEvent.keyDown(field, { key: "Escape" });
+  }
 });
 
 test("with search: how many match is said once typing pauses; with none, the list says what was looked for", async () => {
-  render(<Select id="zone" aria-label="Time zone" value="" options={ZONES} searchable searchLabel="Search zones" noMatch={(query) => `No zone like ${query}`} />);
-  fireEvent.click(screen.getByRole("combobox", { name: "Time zone" }));
-  const input = screen.getByRole("combobox", { name: "Search zones" });
+  render(<Select id="zone" aria-label="Time zone" value="" options={ZONES} searchable noMatch={(query) => `No zone like ${query}`} />);
+  const field = zone();
+  // The live region is the box's, there before anything is said.
   const status = screen.getByRole("status");
+  expect(boxOf(field)).toContainElement(status);
+  fireEvent.click(field);
   expect(status).toHaveTextContent("");
-  fireEvent.change(input, { target: { value: "a" } });
+  fireEvent.change(field, { target: { value: "a" } });
   expect(status).toHaveTextContent("");
   await tick(550);
   expect(status).toHaveTextContent("5 results");
-  fireEvent.change(input, { target: { value: "madrid" } });
+  fireEvent.change(field, { target: { value: "madrid" } });
   await tick(550);
   expect(status).toHaveTextContent("1 result");
-  fireEvent.change(input, { target: { value: "oslo" } });
+  fireEvent.change(field, { target: { value: "oslo" } });
   expect(screen.queryByRole("listbox")).toBeNull();
   expect(screen.getByText("No zone like oslo")).toBeInTheDocument();
   await tick(550);
@@ -285,7 +342,7 @@ test("a pick crossfades the box's value: the old one fades out, hidden from assi
     for (const searchable of [false, true]) {
       render(<Select id="lang" aria-label="Language" defaultValue="en" options={[{ value: "en", label: "English" }, { value: "fr", label: "Français" }]} searchable={searchable} />);
       chooseOption("lang", "fr");
-      const box = screen.getByRole("combobox", { name: "Language" });
+      const box = screen.getByRole("combobox", { name: "Language" }).closest(".ui-select")!;
       const ghost = box.querySelector(".ui-select-ghost")!;
       expect(ghost).toHaveAttribute("aria-hidden", "true");
       expect(ghost).toHaveTextContent("English");
@@ -301,42 +358,78 @@ test("a pick crossfades the box's value: the old one fades out, hidden from assi
   }
 });
 
-test("with search: the keys typed in it stay its own (a list it is drawn inside of gets none), but Escape goes on", () => {
+test("with search: the keys typed in it stay its own (a list it is drawn inside of gets none), but Escape and Tab go on", () => {
   const outer = vi.fn();
   render(<div onKeyDown={(event) => outer(event.key)}><Select id="zone" aria-label="Time zone" value="" options={ZONES} searchable /></div>);
   // Enter on the closed box opens it, and goes no further (a list around it would pick with it).
-  fireEvent.keyDown(screen.getByRole("combobox", { name: "Time zone" }), { key: "Enter" });
-  expect(field()).toHaveFocus();
+  fireEvent.keyDown(zone(), { key: "Enter" });
+  expect(zone()).toHaveAttribute("aria-expanded", "true");
   expect(outer).not.toHaveBeenCalled();
-  for (const key of ["Home", "End", "n", "ArrowDown", "Enter"]) fireEvent.keyDown(field(), { key, ctrlKey: key === "n" });
+  for (const key of ["Home", "End", "n", "ArrowDown", "Enter"]) fireEvent.keyDown(zone(), { key, ctrlKey: key === "n" });
   expect(outer).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("combobox", { name: "Time zone" }));
-  fireEvent.keyDown(field(), { key: "Escape" });
+  fireEvent.click(zone());
+  fireEvent.keyDown(zone(), { key: "Escape" });
   expect(outer.mock.calls).toEqual([["Escape"]]);
+  fireEvent.click(zone());
+  fireEvent.keyDown(zone(), { key: "Tab" });
+  expect(outer.mock.calls).toEqual([["Escape"], ["Tab"]]);
 });
 
-test("with search: the list keeps the height it opened with, taken once it is drawn, and an option it already has is no change", () => {
-  const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(240);
+test("with search: while open the list keeps the tallest it has been, and an option it already has is no change", () => {
+  let height = 240;
+  const measured = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(() => height);
   try {
     const change = vi.fn();
     render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" onValueChange={change} options={ZONES} searchable />);
-    fireEvent.keyDown(screen.getByRole("combobox", { name: "Time zone" }), { key: "p" });
-    expect(screen.getByRole("dialog")).toHaveStyle({ height: "240px" });
-    // The search the key started went in after the height was taken.
-    expect(field()).toHaveValue("p");
+    const field = zone();
+    fireEvent.change(field, { target: { value: "p" } });
+    const list = document.querySelector<HTMLElement>(".ui-select-popover")!;
+    expect(list.style.getPropertyValue("--ui-select-kept")).toBe("240px");
+    // Fewer match: it does not shrink. More: it grows.
+    height = 80;
+    fireEvent.change(field, { target: { value: "pa" } });
+    expect(list.style.getPropertyValue("--ui-select-kept")).toBe("240px");
+    height = 300;
+    fireEvent.change(field, { target: { value: "" } });
+    expect(list.style.getPropertyValue("--ui-select-kept")).toBe("300px");
     fireEvent.click(screen.getByRole("option", { name: "Paris" }));
     expect(change).not.toHaveBeenCalled();
     expect(screen.queryByRole("listbox")).toBeNull();
   } finally {
-    height.mockRestore();
+    measured.mockRestore();
   }
 });
 
-test("with search: named by its field's label, the list is named by it too", () => {
-  render(<Field label="Time zone" hint="Where you are"><Select id="zone" value="" options={ZONES} searchable /></Field>);
-  const box = screen.getByRole("combobox", { name: "Time zone" });
-  expect(box).toHaveAccessibleDescription("Where you are");
-  fireEvent.click(box);
+test("with search: named by its field's label, the list is named by it too, and is no dialog", () => {
+  render(<Field label="Time zone" hint="Where you are" error="Choose one"><Select id="zone" value="" placeholder="Choose a zone" options={ZONES.slice(1)} searchable /></Field>);
+  const field = zone();
+  expect(field).toHaveAccessibleDescription(/Choose one.*Where you are/);
+  expect(field).toHaveAttribute("aria-invalid", "true");
+  expect(boxOf(field)).toHaveAttribute("data-invalid");
+  // Nothing chosen: the placeholder shows, and the field says it to a screen reader.
+  expect(boxOf(field).querySelector(".ui-select-placeholder")).toHaveTextContent("Choose a zone");
+  expect(field).toHaveAttribute("placeholder", "Choose a zone");
+  fireEvent.click(field);
   expect(screen.getByRole("listbox")).toHaveAccessibleName("Time zone");
-  expect(screen.getByRole("dialog")).toHaveAccessibleName("Time zone");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("with search: disabled, the box neither opens nor takes focus from a press", () => {
+  render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" options={ZONES} searchable disabled />);
+  const field = zone();
+  expect(field).toBeDisabled();
+  expect(boxOf(field)).toHaveAttribute("data-disabled");
+  fireEvent.click(boxOf(field));
+  fireEvent.click(field);
+  expect(field).toHaveAttribute("aria-expanded", "false");
+});
+
+test("with search: a language's own name is read in it, in the list and in the closed field", () => {
+  const options = [{ value: "de", label: "Deutsch", lang: "de" }, { value: "en", label: "English" }];
+  render(<Select id="lang" aria-label="Language" value="de" options={options} searchable />);
+  const field = screen.getByRole("combobox", { name: "Language" });
+  expect(field).toHaveAttribute("lang", "de");
+  fireEvent.click(field);
+  expect(screen.getByRole("option", { name: "Deutsch" }).querySelector("[lang]")).toHaveAttribute("lang", "de");
+  expect(screen.getByRole("option", { name: "English" }).querySelector("[lang]")).toBeNull();
 });

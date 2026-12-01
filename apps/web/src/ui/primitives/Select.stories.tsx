@@ -43,7 +43,7 @@ const CITIES: [string, string, string][] = [
 ];
 const ZONES: SelectOption[] = CITIES.map(([value, label, country]) => ({ value, label, keywords: [country] }));
 
-/* The shared select: plain by default; icons, groups and a search when a list needs them. Stories go from the plainest
+/* The shared select: plain by default; icons, groups and a search typed in the box when a list needs them. Stories go from the plainest
  * to the most it can do. Open one to see the list; pick an option to see the row blink and the value change. */
 const meta = {
   title: "Primitives/Select",
@@ -69,9 +69,24 @@ export const WithIcons: Story = { name: "With icons", args: { "aria-label": "Sou
 /** Options in labelled groups. */
 export const WithGroups: Story = { name: "With groups", args: { "aria-label": "Model", defaultValue: "whisper-small", options: FAMILIES } };
 
-/** A search on top of the list: type to filter (by city, zone or country, accents ignored), arrows to move, Enter to
- *  pick, Escape to clear and then to close. Typing on the closed box starts the search. */
+/** The search is typed in the box itself (Semantic UI's search selection), no field above the options: open, the box
+ *  empties for a search with the chosen value dimmed under the caret; typing filters (by city, zone or country, accents
+ *  ignored) and takes the value's place; arrows move, Enter picks, Escape takes back what was typed and then closes, Tab
+ *  leaves with nothing picked. Typing on the closed box opens it searching. Not typing, it shows the chosen value. */
 export const WithSearch: Story = { name: "With search", args: { "aria-label": "Time zone", defaultValue: "Europe/Madrid", options: ZONES, searchable: true } };
+
+/** With search, the box keeps what it shows without: the chosen option's icon (the typing starts after it), and the
+ *  placeholder while nothing is chosen. */
+export const WithSearchIconsPlaceholder: Story = {
+  name: "With search, icons and placeholder",
+  render: () => (
+    <div className="catalogue-stack">
+      <Field label="Source"><Select defaultValue="openai" options={SOURCES} searchable /></Field>
+      <Field label="Time zone"><Select placeholder="Choose a time zone" options={ZONES} searchable /></Field>
+      <Field label="Disabled"><Select defaultValue="Europe/Madrid" options={ZONES} searchable disabled /></Field>
+    </div>
+  ),
+};
 
 /** A long list, both ways: without search it scrolls and jumps to a typed name; with search it filters. */
 export const LongList: Story = {
@@ -79,7 +94,7 @@ export const LongList: Story = {
   render: () => (
     <div className="catalogue-stack">
       <Field label="Without search" hint="Scroll, or type a name to jump to it."><Select defaultValue="Europe/Madrid" options={ZONES} /></Field>
-      <Field label="With search" hint="Type to filter the list."><Select defaultValue="Europe/Madrid" options={ZONES} searchable /></Field>
+      <Field label="With search" hint="Type in the box to filter the list."><Select defaultValue="Europe/Madrid" options={ZONES} searchable /></Field>
     </div>
   ),
 };

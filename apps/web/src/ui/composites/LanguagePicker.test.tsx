@@ -8,7 +8,8 @@ afterEach(cleanup);
 // Focus goes back to the box a moment after the list closes (Radix's own timing).
 const tick = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
-/* The language list every picker shares: a searchable Select, named by its label, found by any name of a language. */
+/* The language list every picker shares: a searchable Select (typed in the box itself), named by its label, found by any
+ * name of a language. */
 
 const LONG = [{ value: "", label: "Automatic" }, ...Array.from({ length: 64 }, (_, n) => ({ value: `lang-${n}`, label: `Language ${n}` })),
   { value: "es", label: "Español", lang: "es" }, { value: "de", label: "Deutsch", lang: "de" }];
@@ -17,13 +18,12 @@ test("searches a long language list by its name, accents ignored, and chooses fr
   const change = vi.fn();
   render(<Field label="Language"><LanguagePicker id="language" value="" onValueChange={change} options={LONG} /></Field>);
   const box = screen.getByRole("combobox", { name: "Language" });
-  expect(box).toHaveTextContent("Automatic");
+  expect(box).toHaveValue("Automatic");
   fireEvent.click(box);
-  const input = screen.getByRole("combobox", { name: "Search languages" });
-  expect(input).toHaveFocus();
-  fireEvent.change(input, { target: { value: "espanol" } });
+  expect(box).toHaveFocus();
+  fireEvent.change(box, { target: { value: "espanol" } });
   expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Español"]);
-  fireEvent.keyDown(input, { key: "Enter" });
+  fireEvent.keyDown(box, { key: "Enter" });
   expect(change).toHaveBeenCalledWith("es");
   expect(box).toHaveAttribute("aria-expanded", "false");
   await tick();
@@ -32,8 +32,8 @@ test("searches a long language list by its name, accents ignored, and chooses fr
 
 test("finds a language by its English name and by its code too; nothing found, it says what was looked for", () => {
   render(<LanguagePicker id="language" aria-label="Language" value="" onValueChange={() => {}} options={LONG} />);
-  fireEvent.click(screen.getByRole("combobox", { name: "Language" }));
-  const input = screen.getByRole("combobox", { name: "Search languages" });
+  const input = screen.getByRole("combobox", { name: "Language" });
+  fireEvent.click(input);
   fireEvent.change(input, { target: { value: "spanish" } });
   expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Español"]);
   fireEvent.change(input, { target: { value: "DE" } });
@@ -45,8 +45,9 @@ test("finds a language by its English name and by its code too; nothing found, i
 
 test("a language's own name is read in its language; a name in the interface's language is not marked", () => {
   render(<LanguagePicker id="language" aria-label="Language" value="de" onValueChange={() => {}} options={LONG} />);
-  // The box: the chosen language in its own name.
-  expect(document.querySelector("#language [lang]")).toHaveAttribute("lang", "de");
+  // The box: the chosen language in its own name, as it shows and as its field holds it.
+  expect(document.getElementById("language")!.closest(".ui-select")!.querySelector("[data-face] [lang]")).toHaveAttribute("lang", "de");
+  expect(document.getElementById("language")).toHaveAttribute("lang", "de");
   fireEvent.click(screen.getByRole("combobox", { name: "Language" }));
   expect(screen.getByRole("option", { name: "Español" }).querySelector("[lang]")).toHaveAttribute("lang", "es");
   expect(screen.getByRole("option", { name: "Language 3" }).querySelector("[lang]")).toBeNull();
@@ -55,9 +56,9 @@ test("a language's own name is read in its language; a name in the interface's l
 test("the language icon shows only where no visible label names the box", () => {
   const options = [{ value: "", label: "Automatic" }];
   render(<Field label="Language"><LanguagePicker id="labelled" value="" onValueChange={() => {}} options={options} /></Field>);
-  expect(document.querySelector("#labelled .lucide-languages")).toBeNull();
+  expect(document.getElementById("labelled")!.closest(".ui-select")!.querySelector(".lucide-languages")).toBeNull();
   render(<LanguagePicker id="filter" aria-label="Language" value="" onValueChange={() => {}} options={options} />);
-  expect(document.querySelector("#filter .lucide-languages")).toBeInTheDocument();
+  expect(document.getElementById("filter")!.closest(".ui-select")!.querySelector(".lucide-languages")).toBeInTheDocument();
 });
 
 test("a Field's hint and error reach the box through the composite", () => {
