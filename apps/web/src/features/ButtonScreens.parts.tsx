@@ -11,14 +11,12 @@ import { ProviderKeys } from "./settings/ProviderKeys";
 import "./settings/settings.css";
 import "./ButtonScreens.css";
 
-/* Three real screens that have a primary, for the catalogue's boards that draw them once per option side by side (Product/
- * Button screens: the primary options; Foundations/Palette options: the palette options). Each screen is the real component
- * on a room store seeded as the page has it, as its own story seeds it (ProviderKeys, HostAgentRow); the moments a person
- * reaches by pressing (renaming a machine) are pressed by the board's play (openEveryRename). One part is not the
- * component: the key's dialog (ProviderConnect.tsx KeyDialog) is a modal drawn on the page's top layer, outside any
- * column's scope, so it is shown in its frame (DialogSurface, what every Dialog wears) with its own parts and words.
- * The captions are the catalogue's, not the product's: they are not in the message catalogues. Catalogue-only: nothing in
- * the app imports it. */
+/* Three real screens that have a primary, for the catalogue's board that draws them (Product/Button screens). Each screen is
+ * the real component on a room store seeded as the page has it, as its own story seeds it (ProviderKeys, HostAgentRow); the
+ * moments a person reaches by pressing (renaming a machine) are pressed by the board's play (openEveryRename). One part is not
+ * the component: the key's dialog (ProviderConnect.tsx KeyDialog) is a modal drawn on the page's top layer, over the board,
+ * so it is shown in its frame (DialogSurface, what every Dialog wears) with its own parts and words. The captions are the
+ * catalogue's, not the product's: they are not in the message catalogues. Catalogue-only: nothing in the app imports it. */
 
 /** A store of the room's, seeded once with what the screen reads. */
 function Seeded({ facts, children }: { facts: Record<string, unknown>; children: ReactNode }) {
@@ -124,10 +122,10 @@ function MachineScreen() {
   return <div className="screens-pane screens-machine"><Seeded facts={machineFacts()}><MachineList /></Seeded></div>;
 }
 
-/** The three screens, each with what its board says of it, and how it draws in a column (`id`: unique per column). */
+/** The three screens, each with what its board says of it, and how it draws (`id`: unique on the board). */
 export const BUTTON_SCREENS: { key: string; title: string; note: string; draw: (id: string) => ReactNode }[] = [
   { key: "providers", title: "Settings › Providers, and the dialog a provider's Connect opens",
-    note: "Connect is tonal on each provider to add, and primary in the dialog it opens. The dialog is its frame: as a modal it would cover the page in one option only.",
+    note: "Connect is tonal on each provider to add, and primary in the dialog it opens. The dialog is its frame: as a modal it would cover the board.",
     draw: (id) => <ProvidersScreen id={id} /> },
   { key: "pairing", title: "Connect to a machine (the pairing dialog; the setup's step shows the same form)",
     note: "Connect is the primary; Cancel and the close are ghost neutral; how to get a code is a ghost accent toggle.",
@@ -146,9 +144,9 @@ export function stubMachineDevices() {
   return () => { window.sidevoiceActions = before; };
 }
 
-/** For a board's play: in every column of `canvas`, the moment a person reaches by pressing: the machine renamed (Save,
- *  Cancel). Forget asks in a modal (ConfirmDialog, its own story), never pressed here: one per column would stack. Then the
- *  focus and the scroll it moved go back, and a press elsewhere closes the hint a click left open. */
+/** For a board's play: in `canvas`, the moment a person reaches by pressing: the machine renamed (Save, Cancel). Forget
+ *  asks in a modal (ConfirmDialog, its own story), never pressed here. Then the focus and the scroll it moved go back, and a
+ *  press elsewhere closes the hint a click left open. */
 export async function openEveryRename(canvas: HTMLElement) {
   canvas.querySelectorAll<HTMLElement>("[data-screen=machine] .screens-col").forEach((column) => column.querySelector<HTMLButtonElement>(".host-rename-open")?.click());
   await new Promise((resolve) => setTimeout(resolve, 50));

@@ -11,8 +11,8 @@ import "./ButtonRoles.css";
 /* The button roles proposal (briefs/design-system-handover-2026-11-30/button-roles-proposal.md), for the operator to
  * approve screen by screen. For every row the product draws, the buttons as they are now and as proposed, side by side.
  * They are drawn with the real Button and IconButton, on the surface they sit on. A changed button is lightly highlighted
- * with its reason under it. Light theme and primary A (berenjena): the decision here is which role each button has, not
- * its colour. The data is ButtonRoles.proposal.ts over the inventory (ButtonAudit.inventory.ts). The board's captions are
+ * with its reason under it. Light theme, in the decided colours (the mustard primary): the decision here is which role each
+ * button has, not its colour. The data is ButtonRoles.proposal.ts over the inventory (ButtonAudit.inventory.ts). The board's captions are
  * the catalogue's, not the product's: they are not in the message catalogues. */
 
 const icon = (name: AuditIcon | undefined) => (name ? Icons[name] as ComponentType<{ size?: number }> : null);
@@ -118,7 +118,7 @@ function Head() {
   return <>
     <header className="roles-intro">
       <h1>Button roles: current and proposed</h1>
-      <p>Light theme, primary A (berenjena). {counts.role} buttons change role, {counts.icon} gain or swap a destructive icon, {counts.order} move
+      <p>Light theme. {counts.role} buttons change role, {counts.icon} gain or swap a destructive icon, {counts.order} move
         in their row, {counts.token} take a token fix. A changed button is highlighted with its reason; “ask” marks a judgement call, drawn
         with its recommended option.</p>
       {UNMATCHED.length > 0 && <p className="roles-unmatched" role="alert">Not found in the inventory: {UNMATCHED.map((each) => `${each.at} ${each.label ?? ""}`).join(", ")}</p>}
@@ -140,8 +140,8 @@ function Board({ only }: { only: boolean }) {
 const meta = {
   title: "Product/Button roles",
   tags: ["!autodocs"],
-  // Light, and the toolbar's primary at A and palette at berenjena: the roles are under review here, not the colour.
-  globals: { theme: "light", primary: "brand", palette: "berenjena" },
+  // Light: the roles are under review here, not the colour.
+  globals: { theme: "light" },
   // Two columns of a settings pane's width beside the rows' names: the frame scrolls rather than squeezing them.
   parameters: { catalogue: { width: 1440 } },
 } satisfies Meta;

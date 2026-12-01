@@ -44,8 +44,8 @@
 .ui-button:not(.ui-button--icon):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--sv-space-4) - 2px); }
 .ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-4) - 2px); }
 
-/* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css), so the A/B decision (berenjena everywhere, or ink in the
- * product) is a scope that swaps them, not a second variant. */
+/* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css: the brand's mustard with the body's ink in light, the
+ * lila accent in Grafito), not the accent's. */
 .ui-button--primary {
   --b-bg: var(--sv-button-primary-bg); --b-fg: var(--sv-button-primary-fg);
   --b-gloss: linear-gradient(180deg, var(--sv-button-gloss) 0%, transparent 55%);

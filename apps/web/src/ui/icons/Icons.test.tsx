@@ -44,7 +44,7 @@ test("every meaning has its component, which draws the set's drawing for it and 
     expect(Icon, componentName(key)).toBeTypeOf("function");
     const { container, unmount } = render(<Icon />);
     const svg = container.querySelector("svg")!;
-    expect(svg, key).toHaveAttribute("data-icon", key);
+    expect(svg, key).toHaveAttribute("data-icon-key", key);
     expect(svg.getAttribute("viewBox"), key).toBe("0 0 24 24");
     // As the generator wrote it, parsed and serialised as the page has it.
     const expected = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -64,5 +64,5 @@ test("a box wider than tall keeps the square drawing at its height: the read tic
 test("turning captions off is the set's own struck drawing, not one the room cuts", () => {
   const { container } = render(<CaptionsOffIcon />);
   expect(container.querySelector("mask")).toBeNull();
-  expect(container.querySelector("svg")).toHaveAttribute("data-icon", "captionsOff");
+  expect(container.querySelector("svg")).toHaveAttribute("data-icon-key", "captionsOff");
 });

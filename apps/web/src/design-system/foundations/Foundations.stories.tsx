@@ -135,8 +135,6 @@ function RadiiAndShadows() {
 
 export const Radii: Story = { name: "Radii and shadows", render: () => <RadiiAndShadows /> };
 
-/** An icon that cannot draw without props it was not given shows its name alone, not a broken page. */
-
 function Durations() {
   const durations = useTokens(/^--sv-dur-/);
   const [on, setOn] = useState(false);

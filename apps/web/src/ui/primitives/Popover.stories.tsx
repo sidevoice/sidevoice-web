@@ -3,8 +3,8 @@ import { Button } from "./Button";
 import { Popover, PopoverClose } from "./Popover";
 
 /* A small panel anchored to what opened it: a few lines and an action, not a dialog. Its title, its body (muted), and, when
- * the only action is the next step, Got it: primary, small, at the end edge (operator, 2026-12-01). How it is branded is an
- * open decision (V5): toolbar "Popover", and Branding options, beside the product's own popovers. */
+ * the only action is the next step, Got it: primary, small, at the end edge (operator, 2026-12-01). Its top wears the brand's
+ * wash (decided V5 C); the product's own popovers in it: In the product. */
 const meta = {
   title: "Primitives/Popover",
   component: Popover,

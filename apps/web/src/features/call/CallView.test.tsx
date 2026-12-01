@@ -498,7 +498,7 @@ test("holding stands in idle's place: the notice is in the title block, the crea
   expect(notice).toHaveTextContent("Can't receive");
   expect(notice).toHaveTextContent("The editor is closed. Open it.");
   // Led by the slashed tray in the state's mustard (never the old pause); the words stay in the ink.
-  expect(notice.querySelector('.stage-holding-line svg.state-glyph-holding[data-icon="cantReceive"]')).not.toBeNull();
+  expect(notice.querySelector('.stage-holding-line svg.state-glyph-holding[data-icon-key="cantReceive"]')).not.toBeNull();
   expect(notice.querySelector(".stage-holding-line")!.textContent).toBe("Can't receive");
   // Neither over the balloons nor the title: it is in the title block, not in the stage's top cell.
   expect(notice.closest(".stage-top")).toBeNull();

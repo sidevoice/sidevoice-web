@@ -182,10 +182,11 @@
   --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #1b1d24; --sv-tooltip-border: rgb(74 47 107 / 24%);
   --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 6%), 0 16px 34px rgb(42 26 64 / 14%);
   --sv-tooltip-key-bg: #f7f4fb; --sv-tooltip-key-text: #1b1d24; --sv-tooltip-key-edge: rgb(74 47 107 / 24%);
-  /* The chat's bubbles, the agent's and the person's, in the transcript and on the stage: a fill, its text and its
-   * quieter text (the time, the marks, what is not said yet), 4.5:1 and more on the fill (16.8 and 5.3; 11.0 and 7.4).
-   * The agent a white card; the person the brand's lila itself, with white text and its own inks for what sits on it
-   * (transcript.css): white marks, a failure in pink (6.5), an unconfirmed mark a quieter lila (4.3).
+  /* The chat's bubbles: a fill, its text and its quieter text (the time, the marks, what is not said yet), 4.5:1 and more on
+   * the fill (16.8 and 5.3; 11.0 and 7.4). The agent a white card; the person's balloon on the stage (transcript.css
+   * .person-bubble) the brand's lila itself, with white text and its own inks for what sits on it: white marks, a failure in
+   * pink (6.5), an unconfirmed mark a quieter lila (4.3). The person's messages in the transcript and their sent card on the
+   * stage wear the person's bubble instead (--sv-person-bubble-*, below).
    * Soft cards (decided 2026-10-14), on the stage and in the transcript alike: an edge in a touch of the brand's lila,
    * and a low, wide shadow that lifts them off any scene. */
   --sv-bubble-edge: #c5b9d5; --sv-bubble-shadow: 0 3px 8px rgb(42 26 64 / 10%), 0 16px 36px -18px rgb(74 47 107 / 45%);

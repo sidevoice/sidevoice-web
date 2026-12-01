@@ -20,13 +20,13 @@ type IconProps = { className?: string; size?: number };
 
 /** The meaning `key` in its Tabler drawing, in its own default `box` (a square's side, or a width and height: a box wider than
  *  tall keeps the square drawing at its height, centred, so a mark keeps its footprint wherever it sits), at the set's line,
- *  hidden from anything that reads the page aloud. `data-icon` names the meaning (what a test or a stylesheet finds it by). */
+ *  hidden from anything that reads the page aloud. `data-icon-key` names the meaning (what a test or a stylesheet finds it by). */
 function icon(key: IconKey, box: number | readonly [number, number]) {
   const drawing = DRAWINGS.icons[key];
   function Icon({ className, size }: IconProps) {
     const [width, height] = typeof box === "number" ? [size ?? box, size ?? box] : size ? [size, (size * box[1]) / box[0]] : box;
     return <svg className={className} width={width} height={height} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={DRAWINGS.line}
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon={key} dangerouslySetInnerHTML={{ __html: drawing }} />;
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon-key={key} dangerouslySetInnerHTML={{ __html: drawing }} />;
   }
   Icon.displayName = `Icon(${key})`;
   return Icon;
