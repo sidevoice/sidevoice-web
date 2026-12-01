@@ -364,9 +364,11 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   };
   const listKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.nativeEvent.isComposing) return;
+    // The keys typed in it are its own: a list it is drawn inside of (the voices' picker, through the portal) does not move,
+    // pick or jump with them, nor take Home and End from the field. Escape goes on: what holds it learns it was taken.
+    if (event.key !== "Escape") event.stopPropagation();
     // Typing anywhere in it types into the search.
     if (event.target !== field.current && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) { field.current?.focus(); return; }
-    // Its keys are taken here: a list it sits in (the voices' picker) does not move or pick with them too.
     if (event.key === "ArrowDown") { event.preventDefault(); move(1); }
     else if (event.key === "ArrowUp") { event.preventDefault(); move(-1); }
     else if (event.key === "Enter") { event.preventDefault(); if (activeOption) choose(activeOption); }

@@ -300,3 +300,14 @@ test("a pick crossfades the box's value: the old one fades out, hidden from assi
     delete (Element.prototype as { animate?: unknown }).animate;
   }
 });
+
+test("with search: the keys typed in it stay its own (a list it is drawn inside of gets none), but Escape goes on", () => {
+  const outer = vi.fn();
+  render(<div onKeyDown={(event) => outer(event.key)}><Select id="zone" aria-label="Time zone" value="" options={ZONES} searchable /></div>);
+  fireEvent.click(screen.getByRole("combobox", { name: "Time zone" }));
+  for (const key of ["Home", "End", "n", "ArrowDown", "Enter"]) fireEvent.keyDown(field(), { key, ctrlKey: key === "n" });
+  expect(outer).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("combobox", { name: "Time zone" }));
+  fireEvent.keyDown(field(), { key: "Escape" });
+  expect(outer.mock.calls).toEqual([["Escape"]]);
+});
