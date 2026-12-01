@@ -318,7 +318,7 @@ test("a row says where it stands in a tag beside its name: connecting reads Conn
     act(() => store.patch({ hostAgents: { fp: { ...ready([notConnected]), busy: { codex: "connect" } } } }));
     expect(tagOf(row())).toEqual({ text: "Connecting…", tone: "neutral", dot: false, tag: true });
     act(() => store.patch({ hostAgents: { fp: ready([known("codex", { registration: "connected" })]) } }));
-    expect(tagOf(row())).toEqual({ text: "Connected", tone: "positive", dot: false, tag: true });
+    expect(tagOf(row())).toEqual({ text: "Connected", tone: "positive", dot: true, tag: true });
     expect(lines()).toEqual(["Codex is ready for new conversations"]);
     expect(row().querySelector(".host-agent-status")).toHaveClass("host-agent-ok");
     act(() => { vi.advanceTimersByTime(5000); });
@@ -351,7 +351,7 @@ test("a Connect or a Disconnect that fails says so in a danger tag beside the na
 
   // Disconnect fails (asked first, as ever): Couldn't disconnect, in danger.
   act(() => store.patch({ hostAgents: { fp: ready([known("codex", { registration: "connected" })]) } }));
-  expect(tagOf(row())).toEqual({ text: "Connected", tone: "positive", dot: false, tag: true });
+  expect(tagOf(row())).toEqual({ text: "Connected", tone: "positive", dot: true, tag: true });
   fireEvent.click(screen.getByRole("button", { name: "Disconnect Codex from Sidevoice" }));
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Remove from Codex" })); });
   expect(store.getState().facts.hostAgents.fp.actionErrors.codex).toMatchObject({ key: "no-connector", action: "disconnect" });
@@ -505,7 +505,7 @@ test("a row's status is one of three — Connected, Not connected, Needs attenti
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const row = () => document.querySelector(".host-agent-row") as HTMLElement;
   const reason = () => row().querySelector(".host-agent-status") as HTMLElement | null;
-  // As a provider's: Connected positive and plain; Not connected neutral, a problem warning, each with its dot.
+  // The status rule (components/ui/status.ts), as a provider's: Connected green, Not connected grey, a problem amber, each with its dot.
   const cases: [Partial<DetectedAgent>, string, string, string | null][] = [
     [{ registration: "connected" }, "Connected", "positive", null],
     [{ registration: "not-connected" }, "Not connected", "neutral", null],
@@ -516,7 +516,7 @@ test("a row's status is one of three — Connected, Not connected, Needs attenti
   ];
   for (const [changes, state, tone, why] of cases) {
     act(() => store.patch({ hostAgents: { fp: ready([known("codex", changes)]) } }));
-    expect(tagOf(row())).toEqual({ text: state, tone, dot: state !== "Connected", tag: true });
+    expect(tagOf(row())).toEqual({ text: state, tone, dot: true, tag: true });
     expect(reason()?.textContent ?? null).toBe(why);
     if (why) {
       expect(reason()).toHaveClass("muted");

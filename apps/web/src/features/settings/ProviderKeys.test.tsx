@@ -64,8 +64,11 @@ test("connected providers are rows in Your providers — the name with Connected
   const eleven = row("elevenlabs")!;
   expect(yours()).toContainElement(eleven);
   expect(within(eleven).getByText("Connected").closest(".provider-row-title")).toHaveTextContent(/^ElevenLabs\s*Connected/);
-  // An outline Badge, the look an agent's row shares (HostAgentsPanel).
-  expect(within(eleven).getByText("Connected")).toHaveAttribute("data-appearance", "outline");
+  // An outline Badge, the look an agent's row shares (HostAgentsPanel): connected, green with its green dot (the status rule).
+  const connected = within(eleven).getByText("Connected").closest(".ui-badge");
+  expect(connected).toHaveAttribute("data-appearance", "outline");
+  expect(connected).toHaveAttribute("data-tone", "positive");
+  expect(connected!.querySelector(".ui-badge-dot")).toHaveAttribute("data-kind", "connected");
   expect(eleven.querySelector(".provider-row-line")).toBeNull();
   expect(eleven.querySelector(".provider-row-title")).toHaveTextContent(/^ElevenLabs\s*Connected$/);
   expect(card("openai")!.querySelector(".provider-card-purpose")).toHaveTextContent(/^Transcription · Voice$/);
@@ -241,6 +244,29 @@ test("a kept key with a problem says it in words, its state in place of Connecte
   await act(async () => { fireEvent.click(within(row("elevenlabs")!).getByRole("button", { name: "Test the ElevenLabs connection" })); });
   expect(actions.testProviderKey).toHaveBeenCalledWith("elevenlabs");
   expect(row("elevenlabs")).toHaveAttribute("data-state", "connected");
+});
+
+test("a key's state is coloured by what it means: refused or limited amber, not reachable grey, a key that can't be read red", () => {
+  hint("elevenlabs", "9xyz");
+  const { store } = renderKeys();
+  const look = () => {
+    const eleven = row("elevenlabs")!;
+    const badge = eleven.querySelector(".provider-row-title .ui-badge")!;
+    return [badge.textContent, badge.getAttribute("data-tone"), badge.querySelector(".ui-badge-dot")?.getAttribute("data-kind"),
+      eleven.querySelector(".provider-row-problem")?.getAttribute("data-tone") ?? null];
+  };
+  const cases: [string, (string | null)[]][] = [
+    ["credential-rejected", ["Key rejected", "warning", "attention", "warning"]],
+    ["listing-not-permitted", ["Missing permission", "warning", "attention", "warning"]],
+    ["provider-quota", ["No credit", "warning", "attention", "warning"]],
+    ["rate-limited", ["Rate limited", "warning", "attention", "warning"]],
+    ["provider-unreachable", ["Can't reach", "neutral", "disconnected", "warning"]],
+    ["credentials-failed", ["Key unreadable", "danger", "error", "danger"]],
+  ];
+  for (const [reason, expected] of cases) {
+    act(() => hostSays(store, "elevenlabs", true, reason));
+    expect(look(), reason).toEqual(expected);
+  }
 });
 
 test("in the app the key is said to be kept in the system keychain", () => {

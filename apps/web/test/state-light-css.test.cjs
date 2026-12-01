@@ -46,7 +46,8 @@ test("a card's creature stands out of its square; the card is ringed in mustard 
 });
 
 test("a card's dot is the connected green, blinks in the working colour, and the state's words stay uncoloured", () => {
-  assert.match(find(outside, ".conversation-avatar[data-pop] .state-dot").body, /background: var\(--sv-state-listening\)/);
+  // Connected is the status rule's one green (components/ui/status.ts), not the listening state's.
+  assert.match(find(outside, ".conversation-avatar[data-pop] .state-dot").body, /background: var\(--sv-status-connected\)/);
   assert.match(find(outside, '.conversation-avatar[data-pop] .state-dot[data-kind="working"]').body, /background: var\(--sv-state-working\)/);
   // Only the dot carries colour: no rule colours the state's words.
   for (const rule of outside.filter((rule) => /\.(sidebar-state|person-sub|participant-copy)/.test(rule.selector)))

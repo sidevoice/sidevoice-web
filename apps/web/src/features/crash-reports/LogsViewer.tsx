@@ -234,7 +234,8 @@ export const LogRow = memo(function LogRow({ event, query, label }: { event: Log
   const level = /^\s*\S+\s+(WARN|ERROR)\s/.exec(event.text)?.[1];
   return (
     <div className="logs-line" data-level={level}>
-      <Badge appearance="outline" size="xs" minWidth="5.7em" className="logs-piece">{label}</Badge>
+      {/* A piece's name is one of a few short words, in a column as wide as the longest: up to a thousand rows measure nothing. */}
+      <Badge appearance="outline" size="xs" minWidth="5.7em" className="logs-piece" tooltip={false}>{label}</Badge>
       <div className="logs-line-text">{tokens(event.text, query).map((token, index) => {
         const tone = token.tone ? `logs-tone-${token.tone}` : undefined;
         return token.kind === "hit" ? <mark key={index} className={tone}>{token.text}</mark>

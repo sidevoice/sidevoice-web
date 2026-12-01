@@ -37,13 +37,14 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
   const hasBuilds = state.local && builds.length > 0;
   const recommended = state.model?.recommendedBuild;
   const choose = (build: string | null) => window.sidevoiceActions?.editVoice({ [task]: { build } });
-  const option = (value: string | null, title: string, detail: string, badges: { text: string; tone: "accent" | "positive" | "neutral" }[], available = true, why = "") => {
+  const option = (value: string | null, title: string, detail: string, badges: { text: string; ready?: boolean }[], available = true, why = "") => {
     const checked = value === null ? !state.buildChosen : state.buildChosen && state.build?.id === value;
     return (
       <label key={value ?? "auto"} className="model-runtime-option" data-checked={checked || undefined} data-disabled={!available || locked || undefined}>
         <input type="radio" name={task + "-build"} checked={checked} disabled={!available || locked} onChange={() => choose(value)} />
         <span className="model-runtime-copy">
-          <span className="model-runtime-title">{title}{badges.map((badge) => <Badge key={badge.text} tone={badge.tone}>{badge.text}</Badge>)}</span>
+          <span className="model-runtime-title">{title}{/* Recommended is a fact (accent); on this device, ready (components/ui/status.ts). */}
+            {badges.map((badge) => badge.ready ? <Badge key={badge.text} status="connected">{badge.text}</Badge> : <Badge key={badge.text} tone="accent">{badge.text}</Badge>)}</span>
           <span className="model-runtime-detail">{detail}</span>
           {why && <span className="model-runtime-why">{why}</span>}
         </span>
@@ -73,8 +74,8 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
           <legend className="sr-only">{t("runtime.title")}</legend>
           {option(null, t("runtime.auto"), auto ? describe(auto) + " · " + sizes(auto) : t("runtime.autoHint"), [])}
           {builds.map((build) => option(build.id, describe(build), sizes(build), [
-            ...(build.id === recommended ? [{ text: t("runtime.recommended"), tone: "accent" as const }] : []),
-            ...(build.installed ? [{ text: t("runtime.onDisk"), tone: "positive" as const }] : []),
+            ...(build.id === recommended ? [{ text: t("runtime.recommended") }] : []),
+            ...(build.installed ? [{ text: t("runtime.onDisk"), ready: true }] : []),
           ], build.available, reasons(build) || (stopsInBackground(build) ? t("runtime.stopsInBackground") : "")))}
         </fieldset>}
         {locked && <p className="model-runtime-device">{t("voice.prepare.lockedHint")}</p>}

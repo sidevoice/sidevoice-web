@@ -114,10 +114,8 @@
 .host-status-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
 .host-status-head h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .host-status-state { display: inline-flex; align-items: center; gap: var(--sv-space-2); font-weight: var(--sv-weight-semibold); }
-.host-status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sv-text-subtle); }
-.host-status-card[data-tone="positive"] .host-status-dot { background: var(--sv-positive); box-shadow: 0 0 0 3px var(--sv-positive-soft); }
-.host-status-card[data-tone="warning"] .host-status-dot { background: var(--sv-warning); }
-.host-status-card[data-tone="danger"] .host-status-dot { background: var(--sv-danger); }
+/* Its dot is a StatusDot (md, 10px) in its state's meaning (components/ui/status.ts); connected wears a soft halo of its green. */
+.host-status-card[data-tone="positive"] .host-status-dot { --dot-halo: 0 0 0 3px var(--sv-positive-soft); }
 .host-status-card[data-tone="danger"] .host-status-state, .host-status-card[data-tone="danger"] .host-status-summary { color: var(--sv-danger); }
 .host-status-login { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); cursor: pointer; }
 .host-status-login > span { display: grid; gap: 2px; }
@@ -126,7 +124,7 @@
 .host-status-actions { padding-top: var(--sv-space-1); }
 .host-device-title { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; max-width: 100%; }
 .host-device-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.host-device-title .ui-badge { flex: none; }
+.host-device-title .ui-badge { flex: none; --badge-max: 60%; }
 .host-device-copy { flex: 1 1 12rem; }
 .host-name { display: flex; align-items: center; gap: var(--sv-space-1); min-width: 0; }
 .host-rename { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }

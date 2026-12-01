@@ -443,16 +443,23 @@
 
 /* ----- Badge (ds-polish/badge.md): a word or a count that says a status; the word carries the meaning, the colour repeats
  * it. One label for what were a dozen hand-made ones. Soft (a tinted fill), outline (a hairline in its own colour), solid
- * (a count on an icon), glass (the stage). Fill and ink shift together per tone, so every tone keeps the same contrast. */
+ * (a count on an icon), glass (the stage). Fill and ink shift together per tone, so every tone keeps the same contrast.
+ * One line, always: never wider than its row (`--badge-max`, 100% by default) and, in a row that does not wrap, giving
+ * way as the row runs out of room (a row that wants its name to give way first says `flex: none`); its label is cut
+ * short with an ellipsis (the whole label in a Tooltip, Badge.tsx), its dot or icon never. A group of badges wraps as a
+ * group (its row's `flex-wrap`), never a badge. */
 .ui-badge {
   --badge-h: 24px; --badge-px: 9px; --badge-gap: 6px; --badge-icon: 14px;
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--badge-gap); flex: none; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--badge-gap); flex: 0 1 auto; box-sizing: border-box;
+  min-width: 0; max-width: var(--badge-max, 100%);
   height: var(--badge-h); padding: 0 var(--badge-px); border: 0; border-radius: var(--sv-radius-pill);
   font: var(--sv-weight-semibold) var(--sv-font-xs) / 1 var(--sv-font-sans); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums;
   background: var(--badge-bg, var(--badge-soft)); color: var(--badge-ink);
   --badge-soft: var(--sv-bg-sunken); --badge-ink: var(--sv-text-muted); --badge-solid: var(--sv-text); --badge-on-solid: var(--sv-bg);
 }
 .ui-badge > svg { flex: none; width: var(--badge-icon); height: var(--badge-icon); }
+/* The label is what gives way. Its line is a little taller than the badge's own (1) so the clip never takes a descender. */
+.ui-badge-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
 /* Focus lands on a badge only from code (where an answer moved it, tabIndex -1): the ring follows the pill. */
 .ui-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 /* An icon at the start: 2px less padding on its side (optical balance). */
@@ -462,9 +469,8 @@
 .ui-badge[data-size="sm"] { --badge-h: 20px; --badge-px: 7px; --badge-gap: 4px; --badge-icon: 12px; }
 .ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
 .ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
-.ui-badge[data-wrap] { height: auto; min-height: var(--badge-h); padding-block: 3px; line-height: 1.25; white-space: normal; text-align: start; }
 /* A count: as tall as wide while it is one digit. */
-.ui-badge[data-count] { min-width: var(--badge-h); padding-inline: 0; font-size: 11px; font-weight: 650; letter-spacing: 0; }
+.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: 11px; font-weight: 650; letter-spacing: 0; }
 .ui-badge[data-count="many"] { padding-inline: 5px; }
 .ui-badge[data-tone="accent"] { --badge-soft: var(--sv-accent-soft); --badge-ink: var(--sv-accent-text); --badge-solid: var(--sv-accent); --badge-on-solid: var(--sv-on-accent); }
 .ui-badge[data-tone="positive"] { --badge-soft: var(--sv-positive-soft); --badge-ink: var(--sv-positive); }
@@ -547,21 +553,23 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
 
 /* ----- StatusDot (ds-polish/status-dot.md): 6/8/10/12, a ring in the ground behind it, blink or pulse for live states only. */
 .ui-dot { position: relative; display: inline-block; flex: none; width: var(--dot, 8px); height: var(--dot, 8px); border-radius: 50%;
-  background-color: var(--dot-color, currentColor); }
-.ui-dot[data-ring] { box-shadow: 0 0 0 2px var(--dot-ring, var(--sv-surface)); }
+  background-color: var(--dot-color, currentColor); box-shadow: var(--dot-edge, 0 0 #0000), var(--dot-halo, 0 0 #0000); }
+.ui-dot[data-ring] { --dot-halo: 0 0 0 2px var(--dot-ring, var(--sv-surface)); }
 .ui-dot[data-size="xs"] { --dot: 6px; } .ui-dot[data-size="sm"] { --dot: 8px; } .ui-dot[data-size="md"] { --dot: 10px; } .ui-dot[data-size="lg"] { --dot: 12px; }
 .ui-dot[data-kind="listening"] { --dot-color: var(--sv-state-listening); }
 .ui-dot[data-kind="speaking"] { --dot-color: var(--sv-state-speaking); }
 .ui-dot[data-kind="working"] { --dot-color: var(--sv-state-working); }
-.ui-dot[data-kind="attention"] { --dot-color: var(--sv-state-attention); }
+/* Needs the person, an agent or a live state alike: mostaza with an inset edge in the warning's ink, for a 3:1 boundary. */
+.ui-dot[data-kind="attention"] { --dot-color: var(--sv-status-attention); --dot-edge: inset 0 0 0 1px var(--sv-status-attention-edge); }
 .ui-dot[data-kind="muted"] { --dot-color: var(--sv-state-muted); }
 .ui-dot[data-kind="idle"] { --dot-color: var(--sv-state-idle); }
 .ui-dot[data-kind="offline"] { --dot-color: var(--sv-state-offline); }
-.ui-dot[data-kind="positive"] { --dot-color: var(--sv-positive); }
-.ui-dot[data-kind="warning"] { --dot-color: var(--sv-warning); }
-.ui-dot[data-kind="danger"] { --dot-color: var(--sv-danger); }
+/* A live state's meaning (components/ui/status.ts), in the --sv-status-* tokens: grey, green, (amber above), red. */
+.ui-dot[data-kind="connected"] { --dot-color: var(--sv-status-connected); }
+.ui-dot[data-kind="disconnected"] { --dot-color: var(--sv-status-disconnected); }
+.ui-dot[data-kind="error"] { --dot-color: var(--sv-status-error); }
+/* New (never a state). */
 .ui-dot[data-kind="accent"] { --dot-color: var(--sv-accent); }
-.ui-dot[data-kind="current"] { --dot-color: currentColor; }
 /* 10–12px: a light from above makes a bead of a flat disc. */
 .ui-dot:is([data-size="md"], [data-size="lg"]) { background-image: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 28%), transparent 60%); }
 .ui-dot[data-live="blink"] { animation: sv-dot-blink 1.2s ease-in-out infinite; }

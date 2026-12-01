@@ -43,7 +43,7 @@ const meta = {
   title: "Product/Settings/MachineState",
   parameters: { catalogue: { width: 490 } },
   component: MachineState,
-  args: { status: { key: "direct", tone: "positive", short: "", long: "" }, form: "short", live: false },
+  args: { status: { key: "direct", status: "connected", short: "", long: "" }, form: "short", live: false },
   argTypes: { status: { control: false } },
 } satisfies Meta<typeof MachineState>;
 export default meta;

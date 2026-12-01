@@ -5,7 +5,7 @@ import { Select, SelectButton, type SelectItems } from "./Select";
 
 const MODELS: SelectItems = [
   { label: "Whisper", options: [
-    { value: "whisper-base", label: "whisper-base", description: "74 MB · fast, good accuracy", badge: <Badge tone="positive" dot>Downloaded</Badge> },
+    { value: "whisper-base", label: "whisper-base", description: "74 MB · fast, good accuracy", badge: <Badge status="connected">Downloaded</Badge> },
     { value: "whisper-small", label: "whisper-small", description: "466 MB · better accuracy", badge: <Badge tone="accent">Recommended</Badge> },
     { value: "whisper-large", label: "whisper-large", description: "3 GB · the best accuracy", disabled: true, reason: "Does not fit in this device's memory." },
   ] },
@@ -13,7 +13,7 @@ const MODELS: SelectItems = [
 ];
 const SOURCES: SelectItems = [
   { value: "local", label: "On this device", icon: <MachinesIcon />, description: "Private and free; a one-time download." },
-  { value: "openai", label: "OpenAI", icon: <ProviderLogo provider="openai" size={16} />, badge: <Badge tone="warning" dot>Needs a key</Badge> },
+  { value: "openai", label: "OpenAI", icon: <ProviderLogo provider="openai" size={16} />, badge: <Badge status="attention">Needs a key</Badge> },
   { value: "elevenlabs", label: "ElevenLabs", icon: <ProviderLogo provider="elevenlabs" size={16} /> },
 ];
 

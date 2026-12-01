@@ -154,8 +154,8 @@ export function NewAtEnd({ isNew, spoken }: { isNew: boolean | number; spoken?: 
 /** The Settings gear's mark, with `count` things new under it: how many, on its corner — never a dot, which beside the
  *  conversations' avatars would read as a state. The gear's own name says it in words. */
 export function GearNewMark({ count, attention = false, update = false }: { count: number; attention?: boolean; update?: boolean }) {
-  // Something needing the person outranks what is new: the warning dot in the count's place.
-  if (attention) return <StatusDot kind="warning" size="sm" ring className="settings-notice settings-attention" data-mark="attention" />;
+  // Something needing the person outranks what is new: the attention dot (amber) in the count's place.
+  if (attention) return <StatusDot kind="attention" size="sm" ring className="settings-notice settings-attention" data-mark="attention" />;
   // An update waiting (the app's, unseen in Updates) is the accent's dot, after the count.
   if (count <= 0) return update ? <StatusDot kind="accent" size="sm" ring className="settings-notice" data-mark="update" /> : null;
   return <Badge tone="accent" appearance="solid" size="xs" count={count} className="settings-notice" data-mark="count" aria-hidden="true" />;

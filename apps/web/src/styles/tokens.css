@@ -35,3 +35,16 @@
   --sv-state-attention: #eccb82;
   --sv-state-muted: #ef9194;
 }
+
+/* What a live state means, one colour each (operator, 2026-11-30; components/ui/status.ts): grey not connected, green
+ * connected or ready, amber the person has something to do (mostaza, with an edge in the warning's ink for 3:1), red an
+ * error. Here, beside the state colours two of them draw on (theme.css spells none); the green and the red are theme.css's.
+ * Every dot that says one reads these: StatusDot, a badge's dot, the service card, a conversation's card. Declared again
+ * wherever a theme is set, so a light block inside a dark page (or the other way) resolves its own. */
+:root, [data-theme] {
+  --sv-status-connected: var(--sv-positive);
+  --sv-status-disconnected: var(--sv-state-offline);
+  --sv-status-attention: var(--sv-state-attention);
+  --sv-status-attention-edge: var(--sv-warning);
+  --sv-status-error: var(--sv-danger);
+}

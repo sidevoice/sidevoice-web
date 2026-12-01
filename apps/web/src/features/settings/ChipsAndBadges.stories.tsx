@@ -10,6 +10,7 @@ import { ConversationSidebar } from "../room/ConversationSidebar";
 import { MessageGroup } from "../conversation/MessageGroup";
 import type { RunView } from "../conversation/transcript-blocks";
 import { Badge, type BadgeTone } from "../../components/ui/Badge";
+import type { Status } from "../../components/ui/status";
 import { createRoomStore, RoomStoreContext } from "../../state/room-store";
 import { CallLayoutContext, createCallLayoutStore } from "../../state/call-layout";
 import { defaultVoiceSettings } from "../../services/voice-settings.js";
@@ -80,22 +81,23 @@ type Story = StoryObj<typeof meta>;
 export const SideBySide: Story = {
   render: () => {
     const t = translator();
-    const tones: BadgeTone[] = ["neutral", "accent", "positive", "warning", "danger"];
+    const tones: BadgeTone[] = ["neutral", "accent", "voice"];
+    const statuses: Status[] = ["connected", "disconnected", "attention", "error", "pending"];
     const connected = machineStatus({ id: NUC.fp, pairingId: NUC.fp, host: "NUC", revoked: false, reach: "direct", state: "connected" }, { state: "absent" }, false, t);
     const unpaired = machineStatus({ id: NUC.fp, pairingId: NUC.fp, host: "NUC", revoked: true, reach: "revoked", state: "revoked" }, { state: "absent" }, false, t);
     return (
       <Room>
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 240px) minmax(0, 1fr)", gap: "18px 28px", alignItems: "center" }}>
-          <Row name="Badge (primitive)" note="22px, pill, --sv-font-xs; tone by data-tone; optional 6px dot">
-            {tones.map((tone) => <Badge key={tone} tone={tone}>{tone}</Badge>)}<Badge tone="positive" dot>dot</Badge>
+          <Row name="Badge (primitive)" note="24px, pill, --sv-font-xs; a fact by its tone, a live state by its status (its tone and its 6px dot, components/ui/status.ts)">
+            {tones.map((tone) => <Badge key={tone} tone={tone}>{tone}</Badge>)}{statuses.map((status) => <Badge key={status} status={status}>{status}</Badge>)}
           </Row>
           <Row name="Badge tag (primitive)" note="20px, weight 500, a 1px border in its own colour; a provider's and an agent's state in Settings (was a copy in settings.css until 0.29)">
-            {tones.map((tone) => <Badge key={tone} appearance="outline" size="sm" tone={tone}>{tone}</Badge>)}<Badge appearance="outline" size="sm" dot>dot</Badge>
+            {tones.map((tone) => <Badge key={tone} appearance="outline" size="sm" tone={tone}>{tone}</Badge>)}{statuses.map((status) => <Badge key={status} appearance="outline" size="sm" status={status}>{status}</Badge>)}
           </Row>
           <Row name="HardwareChip" note="Badge accent + .model-hardware (the one that uses the primitive)">
             <HardwareChip build={{ id: "b", backend: "mlx", precision: "int8", acceleratorClass: "gpu", accelerator: "metal", downloadBytes: 1, memoryMb: 1, available: true, reasons: [], installed: false }} t={t} />
           </Row>
-          <Row name="MachineState · NewBadge · MicrophoneBadge" note="Badge positive dot (size inherited) · Badge accent · Badge with a check">
+          <Row name="MachineState · NewBadge · MicrophoneBadge" note="Badge status connected (its dot) · Badge accent · Badge status with a check in the dot's place">
             <MachineState status={connected} /><MachineState status={unpaired} /><NewBadge /><MicrophoneBadge view={microphoneView(mic("granted"))} t={t} /><MicrophoneBadge view={microphoneView(mic("denied"))} t={t} />
           </Row>
           <Row name=".model-purpose · PurposeChip (DownloadedModels)" note="hand-made: 1px × space-2 padding, sunken fill, 13px icon; beside the In use Badge">

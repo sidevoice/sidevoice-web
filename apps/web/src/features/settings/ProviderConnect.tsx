@@ -211,7 +211,7 @@ export function ProviderKeyNeeded({ provider, name, needed, onDone }: { provider
   const focusBack = useFocusBack(() => connect.current);
   if (!needed && !open) return null;
   return <Row label={t("keys.label", { provider: name })} className="provider-key-needed">
-    <Badge tone="warning" dot>{t("voice.prepare.badge.needsKey")}</Badge>
+    <Badge status="attention">{t("voice.prepare.badge.needsKey")}</Badge>
     <Button ref={connect} variant="primary" size="sm" aria-label={t("keys.connectNamed", { provider: name })} aria-haspopup="dialog"
       onClick={() => setOpen(true)}>{t("keys.connect")}</Button>
     {open && <KeyDialog provider={provider} name={name} replacing={null} onDone={() => { setOpen(false); onDone(); }} onCancel={() => { setOpen(false); focusBack(); }} />}

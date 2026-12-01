@@ -150,7 +150,7 @@ function MediaPermissionRow({ permission, access, asking, inCall, restarting, re
     description={t(shownWhy)}>
     <span ref={control} tabIndex={-1} className="perm-settings-control">
       {access === "granted"
-        ? <Badge tabIndex={-1} tone="positive" icon={<CheckIcon size={12} />} className="perm-badge perm-badge-focus">{t("wizard.mic.state.granted")}</Badge>
+        ? <Badge tabIndex={-1} status="connected" icon={<CheckIcon size={12} />} className="perm-badge perm-badge-focus">{t("wizard.mic.state.granted")}</Badge>
         : access === "restart"
           // Allowed, and only a new process sees it: Restart now (a call is never dropped for it: the button waits, and says
           // so). An app that cannot restart itself: its own page, where the person can see the permission, and the line.

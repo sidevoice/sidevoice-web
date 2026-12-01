@@ -32,7 +32,7 @@
 /* A conversation's card in the sidebar and its rail (ConversationAvatar `pop`): the creature stands in a rounded square
    and comes out of it, feet on its foot, head and hat over its edge (features/avatar/fit-pop.ts sets the canvas). The
    square's own tint is the creature's colour over the soft accent. Only two things sit on it: the dot at its foot-right (the
-   connected green while the agent is reachable, blinking in the working colour while it works, none while it is offline: an
+   connected green of the status rule, --sv-status-connected, while the agent is reachable, blinking in the working colour while it works, none while it is offline: an
    agent that cannot receive is still connected, its slashed tray is in its state line)
    and, when the agent needs the person, the burst with its "!" at its top-right. */
 /* Compact (operator, 2026-11-05): a 34px square, so the creature (120% of it, fit-pop.ts) stays smaller than the card's title and
@@ -43,7 +43,7 @@
 .conversation-avatar[data-pop] .sv-avatar[data-style="creature"] canvas { position: absolute; }
 .conversation-avatar[data-pop] .sv-avatar[data-pop="fitting"] canvas { visibility: hidden; }
 .conversation-avatar[data-pop] .creature-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-.conversation-avatar[data-pop] .state-dot { z-index: 2; right: -3px; bottom: -3px; width: 10px; height: 10px; border-width: 2px; background: var(--sv-state-listening); }
+.conversation-avatar[data-pop] .state-dot { z-index: 2; right: -3px; bottom: -3px; width: 10px; height: 10px; border-width: 2px; background: var(--sv-status-connected); }
 .conversation-avatar[data-pop] .state-dot[data-kind="working"] { background: var(--sv-state-working); }
 .attention-burst { position: absolute; z-index: 3; right: -10px; top: -12px; width: 22px; height: 22px; overflow: visible; pointer-events: none;
   transform: rotate(12deg); filter: drop-shadow(0 2px 0 rgb(42 26 64 / 25%)); }
@@ -65,6 +65,8 @@
 /* The number of conversations: a Badge (neutral, sm, its icon). The list's heading wears it, open and in the rail, where
    the title row keeps it and loses only its words (sidevoice-web#645). */
 .conversations-chip .conversations-count { font: inherit; color: inherit; }
+/* The count never gives way to the heading beside it (nor while the sidebar folds into its rail). */
+.ui-badge.conversations-chip { flex: none; }
 .conversations-count { flex: none; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
 .conversation-sidebar .sidebar-close { display: none; }
 .sidebar-body { display: grid; align-content: start; gap: var(--sv-space-4); min-width: 0; }
