@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { App } from "./App";
 import { BASE_FACTS, CATALOGS } from "../journeys/shots";
-import { RoomPage, drawn } from "../journeys/catalogue-kit";
+import { AppHost, RoomPage, desktopApp, drawn } from "../journeys/catalogue-kit";
 import { WORKING_SHOWN_AFTER_MS } from "../state/room-session-state.js";
 
 /* The room: the whole page as the app draws it (App), its pieces laid out together. On a desktop the conversations' column
@@ -87,6 +87,16 @@ export const VoiceNotReady: Story = { render: () => <RoomPage facts={{ ...BASE_F
 
 /** A room's notice: this browser keeps nothing (storage blocked), an inline Alert at the top of the call's column. */
 export const WithANotice: Story = { render: () => <RoomPage facts={{ ...BASE_FACTS, storageBlocked: true }} /> };
+
+const THIS = { fp: "fp-local", host: "MacBook", urls: ["http://127.0.0.1:45781"], device_id: "d-local", paired_at: 1_700_000_000, revoked: false, local: true };
+/** In the desktop app, this computer's service stopped and nothing else answering: the room's notice says so, with Start. */
+const THIS_STOPPED = { inApp: true, localHostAvailable: true, pairings: [THIS, ...(BASE_FACTS.pairings as unknown[])],
+  machineLinks: { [THIS.fp]: { reach: "offline", via: "node" }, "fp-nuc": { reach: "offline", via: "node" } },
+  localHostStatus: { state: "stopped-by-person", reachable: false, installed: true, service: "launchd" } };
+
+/** In the desktop app with this computer's service stopped and no other machine answering: its notice, with Start. Under it,
+ *  until it is put away (remembered in this browser, as in the app), the crash reports' first-run notice. */
+export const ThisComputerStopped: Story = { render: () => <AppHost members={desktopApp()}><RoomPage facts={{ ...BASE_FACTS, ...THIS_STOPPED }} /></AppHost> };
 
 /** Pairing a machine: the dialog the runtime opens over the room, the code to paste. */
 export const Pairing: Story = { render: () => <RoomPage facts={{ ...BASE_FACTS, pairings: [], callNode: null, machineLinks: {}, people: [], roomBinding: null, pairingOpen: true }} /> };

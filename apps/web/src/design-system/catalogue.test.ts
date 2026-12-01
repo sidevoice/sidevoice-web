@@ -68,7 +68,6 @@ const DRAWN_INSIDE: Record<string, string> = {
   "features/call/VoiceSetupCard": "app/App",
   "features/settings/StorageBlockedBanner": "app/App",
   "features/settings/LocalHostBanner": "app/App",
-  "features/settings/DangerZone": "app/App",
   // The stage (Product/Call/CallStage).
   "features/avatar/CharacterAvatar": "features/call/CallStage",
   "features/avatar/StageScene": "features/call/CallStage",
@@ -101,6 +100,7 @@ const DRAWN_INSIDE: Record<string, string> = {
   "features/room/conversations-toggle": "features/room/ConversationSidebar",
   // Settings (Product/Settings/SettingsDialog), a story per section.
   "features/settings/settings-levels": "features/settings/SettingsDialog",
+  "features/settings/DangerZone": "features/settings/SettingsDialog",
   "features/settings/SettingsMenu": "features/settings/SettingsDialog",
   "features/highlights/highlights": "features/settings/SettingsDialog",
   "features/settings/DeviceNameField": "features/settings/SettingsDialog",
