@@ -8,8 +8,6 @@
 .crash-row .ui-row-control .ui-segmented { max-width: 100%; }
 .crash-tip { margin: var(--sv-space-2) 0 0; }
 
-/* A line that goes with something and asks nothing: an Alert placed quiet (ui.css). */
-.logs-offline { padding: var(--sv-space-3); border-radius: var(--sv-radius-md); background: var(--sv-bg-subtle); }
 
 /* ----- what a report holds */
 .crash-report { display: grid; gap: var(--sv-space-3); min-width: 0; margin: 0; padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); color: var(--sv-text); }
@@ -45,10 +43,9 @@
 .logs-pop-chips { display: flex; flex-wrap: wrap; gap: var(--sv-space-1-5); }
 .ui-popover .logs-pop-hint, .ui-popover .logs-pop-foot { margin: 0; color: var(--sv-text-muted); }
 .logs-pop-foot { padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); font-variant-numeric: tabular-nums; }
-/* The log: the chat's way back to the latest floats over it (transcript.css `.latest-jump`, which takes its colours from the
-   transcript's tokens: here too, over the log's own ground). */
+/* The log: the way back to the latest floats over it (JumpToLatest, ui.css), its new-lines dot ringed in the log's own ground. */
 .logs-wrap { position: relative; }
-.logs-viewer .logs-wrap { --tr-panel: var(--sv-bg-subtle); }
+.logs-wrap > .ui-jump-latest { --dot-ring: var(--sv-bg-subtle); }
 .logview, .logs-status-box { height: 540px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
 .logview { overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-2) 0; font: var(--sv-font-sm) / 1.55 var(--sv-font-mono); }
 .logview:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
@@ -96,8 +93,6 @@
   .logs-piece { justify-self: start; margin-top: 3px; }
 }
 
-/* ----- the room's notices (inline Alerts): a link inside a notice's sentence takes the look of the provider key link, inline */
-.crash-link { display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--sv-accent-text); font: inherit; font-weight: var(--sv-weight-semibold); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.crash-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-xs); }
+/* ----- the room's notices (inline Alerts); the link inside a notice's sentence is a Button link (ui.css). */
 .service-failure-notices { display: grid; }
 .crash-count { margin-inline-start: var(--sv-space-1); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }

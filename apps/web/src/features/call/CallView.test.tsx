@@ -350,7 +350,7 @@ test("state dots and small avatars follow each conversation's state, grouped by 
   // in the working colour while it works, none while it is offline; the rest is said by its words and its face. A dot carries no
   // mark of its own.
   const cardDots = [...document.querySelectorAll(".sidebar-rows .state-dot")];
-  expect(cardDots.map((d) => [d.getAttribute("data-state"), d.getAttribute("data-kind")])).toEqual([["in-call", "idle"], ["working", "working"], ["waiting", "idle"]]);
+  expect(cardDots.map((d) => [d.getAttribute("data-state"), d.getAttribute("data-kind")])).toEqual([["in-call", "connected"], ["working", "working"], ["waiting", "connected"]]);
   expect(cardDots.every((d) => d.childElementCount === 0)).toBe(true);
   expect(rowOf("Plan the week").querySelector(".state-dot")).toBeNull();
   expect(document.querySelector(".sidebar-rows .attention-burst")).toBeNull();

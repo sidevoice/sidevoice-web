@@ -1,0 +1,56 @@
+/* VoiceBars (VoiceBars.tsx): the voice drawn as bars, every variant's drawing in one place. Where they sit, how big a wave is and
+ * what colour they take (they draw in currentColor) are the caller's. */
+
+/* ----- wave: the voice so far */
+.voice-wave { position: relative; display: block; width: min(13rem, 44vw); height: 2.15rem; }
+/* The bars: per column, a fully rounded bar made of two round ends (<i>) and a middle (<u>), all anchored at
+ * the wave's right edge and each on a layer of its own. The wave writes their transforms (barTransforms) and nothing
+ * else changes, so a new height is composited: nothing is laid out or repainted. `--w` is the bar's width and `--mid` the
+ * middle's length at its tallest (px, bare numbers, set once). No transition: the bars follow the voice as it is read. The
+ * ink is the wave's own colour, so a theme switch needs no code. The bars take their ink from their own colour. */
+.voice-wave-bars { position: absolute; inset: 0; }
+.voice-wave-bars :is(i, u) { position: absolute; right: 0; top: 50%; width: calc(var(--w) * 1px); background: currentColor; will-change: transform; }
+.voice-wave-bars i { height: calc(var(--w) * 1px); margin-top: calc(var(--w) * -.5px); border-radius: 50%; }
+.voice-wave-bars u { height: calc(var(--mid) * 1px); margin-top: calc(var(--mid) * -.5px); }
+/* Transcribing keeps the turn's last frame, breathing: quieter, and 3:1 still at its faintest. */
+.voice-wave[data-phase="transcribing"] .voice-wave-bars { animation: voice-wave-rest 1.9s ease-in-out infinite; }
+@keyframes voice-wave-rest { 0%, 100% { opacity: 1; } 50% { opacity: .8; } }
+/* What a device that asks for less motion sees instead: still bars, dimmer while transcribing. */
+.voice-bars { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 2px; }
+.voice-bars i { display: block; width: 3px; height: 12px; border-radius: 2px; background: currentColor; }
+.voice-bars[data-phase="transcribing"] i { opacity: .8; }
+@media (prefers-reduced-motion: reduce) {
+  .voice-wave[data-phase="transcribing"] .voice-wave-bars { animation: none; opacity: .8; }
+}
+
+/* ----- mark: five bars in the brand mark's shape (the person's pill, TurnPill), sized in the em of what holds them */
+.turn-bars { display: inline-flex; align-items: center; gap: .13em; height: 1.2em; color: var(--sv-accent); }
+.turn-bars i { display: block; width: .22em; height: 100%; border-radius: .11em; background: currentColor; transform: scaleY(var(--s)); }
+/* Listening: the mark writes each bar's transform at the level (no transition: one restarted on every reading is what the motion guard forbids).
+ * Transcribing: they blink, a wave from the first bar to the last: down to under a third of their height and to .4 of their strength,
+ * and back. Transform and opacity only. */
+.turn-bars[data-phase="transcribing"] i { animation: turn-bar-blink 1.1s ease-in-out infinite; animation-delay: calc(var(--k) * -.14s); }
+@keyframes turn-bar-blink {
+  0%, 100% { transform: scaleY(var(--s)); opacity: 1; }
+  50% { transform: scaleY(calc(var(--s) * .3)); opacity: .4; }
+}
+/* A device that asks for less motion: still, at the shape, dimmer. */
+.turn-bars[data-still] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
+@media (prefers-reduced-motion: reduce) {
+  .turn-bars[data-phase] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
+}
+
+/* ----- meter: five fully rounded bars, `--vm-max` px at the tallest (set by the component): a middle that scales and two round ends
+ * that slide with it, so every moving part is a transform. Each bar's height (`--h`, px) is a reading the component wrote, or,
+ * unset, the microphone's level that the runtime writes as `--mic-level` on an ancestor, the five then keeping a shape. */
+.voice-meter { display: flex; align-items: center; gap: 2.4px; height: calc(var(--vm-max) * 1px); }
+.voice-meter i { --h: calc(3 + var(--mic-level, 0) * var(--bar, 1) * (var(--vm-max) - 3.08)); position: relative; display: block; flex: none; width: 2.6px; height: calc(var(--vm-max) * 1px); }
+.voice-meter i::before, .voice-meter i::after, .voice-meter b { content: ""; position: absolute; left: 0; top: 50%; width: 2.6px; background: currentColor; will-change: transform; }
+.voice-meter i::before, .voice-meter i::after { height: 2.6px; margin-top: -1.3px; border-radius: 50%; }
+.voice-meter i::before { transform: translateY(calc((var(--h) - 2.6) * -.5px)); }
+.voice-meter i::after { transform: translateY(calc((var(--h) - 2.6) * .5px)); }
+.voice-meter b { height: calc((var(--vm-max) - 2.6) * 1px); margin-top: calc((var(--vm-max) - 2.6) * -.5px); transform: scaleY(calc((var(--h) - 2.6) / (var(--vm-max) - 2.6))); }
+.voice-meter i:nth-child(1) { --bar: .45; }
+.voice-meter i:nth-child(2) { --bar: .8; }
+.voice-meter i:nth-child(4) { --bar: .7; }
+.voice-meter i:nth-child(5) { --bar: .4; }

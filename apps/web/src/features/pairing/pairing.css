@@ -58,7 +58,9 @@
 .pairing-address .ui-field-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) { .pairing-address-link:hover { color: var(--sv-text); } }
 .pairing-address-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-sm); }
-.pairing-status { display: flex; align-items: center; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+/* Its ✓ sits on the first line however many the words take (T20: it was centred on all of them). */
+.pairing-status { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.pairing-status > svg { flex: none; margin-top: calc((1.25rem * var(--sv-line-k, 1) - 16px) / 2); }
 .pairing-status[data-connected] { color: var(--sv-positive); }
 /* Saying nothing, it takes no room, and is still there to say what comes. */
 .pairing-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

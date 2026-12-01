@@ -70,13 +70,27 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .ui-nav-item.this-device-entry:has(.machine-state) { min-height: 52px; }
 .this-device-entry .machine-nav-name { font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
 
-/* Advanced → Downloaded models: one line each, its size, and Delete asking in place. */
+/* Advanced → Downloaded models (DownloadedModels.tsx): one line each, every row the same height, in three fixed columns so nothing
+   shifts from row to row: the name (an ellipsis rather than wrapping) with its tags right after it (what it is for, a quiet chip
+   with its icon, then In use) and, when unused, how long ago it was used; its size, right-aligned; Delete as an IconButton sm (an
+   empty slot where the model is in use), its column as wide as the button on every pointer. Remove all unused: a quiet action under
+   the list, at its end. On a phone the tags wrap under the name (below). */
 .downloaded-models { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); margin-top: var(--sv-space-2); }
+.downloaded-models:focus { outline: none; }
+.downloaded-models .downloaded-model + .downloaded-model { padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-hairline); }
 .downloaded-model { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); }
-.downloaded-model-main { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: 36px; }
-.downloaded-model-copy { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); min-width: 0; }
-.downloaded-model-name { font-size: var(--sv-font-sm); overflow-wrap: anywhere; }
-.downloaded-model-size { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
+.downloaded-model-main { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: 40px; }
+.downloaded-model-copy { display: grid; grid-template-columns: minmax(0, 1fr) 7ch var(--sv-control-sm); align-items: center; gap: var(--sv-space-3); flex: 1 1 auto; min-width: 0; }
+.downloaded-model-title { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: var(--sv-space-2); min-width: 0; overflow: hidden; }
+.downloaded-model-name { overflow: hidden; font-size: var(--sv-font-sm); text-overflow: ellipsis; white-space: nowrap; }
+.downloaded-model-title > .downloaded-model-name { flex: 0 1 auto; min-width: 0; }
+.downloaded-model-title > :not(.downloaded-model-name) { flex: none; }
+/* The (i) right by the model's name: no room of its own either side, it reads as part of the name. */
+.downloaded-model-title > .ui-infotip { width: 18px; margin-inline: -6px -4px; }
+.downloaded-model-used { font-size: var(--sv-font-xs); color: var(--sv-text-muted); }
+.downloaded-model-size { font-size: var(--sv-font-sm); color: var(--sv-text-muted); text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.downloaded-model-action { display: inline-grid; place-items: center; flex: none; width: var(--sv-control-sm); min-height: var(--sv-control-sm); }
+.downloaded-remove-all { display: grid; gap: var(--sv-space-2); justify-items: end; margin-top: var(--sv-space-2); }
 /* Why a model (or the unused ones) was not deleted: an Alert across the row, wherever Remove all sits. */
 .downloaded-model-error { justify-self: stretch; }
 
@@ -88,9 +102,8 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .provider-keys-where { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .provider-keys-where svg { flex: none; margin-top: 3px; color: var(--sv-warning); }
 .providers-card { display: grid; gap: var(--sv-space-4); padding: var(--sv-space-5); }
-.providers-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sv-space-4); }
+.providers-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-4); min-height: 32px; }
 .providers-card-head h3 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
-.providers-card-head { align-items: center; min-height: 32px; }
 .providers-card > .muted { margin: 0; font-size: var(--sv-font-sm); }
 .provider-row .provider-mark, .provider-card .provider-mark { width: 40px; height: 40px; border-radius: var(--sv-radius-md); }
 /* Your providers: one group of rows divided by hue hairlines inset to the text (ds-polish/row.md), not a bordered box each.
@@ -142,15 +155,6 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 /* A control pointed at (what's new's Set up): its row lit for a moment. */
 .ui-row.settings-highlight { border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); box-shadow: 0 0 0 2px var(--sv-accent); transition: background-color var(--sv-dur-slow) var(--sv-ease); }
 @media (prefers-reduced-motion: reduce) { .ui-row.settings-highlight { transition: none; } }
-/* A downloaded model is one line: its name with its tags right after it (what it is for, a quiet chip with its icon,
-   then In use), its size at the end, and Delete. On a narrow screen the size
-   wraps under the name. */
-.downloaded-models:focus { outline: none; }
-.downloaded-model-copy { flex: 1 1 auto; justify-content: space-between; gap: var(--sv-space-3); }
-.downloaded-model-title { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); min-width: 0; }
-.downloaded-model-size { margin-inline-start: auto; }
-.downloaded-remove-all { display: grid; gap: var(--sv-space-2); justify-items: start; margin-top: var(--sv-space-2); }
-.downloaded-models .downloaded-model + .downloaded-model { padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-hairline); }
 
 
 /* ----- a phone: Settings as a menu of levels (settings-levels.tsx). One level shows at a time, in one place under the
@@ -259,23 +263,6 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .data-reset-result p { margin: 0 0 var(--sv-space-2); }
 .data-reset-result ul { margin: 0 0 var(--sv-space-2); padding-inline-start: 1.25em; }
 .data-reset-dismiss { float: right; margin-inline-start: var(--sv-space-2); }
-/* Downloaded models (DownloadedModels.tsx), three fixed columns so nothing shifts from row to row: the name with its
-   tags and, when unused, how long ago it was used; its size, right-aligned; Delete as an icon (an empty slot where the
-   model is in use). Remove all unused: a quiet action under the list, at its end. */
-.downloaded-model-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.downloaded-model-size { margin-inline-start: 0; text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.downloaded-model-used { font-size: var(--sv-font-xs); color: var(--sv-text-muted); }
-.downloaded-model-action { flex: none; display: inline-grid; place-items: center; width: 32px; min-height: 32px; }
-.downloaded-remove-all { justify-items: end; }
-/* The size, then Delete at the far end; every row one line and the same height (the name ends in an ellipsis rather than wrapping). */
-.downloaded-model-copy { grid-template-columns: minmax(0, 1fr) 7ch 32px; }
-.downloaded-model-main { min-height: 40px; }
-.downloaded-model-title { flex-wrap: nowrap; overflow: hidden; }
-.downloaded-model-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
-.downloaded-model-title > .downloaded-model-name { flex: 0 1 auto; min-width: 0; }
-.downloaded-model-title > :not(.downloaded-model-name) { flex: none; }
-/* The (i) right by the model's name: no room of its own either side, it reads as part of the name. */
-.downloaded-model-title > .ui-infotip { width: 18px; margin-inline: -6px -4px; }
 /* A phone has no room for the name and its tags on one line: the tags go under it, the name never cut to nothing. */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
   .downloaded-model-title { flex-wrap: wrap; }
@@ -400,17 +387,12 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .ui-shortcut > .ui-shortcut-restore:last-child { margin-right: 8px; }
 .ui-shortcut-error { max-width: 240px; text-align: start; }
 
-/* Call › Other apps' media: what the choice lacks, in the group's card under the row (amber), or, allowed and waiting for a
- * restart, Restart now (accent). The margins are the rows' own padding. */
-.media-need { display: flex; align-items: center; gap: var(--sv-space-3); margin: 0 var(--sv-space-5) 14px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--sv-state-attention) 12%, transparent); }
-.media-need[data-kind="restart"] { background: color-mix(in srgb, var(--sv-accent) 10%, transparent); }
-.media-need-icon { display: inline-flex; flex: none; color: color-mix(in srgb, var(--sv-state-attention) 70%, #000); }
-.media-need[data-kind="restart"] .media-need-icon { color: var(--sv-accent-text, var(--sv-accent)); }
-.media-need-text { flex: 1; min-width: 0; margin: 0; font-size: var(--sv-font-md); color: var(--sv-text); }
-.media-need-action { flex: none; display: inline-flex; }
+/* Call › Other apps' media: what the choice lacks, in the group's card under the row (a warning Alert), or, allowed and waiting for a
+ * restart, Restart now (an accent one). The margins are the rows' own padding. */
+.ui-alert.media-need { margin: 0 var(--sv-space-5) 14px; }
 /* A phone's larger text (data-text-large, lib/text-scale.ts) leaves the name no room beside the size and Delete: the name and
    its tags take the row, and the size and Delete go under it, at the end. */
-:root[data-text-large] .downloaded-model-copy { grid-template-columns: minmax(0, 1fr) auto 32px; }
+:root[data-text-large] .downloaded-model-copy { grid-template-columns: minmax(0, 1fr) auto var(--sv-control-sm); }
 :root[data-text-large] .downloaded-model-title { grid-column: 1 / -1; }
 :root[data-text-large] .downloaded-model-size { grid-column: 2; }
 :root[data-text-large] .downloaded-model-action { grid-column: 3; }

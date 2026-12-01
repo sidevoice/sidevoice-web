@@ -19,11 +19,6 @@ export function useStageFrame(): StageFrame {
 /** Text that measures as three lines of a card at its widest: never shown (visibility hidden), so never read. */
 const FILL = Array.from({ length: 90 }, () => "mmmm").join(" ");
 
-/** The ×, as the reference's cancel draws it. */
-export function CancelGlyph() {
-  return <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>;
-}
-
 /** The layer: `turn`, whose turn the agent's state says it is (null between turns: a desktop then keeps its framing while no
  *  card shows), `phone` for the phone's framing (one for all states). */
 export function StageVoice({ frame, turn, phone, onGround, children }: { frame: StageFrame; turn: "listening" | "speaking" | null; phone: boolean;
@@ -177,7 +172,7 @@ export function StageVoice({ frame, turn, phone, onGround, children }: { frame: 
   return (
     <div ref={layer} className="stage-voice" data-phone={phone || undefined} data-framed={solved && !pending ? "" : undefined} style={style}>
       <div ref={agent} className="vcap card agent meas" aria-hidden="true"><span className="paged-text"><span className="paged-text-run">{FILL}</span></span></div>
-      <TurnPill ref={pill} className="vcap card person pill meas" size="stage" phase="listening" frozen aria-hidden="true" action={<span className="cancel"><CancelGlyph /></span>} />
+      <TurnPill ref={pill} className="vcap card person pill meas" size="stage" phase="listening" frozen aria-hidden="true" action={<span className="turn-cancel-space" />} />
       <div ref={sent} className="vcap card person sent meas" aria-hidden="true"><span className="vcap-said"><span>{FILL}</span></span></div>
       {children}
     </div>

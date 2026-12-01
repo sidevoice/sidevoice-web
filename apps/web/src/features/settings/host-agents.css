@@ -36,8 +36,6 @@
 @media (hover: hover) { .host-agent-other-link:hover { color: var(--sv-text); } }
 .host-agent-other-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-sm); }
 .host-agent-other .host-agent-howto { margin: 0; }
-.host-agent-problem { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); padding: var(--sv-space-3) 14px; border: 1px solid color-mix(in srgb, var(--sv-danger) 30%, transparent); border-radius: var(--sv-radius-md); background: var(--sv-danger-soft); color: var(--sv-text); }
-.host-agent-problem p { margin: 0; line-height: 1.45; }
 .host-agent-tab-label { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); }
 @media (max-width: 550px) {
   .host-agent-main { gap: var(--sv-space-2); padding: var(--sv-space-3) var(--sv-space-4); }
@@ -45,7 +43,6 @@
   .host-agent-main { flex-wrap: wrap; }
   .host-agent-copy { flex: 1 1 calc(100% - 48px); }
   .host-agent-actions { flex: 1 1 100%; justify-content: flex-end; }
-  .host-agent-problem { align-items: flex-start; flex-direction: column; }
 }
 
 .host-agents-stale { margin: 0; font-size: var(--sv-font-xs); }

@@ -2,7 +2,7 @@ import { useRoomStore } from "../../state/room-store";
 import { Button } from "../../components/ui/Button";
 import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon, WarningIcon } from "../../components/ui/Icons";
 import { setCaptions, useCaptions } from "../../state/captions";
-import { translator, type MessageKey } from "../../i18n/translator";
+import { translator } from "../../i18n/translator";
 import { Tooltip } from "../../components/ui/Tooltip";
 import { Keys, shortcutTip } from "../../components/ui/Keycaps";
 import { ariaKeyShortcuts, shortcutCombo } from "../../state/shortcuts";
@@ -14,18 +14,7 @@ import { useOnboardingIfAny } from "../onboarding/onboarding-context";
 /* The lights and notes of the call bar. Each one is a projection of the session store and nothing else
  * writes them: the runtime records the fact, React paints it. The microphone level is the one
  * exception, and it is not in the store — it changes with every reading, so the runtime writes it onto the page
- * itself (MicWave). */
-
-export function ScreenLock() {
-  const t = translator();
-  const lock = useRoomStore((state) => state.screenLock);
-  return (
-    <span id="screen-lock" className="screen-lock" role="status" data-state={lock.state || undefined} hidden={!lock.state}>
-      <i className="screen-lock-dot" aria-hidden="true" />
-      <span id="screen-lock-text" className="sr-only">{lock.state && lock.note ? t(lock.note as MessageKey) : ""}</span>
-    </span>
-  );
-}
+ * itself (`--mic-level` on #mic-control, which the devices button's VoiceBars meter reads). */
 
 /* Skip what is sounding without saying anything: speaking over a reply to stop it also sends a message. Only this
  * device skips; the reply stays written. */
@@ -57,13 +46,6 @@ export function CaptionsButton() {
       </Button>
     </Tooltip>
   );
-}
-
-/* The microphone's level, as five bars on the devices' button at the left of the microphone (as Meet, and the room
- * before): the runtime writes it as `--mic-level` on #mic-control on every reading, and the bars take their height from
- * it in CSS (call-view.css), so no render happens per reading. */
-export function MicWave() {
-  return <span className="mic-wave" aria-hidden="true"><i><b /></i><i><b /></i><i><b /></i><i><b /></i><i><b /></i></span>;
 }
 
 /** The microphone gives no sound though the person has not muted it: its device is held elsewhere (another app, the

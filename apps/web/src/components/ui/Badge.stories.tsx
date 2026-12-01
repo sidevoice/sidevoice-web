@@ -163,3 +163,35 @@ export const DecisionTagForFacts: Story = {
     </div>
   ),
 };
+
+/** Every small rounded label of the app, as the product draws it. Was nine look-alikes built beside Badge, each with its own height,
+ *  padding, type and colours (T20, and T4 before it): a model's purpose (`.model-purpose`), the conversations' count
+ *  (`.conversations-chip`), the transcript's "Interrupted" and "Not played" (`.cut-tag`, `.unheard-badge`: two copies of one tag in
+ *  one file), its day divider (`.message-day`, a pill of its own), the gear's count (`.settings-notice`), the logs' piece names
+ *  (`.logs-piece`), the stage's harness (`.stage-badge`) and the providers' and agents' states (a copy in settings.css). Now each is
+ *  a Badge with the props shown; where it sits is its caller's. */
+export const InTheProduct: Story = {
+  name: "In the product",
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(180px, max-content) 1fr", gap: "14px 24px", alignItems: "center" }}>
+      <p className="catalogue-label" style={{ margin: 0 }}>Model purpose · sm, icon</p>
+      <div className="catalogue-row"><Badge size="sm" icon={<TranscriptionIcon size={13} />}>Transcription</Badge></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Model hardware · accent</p>
+      <div className="catalogue-row"><Badge tone="accent">GPU · Apple M3 Max</Badge></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Conversations count · sm, icon</p>
+      <div className="catalogue-row"><Badge size="sm" icon={<ConversationsIcon size={12} />}>3</Badge></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Transcript tags · sm</p>
+      <div className="catalogue-row"><Badge size="sm">Interrupted</Badge><Badge size="sm">Not played</Badge></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Day divider · outline sm</p>
+      <div className="catalogue-row"><Badge appearance="outline" size="sm">Yesterday</Badge></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Gear count · accent solid xs</p>
+      <div className="catalogue-row"><Badge tone="accent" appearance="solid" size="xs" count={2} /></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Log piece · outline xs, min width</p>
+      <div className="catalogue-row"><Badge appearance="outline" size="xs" minWidth="5.7em" tooltip={false}>Connector</Badge><Badge appearance="outline" size="xs" minWidth="5.7em" tooltip={false}>Core</Badge></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>A row's state · status outline sm</p>
+      <div className="catalogue-row"><Badge status="connected" appearance="outline" size="sm">Connected</Badge><Badge status="attention" appearance="outline" size="sm">Needs attention</Badge></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Allowed · status with an icon</p>
+      <div className="catalogue-row"><Badge status="connected" icon={<CheckIcon size={12} />}>Allowed</Badge></div>
+    </div>
+  ),
+};

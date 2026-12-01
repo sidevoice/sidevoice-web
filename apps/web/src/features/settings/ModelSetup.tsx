@@ -10,7 +10,7 @@ import type { PrepareStatus } from "./ModelPrepare";
 import { MAX_TAKE_MS } from "../../services/voice-trial.js";
 import { Textarea } from "../../components/ui/Input";
 import { CheckIcon, EditIcon } from "../../components/ui/Icons";
-import { VoiceWaveform } from "../conversation/VoiceWaveform";
+import { VoiceBars } from "../conversation/VoiceBars";
 import { wordEnd } from "../conversation/KaraokeText";
 import { readingMoves, readingPosition, readOn, type Reading } from "../call/speech-chunks";
 import type { KaraokeRange, TrialTimings } from "../../state/room-types";
@@ -296,7 +296,7 @@ function TryBody({ task, handle, roomy = false, sample, quote = true, t }: { tas
     <div className="model-try-live" aria-live="polite">
       {running && !trial.live && <p className="model-try-state"><span className="ui-spinner ui-spinner--inline" aria-hidden />{t("try.starting")}</p>}
       {running && trial.live && task === "stt" && <div className="model-try-listening">
-        <span className="model-try-wave" aria-hidden><VoiceWaveform phase="listening" level={() => handle.level.current() / 100} /></span>
+        <span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={() => handle.level.current() / 100} /></span>
         <p className="model-try-state">{t("try.listening")}</p>
         {/* The take's length, filling to its longest (MAX_TAKE_MS), from when it listens. */}
         <span className="model-try-take" key={trial.attempt} style={{ animationDuration: MAX_TAKE_MS + "ms" }} role="img" aria-label={t("try.takeMax", { s: MAX_TAKE_MS / 1000 })} />
@@ -325,7 +325,7 @@ function SttTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
       {/* Once the try is over, its take takes the level's place: Play and the recording's waveform, on the same row. */}
       {!running && trial.take
         ? <TryTake key={trial.attempt} take={trial.take} id="stt-take" turns={false} inline t={t} />
-        : <span className="model-try-wave" aria-hidden><VoiceWaveform phase="listening" level={() => listening ? handle.level.current() / 100 : 0} /></span>}
+        : <span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={() => listening ? handle.level.current() / 100 : 0} /></span>}
     </div>
     <div className="stt-try-area" aria-live="polite">
       {trial.phase === "idle" && hint && <p className="model-try-hint">{hint}</p>}

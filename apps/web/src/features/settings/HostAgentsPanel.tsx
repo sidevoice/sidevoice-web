@@ -282,7 +282,7 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
     if (fp) void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true });
   }, [fp]);
 
-  if (!fp) return <div className="host-agent-problem" role="alert"><p>{t("agents.unreachable")}</p></div>;
+  if (!fp) return <Alert tone="danger" live className="host-agent-problem">{t("agents.unreachable")}</Alert>;
   // A search that failed with nothing found before: the heading stays, and why, quietly, with searching again. With a
   // list already shown (a rescan while connecting by hand blipped), the list stays and the header says it.
   if (listing?.status === "failed" && !value) return (

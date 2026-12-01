@@ -128,7 +128,7 @@ test("the state line leads with the state's icon, in the state's colour; its wor
   for (const [change, kind] of cases) {
     host.push({ call: snapshot(change) });
     if (kind) expect(glyph(), JSON.stringify(change)).toHaveClass("state-glyph-" + kind);
-    else { expect(glyph(), JSON.stringify(change)).toBeNull(); expect(line().querySelector("i")).not.toBeNull(); }
+    else { expect(glyph(), JSON.stringify(change)).toBeNull(); expect(line().querySelector(".ui-dot[data-kind=idle]")).not.toBeNull(); }
   }
   // Can't receive is the slashed tray with its words beside it, in the one ink: the icon is the only thing coloured.
   host.push({ call: snapshot({ mood: "holding" }) });

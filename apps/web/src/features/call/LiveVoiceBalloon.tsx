@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import { VoiceWaveform, type WaveformPhase } from "../conversation/VoiceWaveform";
+import { VoiceBars, type WaveformPhase } from "../conversation/VoiceBars";
 import { BalloonTail } from "./BalloonTail";
 import "./call-view.css";
 
@@ -9,7 +9,7 @@ import "./call-view.css";
 export function LiveVoiceBalloon({ phase, children, balloonRef }: { phase: WaveformPhase; children?: ReactNode; balloonRef?: Ref<HTMLDivElement> }) {
   return (
     <div ref={balloonRef} className="speech-bubble person-bubble" data-live="" translate="no">
-      <VoiceWaveform phase={phase} announce={false} />
+      <VoiceBars variant="wave" phase={phase} announce={false} />
       <div className="person-live-actions">{children}</div>
       <BalloonTail shape="person" />
     </div>

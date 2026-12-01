@@ -1,9 +1,10 @@
-import { Fragment, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { IconButton } from "../../components/ui/IconButton";
 import { Tooltip } from "../../components/ui/Tooltip";
 import { PauseRecordingIcon, PlayRecordingIcon } from "../../components/ui/Icons";
 import type { VoiceTake } from "@sidevoice/voice";
 import { takeMs } from "./take-audio";
+import { VoiceBars, VOICE_PITCH } from "../conversation/VoiceBars";
 import { createTakePlayer, takeColumns } from "./take-audio";
 import { seconds } from "./try-time";
 import type { Translate } from "../../i18n/translator";
@@ -20,24 +21,11 @@ import "./try-take.css";
  * playhead, the part played, the clock and the slider's value — is written here, after each render and, while it plays,
  * frame by frame, never through a render. */
 
-/** The live waveform's pitch (VoiceWaveform): a column every 5 px, a bar 3 px wide, never under 2 px tall. */
-const CELL = 5;
-const BAR = 3;
-const FLOOR = 2;
-const HEIGHT = 40;
+/** The take's columns are the live wave's (VoiceBars): one every `VOICE_PITCH.cell` px. */
+const CELL = VOICE_PITCH.cell;
 /** How far an arrow key moves, and Page Up or Down. */
 const STEP_MS = 500;
 const PAGE_MS = 2000;
-
-/** The bars for `columns`, drawn once per take and width. */
-const Bars = memo(function Bars({ columns }: { columns: number[] }) {
-  return <svg className="try-take-bars" viewBox={`0 0 ${columns.length * CELL} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden focusable="false">
-    {columns.map((value, column) => {
-      const height = Math.max(FLOOR, value * (HEIGHT - 2));
-      return <rect key={column} x={column * CELL + (CELL - BAR) / 2} y={(HEIGHT - height) / 2} width={BAR} height={height} rx={BAR / 2} />;
-    })}
-  </svg>;
-});
 
 type Mark = { kind: "speech" | "pause" | "end"; text: string };
 
@@ -156,8 +144,8 @@ export function TryTake({ take, id, turns = true, inline = false, t }: { take: V
       <div ref={wave} className="try-take-wave" id={id + "-wave"} role="slider" tabIndex={0} aria-label={t("take.position")} aria-describedby={described}
         aria-valuemin={0} aria-valuemax={valueOf(length)}
         onKeyDown={keyDown} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-        <Bars columns={columns} />
-        <span ref={played} className="try-take-played" aria-hidden><Bars columns={columns} /></span>
+        <VoiceBars variant="take" className="try-take-bars" columns={columns} />
+        <span ref={played} className="try-take-played" aria-hidden><VoiceBars variant="take" className="try-take-bars" columns={columns} /></span>
         {marked.map((turn) => <Fragment key={turn.turn_id}>
           {turn.pauses.map((pause) => <Tooltip key={pause.from_ms} content={t("take.pause", { from: seconds(pause.from_ms), to: seconds(pause.to_ms) })}><span className="try-take-pause" data-kind="pause" aria-hidden
             style={{ left: percent(pause.from_ms), width: `${(share(pause.to_ms) - share(pause.from_ms)) * 100}%` }} /></Tooltip>)}

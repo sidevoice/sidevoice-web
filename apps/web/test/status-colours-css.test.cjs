@@ -29,7 +29,9 @@ test("every status dot reads its meaning's token; the colours that were picked b
   for (const kind of ["positive", "warning", "danger", "current"]) assert.ok(!ui.includes(`.ui-dot[data-kind="${kind}"]`), kind);
   // The service card's dot and a conversation's card dot are the same green.
   assert.doesNotMatch(read("features/room/machines.css"), /\.host-status-dot \{[^}]*background/);
-  assert.match(rule(read("features/room/room.css"), ".conversation-avatar[data-pop] .state-dot"), /background: var\(--sv-status-connected\)/);
+  // A card's dot is a StatusDot connected (T20: no colour of its own in room.css).
+  assert.match(fs.readFileSync(__dirname + "/../src/features/call/ConversationAvatar.tsx", "utf8"), /if \(pop\) return "connected";/);
+  assert.doesNotMatch(read("features/room/room.css"), /\.state-dot[^{]*\{[^}]*background/);
 });
 
 test("a badge is one line: its label gives way with an ellipsis, it never wraps (T4)", () => {

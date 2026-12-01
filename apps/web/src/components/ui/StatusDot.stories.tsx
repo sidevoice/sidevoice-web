@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ReactNode } from "react";
 import { ThisComputerIcon } from "./Icons";
 import { StatusDot, type StatusDotKind } from "./StatusDot";
 
@@ -48,4 +49,42 @@ export const LiveAndRing: Story = {
       </span>
     </div>
   ),
+};
+
+/** Every dot of the app, as the product places it. Was nine hand-made dots, each with its own class, size and ring (T20): the
+ *  conversations' state dot on an avatar and on a card (`.state-dot`, 12 and 10px with a border for a ring), the transcript's
+ *  working dot (the same class again), the join's step (`.join-status-dot`, its own pulse), the floating card's unread mark
+ *  (`.card-unread`), its picker's dots (`.person-state .dot`) and its state line's resting dot (`.card-state i`, 7px), plus a
+ *  screen-lock dot nothing ever mounted. Now each is a StatusDot; only where it sits is its caller's. The unread mark is the
+ *  only one that says something no words beside it say, so it is the only one with a `label`. */
+export const InTheProduct: Story = {
+  name: "In the product",
+  render: () => {
+    const avatar = (ground: string, dot: ReactNode, radius = "50%") => (
+      <span style={{ position: "relative", display: "inline-block", width: 40, height: 40, borderRadius: radius, background: ground, ["--dot-ring" as string]: "var(--sv-surface)" }}>{dot}</span>
+    );
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(180px, max-content) 1fr", gap: "16px 24px", alignItems: "center" }}>
+        <p className="catalogue-label" style={{ margin: 0 }}>Conversation avatar · sm, ringed</p>
+        <div className="catalogue-row">{(["listening", "working", "attention", "idle", "offline"] as const).map((kind) =>
+          <span key={kind}>{avatar("var(--sv-accent-soft)", <StatusDot kind={kind} size="sm" ring live={kind === "working" ? "blink" : false} style={{ position: "absolute", right: 1, bottom: 1 }} />)}</span>)}</div>
+        <p className="catalogue-label" style={{ margin: 0 }}>Conversation card · xs, ringed</p>
+        <div className="catalogue-row">{(["connected", "working"] as const).map((kind) =>
+          <span key={kind}>{avatar("var(--sv-accent-soft)", <StatusDot kind={kind} size="xs" ring live={kind === "working" ? "blink" : false} style={{ position: "absolute", right: -1, bottom: -1 }} />, "30%")}</span>)}</div>
+        <p className="catalogue-label" style={{ margin: 0 }}>In a line of words · sm</p>
+        <div className="catalogue-stack" style={{ gap: 8 }}>
+          <span className="catalogue-row" style={{ gap: 7 }}><StatusDot kind="working" size="sm" live="blink" />Working…</span>
+          <span className="catalogue-row" style={{ gap: 6 }}><StatusDot kind="accent" size="sm" live="blink" />Joining the conversation…</span>
+          <span className="catalogue-row" style={{ gap: 6 }}><StatusDot kind="idle" size="sm" />Resting</span>
+        </div>
+        <p className="catalogue-label" style={{ margin: 0 }}>Unread · xs, named</p>
+        <span className="catalogue-row" style={{ gap: 6 }}>sidevoice-web<StatusDot kind="attention" size="xs" label="Unread message" /></span>
+        <p className="catalogue-label" style={{ margin: 0 }}>Machine · on its icon, md beside its state</p>
+        <div className="catalogue-row" style={{ gap: 20 }}>
+          <span style={{ position: "relative", display: "inline-flex", ["--dot-ring" as string]: "var(--sv-bg)" }}><ThisComputerIcon size={18} /><StatusDot kind="connected" size="sm" ring style={{ position: "absolute", bottom: -2, right: -3 }} /></span>
+          <span className="catalogue-row" style={{ gap: 6 }}><StatusDot kind="connected" size="md" />Running</span>
+        </div>
+      </div>
+    );
+  },
 };

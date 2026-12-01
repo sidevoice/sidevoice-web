@@ -250,7 +250,7 @@ test("an agent that cannot receive says so on its card with the slashed tray, in
   expect(holding.querySelector(".sidebar-state-text")).toHaveTextContent(/^Can't receive$/);
   expect(holding.querySelector(".sidebar-state svg.state-glyph-holding")).not.toBeNull();
   // The card's dot says connected (spec §4): the can't-receive mustard is the icon's and the header avatar's.
-  expect(holding.querySelector(".state-dot")).toHaveAttribute("data-kind", "holding");
+  expect(holding.querySelector(".state-dot")).toHaveAttribute("data-kind", "connected");
   // Offline and waiting say it in words alone: no state icon beside them.
   expect(row("Old notes").querySelector(".sidebar-state svg.state-glyph")).toBeNull();
   expect(row("Migrate the payments API").querySelector(".sidebar-state svg.state-glyph")).toBeNull();

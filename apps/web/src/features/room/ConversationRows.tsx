@@ -1,5 +1,6 @@
 import { Fragment, type ReactElement, type ReactNode } from "react";
 import type { ParticipantView } from "../../state/room-types";
+import { StatusDot, type StatusDotKind } from "../../components/ui/StatusDot";
 
 /** The shortest thing that still tells two conversations apart, for the narrow rail a phone gets. */
 function initials(title: string) {
@@ -30,6 +31,12 @@ export interface ConversationRowsProps {
   className?: string;
 }
 
+/** The state dot's colour for a row: working (blinking), can't receive (the mustard of "needs you"), unreachable, or listening. */
+function reachKind(row: ParticipantView): StatusDotKind {
+  if (row.working) return "working";
+  return row.reach === "holding" ? "attention" : row.reach === "offline" ? "offline" : "listening";
+}
+
 /** The conversations of the call, as rows to choose from: the room's sidebar (ConversationSidebar) and the desktop app's
  *  call controls card both show them through this, each with its own words, actions and styles. A row is a plain
  *  button, not the system's Button: it is a list entry laid out by whoever shows it, and its parts are its own children. */
@@ -48,7 +55,7 @@ export function ConversationRows({ rows, onSelect, sub, disabled = (row) => row.
             aria-label={label?.(row)}
             onClick={() => onSelect(row.threadId)}
           >
-            {lead ? lead(row) : <><span className="person-initials" aria-hidden="true">{initials(row.title)}</span><span className="person-state" data-state={row.reach} data-working={row.working || undefined}><span className="dot" /></span></>}
+            {lead ? lead(row) : <><span className="person-initials" aria-hidden="true">{initials(row.title)}</span><span className="person-state" data-state={row.reach} data-working={row.working || undefined}><StatusDot kind={reachKind(row)} size="sm" live={row.working ? "blink" : false} /></span></>}
             <span className="participant-copy"><span className="person-name" title={row.title} translate="no">{row.title}</span><span className="person-sub muted">{sub(row)}</span></span>
             {end?.(row)}
           </button>

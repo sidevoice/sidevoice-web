@@ -100,7 +100,7 @@
 .model-runtime-option[data-disabled] .model-runtime-title, .model-runtime-option[data-disabled] .model-runtime-detail { color: var(--sv-disabled-text); }
 .model-runtime-option input { margin: 3px 0 0; accent-color: var(--sv-accent); }
 .model-runtime-copy { display: grid; gap: 2px; min-width: 0; }
-.model-runtime-title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); font-size: var(--sv-font-sm); font-weight: 600; }
+.model-runtime-title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); font-size: var(--sv-font-sm); font-weight: 600; line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .model-runtime-detail, .model-runtime-why { font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .model-runtime-why { color: var(--sv-warning); }
 

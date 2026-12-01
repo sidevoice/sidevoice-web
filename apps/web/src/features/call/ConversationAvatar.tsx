@@ -3,9 +3,10 @@ import type { ParticipantView } from "../../state/room-types";
 import { avatarFor } from "../avatar/avatar-spec";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { AttentionBurstIcon } from "../../components/ui/Icons";
+import { StatusDot, type StatusDotKind } from "../../components/ui/StatusDot";
 import { useAnimatedThumbnails } from "../../lib/animated-thumbnails";
 import { useConversationAvatar, useConversationAvatars } from "./conversation-avatars";
-import { conversationState, isHolding, stateKind } from "./conversation-state";
+import { conversationState, isHolding, stateKind, type StateKind } from "./conversation-state";
 import { selectInCall } from "./stage-view";
 
 /** A conversation's agent, small, with the dot that says its state: the sidebar, its rail, a phone's header and its
@@ -18,6 +19,14 @@ import { selectInCall } from "./stage-view";
  *  (`attention`: it said something they have not seen), the burst with its "!" at the top-right. The dot is the connected
  *  green while the agent is reachable, blinks in the working colour while it works, and is not there when it is offline;
  *  the rest of the state is said by the card's words and the avatar's own face. */
+/** The dot's colour: the agent's state (can't receive is the mustard of "needs you"); on a card, the connected green while
+ *  the agent is reachable and the working colour while it works. */
+function dotKind(kind: StateKind, pop: boolean): StatusDotKind {
+  if (kind === "working") return "working";
+  if (pop) return "connected";
+  return kind === "holding" ? "attention" : kind;
+}
+
 export function ConversationAvatar({ row, pop = false, attention = false }: { row: ParticipantView; pop?: boolean; attention?: boolean }) {
   const inCall = useRoomStore(selectInCall);
   const avatar = useConversationAvatar(row.threadId);
@@ -32,7 +41,7 @@ export function ConversationAvatar({ row, pop = false, attention = false }: { ro
       {animated
         ? <CharacterAvatar spec={avatarFor(row.threadId)} state={avatar} size="small" mouth="playback" mouthLevel={avatars.mouth(row.threadId)} live />
         : <CharacterAvatar spec={avatarFor(row.threadId)} state={avatar} size="small" mouth="still" pop={pop} />}
-      {(!pop || kind !== "offline") && <span className="state-dot" data-state={state} data-kind={kind} aria-hidden="true" />}
+      {(!pop || kind !== "offline") && <StatusDot className="state-dot" kind={dotKind(kind, pop)} size={pop ? "xs" : "sm"} ring live={kind === "working" ? "blink" : false} data-state={state} />}
       {pop && attention && <AttentionBurstIcon className="attention-burst" />}
     </span>
   );

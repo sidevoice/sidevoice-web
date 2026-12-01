@@ -5,37 +5,43 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
 const read = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const css = read("features/room/room.css");
 const rules = (text) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
-const at = css.indexOf("@media (prefers-reduced-motion: reduce) { .state-dot");
-const reduced = rules(css.slice(at, css.indexOf("} }", at) + 3).replace(/^@media[^{]+\{/, ""));
-const outside = rules(css.slice(0, at === -1 ? css.length : at) + css.slice(at === -1 ? css.length : css.indexOf("} }", at) + 3));
+const outside = rules(css);
 const find = (list, selector) => list.find((rule) => rule.selector === selector);
+// The light is a StatusDot (T20): its colours, its blink and its stillness are the primitive's (components/ui/ui.css), the avatar
+// only places it and says which kind it is (ConversationAvatar.tsx).
+const ui = read("components/ui/ui.css");
+const dots = rules(ui).filter((rule) => rule.selector.includes(".ui-dot"));
+const avatar = fs.readFileSync(__dirname + "/../src/features/call/ConversationAvatar.tsx", "utf8");
 
 test("a conversation's light is the fixed colour of its state, from the tokens in one place", () => {
   const tokens = read("styles/tokens.css");
   // Scheme E (the operator's, 2026-11-05): one edit to swap (styles/tokens.css); nothing else spells a state's colour.
   const scheme = { listening: "#2fb67c", speaking: "#3d8bfd", working: "#6b4fd8", attention: "#e0a82e", muted: "#e5484d", idle: "#b9b3c4", offline: "#8a8594" };
   for (const [state, colour] of Object.entries(scheme)) assert.match(tokens, new RegExp(`--sv-state-${state}: ${colour};`), state);
-  for (const kind of ["listening", "speaking", "working", "offline"])
-    assert.match(find(outside, `.state-dot[data-kind="${kind}"]`).body, new RegExp(`background: var\\(--sv-state-${kind}\\)`), kind);
-  assert.match(find(outside, ".state-dot").body, /background: var\(--sv-state-idle\)/, "resting and present are the plain dot");
-  // Can't receive is the mustard of "needs you", on the light that is not a card's (a card's dot says connected).
-  assert.match(find(outside, '.state-dot[data-kind="holding"]').body, /background: var\(--sv-state-attention\)/, "can't receive");
+  // The dot's kinds read the state tokens (the StatusDot's), and can't receive is the mustard of "needs you" (attention).
+  for (const kind of ["listening", "speaking", "working", "idle", "offline"])
+    assert.match(find(dots, `.ui-dot[data-kind="${kind}"]`).body, new RegExp(`--dot-color: var\\(--sv-state-${kind}\\)`), kind);
+  assert.match(find(dots, '.ui-dot[data-kind="attention"]').body, /--dot-color: var\(--sv-status-attention\)/);
+  assert.match(tokens, /--sv-status-attention: var\(--sv-state-attention\);/);
+  assert.match(avatar, /kind === "holding" \? "attention" : kind/, "can't receive is attention on the light that is not a card's");
+  // The room spells no colour for it: it only places it.
+  for (const rule of outside.filter((rule) => rule.selector.includes(".state-dot"))) assert.doesNotMatch(rule.body, /background|animation|--dot-color/, rule.selector);
   // The dark theme lightens the chromatic ones, in the same file; the greys stay.
   const dark = tokens.slice(tokens.indexOf('[data-theme="dark"]'));
   for (const state of ["listening", "speaking", "working", "attention", "muted"]) assert.match(dark, new RegExp(`--sv-state-${state}: #[0-9a-f]{6};`), state);
   for (const state of ["idle", "offline"]) assert.doesNotMatch(dark, new RegExp(`--sv-state-${state}:`), state);
   assert.doesNotMatch(read("styles/theme.css"), /--sv-state-/);
-  for (const rule of outside.filter((rule) => /\.state-dot\[data-kind=/.test(rule.selector)))
-    assert.doesNotMatch(rule.body, /--sv-(positive|voice|accent)\b/, rule.selector);
 });
 
 test("working blinks; where motion is reduced it holds still, with a halo that still tells it from the rest", () => {
-  assert.match(find(outside, '.state-dot[data-kind="working"]').body, /animation: state-dot-blink /);
-  assert.match(css, /@keyframes state-dot-blink \{ 0%, 100% \{ opacity: 1; \} 50% \{ opacity: \.25; \} \}/);
-  assert.notEqual(at, -1, "a reduced-motion rule for the light");
-  const still = find(reduced, '.state-dot[data-kind="working"]');
-  assert.match(still.body, /animation: none !important/);
-  assert.match(still.body, /box-shadow: 0 0 0 2px color-mix\(in srgb, var\(--sv-state-working\)/);
+  assert.match(avatar, /live=\{kind === "working" \? "blink" : false\}/);
+  assert.match(find(dots, '.ui-dot[data-live="blink"]').body, /animation: sv-dot-blink 1\.2s ease-in-out infinite/);
+  assert.match(ui, /@keyframes sv-dot-blink \{ 50% \{ opacity: \.25; \} \}/);
+  const at = ui.indexOf("@media (prefers-reduced-motion: reduce) { .ui-dot[data-live]");
+  assert.notEqual(at, -1, "a reduced-motion rule for the dot");
+  const still = ui.slice(at, ui.indexOf("} }", at) + 3);
+  assert.match(still, /\.ui-dot\[data-live\] \{ animation: none; \}/);
+  assert.match(still, /\.ui-dot\[data-live="blink"\] \{ --dot-still: 0 0 0 calc\(var\(--dot-ring-width, 0px\) \+ 2px\) color-mix\(in srgb, var\(--dot-color, currentColor\) 45%, transparent\); \}/);
 });
 
 test("a card's creature stands out of its square; the card is ringed in mustard when it needs the person", () => {
@@ -47,8 +53,8 @@ test("a card's creature stands out of its square; the card is ringed in mustard 
 
 test("a card's dot is the connected green, blinks in the working colour, and the state's words stay uncoloured", () => {
   // Connected is the status rule's one green (components/ui/status.ts), not the listening state's.
-  assert.match(find(outside, ".conversation-avatar[data-pop] .state-dot").body, /background: var\(--sv-status-connected\)/);
-  assert.match(find(outside, '.conversation-avatar[data-pop] .state-dot[data-kind="working"]').body, /background: var\(--sv-state-working\)/);
+  assert.match(avatar, /if \(kind === "working"\) return "working";\s*if \(pop\) return "connected";/);
+  assert.match(find(dots, '.ui-dot[data-kind="connected"]').body, /--dot-color: var\(--sv-status-connected\)/);
   // Only the dot carries colour: no rule colours the state's words.
   for (const rule of outside.filter((rule) => /\.(sidebar-state|person-sub|participant-copy)/.test(rule.selector)))
     assert.doesNotMatch(rule.body, /(^|[; ])color: var\(--sv-state-/, rule.selector);
@@ -62,13 +68,9 @@ test("a working card has no light along its foot, and its type is the Live Activ
 });
 
 test("the transcript's Working row is led by the conversations' own working dot, from one place, and has no animated dots", () => {
-  // The dot is `.state-dot` (room.css): its working colour, its 1.2 s blink and its halo where motion is reduced are the room's.
-  const room = read("features/room/room.css");
-  assert.match(room, /\.state-dot\[data-kind="working"\] \{ background: var\(--sv-state-working\); animation: state-dot-blink 1\.2s ease-in-out infinite; \}/);
-  assert.match(room, /@keyframes state-dot-blink \{ 0%, 100% \{ opacity: 1; \} 50% \{ opacity: \.25; \} \}/);
-  assert.match(room, /prefers-reduced-motion: reduce\) \{\s*\.state-dot\[data-kind="working"\] \{ animation: none !important;/);
+  // The dot is the StatusDot the avatar wears: its working colour, its 1.2 s blink and its halo where motion is reduced are the primitive's.
   const transcript = read("features/conversation/transcript.css");
   assert.doesNotMatch(transcript, /\.working-label \.state-dot \{[^}]*(background|animation):/, "the row adds nothing of its own to the dot's colour or blink");
   assert.doesNotMatch(transcript, /transcript-ell/, "no animated three dots");
-  assert.match(fs.readFileSync(__dirname + "/../src/features/conversation/LiveRows.tsx", "utf8"), /<span className="state-dot" data-kind="working"/);
+  assert.match(fs.readFileSync(__dirname + "/../src/features/conversation/LiveRows.tsx", "utf8"), /<StatusDot className="state-dot" kind="working" size="sm" live="blink" \/>/);
 });

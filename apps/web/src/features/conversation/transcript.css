@@ -12,34 +12,27 @@
  * icon, an opened reply's words), the colour it drew is the one here: that is what was seen and closed.
  * The shared components' rules load after this file, so a rule here that reshapes one of them names it as well. */
 
-/* `.logs-wrap`: the logs' viewer (features/crash-reports) draws the way back to the latest over its own box, in these colours. */
-.transcript, .logs-wrap {
+.transcript {
   --tr-panel: #fbf9f6; --tr-ink: #1b1d24; --tr-edge: #c5b9d5; --tr-line: #e6dff0;
   --tr-panel-shadow: 0 3px 8px rgb(42 26 64 / 8%), 0 18px 40px -22px rgb(74 47 107 / 40%);
   --tr-icon-bg: #f3eefa; --tr-icon-ink: #686b7a; --tr-hover: #0000000d; --tr-scroll: #d6cce4; --tr-grab: #c5b9d5;
   --tr-bubble: #fff; --tr-bubble-ink: #1b1d24; --tr-bubble-edge: #ddd3e8;
   --tr-bubble-shadow: 0 1px 2px rgb(42 26 64 / 8%), 0 4px 10px rgb(42 26 64 / 8%), 0 16px 30px -14px rgb(74 47 107 / 42%);
-  --tr-time: #8b8696; --tr-accent: #6b4fd8; --tr-play-bg: #f3eefa; --tr-play-ink: #4a2f6b;
-  --tr-tag-bg: #efe9f6; --tr-tag-ink: #8a7fa0; --tr-day-edge: #e6dff0;
+  --tr-time: #8b8696; --tr-accent: #6b4fd8;
+  --tr-tag-bg: #efe9f6; --tr-tag-ink: #8a7fa0;
   --tr-never-bg: #f1edf6; --tr-never-edge: #e3dcec; --tr-never-ink: #9a93a6; --tr-never-hover: #686b7a;
   --tr-opened-bg: #f6f3fa; --tr-opened-edge: #e6e0ee; --tr-opened-shadow: 0 1px 2px rgb(42 26 64 / 6%); --tr-opened-ink: #686b7a;
-  --tr-cancel-bg: rgb(27 20 40 / 7%);
-  --tr-jump-bg: rgb(255 255 255 / 14%); --tr-jump-edge: rgb(197 185 213 / 38%); --tr-jump-ink: rgb(74 47 107 / 55%);
-  --tr-jump-hover-bg: rgb(255 255 255 / 92%); --tr-jump-hover-edge: #c5b9d5; --tr-jump-hover-ink: #4a2f6b; --tr-jump-dot: #6b4fd8;
   --tr-field: #fff; --tr-field-edge: #c5b9d5; --tr-field-ink: #8b8696; --tr-send-bg: #ebe6f2; --tr-send-ink: #4a2f6b;
   --tr-scrim: rgb(20 14 30 / 38%);
 }
-[data-theme="dark"] .transcript, .transcript[data-theme="dark"], [data-theme="dark"] .logs-wrap {
+[data-theme="dark"] .transcript, .transcript[data-theme="dark"] {
   --tr-panel: #19181d; --tr-ink: #f2f1f5; --tr-edge: #3d3946; --tr-line: #2e2b35;
   --tr-icon-bg: #2a2633; --tr-icon-ink: #93939c; --tr-scroll: #3d3946;
   --tr-bubble: #212125; --tr-bubble-ink: #fafafa; --tr-bubble-edge: #4b4756; --tr-bubble-shadow: 0 6px 18px rgb(0 0 0 / 35%);
-  --tr-accent: #b8a3ef; --tr-play-bg: #2a2633; --tr-play-ink: #c9b6ec;
-  --tr-tag-bg: #2a2633; --tr-tag-ink: #a99fc0; --tr-day-edge: #3a3644;
+  --tr-accent: #b8a3ef;
+  --tr-tag-bg: #2a2633; --tr-tag-ink: #a99fc0;
   --tr-never-bg: #26242c; --tr-never-edge: #34313d;
   --tr-opened-bg: #222028; --tr-opened-edge: #34313d; --tr-opened-ink: #c9c4d4;
-  --tr-cancel-bg: rgb(255 255 255 / 14%);
-  --tr-jump-bg: rgb(33 33 37 / 14%); --tr-jump-edge: #4b4756; --tr-jump-ink: #c9b6ec;
-  --tr-jump-hover-bg: rgb(36 35 42 / 92%); --tr-jump-hover-edge: #4b4756; --tr-jump-hover-ink: #e6def5; --tr-jump-dot: #b8a3ef;
   --tr-field: #24232a; --tr-field-edge: #4b4756; --tr-send-bg: #2f2a3b; --tr-send-ink: #c9b6ec;
 }
 
@@ -86,10 +79,8 @@
   scrollbar-width: thin; scrollbar-color: var(--tr-scroll) transparent;
 }
 .messages-content { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin-top: auto; }
-.message-day {
-  align-self: center; margin: 0; padding: 2px 10px; border: 1px solid var(--tr-day-edge); border-radius: 999px; background: transparent;
-  font-size: calc(11.5px * var(--sv-text-scale, 1)); font-weight: 600; letter-spacing: .01em; color: var(--tr-tag-ink);
-}
+/* A day's divider: a Badge outline (neutral, sm), centred in the run of messages (it was a pill of its own, T20). */
+.message-day { display: flex; align-self: center; max-width: 100%; margin: 0; }
 /* A run: the agent's at the left, its creature floating over the foot of its last message and taking no room (T41); the
  * person's at the right. */
 .message-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
@@ -200,25 +191,14 @@
 /* ----- the conversation working on the person's turn ('label', T51): a quiet row, its dot in the creature's accent */
 .chat-bubble.working { display: flex; align-items: center; gap: 8px; width: 82%; border-color: transparent; background: none; box-shadow: none; }
 .working-label { display: inline-flex; align-items: center; gap: 7px; font-size: calc(13.5px * var(--sv-text-scale, 1)); color: var(--tr-tag-ink); }
-/* The working dot is the conversations' own (`.state-dot`, room.css: its colour, its blink, its halo under reduced motion), here in the
- * row's flow instead of at an avatar's corner, and with no ring. */
-.working-label .state-dot { position: static; flex: none; --dot-ring: transparent; }
+/* The working dot is the conversations' own (a StatusDot: its colour, its blink, its halo under reduced motion), in the row's flow. */
 
 /* ----- the person's open turn, without STT streaming (today): a pill with the microphone and its bars, then
  * the same five bars blinking while it is transcribed (TurnPill), and the round × that takes it back, until it is sent. */
 .chat-bubble.turn-pill { display: flex; padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
-/* An IconButton xs, circle, secondary (ui.css); only where it sits is here. */
-.turn-cancel { margin-left: 9px; }
-.turn-cancel::after { content: ""; position: absolute; inset: -6px; }
 
-/* ----- back to the latest (T38): barely there over what it floats on, filling in on hover; a dot when something new came */
-/* An IconButton md, circle, secondary, elevated (ui.css), with a StatusDot when something new came. It rises in by translate and
- * scale (its press is the button's own transform, so the two never fight). */
-.ui-button.latest-jump { position: absolute; z-index: 2; left: 50%; bottom: 14px;
-  opacity: 0; translate: -50% 8px; scale: .9; pointer-events: none; transition: opacity .2s var(--sv-ease-out), translate .2s var(--sv-ease-out), scale .2s var(--sv-ease-out); }
-.ui-button.latest-jump[data-show] { opacity: 1; translate: -50% 0; scale: 1; pointer-events: auto; }
-.latest-jump-dot { position: absolute; top: 1px; right: 1px; --dot-ring: var(--tr-panel); }
-@media (prefers-reduced-motion: reduce) { .ui-button.latest-jump { transition: opacity .12s; translate: -50% 0; scale: 1; } }
+/* ----- back to the latest (T38): the JumpToLatest composite (ui.css), over the messages' foot; its new-lines dot ringed in the panel */
+.message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--tr-panel); }
 
 /* ----- the text box, always there, under the messages: a rounded white field, Send an icon inside its end, waiting for
  * something to send. The runtime owns its value and its disabled state (Composer). */
@@ -264,7 +244,6 @@
   .transcript-grab { display: block; position: relative; flex: none; height: 13px; }
   .transcript-grab::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--tr-grab); }
   .transcript-grab, .transcript-head { touch-action: none; user-select: none; -webkit-user-select: none; }
-  .latest-jump { bottom: 24px; }
   .text-composer { padding: 6px 10px max(22px, var(--sv-inset-bottom)); }
 }
 
@@ -299,27 +278,6 @@
 }
 /* Small to the eye, not to a finger. */
 .person-bubble .cancel-input::after { content: ""; position: absolute; inset: -6px; }
-/* The open turn's waveform */
-.voice-wave { position: relative; display: block; width: min(13rem, 44vw); height: 2.15rem; }
-/* The bars (VoiceWaveform): per column, a fully rounded bar made of two round ends (<i>) and a middle (<u>), all anchored at
- * the wave's right edge and each on a layer of its own. VoiceWaveform writes their transforms (barTransforms) and nothing
- * else changes, so a new height is composited: nothing is laid out or repainted. `--w` is the bar's width and `--mid` the
- * middle's length at its tallest (px, bare numbers, set once). No transition: the bars follow the voice as it is read. The
- * ink is the wave's own colour, so a theme switch needs no code. The bars take their ink from their own colour. */
-.voice-wave-bars { position: absolute; inset: 0; }
-.voice-wave-bars :is(i, u) { position: absolute; right: 0; top: 50%; width: calc(var(--w) * 1px); background: currentColor; will-change: transform; }
-.voice-wave-bars i { height: calc(var(--w) * 1px); margin-top: calc(var(--w) * -.5px); border-radius: 50%; }
-.voice-wave-bars u { height: calc(var(--mid) * 1px); margin-top: calc(var(--mid) * -.5px); }
-/* Transcribing keeps the turn's last frame, breathing: quieter, and 3:1 still at its faintest. */
-.voice-wave[data-phase="transcribing"] .voice-wave-bars { animation: voice-wave-rest 1.9s ease-in-out infinite; }
-@keyframes voice-wave-rest { 0%, 100% { opacity: 1; } 50% { opacity: .8; } }
-/* What a device that asks for less motion sees instead: still bars, dimmer while transcribing. */
-.voice-bars { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 2px; }
-.voice-bars i { display: block; width: 3px; height: 12px; border-radius: 2px; background: currentColor; }
-.voice-bars[data-phase="transcribing"] i { opacity: .8; }
-@media (prefers-reduced-motion: reduce) {
-  .voice-wave[data-phase="transcribing"] .voice-wave-bars { animation: none; opacity: .8; }
-}
 
 /* Nothing said yet: the panel says so instead of standing empty. */
 .messages-content:has(> .messages-empty) { flex: 1; }

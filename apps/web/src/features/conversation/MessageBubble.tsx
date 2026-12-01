@@ -39,10 +39,13 @@ export function MessageTime({ time }: { time: number }) {
   return <time dateTime={new Date(time).toISOString()} title={new Date(time).toLocaleString(uiLocale())}>{new Date(time).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" })}</time>;
 }
 
-/** The person's round × that takes their turn back, named for assistive tech and in its tooltip (T27). */
-export function CancelTurn() {
+/** The person's round × that takes their turn back, named for assistive tech and in its tooltip (T27): the one on every turn, in the
+ *  transcript (its pill, a draft) and on the stage's pill (PersonTurn), where `onCancel` lifts the pill away first and `disabled` holds
+ *  it while it goes (T20: the stage drew its own). */
+export function CancelTurn({ onCancel, disabled }: { onCancel?: () => void; disabled?: boolean } = {}) {
   const t = translator();
-  return <IconButton size="xs" shape="circle" variant="secondary" className="turn-cancel" label={t("messages.cancel")} onClick={() => void window.sidevoiceActions?.cancelInput()}><TurnCancelIcon /></IconButton>;
+  return <IconButton size="xs" shape="circle" variant="secondary" className="turn-cancel" label={t("messages.cancel")} disabled={disabled}
+    onClick={() => { onCancel?.(); void window.sidevoiceActions?.cancelInput(); }}><TurnCancelIcon /></IconButton>;
 }
 
 /* No sender's name on a bubble (2026-10-11): the side says who — the agent at the left, the person at the right —
