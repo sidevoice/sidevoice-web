@@ -106,18 +106,29 @@ function PickAfterSearch() {
   const [slow, setSlow] = useState(true);
   const [zone, setZone] = useState("Europe/Madrid");
   const frame = useRef<HTMLDivElement>(null);
-  // Slow motion: what starts moving in the specimen, or in a select's list, after a press or a key runs at a fifth of its
-  // speed. Looked for only for two seconds after each, so nothing runs while nobody touches it.
+  // Slow motion: what starts moving in the specimen, or in the list of one of its selects (drawn elsewhere, found while
+  // open by its box's aria-controls, and the same list as it fades), after a press or a key runs at a fifth of its speed;
+  // no other story's select on the same page. Looked for only for two seconds after each, so nothing runs while nobody
+  // touches it.
   useEffect(() => {
     if (!slow) return;
     const slowed = new WeakSet<Animation>();
     let until = 0;
     let next = 0;
+    const lists = new WeakSet<Element>();
+    const ours = (target: Element) => {
+      const list = target.closest(".ui-select-content");
+      return !!frame.current?.contains(target) || (!!list && lists.has(list));
+    };
     const tick = () => {
       next = 0;
+      for (const box of frame.current?.querySelectorAll("[aria-controls]") ?? []) {
+        const list = document.getElementById(box.getAttribute("aria-controls") ?? "")?.closest(".ui-select-content");
+        if (list) lists.add(list);
+      }
       for (const animation of document.getAnimations()) {
         const target = (animation.effect as KeyframeEffect | null)?.target;
-        if (slowed.has(animation) || !target || !(frame.current?.contains(target) || target.closest(".ui-select-content"))) continue;
+        if (slowed.has(animation) || !target || !ours(target)) continue;
         slowed.add(animation);
         animation.playbackRate = 0.2;
       }

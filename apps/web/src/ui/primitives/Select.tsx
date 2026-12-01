@@ -224,9 +224,10 @@ function Face({ chosen, leading, placeholder, hidden }: { chosen: SelectOption |
  *  ends with the list's fade (210ms). The field's typing goes in the same frame the change starts (the box is closed, its
  *  field unseen). Reduced motion, or a page held still: the new value at once. Played by the Web Animations API on a copy,
  *  so the box always holds what React drew and a page without the API (a test's) just shows the new one. Only a pick moves
- *  it, and only once what it changed shows: a value kept elsewhere may come back a moment later; it then comes in from what
- *  the box shows meanwhile, from where that is, or rides in with the change while that is still all but unseen. */
-const SWAP = { out: 120, in: 160, delay: 50, blur: "blur(3px)" } as const;
+ *  it, and only once what it changed shows: a value kept elsewhere may come back a moment later. What was typed still goes
+ *  at once, and the value the box holds meanwhile waits 150ms more before it comes in, so a value back by then rides in
+ *  unseen with the change; one back later comes in from what the box shows, with the look and from where it is. */
+const SWAP = { out: 120, in: 160, delay: 50, hold: 150, blur: "blur(3px)" } as const;
 
 interface Seen { copy: HTMLElement; from: Keyframe }
 interface Taken extends Seen { typed: boolean; awaits: boolean; at: number }
@@ -239,8 +240,9 @@ function useFaceSwap(box: RefObject<HTMLElement | null>, chosen: SelectOption | 
   const awaited = useRef(-Infinity);
   // The face as last drawn, in the box's own look: what leaves when an awaited value comes.
   const last = useRef<{ shown: string; copy: HTMLElement | null }>({ shown, copy: null });
-  // What leaves and what comes, while they play.
+  // What leaves and what comes, while they play, and how long what comes waits unseen.
   const playing = useRef<Animation[]>([]);
+  const waits = useRef(0);
   const stop = () => { for (const animation of playing.current.splice(0)) animation.cancel(); };
   useLayoutEffect(() => {
     const face = box.current?.querySelector<HTMLElement>("[data-face]");
@@ -251,16 +253,22 @@ function useFaceSwap(box: RefObject<HTMLElement | null>, chosen: SelectOption | 
     taken.current = null;
     const changed = before.shown !== shown;
     let leaving: Seen | null = null;
+    let delay: number = SWAP.delay;
     if (pick && performance.now() - pick.at < 1000) {
-      // What was typed over the box gives way even when the value stays; another value not back yet is awaited.
+      // What was typed over the box gives way even when the value stays; another value not back yet is awaited, the value
+      // the box holds meanwhile kept unseen a little longer.
       if (changed || pick.typed) leaving = pick;
-      if (!changed && pick.awaits) awaited.current = pick.at;
+      if (!changed && pick.awaits) { awaited.current = pick.at; delay += SWAP.hold; }
     } else if (changed && performance.now() - awaited.current < 1000 && before.copy && face) {
+      // Back while what comes is still unseen (its delay, filled backwards): it rides in with it. Later, what the box shows
+      // leaves from where it is.
       const entering = playing.current[1];
-      const unseen = entering?.playState === "running" && Number(entering.currentTime ?? 0) < SWAP.delay + SWAP.in / 4;
+      const unseen = entering?.playState === "running" && Number(entering.currentTime ?? 0) < waits.current;
       if (!unseen) leaving = { copy: before.copy, from: lookOf(face) };
     }
     if (changed) awaited.current = -Infinity;
+    // Awaiting, what the box shows is kept with its look (a picker disabled while it waits is greyed): what leaves keeps it.
+    if (face && performance.now() - awaited.current < 1000) last.current.copy = inked(face);
     if (!leaving || !face || !ghost || typeof face.animate !== "function" || prefersReducedMotion()) return;
     stop();
     const easing = getComputedStyle(face).getPropertyValue("--sv-ease-out").trim() || "cubic-bezier(.22, 1, .36, 1)";
@@ -270,8 +278,9 @@ function useFaceSwap(box: RefObject<HTMLElement | null>, chosen: SelectOption | 
     out.onfinish = out.oncancel = () => gone.remove();
     // Unseen until it starts (fill backwards): nothing of it shows while the old one is still legible.
     const enter = face.animate([{ opacity: 0, filter: SWAP.blur, transform: "translateY(4px)" }, { opacity: 1, filter: "none", transform: "none" }],
-      { duration: SWAP.in, delay: SWAP.delay, easing, fill: "backwards" });
+      { duration: SWAP.in, delay, easing, fill: "backwards" });
     playing.current = [out, enter];
+    waits.current = delay;
   });
   return {
     /** In the pick's event, before React draws it: `typed` is what the box's field shows typed over its face, if anything;
@@ -298,12 +307,9 @@ function lookOf(face: HTMLElement): Keyframe {
   return { opacity: style.opacity || 1, filter: style.filter || "none", transform: style.transform || "none" };
 }
 
-/** What the box shows now, as a copy that keeps that look wherever it is put: its face with each part's ink and visibility
- *  as they are (dimmed under an open search's caret), or, where the box's field shows what was typed over the face, that
- *  text in the field's ink in the label's place (the icon kept: the typing starts where the label does). */
-function snapshot(box: HTMLElement | null, typed: string): (Seen & { typed: boolean }) | null {
-  const face = box?.querySelector<HTMLElement>("[data-face]");
-  if (!face) return null;
+/** The face as a copy that keeps its look wherever it is put: each part's ink and visibility as they are now (dimmed under
+ *  an open search's caret, greyed while disabled). */
+function inked(face: HTMLElement) {
   const copy = copyOf(face);
   const parts = face.querySelectorAll<HTMLElement>("*");
   copy.querySelectorAll<HTMLElement>("*").forEach((node, index) => {
@@ -311,6 +317,15 @@ function snapshot(box: HTMLElement | null, typed: string): (Seen & { typed: bool
     node.style.color = style.color;
     node.style.visibility = style.visibility;
   });
+  return copy;
+}
+
+/** What the box shows now, as a copy that keeps that look (inked), or, where the box's field shows what was typed over the
+ *  face, that text in the field's ink in the label's place (the icon kept: the typing starts where the label does). */
+function snapshot(box: HTMLElement | null, typed: string): (Seen & { typed: boolean }) | null {
+  const face = box?.querySelector<HTMLElement>("[data-face]");
+  if (!face) return null;
+  const copy = inked(face);
   const field = box?.querySelector<HTMLElement>(".ui-select-input");
   if (!typed || !field) return { copy, from: lookOf(face), typed: false };
   const text = face.ownerDocument.createElement("span");
