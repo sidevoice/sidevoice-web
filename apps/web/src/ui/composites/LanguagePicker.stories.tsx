@@ -24,7 +24,8 @@ function AsFilter() {
     options={[{ value: "", label: "All languages" }, ...SPOKEN.slice(1, 8)]} />;
 }
 
-/* Languages to choose from: a Select with its search on, built once for every language list. The search finds a
+/* Languages to choose from: a Select with its search on, built once for every language list. The search is typed in the
+ * box itself (open, it empties under the caret, the chosen language dimmed until something is typed). It finds a
  * language by the name shown, its English name or its code ("spanish", "es" and "Español" all find Español). Named by a
  * visible label it has no icon; where nothing names it (a filter in a toolbar) it wears the language icon. */
 const meta = {

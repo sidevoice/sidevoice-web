@@ -1,4 +1,4 @@
-/* The module's words. Every word a component draws by itself (a Close button's name, Cancel, a select's search) is a key
+/* The module's words. Every word a component draws by itself (a Close button's name, Cancel, a select's result count) is a key
  * here, and the page that uses the module says them: it registers one source, once, at start (`configureUi`), and the
  * module reads through it as it draws, so a language switch that redraws the page redraws these words too. The words
  * themselves are the page's (its catalogues): one writer. A key read before anything registered is drawn as itself, and,
@@ -9,8 +9,8 @@ export type UiMessageKey =
   | "ui.close" | "ui.closeNamed" | "ui.closeNotice" | "ui.notifications" | "ui.cancel" | "ui.details"
   | "ui.copy" | "ui.copied" | "ui.copyFailed" | "ui.copyRefused" | "ui.qrCode"
   | "ui.progress.amount" | "ui.progress.paused" | "ui.progress.done" | "ui.progress.failed" | "ui.progress.announce"
-  | "ui.select.search" | "ui.select.clear" | "ui.select.options" | "ui.select.noMatch" | "ui.select.results"
-  | "ui.languagePicker.search" | "ui.languagePicker.noMatch";
+  | "ui.select.options" | "ui.select.noMatch" | "ui.select.results"
+  | "ui.languagePicker.noMatch";
 
 /** The keys with forms by count, and the param that holds the count. */
 export const UI_COUNTED = { "ui.select.results": "n" } as const satisfies Partial<Record<UiMessageKey, string>>;

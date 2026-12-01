@@ -15,7 +15,7 @@ test("the module's words are the catalogue's, in the language spoken now", () =>
   setUiLanguage("en");
   expect(uiText("ui.close")).toBe("Close");
   expect(uiText("ui.closeNamed", { name: "Settings" })).toBe("Close Settings");
-  expect(uiText("ui.languagePicker.search")).toBe("Search languages");
+  expect(uiText("ui.languagePicker.noMatch", { query: "x" })).toBe("No language matches “x”.");
   setUiLanguage("es");
   expect(uiText("ui.cancel")).toBe("Cancelar");
   expect(uiFormatLocale()).toBe("es");

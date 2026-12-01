@@ -17,11 +17,10 @@ test("search and language filter use the same catalogue choices, then pick a voi
   fireEvent.click(screen.getByRole("button", { name: "Automatic" }));
   expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Search voices" }));
   expect(names()).toEqual(["Automatic", "Luna", "River", "Ash"]);
-  expect(document.querySelector("#voice-picker-language .lucide-languages")).toBeInTheDocument();
-  const languageBox = screen.getByRole("combobox", { name: "Language" });
-  expect(languageBox).toHaveTextContent("All languages");
-  fireEvent.click(languageBox);
-  const languageSearch = screen.getByRole("combobox", { name: "Search languages" });
+  expect(document.getElementById("voice-picker-language")!.closest(".ui-select")!.querySelector(".lucide-languages")).toBeInTheDocument();
+  const languageSearch = screen.getByRole("combobox", { name: "Language" });
+  expect(languageSearch).toHaveValue("All languages");
+  fireEvent.click(languageSearch);
   expect(document.activeElement).toBe(languageSearch);
   fireEvent.change(languageSearch, { target: { value: "spa" } });
   fireEvent.keyDown(languageSearch, { key: "Enter" });
