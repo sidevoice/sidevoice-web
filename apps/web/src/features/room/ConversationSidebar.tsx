@@ -151,8 +151,9 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
                     </span>
                   )}
                   // The same options on the secondary click anywhere on the row (operator, 2026-10-16): Remove from this device, for now.
-                  // Unlink, not Delete: it takes the conversation off this device only; nothing is deleted, other devices
-                  // keep it, and it comes back when its agent connects voice again (the room closes it once no device shows it).
+                  // Unlink, not Delete: it takes the conversation off this device and deletes nothing. Other devices keep it; once
+                  // none shows it the room ends its voice link (texts not sent yet are not sent); it comes back for every device
+                  // when its agent connects voice again.
                   wrap={(row, node) => <ContextMenu label={t("sidebar.options", { title: row.title })}
                     items={<ContextMenuItem danger icon={<UnlinkIcon />} onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}>{t("sidebar.removeConversation")}</ContextMenuItem>}>{node}</ContextMenu>}
                   aside={(row) => (

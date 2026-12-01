@@ -786,13 +786,13 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
  * (.98); a context menu opens with no motion, and one opened from the keys opens and closes at once (R1 §1.5). */
 .ui-menu, .ui-select-content {
   --sv-menu-highlight: var(--sv-accent-soft);
+  /* The highlight's 1px inner edge, so it reads as a pill rather than a flat wash (per-component §15, Interest). */
+  --sv-menu-highlight-edge: color-mix(in srgb, var(--sv-accent) 12%, transparent);
   border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text);
   box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);
 }
 [data-theme="dark"] :is(.ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
 .ui-menu {
-  /* The highlight's 1px inner edge, so it reads as a pill rather than a flat wash (per-component §15, Interest). */
-  --sv-menu-highlight-edge: color-mix(in srgb, var(--sv-accent) 12%, transparent);
   z-index: var(--sv-z-popover); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 13rem; padding: 6px;
   max-width: min(28rem, var(--radix-dropdown-menu-content-available-width, var(--radix-context-menu-content-available-width, 28rem)));
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin));
@@ -837,15 +837,19 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   transition: translate var(--sv-dur-fast) var(--sv-ease-out); }
 .ui-menu-item-end > svg { width: 16px; height: 16px; }
 .ui-menu-item:is([data-highlighted], [data-state="open"]) .ui-menu-item-end { translate: 2px 0; color: var(--sv-text-muted); }
+.ui-menu-item-end > svg:dir(rtl) { transform: scaleX(-1); }
+.ui-menu-item:is([data-highlighted], [data-state="open"]):dir(rtl) .ui-menu-item-end { translate: -2px 0; }
 @media (prefers-reduced-motion: reduce) { .ui-menu-item-end { transition: none; } }
 /* Between kinds of items (the ordinary ones, then the destructive ones): a hairline across the whole surface. */
 .ui-menu-separator { height: 1px; margin: 6px -6px; background: var(--sv-hairline); }
 /* A group's heading: small and quiet, on the items' start edge, never chosen. */
 .ui-menu-label { padding: var(--sv-space-2) 10px var(--sv-space-1); overflow: hidden; color: var(--sv-text-subtle); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
   line-height: calc(1rem * var(--sv-line-k, 1)); white-space: nowrap; text-overflow: ellipsis; user-select: none; }
-/* The macOS selection blink: off and on once before the menu closes. */
-.ui-menu-item[data-blink] { animation: ui-menu-blink 120ms steps(1, end); }
-@keyframes ui-menu-blink { 0% { background: transparent; } 50% { background: var(--sv-menu-highlight); } }
+/* The macOS selection blink: off and on once before the menu closes, in the item's own highlight (a destructive one's
+ * danger-soft), without the highlight's edge. */
+.ui-menu-item[data-danger] { --sv-menu-blink: var(--sv-danger-soft); }
+.ui-menu .ui-menu-item[data-blink] { box-shadow: none; animation: ui-menu-blink 120ms steps(1, end); }
+@keyframes ui-menu-blink { 0% { background: transparent; } 50% { background: var(--sv-menu-blink, var(--sv-menu-highlight)); } }
 @media (pointer: coarse) { .ui-menu-item { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .ui-popover[data-state] { animation-name: ui-appear; animation-duration: 90ms; } .ui-popover[data-state="closed"] { animation: none; } }
 
@@ -877,7 +881,7 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-2); min-height: 36px; padding-block: 7px; padding-inline: 7px var(--sv-space-2);
   border-radius: var(--sv-radius-sm); color: var(--sv-text); outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-.ui-select-item[data-highlighted] { background: var(--sv-menu-highlight); }
+.ui-select-item[data-highlighted] { background: var(--sv-menu-highlight); box-shadow: inset 0 0 0 1px var(--sv-menu-highlight-edge); }
 .ui-select-item[data-highlighted]:not([data-disabled]) .ui-select-icon { color: var(--sv-text); }
 .ui-select-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-select:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }

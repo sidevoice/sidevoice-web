@@ -67,7 +67,7 @@ export const GroupLabels: Story = {
   render: (args) => frame(<DropdownMenu {...args} />),
 };
 
-/** An item that opens a menu beside it: rest the pointer on Copy, or press → on it (← or Escape goes back). */
+/** An item that opens a menu beside it: rest the pointer on Copy, or press → on it (← goes back; Escape closes the menu). */
 export const Submenu: Story = {
   args: { defaultOpen: true, children: <>
     <DropdownMenuItem icon={<EditIcon />}>Rename</DropdownMenuItem>

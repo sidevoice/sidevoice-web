@@ -26,3 +26,20 @@ test("a tooltip is drawn above a popover, a menu and a select's list, and a noti
   for (const value of [popover, notification, tooltip]) assert.ok(Number.isInteger(value), "a number in theme.css");
   assert.ok(popover < notification && notification < tooltip, `${popover} < ${notification} < ${tooltip}`);
 });
+
+test("nothing in any stylesheet takes an overlay's layer by a literal: from 50 up it is a token", () => {
+  const path = require("node:path");
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else if (entry.name.endsWith(".css")) {
+        const text = fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+        for (const [, value] of text.matchAll(/z-index:\s*(-?\d+)/g)) if (Number(value) >= 50) offenders.push(`${path.relative(__dirname + "/../src", file)}: z-index ${value}`);
+      }
+    }
+  };
+  walk(__dirname + "/../src");
+  assert.deepEqual(offenders, [], "use --sv-z-popover, --sv-z-notification or --sv-z-tooltip");
+});

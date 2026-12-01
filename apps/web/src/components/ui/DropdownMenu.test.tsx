@@ -1,12 +1,13 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub } from "./DropdownMenu";
+import { Tooltip } from "./Tooltip";
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); delete document.documentElement.dataset.input; });
 
 const trigger = <button type="button">More</button>;
 
-test("ordinary items, a separator, then the destructive item last, with its icon and the danger mark", async () => {
+test("a separator is a separator, and a destructive item has its icon (hidden from a screen reader) and the danger mark", async () => {
   const remove = vi.fn();
   render(<DropdownMenu label="Options for Fix the bug" trigger={trigger} defaultOpen>
     <DropdownMenuItem icon={<svg data-testid="edit" />}>Rename</DropdownMenuItem>
@@ -70,5 +71,36 @@ test("a submenu opens beside its item from the keys and goes back with ArrowLeft
   await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
   await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Title" })); });
   expect(title).toHaveBeenCalledOnce();
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+});
+
+test("a submenu opened from the keys shows at once, as its parent", async () => {
+  render(<DropdownMenu label="Options" trigger={trigger} defaultOpen>
+    <DropdownMenuSub label="Copy"><DropdownMenuItem>Title</DropdownMenuItem></DropdownMenuSub>
+  </DropdownMenu>);
+  const sub = screen.getByRole("menuitem", { name: "Copy" });
+  act(() => { sub.focus(); });
+  await act(async () => { fireEvent.keyDown(sub, { key: "ArrowRight" }); });
+  await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
+  expect(screen.getAllByRole("menu")[1]).toHaveAttribute("data-keyboard");
+});
+
+/* A Tooltip around an item steers its own bubble by cancelling the trigger's events (a focus that is not the keyboard's, a
+ * click): the item still highlights and is still chosen. */
+test("an item wrapped in a Tooltip still highlights when the pointer focuses it, and is still chosen", async () => {
+  // A press came last: focus is not the keyboard's, so the Tooltip cancels it for its bubble.
+  document.documentElement.dataset.input = "pointer";
+  const rename = vi.fn(), copy = vi.fn();
+  render(<DropdownMenu label="Options" trigger={trigger} defaultOpen>
+    <Tooltip action content="Every device shows the new name"><DropdownMenuItem onSelect={rename}>Rename</DropdownMenuItem></Tooltip>
+    <Tooltip content="The conversation's title"><DropdownMenuItem onSelect={copy}>Copy title</DropdownMenuItem></Tooltip>
+  </DropdownMenu>);
+  const item = screen.getByRole("menuitem", { name: "Rename" });
+  act(() => { item.focus(); });
+  expect(item).toHaveAttribute("data-highlighted");
+  // Not an action: its Tooltip cancels the click for its bubble; the item is chosen all the same.
+  await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Copy title" })); });
+  expect(copy).toHaveBeenCalledOnce();
+  expect(rename).not.toHaveBeenCalled();
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 });
