@@ -228,8 +228,11 @@
 .ui-alert.ui-field-alert[data-look="hybrid"] > .ui-alert-content { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sv-space-2); align-items: start; }
 .ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details { display: contents; }
 .ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details > .ui-button.ui-disclosure {
-  grid-row: 1; grid-column: 2; min-height: 24px; height: 24px; margin: calc((var(--a-body-lh) - 24px) / 2) 0; padding-inline: var(--sv-space-1-5); gap: 2px;
+  grid-row: 1; grid-column: 2; min-height: 24px; margin: calc((var(--a-body-lh) - 24px) / 2) 0; padding-inline: var(--sv-space-1-5); gap: 2px;
 }
+/* Small to the eye, not to a finger: on a touch screen it takes a tap 44px high, as the × does (only up and down, so it never
+ * reaches into the ×'s). */
+@media (pointer: coarse) { .ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details > .ui-button.ui-disclosure::after { inset: -10px 0; } }
 /* With nothing after it in the box, it hangs into the box's padding by its own, so its word ends where the words do. */
 .ui-alert.ui-field-alert[data-look="hybrid"]:not(:has(> .ui-alert-end)) .ui-failure-details > .ui-button.ui-disclosure { margin-inline-end: calc(-1 * var(--sv-space-1-5)); }
 .ui-alert.ui-field-alert[data-look="hybrid"] .ui-failure-details > .ui-disclosure-panel {

@@ -4,8 +4,8 @@ import { Field, FieldErrorLookScope, FIELD_ERROR_LOOK_ATTRIBUTE, applyFieldError
 import { Input } from "./Input";
 
 /* The open field-error decision (V8): A, the default, the sentence as text under the control (Alert.test.tsx holds it);
- * B, a compact danger inline Alert there. Either way the control is invalid and described by the error. The page's root
- * picks one, a scope over it, a field's own prop over both. */
+ * B, a compact danger inline Alert there; C (V8b), A without Details and B with them. Either way the control is invalid and
+ * described by the error. The page's root picks one, a scope over it, a field's own prop over both. */
 
 afterEach(() => { cleanup(); document.documentElement.removeAttribute(FIELD_ERROR_LOOK_ATTRIBUTE); });
 

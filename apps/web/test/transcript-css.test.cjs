@@ -51,6 +51,8 @@ test("a message's time sits at its bubble's foot (T47): one line of the words hi
   // The replay counts by its drawing, and its bubble keeps room under its face.
   assert.match(rule(".chat-meta .listen-again"), /margin-block: -5px/);
   assert.match(rule(".chat-meta:has(.listen-again)"), /margin-bottom: 5px/);
+  // After "See more" (5px taller, its margin) it comes down as much.
+  assert.match(rule(".see-more + .chat-meta"), /margin-top: 5px/);
   // A note under the time clears what of it hangs into the padding.
   assert.match(rule(".chat-meta + .chat-audio-note"), /padding-top: 9px/);
   // An opened reply that never played keeps its own foot line.

@@ -78,7 +78,8 @@ export const WithReceipts: Story = {
 
 /** Where the time goes (T47): always at the bubble's foot, never level with a line of words nor centred on one — at the end of the
  *  last line where it fits there, on a line of its own at the foot's end where it does not; with one line or many, on the person's
- *  ticks and on the agent's replay, after a reply cut off and after one just said (its words lit to the end), and over a note. */
+ *  ticks and on the agent's replay, after a reply cut off, and over a note. (A reply being said has no time yet: it gets it once it is
+ *  over, as any other.) Which of these take a line of their own depends on the face's widths at this column's. */
 export const TimeAtTheFoot: Story = {
   render: () => <Column><Runs runs={[
     run("user", [
@@ -90,7 +91,7 @@ export const TimeAtTheFoot: Story = {
       said(4, "assistant", "Done.", 2),
       said(5, "assistant", "It was: the head did not let the title shrink. The title now ellipsizes and the × keeps its 32 px.", 2),
       said(6, "assistant", "I found the failing setting and fixed it. The suite passes now.", 3, { audio: "interrupted", hearing: "partial", heard_chars: 20, interrupted: true }),
-      said(7, "assistant", "Release note drafted under Unreleased.", 3, { karaoke: null, playback: "complete" }),
+      said(7, "assistant", "Release note drafted under Unreleased.", 3),
     ]),
     run("user", [said(8, "user", "Thanks, merge it.", 4, { delivery: "not_sent", deliveryNote: translator()("session.delivery.notReached") })]),
   ]} /></Column>,

@@ -158,6 +158,8 @@
   font-size: calc(11.5px * var(--sv-text-scale, 1)); line-height: 1; color: var(--bubble-subtle, var(--tr-time)); white-space: nowrap;
 }
 .chat-meta .listen-again { margin-block: -5px; }
+/* After "See more", whose line is 5px taller (its margin), it comes down as much, so it hangs as far as everywhere else. */
+.see-more + .chat-meta { margin-top: 5px; }
 .chat-meta:has(.listen-again) { margin-bottom: 5px; }
 /* Its colour turns with its mark (IconSwap fade: the tick that stays takes the accent as the second comes in). */
 .chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--tr-time)); transition: color var(--sv-dur-swap) var(--sv-ease); }
