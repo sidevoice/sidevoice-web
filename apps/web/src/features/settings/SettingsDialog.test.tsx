@@ -52,9 +52,13 @@ test("the sections are General, Transcription, Voice, Call, Permissions, Provide
   expect(screen.getByRole("radiogroup", { name: "Thinking sound" })).toBeInTheDocument();
 });
 
+/** A frame after Settings opened: it is up, and a section switched from then on crossfades. */
+const settle = () => act(async () => { await new Promise((resolve) => requestAnimationFrame(resolve)); });
+
 test("a desktop's nav has one indicator for the current section, and a section's page crossfades in from the way the nav moved", async () => {
   withMicrophone();
   open("whisper-base");
+  await settle();
   const indicator = document.querySelector(".settings-nav > .ui-nav-indicator");
   expect(indicator).toHaveAttribute("aria-hidden", "true");
   // The nav stays a navigation (per-component §25): its entries keep aria-current, and nothing else in it is a button.
@@ -68,14 +72,37 @@ test("a desktop's nav has one indicator for the current section, and a section's
   expect(advanced).not.toHaveAttribute("hidden");
   expect(advanced).toHaveAttribute("data-pane", "in");
   expect(advanced).toHaveAttribute("data-way", "forward");
-  // A switch mid-flight undoes the last one at once: up the list, the new page comes from above.
+  // A switch mid-flight undoes the last one at once; the page that was still coming in goes at once (no fade from full),
+  // and up the list the new page comes from above.
   fireEvent.click(document.getElementById("settings-voice")!);
   expect(general).not.toHaveAttribute("data-pane");
   expect(general).not.toHaveAttribute("inert");
-  expect(advanced).toHaveAttribute("data-pane", "out");
-  expect(document.getElementById("pane-voice")).toHaveAttribute("data-way", "back");
-  await waitFor(() => expect(advanced).not.toHaveAttribute("data-pane"));
-  expect(advanced).not.toHaveAttribute("inert");
+  expect(advanced).toHaveAttribute("hidden");
+  expect(advanced).not.toHaveAttribute("data-pane");
+  const voice = document.getElementById("pane-voice")!;
+  expect(voice).toHaveAttribute("data-way", "back");
+  await waitFor(() => expect(voice).not.toHaveAttribute("data-pane"));
+  // Settled, a switch fades the page left out again.
+  fireEvent.click(document.getElementById("settings-call")!);
+  expect(voice).toHaveAttribute("data-pane", "out");
+  expect(document.getElementById("pane-call")).toHaveAttribute("data-way", "forward");
+});
+
+test("Settings opened straight onto a section (shown, then the place set, as openSettings does) does not crossfade", async () => {
+  withMicrophone();
+  const store = open("whisper-base");
+  // Shown and the place set in the same turn, before a frame: the page it opens at, not a switch.
+  const dialog = document.getElementById("language-settings")!;
+  dialog.removeAttribute("open");
+  await settle();
+  act(() => { dialog.setAttribute("open", ""); store.patch({ settingsSection: "advanced" }); });
+  expect(document.getElementById("pane-advanced")).not.toHaveAttribute("hidden");
+  expect(document.getElementById("pane-advanced")).not.toHaveAttribute("data-pane");
+  expect(document.getElementById("pane-general")).not.toHaveAttribute("data-pane");
+  // Closed, nothing switches either.
+  dialog.removeAttribute("open");
+  await settle();
+  act(() => store.patch({ settingsSection: "voice" }));
   expect(document.getElementById("pane-voice")).not.toHaveAttribute("data-pane");
 });
 

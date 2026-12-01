@@ -11,6 +11,7 @@
 .ui-nav-item[aria-current="page"] .new-on-icon { --new-ground: var(--sv-accent-soft); }
 [data-nav-indicator="bar"] .ui-nav-item[aria-current="page"] .new-on-icon { --new-ground: var(--sv-bg-subtle); }
 [data-nav-indicator="raised"] .ui-nav-item[aria-current="page"] .new-on-icon { --new-ground: var(--sv-surface); }
+[data-theme="dark"] [data-nav-indicator="raised"] .ui-nav-item[aria-current="page"] .new-on-icon { --new-ground: var(--sv-surface-raised); }
 .new-on-icon-dot { position: absolute; top: -3px; inset-inline-end: -3px; --dot-ring: var(--new-ground); }
 /* VARIANTS `section-new-dot`: centred at the icon's side; apart, in a wider space before the label; at the entry's end. */
 .new-on-icon[data-dot="side"] .new-on-icon-dot { top: 50%; inset-inline-end: -8px; transform: translateY(-50%); }

@@ -213,17 +213,18 @@ function SavedNote({ at, t }: { at: number; t: Translate }) {
   return <span className="settings-saved" role="status">{shown ? <><CheckIcon size={14} />{t("settings.saved")}</> : null}</span>;
 }
 
-/** A section's page shown for another (a desktop's): the one left fades out where it stood (it may have been scrolled; the
- *  content now starts at its top), and the new one fades in sliding 8px from the way the nav moved (down the list: from
- *  below). Both in one grid cell, so nothing jumps. Only attributes here, and the one left keeps its `hidden`: settings.css
- *  draws the switch only where motion is allowed and not on a phone (whose levels slide), and elsewhere the page swaps at
- *  once, as it always has. A machine shown under Machines is the same page: it only fades in. Undone by the next switch,
- *  so one made mid-flight starts from where it is. */
-function switchPane(box: HTMLElement, from: string, to: string, scrolled: number) {
+/** A section's page shown for another (a desktop's): the one left fades out where it stood (`scrolled`: how far it was
+ *  scrolled; the content now starts at its top), and the new one fades in sliding 8px from the way the nav moved (down the
+ *  list: from below). Both in one grid cell, so nothing jumps. Only attributes here, and the one left keeps its `hidden`:
+ *  settings.css draws the switch only where motion is allowed and not on a phone (whose levels slide), and elsewhere the
+ *  page swaps at once, as it always has. A machine shown under Machines is the same page: it only fades in. Undone by the
+ *  next switch; a page left while it was still coming in (`flight.entering`) goes at once rather than fading from full. */
+function switchPane(box: HTMLElement, from: string, to: string, scrolled: number, flight: { entering: string | null }) {
   const order = (id: string) => SECTIONS.findIndex((section) => section.id === id);
-  const out = from === to ? null : box.querySelector<HTMLElement>("#pane-" + from);
+  const out = from === to || flight.entering === from ? null : box.querySelector<HTMLElement>("#pane-" + from);
   const into = box.querySelector<HTMLElement>("#pane-" + to);
   if (!into) return;
+  flight.entering = to;
   into.dataset.pane = "in";
   into.dataset.way = from === to || order(to) >= order(from) ? "forward" : "back";
   if (out) {
@@ -239,7 +240,7 @@ function switchPane(box: HTMLElement, from: string, to: string, scrolled: number
     out.style.removeProperty("--pane-shift");
     out.removeAttribute("inert");
   };
-  const timer = window.setTimeout(done, 260);
+  const timer = window.setTimeout(() => { flight.entering = null; done(); }, 260);
   return () => { window.clearTimeout(timer); done(); };
 }
 
@@ -320,30 +321,42 @@ export function SettingsDialog() {
   const { phone, level, motion } = levels;
   const machine = useRoomStore((state) => state.facts.machinesView?.machine ?? null);
   // A section changed (or a machine within Machines) starts at its top, not where the last one was scrolled to, and the
-  // page switches with a short crossfade (switchPane): not as Settings first draws, nor while it is closed. Before it is
-  // painted. A phone's levels keep and restore their own scroll, and slide.
+  // page switches with a short crossfade (switchPane), only once Settings is up: not as it opens (the place asked for is
+  // set just after it is shown), nor while it is closed. Before it is painted. How far the page was scrolled is the last
+  // scroll seen: by now the new page has been laid out, and a shorter one has already clamped it. A phone's levels keep and
+  // restore their own scroll, and slide.
   const shownPane = useRef<string | null>(null);
+  const settled = useRef(false);
+  const scrolled = useRef(0);
+  const flight = useRef<{ entering: string | null }>({ entering: null });
   useLayoutEffect(() => {
     const from = shownPane.current;
     shownPane.current = current;
     const box = content.current;
     if (phone || !box) return;
-    const scrolled = box.scrollTop;
+    const was = scrolled.current;
     box.scrollTo?.({ top: 0 });
-    return from !== null && box.closest("dialog")?.hasAttribute("open") ? switchPane(box, from, current, scrolled) : undefined;
+    return from !== null && settled.current ? switchPane(box, from, current, was, flight.current) : undefined;
   }, [current, machine]); // eslint-disable-line react-hooks/exhaustive-deps
   const waits = useVoiceReadiness();
   const news = useHighlights();
   const updateMark = useUpdateMark();
   // The Updates section in view marks the app's update seen: open (not closed behind), and its page shown on a phone.
   const [opened, setOpened] = useState(false);
+  // Settings is up a frame after it opened (a page switched before then is the place it opened at: no crossfade).
   useEffect(() => {
     if (!dialog) return;
-    const read = () => setOpened(dialog.open);
+    let frame = 0;
+    const read = () => {
+      setOpened(dialog.open);
+      cancelAnimationFrame(frame);
+      settled.current = false;
+      if (dialog.open) frame = requestAnimationFrame(() => { settled.current = true; });
+    };
     read();
     const observer = new MutationObserver(read);
     observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [dialog]);
   useSeeUpdates(opened && current === "updates" && (!phone || level > 1));
   // This device's state, as its section's entry says it (only shown where the app reads its service).
@@ -492,7 +505,7 @@ export function SettingsDialog() {
                   </Fragment>;
                 })}
             </nav>
-            <div className="settings-content" ref={content} hidden={!pageShown} inert={motionOf(across, 2)?.startsWith("out") || undefined} data-motion={motionOf(across, 2)}>
+            <div className="settings-content" ref={content} hidden={!pageShown} onScroll={(event) => { scrolled.current = event.currentTarget.scrollTop; }} inert={motionOf(across, 2)?.startsWith("out") || undefined} data-motion={motionOf(across, 2)}>
               <SettingsPanes current={current} language={uiLanguage()} microphone={mic.microphone} access={mic.access} floatingCardShown={floatingCardShown}
                 permissionsShown={permissionsShown} shortcutsShown={shortcutsShown} ownComputer={ownComputer} updatesShown={updatesShown} crashReportsShown={crashReportsShown} developerShown={developerShown} />
             </div>

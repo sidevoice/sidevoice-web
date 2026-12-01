@@ -33,13 +33,15 @@ const ENTRIES: Entry[] = [
   { id: "hidden", x: 12, y: 140, w: 216, h: 40, gone: true },
 ];
 
-function Nav({ current }: { current: string | null }) {
+/** `above`: an entry shown above the others later (a section that appears), which moves every entry down by 42. */
+function Nav({ current, above = false }: { current: string | null; above?: boolean }) {
   const nav = useRef<HTMLElement>(null);
   useIndicator(nav, () => currentEntry(nav.current), current);
   const entry = (item: Entry) => <button key={item.id} type="button" className="ui-nav-item" id={item.id} aria-current={item.id === current ? "page" : undefined}
-    data-x={item.x} data-y={item.y} data-w={item.w} data-h={item.h} data-gone={item.gone || undefined}>{item.id}</button>;
+    data-x={item.x} data-y={item.y + (above ? 42 : 0)} data-w={item.w} data-h={item.h} data-gone={item.gone || undefined}>{item.id}</button>;
   return <nav ref={nav} className="ui-nav" data-positioned>
     <span className="ui-nav-indicator" aria-hidden />
+    {above && <button type="button" className="ui-nav-item" data-x={12} data-y={12} data-w={216} data-h={40}>updates</button>}
     {ENTRIES.filter((item) => !item.nested).map(entry)}
     <div className="machine-nav">{ENTRIES.filter((item) => item.nested).map(entry)}</div>
   </nav>;
@@ -50,13 +52,13 @@ test("the indicator takes the current entry's box, and moves (it does not jump) 
   const { container, rerender } = render(<Nav current="general" />);
   const nav = container.querySelector<HTMLElement>("nav")!;
   expect(box(nav)).toEqual(["12px", "12px", "216px", "40px"]);
-  expect(nav).toHaveAttribute("data-placed");
+  expect(nav).toHaveAttribute("data-indicator-placed");
   // The first place is taken without a transition: the CSS moves it only once it is ready, a frame later.
-  expect(nav).not.toHaveAttribute("data-ready");
-  await waitFor(() => expect(nav).toHaveAttribute("data-ready"));
+  expect(nav).not.toHaveAttribute("data-indicator-ready");
+  await waitFor(() => expect(nav).toHaveAttribute("data-indicator-ready"));
   rerender(<Nav current="machines" />);
   expect(box(nav)).toEqual(["12px", "54px", "216px", "40px"]);
-  expect(nav).toHaveAttribute("data-ready");
+  expect(nav).toHaveAttribute("data-indicator-ready");
 });
 
 test("a sub-entry nested in a list is measured from the navigation, shorter and indented", () => {
@@ -67,16 +69,16 @@ test("a sub-entry nested in a list is measured from the navigation, shorter and 
 test("with nothing current, or the current entry not drawn, it has no place and is not ready", async () => {
   const { container, rerender } = render(<Nav current="general" />);
   const nav = container.querySelector<HTMLElement>("nav")!;
-  await waitFor(() => expect(nav).toHaveAttribute("data-ready"));
+  await waitFor(() => expect(nav).toHaveAttribute("data-indicator-ready"));
   rerender(<Nav current={null} />);
-  expect(nav).not.toHaveAttribute("data-placed");
-  expect(nav).not.toHaveAttribute("data-ready");
+  expect(nav).not.toHaveAttribute("data-indicator-placed");
+  expect(nav).not.toHaveAttribute("data-indicator-ready");
   rerender(<Nav current="hidden" />);
-  expect(nav).not.toHaveAttribute("data-placed");
+  expect(nav).not.toHaveAttribute("data-indicator-placed");
   // Back to one that is drawn: placed at once, without a flight from where it last was.
   rerender(<Nav current="machines" />);
-  expect(nav).toHaveAttribute("data-placed");
-  expect(nav).not.toHaveAttribute("data-ready");
+  expect(nav).toHaveAttribute("data-indicator-placed");
+  expect(nav).not.toHaveAttribute("data-indicator-ready");
   expect(box(nav)).toEqual(["12px", "54px", "216px", "40px"]);
 });
 
@@ -86,4 +88,15 @@ test("the current entry is the deepest one (a machine), else the one that holds 
   document.getElementById("nuc")!.removeAttribute("aria-current");
   expect(currentEntry(document.querySelector("nav"))?.id).toBe("machines");
   document.body.innerHTML = "";
+});
+
+test("an entry shown above the current one moves it at once, without a glide (only a new choice glides)", async () => {
+  const { container, rerender } = render(<Nav current="machines" />);
+  const nav = container.querySelector<HTMLElement>("nav")!;
+  await waitFor(() => expect(nav).toHaveAttribute("data-indicator-ready"));
+  rerender(<Nav current="machines" above />);
+  // The new entry is seen by the observer (a microtask): placed again, with no transition for that frame.
+  await waitFor(() => expect(box(nav)).toEqual(["12px", "96px", "216px", "40px"]));
+  expect(nav).not.toHaveAttribute("data-indicator-ready");
+  await waitFor(() => expect(nav).toHaveAttribute("data-indicator-ready"));
 });

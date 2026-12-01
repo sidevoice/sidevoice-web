@@ -480,21 +480,26 @@
  * snappy spring: eased in and out, settling with a 2.8% overshoot (operator, 2026-11-30: less linear, a slight bounce; it is
  * Segmented's approved feel, and Tabs' was the standard spring, no overshoot). One gesture for "the selection moves", the
  * same everywhere. --ui-indicator-ease / --ui-indicator-dur, set on an ancestor, choose another spring for what is under it
- * (the catalogue's comparison). Only once placed (data-ready); hidden with no place (nothing chosen, or not drawn). Under
- * reduced motion, and where the page holds still (data-motion="still"), it jumps: no motion at all. */
-:is(.ui-tabs, .ui-segmented, .ui-nav):not([data-placed]) > :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { visibility: hidden; }
-:is(.ui-tabs[data-ready] > .ui-tabs-indicator, .ui-segmented[data-ready] > .ui-segmented-indicator, .ui-nav[data-ready] > .ui-nav-indicator) {
+ * (the catalogue's comparison). It moves only for a new choice (data-indicator-ready); a place the layout gives it, it
+ * takes at once; hidden with no place (nothing chosen, or not drawn). An engine without linear() keeps the curve (a var()
+ * never fails to parse, so the spring is behind @supports). Under reduced motion, and where the page holds still
+ * (data-motion="still"), it jumps: no motion at all. */
+:is(.ui-tabs, .ui-segmented, .ui-nav):not([data-indicator-placed]) > :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { visibility: hidden; }
+:is(.ui-tabs, .ui-segmented, .ui-nav)[data-indicator-ready] > :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) {
   transition-property: translate, width, height;
   transition-duration: var(--ui-indicator-dur, var(--sv-spring-snappy-dur));
   transition-timing-function: var(--sv-ease-out);
-  transition-timing-function: var(--ui-indicator-ease, var(--sv-spring-snappy));
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :is(.ui-tabs, .ui-segmented, .ui-nav)[data-indicator-ready] > :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) {
+    transition-timing-function: var(--ui-indicator-ease, var(--sv-spring-snappy)); }
 }
 @media (prefers-reduced-motion: reduce) { :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; } }
 :root[data-motion="still"] :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; }
 
 /* ----- Navigation list: a page's sections beside its content. Entries on the size scale: md (40, 44 on a touch screen),
- * icons 18 in one column 12px in, label 10px after; a sub-entry (a machine under Machines) 34 (40 on touch), its icon
- * under its parent's label (its list indented 28 = icon 18 + gap 10, machines.css). */
+ * icons 18 in one column 12px in, label 10px after; a sub-entry 34 (40 on touch), its icon under its parent's label when
+ * its list is indented 28 (icon 18 + gap 10). */
 .ui-nav { position: relative; isolation: isolate; display: grid; align-content: start; gap: var(--sv-space-0-5); }
 .ui-nav-item {
   position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); margin: 0;
@@ -514,12 +519,12 @@
 .ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"] { background: var(--sv-accent-soft); }
 @media (hover: hover) { .ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"]:hover { background: var(--sv-accent-soft-hover); } }
 .ui-nav-item:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
-/* A navigation's indicator (Settings' sections: per-component §25, vertical tabs that stay a navigation, nav + aria-current):
- * one shape behind the current entry (indicator.ts) that slides to the next one, down the list and into a machine's
- * indented, shorter sub-entry, resizing as it goes; the current entry keeps only its ink and weight, and the pointer's wash
- * over it. An accent-soft pill (the entry's radius) with a 3px accent bar at its inline start: the cue beyond colour.
- * The catalogue compares two others, set by data-nav-indicator on an ancestor (Product/Settings/SettingsDialog, Nav
- * indicator options): "bar", the bar alone, taller; "raised", a white pill lifted off the column, as Segmented's. */
+/* A navigation's indicator (per-component §25: vertical tabs that stay a navigation, nav + aria-current): one shape behind
+ * the current entry (indicator.ts) that slides to the next one, down the list and into an indented, shorter sub-entry,
+ * resizing as it goes; the current entry keeps only its ink and weight, and the pointer's wash over it. An accent-soft
+ * pill (the entry's radius) with a 3px accent bar at its inline start: the cue beyond colour. Two other shapes, set by
+ * data-nav-indicator on an ancestor (for the catalogue's comparison): "bar", the bar alone, taller; "raised", a white pill
+ * lifted off the column, as Segmented's. */
 .ui-nav-indicator { position: absolute; z-index: -1; top: 0; left: 0; width: var(--ind-w, 0); height: var(--ind-h, 0); translate: var(--ind-x, 0) var(--ind-y, 0);
   border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); pointer-events: none; }
 .ui-nav-indicator::before { content: ""; position: absolute; inset-inline-start: 0; top: 50%; width: 3px; height: 16px; translate: 0 -50%;

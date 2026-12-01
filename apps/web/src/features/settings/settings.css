@@ -6,7 +6,9 @@
 .settings-page .ui-dialog-body--flush { display: flex; min-height: 0; }
 .settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); flex: 1; min-width: 0; min-height: 0; margin: 0; }
 .settings-nav { grid-column: 1; grid-row: 1 / -1; min-height: 0; padding: var(--sv-space-3); overflow: auto; overscroll-behavior: contain; border-inline-end: 1px solid var(--sv-border); background: var(--sv-bg-subtle); }
-.settings-content { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+/* Its scrollbar's room kept (a classic scrollbar, not an overlay one): a section switched for a shorter one never widens
+ * the page under the reader, nor at the end of the crossfade, when the page left goes. */
+.settings-content { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .settings-column { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 760px; padding: var(--sv-space-8) var(--sv-space-10) var(--sv-space-12); }
 .settings-pane { grid-area: 1 / 1; min-width: 0; }
 /* A section's page switched on a desktop (switchPane, SettingsDialog.tsx): a short crossfade in that one grid cell, so the
