@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { IconButton, IconSwap, Tooltip } from "@sidevoice/ui/primitives";
 import { PauseRecordingIcon, PlayRecordingIcon } from "@sidevoice/ui/icons";
 import type { VoiceTake } from "@sidevoice/voice";
 import { takeMs } from "./take-audio";
@@ -21,7 +21,8 @@ import "./try-take.css";
  * frame by frame, never through a render.
  *
  * Drawn as a voice note (T29): one raised capsule (try-take.css) holding Play — the IconButton, a circle concentric with the
- * capsule's round ends — the waveform and the clock. Play turns into Pause by a crossfade of the two icons in one cell; the
+ * capsule's round ends — the waveform and the clock. Play turns into Pause by IconSwap's turn (the two icons crossfade in one
+ * cell as they turn a quarter, back the way they came on the way back; pressed, the icon winds a little first); the
  * capsule's edge takes the accent while it plays; the playhead shows once the take has been played or moved in (or the
  * slider has keyboard focus), so a take at rest is the capsule, Play, the bars and the clock. */
 
@@ -160,11 +161,8 @@ export function TryTake({ take, id, turns = true, inline = false, play = "tonal"
     <figcaption className={inline ? "sr-only" : "try-take-title"}>{t("take.title")}</figcaption>
     <div className="try-take-player">
       <IconButton variant={play} tone={play === "ghost" ? "accent" : undefined} size="sm" shape="circle" id={id + "-play"} label={t("take.play")} aria-pressed={playing} onClick={toggle}>
-        {/* Both icons in one cell, the one not shown faded, smaller and blurred: Play and Pause trade places, never swap. */}
-        <span className="try-take-icons" data-show={playing ? "pause" : "play"} aria-hidden>
-          <span data-icon="play"><PlayRecordingIcon /></span>
-          <span data-icon="pause"><PauseRecordingIcon /></span>
-        </span>
+        {/* Both icons in one cell, the one not shown faded, smaller and blurred: Play and Pause turn into each other, never swap. */}
+        <IconSwap motion="rotate" show={playing ? "pause" : "play"} faces={{ play: <PlayRecordingIcon />, pause: <PauseRecordingIcon /> }} />
       </IconButton>
       <div ref={wave} className="try-take-wave" id={id + "-wave"} role="slider" tabIndex={0} aria-label={t("take.position")} aria-describedby={described}
         aria-valuemin={0} aria-valuemax={valueOf(length)}

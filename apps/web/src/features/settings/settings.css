@@ -18,8 +18,8 @@
  * still: there the page swaps at once, the one left hidden. */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="still"]) .settings-pane[data-pane="out"][hidden] { display: block !important; translate: 0 var(--pane-shift, 0px); pointer-events: none;
-    animation: settings-pane-out 100ms var(--sv-ease-in) both; }
-  :root:not([data-motion="still"]) .settings-pane[data-pane="in"] { --pane-way: 1; animation: settings-pane-fade-in 150ms var(--sv-ease-out) both, settings-pane-slide-in var(--sv-dur-base) var(--sv-ease-out) both; }
+    animation: settings-pane-out var(--sv-dur-exit) var(--sv-ease-in) both; }
+  :root:not([data-motion="still"]) .settings-pane[data-pane="in"] { --pane-way: 1; animation: settings-pane-fade-in var(--sv-dur-swap) var(--sv-ease-out) both, settings-pane-slide-in var(--sv-dur-base) var(--sv-ease-out) both; }
   :root:not([data-motion="still"]) .settings-pane[data-pane="in"][data-way="back"] { --pane-way: -1; }
 }
 @keyframes settings-pane-out { to { opacity: 0; } }

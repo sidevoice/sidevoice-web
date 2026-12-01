@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Group, Row } from "@sidevoice/ui/primitives";
+import { Button, Group, IconSwap, Row } from "@sidevoice/ui/primitives";
 import { MicrophoneIcon, MicrophoneOffIcon } from "@sidevoice/ui/icons";
 import { MicrophoneHero } from "../avatar/MicrophoneHero";
 import type { MicState } from "../avatar/creature/mic-hero-spec";
@@ -34,7 +34,7 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
     hadFocus.current = false;
   }, [allowed]);
   return <>
-    <Row className="perm-settings-row perm-step-row" label={<span className="perm-label"><span className="perm-plain-icon" aria-hidden>{view.blocked ? <MicrophoneOffIcon size={18} /> : <MicrophoneIcon size={18} />}</span>{t("wizard.mic.label")}</span>}
+    <Row className="perm-settings-row perm-step-row" label={<span className="perm-label"><span className="perm-plain-icon" aria-hidden><IconSwap motion="fade" show={view.blocked ? "blocked" : "open"} faces={{ open: <MicrophoneIcon size={18} />, blocked: <MicrophoneOffIcon size={18} /> }} /></span>{t("wizard.mic.label")}</span>}
       description={t("perm.mic.why")}>
       <span className="perm-settings-control">
         {allowed

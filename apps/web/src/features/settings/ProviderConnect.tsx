@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Alert, Badge, Button, Dialog, Field, IconButton, Input, type InputProps, Row } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Dialog, Field, IconButton, IconSwap, Input, type InputProps, Row } from "@sidevoice/ui/primitives";
 import { createPortal } from "react-dom";
 import { useRoomStore } from "../../state/room-store";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
@@ -75,13 +75,14 @@ function KeyHelp({ provider, name, t }: { provider: string; name: string; t: Tra
   </span>;
 }
 
-/** The key's box with an eye at its end that shows or hides it, as password fields have. Field gives the box its id and
- *  what describes it; they go to the input. */
+/** The key's box with an eye at its end that shows or hides it, as password fields have: the eye and the struck eye are
+ *  one drawing, so only the slash comes and goes (IconSwap fade). Field gives the box its id and what describes it; they
+ *  go to the input. */
 const KeyInput = forwardRef<HTMLInputElement, InputProps & { shown: boolean; onReveal: () => void; t: Translate }>(function KeyInput({ shown, onReveal, t, ...input }, ref) {
   return <div className="provider-key-input">
     <Input ref={ref} {...input} type={shown ? "text" : "password"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
     <IconButton size="sm" className="provider-key-reveal" label={t(shown ? "keys.hideKey" : "keys.showKey")}
-      aria-pressed={shown} onClick={onReveal}>{shown ? <EyeOffIcon /> : <EyeIcon />}</IconButton>
+      aria-pressed={shown} onClick={onReveal}><IconSwap motion="fade" show={shown ? "hide" : "show"} faces={{ show: <EyeIcon />, hide: <EyeOffIcon /> }} /></IconButton>
   </div>;
 });
 

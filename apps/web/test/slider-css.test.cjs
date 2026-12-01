@@ -48,7 +48,7 @@ test("the native thumb is the drawn thumb's size in every engine, and WebKit's i
 test("↺ keeps its room at normal, faded, smaller and blurred, and hidden once faded (out of the tab order and unheard)", () => {
   const hidden = rule(css, ".ui-slider-restore:not([data-shown])");
   assert.match(hidden, /opacity: 0; filter: blur\(2px\); scale: \.6; visibility: hidden;/);
-  assert.match(hidden, /visibility 0s linear 160ms/);
+  assert.match(hidden, /visibility 0s linear var\(--sv-dur-fast\)/);
   assert.doesNotMatch(hidden, /display: none|width: 0/);
 });
 

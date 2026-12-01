@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState, type CSSProperties } from "react";
 import { CallSettingsIcon, GeneralIcon, MachinesIcon, OtherMachineIcon, ShortcutsIcon, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "../icons/Icons";
+import { Segmented } from "./Segmented";
 import { Switch } from "./Switch";
 import { Tabs } from "./Tabs";
 
@@ -79,3 +80,49 @@ function MotionDemo() {
   );
 }
 export const TabsMotion: Story = { name: "Tabs, motion", render: () => <MotionDemo /> };
+
+/* Stretch travel (T39, the navigation's from T32): the edge ahead leads and the one behind follows, so the indicator stretches
+ * toward the choice and settles with the spring. Tabs and Segmented take half the navigation's lag (--ind-stretch .5, the
+ * default: subtle, as a row of short items is crossed often and fast); none and the navigation's whole are here to judge it
+ * (--ui-indicator-stretch on an ancestor). Slow plays the glide five times slower (--ui-indicator-slow). Reduced motion and
+ * the toolbar's Still: it jumps. */
+const STRETCHES: { name: string; stretch?: number }[] = [
+  { name: "None (a plain slide)", stretch: 0 },
+  { name: "Subtle · half the navigation's (default)" },
+  { name: "The navigation's", stretch: 1 },
+];
+const SEGMENTS = [{ value: "auto", label: "Automatic" }, { value: "light", label: "Light" }, { value: "dark", label: "Grafito" }, { value: "high", label: "High contrast" }];
+
+function StretchDemo() {
+  const [tab, setTab] = useState(MOTION_ITEMS[0].value);
+  const [segment, setSegment] = useState(SEGMENTS[0].value);
+  const [playing, setPlaying] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    const order = [4, 0, 1, 3, 2, 0];
+    let step = 0;
+    const timer = window.setInterval(() => {
+      step = (step + 1) % order.length;
+      setTab(MOTION_ITEMS[order[step]].value);
+      setSegment(SEGMENTS[order[step] % SEGMENTS.length].value);
+    }, slow ? 2600 : 1100);
+    return () => window.clearInterval(timer);
+  }, [playing, slow]);
+  return (
+    <div className="catalogue-stack">
+      <div className="catalogue-row">
+        <label className="catalogue-row"><Switch checked={playing} onChange={setPlaying} aria-label="Play" />Play</label>
+        <label className="catalogue-row"><Switch checked={slow} onChange={setSlow} aria-label="Slow" />Slow (×5)</label>
+      </div>
+      {STRETCHES.map((variant, index) => (
+        <div key={variant.name} className="catalogue-stack" style={{ ...(variant.stretch !== undefined && { "--ui-indicator-stretch": variant.stretch }), ...(slow && { "--ui-indicator-slow": 5 }) } as CSSProperties}>
+          <p className="catalogue-label">{variant.name}</p>
+          <Tabs label={variant.name} idPrefix={`ds-tabs-stretch-${index}`} value={tab} onChange={setTab} items={MOTION_ITEMS} />
+          <Segmented label={variant.name} value={segment} onChange={setSegment} items={SEGMENTS} />
+        </div>
+      ))}
+    </div>
+  );
+}
+export const StretchTravel: Story = { name: "Tabs and Segmented, stretch travel", render: () => <StretchDemo /> };

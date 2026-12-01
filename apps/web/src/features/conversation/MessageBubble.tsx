@@ -1,4 +1,4 @@
-import { IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { IconButton, IconSwap, Tooltip } from "@sidevoice/ui/primitives";
 import { PendingIcon, ReadIcon, ReadTicksIcon, SentIcon, SentTickIcon, TurnCancelIcon, UncertainIcon } from "@sidevoice/ui/icons";
 import type { ChatMessage } from "../../state/room-types";
 import { receiptView } from "../../state/room-session-state.js";
@@ -25,15 +25,20 @@ export function DeliveryMark({ state }: { state: string }) {
 
 /** The transcript's delivery mark (T42): read, the two ticks in the accent; delivered, one in the time's grey; on its
  *  way, the clock; failed or in doubt, the warning. A status this version does not know (sidevoice-core#112) has none.
- *  The sent turn's card on the stage and on the floating card wears the same (operator, 2026-11-05). */
+ *  The sent turn's card on the stage and on the floating card wears the same (operator, 2026-11-05). One mark turns into
+ *  the next as the message goes (IconSwap fade: the tick and the two are one drawing, so the second tick comes in beside
+ *  the first, which holds still; the clock fades into the tick), never a swap; its place is the widest mark's, so the
+ *  time beside it never moves. */
 export function TranscriptReceipt({ state, className = "chat-receipt delivery" }: { state: string; className?: string }) {
   const { label } = receiptView(state);
-  const mark = state === "read" ? <ReadTicksIcon /> : state === "delivered" || state === "unconfirmed" ? <SentTickIcon />
-    : state === "pending" || state === "sending" ? <PendingIcon size={12} /> : state === "uncertain" || state === "not_sent" ? <UncertainIcon size={12} /> : null;
+  const mark = state === "read" ? "read" : state === "delivered" || state === "unconfirmed" ? "sent"
+    : state === "pending" || state === "sending" ? "pending" : state === "uncertain" || state === "not_sent" ? "doubt" : null;
   if (!mark) return null;
   // Its state in words in a tooltip, on hover (no Tab stop on every message: its name says it to a screen reader); set up
   // only once hovered, for there is one on every message.
-  return <Tooltip lazy content={label}><span className={className} data-state={state} aria-label={label}>{mark}</span></Tooltip>;
+  return <Tooltip lazy content={label}><span className={className} data-state={state} aria-label={label}>
+    <IconSwap motion="fade" show={mark} faces={{ pending: <PendingIcon size={12} />, sent: <SentTickIcon />, read: <ReadTicksIcon />, doubt: <UncertainIcon size={12} /> }} />
+  </span></Tooltip>;
 }
 
 /** A message's time, as the interface's language writes it. */

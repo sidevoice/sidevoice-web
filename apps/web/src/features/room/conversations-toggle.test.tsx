@@ -75,8 +75,9 @@ test("folding into the rail swaps no element: the toggle, New conversation, Sett
   expect(rail.badge).toBe(open.badge);
   // The control is the same size open and folded (md): it rides the column's edge, it never changes size.
   expect(open.toggle).toHaveClass("ui-icon-button--md");
-  // Its two drawings are both there, one shown at a time (a crossfade, room.css), the chevron turning round.
-  expect(rail.toggle?.querySelectorAll(".sidebar-toggle-glyphs > svg")).toHaveLength(2);
+  // Its two drawings are both there, one shown at a time (IconSwap's fade), the chevron turning round.
+  expect(rail.toggle?.querySelectorAll(".ui-swap--fade > .ui-swap-face svg")).toHaveLength(2);
+  expect(rail.toggle?.querySelector(".ui-swap")).toHaveAttribute("data-show", "expand");
   // Named where their words have gone: New conversation and Settings keep their names.
   expect(rail.add).toHaveAccessibleName("New conversation");
   expect(rail.settings).toHaveAccessibleName("Settings");

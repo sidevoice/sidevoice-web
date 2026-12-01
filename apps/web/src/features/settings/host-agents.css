@@ -21,7 +21,7 @@
 .host-agent-name { display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; font-weight: 600; }
 .host-agent-name .muted { font-weight: 400; color: var(--sv-text-subtle); }
 /* One line, always: what it says in full in its title. */
-.host-agent-status { overflow: hidden; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); white-space: nowrap; text-overflow: ellipsis; transition: color var(--sv-dur-fast, .15s) var(--sv-ease, ease); }
+.host-agent-status { overflow: hidden; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); white-space: nowrap; text-overflow: ellipsis; transition: color var(--sv-dur-fast) var(--sv-ease); }
 .host-agent-ok { color: var(--sv-positive); }
 /* What went wrong with its last action: an Alert under the row, inset as the row's words are. */
 .host-agent-failure { margin: 0 var(--sv-space-5) var(--sv-space-4); }
@@ -34,11 +34,11 @@
 .host-agent-howto-label { font-weight: 600; color: var(--sv-text-muted); }
 /* The way to an agent the list does not show: a quiet link under it, its instructions opening below in the disclosure's
  * panel (which brings its own space above it: the section's gap is taken back). Its chevron turns as the panel opens,
- * on the panel's time and curve (ui/styles/components.css, --ui-disclosure-in / -out). */
+ * in the panel's time, landing on the snappy spring (ui/styles/components.css, --ui-chevron-in / -out). */
 .host-agent-other { display: grid; gap: var(--sv-space-2); min-width: 0; }
 .host-agent-other > .ui-disclosure-panel { margin-top: calc(-1 * var(--sv-space-2)); }
-.host-agent-other-link svg { flex: none; transition: rotate var(--ui-disclosure-out); }
-.host-agent-other-link[aria-expanded="true"] svg { rotate: 180deg; transition: rotate var(--ui-disclosure-in); }
+.host-agent-other-link svg { flex: none; transition: rotate var(--ui-chevron-out); }
+.host-agent-other-link[aria-expanded="true"] svg { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
 .host-agent-other-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); justify-self: start; padding: var(--sv-space-1) 0; border: 0; background: none; color: var(--sv-text-muted); font: inherit; font-size: var(--sv-font-sm); text-decoration: underline; text-decoration-color: var(--sv-border-strong); text-underline-offset: 3px; cursor: pointer; }
 @media (hover: hover) { .host-agent-other-link:hover { color: var(--sv-text); } }
 .host-agent-other-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-sm); }
