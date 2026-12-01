@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Alert, Badge, Button, CopyButton, Group, hasDot, IconButton, Input, Row, Section, Snippet, StatusDot, statusTone, Switch, Tooltip, Truncate } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { AddIcon, EditIcon, OtherMachineIcon, RefreshIcon, StopIcon, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
@@ -492,6 +492,8 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   const bridge = local ? host().localHost : null;
   const canPair = typeof bridge?.pairingCode === "function";
   const [pairing, setPairing] = useState(false);
+  // What says why Pair a device can't be used now (the machine unavailable).
+  const unavailableId = useId();
   const list = () => local ? window.sidevoiceActions?.localHostDevices?.() : window.sidevoiceActions?.machineDevices?.(machine.pairingId!);
   // This device by the name it has here (its setting, else its default), however the machine last heard it.
   useRoomStore((state) => state.facts.deviceName);
@@ -514,7 +516,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   // Read again where nothing is under way (Pair a device closed): quietly — the list as it was until the new one comes,
   // and as it was if that fails.
   async function reread() {
-    if (!usable || loading) return;
+    if (!usable || loading || !(local ? window.sidevoiceActions?.localHostDevices : window.sidevoiceActions?.machineDevices)) return;
     const epoch = ++deviceEpoch.current;
     try { const next = await list() ?? []; if (deviceEpoch.current === epoch) { setDevices(next); setDevicesFor(pairingKey); setError(false); } }
     catch { /* The list stays as it was. */ }
@@ -556,7 +558,6 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   // The device whose revoking is asked (one question for the list), named as its button names it.
   const asked = visibleDevices.find((device) => device.device_id === confirmId);
   const askedName = asked ? asked.name || asked.device_id : "";
-  const unavailableId = `host-devices-unavailable-${machine.id}`;
   return (
     <div className="host-devices-panel">
       <div className="host-devices-head">

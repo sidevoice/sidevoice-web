@@ -44,8 +44,8 @@ export const QR_MARK_INSET = 0.5;
 /** A mark only where the error correction can afford it: at Q or H. */
 type Mark = { ecc?: "L" | "M"; mark?: never } | {
   ecc: "Q" | "H";
-  /** What sits on the badge in the centre (the brand's mark): drawn in the brand's colours, its `currentColor` berenjena and
-   *  `--sv-voice` mostaza, fixed as the tile's white is. */
+  /** What sits on the badge in the centre (the brand's mark): drawn in the brand's colours, its `currentColor` the logo's
+   *  berenjena, fixed as the tile's white is, and `--sv-voice` the brand's mostaza. */
   mark?: ReactNode;
 };
 

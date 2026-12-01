@@ -41,10 +41,10 @@ test("the tile takes its size, and shrinks with a narrower container: one column
 test("the mark is the brand's, in its fixed colours, on a white badge whose edge and shadow are too light to darken a module", () => {
   const tile = rule(".ui-qr-tile"), mark = rule(".ui-qr-mark");
   assert.match(tile, /--ui-qr-brand: #4a2f6b;/);
-  assert.match(tile, /--ui-qr-voice: #e0a82e;/);
   assert.match(mark, /background: #ffffff;/);
   assert.match(mark, /color: var\(--ui-qr-brand\);/);
-  assert.match(mark, /--sv-voice: var\(--ui-qr-voice\);/);
+  // Its other voice is the brand's mustard token itself (the same in every theme): never spelt here.
+  assert.doesNotMatch(mark, /--sv-voice/);
   // Its shadow: the brand's hue, at most a sixth of it, and no blur wider than a module at three pixels.
   const shadow = mark.match(/box-shadow: ([^;]+);/)[1];
   for (const alpha of shadow.matchAll(/\/ (\d+)%/g)) assert.ok(Number(alpha[1]) <= 16, shadow);

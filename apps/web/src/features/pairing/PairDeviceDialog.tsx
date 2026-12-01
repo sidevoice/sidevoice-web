@@ -178,5 +178,5 @@ function Pairing({ open, create, onClose, frame }: PairDeviceDialogProps & { fra
     <span className="sr-only" role="status">{spoken}</span>
   </>;
   if (frame === "surface") return <DialogSurface {...surface}>{body}</DialogSurface>;
-  return createPortal(<Dialog open={open} size="sm" className="pair-device-dialog" {...surface}>{body}</Dialog>, document.body);
+  return createPortal(<Dialog open={open} size="sm" {...surface}>{body}</Dialog>, document.body);
 }
