@@ -66,11 +66,11 @@
    out first (--shell-fade, 120ms) and back in over the last of its opening, as the column's words do (room.css). */
 @media (min-width: 900px) {
   .call-layout > .transcript { --tr-move: var(--shell-move, .28s); --tr-fade-in-at: max(0s, calc(var(--tr-move) - var(--shell-fade, 0s)));
-    transition: width var(--tr-move) var(--sv-ease), margin var(--tr-move) var(--sv-ease), border-width var(--tr-move) var(--sv-ease), opacity .2s ease, transform var(--tr-move) var(--sv-ease); }
+    transition: width var(--tr-move) var(--sv-ease), margin var(--tr-move) var(--sv-ease), border-width var(--tr-move) var(--sv-ease), opacity var(--sv-dur-base) var(--sv-ease), transform var(--tr-move) var(--sv-ease); }
   .call-layout > .transcript > * { min-width: 318px; transition: opacity var(--shell-fade, 0s) var(--sv-ease-out) var(--tr-fade-in-at); }
   .call-layout > .transcript:not([data-open]) { display: flex; width: 0; margin: var(--shell-tr-margin-closed, 12px 0 12px 0); border-width: 0;
     opacity: var(--shell-tr-closed-opacity, 0); transform: var(--shell-tr-closed-shift, translateX(24px)); visibility: hidden;
-    transition: width var(--tr-move) var(--sv-ease), margin var(--tr-move) var(--sv-ease), border-width var(--tr-move) var(--sv-ease), opacity .2s ease, transform var(--tr-move) var(--sv-ease), visibility 0s linear var(--tr-move); }
+    transition: width var(--tr-move) var(--sv-ease), margin var(--tr-move) var(--sv-ease), border-width var(--tr-move) var(--sv-ease), opacity var(--sv-dur-base) var(--sv-ease), transform var(--tr-move) var(--sv-ease), visibility 0s linear var(--tr-move); }
   .call-layout > .transcript:not([data-open]) > * { opacity: var(--shell-tr-content-closed, 1); transition: opacity var(--shell-fade, 0s) var(--sv-ease-in); }
   .call-layout > .transcript:not([data-open]) * { animation: none !important; }
 }
@@ -137,11 +137,11 @@
 /* A message that arrives while the transcript is open (MessageGroup data-arrived: never the ones already there when it opens)
  * rises into its place from its speaker's corner, a few px and a fade, short (several a minute: best-practices §1.5); under
  * reduced motion only the fade. */
-.chat-message-row[data-arrived] > .chat-bubble { transform-origin: 0 100%; animation: tr-arrive 220ms var(--sv-ease-out) both; }
+.chat-message-row[data-arrived] > .chat-bubble { transform-origin: 0 100%; animation: tr-arrive var(--sv-dur-enter) var(--sv-ease-out) both; }
 .message-group[data-role="user"] .chat-message-row[data-arrived] > .chat-bubble { transform-origin: 100% 100%; }
 @keyframes tr-arrive { from { opacity: 0; translate: 0 6px; scale: .97; } }
 @keyframes tr-arrive-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .chat-message-row[data-arrived] > .chat-bubble { animation: tr-arrive-fade 120ms var(--sv-ease-out) both !important; } }
+@media (prefers-reduced-motion: reduce) { .chat-message-row[data-arrived] > .chat-bubble { animation: tr-arrive-fade var(--sv-dur-fast) var(--sv-ease-out) both !important; } }
 
 /* The person's bubble (open decision, night shift T40; ui/styles/tokens.css data-sv-person-bubble, lib/person-bubble.ts): their
  * sent messages read the option's tokens, each falling back to the transcript's own (white, today: the reference's T40), as the
@@ -159,12 +159,20 @@
   float: right; display: inline-flex; align-items: center; gap: 5px; margin: 7px -5px -5px 12px;
   font-size: calc(11.5px * var(--sv-text-scale, 1)); line-height: 1; color: var(--bubble-subtle, var(--tr-time)); white-space: nowrap;
 }
-.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--tr-time)); }
+/* Its colour turns with its mark (IconSwap fade: the tick that stays takes the accent as the second comes in). */
+.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--tr-time)); transition: color var(--sv-dur-swap) var(--sv-ease); }
 .chat-receipt[data-state="read"] { color: var(--bubble-mark, var(--tr-accent)); }
 .chat-receipt[data-state="unconfirmed"] { color: var(--bubble-quiet, var(--sv-disabled-text)); }
 .chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--bubble-danger, var(--sv-danger)); }
 /* Replay: an IconButton xs, circle (ui/styles/components.css); small to the eye, not to a finger: its tap area reaches past what it draws. */
 .listen-again::after { content: ""; position: absolute; inset: -10px; }
+/* Pressed, its arrow winds back a little (it plays again) and springs home on release, as a toggle's icon winds before
+ * it turns (IconSwap rotate). Never where motion is reduced. */
+.listen-again svg { transition: rotate var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
+@media (hover: hover) { .listen-again:not(:disabled):hover:active svg { rotate: -40deg; transition: rotate var(--sv-dur-press) var(--sv-ease-out); } }
+@media (pointer: coarse) { .listen-again:not(:disabled):active svg { rotate: -40deg; transition: rotate var(--sv-dur-press) var(--sv-ease-out); } }
+@media (prefers-reduced-motion: reduce) { .listen-again svg { rotate: none !important; } }
+:root[data-motion="still"] .listen-again svg { rotate: none !important; }
 .chat-audio-note { display: block; clear: both; padding-top: 4px; font-size: calc(12px * var(--sv-text-scale, 1)); line-height: calc(16px * var(--sv-line-k, 1)); color: var(--tr-time); white-space: normal; }
 
 /* Taking a written draft back: the person's round ×, its own line, at the end. */
@@ -186,8 +194,8 @@
 
 /* ----- a reply the person cut ('tag', T44–T48): what was said, the rest quiet and gaining on hover, a 2px accent mark at
  * the cut on hover, and the "Interrupted" tag. Where it was cut is production's (UnheardReply hearingOf). */
-.cut-point { display: inline-block; width: 2px; height: 1.05em; margin: 0 1px 0 3px; vertical-align: -3px; border-radius: 1px; background: var(--tr-accent); opacity: 0; transition: opacity .2s; }
-.cut-rest { opacity: .38; transition: opacity .2s; }
+.cut-point { display: inline-block; width: 2px; height: 1.05em; margin: 0 1px 0 3px; vertical-align: -3px; border-radius: 1px; background: var(--tr-accent); opacity: 0; transition: opacity var(--sv-dur-base) var(--sv-ease); }
+.cut-rest { opacity: .38; transition: opacity var(--sv-dur-base) var(--sv-ease); }
 @media (hover: hover) {
   .chat-bubble:hover .cut-point { opacity: 1; }
   .chat-bubble:hover .cut-rest { opacity: .85; }
@@ -217,7 +225,11 @@
 .unheard-toggle:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: 4px; }
 /* Small to the eye, not to a finger. */
 .unheard-toggle::after { content: ""; position: absolute; inset: -8px; }
-.unheard-toggle svg { position: absolute; inset: 0; width: 15px; height: 15px; transition: opacity 140ms, transform 140ms; }
+/* The struck circle turns into the arrow (and back) as one turning mark: the opacity on the swap's time, the turn on the snappy
+ * spring, as IconSwap's rotate (here driven by hover and focus, which a React face cannot follow). Reduced motion: it fades. */
+.unheard-toggle svg { position: absolute; inset: 0; width: 15px; height: 15px;
+  transition: opacity var(--sv-dur-swap) var(--sv-ease-out), transform var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
+:root[data-motion="still"] .unheard-toggle svg { transition: opacity var(--sv-dur-swap) var(--sv-ease-out); }
 .unheard-chevron { opacity: 0; transform: rotate(-45deg) scale(.7); }
 .unheard-toggle:focus-visible .unheard-blocked, .unheard[data-open] .unheard-blocked { opacity: 0; transform: rotate(45deg) scale(.7); }
 .unheard-toggle:focus-visible .unheard-chevron, .unheard[data-open] .unheard-chevron { opacity: 1; transform: none; }
@@ -279,9 +291,10 @@
   .call-layout > .transcript, .call-layout > .transcript:not([data-open]) {
     display: flex; position: fixed; z-index: 31; left: var(--sv-inset-left); right: var(--sv-inset-right); bottom: 0; width: auto; height: 76dvh; margin: 0;
     border-width: 1px 0 0; border-radius: var(--shell-sheet-radius, 26px) var(--shell-sheet-radius, 26px) 0 0; box-shadow: var(--tr-panel-shadow);
-    transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s;
+    transform: translateY(105%); visibility: hidden; transition: transform var(--sv-dur-base) var(--sv-ease-in), visibility 0s linear var(--sv-dur-base);
   }
-  .call-layout > .transcript[data-open] { transform: none; visibility: visible; transition: transform .25s ease; }
+  /* It rises on the decelerating curve (a large surface: 260ms) and drops away faster, accelerating (70% of it). */
+  .call-layout > .transcript[data-open] { transform: none; visibility: visible; transition: transform var(--sv-dur-slow) var(--sv-ease-decelerate); }
   /* Closed, the sheet waits off screen: what pulses in it (a live row) does not run until it is opened. */
   .call-layout > .transcript:not([data-open]) * { animation: none !important; }
   /* The grabber and the title row drag the sheet down (lib/use-sheet-drag.ts): the engine claims no pan from them, and

@@ -17,9 +17,9 @@ import { previewThinkingSound, type ThinkingSoundLoop } from "../../services/thi
  * Drawn as every settings row is (T21): a Row each, its control in the field's column — the Select, then the volume and the
  * frequency on the module's Slider (normal is the sound's own level and cadence: at it the track rests, no fill and no ↺;
  * moved, the fill runs from the notch at normal to the thumb and ↺ comes in), then Try, the tonal Button with its Play
- * icon. Try and Stop trade places by a crossfade of their icon and word (IconSwap, TextSwap), the button keeping its
- * width; while it plays, the ProgressBar beside it says the seconds left, coming in from the button and fading out as it
- * ends. The two sliders' values hold one room, so their tracks are one length. */
+ * icon. Try and Stop trade places by a crossfade of their icon (turning: IconSwap rotate) and word (TextSwap), the
+ * button keeping its width; while it plays, the ProgressBar beside it says the seconds left, coming in from the button
+ * and fading out as it ends. The two sliders' values hold one room, so their tracks are one length. */
 
 export const TRY_SECONDS = 15;
 const TRY_MS = TRY_SECONDS * 1000;
@@ -178,7 +178,7 @@ function ThinkingSoundTry({ t, sound, gainDb, intervalScale, disabled, active, p
   return <Row label={t("settings.call.soundTry")} description={t("settings.call.soundTry.hint", { seconds: TRY_SECONDS })} disabled={disabled} wide>
     <span className="thinking-sound-try">
       <Button id="thinking-sound-try" variant="tonal" size="sm" disabled={disabled} onClick={() => (playing ? end() : begin({ sound, gainDb, intervalScale }))}>
-        <IconSwap show={playing ? "stop" : "play"} faces={{ play: <TryIcon />, stop: <StopIcon /> }} />
+        <IconSwap motion="rotate" show={playing ? "stop" : "play"} faces={{ play: <TryIcon />, stop: <StopIcon /> }} />
         <TextSwap show={playing ? "stop" : "start"} faces={{ start: t("settings.call.soundTry.start"), stop: t("settings.call.soundTry.stop") }} />
       </Button>
       {/* How long it has played, and what is left of it as the bar's value; named Try for assistive technology only (the

@@ -26,6 +26,7 @@ import { Wizard } from "../features/onboarding/Wizard";
 import { callArea } from "../features/onboarding/onboarding-flow";
 import { VoiceSetupCard } from "../features/call/VoiceSetupCard";
 import { MicrophoneNotices } from "../features/call/MicrophoneNotices";
+import { UnpairedNotice } from "../features/pairing/Unpaired";
 import { useRoomStore } from "../state/room-store";
 import type { OnboardingRepository, OnboardingStep } from "../services/onboarding-state";
 import { useUiLanguage } from "../i18n/use-ui-language";
@@ -94,11 +95,13 @@ function RoomContent() {
             {/* The room's notices, inline Alerts stacked at the top of the content (operator, 2026-11-30: no banners):
                 over the stage or what the call's space waits on, beside the conversations, never over them. What keeps the
                 agents from hearing the person (the microphone not allowed, or silent) only while the call's own space shows
-                the call, as the call bar it speaks of. The update notice last (an inline info Alert: V1, decided). */}
+                the call, as the call bar it speaks of; so, too, that this device is paired with nothing, where the room says it
+                here (V11 option A, open: lib/unpaired-look.ts). The update notice last (an inline info Alert: V1, decided). */}
             <div className="room-notices">
               <StorageBlockedBanner />
               <LocalHostBanner />
               <ServiceFailureNotices />
+              <UnpairedNotice paused={callBlocked} />
               <MicrophoneNotices paused={callBlocked} />
               <CrashReportsNotice />
               <UpdateNotice />

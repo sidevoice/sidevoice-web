@@ -70,6 +70,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   { screen: "Call: stage and call bar", rows: [
     { where: "Stage · nobody chosen", surface: "page", buttons: [
       { at: "features/call/CallStage.tsx:212", label: "stage.chooseConversation", variant: "primary" },
+      { at: "features/pairing/Unpaired.tsx:57", label: "call.pairMachine", variant: "primary", icon: "LinkIcon", note: "The stage as the unpaired state: opens the pairing dialog; only while the open decision unpaired-look is B (V11)" },
     ] },
     { where: "Stage · a voice model needs setting up", surface: "card", buttons: [
       { at: "features/call/VoiceSetupCard.tsx:26", label: "voiceModels.openSettings", variant: "primary" },
@@ -123,6 +124,9 @@ export const BUTTON_AUDIT: AuditScreen[] = [
     { where: "Microphone notices · listening only, or silent", surface: "alert-warning", buttons: [
       { at: "features/call/MicrophoneNotices.tsx:37", label: "call.allowMicrophone", variant: "secondary", size: "sm", icon: "MicrophoneIcon", note: "Listening only: opens Settings › Permissions; not offered where there is no microphone permission to allow" },
       { at: "features/call/MicrophoneNotices.tsx:46", label: "call.chooseMicrophone", variant: "secondary", size: "sm", icon: "MicrophoneIcon", note: "Silent: opens Settings › Call, its microphone picker focused (T34)" },
+    ] },
+    { where: "Unpaired notice · paired with no machine (V11 option A, open)", surface: "alert-warning", buttons: [
+      { at: "features/pairing/Unpaired.tsx:43", label: "call.pairMachine", variant: "secondary", size: "sm", icon: "LinkIcon", note: "Opens the pairing dialog; only while the open decision unpaired-look is A" },
     ] },
     { where: "Crash reports notice · its link to Settings", surface: "alert-accent", buttons: [
       { at: "features/crash-reports/CrashReportsNotice.tsx:40", label: "crashReports.notice.settings", variant: "link", note: "A hand-made .crash-link until T20" },

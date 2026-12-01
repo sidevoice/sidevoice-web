@@ -169,10 +169,11 @@ test("Play is the standard IconButton (a tonal circle, not restyled), its Play a
   const button = play();
   expect(button).toHaveClass("ui-button--tonal", "ui-icon-button--sm", "ui-icon-button--circle");
   expect(button.className).not.toMatch(/try-take/);
-  // Both icons are there, one shown; neither is read (the button's name says what it does, aria-pressed whether it plays).
-  const icons = button.querySelector(".try-take-icons")!;
-  expect(icons).toHaveAttribute("aria-hidden", "true");
-  expect(icons.querySelectorAll("[data-icon] svg")).toHaveLength(2);
+  // Both icons are there, one shown (IconSwap, turning); neither is read (the button's name says what it does, aria-pressed
+  // whether it plays).
+  const icons = button.querySelector(".ui-swap--rotate")!;
+  expect(icons.querySelectorAll(".ui-swap-face svg")).toHaveLength(2);
+  expect(button).toHaveAccessibleName("Play your recording");
   expect(icons).toHaveAttribute("data-show", "play");
   expect(figure).not.toHaveAttribute("data-playing");
   expect(figure).not.toHaveAttribute("data-started");

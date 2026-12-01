@@ -3,14 +3,18 @@ import { useState, type ReactNode } from "react";
 import { IconSwap, TextSwap } from "./Swap";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
-import { CheckIcon, CopyIcon, PauseIcon, PlayIcon, StopIcon } from "../icons/Icons";
+import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, PauseIcon, PlayIcon, SidebarCollapseIcon, SidebarExpandIcon, StopIcon } from "../icons/Icons";
 
 /* One thing's faces in one place, trading places by a crossfade the eye can follow, never a swap (operator, 2026-11-30;
  * the move of CopyButton's Copied). IconSwap: the icon shown scales and sharpens in as the other blurs out, smaller.
  * TextSwap: the word shown rises 4px and sharpens in; its room is the widest word's, so the button keeps its width. In a
  * Button an IconSwap leads the label as any icon does (the 2px less padding on its side). Only the face shown is heard.
- * Reduced motion: a fade alone; a page that holds still: no blur. Press the buttons. (T39 brings CopyButton and the take's
- * Play onto these.) */
+ * An IconSwap travels by its motion: scale (different drawings, the default), rotate (a toggle that turns: Play ↔ Pause,
+ * Play ↔ Stop — a quarter turn as they cross, back the way it came, and a little wind against the turn while pressed) or
+ * fade (one drawing with or without a part: only the part comes and goes). It is the one way an icon or a word changes in
+ * place (T39): CopyButton, the take's Play, the thinking sound's Try, the key's eye, the sidebar's fold all draw it.
+ * Reduced motion: a fade alone; a page that holds still: no blur, no scale, no turn. Press the buttons; Foundations/Motion
+ * › In components plays them slowed down. */
 
 const meta = { title: "Primitives/Swap" } satisfies Meta;
 export default meta;
@@ -24,7 +28,7 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
 function TryStop({ size = "sm" }: { size?: "sm" | "md" }) {
   const [on, setOn] = useState(false);
   return <Button variant="tonal" size={size} onClick={() => setOn((now) => !now)}>
-    <IconSwap show={on ? "stop" : "play"} faces={{ play: <PlayIcon />, stop: <StopIcon /> }} />
+    <IconSwap motion="rotate" show={on ? "stop" : "play"} faces={{ play: <PlayIcon />, stop: <StopIcon /> }} />
     <TextSwap show={on ? "stop" : "start"} faces={{ start: "Try", stop: "Stop" }} />
   </Button>;
 }
@@ -36,7 +40,7 @@ function Pressable() {
       <Labelled label="Try ↔ Stop · tonal sm and md: icon and word, the width held"><div className="catalogue-row"><TryStop /><TryStop size="md" /></div></Labelled>
       <Labelled label="Play ↔ Pause · IconButton">
         <IconButton variant="tonal" size="sm" shape="circle" label={playing ? "Pause" : "Play"} onClick={() => setPlaying((now) => !now)}>
-          <IconSwap show={playing ? "pause" : "play"} faces={{ play: <PlayIcon />, pause: <PauseIcon /> }} />
+          <IconSwap motion="rotate" show={playing ? "pause" : "play"} faces={{ play: <PlayIcon />, pause: <PauseIcon /> }} />
         </IconButton>
       </Labelled>
       <Labelled label="Copy ↔ Copied · a word that is longer one way">
@@ -60,3 +64,26 @@ export const Pinned: Story = {
     </Button>)}
   </div>,
 };
+
+/** The three motions side by side, each on the same press: scale (Copy → Copied), rotate (Play ↔ Pause), fade (the key's
+ *  eye, the sidebar's fold). */
+function Motions() {
+  const [on, setOn] = useState(false);
+  const flip = () => setOn((now) => !now);
+  return <div className="catalogue-stack">
+    <Labelled label="scale · different drawings (default)">
+      <IconButton variant="tonal" size="sm" label={on ? "Copied" : "Copy"} onClick={flip}><IconSwap show={on ? "done" : "copy"} faces={{ copy: <CopyIcon />, done: <CheckIcon /> }} /></IconButton>
+    </Labelled>
+    <Labelled label="rotate · a toggle that turns">
+      <IconButton variant="tonal" size="sm" shape="circle" label={on ? "Pause" : "Play"} onClick={flip}><IconSwap motion="rotate" show={on ? "pause" : "play"} faces={{ play: <PlayIcon />, pause: <PauseIcon /> }} /></IconButton>
+    </Labelled>
+    <Labelled label="fade · one drawing, a part comes and goes">
+      <div className="catalogue-row">
+        <IconButton size="sm" label={on ? "Hide key" : "Show key"} onClick={flip}><IconSwap motion="fade" show={on ? "hide" : "show"} faces={{ show: <EyeIcon />, hide: <EyeOffIcon /> }} /></IconButton>
+        <IconButton label={on ? "Expand" : "Collapse"} onClick={flip}><IconSwap motion="fade" show={on ? "expand" : "collapse"} faces={{ collapse: <SidebarCollapseIcon />, expand: <SidebarExpandIcon /> }} /></IconButton>
+      </div>
+    </Labelled>
+  </div>;
+}
+
+export const MotionOptions: Story = { name: "Motions", render: () => <Motions /> };

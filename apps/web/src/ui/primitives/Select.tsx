@@ -220,14 +220,22 @@ function Face({ chosen, leading, placeholder, hidden }: { chosen: SelectOption |
 /** After a pick, what the box showed gives way to the new value with continuity and never two readable texts at once
  *  (T38). What leaves is what was seen as it was picked: what was typed over the box, else its value as it looked
  *  (dimmed under an open search's caret), taken in the pick's own event, before React draws the pick. It blurs out rising
- *  4px (120ms), and the new value sharpens in from 4px below once the old is all but gone (50ms on, 160ms): the change
- *  ends with the list's fade (210ms). The field's typing goes in the same frame the change starts (the box is closed, its
+ *  4px (--sv-dur-fast, 120ms), and the new value sharpens in from 4px below once the old is all but gone (60ms on,
+ *  --sv-dur-swap, 150ms): the change ends with the list's fade (--sv-dur-fast + --sv-dur-exit, 210ms). Its times and curve are the motion tokens', read
+ *  where the box is, as IconSwap's and TextSwap's are (a copy cannot be one of their faces: it is not known in advance). The field's typing goes in the same frame the change starts (the box is closed, its
  *  field unseen). Reduced motion, or a page held still: the new value at once. Played by the Web Animations API on a copy,
  *  so the box always holds what React drew and a page without the API (a test's) just shows the new one. Only a pick moves
  *  it, and only once what it changed shows: a value kept elsewhere may come back a moment later. What was typed still goes
  *  at once, and the value the box holds meanwhile waits 150ms more before it comes in, so a value back by then rides in
  *  unseen with the change; one back later comes in from what the box shows, with the look and from where it is. */
-const SWAP = { out: 120, in: 160, delay: 50, hold: 150, blur: "blur(3px)" } as const;
+const SWAP = { out: 120, in: 150, exit: 90, hold: 150, blur: "blur(3px)" } as const;
+
+/** A motion token's time where `element` is, in ms (the token's own value as the fallback, where no stylesheet is). */
+function tokenMs(style: CSSStyleDeclaration, token: string, fallback: number) {
+  const value = style.getPropertyValue(token).trim();
+  const ms = value.endsWith("ms") ? parseFloat(value) : value.endsWith("s") ? parseFloat(value) * 1000 : NaN;
+  return Number.isFinite(ms) ? ms : fallback;
+}
 
 interface Seen { copy: HTMLElement; from: Keyframe }
 interface Taken extends Seen { typed: boolean; awaits: boolean; at: number }
@@ -253,12 +261,12 @@ function useFaceSwap(box: RefObject<HTMLElement | null>, chosen: SelectOption | 
     taken.current = null;
     const changed = before.shown !== shown;
     let leaving: Seen | null = null;
-    let delay: number = SWAP.delay;
+    let hold = 0;
     if (pick && performance.now() - pick.at < 1000) {
       // What was typed over the box gives way even when the value stays; another value not back yet is awaited, the value
       // the box holds meanwhile kept unseen a little longer.
       if (changed || pick.typed) leaving = pick;
-      if (!changed && pick.awaits) { awaited.current = pick.at; delay += SWAP.hold; }
+      if (!changed && pick.awaits) { awaited.current = pick.at; hold = SWAP.hold; }
     } else if (changed && performance.now() - awaited.current < 1000 && before.copy && face) {
       // Back while what comes is still unseen (its delay, filled backwards): it rides in with it. Later, what the box shows
       // leaves from where it is.
@@ -271,14 +279,18 @@ function useFaceSwap(box: RefObject<HTMLElement | null>, chosen: SelectOption | 
     if (face && performance.now() - awaited.current < 1000) last.current.copy = inked(face);
     if (!leaving || !face || !ghost || typeof face.animate !== "function" || prefersReducedMotion()) return;
     stop();
-    const easing = getComputedStyle(face).getPropertyValue("--sv-ease-out").trim() || "cubic-bezier(.22, 1, .36, 1)";
+    const style = getComputedStyle(face);
+    const easing = style.getPropertyValue("--sv-ease-out").trim() || "cubic-bezier(.22, 1, .36, 1)";
+    const outMs = tokenMs(style, "--sv-dur-fast", SWAP.out), inMs = tokenMs(style, "--sv-dur-swap", SWAP.in);
+    // What comes ends as the list's fade does (ui-select-out: the blink, then its exit).
+    const delay = Math.max(0, outMs + tokenMs(style, "--sv-dur-exit", SWAP.exit) - inMs) + hold;
     const gone = leaving.copy;
     ghost.replaceChildren(gone);
-    const out = gone.animate([leaving.from, { opacity: 0, filter: SWAP.blur, transform: "translateY(-4px)" }], { duration: SWAP.out, easing, fill: "forwards" });
+    const out = gone.animate([leaving.from, { opacity: 0, filter: SWAP.blur, transform: "translateY(-4px)" }], { duration: outMs, easing, fill: "forwards" });
     out.onfinish = out.oncancel = () => gone.remove();
     // Unseen until it starts (fill backwards): nothing of it shows while the old one is still legible.
     const enter = face.animate([{ opacity: 0, filter: SWAP.blur, transform: "translateY(4px)" }, { opacity: 1, filter: "none", transform: "none" }],
-      { duration: SWAP.in, delay, easing, fill: "backwards" });
+      { duration: inMs, delay, easing, fill: "backwards" });
     playing.current = [out, enter];
     waits.current = delay;
   });

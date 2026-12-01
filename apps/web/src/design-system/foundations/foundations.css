@@ -19,3 +19,15 @@
 .fd-motion-track { position: relative; height: 32px; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); }
 .fd-motion-dot { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--sv-accent); transition-property: left; transition-timing-function: var(--sv-ease); }
 .fd-motion-track[data-on] .fd-motion-dot { left: calc(100% - 28px); }
+/* Foundations/Motion › In components: the board of live specimens, each a card with its name, its tokens and its stage. */
+.fd-motion-board { display: grid; gap: 16px; padding: 24px; }
+.fd-motion-controls { gap: 24px; font: var(--sv-font-sm)/1.4 var(--sv-font-sans); color: var(--sv-text); }
+.fd-motion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.fd-motion-specimen { display: grid; grid-template-rows: auto auto 1fr; gap: 4px; min-width: 0; padding: 14px 16px 16px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface); }
+.fd-motion-specimen h3 { margin: 0; font: 600 var(--sv-font-sm)/1.4 var(--sv-font-sans); color: var(--sv-text); }
+.fd-motion-specimen .fd-value { white-space: normal; }
+.fd-motion-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 72px; padding-top: 10px; }
+.fd-motion-wide { display: grid; gap: 8px; justify-items: start; width: 100%; min-width: 0; }
+.fd-motion-wide > :is(.ui-progress, .ui-slider, .ui-field) { justify-self: stretch; }
+.fd-motion-choice { width: 220px; padding-top: 10px; }
+.fd-motion-jump { position: relative; width: 100%; height: 88px; border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); }

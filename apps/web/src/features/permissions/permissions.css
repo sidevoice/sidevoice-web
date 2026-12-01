@@ -8,7 +8,7 @@
 /* The microphone hero (features/avatar/MicrophoneHero.tsx), 112px as the design reference's: the lean, the hop and the
  * droop are the creature's own pose; blocked or none found, the page greys it a little (the reference's .desat). */
 .perm-hero-figure { position: relative; display: block; width: 112px; height: 112px; margin-bottom: var(--sv-space-2); line-height: 0; }
-.perm-hero-figure > canvas { display: block; width: 100%; height: 100%; transition: filter .3s; }
+.perm-hero-figure > canvas { display: block; width: 100%; height: 100%; transition: filter var(--sv-dur-slow) var(--sv-ease); }
 .perm-hero-figure[data-greyed] > :is(canvas, .creature-fallback) { filter: saturate(.55); }
 .perm-hero-figure[data-fallback] > canvas { display: none; }
 .perm-hero-figure > .creature-fallback { display: block; width: 100%; height: 100%; }

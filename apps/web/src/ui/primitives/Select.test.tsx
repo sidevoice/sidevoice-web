@@ -528,7 +528,7 @@ test("a value kept elsewhere that comes back a moment after the pick rides in un
     pick();
     expect(played.map((animation) => animation.node.textContent)).toEqual(["fr", "English"]);
     expect(played[0].options).toMatchObject({ duration: 120 });
-    expect(played[1].options).toMatchObject({ delay: 200, fill: "backwards" });
+    expect(played[1].options).toMatchObject({ delay: 210, fill: "backwards" });
     // Back while that waits: it rides in with it, no second change.
     played[1].animation.currentTime = 180;
     act(() => give("fr"));

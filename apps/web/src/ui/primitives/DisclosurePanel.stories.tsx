@@ -10,7 +10,7 @@ import { Snippet } from "./Snippet";
 /* What a disclosure opens (per-component §20): a sunken card attached 8px under its trigger — the sunken ground, a hairline
  * inside its edge, radius 14, 16px padding — holding text, steps, a field or a snippet. It grows from nothing (the grid
  * track 0fr → 1fr) and its content fades in once it has started; it shuts faster, the content going first; the trigger's
- * chevron turns on the same time and curve. The catalogue's Motion switch (data-motion="still") and reduced motion open
+ * chevron turns in the same time, landing on the snappy spring. The catalogue's Motion switch (data-motion="still") and reduced motion open
  * and close it at once. Shut, nothing of its content is in the page and the panel is `hidden`; the focus stays on the
  * trigger. Press the triggers: every story is live (useDisclosure wires the button's aria-expanded / aria-controls to the
  * panel). The places that use it, and the two quiet links that open it instead of a DisclosureButton (a decision for the

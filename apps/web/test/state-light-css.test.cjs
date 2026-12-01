@@ -35,7 +35,7 @@ test("a conversation's light is the fixed colour of its state, from the tokens i
 
 test("working blinks; where motion is reduced it holds still, with a halo that still tells it from the rest", () => {
   assert.match(avatar, /live=\{kind === "working" \? "blink" : false\}/);
-  assert.match(find(dots, '.ui-dot[data-live="blink"]').body, /animation: sv-dot-blink 1\.2s ease-in-out infinite/);
+  assert.match(find(dots, '.ui-dot[data-live="blink"]').body, /animation: sv-dot-blink 1\.2s var\(--sv-ease-in-out\) infinite/);
   assert.match(ui, /@keyframes sv-dot-blink \{ 50% \{ opacity: \.25; \} \}/);
   const at = ui.indexOf("@media (prefers-reduced-motion: reduce) { .ui-dot[data-live]");
   assert.notEqual(at, -1, "a reduced-motion rule for the dot");

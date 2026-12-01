@@ -121,6 +121,7 @@ export const messages: Messages = {
   "call.listenOnly": "マイクがないと、エージェントにあなたの声は届きません。",
   "call.allowMicrophone": "マイクを許可",
   "call.chooseMicrophone": "マイクを選択",
+  "call.pairMachine": "マシンをペアリング",
   "devices.loading": "デバイスを検索しています…",
   "devices.unnamedMic": "マイク {n}",
   "devices.unnamedSpeaker": "スピーカー {n}",

@@ -15,11 +15,11 @@ const rules = (selector) => {
   return found.join(" ");
 };
 
-test("the address's link turns its chevron as every disclosure's: down folded, up open, on the disclosure's motion", () => {
-  assert.match(rules(".pairing-address-link svg"), /transition: rotate var\(--ui-disclosure-out\)/);
+test("the address's link turns its chevron as every disclosure's: down folded, up open, on the chevrons' shared motion", () => {
+  assert.match(rules(".pairing-address-link svg"), /transition: rotate var\(--ui-chevron-out\)/);
   assert.doesNotMatch(rules(".pairing-address-link svg"), /rotate: /);
   assert.match(rules('.pairing-address-link[aria-expanded="true"] svg'), /rotate: 180deg/);
-  assert.match(rules('.pairing-address-link[aria-expanded="true"] svg'), /transition: rotate var\(--ui-disclosure-in\)/);
+  assert.match(rules('.pairing-address-link[aria-expanded="true"] svg'), /transition: rotate var\(--ui-chevron-in\)/);
 });
 
 test("open, the address's field shows no label, and keeps it for assistive tech: clipped out of sight, never display: none", () => {

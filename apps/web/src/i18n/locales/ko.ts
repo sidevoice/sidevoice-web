@@ -118,6 +118,7 @@ export const messages: Messages = {
   "call.listenOnly": "마이크가 없으면 에이전트가 내 말을 들을 수 없어요.",
   "call.allowMicrophone": "마이크 허용",
   "call.chooseMicrophone": "마이크 선택",
+  "call.pairMachine": "컴퓨터 페어링",
   "devices.loading": "기기를 찾는 중…",
   "devices.unnamedMic": "마이크 {n}",
   "devices.unnamedSpeaker": "스피커 {n}",

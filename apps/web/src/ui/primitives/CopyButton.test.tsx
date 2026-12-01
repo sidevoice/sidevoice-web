@@ -129,8 +129,8 @@ test("the older way copies the text selected beside the button, inside what hold
   expect(seen.focused).toBe(button);
   expect(moved).toEqual([]);
   expect(button).toHaveFocus();
-  // Nothing of it stays in the page, and the person's own selection is back.
-  expect(document.querySelectorAll(".holder span[aria-hidden]")).toHaveLength(0);
+  // Nothing of it stays in the page (the icon's faces not shown are IconSwap's own), and the person's own selection is back.
+  expect(document.querySelectorAll(".holder span[aria-hidden]:not(.ui-swap-face)")).toHaveLength(0);
   expect(window.getSelection()!.toString()).toBe("Connect");
   expect(button).toHaveAttribute("data-state", "copied");
   window.getSelection()!.removeAllRanges();
@@ -222,7 +222,7 @@ test("an execCommand that throws is a way that did not copy: the clipboard API i
   await act(async () => {});
   expect(button).toHaveAttribute("data-state", "copied");
   expect(window.getSelection()!.toString()).toBe("Connect");
-  expect(document.querySelectorAll(".holder span[aria-hidden]")).toHaveLength(0);
+  expect(document.querySelectorAll(".holder span[aria-hidden]:not(.ui-swap-face)")).toHaveLength(0);
   window.getSelection()!.removeAllRanges();
 });
 
