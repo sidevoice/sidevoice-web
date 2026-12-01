@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "test": "node --test test/*.cjs && vitest run",
     "lint": "eslint --quiet src",
+    "lint:ui": "eslint src",
     "e2e": "playwright test -c playwright.config.mjs",
     "catalogue": "storybook dev --port 5560 --no-open",
     "catalogue:build": "storybook build -o storybook-static"
