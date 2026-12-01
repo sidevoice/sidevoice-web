@@ -1,7 +1,7 @@
 import { collisionPadding } from "../../lib/safe-area";
 import { keyboardFocus } from "../../lib/input-modality";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { cloneElement, createContext, forwardRef, useCallback, useContext, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent,
+import { cloneElement, createContext, forwardRef, useCallback, useContext, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent,
   type PropsWithChildren, type ReactElement, type ReactNode, type Ref } from "react";
 
 const OverlayPortalContext = createContext<HTMLElement | null>(null);
@@ -59,6 +59,10 @@ interface TooltipProps {
   boundClick?: boolean;
   /** Where the bubble opens: above by default; beside (`right`) along a vertical list, so it covers no neighbour. */
   side?: "top" | "right" | "bottom" | "left";
+  /** For a mark repeated down a long list (every message's time and delivery mark): the tooltip's machinery is set up only
+   *  once the pointer first comes over it, so a transcript of hundreds of messages mounts none of it. The mark is drawn
+   *  anew then, once: only for what takes no focus, holds no state of its own, and is opened by hover alone. */
+  lazy?: boolean;
 }
 
 /* A few words more about what it points at. On a desktop: on hover, and on keyboard focus — the focus a ring shows for
@@ -69,8 +73,9 @@ interface TooltipProps {
  * it stays), it stays while either is hovered or the trigger focused, with no timer of its own, and Escape puts it away
  * without moving focus. A `note` (what a press just did) takes its place and holds it open for a moment, scaling in from
  * the trigger as a tooltip opens. Drawn in a portal (the open dialog's, else the page's), so no scrolling box clips it. */
-export function Tooltip({ content, children, action, note, enabled, pinned, boundClick, side }: TooltipProps) {
+export function Tooltip({ content, children, action, note, enabled, pinned, boundClick, side, lazy }: TooltipProps) {
   const provided = useOverlayPortal();
+  const [awake, setAwake] = useState(!lazy);
   const [open, setOpenState] = useState(false);
   const openRef = useRef(false);
   const setOpen = (next: boolean) => { openRef.current = next; setOpenState(next); };
@@ -92,6 +97,10 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
   const said = useRef<ReactNode>(content);
   if (shown) said.current = noting ? note : content;
   if (!content && enabled === undefined) return children;
+  if (!awake) {
+    const own = (children.props as { onPointerEnter?: (event: ReactPointerEvent) => void }).onPointerEnter;
+    return cloneElement(children as ReactElement<Props>, { onPointerEnter: (event: ReactPointerEvent) => { own?.(event); if (event.pointerType !== "touch") setAwake(true); } });
+  }
   // A press: React's (a MouseEvent of React's) or, for a trigger whose press is bound outside React, the element's own.
   const press = (event: ReactMouseEvent | MouseEvent) => {
     if (hushed) setHushed(false);

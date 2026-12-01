@@ -32,14 +32,15 @@ export function TranscriptReceipt({ state, className = "chat-receipt delivery" }
   const mark = state === "read" ? <ReadTicksIcon /> : state === "delivered" || state === "unconfirmed" ? <SentTickIcon />
     : state === "pending" || state === "sending" ? <PendingIcon size={12} /> : state === "uncertain" || state === "not_sent" ? <UncertainIcon size={12} /> : null;
   if (!mark) return null;
-  // Its state in words in a tooltip, on hover (no Tab stop on every message: its name says it to a screen reader).
-  return <Tooltip content={label}><span className={className} data-state={state} aria-label={label}>{mark}</span></Tooltip>;
+  // Its state in words in a tooltip, on hover (no Tab stop on every message: its name says it to a screen reader); set up
+  // only once hovered, for there is one on every message.
+  return <Tooltip lazy content={label}><span className={className} data-state={state} aria-label={label}>{mark}</span></Tooltip>;
 }
 
 /** A message's time, as the interface's language writes it. */
 export function MessageTime({ time }: { time: number }) {
-  // The whole date and time in a tooltip, on hover.
-  return <Tooltip content={new Date(time).toLocaleString(uiLocale())}>
+  // The whole date and time in a tooltip, on hover; set up only once hovered, for there is one on every message.
+  return <Tooltip lazy content={new Date(time).toLocaleString(uiLocale())}>
     <time dateTime={new Date(time).toISOString()}>{new Date(time).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" })}</time>
   </Tooltip>;
 }

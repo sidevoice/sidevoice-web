@@ -166,3 +166,19 @@ test("a trigger whose press is bound outside React keeps its handler as its tool
   expect(screen.queryByRole("tooltip")).toBeNull();
   expect(button.onclick).toBe(closed);
 });
+
+test("lazy, nothing of it is set up until the pointer first comes over; then it opens on hover as any does", async () => {
+  render(<Tooltip lazy content="1 December 2026, 12:34:56"><time className="when">12:34</time></Tooltip>);
+  const opened = vi.fn();
+  document.addEventListener("tooltip.open", opened);
+  fireEvent.pointerMove(document.querySelector(".when")!, { pointerType: "mouse" });
+  await wait();
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  fireEvent.pointerOver(document.querySelector(".when")!, { pointerType: "mouse" });
+  // Drawn anew once, now a trigger.
+  fireEvent.pointerMove(document.querySelector(".when")!, { pointerType: "mouse" });
+  await wait();
+  document.removeEventListener("tooltip.open", opened);
+  expect(screen.getByRole("tooltip")).toHaveTextContent("1 December 2026, 12:34:56");
+  expect(opened).toHaveBeenCalledTimes(1);
+});
