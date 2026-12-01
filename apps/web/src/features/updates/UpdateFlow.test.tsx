@@ -101,6 +101,13 @@ const installed = () => {
 };
 const press = () => act(async () => { fireEvent.click(checkButton()); });
 const percentOf = () => within(appRow()!).getByRole("progressbar", { hidden: true }).getAttribute("aria-valuenow");
+/** What `element` shows: its text without what its progress bar says to a screen reader alone, at 25, 50 and 75%
+ *  (ProgressBar's polite region). */
+const shown = (element: Element | null) => {
+  const copy = element?.cloneNode(true) as HTMLElement | undefined;
+  copy?.querySelectorAll("[aria-live]").forEach((region) => region.remove());
+  return copy ?? null;
+};
 /** The room's notice in words — what it says · its action — or null. */
 const notice = () => {
   const shown = document.querySelector<HTMLElement>(".update-notice:not([data-leaving])");
@@ -139,7 +146,7 @@ test("automatic, the person's check: Sidevoice 0.3.0 · Checking…, then Sidevo
   for (const percent of ["30", "60", "90"]) {
     await wait(STEP_MS);
     expect(percentOf()).toBe(percent);
-    expect(appRow()).toHaveTextContent(new RegExp(`^Sidevoice 0\\.4\\.0 · Downloading…\\s?${percent}\\s?%(Cancel download|Cancelar la descarga)$`));
+    expect(shown(appRow())).toHaveTextContent(new RegExp(`^Sidevoice 0\\.4\\.0 · Downloading…\\s?${percent}\\s?%(Cancel download|Cancelar la descarga)$`));
     expect(notice()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download");
     noRestart();
   }

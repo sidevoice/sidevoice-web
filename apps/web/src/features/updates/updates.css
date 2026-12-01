@@ -3,7 +3,6 @@
 .update-action-row { display: grid; gap: var(--sv-space-2); min-width: 0; padding: var(--sv-space-3); border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); }
 .update-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-3); min-width: 0; }
 .update-action-copy { display: flex; flex: 1 1 10rem; gap: var(--sv-space-2); min-width: 0; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-medium); overflow-wrap: anywhere; }
-.app-update-percent { font-size: var(--sv-font-sm); font-variant-numeric: tabular-nums; }
 /* Sidevoice in Updates (AppUpdateSettings): Automatic or Manual first, as Start at sign-in's rows; under it, the version
  * installed with Check for updates, then the newer one's line (.update-action-row) while one waits. */
 .app-update-settings { display: grid; gap: var(--sv-space-3); padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); }
@@ -12,7 +11,8 @@
 /* The app's row: its icon and its words first, Check for updates wrapping under them where the row is narrow. */
 .app-update-installed-text { display: grid; flex: 1 1 8rem; min-width: 0; }
 .app-update-installed.settings-highlight { background: var(--sv-accent-soft); }
-.app-update-progress { flex: 1 1 5rem; min-width: 4rem; }
+/* Downloading: the bar (its words, its percentage, its track) takes the room Cancel leaves, Cancel under it where narrow. */
+.app-update-progress { flex: 1 1 14rem; }
 .app-update-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-3); }
 .app-update-setting-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 12rem; }
 .app-update-setting-copy.muted, .app-update-setting-copy .muted { font-size: var(--sv-font-xs); }

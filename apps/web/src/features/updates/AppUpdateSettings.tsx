@@ -11,9 +11,6 @@ import { translator, type Translate } from "../../i18n/translator";
 import { UPDATE_PLACE, useAppUpdate } from "./useUpdates";
 import type { UpdateMode, UpdaterStatus } from "../../host";
 import "./updates.css";
-import { uiLocale } from "../../i18n/locale";
-
-const percent = (progress: number) => new Intl.NumberFormat(uiLocale(), { style: "percent" }).format(progress);
 
 /** Whether the app's update, as `status` says it, has a button in its row: Download (an update available, as the app
  *  says it: whichever mode, so a download the app stopped is never left without one), Cancel (downloading) or Restart
@@ -139,13 +136,12 @@ function AppUpdateRow({ status, can, busy, error, act, t }: { status: UpdaterSta
         onClick={() => act("cancel")}>{t("updates.action.cancelDownload")}</Button>
       : null;
   const copy = rowWords(status, moving, t);
-  const shownProgress = status.state === "downloading" ? progress : null;
+  // Downloading, its words are the bar's label, its percentage the bar's value (ProgressBar), Cancel beside them.
   return (
     <div id={UPDATE_PLACE.app} className="update-action-row" data-settings-row="" data-state={status.state}>
       <div className="update-action">
-        <span id={copyId} className="update-action-copy">{copy}</span>
-        {moving && <ProgressBar className="app-update-progress" value={shownProgress} label={copy} />}
-        {moving && shownProgress != null && <span className="app-update-percent">{percent(shownProgress)}</span>}
+        {moving ? <ProgressBar className="app-update-progress" labelId={copyId} label={copy} value={progress} />
+          : <span id={copyId} className="update-action-copy">{copy}</span>}
         {button}
       </div>
       {!!error && <Alert tone="danger" live className="app-update-error" failure={updaterFailure(error, { t })} />}

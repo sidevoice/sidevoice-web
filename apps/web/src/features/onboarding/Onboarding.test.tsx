@@ -284,7 +284,9 @@ test("a model not on this device is downloaded first, in its block as in Setting
   fireEvent.click(document.getElementById("stt-model-download")!);
   expect(actions.installVoiceModel).toHaveBeenCalledWith("stt");
   act(() => store.patch({ voiceInstall: { task: "stt", model: "whisper-base", state: "running", fraction: 0.5, error: "" } }));
-  expect(document.getElementById("stt-model-card")).toHaveTextContent("Downloading… 50%");
+  // How far, as its progress bar says it: Downloading…, half of it.
+  expect(within(document.getElementById("stt-model-card")!).getByRole("progressbar", { hidden: true, name: "Downloading…" })).toHaveAttribute("aria-valuenow", "50");
+  expect(document.querySelector("#stt-model-card .ui-progress-value")).toHaveTextContent(/^74 MB of 148 MB$/);
   fireEvent.click(document.getElementById("stt-model-cancel")!);
   expect(actions.cancelVoiceInstall).toHaveBeenCalled();
   act(() => store.patch({ voiceInstall: null, voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
@@ -589,7 +591,7 @@ for (const step of MODEL_STEPS) {
     expect(skip()).toBeNull();
     // Downloading (the room reports an end-of-turn download under its own task, wider than the fact's declared type).
     act(() => store.patch({ voiceInstall: { task: step.task as "stt" | "tts", model: step.model, state: "running", fraction: 0.5, error: "" } }));
-    expect(wizard().getByText("Downloading… 50%")).toBeInTheDocument();
+    expect(wizard().getByRole("progressbar", { name: "Downloading…" })).toHaveAttribute("aria-valuenow", "50");
     expect(skip()).toBeNull();
     // Ready.
     act(() => store.patch({ voiceInstall: null, voiceCatalogue: { state: "ready", catalogs: withTurn(() => true), error: "" } }));

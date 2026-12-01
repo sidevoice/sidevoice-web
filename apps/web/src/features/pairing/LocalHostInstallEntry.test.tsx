@@ -62,9 +62,13 @@ test("NoMachine keeps remote pairing available while local preparation reports b
   expect(screen.getByRole("button", { name: "I’ll do it myself" })).toBeInTheDocument();
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Prepare this computer" })); });
   expect(install).toHaveBeenCalledOnce();
+  // From the press on, a bar that moves: no step yet, so no figure, and named by what it is doing.
+  expect(screen.getByRole("progressbar", { name: "Installing the Sidevoice service…" })).not.toHaveAttribute("aria-valuenow");
   await act(async () => { report({ step: "download", done: 1_572_864, total: 3_145_728 }); });
-  expect(screen.getByRole("progressbar", { name: "Download progress" })).toHaveAttribute("aria-valuenow", "50");
-  expect(screen.getByText("1.5 of 3 MB")).toBeInTheDocument();
+  // Its step names the bar; how far is its bytes of the size.
+  const bar = screen.getByRole("progressbar", { name: "Downloading the service" });
+  expect(bar).toHaveAttribute("aria-valuenow", "50");
+  expect(bar).toHaveAttribute("aria-valuetext", "1.6 MB of 3.1 MB");
 
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Connect to another machine" })); });
   expect(openPairing).toHaveBeenCalledOnce();
