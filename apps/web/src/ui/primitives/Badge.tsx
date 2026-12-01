@@ -20,7 +20,8 @@ type BadgeColour =
   | { status: Status; tone?: never; appearance?: "soft" | "outline" };
 
 export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
-  /** 16 / 20 / 24 px, or em-based on the stage. xs only for dense lists (the logs). */
+  /** 16 / 20 / 24 px at the default text size, growing with a larger one (the phone's text scale), or em-based on the
+   *  stage. xs only for dense lists (the logs) and a count on an icon. */
   size?: BadgeSize;
   /** At its start, in the dot's place (a status's icon takes it: Allowed's check). */
   icon?: ReactNode;
@@ -31,7 +32,8 @@ export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
    *  None: every digit. */
   max?: number;
   /** A count on an icon: a 2px ring in the ground behind it (`--dot-ring`, as a ringed StatusDot's), so it sits apart from
-   *  the icon it overlaps. It takes the place of the appearance's own edge: meant for solid. */
+   *  the icon it overlaps. It takes the place of the appearance's own edge: meant for solid. As the icon keeps its size, a
+   *  ringed count follows the text size only a little: 1.25× at most, or what `--badge-scale-max` says where it is placed. */
   ring?: boolean;
   /** Dense columns line up (the logs' piece names): the badge never narrower than this. */
   minWidth?: string;

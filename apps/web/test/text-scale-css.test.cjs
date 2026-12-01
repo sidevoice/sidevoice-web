@@ -109,3 +109,30 @@ test("the stage's Cancel follows the stage's capped scale",()=>{
  const view=fs.readFileSync(path.join(src,"features/call/call-view.css"),"utf8");
  assert.match(view,/\.cancel-input \{[^}]*font-size: calc\(clamp\(13px, calc\(15 \* var\(--u\)\), 18px\) \* var\(--sv-stage-text-scale, 1\)\)/);
 });
+
+test("a badge's box grows with its text, never shrinks; a count on an icon follows it only a little",()=>{
+ const ui=fs.readFileSync(path.join(src,"ui/styles/components.css"),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+ const rule=selector=>{const found=[...ui.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([,head])=>head.trim()===selector);assert.ok(found.length,selector);return found.map(m=>m[2]).join(" ")};
+ // One scale for its type and its box: the phone's by default.
+ const badge=rule(".ui-badge");
+ assert.match(badge,/--badge-scale: var\(--sv-text-scale, 1\);/);
+ // Each size's height is the default text size's, times the scale where that is larger (a minimum, as a button's).
+ assert.match(badge,/--badge-h: calc\(24px \* max\(1, var\(--badge-scale\)\)\);/);
+ assert.match(rule('.ui-badge[data-size="sm"]'),/--badge-h: calc\(20px \* max\(1, var\(--badge-scale\)\)\);/);
+ const xs=rule('.ui-badge[data-size="xs"]');
+ assert.match(xs,/--badge-h: calc\(16px \* max\(1, var\(--badge-scale\)\)\);/);
+ assert.match(xs,/font-size: calc\(10\.5px \* var\(--badge-scale\)\);/);
+ // A count's pill is as wide as tall at least, its type on the same scale: "99+" stays inside it.
+ const count=rule(".ui-badge[data-count]");
+ assert.match(count,/min-width: var\(--badge-h\);/);
+ assert.match(count,/font-size: calc\(11px \* var\(--badge-scale\)\);/);
+ // No px height of its own anywhere else in the Badge (the stage's is in em, its text's own frame).
+ for(const [,head,body] of ui.matchAll(/([^{}]+)\{([^{}]*)\}/g))if(/\.ui-badge/.test(head)&&!/data-size="stage"/.test(head))assert.doesNotMatch(body,/--badge-h: [\d.]+px|(^|[\s;])height: [\d.]+px/,head.trim());
+ // A count on an icon (ring): the icon keeps its size, so the count grows to 1.25× at most, or less where it is placed.
+ assert.match(rule(".ui-badge[data-count][data-ring]"),/--badge-scale: min\(var\(--sv-text-scale, 1\), var\(--badge-scale-max, 1\.25\)\);/);
+ // The conversations rail is 81px: its badge's 99+ (20.3px of type at 11px, a 5px pad each side, its start 43px in, a 2px
+ // ring) has room to 1.1x before its ring reaches the rail's inner edge (80px).
+ const room=fs.readFileSync(path.join(src,"features/room/room.css"),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
+ const cap=Number(room.match(/\.sidebar-heading \.conversations-badge \{[^}]*--badge-scale-max: ([\d.]+);/)[1]);
+ assert.ok(43+20.3*cap+10+2<=80-2,`the rail's 99+ at ${cap}x keeps 2px clear of the rail's edge`);
+});

@@ -91,9 +91,11 @@
 /* The rail's count (T41): a count Badge on the icon's top-right corner, as a notification count. Its start edge 3px past the
    icon's middle (the avatars' column) and 10px over the icon's top, so it takes the icon's corner and both bubbles stay
    legible; a longer count grows away from the icon, never past the rail (99+ ends 7px short of its edge). Out of the rail it
-   waits unseen, smaller. */
+   waits unseen, smaller. With the phone's text larger (an iPad's), it grows with the text only to 1.1× (the Badge's
+   --badge-scale-max; 1.25× for a count on an icon elsewhere): 99+ is then 22px of type in a 32px pill, ending 5px short of
+   the rail's edge, its ring 3px; at 1.25× its ring would reach the edge. */
 .sidebar-heading .conversations-badge { position: absolute; top: calc(50% - 18px); inset-inline-start: calc(var(--sidebar-lead-in) + 3px); pointer-events: none;
-  opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in); }
+  opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in); --badge-scale-max: 1.1; }
 .conversation-sidebar .sidebar-close { display: none; }
 
 /* The list, by machine: each machine's row (its icon on the avatars' column, its connected mark on the icon, its name),
