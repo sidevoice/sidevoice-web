@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { Field } from "./Field";
+import { Field, FieldErrorLookScope, type FieldErrorLook } from "./Field";
 import { Input, Textarea } from "./Input";
 import { Select } from "./Select";
 
@@ -15,8 +15,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 export const WithError: Story = { args: { label: "Room address", error: "That does not look like an address.", hint: "Copy it from the room's pairing screen.", children: <Input defaultValue="sidevoice:/room" invalid /> } };
-/** A field's own error stays text under its control (the one failure that is not an Alert); what was raw about it closed
- *  behind Details. */
+/** A field's own error under its control, what was raw about it closed behind Details: in the look the toolbar's "Field
+ *  errors" switch picks (A, text, by default). */
 export const WithErrorDetails: Story = { name: "With error and Details", args: { label: "API key", error: "The provider didn't accept the key.", errorDetails: "401 invalid_api_key", hint: undefined, children: <Input defaultValue="sk-…" invalid /> } };
 export const WithAside: Story = { args: { label: "Interface language", aside: "(optional)", hint: undefined, children: <Select defaultValue="en" options={[{ value: "en", label: "English" }, { value: "es", label: "Español" }]} /> } };
 
@@ -34,3 +34,71 @@ function Inputs() {
   );
 }
 export const InputsAndTextarea: Story = { name: "Input and Textarea", render: () => <Inputs /> };
+
+/* ----- The open field-error decision (V8, operator 2026-12-01): A, today, the sentence as text under the control with
+ * Details after it; B, a compact danger inline Alert right under the control, the sentence its body and Details inside it.
+ * The toolbar's "Field errors" switch puts every field of the catalogue in one or the other; here both, side by side. */
+
+const LOOKS: { look: FieldErrorLook; name: string }[] = [
+  { look: "text", name: "A · text under the control (today)" },
+  { look: "alert", name: "B · compact inline Alert" },
+];
+
+/** The fields that refuse what was typed, as the app draws them (the words are the English catalogue's). */
+function Specimens({ phone = false }: { phone?: boolean }) {
+  return (
+    <div className="catalogue-stack" style={{ gap: 24 }}>
+      <div>
+        <p className="catalogue-label">Pair a machine · its address</p>
+        <Field label="Machine address" error="That is not an address. Write the machine's IP or name, like 192.168.1.20 or mac.example.">
+          <Input defaultValue="mac example" placeholder="192.168.1.20 or https://mac.example" inputMode="url" spellCheck={false} />
+        </Field>
+      </div>
+      <div>
+        <p className="catalogue-label">Connect a provider · its key refused, the provider's words after, the raw reply behind Details</p>
+        <Field label="API key"
+          error={<>OpenAI didn't accept this key. Check you copied all of it.<span translate="no"> Incorrect API key provided: sk-bad-…0000.</span></>}
+          errorDetails={"401 invalid_api_key\nIncorrect API key provided: sk-bad-…0000. You can find your API key at https://platform.openai.com/account/api-keys."}
+          hint={<span style={{ display: "grid" }}><span>Kept in this browser, unencrypted.</span><span>Get a key at OpenAI</span></span>}>
+          <Input type="password" defaultValue="sk-bad-key-0000" />
+        </Field>
+      </div>
+      {!phone && <div>
+        <p className="catalogue-label">Pair a machine · its code</p>
+        <Field label="Pairing code" error="That's not a Sidevoice code. Codes start with SV1.">
+          <Textarea minRows={2} defaultValue="hello, here is the code you asked for" spellCheck={false} />
+        </Field>
+      </div>}
+      <div>
+        <p className="catalogue-label">A long error, with a long raw text</p>
+        <Field label="Machine address"
+          error="Unencrypted http:// is only for addresses on a private network. Over the internet, https is required: write this one with https://."
+          errorDetails={"address-insecure\nhttp://203.0.113.24:8768 is a public address; plain http to it would carry the one-time secret unencrypted, so nothing was sent."}
+          hint="The machine's IP or name, like 192.168.1.20.">
+          <Input defaultValue="http://203.0.113.24:8768" inputMode="url" spellCheck={false} />
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+/** A and B side by side: at a dialog's width, then at a phone's (360). */
+export const SideBySide: Story = {
+  name: "A/B · side by side",
+  tags: ["!autodocs"],
+  parameters: { catalogue: { width: 900 } },
+  render: () => (
+    <div style={{ display: "grid", gap: 40 }}>
+      {[false, true].map((phone) => (
+        <div key={String(phone)} style={{ display: "grid", gridTemplateColumns: `repeat(2, ${phone ? "360px" : "minmax(0, 420px)"})`, gap: 40, alignItems: "start" }}>
+          {LOOKS.map(({ look, name }) => (
+            <section key={look} style={{ display: "grid", gap: 12, minWidth: 0 }}>
+              <p className="catalogue-label" style={{ fontSize: "var(--sv-font-sm)", color: "var(--sv-text)" }}>{name}{phone ? " · phone, 360" : ""}</p>
+              <FieldErrorLookScope look={look}><Specimens phone={phone} /></FieldErrorLookScope>
+            </section>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};

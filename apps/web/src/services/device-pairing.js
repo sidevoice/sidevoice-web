@@ -20,8 +20,10 @@ export const VERIFIED_FOR_MS = 5 * 60 * 1000;
 export const IDENTITY_TIMEOUT_MS = 4000;
 /** Once one address has proven itself, how long a better-ranked one (a LAN address over the others) may still take to do the same. */
 export const RACE_GRACE_MS = 300;
-export const NO_WEBCRYPTO = 'Este navegador no puede comprobar la identidad de la máquina: abre la página por https (o en este mismo equipo).';
-const DAMAGED = 'El código está incompleto o dañado. Cópialo entero otra vez.';
+/* The sentences below are for the log and for Details, in English: the pairing screen says each failure by its `code`, in
+ * the person's language, from the catalogues. */
+export const NO_WEBCRYPTO = 'WebCrypto is unavailable here, so the machine\'s identity cannot be checked: the page needs https (or this same computer).';
+const DAMAGED = 'The pairing code is incomplete or damaged.';
 /** A machine's addresses a pairing keeps, and those of a code that get probed, up to this many: the most the apps' native
  *  stores accept in one pairing (desktop `data/pairings.rs`). */
 export const MAX_PAIRING_URLS = 16;
@@ -183,7 +185,7 @@ function plainHttpBlocked(origin, reach) {
     // What the host's transport reports; for a page judged against an origin it is given (a test, a relative base), that origin's.
     return !(reach ?? (origin ? reachOfOrigin(origin) : host().reach)).plainHttpPrivate;
 }
-const PLAINTEXT = 'Este código solo lleva a la máquina por http sin cifrar, y el emparejamiento solo viaja por https (o dentro de este mismo equipo). Configura la máquina con una dirección https y pide un código nuevo.';
+const PLAINTEXT = 'The pairing code reaches the machine only over unencrypted http, and pairing travels only over https (or within this same computer).';
 
 // ----- the code -----
 /** A pasted code's payload, checked for its shape only: whether the addresses it names can be used from here, and
@@ -197,14 +199,14 @@ const PLAINTEXT = 'Este código solo lleva a la máquina por http sin cifrar, y 
  *  has to be there, in its shape: the fingerprint is what the machine is checked against. */
 function readPairingCode(code) {
     const raw = String(code ?? ''), compact = raw.replace(/\s+/g, '');
-    if (!compact) throw pairingError('Pega el código que te dio la máquina.', 'code-empty');
+    if (!compact) throw pairingError('No pairing code was given.', 'code-empty');
     const text = /^SV1\.[A-Za-z0-9_-]+$/.test(compact) ? compact : raw.match(/SV1\.[A-Za-z0-9_-]+/)?.[0];
-    if (!text) throw pairingError('Eso no es un código de emparejamiento de Sidevoice: empieza por «SV1.».', 'code-invalid');
+    if (!text) throw pairingError('Not a Sidevoice pairing code: no SV1. code was found in it.', 'code-invalid');
     let payload;
     try { payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(base64ToBytes(text.slice(PAIRING_CODE_PREFIX.length)))); }
     catch { throw pairingError(DAMAGED, 'code-damaged'); }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw pairingError(DAMAGED, 'code-damaged');
-    if (payload.v !== 1) throw pairingError('Este código es de otra versión de Sidevoice. Actualiza la aplicación o pide un código nuevo.', 'code-version');
+    if (payload.v !== 1) throw pairingError('The pairing code is of another version of the pairing protocol.', 'code-version');
     const { fp, host, urls, secret, exp } = payload;
     if (typeof fp !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(fp) ||
         typeof secret !== 'string' || !/^[A-Za-z0-9_-]+$/.test(secret) || typeof exp !== 'number' || !Number.isFinite(exp))
@@ -212,11 +214,11 @@ function readPairingCode(code) {
     const urlList = (Array.isArray(urls) ? urls : []).map(httpUrl).filter(url => url !== null);
     return { fp, host: typeof host === 'string' ? host : null, urls: urlList, secret, exp };
 }
-const EXPIRED = 'Este código ya caducó: duran 10 minutos. Pide uno nuevo.';
-/** What a pasted code says, or why it cannot be used, in one sentence the person can act on. */
+const EXPIRED = 'The pairing code has expired (codes last 10 minutes).';
+/** What a pasted code says, or why it cannot be used (a pairingError: its `code`, which the screen says, and a line for the log). */
 export function decodePairingCode(code, now = Date.now(), { address = null } = {}) {
     const { fp, host, urls: urlList, secret, exp } = readPairingCode(code);
-    if (!urlList.length && !address) throw pairingError('El código no dice dónde encontrar la máquina. Pide uno nuevo.', 'code-no-address');
+    if (!urlList.length && !address) throw pairingError('The pairing code gives no address for the machine.', 'code-no-address');
     // An address the secret may never travel to (plain http to a public address) is left out; one on a private network is
     // kept — it is used only once the person agrees to no encryption (`candidateBases`). A code left with none cannot be used.
     // Every address kept is probed, up to MAX_PAIRING_URLS.
@@ -394,7 +396,7 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     const payload = { ...decoded, urls: [...new Set(lists)].slice(0, MAX_PAIRING_URLS), insecure: plainOk };
     const crypto = webCrypto(subtle);
     const place = await firstProven(candidateBases(payload, { target, about, origin }), { fp: payload.fp }, { get, subtle: crypto, observe });
-    const called = payload.host ? '«' + payload.host + '»' : 'la máquina';
+    const called = payload.host ? '"' + payload.host + '"' : 'the machine';
     if (!place && !plainOk) {
         // Nothing answered over a way that needs no agreement. Private addresses that might answer without encryption are
         // asked about (nothing is sent there), and the person is told what would work from here, or that it is theirs to agree to.
@@ -405,21 +407,21 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
         const answering = [...typed.probe, ...privateUrls].filter((_, index) => asked[index]);
         if (answering.length) throw pairingError(answering.some(url => privateHost(new URL(url).hostname)) ? PAIRING_HTTP_PRIVATE : PAIRING_HTTP_ONLY);
     }
-    if (!place) throw pairingError('No se pudo llegar a ' + called + ' por ningún camino. Comprueba que está encendida y vuelve a intentarlo.', 'unreachable');
+    if (!place) throw pairingError('Could not reach ' + called + ' at any of its addresses.', 'unreachable');
     let response, answer = null;
     try {
         // Never redirected: a 307 would hand the secret, in the body, to wherever it pointed.
         response = await get(place.base + '/api/device/pair', { method: 'POST', headers: { 'Content-Type': 'application/json', accept: 'application/json' },
             body: JSON.stringify({ secret: payload.secret, name: clampDeviceName(name || '') || clampDeviceName(host().identity.deviceName()) }), cache: 'no-store', redirect: 'error' });
-    } catch { throw pairingError('No se pudo llegar a ' + called + ' para emparejar. Vuelve a intentarlo.', 'unreachable'); }
+    } catch { throw pairingError('Could not reach ' + called + ' to redeem the code.', 'unreachable'); }
     try { answer = await response.json(); } catch { /* no body */ }
-    if (response.status === 403) throw pairingError(answer?.detail || 'Ese código ya no vale: se usó o caducó. Pide uno nuevo.', 'code-spent');
+    if (response.status === 403) throw pairingError(answer?.detail || 'The machine refused the code: it was used, or it expired.', 'code-spent');
     const node = answer?.node;
     if (!response.ok || typeof answer?.token !== 'string' || typeof answer?.device_id !== 'string' || typeof node?.public_key !== 'string')
-        throw pairingError(answer?.detail || 'La máquina no aceptó el emparejamiento. Vuelve a intentarlo.', 'pair-refused');
+        throw pairingError(answer?.detail || 'The machine did not accept the pairing.', 'pair-refused');
     let fp = null;
     try { fp = await fingerprintOf(base64ToBytes(node.public_key), crypto); } catch { /* not a key */ }
-    if (fp !== payload.fp) throw pairingError('La máquina que respondió no es la del código. No se ha guardado nada.', 'identity-mismatch');
+    if (fp !== payload.fp) throw pairingError('The machine that answered is not the code\'s: nothing was kept.', 'identity-mismatch');
     // What is kept is all of the machine's addresses: the one typed (the https form of a bare host, plus the http one that
     // answered), then the code's. Plain-http ones are used only when the person agreed (`insecure`).
     const typedKept = [...(typed.https ? [typed.https] : []), ...(typed.plain.includes(place.base) ? [place.base] : typed.https ? [] : typed.plain.slice(0, 1))];

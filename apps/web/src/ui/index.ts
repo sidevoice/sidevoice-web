@@ -13,7 +13,8 @@
  * Page contract: the CSS reads `data-theme`, `data-motion`, `data-sv-primary`, `data-sv-tooltip`, `data-sv-palette` and
  * `data-sv-mustard-text` on any ancestor (the page sets them), and the input modality (`data-input` on the root,
  * `data-takes-keys`) that `startInputModality` keeps. The icons read `data-sv-icons` and `data-sv-icon-line` on the root
- * (the open icon-set decision; `applyIconSet` from the icons door sets them). */
+ * (the open icon-set decision; `applyIconSet` from the icons door sets them), and a Field's error `data-sv-field-error`
+ * (the open field-error decision; `applyFieldErrorLook` from the primitives door sets it). */
 export * from "./text";
 export * from "./lib/bytes";
 export * from "./lib/cn";

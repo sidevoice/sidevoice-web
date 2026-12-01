@@ -11,7 +11,7 @@ import "@sidevoice/ui/styles.css";
 import "../src/styles/app.css";
 import "./catalogue.css";
 
-import { TooltipProvider } from "@sidevoice/ui/primitives";
+import { TooltipProvider, applyFieldErrorLook, type FieldErrorLook } from "@sidevoice/ui/primitives";
 import { UpdateNoticeOptions, type UpdateNoticeLook } from "../src/features/updates/UpdateNotice";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
@@ -44,6 +44,7 @@ const withRoom: Decorator = (Story, context) => {
   const mustardText = context.globals.mustardText as MustardText;
   const icons = context.globals.icons as IconSet;
   const iconLine = context.globals.iconLine as IconLine;
+  const fieldError = context.globals.fieldError as FieldErrorLook;
   // The open update notice decision (V1): A a Notification under the stage's title, B an inline info Alert with the room's
   // notices. Every story that draws the real room follows it; Product/Updates/UpdateNotice › A/B · side by side draws both.
   const updateNotice = (context.globals.updateNotice ?? "notification") as UpdateNoticeLook;
@@ -69,7 +70,10 @@ const withRoom: Decorator = (Story, context) => {
     // The open icon-set decision (V2): today's set (default, no attribute), or a candidate at its own line or the room's
     // (data-sv-icons, data-sv-icon-line: every icon reads them, @sidevoice/ui/icons; the app's own switch is lib/icon-set.ts).
     applyIconSet(root, icons ?? "current", iconLine ?? "set");
-  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine]);
+    // The open field-error decision (V8): A the sentence as text under the control (default, no attribute), B a compact danger
+    // inline Alert there (data-sv-field-error, which every Field's error reads; the app's own switch is lib/field-error-look.ts).
+    applyFieldErrorLook(root, fieldError ?? "text");
+  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -172,6 +176,13 @@ const preview: Preview = {
         { value: "alert", title: "B · inline Alert" },
       ] },
     },
+    fieldError: {
+      description: "Field errors (open decision, V8)",
+      toolbar: { title: "Field errors", icon: "alert", dynamicTitle: true, items: [
+        { value: "text", title: "A · text under the control (today)" },
+        { value: "alert", title: "B · compact inline Alert" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -180,7 +191,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", updateNotice: "notification", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", updateNotice: "notification", fieldError: "text", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

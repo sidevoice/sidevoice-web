@@ -214,6 +214,9 @@
 .ui-field-error { color: var(--sv-danger); }
 .ui-field-error > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .ui-field-error-text { min-width: 0; }
+/* B (V8, open; Field.tsx): the error as a compact danger inline Alert right under the control — its box at the control's start
+ * edge and rounded as the control is, its 16px icon inset as the control's text is, as tight as a line allows. */
+.ui-alert.ui-field-alert { --a-icon: 16px; column-gap: var(--sv-space-2); padding: var(--sv-space-2) var(--sv-space-3); border-radius: var(--sv-radius-md); }
 
 /* ----- Input, Select, Textarea: one box (ds-polish/input.md). A 3:1 boundary (--sv-border-strong, WCAG 1.4.11), a hair of
  * sunk inside; focus is one 2px ring over the border (offset -1px: the field's own shape, never border-gap-ring) and a soft

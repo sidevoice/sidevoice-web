@@ -176,7 +176,7 @@ test("a machine that refuses the pairing says so in words, its own sentence only
 });
 
 test("a machine its code's addresses don't reach is asked for by its address, which opens, takes the focus and is needed for that code", async () => {
-  const pairDevice = vi.fn().mockRejectedValue(pairingError("No se pudo llegar a «nuc»: por ningún camino.", "unreachable"));
+  const pairDevice = vi.fn().mockRejectedValue(pairingError("Could not reach \"nuc\" at any of its addresses.", "unreachable"));
   dialog(pairDevice);
   const pasted = pairingCode();
   paste(pasted);
@@ -500,7 +500,7 @@ test("it opens by itself, needed, the link without \"(optional)\", where the cod
   expect(address()).toHaveAccessibleDescription("The code's addresses didn't reach the machine. Enter its address.");
   cleanup();
   // A machine that says the code does not say where it is: said under the address, opened to say it.
-  dialog(vi.fn().mockRejectedValue(pairingError("El código no dice dónde encontrar la máquina.", "code-no-address")));
+  dialog(vi.fn().mockRejectedValue(pairingError("The pairing code gives no address for the machine.", "code-no-address")));
   paste(pairingCode());
   noAddress();
   await connect();

@@ -763,13 +763,12 @@ test('Stats say they are collecting in the language spoken, from the catalogue (
   s.run("$('connection-stats').close()");
  }
 });
-test('The runtime says no words of its own: no literal reads as a word for people, none set as text, none outside English letters',()=>{
- // Its words come from the catalogues (translator()); a literal word or sentence in any language would skip them
- // ('Recogiendo mediciones…' set as the stats' status, 'Llamada' as the lock screen's fallback title). Read as a syntax
- // tree, so comments and regular expressions are not taken for strings. The audio log's heading in the copied report is
- // technical and English on purpose (statsAggregatesText), and is not a capitalised word or phrase alone.
- const ts=require('typescript'),file=__dirname+'/../src/services/room-session-controller.js';
- const tree=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
+/** What a source file's string literals say, read as a syntax tree (comments and regular expressions are not strings):
+ *  `foreign`, a letter outside English; `written`, words set straight into the page; `worded`, a capitalised word or phrase
+ *  alone, which reads as words for people. */
+function literalFindings(file){
+ const ts=require('typescript');
+ const tree=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,file.endsWith('.ts')?ts.ScriptKind.TS:ts.ScriptKind.JS);
  const foreign=[],written=[],worded=[];
  // What reads as a word for people (capitalised, letters and spaces, maybe a closing mark) but is not: the keys the page
  // answers to (KeyboardEvent.key) and the brand, the lock screen's title.
@@ -788,9 +787,27 @@ test('The runtime says no words of its own: no literal reads as a word for peopl
    &&literal(node.arguments[0])&&/^(aria-label|aria-description|title|placeholder|alt)$/.test(node.arguments[0].text)&&literal(node.arguments[1]))written.push(at(node)+': '+node.getText());
   ts.forEachChild(node,visit);
  })(tree);
+ return {foreign,written,worded};
+}
+test('The runtime says no words of its own: no literal reads as a word for people, none set as text, none outside English letters',()=>{
+ // Its words come from the catalogues (translator()); a literal word or sentence in any language would skip them
+ // ('Recogiendo mediciones…' set as the stats' status, 'Llamada' as the lock screen's fallback title). The audio log's
+ // heading in the copied report is technical and English on purpose (statsAggregatesText), and is not a capitalised word
+ // or phrase alone.
+ const {foreign,written,worded}=literalFindings(__dirname+'/../src/services/room-session-controller.js');
  assert.deepEqual(foreign,[],'literals with letters outside English');
  assert.deepEqual(written,[],'literal words written into the page');
  assert.deepEqual(worded,[],'literal words for people: a catalogue key, or (a key name, the brand) NOT_WORDS');
+});
+test('No service says words of its own in another language, nor sets any into the page',()=>{
+ // A service's own sentences are for the log, Details or the agent, and English (device-pairing.js's pairing errors were
+ // Spanish: the screen says them by their code, from the catalogues). A capitalised line alone may be one of those here
+ // ('The call ended.'): only the runtime above, which draws the page, is held to having none.
+ const dir=__dirname+'/../src/services';
+ const files=fs.readdirSync(dir).filter(name=>/\.(js|ts)$/.test(name)&&!/\.(test|d)\.ts$/.test(name)&&name!=='room-session-controller.js');
+ assert.ok(files.includes('device-pairing.js')&&files.length>20,'the services are read');
+ const found=files.flatMap(name=>{const {foreign,written}=literalFindings(dir+'/'+name);return [...foreign,...written].map(line=>name+':'+line);});
+ assert.deepEqual(found,[],'literals with letters outside English, or words written into the page');
 });
 /* A pipeline change (who transcribes, in what language, how the turn ends) used to hang up. Now the
  * page opens a second socket while the first one is still carrying the call. */
@@ -1070,7 +1087,7 @@ function network({at={},target=null,refuse=false}={}){
   if(base==null)throw new TypeError('Failed to fetch');
   const node=at[base],path=url.slice(base.length);
   if(path.startsWith('/api/device/identity?nonce='))return reply(200,{fingerprint:node.fp,public_key:node.public_key,host:node.host,signature:await node.sign(decodeURIComponent(path.split('nonce=')[1]))});
-  if(path==='/api/device/pair'){const body=JSON.parse(init.body);if(body.secret!=='fresh')return reply(403,{detail:'Código de emparejamiento desconocido, usado o caducado.'});node.tokens.add('tok-new');return reply(200,{device_id:'dev-9',token:'tok-new',node:{fingerprint:node.fp,public_key:node.public_key,host:node.host}})}
+  if(path==='/api/device/pair'){const body=JSON.parse(init.body);if(body.secret!=='fresh')return reply(403,{detail:'Unknown, used or expired pairing code.'});node.tokens.add('tok-new');return reply(200,{device_id:'dev-9',token:'tok-new',node:{fingerprint:node.fp,public_key:node.public_key,host:node.host}})}
   if(refuse||!node.tokens.has(String(auth).replace('Bearer ','')))return reply(401,{detail:'Dispositivo no emparejado con esta máquina.'});
   return reply(200,{binding:null,participants:node.people||[],closed_threads:node.closed_threads||[],messages:node.messages||[],room:{revision:0},clients:[],call:null});
  };
@@ -1257,8 +1274,8 @@ test('A code is redeemed where its machine proves itself, and the page starts ta
  const s=setup({paired:false});const net=network({at:{'http://127.0.0.1:8768':node}});s.context.fetch=net.get;
  s.context.location={protocol:'https:',host:'room.example',origin:'https://room.example'};
  // A code that cannot be used says why, and keeps nothing.
- await assert.rejects(s.run('window.sidevoiceActions.pairDevice')(codeFor(node,{exp:1}),'Mi portátil'),/caducó/);
- await assert.rejects(s.run('window.sidevoiceActions.pairDevice')(codeFor(node,{secret:'used'}),'Mi portátil'),/desconocido, usado o caducado/);
+ await assert.rejects(s.run('window.sidevoiceActions.pairDevice')(codeFor(node,{exp:1}),'Mi portátil'),/has expired/);
+ await assert.rejects(s.run('window.sidevoiceActions.pairDevice')(codeFor(node,{secret:'used'}),'Mi portátil'),/Unknown, used or expired pairing code/);
  assert.equal(stored(s),null);
  s.run("openPairing()");
  const answer=await s.run('window.sidevoiceActions.pairDevice')(codeFor(node),'Mi portátil');
