@@ -1,6 +1,6 @@
 import { translator } from "../../i18n/translator";
 import { LanguageIcon } from "./Icons";
-import { Select, type SelectOption } from "./Select";
+import { Select, type SelectOption, type SelectProps } from "./Select";
 
 export interface LanguageOption {
   value: string;
@@ -10,7 +10,7 @@ export interface LanguageOption {
   lang?: string;
 }
 
-interface LanguagePickerProps {
+type LanguagePickerProps = Omit<SelectProps, "options" | "searchable" | "searchLabel" | "noMatch" | "leading" | "value" | "onValueChange" | "defaultValue"> & {
   id: string;
   value: string;
   onValueChange: (value: string) => void;
@@ -18,15 +18,14 @@ interface LanguagePickerProps {
   /** Its name where no visible label gives it one (a filter in a toolbar); it then wears the language icon, which says
    *  what the box holds. Named by a visible label (a Field's, a settings row's), it has none. */
   "aria-label"?: string;
-  size?: "sm" | "md";
-  className?: string;
-}
+};
 
-/* Languages to choose from: a Select with its search on (the interface's language, the transcription's, the voices'
- * filter). Decided here once, for every language list: the search finds a language by the name listed, its English name
- * and its code; the language icon shows only where no visible label names the box; a language's own name is read in
- * that language. The order is the caller's (a speech model's languages come in the model's own order). */
-export function LanguagePicker({ id, value, onValueChange, options, "aria-label": label, size = "md", className }: LanguagePickerProps) {
+/* Languages to choose from: a Select with its search on, for every list of languages. Decided here once: the search
+ * finds a language by the name listed, its English name and its code; the language icon shows only where no visible
+ * label names the box; a language's own name is read in that language. The order is the caller's (a speech model lists
+ * its languages in an order of its own). Whatever else a Select takes (a Field's description and invalid mark, disabled,
+ * a placeholder) goes through to it. */
+export function LanguagePicker({ options, "aria-label": label, ...select }: LanguagePickerProps) {
   const t = translator();
   const items: SelectOption[] = options.map((option) => ({
     value: option.value,
@@ -34,8 +33,7 @@ export function LanguagePicker({ id, value, onValueChange, options, "aria-label"
     textValue: option.label,
     keywords: option.value ? [option.value, englishName(option.value)] : undefined,
   }));
-  return <Select searchable id={id} value={value} onValueChange={onValueChange} options={items} size={size} className={className}
-    aria-label={label} leading={label ? <LanguageIcon /> : undefined}
+  return <Select {...select} searchable options={items} aria-label={label} leading={label ? <LanguageIcon /> : undefined}
     searchLabel={t("languagePicker.search")} noMatch={(query) => t("languagePicker.noMatch", { query })} />;
 }
 

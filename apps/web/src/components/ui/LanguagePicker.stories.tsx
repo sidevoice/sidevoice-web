@@ -11,9 +11,9 @@ const SPOKEN: LanguageOption[] = [{ value: "", label: "Detect automatically" },
   ...["en", "zh", "de", "es", "ru", "ko", "fr", "ja", "pt", "tr", "pl", "ca", "nl", "ar", "sv", "it", "id", "hi", "fi", "vi"]
     .map((value) => ({ value, label: new Intl.DisplayNames(["en"], { type: "language" }).of(value) ?? value }))];
 
-function InField({ label, options }: { label: string; options: LanguageOption[] }) {
+function InField({ id, label, options }: { id: string; label: string; options: LanguageOption[] }) {
   const [value, setValue] = useState("");
-  return <Field label={label}><LanguagePicker id={`ds-lang-${label}`} value={value} onValueChange={setValue} options={options} /></Field>;
+  return <Field label={label}><LanguagePicker id={id} value={value} onValueChange={setValue} options={options} /></Field>;
 }
 
 function AsFilter() {
@@ -35,10 +35,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The interface's language, in a field: its label names it, so no icon. */
-export const InAField: Story = { render: () => <InField label="Interface language" options={OWN_NAMES} /> };
+export const InAField: Story = { name: "In a field", render: () => <InField id="ds-lang-interface" label="Interface language" options={OWN_NAMES} /> };
 
 /** A speech model's languages, named in the interface's language. */
-export const SpokenLanguages: Story = { render: () => <InField label="Language you speak" options={SPOKEN} /> };
+export const SpokenLanguages: Story = { name: "Spoken languages", render: () => <InField id="ds-lang-spoken" label="Language you speak" options={SPOKEN} /> };
 
 /** A filter where no label names it (the voice picker's): small, and the language icon says what it is. */
-export const AsAFilter: Story = { render: () => <AsFilter /> };
+export const AsAFilter: Story = { name: "As a filter", render: () => <AsFilter /> };

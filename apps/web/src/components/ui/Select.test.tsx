@@ -304,10 +304,39 @@ test("a pick crossfades the box's value: the old one fades out, hidden from assi
 test("with search: the keys typed in it stay its own (a list it is drawn inside of gets none), but Escape goes on", () => {
   const outer = vi.fn();
   render(<div onKeyDown={(event) => outer(event.key)}><Select id="zone" aria-label="Time zone" value="" options={ZONES} searchable /></div>);
-  fireEvent.click(screen.getByRole("combobox", { name: "Time zone" }));
+  // Enter on the closed box opens it, and goes no further (a list around it would pick with it).
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "Time zone" }), { key: "Enter" });
+  expect(field()).toHaveFocus();
+  expect(outer).not.toHaveBeenCalled();
   for (const key of ["Home", "End", "n", "ArrowDown", "Enter"]) fireEvent.keyDown(field(), { key, ctrlKey: key === "n" });
   expect(outer).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("combobox", { name: "Time zone" }));
   fireEvent.keyDown(field(), { key: "Escape" });
   expect(outer.mock.calls).toEqual([["Escape"]]);
+});
+
+test("with search: the list keeps the height it opened with, taken once it is drawn, and an option it already has is no change", () => {
+  const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(240);
+  try {
+    const change = vi.fn();
+    render(<Select id="zone" aria-label="Time zone" value="Europe/Paris" onValueChange={change} options={ZONES} searchable />);
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Time zone" }), { key: "p" });
+    expect(screen.getByRole("dialog")).toHaveStyle({ height: "240px" });
+    // The search the key started went in after the height was taken.
+    expect(field()).toHaveValue("p");
+    fireEvent.click(screen.getByRole("option", { name: "Paris" }));
+    expect(change).not.toHaveBeenCalled();
+    expect(screen.queryByRole("listbox")).toBeNull();
+  } finally {
+    height.mockRestore();
+  }
+});
+
+test("with search: named by its field's label, the list is named by it too", () => {
+  render(<Field label="Time zone" hint="Where you are"><Select id="zone" value="" options={ZONES} searchable /></Field>);
+  const box = screen.getByRole("combobox", { name: "Time zone" });
+  expect(box).toHaveAccessibleDescription("Where you are");
+  fireEvent.click(box);
+  expect(screen.getByRole("listbox")).toHaveAccessibleName("Time zone");
+  expect(screen.getByRole("dialog")).toHaveAccessibleName("Time zone");
 });

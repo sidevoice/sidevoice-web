@@ -9,7 +9,6 @@ import { pluralKey, translator } from "../../i18n/translator";
 import { cn } from "../../lib/cn";
 import { CheckIcon, ChevronIcon, CloseIcon, MoreAboveIcon, MoreBelowIcon, SearchIcon } from "./Icons";
 import { IconButton } from "./IconButton";
-import { prefersReducedMotion } from "./menu-motion";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
 
 /* One value of a list, in a box like the other fields: the list drops from it, at least as wide as it, and goes up
@@ -106,8 +105,14 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
   const crossfade = useFaceCrossfade(trigger, chosen);
   const hasEmpty = flat.some((option) => option.value === "");
   const inner = (external: string) => external === "" && hasEmpty ? EMPTY : external;
+  // The list is drawn outside its trigger's box: it wears that box's theme (the design system shows both at once), read as it
+  // opens and kept while it fades out.
+  const [theme, setTheme] = useState<string>();
   const changeOpen = (next: boolean) => {
-    if (next) setPicked(null);
+    if (next) {
+      setPicked(null);
+      setTheme(themeOf(trigger.current));
+    }
     setOpen(next);
   };
   const choose = (next: string) => {
@@ -126,8 +131,6 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
     setOwn(external);
     onValueChange?.(external);
   };
-  // The list is drawn outside its trigger's box: it wears that box's theme (the design system shows both at once).
-  const theme = open ? trigger.current?.closest("[data-theme]")?.getAttribute("data-theme") ?? undefined : undefined;
   const face = <Face chosen={chosen} leading={leading} placeholder={placeholder} />;
   return (
     <SelectPrimitive.Root value={inner(current)} onValueChange={choose} open={open} onOpenChange={changeOpen} disabled={disabled}>
@@ -158,6 +161,11 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>
   );
+}
+
+/** The theme the box is drawn in, which its list (drawn elsewhere) wears too. */
+function themeOf(box: Element | null) {
+  return box?.closest("[data-theme]")?.getAttribute("data-theme") ?? undefined;
 }
 
 /** One option of the list without search: its label names it; the line under it and why it is disabled describe it. */
@@ -208,12 +216,12 @@ function Face({ chosen, leading, placeholder }: { chosen: SelectOption | undefin
 }
 
 /** After a pick, the box's value crossfades to the new one: the old leaves 4px up as the new one comes 4px from below,
- *  150ms; with reduced motion (or a still page), a plain 120ms crossfade. Played by the Web Animations API on a copy of
+ *  150ms; with reduced motion, a plain 120ms crossfade. Played by the Web Animations API on a copy of
  *  the old value, so the box always holds what React drew, and a page without the API (a test's) just shows the new one.
  *  Only a pick moves it, and only once the value it picked shows (a value kept elsewhere may come back a moment later). */
 function useFaceCrossfade(box: RefObject<HTMLElement | null>, chosen: SelectOption | undefined) {
   const shown = chosen ? "value:" + chosen.value : "none";
-  const pickedAt = useRef(0);
+  const pickedAt = useRef(-Infinity);
   const last = useRef<{ shown: string; copy: Node | null }>({ shown, copy: null });
   useLayoutEffect(() => {
     const face = box.current?.querySelector<HTMLElement>("[data-face]");
@@ -224,8 +232,9 @@ function useFaceCrossfade(box: RefObject<HTMLElement | null>, chosen: SelectOpti
     last.current = { shown, copy: copy ?? null };
     if (before.shown === shown || !before.copy || !face || !ghost || typeof face.animate !== "function") return;
     if (performance.now() - pickedAt.current > 1000) return;
-    pickedAt.current = 0;
-    const still = prefersReducedMotion();
+    pickedAt.current = -Infinity;
+    // Reduced motion drops the slide (movement); a still page keeps it, a small opacity and transform being cheap.
+    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const style = getComputedStyle(face);
     const timing = (token: string, fallback: string) => ({ duration: still ? 120 : 150, easing: style.getPropertyValue(token).trim() || fallback });
     const leaving = before.copy as HTMLElement;
@@ -239,7 +248,7 @@ function useFaceCrossfade(box: RefObject<HTMLElement | null>, chosen: SelectOpti
   return () => { pickedAt.current = performance.now(); };
 }
 
-const fold = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase();
+const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
 const plain = (option: SelectOption) => option.textValue ?? (typeof option.label === "string" || typeof option.label === "number" ? String(option.label) : "");
 
 /** The list of a box with search: a field on top of the options, in a popover. An editable combobox (WAI-ARIA APG, list
@@ -255,8 +264,12 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   const [active, setActive] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [said, setSaid] = useState("");
+  const [theme, setTheme] = useState<string>();
   const trigger = useRef<HTMLButtonElement>(null);
-  const content = useRef<HTMLDivElement>(null);
+  // The list's surface, once drawn: a render or two after it opens (Radix mounts it in its own effects), so kept as state.
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+  // Whether this opening has taken its height and its first search yet.
+  const settled = useRef(false);
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   // A key typed on the closed box: the search it starts, put in once the list has taken its height.
@@ -298,6 +311,8 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   const changeOpen = (next: boolean, typed = "") => {
     if (next) {
       reveal.current = true;
+      settled.current = false;
+      setTheme(themeOf(trigger.current));
       setPicked(null);
       setQuery("");
       setActive(chosen && !chosen.disabled ? chosen.value : null);
@@ -308,10 +323,13 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   const choose = (option: SelectOption) => {
     // Once picked, the list fading out takes no second pick.
     if (option.disabled || !open) return;
-    crossfade();
     setPicked(option.value);
-    setOwn(option.value);
-    onValueChange?.(option.value);
+    // The value it already has is no change (as the list without search, Radix's, says none).
+    if (option.value !== current) {
+      crossfade();
+      setOwn(option.value);
+      onValueChange?.(option.value);
+    }
     setOpen(false);
   };
   const move = (step: 1 | -1) => {
@@ -324,15 +342,16 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   // Open, the list keeps the height it opened with, so its field never moves while what it lists shrinks (above its box,
   // it would); then the search a key on the closed box started goes in.
   useLayoutEffect(() => {
-    if (!open) return;
-    const node = content.current;
-    if (node && node.offsetHeight > 0) node.style.height = `${node.offsetHeight}px`;
+    if (!open || !content || settled.current) return;
+    settled.current = true;
+    content.style.height = "";
+    if (content.offsetHeight > 0) content.style.height = `${content.offsetHeight}px`;
     if (seed.current) {
       search(seed.current);
       seed.current = "";
     }
-    // Only as it opens.
-  }, [open]);
+    // Once per opening, as its surface is drawn (or opened again while it was still fading out).
+  }, [open, content]);
   // The highlighted option comes into view, scrolled within the list alone (never the page under it).
   useLayoutEffect(() => {
     const box = list.current;
@@ -355,17 +374,17 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   }, [summary]);
 
   const boxKeys = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); changeOpen(true); return; }
+    // Its own keys open it here, and go no further: a list the box sits in (whose Enter would pick there) never sees them.
+    const own = (typed = "") => { event.preventDefault(); event.stopPropagation(); changeOpen(true, typed); };
+    if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter") own();
     // A letter typed on the closed box starts the search with it, as a name typed on a native select jumps to it.
-    if (event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault();
-      changeOpen(true, event.key);
-    }
+    else if (event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) own(event.key);
   };
   const listKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.nativeEvent.isComposing) return;
-    // The keys typed in it are its own: a list it is drawn inside of (the voices' picker, through the portal) does not move,
-    // pick or jump with them, nor take Home and End from the field. Escape goes on: what holds it learns it was taken.
+    // A key that ends an input method's composition (WebKit gives the confirming Enter as 229) is the composition's.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    // The keys typed in it are its own: a list it is drawn inside of (through the portal, React's events reach it) does not
+    // move, pick or jump with them, nor take Home and End from the field. Escape goes on: what holds it learns it was taken.
     if (event.key !== "Escape") event.stopPropagation();
     // Typing anywhere in it types into the search.
     if (event.target !== field.current && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) { field.current?.focus(); return; }
@@ -376,7 +395,8 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
     else if (event.key === "Tab") { event.preventDefault(); tabbing.current = !event.shiftKey; changeOpen(false); }
   };
 
-  const theme = open ? trigger.current?.closest("[data-theme]")?.getAttribute("data-theme") ?? undefined : undefined;
+  // What the field is called (its aria-label, else its visible label), which names the list too; else the search's words.
+  const fieldName = open ? rest["aria-label"] ?? trigger.current?.labels?.[0]?.textContent?.trim() ?? undefined : undefined;
   const renderOption = (option: SelectOption) => <SearchItem key={option.value} option={option} id={optionId(option)}
     checked={option.value === current} active={option === activeOption} picked={picked === option.value}
     onPoint={() => { if (!option.disabled) setActive(option.value); }} onPick={() => choose(option)} />;
@@ -391,9 +411,9 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
         </button>
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
-        <PopoverPrimitive.Content ref={content} className="ui-select-content ui-select-popover" data-size={size} data-theme={theme}
+        <PopoverPrimitive.Content ref={setContent} className="ui-select-content ui-select-popover" data-size={size} data-theme={theme}
           data-picked={picked !== null || undefined} side="bottom" align="start" sideOffset={4} collisionPadding={collisionPadding()}
-          aria-label={rest["aria-label"] ?? label} onKeyDown={listKeys}
+          aria-label={fieldName || label} onKeyDown={listKeys}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             const node = field.current;
@@ -426,13 +446,13 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
               </span>
             </span>
           </div>
-          <div ref={list} className="ui-select-viewport" role="listbox" id={listId} aria-label={rest["aria-label"] ?? t("ui.select.options")} hidden={!shownFlat.length}>
+          <div ref={list} className="ui-select-viewport" role="listbox" id={listId} aria-label={fieldName || t("ui.select.options")} hidden={!shownFlat.length}>
             {shown.map((item, index) => isGroup(item)
               ? <SearchGroup key={"group-" + index} label={item.label} separated={index > 0}>{item.options.map(renderOption)}</SearchGroup>
               : renderOption(item))}
           </div>
           {!shownFlat.length && <p className="ui-select-empty">{empty}</p>}
-          <p className="sr-only" role="status">{said}</p>
+          <p className="ui-select-status" role="status">{said}</p>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>

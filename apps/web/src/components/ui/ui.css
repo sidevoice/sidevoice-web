@@ -196,6 +196,7 @@
 .ui-control--sm { min-height: var(--sv-control-sm); padding-inline-start: 10px; border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); }
 .ui-input.ui-control--sm { padding-inline-end: 10px; }
 .ui-select.ui-control--sm { padding-inline-end: var(--sv-space-2); gap: var(--sv-space-1-5); }
+.ui-select.ui-control--sm .ui-select-value { gap: var(--sv-space-1-5); }
 .ui-control--lg { min-height: var(--sv-control-lg); padding-inline: 14px; border-radius: var(--sv-radius-control-lg); font-size: 15px; }
 /* Slots: an icon (16/18/20) inside the box at its start, an action at its end; the text starts after them. */
 .ui-input-box { --slot: 18px; --slot-inset: 10px; position: relative; display: block; min-width: 0; }
@@ -794,7 +795,8 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
   font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   transform-origin: var(--radix-select-content-transform-origin); animation: ui-pop-in 140ms var(--sv-ease-out);
 }
-.ui-select-content[data-state="closed"] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; }
+/* Fading out, it takes no pointer: nothing under it lights up on its way out. */
+.ui-select-content[data-state="closed"] { animation: ui-fade-out 90ms var(--sv-ease-in) forwards; pointer-events: none; }
 .ui-select-content[data-state="closed"][data-picked] { animation: ui-select-out 210ms var(--sv-ease-in) forwards; }
 @keyframes ui-select-out { 0%, 57% { opacity: 1; } 100% { opacity: 0; } }
 .ui-select-item[data-picked] { background: var(--sv-menu-highlight); animation: ui-menu-blink 120ms steps(1, end); }
@@ -838,12 +840,14 @@ button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-d
  * own. As wide as its box, and never narrower than a search needs; the height it opened with stays while it is open
  * (Select.tsx), so the field never moves as what it lists shrinks. */
 .ui-select-popover {
-  width: max(var(--radix-popover-trigger-width), 16rem); min-width: 0; max-width: min(28rem, var(--radix-popover-content-available-width, 28rem));
+  width: max(var(--radix-popover-trigger-width), 16rem); min-width: var(--radix-popover-trigger-width); max-width: min(28rem, var(--radix-popover-content-available-width, 28rem));
   max-height: min(24rem, var(--radix-popover-content-available-height, 24rem)); transform-origin: var(--radix-popover-content-transform-origin);
 }
 .ui-select-search { flex: none; padding: var(--sv-space-1-5) var(--sv-space-1-5) 0; }
 .ui-select-popover .ui-select-viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .ui-select-popover .ui-select-viewport[hidden] { display: none; }
+/* How many match, for a screen reader only. */
+.ui-select-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .ui-select-empty { flex: 1 1 auto; margin: 0; padding: var(--sv-space-4) var(--sv-space-3); color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-align: center; overflow-wrap: anywhere; }
 
 /* ----- Snippet: a command or a file's lines to copy as it is (Snippet.tsx), in monospace, wrapping, scrolling once tall.

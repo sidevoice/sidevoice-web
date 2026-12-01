@@ -59,22 +59,23 @@ type Story = StoryObj<typeof meta>;
 export const Basic: Story = {};
 
 /** Nothing chosen yet: the box says what to choose. */
-export const WithPlaceholder: Story = { args: { defaultValue: undefined, placeholder: "Choose when to unload" } };
+export const WithPlaceholder: Story = { name: "With placeholder", args: { defaultValue: undefined, placeholder: "Choose when to unload" } };
 
 export const Disabled: Story = { args: { disabled: true } };
 
 /** An icon before each option; the chosen one's shows in the box. */
-export const WithIcons: Story = { args: { "aria-label": "Source", defaultValue: "local", options: SOURCES } };
+export const WithIcons: Story = { name: "With icons", args: { "aria-label": "Source", defaultValue: "local", options: SOURCES } };
 
 /** Options in labelled groups. */
-export const WithGroups: Story = { args: { "aria-label": "Model", defaultValue: "whisper-small", options: FAMILIES } };
+export const WithGroups: Story = { name: "With groups", args: { "aria-label": "Model", defaultValue: "whisper-small", options: FAMILIES } };
 
 /** A search on top of the list: type to filter (by city, zone or country, accents ignored), arrows to move, Enter to
  *  pick, Escape to clear and then to close. Typing on the closed box starts the search. */
-export const WithSearch: Story = { args: { "aria-label": "Time zone", defaultValue: "Europe/Madrid", options: ZONES, searchable: true } };
+export const WithSearch: Story = { name: "With search", args: { "aria-label": "Time zone", defaultValue: "Europe/Madrid", options: ZONES, searchable: true } };
 
 /** A long list, both ways: without search it scrolls and jumps to a typed name; with search it filters. */
 export const LongList: Story = {
+  name: "Long list",
   render: () => (
     <div className="catalogue-stack">
       <Field label="Without search" hint="Scroll, or type a name to jump to it."><Select defaultValue="Europe/Madrid" options={ZONES} /></Field>
@@ -85,6 +86,7 @@ export const LongList: Story = {
 
 /** In a Field with an error: the box is marked invalid and the error describes it. */
 export const ErrorInField: Story = {
+  name: "Error in Field",
   render: () => (
     <Field label="Model" error="Choose a model to continue."><Select placeholder="Choose a model" options={FAMILIES} /></Field>
   ),
@@ -92,6 +94,7 @@ export const ErrorInField: Story = {
 
 /** Both sizes, with and without search. */
 export const Small: Story = {
+  name: "Sizes",
   render: () => (
     <div className="catalogue-stack">
       <Select aria-label="Unload the model (md)" defaultValue="10" options={IDLE} />
@@ -103,10 +106,11 @@ export const Small: Story = {
 
 /** Options that say more: a line under each, a badge, a disabled one with why. Every check sits in the same column, the
  *  badges just before it. */
-export const DescriptionsBadgesReasons: Story = { args: { "aria-label": "Model", defaultValue: "whisper-small", options: MODELS } };
+export const DescriptionsBadgesReasons: Story = { name: "Descriptions, badges and reasons", args: { "aria-label": "Model", defaultValue: "whisper-small", options: MODELS } };
 
 /** The same box for a list that is not a Select (the voice picker's searchable list in a Popover): SelectButton. */
 export const AsAButton: Story = {
+  name: "As a button",
   render: () => (
     <div className="catalogue-stack">
       <SelectButton aria-haspopup="dialog">Automatic</SelectButton>

@@ -59,3 +59,10 @@ test("the language icon shows only where no visible label names the box", () => 
   render(<LanguagePicker id="filter" aria-label="Language" value="" onValueChange={() => {}} options={options} />);
   expect(document.querySelector("#filter .lucide-languages")).toBeInTheDocument();
 });
+
+test("a Field's hint and error reach the box through the composite", () => {
+  render(<Field label="Language" hint="What you speak" error="Not available"><LanguagePicker id="language" value="" onValueChange={() => {}} options={LONG} /></Field>);
+  const box = screen.getByRole("combobox", { name: "Language" });
+  expect(box).toHaveAccessibleDescription(/Not available.*What you speak/);
+  expect(box).toHaveAttribute("aria-invalid", "true");
+});
