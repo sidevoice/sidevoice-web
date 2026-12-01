@@ -43,8 +43,9 @@ test("on a phone the transcript is a sheet over a scrim; on a desktop a docked c
 test("a message's time sits at its bubble's foot (T47): one line of the words high, floated to the end, its marks at that line's foot and lowered into the padding", () => {
   // The words' line and the time's line are one value.
   assert.match(rule(".chat-bubble"), /--bubble-line: calc\(22px \* var\(--sv-line-k, 1\)\)/);
-  // A message's words are 15.5px (the open turn's pill sets --bubble-fs to its own type: turn-pill-css.test.cjs).
-  assert.match(rule(".chat-bubble"), /font: 450 var\(--bubble-fs, calc\(15\.5px \* var\(--sv-text-scale, 1\)\)\) \/ var\(--bubble-line\)/);
+  // A message's words are 15.5px, a size declared on the bubble itself (the open turn's pill sets its own: turn-pill-css.test.cjs).
+  assert.match(rule(".chat-bubble"), /--chat-bubble-fs: calc\(15\.5px \* var\(--sv-text-scale, 1\)\);/);
+  assert.match(rule(".chat-bubble"), /font: 450 var\(--chat-bubble-fs\) \/ var\(--bubble-line\)/);
   const meta = rule(".chat-meta");
   assert.match(meta, /float: right; position: relative; top: 5px;/);
   assert.match(meta, /align-items: center; align-content: end;/);

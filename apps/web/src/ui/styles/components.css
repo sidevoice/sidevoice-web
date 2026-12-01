@@ -513,7 +513,7 @@
   --seg-ind-bg: var(--sv-surface); --seg-ind-edge: var(--sv-border-strong); --seg-on-ink: var(--sv-text);
   --seg-ind-depth: 0 1px 2px rgb(42 26 64 / 12%), 0 2px 6px -2px rgb(42 26 64 / 14%); }
 [data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
-  --seg-ind-bg: var(--sv-surface-raised); --seg-ind-edge: rgb(255 255 255 / 8%); --seg-ind-depth: 0 1px 2px rgb(0 0 0 / 50%); }
+  --seg-ind-bg: var(--sv-surface-raised); --seg-ind-edge: transparent; --seg-ind-depth: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
 .ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: var(--sv-radius-pill);
   background: var(--seg-ind-bg); box-shadow: inset 0 0 0 1px var(--seg-ind-edge), var(--seg-ind-depth); pointer-events: none; }
 /* The options, for the comparison (Primitives/Segmented › Indicator options). Each edge holds 3:1 against the well but today's. */

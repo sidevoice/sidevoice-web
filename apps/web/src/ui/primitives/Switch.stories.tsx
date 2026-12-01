@@ -28,9 +28,9 @@ function Scoped({ animation, tick = true, children }: { animation: Animation; ti
   return <div data-sv-switch={scope} data-sv-switch-check={scope && !tick ? "off" : undefined}>{children}</div>;
 }
 
-/** The story's own toggles, bound to its args (the Controls panel shows the same two). */
-function Picker() {
-  const [{ animation, tick }, update] = useArgs<LookArgs>();
+/** The story's own toggles, bound to its args (the Controls panel shows the same two): the story reads and updates them
+ *  (useArgs is a story hook, so it is called in the story's render and handed down). */
+function Picker({ animation, tick, update }: LookArgs & { update: (next: Partial<LookArgs>) => void }) {
   return (
     <fieldset className="catalogue-row" style={{ border: 0, padding: 0, margin: "0 0 16px" }}>
       <legend className="catalogue-label">Animation</legend>
@@ -60,10 +60,10 @@ function Live({ size, initial = false }: { size?: "sm" | "md"; initial?: boolean
 
 export const Interactive: Story = {
   ...LOOK_ARGS,
-  render: (args) => {
-    const { animation, tick } = args as unknown as LookArgs;
+  render: function Render() {
+    const [{ animation, tick }, update] = useArgs<LookArgs>();
     return <>
-      <Picker />
+      <Picker animation={animation} tick={tick} update={update} />
       <Scoped animation={animation} tick={tick}><div className="catalogue-row"><Live /><Live initial /><Live size="sm" /><Live size="sm" initial /></div></Scoped>
     </>;
   },
@@ -71,10 +71,10 @@ export const Interactive: Story = {
 
 export const States: Story = {
   ...LOOK_ARGS,
-  render: (args) => {
-    const { animation, tick } = args as unknown as LookArgs;
+  render: function Render() {
+    const [{ animation, tick }, update] = useArgs<LookArgs>();
     return <>
-      <Picker />
+      <Picker animation={animation} tick={tick} update={update} />
       <Scoped animation={animation} tick={tick}>
         <div className="catalogue-row">
           <Switch checked onChange={() => {}} aria-label="On" />
