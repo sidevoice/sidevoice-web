@@ -52,7 +52,7 @@ function agentsListing(): HostAgentsState {
 
 let seq = 100;
 const line = (thread: string, role: "user" | "assistant", text: string, name: string, ago: number) =>
-  ({ segment: "p-" + ++seq, thread, role, text, name: role === "user" ? "" : name, time: Date.now() - ago, session: "s1", seq, ...(role === "assistant" ? { audio: "played" } : {}) });
+  ({ segment: "p-" + ++seq, thread, role, text, name: role === "user" ? "" : name, time: Date.now() - ago, session: "s1", seq, ...(role === "assistant" ? { audio: "played" } : { delivery: "read" }) });
 
 const REPLIES = [
   "Done: I updated the two tests and the suite passes again. Anything else?",

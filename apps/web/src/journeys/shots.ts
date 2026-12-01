@@ -116,7 +116,7 @@ export const BASE_FACTS: Record<string, unknown> = {
   harness: {},
   hostAgents: { "fp-nuc": agentsListing(), "fp-local": agentsListing(), "fp-ws": agentsListing() },
   history: [
-    { segment: "h-1", thread: "fp-nuc|t-web", role: "user", text: "Can you run the tests and tell me what fails?", name: "", time: Date.now() - 60_000, session: "s1", seq: 1 },
+    { segment: "h-1", thread: "fp-nuc|t-web", role: "user", text: "Can you run the tests and tell me what fails?", name: "", time: Date.now() - 60_000, session: "s1", seq: 1, delivery: "read" },
     { segment: "h-2", thread: "fp-nuc|t-web", role: "assistant", text: REPLY, name: "sidevoice-web", time: Date.now() - 30_000, session: "s1", seq: 2, audio: "played" },
   ],
   voiceSettings: { ...defaultVoiceSettings(), end_of_turn: "smart-turn" },

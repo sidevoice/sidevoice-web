@@ -129,9 +129,9 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             </Row>
           </Group>
           <Group title="Open decisions">
-            <Row label="Field errors" description="Seen where a field refuses what was typed: a provider key with “bad” in it, or anything but a code in Pair a machine." block>
+            <Row label="Field errors" description="Seen where a field refuses what was typed: a provider key with “bad” in it (with Details), or anything but a code in Pair a machine (without)." block>
               <Segmented<FieldErrorLook> label="Field errors" size="sm" value={fieldError} onChange={(value) => setVariants({ "field-error-look": value })}
-                items={[{ value: "text", label: "A · text" }, { value: "alert", label: "B · inline Alert" }]} />
+                items={[{ value: "text", label: "A · text" }, { value: "alert", label: "B · inline Alert" }, { value: "hybrid", label: "C · hybrid" }]} />
             </Row>
             <Row label="Room composition" htmlFor="pg-shell" description="How the conversations, the stage and the transcript meet: open and close the transcript and the rail to see them move." block>
               <Select id="pg-shell" size="sm" value={shell} onValueChange={(value) => setVariants({ shell: value })}

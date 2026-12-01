@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Field, FieldErrorLookScope, FIELD_ERROR_LOOK_ATTRIBUTE, applyFieldErrorLook } from "./Field";
 import { Input } from "./Input";
 
@@ -80,4 +80,45 @@ test("the page's root is still followed after every field's error has gone and a
   render(keyField({ label: "Again" }));
   await act(async () => { applyFieldErrorLook(document.documentElement, "alert"); });
   expect(document.querySelector(".ui-field-alert")).not.toBeNull();
+});
+
+test("C: an error with nothing raw about it is A's text; one with Details is B's box, the sentence alone describing the control", () => {
+  render(<>
+    {keyField({ label: "Plain", errorDetails: undefined, errorLook: "hybrid" })}
+    {keyField({ label: "Raw", errorLook: "hybrid" })}
+  </>);
+  const plain = screen.getByLabelText("Plain");
+  expect(plain).toHaveAttribute("aria-invalid", "true");
+  const plainError = document.getElementById(plain.getAttribute("aria-describedby")!.split(" ")[0])!;
+  expect(plainError).toHaveClass("ui-field-error");
+  expect(plainError).toHaveTextContent(/^The provider didn't accept the key\.$/);
+  expect(plain.closest(".ui-field-control")!.querySelector(".ui-alert")).toBeNull();
+
+  const raw = screen.getByLabelText("Raw");
+  expect(raw).toHaveAttribute("aria-invalid", "true");
+  const sentence = document.getElementById(raw.getAttribute("aria-describedby")!.split(" ")[0])!;
+  expect(sentence).toHaveTextContent(/^The provider didn't accept the key\.$/);
+  const alert = sentence.closest(".ui-alert")!;
+  expect(alert).toHaveClass("ui-field-alert");
+  expect(alert).toHaveAttribute("data-look", "hybrid");
+  expect(alert).toHaveAttribute("data-tone", "danger");
+  expect(alert).not.toHaveAttribute("role");
+  expect(raw.closest(".ui-field-control")!.querySelector(".ui-field-error")).toBeNull();
+  // Its Details: the toggle after the sentence (laid at the end of its line by the stylesheet), the raw text in the panel.
+  const toggle = within(alert as HTMLElement).getByRole("button", { name: "Details" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(sentence.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  expect(panel).toHaveClass("ui-disclosure-panel");
+  expect(panel.querySelector("pre")!.textContent).toBe("401 invalid_api_key");
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect(panel).not.toHaveAttribute("hidden");
+});
+
+test("B keeps its look whether or not there are Details: C alone tells them apart", () => {
+  render(keyField({ errorDetails: undefined, errorLook: "alert" }));
+  const alert = document.querySelector(".ui-field-alert")!;
+  expect(alert).not.toBeNull();
+  expect(alert).not.toHaveAttribute("data-look");
 });

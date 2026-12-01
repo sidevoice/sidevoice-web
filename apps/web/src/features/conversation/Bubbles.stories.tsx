@@ -4,6 +4,7 @@ import { MessageGroup, TranscriptShown } from "./MessageGroup";
 import { MessageBubble } from "./MessageBubble";
 import type { RunView } from "./transcript-blocks";
 import type { ChatMessage } from "../../state/room-types";
+import { translator } from "../../i18n/translator";
 import "./transcript.css";
 
 /* The transcript's messages, as bubbles in runs: the agent's at the left, its creature's face over the foot of its run; the
@@ -69,10 +70,30 @@ export const Grouped: Story = {
 export const Long: Story = { render: () => <Column><Runs runs={[EXCHANGE[0], run("assistant", [said(2, "assistant", LONG, 1)])]} /></Column> };
 
 /** What the person sent, with the mark of each delivery state: on its way, delivered, unconfirmed, read, and the warning where it
- *  did not go or may not have. */
+ *  did not go or may not have. The time and its mark sit at the bubble's foot, below the words' baseline (T47). */
 export const WithReceipts: Story = {
   render: () => <Column><Runs runs={[run("user", ["pending", "delivered", "unconfirmed", "read", "uncertain", "not_sent"].map((delivery, index) =>
     said(index + 1, "user", `A message ${delivery.replace("_", " ")}.`, index, { delivery })))]} /></Column>,
+};
+
+/** Where the time goes (T47): always at the bubble's foot, never level with a line of words nor centred on one — at the end of the
+ *  last line where it fits there, on a line of its own at the foot's end where it does not; with one line or many, on the person's
+ *  ticks and on the agent's replay, after a reply cut off and after one just said (its words lit to the end), and over a note. */
+export const TimeAtTheFoot: Story = {
+  render: () => <Column><Runs runs={[
+    run("user", [
+      said(1, "user", "Ship it.", 0),
+      said(2, "user", "Can you also check the transcript on a narrow window? The close button looked cut.", 0),
+      said(3, "user", "And the scroll position when I come back to it after the settings dialog has been open for a while?", 1),
+    ]),
+    run("assistant", [
+      said(4, "assistant", "Done.", 2),
+      said(5, "assistant", "It was: the head did not let the title shrink. The title now ellipsizes and the × keeps its 32 px.", 2),
+      said(6, "assistant", "I found the failing setting and fixed it. The suite passes now.", 3, { audio: "interrupted", hearing: "partial", heard_chars: 20, interrupted: true }),
+      said(7, "assistant", "Release note drafted under Unreleased.", 3, { karaoke: null, playback: "complete" }),
+    ]),
+    run("user", [said(8, "user", "Thanks, merge it.", 4, { delivery: "not_sent", deliveryNote: translator()("session.delivery.notReached") })]),
+  ]} /></Column>,
 };
 
 /** Replies not heard: one cut off part-way (what was heard, then the rest quiet with its tag), and one never played, folded in a
