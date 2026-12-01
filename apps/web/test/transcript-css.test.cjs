@@ -28,13 +28,14 @@ test("the text box is never resized by hand, and there is no keyboard button to 
 });
 
 test("on a phone the transcript is a sheet over a scrim; on a desktop a docked card that is gone while closed", () => {
-  // The creature redesign's panel (T40): 320px, 12px off the call's edges, a 22px corner and its own edge.
-  assert.match(rule(".call-layout > .transcript"), /width: 320px; min-width: 0; min-height: 0; margin: 12px 12px 12px 0;/);
-  assert.match(rule(".call-layout > .transcript"), /border-radius: 22px/);
+  // The creature redesign's panel (T40): 320px, 12px off the call's edges, a 22px corner and its own edge — today's, the
+  // fallbacks of the room's composition tokens (V3, styles/app.css), which only an option sets.
+  assert.match(rule(".call-layout > .transcript"), /width: 320px; min-width: 0; min-height: 0; margin: var\(--shell-tr-margin, 12px 12px 12px 0\);/);
+  assert.match(rule(".call-layout > .transcript"), /border: 1px solid var\(--shell-tr-edge, var\(--tr-edge\)\); border-width: var\(--shell-tr-edge-w, 1px\); border-radius: var\(--shell-tr-radius, 22px\);/);
   assert.match(css, /\.call-layout > \.transcript:not\(\[data-open\]\) \{ display: none; \}/);
   const phone = css.slice(css.indexOf("@media (max-width: 559px), (max-width: 899px) and (pointer: coarse)"));
   assert.match(phone, /\.transcript-scrim\[data-open\] \{ opacity: 1; pointer-events: auto; \}/);
   assert.match(phone, /\.call-layout > \.transcript, \.call-layout > \.transcript:not\(\[data-open\]\) \{ display: flex; position: fixed;/);
   assert.match(phone, /\.transcript-grab \{ display: block;/);
-  assert.match(phone, /height: 76dvh; margin: 0; border-width: 1px 0 0; border-radius: 26px 26px 0 0;/);
+  assert.match(phone, /height: 76dvh; margin: 0; border-width: 1px 0 0; border-radius: var\(--shell-sheet-radius, 26px\) var\(--shell-sheet-radius, 26px\) 0 0;/);
 });

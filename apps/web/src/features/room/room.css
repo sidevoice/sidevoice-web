@@ -40,8 +40,12 @@
 .attention-burst { position: absolute; z-index: 3; right: -10px; top: -12px; width: 22px; height: 22px; overflow: visible; pointer-events: none;
   transform: rotate(12deg); filter: drop-shadow(0 2px 0 rgb(42 26 64 / 25%)); }
 
-/* ----- the header: the mark, and Settings at its end */
-.room-header { --dot-ring: var(--sv-bg); display: flex; align-items: center; gap: var(--sv-space-3); height: calc(var(--sv-header-height) + var(--sv-inset-top)); padding: var(--sv-inset-top) var(--sv-space-4) 0 var(--sv-space-5); border-bottom: 1px solid var(--sv-border); background: var(--sv-bg); }
+/* ----- the room's ground: the page's own today; the composition's canvas when an option names one (V3, styles/app.css
+ * "The room's composition"), the ground every column and the call bar sit on. */
+.room-shell { background: var(--shell-canvas, transparent); }
+
+/* ----- the header: the mark, and Settings at its end; on the room's ground (its own white today) */
+.room-header { --dot-ring: var(--shell-header-bg, var(--sv-bg)); display: flex; align-items: center; gap: var(--sv-space-3); height: calc(var(--sv-header-height) + var(--sv-inset-top)); padding: var(--sv-inset-top) var(--sv-space-4) 0 var(--sv-space-5); border-bottom: 1px solid var(--shell-header-edge, var(--sv-border)); background: var(--shell-header-bg, var(--sv-bg)); }
 .room-header .brand { display: inline-flex; align-items: center; gap: var(--sv-space-2); flex: none; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--sv-text); }
 .room-header .brand svg { flex: none; color: var(--sv-logo, var(--sv-accent-text)); }
 .header-settings { flex: none; margin-inline-start: auto; }
@@ -68,8 +72,16 @@
      120ms and back in over its last 120ms, when there is room for them again. */
   --sidebar-move: var(--sv-dur-slow); --sidebar-fade: var(--sv-dur-fast);
   --sidebar-fade-in-at: max(0s, calc(var(--sidebar-move) - var(--sidebar-fade)));
-  --dot-ring: var(--sv-bg-subtle); display: flex; flex-direction: column; gap: var(--sv-space-4); flex: none; width: var(--sidebar-w); min-height: 0;
-  padding: var(--sidebar-pad); overflow: hidden; overflow: clip; border-inline-end: 1px solid var(--sv-border); background: var(--sv-bg-subtle);
+  /* Its surface, in one place for every layout (a desktop's column, a phone's sheet, a compact window's list over the
+     stage, each setting these): today a lilac column with a 1px end edge, flat; a composition option (V3, styles/app.css)
+     makes it a card, or the canvas itself. Without an end edge its padding takes the pixel back, so the rail measures the
+     same. */
+  --side-bg: var(--shell-side-bg, var(--sv-bg-subtle)); --side-edge: var(--shell-side-edge, var(--sv-border)); --side-edge-w: var(--shell-side-edge-w, 1px);
+  --side-radius: var(--shell-side-radius, 0px); --side-shadow: var(--shell-side-shadow, none); --side-gap: var(--shell-side-gap, 0px);
+  --dot-ring: var(--side-bg); display: flex; flex-direction: column; gap: var(--sv-space-4); flex: none; width: var(--sidebar-w); min-height: 0;
+  padding: var(--sidebar-pad); padding-inline-end: calc(var(--sidebar-pad) + 1px - var(--side-edge-w)); margin-inline-end: var(--side-gap);
+  overflow: hidden; overflow: clip; border-inline-end: var(--side-edge-w) solid var(--side-edge); border-radius: var(--side-radius);
+  background: var(--side-bg); box-shadow: var(--side-shadow);
   transition: width var(--sidebar-move) var(--sv-ease); }
 /* Reduced motion: the width jumps, the words still fade (120ms); held still (no GPU to trust, and reduced motion too,
    lib/motion.ts), all of it at once. */
@@ -199,7 +211,7 @@
      cap keeps its head inside the square, fit-pop.ts) as a lighter box behind its top half alone, read as a clipped hover.
      What is not chosen stands on the rail's own ground, so its dot is ringed in that. */
   .conversation-sidebar[data-collapsed] .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before { opacity: 0; }
-  .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]) { --dot-ring: var(--sv-bg-subtle); }
+  .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]) { --dot-ring: var(--side-bg); }
   @media (hover: hover) {
     .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]):hover { border-color: transparent; background: color-mix(in srgb, var(--sv-accent) 6%, transparent); }
     .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); }
@@ -261,7 +273,7 @@
   .header-new::after { content: ""; position: absolute; inset: -5px; }
   @media (hover: hover) { .header-new:hover { background: var(--sv-hover); color: var(--sv-text); } }
   /* Something unread in a conversation behind the chevron: the accent's dot on its corner. */
-  .conversations-cue { position: absolute; top: 6px; right: 6px; box-sizing: content-box; border: 2px solid var(--sv-bg); border-radius: 50%; pointer-events: none; }
+  .conversations-cue { position: absolute; top: 6px; right: 6px; box-sizing: content-box; border: 2px solid var(--shell-header-bg, var(--sv-bg)); border-radius: 50%; pointer-events: none; }
   .conversations-cue[data-cue="unread"] { width: 8px; height: 8px; background: var(--sv-accent); }
 
   /* The chevron after the avatars, wherever the variant puts them: it drops the list, and turns up while it is down. */
@@ -270,7 +282,8 @@
 
   /* The list drops from under the header as a panel over the dimmed call. */
   .conversation-sidebar { --dot-ring: var(--sv-surface); position: fixed; z-index: 31; top: var(--conversations-top, calc(var(--sv-header-height) + var(--sv-inset-top))); left: var(--sv-inset-left); right: var(--sv-inset-right); width: auto; max-height: min(72dvh, 36rem); gap: var(--sv-space-2);
-    padding: var(--sv-space-2) var(--sv-space-3) var(--sv-space-4); border: 0; border-radius: 0 0 var(--sv-radius-2xl) var(--sv-radius-2xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-md);
+    padding: var(--sv-space-2) var(--sv-space-3) var(--sv-space-4); --side-edge-w: 0px; --side-gap: 0px; --side-radius: 0 0 var(--sv-radius-2xl) var(--sv-radius-2xl);
+    --side-bg: var(--sv-surface); --side-shadow: var(--sv-shadow-md);
     transform: translateY(-100%); visibility: hidden; transition: transform var(--sv-dur-base) var(--sv-ease), visibility 0s linear var(--sv-dur-base); }
   .conversation-sidebar[data-open] { transform: none; visibility: visible; transition: transform var(--sv-dur-slow) var(--sv-ease); }
   /* Closed, the list waits off screen: what blinks in it (a working conversation's dot) does not run until it is opened (no
@@ -290,7 +303,8 @@
  * moves under it (and the stage's tile is not refitted). */
 @media (min-width: 560px) and (max-width: 899px) and (pointer: fine) {
   .conversation-sidebar { transition: width var(--sidebar-move) var(--sv-ease), margin var(--sidebar-move) var(--sv-ease); }
-  .conversation-sidebar[data-open] { position: relative; z-index: 31; margin-inline-end: calc(var(--sidebar-rail) - var(--sidebar-w)); box-shadow: var(--sv-shadow-lg); }
+  .conversation-sidebar[data-open] { position: relative; z-index: 31; margin-inline-end: calc(var(--side-gap) + var(--sidebar-rail) - var(--sidebar-w));
+    --side-shadow: var(--shell-side-overlay-shadow, var(--sv-shadow-lg)); }
   .conversations-scrim { position: fixed; inset: 0; z-index: 30; display: block; background: var(--sv-scrim); opacity: 0; pointer-events: none; transition: opacity var(--sv-dur-base) var(--sv-ease); }
   .conversations-scrim[data-open] { opacity: 1; pointer-events: auto; }
 }

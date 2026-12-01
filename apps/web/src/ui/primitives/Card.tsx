@@ -55,10 +55,12 @@ export function Group({ title, note, className, children }: { title?: ReactNode;
 
 /* One row of a group: what it sets (and a line about it) beside its control; stacked when the group is narrow. A
  * `block` row puts a whole block (a model's preparation, a list) under its label. A `disabled` row is one that cannot act
- * now (another setting turns it off): its words in the disabled ink, its control disabled by its owner. */
-export function Row({ label, description, htmlFor, block = false, disabled = false, children, className }: { label: ReactNode; description?: ReactNode; htmlFor?: string; block?: boolean; disabled?: boolean; children?: ReactNode; className?: string }) {
+ * now (another setting turns it off): its words in the disabled ink, its control disabled by its owner. A `wide` row gives
+ * its control the field's column (280px), which a Select, an Input and a Slider take by themselves: for a control whose
+ * width changes (a button and the bar that comes beside it), so the row's words never move. */
+export function Row({ label, description, htmlFor, block = false, wide = false, disabled = false, children, className }: { label: ReactNode; description?: ReactNode; htmlFor?: string; block?: boolean; wide?: boolean; disabled?: boolean; children?: ReactNode; className?: string }) {
   return (
-    <div className={cn("ui-row", block && "ui-row--block", className)} data-disabled={disabled || undefined}>
+    <div className={cn("ui-row", block && "ui-row--block", wide && "ui-row--wide", className)} data-disabled={disabled || undefined}>
       <div className="ui-row-text">
         {htmlFor ? <label className="ui-row-label" htmlFor={htmlFor}>{label}</label> : <span className="ui-row-label">{label}</span>}
         {description && <p className="ui-row-description">{description}</p>}

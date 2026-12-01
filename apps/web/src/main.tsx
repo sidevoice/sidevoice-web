@@ -18,6 +18,7 @@ import { startPageTheme } from "./lib/theme";
 import { startPalette } from "./lib/palette";
 import { startIconSet } from "./lib/icon-set";
 import { startFieldErrorLook } from "./lib/field-error-look";
+import { startShell } from "./lib/shell";
 import { startPersonBubble } from "./lib/person-bubble";
 import { startPopoverLook } from "./lib/popover-look";
 import { startMotion } from "./lib/motion";
@@ -52,6 +53,8 @@ startPalette();
 startIconSet();
 // How a field says its error: as text under it, unless the variants store picks the open option B (lib/field-error-look.ts).
 startFieldErrorLook();
+// How the room's columns meet: today's, unless the variants store picks one of the open compositions (lib/shell.ts).
+startShell();
 // The person's bubble: white as the agent's, unless the variants store picks one of the open options (lib/person-bubble.ts).
 startPersonBubble();
 // How a popover is branded: its plain surface, unless the variants store picks one of the open options (lib/popover-look.ts).

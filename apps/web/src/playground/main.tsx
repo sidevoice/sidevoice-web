@@ -15,6 +15,7 @@ import { readThemePreference, setThemePreference, startPageTheme } from "../lib/
 import { startPalette } from "../lib/palette";
 import { startIconSet } from "../lib/icon-set";
 import { startFieldErrorLook } from "../lib/field-error-look";
+import { startShell } from "../lib/shell";
 import { startPersonBubble } from "../lib/person-bubble";
 import { startPopoverLook } from "../lib/popover-look";
 import { startMotion } from "../lib/motion";
@@ -40,6 +41,7 @@ startPageTheme();
 startPalette();
 startIconSet();
 startFieldErrorLook();
+startShell();
 startPersonBubble();
 startPopoverLook();
 startMotion();

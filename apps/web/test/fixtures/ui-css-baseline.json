@@ -69,7 +69,7 @@
  },
  "features/room/room.css": {
   "uiSelectors": 5,
-  "paint": 110
+  "paint": 108
  },
  "features/settings/host-agents.css": {
   "uiSelectors": 3,
@@ -88,8 +88,8 @@
   "paint": 10
  },
  "features/settings/settings.css": {
-  "uiSelectors": 48,
-  "paint": 165
+  "uiSelectors": 42,
+  "paint": 158
  },
  "features/settings/try-take.css": {
   "uiSelectors": 0,

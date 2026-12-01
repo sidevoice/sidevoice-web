@@ -18,6 +18,7 @@ import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translato
 import { applyPalette, type MustardText, type Palette } from "../src/lib/palette";
 import { applyPersonBubble, type PersonBubble } from "../src/lib/person-bubble";
 import { applyIconSet, type IconLine, type IconSet } from "@sidevoice/ui/icons";
+import { applyShell, type Shell } from "../src/lib/shell";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -45,6 +46,7 @@ const withRoom: Decorator = (Story, context) => {
   const icons = context.globals.icons as IconSet;
   const iconLine = context.globals.iconLine as IconLine;
   const fieldError = context.globals.fieldError as FieldErrorLook;
+  const shell = context.globals.shell as Shell;
   const personBubble = context.globals.personBubble as PersonBubble;
   const popover = context.globals.popover as PopoverLook;
   // Before the story renders: every component reads its words as it draws.
@@ -72,6 +74,9 @@ const withRoom: Decorator = (Story, context) => {
     // The open field-error decision (V8): A the sentence as text under the control (default, no attribute), B a compact danger
     // inline Alert there (data-sv-field-error, which every Field's error reads; the app's own switch is lib/field-error-look.ts).
     applyFieldErrorLook(root, fieldError ?? "text");
+    // The open room-composition decision (V3): today's (default, no attribute), or an option's scope (data-sv-shell, whose tokens the
+    // room's stylesheets read: styles/app.css "The room's composition"; the app's own switch is lib/shell.ts). Every room story wears it.
+    applyShell(root, shell ?? "current");
     // The open person-bubble decision (T40): white as the agent's (default, no attribute), the accent's soft fill, or the palette's
     // person fill (data-sv-person-bubble, which the transcript's and the stage's person bubbles read; the app's own switch is
     // lib/person-bubble.ts).
@@ -80,7 +85,7 @@ const withRoom: Decorator = (Story, context) => {
     // faint brand wash at the top (data-sv-popover, which every popover reads, drawn in the page's portal under the root; the
     // app's own switch is lib/popover-look.ts).
     applyPopoverLook(root, popover ?? "plain");
-  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError, personBubble, popover]);
+  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError, shell, personBubble, popover]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -181,6 +186,15 @@ const preview: Preview = {
         { value: "alert", title: "B · compact inline Alert" },
       ] },
     },
+    shell: {
+      description: "How the room's columns meet (open decision, V3)",
+      toolbar: { title: "Shell", icon: "sidebaralt", dynamicTitle: true, items: [
+        { value: "current", title: "Today (cut-and-paste panels)" },
+        { value: "canvas", title: "Canvas · inset cards" },
+        { value: "panes", title: "Panes · edge to edge" },
+        { value: "float", title: "Float · the stage raised" },
+      ] },
+    },
     personBubble: {
       description: "The person's bubble (open decision, T40)",
       toolbar: { title: "Person bubble", icon: "comment", dynamicTitle: true, items: [
@@ -205,7 +219,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", personBubble: "white", popover: "plain", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", shell: "current", personBubble: "white", popover: "plain", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
