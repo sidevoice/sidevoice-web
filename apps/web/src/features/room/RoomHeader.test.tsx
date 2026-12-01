@@ -245,6 +245,8 @@ test("the sidebar's heading is its icon, its title and the count as part of the 
   expect(head.querySelector(".sidebar-title")?.nextElementSibling).toHaveClass("conversations-count");
   expect(head.querySelector(".conversations-count")).toHaveTextContent(/^4$/);
   expect(head).toHaveTextContent(/^Conversations 4$/);
+  // A phone has no rail, so no count badge on the icon (T41).
+  expect(head.querySelector(".conversations-badge")).toBeNull();
 });
 
 test("an agent that cannot receive says so on its card with the slashed tray, in the state's own colour; the dot stays the connected green", () => {

@@ -20,8 +20,9 @@
 .new-end-dot { margin-inline-start: auto; }
 .ui-nav-item > .ui-nav-badge + .new-end-dot { margin-inline-start: var(--sv-space-2); }
 
-/* On the Settings gear (GearNewMark): how many (a solid count Badge) on its top-right corner, or a StatusDot, ringed in
-   the ground behind the gear (--dot-ring, as the conversations' dots are). The sidebar's gear places it from its left (room.css). */
+/* On the Settings gear (GearNewMark): how many (a solid count Badge, ringed by the Badge's own `ring`) on its top-right
+   corner, or a StatusDot, ringed in the ground behind the gear (--dot-ring, as the conversations' dots are). The sidebar's
+   gear places it from its left (room.css). */
 .settings-notice { --new-ground: var(--dot-ring, var(--sv-bg)); position: absolute; pointer-events: none; }
-.settings-notice[data-mark="count"] { top: 3px; right: 3px; box-shadow: 0 0 0 2px var(--new-ground); }
+.settings-notice[data-mark="count"] { top: 3px; right: 3px; }
 .settings-notice:is([data-mark="update"], [data-mark="attention"]) { top: 6px; right: 6px; --dot-ring: var(--new-ground); }

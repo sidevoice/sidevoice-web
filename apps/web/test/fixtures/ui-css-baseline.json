@@ -37,7 +37,7 @@
  },
  "features/highlights/highlights.css": {
   "uiSelectors": 6,
-  "paint": 1
+  "paint": 0
  },
  "features/onboarding/onboarding.css": {
   "uiSelectors": 16,

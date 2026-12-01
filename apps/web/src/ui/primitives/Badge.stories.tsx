@@ -18,6 +18,8 @@ const meta = {
     appearance: { control: "inline-radio", options: ["soft", "outline", "solid", "glass"] },
     size: { control: "inline-radio", options: ["xs", "sm", "md", "stage"] },
     count: { control: "number" },
+    max: { control: "number" },
+    ring: { control: "boolean" },
   },
 } satisfies Meta<typeof Badge>;
 export default meta;
@@ -86,6 +88,27 @@ export const Content: Story = {
       <Badge size="sm" icon={<ConversationsIcon />}>3</Badge>
       <Badge status="connected" size="sm">Connected</Badge>
       <Badge tone="accent" appearance="solid" size="xs" count={3} />
+    </div>
+  ),
+};
+
+/** A count on an icon's corner, as a notification count (the gear's, the conversations rail's): solid, `ring` (2px of the
+ *  ground behind it, --dot-ring, so it reads as cut out of the icon), and `max` (past it, "99+"; the whole count is the
+ *  control's name). Its place is its caller's: here as the rail places it, on the icon's corner (3px past its middle, 10px over its top). */
+export const OnAnIcon: Story = {
+  name: "On an icon (ring, max)",
+  render: () => (
+    <div className="catalogue-row" style={{ gap: 28, padding: "12px 16px", background: "var(--sv-bg-subtle)", ["--dot-ring" as string]: "var(--sv-bg-subtle)" }}>
+      {[1, 3, 12, 100].map((count) => (
+        <span key={count} style={{ position: "relative", display: "inline-grid", width: 16, height: 16, color: "var(--sv-text-muted)" }}>
+          <ConversationsIcon size={16} />
+          <Badge appearance="solid" size="xs" count={count} max={99} ring aria-hidden="true" style={{ position: "absolute", top: -10, insetInlineStart: 11 }} />
+        </span>
+      ))}
+      <span style={{ position: "relative", display: "inline-grid", width: 16, height: 16, color: "var(--sv-text-muted)" }}>
+        <ConversationsIcon size={16} />
+        <Badge tone="accent" appearance="solid" size="xs" count={2} ring aria-hidden="true" style={{ position: "absolute", top: -10, insetInlineStart: 11 }} />
+      </span>
     </div>
   ),
 };
@@ -184,8 +207,10 @@ export const InTheProduct: Story = {
       <div className="catalogue-row"><Badge size="sm">Interrupted</Badge><Badge size="sm">Not played</Badge></div>
       <p className="catalogue-label" style={{ margin: 0 }}>Day divider · outline sm</p>
       <div className="catalogue-row"><Badge appearance="outline" size="sm">Yesterday</Badge></div>
-      <p className="catalogue-label" style={{ margin: 0 }}>Gear count · accent solid xs</p>
-      <div className="catalogue-row"><Badge tone="accent" appearance="solid" size="xs" count={2} /></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Gear count · accent solid xs, ring</p>
+      <div className="catalogue-row"><Badge tone="accent" appearance="solid" size="xs" count={2} ring /></div>
+      <p className="catalogue-label" style={{ margin: 0 }}>Conversations rail count · solid xs, ring, max 99</p>
+      <div className="catalogue-row"><Badge appearance="solid" size="xs" count={3} max={99} ring /><Badge appearance="solid" size="xs" count={12} max={99} ring /><Badge appearance="solid" size="xs" count={100} max={99} ring /></div>
       <p className="catalogue-label" style={{ margin: 0 }}>Log piece · outline xs, min width</p>
       <div className="catalogue-row"><Badge appearance="outline" size="xs" minWidth="5.7em" tooltip={false}>Connector</Badge><Badge appearance="outline" size="xs" minWidth="5.7em" tooltip={false}>Core</Badge></div>
       <p className="catalogue-label" style={{ margin: 0 }}>A row's state · status outline sm</p>
