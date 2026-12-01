@@ -72,8 +72,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
     window.addEventListener(OPEN_CONVERSATIONS, show);
     return () => window.removeEventListener(OPEN_CONVERSATIONS, show);
   }, [openConversations]);
-  // The panel hangs from the header's lower edge, wherever a banner above the room has put it: measured once per
-  // opening, before it paints.
+  // The panel hangs from the header's lower edge, wherever it is: measured once per opening, before it paints.
   useLayoutEffect(() => {
     if (!modal || !narrow) return;
     const header = document.querySelector(".room-header");

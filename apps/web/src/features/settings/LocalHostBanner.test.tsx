@@ -95,3 +95,25 @@ test("a state this app does not know is never worded as one it knows; extra fiel
   expect(knownLocalHostState("running")).toBe(true);
   expect(safeLocalHostStatusDetails(status("migrating"))).toEqual({ state: "unknown", reachable: false });
 });
+
+test("its × puts it away for the state it says: another state, or the same one after this computer answered, says it again", () => {
+  bridge();
+  const store = createRoomStore();
+  act(() => { store.patch({ pairings: [local], localHostStatus: { state: "failed", reachable: false } }); });
+  render(<RoomProvider store={store}><LocalHostBanner /></RoomProvider>);
+  const banner = () => document.querySelector(".local-host-banner");
+  act(() => { screen.getByRole("button", { name: "Close notice" }).click(); });
+  expect(banner()).toBeNull();
+  // The same state again: still put away.
+  act(() => { store.patch({ localHostStatus: { state: "failed", reachable: false } }); });
+  expect(banner()).toBeNull();
+  // Another state says itself.
+  act(() => { store.patch({ localHostStatus: { state: "stopped-by-person", reachable: false } }); });
+  expect(banner()).toBeInTheDocument();
+  act(() => { screen.getByRole("button", { name: "Close notice" }).click(); });
+  expect(banner()).toBeNull();
+  // This computer answered in between: the same state, later, says itself again.
+  act(() => { store.patch({ localHostStatus: { state: "running", reachable: true } }); });
+  act(() => { store.patch({ localHostStatus: { state: "stopped-by-person", reachable: false } }); });
+  expect(banner()).toBeInTheDocument();
+});

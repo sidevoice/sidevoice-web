@@ -56,6 +56,10 @@ export function FailureDetails({ details, className }: { details?: string; class
   );
 }
 
+/** A surface an alert may be said in, which focus must not leave: a dialog, a popover (Radix gives its content this role). */
+const SURFACE = "dialog[open], [role=dialog], [role=alertdialog]";
+const FOCUSABLE = "button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])";
+
 /* One message primitive (ds-polish/alert.md; R2 §13): an icon, a title, a body, its Details, at most one action and a ×.
  * The icon and a hue ring carry the tone — no coloured stripe; red is for errors only, amber for what needs attention.
  * The icon, the action and the × sit on the first line, whatever follows it: each in a box as tall as that line (the
@@ -63,7 +67,7 @@ export function FailureDetails({ details, className }: { details?: string; class
  * `live` for a failure that just happened (read out at once); a standing notice is not. A failure's raw text is
  * `details` (or `failure.details`): closed behind "Details" under the rest, never the title. `footer`: what goes under
  * the words, in the message's own column (a command to copy). Put away by its ×, focus lost with it goes on to the
- * page's main region rather than to nothing (lib/focus-return.ts). */
+ * dialog or popover it was said in, else to the page's main region, rather than to nothing (lib/focus-return.ts). */
 export function Alert({ tone = "accent", placement = "inline", title, children, failure, details, action, footer, live = false, icon, onDismiss, dismissLabel, as = "div", className, ...props }:
   AlertOwn & Omit<ComponentPropsWithRef<"div">, keyof AlertOwn>) {
   const t = translator();
@@ -71,10 +75,16 @@ export function Alert({ tone = "accent", placement = "inline", title, children, 
   const Tag = as as "div";
   const body = failure ? <>{failure.text}{failure.said && <span className="ui-alert-said" translate="no"> {failure.said}</span>}</> : children;
   const raw = details ?? failure?.details;
-  const dismiss = onDismiss && <IconButton size="xs" label={dismissLabel ?? t("ui.closeNotice")} className="ui-alert-dismiss" onClick={() => {
+  const dismiss = onDismiss && <IconButton size="xs" label={dismissLabel ?? t("ui.closeNotice")} className="ui-alert-dismiss" onClick={(event) => {
+    // The dialog or popover it is said in, if any: focus stays in there (focus put outside a popover closes it).
+    const surface = event.currentTarget.closest<HTMLElement>(SURFACE);
     onDismiss();
-    // Gone with its × (or made inert), the focus it held is lost to the page's body: it goes on to the main region.
-    requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) returnFocus(); });
+    // Gone with its × (or made inert), the focus it held is lost to the page's body: it goes on to that surface (itself,
+    // else its first control), else to the page's main region.
+    requestAnimationFrame(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      returnFocus(surface, surface?.querySelector(FOCUSABLE));
+    });
   }}><CloseIcon /></IconButton>;
   return (
     <Tag className={cn("ui-alert", className)} data-tone={tone} data-placement={placement} data-titled={title ? "" : undefined}

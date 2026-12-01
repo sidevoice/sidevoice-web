@@ -55,11 +55,11 @@ main[tabindex="-1"]:focus { outline: none; }
 /* The room's notices (App.tsx): inline Alerts stacked at the top of the content, inset as the stage is so their edges run
  * with the tile's (16px a side; 12px on a phone), 12px from the top, 8px apart, with the stage's own top padding under the
  * last. Nothing takes room while none shows (the crash notice's polite region is always there, empty). Each comes in
- * revealed from its top as it fades in (at once under reduced motion, as every animation below). */
+ * 4px down as it fades in (at once under reduced motion, as every animation below). */
 .room-notices { flex: none; display: flow-root; padding-inline: var(--sv-space-4); }
 .room-notices:has(.ui-alert) { padding-top: var(--sv-space-1); }
 .room-notices .ui-alert { margin-top: var(--sv-space-2); animation: room-notice-in 220ms var(--sv-ease-decelerate); }
-@keyframes room-notice-in { from { opacity: 0; clip-path: inset(0 0 100% 0); } }
+@keyframes room-notice-in { from { opacity: 0; translate: 0 -4px; } }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .room-notices { padding-inline: var(--sv-space-3); } }
 /* A full page (Settings) is opaque and covers the whole room: while it is open, what moves behind it waits (the creatures, the
  * dots, the poster), and goes on from where it was when the page closes. */

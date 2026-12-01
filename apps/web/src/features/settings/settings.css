@@ -373,7 +373,7 @@ button.settings-build-gesture:focus-visible { outline: 2px solid var(--sv-focus,
 .shortcut-note { margin: 0 var(--sv-space-5) 14px; }
 .shortcut-managed { margin: -6px var(--sv-space-5) 12px; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .ui-group-card > .shortcut-note { margin-top: 0; }
-.shortcut-tip-note { margin: 0 0 var(--sv-space-1); align-items: center; }
+.shortcut-tip-note { margin: 0 0 var(--sv-space-1); }
 .shortcut-tip-note .shortcut-key { min-height: 20px; min-width: 20px; padding: 0 5px; font-size: calc(11.5px * var(--sv-text-scale, 1)); vertical-align: 1px; }
 .ui-shortcut-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
 .ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-border-strong); border-radius: 10px; background: var(--sv-surface); transition: border-color .15s, box-shadow .15s, background-color .15s; }

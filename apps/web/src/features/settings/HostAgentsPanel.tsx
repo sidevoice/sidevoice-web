@@ -272,8 +272,6 @@ function scanError(t: Translate, key: string, params?: Record<string, string | n
   return translatedError(t, key, params);
 }
 
-
-
 export function HostAgentsPanel({ fp }: { fp: string | null }) {
   const t = translator();
   const listing = useRoomStore((state) => fp ? state.facts.hostAgents[fp] : undefined) as HostAgentsState | undefined;
