@@ -34,6 +34,7 @@ const ICON_OF: Record<string, string> = {
   "voiceModels.download": "DownloadsIcon", "voice.prepare.download": "DownloadsIcon", "updates.action.download": "DownloadsIcon",
   "localInstall.cta": "InstallIcon", "wizard.prepare": "InstallIcon",
   "keys.connect": "LinkIcon", "agents.connect": "LinkIcon", "pairing.connect": "LinkIcon", "voiceModels.addKey": "LinkIcon", "hosts.machineState.unpaired.pair": "LinkIcon",
+  "call.pairMachine": "LinkIcon",
   "perm.allow": "AllowIcon", "wizard.mic.allow": "AllowIcon", "settings.shortcuts.allow": "AllowIcon", "call.allowMicrophone": "AllowIcon",
   "hosts.devices.renameSave": "SaveIcon",
   "hosts.addShort": "AddIcon", "hosts.devices.pair": "AddIcon", "noMachine.connect": "AddIcon", "localInstall.connectAnother": "AddIcon",

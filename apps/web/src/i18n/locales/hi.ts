@@ -118,6 +118,7 @@ export const messages: Messages = {
   "call.listenOnly": "माइक्रोफ़ोन के बिना एजेंट आपको सुन नहीं सकते।",
   "call.allowMicrophone": "माइक्रोफ़ोन की अनुमति दें",
   "call.chooseMicrophone": "माइक्रोफ़ोन चुनें",
+  "call.pairMachine": "मशीन पेयर करें",
   "devices.loading": "डिवाइस खोजे जा रहे हैं…",
   "devices.unnamedMic": "माइक्रोफ़ोन {n}",
   "devices.unnamedSpeaker": "स्पीकर {n}",

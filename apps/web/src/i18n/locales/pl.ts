@@ -127,6 +127,7 @@ export const messages: Messages = {
   "call.listenOnly": "Bez mikrofonu agenci cię nie usłyszą.",
   "call.allowMicrophone": "Zezwól na mikrofon",
   "call.chooseMicrophone": "Wybierz mikrofon",
+  "call.pairMachine": "Sparuj maszynę",
   "devices.loading": "Wyszukiwanie urządzeń…",
   "devices.unnamedMic": "Mikrofon {n}",
   "devices.unnamedSpeaker": "Głośnik {n}",

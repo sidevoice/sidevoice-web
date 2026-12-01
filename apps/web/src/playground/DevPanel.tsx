@@ -7,6 +7,8 @@ import { MOTION_KEY, startMotion } from "../lib/motion";
 import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
 import { SHELLS, type Shell } from "../lib/shell";
 import { CALLBARS, type Callbar } from "../lib/callbar";
+import { MIC_SILENT_LOOKS, type MicSilentLook } from "../lib/mic-silent-look";
+import { UNPAIRED_LOOKS, type UnpairedLook } from "../lib/unpaired-look";
 import { PERSON_BUBBLES, type PersonBubble } from "../lib/person-bubble";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
@@ -120,6 +122,8 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
   const shell = useVariantValue("shell", SHELLS);
   const callbar = useVariantValue("callbar", CALLBARS);
+  const micSilent = useVariantValue("mic-silent-look", MIC_SILENT_LOOKS);
+  const unpaired = useVariantValue("unpaired-look", UNPAIRED_LOOKS);
   const personBubble = useVariantValue("person-bubble", PERSON_BUBBLES);
   const popover = useVariantValue("popover-look", POPOVER_LOOKS);
   // Kept, and put on the page; again when the palette changes, which brings its own primary (applyPrefs).
@@ -190,6 +194,14 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Select id="pg-callbar" size="sm" value={callbar} onValueChange={(value) => setVariants({ callbar: value })}
                 options={CALLBARS.map((value) => ({ value, label: CALLBAR_LABELS[value] }))} />
             </Row>
+            <Row label="Mic silent" description="How the room says the microphone gives no sound (Make it happen › Microphone silent, in the call): a notice at the top (today), or a mark on the microphone, its chevron leading to another one." block>
+              <Segmented<MicSilentLook> label="Mic silent" size="sm" value={micSilent} onChange={(value) => setVariants({ "mic-silent-look": value })}
+                items={[{ value: "alert", label: "A · notice" }, { value: "button", label: "B · on the mic" }]} />
+            </Row>
+            <Row label="Unpaired" description="How the room says this device is paired with no machine (Make it happen › Paired with nothing, in the desktop app): the join's line (today), a notice with Pair a machine, or the stage itself." block>
+              <Segmented<UnpairedLook> label="Unpaired" size="sm" value={unpaired} onChange={(value) => setVariants({ "unpaired-look": value })}
+                items={[{ value: "current", label: "Today" }, { value: "alert", label: "A · notice" }, { value: "stage", label: "B · stage" }]} />
+            </Row>
             <Row label="Person bubble" description="Your messages in the transcript and what you sent on the stage: white as the agent's (today), the accent's soft fill, or the palette's person fill." block>
               <Segmented<PersonBubble> label="Person bubble" size="sm" value={personBubble} onChange={(value) => setVariants({ "person-bubble": value })}
                 items={[{ value: "white", label: "A · white" }, { value: "soft", label: "B · soft" }, { value: "fill", label: "C · fill" }]} />
@@ -204,7 +216,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Select id="pg-update" size="sm" value={update} onValueChange={(value) => mock.showAppUpdate(value as AppUpdateState)}
                 options={(Object.keys(UPDATE_LABELS) as AppUpdateState[]).map((value) => ({ value, label: UPDATE_LABELS[value] }))} />
             </Row>}
-            <RoomStoreContext.Provider value={mock.store}><PageUpdateRow mock={mock} /></RoomStoreContext.Provider>
+            <RoomStoreContext.Provider value={mock.store}><PageUpdateRow mock={mock} /><MicSilentRow mock={mock} />{mock.kind === "app" && <UnpairedRow mock={mock} />}</RoomStoreContext.Provider>
             {mock.kind === "app" && <Row label="This computer's pairing codes" description="Settings › This device › Paired devices › Pair a device: a code that lasts ten minutes, as the app's do; one that runs out in forty seconds; or the app failing to make one." block>
               <Segmented<PairingCodeLife> label="This computer's pairing codes" size="sm" value={codeLife} onChange={(value) => { setCodeLife(value); mock.setPairingCodes(value); }}
                 items={[{ value: "ten-minutes", label: "10 minutes" }, { value: "short", label: "40 seconds" }, { value: "fails", label: "Fails" }]} />
@@ -231,6 +243,27 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
     </div>
   );
   return createPortal(<TooltipProvider>{panel}</TooltipProvider>, container ?? document.body);
+}
+
+/** In the call, the microphone giving no sound (another app holds it): what the open decision "Mic silent" says. */
+function MicSilentRow({ mock }: { mock: PlaygroundMock }) {
+  const silent = useRoomStore((state) => !!state.facts.ws && state.facts.voiceState?.microphone === "muted");
+  const inCall = useRoomStore((state) => !!state.facts.ws);
+  return (
+    <Row label="Microphone silent" htmlFor="pg-mic-silent" description={inCall ? "As if another app held the microphone." : "Join the call first."} disabled={!inCall}>
+      <Switch id="pg-mic-silent" size="sm" checked={silent} disabled={!inCall} onChange={(on) => mock.setMicSilent(on)} />
+    </Row>
+  );
+}
+
+/** This device paired with nothing, this computer's service still there: what the open decision "Unpaired" says. */
+function UnpairedRow({ mock }: { mock: PlaygroundMock }) {
+  const unpaired = useRoomStore((state) => !(state.facts.pairings ?? []).length);
+  return (
+    <Row label="Paired with nothing" htmlFor="pg-unpaired" description="Sets the pairings aside (the call ends); off gives them back.">
+      <Switch id="pg-unpaired" size="sm" checked={unpaired} onChange={(on) => mock.setUnpaired(on)} />
+    </Row>
+  );
 }
 
 /** A new build of the page, served: the room says Reload (the notice), which loads it. */

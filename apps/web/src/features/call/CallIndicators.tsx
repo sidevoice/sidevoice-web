@@ -8,7 +8,7 @@ import { ariaKeyShortcuts, shortcutCombo } from "../../state/shortcuts";
 import { useBindings } from "../../state/use-shortcuts";
 import { host } from "../../host";
 import { cn } from "@sidevoice/ui";
-import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts";
+import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent, useMicSilentOnTheMic } from "./microphone-facts";
 
 /* The lights of the call bar. Each one is a projection of the session store and nothing else
  * writes them: the runtime records the fact, React paints it. The microphone level is the one
@@ -86,11 +86,16 @@ export function CallButton() {
   );
 }
 
-/** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; its tooltip says why. */
+/** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; its tooltip says why. Where the
+ *  silent microphone is said on the microphone itself (V10 option B, lib/mic-silent-look.ts), the pill carries the mark too: a
+ *  dot at its corner (`data-silent-mark`), the devices' button showing its chevron (call-view.css); not while listening only,
+ *  which the room's notice says instead (choosing another microphone would not help). */
 export function MicControl({ children }: { children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
-  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined}>
+  const marked = !!useMicSilentOnTheMic();
+  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined} data-silent-mark={marked || undefined}>
     {children}
+    {marked && <span className="mic-silent-mark" aria-hidden="true" />}
   </div>;
 }

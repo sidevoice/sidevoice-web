@@ -120,6 +120,7 @@ export const messages: Messages = {
   "call.listenOnly": "没有麦克风，智能体听不到你的声音。",
   "call.allowMicrophone": "允许麦克风",
   "call.chooseMicrophone": "选择麦克风",
+  "call.pairMachine": "配对计算机",
   "devices.loading": "正在查找设备…",
   "devices.unnamedMic": "麦克风 {n}",
   "devices.unnamedSpeaker": "扬声器 {n}",
