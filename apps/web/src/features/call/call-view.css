@@ -5,8 +5,11 @@
  * any window under 560px (state/call-layout.ts NARROW_QUERY); a desktop window between is a compact desktop
  * (COMPACT_QUERY), laid out as a desktop. */
 
-/* ---------- the stage ---------- */
-.call-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sv-space-2); padding: var(--sv-space-4) var(--sv-space-4) var(--sv-space-1); }
+/* ---------- the stage ----------
+ * Its inset, the tile's frame and the call bar's ground are the room's composition's when an option says them (V3,
+ * styles/app.css "The room's composition": the tile an inset card on the canvas, full bleed between hairlines, or the one
+ * raised card); today's otherwise. */
+.call-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sv-space-2); padding: var(--shell-stage-pad, var(--sv-space-4) var(--sv-space-4) var(--sv-space-1)); }
 /* The stage's error (CallStage BootError), laid over the stage's top, over its title rather than the call, pushing
  * nothing (decided 2026-10-15); it closes with its ×, and its Details open inside it. */
 .call-stage { position: relative; }
@@ -17,8 +20,9 @@
 
 /* The tile fills the call. */
 .stage-tile { container: stage / inline-size; position: relative; flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden;
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl);
+  border: 1px solid var(--shell-tile-edge, var(--sv-border)); border-width: var(--shell-tile-edge-w, 1px); border-radius: var(--shell-tile-radius, var(--sv-radius-2xl));
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg);
+  box-shadow: var(--shell-tile-shadow, none);
   transition: border-color var(--sv-dur-base) var(--sv-ease), box-shadow var(--sv-dur-base) var(--sv-ease); }
 
 /* A slide (2026-10-15): what is laid on the tile — the name, the voice models, the badge, the balloons, the transcript's
@@ -65,7 +69,10 @@
 .stage-canvas { position: absolute; inset: 0; overflow: hidden;
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg); }
 /* Speaking: a quiet ring in speaking's blue (the state tokens, tokens.css) around the whole tile. */
-.stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent); }
+/* (A full-bleed tile, the composition's panes, rings itself inside: outside, the ring would lie over its neighbours. A raised
+   tile keeps its elevation under the ring.) */
+.stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border));
+  box-shadow: var(--shell-speaking-ring, 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent)), var(--shell-tile-shadow, 0 0 #0000); }
 
 /* The conversation's name and its machine, in the tile's top corner as a call names whoever is on screen. */
 .stage-name { position: absolute; z-index: 2; top: var(--stage-inset); left: calc(var(--stage-inset) + 4 * var(--u)); display: grid; max-width: min(60%, calc(100% - 2 * var(--stage-inset)));
@@ -223,7 +230,8 @@
 /* ---------- the call bar: one tray of round buttons in the middle, under the join's line; the transcript at the
  * right edge. The call's own colour says join (positive) or leave (danger). ---------- */
 .call-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: var(--sv-space-3);
-  padding: var(--sv-space-3) var(--sv-space-4) calc(var(--sv-space-4) + var(--sv-inset-bottom)); background: var(--sv-bg); }
+  padding: var(--shell-bar-top, var(--sv-space-3)) var(--shell-bar-inline, var(--sv-space-4)) calc(var(--shell-bar-bottom, var(--sv-space-4)) + var(--sv-inset-bottom));
+  background: var(--shell-bar-bg, var(--sv-bg)); }
 /* The join's line keeps its row whether or not it says anything, so the tray never moves when it comes and goes. */
 .call-bar .controls { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: minmax(var(--sv-space-5), auto) auto; justify-items: center; row-gap: var(--sv-space-2); min-width: 0; }
 .call-bar .call-actions { grid-row: 2; display: flex; align-items: center; gap: var(--sv-space-3); padding: var(--sv-space-2);
@@ -295,7 +303,7 @@
 
 /* ---------- a phone: the tray alone in the bar, a little tighter; the transcript's button is on the stage ---------- */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
-  .call-stage { padding: var(--sv-space-3) var(--sv-space-3) var(--sv-space-1); }
+  .call-stage { padding: var(--shell-stage-pad, var(--sv-space-3) var(--sv-space-3) var(--sv-space-1)); }
   .call-bar { grid-template-columns: minmax(0, 1fr); padding: var(--sv-space-2) var(--sv-space-2) calc(var(--sv-space-3) + var(--sv-inset-bottom)); }
   .call-bar .controls { grid-column: 1; }
   .call-bar .call-actions { gap: var(--sv-space-2); }
@@ -322,7 +330,7 @@
 .stage-title { display: none; font-size: var(--sv-font-xl); }
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .room-shell .call-stage { padding-top: var(--sv-space-3); }
-  .room-shell .stage-title { display: grid; align-content: center; flex: none; min-width: 0; min-height: 40px; padding: 0 var(--sv-space-2); }
+  .room-shell .stage-title { display: grid; align-content: center; flex: none; min-width: 0; min-height: 40px; padding: 0 var(--shell-title-inline, var(--sv-space-2)); }
   .room-shell .stage-name { display: none; }
 }
 

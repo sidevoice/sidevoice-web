@@ -121,8 +121,10 @@ test("in the rail a card is just its creature (its square fades), and the count 
   // The square fades with the card's frame (only the chosen row keeps a shape: its pill), on the card's own curve.
   assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before").body, /^ ?opacity: 0; ?$/);
   assert.match(find(outside, ".conversation-avatar[data-pop] .sv-avatar::before").body, /transition: opacity var\(--sv-dur-fast\) var\(--sv-ease\)/);
-  // What is not chosen stands on the rail's ground: its dot is ringed in that, not in the card's white.
-  assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected])").body, /--dot-ring: var\(--sv-bg-subtle\)/);
+  // What is not chosen stands on the rail's ground: its dot is ringed in that, not in the card's white. The column's ground
+  // is --side-bg (today's lilac, or a composition option's: V3, styles/app.css).
+  assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected])").body, /--dot-ring: var\(--side-bg\)/);
+  assert.match(find(outside, ".conversation-sidebar").body, /--side-bg: var\(--shell-side-bg, var\(--sv-bg-subtle\)\);/);
   // The badge waits unseen out of the rail, at the icon's corner (its start edge on the avatars' column); in the rail it is
   // shown, once the words have gone, popping on the snappy spring after its cubic fallback.
   const badge = find(outside, ".sidebar-heading .conversations-badge").body;
@@ -153,8 +155,11 @@ test("the gear's marks are ringed in the ground behind the gear: nothing on them
   for (const rule of highlights) assert.doesNotMatch(rule.body, /--dot-ring|--new-ground/, rule.selector);
   for (const rule of outside.filter((rule) => rule.selector.includes(".settings-notice"))) assert.doesNotMatch(rule.body, /--dot-ring/, rule.selector);
   // Where a gear stands, its ground is named: the phone's header, the conversations' column (the catalogue's gear too).
-  assert.match(find(outside, ".room-header").body, /--dot-ring: var\(--sv-bg\);/);
-  assert.match(find(outside, ".conversation-sidebar").body, /--dot-ring: var\(--sv-bg-subtle\);/);
+  // (Each the ground it paints: today's white and lilac, unless a composition option names another, V3.)
+  assert.match(find(outside, ".room-header").body, /--dot-ring: var\(--shell-header-bg, var\(--sv-bg\)\);/);
+  assert.match(find(outside, ".room-header").body, /background: var\(--shell-header-bg, var\(--sv-bg\)\);/);
+  assert.match(find(outside, ".conversation-sidebar").body, /--dot-ring: var\(--side-bg\);/);
+  assert.match(find(outside, ".conversation-sidebar").body, /background: var\(--side-bg\);/);
   assert.match(read("design-system/design-system.css"), /\.ds-gear \{ --dot-ring: var\(--sv-bg\);/);
   // Every mark is the primitive's ringed one; the attention dot is not the Settings nav's (.settings-attention rings in
   // the surface, settings.css), which would take its ring from the dialog's sheet once that is loaded.

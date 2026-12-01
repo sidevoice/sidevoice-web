@@ -5,13 +5,14 @@ import { CloseIcon, DeveloperIcon, ICON_LINES, ICON_SETS, RefreshIcon, type Icon
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { MUSTARD_TEXTS, PALETTES, type MustardText, type Palette } from "../lib/palette";
+import { SHELLS, type Shell } from "../lib/shell";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
- * tooltip colour, icon set, field errors), and what the mock can make happen (an app update, a new build of the page, a pairing
+ * tooltip colour, icon set, field errors, the room's composition), and what the mock can make happen (an app update, a new build of the page, a pairing
  * code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -103,6 +104,7 @@ const MUSTARD_LABELS: Record<MustardText, string> = { noche: "Noche (today)", um
 const PRIMARY_LABELS: Record<Primary, string> = { brand: "A · berenjena", ink: "B · ink", white: "C · white", plum: "D · plum", mustard: "E · mustard", petrol: "F · petrol" };
 const TOOLTIP_LABELS: Record<TooltipColour, string> = { soft: "A · soft lavender (today)", ink: "B · ink", surface: "C · raised white", brand: "D · berenjena" };
 const ICON_SET_LABELS: Record<IconSet, string> = { current: "A · today (lucide + hand-drawn)", phosphor: "B · Phosphor", hugeicons: "C · Hugeicons", tabler: "D · Tabler" };
+const SHELL_LABELS: Record<Shell, string> = { current: "Today (cut-and-paste panels)", canvas: "Canvas · inset cards", panes: "Panes · edge to edge", float: "Float · the stage raised" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
@@ -113,6 +115,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const icons = useVariantValue("icons", ICON_SETS);
   const iconLine = useVariantValue("icon-line", ICON_LINES);
   const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
+  const shell = useVariantValue("shell", SHELLS);
   // Kept, and put on the page; again when the palette changes, which brings its own primary (applyPrefs).
   useEffect(() => { writePrefs(prefs); applyPrefs(document.documentElement, prefs); }, [prefs, palette]);
   // What the page wears now: Settings › General changes it too.
@@ -172,6 +175,10 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             <Row label="Field errors" description="Seen where a field refuses what was typed: a provider key with “bad” in it, or anything but a code in Pair a machine." block>
               <Segmented<FieldErrorLook> label="Field errors" size="sm" value={fieldError} onChange={(value) => setVariants({ "field-error-look": value })}
                 items={[{ value: "text", label: "A · text" }, { value: "alert", label: "B · inline Alert" }]} />
+            </Row>
+            <Row label="Room composition" htmlFor="pg-shell" description="How the conversations, the stage and the transcript meet: open and close the transcript and the rail to see them move." block>
+              <Select id="pg-shell" size="sm" value={shell} onValueChange={(value) => setVariants({ shell: value })}
+                options={SHELLS.map((value) => ({ value, label: SHELL_LABELS[value] }))} />
             </Row>
           </Group>
           <Group title="Make it happen">

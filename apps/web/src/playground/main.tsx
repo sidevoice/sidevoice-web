@@ -15,6 +15,7 @@ import { readThemePreference, setThemePreference, startPageTheme } from "../lib/
 import { startPalette } from "../lib/palette";
 import { startIconSet } from "../lib/icon-set";
 import { startFieldErrorLook } from "../lib/field-error-look";
+import { startShell } from "../lib/shell";
 import { startMotion } from "../lib/motion";
 import { startTextScale } from "../lib/text-scale";
 import { startNativeMenuGuard } from "../lib/native-menu";
@@ -38,6 +39,7 @@ startPageTheme();
 startPalette();
 startIconSet();
 startFieldErrorLook();
+startShell();
 startMotion();
 startTextScale();
 startInputModality();
