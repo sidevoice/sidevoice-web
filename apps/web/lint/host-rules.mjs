@@ -155,9 +155,10 @@ export const hostRules = [
     rules: rules("index|types"),
   },
   {
-    // The dev harness and the helpers tests share inject an app through `host/testing`; nothing else of the host's inside.
+    // The dev harness (the journeys' storyboard, the playground) and the helpers tests share inject an app through
+    // `host/testing`; nothing else of the host's inside.
     ...scope,
-    files: [`src/journeys/**/*.${SOURCE}`, `src/test/**/*.${SOURCE}`],
+    files: [`src/journeys/**/*.${SOURCE}`, `src/playground/**/*.${SOURCE}`, `src/test/**/*.${SOURCE}`],
     ignores: TESTS,
     rules: rules("index|types|testing"),
   },

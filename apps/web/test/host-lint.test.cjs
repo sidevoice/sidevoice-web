@@ -364,10 +364,12 @@ test('A name that is not the global navigator is not refused: a key, a method, a
 test('The dev harness and the helpers tests share inject through host/testing, and take nothing else of the host\'s',async()=>{
  const harness='import { installApp, installedMembers } from "../host/testing";';
  assert.deepEqual(await lint(harness,'src/journeys/main.tsx'),[]);
+ assert.deepEqual(await lint(harness,'src/playground/Playground.tsx'),[]);
  assert.deepEqual(await lint(harness,'src/test/updater.ts'),[]);
  assert.ok((await lint(harness,'src/features/example.ts')).length>0,'feature code does not');
  assert.ok((await lint('import { nativeHost } from "../host/native";','src/journeys/main.tsx')).length>0);
  assert.ok((await lint('import { nativeHost } from "../host/native";','src/test/updater.ts')).length>0);
+ assert.ok((await lint('import { nativeHost } from "../host/native";','src/playground/Playground.tsx')).length>0);
  assert.ok((await lint('const a = navigator.userAgent;','src/journeys/main.tsx')).length>0,'and the rest is theirs too');
 });
 test('There is no switching it off from the code that is held to it',async()=>{

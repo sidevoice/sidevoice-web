@@ -13,7 +13,8 @@
     "e2e": "playwright test -c playwright.config.mjs",
     "catalogue": "storybook dev --port 5560 --no-open",
     "catalogue:build": "storybook build -o storybook-static",
-    "icons:sets": "node scripts/icon-sets.mjs"
+    "icons:sets": "node scripts/icon-sets.mjs",
+    "playground:build": "vite build -c vite.playground.config.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",
