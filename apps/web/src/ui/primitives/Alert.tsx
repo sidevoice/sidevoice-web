@@ -1,4 +1,4 @@
-import { isValidElement, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { isValidElement, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { returnFocus } from "../lib/focus-return";
 import { uiText } from "../text";
@@ -44,6 +44,10 @@ type AlertOwn = {
   onDismiss?: () => void;
   /** The ×'s name (by default "Close notice"). */
   dismissLabel?: string;
+  /** What stays in its place once its × has put it away by itself (no `onDismiss`), until its cause changes: the way back
+   *  where the alert's action is the only one there is (a failed download's Retry, a crashed panel's Reload), so the ×
+   *  never strands anyone — never its words. Focus lost with the × goes to it. */
+  remains?: ReactNode;
   as?: "div" | "aside" | "section";
 };
 
@@ -82,12 +86,13 @@ function wordsOf(node: ReactNode): string {
  * Every alert has its × (operator, 2026-12-01: "every Alert, always"), in every tone and placement, and nothing turns it
  * off. Put away, it stays away until its cause changes — its tone, or its words (title, body, a failure's sentence, its
  * Details) — and then it comes back: `onDismiss` for a caller that keeps the dismissal itself (and so hides it), else the
- * alert keeps it, for as long as it is mounted (a caller whose cause changes without its words gives it a new `key`).
+ * alert keeps it, for as long as it is mounted (a caller whose cause changes without its words — the same failure, again —
+ * gives it a new `key`). Where its action is the only way back, `remains` keeps that action in its place once it is put away.
  * `live` for a failure that just happened (read out at once); a standing notice is not. A failure's raw text is
  * `details` (or `failure.details`): closed behind "Details" under the rest, never the title. `footer`: what goes under
  * the words, in the message's own column (a command to copy). Put away by its ×, focus lost with it goes on to the
  * dialog or popover it was said in, else to the page's main region, rather than to nothing (lib/focus-return.ts). */
-export function Alert({ tone = "accent", placement = "inline", title, children, failure, details, action, footer, live = false, icon, onDismiss, dismissLabel, as = "div", className, ...props }:
+export function Alert({ tone = "accent", placement = "inline", title, children, failure, details, action, footer, live = false, icon, onDismiss, dismissLabel, remains, as = "div", className, ...props }:
   AlertOwn & Omit<ComponentPropsWithRef<"div">, keyof AlertOwn>) {
   const t = uiText;
   const Tone = tone === "positive" ? CheckIcon : tone === "accent" || tone === "neutral" ? InfoIcon : WarningIcon;
@@ -97,8 +102,9 @@ export function Alert({ tone = "accent", placement = "inline", title, children, 
   // Its cause, as far as the alert can tell: put away, it stays away while this is the same, and comes back once it is not.
   const cause = [tone, wordsOf(title), wordsOf(body), raw ?? ""].join("\u0000");
   const [put, setPut] = useState<string | null>(null);
+  const rest = useRef<HTMLDivElement>(null);
   if (put !== null && put !== cause) setPut(null);
-  if (put !== null && put === cause) return null;
+  if (put !== null && put === cause) return remains ? <div ref={rest} className="ui-alert-remains">{remains}</div> : null;
   const dismiss = <IconButton size="xs" label={dismissLabel ?? t("ui.closeNotice")} className="ui-alert-dismiss" onClick={(event) => {
     // The dialog or popover it is said in, if any: focus stays in there (focus put outside a popover closes it).
     const surface = event.currentTarget.closest<HTMLElement>(SURFACE);
@@ -107,7 +113,9 @@ export function Alert({ tone = "accent", placement = "inline", title, children, 
     // else its first control), else to the page's main region.
     requestAnimationFrame(() => {
       if (document.activeElement && document.activeElement !== document.body) return;
-      returnFocus(surface, surface?.querySelector(FOCUSABLE));
+      const back = rest.current?.querySelector<HTMLElement>(FOCUSABLE);
+      if (back) back.focus();
+      else returnFocus(surface, surface?.querySelector(FOCUSABLE));
     });
   }}><CloseIcon /></IconButton>;
   return (

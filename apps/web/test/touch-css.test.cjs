@@ -13,7 +13,7 @@ function cssFiles(dir){
  });
 }
 
-/** Every rule naming :hover in `file`: its selector, its declarations, its line, and whether an @media (hover: hover) holds it. */
+/** Every rule naming :hover in `file`: its selector, its declarations and its line. */
 function hoverRules(file){
  const text=fs.readFileSync(file,"utf8").replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g," "));
  const found=[],stack=[];let buffer="",line=1,start=1,open=null;
@@ -21,7 +21,7 @@ function hoverRules(file){
   if(char==="\n")line++;
   if(char==="{"){
    const selector=buffer.trim().replace(/\s+/g," ");
-   if(/:hover/.test(selector)&&!selector.startsWith("@"))open={where:`${path.relative(src,file)}:${start}`,selector,body:"",guarded:stack.some(outer=>/hover:\s*hover/.test(outer)),depth:stack.length};
+   if(/:hover/.test(selector)&&!selector.startsWith("@"))open={where:`${path.relative(src,file)}:${start}`,selector,body:"",depth:stack.length};
    stack.push(selector);buffer="";continue;
   }
   if(char==="}"){stack.pop();if(open&&stack.length===open.depth){found.push({...open,body:open.body+buffer});open=null;}buffer="";continue;}
@@ -56,10 +56,10 @@ test("a hover style never sticks after a tap: every :hover is under @media (hove
 });
 
 test("hover is subtle: no hover rule lays the accent's fill on a control that is not already wearing it",()=>{
- // The accent as a fill on hover is a control's own fill stepping (tonal, a chosen row, a pressed chip, an open menu's
+ // The accent as a fill on hover is a control's own fill stepping (tonal, a chosen row, a pressed chip, a switch on, an open menu's
  // ⋮, the current page) or a menu's highlight (Menu, T12); anything else hovered gets the neutral wash or a firmer edge.
- const OWN=/tonal|\[data-selected\]|\[aria-pressed="?true"?\]|\[aria-current|\[aria-expanded="?true"?\]|\[open\]|menu-item|#stats-open/;
- const ACCENT_FILL=/(^|;)\s*(background(-color|-image)?|--b-bg|--chip-bg)\s*:[^;]*var\(--sv-accent(-soft)?\)/;
+ const OWN=/tonal|\[data-selected\]|\[aria-pressed="?true"?\]|\[aria-checked="?true"?\]|\[aria-current|\[aria-expanded="?true"?\]|\[open\]|menu-item|#stats-open/;
+ const ACCENT_FILL=/(^|;)\s*(background(-color|-image)?|--b-bg|--chip-bg)\s*:[^;]*var\(--sv-accent(-soft)?(-hover|-active)?\)/;
  const offenders=cssFiles(src).flatMap(hoverRules).filter(rule=>ACCENT_FILL.test(rule.body)&&!rule.selector.split(/,(?![^()]*\))/).every(part=>!/:hover/.test(part)||OWN.test(part)))
   .map(rule=>`${rule.where} ${rule.selector}`);
  assert.deepEqual(offenders,[]);

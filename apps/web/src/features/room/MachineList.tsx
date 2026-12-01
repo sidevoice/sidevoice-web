@@ -522,6 +522,8 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
     catch { if (deviceEpoch.current === epoch && usable) setError(true); }
     finally { if (deviceEpoch.current === epoch) setLoading(false); }
   }
+  // Reading the list again: its failure's only way back, left in its place when the alert's × puts it away.
+  const retry = <Button variant="secondary" size="sm" onClick={() => void refresh()}><RefreshIcon />{t("hosts.retry")}</Button>;
   // Read again where nothing is under way (Pair a device closed): quietly — the list as it was until the new one comes,
   // and as it was if that fails.
   async function reread() {
@@ -577,8 +579,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
       {usable && loading && <p className="muted" role="status">{t("hosts.working")}</p>}
       {/* The list is read once as the page opens; reading it again is offered only when that failed. */}
       {!usable && <p className="muted" role="alert" id={unavailableId}>{t("hosts.devices.unavailable")}</p>}
-      {usable && error && !loading && <Alert tone="danger" live title={t("hosts.devices.loadFailed")}
-        action={<Button variant="secondary" size="sm" onClick={() => void refresh()}><RefreshIcon />{t("hosts.retry")}</Button>} />}
+      {usable && error && !loading && <Alert tone="danger" live title={t("hosts.devices.loadFailed")} action={retry} remains={retry} />}
       {usable && deviceNote && <p className="muted" role="status">{deviceNote}</p>}
       {usable && !loading && !error && visibleDevices.length === 0 && <p className="muted">{t(local ? "hosts.devices.emptyOthers" : "hosts.devices.empty")}</p>}
       <ul className="host-device-list">

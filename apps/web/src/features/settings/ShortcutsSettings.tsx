@@ -220,7 +220,10 @@ function GlobalRow({ t, global, set, words, entry, shortcut, clash }: { t: Trans
   // The default the host reports; an older host reports none, and has only the mute one.
   const defaultKeys = shortcut.default !== undefined ? shortcut.default : action === "mute" ? defaultGlobalMute(words.mac) : null;
   const onDefault = shortcut.isDefault !== undefined ? shortcut.isDefault : defaultKeys === null || sameAccelerator(accelerator, defaultKeys);
-  const [hint, setHint] = useState<string | null>(null);
+  // What recording is told (a lone modifier, a left one), and how many times: the same hint again is said again (its alert
+  // drawn anew, even if its × had put it away).
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
+  const setHint = (text: string | null) => setSaid((was) => text === null ? null : { text, n: (was?.n ?? 0) + 1 });
   const hintOf = (hint: RecordHint) => t(hint === "leftModifier" ? "settings.shortcuts.hintLeftModifier" : "settings.shortcuts.hintLoneModifier");
   const failure = (failed: unknown) => (failed as { key?: string } | null)?.key === "record_timeout" ? t("settings.shortcuts.recordTimeout") : t("settings.shortcuts.recordFailed");
   /** Sets it; the reason it could not be, or null. */
@@ -283,7 +286,7 @@ function GlobalRow({ t, global, set, words, entry, shortcut, clash }: { t: Trans
         onRestore={!onDefault && defaultKeys ? restore : undefined} onRecordingChange={recordingShortcut} />
     </Row>
     {recording && native && words.mac && <Alert tone="accent" className="shortcut-note">{t("settings.shortcuts.recordFnHint")}</Alert>}
-    {recording && hint && <Alert tone="warning" className="shortcut-note" live>{hint}</Alert>}
+    {recording && said && <Alert key={said.n} tone="warning" className="shortcut-note" live>{said.text}</Alert>}
     {shortcut.managedBySystem && <p className="shortcut-managed">{t("settings.shortcuts.managed")}</p>}
     {clash && <Alert tone="warning" className="shortcut-note" action={alternative && <Button size="sm" variant="secondary" onClick={() => void apply(alternative).then(setError)}>{t("settings.shortcuts.use", { keys: readAccelerator(alternative, words).combo })}</Button>}>
       {clash.message}

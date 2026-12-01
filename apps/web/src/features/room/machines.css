@@ -8,8 +8,7 @@
 
 /* B: the list. A row opens its machine; Use switches to it. */
 .machine-row { display: flex; align-items: center; gap: var(--sv-space-3); padding: 0 var(--sv-space-4) 0 0; }
-/* The row is tinted while its open button (the row but its actions) is pointed at: not while Use, beside it, is. */
-@media (hover: hover) { .machine-row:not(.machine-row--shown):has(> .machine-open:hover) { background: var(--sv-hover); } }
+@media (hover: hover) { .machine-row:not(.machine-row--shown):hover { background: var(--sv-hover); } }
 .ui-group-card > .machine-row:first-child { border-radius: var(--sv-radius-xl) var(--sv-radius-xl) 0 0; }
 .ui-group-card > .machine-row:last-child { border-radius: 0 0 var(--sv-radius-xl) var(--sv-radius-xl); }
 .ui-group-card > .machine-row:only-child { border-radius: var(--sv-radius-xl); }
@@ -134,8 +133,8 @@
 .host-device-title .ui-badge { flex: none; --badge-max: 60%; }
 .host-device-copy { flex: 1 1 12rem; }
 /* Its name's row, read (the name and its pencil) or renamed (the field, Cancel and Save): one height, a small control's,
- * so the icon, the name or the field's text, and the buttons share one centre line in both, and nothing moves as one
- * becomes the other. The field is a small one, as the buttons beside it; where the row is too narrow for the three, Cancel
+ * so the icon, the name or the field's text, and the buttons share one centre line in both, and the row stays put as one
+ * becomes the other (the alias line under it, "Renamed here", steps aside while renaming). The field is a small one, as the buttons beside it; where the row is too narrow for the three, Cancel
  * and Save go under the field, together, at its end — the field keeps the row, level with the icon. */
 .host-name { display: flex; align-items: center; gap: var(--sv-space-1); min-width: 0; min-height: var(--sv-control-sm); }
 .host-rename { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); min-height: var(--sv-control-sm); }

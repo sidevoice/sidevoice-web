@@ -286,12 +286,13 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
   if (!fp) return <Alert tone="danger" live className="host-agent-problem">{t("agents.unreachable")}</Alert>;
   // A search that failed with nothing found before: the heading stays, and why, quietly, with searching again. With a
   // list already shown (a rescan while connecting by hand blipped), the list stays and the header says it.
+  // Searching again: the failed search's only way back, left in its place when its × puts it away.
+  const searchAgain = <Button size="sm" variant="secondary" onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}><RefreshIcon />{t("agents.refresh")}</Button>;
   if (listing?.status === "failed" && !value) return (
     <section className="host-agents" aria-labelledby="host-agents-title">
       <div className="host-agents-heading"><h4 id="host-agents-title" tabIndex={-1}>{t("agents.heading")}</h4></div>
       {/* Why, with its Details, and Search again: a standing failure, not read out (it is what the panel opened on). */}
-      <Alert tone="danger" className="host-agent-problem-quiet" failure={scanError(t, listing.error?.key ?? "unknown", listing.error?.params)}
-        action={<Button size="sm" variant="secondary" onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}><RefreshIcon />{t("agents.refresh")}</Button>} />
+      <Alert tone="danger" className="host-agent-problem-quiet" failure={scanError(t, listing.error?.key ?? "unknown", listing.error?.params)} action={searchAgain} remains={searchAgain} />
     </section>
   );
   if (!value && (listing?.status === "loading" || !listing || listing.status === "idle")) return <p className="muted" role="status">{t("agents.scanning")}</p>;

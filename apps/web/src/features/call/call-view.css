@@ -527,7 +527,7 @@
 @media (hover: hover) { .stage-name:has(.stage-heading:hover) { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); } }
 .stage-name:has(.stage-heading[aria-expanded="true"]) { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); }
 .stage-name:has(.stage-heading:active) { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-.stage-name:has(.stage-heading:focus-visible) { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+.stage-name:has(.stage-heading:focus-visible):where(:not(:root[data-input="pointer"] *)) { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .stage-heading-name { display: flex; align-items: center; gap: .3em; min-width: 0; max-width: 100%; }
 .stage-heading-name > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .stage-heading-chevron { flex: none; width: .7em; height: .7em; color: var(--sv-text-muted); transition: transform var(--sv-dur-fast) var(--sv-ease); }

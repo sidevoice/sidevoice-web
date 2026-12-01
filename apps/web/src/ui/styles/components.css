@@ -451,8 +451,12 @@
 /* Quiet: no fill, no ring — a 16px icon in the tone's ink and a sentence in the muted ink (a warning keeps its words in the
  * text's ink: a whole paragraph in orange is loud). */
 .ui-alert[data-placement="quiet"] { --a-icon: 16px; column-gap: var(--sv-space-2); padding: 0; border-radius: 0; background: none; box-shadow: none; }
-/* Its × too, as every alert's; with no box round it, it keeps inside the line's edge rather than hanging past it. */
-.ui-alert[data-placement="quiet"] .ui-alert-dismiss { margin-inline-end: 0; }
+/* What stays once an alert is put away (Alert.tsx `remains`): its way back, alone, at the start of where the alert was. */
+.ui-alert-remains { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); min-width: 0; }
+/* Its × too, as every alert's: with no box round it, as tall as its line (20px, not the xs 24px that would hang past a chip
+ * it sits in, a model's notice) and inside the line's edge rather than past it; on touch it reaches further than it shows. */
+.ui-alert[data-placement="quiet"] .ui-alert-dismiss { width: var(--a-body-lh); min-height: var(--a-body-lh); height: var(--a-body-lh); margin-inline-end: 0; }
+@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -6px; } }
 .ui-alert[data-placement="quiet"][data-tone="warning"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's, or a Field's error's. */

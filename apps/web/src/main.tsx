@@ -96,10 +96,11 @@ try {
   // What it threw is no sentence for people: behind Details.
   const message = error instanceof Error ? error.message : String(error);
   const t = translator();
+  // Retry is the page's only way back: put away by its ×, the alert leaves it, never an empty page.
+  const retry = <Button variant="secondary" size="sm" onClick={() => location.reload()}><RefreshIcon />{t("app.retry")}</Button>;
   root.render(
     <main className="startup-error">
-      <Alert tone="danger" live title={t("app.startFailed")} details={message}
-        action={<Button variant="secondary" size="sm" onClick={() => location.reload()}><RefreshIcon />{t("app.retry")}</Button>} />
+      <Alert tone="danger" live title={t("app.startFailed")} details={message} action={retry} remains={retry} />
     </main>,
   );
 }

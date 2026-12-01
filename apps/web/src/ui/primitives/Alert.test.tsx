@@ -88,7 +88,7 @@ test.each(TONES.flatMap((tone) => PLACEMENTS.flatMap((placement) => SHAPES.map((
 test("no prop of its own turns the × off: its props are these, and none of them is a switch for it", () => {
   // A new prop of the Alert's own fails the typecheck here until it is listed; none listed may hide or gate the ×.
   type Own = Exclude<keyof Parameters<typeof Alert>[0], keyof ComponentPropsWithRef<"div">>;
-  const own: Record<Own, true> = { tone: true, placement: true, failure: true, details: true, action: true, footer: true, live: true, icon: true, onDismiss: true, dismissLabel: true, as: true };
+  const own: Record<Own, true> = { tone: true, placement: true, failure: true, details: true, action: true, footer: true, live: true, icon: true, onDismiss: true, dismissLabel: true, remains: true, as: true };
   expect(Object.keys(own).filter((name) => /dismissible|closable|closeable|hide|noClose|show(Close|Dismiss)/i.test(name))).toEqual([]);
 });
 
@@ -162,6 +162,21 @@ test("put away, the focus it held goes on to the page's main region, not to noth
   close.focus();
   fireEvent.click(close);
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("main")));
+});
+
+test("where its action is the only way back, what remains (remains) stays in its place, focused, until the cause changes", async () => {
+  const retry = <Button variant="secondary" size="sm">Retry</Button>;
+  const { rerender } = render(<main><Alert tone="danger" title="The download failed" action={retry} remains={retry} /></main>);
+  const close = screen.getByRole("button", { name: "Close notice" });
+  close.focus();
+  fireEvent.click(close);
+  expect(document.querySelector(".ui-alert")).toBeNull();
+  expect(document.querySelector(".ui-alert-remains")).toContainElement(screen.getByRole("button", { name: "Retry" }));
+  expect(screen.queryByText("The download failed")).toBeNull();
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Retry" })));
+  rerender(<main><Alert tone="danger" title="The download failed again" action={retry} remains={retry} /></main>);
+  expect(document.querySelector(".ui-alert")).toHaveTextContent("The download failed again");
+  expect(document.querySelector(".ui-alert-remains")).toBeNull();
 });
 
 test("put away by itself (no onDismiss), the focus it held goes on all the same", async () => {
