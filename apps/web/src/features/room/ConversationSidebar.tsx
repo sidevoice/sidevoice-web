@@ -4,7 +4,7 @@ import { Badge } from "../../components/ui/Badge";
 import { IconButton } from "../../components/ui/IconButton";
 import { DropdownMenu, DropdownMenuItem } from "../../components/ui/DropdownMenu";
 import { ContextMenu, ContextMenuItem } from "../../components/ui/ContextMenu";
-import { CloseIcon, CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon } from "../../components/ui/Icons";
+import { CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon, UnlinkIcon } from "../../components/ui/Icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
 import { isNarrow, useCallLayout } from "../../state/call-layout";
@@ -151,11 +151,15 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
                     </span>
                   )}
                   // The same options on the secondary click anywhere on the row (operator, 2026-10-16): Remove from this device, for now.
+                  // Unlink, not Delete: it takes the conversation off this device and deletes nothing. Other devices keep it; once
+                  // none shows it the room ends its voice link (texts not sent yet are not sent); it comes back for every device
+                  // when its agent connects voice again.
                   wrap={(row, node) => <ContextMenu label={t("sidebar.options", { title: row.title })}
-                    items={<ContextMenuItem danger onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}><CloseIcon />{t("sidebar.removeConversation")}</ContextMenuItem>}>{node}</ContextMenu>}
+                    items={<ContextMenuItem danger icon={<UnlinkIcon />} onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}>{t("sidebar.removeConversation")}</ContextMenuItem>}>{node}</ContextMenu>}
                   aside={(row) => (
-                    <DropdownMenu label={t("sidebar.options", { title: row.title })} trigger={<IconButton size="sm" tooltip={false} className="participant-more" label={t("sidebar.options", { title: row.title })}><MoreIcon /></IconButton>}>
-                      <DropdownMenuItem danger onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}><CloseIcon />{t("sidebar.removeConversation")}</DropdownMenuItem>
+                    // End-aligned under the ⋯ at the row's end, so the menu stays over the list.
+                    <DropdownMenu align="end" label={t("sidebar.options", { title: row.title })} trigger={<IconButton size="sm" tooltip={false} className="participant-more" label={t("sidebar.options", { title: row.title })}><MoreIcon /></IconButton>}>
+                      <DropdownMenuItem danger icon={<UnlinkIcon />} onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}>{t("sidebar.removeConversation")}</DropdownMenuItem>
                     </DropdownMenu>
                   )}
                 />

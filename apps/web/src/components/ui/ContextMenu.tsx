@@ -1,7 +1,8 @@
 import { collisionPadding } from "../../lib/safe-area";
 import * as ContextPrimitive from "@radix-ui/react-context-menu";
-import { useRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { prefersReducedMotion } from "./menu-motion";
+import { MenuItemBody, SUB_OPEN_KEYS, ownEvents, useKeyboardOpen, type MenuItemLook } from "./menu-parts";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
 
 /* The same options as a row's ⋯ menu, opened with the secondary click (or a long press on touch) where the row is: the
@@ -14,26 +15,72 @@ export function ContextMenu({ label, children, items }: { label: string; childre
     <ContextPrimitive.Root>
       <ContextPrimitive.Trigger asChild>{children}</ContextPrimitive.Trigger>
       <ContextPrimitive.Portal container={overlayContainer(provided, null)}>
-        <ContextPrimitive.Content className="ui-dropdown ui-menu" data-kind="context" collisionPadding={collisionPadding()} aria-label={label}>{items}</ContextPrimitive.Content>
+        <ContextPrimitive.Content className="ui-menu" data-kind="context" collisionPadding={collisionPadding()} aria-label={label}>{items}</ContextPrimitive.Content>
       </ContextPrimitive.Portal>
     </ContextPrimitive.Root>
   );
 }
 
-export function ContextMenuItem({ children, danger = false, onSelect }: { children: ReactNode; danger?: boolean; onSelect?: () => void }) {
-  // One activation per open (the item unmounts with the menu): the blink window takes no second click, so no second Escape.
+type ContextMenuItemProps = MenuItemLook & { onSelect?: () => void }
+  & Omit<ComponentPropsWithRef<typeof ContextPrimitive.Item>, "children" | "onSelect" | "className" | "asChild">;
+
+/** One choice. What else it is given (a ref, handlers) reaches the item, so a Tooltip can wrap it: hovered it highlights,
+ *  pressed it is chosen, whatever the Tooltip does with those events for its own bubble (ownEvents). */
+export function ContextMenuItem({ children, icon, danger = false, onSelect, ...rest }: ContextMenuItemProps) {
+  // One activation per open (the item unmounts with the menu): the blink window takes no second click.
   const activated = useRef(false);
-  return <ContextPrimitive.Item className="ui-dropdown-item ui-menu-item" data-danger={danger || undefined} onSelect={(event) => {
-    if (prefersReducedMotion()) { onSelect?.(); return; }
-    // Kept open for the blink, then closed as Escape closes it (focus goes back to the row), and the choice is run.
+  // The blink is over: the next select is the item's own, run and closing the menu as any choice does.
+  const blinked = useRef(false);
+  return <ContextPrimitive.Item {...ownEvents(rest)} className="ui-menu-item" data-danger={danger || undefined} onSelect={(event) => {
+    if (blinked.current || prefersReducedMotion()) { onSelect?.(); return; }
+    // Kept open for the blink, then chosen again by the item's own click: the choice is run and the whole menu closes, a
+    // submenu's parent too, and focus goes back to the row. No made-up Escape: the page's own Escape listeners (the
+    // header's menus, the call's surfaces) would hear it too. Closed some other way meanwhile (Escape, a press outside,
+    // the row gone), the choice made still runs.
     event.preventDefault();
     if (activated.current) return;
     activated.current = true;
     const item = event.currentTarget as HTMLElement;
     item.setAttribute("data-blink", "");
-    window.setTimeout(() => {
-      item.ownerDocument.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-      onSelect?.();
-    }, 120);
-  }}>{children}</ContextPrimitive.Item>;
+    window.setTimeout(() => { blinked.current = true; if (item.isConnected) item.click(); else onSelect?.(); }, 120);
+  }}><MenuItemBody icon={icon}>{children}</MenuItemBody></ContextPrimitive.Item>;
+}
+
+/** A hairline across the whole surface, between kinds of items: the ordinary ones, then the destructive ones. */
+export function ContextMenuSeparator() {
+  return <ContextPrimitive.Separator className="ui-menu-separator" />;
+}
+
+/** Items that belong together, under an optional small heading that names the group to a screen reader as well. */
+export function ContextMenuGroup({ label, children }: { label?: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <ContextPrimitive.Group className="ui-menu-group" aria-labelledby={label ? id : undefined}>
+      {label && <ContextPrimitive.Label id={id} className="ui-menu-label">{label}</ContextPrimitive.Label>}
+      {children}
+    </ContextPrimitive.Group>
+  );
+}
+
+/** An item that opens a menu of its own beside it (pointer rest, or ArrowRight, Enter or Space on it; ArrowLeft goes back,
+ *  Escape closes the whole menu), on the same surface. As its parent, it opens with no motion. Drawn where its parent is
+ *  (an open dialog's, else the page's). */
+export function ContextMenuSub({ label, icon, children }: { label: ReactNode; icon?: ReactNode; children: ReactNode }) {
+  const provided = useOverlayPortal();
+  // Its own open state: it renders as it opens, and finds the dialog its parent is drawn in.
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
+  const opened = useKeyboardOpen(SUB_OPEN_KEYS);
+  return (
+    <ContextPrimitive.Sub open={open} onOpenChange={(next) => { opened.opening(next); setOpen(next); }}>
+      <ContextPrimitive.SubTrigger ref={anchor} className="ui-menu-item" onPointerMove={opened.onPointer} onPointerDown={opened.onPointer} onKeyDown={opened.onKey}>
+        <MenuItemBody icon={icon} sub>{label}</MenuItemBody>
+      </ContextPrimitive.SubTrigger>
+      <ContextPrimitive.Portal container={overlayContainer(provided, anchor.current)}>
+        {/* Its first item level with the item that opened it (−6: the surface's padding), 2px clear of the parent's edge. */}
+        <ContextPrimitive.SubContent className="ui-menu" data-kind="context" sideOffset={8} alignOffset={-6} collisionPadding={collisionPadding()}
+          data-keyboard={opened.keyboard || undefined}>{children}</ContextPrimitive.SubContent>
+      </ContextPrimitive.Portal>
+    </ContextPrimitive.Sub>
+  );
 }

@@ -79,6 +79,15 @@
   --sv-call-button: 48px;
   --sv-header-height: 64px;
 
+  /* Layers: what floats over the page, in the order it stacks (per-component §0, R1 §4.6). A popover, a menu and a
+   * select's list share a level (the one opened last is drawn last, so on top); a notification is above them; a tooltip
+   * is above everything, so the one on a menu's item or on what a popover holds is never drawn under it. An open modal
+   * dialog is in the browser's top layer, above all of these, and what opens from inside it is drawn inside it
+   * (overlayContainer, Tooltip.tsx), in this same order. */
+  --sv-z-popover: 60;
+  --sv-z-notification: 70;
+  --sv-z-tooltip: 80;
+
   /* Motion. Closing takes 70% of opening; UI motion stays under 300ms. Transitions, not keyframes, wherever a state can flip
    * mid-flight (a transition retargets, a keyframe restarts). transform and opacity only. */
   --sv-dur-press: 60ms;                                 /* into :active; the release uses --sv-dur-fast */
