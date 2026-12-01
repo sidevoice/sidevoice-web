@@ -165,7 +165,7 @@ const RULES: { role: string; variant: ButtonVariant; tone?: "neutral" | "danger"
   { role: "tonal", variant: "tonal", label: "keys.connect", icon: "LinkIcon",
     line: "An affirmative action repeated on every row or card: Connect, Allow, Try it." },
   { role: "secondary", variant: "secondary", label: "keys.replace",
-    line: "Beside a primary; the action of any notice (Alert, banner, toast); a settings row's own button." },
+    line: "Beside a primary; the action of any notice (an Alert, a Notification); a settings row's own button." },
   { role: "ghost · neutral", variant: "ghost", tone: "neutral", label: "hosts.cancel",
     line: "Leaving without doing anything: Cancel, Close, Back, Dismiss. First in a footer." },
   { role: "ghost · accent", variant: "ghost", label: "hosts.viewLog",

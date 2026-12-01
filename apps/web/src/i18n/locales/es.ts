@@ -10,6 +10,7 @@ export const messages: Messages = {
   "ui.close": "Cerrar",
   "ui.closeNamed": "Cerrar {name}",
   "ui.closeNotice": "Cerrar aviso",
+  "ui.notifications": "Notificaciones",
   "ui.cancel": "Cancelar",
   "ui.loading": "Procesando…",
   "ui.copy": "Copiar",
@@ -1335,7 +1336,6 @@ export const messages: Messages = {
   "hosts.devices.pairIntro": "Crea aquí un código de un solo uso y escríbelo en el dispositivo que emparejas.",
   "hosts.devices.codeExpiresIn": "Caduca en {time}. Compártelo solo con el dispositivo que emparejas.",
   // What wants updating (UpdatesEntry).
-  "updates.title": "Actualizaciones",
   "updates.web": "Hay una versión nueva de Sidevoice",
   "updates.reload": "Recargar",
   "updates.reloadNamed": "Recargar Sidevoice",

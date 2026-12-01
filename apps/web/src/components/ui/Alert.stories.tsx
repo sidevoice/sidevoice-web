@@ -2,13 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
-import { RefreshIcon, UpdateIcon } from "./Icons";
+import { RefreshIcon } from "./Icons";
 import { Snippet } from "./Snippet";
 
 /* One structure, inline first: an icon, a title, a body, its Details, at most one action (secondary, with its icon) and a ×.
  * The tone is the icon and the ring: neutral, accent, positive, warning (amber: needs attention), danger (red: errors only).
- * From the simplest to the most complex, then the alignment board (every variant, side by side), then the two other
- * placements: quiet, and the update notice's toast until it becomes its own Notification. */
+ * From the simplest to the most complex, then the alignment board (every variant, side by side), then the other placement:
+ * quiet. What is said outside the page's flow, raised over it, is a Notification (Primitives/Notification), not an Alert. */
 const meta = {
   title: "Primitives/Alert",
   component: Alert,
@@ -113,15 +113,5 @@ export const Quiet: Story = {
       <Alert placement="quiet" tone="warning">Doesn't support English</Alert>
       <Alert placement="quiet" tone="danger" action={<Button variant="secondary" size="sm">Replace key</Button>}>The provider refused this key.</Alert>
     </div>
-  ),
-};
-
-/** The update notice's toast (UpdateNotice), the only one, until it becomes its own Notification (V1). */
-export const UpdateToast: Story = {
-  name: "Toast (update notice only)",
-  render: () => (
-    <div><Alert as="aside" tone="accent" placement="toast" style={{ width: "max-content" }} icon={<UpdateIcon size={16} />} onDismiss={noop} dismissLabel="Hide until a newer version">
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>Version 0.4.0 is available <Button variant="secondary" size="sm">Download</Button></span>
-    </Alert></div>
   ),
 };

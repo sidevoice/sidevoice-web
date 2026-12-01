@@ -19,6 +19,8 @@ test("every overlay takes its layer from a token", () => {
   assert.equal(zOf(".ui-menu"), "var(--sv-z-popover)");
   assert.equal(zOf(".ui-select-content"), "var(--sv-z-popover)");
   assert.equal(zOf(".ui-tooltip"), "var(--sv-z-tooltip)");
+  // The Notification (V1) on its own token, between them.
+  assert.equal(zOf(".ui-notification"), "var(--sv-z-notification)");
 });
 
 test("a tooltip is drawn above a popover, a menu and a select's list, and a notification between them", () => {

@@ -2,25 +2,25 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { Alert, type AlertTone } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
-import { RefreshIcon, SettingsIcon, SidevoiceMark, UpdateIcon } from "../components/ui/Icons";
+import { DownloadsIcon, RefreshIcon, StopIcon, UpdateIcon } from "../components/ui/Icons";
 import { translator, type Translate } from "../i18n/translator";
 import { failureDetails } from "./crash-reports/ServiceFailureNotices";
 import type { ServiceFailure } from "./crash-reports/service-failures";
 import { hostStatusText } from "./settings/local-host-status";
 import "./crash-reports/crash-reports.css";
-import "./AlertsPlacement.css";
+import { MockRoom, type MockRoomSize } from "./MockRoom";
 
 /* Decided (operator, 2026-11-30: "inline existe, banner no existe"): every room notice is an inline Alert with a ×, stacked
  * at the top of the room's content (App.tsx .room-notices), at a phone's width and a desktop's. The board was Now × Inline;
  * the banner placement is gone, so only Inline is left. The alerts are the Alert primitive with each notice's own tone,
  * words, action and details, as its component draws them (StorageBlockedBanner, LocalHostBanner, ServiceFailureNotices,
  * CrashReportsNotice, UpdateNotice), not the store-driven components themselves.
- * - The update notice is still the toast in the product (UpdateNotice, a desktop's only) until it becomes its own
- *   Notification (unit V1, which A/Bs it against a plain inline info Alert): drawn here inline, as proposed.
+ * - The update notice is an open A/B (V1, Product/Updates/UpdateNotice): A a Notification hanging under the stage's
+ *   title, B a plain inline info Alert with these notices. Drawn here as B, beside the others.
  * The board's captions are the catalogue's, not the product's: they are not in the message catalogues. */
 
 type Kind = "storage" | "host" | "failure" | "crash" | "update" | "downloading";
-type Size = "phone" | "desktop";
+type Size = MockRoomSize;
 
 /** App.tsx's order, the update last (it is the stage's, below the notices). */
 const ORDER: Kind[] = ["storage", "host", "failure", "crash", "update", "downloading"];
@@ -49,8 +49,10 @@ function spec(kind: Kind, t: Translate): Spec {
     case "update":
     case "downloading": {
       const { text, label } = updateLine(kind, t);
+      // As the update notice draws them (UpdateNotice): Download with its icon; Cancel download a neutral ghost, with its own.
       return { tone: "accent", dismissLabel: t("updates.notice.hide"), icon: <UpdateIcon />, title: text,
-        action: <Button variant="secondary" size="sm">{label}</Button> };
+        action: kind === "update" ? <Button variant="secondary" size="sm"><DownloadsIcon />{label}</Button>
+          : <Button variant="ghost" tone="neutral" size="sm"><StopIcon />{label}</Button> };
     }
   }
 }
@@ -68,40 +70,11 @@ function Inline({ kind, t }: { kind: Kind; t: Translate }) {
     onDismiss={noop} dismissLabel={dismissLabel}>{body}</Alert>;
 }
 
-const Line = ({ width }: { width?: number | string }) => <span className="ap-line" style={{ width }} />;
-
-/** A phone's header: the conversations as avatars from the left, Settings at the right (RoomHeader). */
-const PhoneHeader = () => <header className="ap-header">
-  <span className="ap-avatar" data-selected="" /><span className="ap-avatar" /><span className="ap-avatar" />
-  <span className="ap-gear"><SettingsIcon size={18} /></span>
-</header>;
-
-/** A desktop's conversations' column: the brand at its head, then the conversations (ConversationSidebar). */
-const Sidebar = () => <aside className="ap-sidebar">
-  <div className="ap-brand"><SidevoiceMark size={22} /> <span>Sidevoice</span></div>
-  <div className="ap-list">
-    {[0, 1, 2, 3].map((n) => <div key={n} className="ap-conv" data-selected={n === 0 || undefined}><span className="ap-avatar" /><span className="ap-lines"><Line /><Line /></span></div>)}
-  </div>
-</aside>;
-
 /** The room with `kinds` said: a stack at the content's top. */
 function Frame({ size, kinds }: { size: Size; kinds: Kind[] }) {
   const t = translator();
   const shown = ORDER.filter((kind) => kinds.includes(kind));
-  return (
-    <div className="ap-frame" data-size={size}>
-      {size === "phone" && <PhoneHeader />}
-      <div className="ap-body">
-        {size === "desktop" && <Sidebar />}
-        <main className="ap-main">
-          <div className="ap-stack">{shown.map((kind) => <Inline key={kind} kind={kind} t={t} />)}</div>
-          {size === "desktop" && <div className="ap-title"><Line width={180} /></div>}
-          <div className="ap-tile"><span className="ap-avatar" /><span className="ap-bubble" /></div>
-          <div className="ap-toolbar"><span /><span /><span /><span /></div>
-        </main>
-      </div>
-    </div>
-  );
+  return <MockRoom size={size} notices={shown.length ? shown.map((kind) => <Inline key={kind} kind={kind} t={t} />) : undefined} />;
 }
 
 type Row = { size: Size; kinds: Kind[]; label?: string };
@@ -113,7 +86,7 @@ const CASES: { key: string; title: string; note: string; rows: Row[] }[] = [
       { size: "phone", kinds: ["host"], label: "this computer unavailable" }, { size: "desktop", kinds: ["host"], label: "this computer unavailable" },
     ] },
   { key: "update", title: "2 · The update notice",
-    note: "Still the toast in the product, a desktop's only, until V1 (Notification vs a plain inline info Alert). Shown inline on the phone too, to see it fit.",
+    note: "Option B of the update notice's A/B (Product/Updates/UpdateNotice, beside A: a Notification under the stage's title). A desktop's only in the app today; shown on the phone too, to see it fit.",
     rows: [
       { size: "phone", kinds: ["update"], label: "available" }, { size: "desktop", kinds: ["update"], label: "available" },
       { size: "desktop", kinds: ["downloading"], label: "downloading" },

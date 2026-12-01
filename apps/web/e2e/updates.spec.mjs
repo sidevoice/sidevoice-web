@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { installHarness } from "./harness.mjs";
 
-/* The desktop app's update. The room says it in a pill hanging under the conversation's title, floating over the stage's tile (decided; a value
- * still stored for the gone update-notice variant changes nothing). Whatever it says — ready, available, a
+/* The desktop app's update. The room says it in a notification hanging under the conversation's title, floating over the stage's
+ * tile (A, the default of V1's open A/B, update-notice-look; a value still stored for the gone update-notice variant changes nothing). Whatever it says — ready, available, a
  * download or an install that failed — in English or Spanish, with a long version, it stays in its place at a laptop's
  * widths, its words cut short, never its action, and the room never moves for it. In Updates, the app's row and its
  * action fit a 320px screen in every interface language, whatever its state. The updater is the desktop app's
@@ -98,9 +98,9 @@ const inPage = (element) => {
 const noticeFits = (notice) => {
   const width = document.documentElement.clientWidth;
   const box = notice.getBoundingClientRect();
-  const hide = notice.querySelector(".update-notice-hide");
-  const action = notice.querySelector(".update-notice-line > .ui-button");
-  const text = notice.querySelector(".update-notice-text").getBoundingClientRect();
+  const hide = notice.querySelector(".ui-notification-dismiss");
+  const action = notice.querySelector(".ui-notification-action > .ui-button");
+  const text = notice.querySelector(".ui-notification-text").getBoundingClientRect();
   const tile = document.querySelector(".stage-tile").getBoundingClientRect();
   const title = document.querySelector(".stage-title")?.getBoundingClientRect();
   return {
@@ -135,7 +135,8 @@ for (const language of ["en", "es"]) {
           await page.evaluate((next) => window.__pushUpdate(next), status);
           // A download's progress is Updates' to show; the room offers its Cancel.
           await expect(shown).toBeVisible();
-          await expect(shown.locator(".update-notice-text")).toHaveAttribute("title", new RegExp(VERSION.replace(/[.+]/g, "\\$&")));
+          // Its words whole in the page, however short they are drawn (Truncate says them in a tooltip while cut).
+          await expect(shown.locator(".ui-notification-text")).toContainText(VERSION);
           expect(await shown.evaluate(noticeFits), label(status)).toEqual({ inside: true, hideLast: true, hideInside: true, actionWhole: true, wordsBeforeAction: true,
             hangs: true, pageFits: true });
           // It floats: the room does not move for it, nor as what it says changes.
@@ -154,7 +155,7 @@ test("the notice's Download acts in place, its download said in Updates only; a 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/voice/");
   const shown = page.locator(".update-notice:not([data-leaving])");
-  await expect(shown.locator(".update-notice-text")).toHaveText(`Version ${VERSION} available`);
+  await expect(shown.locator(".ui-notification-text")).toHaveText(`Version ${VERSION} available`);
   await shown.getByRole("button", { name: "Download" }).click();
   await page.evaluate((version) => window.__pushUpdate({ state: "downloading", version, progress: 0.3 }), VERSION);
   // Downloading: the room offers Cancel, and says nothing of the machine out of date elsewhere.

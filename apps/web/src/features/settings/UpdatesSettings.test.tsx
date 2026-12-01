@@ -507,7 +507,8 @@ test("with no version known: Update available · Download, then Downloading the 
   expect(appRow()).toHaveTextContent(/^Update readyRestart to update$/);
 });
 
-const noticeBox = () => document.querySelector<HTMLElement>(".update-notice")!;
+/** The room's notice with what failed of it (its stack: the notification, the danger Alert under it). */
+const noticeBox = () => document.querySelector<HTMLElement>(".update-notice")!.closest<HTMLElement>(".update-notice-stack")!;
 
 test("a download in progress has a Cancel: it calls cancel once and the line is available again, with its Download", async () => {
   const { fake } = open({ section: "updates", updater: { mode: "manual", status: { state: "available", version: "0.10.0" } } });

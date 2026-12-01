@@ -9,9 +9,9 @@ import { CheckIcon, CloseIcon, InfoIcon, WarningIcon } from "./Icons";
 
 export type AlertTone = "neutral" | "accent" | "positive" | "warning" | "danger";
 /** inline: a box in the page's flow, where what it says is (default) — a screen-wide notice is one too, at the top of the
- *  content. quiet: an icon and a sentence, no fill and no ring, for a hint in a dense place (logs, a model's facts).
- *  toast: the update notice's raised pill only, until it becomes its own Notification; nothing else uses it. */
-export type AlertPlacement = "inline" | "quiet" | "toast";
+ *  content. quiet: an icon and a sentence, no fill and no ring, for a hint in a dense place (logs, a model's facts). What is
+ *  said outside the flow, raised over the page, is a Notification (Notification.tsx), not an Alert. */
+export type AlertPlacement = "inline" | "quiet";
 
 /** A failure as a person reads it (AGENTS.md): a sentence in their language, never the raw text of what failed. What was
  *  raw about it — its code, the engine's or the browser's own words — is kept, closed, behind "Details", for whoever has

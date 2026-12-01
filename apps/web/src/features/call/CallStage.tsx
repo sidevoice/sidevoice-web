@@ -207,7 +207,8 @@ export function CallStage() {
     return (
       <section className="call-stage" aria-label={t("stage.label")}>
         <BootError />
-        <UpdateNotice />
+        {/* One notice, kept as a conversation comes on the stage (the same key in both): it is a live region, said once. */}
+        <UpdateNotice key="update-notice" place="stage" />
         <div ref={emptyRef} className="stage-tile stage-empty">
           <p>{t("stage.empty")}</p>
           <Button variant="primary" className="stage-choose" onClick={showConversations}>{t("stage.chooseConversation")}</Button>
@@ -222,7 +223,7 @@ export function CallStage() {
         <BootError />
       {/* Named above the tile where the room has no header (a desktop), in place of the tile's own name. */}
       <StageName stage={stage} className="stage-title" tone={tone} voice={voice} />
-      <UpdateNotice />
+      <UpdateNotice key="update-notice" place="stage" />
       <StageTile />
     </section>
   );

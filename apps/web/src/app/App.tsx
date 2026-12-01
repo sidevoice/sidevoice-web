@@ -20,6 +20,7 @@ import { LocalHostBanner } from "../features/settings/LocalHostBanner";
 import { CrashReportsNotice } from "../features/crash-reports/CrashReportsNotice";
 import { ServiceFailureNotices } from "../features/crash-reports/ServiceFailureNotices";
 import { StorageBlockedBanner } from "../features/settings/StorageBlockedBanner";
+import { UpdateNotice } from "../features/updates/UpdateNotice";
 import { OnboardingProvider, useOnboarding } from "../features/onboarding/onboarding-context";
 import { Wizard } from "../features/onboarding/Wizard";
 import { callArea } from "../features/onboarding/onboarding-flow";
@@ -90,12 +91,14 @@ function RoomContent() {
           <ErrorBoundary area="participants"><ConversationSidebar blocked={blocked} /></ErrorBoundary>
           <div className="call-main">
             {/* The room's notices, inline Alerts stacked at the top of the content (operator, 2026-11-30: no banners):
-                over the stage or what the call's space waits on, beside the conversations, never over them. */}
+                over the stage or what the call's space waits on, beside the conversations, never over them. The update
+                notice last, where its look is B (V1: an inline info Alert); A hangs under the stage's title (CallStage). */}
             <div className="room-notices">
               <StorageBlockedBanner />
               <LocalHostBanner />
               <ServiceFailureNotices />
               <CrashReportsNotice />
+              <UpdateNotice place="notices" />
             </div>
             {callBlocked && <div className="call-column call-column--waiting" data-waiting={waiting}>
               {waiting === "machine" ? <NoMachineScreen source="no-machine" />
