@@ -4,8 +4,6 @@ import { installLogSources } from "../features/crash-reports/log-sources";
 import { createRoomStore, RoomStoreContext } from "../state/room-store";
 import { CallLayoutContext, createCallLayoutStore, type CallLayoutState } from "../state/call-layout";
 import { fixtureLogSources, type FixtureOptions } from "./log-fixtures";
-import { App } from "../app/App";
-import { createOnboardingRepository, emptyOnboardingRecord } from "../services/onboarding-state";
 
 /* What the catalogue's stories stand in for, as the journeys' storyboard does: an app (the members it gives the page), the
  * logs a place can be read from, and a room with this device and two machines. It lives beside the storyboard because
@@ -109,16 +107,4 @@ export function SeededRoom({ facts, layout, children }: { facts: Record<string, 
  *  viewport by default). */
 export function Screen({ height, children }: { height?: CSSProperties["height"]; children: ReactNode }) {
   return <div className="catalogue-screen" style={height === undefined ? undefined : { height }}>{children}</div>;
-}
-
-/** The whole room page, the app's own (App) without its runtime, as the journeys' storyboard draws it: the room's store
- *  seeded with `facts` and the layout with `layout` (useSeededStores), the setup done on this release (its
- *  record kept in memory), in a screen-sized box (Screen). The app's stylesheet lays the room out under #root (app.css). */
-export function RoomPage({ facts, layout, height }: { facts: Record<string, unknown>; layout?: SeededLayout; height?: CSSProperties["height"] }) {
-  const stores = useSeededStores(facts, layout);
-  const [repository] = useState(() => {
-    const memory = new Map([["sidevoice.onboarding", JSON.stringify({ ...emptyOnboardingRecord(), ...SET_UP })]]);
-    return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
-  });
-  return <Screen height={height}><div id="root"><App store={stores.store} layout={stores.layout} runtime={false} onboarding={{ repository }} /></div></Screen>;
 }

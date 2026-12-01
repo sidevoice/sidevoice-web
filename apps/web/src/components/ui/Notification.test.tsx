@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Button } from "./Button";
@@ -62,16 +62,17 @@ test("leaving: out of reach while it goes", () => {
 });
 
 test("its region: the Notifications landmark, its polite live region in the page first and what it says in it on the next commit", () => {
-  const seen: (Element | null)[] = [];
-  function Probe() { seen.push(document.querySelector(".ui-notification")); return null; }
-  render(<NotificationRegion><Notification>Said</Notification><Probe /></NotificationRegion>);
+  // What the live region held as each commit reached the page (a layout effect runs once its commit is in the DOM).
+  const seen: number[] = [];
+  function Probe() { useLayoutEffect(() => { seen.push(document.querySelector(".ui-notification-live")!.childElementCount); }); return null; }
+  render(<><NotificationRegion><Notification>Said</Notification></NotificationRegion><Probe /></>);
   const region = screen.getByRole("region", { name: "Notifications" });
   expect(region.tagName).toBe("SECTION");
   const live = within(region).getByRole("status");
   expect(live).toHaveAttribute("aria-atomic", "false");
   expect(live).toContainElement(document.querySelector(".ui-notification"));
-  // The first commit drew the region alone.
-  expect(seen[0]).toBeNull();
+  // The first commit drew the region alone, empty; what it says came on the next.
+  expect(seen[0]).toBe(0);
 });
 
 test("its region is named in the interface's language, or as its caller says", () => {
@@ -113,22 +114,24 @@ test("held while it leaves (its way out), then gone; another arriving meanwhile 
   expect(box()).toHaveTextContent("Second");
 });
 
-test("a quicker fade under reduced motion, or where the page holds still; at once when it has no way out", () => {
+test("a quicker fade where the page holds still; at once under reduced motion (the page cuts every animation there), or when it has no way out", () => {
   vi.useFakeTimers();
+  document.documentElement.dataset.motion = "still";
+  render(<Held />);
+  fireEvent.click(screen.getByRole("button", { name: "off" }));
+  act(() => { vi.advanceTimersByTime(NOTIFICATION_LEAVE_QUIET_MS - 1); });
+  expect(box()).toHaveAttribute("data-leaving");
+  act(() => { vi.advanceTimersByTime(1); });
+  expect(box()).toBeNull();
+  cleanup();
   const matchMedia = window.matchMedia;
   window.matchMedia = ((media: string) => ({ ...matchMedia(media), matches: media.includes("reduce") })) as typeof window.matchMedia;
   onTestFinished(() => { window.matchMedia = matchMedia; });
   render(<Held />);
   fireEvent.click(screen.getByRole("button", { name: "off" }));
-  act(() => { vi.advanceTimersByTime(NOTIFICATION_LEAVE_QUIET_MS); });
+  act(() => { vi.advanceTimersByTime(0); });
   expect(box()).toBeNull();
-  cleanup();
   window.matchMedia = matchMedia;
-  document.documentElement.dataset.motion = "still";
-  render(<Held />);
-  fireEvent.click(screen.getByRole("button", { name: "off" }));
-  act(() => { vi.advanceTimersByTime(NOTIFICATION_LEAVE_QUIET_MS); });
-  expect(box()).toBeNull();
   cleanup();
   delete document.documentElement.dataset.motion;
   render(<Held instant />);

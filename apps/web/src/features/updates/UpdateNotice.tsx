@@ -109,36 +109,42 @@ function actionKind(notice: Notice, appUpdate: Notices["appUpdate"]): NoticeActi
 }
 
 /** A notice's action, run where it is said: busy while it runs, what failed (its own call's, or the app's download or
- *  install), cleared as the app moves on or another update is said. See updates lands in Settings, busy with nothing. */
+ *  install), cleared as the app moves on or another update is said. See updates lands in Settings, busy with nothing.
+ *  Busy is the action under way, by name: only its own button turns busy, so a Cancel download the app offers while a
+ *  Download it was asked for has not answered yet (an app may answer once it is done) can be pressed, and the page's Reload,
+ *  shown once × hid the app's update, is never left busy with the app's call. What failed is the update's it was said of
+ *  (its key: its kind, state and version). */
 function useNoticeAct(notice: Notice | null, kind: NoticeActionKind | null, data: Notices) {
   const store = useContext(RoomStoreContext);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<unknown>(null);
+  const [busy, setBusy] = useState<NoticeActionKind | null>(null);
+  const [failure, setFailure] = useState<{ of: string; reason: unknown } | null>(null);
   // What the app says next replaces what this said of its last call.
-  const state = notice?.kind === "app" ? notice.status.state : null;
-  useEffect(() => { setFailure(null); }, [state, notice?.kind]);
+  const key = notice?.key ?? null;
+  useEffect(() => { setFailure(null); }, [key]);
   const { appUpdate } = data;
   async function act() {
-    if (busy || !kind) return;
+    if (!kind || !notice || busy === kind) return;
+    const own = kind, of = notice.key;
     setFailure(null);
-    if (kind === "see") { openSettings({ section: "updates", focus: UPDATE_PLACE.app }, store); return; }
-    setBusy(true);
+    if (own === "see") { openSettings({ section: "updates", focus: UPDATE_PLACE.app }, store); return; }
+    setBusy(own);
     try {
-      if (kind === "cancel") await appUpdate.cancel();
-      else if (kind === "restart") await appUpdate.restart();
-      else if (kind === "reload") window.sidevoiceActions?.reloadToUpdate?.();
+      if (own === "cancel") await appUpdate.cancel();
+      else if (own === "restart") await appUpdate.restart();
+      else if (own === "reload") window.sidevoiceActions?.reloadToUpdate?.();
       else await appUpdate.download();
-    } catch (reason) { setFailure(reason); } finally { setBusy(false); }
+    } catch (reason) { setFailure({ of, reason }); } finally { setBusy((now) => (now === own ? null : now)); }
   }
-  return { busy, error: failure ?? (notice?.kind === "app" ? appFailure(notice.status) : null), act };
+  const said = failure && failure.of === key ? failure.reason : null;
+  return { busy: busy !== null && busy === kind, error: said ?? (notice?.kind === "app" ? appFailure(notice.status) : null), act };
 }
 
 /** What the room draws of one update (`notice`; null while none is said, the place kept), in `look`:
  *  - A, "notification": the Notification in its region, its words on one line cut short before its action (two lines
  *    across the stage where `narrow`, a phone's width), what failed hanging under it, raised over the stage as it is.
  *  - B, "alert": an inline info Alert in a polite region of its own, what failed under it, as the room's other notices.
- *  Its one action (`action`), and × (`onHide`). UpdateNotice draws it with this computer's updates; the catalogue's A/B
- *  board with each state. */
+ *  Its one action (`action`), and × (`onHide`). `box`: the place it is drawn in, what failed included (focus in either as
+ *  it goes moves on). UpdateNotice draws it with this computer's updates; the catalogue's A/B board with each state. */
 export function UpdateNoticeView({ look, narrow = false, notice, action, busy = false, error = null, leaving = false, box, onAct, onHide }: {
   look: UpdateNoticeLook; narrow?: boolean; notice: Notice | null; action: NoticeActionKind | null; busy?: boolean; error?: unknown;
   leaving?: boolean; box?: RefObject<HTMLDivElement | null>; onAct?: () => void; onHide?: () => void }) {
@@ -149,12 +155,18 @@ export function UpdateNoticeView({ look, narrow = false, notice, action, busy = 
   // Its action reads the notice's words as its description, unless its own name already says them (Reload Sidevoice).
   const button = spec && <Button size="sm" variant={spec.back ? "ghost" : "secondary"} tone={spec.back ? "neutral" : undefined} loading={busy}
     aria-label={spec.aria && t(spec.aria)} aria-describedby={spec.aria ? undefined : textId} onClick={onAct}><spec.Icon />{t(spec.label)}</Button>;
-  // What failed of it: a danger Alert, read out at once, outside the polite region (one region, one way of being read).
-  const failure = notice && !leaving && !!error && <Alert tone="danger" live className="update-notice-error" failure={updaterFailure(error, { t })} />;
+  // What failed of it: a danger Alert, read out at once, outside the polite region (one region, one way of being read);
+  // going with the notice, out of reach as it does.
+  const failure = notice && !!error && <Alert tone="danger" live className="update-notice-error" failure={updaterFailure(error, { t })}
+    data-leaving={leaving || undefined} inert={leaving || undefined} />;
+  // B's polite region is in the page a commit before what it says, as A's (NotificationRegion): one that arrives with its
+  // words is not reliably read out.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   if (look === "alert") return (
-    <div className="update-notice-alerts">
+    <div ref={box} className="update-notice-alerts">
       <div role="status" className="update-notice-live">
-        {notice && <Alert ref={box} tone="accent" className="update-notice" data-kind={notice.kind} data-leaving={leaving || undefined} inert={leaving || undefined}
+        {ready && notice && <Alert tone="accent" className="update-notice" data-kind={notice.kind} data-leaving={leaving || undefined} inert={leaving || undefined}
           icon={<UpdateIcon className="update-notice-icon" />} title={<span id={textId}>{words}</span>} action={button}
           onDismiss={onHide} dismissLabel={t("updates.notice.hide")} />}
       </div>
@@ -162,9 +174,9 @@ export function UpdateNoticeView({ look, narrow = false, notice, action, busy = 
     </div>
   );
   return (
-    <div className="update-notice-stack" data-narrow={narrow || undefined}>
+    <div ref={box} className="update-notice-stack" data-narrow={narrow || undefined}>
       <NotificationRegion>
-        {notice && <Notification ref={box} className="update-notice" data-kind={notice.kind} leaving={leaving} lines={narrow ? 2 : 1}
+        {notice && <Notification className="update-notice" data-kind={notice.kind} leaving={leaving} lines={narrow ? 2 : 1}
           icon={<UpdateIcon size={16} className="update-notice-icon" />} messageId={textId} action={button}
           onDismiss={onHide} dismissLabel={t("updates.notice.hide")}>{words}</Notification>}
       </NotificationRegion>
@@ -188,8 +200,8 @@ export function UpdateNotice({ place = "stage" }: { place?: "stage" | "notices" 
 }
 
 /** The most pressing update that × did not hide (hidden, the next one waiting shows), drawn in `look`. A comes and goes
- *  softly (useNotificationPresence: a fade alone under reduced motion or still); B, inline, goes at once. Going while focus
- *  is in it — hidden, or acted on — focus goes to the room's main region. */
+ *  softly (useNotificationPresence: a fade alone where the page holds still, at once under reduced motion); B, inline, goes
+ *  at once. Going while focus is in it or in what failed of it — hidden, or acted on — focus goes to the room's main region. */
 function NoticeLive({ look, narrow }: { look: UpdateNoticeLook; narrow: boolean }) {
   const data = useNotices();
   const [hidden, hideNotice, forget] = useHidden();

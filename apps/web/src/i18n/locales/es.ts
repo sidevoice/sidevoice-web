@@ -1336,7 +1336,6 @@ export const messages: Messages = {
   "hosts.devices.pairIntro": "Crea aquí un código de un solo uso y escríbelo en el dispositivo que emparejas.",
   "hosts.devices.codeExpiresIn": "Caduca en {time}. Compártelo solo con el dispositivo que emparejas.",
   // What wants updating (UpdatesEntry).
-  "updates.title": "Actualizaciones",
   "updates.web": "Hay una versión nueva de Sidevoice",
   "updates.reload": "Recargar",
   "updates.reloadNamed": "Recargar Sidevoice",

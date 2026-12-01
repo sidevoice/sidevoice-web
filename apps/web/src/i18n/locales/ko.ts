@@ -1310,7 +1310,6 @@ export const messages: Messages = {
   "hosts.devices.done": "완료",
   "hosts.devices.pairIntro": "여기서 일회용 코드를 만든 다음, 페어링할 기기에 입력하세요.",
   "hosts.devices.codeExpiresIn": "{time} 후에 만료돼요. 페어링할 기기에만 공유하세요.",
-  "updates.title": "업데이트",
   "updates.web": "Sidevoice 새 버전이 준비되었어요",
   "updates.reload": "새로고침",
   "updates.reloadNamed": "Sidevoice 새로고침",

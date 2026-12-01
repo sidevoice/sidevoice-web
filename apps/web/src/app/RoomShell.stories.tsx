@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { App } from "./App";
 import { BASE_FACTS, absent } from "../journeys/shots";
-import { AppHost, RoomPage, desktopApp } from "../journeys/catalogue-kit";
+import { AppHost, desktopApp } from "../journeys/catalogue-kit";
+import { RoomPage } from "../journeys/room-page";
 import { WORKING_SHOWN_AFTER_MS } from "../state/room-session-state.js";
 
 /* The room: the whole page as the app draws it (App), its pieces laid out together. On a desktop the conversations' column

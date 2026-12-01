@@ -1351,7 +1351,6 @@ export const messages = {
   "hosts.devices.pairIntro": "Create a one-time code here, then enter it on the device you are pairing.",
   "hosts.devices.codeExpiresIn": "Expires in {time}. Share it only with the device you are pairing.",
   // What wants updating (UpdateNotice).
-  "updates.title": "Updates",
   "updates.web": "A new version of Sidevoice is ready",
   "updates.reload": "Reload",
   "updates.reloadNamed": "Reload Sidevoice",

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { Alert, type AlertTone } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
-import { RefreshIcon, UpdateIcon } from "../components/ui/Icons";
+import { DownloadsIcon, RefreshIcon, StopIcon, UpdateIcon } from "../components/ui/Icons";
 import { translator, type Translate } from "../i18n/translator";
 import { failureDetails } from "./crash-reports/ServiceFailureNotices";
 import type { ServiceFailure } from "./crash-reports/service-failures";
@@ -49,8 +49,10 @@ function spec(kind: Kind, t: Translate): Spec {
     case "update":
     case "downloading": {
       const { text, label } = updateLine(kind, t);
+      // As the update notice draws them (UpdateNotice): Download with its icon; Cancel download a neutral ghost, with its own.
       return { tone: "accent", dismissLabel: t("updates.notice.hide"), icon: <UpdateIcon />, title: text,
-        action: <Button variant="secondary" size="sm">{label}</Button> };
+        action: kind === "update" ? <Button variant="secondary" size="sm"><DownloadsIcon />{label}</Button>
+          : <Button variant="ghost" tone="neutral" size="sm"><StopIcon />{label}</Button> };
     }
   }
 }

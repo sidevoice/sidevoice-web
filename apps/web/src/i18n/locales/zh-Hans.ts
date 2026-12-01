@@ -1317,7 +1317,6 @@ export const messages: Messages = {
   "hosts.devices.done": "完成",
   "hosts.devices.pairIntro": "在这里创建一次性代码，然后在要配对的设备上输入。",
   "hosts.devices.codeExpiresIn": "将在 {time} 后失效。请只分享给你正在配对的设备。",
-  "updates.title": "更新",
   "updates.web": "Sidevoice 新版本已就绪",
   "updates.reload": "重新加载",
   "updates.reloadNamed": "重新加载 Sidevoice",

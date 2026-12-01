@@ -1318,7 +1318,6 @@ export const messages: Messages = {
   "hosts.devices.done": "完了",
   "hosts.devices.pairIntro": "ここで 1 回限りのコードを作成し、ペアリングするデバイスで入力してください。",
   "hosts.devices.codeExpiresIn": "有効期限は {time} です。ペアリングするデバイスとだけ共有してください。",
-  "updates.title": "アップデート",
   "updates.web": "Sidevoice の新しいバージョンを利用できます",
   "updates.reload": "再読み込み",
   "updates.reloadNamed": "Sidevoice を再読み込み",

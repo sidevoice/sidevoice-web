@@ -278,7 +278,7 @@ test("in Spanish: Versión 0.4.0 disponible · Descargar, then Sidevoice 0.4.0 e
   expect(hide()).toBeInTheDocument();
 });
 
-test("it goes softly: a moment leaving, out of reach, then gone; a quicker fade under reduced motion", async () => {
+test("it goes softly: a moment leaving, out of reach, then gone; at once under reduced motion (the page cuts every animation there)", async () => {
   const { fake } = room({ updater: { mode: "manual", status: FOUND } });
   await waitFor(() => expect(notice()).not.toBeNull());
   await act(async () => { fake.push({ state: "idle" }); });
@@ -293,8 +293,7 @@ test("it goes softly: a moment leaving, out of reach, then gone; a quicker fade 
   const again = room({ updater: { mode: "manual", status: FOUND } });
   await waitFor(() => expect(notice()).not.toBeNull());
   await act(async () => { again.fake.push({ state: "idle" }); });
-  expect(document.querySelector(".update-notice[data-leaving]")).toHaveAttribute("inert");
-  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 110)); });
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(document.querySelector(".update-notice")).toBeNull();
 });
 
@@ -381,4 +380,43 @@ test("where it would hang on a phone (the catalogue's only): A across the stage,
   cleanup();
   room({ updater: { status: READY }, phone: true, look: "alert" });
   await waitFor(() => expect(where()).toBe("notices"));
+});
+
+test("one notice as a conversation comes on the stage: the same element, said once, not again", async () => {
+  const { store } = room({ updater: { status: READY }, stage: false });
+  await waitFor(() => expect(where()).toBe("title"));
+  const before = notice();
+  act(() => { store.patch({ callNode: "fp-local", roomBinding: { thread_id: "t-login", title: "Fix the slow login", binding_id: "b1" },
+    people: [{ thread_id: "t-login", title: "Fix the slow login", available: true, reach: { state: "listening" }, node: "fp-local", machine: { host: "MacBook", id: "m1" } }] } as never); });
+  await waitFor(() => expect(document.querySelector(".stage-title")).not.toBeNull());
+  expect(where()).toBe("title");
+  expect(notice()).toBe(before);
+});
+
+test("only the action under way is busy: Cancel download can be pressed while the Download asked for has not answered", async () => {
+  const { fake } = room({ updater: { mode: "manual", status: FOUND } });
+  await waitFor(() => expect(said()).toBe("Version 0.4.0 available · Download"));
+  fake.updater.download.mockImplementationOnce(() => new Promise<UpdaterStatus>(() => {}));
+  await act(async () => { fireEvent.click(action()); });
+  expect(action()).toHaveAttribute("aria-busy", "true");
+  await act(async () => { fake.push({ ...FOUND, state: "downloading", progress: 0.1 }); });
+  expect(said()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download");
+  expect(action()).not.toHaveAttribute("aria-busy");
+  await act(async () => { fireEvent.click(action()); });
+  expect(fake.updater.cancel).toHaveBeenCalledTimes(1);
+});
+
+test("focus in what failed of it (its Details) as the notice goes moves on to the room's main region, never to nothing", async () => {
+  const { fake } = room({ updater: { mode: "manual", status: { ...FOUND, state: "downloading", progress: 0.4 } } });
+  await waitFor(() => expect(said()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download"));
+  fake.updater.cancel.mockRejectedValueOnce(new Error("disk full"));
+  await act(async () => { fireEvent.click(action()); });
+  const details = within(within(home()).getByRole("alert")).getByRole("button", { name: "Details" });
+  act(() => details.focus());
+  await act(async () => { fake.push({ state: "idle" }); });
+  // It goes with the notice, out of reach as it does.
+  expect(document.querySelector(".update-notice-error")).toHaveAttribute("inert");
+  expect(document.activeElement).toBe(within(document.body).getByRole("main"));
+  await gone();
+  expect(document.querySelector(".update-notice-error")).toBeNull();
 });

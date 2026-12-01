@@ -419,7 +419,8 @@
  * and its × sit on its first line, as an Alert's do: --n-first is that row's height (the action's where it has one, else the
  * ×'s), and the words go down by half what their line leaves of it. Its words are cut short before anything else is (one
  * line; two on a card). It drops in 8px as it fades in (220ms, decelerating) and leaves 4px up as it fades out (150ms,
- * accelerating); under reduced motion, or where the page holds still, it only fades (120ms in, 100ms out). Its layer is
+ * accelerating); where the page holds still it only fades (120ms in, 100ms out), as it would under reduced motion were the
+ * page's rule (app.css) not cutting every animation to nothing there. Its layer is
  * --sv-z-notification, where it is in the page's own layer; its region and live region lay out nothing but their width. */
 .ui-notification-region, .ui-notification-live { min-width: 0; max-width: 100%; }
 .ui-notification {

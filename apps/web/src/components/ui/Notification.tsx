@@ -4,6 +4,7 @@ import { returnFocus } from "../../lib/focus-return";
 import { translator } from "../../i18n/translator";
 import { IconButton } from "./IconButton";
 import { CheckIcon, CloseIcon, InfoIcon } from "./Icons";
+import { prefersReducedMotion } from "./menu-motion";
 import { Truncate } from "./Truncate";
 
 /* A notification (R2 §14, V1): something said outside the page's flow that the person may act on and put away — the update
@@ -12,7 +13,8 @@ import { Truncate } from "./Truncate";
  * and the menu's shadow — with its icon in its tone, its words, at most one action (a secondary sm Button with its icon) and
  * a ×. A pill while it is one line; a 14px card where it may take two (a phone, `lines={2}`) or says a title over a body. It
  * comes in dropping 8px as it fades in (220ms, decelerating) and leaves 4px up as it fades out (150ms, accelerating, about
- * 70% of the way in); under reduced motion, or where the page holds still (data-motion="still"), it only fades, quicker.
+ * 70% of the way in); where the page holds still (data-motion="still"), it only fades, quicker. Under reduced motion the
+ * page cuts every animation short (app.css), so it comes and goes at once.
  * Its layer is --sv-z-notification (above popovers and menus, under tooltips) where it is placed in the page's own layer;
  * placed inside the page, under its own anchor, the anchor's layer is the one that counts.
  *
@@ -23,7 +25,7 @@ import { Truncate } from "./Truncate";
 
 export type NotificationTone = "accent" | "neutral" | "positive";
 
-/** How long a notification takes to go: its way out, and the fade that is all of it under reduced motion or still. */
+/** How long a notification takes to go: its way out, and the fade that is all of it where the page holds still. */
 export const NOTIFICATION_LEAVE_MS = 150;
 export const NOTIFICATION_LEAVE_QUIET_MS = 100;
 
@@ -91,11 +93,16 @@ export function NotificationRegion({ label, className, children, ...props }: { l
   );
 }
 
-/** Whether what moves on the page only fades: reduced motion, or the page holding still (lib/motion.ts). */
-const quiet = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || document.documentElement.dataset.motion === "still";
+/** How long it is held as it goes: at once under reduced motion (app.css cuts every animation to nothing, and an invisible
+ *  notice held there would be a ghost); the fade where the page holds still otherwise (prefersReducedMotion says either);
+ *  its way out else. */
+function leaveMs() {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return 0;
+  return prefersReducedMotion() ? NOTIFICATION_LEAVE_QUIET_MS : NOTIFICATION_LEAVE_MS;
+}
 
 /** `item` while it is shown, or the one just gone while it leaves (`leaving`): NOTIFICATION_LEAVE_MS, its way out (the
- *  quicker fade under reduced motion or still); `instant`, for what has no way out (an inline Alert), the moment it takes to
+ *  quicker fade where the page holds still; at once under reduced motion); `instant`, for what has no way out (an inline Alert), the moment it takes to
  *  move focus on. Focus that was in it as it goes moves on to the page's main region (lib/focus-return), never to nothing.
  *  `box`: the element it is drawn in. Another item arriving while one leaves is shown at once. */
 export function useNotificationPresence<Item>(item: Item | null, box: RefObject<HTMLElement | null>, { instant = false }: { instant?: boolean } = {}) {
@@ -106,7 +113,7 @@ export function useNotificationPresence<Item>(item: Item | null, box: RefObject<
   useLayoutEffect(() => {
     if (!leaving) return;
     if (box.current?.contains(document.activeElement)) returnFocus();
-    const timer = setTimeout(() => { last.current = null; gone(); }, instant ? 0 : quiet() ? NOTIFICATION_LEAVE_QUIET_MS : NOTIFICATION_LEAVE_MS);
+    const timer = setTimeout(() => { last.current = null; gone(); }, instant ? 0 : leaveMs());
     return () => clearTimeout(timer);
   }, [leaving, box, instant]);
   return { item: item ?? last.current, leaving };

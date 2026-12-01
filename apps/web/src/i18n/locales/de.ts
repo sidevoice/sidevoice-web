@@ -1320,7 +1320,6 @@ export const messages: Messages = {
   "hosts.devices.done": "Fertig",
   "hosts.devices.pairIntro": "Erstelle hier einen Einmalcode und gib ihn dann auf dem Gerät ein, das du koppelst.",
   "hosts.devices.codeExpiresIn": "Läuft in {time} ab. Teile ihn nur mit dem Gerät, das du koppelst.",
-  "updates.title": "Updates",
   "updates.web": "Eine neue Version von Sidevoice ist bereit",
   "updates.reload": "Neu laden",
   "updates.reloadNamed": "Sidevoice neu laden",
