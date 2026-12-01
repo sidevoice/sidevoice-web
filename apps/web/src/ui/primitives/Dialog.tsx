@@ -14,6 +14,9 @@ interface SurfaceProps extends PropsWithChildren {
   titleId: string;
   title: ReactNode;
   eyebrow?: ReactNode;
+  /** What it is about in a line, first in its body (and read out with the title as it opens, unless `descriptionId` names
+   *  something else): its id is the title's with `-description`. */
+  description?: ReactNode;
   /** Something before the title: the brand's mark, a back button. */
   leading?: ReactNode;
   footer?: ReactNode;
@@ -30,7 +33,10 @@ interface SurfaceProps extends PropsWithChildren {
   titleFocusable?: boolean;
 }
 
-export function DialogSurface({ titleId, title, eyebrow, leading, footer, closeId, onClose, closeable = false, flush = false, closeLabel, titleFocusable = false, children }: SurfaceProps) {
+/** The id of a dialog's line of description (`description`). */
+const descriptionOf = (titleId: string) => titleId + "-description";
+
+export function DialogSurface({ titleId, title, eyebrow, description, leading, footer, closeId, onClose, closeable = false, flush = false, closeLabel, titleFocusable = false, children }: SurfaceProps) {
   const t = uiText;
   return (
     <div className="ui-dialog-surface">
@@ -44,7 +50,10 @@ export function DialogSurface({ titleId, title, eyebrow, leading, footer, closeI
         {(onClose || closeable) && <IconButton id={closeId} className="ui-dialog-close" label={closeLabel ?? (typeof title === "string" ? t("ui.closeNamed", { name: title }) : t("ui.close"))}
           onClick={onClose} boundClick={!onClose}><CloseIcon /></IconButton>}
       </header>
-      <div className={cn("ui-dialog-body", flush && "ui-dialog-body--flush")}>{children}</div>
+      <div className={cn("ui-dialog-body", flush && "ui-dialog-body--flush")}>
+        {description && <p className="ui-dialog-description" id={descriptionOf(titleId)}>{description}</p>}
+        {children}
+      </div>
       {footer && <footer className="ui-dialog-foot">{footer}</footer>}
     </div>
   );
@@ -110,7 +119,7 @@ export function Dialog({ id, open, layout = "dialog", size = "md", className, on
   }, [node, open]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-size={size} aria-labelledby={surface.titleId}
-      role={role === "alertdialog" ? role : undefined} aria-describedby={descriptionId}
+      role={role === "alertdialog" ? role : undefined} aria-describedby={descriptionId ?? (surface.description ? descriptionOf(surface.titleId) : undefined)}
       // Closing, it is drawn a moment more but no longer pressed: its footer is the one it had, a second press on it a
       // second confirm.
       inert={!open || undefined}

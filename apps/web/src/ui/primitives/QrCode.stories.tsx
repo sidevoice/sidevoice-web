@@ -1,13 +1,12 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { QrCode, type QrCodeProps, type QrEcc } from "./QrCode";
 import { Card } from "./Card";
-import { VoiceBarsIcon } from "../icons/Icons";
+import { SidevoiceMark } from "../icons/Icons";
 
 /* A text as a QR code, for a phone's camera, with the text under it to copy (its Snippet), so it is usable without
  * scanning. Ink modules on a white tile in every theme, four modules of quiet zone, the card's hairline; an SVG in module
  * units, sharp at any size. Error correction L by default, as the connector's terminal QR (the same encoder: the same
- * symbol for the same code). The web shows no pairing code today (a device pairs by pasting the machine's code), so the
- * pairing stories below are this primitive in the place it would go, not a screen of the app. */
+ * symbol for the same code). The pairing stories below are this primitive in a place it goes, with the story's own words. */
 
 /** A pairing code as `npx sidevoice pair-device` prints it: `SV1.` and the payload, base64url (some 300 characters). */
 function pairingCode() {
@@ -87,14 +86,25 @@ export const ErrorCorrection: Story = {
 };
 
 /** A mark in the centre, off by default, and only at Q or H: the modules under it are left white, and error correction
- *  brings them back. The types refuse a mark at L or M. */
+ *  brings them back. It sits on a white badge, rounded, with a hairline and a soft shadow, half a module inside that
+ *  square; the brand's mark on it keeps its colours (berenjena, and mostaza for the other voice) in either theme, as the tile
+ *  keeps its white. The types refuse a mark at L or M. */
 export const CentreMark: Story = {
   name: "Centre mark (Q and H only)",
   decorators: [(Story) => <div style={{ paddingBlock: 24 }}><Story /></div>],
   render: (args) => <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 32 }}>
-    <QrCode value={args.value} ecc="Q" mark={<VoiceBarsIcon />} size={224} showValue={false} />
-    <QrCode value={args.value} ecc="H" mark={<VoiceBarsIcon />} size={224} showValue={false} />
+    {(["Q", "H"] as const).map((ecc) => <figure key={ecc} style={{ margin: 0, display: "grid", gap: 8, justifyItems: "center" }}>
+      <QrCode value={args.value} ecc={ecc} mark={<SidevoiceMark />} size={256} showValue={false} />
+      <figcaption>{ecc}</figcaption>
+    </figure>)}
   </div>,
+};
+
+/** The badge in both themes: white, and the mark in the brand's colours, on the dark page as on the light one. */
+export const CentreMarkThemes: Story = {
+  name: "Centre mark in both themes",
+  globals: { theme: "both" },
+  render: (args) => <QrCode value={args.value} ecc="Q" mark={<SidevoiceMark />} size={256} showValue={false} />,
 };
 
 /** A text longer than any QR code holds (some 2,900 bytes): no symbol, the text alone, still copyable. */

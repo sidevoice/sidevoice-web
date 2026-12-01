@@ -118,6 +118,10 @@ const later = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 /** A refusal as the runtime throws one: its code, which the page words (error-message.ts). */
 const refused = (code: string) => Object.assign(new Error(code), { code });
 
+/** How the app's pairing codes behave (Settings › This device › Pair a device), as the panel picks it: ten minutes, as the
+ *  app's do; forty seconds, to watch one run out; or the app failing to make one. */
+export type PairingCodeLife = "ten-minutes" | "short" | "fails";
+
 export interface PlaygroundMock {
   kind: HostKind;
   store: RoomStore;
@@ -131,6 +135,9 @@ export interface PlaygroundMock {
   subscribeAppUpdate(listener: () => void): () => void;
   /** A new build of the page served, or none. */
   showPageUpdate(on: boolean): void;
+  /** How the app's pairing codes behave from now on, and how they do now. */
+  setPairingCodes(life: PairingCodeLife): void;
+  pairingCodes(): PairingCodeLife;
   /** Binds what the runtime binds by id in `doc`; returns what unbinds it. */
   bind(doc?: Document): () => void;
   /** Stops every timer the mock runs. */
@@ -278,6 +285,7 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
   /* This computer's service, in the app: started, stopped, restarted. */
   const setService = (status: LocalHostStatus) => patch({ localHostStatus: status, machineLinks: { ...facts().machineLinks, [THIS.fp]: status.reachable ? ok : away } } as never);
   let crashMode: "auto" | "never" = "auto";
+  let codeLife: PairingCodeLife = "ten-minutes";
   const members: Record<string, unknown> | null = kind === "browser" ? null : {
     build: { channel: "release", version: APP_VERSION },
     deviceName: "MacBook",
@@ -295,7 +303,11 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       setStartAtLogin: async () => { await later(300); },
       revealLog: async () => undefined,
       agents: async () => ({ agents: [{ id: "claude-code", label: "Claude Code", version: "2.4" }, { id: "codex", label: "Codex", version: "0.157" }] }),
-      pairingCode: async () => { await later(500); return { code: sampleCode(), expires_in: 600, reach: "direct" }; },
+      pairingCode: async () => {
+        await later(500);
+        if (codeLife === "fails") throw refused("core.unreachable");
+        return { code: sampleCode(), expires_in: codeLife === "short" ? 40 : 600, reach: "direct" };
+      },
       version: async () => ({ bridge: 1, bundled: { minor: "0.21" }, installed: { version: "0.21.4" }, core_api: 1, update: "current", latest: "0.21.4" }),
       update: async () => facts().localHostStatus,
     },
@@ -585,6 +597,8 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     kind, store, actions, members, bind, showAppUpdate, appUpdate,
     subscribeAppUpdate: (listener) => updater.subscribe(() => listener()),
     showPageUpdate: (on) => patch({ webUpdate: on ? "b-next" : null } as never),
+    setPairingCodes: (life) => { codeLife = life; },
+    pairingCodes: () => codeLife,
     dispose: () => { stopWorking(); for (const timer of timers) { clearTimeout(timer); clearInterval(timer); } timers.clear(); trying = null; },
   };
 }

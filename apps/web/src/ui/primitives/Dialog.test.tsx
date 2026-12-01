@@ -87,3 +87,17 @@ test("a close the runtime binds keeps its handler as its tooltip opens and goes"
   expect(close.onclick).toBe(closed);
   expect(closed).toHaveBeenCalledTimes(1);
 });
+
+test("a line of description is first in its body and read out with the title, unless descriptionId names something else", () => {
+  const { rerender } = render(<Dialog open titleId="pair-title" title="Pair a phone" description="Scan the code." onClose={() => {}}><input aria-label="Code" /></Dialog>);
+  const dialog = document.querySelector("dialog")!;
+  const line = document.getElementById("pair-title-description")!;
+  expect(line).toHaveTextContent("Scan the code.");
+  expect(line.parentElement?.firstElementChild).toBe(line);
+  expect(dialog).toHaveAttribute("aria-describedby", "pair-title-description");
+  rerender(<Dialog open titleId="pair-title" title="Pair a phone" description="Scan the code." descriptionId="other" onClose={() => {}}><p id="other">Else.</p></Dialog>);
+  expect(dialog).toHaveAttribute("aria-describedby", "other");
+  rerender(<Dialog open titleId="pair-title" title="Pair a phone" onClose={() => {}}><p>No line.</p></Dialog>);
+  expect(dialog).not.toHaveAttribute("aria-describedby");
+  expect(document.getElementById("pair-title-description")).toBeNull();
+});

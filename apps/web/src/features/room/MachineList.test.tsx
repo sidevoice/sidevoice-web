@@ -10,7 +10,7 @@ import type { PairingSummary } from "../../services/device-pairing.js";
 import type { LocalHostBridge, LocalHostStatus, LocalHostVersion, LocalPairingCode } from "../../host";
 import { fakeUpdater } from "../../test/updater";
 import { localHostInstallController } from "../../services/local-host-install";
-import { CONNECTOR_INSTALL } from "../pairing/connector-commands";
+import { CONNECTOR_INSTALL, CONNECTOR_PAIR_DEVICE } from "../pairing/connector-commands";
 import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
@@ -1147,4 +1147,58 @@ test("This device's title follows a rename made while the page is mounted", asyn
   localStorage.setItem("sidevoice.deviceName", "Ana’s laptop");
   act(() => { store.patch({ deviceName: "Ana’s laptop" }); });
   expect(thisDevice().querySelector(".this-device-title")).toHaveTextContent("Ana’s laptop");
+});
+
+test("this computer, where the app makes pairing codes: Pair a device at its Paired devices' head opens its code, and the list is read again as it closes", async () => {
+  const pairingCode = vi.fn().mockResolvedValue({ code: "SV1.for-the-phone", expires_in: 600, reach: "direct" as const });
+  setBridge({ pairingCode });
+  const done = actions();
+  done.localHostDevices.mockResolvedValueOnce([]).mockResolvedValue([{ device_id: "d-phone", name: "Phone", kind: "code" }]);
+  room([local]);
+  await waitFor(() => expect(done.localHostDevices).toHaveBeenCalledOnce());
+  const head = thisDevice().querySelector<HTMLElement>(".host-devices-head")!;
+  const pair = within(head).getByRole("button", { name: "Pair a device" });
+  expect(pair).toHaveAttribute("aria-haspopup", "dialog");
+  // Codes are made here: no command to run on the machine.
+  expect(within(thisDevice()).queryByText(/Pairing codes are made on the machine itself/)).toBeNull();
+  await act(async () => { fireEvent.click(pair); });
+  const dialog = await screen.findByRole("dialog", { name: "Pair a device" });
+  expect(pairingCode).toHaveBeenCalledOnce();
+  await waitFor(() => expect(dialog.querySelector(".pair-device-text code")?.textContent).toBe("SV1.for-the-phone"));
+  // Closed, the device it paired shows: the list read again, quietly (no Working… over it).
+  await act(async () => { fireEvent.click(within(dialog).getByRole("button", { name: "Close" })); });
+  await waitFor(() => expect(within(thisDevice()).getByText("Phone")).toBeInTheDocument());
+  expect(done.localHostDevices).toHaveBeenCalledTimes(2);
+});
+
+test("this computer not answering: Pair a device stays, unavailable, and says why", async () => {
+  const status: LocalHostStatus = { state: "stopped-by-person", reachable: false, installed: true, service: "launchd" };
+  const pairingCode = vi.fn();
+  setBridge({ state: vi.fn(async () => status), pairingCode });
+  actions();
+  room([local], { localHostStatus: status, machineLinks: { "fp-local": { reach: "away", via: "" } } });
+  await act(async () => {});
+  const pair = within(thisDevice()).getByRole("button", { name: "Pair a device" });
+  // Reachable, saying why it can't be used; a press opens nothing.
+  expect(pair).toHaveAttribute("aria-disabled", "true");
+  expect(pair).toHaveAccessibleDescription("Devices cannot be loaded while this machine is unavailable.");
+  await act(async () => { fireEvent.click(pair); });
+  expect(screen.queryByRole("dialog", { name: "Pair a device" })).toBeNull();
+  expect(pairingCode).not.toHaveBeenCalled();
+});
+
+test("another machine's page, and this computer where the app makes no codes: the command to run on the machine, under the list", async () => {
+  // A desktop app that makes no codes (one before them): this computer says how, as any machine does.
+  setBridge({ pairingCode: undefined });
+  const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), loadHostAgents: vi.fn() };
+  window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
+  room([local, paired()], { machineLinks: { "fp-local": { reach: "ok", via: "node" }, "fp-nuc": { reach: "ok", via: "node" } } });
+  await waitFor(() => expect(done.machineDevices).toHaveBeenCalledWith("fp-nuc"));
+  expect(screen.queryByRole("button", { name: "Pair a device" })).toBeNull();
+  const nuc = document.querySelector<HTMLElement>('#machines .host-detail[aria-label="NUC"]')!;
+  expect(within(nuc).getByText("Pair another device")).toBeInTheDocument();
+  expect(within(nuc).getByText("Pairing codes are made on the machine itself. On NUC, run this, or ask an agent there to pair a device:")).toBeInTheDocument();
+  expect(within(nuc).getByText(CONNECTOR_PAIR_DEVICE)).toBeInTheDocument();
+  expect(within(nuc).getByRole("button", { name: "Copy pairing command" })).toBeInTheDocument();
+  expect(within(thisDevice()).getByText(/On MacBook, run this/)).toBeInTheDocument();
 });

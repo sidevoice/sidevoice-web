@@ -17,10 +17,15 @@ import { uiText } from "../text";
  * narrower than it.
  *
  * A mark in the centre (a logo) leaves the modules under it white, and only error correction brings their data back: so
- * only at Q or H, and small. Checked with a decoder (paulmillr's qr) on every version, 1 to 40, at both levels: each
- * symbol with its hole reads; with a hole half as wide again, all do at Q and all but one at H — the margin a smudge or
- * a glare on a phone's camera uses. Where the symbol has an alignment pattern in its centre (versions 7–13, 21–27 and
- * 35–40), the mark covers it, as any logo does; a reader finds the grid by the others. */
+ * only at Q or H, and small, and never over the format modules (version 1 at H keeps it three modules wide). It sits on a
+ * white badge, rounded, with a hairline and a soft shadow, half a module inside that square, so its edge never touches a
+ * module; the brand's mark on it keeps the brand's colours (berenjena and mostaza, as the favicon has them) in every theme,
+ * as the tile keeps its white. Whatever the badge draws counts as lost — a camera may read the logo's bars as dark — so
+ * the tests hold every codeword with a module under it as wrong, and every block within what its error correction mends,
+ * on every version at both levels (QrCode.test.tsx). Checked with a decoder too (paulmillr's qr, on the symbol drawn with
+ * its coloured badge): every version, 1 to 40, reads at both levels; with a hole half as wide again, all do at Q and all
+ * but one at H — the margin a smudge or a glare on a phone's camera uses. Where the symbol has an alignment pattern in its
+ * centre (versions 7–13, 21–27 and 35–40), the mark covers it, as any logo does; a reader finds the grid by the others. */
 
 export type QrEcc = "L" | "M" | "Q" | "H";
 
@@ -33,8 +38,16 @@ const MIN_MODULE_PX = 3;
 /** How wide a centre mark may be, as a share of the symbol's side (Q 4%, H 6% of its area; see above). */
 const MARK_SHARE: Partial<Record<QrEcc, number>> = { Q: 0.2, H: 0.24 };
 
+/** How far inside the square left white the mark's badge sits, in modules: its edge and its shadow on white. */
+export const QR_MARK_INSET = 0.5;
+
 /** A mark only where the error correction can afford it: at Q or H. */
-type Mark = { ecc?: "L" | "M"; mark?: never } | { ecc: "Q" | "H"; mark?: ReactNode };
+type Mark = { ecc?: "L" | "M"; mark?: never } | {
+  ecc: "Q" | "H";
+  /** What sits on the badge in the centre (the brand's mark): drawn in the brand's colours, its `currentColor` the logo's
+   *  berenjena, fixed as the tile's white is, and `--sv-voice` the brand's mostaza. */
+  mark?: ReactNode;
+};
 
 export type QrCodeProps = Mark & {
   /** What the symbol says: a pairing code, an address. */
@@ -56,8 +69,9 @@ export type QrCodeProps = Mark & {
 type Symbol = { modules: number; path: string; hole: { from: number; span: number } | null };
 
 /** The symbol's dark modules as one path, a rectangle per run along a row, the quiet zone around, and the square left
- *  white for a mark (an odd number of modules, centred, never less than three). Null for no text, and for a text that does
- *  not fit in a QR code at that level (at L some 2,900 bytes; at H, less than half of that). */
+ *  white for a mark (an odd number of modules, centred, never less than three, and clear of the format modules in the
+ *  ninth row and column from each edge). Null for no text, and for a text that does not fit in a QR code at that level (at
+ *  L some 2,900 bytes; at H, less than half of that). */
 function draw(value: string, ecc: QrEcc, withMark: boolean): Symbol | null {
   if (!value) return null;
   let data: boolean[][];
@@ -71,7 +85,9 @@ function draw(value: string, ecc: QrEcc, withMark: boolean): Symbol | null {
   let hole: Symbol["hole"] = null;
   if (share) {
     const wide = Math.floor(modules * share);
-    const span = Math.max(3, wide % 2 ? wide : wide - 1);
+    // The format modules lie in the ninth row and column (index 8) from the edges: the square stays inside them (at most
+    // the symbol less nine modules each side, three at version 1; odd, as the symbol is).
+    const span = Math.min(Math.max(3, wide % 2 ? wide : wide - 1), modules - 18);
     hole = { from: (modules - span) / 2, span };
   }
   const covered = (x: number, y: number) => !!hole && x >= hole.from && x < hole.from + hole.span && y >= hole.from && y < hole.from + hole.span;
@@ -106,8 +122,9 @@ export function QrCode({ value, ecc = "L", mark, size = 192, label, showValue = 
         <svg viewBox={`0 0 ${side} ${side}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
           <path d={symbol.path} />
         </svg>
+        {/* Its badge, half a module inside the square left white: white all round its edge. */}
         {marked && symbol.hole && <span className="ui-qr-mark" aria-hidden="true"
-          style={{ left: share(QR_QUIET_ZONE + symbol.hole.from), top: share(QR_QUIET_ZONE + symbol.hole.from), width: share(symbol.hole.span) }}>
+          style={{ left: share(QR_QUIET_ZONE + symbol.hole.from + QR_MARK_INSET), top: share(QR_QUIET_ZONE + symbol.hole.from + QR_MARK_INSET), width: share(symbol.hole.span - 2 * QR_MARK_INSET) }}>
           {mark}
         </span>}
       </div>}

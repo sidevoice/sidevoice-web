@@ -128,3 +128,15 @@
 .pairing-address-head { display: inline-flex; align-items: center; gap: var(--sv-space-1); justify-self: start; max-width: 100%; margin-top: calc(-1 * var(--sv-space-2)); }
 /* On touch a field is 16px (`ui/styles/components.css`), or iOS zooms in on it; this one's own size is more specific than that rule. */
 @media (any-pointer: coarse) { .ui-textarea.pairing-code { font-size: max(16px, var(--sv-font-md)); } }
+
+/* ----- Pair a device (PairDeviceDialog): the code as a QR, how long it has left and the code as text to copy, in one
+ * column; while the first is made, the room its QR will take (the tile's size asked), with what is happening across it.
+ * Run out, the QR fades and blurs past reading (nobody scans a code that no longer works); its fade is a state's, and
+ * still where motion is. */
+.pair-device-code { display: grid; justify-items: center; gap: var(--sv-space-3); min-width: 0; }
+.pair-device-symbol { display: grid; justify-items: center; width: 100%; min-width: 0; transition: opacity .2s var(--sv-ease-out); }
+.pair-device-code[data-faded] .pair-device-symbol { opacity: .3; filter: blur(6px); }
+:root[data-motion="still"] .pair-device-symbol { transition: none; }
+.pair-device-wait { display: grid; place-items: center; width: min(100%, 256px); aspect-ratio: 1; }
+.pair-device-wait > * { width: 80%; }
+.pair-device-text { justify-self: stretch; min-width: 0; }
