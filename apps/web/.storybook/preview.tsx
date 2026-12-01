@@ -11,7 +11,7 @@ import "@sidevoice/ui/styles.css";
 import "../src/styles/app.css";
 import "./catalogue.css";
 
-import { TooltipProvider, applyFieldErrorLook, type FieldErrorLook } from "@sidevoice/ui/primitives";
+import { TooltipProvider, applyFieldErrorLook, applyPopoverLook, type FieldErrorLook, type PopoverLook } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
@@ -46,6 +46,7 @@ const withRoom: Decorator = (Story, context) => {
   const iconLine = context.globals.iconLine as IconLine;
   const fieldError = context.globals.fieldError as FieldErrorLook;
   const personBubble = context.globals.personBubble as PersonBubble;
+  const popover = context.globals.popover as PopoverLook;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -75,7 +76,11 @@ const withRoom: Decorator = (Story, context) => {
     // person fill (data-sv-person-bubble, which the transcript's and the stage's person bubbles read; the app's own switch is
     // lib/person-bubble.ts).
     applyPersonBubble(root, personBubble ?? "white");
-  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError, personBubble]);
+    // The open popover-branding decision (V5): the plain raised surface (default, no attribute), a 2px accent edge on top, or a
+    // faint brand wash at the top (data-sv-popover, which every popover reads, drawn in the page's portal under the root; the
+    // app's own switch is lib/popover-look.ts).
+    applyPopoverLook(root, popover ?? "plain");
+  }, [theme, motion, primary, roles, tooltip, palette, mustardText, icons, iconLine, fieldError, personBubble, popover]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -184,6 +189,14 @@ const preview: Preview = {
         { value: "fill", title: "C · the palette's person fill" },
       ] },
     },
+    popover: {
+      description: "Popover branding (open decision, V5)",
+      toolbar: { title: "Popover", icon: "browser", dynamicTitle: true, items: [
+        { value: "plain", title: "A · plain (today)" },
+        { value: "edge", title: "B · accent edge on top" },
+        { value: "tint", title: "C · brand wash at the top" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -192,7 +205,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", personBubble: "white", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", primary: "brand", tooltip: "soft", palette: "berenjena", mustardText: "noche", icons: "current", iconLine: "set", fieldError: "text", personBubble: "white", popover: "plain", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

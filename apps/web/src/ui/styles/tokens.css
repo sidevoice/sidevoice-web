@@ -558,3 +558,18 @@
   --sv-person-bubble-subtle: var(--sv-chat-person-subtle); --sv-person-bubble-mark: var(--sv-chat-person-mark); --sv-person-bubble-quiet: var(--sv-chat-person-quiet);
   --sv-person-bubble-danger: var(--sv-chat-person-danger);
 }
+
+/* Open decision (V5, night shift 2026-12-01): how a popover is branded. A, the raised surface alone, stays the default (no
+ * scope, or "plain" to show it inside another option); data-sv-popover on any element (the app's root: lib/popover-look.ts
+ * reads the "popover-look" variant; the catalogue: toolbar "Popover", Primitives/Popover › Branding options) picks B, a 2px
+ * accent edge along the top (best-practices §4.3: "a 2 px accent top edge"), or C, a wash of the accent's soft partner at the
+ * top fading out by the foot (the same table's "tint gradient top→bottom", in the soft partner's hue rather than 3% of the
+ * accent's, which on berenjena reads grey: 40% of --sv-accent-soft over the surface is #f7f4fc, as light as 4% of the
+ * accent; in Grafito #272330). Ratios, at C's top, where the wash is strongest: body 15.5:1, muted 6.6, subtle 4.9 (dark
+ * 14.7, 7.8, 5.0; mustard and petrol full palettes 4.9 subtle); B and A leave the surface as it is (16.8, 7.2, 5.3; dark
+ * 15.4, 8.1, 5.3). Each scope sets amounts, not colours, so the edge and the wash take the accent of the popover's own theme
+ * and palette wherever the scope sits (ui/styles/components.css .ui-popover draws them); the nearest scope wins. Deleted with
+ * whichever loses. */
+[data-sv-popover="plain"] { --sv-popover-edge: initial; --sv-popover-tint: initial; }
+[data-sv-popover="edge"] { --sv-popover-edge: 2px; --sv-popover-tint: initial; }
+[data-sv-popover="tint"] { --sv-popover-edge: initial; --sv-popover-tint: 40%; }

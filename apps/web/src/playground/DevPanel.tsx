@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Button, Card, CopyButton, FIELD_ERROR_LOOKS, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider, type FieldErrorLook } from "@sidevoice/ui/primitives";
+import { Button, Card, CopyButton, FIELD_ERROR_LOOKS, Group, IconButton, POPOVER_LOOKS, Row, Segmented, Select, Switch, TooltipProvider, type FieldErrorLook, type PopoverLook } from "@sidevoice/ui/primitives";
 import { CloseIcon, DeveloperIcon, ICON_LINES, ICON_SETS, RefreshIcon, type IconSet } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
@@ -12,7 +12,7 @@ import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, t
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (palette, primary,
- * tooltip colour, icon set, field errors, person bubble), and what the mock can make happen (an app update, a new build of the page, a pairing
+ * tooltip colour, icon set, field errors, person bubble, popover), and what the mock can make happen (an app update, a new build of the page, a pairing
  * code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -115,6 +115,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const iconLine = useVariantValue("icon-line", ICON_LINES);
   const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
   const personBubble = useVariantValue("person-bubble", PERSON_BUBBLES);
+  const popover = useVariantValue("popover-look", POPOVER_LOOKS);
   // Kept, and put on the page; again when the palette changes, which brings its own primary (applyPrefs).
   useEffect(() => { writePrefs(prefs); applyPrefs(document.documentElement, prefs); }, [prefs, palette]);
   // What the page wears now: Settings › General changes it too.
@@ -178,6 +179,10 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             <Row label="Person bubble" description="Your messages in the transcript and what you sent on the stage: white as the agent's (today), the accent's soft fill, or the palette's person fill." block>
               <Segmented<PersonBubble> label="Person bubble" size="sm" value={personBubble} onChange={(value) => setVariants({ "person-bubble": value })}
                 items={[{ value: "white", label: "A · white" }, { value: "soft", label: "B · soft" }, { value: "fill", label: "C · fill" }]} />
+            </Row>
+            <Row label="Popover" description="Every popover (the microphone's chevron, the call's title, New conversation): its plain raised surface (today), a 2px accent edge on top, or a faint brand wash at the top." block>
+              <Segmented<PopoverLook> label="Popover" size="sm" value={popover} onChange={(value) => setVariants({ "popover-look": value })}
+                items={[{ value: "plain", label: "A · plain" }, { value: "edge", label: "B · edge" }, { value: "tint", label: "C · wash" }]} />
             </Row>
           </Group>
           <Group title="Make it happen">

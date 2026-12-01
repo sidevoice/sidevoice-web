@@ -177,7 +177,7 @@ function DevicesPanel({ fixed = false, lost = false }: { fixed?: boolean; lost?:
       <Field label={t("devices.speaker")} hint={fixed ? t("devices.speakerFixed") : undefined}>
         <Select defaultValue="" disabled={fixed} options={[{ value: "", label: t("devices.default") }, { value: "headset", label: "AirPods Pro" }, { value: "built-in", label: "MacBook Pro Speakers" }]} />
       </Field>
-      {lost && <p className="pt-devices-lost">{t("devices.lostInput")} <Button variant="ghost" tone="neutral" size="sm">{t("devices.gotIt")}</Button></p>}
+      {lost && <p className="pt-devices-lost">{t("devices.lostInput")} <Button variant="primary" size="sm">{t("devices.gotIt")}</Button></p>}
     </div>
   );
 }

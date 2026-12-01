@@ -69,7 +69,10 @@ test("a speaker this platform cannot choose is disabled, saying why; a lost devi
   expect(speaker).toBeDisabled();
   expect(speaker).toHaveAccessibleDescription(/plays through the system's speaker/);
   expect(screen.getByText("The chosen microphone is gone: the system's default is in use.")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+  // Its Got it, the panel's one button then, is the next step: primary, small (as every popover's single dismiss).
+  const gotIt = screen.getByRole("button", { name: "Got it" });
+  expect(gotIt).toHaveClass("ui-button--primary", "ui-button--sm");
+  fireEvent.click(gotIt);
   expect(store.getState().facts.audioLost).toBeNull();
 });
 
