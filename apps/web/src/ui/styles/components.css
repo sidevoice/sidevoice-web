@@ -511,6 +511,29 @@
   :is(.ui-tabs, .ui-segmented, .ui-nav)[data-indicator-ready] > :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) {
     transition-timing-function: var(--ui-indicator-ease, var(--sv-spring-snappy)); }
 }
+/* A navigation's indicator moves its four edges, each on its own (data-indicator-edges: the engine animates a registered
+ * custom property), on the same spring: its time from indicator.ts (--ind-dur, a hop 240ms up to 320ms for the length of a
+ * long list: speed that grows less than the way), and each trailing edge a little behind the leading one (--ind-lag-*), so
+ * the pill stretches toward where it goes, then catches up and settles with the spring's bounce (per-component §25; Switch's
+ * stretch language). For the catalogue's comparison, on an ancestor: --ui-indicator-stretch 0 (no stretch), and
+ * --ui-indicator-slow (5: five times slower). Without registered properties it keeps the plain slide above. */
+@property --ind-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ind-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ind-t { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ind-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.ui-nav[data-indicator-edges] > .ui-nav-indicator {
+  --ind-l: var(--ind-x, 0px); --ind-r: calc(var(--ind-x, 0px) + var(--ind-w, 0px));
+  --ind-t: var(--ind-y, 0px); --ind-b: calc(var(--ind-y, 0px) + var(--ind-h, 0px));
+  width: calc(var(--ind-r) - var(--ind-l)); height: calc(var(--ind-b) - var(--ind-t)); translate: var(--ind-l) var(--ind-t);
+}
+.ui-nav[data-indicator-ready][data-indicator-edges] > .ui-nav-indicator {
+  --ind-glide: calc(var(--ui-indicator-dur, var(--ind-dur, var(--sv-spring-snappy-dur))) * var(--ui-indicator-slow, 1));
+  --ind-trail: calc(var(--ui-indicator-stretch, 1) * var(--ui-indicator-slow, 1));
+  transition-property: --ind-l, --ind-r, --ind-t, --ind-b;
+  transition-duration: var(--ind-glide);
+  transition-delay: calc(var(--ind-lag-l, 0ms) * var(--ind-trail)), calc(var(--ind-lag-r, 0ms) * var(--ind-trail)),
+    calc(var(--ind-lag-t, 0ms) * var(--ind-trail)), calc(var(--ind-lag-b, 0ms) * var(--ind-trail));
+}
 @media (prefers-reduced-motion: reduce) { :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; } }
 :root[data-motion="still"] :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; }
 
@@ -539,15 +562,18 @@
 /* A navigation's indicator (per-component §25: vertical tabs that stay a navigation, nav + aria-current): one shape behind
  * the current entry (indicator.ts) that slides to the next one, down the list and into an indented, shorter sub-entry,
  * resizing as it goes; the current entry keeps only its ink and weight, and the pointer's wash over it. An accent-soft
- * pill (the entry's radius) with a 3px accent bar at its inline start: the cue beyond colour. Two other shapes, set by
- * data-nav-indicator on an ancestor (for the catalogue's comparison): "bar", the bar alone, taller; "raised", a white pill
- * lifted off the column, as Segmented's. */
+ * pill (the entry's radius) with an accent mark at its inline start: the cue beyond colour. The mark is a 3px capsule,
+ * rounded at both ends, centred, 60% of the pill's height (24px on an entry, 20 on a sub-entry; operator 2026-12-01: taller,
+ * never the row's full height), 4px in from the pill's edge, so its ends never meet the pill's rounded corners; it is part of
+ * the pill, stretching with it as it travels. Two other shapes, set by data-nav-indicator on an ancestor (for the catalogue's
+ * comparison): "bar", the mark alone, taller; "raised", a white pill lifted off the column, as Segmented's. --ui-nav-mark
+ * (its height) and --ui-nav-mark-inset (its place) on an ancestor are the catalogue's comparison too. */
 .ui-nav-indicator { position: absolute; z-index: -1; top: 0; left: 0; width: var(--ind-w, 0); height: var(--ind-h, 0); translate: var(--ind-x, 0) var(--ind-y, 0);
   border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); pointer-events: none; }
-.ui-nav-indicator::before { content: ""; position: absolute; inset-inline-start: 0; top: 50%; width: 3px; height: 16px; translate: 0 -50%;
-  border-start-end-radius: 3px; border-end-end-radius: 3px; background: var(--sv-accent); }
+.ui-nav-indicator::before { content: ""; position: absolute; inset-inline-start: var(--ui-nav-mark-inset, 4px); top: 50%; width: 3px; height: var(--ui-nav-mark, 60%); translate: 0 -50%;
+  border-radius: var(--sv-radius-pill); background: var(--sv-accent); }
 [data-nav-indicator="bar"] .ui-nav-indicator { background: transparent; }
-[data-nav-indicator="bar"] .ui-nav-indicator::before { height: 22px; }
+[data-nav-indicator="bar"] .ui-nav-indicator::before { height: var(--ui-nav-mark, 70%); }
 [data-nav-indicator="raised"] .ui-nav-indicator { background: var(--sv-surface); box-shadow: 0 0 0 .5px rgb(42 26 64 / 10%), 0 1px 2px rgb(42 26 64 / 10%), 0 2px 6px -2px rgb(42 26 64 / 12%); }
 [data-nav-indicator="raised"] .ui-nav-indicator::before { content: none; }
 [data-theme="dark"] [data-nav-indicator="raised"] .ui-nav-indicator { background: var(--sv-surface-raised); box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }

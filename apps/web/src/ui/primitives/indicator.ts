@@ -11,11 +11,41 @@ import { useLayoutEffect, useRef, type RefObject } from "react";
  * it takes for any other reason it takes at once, without `-ready` for a frame: the first one (so it never flies in from a
  * corner), and the chosen item moved or resized by the layout (a label in another language, a line under a name, an item
  * shown above it), so it never trails its item. Layout is read only on those changes; the motion itself is the
- * stylesheet's (transitions, so a new choice mid-flight retargets). */
+ * stylesheet's (transitions, so a new choice mid-flight retargets).
+ *
+ * A glide (a new choice, once ready) also says how it goes, for an indicator that moves its edges one by one (a navigation's,
+ * ui/styles/components.css): --ind-dur, its time, longer for a longer way but less than in step with it; and the lag of each
+ * edge (--ind-lag-t / -b / -l / -r), 0 for the edges that lead and some 10–30 ms for the ones that trail, so the shape
+ * stretches toward where it goes and settles there (per-component §25, two-edge travel). `data-indicator-edges` says the
+ * engine can animate an edge (a registered custom property, @property); without it the CSS keeps the plain slide. */
 
 const BOX = ["--ind-x", "--ind-y", "--ind-w", "--ind-h"] as const;
 const PLACED = "data-indicator-placed";
 const READY = "data-indicator-ready";
+const EDGES = "data-indicator-edges";
+
+/** A glide's time, in ms: a hop to the next entry the shortest, the length of a long list the longest. */
+const GLIDE_MIN = 240, GLIDE_MAX = 320;
+/** How far the shape stretches at the fastest of its way: this share of the way, never more than this many px. */
+const STRETCH_SHARE = 0.4, STRETCH_MAX = 36;
+/** The snappy spring's steepest slope (ui/styles/tokens.css --sv-spring-snappy: 0.107 of the way in a 32nd of its time). */
+const SPRING_SLOPE = 3.4;
+
+/** How a glide from `from` to `to` goes (boxes as [x, y, w, h]): its time, and each edge's lag. Down the list the top edge
+ *  trails, up it the bottom one; across, the edge it moves away from. The lag is what makes the stretch: the leading edge
+ *  is that far ahead at the spring's fastest, so `lag = stretch × time / (slope × way)`. */
+export function glide(from: readonly number[], to: readonly number[]) {
+  const [x0, y0, w0, h0] = from, [x1, y1, w1, h1] = to;
+  const edges = { l: x1 - x0, r: x1 + w1 - (x0 + w0), t: y1 - y0, b: y1 + h1 - (y0 + h0) };
+  const way = Math.max(...Object.values(edges).map(Math.abs));
+  const duration = Math.round(Math.min(GLIDE_MAX, Math.max(GLIDE_MIN, 200 + 6 * Math.sqrt(way))));
+  const lag = way ? Math.round(Math.min(STRETCH_SHARE * way, STRETCH_MAX) * duration / (SPRING_SLOPE * way)) : 0;
+  const down = Math.sign(edges.t + edges.b), right = Math.sign(edges.l + edges.r);
+  return { duration, lag: { t: down > 0 ? lag : 0, b: down < 0 ? lag : 0, l: right > 0 ? lag : 0, r: right < 0 ? lag : 0 } };
+}
+
+/** Whether this engine animates a registered custom property (@property; CSS.registerProperty ships with it). */
+const animatesEdges = () => typeof CSS !== "undefined" && typeof CSS.registerProperty === "function";
 
 /** Where `item` lies in `container` (which must be positioned: the indicator's containing block), or null when it is not
  *  drawn (no offsetParent: hidden, or display none) or not inside it. */
@@ -43,26 +73,32 @@ export function useIndicator(container: RefObject<HTMLElement | null>, chosen: (
     const node = container.current;
     if (!node) return;
     let frame = 0;
-    let last = "";
+    let last: number[] | null = null;
+    if (animatesEdges()) node.setAttribute(EDGES, "");
     place.current = (moves) => {
       const item = find.current();
       const box = item ? boxIn(item, node) : null;
       if (!box) {
         cancelAnimationFrame(frame);
         frame = 0;
-        last = "";
+        last = null;
         node.removeAttribute(PLACED);
         node.removeAttribute(READY);
         return;
       }
-      const at = box.join();
-      if (at === last) return;
-      last = at;
+      if (last && box.join() === last.join()) return;
+      const from = last;
+      last = box;
       // Taken at once: `-ready` off for this frame, back on the next.
-      if (!moves || !node.hasAttribute(READY)) {
+      if (!moves || !node.hasAttribute(READY) || !from) {
         node.removeAttribute(READY);
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => { frame = 0; node.setAttribute(READY, ""); });
+      } else {
+        // A glide: how it goes, set before where it goes (both read in the same style change).
+        const { duration, lag } = glide(from, box);
+        node.style.setProperty("--ind-dur", duration + "ms");
+        for (const edge of ["t", "b", "l", "r"] as const) node.style.setProperty(`--ind-lag-${edge}`, lag[edge] + "ms");
       }
       BOX.forEach((name, index) => node.style.setProperty(name, box[index] + "px"));
       node.setAttribute(PLACED, "");

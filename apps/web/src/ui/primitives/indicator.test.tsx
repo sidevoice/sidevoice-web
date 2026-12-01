@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { useRef } from "react";
-import { currentEntry, useIndicator } from "./indicator";
+import { currentEntry, glide, useIndicator } from "./indicator";
 
 /* The sliding indicator's measure (indicator.ts), on a layout stood in for jsdom's, which lays nothing out: each element's
  * box comes from its data-x / data-y / data-w / data-h, its offsetParent is the nearest [data-positioned] above it, and one
@@ -99,4 +99,64 @@ test("an entry shown above the current one moves it at once, without a glide (on
   await waitFor(() => expect(box(nav)).toEqual(["12px", "96px", "216px", "40px"]));
   expect(nav).not.toHaveAttribute("data-indicator-ready");
   await waitFor(() => expect(nav).toHaveAttribute("data-indicator-ready"));
+});
+
+const glideOf = (nav: HTMLElement) => ["--ind-dur", "--ind-lag-t", "--ind-lag-b", "--ind-lag-l", "--ind-lag-r"].map((name) => nav.style.getPropertyValue(name));
+
+test("a glide takes longer for a longer way, but less than in step with it: a hop 240ms, the length of a long list 320ms", () => {
+  const hop = glide([12, 12, 216, 40], [12, 54, 216, 40]);
+  const twoDown = glide([12, 12, 216, 40], [12, 96, 216, 40]);
+  const long = glide([12, 12, 216, 40], [12, 412, 216, 40]);
+  expect(hop.duration).toBe(240);
+  expect(twoDown.duration).toBeGreaterThan(hop.duration);
+  expect(twoDown.duration).toBeLessThan(2 * hop.duration);
+  expect(long.duration).toBe(320);
+  expect(glide([12, 12, 216, 40], [12, 4000, 216, 40]).duration).toBe(320);
+});
+
+test("the trailing edge lags (down the list the top one, up it the bottom one), so the shape stretches and settles", () => {
+  const down = glide([12, 12, 216, 40], [12, 54, 216, 40]);
+  expect(down.lag.b).toBe(0);
+  expect(down.lag.t).toBeGreaterThanOrEqual(20);
+  expect(down.lag.t).toBeLessThanOrEqual(40);
+  const up = glide([12, 54, 216, 40], [12, 12, 216, 40]);
+  expect(up.lag).toEqual({ t: 0, b: down.lag.t, l: 0, r: 0 });
+  // A long way stretches no more than a few entries' worth: the lag shortens as the way grows.
+  const long = glide([12, 12, 216, 40], [12, 412, 216, 40]);
+  expect(long.lag.t).toBeGreaterThan(0);
+  expect(long.lag.t).toBeLessThan(down.lag.t);
+  // Into an indented sub-entry below: the start edge moves away from where it was (it trails too); the end edge stays.
+  const into = glide([12, 54, 216, 40], [40, 96, 188, 34]);
+  expect(into.lag.l).toBe(into.lag.t);
+  expect(into.lag.r).toBe(0);
+  expect(glide([12, 12, 216, 40], [12, 12, 216, 40]).lag).toEqual({ t: 0, b: 0, l: 0, r: 0 });
+});
+
+test("a new choice says how it glides; the first place, and a place the layout gives it, do not", async () => {
+  const { container, rerender } = render(<Nav current="general" />);
+  const nav = container.querySelector<HTMLElement>("nav")!;
+  expect(glideOf(nav)).toEqual(["", "", "", "", ""]);
+  await waitFor(() => expect(nav).toHaveAttribute("data-indicator-ready"));
+  rerender(<Nav current="machines" />);
+  const [duration, top, bottom] = glideOf(nav);
+  expect(duration).toBe("240ms");
+  expect(parseFloat(top)).toBeGreaterThan(0);
+  expect(bottom).toBe("0ms");
+  rerender(<Nav current="general" />);
+  expect(glideOf(nav).slice(1, 3)).toEqual(["0ms", top]);
+});
+
+test("the edges move one by one only where the engine animates a registered custom property", () => {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "CSS");
+  try {
+    Object.defineProperty(globalThis, "CSS", { configurable: true, writable: true, value: undefined });
+    const plain = render(<Nav current="general" />);
+    expect(plain.container.querySelector("nav")).not.toHaveAttribute("data-indicator-edges");
+    plain.unmount();
+    Object.defineProperty(globalThis, "CSS", { configurable: true, writable: true, value: { registerProperty: () => undefined } });
+    const edges = render(<Nav current="general" />);
+    expect(edges.container.querySelector("nav")).toHaveAttribute("data-indicator-edges");
+  } finally {
+    if (saved) Object.defineProperty(globalThis, "CSS", saved); else delete (globalThis as { CSS?: unknown }).CSS;
+  }
 });
