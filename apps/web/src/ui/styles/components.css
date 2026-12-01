@@ -1130,6 +1130,22 @@ button.ui-chip { cursor: pointer; }
 .ui-snippet-text[data-lines="many"] { user-select: text; -webkit-user-select: text; }
 .ui-snippet-text code { font: inherit; }
 
+/* ----- QrCode (QrCode.tsx): a text as a QR code on a white tile, the text to copy under it (a Snippet). The tile is white
+ * and the modules ink in every theme and palette (a camera reads dark on light; never a brand colour on the modules), and
+ * a forced-colours mode leaves both alone: it would make the tile its canvas colour, black in a dark contrast theme. The
+ * card's hairline and shadow around it; its radius no wider than the quiet zone (--ui-qr-zone), so it rounds only white.
+ * It shrinks with a container narrower than its size: the SVG is in module units, sharp at any size. */
+.ui-qr { display: grid; justify-items: center; gap: var(--sv-space-3); min-width: 0; }
+.ui-qr > .ui-snippet { justify-self: stretch; }
+.ui-qr-tile { --ui-qr-ink: #1b1d24; position: relative; width: var(--ui-qr-size, 192px); max-width: 100%; aspect-ratio: 1;
+  border-radius: min(var(--sv-radius-xl), var(--ui-qr-zone, 0px)); background: #ffffff; box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm);
+  forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.ui-qr-tile svg { display: block; width: 100%; height: 100%; }
+.ui-qr-tile path { fill: var(--ui-qr-ink); }
+/* The mark sits in the square of modules left white for it, its content a little inside that square. */
+.ui-qr-mark { position: absolute; display: grid; place-items: center; aspect-ratio: 1; color: var(--ui-qr-ink); }
+.ui-qr-mark > * { width: 76%; height: 76%; }
+
 /* ----- JumpToLatest (JumpToLatest.tsx): the way back to the newest line, over the foot of the box it belongs to (its positioned
  * ancestor). An IconButton md circle secondary elevated (above); it rises in by translate and scale, and only fades under reduced
  * motion. Its new-lines dot is ringed in the ground it floats on (--dot-ring; the transcript's panel, the log's box). */

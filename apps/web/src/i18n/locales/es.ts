@@ -16,6 +16,7 @@ export const messages: Messages = {
   "ui.copy": "Copiar",
   "ui.copied": "Copiado",
   "ui.copyFailed": "Selecciona y copia",
+  "ui.qrCode": "Código QR",
   "ui.details": "Detalles",
   "ui.progress.amount": "{done} de {total}",
   "ui.progress.paused": "En pausa",

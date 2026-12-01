@@ -8,7 +8,7 @@
  *  - `@sidevoice/ui/styles.css`  the tokens, the page's base and every component's CSS, in that order
  *
  * Leaf rule: nothing in src/ui imports from outside it, except react, react-dom, @radix-ui/*, class-variance-authority,
- * clsx, lucide-react and cmdk. Composites may use primitives; primitives never use composites.
+ * clsx, lucide-react, cmdk and uqr (QrCode's encoder). Composites may use primitives; primitives never use composites.
  *
  * Page contract: the CSS reads `data-theme`, `data-motion`, `data-sv-primary`, `data-sv-tooltip`, `data-sv-palette` and
  * `data-sv-mustard-text` on any ancestor (the page sets them), and the input modality (`data-input` on the root,

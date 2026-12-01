@@ -15,6 +15,7 @@ export const messages: Messages = {
   "ui.copy": "복사",
   "ui.copied": "복사했어요",
   "ui.copyFailed": "선택해서 복사하세요",
+  "ui.qrCode": "QR 코드",
   "ui.details": "자세히",
   "ui.progress.amount": "{total} 중 {done}",
   "ui.progress.paused": "일시 정지됨",

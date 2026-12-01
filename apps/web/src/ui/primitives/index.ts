@@ -20,6 +20,7 @@ export * from "./Notification";
 export * from "./Pill";
 export * from "./Popover";
 export * from "./ProgressBar";
+export * from "./QrCode";
 export * from "./Segmented";
 export * from "./Select";
 export * from "./Snippet";

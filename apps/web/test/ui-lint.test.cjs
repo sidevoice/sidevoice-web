@@ -44,6 +44,7 @@ const outside=[
  ['cmdk directly','import { Command } from "cmdk";'],
  ['lucide directly','import { Search } from "lucide-react";'],
  ['cva directly','import { cva } from "class-variance-authority";'],
+ ['the QR encoder directly','import { encode } from "uqr";'],
 ];
 const doors=[
  ['the primitives\' door','import { Button } from "@sidevoice/ui/primitives";'],
@@ -92,7 +93,7 @@ const insideAllowed=[
  ['a helper','import { cn } from "../lib/cn";'],
  ['the module\'s words','import { uiText } from "../text";'],
  ['React and Radix','import { useState } from "react"; import { createPortal } from "react-dom"; import * as P from "@radix-ui/react-popover";'],
- ['the libraries it wraps','import { cva } from "class-variance-authority"; import { clsx } from "clsx"; import { Command } from "cmdk"; import { Search } from "lucide-react";'],
+ ['the libraries it wraps','import { cva } from "class-variance-authority"; import { clsx } from "clsx"; import { Command } from "cmdk"; import { Search } from "lucide-react"; import { encode } from "uqr";'],
 ];
 for(const [name,code] of insideAllowed)test(`boundary, inside src/ui, allowed: ${name}`,async()=>assert.deepEqual(await rules(code,PRIMITIVE),[]));
 test('boundary, inside: an icon uses no primitive; a composite uses primitives; lib uses no icon',async()=>{

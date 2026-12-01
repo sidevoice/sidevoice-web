@@ -16,6 +16,7 @@ export const messages: Messages = {
   "ui.copy": "复制",
   "ui.copied": "已复制",
   "ui.copyFailed": "请选中后复制",
+  "ui.qrCode": "二维码",
   "ui.details": "详细信息",
   "ui.progress.amount": "{done} / {total}",
   "ui.progress.paused": "已暂停",
