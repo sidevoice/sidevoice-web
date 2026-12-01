@@ -148,8 +148,8 @@ const DARK = setting('[data-theme="dark"]', "color-scheme", "the dark block");
 const PERSON = setting(":root, [data-theme]", "--sv-person-bubble-bg", "the person's bubble");
 const PERSON_DARK = setting('[data-theme="dark"]', "--sv-person-bubble-inner", "the person's bubble in dark");
 
-/* The tonal button's fill and text as ui/styles/components.css writes them, at rest, hovered and pressed: the theme's tonal tokens
- * with the accent's as the fallback. */
+/* The tonal button's fill, text and edge as ui/styles/components.css writes them, at rest, hovered and pressed: the theme's tonal
+ * tokens with the accent's as the fallback. */
 const ui = rules(read("src/ui/styles/components.css"));
 const tonal = (match: (selector: string) => boolean, what: string) => {
   const found = ui.filter(({ selector }) => match(selector));
@@ -161,6 +161,8 @@ const TONAL = {
   "--test-tonal-fg": tonal((s) => s === ".ui-button--tonal", "at rest")["--b-fg"],
   "--test-tonal-hover": tonal((s) => s.startsWith(".ui-button--tonal:") && s.endsWith(":hover"), "hovered")["--b-bg"],
   "--test-tonal-active": tonal((s) => s.startsWith(".ui-button--tonal:") && s.endsWith(":active"), "pressed")["--b-bg"],
+  "--test-tonal-edge": tonal((s) => s === ".ui-button--tonal", "at rest")["--b-ring"],
+  "--test-tonal-edge-hover": tonal((s) => s.startsWith(".ui-button--tonal:") && s.endsWith(":hover"), "hovered")["--b-ring"],
 };
 
 /** One element in each theme: the light block, then (dark) the dark block over it, each later one winning. */
@@ -203,6 +205,13 @@ describe.each(["light", "dark"] as const)("%s", (mode) => {
 
   test("the primary and the tonal hold AA, at rest, hovered and pressed", () => {
     check(scope, BUTTON_PAIRS);
+  });
+
+  test("the tonal's edge reads on the page at least as clearly as the secondary's ring, and firms when hovered", () => {
+    const page = at(scope, "--sv-bg");
+    const onPage = (token: string) => contrast(over(at(scope, token), page), page);
+    expect(onPage("--test-tonal-edge")).toBeGreaterThanOrEqual(onPage("--sv-button-border"));
+    expect(onPage("--test-tonal-edge-hover")).toBeGreaterThan(onPage("--test-tonal-edge"));
   });
 
   test("the tooltip's text and its keycaps hold AA on the raised bubble", () => {

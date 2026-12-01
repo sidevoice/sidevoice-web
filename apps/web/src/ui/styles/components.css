@@ -15,7 +15,8 @@
 /* ----- Button: a hierarchy, not a default (ds-polish/button.md). Every call site names its role:
  *   primary      the region's most likely next step, one per region: solid accent, a top-lit gloss, an inner highlight,
  *                an edge a step darker than the fill and a hue-tinted shadow;
- *   tonal        an affirmative action repeated per row or inside a dense card: the accent's soft fill, no depth;
+ *   tonal        an affirmative action repeated per row or inside a dense card: the soft fill of its hue, a hairline in its
+ *                ink and the secondary's resting depth (operator, 2026-12-01: "the tonal lacks an edge"), sinking when pressed;
  *   secondary    a supporting action beside a primary, and an Alert's action: neutral surface, hue ring, control shadow;
  *   ghost        tertiary: text only, its ink its tone (neutral for Cancel/Close/Back, accent for inline actions), and on
  *                hover the theme's neutral wash whatever the tone — never an accent fill (operator, 2026-12-01: hover is
@@ -27,11 +28,12 @@
  * there is a pointer; the press scales .97 in 60ms and releases in 120ms on an ease-out (an asymmetric press reads as
  * physical), gated on :hover:active where a pointer hovers (@media (hover: hover), so no :hover is left to stick after a
  * tap) and on a finger's own :active under (pointer: coarse), so it never sticks while a finger scrolls. Radius is a
- * quarter of the height. */
+ * quarter of the height, its padding --b-pad (the size's). */
 .ui-button {
   --b-bg: transparent; --b-fg: var(--sv-text); --b-ring: transparent; --b-shadow: 0 0 0 0 transparent; --b-gloss: linear-gradient(transparent, transparent);
+  --b-pad: var(--sv-space-4);
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2);
-  min-width: 0; min-height: var(--sv-control-md); padding: 0 var(--sv-space-4); margin: 0;
+  min-width: 0; min-height: var(--sv-control-md); padding: 0 var(--b-pad); margin: 0;
   border: 0; border-radius: var(--sv-radius-md);
   background: var(--b-gloss), var(--b-bg); color: var(--b-fg); box-shadow: var(--b-shadow), 0 0 0 1px var(--b-ring);
   font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); letter-spacing: -.005em; white-space: nowrap; text-align: center; text-decoration: none;
@@ -39,12 +41,15 @@
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
     box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out);
 }
-.ui-button-content { display: inline-flex; align-items: center; justify-content: center; gap: inherit; min-width: 0; }
+.ui-button-content { display: inline-flex; align-items: center; justify-content: center; gap: inherit; min-width: 0; transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 .ui-button svg { flex: none; width: 18px; height: 18px; }
 .ui-button:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
-/* An icon adds visual weight: the side that carries one gets 2px less padding (an IconSwap is an icon). */
-.ui-button:not(.ui-button--icon):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--sv-space-4) - 2px); }
-.ui-button:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-4) - 2px); }
+/* An icon adds visual weight: the side that carries one gets 2px less padding, at every size (an IconSwap is an icon). A
+ * selector sees elements, not words: an icon after the words (Continue →) is its button's only element, so it would read as
+ * a leading one — the button says so itself (data-icon-end, Button.tsx), and that side takes the 2px instead. */
+.ui-button:not(.ui-button--icon, .ui-button--link, [data-icon-end]):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--b-pad) - 2px); }
+.ui-button:not(.ui-button--icon, .ui-button--link):has(> .ui-button-content > :is(svg, .ui-swap--icon):last-child:not(:first-child)),
+.ui-button[data-icon-end]:not(.ui-button--icon, .ui-button--link):has(> .ui-button-content > :is(svg, .ui-swap--icon):last-child) { padding-inline-end: calc(var(--b-pad) - 2px); }
 
 /* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css: the brand's mustard with the body's ink in light, the
  * lila accent in Grafito), not the accent's. */
@@ -54,9 +59,16 @@
   --b-ring: var(--sv-button-primary-edge);
   --b-shadow: inset 0 1px 0 var(--sv-button-highlight), inset 0 -1px 0 var(--sv-button-shade), var(--sv-button-primary-raise);
 }
-/* Tonal: the light theme's primary brings a tonal of its own (--sv-button-tonal-*, ui/styles/tokens.css: deep ochre on cream, 7.3:1);
- * unset (Grafito), the accent's soft fill and its text (8.0:1), resolved where the button is. */
-.ui-button--tonal { --b-bg: var(--sv-button-tonal-bg, var(--sv-accent-soft)); --b-fg: var(--sv-button-tonal-fg, var(--sv-accent-text)); }
+/* Tonal: the light theme's primary brings a tonal of its own (--sv-button-tonal-*, ui/styles/tokens.css: deep ochre on cream, 7.3:1,
+ * an edge of that ochre); unset (Grafito), the accent's soft fill and its text (8.0:1) with an edge of the accent at 24%, resolved
+ * where the button is. The edge is a ring (a shadow, so the size never changes), 1.6–1.7:1 on the page: as clear as the
+ * secondary's. Its depth is the secondary's — a bevel of its own (ui/styles/tokens.css) over the control shadow — and it sinks
+ * as the secondary does when pressed. */
+.ui-button--tonal {
+  --b-bg: var(--sv-button-tonal-bg, var(--sv-accent-soft)); --b-fg: var(--sv-button-tonal-fg, var(--sv-accent-text));
+  --b-ring: var(--sv-button-tonal-edge, color-mix(in srgb, var(--sv-accent) 24%, transparent));
+  --b-shadow: var(--sv-button-tonal-depth), var(--sv-shadow-control);
+}
 /* Secondary: neutral surface, a hue ring, the control shadow and a whisper of bottom shade (Grafito: a top highlight). */
 .ui-button--secondary {
   --b-bg: var(--sv-button-secondary-bg); --b-fg: var(--sv-text); --b-ring: var(--sv-button-border);
@@ -77,7 +89,7 @@
 
 @media (hover: hover) {
   .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-primary-hover); }
-  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-tonal-hover, var(--sv-accent-soft-hover)); }
+  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-tonal-hover, var(--sv-accent-soft-hover)); --b-ring: var(--sv-button-tonal-edge-hover, color-mix(in srgb, var(--sv-accent) 32%, transparent)); }
   .ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-secondary-hover); --b-ring: var(--sv-button-border-hover); }
   .ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); }
   .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); --b-fg: var(--sv-text); }
@@ -85,7 +97,8 @@
   .ui-button--danger:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-danger-fill-hover); }
   .ui-button--link:not(:disabled, [aria-disabled="true"]):hover { text-decoration-line: underline; }
 }
-/* Press: in 60ms, out in 120ms. Fills step to their active colour, the highlight goes and an inner shade comes. */
+/* Press: in 60ms, out in 120ms. Fills step to their active colour, a step past their hover's; the highlight goes and an inner
+ * shade comes; what is raised sinks (secondary, tonal) and what floats comes closer (IconButton elevated, below). */
 @media (hover: hover) {
   .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
   .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.98); }
@@ -95,12 +108,12 @@
   .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):active { transform: scale(.98); }
 }
 .ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-primary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 22%); }
-.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-tonal-active, color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%)); }
+.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-tonal-active, color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%)); --b-shadow: var(--sv-shadow-sunken); }
 .ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-shadow: var(--sv-shadow-sunken); }
 .ui-button--ghost:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); }
 .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); --b-fg: var(--sv-text); }
 .ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-soft) 80%, var(--sv-danger) 12%); }
-.ui-button--danger:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-danger-fill-hover); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 25%); }
+.ui-button--danger:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-fill-hover) 88%, black); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 25%); }
 @media (prefers-reduced-motion: reduce) { .ui-button:active { transform: none !important; } }
 
 /* ----- States: one hover, one press, one focus for every control (operator, 2026-11-07: "every button changes colour a
@@ -108,29 +121,35 @@
  * every other control — a feature's own round button, a heading that opens something, a radio drawn as a picture — wears
  * `ui-state`, which lays the theme's wash over whatever it is: --sv-hover on hover, --sv-pressed on press, as a background
  * image, so it tints any fill or none, in light and in dark. Focus is the 2px --sv-focus ring. Hover only where there is a
- * pointer, so it never sticks on touch; under reduced motion the colours change at once. */
+ * pointer, so it never sticks on touch; under reduced motion the colours change at once — but a Button's, which still fade in
+ * --sv-dur-fast (R1 §1.8: what moves goes, a colour's fade of 120ms or less stays), and nothing else of it moves. */
 @media (hover: hover) { .ui-state:not(:disabled, [aria-disabled="true"]):hover { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); } }
 .ui-state:not(:disabled, [aria-disabled="true"]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-state:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { :is(.ui-button, .ui-state, .ui-nav-item) { transition-duration: 0s !important; } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.ui-state, .ui-nav-item) { transition-duration: 0s !important; }
+  .ui-button { transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
+    box-shadow var(--sv-dur-fast) var(--sv-ease), opacity var(--sv-dur-fast) var(--sv-ease) !important; }
+}
 /* On touch a small icon button reaches 44px, further than it shows (36px there, ui/styles/tokens.css). */
 @media (pointer: coarse) { .ui-button--icon.ui-button--sm::after { content: ""; position: absolute; inset: -4px; } }
 /* A small button reaches 44px on touch, further than it shows. */
 @media (pointer: coarse) { .ui-button--sm:not(.ui-button--icon)::after { content: ""; position: absolute; inset: -4px 0; } }
-/* Disabled says so in its colours, never by fading: no hover, no press, no raise. */
-.ui-button:is(:disabled, [aria-disabled="true"]):not([data-loading]) { --b-bg: var(--sv-disabled-bg); --b-fg: var(--sv-disabled-text); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: 0 0 0 0 transparent; --b-ring: transparent; cursor: not-allowed; }
-.ui-button:is(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]):not([data-loading]) { --b-bg: transparent; }
-.ui-button[data-loading] { cursor: progress; }
-.ui-button[data-loading] .ui-button-content { visibility: hidden; }
-/* Sizes: 32/40/48 high, 12/16/20 padding, radius 8/10/12, and a minimum width so "OK" never reads as an icon button. */
+/* Disabled says so in its colours, never by fading: no hover, no press, no raise. The same look whether it is `disabled` (a
+ * fieldset that is off) or blocked by a reason (aria-disabled, still focusable, blockedBy); a busy one (aria-busy, then its
+ * spinner) is unavailable too but keeps its own colours: it is doing what was asked, not refusing. */
+.ui-button:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: var(--sv-disabled-bg); --b-fg: var(--sv-disabled-text); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: 0 0 0 0 transparent; --b-ring: transparent; cursor: not-allowed; }
+.ui-button:is(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: transparent; }
+/* Busy: its words fade out as the spinner fades in over them (--sv-dur-fast, below), and back after. Faded, not hidden, so the
+ * button keeps its name for assistive tech and its width for the row. */
+.ui-button:is([aria-busy="true"], [data-loading]) { cursor: progress; }
+.ui-button[data-loading] .ui-button-content { opacity: 0; }
+/* Sizes: 32/40/48 high, 12/16/20 padding (--b-pad), icons 16/18/20 with a 6/8/8 gap, radius 8/10/12, and a minimum width at
+ * md and lg so "OK" never reads as an icon button (sm keeps its words' width). */
 .ui-button--md:not(.ui-button--icon) { min-width: 80px; }
-.ui-button--sm { min-height: var(--sv-control-sm); padding: 0 var(--sv-space-3); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
-.ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--sv-space-3) - 2px); }
-.ui-button--sm:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-3) - 2px); }
+.ui-button--sm { --b-pad: var(--sv-space-3); min-height: var(--sv-control-sm); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
 .ui-button--sm svg { width: 16px; height: 16px; }
-.ui-button--lg { min-height: var(--sv-control-lg); min-width: 96px; padding: 0 var(--sv-space-5); border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); font-weight: 600; }
-.ui-button--lg:not(.ui-button--icon):has(> .ui-button-content > :is(svg, .ui-swap--icon):first-child) { padding-inline-start: calc(var(--sv-space-5) - 2px); }
-.ui-button--lg:not(.ui-button--icon):has(> .ui-button-content > svg:last-child:not(:first-child)) { padding-inline-end: calc(var(--sv-space-5) - 2px); }
+.ui-button--lg { --b-pad: var(--sv-space-5); min-height: var(--sv-control-lg); min-width: 96px; border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); font-weight: 600; }
 .ui-button--lg svg { width: 20px; height: 20px; }
 .ui-button--icon { width: var(--sv-control-md); min-width: 0; padding: 0; }
 .ui-button--icon.ui-button--sm { width: var(--sv-control-sm); }
@@ -146,6 +165,9 @@
 .ui-button.ui-icon-button--lg svg { width: 20px; height: 20px; }
 .ui-button.ui-icon-button--circle { border-radius: var(--sv-radius-pill); }
 .ui-button.ui-icon-button--elevated { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-md); --b-ring: var(--sv-hairline); }
+/* Pressed, what floats comes closer — its shadow tightens to the contact one — rather than sinking into the page as a raised
+ * secondary does. */
+.ui-button.ui-icon-button--elevated:not(:disabled, [aria-disabled="true"]):active { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-xs); }
 @media (hover: hover) {
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
   .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }
@@ -211,8 +233,9 @@
 .ui-button--block { display: flex; width: 100%; }
 .ui-spinner { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ui-spin .7s linear infinite; }
 .ui-spinner--inline { position: static; flex: none; margin: 0; }
-/* In a button the spinner shows only after 150ms, so a quick action never flashes one; 18px in a large button. */
-.ui-button > .ui-spinner { animation: ui-spin .7s linear infinite, ui-appear 0s var(--sv-dur-swap) both; }
+/* In a button the spinner shows only once the wait has lasted 150ms, so a quick action never flashes one, and stays at least
+ * 400ms once shown, so it never blinks (Button.tsx); it fades in over the fading words. 18px in a large button. */
+.ui-button > .ui-spinner { animation: ui-spin .7s linear infinite, ui-appear var(--sv-dur-fast) var(--sv-ease-out) both; }
 .ui-button--lg > .ui-spinner { width: 18px; height: 18px; }
 @keyframes ui-appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ui-spin { to { transform: rotate(360deg); } }
@@ -1057,7 +1080,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-swap > .ui-swap-face:not([data-shown]) { transform: none; filter: none; } .ui-swap-face:not(:where([data-shown])) { transition: opacity var(--sv-dur-fast) var(--sv-ease); } .ui-swap--rotate { rotate: none !important; } }
 :root[data-motion="still"] .ui-swap-face:not([data-shown]) { filter: none; transform: none; }
 :root[data-motion="still"] .ui-swap--rotate { rotate: none !important; }
-@media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, 0s; } }
+@media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, var(--sv-dur-fast); } }
 
 /* ----- Dialog and the full-screen page: a head, a body that alone scrolls, a footer in sight. */
 .ui-dialog { padding: 0; border: 0; background: transparent; color: var(--sv-text); max-width: none; max-height: none; overflow: visible; }
@@ -1373,7 +1396,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 
 /* ----- CopyButton (CopyButton.tsx): a ✓ once copied, a warning when the clipboard refused, then the copy button again.
  * Copied, its tooltip says so over it (Tooltip `note`, below). An icon (.ui-copy-button) or labelled (.ui-copy-labelled). */
-/* An IconButton sm, tonal (above); how a copy went changes only the icon (operator, 2026-11-30): a ✓ in the accent once copied,
+/* An IconButton sm, ghost (above); how a copy went changes only the icon (operator, 2026-11-30): a ✓ in the accent once copied,
  * a warning in the danger's colour when refused. The button's surface stays as it was. */
 /* Quiet at rest and on hover: no fill of its own, a neutral tint under the pointer (operator, 2026-11-30: the tonal fill and
  * hover read too strong). */

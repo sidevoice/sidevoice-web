@@ -44,13 +44,13 @@ export const InUse: Story = {
       <div className="catalogue-row">
         <IconButton size="xs" shape="circle" variant="secondary" label="Cancel this turn"><CloseIcon /></IconButton>
         <IconButton size="xs" shape="circle" label="Listen again"><ReplayIcon /></IconButton>
-        <IconButton size="sm" variant="tonal" label="Copy"><CopyIcon /></IconButton>
+        <IconButton size="sm" label="Copy"><CopyIcon /></IconButton>
         <IconButton size="sm" label="Close"><CloseIcon /></IconButton>
         <IconButton label="Settings"><SettingsIcon /></IconButton>
         <IconButton shape="circle" variant="secondary" elevated label="Jump to the latest"><ToLatestArrowIcon /></IconButton>
         <IconButton shape="circle" variant="primary" label="Send"><SendIcon /></IconButton>
       </div>
-      <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>Turn cancel (xs circle secondary) and replay (xs circle ghost), Snippet copy (sm tonal), close (sm ghost), header settings (md ghost), the way back to the latest (md circle elevated: the JumpToLatest composite), Composer send (primary circle).</span>
+      <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>Turn cancel (xs circle secondary) and replay (xs circle ghost), Snippet copy (sm ghost, quiet: CopyButton), close (sm ghost), header settings (md ghost), the way back to the latest (md circle elevated: the JumpToLatest composite), Composer send (primary circle).</span>
     </div>
   ),
 };
@@ -75,7 +75,12 @@ export const OnATurn: Story = {
   ),
 };
 
-const INTERACTIONS = ["rest", "hover", "press", "focus", "disabled"] as const;
+/* Every look in every state, as Button's (Primitives/Button › Hover, press, focus): the tonal with its hue's edge and the
+ * secondary's depth, sinking when pressed; disabled and blocked (aria-disabled, still focusable) alike; busy, its spinner in
+ * its own colours. The elevated circle (the way back to the latest line) floats: pressed, its shadow tightens instead of
+ * sinking into the page. */
+const INTERACTIONS = ["rest", "hover", "press", "focus", "disabled", "blocked", "busy"] as const;
+const STATE_LOOKS = [...VARIANTS.map((variant) => ({ name: variant, variant, elevated: false })), { name: "secondary elevated", variant: "secondary" as const, elevated: true }];
 export const InteractionStates: Story = {
   name: "Hover, press, focus",
   parameters: { pseudo: { hover: [".is-hover"], active: [".is-press"], focusVisible: [".is-focus"] } },
@@ -83,12 +88,15 @@ export const InteractionStates: Story = {
     <div style={{ display: "grid", gridTemplateColumns: `max-content repeat(${INTERACTIONS.length}, max-content)`, gap: "12px 16px", alignItems: "center" }}>
       <span />
       {INTERACTIONS.map((state) => <p key={state} className="catalogue-label" style={{ margin: 0 }}>{state}</p>)}
-      {VARIANTS.map((variant) => <div key={variant} style={{ display: "contents" }}>
-        <p className="catalogue-label" style={{ margin: 0 }}>{variant}</p>
+      {STATE_LOOKS.map(({ name, variant, elevated }) => <div key={name} style={{ display: "contents" }}>
+        <p className="catalogue-label" style={{ margin: 0 }}>{name}</p>
         {INTERACTIONS.map((state) => <span key={state}>
-          <IconButton variant={variant} size="sm" tooltip={false} label="Add" className={state === "press" ? "is-hover is-press" : `is-${state}`} disabled={state === "disabled"}><AddIcon /></IconButton>
+          <IconButton variant={variant} elevated={elevated} shape={elevated ? "circle" : "square"} size={elevated ? "md" : "sm"} tooltip={false} label="Add"
+            className={state === "press" ? "is-hover is-press" : `is-${state}`} disabled={state === "disabled" || state === "blocked"}
+            blockedBy={state === "blocked" ? "icon-button-states-why" : undefined} loading={state === "busy"}>{elevated ? <ToLatestArrowIcon /> : <AddIcon />}</IconButton>
         </span>)}
       </div>)}
+      <span id="icon-button-states-why" hidden>Blocked: the reason the page shows.</span>
     </div>
   ),
 };

@@ -69,7 +69,7 @@
 .pairing-consent .ui-alert-body { margin-top: var(--sv-space-3); }
 /* Its words take the focus (not the button): ringed as one block, not line by line. */
 .pairing-consent .ui-alert-title > [tabindex="-1"] { display: block; border-radius: var(--sv-radius-sm); outline-offset: 2px; }
-.pairing-insecure[data-loading] .ui-button-content { visibility: visible; }
+.pairing-insecure[data-loading] .ui-button-content { opacity: 1; }
 .pairing-insecure[data-loading] .ui-spinner { position: static; flex: none; margin: 0; }
 @media (max-width: 599px) { .pairing-insecure { width: 100%; min-height: 44px; } }
 .pairing-form-actions { display: flex; justify-content: flex-end; }
