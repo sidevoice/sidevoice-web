@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
-import { Alert, Button, IconButton, IconSwap, Popover, Textarea } from "@sidevoice/ui/primitives";
+import { Alert, Button, IconButton, IconSwap, Popover, Textarea, TextSwap } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { createMicLevelChannel } from "../../state/mic-level";
 import { endOfTurnModel, runs, type DeviceVoiceSettings as Settings } from "../../services/voice-settings.js";
@@ -225,7 +225,8 @@ export function TryButton({ task, handle, id, again = false, reason = "", reason
   const label = t(again || handle.trial.phase !== "idle" ? AGAIN[task] : FIRST[task]);
   const blocked = !running && !!reason;
   return <Button variant="tonal" size="sm" id={id} disabled={blocked} blockedBy={blocked ? reasonId : undefined} onClick={running ? handle.finish : handle.start}>
-    <IconSwap show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />{running ? t("try.stop") : label}
+    <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
+    <TextSwap show={running ? "stop" : "try"} faces={{ try: label, stop: t("try.stop") }} />
   </Button>;
 }
 

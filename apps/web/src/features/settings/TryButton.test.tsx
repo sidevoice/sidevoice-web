@@ -55,48 +55,48 @@ function renderTry(props: Parameters<typeof Try>[0]) {
 
 test("transcription: Try it, Stop at once while it gets ready, still Stop listening and while transcribing, Speak again after", async () => {
   const { button, phase, press } = renderTry({ task: "stt" });
-  expect(button()).toHaveTextContent(/^Try it: speak$/);
+  expect(button()).toHaveAccessibleName("Try it: speak");
   await press();
   // Getting ready: no spinner in the button, no wait — Stop, which can be pressed.
   expect(phase()).toBe("running");
   expect(document.getElementById("state")).toHaveTextContent("starting");
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
   expect(button()).not.toHaveAttribute("aria-busy");
   expect(button()).not.toHaveAttribute("aria-disabled");
   expect(button().querySelector(".ui-spinner")).toBeNull();
   act(() => running.told.onListening!());
   expect(document.getElementById("state")).toHaveTextContent("live");
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
   act(() => running.told.onTranscribing!(true));
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
   await act(async () => { running.finish({ text: "hola", timings: { ready_ms: 300, recognition_ms: 400 } }); });
   expect(phase()).toBe("done");
-  expect(button()).toHaveTextContent(/^Speak again$/);
+  expect(button()).toHaveAccessibleName("Speak again");
   // Again starts the next try, and is Stop in turn.
   await press();
   expect(actions.tryVoiceSettings).toHaveBeenCalledTimes(2);
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
 });
 
 test("voice: Try it, Stop at once while it gets ready, still Stop while the sentence plays, Play again after", async () => {
   const { button, phase, press } = renderTry({ task: "tts" });
-  expect(button()).toHaveTextContent(/^Try it: listen$/);
+  expect(button()).toHaveAccessibleName("Try it: listen");
   await press();
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
   expect(button()).not.toHaveAttribute("aria-busy");
   act(() => running.told.onProgress!({ from: 0, to: 0 }));
   expect(document.getElementById("state")).toHaveTextContent("live");
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
   await act(async () => { running.finish({ timings: { ready_ms: 300, first_sound_ms: 300 } }); });
   expect(phase()).toBe("done");
-  expect(button()).toHaveTextContent(/^Play again$/);
+  expect(button()).toHaveAccessibleName("Play again");
 });
 
 test("tried already, the button says again until it runs, and Stop while it does", async () => {
   const { button, press } = renderTry({ task: "stt", again: true });
-  expect(button()).toHaveTextContent(/^Speak again$/);
+  expect(button()).toHaveAccessibleName("Speak again");
   await press();
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
 });
 
 test("a try's failure leaves again to try with, which is Stop once pressed", async () => {
@@ -104,10 +104,10 @@ test("a try's failure leaves again to try with, which is Stop once pressed", asy
   await press();
   await act(async () => { running.fail(Object.assign(new Error("trial-silence"), { code: "trial-silence" })); });
   expect(phase()).toBe("failed");
-  expect(button()).toHaveTextContent(/^Speak again$/);
+  expect(button()).toHaveAccessibleName("Speak again");
   expect(button()).not.toHaveAttribute("aria-disabled");
   await press();
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
 });
 
 test("a try that cannot run says why and waits: pressed, it starts nothing", async () => {
@@ -131,7 +131,7 @@ test("Stop while a transcription gets ready ends the try (its take, once it list
   expect(phase()).toBe("idle");
   expect(document.querySelector("[role=alert]")).toBeNull();
   expect(onTried).not.toHaveBeenCalled();
-  expect(button()).toHaveTextContent(/^Try it: speak$/);
+  expect(button()).toHaveAccessibleName("Try it: speak");
 });
 
 test("Stop while listening ends the take with what was said, and it is transcribed and counted as tried", async () => {
@@ -155,14 +155,14 @@ test("Stop once the take has ended cancels what is being transcribed, and the tr
   await press();
   act(() => running.told.onTranscribing!(true));
   expect(document.getElementById("state")).toHaveTextContent("transcribing");
-  expect(button()).toHaveTextContent(/^Stop$/);
+  expect(button()).toHaveAccessibleName("Stop");
   await press();
   // Its take has ended already: there is none left to end, so this one is a cancel.
   expect(actions.finishVoiceTry).toHaveBeenCalledTimes(1);
   expect(actions.cancelVoiceTry).toHaveBeenCalledTimes(1);
   await act(async () => { running.fail(Object.assign(new Error("trial-cancelled"), { code: "trial-cancelled" })); });
   expect(phase()).toBe("idle");
-  expect(button()).toHaveTextContent(/^Try it: speak$/);
+  expect(button()).toHaveAccessibleName("Try it: speak");
 });
 
 test("Stop on a voice try cancels it, while it gets ready and while it plays, and it is not tried", async () => {
@@ -173,7 +173,7 @@ test("Stop on a voice try cancels it, while it gets ready and while it plays, an
   expect(actions.cancelVoiceTry).toHaveBeenCalledTimes(1);
   await act(async () => { running.fail(Object.assign(new Error("trial-cancelled"), { code: "trial-cancelled" })); });
   expect(phase()).toBe("idle");
-  expect(button()).toHaveTextContent(/^Try it: listen$/);
+  expect(button()).toHaveAccessibleName("Try it: listen");
   await press();
   act(() => running.told.onProgress!({ from: 0, to: 5 }));
   await press();

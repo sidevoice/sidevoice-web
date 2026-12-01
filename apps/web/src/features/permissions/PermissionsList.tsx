@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Group, IconSwap, Row } from "@sidevoice/ui/primitives";
+import { Button, Group, IconSwap, Row, TextSwap } from "@sidevoice/ui/primitives";
 import { AllowIcon, MicrophoneIcon, MicrophoneOffIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { MicrophoneHero } from "../avatar/MicrophoneHero";
 import type { MicState } from "../avatar/creature/mic-hero-spec";
@@ -43,7 +43,8 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
               aria-describedby={view.blocked ? helpId : undefined}
               onFocus={() => { hadFocus.current = true; }} onBlur={() => { hadFocus.current = false; }}
               onClick={() => { hadFocus.current = true; onRequest(); }}>
-              <IconSwap show={again ? "again" : "allow"} faces={{ allow: <AllowIcon />, again: <RefreshIcon /> }} />{t(again ? "wizard.mic.checkAgain" : "wizard.mic.allow")}</Button>}
+              <IconSwap show={again ? "again" : "allow"} faces={{ allow: <AllowIcon />, again: <RefreshIcon /> }} />
+              <TextSwap show={again ? "again" : "allow"} faces={{ allow: t("wizard.mic.allow"), again: t("wizard.mic.checkAgain") }} /></Button>}
       </span>
     </Row>
     <MicrophoneHowTo view={view} openSettings={openSettings} t={t} id={helpId} />

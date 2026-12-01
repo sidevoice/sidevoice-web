@@ -1023,8 +1023,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-swap { display: inline-grid; place-items: center; vertical-align: middle; }
 .ui-swap-face { grid-area: 1 / 1; display: grid; place-items: center; white-space: nowrap;
   transition: opacity var(--sv-dur-swap) var(--sv-ease-out), filter var(--sv-dur-swap) var(--sv-ease-out), transform var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
-.ui-swap-face:not([data-shown]) { opacity: 0; filter: blur(3px); transform: rotate(var(--ui-swap-turn, 0deg)) scale(.6); pointer-events: none;
-  transition: opacity var(--sv-dur-fast) var(--sv-ease-out), filter var(--sv-dur-fast) var(--sv-ease-out), transform var(--sv-dur-fast) var(--sv-ease-in); }
+.ui-swap-face:not([data-shown]) { opacity: 0; filter: blur(3px); transform: rotate(var(--ui-swap-turn, 0deg)) scale(.6); pointer-events: none; }
+/* The way out, at a face's own weight (:where), so a place that sets its faces' transitions (the call bar's) sets both ways. */
+.ui-swap-face:not(:where([data-shown])) { transition: opacity var(--sv-dur-fast) var(--sv-ease-out), filter var(--sv-dur-fast) var(--sv-ease-out), transform var(--sv-dur-fast) var(--sv-ease-in); }
 /* Words start at the icon's side: the shorter one does not float in the longer one's room. */
 .ui-swap--text { justify-items: start; }
 .ui-swap--text > .ui-swap-face:not([data-shown]) { filter: blur(2px); transform: translateY(4px); }
@@ -1037,7 +1038,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @media (pointer: coarse) { .ui-button:not(:disabled, [aria-disabled="true"]):active .ui-swap--rotate { rotate: var(--ui-swap-wind); transition: rotate var(--sv-dur-press) var(--sv-ease-out); } }
 .ui-swap--fade > .ui-swap-face:not([data-shown]) { filter: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { .ui-swap-face { transition: opacity var(--sv-dur-fast) var(--sv-ease); } .ui-swap-face:not([data-shown]) { transform: none; }
-  .ui-swap > .ui-swap-face:not([data-shown]) { transition: opacity var(--sv-dur-fast) var(--sv-ease); transform: none; filter: none; } .ui-swap--rotate { rotate: none !important; } }
+  .ui-swap > .ui-swap-face:not([data-shown]) { transform: none; filter: none; } .ui-swap-face:not(:where([data-shown])) { transition: opacity var(--sv-dur-fast) var(--sv-ease); } .ui-swap--rotate { rotate: none !important; } }
 :root[data-motion="still"] .ui-swap-face:not([data-shown]) { filter: none; transform: none; }
 :root[data-motion="still"] .ui-swap--rotate { rotate: none !important; }
 @media (prefers-reduced-motion: reduce) { .ui-spinner { animation-duration: 2s; } .ui-button > .ui-spinner { animation-duration: 2s, 0s; } }

@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode, useRef, useState, useSyncExternalStore } from "react";
-import { Alert, Button, Dialog, Group, IconSwap, Row, Select, Tooltip, Truncate } from "@sidevoice/ui/primitives";
+import { Alert, Button, Dialog, Group, IconSwap, Row, Select, TextSwap, Tooltip, Truncate } from "@sidevoice/ui/primitives";
 import { createPortal } from "react-dom";
 import { ArrowRightIcon, BackIcon, SidevoiceMark, StopIcon, TryIcon } from "@sidevoice/ui/icons";
 import { localHostInstallController } from "../../services/local-host-install";
@@ -211,7 +211,8 @@ function ModelStepFooter({ waiting: held, reason = "", reasonQuiet, tryReason, r
     {!waiting && <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" id="wizard-stage-action" onClick={goOn}>{t("wizard.continueWithoutTrying")}</Button>}
     {waiting && skip}
     <Button type="button" variant="primary" id="wizard-try" {...blocked(waiting || (!running && !!tryReason))} onClick={running ? onStop : onTry}>
-      <IconSwap show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />{running ? t("try.stop") : t("try.tryIt")}</Button>
+      <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
+      <TextSwap show={running ? "stop" : "try"} faces={{ try: t("try.tryIt"), stop: t("try.stop") }} /></Button>
   </>;
 }
 
