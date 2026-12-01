@@ -158,7 +158,7 @@
 .sidebar-rows .person:disabled { cursor: progress; }
 .sidebar-lead { position: relative; display: block; flex: none; }
 .sidebar-lead > .sidebar-switching.ui-spinner { inset: auto -3px -3px auto; z-index: 3; width: 14px; height: 14px; margin: 0; color: var(--sv-accent-text);
-  background: var(--dot-ring); box-shadow: 0 0 0 2px var(--dot-ring); animation: ui-spin .7s linear infinite, ui-appear 0s 150ms both; }
+  background: var(--dot-ring); box-shadow: 0 0 0 2px var(--dot-ring); animation: ui-spin .7s linear infinite, ui-appear 0s var(--sv-dur-swap) both; }
 @media (prefers-reduced-motion: reduce) { .sidebar-lead > .sidebar-switching.ui-spinner { animation-duration: 2s, 0s; } }
 .sidebar-rows .participant-copy { display: grid; flex: 1; min-width: 0; }
 /* The Live Activity cards' type: DM Sans, the title bold and a touch tight at the rows' size (--sv-font-md), the state line
@@ -277,8 +277,8 @@
   .conversations-cue[data-cue="unread"] { width: 8px; height: 8px; background: var(--sv-accent); }
 
   /* The chevron after the avatars, wherever the variant puts them: it drops the list, and turns up while it is down. */
-  .conversations-toggle .conversations-chevron { transition: transform var(--sv-dur-base) var(--sv-ease); }
-  .conversations-toggle[aria-expanded="true"] .conversations-chevron { transform: rotate(180deg); }
+  .conversations-toggle .conversations-chevron { transition: rotate var(--ui-chevron-out); }
+  .conversations-toggle[aria-expanded="true"] .conversations-chevron { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
 
   /* The list drops from under the header as a panel over the dimmed call. */
   .conversation-sidebar { --dot-ring: var(--sv-surface); position: fixed; z-index: 31; top: var(--conversations-top, calc(var(--sv-header-height) + var(--sv-inset-top))); left: var(--sv-inset-left); right: var(--sv-inset-right); width: auto; max-height: min(72dvh, 36rem); gap: var(--sv-space-2);
@@ -371,7 +371,7 @@
  * (its end on the cards' ⋯) to the logo's slot in the rail, centred on the avatars' column; never another button, never
  * another size. (The inset is 8px both ways on a fine pointer; its transition only matters on touch, where the button is
  * 44px and the rail's centring inset 6px.) Its glyph crossfades
- * between the two panel drawings (they differ only in the chevron, which is seen to turn round). */
+ * between the two panel drawings by IconSwap (fade: they differ only in the chevron, which is seen to turn round). */
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .room-shell .conversation-sidebar .sidebar-brand .sidebar-toggle { position: absolute; top: 50%; inset-inline-end: var(--sv-space-2); translate: 0 -50%;
     transition: inset-inline-end var(--sidebar-move) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
@@ -379,7 +379,3 @@
   .room-shell .conversation-sidebar[data-collapsed] .sidebar-brand .sidebar-toggle { inset-inline-end: calc((var(--sidebar-rail-item) - var(--sv-control-md)) / 2); }
   .room-shell .conversation-sidebar .sidebar-brand .ui-button svg { color: inherit; }
 }
-.sidebar-toggle-glyphs { display: grid; }
-.sidebar-toggle-glyphs > svg { grid-area: 1 / 1; transition: opacity var(--sv-dur-base) var(--sv-ease); }
-.sidebar-toggle[aria-expanded="true"] .sidebar-glyph-expand, .sidebar-toggle[aria-expanded="false"] .sidebar-glyph-collapse { opacity: 0; }
-:root[data-motion="still"] .sidebar-toggle-glyphs > svg { transition: none; }

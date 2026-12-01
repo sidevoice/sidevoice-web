@@ -127,7 +127,7 @@
 
 /* The sent turn's delivery mark, as the transcript draws it (T42), at the card's foot-right after the words. */
 .vcap.card.sent:has(.vcap-receipt) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 8px; }
-.vcap-receipt { display: inline-flex; padding-bottom: 2px; color: var(--sv-person-bubble-subtle); }
+.vcap-receipt { display: inline-flex; padding-bottom: 2px; color: var(--sv-person-bubble-subtle); transition: color var(--sv-dur-swap) var(--sv-ease); }
 .vcap-receipt[data-state="read"] { color: var(--sv-person-bubble-mark); }
 .vcap-receipt[data-state="unconfirmed"] { color: var(--sv-person-bubble-quiet); }
 .vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-person-bubble-danger); }

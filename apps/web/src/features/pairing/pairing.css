@@ -51,9 +51,9 @@
 }
 .pairing-address-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
 /* Its chevron after its words says it opens and turns as it does, as every disclosure's: down while shut, up while open, on
- * the panel's time and curve (ui/styles/components.css, --ui-disclosure-in / -out). Pressed again, it closes. */
-.pairing-address-link svg { flex: none; transition: rotate var(--ui-disclosure-out); }
-.pairing-address-link[aria-expanded="true"] svg { rotate: 180deg; transition: rotate var(--ui-disclosure-in); }
+ * the panel's time, landing on the snappy spring (ui/styles/components.css, --ui-chevron-in / -out). Pressed again, it closes. */
+.pairing-address-link svg { flex: none; transition: rotate var(--ui-chevron-out); }
+.pairing-address-link[aria-expanded="true"] svg { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
 /* Open, the field has no visible label: the toggle above says what it is, the placeholder how it looks. */
 .pairing-address .ui-field-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) { .pairing-address-link:hover { color: var(--sv-text); } }
@@ -134,7 +134,7 @@
  * Run out, the QR fades and blurs past reading (nobody scans a code that no longer works); its fade is a state's, and
  * still where motion is. */
 .pair-device-code { display: grid; justify-items: center; gap: var(--sv-space-3); min-width: 0; }
-.pair-device-symbol { display: grid; justify-items: center; width: 100%; min-width: 0; transition: opacity .2s var(--sv-ease-out); }
+.pair-device-symbol { display: grid; justify-items: center; width: 100%; min-width: 0; transition: opacity var(--sv-dur-base) var(--sv-ease-out); }
 .pair-device-code[data-faded] .pair-device-symbol { opacity: .3; filter: blur(6px); }
 :root[data-motion="still"] .pair-device-symbol { transition: none; }
 .pair-device-wait { display: grid; place-items: center; width: min(100%, 256px); aspect-ratio: 1; }

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createMicLevelChannel } from "../../state/mic-level";
-import { Alert, Button, IconSwap, Row } from "@sidevoice/ui/primitives";
+import { Alert, Button, IconSwap, Row, TextSwap } from "@sidevoice/ui/primitives";
 import { StopIcon, TryIcon } from "@sidevoice/ui/icons";
 import { VoiceBars } from "../conversation/VoiceBars";
 import { useModelState } from "./ModelSetup";
@@ -195,7 +195,8 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
   // In the setup its footer is the one Stop: here a try running is only said (busy).
   const button = running && handle ? <Button variant="tonal" size="sm" id="turn-try" className="turn-try-button" loading><TryIcon />{label}</Button>
     : <Button variant="tonal" size="sm" id="turn-try" className="turn-try-button" disabled={!!reason} blockedBy={reason ? reasonId : undefined} onClick={running ? stop : start}>
-      <IconSwap show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />{running ? t("try.stop") : label}
+      <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
+      <TextSwap show={running ? "stop" : "try"} faces={{ try: label, stop: t("try.stop") }} />
     </Button>;
   const said = trial.said ? t(trial.said.key, trial.said.ms != null ? { s: seconds(trial.said.ms) } : undefined) : "";
   // Read out as a whole, and again when the same message comes again (its content then differs by a trailing space).

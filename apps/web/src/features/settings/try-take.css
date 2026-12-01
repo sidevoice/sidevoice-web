@@ -17,12 +17,6 @@
   box-shadow: inset 0 0 0 1px var(--sv-hairline-strong), var(--sv-button-secondary-depth), var(--sv-shadow-control);
   transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .try-take[data-playing] .try-take-player { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 40%, transparent), var(--sv-button-secondary-depth), var(--sv-shadow-control); }
-/* Play and Pause in one cell: the one shown in focus, the other faded, smaller and blurred (CopyButton's crossfade). */
-.try-take-icons { display: grid; place-items: center; }
-.try-take-icons > span { grid-area: 1 / 1; display: grid;
-  transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform 160ms var(--sv-ease-out);
-  transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform var(--sv-spring-standard-dur) var(--sv-spring-standard); }
-.try-take-icons[data-show="play"] > [data-icon="pause"], .try-take-icons[data-show="pause"] > [data-icon="play"] { opacity: 0; filter: blur(2px); transform: scale(.6); }
 .try-take-wave { position: relative; flex: 1; min-width: 0; height: 24px; border-radius: var(--sv-radius-xs); color: color-mix(in srgb, var(--sv-text-subtle) 75%, transparent); cursor: pointer; touch-action: none; }
 .try-take-wave:focus-visible { outline: var(--sv-focus-ring); outline-offset: 3px; }
 /* The take's bars (VoiceBars take: its fill and size are its own), laid over the whole waveform box. */
@@ -57,10 +51,7 @@
 .try-take[data-inline] { position: relative; flex: 1; min-width: 0; }
 .try-take[data-inline] > .try-take-key-line { position: absolute; top: calc(100% + var(--sv-space-1-5)); left: var(--sv-space-3); right: 0; }
 .stt-try-head:has(.try-take-key-line) { margin-bottom: 1.375rem; }
-/* Reduced motion: nothing grows or shrinks (the take fades in, the icons only fade); with the page held still (which reduced
-   motion also sets), no blur. */
+/* Reduced motion: nothing grows or shrinks (the take fades in; Play and Pause only fade, IconSwap's own). */
 @media (prefers-reduced-motion: reduce) {
   .try-take { animation-name: try-take-fade; animation-duration: var(--sv-dur-fast); }
-  .try-take-icons > span { transform: none !important; transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 }
-:root[data-motion="still"] .try-take-icons > span { filter: none; }

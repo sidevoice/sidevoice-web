@@ -33,3 +33,30 @@ test("another face shown: the same cells, only the mark moves (a crossfade, neve
   expect(first).toHaveAttribute("data-shown");
   expect(document.querySelector('[data-face="start"]')).not.toHaveAttribute("data-shown");
 });
+
+test("rotate: a face before the one shown has turned past, one after it is still to come; the swap winds against the turn to come", () => {
+  const faces = { play: <PlayIcon />, stop: <StopIcon /> };
+  const { rerender } = render(<IconSwap motion="rotate" show="play" faces={faces} />);
+  const swap = document.querySelector(".ui-swap")!;
+  const side = (face: string) => swap.querySelector(`[data-face="${face}"]`)!.getAttribute("data-side");
+  expect(swap).toHaveClass("ui-swap--icon", "ui-swap--rotate");
+  expect([side("play"), side("stop")]).toEqual([null, "after"]);
+  expect(swap).toHaveAttribute("data-wind", "on");
+  rerender(<IconSwap motion="rotate" show="stop" faces={faces} />);
+  expect([side("play"), side("stop")]).toEqual(["before", null]);
+  expect(swap).toHaveAttribute("data-wind", "back");
+});
+
+test("fade and the default scale: no sides and no wind; fade says so in its class, the default in none", () => {
+  render(<>
+    <IconSwap motion="fade" show="a" faces={{ a: <PlayIcon />, b: <StopIcon /> }} />
+    <IconSwap show="a" faces={{ a: <PlayIcon />, b: <StopIcon /> }} />
+  </>);
+  const [fade, scale] = [...document.querySelectorAll(".ui-swap")];
+  expect(fade).toHaveClass("ui-swap--fade");
+  expect(scale.className).toBe("ui-swap ui-swap--icon");
+  for (const swap of [fade, scale]) {
+    expect(swap).not.toHaveAttribute("data-wind");
+    expect(swap.querySelectorAll("[data-side]")).toHaveLength(0);
+  }
+});

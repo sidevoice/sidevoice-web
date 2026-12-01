@@ -3,7 +3,7 @@ import { DisclosureButton } from "./DisclosureButton";
 import { DisclosurePanel, useDisclosure } from "./DisclosurePanel";
 
 /* The trigger of a disclosure: a ghost sm button, its chevron at the end turning to point up while what it opens shows, on
- * the panel's own time and curve. What it opens is always a DisclosurePanel (Primitives › DisclosurePanel); each story
+ * the panel's own time, landing on the snappy spring. What it opens is always a DisclosurePanel (Primitives › DisclosurePanel); each story
  * draws the pair, wired by useDisclosure (its own ids, so the catalogue's light and dark copies don't share one). */
 const meta = {
   title: "Primitives/DisclosureButton",

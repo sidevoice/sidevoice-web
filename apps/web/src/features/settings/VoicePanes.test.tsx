@@ -397,7 +397,7 @@ test("the voice's try: Play says the sentence edited, lit while it speaks; then 
   expect(head().querySelector(".tts-try-sentence")).toHaveTextContent(/^Otra frase\.$/);
   expect(area().querySelector("#tts-timing")).toHaveTextContent(/^First sound in 0\.3 s$/);
   expect(head()).toContainElement(document.getElementById("tts-try"));
-  expect(document.getElementById("tts-try")).toHaveTextContent(/^Play again$/);
+  expect(document.getElementById("tts-try")).toHaveAccessibleName("Play again");
   // Stop, while it speaks, stops it.
   pendingTry(actions);
   await act(async () => { fireEvent.click(document.getElementById("tts-try")!); });
@@ -424,7 +424,7 @@ test("a try belongs to the model and provider it was made for: another one start
   const failure = () => Object.assign(new Error("trial-not-heard"), { code: "trial-not-heard", detail: "barge-in" });
   const clean = () => {
     expect(within(block()).queryByRole("alert")).toBeNull();
-    expect(document.getElementById("tts-try")).toHaveTextContent(/^Try it: listen$/);
+    expect(document.getElementById("tts-try")).toHaveAccessibleName("Try it: listen");
   };
   // OpenAI's voice fails; the person tries another of its models, and then this device's: each starts clean.
   actions.tryVoiceSettings.mockRejectedValueOnce(failure());

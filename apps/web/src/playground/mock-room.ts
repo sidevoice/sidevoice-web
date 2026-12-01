@@ -138,6 +138,12 @@ export interface PlaygroundMock {
   /** How the app's pairing codes behave from now on, and how they do now. */
   setPairingCodes(life: PairingCodeLife): void;
   pairingCodes(): PairingCodeLife;
+  /** In the call, the microphone giving no sound though not muted (another app holding it, as the voice reports it), or
+   *  giving it again. Leaving the call ends it, as the voice's state goes with it. */
+  setMicSilent(on: boolean): void;
+  /** This device paired with no machine at all (its pairings set aside, the call left), or paired as before again. In the
+   *  desktop app this computer's service stays, so the room shows the call's space (V11); in a browser, the no-machine screen. */
+  setUnpaired(on: boolean): void;
   /** Binds what the runtime binds by id in `doc`; returns what unbinds it. */
   bind(doc?: Document): () => void;
   /** Stops every timer the mock runs. */
@@ -593,8 +599,26 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     };
   }
 
+  /* Paired with nothing: what the pairings brought, set aside to give back. Decided by the room as it is now, not by what was
+   * set aside: a machine paired meanwhile (Pair a machine, then a code) is paired, and is what the next "on" sets aside. */
+  let setAside: Partial<SessionFacts> | null = null;
+  function setUnpaired(on: boolean) {
+    const now = facts();
+    if (on && now.pairings.length) {
+      setAside = { pairings: now.pairings, machineLinks: now.machineLinks, people: now.people, callNode: now.callNode, roomBinding: now.roomBinding,
+        viewedThread: now.viewedThread } as Partial<SessionFacts>;
+      leave();
+      patch({ pairings: [], machineLinks: {}, people: [], callNode: null, roomBinding: null, viewedThread: null } as never);
+    } else if (!on && !now.pairings.length && setAside) {
+      patch(setAside);
+      setAside = null;
+    }
+  }
+
   return {
     kind, store, actions, members, bind, showAppUpdate, appUpdate,
+    setMicSilent: (on) => patch({ voiceState: { listening: "listening", recognising: 0, playback: "idle", ...facts().voiceState, microphone: on ? "muted" : "live" } } as never),
+    setUnpaired,
     subscribeAppUpdate: (listener) => updater.subscribe(() => listener()),
     showPageUpdate: (on) => patch({ webUpdate: on ? "b-next" : null } as never),
     setPairingCodes: (life) => { codeLife = life; },

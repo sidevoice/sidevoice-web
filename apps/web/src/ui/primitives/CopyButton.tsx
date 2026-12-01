@@ -3,6 +3,7 @@ import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { CheckIcon, CopyIcon, WarningIcon } from "../icons/Icons";
 import { Tooltip } from "./Tooltip";
+import { IconSwap } from "./Swap";
 import { copyToClipboard } from "../lib/clipboard";
 import { uiText } from "../text";
 
@@ -13,7 +14,7 @@ import { uiText } from "../text";
  *   - labelled: its name in words beside the icon, a Button of the role its row gives it (secondary as an Alert's action,
  *     ghost as a quiet helper in place), where it stands among other actions and what it copies is not on screen to sit
  *     beside.
- * Copied, the icon turns into a ✓ for about a second and a half (a crossfade with a little scale and blur), and a tooltip
+ * Copied, the icon turns into a ✓ for about a second and a half (IconSwap: a crossfade with a little scale and blur), and a tooltip
  * says Copied over it for as long, where the eye already is; the same word is said to a screen reader. Its name never
  * changes, so a labelled one never changes width. It copies in the press itself (lib/clipboard.ts), as WebKit asks. If
  * nothing could copy, a warning takes the icon's place and words say so — in words, on a phone too — for about four
@@ -116,11 +117,10 @@ export function CopyButton({ text, label, feedback: pinned, target, copied: copi
   // A labelled one says a refusal in its tooltip too (above): under it, among other actions, the words would cover the
   // flow (an Alert's body).
   const labelledNote = feedback ? said : undefined;
-  // All three drawn on top of each other; the one that shows crossfades in with a little scale and blur, so the eye
-  // follows one icon turning into the next instead of a swap (reduced motion: no transition).
-  const icons = <span className="ui-copy-icons" data-show={feedback ?? "copy"}>
-    <span data-icon="copy"><CopyIcon size={16} /></span><span data-icon="copied"><CheckIcon size={16} /></span><span data-icon="failed"><WarningIcon size={16} /></span>
-  </span>;
+  // All three drawn on top of each other (IconSwap); the one that shows crossfades in with a little scale and blur, so the
+  // eye follows one icon turning into the next instead of a swap.
+  const icons = <IconSwap className="ui-copy-icons" show={feedback ?? "copy"}
+    faces={{ copy: <CopyIcon size={16} />, copied: <CheckIcon size={16} />, failed: <WarningIcon size={16} /> }} />;
   const press = (event: MouseEvent<HTMLElement>) => copy(event.currentTarget);
   const live = <span className="ui-copy-live" role="status">{said}</span>;
   if (look.labelled) {

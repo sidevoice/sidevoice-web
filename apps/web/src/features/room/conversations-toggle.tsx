@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { Button, type ButtonProps, IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { Button, type ButtonProps, IconButton, IconSwap, Tooltip } from "@sidevoice/ui/primitives";
 import { SidebarCollapseIcon, SidebarExpandIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import { COMPACT_QUERY, NARROW_QUERY, RAIL_WITH_TRANSCRIPT_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
@@ -35,8 +35,8 @@ export function useConversationsRail() {
  *
  *  One IconButton, the same size open and in the rail (md: the rail's control size, #645), so it never changes size as
  *  the column folds: it rides the column's end edge from the logo row's end to the logo's slot (room.css), and its glyph
- *  crossfades between the two panel drawings, which differ only in the chevron, so the chevron is seen to turn round. Its
- *  label is its name and its tooltip. */
+ *  crossfades between the two panel drawings (IconSwap fade: they differ only in the chevron, so the panel holds still and
+ *  the chevron is seen to turn round). Its label is its name and its tooltip. */
 export function ConversationsToggle() {
   const t = translator();
   const { rail, toggle, narrow } = useConversationsRail();
@@ -45,10 +45,7 @@ export function ConversationsToggle() {
   return (
     <IconButton size="md" className="sidebar-toggle" data-conversations-toggle=""
       aria-controls="conversations" aria-expanded={!rail} label={label} onClick={toggle}>
-      <span className="sidebar-toggle-glyphs" aria-hidden="true">
-        <SidebarCollapseIcon className="sidebar-glyph-collapse" />
-        <SidebarExpandIcon className="sidebar-glyph-expand" />
-      </span>
+      <IconSwap motion="fade" show={rail ? "expand" : "collapse"} faces={{ collapse: <SidebarCollapseIcon />, expand: <SidebarExpandIcon /> }} />
     </IconButton>
   );
 }

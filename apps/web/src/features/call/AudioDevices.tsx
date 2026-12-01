@@ -11,6 +11,7 @@ import { VoiceBars } from "../conversation/VoiceBars";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { errorMessage, failureParts, type ErrorMessage } from "../settings/error-message";
 import { useSectionShown } from "../settings/settings-levels";
+import { useMicSilentOnTheMic } from "./microphone-facts";
 
 /* The microphone and the speaker, as Meet has them: the chevron joined to the microphone's button opens a small panel
  * right above it, clear of the call's tray (below only where there is no room above) with a Microphone select and a Speaker select. The voice
@@ -23,7 +24,11 @@ import { useSectionShown } from "../settings/settings-levels";
  * With a mouse, resting on the chevron opens it, and it stays while the pointer is on the chevron or on the panel; it
  * closes a moment after the pointer leaves both. A click on the chevron, a key (Enter, Space, ArrowUp) or a tap opens it
  * held instead — and a click holds one the pointer opened, as does using it. Held, a click outside, Escape or the
- * chevron close it, and focus that was in it goes back to the chevron. */
+ * chevron close it, and focus that was in it goes back to the chevron.
+ *
+ * Where a silent microphone is said on the microphone itself (V10 option B, lib/mic-silent-look.ts), this is its way to another
+ * one: while the microphone gives no sound, the button shows its chevron, is named Choose microphone and is described by why,
+ * and the panel says why over the microphone's picker, the first thing in it, which an opening by click, key or tap focuses. */
 
 /** How long the pointer rests on the chevron before the panel opens (passing over it opens nothing), and how long the
  *  panel stays once the pointer has left the chevron and the panel (the way from one to the other). */
@@ -35,6 +40,8 @@ const HOVER_CLOSE_MS = 300;
  *  muted (as Meet). */
 export function AudioDevices() {
   const t = translator();
+  // Option B of the silent microphone: the words that say it, while it is silent; none in today's look (the room's notice).
+  const silentWhy = useMicSilentOnTheMic();
   const provided = useOverlayPortal();
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -61,7 +68,8 @@ export function AudioDevices() {
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={(next) => next ? show("held") : hide()}>
       <PopoverPrimitive.Trigger asChild ref={trigger}>
-        <button type="button" className="audio-devices-toggle" aria-controls="audio-devices" aria-label={t("devices.toggle")}
+        <button type="button" className="audio-devices-toggle" aria-controls="audio-devices" aria-label={t(silentWhy ? "call.chooseMicrophone" : "devices.toggle")}
+          aria-description={silentWhy ?? undefined}
           onPointerEnter={pointerEnter} onPointerLeave={pointerLeave}
           // A click opens it held, holds one the pointer opened, and closes one held (instead of Radix's own toggle).
           onClick={(event) => { event.preventDefault(); if (!open) show("held"); else if (mode === "hover") hold(); else hide(); }}
@@ -76,7 +84,14 @@ export function AudioDevices() {
           onPointerEnter={(event) => { if (event.pointerType === "mouse") wait(); }} onPointerLeave={pointerLeave}
           onPointerDown={hold} onFocus={hold}
           // Opened by the pointer, it takes no focus, and gives none back when the pointer takes it away.
-          onOpenAutoFocus={(event) => { if (mode === "hover") event.preventDefault(); }}
+          onOpenAutoFocus={(event) => {
+            if (mode === "hover") { event.preventDefault(); return; }
+            // Option B of the silent microphone: the microphone's picker takes the focus, whatever the panel says before it.
+            // (Radix's own would give it to the panel's first stop, which a line before it may hold one day.) Held back while a
+            // choice is made, it cannot take it: Radix's own focus then.
+            const picker = silentWhy ? (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>("#audio-input:not(:disabled)") : null;
+            if (picker) { event.preventDefault(); picker.focus(); }
+          }}
           onCloseAutoFocus={(event) => { if (mode === "hover") event.preventDefault(); }}>
           <DeviceChoices />
         </PopoverPrimitive.Content>
@@ -187,7 +202,8 @@ export function AudioDeviceRows() {
   </Group>;
 }
 
-/** What the panel holds: the microphone and the speaker to choose, a lost device said once, and why a choice failed. A lost
+/** What the panel holds: the microphone and the speaker to choose, a lost device said once, and why a choice failed (and,
+ *  where the silent microphone is said on the microphone itself, why it gives no sound, first). A lost
  *  device's Got it is the panel's one button, the next step once it is read: primary, small (Popover's rule; operator,
  *  2026-12-01). Exported for the catalogue, which draws it in the popover's surface (Primitives/Popover › In the product). */
 export function DeviceChoices() {
@@ -198,7 +214,10 @@ export function DeviceChoices() {
   const lost = useRoomStore((state) => state.facts.audioLost);
   const store = useContext(RoomStoreContext);
   const dismissLost = () => store?.patch({ audioLost: null });
+  // Option B of the silent microphone (V10): why, first, over the microphone's picker.
+  const silentWhy = useMicSilentOnTheMic();
   return <>
+    {silentWhy && <Alert tone="warning" placement="quiet" className="audio-devices-silent">{silentWhy}</Alert>}
     {!devices ? <p className="audio-devices-note" role="status">{t("devices.loading")}</p> : <>
       {/* Each box says what it holds by its icon, before the device chosen; its name is for screen readers. */}
       <div className="audio-devices-choice">

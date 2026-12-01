@@ -15,6 +15,8 @@ import { readThemePreference, setThemePreference, startPageTheme } from "../lib/
 import { startFieldErrorLook } from "../lib/field-error-look";
 import { startShell } from "../lib/shell";
 import { startCallbar } from "../lib/callbar";
+import { startMicSilentLook } from "../lib/mic-silent-look";
+import { startUnpairedLook } from "../lib/unpaired-look";
 import { startMotion } from "../lib/motion";
 import { startTextScale } from "../lib/text-scale";
 import { startNativeMenuGuard } from "../lib/native-menu";
@@ -38,6 +40,8 @@ startPageTheme();
 startFieldErrorLook();
 startShell();
 startCallbar();
+startMicSilentLook();
+startUnpairedLook();
 startMotion();
 startTextScale();
 startInputModality();

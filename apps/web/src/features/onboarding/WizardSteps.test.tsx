@@ -59,12 +59,12 @@ test("the first try starts from the block's own button or the footer's, and both
   transcriptionStep();
   // Not tried: the block offers it as well as the footer.
   const card = () => document.querySelector("#wizard #wizard-card-try")!;
-  expect(card()).toHaveTextContent(/^Try it: speak$/);
+  expect(card()).toHaveAccessibleName("Try it: speak");
   await act(async () => { fireEvent.click(card()); });
   expect(actions.tryVoiceSettings).toHaveBeenCalledWith("stt", expect.objectContaining({ keep: true }));
   // The block's button is Stop at once, not a spinner; the footer's, the step's main action, is Stop as it was.
   expect(stops().map((button) => button.id)).toEqual(["wizard-card-try", "wizard-try"]);
-  expect(card()).toHaveTextContent(/^Stop$/);
+  expect(card()).toHaveAccessibleName("Stop");
   expect(card()).not.toHaveAttribute("aria-busy");
   expect(card().querySelector(".ui-spinner")).toBeNull();
   // Pressed, the block's Stop stops the try (a transcription's take ends with what was said), and never starts another.
