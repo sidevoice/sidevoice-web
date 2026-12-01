@@ -41,3 +41,6 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 .catalogue-screen { position: relative; height: 100vh; overflow: hidden; transform: translateZ(0); }
 .catalogue-screen > #root { height: 100%; max-height: none; }
 .catalogue-screen .ui-dialog[data-layout="page"] { height: 100%; }
+/* "Light + dark" stacks two screens rather than halving them: a screen is laid out for the whole viewport's width (the media
+ * queries read the window, not the column). */
+.catalogue-columns:has(.catalogue-screen) { grid-template-columns: minmax(0, 1fr); }

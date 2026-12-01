@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { RoomProvider } from "./RoomProvider";
 import type { RoomStore } from "../state/room-store";
+import type { CallLayoutStore } from "../state/call-layout";
 import { localHostInstallController } from "../services/local-host-install";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { RoomHeader } from "../features/room/RoomHeader";
@@ -121,12 +122,13 @@ function RoomContent() {
   );
 }
 
-/** `onboarding`: where the setup keeps its record, and a step to open at — the journeys' storyboard shows each step. */
-export function App({ store, onboarding, runtime }: { store?: RoomStore; onboarding?: { repository?: OnboardingRepository; startAt?: OnboardingStep }; runtime?: boolean } = {}) {
+/** `onboarding`: where the setup keeps its record, and a step to open at — the journeys' storyboard shows each step.
+ *  `layout`: how the call is laid out, where the catalogue holds its own (the transcript open, say). */
+export function App({ store, layout, onboarding, runtime }: { store?: RoomStore; layout?: CallLayoutStore; onboarding?: { repository?: OnboardingRepository; startAt?: OnboardingStep }; runtime?: boolean } = {}) {
   // Every word on the page is drawn in the interface's language: a switch draws the page again.
   useUiLanguage();
   return (
-    <RoomProvider store={store} runtime={runtime}>
+    <RoomProvider store={store} layout={layout} runtime={runtime}>
       <OnboardingProvider repository={onboarding?.repository} startAt={onboarding?.startAt}>
         <TooltipProvider>
           <RoomContent />

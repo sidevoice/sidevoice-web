@@ -3,8 +3,6 @@ import { installApp, removeApp } from "../host/testing";
 import { installLogSources } from "../features/crash-reports/log-sources";
 import { createRoomStore, RoomStoreContext } from "../state/room-store";
 import { CallLayoutContext, createCallLayoutStore, type CallLayoutState } from "../state/call-layout";
-import { createOnboardingRepository, emptyOnboardingRecord } from "../services/onboarding-state";
-import { App } from "../app/App";
 import { fixtureLogSources, type FixtureOptions } from "./log-fixtures";
 
 /* What the catalogue's stories stand in for, as the journeys' storyboard does: an app (the members it gives the page), the
@@ -81,9 +79,10 @@ export const SET_UP = { basics_done: true, choice: "remote" as const, agents_don
 /** How the call is laid out for a story: the transcript open, the sidebar its rail, the conversations' list down. */
 export type SeededLayout = Partial<Pick<CallLayoutState, "transcriptOpen" | "sidebarCollapsed" | "conversationsOpen">>;
 
-/** A piece of the call on a room of its own: the room's store seeded with `facts`, and a layout store of the catalogue's own
- *  (`layout`; nothing read from or saved to this browser's storage). */
-export function SeededRoom({ facts, layout, children }: { facts: Record<string, unknown>; layout?: SeededLayout; children: ReactNode }) {
+/** A room's two stores for a story, made once per drawing: the room's seeded with `facts`, and a layout store of the
+ *  catalogue's own seeded with `layout` (nothing read from or saved to this browser's storage, so a story drawn again — a
+ *  theme or a language switched — is drawn as it says). */
+export function useSeededStores(facts: Record<string, unknown>, layout?: SeededLayout) {
   const [store] = useState(() => {
     const store = createRoomStore();
     store.patch(facts as never);
@@ -94,7 +93,13 @@ export function SeededRoom({ facts, layout, children }: { facts: Record<string, 
     if (layout) layoutStore.setState(layout);
     return layoutStore;
   });
-  return <RoomStoreContext.Provider value={store}><CallLayoutContext.Provider value={layoutStore}>{children}</CallLayoutContext.Provider></RoomStoreContext.Provider>;
+  return { store, layout: layoutStore };
+}
+
+/** A piece of the call on a room of its own (useSeededStores). */
+export function SeededRoom({ facts, layout, children }: { facts: Record<string, unknown>; layout?: SeededLayout; children: ReactNode }) {
+  const stores = useSeededStores(facts, layout);
+  return <RoomStoreContext.Provider value={stores.store}><CallLayoutContext.Provider value={stores.layout}>{children}</CallLayoutContext.Provider></RoomStoreContext.Provider>;
 }
 
 /** A box the size of a screen that keeps what the page fixes to the screen (a full page such as Settings, a phone's sheet)
@@ -102,22 +107,4 @@ export function SeededRoom({ facts, layout, children }: { facts: Record<string, 
  *  viewport by default). */
 export function Screen({ height, children }: { height?: CSSProperties["height"]; children: ReactNode }) {
   return <div className="catalogue-screen" style={height === undefined ? undefined : { height }}>{children}</div>;
-}
-
-/** The whole room page, the app's own (App) without its runtime, as the journeys' storyboard draws it: the room's store
- *  seeded with `facts`, the setup done on this release (its record kept in memory), in a screen-sized box (Screen). The
- *  page's own layout store is the app's: the sidebar's rail is remembered in this browser, as in the app. Pressing what
- *  asks the runtime does nothing. */
-export function RoomPage({ facts, height }: { facts: Record<string, unknown>; height?: CSSProperties["height"] }) {
-  const [store] = useState(() => {
-    const store = createRoomStore();
-    store.patch(facts as never);
-    return store;
-  });
-  const [repository] = useState(() => {
-    const memory = new Map([["sidevoice.onboarding", JSON.stringify({ ...emptyOnboardingRecord(), ...SET_UP })]]);
-    return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
-  });
-  // The app's stylesheet lays the room out under #root (app.css), as the page's own root.
-  return <Screen height={height}><div id="root"><App store={store} runtime={false} onboarding={{ repository }} /></div></Screen>;
 }

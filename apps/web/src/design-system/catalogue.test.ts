@@ -53,93 +53,96 @@ test("what is left out of the catalogue still exists", () => {
 /* Every piece the app draws has a story too (operator, 2026-12-01: "every piece must exist in the catalogue, to review them
  * all"): a module of features/, app/ or call-controls/ that exports a component is imported by a story (a component of it, by
  * name, or the whole module); or a story draws it through the piece that holds it (DRAWN_INSIDE: checked, the holder imports
- * it, directly or through its own pieces, and is in the catalogue itself); or it says why not (NOT_DRAWN). A new feature
- * component fails here until one of the three is true. */
+ * it, directly or through its own pieces, and is in the catalogue itself, and the story that shows it exists); or it says why
+ * not (NOT_DRAWN). A new feature module fails here until one of the three is true. The unit is the module: a new component in
+ * a module a story already draws is not caught. */
 
 const appSources = import.meta.glob<string>(["../features/**/*.{ts,tsx}", "../app/*.{ts,tsx}", "../call-controls/*.{ts,tsx}"], { query: "?raw", import: "default", eager: true });
 
-/** A piece a story draws inside the piece that holds it (its module → the holder's): the state it shows is the holder's
- *  story's. */
-const DRAWN_INSIDE: Record<string, string> = {
+/** A piece a story draws inside the piece that holds it: its module → the holder's module, and the story (its title and
+ *  export) that shows the piece — drawn there, or opened there by a press where the piece is a dialog or a picker. */
+const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   // The room's page (Product/Room/RoomShell) holds the room's frame and what the call's space waits on.
-  "features/room/RoomHeader": "app/App",
-  "features/pairing/NoMachineScreen": "app/App",
-  "features/pairing/PairingDialog": "app/App",
-  "features/call/VoiceSetupCard": "app/App",
-  "features/settings/StorageBlockedBanner": "app/App",
-  "features/settings/LocalHostBanner": "app/App",
+  "app/RoomProvider": { holder: "app/App", story: "Product/Room/RoomShell/InCall" },
+  "features/room/RoomHeader": { holder: "app/App", story: "Product/Room/RoomShell/PhoneInCall" },
+  "features/pairing/NoMachineScreen": { holder: "app/App", story: "Product/Room/RoomShell/NoMachine" },
+  "features/pairing/MachineChoices": { holder: "features/pairing/NoMachineScreen", story: "Product/Room/RoomShell/NoMachineInTheApp" },
+  "features/pairing/PairingDialog": { holder: "app/App", story: "Product/Room/RoomShell/Pairing" },
+  "features/pairing/PairMachine": { holder: "features/pairing/PairingDialog", story: "Product/Room/RoomShell/Pairing" },
+  "features/call/VoiceSetupCard": { holder: "app/App", story: "Product/Room/RoomShell/VoiceNotReady" },
+  "features/settings/StorageBlockedBanner": { holder: "app/App", story: "Product/Room/RoomShell/WithANotice" },
+  "features/settings/LocalHostBanner": { holder: "app/App", story: "Product/Room/RoomShell/ThisComputerStopped" },
   // The stage (Product/Call/CallStage).
-  "features/avatar/CharacterAvatar": "features/call/CallStage",
-  "features/avatar/StageScene": "features/call/CallStage",
-  "features/call/BalloonTail": "features/call/CallStage",
-  "features/call/CallDetails": "features/call/CallStage",
-  "features/call/LitText": "features/call/CallStage",
-  "features/call/PagedText": "features/call/CallStage",
-  "features/call/StageVoice": "features/call/CallStage",
-  "features/call/TranscriptEntry": "features/call/CallStage",
-  "features/call/VoiceModels": "features/call/CallStage",
-  "features/call/PersonTurn": "features/call/CallStage",
-  "features/call/LiveVoiceBalloon": "features/call/CallStage",
-  "features/call/TurnAnnouncer": "features/call/CallStage",
-  "features/updates/UpdateNotice": "features/call/CallStage",
+  "features/avatar/CharacterAvatar": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
+  "features/avatar/StageScene": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Unreachable" },
+  "features/call/CallDetails": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
+  "features/call/VoiceModels": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
+  "features/call/StageVoice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/AgentSpeaking" },
+  "features/call/LitText": { holder: "features/call/CallStage", story: "Product/Call/CallStage/LongReply" },
+  "features/call/PagedText": { holder: "features/call/CallStage", story: "Product/Call/CallStage/LongReply" },
+  "features/call/PersonTurn": { holder: "features/call/CallStage", story: "Product/Call/CallStage/YouSpeaking" },
+  "features/call/LiveVoiceBalloon": { holder: "features/call/CallStage", story: "Product/Call/CallStage/YouSpeaking" },
+  "features/call/BalloonTail": { holder: "features/call/CallStage", story: "Product/Call/CallStage/YouSpeaking" },
+  "features/call/TurnAnnouncer": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Transcribing" },
+  "features/call/TranscriptEntry": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Phone" },
+  "features/updates/UpdateNotice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/UpdateReady" },
   // The call bar (Product/Call/CallToolbar).
-  "features/call/CallIndicators": "features/call/CallToolbar",
-  "features/call/JoinStatus": "features/call/CallToolbar",
-  "features/call/AudioDevices": "features/call/CallToolbar",
+  "features/call/CallIndicators": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
+  "features/call/AudioDevices": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
+  "features/call/JoinStatus": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/Joining" },
   // The transcript (Product/Conversation/TranscriptPanel).
-  "features/conversation/MessageList": "features/conversation/TranscriptPanel",
-  "features/conversation/Composer": "features/conversation/TranscriptPanel",
-  "features/conversation/LiveRows": "features/conversation/TranscriptPanel",
-  "features/conversation/MessageBubble": "features/conversation/TranscriptPanel",
-  "features/conversation/FoldedText": "features/conversation/TranscriptPanel",
-  "features/conversation/KaraokeText": "features/conversation/TranscriptPanel",
-  "features/conversation/UnheardMark": "features/conversation/TranscriptPanel",
-  "features/conversation/UnheardReply": "features/conversation/TranscriptPanel",
-  "features/conversation/ListenAgain": "features/conversation/TranscriptPanel",
+  "features/conversation/MessageList": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
+  "features/conversation/Composer": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
+  "features/conversation/MessageBubble": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
+  "features/conversation/ListenAgain": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
+  "features/conversation/LiveRows": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Working" },
+  "features/conversation/KaraokeText": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/AgentSpeaking" },
+  "features/conversation/FoldedText": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/NotHeard" },
+  "features/conversation/UnheardMark": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/NotHeard" },
+  "features/conversation/UnheardReply": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/NotHeard" },
   // The conversations' column (Product/Room/ConversationSidebar).
-  "features/room/conversations-toggle": "features/room/ConversationSidebar",
+  "features/room/conversations-toggle": { holder: "features/room/ConversationSidebar", story: "Product/Room/ConversationSidebar/Expanded" },
   // Settings (Product/Settings/SettingsDialog), a story per section.
-  "features/settings/settings-levels": "features/settings/SettingsDialog",
-  "features/settings/DangerZone": "features/settings/SettingsDialog",
-  "features/settings/SettingsMenu": "features/settings/SettingsDialog",
-  "features/highlights/highlights": "features/settings/SettingsDialog",
-  "features/settings/DeviceNameField": "features/settings/SettingsDialog",
-  "features/settings/VoiceSettings": "features/settings/SettingsDialog",
-  "features/settings/ModelSetup": "features/settings/SettingsDialog",
-  "features/settings/ModelLanguages": "features/settings/SettingsDialog",
-  "features/settings/VoicePicker": "features/settings/SettingsDialog",
-  "features/settings/TurnTry": "features/settings/SettingsDialog",
-  "features/settings/TryTake": "features/settings/SettingsDialog",
-  "features/settings/MediaDuckRow": "features/settings/SettingsDialog",
-  "features/settings/PermissionsSettings": "features/settings/SettingsDialog",
-  "features/permissions/media-permissions": "features/settings/SettingsDialog",
-  "features/settings/MachineRows": "features/settings/SettingsDialog",
-  "features/settings/AgentReadiness": "features/settings/SettingsDialog",
-  "features/settings/FloatingCardSettings": "features/settings/SettingsDialog",
-  "features/settings/DesktopCallSettings": "features/settings/SettingsDialog",
-  "features/settings/UpdatesSettings": "features/settings/SettingsDialog",
-  "features/settings/service-version": "features/settings/SettingsDialog",
-  "features/updates/AppUpdateSettings": "features/settings/SettingsDialog",
-  // A provider's dialogs open from its row (Product/Settings/ProviderKeys).
-  "features/settings/ProviderConnect": "features/settings/ProviderKeys",
-  // The pairing's pieces (Product/Room/RoomShell's No machine; Product/Disclosures).
-  "features/pairing/ConnectorSteps": "features/pairing/PrepareThisComputer",
-  "features/pairing/LocalHostInstallEntry": "features/pairing/NoMachineScreen",
-  "features/pairing/MachineChoices": "features/pairing/NoMachineScreen",
-  // The microphone's picture in the permissions' list (Product/Permissions/PermissionsList).
-  "features/avatar/MicrophoneHero": "features/permissions/PermissionsList",
-  // The floating card's own pickers (Product/Call/CallCard).
-  "call-controls/card-shell": "call-controls/CallCard",
+  "features/settings/settings-levels": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/PhonePage" },
+  "features/settings/SettingsMenu": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/PhoneMenu" },
+  "features/highlights/highlights": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/General" },
+  "features/settings/DeviceNameField": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/General" },
+  "features/room/MachineList": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Machines" },
+  "features/settings/MachineRows": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Machines" },
+  "features/settings/VoiceSettings": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Transcription" },
+  "features/settings/ModelSetup": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Transcription" },
+  "features/settings/ModelLanguages": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Transcription" },
+  "features/settings/VoicePicker": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Voice" },
+  "features/settings/TurnTry": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Call" },
+  "features/settings/MediaDuckRow": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppCall" },
+  "features/settings/PermissionsSettings": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/Permissions" },
+  "features/permissions/media-permissions": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppPermissions" },
+  "features/settings/FloatingCardSettings": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppFloatingCard" },
+  "features/settings/DesktopCallSettings": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppFloatingCard" },
+  "features/settings/UpdatesSettings": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppUpdates" },
+  "features/settings/service-version": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppUpdates" },
+  "features/updates/AppUpdateSettings": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppUpdateAvailable" },
+  "features/settings/DangerZone": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppAdvanced" },
+  // An agent's readiness, in its row (Product/Settings/HostAgentRow).
+  "features/settings/AgentReadiness": { holder: "features/settings/HostAgentsPanel", story: "Product/Settings/HostAgentRow/NeedsAttention" },
+  // A provider's Connect and Disconnect dialogs, opened from its row.
+  "features/settings/ProviderConnect": { holder: "features/settings/ProviderKeys", story: "Product/Settings/ProviderKeys/InItsSection" },
+  // Preparing this computer by hand: its steps (Product/Disclosures).
+  "features/pairing/ConnectorSteps": { holder: "features/pairing/PrepareThisComputer", story: "Product/Disclosures/PrepareHere" },
+  // The microphone's picture in the permissions' list.
+  "features/avatar/MicrophoneHero": { holder: "features/permissions/PermissionsList", story: "Product/Permissions/PermissionsList/NotAsked" },
+  // The floating card's own pickers, opened from its buttons.
+  "call-controls/card-shell": { holder: "call-controls/CallCard", story: "Product/Call/CallCard/AvatarFormat" },
 };
 
 /** A module with components that no story draws, and why. */
 const NOT_DRAWN: Record<string, string> = {
-  "app/RoomProvider": "a context: the room's stores, which every room story seeds itself (catalogue-kit SeededRoom, RoomPage)",
   "app/ErrorBoundary": "draws only when a panel fails: its Alert, Primitives/Alert",
   "features/onboarding/Wizard": "the first-run setup: brought into the catalogue with its steps by T22 (night shift 2026-12-01); the journeys' storyboard shows each step",
   "features/onboarding/PermissionsStep": "a step of the first-run setup: T22, as the Wizard",
   "features/onboarding/ReadyStep": "a step of the first-run setup: T22, as the Wizard",
-  "features/call/PresenceSound": "plays the sound while the agent works and draws nothing",
+  "features/pairing/LocalHostInstallEntry": "the app installing Sidevoice on this computer: drawn only while an install runs or after it fails, which takes the runtime; the journeys' storyboard shows it (w2, w2-failed)",
+  "features/call/PresenceSound": "the sound while the agent works: App mounts it (Product/Room/RoomShell), and it draws nothing",
   "features/settings/DeveloperOptions": "Settings' Developer options: a nightly with developer mode on, English only and outside the catalogues",
   "features/settings/TurnTuningDev": "the turn's tuning in Developer options: a nightly with developer mode on, as DeveloperOptions",
 };
@@ -156,7 +159,8 @@ function resolveImport(from: string, spec: string) {
   return appModule(parts.join("/"));
 }
 
-const RELATIVE_IMPORT = /(?:import|export)\s+(?:type\s+)?(\*\s+as\s+\w+|\{[^}]*\}|\w+(?:\s*,\s*\{[^}]*\})?)\s+from\s+"(\.[^"]+)"/g;
+/** An import or re-export of a module of this tree by a relative path; never a type-only one, which draws nothing. */
+const RELATIVE_IMPORT = /(?:import|export)\s+(?!type\s)(\*\s+as\s+\w+|\*|\{[^}]*\}|\w+(?:\s*,\s*\{[^}]*\})?)\s+from\s+"(\.[^"]+)"/g;
 
 /** The modules of features/, app/ and call-controls/ that export a component, and the components each exports. */
 function featureModules() {
@@ -208,7 +212,7 @@ test("every piece the app draws has a story in the catalogue", () => {
 /** Whether a story draws `module`: it imports it, or it is drawn inside a holder a story draws (and the holder holds it). */
 function drawn(module: string, covered: Set<string>, seen = new Set<string>()): boolean {
   if (covered.has(module)) return true;
-  const holder = DRAWN_INSIDE[module];
+  const holder = DRAWN_INSIDE[module]?.holder;
   if (!holder || seen.has(module)) return false;
   seen.add(module);
   return holds(holder, module) && drawn(holder, covered, seen);
@@ -217,8 +221,21 @@ function drawn(module: string, covered: Set<string>, seen = new Set<string>()): 
 test("a piece drawn inside another is held by it, and the holder is in the catalogue", () => {
   const modules = featureModules();
   const covered = inAStory(modules);
-  const wrong = Object.entries(DRAWN_INSIDE).filter(([piece, holder]) => !holds(holder, piece) || !drawn(holder, covered)).map(([piece, holder]) => `${piece} in ${holder}`);
+  const wrong = Object.entries(DRAWN_INSIDE).filter(([piece, { holder }]) => !holds(holder, piece) || !drawn(holder, covered)).map(([piece, { holder }]) => `${piece} in ${holder}`);
   expect(wrong, "DRAWN_INSIDE entries whose holder no story imports, or that does not import the piece").toEqual([]);
+});
+
+/** Every story as "its title/its export". */
+function storyIds() {
+  return new Set(Object.values(stories).flatMap((source) => {
+    const title = source.match(/^\s+title: "([^"]+)"/m)?.[1];
+    return title ? [...source.matchAll(/^export const (\w+)/gm)].map((match) => `${title}/${match[1]}`) : [];
+  }));
+}
+
+test("a piece drawn inside another names a story that exists", () => {
+  const ids = storyIds();
+  expect(Object.entries(DRAWN_INSIDE).filter(([, { story }]) => !ids.has(story)).map(([piece, { story }]) => `${piece}: ${story}`), "DRAWN_INSIDE entries naming a story no file exports").toEqual([]);
 });
 
 test("what is listed as drawn inside or not drawn still exists, and a piece with a story of its own is not listed as not drawn", () => {

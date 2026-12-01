@@ -100,9 +100,10 @@ export const Many: Story = {
   </Room>,
 };
 
-/** Replies not seen yet on several conversations: each wears its mark, the call's own never does. */
+/** Replies not seen yet on several conversations: each wears its mark; the call's own, which has one too, never does (its
+ *  replies are heard in the call). */
 export const Unread: Story = {
-  render: (args) => <Room facts={{ ...ROOM, history: ["t-release", "t-notes", "t-review"].map((thread, seq) => ({ segment: `u-${seq}`, thread: `fp-nuc|${thread}`, role: "assistant",
+  render: (args) => <Room facts={{ ...ROOM, history: ["t-web", "t-release", "t-notes", "t-review"].map((thread, seq) => ({ segment: `u-${seq}`, thread: `fp-nuc|${thread}`, role: "assistant",
     text: "Done: the suite passes.", name: thread, time: Date.UTC(2026, 10, 7, 10, seq), session: "s1", seq: seq + 1 })), harness: {}, workingSince: {} }}>
     <ConversationSidebar {...args} />
   </Room>,

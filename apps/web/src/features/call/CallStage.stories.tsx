@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CallStage } from "./CallStage";
 import { CallToolbar } from "./CallToolbar";
-import { BASE_FACTS } from "../../journeys/shots";
+import { BASE_FACTS, LONG_REPLY } from "../../journeys/shots";
 import { AppHost, Screen, SeededRoom } from "../../journeys/catalogue-kit";
 import { WORKING_SHOWN_AFTER_MS } from "../../state/room-session-state.js";
 import "./call-view.css";
@@ -16,9 +16,6 @@ import "./call-view.css";
 const THREAD = "fp-nuc|t-web";
 const BASE_HISTORY = BASE_FACTS.history as Record<string, unknown>[];
 const PEOPLE = BASE_FACTS.people as Record<string, unknown>[];
-/** A reply longer than a page of the card, to see its pages follow the voice. */
-const LONG_REPLY = "I went through the settings pane: every toggle saves again, and the one for automatic updates had lost its listener " +
-  "in yesterday's refactor, so I put it back and added a test that flips it and reloads. The whole suite passes. Shall I open the pull request?";
 /** The call's conversation with its first row changed (its reach, say). */
 const callRow = (extra: Record<string, unknown>) => ({ people: [{ ...PEOPLE[0], ...extra }, ...PEOPLE.slice(1)] });
 
@@ -34,6 +31,8 @@ function Column({ facts, bar = false }: { facts: Record<string, unknown>; bar?: 
 const meta = {
   title: "Product/Call/CallStage",
   component: CallStage,
+  // Each story is a stage at a screen's size: a page of them all would be a long scroll of creatures.
+  tags: ["!autodocs"],
   parameters: { layout: "padded", catalogue: { width: 760 } },
 } satisfies Meta<typeof CallStage>;
 export default meta;
@@ -91,7 +90,7 @@ const UPDATE_READY = { updater: { status: async () => ({ state: "ready", version
   subscribe: () => noop, check: async () => ({ state: "ready", version: "0.36.0" }), download: later, cancel: later, restart: later } };
 
 /** In the desktop app, its update downloaded: the notice hanging under the conversation's title over the tile's top edge,
- *  Restart, and its ×. */
+ *  Restart, and its × (which hides it for this browser session, as in the app). */
 export const UpdateReady: Story = { render: () => <AppHost members={UPDATE_READY}><Column facts={BASE_FACTS} /></AppHost> };
 
 /** A phone: no title above the tile (the header has the conversations), the transcript's button in the tile's corner. */

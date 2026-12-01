@@ -11,14 +11,16 @@ import { Screen } from "../../journeys/catalogue-kit";
 
 function Opened() {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
-  useEffect(() => { box?.querySelector<HTMLDialogElement>("dialog#connection-stats")?.show(); }, [box]);
+  // Open as an attribute, not show(): show() would focus it and scroll the overview board to it.
+  useEffect(() => { box?.querySelector<HTMLDialogElement>("dialog#connection-stats")?.setAttribute("open", ""); }, [box]);
   return <Screen height={760}><div ref={setBox} style={{ display: "grid", height: "100%", placeItems: "center" }}><ConnectionStatsDialog /></div></Screen>;
 }
 
 const meta = {
   title: "Product/Call/ConnectionStatsDialog",
   component: ConnectionStatsDialog,
-  parameters: { layout: "fullscreen", catalogue: { width: 640 } },
+  tags: ["!autodocs"],
+  parameters: { layout: "fullscreen", catalogue: { width: 920 } },
 } satisfies Meta<typeof ConnectionStatsDialog>;
 export default meta;
 type Story = StoryObj<typeof meta>;

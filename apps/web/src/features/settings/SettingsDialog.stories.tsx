@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 import { SettingsDialog } from "./SettingsDialog";
 import { voiceFailure } from "./error-message";
-import { BASE_FACTS, CATALOGS } from "../../journeys/shots";
+import { BASE_FACTS, absent } from "../../journeys/shots";
 import { AppHost, Screen, SeededRoom, desktopApp } from "../../journeys/catalogue-kit";
 
 /* Settings: a full page over the room. On a desktop, its header (a back arrow before "Settings") over the sections' nav at the
@@ -16,7 +16,9 @@ import { AppHost, Screen, SeededRoom, desktopApp } from "../../journeys/catalogu
  * rather than as a modal, so the catalogue stays usable around it; the runtime, which opens and closes it, is not here, so the
  * back arrow does nothing. Some sections show only where they apply: Shortcuts where there is a keyboard, Permissions where
  * there is something to ask, and This device, Floating card, Updates and Crash reports in the desktop app (the "In the app"
- * stories stand one in). Developer options (a nightly with developer mode on, English only) are not drawn here. */
+ * stories stand one in). Developer options (a nightly with developer mode on, English only) are not drawn here. What a setting
+ * changes applies as in the app: Appearance repaints the whole catalogue page and is remembered in this browser (the toolbar's
+ * Theme sets it back), and the call's preferences are kept in this browser. */
 
 const RUNNING = { state: "running", reachable: true, installed: true, service: "launchd", core: { version: "0.4.0", api: 1 }, calls: 0 };
 const THIS = { fp: "fp-local", host: "MacBook", urls: ["http://127.0.0.1:45781"], device_id: "d-local", paired_at: 1_700_000_000, revoked: false, local: true };
@@ -26,21 +28,26 @@ const IN_APP = { inApp: true, localHostAvailable: true, localHostStatus: RUNNING
   machineLinks: { [THIS.fp]: { reach: "ok", via: "node" }, [NUC.fp as string]: { reach: "ok", via: "node" } } };
 const noop = () => undefined;
 const later = () => Promise.resolve(undefined);
-/** The desktop app as the catalogue stands it in, with its floating card and its updater (up to date). */
-const app = () => ({ ...desktopApp(),
+/** The desktop app as the catalogue stands it in, with its floating card, its updater (up to date, or `update` found), the way it
+ *  lowers or pauses other apps' sound during a call (lowering them, allowed to; the system's audio recording not asked yet),
+ *  and its reset (the danger zone). */
+const app = ({ update = "idle" }: { update?: "idle" | "available" } = {}) => ({ ...desktopApp(),
+  reset: { deleteAll: async () => ({ state: "needs-restart", service: "removed", agents: {}, failed: [], pending: [] }), resetReport: async () => null },
+  mediaDuck: { get: async () => MEDIA_DUCK, set: async (mode: string) => ({ ...MEDIA_DUCK, mode }), setLevel: async (level: string) => ({ ...MEDIA_DUCK, level }),
+    allow: async () => MEDIA_DUCK, openSettings: async () => MEDIA_DUCK },
   callControls: { settings: async () => ({ alwaysShown: false, corner: "tr", moved: true }), setAlwaysShown: async (alwaysShown: boolean) => ({ alwaysShown }),
     setCorner: async (corner: string) => ({ corner }), resetPlace: later, preview: noop },
-  updater: { status: async () => ({ state: "idle" }), settings: async () => ({ mode: "automatic" }), setMode: async (mode: string) => ({ mode }), subscribe: () => noop,
-    check: async () => ({ state: "idle" }), download: async () => ({ state: "idle" }), cancel: later, restart: later } });
+  updater: { status: async () => updaterStatus(update), settings: async () => ({ mode: update === "available" ? "manual" : "automatic" }), setMode: async (mode: string) => ({ mode }), subscribe: () => noop,
+    check: async () => updaterStatus(update), download: async () => updaterStatus(update), cancel: later, restart: later } });
+const MEDIA_DUCK = { mode: "lower", level: "half", lower: "per-app", pause: "media-controls", access: "granted", capture: "undetermined" };
+const updaterStatus = (update: "idle" | "available") => update === "available" ? { state: "available", version: "0.36.0" } : { state: "idle" };
 
-/** The catalogues with this device's transcription model chosen but not downloaded: Transcription waits, and says so. */
-const STT_NOT_READY = { voiceCatalogue: { state: "ready", error: "", catalogs: CATALOGS.map((catalog) => ({ ...catalog,
-  models: catalog.models.map((model) => model.id !== "whisper-base" ? model : { ...model, installed: false, builds: model.builds?.map((build) => ({ ...build, installed: false })) }) })) } };
 
 /** Settings opened at `section` (`level` "list": a phone's menu), on the room's facts and the journeys' base. */
 function Opened({ section, level = "page", facts = {} }: { section: string; level?: "page" | "list"; facts?: Record<string, unknown> }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
-  useEffect(() => { box?.querySelector<HTMLDialogElement>("dialog#language-settings")?.show(); }, [box]);
+  // Open as an attribute, not show(): show() would focus it and scroll the overview board to it. Settings sees it open all the same.
+  useEffect(() => { box?.querySelector<HTMLDialogElement>("dialog#language-settings")?.setAttribute("open", ""); }, [box]);
   return <Screen><div ref={setBox} style={{ height: "100%" }}>
     <SeededRoom facts={{ ...BASE_FACTS, settingsSection: section, settingsLevel: level, ...facts }}><SettingsDialog /></SeededRoom>
   </div></Screen>;
@@ -75,11 +82,12 @@ export const Shortcuts: Story = { args: { section: "shortcuts" } };
 export const Providers: Story = { args: { section: "providers" } };
 /** Machines: the paired machines, each with its state, and Add a machine. */
 export const Machines: Story = { args: { section: "machines" } };
-/** Advanced: the downloaded models, and the danger zone. */
+/** Advanced: when models unload, the downloaded models, resetting this device's settings and its build (the danger zone is the
+ *  desktop app's: "In the app · Advanced"). */
 export const Advanced: Story = { args: { section: "advanced" } };
 
 /** The nav when something needs attention: Transcription's model chosen but not downloaded wears the warning dot. */
-export const NavAttention: Story = { args: { section: "transcription" }, render: ({ section }) => <Opened section={section} facts={STT_NOT_READY} /> };
+export const NavAttention: Story = { args: { section: "transcription" }, render: ({ section }) => <Opened section={section} facts={absent("whisper-base")} /> };
 
 /** What failed while Settings was open: a danger Alert under the header, its raw words behind Details, and its ×. */
 export const WithAnError: Story = {
@@ -99,10 +107,34 @@ export const InTheAppFloatingCard: Story = {
   args: { section: "floating-card" },
   render: ({ section }) => <AppHost members={app()}><Opened section={section} facts={IN_APP} /></AppHost>,
 };
-/** In the desktop app: the app's own updates and each machine's. */
+/** In the desktop app: the app's own updates (up to date) and each machine's. */
 export const InTheAppUpdates: Story = {
   name: "In the app · Updates",
   args: { section: "updates" },
+  render: ({ section }) => <AppHost members={app()}><Opened section={section} facts={IN_APP} /></AppHost>,
+};
+/** In the desktop app: its next version found, to download (updates set to manual). */
+export const InTheAppUpdateAvailable: Story = {
+  name: "In the app · Update available",
+  args: { section: "updates" },
+  render: ({ section }) => <AppHost members={app({ update: "available" })}><Opened section={section} facts={IN_APP} /></AppHost>,
+};
+/** In the desktop app: the call's settings with the row for other apps' sound during a call. */
+export const InTheAppCall: Story = {
+  name: "In the app · Call",
+  args: { section: "call" },
+  render: ({ section }) => <AppHost members={app()}><Opened section={section} facts={IN_APP} /></AppHost>,
+};
+/** In the desktop app: the permissions its media handling needs, beside the microphone. */
+export const InTheAppPermissions: Story = {
+  name: "In the app · Permissions",
+  args: { section: "permissions" },
+  render: ({ section }) => <AppHost members={app()}><Opened section={section} facts={IN_APP} /></AppHost>,
+};
+/** In the desktop app: the downloaded models, and the danger zone (reset, delete everything). */
+export const InTheAppAdvanced: Story = {
+  name: "In the app · Advanced",
+  args: { section: "advanced" },
   render: ({ section }) => <AppHost members={app()}><Opened section={section} facts={IN_APP} /></AppHost>,
 };
 /** In the desktop app: whether it sends crash reports, what is sent, and the logs. */
