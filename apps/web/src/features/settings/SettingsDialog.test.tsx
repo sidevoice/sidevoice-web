@@ -52,6 +52,33 @@ test("the sections are General, Transcription, Voice, Call, Permissions, Provide
   expect(screen.getByRole("radiogroup", { name: "Thinking sound" })).toBeInTheDocument();
 });
 
+test("a desktop's nav has one indicator for the current section, and a section's page crossfades in from the way the nav moved", async () => {
+  withMicrophone();
+  open("whisper-base");
+  const indicator = document.querySelector(".settings-nav > .ui-nav-indicator");
+  expect(indicator).toHaveAttribute("aria-hidden", "true");
+  // The nav stays a navigation (per-component §25): its entries keep aria-current, and nothing else in it is a button.
+  expect(document.getElementById("settings-general")).toHaveAttribute("aria-current", "page");
+  fireEvent.click(document.getElementById("settings-advanced")!);
+  const general = document.getElementById("pane-general")!, advanced = document.getElementById("pane-advanced")!;
+  // The page left is hidden as before (and inert while it fades); the stylesheet draws its fade only where motion is allowed.
+  expect(general).toHaveAttribute("hidden");
+  expect(general).toHaveAttribute("data-pane", "out");
+  expect(general).toHaveAttribute("inert");
+  expect(advanced).not.toHaveAttribute("hidden");
+  expect(advanced).toHaveAttribute("data-pane", "in");
+  expect(advanced).toHaveAttribute("data-way", "forward");
+  // A switch mid-flight undoes the last one at once: up the list, the new page comes from above.
+  fireEvent.click(document.getElementById("settings-voice")!);
+  expect(general).not.toHaveAttribute("data-pane");
+  expect(general).not.toHaveAttribute("inert");
+  expect(advanced).toHaveAttribute("data-pane", "out");
+  expect(document.getElementById("pane-voice")).toHaveAttribute("data-way", "back");
+  await waitFor(() => expect(advanced).not.toHaveAttribute("data-pane"));
+  expect(advanced).not.toHaveAttribute("inert");
+  expect(document.getElementById("pane-voice")).not.toHaveAttribute("data-pane");
+});
+
 /** A device with a mouse or a trackpad, where a keyboard is all but certain (jsdom's media queries match nothing). */
 function withKeyboard() {
   const matchMedia = window.matchMedia;

@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import { cn } from "../../lib/cn";
-import { useIndicator, useRoving, type Item } from "./choice-row";
+import { useRoving, type Item } from "./choice-row";
+import { useIndicator } from "./indicator";
 
 /* Tabs: switch which panel shows. Each tab controls `${idPrefix}-panel-${value}`, which the caller renders. */
 export function Tabs<Value extends string>({ items, value, onChange, label, idPrefix, className }: { items: Item<Value>[]; value: Value; onChange: (value: Value) => void; label: string; idPrefix?: string; className?: string }) {
@@ -8,9 +9,10 @@ export function Tabs<Value extends string>({ items, value, onChange, label, idPr
   const prefix = idPrefix ?? auto;
   const { refs, onKeyDown } = useRoving(items, value, onChange);
   const row = useRef<HTMLDivElement>(null);
-  const ready = useIndicator(row, refs, items.findIndex((item) => item.value === value));
+  const index = items.findIndex((item) => item.value === value);
+  useIndicator(row, () => refs.current[index], index);
   return (
-    <div ref={row} className={cn("ui-tabs", className)} role="tablist" aria-label={label} onKeyDown={onKeyDown} data-ready={ready || undefined}>
+    <div ref={row} className={cn("ui-tabs", className)} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
       <span className="ui-tabs-indicator" aria-hidden />
       {items.map((item, index) => (
         <button key={item.value} ref={(node) => { refs.current[index] = node; }} type="button" role="tab" className="ui-tab" id={`${prefix}-tab-${item.value}`}

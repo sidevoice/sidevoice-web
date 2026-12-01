@@ -1,4 +1,4 @@
-import { Fragment, memo, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, memo, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DialogSurface } from "../../components/ui/Dialog";
 import { OverlayPortalProvider, Tooltip } from "../../components/ui/Tooltip";
 import { StatusDot } from "../../components/ui/StatusDot";
@@ -9,6 +9,7 @@ import { Select } from "../../components/ui/Select";
 import { LanguagePicker } from "../../components/ui/LanguagePicker";
 import { Group, Row, Section } from "../../components/ui/Card";
 import { Segmented } from "../../components/ui/Segmented";
+import { currentEntry, useIndicator } from "../../components/ui/indicator";
 import { MediaDuckRow } from "./MediaDuckRow";
 import { ThinkingSoundRows } from "./ThinkingSoundRows";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
@@ -212,6 +213,36 @@ function SavedNote({ at, t }: { at: number; t: Translate }) {
   return <span className="settings-saved" role="status">{shown ? <><CheckIcon size={14} />{t("settings.saved")}</> : null}</span>;
 }
 
+/** A section's page shown for another (a desktop's): the one left fades out where it stood (it may have been scrolled; the
+ *  content now starts at its top), and the new one fades in sliding 8px from the way the nav moved (down the list: from
+ *  below). Both in one grid cell, so nothing jumps. Only attributes here, and the one left keeps its `hidden`: settings.css
+ *  draws the switch only where motion is allowed and not on a phone (whose levels slide), and elsewhere the page swaps at
+ *  once, as it always has. A machine shown under Machines is the same page: it only fades in. Undone by the next switch,
+ *  so one made mid-flight starts from where it is. */
+function switchPane(box: HTMLElement, from: string, to: string, scrolled: number) {
+  const order = (id: string) => SECTIONS.findIndex((section) => section.id === id);
+  const out = from === to ? null : box.querySelector<HTMLElement>("#pane-" + from);
+  const into = box.querySelector<HTMLElement>("#pane-" + to);
+  if (!into) return;
+  into.dataset.pane = "in";
+  into.dataset.way = from === to || order(to) >= order(from) ? "forward" : "back";
+  if (out) {
+    out.dataset.pane = "out";
+    out.style.setProperty("--pane-shift", -scrolled + "px");
+    out.setAttribute("inert", "");
+  }
+  const done = () => {
+    delete into.dataset.pane;
+    delete into.dataset.way;
+    if (!out) return;
+    delete out.dataset.pane;
+    out.style.removeProperty("--pane-shift");
+    out.removeAttribute("inert");
+  };
+  const timer = window.setTimeout(done, 260);
+  return () => { window.clearTimeout(timer); done(); };
+}
+
 function Pane({ id, current, children }: { id: string; current: string; children: ReactNode }) {
   // A section that fails to draw says so in its own place; the other sections stay. Not a tab panel: the sections are a
   // navigation, not tabs; the section in it is named by its own heading.
@@ -288,9 +319,19 @@ export function SettingsDialog() {
   const { levels, said } = useSettingsLevelsOf(dialog, { nav, content });
   const { phone, level, motion } = levels;
   const machine = useRoomStore((state) => state.facts.machinesView?.machine ?? null);
-  // A section changed (or a machine within Machines) starts at its top, not where the last one was scrolled to. A
-  // phone's levels keep and restore their own.
-  useEffect(() => { if (!phone) content.current?.scrollTo?.({ top: 0 }); }, [current, machine]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A section changed (or a machine within Machines) starts at its top, not where the last one was scrolled to, and the
+  // page switches with a short crossfade (switchPane): not as Settings first draws, nor while it is closed. Before it is
+  // painted. A phone's levels keep and restore their own scroll, and slide.
+  const shownPane = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const from = shownPane.current;
+    shownPane.current = current;
+    const box = content.current;
+    if (phone || !box) return;
+    const scrolled = box.scrollTop;
+    box.scrollTo?.({ top: 0 });
+    return from !== null && box.closest("dialog")?.hasAttribute("open") ? switchPane(box, from, current, scrolled) : undefined;
+  }, [current, machine]); // eslint-disable-line react-hooks/exhaustive-deps
   const waits = useVoiceReadiness();
   const news = useHighlights();
   const updateMark = useUpdateMark();
@@ -396,6 +437,8 @@ export function SettingsDialog() {
   const shownMachine = useRoomStore((state) => state.machines.find((entry) => entry.id === machine) ?? null);
   const title = !phone || level === 1 ? t("settings.title") : level === 3 && shownMachine ? machineName(shownMachine, t) : label(current);
   const parent = level === 3 ? label("machines") : t("settings.title");
+  // The current section's indicator in a desktop's nav (ui.css `.ui-nav-indicator`): it slides to the section or machine shown.
+  useIndicator(nav, () => currentEntry(nav.current), `${current}/${machine}/${phone}`, ".ui-nav-item");
   // A slide between the list and a page moves them both; between Machines' list and a machine's page, only what is in it.
   const across = motion && (motion.from === 1 || motion.to === 1) ? motion : null;
   const navShown = !phone || level === 1 || !!across;
@@ -421,6 +464,8 @@ export function SettingsDialog() {
             <SettingsError />
             <nav ref={nav} className="ui-nav settings-nav" aria-label={t("settings.sections")} hidden={!navShown}
               inert={motionOf(across, 1)?.startsWith("out") || undefined} data-motion={motionOf(across, 1)}>
+              {/* One shape behind the current entry, sliding to the next (a desktop's; a phone's menu has no current row). */}
+              {!phone && <span className="ui-nav-indicator" aria-hidden />}
               {phone ? <ul className="settings-menu">
                   {sections.map((section) => <li key={section.id}>
                     <MenuRow id={"settings-" + section.id} aria-controls={"pane-" + section.id} icon={<NewOnIcon icon={icon(section.id, 20)} isNew={isNew(section.id) || updated(section.id)} />}

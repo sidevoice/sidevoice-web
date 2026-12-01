@@ -7,7 +7,10 @@
    Settings' nav, the current entry's tint, a phone's list on the page. A machine's state dot, when it has one, is at
    the opposite corner (machine-state.css). */
 .new-on-icon { --new-ground: var(--sv-bg-subtle); position: relative; display: inline-grid; place-items: center; flex: none; }
-.ui-nav-item[aria-current] .new-on-icon { --new-ground: var(--sv-accent-soft); }
+/* The current entry sits on the nav's indicator (ui.css `.ui-nav-indicator`): its ground, in each of the catalogue's shapes. */
+.ui-nav-item[aria-current="page"] .new-on-icon { --new-ground: var(--sv-accent-soft); }
+[data-nav-indicator="bar"] .ui-nav-item[aria-current="page"] .new-on-icon { --new-ground: var(--sv-bg-subtle); }
+[data-nav-indicator="raised"] .ui-nav-item[aria-current="page"] .new-on-icon { --new-ground: var(--sv-surface); }
 .new-on-icon-dot { position: absolute; top: -3px; inset-inline-end: -3px; --dot-ring: var(--new-ground); }
 /* VARIANTS `section-new-dot`: centred at the icon's side; apart, in a wider space before the label; at the entry's end. */
 .new-on-icon[data-dot="side"] .new-on-icon-dot { top: 50%; inset-inline-end: -8px; transform: translateY(-50%); }

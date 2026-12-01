@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { render, waitFor } from "@testing-library/react";
+import { useRef } from "react";
+import { currentEntry, useIndicator } from "./indicator";
+
+/* The sliding indicator's measure (indicator.ts), on a layout stood in for jsdom's, which lays nothing out: each element's
+ * box comes from its data-x / data-y / data-w / data-h, its offsetParent is the nearest [data-positioned] above it, and one
+ * marked data-gone is not drawn (no offsetParent, as display: none). */
+
+const LAYOUT = ["offsetParent", "offsetLeft", "offsetTop", "offsetWidth", "offsetHeight"] as const;
+const saved = new Map<string, PropertyDescriptor | undefined>();
+const num = (element: HTMLElement, key: string) => Number(element.dataset[key] ?? 0);
+
+beforeEach(() => {
+  for (const name of LAYOUT) saved.set(name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name));
+  const define = (name: string, get: (this: HTMLElement) => unknown) => Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get });
+  define("offsetParent", function () { return this.closest("[data-gone]") ? null : this.parentElement?.closest("[data-positioned]") ?? null; });
+  define("offsetLeft", function () { return num(this, "x"); });
+  define("offsetTop", function () { return num(this, "y"); });
+  define("offsetWidth", function () { return num(this, "w"); });
+  define("offsetHeight", function () { return num(this, "h"); });
+});
+afterEach(() => {
+  for (const [name, descriptor] of saved) if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor);
+});
+
+type Entry = { id: string; x: number; y: number; w: number; h: number; nested?: boolean; gone?: boolean };
+const ENTRIES: Entry[] = [
+  { id: "general", x: 12, y: 12, w: 216, h: 40 },
+  { id: "machines", x: 12, y: 54, w: 216, h: 40 },
+  // A sub-entry in a list that is not positioned itself: its offset is from the nav.
+  { id: "nuc", x: 40, y: 96, w: 188, h: 34, nested: true },
+  { id: "hidden", x: 12, y: 140, w: 216, h: 40, gone: true },
+];
+
+function Nav({ current }: { current: string | null }) {
+  const nav = useRef<HTMLElement>(null);
+  useIndicator(nav, () => currentEntry(nav.current), current);
+  const entry = (item: Entry) => <button key={item.id} type="button" className="ui-nav-item" id={item.id} aria-current={item.id === current ? "page" : undefined}
+    data-x={item.x} data-y={item.y} data-w={item.w} data-h={item.h} data-gone={item.gone || undefined}>{item.id}</button>;
+  return <nav ref={nav} className="ui-nav" data-positioned>
+    <span className="ui-nav-indicator" aria-hidden />
+    {ENTRIES.filter((item) => !item.nested).map(entry)}
+    <div className="machine-nav">{ENTRIES.filter((item) => item.nested).map(entry)}</div>
+  </nav>;
+}
+const box = (nav: HTMLElement) => ["--ind-x", "--ind-y", "--ind-w", "--ind-h"].map((name) => nav.style.getPropertyValue(name));
+
+test("the indicator takes the current entry's box, and moves (it does not jump) once it has been placed", async () => {
+  const { container, rerender } = render(<Nav current="general" />);
+  const nav = container.querySelector<HTMLElement>("nav")!;
+  expect(box(nav)).toEqual(["12px", "12px", "216px", "40px"]);
+  expect(nav).toHaveAttribute("data-placed");
+  // The first place is taken without a transition: the CSS moves it only once it is ready, a frame later.
+  expect(nav).not.toHaveAttribute("data-ready");
+  await waitFor(() => expect(nav).toHaveAttribute("data-ready"));
+  rerender(<Nav current="machines" />);
+  expect(box(nav)).toEqual(["12px", "54px", "216px", "40px"]);
+  expect(nav).toHaveAttribute("data-ready");
+});
+
+test("a sub-entry nested in a list is measured from the navigation, shorter and indented", () => {
+  const { container } = render(<Nav current="nuc" />);
+  expect(box(container.querySelector<HTMLElement>("nav")!)).toEqual(["40px", "96px", "188px", "34px"]);
+});
+
+test("with nothing current, or the current entry not drawn, it has no place and is not ready", async () => {
+  const { container, rerender } = render(<Nav current="general" />);
+  const nav = container.querySelector<HTMLElement>("nav")!;
+  await waitFor(() => expect(nav).toHaveAttribute("data-ready"));
+  rerender(<Nav current={null} />);
+  expect(nav).not.toHaveAttribute("data-placed");
+  expect(nav).not.toHaveAttribute("data-ready");
+  rerender(<Nav current="hidden" />);
+  expect(nav).not.toHaveAttribute("data-placed");
+  // Back to one that is drawn: placed at once, without a flight from where it last was.
+  rerender(<Nav current="machines" />);
+  expect(nav).toHaveAttribute("data-placed");
+  expect(nav).not.toHaveAttribute("data-ready");
+  expect(box(nav)).toEqual(["12px", "54px", "216px", "40px"]);
+});
+
+test("the current entry is the deepest one (a machine), else the one that holds it", () => {
+  document.body.innerHTML = `<nav><button class="ui-nav-item" id="machines" aria-current="true"></button><button class="ui-nav-item" id="nuc" aria-current="page"></button></nav>`;
+  expect(currentEntry(document.querySelector("nav"))?.id).toBe("nuc");
+  document.getElementById("nuc")!.removeAttribute("aria-current");
+  expect(currentEntry(document.querySelector("nav"))?.id).toBe("machines");
+  document.body.innerHTML = "";
+});

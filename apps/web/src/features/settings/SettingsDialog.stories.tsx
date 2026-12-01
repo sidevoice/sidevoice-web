@@ -1,13 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { SettingsDialog } from "./SettingsDialog";
+import { Segmented } from "../../components/ui/Segmented";
+import { Switch } from "../../components/ui/Switch";
+import { RoomStoreContext } from "../../state/room-store";
 import { voiceFailure } from "./error-message";
 import { BASE_FACTS, absent } from "../../journeys/shots";
 import { AppHost, Screen, SeededRoom, desktopApp } from "../../journeys/catalogue-kit";
 
 /* Settings: a full page over the room. On a desktop, its header (a back arrow before "Settings") over the sections' nav at the
  * left — each section with its icon, This device as a machine's entry with its service's state, every machine under Machines
- * and Add a machine after them, a warning dot where something needs attention — and the section shown at the right. On a
+ * and Add a machine after them, a warning dot where something needs attention — and the section shown at the right. In the
+ * nav, the current section (or machine) sits on one indicator that slides to the next one, and the page crossfades. On a
  * phone (under 768px) a menu of the sections, each a row with its line of how it stands, and each section a page of its own
  * under it, the header's arrow going back to the menu. What fails says so under the header. There is no Save.
  *
@@ -43,14 +47,30 @@ const MEDIA_DUCK = { mode: "lower", level: "half", lower: "per-app", pause: "med
 const updaterStatus = (update: "idle" | "available") => update === "available" ? { state: "available", version: "0.36.0" } : { state: "idle" };
 
 
-/** Settings opened at `section` (`level` "list": a phone's menu), on the room's facts and the journeys' base. */
-function Opened({ section, level = "page", facts = {} }: { section: string; level?: "page" | "list"; facts?: Record<string, unknown> }) {
+/** Settings opened at `section` (`level` "list": a phone's menu), on the room's facts and the journeys' base; `playing`: it
+ *  walks its sections by itself (the nav's indicator to watch). */
+function Opened({ section, level = "page", facts = {}, playing = false }: { section: string; level?: "page" | "list"; facts?: Record<string, unknown>; playing?: boolean }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   // Open as an attribute, not show(): show() would focus it and scroll the overview board to it. Settings sees it open all the same.
   useEffect(() => { box?.querySelector<HTMLDialogElement>("dialog#language-settings")?.setAttribute("open", ""); }, [box]);
   return <Screen><div ref={setBox} style={{ height: "100%" }}>
-    <SeededRoom facts={{ ...BASE_FACTS, settingsSection: section, settingsLevel: level, ...facts }}><SettingsDialog /></SeededRoom>
+    <SeededRoom facts={{ ...BASE_FACTS, settingsSection: section, settingsLevel: level, ...facts }}><SettingsDialog />{playing && <Walk />}</SeededRoom>
   </div></Screen>;
+}
+
+/** The sections in turn, far and near, a machine under Machines among them, while it is drawn. */
+function Walk() {
+  const store = useContext(RoomStoreContext);
+  useEffect(() => {
+    const steps: [string, string | null][] = [["advanced", null], ["general", null], ["voice", null], ["machines", null], ["machines", "fp-nuc"], ["call", null], ["transcription", null]];
+    let step = 0;
+    const timer = window.setInterval(() => {
+      step = (step + 1) % steps.length;
+      store?.patch({ settingsSection: steps[step][0], machinesView: { machine: steps[step][1] } });
+    }, 1400);
+    return () => window.clearInterval(timer);
+  }, [store]);
+  return null;
 }
 
 interface Args { section: string }
@@ -85,6 +105,27 @@ export const Machines: Story = { args: { section: "machines" } };
 /** Advanced: when models unload, the downloaded models, resetting this device's settings and its build (the danger zone is the
  *  desktop app's: "In the app · Advanced"). */
 export const Advanced: Story = { args: { section: "advanced" } };
+
+/** A machine under Machines shown: the indicator on its indented sub-entry, shorter than a section's. */
+export const MachinePage: Story = { name: "Machines · a machine", args: { section: "machines" }, render: ({ section }) => <Opened section={section} facts={{ machinesView: { machine: "fp-nuc" } }} /> };
+
+/* The nav's indicator, three ways (Decision for the human). Press a section, or Play to let it walk the sections by itself.
+ * A: an accent-soft pill with a 3px accent bar at its inline start (per-component §25; the default). B: the bar alone, a
+ * little taller. C: a raised white pill, as Segmented's. Each slides on the snappy spring, resizing into a machine's sub-entry;
+ * the page crossfades. Under reduced motion, or the toolbar's Motion set to Still, both jump. */
+const INDICATORS = [{ value: "pill", label: "A · Pill + bar" }, { value: "bar", label: "B · Bar" }, { value: "raised", label: "C · Raised pill" }] as const;
+function IndicatorOptions({ section }: { section: string }) {
+  const [shape, setShape] = useState<(typeof INDICATORS)[number]["value"]>("pill");
+  const [playing, setPlaying] = useState(false);
+  return <div style={{ display: "grid", gap: 12 }}>
+    <div className="catalogue-row" style={{ padding: "12px 16px 0" }}>
+      <Segmented size="sm" label="Indicator" value={shape} onChange={setShape} items={[...INDICATORS]} />
+      <label className="catalogue-row"><Switch checked={playing} onChange={setPlaying} aria-label="Play" />Play</label>
+    </div>
+    <div data-nav-indicator={shape === "pill" ? undefined : shape}><Opened section={section} playing={playing} /></div>
+  </div>;
+}
+export const NavIndicatorOptions: Story = { name: "Nav indicator options", args: { section: "general" }, render: ({ section }) => <IndicatorOptions section={section} /> };
 
 /** The nav when something needs attention: Transcription's model chosen but not downloaded wears the warning dot. */
 export const NavAttention: Story = { args: { section: "transcription" }, render: ({ section }) => <Opened section={section} facts={absent("whisper-base")} /> };
