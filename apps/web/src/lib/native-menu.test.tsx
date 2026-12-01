@@ -45,7 +45,7 @@ test("where a person types it stays: spelling, paste and the system's writing to
 
 test("where the app offers its own menu (a conversation row's options) that one opens, and the browser's does not", async () => {
   stop = startNativeMenuGuard();
-  render(<ContextMenu label="Options for Fix the bug" items={<ContextMenuItem danger onSelect={() => {}}>Remove from this device</ContextMenuItem>}>
+  render(<ContextMenu label="Options for Fix the bug" items={<ContextMenuItem danger icon={<svg />} onSelect={() => {}}>Remove from this device</ContextMenuItem>}>
     <div data-testid="row"><button type="button">Fix the bug</button></div>
   </ContextMenu>);
   let native = true;
