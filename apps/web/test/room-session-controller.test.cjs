@@ -804,8 +804,8 @@ test('No service says words of its own in another language, nor sets any into th
  // Spanish: the screen says them by their code, from the catalogues). A capitalised line alone may be one of those here
  // ('The call ended.'): only the runtime above, which draws the page, is held to having none.
  const dir=__dirname+'/../src/services';
- const files=fs.readdirSync(dir).filter(name=>/\.(js|ts)$/.test(name)&&!/\.(test|d)\.ts$/.test(name)&&name!=='room-session-controller.js');
- assert.ok(files.includes('device-pairing.js')&&files.length>20,'the services are read');
+ const files=fs.readdirSync(dir).filter(name=>/\.(js|ts)$/.test(name)&&!/\.(test|d)\.[jt]s$/.test(name)&&name!=='room-session-controller.js');
+ assert.ok(files.includes('device-pairing.js')&&files.includes('desktop-host.ts'),'the services are read, .js and .ts');
  const found=files.flatMap(name=>{const {foreign,written}=literalFindings(dir+'/'+name);return [...foreign,...written].map(line=>name+':'+line);});
  assert.deepEqual(found,[],'literals with letters outside English, or words written into the page');
 });
@@ -1088,7 +1088,7 @@ function network({at={},target=null,refuse=false}={}){
   const node=at[base],path=url.slice(base.length);
   if(path.startsWith('/api/device/identity?nonce='))return reply(200,{fingerprint:node.fp,public_key:node.public_key,host:node.host,signature:await node.sign(decodeURIComponent(path.split('nonce=')[1]))});
   if(path==='/api/device/pair'){const body=JSON.parse(init.body);if(body.secret!=='fresh')return reply(403,{detail:'Unknown, used or expired pairing code.'});node.tokens.add('tok-new');return reply(200,{device_id:'dev-9',token:'tok-new',node:{fingerprint:node.fp,public_key:node.public_key,host:node.host}})}
-  if(refuse||!node.tokens.has(String(auth).replace('Bearer ','')))return reply(401,{detail:'Dispositivo no emparejado con esta máquina.'});
+  if(refuse||!node.tokens.has(String(auth).replace('Bearer ','')))return reply(401,{detail:'Device not paired with this machine.'});
   return reply(200,{binding:null,participants:node.people||[],closed_threads:node.closed_threads||[],messages:node.messages||[],room:{revision:0},clients:[],call:null});
  };
  return {get,asked};

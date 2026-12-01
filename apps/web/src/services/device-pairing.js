@@ -185,7 +185,7 @@ function plainHttpBlocked(origin, reach) {
     // What the host's transport reports; for a page judged against an origin it is given (a test, a relative base), that origin's.
     return !(reach ?? (origin ? reachOfOrigin(origin) : host().reach)).plainHttpPrivate;
 }
-const PLAINTEXT = 'The pairing code reaches the machine only over unencrypted http, and pairing travels only over https (or within this same computer).';
+const PLAINTEXT = 'The pairing code reaches the machine only over unencrypted http to public addresses, and pairing travels only over https (or within this same computer, or over private-network http once agreed to).';
 
 // ----- the code -----
 /** A pasted code's payload, checked for its shape only: whether the addresses it names can be used from here, and
@@ -362,7 +362,7 @@ export function firstProven(candidates, expected, deps = {}, started = new Map()
             if (entries.every(entry => entry.proof)) {
                 // A browser that cannot check a signature at all says so, instead of blaming the machine.
                 const failure = entries.map(entry => entry.proof.error).find(error => error) || null;
-                finish(failure?.message === NO_WEBCRYPTO ? Promise.reject(failure) : null);
+                finish(failure?.code === 'no-webcrypto' ? Promise.reject(failure) : null);
             }
         };
         const pick = () => {

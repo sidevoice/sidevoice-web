@@ -73,3 +73,11 @@ test("a field with no error draws neither look", () => {
   expect(screen.getByLabelText("API key")).not.toHaveAttribute("aria-invalid");
   expect(document.querySelector(".ui-alert, .ui-field-error")).toBeNull();
 });
+
+test("the page's root is still followed after every field's error has gone and another comes", async () => {
+  const { unmount } = render(keyField());
+  unmount();
+  render(keyField({ label: "Again" }));
+  await act(async () => { applyFieldErrorLook(document.documentElement, "alert"); });
+  expect(document.querySelector(".ui-field-alert")).not.toBeNull();
+});

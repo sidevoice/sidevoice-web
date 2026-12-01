@@ -37,7 +37,8 @@ export const InputsAndTextarea: Story = { name: "Input and Textarea", render: ()
 
 /* ----- The open field-error decision (V8, operator 2026-12-01): A, today, the sentence as text under the control with
  * Details after it; B, a compact danger inline Alert right under the control, the sentence its body and Details inside it.
- * The toolbar's "Field errors" switch puts every field of the catalogue in one or the other; here both, side by side. */
+ * The toolbar's "Field errors" switch puts every field of the catalogue in one or the other; here both, side by side.
+ * Not the errors that draw their own line rather than a Field's (ShortcutField's, the device name's in Settings): they stay A. */
 
 const LOOKS: { look: FieldErrorLook; name: string }[] = [
   { look: "text", name: "A · text under the control (today)" },
