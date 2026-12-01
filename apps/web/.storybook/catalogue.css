@@ -67,3 +67,25 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 .popover-product-title { font-size: var(--sv-font-md); font-weight: 650; }
 .popover-product-actions { display: flex; justify-content: flex-end; }
 
+
+/* Primitives/Alert › Narrow column: where the × goes (open, T8c). What ships keeps the × at the end of the first line; the option
+   puts it under the words with the action, at the end of that line, so the words take the whole column. Catalogue only. */
+@container sv-alert (max-width: 479.98px) {
+  .alert-option-under .ui-alert[data-action] > .ui-alert-content { grid-column: 2 / span 2; }
+  .alert-option-under .ui-alert[data-action] > .ui-alert-end { display: flex; grid-area: 2 / 2 / auto / span 2; justify-content: space-between; height: auto; margin-top: var(--sv-space-2); }
+  .alert-option-under .ui-alert[data-action] > .ui-alert-end > :is(.ui-alert-action, .ui-alert-dismiss) { grid-area: auto; align-self: center; margin-top: 0; }
+}
+
+/* Composites/ConfirmDialog › Phone · a compact card (option, open; R2 §19). Under 600px a dialog is the whole screen (ui/styles
+   components.css); the option draws the question as the card it is on a larger screen instead: centred, 16px in from each side
+   (and the notch's inset), as tall as what it says, its corner, ring and shadow; its footer keeps the phone's two buttons side by
+   side. Catalogue only. */
+@media (max-width: 599px) {
+  .ui-dialog.confirm-option-card[data-layout="dialog"] { position: fixed; inset: 0; width: auto; height: fit-content; max-width: none; margin: auto max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left)); }
+  .ui-dialog.confirm-option-card[data-layout="dialog"] .ui-dialog-surface { height: auto; max-height: calc(100dvh - 32px); border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
+  .ui-dialog.confirm-option-card .ui-dialog-head { min-height: 56px; padding: var(--sv-space-4) var(--sv-space-4) var(--sv-space-2); }
+  .ui-dialog.confirm-option-card .ui-dialog-body { padding: 0 var(--sv-space-4) var(--sv-space-4); }
+  .ui-dialog.confirm-option-card .ui-dialog-foot { padding: var(--sv-space-3) var(--sv-space-4); }
+  .ui-dialog.confirm-option-card[data-layout="dialog"]:not([open]) .ui-dialog-surface { scale: .98; translate: 0 0; }
+}
+@media (max-width: 599px) { @starting-style { .ui-dialog.confirm-option-card[data-layout="dialog"][open] .ui-dialog-surface { scale: .96; translate: 0 8px; } } }

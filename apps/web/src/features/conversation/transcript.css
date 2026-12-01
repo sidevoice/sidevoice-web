@@ -23,6 +23,10 @@
    * for 11.5px text; night shift T40). Grafito has its own (5.2:1 and more on its bubbles and panel). */
   --tr-time: #6f6a7c; --tr-accent: #6b4fd8;
   --tr-tag-bg: #efe9f6; --tr-tag-ink: #8a7fa0;
+  /* "Working…" (the live row's words): 4.9:1 at least on every ground the transcript is drawn on — its panel, and under a shell
+   * option (V3) the surface, the subtle and sunk planes, Float's tinted wash at its darkest — where the tag's own ink (3.55:1
+   * on the panel) fell under AA; the same violet grey, darker (T8c; test/transcript-css.test.cjs). */
+  --tr-working-ink: #6b6182;
   --tr-never-bg: #f1edf6; --tr-never-edge: #e3dcec; --tr-never-ink: #9a93a6; --tr-never-hover: #686b7a;
   --tr-opened-bg: #f6f3fa; --tr-opened-edge: #e6e0ee; --tr-opened-shadow: 0 1px 2px rgb(42 26 64 / 6%); --tr-opened-ink: #686b7a;
   --tr-field: #fff; --tr-field-edge: #c5b9d5; --tr-field-ink: #8b8696; --tr-send-bg: #ebe6f2; --tr-send-ink: #4a2f6b;
@@ -35,6 +39,7 @@
   --tr-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 5%);
   --tr-accent: #b8a3ef;
   --tr-time: #9a94a7; --tr-tag-bg: #2a2633; --tr-tag-ink: #a99fc0;
+  --tr-working-ink: #a99fc0;
   --tr-never-bg: #26242c; --tr-never-edge: #34313d;
   --tr-opened-bg: #222028; --tr-opened-edge: #34313d; --tr-opened-ink: #c9c4d4;
   --tr-field: #24232a; --tr-field-edge: #4b4756; --tr-send-bg: #2f2a3b; --tr-send-ink: #c9b6ec;
@@ -252,7 +257,7 @@
 
 /* ----- the conversation working on the person's turn ('label', T51): a quiet row, its dot in the creature's accent */
 .chat-bubble.working { display: flex; align-items: center; gap: 8px; width: 82%; border-color: transparent; background: none; box-shadow: none; }
-.working-label { display: inline-flex; align-items: center; gap: 7px; font-size: calc(13.5px * var(--sv-text-scale, 1)); color: var(--tr-tag-ink); }
+.working-label { display: inline-flex; align-items: center; gap: 7px; font-size: calc(13.5px * var(--sv-text-scale, 1)); color: var(--tr-working-ink); }
 /* The working dot is the conversations' own (a StatusDot: its colour, its blink, its halo under reduced motion), in the row's flow. */
 
 /* ----- the person's open turn, without STT streaming (today): a pill with the microphone and its bars, then

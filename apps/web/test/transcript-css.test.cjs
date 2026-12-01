@@ -59,3 +59,39 @@ test("a message's time sits at its bubble's foot (T47): one line of the words hi
   assert.match(rule(".unheard[data-open] .chat-meta"), /float: none; position: static; display: flex; justify-content: flex-end; height: auto;/);
   assert.match(rule(".unheard[data-open] .chat-meta .listen-again"), /margin-block: 0/);
 });
+
+test("\"Working…\" holds AA on every ground the transcript is drawn on: its panel, and each shell option's (V3), light and Grafito (T8c)", () => {
+  // It was the tag's ink, 3.55:1 on the panel and 3.2–3.4 on the options' grounds.
+  assert.match(rule(".working-label"), /color: var\(--tr-working-ink\);/);
+  const raw = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const tokens = raw("ui/styles/tokens.css"), tr = raw("features/conversation/transcript.css"), app = raw("styles/app.css");
+  const themes = {
+    light: [tokens.slice(tokens.indexOf(':root, [data-theme="light"] {'), tokens.indexOf('[data-theme="dark"] {')), tr.slice(tr.indexOf(".transcript {"), tr.indexOf('[data-theme="dark"] .transcript'))],
+    dark: [tokens.slice(tokens.indexOf('[data-theme="dark"] {')), tr.slice(tr.indexOf('[data-theme="dark"] .transcript'), tr.indexOf("}", tr.indexOf('[data-theme="dark"] .transcript')))],
+  };
+  const hex = (text, name) => {
+    const found = text.match(new RegExp(`${name}: (#[0-9a-f]{6})\\b`));
+    assert.ok(found, `${name} is a colour`);
+    return found[1].match(/[0-9a-f]{2}/g).map((v) => parseInt(v, 16));
+  };
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const lum = (rgb) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const over = (ground, ink, share) => ground.map((v, i) => v * (1 - share) + ink[i] * share);
+  // Every ground an option gives the transcript (a token, or transparent: the canvas, --sv-bg-subtle under Float's), and
+  // Float's tinted wash at both its stops over that canvas.
+  const named = new Set([...app.matchAll(/--shell-tr-bg: var\(--(sv-[\w-]+)\)/g)].map((m) => "--" + m[1]));
+  assert.deepEqual([...named].sort(), ["--sv-bg-subtle", "--sv-bg-sunken", "--sv-surface"], "a new ground is checked here too");
+  assert.match(app, /--shell-tr-bg: transparent;/);
+  const [, top, foot] = app.match(/--float-wash: linear-gradient\(180deg, color-mix\(in srgb, var\(--sv-accent\) (\d+)%, transparent\)[^;]*color-mix\(in srgb, var\(--sv-voice\) (\d+)%, transparent\)\);/);
+  for (const [theme, [sheet, panel]] of Object.entries(themes)) {
+    const ink = hex(panel, "--tr-working-ink");
+    const grounds = [["--tr-panel", hex(panel, "--tr-panel")], ...[...named].map((name) => [name, hex(sheet, name)]),
+      ["the wash's top", over(hex(sheet, "--sv-bg-subtle"), hex(sheet, "--sv-accent"), top / 100)],
+      ["the wash's foot", over(hex(sheet, "--sv-bg-subtle"), hex(sheet, "--sv-voice"), foot / 100)]];
+    for (const [name, ground] of grounds) {
+      const r = ratio(ink, ground);
+      assert.ok(r >= 4.5, `${theme}: "Working…" on ${name} ${r.toFixed(2)}:1`);
+    }
+  }
+});

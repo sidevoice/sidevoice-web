@@ -424,7 +424,10 @@
 @media (hover: hover) { :is(a, button).ui-list-row:hover { background: var(--sv-hover); } :is(a, button).ui-list-row:hover .ui-list-row-chevron { translate: 2px 0; } }
 :is(a, button).ui-list-row:active { background: var(--sv-pressed); }
 :is(a, button).ui-list-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
-.ui-list-row[aria-current], .ui-list-row[data-selected] { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+/* Selected or current: the accent's tint, and a 3px accent bar at its start edge, so it never rests on colour alone (R1 §2.6,
+ * R2 §9); a focus ring is drawn inside it, apart. */
+.ui-list-row[aria-current], .ui-list-row[data-selected] { background: var(--sv-accent-soft); color: var(--sv-accent-text); box-shadow: inset 3px 0 0 var(--sv-accent); }
+.ui-list-row:is([aria-current], [data-selected]):dir(rtl) { box-shadow: inset -3px 0 0 var(--sv-accent); }
 @media (prefers-reduced-motion: reduce) { .ui-list-row-chevron { transition: none; } }
 
 /* ----- Alert (ds-polish/alert.md; R2 §13): one message, said inline (a box in the page's flow — a screen-wide notice too, at
@@ -459,6 +462,20 @@
 .ui-alert-end { display: flex; align-items: center; gap: var(--sv-space-1); height: var(--a-first); }
 .ui-alert-action { display: flex; align-items: center; }
 .ui-alert-dismiss { margin-inline-end: -6px; }
+/* A narrow column (under 480px: a phone's notices, a full-screen dialog, a popover; T28, R2 §13): the action leaves the
+ * first line for a line of its own under the words, at their start edge, so the words keep the column's width rather than
+ * the sliver an action and a × beside them would leave; the × stays at the end of the first line, where every alert has it.
+ * The words, the icon and the × are then on the words' first line alone (--a-first: no action beside them to centre on).
+ * Only an inline alert with an action is a query container (nothing else moves): a container's width never comes from what
+ * it holds, which an inline box filling its column can afford and a quiet one sized by what it sits in (a chip) cannot. */
+.ui-alert[data-placement="inline"][data-action] { container: sv-alert / inline-size; }
+@container sv-alert (max-width: 479.98px) {
+  .ui-alert[data-action] > .ui-alert-icon { --a-first: var(--a-lh); grid-area: 1 / 1; }
+  .ui-alert[data-action] > .ui-alert-content { --a-first: var(--a-lh); grid-area: 1 / 2; }
+  .ui-alert[data-action] > .ui-alert-end { display: contents; }
+  .ui-alert[data-action] > .ui-alert-end > .ui-alert-action { grid-area: 2 / 2 / auto / span 2; justify-self: start; min-width: 0; margin-top: var(--sv-space-2); }
+  .ui-alert[data-action] > .ui-alert-end > .ui-alert-dismiss { grid-area: 1 / 3; align-self: start; margin-top: calc((var(--a-lh) - 24px) / 2); }
+}
 .ui-alert[data-tone="danger"] { --a-tone: var(--sv-danger); --a-soft: var(--sv-danger-soft); --a-ink: var(--sv-danger); }
 .ui-alert[data-tone="warning"] { --a-tone: var(--sv-warning); --a-soft: var(--sv-warning-soft); --a-ink: var(--sv-warning); }
 .ui-alert[data-tone="positive"] { --a-tone: var(--sv-positive); --a-soft: var(--sv-positive-soft); --a-ink: var(--sv-positive); }
@@ -1470,10 +1487,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* Keys (Keys.tsx): each key its own cap, as macOS menus and keyboards draw them, a small raised tile (a thicker bottom edge),
    the system font, centred; the caps of one shortcut side by side. In a tooltip, smaller, on the tooltip's own ground. */
 .shortcut-keys { display: inline-flex; align-items: center; gap: 4px; font: inherit; }
-.shortcut-key { display: inline-grid; place-items: center; min-width: 26px; min-height: 26px; padding: 0 7px; border: 1px solid var(--sv-border-strong); border-bottom-width: 2px; border-radius: 7px; background: var(--sv-surface); font: 600 calc(12.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); color: var(--sv-text); white-space: nowrap; }
+.shortcut-key { display: inline-grid; place-items: center; min-width: 26px; min-height: 26px; padding: 0 7px; border: 1px solid var(--sv-border-strong); border-bottom-width: 2px; border-radius: var(--sv-radius-xs); background: var(--sv-surface); font: 600 calc(12.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); color: var(--sv-text); white-space: nowrap; }
 .ui-tooltip .shortcut-keys { gap: 3px; }
 /* The keycaps take the tooltip's own (tokens.css, --sv-tooltip-key-*). */
-.ui-tooltip .shortcut-key { min-width: 20px; min-height: 20px; padding: 0 5px; border: 1px solid var(--sv-tooltip-key-edge); border-bottom-width: 2px; border-radius: 6px; background: var(--sv-tooltip-key-bg); color: var(--sv-tooltip-key-text); font: 600 calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); opacity: 1; }
+.ui-tooltip .shortcut-key { min-width: 20px; min-height: 20px; padding: 0 5px; border: 1px solid var(--sv-tooltip-key-edge); border-bottom-width: 2px; border-radius: var(--sv-radius-xs); background: var(--sv-tooltip-key-bg); color: var(--sv-tooltip-key-text); font: 600 calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); opacity: 1; }
 
 /* The shortcut field (ShortcutField.tsx): the whole field is the button; the keys as caps, a ↺ and a round quiet × inside it,
    a clear margin from its right edge. */
@@ -1502,4 +1519,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* ↺ is the × 's size and look, beside it; alone (no × without keys) it takes the × 's right margin. */
 .ui-shortcut-restore { align-self: center; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--sv-text) 9%, transparent); color: var(--sv-text-muted); cursor: pointer; opacity: .75; transition: opacity var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
 .ui-shortcut > .ui-shortcut-restore:last-child { margin-right: 8px; }
+/* Small to the eye, not to the hand (R2 §23): each reaches 24px with a pointer (2px round it: the 4px between them is shared,
+ * so neither reaches into the other's) and 44px high on a touch screen (only up and down, for the same reason). */
+.ui-shortcut-clear, .ui-shortcut-restore { position: relative; }
+.ui-shortcut-clear::after, .ui-shortcut-restore::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; }
+@media (pointer: coarse) { .ui-shortcut-clear::after, .ui-shortcut-restore::after { inset: -12px -2px; border-radius: 0; } }
 .ui-shortcut-error { max-width: 240px; text-align: start; }

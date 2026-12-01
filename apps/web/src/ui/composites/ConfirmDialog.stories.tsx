@@ -182,3 +182,35 @@ export const OpenOverThePage: Story = {
     </div>;
   },
 };
+
+/** At a phone's size (under 600px), open over the page. Open (R2 §19, for the human): today every dialog there is the whole
+ *  screen, this question too; the option, beside it, is a compact card centred over the page (as wide as the screen less
+ *  16px each side, as tall as what it says), so the row it is about stays in sight around it. Catalogue only: the option is
+ *  a class of the catalogue's own stylesheet (.storybook/catalogue.css), nothing ships. */
+function OnAPhone({ card }: { card: boolean }) {
+  const [open, setOpen] = useState(true);
+  return <div style={{ display: "grid", gap: 12, padding: 16 }}>
+    <Button variant="secondary" size="sm" style={{ justifySelf: "start" }} onClick={() => setOpen(true)}><UnlinkIcon />{`Forget ${"NUC"}`}</Button>
+    {Array.from({ length: 10 }, (_, index) => <p key={index} className="muted" style={{ margin: 0 }}>{`Unpairs this device from ${"NUC"}: its conversations and calls stop here until you pair it again with a new code.`}</p>)}
+    <ConfirmDialog open={open} className={card ? "confirm-option-card" : undefined} title={`Forget ${"NUC"}?`} confirm={"Yes, forget"}
+      icon={<UnlinkIcon />} onCancel={() => setOpen(false)} onConfirm={() => setOpen(false)}>
+      <p>{`Unpairs this device from ${"NUC"}: its conversations and calls stop here until you pair it again with a new code.`}</p>
+    </ConfirmDialog>
+  </div>;
+}
+
+export const PhoneWholeScreen: Story = {
+  name: "Phone · the whole screen (today)",
+  tags: ["!autodocs"],
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  parameters: { layout: "fullscreen", catalogue: { width: 0 } },
+  render: () => <OnAPhone card={false} />,
+};
+
+export const PhoneCompactCard: Story = {
+  name: "Phone · a compact card (option, open)",
+  tags: ["!autodocs"],
+  globals: { viewport: { value: "mobile2", isRotated: false } },
+  parameters: { layout: "fullscreen", catalogue: { width: 0 } },
+  render: () => <OnAPhone card />,
+};
