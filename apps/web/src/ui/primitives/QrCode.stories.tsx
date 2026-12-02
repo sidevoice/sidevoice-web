@@ -8,8 +8,9 @@ import { SidevoiceTile } from "../icons/Icons";
  * any size. Error correction L by default, as the connector's terminal QR (the same encoder: the same modules for the same
  * code). How they are drawn is a look, two left for the operator's final pick (T48: Final options): square by default and
  * rounded, both in the brand's colours (noche to berenjena, berenjena eyes), the brand's tile in the centre with a module
- * of white round it. Every part can be tried one by one in the Editor (src/design-system/QrCodeEditor.stories.tsx). The
- * pairing stories below are this primitive in a place it goes, with the story's own words. */
+ * of white round it. Every part can be tried one by one in the Editor, and the eyes' shapes side by side in Eye shapes
+ * (src/design-system/QrCodeEditor.stories.tsx). The pairing stories below are this primitive in a place it goes, with the
+ * story's own words. */
 
 /** A pairing code as `npx sidevoice pair-device` prints it: `SV1.` and the payload, base64url (some 300 characters). */
 function pairingCode() {

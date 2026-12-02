@@ -291,6 +291,12 @@ export function SidevoiceTile({ className, size = 24, corner }: IconProps & { co
   return <svg className={className} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawing }} />;
 }
 
+/** The tile's five bars as the file draws them (in its 24 units, left to right, each with its own fill: lila, the fourth
+ *  mustard), read from the file itself so a new tile brings its own: what the catalogue's QR editor draws a finder pattern's
+ *  middle with (QrCode's `logo` pupil). */
+export const SIDEVOICE_TILE_BARS = [...sidevoiceTile.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)" fill="(#[0-9a-f]{6})"\/>/g)]
+  .map(([, x, y, width, height, rx, fill]) => ({ x: Number(x), y: Number(y), width: Number(width), height: Number(height), rx: Number(rx), fill }));
+
 /** The logo for what a machine said it runs, from the first word of its platform line; a machine we
  *  cannot place gets the plain machine. */
 export function PlatformIcon({ platform, size = 12 }: { platform: string; size?: number }) {

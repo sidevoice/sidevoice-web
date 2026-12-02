@@ -3,7 +3,8 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
 /* The QR code's tile (ui/primitives/QrCode.tsx) is what a camera reads: white, its modules and eyes dark on it in both
  * looks, in the brand's own colours, fixed in every theme, palette and contrast mode; its radius never past the quiet zone;
  * it shrinks with a narrow container; the mark (the brand's tile) drawn as it is. jsdom reads no stylesheet, so these are
- * held here. */
+ * held here. The eyes' pupils are their frames' colour (T49: the catalogue's editor sets either apart); its accent (the
+ * logo pupil's odd bar, one eye whole) is spelt on its path by QrCode, never by this sheet, and no look draws it. */
 const read = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const ui = read("ui/styles/components.css");
 const rule = (selector) => {
@@ -25,7 +26,7 @@ const luminance = (hex) => {
   return 0.2126 * channel(n >> 16) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
 };
 const onWhite = (hex) => 1.05 / (luminance(hex) + 0.05);
-const DRAWN = ["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye"];
+const DRAWN = ["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye", "--ui-qr-pupil"];
 
 test("the tile is white, its colours fixed, never a theme's or a palette's, and the same for both looks", () => {
   const tile = rule(".ui-qr-tile");
@@ -34,8 +35,10 @@ test("the tile is white, its colours fixed, never a theme's or a palette's, and 
   for (const [name, value] of Object.entries(colours()))
     if (!["--ui-qr-size", "--ui-qr-zone"].includes(name)) assert.match(value, /^#[0-9a-f]{6}$/, `${name}: ${value}`);
   // Nothing restyles the tile or its parts anywhere else: no look, theme, palette or other override.
-  const elsewhere = [...ui.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(([, head]) => head.trim()).filter((head) => /\.ui-qr-(tile|mark|eyes|modules)\b/.test(head));
-  assert.deepEqual(elsewhere, [".ui-qr-tile", ".ui-qr-tile > svg", ".ui-qr-eyes", ".ui-qr-mark", ".ui-qr-mark > *"]);
+  const elsewhere = [...ui.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(([, head]) => head.trim()).filter((head) => /\.ui-qr-(tile|mark|eyes|pupils|accent|modules)\b/.test(head));
+  assert.deepEqual(elsewhere, [".ui-qr-tile", ".ui-qr-tile > svg", ".ui-qr-eyes", ".ui-qr-pupils", ".ui-qr-mark", ".ui-qr-mark > *"]);
+  assert.equal(rule(".ui-qr-eyes"), " fill: var(--ui-qr-eye); ");
+  assert.equal(rule(".ui-qr-pupils"), " fill: var(--ui-qr-pupil); ");
   for (const sheet of ["ui/styles/tokens.css", "ui/styles/base.css"]) assert.ok(!read(sheet).includes("ui-qr"), sheet);
 });
 
@@ -44,6 +47,8 @@ test("the modules and the eyes are the brand's own dark colours, noche to berenj
   assert.equal(c["--ui-qr-deep"], BRAND.noche);
   assert.equal(c["--ui-qr-edge"], BRAND.berenjena);
   assert.equal(c["--ui-qr-eye"], BRAND.berenjena);
+  assert.match(rule(".ui-qr-tile"), /--ui-qr-pupil: var\(--ui-qr-eye\);/);
+  assert.equal(c["--ui-qr-pupil"], BRAND.berenjena);
   for (const name of DRAWN) assert.ok(onWhite(c[name]) >= 4.5, `${name} ${c[name]}: ${onWhite(c[name]).toFixed(2)}`);
 });
 

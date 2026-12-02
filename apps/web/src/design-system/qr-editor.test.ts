@@ -51,7 +51,7 @@ test.each(["Q", "H"] as const)("at %s, a real decoder reads the code through the
 test("the tile as one standalone SVG: its colours spelt out, the mark's own drawing nested where the tile puts it", () => {
   render(createElement(QrCode, { value: PAIRING, ecc: "Q", mark: createElement(SidevoiceTile), showValue: false }));
   const tile = screen.getByRole("img");
-  const svg = tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b" }, 4);
+  const svg = tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "#e0a82e" }, 4);
   expect(svg).not.toContain("var(");
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
   expect(doc.querySelector("parsererror")).toBeNull();
@@ -63,6 +63,10 @@ test("the tile as one standalone SVG: its colours spelt out, the mark's own draw
   expect(root.firstElementChild!.getAttribute("fill")).toBe("#ffffff");
   expect([...doc.querySelectorAll("stop")].map((stop) => stop.getAttribute("style")!.replace(/\s/g, ""))).toEqual(["stop-color:#2a1a40;", "stop-color:#4a2f6b;"]);
   expect(doc.querySelector(".ui-qr-eyes")!.getAttribute("fill")).toBe("#4a2f6b");
+  expect(doc.querySelector(".ui-qr-pupils")!.getAttribute("fill")).toBe("#e0a82e");
+  // No pupils' colour of their own: the frames'.
+  expect(new DOMParser().parseFromString(tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "" }, 4), "image/svg+xml")
+    .querySelector(".ui-qr-pupils")!.getAttribute("fill")).toBe("#4a2f6b");
   // The mark: the brand's tile, at the box QrCode gives it, in the symbol's units.
   const box = tile.querySelector<HTMLElement>(".ui-qr-mark")!;
   const mark = root.querySelector("svg")!;
