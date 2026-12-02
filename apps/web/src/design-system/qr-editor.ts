@@ -1,5 +1,5 @@
 import decodeQR from "qr/decode.js";
-import type { QrTuning } from "@sidevoice/ui/primitives";
+import type { QrTuning } from "@sidevoice/ui/lab";
 
 /* The catalogue's QR editor (QrCodeEditor.stories.tsx, Primitives/QrCode › Editor and › Eye shapes): what it needs beside
  * QrCodeLab itself. A sample pairing code of any length; the brand's colours for its pickers, and the eye presets in mustard;

@@ -25,12 +25,10 @@ import { uiText } from "../text";
  * the next, sharp at any size; narrower only in a container narrower than it. A text too long for a QR code at Q draws no
  * symbol: the text under it still serves.
  *
- * The catalogue's QR editor (QrCodeLab, Primitives/QrCode › Editor and › Eye shapes) draws the same symbol any other way, to
- * try; QR_FINAL is its start, and its tests hold it to drawing exactly this. Nothing of it is in the app: this file never
- * names it. */
+ * QR_FINAL spells the look in the terms of the catalogue's QR editor, which draws the same symbol any other way and starts
+ * from it; this file imports nothing of the editor, which stays out of the app. */
 
-/** The product's look, as the editor's settings spell it (the operator's Copy settings, 2026-12-02): what QrCode draws, and
- *  where the editor starts. Every colour the stylesheet's berenjena (no gradient: from berenjena to berenjena is none). The
+/** The product's look, as the editor's settings spell it (the operator's Copy settings, 2026-12-02): what QrCode draws. Every colour the stylesheet's berenjena (no gradient: from berenjena to berenjena is none). The
  *  rounded frame's and pupil's radii (eyeRing, eyeCentre) are his, unread by a pill round a sound pupil. */
 export const QR_FINAL = {
   ecc: "Q", modules: "rounded", eyeFrame: "pill", eyePupil: "sound", eyeRing: 2.5, eyeCentre: 1, eyeStroke: 1,

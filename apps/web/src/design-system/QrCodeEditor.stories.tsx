@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useArgs } from "storybook/preview-api";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Badge, Button, Input, QR_ACCENT, QR_CARDS, QR_EYES, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_EYE_STROKE, QR_FINAL, QR_FINAL_TUNING, QR_MARK_EDGES,
-  QR_MODULE_SHAPES, QrCodeLab, QrEyeSwatch, Segmented, Select, Slider, Snippet, Switch, qrLayout, qrMarkBudget, type QrCard, type QrEcc,
-  type QrEye, type QrEyeFrame, type QrEyePupil, type QrMarkEdge, type QrModuleShape, type QrTuning } from "@sidevoice/ui/primitives";
+import { Badge, Button, Input, QR_FINAL, Segmented, Select, Slider, Snippet, Switch } from "@sidevoice/ui/primitives";
+import { QR_ACCENT, QR_CARDS, QR_EYES, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_EYE_STROKE, QR_FINAL_TUNING, QR_MARK_EDGES, QR_MODULE_SHAPES, QrCodeLab,
+  QrEyeSwatch, qrLayout, qrMarkBudget, type QrCard, type QrEcc, type QrEye, type QrEyeFrame, type QrEyePupil, type QrMarkEdge, type QrModuleShape,
+  type QrTuning } from "@sidevoice/ui/lab";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
 import { BRAND_COLOURS, EYE_PRESETS, OPERATOR_BASE, SCAN_WAYS, STROKE_SAMPLES, contrastOnWhite, inTurn, resolveColour, sampleCode, scans,
   tileColours, type ScanWay, type TileColours } from "./qr-editor";
@@ -105,6 +106,8 @@ const PUPIL_WORDS: Record<QrEyePupil, string> = {
 const EYE_WORDS: Record<QrEye, string> = { "top-left": "Top left", "top-right": "Top right", "bottom-left": "Bottom left" };
 
 const PRESETS = BRAND_COLOURS.map(({ hex }) => hex);
+/** Noche: the gradient's centre when it is turned on with no colours set (the product's ink at both ends draws no gradient). */
+const NOCHE = BRAND_COLOURS.find(({ name }) => name === "Noche")!.hex;
 const colour = (description: string) => ({ control: { type: "color" as const, presetColors: [...PRESETS] }, description: `${description}; the brand's palette, or any colour` });
 
 const meta = {
@@ -252,7 +255,7 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
       <Row label="Code length"><Slider aria-label="Code length" value={args.length} min={20} max={600} onValueChange={(length) => set({ length })} format={(v) => `${v} chars`} /></Row>
       <Row label="Tile size"><Slider aria-label="Tile size" value={args.size} min={160} max={480} step={8} onValueChange={(size) => set({ size })} format={(v) => `${v} px`} /></Row>
       <Row label="Modules"><Segmented size="sm" label="Modules" value={args.modules} onChange={(modules) => set({ modules })} items={QR_MODULE_SHAPES.map((shape) => ({ value: shape, label: shape }))} /></Row>
-      <Row label="Gradient"><Switch size="sm" checked={args.gradient} onChange={(gradient) => set({ gradient })} aria-label="Gradient" /></Row>
+      <Row label="Gradient"><Switch size="sm" checked={args.gradient} onChange={(gradient) => set({ gradient, ...(gradient && !args.centre && !args.edge ? { centre: NOCHE } : {}) })} aria-label="Gradient" /></Row>
       <Colour label={args.gradient ? "Centre colour" : "Module colour"} value={args.centre} shown={shown.deep} onChange={(centre) => set({ centre })} />
       {args.gradient && <Colour label="Edge colour" value={args.edge} shown={shown.edge} onChange={(edge) => set({ edge })} />}
       <Row label="Eye frame"><Select size="sm" value={args.eyeFrame} onValueChange={(eyeFrame) => set({ eyeFrame: eyeFrame as QrEyeFrame })} aria-label="Eye frame"

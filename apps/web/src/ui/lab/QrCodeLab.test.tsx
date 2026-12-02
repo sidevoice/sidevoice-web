@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { encode } from "uqr";
-import { QR_FINAL, QrCode } from "./QrCode";
+import { QR_FINAL, QrCode } from "../primitives/QrCode";
 import { QR_ACCENT, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_FINAL_TUNING, QR_MARK_MAX_SHARE, QR_MODULE_SHAPES, QrCodeLab, QrEyeSwatch, nestedRadius, qrLayout, qrMarkBudget } from "./QrCodeLab";
 import { SidevoiceTile } from "../icons/Icons";
-import { PAIRING, darkAt, drawn, eyesOf, footprint, inEye, markOf, nestedWrong, radiiOf, ringed, sha256, sweep, tile, underRing } from "./qr.test-util";
+import { PAIRING, darkAt, drawn, eyesOf, footprint, inEye, markOf, nestedWrong, radiiOf, ringed, sha256, sweep, tile, underRing } from "../primitives/qr.test-util";
 
 /* The catalogue's QR editor (QrCodeLab: Primitives/QrCode › Editor and › Eye shapes) draws the product's symbol any other
  * way. Unset, it draws exactly what QrCode does; each part set, the same modules still, the shapes within the finder's

@@ -101,7 +101,9 @@ test("the mark: the brand's tile as it is, its corners 15% of its side, centred 
   expect(Number.isInteger(side) && side % 2 === 1).toBe(true);
   expect(left).toBe((MODULES - side) / 2);
   expect(top).toBe(left);
-  // The brand kit's file: a berenjena square, lila bars, the fourth mustard; its corners the mark's (24 × 0.15).
+  // The brand kit's file, filling its box: nothing drawn behind it or over it.
+  expect(box.children).toHaveLength(1);
+  // A berenjena square, lila bars, the fourth mustard; its corners the mark's (24 × 0.15).
   const logo = box.querySelector("svg")!;
   const [ground, ...bars] = [...logo.querySelectorAll("rect")];
   expect([ground.getAttribute("rx"), ground.getAttribute("width"), ground.getAttribute("fill")]).toEqual(["3.6", "24", "#4a2f6b"]);
@@ -126,6 +128,19 @@ test("the mark is as large as Q affords on real pairing codes, its ring within a
   expect(budget.fits).toBe(true);
   expect(errorBudget(PAIRING, "Q", ringed(MODULES, side + 2, CORNER, GAP)).fits && side + 2 + 2 * GAP <= QR_MARK_MAX_SHARE * MODULES).toBe(false);
   expect(errorBudget(PAIRING, "Q", ringed(MODULES, 2 * side + 1, CORNER, GAP)).worst).toBeGreaterThan(budget.mends);
+});
+
+test("a short code raised to H keeps its mark the same way: centred on an odd number of modules, one drawing, out of a screen reader's way, within what H mends", () => {
+  // The shortest text of version 4 at Q fits at H in the same 33 modules, and uqr raises it.
+  const value = textOfVersion(4, "Q");
+  expect(levelOf(encode(value, { ecc: "Q", boostEcc: true, border: 0 }).data)).toBe("H");
+  render(<QrCode value={value} showValue={false} />);
+  const symbol = drawn(tile(), Z, "rounded");
+  expect(symbol.modules).toBe(33);
+  const { box, left, top, side } = markOf(tile(), symbol.side, Z);
+  expect([box.getAttribute("aria-hidden"), box.children.length, side % 2, left, top]).toEqual(["true", 1, 1, (33 - side) / 2, (33 - side) / 2]);
+  expect(errorBudget(value, "H", ringed(33, side, CORNER, GAP)).fits).toBe(true);
+  expect(side + 2 + 2 * GAP > QR_MARK_MAX_SHARE * 33 || !errorBudget(value, "H", ringed(33, side + 2, CORNER, GAP)).fits).toBe(true);
 });
 
 // Every version at Q, ten to a test: each symbol encoded, searched and checked several times.

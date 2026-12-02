@@ -1,8 +1,8 @@
 import { Fragment, useId, useMemo, type CSSProperties, type ReactNode } from "react";
-import { QR_FINAL } from "./QrCode";
-import { n } from "./qr-eyes";
+import { QR_FINAL } from "../primitives/QrCode";
+import { n } from "../primitives/qr-eyes";
 import { QR_ACCENT, QR_EYES, frameShape, pupilShape, strokeOf, type QrEye, type QrEyeFrame, type QrEyePupil } from "./qr-eye-shapes";
-import { MARK_MIN_SIDE, QrTile, badge, cornersOf, drawSymbol, encoded, levelOf, markFits, roundedRun, widestMark, type Encoded, type QrDrawing, type QrEcc, type RunShape } from "./qr-symbol";
+import { MARK_MIN_SIDE, QrTile, badge, cornersOf, drawSymbol, encoded, levelOf, markFits, roundedRun, widestMark, type Encoded, type QrDrawing, type QrEcc, type RunShape } from "../primitives/qr-symbol";
 import { cn } from "../lib/cn";
 import { uiText } from "../text";
 
@@ -10,10 +10,10 @@ import { uiText } from "../text";
  * any other way, to try — the modules square, rounded or dots; fifteen frames and fifteen pupils for the eyes (qr-eye-shapes.ts),
  * the ring's width, colours for each part and each eye, a gradient; the mark's size, corners, white ring and its edge; the
  * quiet zone and the tile's corners; any level; the nested radii drawn over it. The operator closed the product's look with it
- * (QR_FINAL, T54): QrCode draws that and nothing else, and this is the catalogue's alone — the app never draws it, so its
- * code (the shapes, the colours, the guides) is not in the app's bundle: QrCode's files never name this one or the shapes', and
- * the barrel's export of it is shaken out (the app's build has none of it: T54). Unset, every part is the product's
- * (QR_FINAL_TUNING), and drawn so it draws exactly what QrCode does (QrCodeLab.test.tsx). */
+ * (QR_FINAL, T54): QrCode draws that and nothing else, and this is the catalogue's alone, behind its own door
+ * (`@sidevoice/ui/lab`), which only the catalogue, stories and tests may import (lint's ui/boundary): the app's module graph
+ * never reaches it, so none of its code (the shapes, the colours, the guides) is in the app's bundle. Unset, every part is the
+ * product's (QR_FINAL_TUNING), and drawn so it draws exactly what QrCode does (QrCodeLab.test.tsx). */
 
 /** The shapes a module can take: square (sharp), rounded (a row's runs joined, their ends round: the product's), dots (one per
  *  module). */
@@ -78,14 +78,13 @@ function finalTuning(): QrTuning {
   return { ...parts, gradient: false };
 }
 
-/** The product's look as the editor's parts: what an unset part is. Built by a call marked pure, so the app's build, which
- *  never reads it, keeps nothing of it (not even the reads of QR_FINAL's parts). */
-export const QR_FINAL_TUNING: QrTuning = /* @__PURE__ */ finalTuning();
+/** The product's look as the editor's parts: what an unset part is. */
+export const QR_FINAL_TUNING: QrTuning = finalTuning();
 
 /* The eyes' shapes and colours, and the nested-radius rule, are qr-eye-shapes.ts's and qr-eyes.ts's. */
 export { QR_ACCENT, QR_EYES, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_EYE_STROKE, type QrEye, type QrEyeFrame, type QrEyePupil } from "./qr-eye-shapes";
-export { nestedRadius } from "./qr-eyes";
-export { QR_MARK_MAX_SHARE, type QrEcc } from "./qr-symbol";
+export { nestedRadius } from "../primitives/qr-eyes";
+export { QR_MARK_MAX_SHARE, type QrEcc } from "../primitives/qr-symbol";
 
 /** A dot's radius, in modules: a tenth of a module between two dots. */
 const DOT = 0.45;

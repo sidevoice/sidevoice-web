@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, test } from "vitest";
 import decodeQR from "qr/decode.js";
-import { QR_EYE_FRAMES, QR_EYE_PUPILS, QrCodeLab, type QrTuning } from "@sidevoice/ui/primitives";
+import { QR_EYE_FRAMES, QR_EYE_PUPILS, QrCodeLab, type QrTuning } from "@sidevoice/ui/lab";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
 import { paintTile, soften } from "../test/svg-raster";
 import { EYE_PRESETS, OPERATOR_BASE, SCAN_WAYS, STROKE_SAMPLES, contrastOnWhite, sampleCode, type ScanWay } from "./qr-editor";

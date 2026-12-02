@@ -1,9 +1,9 @@
 import { SIDEVOICE_TILE_BARS } from "../icons/Icons";
-import { PILL, SOUND, bars, containingRadius, n, quarterOf, rect, roundRect, type Corner, type FrameShape, type PupilShape } from "./qr-eyes";
+import { PILL, SOUND, bars, containingRadius, n, quarterOf, rect, roundRect, type Corner, type FrameShape, type PupilShape } from "../primitives/qr-eyes";
 
 /* The catalogue's eye shapes (T49), for its QR editor alone (QrCodeLab: Primitives/QrCode › Editor and › Eye shapes): every
- * frame and pupil there is to try, the product's own (qr-eyes.ts: pill round sound) among them. The app never imports this
- * file (QrCode draws the product's eye straight from qr-eyes.ts), so none of it is in the app's bundle.
+ * frame and pupil there is to try, the product's own (qr-eyes.ts: pill round sound) among them. Behind the lab's door, as the
+ * editor is: none of it is in the app's bundle.
  *   frames — rounded (eyeRing: the old looks'); square; circle; squircle (|x|⁴ + |y|⁴); round-out (round outside, square
  *            inside); tile (the mark's corners, markCorner of its side); leaf (sharp at the eye's outer corner and at the
  *            one facing the symbol's centre — it points at the centre and away —, round at the other two); drop (round but
@@ -190,7 +190,7 @@ function logoOf() {
     odd, accent: fills[odd],
   };
 }
-const LOGO = /* @__PURE__ */ logoOf();
+const LOGO = logoOf();
 
 /** The accent's colour unless set (QrTuning's `accent`): the brand tile's own odd bar's, read from its file (mustard). */
 export const QR_ACCENT = LOGO.accent;

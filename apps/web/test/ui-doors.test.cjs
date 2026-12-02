@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 // The components module's doors are spelled in four places: vite.config.ts (the bundler, Storybook and vitest), tsconfig.app.json
 // (the typecheck), lint/ui-rules.mjs (the boundary) and the controller test's loader (test/room-session-controller.test.cjs,
-// which loads translator.ts and its import of the module by hand). They say the same five, to the same files.
+// which loads translator.ts and its import of the module by hand). They say the same six, to the same files.
 const web=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(web,file),'utf8');
 
@@ -15,7 +15,7 @@ function tsconfig(){
  return Object.fromEntries(Object.entries(paths).filter(([spec])=>spec.startsWith('@sidevoice/ui')).map(([spec,[file]])=>[spec,file.replace(/^\.\//,'')]));
 }
 
-test('vite, the typecheck and the lint name the same five doors, to the same files, and each file exists',async()=>{
+test('vite, the typecheck and the lint name the same six doors, to the same files, and each file exists',async()=>{
  const {UI_DOORS}=await import('../lint/ui-rules.mjs');
  const fromVite=vite(),fromTs=tsconfig();
  assert.deepEqual(Object.keys(fromVite).sort(),[...UI_DOORS].sort(),'vite.config.ts against lint/ui-rules.mjs');

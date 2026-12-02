@@ -3,7 +3,8 @@ import { createElement } from "react";
 import { afterEach, expect, test } from "vitest";
 import { encode } from "uqr";
 import decodeQR from "qr/decode.js";
-import { QR_FINAL, QrCode, QrCodeLab, qrMarkBudget } from "@sidevoice/ui/primitives";
+import { QR_FINAL, QrCode } from "@sidevoice/ui/primitives";
+import { QrCodeLab, qrMarkBudget } from "@sidevoice/ui/lab";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
 import { paintTile, soften } from "../test/svg-raster";
 import { sampleCode } from "./qr-editor";
@@ -44,10 +45,13 @@ function reads(value: string) {
 
 test.each(CODES.map((code) => [code.length, code] as const))("the product's QR for a pairing code of %i characters reads through its logo, sharp, small and softened; with a logo twice as wide it does not", { timeout: 120_000 }, (_, code) => {
   render(createElement(QrCode, { value: code, showValue: false }));
-  const box = screen.getByRole("img").querySelector(".ui-qr-mark");
-  expect(box?.querySelector("svg rect")?.getAttribute("fill")).toBe("#4a2f6b");
+  const tile = screen.getByRole("img"), box = tile.querySelector<HTMLElement>(".ui-qr-mark")!;
+  expect(box.querySelector("svg rect")?.getAttribute("fill")).toBe("#4a2f6b");
+  // The logo as the product drew it: its box's width, in modules (the tile's side less the quiet zone each side).
+  const tileSide = Number(tile.querySelector("svg")!.getAttribute("viewBox")!.split(" ")[2]);
+  const drawnSide = Math.round((parseFloat(box.style.width) / 100) * tileSide * 1000) / 1000;
   const { side, modules, level, fits } = qrMarkBudget(code, "Q")!;
-  expect([level, fits]).toEqual(["Q", true]);
+  expect([level, fits, drawnSide, modules]).toEqual(["Q", true, side, tileSide - 2 * QR_FINAL.quietZone]);
   // A logo of some size: past a fifth of the symbol, ring and all.
   expect(side + 2 * QR_FINAL.markGap).toBeGreaterThan(modules * 0.2);
   expect(reads(code)).toEqual({ sharp: true, small: true, soft: true });

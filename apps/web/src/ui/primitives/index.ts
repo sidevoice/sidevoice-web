@@ -1,6 +1,6 @@
 /* `@sidevoice/ui/primitives`: every primitive, with its hooks and types. A primitive owns a look (its `ui-<name>` block in
  * styles/components.css) or a WAI-ARIA pattern; the module's internals (choice-row, cut, menu-motion, menu-parts, qr-eyes,
- * qr-eye-shapes, qr-symbol) stay inside. */
+ * qr-symbol) stay inside. */
 export * from "./Alert";
 export * from "./Badge";
 export * from "./Button";
@@ -20,8 +20,6 @@ export * from "./Keys";
 export * from "./Popover";
 export * from "./ProgressBar";
 export * from "./QrCode";
-// The catalogue's QR editor alone (Primitives/QrCode › Editor, › Eye shapes): the app never draws it, and its build shakes it out.
-export * from "./QrCodeLab";
 export * from "./Segmented";
 export * from "./Select";
 export * from "./Slider";

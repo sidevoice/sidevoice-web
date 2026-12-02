@@ -5,8 +5,8 @@
  * 1:1:3:1:1 it finds the symbol by), whatever the shape does off them.
  *
  * The product's eye (the operator's close, T54): a pill frame — straight sides, its top and bottom half ellipses — a module
- * wide, round a sound pupil — three level bars, full height in the middle, round ended. Every other shape is the catalogue's
- * editor's, to try (qr-eye-shapes.ts: the app never imports it); they are drawn with the helpers here.
+ * wide, round a sound pupil — three level bars, full height in the middle, round ended. The helpers here draw any other
+ * shape too, which the catalogue's editor may try.
  *
  * Every corner nests by one rule (nestedRadius, as the UI's buttons): a corner round another, a gap away, with a border on
  * its inside edge, is concentric with it at the inner radius + the gap + the border. The tile's corners are each eye's outer

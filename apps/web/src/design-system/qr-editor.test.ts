@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, test } from "vitest";
-import { QR_FINAL, QrCode, QrCodeLab, qrMarkBudget } from "@sidevoice/ui/primitives";
+import { QR_FINAL, QrCode } from "@sidevoice/ui/primitives";
+import { QrCodeLab, qrMarkBudget } from "@sidevoice/ui/lab";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
 import { contrastOnWhite, inTurn, sampleCode, tileSvg } from "./qr-editor";
 

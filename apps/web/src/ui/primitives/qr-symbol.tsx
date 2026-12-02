@@ -2,9 +2,9 @@ import { type CSSProperties, type ReactNode } from "react";
 import { QrCodeDataType, encode } from "uqr";
 import { drawEye, n, nestedRadius, roundRect, type EyeParts, type FrameShape, type PupilShape } from "./qr-eyes";
 
-/* What QrCode (the product's look) and QrCodeLab (the catalogue's editor) share: a text's symbol, the mark's size the error
- * correction affords, the symbol drawn with a set of shapes, and the tile's box round it. Neither the product's shapes nor the
- * editor's are named here: each passes its own (QrDrawing), so what the editor alone draws stays in its own files.
+/* What a QR component draws with: a text's symbol, the mark's size the error correction affords, the symbol drawn with a set
+ * of shapes, and the tile's box round it. No shapes are named here: each component passes its own (QrDrawing) — QrCode the
+ * product's —, so a shape only one of them draws stays in its files.
  *
  * The symbol is the connector's own: uqr is Project Nayuki's qrcodegen, the encoder `pair-device` prints its terminal QR with,
  * so a code at a level draws the same modules in both (raised where a higher level fits in the same size, as qrcodegen's
@@ -17,8 +17,8 @@ import { drawEye, n, nestedRadius, roundRect, type EyeParts, type FrameShape, ty
  * the dark tile, a module reads right only by chance), and no Reed–Solomon block may lose more than two thirds of what it
  * mends (the third left over is for a smudge, a glare, a camera at an angle); nor may it cover a finder, the timing, the
  * format or the version. It may cover alignment patterns, as any logo does; a reader finds the grid by the others. The tests
- * hold the budget with ISO's own tables on every version at both levels (QrCode.test.tsx), and a real decoder reads the
- * product's look through it (design-system/qr-final.test.ts). */
+ * hold the budget with ISO's own tables on every version at Q (QrCode.test.tsx) and at H, and a real decoder reads the
+ * product's look through it. */
 
 export type QrEcc = "L" | "M" | "Q" | "H";
 
