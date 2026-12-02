@@ -18,6 +18,7 @@ import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translato
 import { applyShell, type Shell } from "../src/lib/shell";
 import { applyCallbar, callbarFor, type Callbar } from "../src/lib/callbar";
 import { applyMicSilentMark, type MicSilentMark } from "../src/lib/mic-silent-mark";
+import { applyDockDevices, type DockDevices } from "../src/lib/dock-devices";
 import { applyUnpairedLook, type UnpairedLook } from "../src/lib/unpaired-look";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
@@ -47,6 +48,8 @@ const withRoom: Decorator = (Story, context) => {
     : callbarFor((context.globals.callbar as Callbar | undefined) ?? "current", context.parameters.shellFrames ? "current" : shell ?? "current");
   // The same for the silent microphone's mark (parameters.micMarkFrames): the root keeps today's ring, each frame its own.
   const micMark = context.parameters.micMarkFrames ? "ring" : context.globals.micMark as MicSilentMark;
+  // The same for the dock's devices trigger (parameters.dockDevicesFrames): the root keeps today's, each frame its own (a Scope).
+  const dockDevices = context.parameters.dockDevicesFrames ? "current" : context.globals.dockDevices as DockDevices;
   const unpaired = context.globals.unpaired as UnpairedLook;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
@@ -69,10 +72,13 @@ const withRoom: Decorator = (Story, context) => {
     // The open decision on the silent microphone's mark on its button: today's ring (default, no attribute), or an option's scope
     // (data-sv-mic-mark, which call-view.css "the silent microphone's mark" reads; the app's own switch is lib/mic-silent-mark.ts).
     applyMicSilentMark(root, micMark ?? "ring");
+    // The open decision on the dock's devices trigger: today's button (default, no attribute), or an option (data-sv-dock-devices,
+    // which the call bar reads as it draws, the dock alone: lib/dock-devices.ts, the app's own switch too).
+    applyDockDevices(root, dockDevices ?? "current");
     // The open unpaired decision (V11): today's join line (default, no attribute), A a notice, B the stage itself
     // (data-sv-unpaired, read the same way; the app's own switch is lib/unpaired-look.ts). A story's frames hold their own.
     applyUnpairedLook(root, unpaired ?? "current");
-  }, [theme, motion, roles, fieldError, shell, callbar, micMark, unpaired]);
+  }, [theme, motion, roles, fieldError, shell, callbar, micMark, dockDevices, unpaired]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -161,6 +167,16 @@ const preview: Preview = {
         { value: "edge", title: "E · thin 1.5px amber edge" },
       ] },
     },
+    dockDevices: {
+      description: "How the dock opens the microphone and speaker choice (open decision; Call bar on Dock)",
+      toolbar: { title: "Dock devices", icon: "chevronsmallup", dynamicTitle: true, items: [
+        { value: "current", title: "Today · 44px button (level + chevron)" },
+        { value: "caret", title: "A · small caret before the mic (split)" },
+        { value: "badge", title: "B · caret badge on the mic" },
+        { value: "caret-end", title: "C · small caret after the mic (split)" },
+        { value: "menu", title: "D · in the ⋮ menu" },
+      ] },
+    },
     unpaired: {
       description: "How a device paired with nothing is said (open decision, V11)",
       toolbar: { title: "Unpaired", icon: "link", dynamicTitle: true, items: [
@@ -177,7 +193,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", shell: "current", callbar: "current", micMark: "ring", unpaired: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", shell: "current", callbar: "current", micMark: "ring", dockDevices: "current", unpaired: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

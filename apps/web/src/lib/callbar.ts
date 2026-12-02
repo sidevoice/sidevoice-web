@@ -1,4 +1,5 @@
 import { SHELLS, SHELL_CALLBAR, type Shell } from "./shell";
+import { rootLook } from "./root-look";
 import { onVariantsChange, variantValue } from "./variants";
 
 /* The open call-bar decision (V7, operator 2026-12-01: the call's controls, better integrated): how the room's call bar is
@@ -48,3 +49,12 @@ export function startCallbar(root: HTMLElement = document.documentElement) {
   apply();
   return onVariantsChange(apply);
 }
+
+/* The look as a component reads it where it draws (lib/root-look.ts): the root's attribute, which `startCallbar` alone writes
+ * (the composition's bar included), or a `CallbarScope` round a catalogue frame. Only the reading side: the open decision on the
+ * dock's devices trigger draws in the dock alone (lib/dock-devices.ts). */
+const read = rootLook<Callbar>("callbar", CALLBAR_ATTRIBUTE, CALLBARS);
+/** The bar's look where this draws: its CallbarScope's, else the page's root's; today's for anything unknown. */
+export const useCallbarLook = read.useLook;
+/** Draws what it holds as `look`'s bar for the components that read it (a frame also puts `data-sv-callbar` on itself, for the CSS). */
+export const CallbarScope = read.Scope;

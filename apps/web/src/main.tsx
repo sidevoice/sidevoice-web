@@ -19,6 +19,7 @@ import { startFieldErrorLook } from "./lib/field-error-look";
 import { startShell } from "./lib/shell";
 import { startCallbar } from "./lib/callbar";
 import { startMicSilentMark } from "./lib/mic-silent-mark";
+import { startDockDevices } from "./lib/dock-devices";
 import { startUnpairedLook } from "./lib/unpaired-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
@@ -55,6 +56,9 @@ startCallbar();
 // How the microphone's button is marked while it gives no sound: today's ring, unless the variants store picks one of the open
 // options (lib/mic-silent-mark.ts).
 startMicSilentMark();
+// How the dock opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
+// (lib/dock-devices.ts; the dock alone draws them).
+startDockDevices();
 // How a device paired with nothing is said: today's join line, unless the variants store picks A or B (lib/unpaired-look.ts).
 startUnpairedLook();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
