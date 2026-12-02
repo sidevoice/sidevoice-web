@@ -63,7 +63,7 @@ function Compared({ phone = false }: { phone?: boolean }) {
         {!phone && MOMENTS.map((moment) => (
           <section key={moment.microphone} aria-label={`${moment.name}, ×2`}>
             <p className="catalogue-label">{`${moment.name} · ×2`}</p>
-            <div style={{ width: 560, zoom: 2 }}><BarOnStage microphone={moment.microphone} height={140} /></div>
+            <div style={{ width: 560, zoom: 2 }}><BarOnStage microphone={moment.microphone} height={200} /></div>
           </section>
         ))}
         {MOMENTS.map((moment) => (

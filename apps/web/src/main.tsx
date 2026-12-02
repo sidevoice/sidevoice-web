@@ -43,8 +43,8 @@ applyViewport(document, host().identity.build !== null);
 
 // The theme this device chose in Settings, else the system's (lib/theme.ts).
 startPageTheme();
-// How the dock opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
-// (lib/dock-devices.ts; the dock alone draws them).
+// How the call bar opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
+// (lib/dock-devices.ts; the room's call bar draws them, the floating card never).
 startDockDevices();
 // How a device paired with nothing is said: today's join line, unless the variants store picks A or B (lib/unpaired-look.ts).
 startUnpairedLook();

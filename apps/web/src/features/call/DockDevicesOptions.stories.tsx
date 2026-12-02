@@ -27,7 +27,7 @@ import "./call-view.css";
  *   C · small caret after the mic — A's caret at the microphone's end; its stop after the microphone's, as it is seen.
  *   D · in the ⋮ menu — no trigger by the microphone: ⋮ (More) starts with "Microphone and speaker", which opens the same
  *     panel beside ⋮ (focus in it; back to ⋮ when it closes).
- * Without today's bars, the options show the level in the microphone's own button: a disc of the accent behind its icon that
+ * Without the level's five bars, the options show the level in the microphone's own button: a disc of the accent behind its icon that
  * grows and brightens with the voice (none while muted or silent; under reduced motion it only brightens). In every option the
  * button keeps its name (Microphone and speaker), the panel its choices, and the ways to open it (a rest of the pointer, a click,
  * Enter, Space, ArrowUp); the silent microphone's mark is the decided one, a dot on the rim and the icon dimmed (its grid with
@@ -161,7 +161,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The dock alone: one column per option, one row per moment — speaking (the level), quiet, muted, silent, the panel open and
+/** The bar alone, no room round it: one column per option, one row per moment — speaking (the level), quiet, muted, silent, the panel open and
  *  ⋮ open. Rest on a trigger to open its panel; Tab through a bar to hear each stop. */
 export const SideBySide: Story = {
   name: "Side by side",

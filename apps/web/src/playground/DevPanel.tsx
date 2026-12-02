@@ -124,7 +124,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             </Row>
           </Group>
           <Group title="Open decisions">
-            <Row label="Dock devices" htmlFor="pg-dock-devices" description="How the call bar opens the microphone and speaker choice. Without today's bars, the level is a soft disc behind the microphone's icon: speak to see it." block>
+            <Row label="Dock devices" htmlFor="pg-dock-devices" description="How the call bar opens the microphone and speaker choice. Without the level's five bars, the level is a soft disc behind the microphone's icon: speak to see it." block>
               <Select id="pg-dock-devices" size="sm" value={dockDevices} onValueChange={(value) => setVariants({ "dock-devices": value })}
                 options={DOCK_DEVICES.map((value) => ({ value, label: DOCK_DEVICES_LABELS[value] }))} />
             </Row>

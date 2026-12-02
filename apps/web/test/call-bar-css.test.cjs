@@ -56,7 +56,8 @@ test("the floating card keeps its own bar: the tray of sunken round buttons, its
   assert.match(one("#call-controls .mic-control").body, /border-radius: var\(--sv-radius-pill\); background: var\(--sv-bg-sunken\);/);
   assert.equal(one("#call-controls #connect").body, "width: 64px; background: var(--sv-positive); color: var(--sv-positive-soft);");
   assert.equal(one(".card-call-bar .ui-swap-face").body, "transition: none;");
-  assert.equal(one("#mic-control[data-silent] #mute").body, "box-shadow: 0 0 0 2px var(--sv-warning);");
+  // The silent ring is the card's alone, over its hold's ring as it always was (heavier than #mic-control #mute.holding).
+  assert.equal(one(".card-call-bar #mic-control[data-silent] #mute").body, "box-shadow: 0 0 0 2px var(--sv-warning);");
   // Every rule that draws the dock or the room's mark names the room's bar, never the card's (call-card.css has none of them).
   const room = rules.filter((rule) => rule.selector.includes(ROOM));
   assert.ok(room.length > 25, "the room's bar's rules");
@@ -82,6 +83,16 @@ test("the dock: one raised tray, flat buttons on it, the microphone's pair in a 
   assert.ok(!rules.some((rule) => rule.selector.includes(ROOM) && /\.holding(?!, :disabled)/.test(rule.selector)), "the hold's look is the bar's own");
 });
 
+test("what the call bar's guards held before the options went: the handset's face, the stage tile's fade, a phone's stage padding", () => {
+  // The handset is drawn turned to call on its own face (both faces are in the page), never by the button's state.
+  assert.equal(one('#call-controls #connect [data-face="call"] svg').body, "transform: rotate(-135deg);");
+  assert.doesNotMatch(css, /#connect:not\(\.joined\) svg/);
+  // The tile fades its edge and lift (its speaking ring) rather than snapping.
+  assert.match(css, /\.stage-tile \{[^}]*transition: border-color var\(--sv-dur-base\) var\(--sv-ease\), box-shadow var\(--sv-dur-base\) var\(--sv-ease\); \}/);
+  // A phone's stage: the room's gutter at its sides, 4px over the bar.
+  assert.equal(one(".call-stage", "(max-width: 559px), (max-width: 899px) and (pointer: coarse)").body, "padding: var(--sv-space-3) var(--room-gutter) var(--sv-space-1);");
+});
+
 test("the dock crosses its icons, the call's turning; under reduced motion nothing turns (and the page makes it at once), held still neither", () => {
   assert.match(one(`${ROOM} .ui-swap-face`).body, /^transition: opacity 160ms var\(--sv-ease-out\), filter 160ms var\(--sv-ease-out\), transform [^,]+, rotate 220ms var\(--sv-ease-out\);$/);
   assert.equal(one(`${ROOM} #connect .ui-swap-face[data-face="call"]:not([data-shown])`).body, "rotate: 30deg;");
@@ -92,9 +103,15 @@ test("the dock crosses its icons, the call's turning; under reduced motion nothi
 });
 
 test("the silent microphone on the room's bar: no ring, the dot on the rim, the icon dimmed (never over the hold or a disabled ink); no glyph", () => {
-  assert.equal(one(`${ROOM} #mic-control[data-silent] #mute`).body, "box-shadow: none;");
-  // Later than the ring and heavier: the ring is gone from the room's bar.
-  assert.ok(rules.indexOf(one(`${ROOM} #mic-control[data-silent] #mute`)) > rules.indexOf(one("#mic-control[data-silent] #mute")));
+  // Held to talk opens the microphone, so it can be silent and held at once: the hold's green ring is then the button's. No ring
+  // reaches the room's bar (the card's is scoped to it), and nothing silent there touches a held button's ring or ink.
+  assert.match(one("#mic-control #mute.holding").body, /box-shadow: 0 0 0 3px color-mix\(in srgb, var\(--sv-state-listening\) 25%, transparent\);/);
+  for (const rule of rules.filter((r) => /\[data-silent\]/.test(r.selector) && /#mute/.test(r.selector))) {
+    for (const part of parts(rule.selector).filter((p) => /#mute/.test(p))) {
+      assert.ok(part.startsWith(".card-call-bar ") || /#mute:not\(\.holding/.test(part), `a silent rule over the hold: ${part}`);
+    }
+  }
+  assert.ok(!rules.some((r) => r.selector.includes(ROOM) && /\[data-silent\]/.test(r.selector) && /box-shadow/.test(r.body) && /#mute/.test(r.selector)), "no ring or edge on the room's microphone");
   assert.equal(one(`${ROOM} #mic-control[data-silent] #mute:not(.holding, :disabled)`).body, "color: var(--sv-disabled-text);");
   const dot = one(`${ROOM} #mic-control[data-silent] .mic-silent-mark`).body;
   // Its centre on the round button's rim at the 45° point (r × 0.2929 in from the corner, r half the button), 10px.

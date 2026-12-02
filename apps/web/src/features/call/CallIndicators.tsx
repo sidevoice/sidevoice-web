@@ -94,7 +94,7 @@ export function CallButton() {
  *  reader (the button's description says it). The floating card draws none of it: a warning ring round the button instead.
  *  `devices`: the dock's devices trigger this pill holds, where the room's bar draws an option of that open decision
  *  (lib/dock-devices.ts): the pill says which (`data-devices`, for the CSS) and holds the level's disc behind the microphone's
- *  icon, which stands in for today's bars there; today's pill (and the floating card's) says nothing and holds none. */
+ *  icon, which stands in for the level's five bars there; today's pill (and the floating card's) says nothing and holds none. */
 export function MicControl({ devices = "current", children }: { devices?: DockDevices; children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();

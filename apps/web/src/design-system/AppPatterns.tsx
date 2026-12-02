@@ -199,7 +199,9 @@ function CallBar({ joined = false, muted = false, menu = false, transcript = fal
             <button type="button" className="pt-call-button pt-mute" aria-pressed={muted} aria-label={muted ? "Turn on microphone" : "Turn off microphone"}>{muted ? <MicrophoneOffIcon size={22} /> : <MicrophoneIcon size={22} />}</button>
           </span>
           <button type="button" className="pt-call-button" disabled={!joined} aria-label={t("toolbar.skip")}><SkipIcon size={22} /></button>
+          <span className="pt-call-divider" aria-hidden />
           <button type="button" className="pt-call-button pt-call" data-joined={joined || undefined} aria-label={joined ? "Leave the call" : "Join the call"}>{joined ? <HangupIcon /> : <CallIcon />}</button>
+          <span className="pt-call-divider" aria-hidden />
           <span className="pt-menu-anchor">
             <button type="button" className="pt-call-button" aria-expanded={menu} aria-label={t("header.menu")}><MoreVerticalIcon size={22} /></button>
             {menu && <div className="pt-menu pt-menu--up" role="menu"><button type="button" role="menuitem" className="pt-menu-item">{t("header.stats")}</button></div>}
@@ -551,7 +553,7 @@ export function AppPatterns() {
         <div className="pt-two"><StageTile mood="working" compact /><StageTile mood="listening" compact /></div>
         <div className="pt-two"><StageEmpty /><Phone label="Phone · the transcript's button floats in the corner"><StageTile mood="waiting" compact phone /></Phone></div>
       </Pattern>
-      <Pattern title="Call · bar" note="The microphone (its devices and level beside it), skip, the call, ⋮, and the transcript at the right. Only their look changes: their meaning is as today.">
+      <Pattern title="Call · bar" note="The dock: one raised tray, every button flat on it — the microphone (its devices and level beside it) in a quiet well, skip, a hairline, the call, a hairline, ⋮ — and the transcript at the right. The desktop app's floating card keeps its own bar.">
         <Frame><CallBar /></Frame>
         <Frame><CallBar joined transcript /></Frame>
         <Frame className="pt-frame--tall"><CallBar joined muted menu /></Frame>

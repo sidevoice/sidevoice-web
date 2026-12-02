@@ -14,7 +14,7 @@ import { rootLook } from "./root-look";
  *   caret-end — C: A's caret at the microphone's end instead, the stop after the microphone's (as it is seen).
  *   menu      — D: no trigger by the microphone: ⋮ (More) holds "Microphone and speaker", which opens the same panel
  *               beside ⋮.
- * Without today's bars the level shows in the microphone's own button in every option: a soft disc of the accent behind its
+ * Without the level's five bars the level shows in the microphone's own button in every option: a soft disc of the accent behind its
  * icon that grows and brightens with the voice (call-view.css "the dock's devices trigger"). The panel, its choices and the
  * ways to open it (a rest of the pointer, a click, Enter, Space, ArrowUp) are the same in all of them.
  * The page's root carries it as `data-sv-dock-devices` (lib/root-look.ts); the app follows `dock-devices` under

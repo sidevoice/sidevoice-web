@@ -1,5 +1,6 @@
-/* The call (CallStage, CallToolbar): the stage the conversation's agent fills, and the call bar under it, as the design
- * system's "Call · stage" and "Call · bar" patterns draw them (design-system/app-patterns.css), on its tokens alone.
+/* The call (CallStage, CallToolbar): the stage the conversation's agent fills, and the call bar under it (the dock), on the
+ * design system's tokens alone; the legacy design-system page's "Call · stage" and "Call · bar" patterns
+ * (design-system/app-patterns.css) are static mockups of the same.
  * The shared components' CSS (ui/styles/components.css) is loaded after this file, so whatever restyles a component here
  * goes through an id of the call's rather than through the order of the files. A phone is a touch screen under 900px or
  * any window under 560px (state/call-layout.ts NARROW_QUERY); a desktop window between is a compact desktop
@@ -542,15 +543,16 @@
 
 /* The microphone gives no sound though the person has not muted it (another app holds it): the button wears the warning; the
  * room's notices say why (MicrophoneNotices). The floating card's mark: a 2px warning ring round the button (it has no notices to
- * say the rest); the room's dock marks it its own way (below). */
-#mic-control[data-silent] #mute { box-shadow: 0 0 0 2px var(--sv-warning); }
+ * say the rest), over the hold's ring as it always was; the room's dock marks it its own way (below). */
+.card-call-bar #mic-control[data-silent] #mute { box-shadow: 0 0 0 2px var(--sv-warning); }
 /* The pill's own mark (CallIndicators MicControl, in the page only while silent): drawn by the room's bar alone, which pops it in
  * (the guards at the end of the section, at its weight, hold it still). */
 .mic-silent-mark { display: none; animation: mic-silent-mark-in var(--sv-dur-enter) var(--sv-ease-out); }
 
 /* ---------- the silent microphone's mark on the room's bar (decided, operator 2026-12-02: a dot on the rim, the icon dimmed) ----------
  * The warning Alert at the top of the room's notices says it, with Choose microphone; the button's tooltip and description keep
- * the sentence. On the button, no ring, and two marks together:
+ * the sentence. On the button, no ring (the card's alone, above: held to talk, which opens the microphone, the hold's green ring
+ * shows), and two marks together:
  *   the dot — 10px at the button's top end corner, its centre on the rim (the 45° point of the round button's corner is r × 0.2929
  *     in from its box's corner: 7px on 48px), in the status colours' amber (mostaza) with the warning's ink as its edge (a
  *     StatusDot's "attention"), parted from the button by a ring of the dock's raised surface;
@@ -558,7 +560,6 @@
  *     works as ever, and neither the hold's look nor a disabled button's ink is covered.
  * The dot comes in with a small pop; at once where motion is reduced or the page holds still. */
 .call-bar:not(.card-call-bar) #mic-control[data-silent] { position: relative; }
-.call-bar:not(.card-call-bar) #mic-control[data-silent] #mute { box-shadow: none; }
 .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute:not(.holding, :disabled) { color: var(--sv-disabled-text); }
 .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { display: block; position: absolute; z-index: 1; pointer-events: none;
   top: calc(var(--sv-call-button) / 2 * .2929 - 5px); inset-inline-end: calc(var(--sv-call-button) / 2 * .2929 - 5px); width: 10px; height: 10px; border-radius: 50%;

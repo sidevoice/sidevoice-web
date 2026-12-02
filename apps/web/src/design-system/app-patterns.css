@@ -87,7 +87,8 @@
 .pt-stage-tags { min-height: 24px; }
 .pt-tag { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); height: 26px; padding: 0 var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: color-mix(in srgb, var(--sv-surface) 80%, transparent); font-size: var(--sv-font-xs); font-weight: 600; color: var(--sv-text-muted); }
 
-/* ----- call bar: round buttons; the call's own colour says join (positive) or leave (danger). */
+/* ----- call bar: the dock (as features/call/call-view.css draws the room's): one raised tray, round buttons flat on it, the
+ * microphone's pair in a quiet well, hairlines round the call; the call's own colour says join (positive) or leave (danger). */
 .pt-callbar { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: var(--sv-space-3) var(--sv-space-4) var(--sv-space-4); background: var(--sv-bg); }
 .pt-callbar[data-phone] { grid-template-columns: 1fr; padding-inline: var(--sv-space-2); }
 .pt-callbar-center { grid-column: 2; display: grid; justify-items: center; gap: var(--sv-space-2); }
@@ -95,9 +96,11 @@
 .pt-join { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-xs); font-weight: 600; color: var(--sv-text-muted); }
 .pt-join-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sv-text-subtle); }
 .pt-join[data-state="on"] .pt-join-dot { background: var(--sv-positive); }
-.pt-call-actions { display: flex; align-items: center; gap: var(--sv-space-3); padding: var(--sv-space-2); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: var(--sv-surface); box-shadow: var(--sv-shadow-md); }
-.pt-call-button { display: grid; place-items: center; flex: none; width: var(--sv-call-button); height: var(--sv-call-button); padding: 0; border: 0; border-radius: 50%; background: var(--sv-bg-sunken); color: var(--sv-text); cursor: pointer; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
-@media (hover: hover) { .pt-call-button:hover:not(:disabled) { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); } }
+.pt-call-actions { display: flex; align-items: center; gap: var(--sv-space-1); padding: var(--sv-space-2); border: 1px solid var(--sv-hairline); border-radius: var(--sv-radius-pill); background: var(--sv-surface-raised); box-shadow: var(--sv-shadow-md); }
+.pt-call-divider { flex: none; width: 1px; height: 28px; margin-inline: var(--sv-space-1); border-radius: 1px; background: var(--sv-hairline-strong); }
+.pt-callbar[data-phone] .pt-call-divider { margin-inline: 0; }
+.pt-call-button { display: grid; place-items: center; flex: none; width: var(--sv-call-button); height: var(--sv-call-button); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sv-text); cursor: pointer; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
+@media (hover: hover) { .pt-call-button:hover:not(:disabled) { background-color: var(--sv-hover); } }
 .pt-call-button:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .pt-call-button:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
 .pt-call { width: 64px; border-radius: var(--sv-radius-pill); background: var(--sv-positive); color: var(--sv-on-accent); }
@@ -108,14 +111,14 @@
 @media (hover: hover) { .pt-call[data-joined]:hover { background: var(--sv-danger-fill-hover); } }
 .pt-call svg { width: 22px; height: 22px; }
 .pt-call:not([data-joined]) svg { transform: rotate(-135deg); }
-.pt-mic { display: flex; align-items: center; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); }
+.pt-mic { display: flex; align-items: center; border-radius: var(--sv-radius-pill); background: var(--sv-bg-subtle); box-shadow: inset 0 0 0 1px var(--sv-hairline); }
 .pt-mic .pt-mute { background: transparent; }
 .pt-mic-devices { display: inline-flex; align-items: center; gap: var(--sv-space-1); height: var(--sv-call-button); padding: 0 var(--sv-space-1) 0 var(--sv-space-3); border: 0; border-radius: var(--sv-radius-pill) 0 0 var(--sv-radius-pill); background: none; color: var(--sv-text-muted); cursor: pointer; }
 @media (hover: hover) { .pt-mic-devices:hover { color: var(--sv-text); } }
 .pt-wave { display: flex; align-items: center; gap: 2px; height: 20px; }
 .pt-wave i { width: 3px; border-radius: 2px; background: var(--sv-accent); }
 .pt-wave i:nth-child(1) { height: 6px; } .pt-wave i:nth-child(2) { height: 14px; } .pt-wave i:nth-child(3) { height: 10px; } .pt-wave i:nth-child(4) { height: 4px; }
-.pt-mic[data-muted] { background: var(--sv-danger-soft); }
+.pt-mic[data-muted] { background: var(--sv-danger-soft); box-shadow: none; }
 .pt-mic[data-muted] .pt-mute { color: var(--sv-state-muted); }
 .pt-mic[data-muted] .pt-wave { opacity: .3; }
 .pt-menu-anchor { position: relative; }
