@@ -6,7 +6,7 @@ import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { SHELLS, type Shell } from "../lib/shell";
 import { CALLBARS, type Callbar } from "../lib/callbar";
-import { MIC_SILENT_LOOKS, type MicSilentLook } from "../lib/mic-silent-look";
+import { MIC_SILENT_MARKS, type MicSilentMark } from "../lib/mic-silent-mark";
 import { UNPAIRED_LOOKS, type UnpairedLook } from "../lib/unpaired-look";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
@@ -14,7 +14,7 @@ import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, t
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (field errors, the room's
- * composition, the call bar, a silent microphone, a device paired with nothing), and what the mock can make happen (an app
+ * composition, the call bar, a silent microphone's mark, a device paired with nothing), and what the mock can make happen (an app
  * update, a new build of the page, a pairing code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -88,6 +88,8 @@ function reloadWith(change: Record<string, string | null>) {
 const CALLBAR_LABELS: Record<Callbar, string> = { current: "Today (tray of sunken buttons)", dock: "Dock · one raised dock, grouped", pill: "Pill · minimal floating pill", stage: "Stage · the stage card's foot" };
 const SHELL_LABELS: Record<Shell, string> = { current: "Today (cut-and-paste panels)", canvas: "Canvas · inset cards", panes: "Panes · edge to edge", float: "Float · the stage raised",
   "float-tinted": "Float + tinted canvas", "float-glow": "Float + stage glow", "float-depth": "Float + depth (sunken sides)" };
+const MIC_MARK_LABELS: Record<MicSilentMark, string> = { ring: "Today · thick warning ring", none: "A · no mark (the notice says it)", dot: "B · small amber corner dot",
+  tint: "C · amber icon, no ring", dim: "D · dimmed mic + warning glyph", edge: "E · thin 1.5px amber edge" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
@@ -96,7 +98,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
   const shell = useVariantValue("shell", SHELLS);
   const callbar = useVariantValue("callbar", CALLBARS);
-  const micSilent = useVariantValue("mic-silent-look", MIC_SILENT_LOOKS);
+  const micMark = useVariantValue("mic-silent-mark", MIC_SILENT_MARKS);
   const unpaired = useVariantValue("unpaired-look", UNPAIRED_LOOKS);
   // Kept across reloads.
   useEffect(() => { writePrefs(prefs); }, [prefs]);
@@ -142,9 +144,9 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Select id="pg-callbar" size="sm" value={callbar} onValueChange={(value) => setVariants({ callbar: value })}
                 options={CALLBARS.map((value) => ({ value, label: CALLBAR_LABELS[value] }))} />
             </Row>
-            <Row label="Mic silent" description="How the room says the microphone gives no sound (Make it happen › Microphone silent, in the call): a notice at the top (today), or a mark on the microphone, its chevron leading to another one." block>
-              <Segmented<MicSilentLook> label="Mic silent" size="sm" value={micSilent} onChange={(value) => setVariants({ "mic-silent-look": value })}
-                items={[{ value: "alert", label: "A · notice" }, { value: "button", label: "B · on the mic" }]} />
+            <Row label="Mic silent mark" htmlFor="pg-mic-mark" description="How the microphone's button is marked while it gives no sound (Make it happen › Microphone silent, in the call); the notice at the top says it in every option. Try it with each call bar." block>
+              <Select id="pg-mic-mark" size="sm" value={micMark} onValueChange={(value) => setVariants({ "mic-silent-mark": value })}
+                options={MIC_SILENT_MARKS.map((value) => ({ value, label: MIC_MARK_LABELS[value] }))} />
             </Row>
             <Row label="Unpaired" description="How the room says this device is paired with no machine (Make it happen › Paired with nothing, in the desktop app): the join's line (today), a notice with Pair a machine, or the stage itself." block>
               <Segmented<UnpairedLook> label="Unpaired" size="sm" value={unpaired} onChange={(value) => setVariants({ "unpaired-look": value })}
@@ -185,7 +187,8 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   return createPortal(<TooltipProvider>{panel}</TooltipProvider>, container ?? document.body);
 }
 
-/** In the call, the microphone giving no sound (another app holds it): what the open decision "Mic silent" says. */
+/** In the call, the microphone giving no sound (another app holds it): the room's notice, and the button's mark the open decision
+ *  "Mic silent mark" draws. */
 function MicSilentRow({ mock }: { mock: PlaygroundMock }) {
   const silent = useRoomStore((state) => !!state.facts.ws && state.facts.voiceState?.microphone === "muted");
   const inCall = useRoomStore((state) => !!state.facts.ws);

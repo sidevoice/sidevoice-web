@@ -55,8 +55,9 @@ export const ReplyPlaying = moment(() => ({ ...IN_CALL, botLive: true }));
 export const Muted = moment(() => ({ ...IN_CALL, micEnabled: false }));
 /** Held to talk while muted: listening's green, ringed. */
 export const HoldingToTalk = moment(() => ({ ...IN_CALL, micEnabled: false, holding: true }));
-/** The microphone gives no sound though it is not muted (another app holds it): its button wears the warning ring, and
- *  its tooltip says why; the notice is the room's (Product/Room/RoomShell/MicrophoneSilent). */
+/** The microphone gives no sound though it is not muted (another app holds it): its button wears the warning ring (or the
+ *  toolbar's "Mic silent mark"; every option side by side: Product/Call/Mic silent mark options), and its tooltip says why; the
+ *  notice is the room's (Product/Room/RoomShell/MicrophoneSilent). */
 export const MicSilent = moment(() => ({ ...IN_CALL, voiceState: { microphone: "muted" } }));
 /** In the call with no conversation chosen: the microphone is off and says why. */
 export const NoConversation = moment(() => ({ ...IN_CALL, roomBinding: null }));

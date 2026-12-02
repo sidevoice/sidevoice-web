@@ -18,7 +18,7 @@ import { startPageTheme } from "./lib/theme";
 import { startFieldErrorLook } from "./lib/field-error-look";
 import { startShell } from "./lib/shell";
 import { startCallbar } from "./lib/callbar";
-import { startMicSilentLook } from "./lib/mic-silent-look";
+import { startMicSilentMark } from "./lib/mic-silent-mark";
 import { startUnpairedLook } from "./lib/unpaired-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
@@ -52,8 +52,9 @@ startFieldErrorLook();
 startShell();
 // How the call bar is drawn: today's, unless the variants store picks one of the open options (lib/callbar.ts).
 startCallbar();
-// How a silent microphone is said: today's Alert, unless the variants store picks the open option B (lib/mic-silent-look.ts).
-startMicSilentLook();
+// How the microphone's button is marked while it gives no sound: today's ring, unless the variants store picks one of the open
+// options (lib/mic-silent-mark.ts).
+startMicSilentMark();
 // How a device paired with nothing is said: today's join line, unless the variants store picks A or B (lib/unpaired-look.ts).
 startUnpairedLook();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
@@ -79,6 +80,7 @@ forgetVariant("icons");
 forgetVariant("icon-line");
 forgetVariant("person-bubble");
 forgetVariant("popover-look");
+forgetVariant("mic-silent-look");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";

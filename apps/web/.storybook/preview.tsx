@@ -17,7 +17,7 @@ import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyShell, type Shell } from "../src/lib/shell";
 import { applyCallbar, type Callbar } from "../src/lib/callbar";
-import { applyMicSilentLook, type MicSilentLook } from "../src/lib/mic-silent-look";
+import { applyMicSilentMark, type MicSilentMark } from "../src/lib/mic-silent-mark";
 import { applyUnpairedLook, type UnpairedLook } from "../src/lib/unpaired-look";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
@@ -42,7 +42,8 @@ const withRoom: Decorator = (Story, context) => {
   // A story that shows every option of the call bar side by side (parameters.callbarFrames) frames each in its own scope: the
   // page's root keeps today's there, so no frame wears the toolbar's option over its own.
   const callbar = context.parameters.callbarFrames ? "current" : context.globals.callbar as Callbar;
-  const micSilent = context.globals.micSilent as MicSilentLook;
+  // The same for the silent microphone's mark (parameters.micMarkFrames): the root keeps today's ring, each frame its own.
+  const micMark = context.parameters.micMarkFrames ? "ring" : context.globals.micMark as MicSilentMark;
   const unpaired = context.globals.unpaired as UnpairedLook;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
@@ -62,13 +63,13 @@ const withRoom: Decorator = (Story, context) => {
     // The open call-bar decision (V7): today's (default, no attribute), or an option's scope (data-sv-callbar, which the call bar's
     // rules read: features/call/call-view.css "the call bar's options"; the app's own switch is lib/callbar.ts). Every bar wears it.
     applyCallbar(root, callbar ?? "current");
-    // The open silent-microphone decision (V10): A today's notice (default, no attribute), B the mark on the microphone itself
-    // (data-sv-mic-silent, which the microphone's pieces read as they draw; the app's own switch is lib/mic-silent-look.ts).
-    applyMicSilentLook(root, micSilent ?? "alert");
+    // The open decision on the silent microphone's mark on its button: today's ring (default, no attribute), or an option's scope
+    // (data-sv-mic-mark, which call-view.css "the silent microphone's mark" reads; the app's own switch is lib/mic-silent-mark.ts).
+    applyMicSilentMark(root, micMark ?? "ring");
     // The open unpaired decision (V11): today's join line (default, no attribute), A a notice, B the stage itself
     // (data-sv-unpaired, read the same way; the app's own switch is lib/unpaired-look.ts). A story's frames hold their own.
     applyUnpairedLook(root, unpaired ?? "current");
-  }, [theme, motion, roles, fieldError, shell, callbar, micSilent, unpaired]);
+  }, [theme, motion, roles, fieldError, shell, callbar, micMark, unpaired]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -137,11 +138,15 @@ const preview: Preview = {
         { value: "stage", title: "Stage · the stage card's foot" },
       ] },
     },
-    micSilent: {
-      description: "How a silent microphone is said (open decision, V10)",
-      toolbar: { title: "Mic silent", icon: "speaker", dynamicTitle: true, items: [
-        { value: "alert", title: "A · notice at the top (today)" },
-        { value: "button", title: "B · mark on the microphone" },
+    micMark: {
+      description: "How the microphone's button is marked while it gives no sound (open decision)",
+      toolbar: { title: "Mic silent mark", icon: "speaker", dynamicTitle: true, items: [
+        { value: "ring", title: "Today · thick warning ring" },
+        { value: "none", title: "A · no mark (the notice says it)" },
+        { value: "dot", title: "B · small amber corner dot" },
+        { value: "tint", title: "C · amber icon, no ring" },
+        { value: "dim", title: "D · dimmed mic + warning glyph" },
+        { value: "edge", title: "E · thin 1.5px amber edge" },
       ] },
     },
     unpaired: {
@@ -160,7 +165,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", shell: "current", callbar: "current", micSilent: "alert", unpaired: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", shell: "current", callbar: "current", micMark: "ring", unpaired: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

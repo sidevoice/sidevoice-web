@@ -618,22 +618,51 @@
 /* The microphone gives no sound though the person has not muted it (another app holds it): the button wears the warning;
  * the room's notices say why (MicrophoneNotices). */
 #mic-control[data-silent] #mute { box-shadow: 0 0 0 2px var(--sv-warning); }
-/* Option B of the silent microphone (V10, open: lib/mic-silent-look.ts): no notice, the mark on the microphone itself. Over
- * today's ring, a dot at the pill's top end corner — on the microphone's button, whichever call bar draws it (the 45° of a
- * round 48px button is 7px in from its box's corner: the dot's centre sits on its edge) — in the ring's warning colour,
- * parted from it and from the tray by a ring of the surface; it comes in with a small pop, at once where motion is reduced.
- * The devices' button beside it shows its chevron, as while muted: the way to another microphone (AudioDevices). */
-#call-controls #mic-control[data-silent-mark] { position: relative; }
-.mic-silent-mark { position: absolute; z-index: 1; top: 0; inset-inline-end: 0; width: 12px; height: 12px; border-radius: 50%; pointer-events: none;
-  background: var(--sv-warning); box-shadow: 0 0 0 2px var(--sv-surface); animation: mic-silent-mark-in var(--sv-dur-enter) var(--sv-ease-out); }
+/* The pill's own mark (CallIndicators MicControl, in the page only while silent): drawn by none but the two options below
+ * that use it. */
+.mic-silent-mark { display: none; }
+
+/* ---------- the silent microphone's mark (an open decision: lib/mic-silent-mark.ts) ----------
+ * Today's ring (above) is the absence of every option: no data-sv-mic-mark on the page's root. An option is a scope on the root
+ * (or on a catalogue frame that shows one), and the room's bar alone wears it, in every call bar option (the floating card keeps
+ * the ring: it has no notices to say the rest). The notice at the top says it in all of them, and the button's tooltip and
+ * description keep the sentence. Neither the hold's look nor a disabled button's ink is covered by an option's colour.
+ *   none — no mark.
+ *   dot  — a 10px dot at the button's top end corner, its centre on the rim (the 45° of a round 48px button is 7px in from its
+ *          box's corner), in the status colours' amber with the warning's ink as its edge (a StatusDot's "attention"), parted
+ *          from the button by a ring of the tray's surface.
+ *   tint — the microphone's icon in the warning's ink, no ring.
+ *   dim  — the icon in the disabled ink (still 3:1: it reads as a shape) and, at its foot on the end side, a 14px warning glyph
+ *          in the warning's ink; the icon is cut away under the glyph (a mask), so the two never touch whatever the button's
+ *          ground or its hover. Dimmed, not disabled: the button works as ever.
+ *   edge — a 1.5px edge in the warning's ink on the button's own rim, inside it, instead of the 2px ring outside it.
+ * The dot and the glyph come in with a small pop; at once where motion is reduced or the page holds still. */
+:is([data-sv-mic-mark="none"], [data-sv-mic-mark="dot"], [data-sv-mic-mark="tint"], [data-sv-mic-mark="dim"], [data-sv-mic-mark="edge"]) .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute { box-shadow: none; }
+:is([data-sv-mic-mark="dot"], [data-sv-mic-mark="dim"]) .call-bar:not(.card-call-bar) #mic-control[data-silent] { position: relative; }
+:is([data-sv-mic-mark="dot"], [data-sv-mic-mark="dim"]) .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { display: block; position: absolute; z-index: 1; pointer-events: none;
+  animation: mic-silent-mark-in var(--sv-dur-enter) var(--sv-ease-out); }
 @keyframes mic-silent-mark-in { from { opacity: 0; transform: scale(.4); } }
-/* On the dock's and the pill's raised tray, parted by the tray's own surface. */
-:is([data-sv-callbar="dock"], [data-sv-callbar="pill"]) .call-bar:not(.card-call-bar) .mic-silent-mark { box-shadow: 0 0 0 2px var(--sv-surface-raised); }
-#mic-control[data-silent-mark] .audio-devices-toggle .mic-wave { opacity: 0; }
-#mic-control[data-silent-mark] .audio-devices-toggle .audio-chevron { opacity: 1; }
-/* Its panel: why, a quiet warning line over the microphone's picker. */
-.audio-devices .audio-devices-silent { margin-bottom: var(--sv-space-1); }
+/* dot: on today's tray and the stage's foot the ring is the surface; on the dock's and the pill's raised tray, the raised one. */
+[data-sv-mic-mark="dot"] .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { top: 1px; inset-inline-end: 1px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--sv-status-attention); box-shadow: inset 0 0 0 1px var(--sv-status-attention-edge), 0 0 0 2px var(--mic-mark-ground, var(--sv-surface)); }
+[data-sv-mic-mark="dot"] .call-bar:not(.card-call-bar) .mic-silent-mark svg { display: none; }
+:is([data-sv-callbar="dock"], [data-sv-callbar="pill"]) .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-surface-raised); }
+/* tint */
+[data-sv-mic-mark="tint"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute:not(.holding, :disabled) { color: var(--sv-warning); }
+/* dim: the button is the pill's end (its last), as tall as the pill; the 22px icon sits in its middle, so its foot's end corner
+ * is half the button and 11px from the middle: the glyph's centre 3px in from there (8px from the middle), the cut 2px round it. */
+[data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute:not(.holding, :disabled) { color: var(--sv-disabled-text); }
+[data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute svg {
+  -webkit-mask-image: radial-gradient(circle 9px at 19px 19px, transparent 8.5px, #000 9px); mask-image: radial-gradient(circle 9px at 19px 19px, transparent 8.5px, #000 9px); }
+[data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute svg:dir(rtl) {
+  -webkit-mask-image: radial-gradient(circle 9px at 3px 19px, transparent 8.5px, #000 9px); mask-image: radial-gradient(circle 9px at 3px 19px, transparent 8.5px, #000 9px); }
+[data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { bottom: calc(var(--sv-call-button) / 2 - 15px); inset-inline-end: calc(var(--sv-call-button) / 2 - 15px);
+  width: 14px; height: 14px; color: var(--sv-warning); }
+[data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) .mic-silent-mark svg { display: block; width: 14px; height: 14px; }
+/* edge */
+[data-sv-mic-mark="edge"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute { box-shadow: inset 0 0 0 1.5px var(--sv-warning); }
 @media (prefers-reduced-motion: reduce) { .mic-silent-mark { animation: none; } }
+:root[data-motion="still"] .mic-silent-mark { animation: none; }
 
 /* What is said on the stage, a few lines at a time (PagedText): a window --paged-lines tall (three unless it says), as
  * tall as the lines it shows and never an empty one — the last page, shorter, eases to its own height as it turns; the

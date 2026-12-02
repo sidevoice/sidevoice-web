@@ -1,6 +1,6 @@
 import { useRoomStore } from "../../state/room-store";
 import { Button, IconSwap, Keys, Tooltip } from "@sidevoice/ui/primitives";
-import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon } from "@sidevoice/ui/icons";
+import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { setCaptions, useCaptions } from "../../state/captions";
 import { translator } from "../../i18n/translator";
 import { shortcutTip } from "../shortcuts/ShortcutKeys";
@@ -8,7 +8,7 @@ import { ariaKeyShortcuts, shortcutCombo } from "../../state/shortcuts";
 import { useBindings } from "../../state/use-shortcuts";
 import { host } from "../../host";
 import { cn } from "@sidevoice/ui";
-import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent, useMicSilentOnTheMic } from "./microphone-facts";
+import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts";
 
 /* The lights of the call bar. Each one is a projection of the session store and nothing else
  * writes them: the runtime records the fact, React paints it. The microphone level is the one
@@ -86,16 +86,16 @@ export function CallButton() {
   );
 }
 
-/** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; its tooltip says why. Where the
- *  silent microphone is said on the microphone itself (V10 option B, lib/mic-silent-look.ts), the pill carries the mark too: a
- *  dot at its corner (`data-silent-mark`), the devices' button showing its chevron (call-view.css); not while listening only,
- *  which the room's notice says instead (choosing another microphone would not help). */
+/** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; its tooltip and description say
+ *  why. How the button is marked is an open decision (lib/mic-silent-mark.ts): today's ring, or one of the options the room's
+ *  call bar draws from `data-sv-mic-mark` (call-view.css "the silent microphone's mark"). Two of them draw a mark of their
+ *  own over the button, this pill's `.mic-silent-mark` (a dot at its corner, or the warning glyph at the icon's foot): in
+ *  the page only while silent, unseen by a screen reader (the button's description says it), and drawn by no other option. */
 export function MicControl({ children }: { children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
-  const marked = !!useMicSilentOnTheMic();
-  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined} data-silent-mark={marked || undefined}>
+  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined}>
     {children}
-    {marked && <span className="mic-silent-mark" aria-hidden="true" />}
+    {silent && <span className="mic-silent-mark" aria-hidden="true"><WarningIcon size={14} /></span>}
   </div>;
 }

@@ -1,7 +1,6 @@
 import { useRoomStore } from "../../state/room-store";
 import { translator } from "../../i18n/translator";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
-import { useMicSilentLook } from "../../lib/mic-silent-look";
 
 /* What keeps the agents from hearing the person, as facts: the microphone not allowed here (listening only), or allowed and
  * not muted but giving no sound (silent). Projections of the setup's microphone and of the session store, which nothing
@@ -32,19 +31,4 @@ export function useMicSilent() {
   const t = translator();
   const silent = useRoomStore((state) => !!state.facts.ws && state.mic.enabled && state.facts.voiceState?.microphone === "muted");
   return silent ? t("mic.silent") : null;
-}
-
-/** The silent microphone's words while they are the reason the agents cannot hear: not while listening only, which is the
- *  reason then. Null otherwise. */
-export function useMicSilentReason() {
-  const silent = useMicSilent();
-  const listenOnly = useListenOnly();
-  return silent && !listenOnly ? silent : null;
-}
-
-/** Where the silent microphone is said on the microphone itself (V10 option B, open: lib/mic-silent-look.ts) rather than in the
- *  room's notices: its words while they are the reason; null in today's look, and while they are not. */
-export function useMicSilentOnTheMic() {
-  const reason = useMicSilentReason();
-  return useMicSilentLook() === "button" ? reason : null;
 }
