@@ -1,55 +1,20 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, expect, test } from "vitest";
-import { encode } from "uqr";
-import decodeQR from "qr/decode.js";
-import { QR_MARK_CORNER, QR_MARK_GAP, QrCode, qrMarkBudget } from "@sidevoice/ui/primitives";
+import { QR_FINAL, QrCode } from "@sidevoice/ui/primitives";
+import { QrCodeLab, qrMarkBudget } from "@sidevoice/ui/lab";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
 import { contrastOnWhite, inTurn, sampleCode, tileSvg } from "./qr-editor";
 
 afterEach(cleanup);
 
-/* The QR editor's helpers (Primitives/QrCode › Editor), and the claim the mark's size rests on, read by a real decoder. */
+/* The QR editor's helpers (Primitives/QrCode › Editor). The product's look read by a real decoder: qr-final.test.ts. */
 
 /** A pairing code as `npx sidevoice pair-device` prints it (322 characters: 81 modules at Q). */
 const PAIRING = "SV1.eyJ2IjoxLCJmcCI6IlEydjduVzF4WWs4cFJ6M3NUYjZ1SGMwZExmNWdKbTlhRW80aVhxMnlWd04iLCJob3N0IjoiV29ya3N0YXRpb24iLCJ1cmxzIjpbImh0dHBzOi8vMTkyLjE2OC4xLjIwOjEwODI5IiwiaHR0cHM6Ly8xMDAuNjQuMC45OjEwODI5IiwiaHR0cDovLzEyNy4wLjAuMToxMDgyOSJdLCJzZWNyZXQiOiJjMlZqY21WMExXOXVaUzEwYVcxbExYQmhhWEpwYm1jdGMyVmpjbVYwIiwiZXhwIjoxNzY0NTkwMDAwfQ";
 
-/** The symbol for `value` at `ecc` as pixels a reader takes (RGBA, four modules of white round it, `px` a module): every
- *  module within QR_MARK_GAP of a mark `side` modules wide left white, and the mark itself — its square, corners and all —
- *  dark, the worst a camera may make of it. Measured here, apart from QrCode's own geometry. */
-function picture(value: string, ecc: "Q" | "H", side: number, px = 4) {
-  const { data } = encode(value, { ecc, boostEcc: true, border: 0 });
-  const modules = data.length, zone = 4, width = (modules + 2 * zone) * px;
-  const c = modules / 2, r = side * QR_MARK_CORNER, straight = side / 2 - r;
-  const near = (low: number, high: number) => (low <= 0 && high >= 0 ? 0 : Math.min(Math.abs(low), Math.abs(high)));
-  const distance = (x: number, y: number) => Math.hypot(Math.max(near(x - c, x + 1 - c) - straight, 0), Math.max(near(y - c, y + 1 - c) - straight, 0)) - r;
-  const inSquare = (x: number, y: number) => side > 0 && Math.abs(x + 0.5 - c) < side / 2 && Math.abs(y + 0.5 - c) < side / 2;
-  const pixels = new Uint8ClampedArray(width * width * 4).fill(255);
-  for (let y = 0; y < modules; y++) for (let x = 0; x < modules; x++) {
-    const dark = inSquare(x, y) || (!(side > 0 && distance(x, y) < QR_MARK_GAP) && data[y][x]);
-    if (!dark) continue;
-    for (let dy = 0; dy < px; dy++) for (let dx = 0; dx < px; dx++) {
-      const at = (((y + zone) * px + dy) * width + (x + zone) * px + dx) * 4;
-      pixels[at] = pixels[at + 1] = pixels[at + 2] = 0;
-    }
-  }
-  return { width, height: width, data: pixels };
-}
-const reads = (image: ReturnType<typeof picture>) => {
-  try { return decodeQR(image); } catch { return null; }
-};
-
-test.each(["Q", "H"] as const)("at %s, a real decoder reads the code through the mark as large as QrCode draws it, and not through one twice as wide", (ecc) => {
-  const { side, fits } = qrMarkBudget(PAIRING, ecc)!;
-  expect(side).toBeGreaterThan(15);
-  expect(fits).toBe(true);
-  expect(reads(picture(PAIRING, ecc, 0))).toBe(PAIRING);
-  expect(reads(picture(PAIRING, ecc, side))).toBe(PAIRING);
-  expect(reads(picture(PAIRING, ecc, 2 * side + 1))).not.toBe(PAIRING);
-});
-
 test("the tile as one standalone SVG: its colours spelt out, the mark's own drawing nested where the tile puts it", () => {
-  render(createElement(QrCode, { value: PAIRING, ecc: "Q", mark: createElement(SidevoiceTile), showValue: false }));
+  render(createElement(QrCodeLab, { value: PAIRING, ecc: "Q", mark: createElement(SidevoiceTile), tuning: { gradient: true } }));
   const tile = screen.getByRole("img");
   const svg = tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "#e0a82e" }, 4);
   expect(svg).not.toContain("var(");
@@ -57,16 +22,17 @@ test("the tile as one standalone SVG: its colours spelt out, the mark's own draw
   expect(doc.querySelector("parsererror")).toBeNull();
   const root = doc.documentElement;
   const side = Number(root.getAttribute("viewBox")!.split(" ")[2]);
-  expect(side).toBe(81 + 8);
+  expect(side).toBe(81 + 2 * QR_FINAL.quietZone);
   expect(root.getAttribute("width")).toBe(String(side * 4));
   // White under it all; the modules in the gradient, its stops the colours given; the eyes filled.
+  const fill = (element: Element) => (element.getAttribute("style") ?? "").replace(/\s/g, "");
   expect(root.firstElementChild!.getAttribute("fill")).toBe("#ffffff");
-  expect([...doc.querySelectorAll("stop")].map((stop) => stop.getAttribute("style")!.replace(/\s/g, ""))).toEqual(["stop-color:#2a1a40;", "stop-color:#4a2f6b;"]);
-  expect(doc.querySelector(".ui-qr-eyes")!.getAttribute("fill")).toBe("#4a2f6b");
-  expect(doc.querySelector(".ui-qr-pupils")!.getAttribute("fill")).toBe("#e0a82e");
+  expect([...doc.querySelectorAll("stop")].map(fill)).toEqual(["stop-color:#2a1a40;", "stop-color:#4a2f6b;"]);
+  expect(fill(doc.querySelector(".ui-qr-eyes")!)).toBe("fill:#4a2f6b;");
+  expect(fill(doc.querySelector(".ui-qr-pupils")!)).toBe("fill:#e0a82e;");
   // No pupils' colour of their own: the frames'.
-  expect(new DOMParser().parseFromString(tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "" }, 4), "image/svg+xml")
-    .querySelector(".ui-qr-pupils")!.getAttribute("fill")).toBe("#4a2f6b");
+  expect(fill(new DOMParser().parseFromString(tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "" }, 4), "image/svg+xml")
+    .querySelector(".ui-qr-pupils")!)).toBe("fill:#4a2f6b;");
   // The mark: the brand's tile, at the box QrCode gives it, in the symbol's units.
   const box = tile.querySelector<HTMLElement>(".ui-qr-mark")!;
   const mark = root.querySelector("svg")!;
@@ -79,12 +45,17 @@ test("the tile as one standalone SVG: its colours spelt out, the mark's own draw
   expect(mark.querySelector("rect")!.getAttribute("fill")).toBe("#4a2f6b");
 });
 
-test("the standalone SVG keeps an eye's own colour over the eyes' (its style wins over the fill spelt in)", () => {
-  render(createElement(QrCode, { value: PAIRING, tuning: { eyeColours: { "top-right": { pupil: "#e0a82e" } } }, showValue: false }));
+test("the standalone SVG keeps an eye's own colour over the eyes'; the product's tile, its paths uncoloured, takes the modules' colour throughout", () => {
+  render(createElement(QrCodeLab, { value: PAIRING, tuning: { eyeColours: { "top-right": { pupil: "#e0a82e" } } } }));
   const doc = new DOMParser().parseFromString(tileSvg(screen.getByRole("img"), { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "" }, 4), "image/svg+xml");
   const pupils = [...doc.querySelectorAll(".ui-qr-pupils")];
-  expect(pupils.map((path) => path.getAttribute("fill"))).toEqual(["#4a2f6b", "#4a2f6b", "#4a2f6b"]);
-  expect(pupils.map((path) => /fill:\s*(#e0a82e|rgb\(224, 168, 46\))/.test(path.getAttribute("style") ?? ""))).toEqual([false, true, false]);
+  expect(pupils.map((path) => (path.getAttribute("style") ?? "").replace(/\s/g, ""))).toEqual(["fill:#4a2f6b;", "fill:#e0a82e;", "fill:#4a2f6b;"]);
+  cleanup();
+  render(createElement(QrCode, { value: PAIRING, showValue: false }));
+  const product = new DOMParser().parseFromString(tileSvg(screen.getByRole("img"), { deep: "#4a2f6b", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "" }, 4), "image/svg+xml");
+  expect(product.querySelector("g")!.getAttribute("fill")).toBe("#4a2f6b");
+  expect(product.querySelector(".ui-qr-modules")!.parentElement!.tagName).toBe("g");
+  expect(product.documentElement.outerHTML).not.toContain("var(");
 });
 
 test("contrast on the white, for a hex, rgb() and a translucent colour; none for what it cannot measure", () => {

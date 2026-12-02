@@ -5,6 +5,7 @@ import type { HostKind } from "./mock-room";
 import { chooseOption } from "../test/select";
 import { startDockDevices } from "../lib/dock-devices";
 import { startCaptionsChoice, startCaptionsLook } from "../lib/captions-look";
+import { startLevelDisplay } from "../lib/level-display";
 import { working } from "../state/room-session-state.js";
 
 // The runtime never loads here: the playground runs without it (App runtime={false}).
@@ -95,6 +96,7 @@ test("what is typed in the call is sent, and the agent answers", async () => {
 test("the panel switches an open decision and makes the app's update happen, and follows Settings when it opens", async () => {
   const stopDevices = startDockDevices();
   const stopCaptions = [startCaptionsLook(), startCaptionsChoice()];
+  const stopLevel = startLevelDisplay();
   try {
     const prepared = preparePlayground("app");
     dispose = prepared.dispose;
@@ -107,6 +109,8 @@ test("the panel switches an open decision and makes the app's update happen, and
     chooseOption("pg-captions-choice", "menu");
     expect(document.documentElement).toHaveAttribute("data-sv-captions-choice", "menu");
     await waitFor(() => expect(document.getElementById("captions-options")).not.toBeNull());
+    chooseOption("pg-level-display", "bars");
+    expect(document.documentElement).toHaveAttribute("data-sv-level-display", "bars");
     chooseOption("pg-update", "ready");
     await waitFor(() => expect(document.querySelector(".update-notice")).not.toBeNull());
     await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
@@ -114,7 +118,8 @@ test("the panel switches an open decision and makes the app's update happen, and
   } finally {
     stopDevices();
     for (const stop of stopCaptions) stop();
-    for (const attribute of ["data-sv-dock-devices", "data-sv-captions", "data-sv-captions-choice"]) document.documentElement.removeAttribute(attribute);
+    stopLevel();
+    for (const attribute of ["data-sv-dock-devices", "data-sv-captions", "data-sv-captions-choice", "data-sv-level-display"]) document.documentElement.removeAttribute(attribute);
   }
 }, 30_000);
 
@@ -155,5 +160,48 @@ test("a model downloads with its progress, and a download can be cancelled", asy
     await waitFor(() => expect(mock.store.getState().facts.voiceInstall).toBeNull());
     const whisper = mock.store.getState().facts.voiceCatalogue.catalogs.find((catalog) => catalog.id === "local")!.models.find((model) => model.id === "whisper-small");
     expect(whisper?.installed).toBe(true);
+  } finally { vi.useRealTimers(); }
+}, 30_000);
+
+test("your voice in the call: speaking writes the level where the runtime does and opens the turn on the call's conversation; muted hears nothing; off ends it", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const prepared = preparePlayground("app");
+    dispose = prepared.dispose;
+    render(<Playground mock={prepared.mock} />);
+    const mock = prepared.mock;
+    const pill = () => document.getElementById("mic-control")!;
+    const level = () => Number(pill().style.getPropertyValue("--mic-level"));
+    await act(async () => { fireEvent.click(screen.getByRole("radio", { name: "Speaking" })); });
+    expect(mock.voice()).toBe("speaking");
+    await act(async () => { vi.advanceTimersByTime(3_000); });
+    const facts = mock.store.getState().facts;
+    expect(facts.pendingPhase).toBe("listening");
+    expect(facts.userTurn?.thread).toBe("fp-nuc|t-web");
+    // The turn's bars read the same level.
+    expect(Math.abs(window.sidevoiceAudio!.level!() - level())).toBeLessThan(0.006);
+    const heard: number[] = [];
+    for (let tick = 0; tick < 30; tick += 1) { await act(async () => { vi.advanceTimersByTime(40); }); heard.push(level()); }
+    expect(Math.max(...heard)).toBeGreaterThan(0.4);
+    // Muted: nothing heard, the turn transcribed and gone.
+    await act(async () => { mock.actions.toggleMic(); });
+    await act(async () => { vi.advanceTimersByTime(1_000); });
+    expect(level()).toBe(0);
+    expect(mock.store.getState().facts.userTurn).toBeNull();
+    await act(async () => { mock.actions.toggleMic(); });
+    await act(async () => { vi.advanceTimersByTime(200); });
+    expect(mock.store.getState().facts.pendingPhase).toBe("listening");
+    // The call moves to another conversation: the open turn goes with it.
+    const row = screen.getAllByRole("button", { name: /release/ })[0];
+    await act(async () => { fireEvent.click(row); });
+    await act(async () => { vi.advanceTimersByTime(800); });
+    expect(mock.store.getState().facts.roomBinding?.thread_id).toBe("t-release");
+    expect(mock.store.getState().facts.userTurn?.thread).toBe("fp-nuc|t-release");
+    expect(mock.store.getState().facts.pendingPhase).toBe("listening");
+    await act(async () => { fireEvent.click(screen.getByRole("radio", { name: "Off" })); });
+    await act(async () => { vi.advanceTimersByTime(1_000); });
+    expect(level()).toBe(0);
+    expect(mock.store.getState().facts.userTurn).toBeNull();
+    expect(window.sidevoiceAudio).toBeUndefined();
   } finally { vi.useRealTimers(); }
 }, 30_000);

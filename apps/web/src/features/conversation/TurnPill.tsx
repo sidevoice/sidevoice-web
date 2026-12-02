@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { IconSwap } from "@sidevoice/ui/primitives";
 import { TranscriptLinesIcon, TurnMicIcon } from "@sidevoice/ui/icons";
 import { VoiceBars } from "./VoiceBars";
+import { turnFollowsVoice, useLevelDisplay } from "../../lib/level-display";
 import "./turn-pill.css";
 
 /* The person's open turn as a pill, one component wherever it shows: under the creature on the stage (PersonTurn), in the
@@ -12,7 +13,9 @@ import "./turn-pill.css";
  * transcript's lines while it is transcribed: one place, the two crossfading (IconSwap), so the pill never changes width
  * and the eye sees the voice turn into text. The bars are the VoiceBars mark: five, in the brand mark's shape at rest,
  * following the voice while the person speaks and blinking while it is transcribed (no word: a screen reader is told by the
- * one TurnAnnouncer, and the bars are an image).
+ * one TurnAnnouncer, and the bars are an image). Where the room's call bar shows the microphone's level instead (an open decision,
+ * lib/level-display.ts: "disc", "bars") they hold the mark's shape while the turn is open, so the level is drawn once; where they
+ * are the one place it shows ("turn") they brighten with it where motion is reduced.
  *
  * Its look (turn-pill.css): it wears the person's colour, their bubble's soft fill and inner light, as what it becomes once
  * sent; listening, a live accent edge (3:1) and the microphone in the accent's ink; transcribing, the bubble's calmer edge and
@@ -36,11 +39,12 @@ export type TurnPillProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
 
 /** The microphone and the five bars while they speak; the transcript's lines and the five bars, blinking, while it is transcribed. */
 export function TurnPill({ phase, size = "inline", level, frozen = false, action, children, className, ...rest }: TurnPillProps) {
+  const display = useLevelDisplay();
   return (
     <div {...rest} className={className ? `turn-pill ${className}` : "turn-pill"} data-size={size} data-phase={phase} data-action={action ? "" : undefined} translate="no">
       <span className="turn-pill-lead">
         <IconSwap className="turn-glyph" show={phase} faces={{ listening: <TurnMicIcon className="turn-mic" />, transcribing: <TranscriptLinesIcon className="turn-lines" /> }} />
-        <VoiceBars variant="mark" phase={phase} level={level} live={!frozen} />
+        <VoiceBars variant="mark" phase={phase} level={level} live={!frozen && turnFollowsVoice(display)} brighten={display === "turn"} />
       </span>
       {children}
       {action}

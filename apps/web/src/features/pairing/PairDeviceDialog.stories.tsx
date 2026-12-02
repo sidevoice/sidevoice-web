@@ -2,16 +2,17 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { PairDeviceDialog, PairDeviceSurface } from "./PairDeviceDialog";
 import { MachineList, ThisComputerSettings } from "../room/MachineList";
-import { Button, QR_LOOKS } from "@sidevoice/ui/primitives";
+import { Button } from "@sidevoice/ui/primitives";
 import type { LocalPairingCode } from "../../host";
 import type { HostDeviceView } from "../../state/room-types";
 import { AppHost, SeededRoom, desktopApp } from "../../journeys/catalogue-kit";
 
 /* Pair a device (Settings › This device › Paired devices): this computer gives another device a one-time pairing code. The
- * dialog opens at once and asks the app for a code; then the code as a QR (the brand's tile in its centre, at Q), how long
- * it has left (a badge to the second, amber in its last thirty seconds; a screen reader is told each minute and once
- * under thirty seconds), and the code as text with Copy code. Run out, the QR fades and blurs past reading, the text goes
- * and New code (primary) makes another; what failed is an Alert, with Retry in the same place. Close, and its ×, close it.
+ * dialog opens at once and asks the app for a code; then the code as a QR (QrCode's one look: the brand's tile in its centre,
+ * at Q; Primitives/QrCode › Final), how long it has left (a badge to the second, amber in its last thirty seconds; a screen
+ * reader is told each minute and once under thirty seconds), and the code as text with Copy code. Run out, the QR fades and
+ * blurs past reading, the text goes and New code (primary) makes another; what failed is an Alert, with Retry in the same
+ * place. Close, and its ×, close it.
  *
  * The states are the dialog drawn in place (PairDeviceSurface), each asking a stand-in app for its code: a fresh one, one
  * with 25 seconds left (it runs out as you watch), one already run out, an app that fails, one still making it, and a
@@ -60,21 +61,6 @@ export const States: Story = {
       <Specimen name="Couldn’t make one" note="an Alert (danger), Retry in New code’s place"><PairDeviceSurface create={failing} onClose={noop} /></Specimen>
       <Specimen name="Being made" note="the room its QR will take, and that it is being made"><PairDeviceSurface create={making} onClose={noop} /></Specimen>
       <Specimen name="Others can’t reach this machine" note="the code, and under it that only this computer reaches it now"><PairDeviceSurface create={lasting(600, "local-only")} onClose={noop} /></Specimen>
-    </div>
-  ),
-};
-
-/** The QR's two final looks (T48, the operator's pick; Primitives/QrCode › Final options) in their place: the same fresh
- *  code in each — square (the default, what the app draws until he picks) and rounded —, at Q with the brand's tile in the
- *  centre, as large as the code affords, a module of white round it. Only the QR differs. */
-export const QrFinalOptions: Story = {
-  name: "QR: final options",
-  parameters: { catalogue: { width: 1080 } },
-  render: () => (
-    <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 32, flexWrap: "wrap" }}>
-      {QR_LOOKS.map((look) => <Specimen key={look} name={look} note={look === "square" ? "the default" : "the other option"}>
-        <PairDeviceSurface create={lasting(600)} onClose={noop} qrLook={look} />
-      </Specimen>)}
     </div>
   ),
 };

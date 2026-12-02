@@ -6,14 +6,17 @@ import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { DOCK_DEVICES, type DockDevices } from "../lib/dock-devices";
 import { CAPTIONS_CHOICES, CAPTIONS_LOOKS, type CaptionsChoice, type CaptionsLook } from "../lib/captions-look";
+import { LEVEL_DISPLAYS, type LevelDisplay } from "../lib/level-display";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
-import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
+import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock, type PlaygroundVoice } from "./mock-room";
+import type { MicrophoneAnswer } from "../journeys/simulated-voice";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (the dock's
- * devices trigger, the captions' look and where they are chosen), and what the mock can make happen (an app update, a device paired with nothing, a new build of the page,
- * a pairing code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
+ * devices trigger, where the microphone's level shows, the captions' look and where they are chosen), and what the mock can make happen (your voice in the call, simulated or
+ * this device's microphone; an app update, a device paired with nothing, a new build of the page, a pairing code to paste, the
+ * first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
  * inside it (still fixed to the screen's edge), and stays usable. */
@@ -89,6 +92,8 @@ const CAPTIONS_LOOK_LABELS: Record<CaptionsLook, string> = { current: "Today · 
   split: "B · split (agent under it, you in the corner)", karaoke: "C · karaoke (light band, words appear)", minimal: "D · minimal (plain text over a shade)", bubble: "E · comic balloons" };
 const CAPTIONS_CHOICE_LABELS: Record<CaptionsChoice, string> = { toggle: "Today · the button alone (on/off)", menu: "Menu · caret beside the captions button",
   settings: "Settings › Call › Captions" };
+const LEVEL_DISPLAY_LABELS: Record<LevelDisplay, string> = { current: "Today · in the bar and in the turn bubble (twice)", disc: "Disc in the mic only",
+  bars: "Five bars at the mic's start only", turn: "Turn bubble only (none in the bar)" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
@@ -97,6 +102,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const dockDevices = useVariantValue("dock-devices", DOCK_DEVICES);
   const captionsLook = useVariantValue("captions-look", CAPTIONS_LOOKS);
   const captionsChoice = useVariantValue("captions-choice", CAPTIONS_CHOICES);
+  const levelDisplay = useVariantValue("level-display", LEVEL_DISPLAYS);
   // Kept across reloads.
   useEffect(() => { writePrefs(prefs); }, [prefs]);
   // What the page wears now: Settings › General changes it too.
@@ -129,7 +135,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             </Row>
           </Group>
           <Group title="Open decisions">
-            <Row label="Dock devices" htmlFor="pg-dock-devices" description="How the call bar opens the microphone and speaker choice. Without the level's five bars, the level is a soft disc behind the microphone's icon: speak to see it." block>
+            <Row label="Dock devices" htmlFor="pg-dock-devices" description="How the call bar opens the microphone and speaker choice. Where its level shows is the next row: turn on Your voice (below) to see it move." block>
               <Select id="pg-dock-devices" size="sm" value={dockDevices} onValueChange={(value) => setVariants({ "dock-devices": value })}
                 options={DOCK_DEVICES.map((value) => ({ value, label: DOCK_DEVICES_LABELS[value] }))} />
             </Row>
@@ -141,13 +147,17 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Select id="pg-captions-choice" size="sm" value={captionsChoice} onValueChange={(value) => setVariants({ "captions-choice": value })}
                 options={CAPTIONS_CHOICES.map((value) => ({ value, label: CAPTIONS_CHOICE_LABELS[value] }))} />
             </Row>
+            <Row label="Level display" htmlFor="pg-level-display" description="Where the microphone's level shows while you speak. Today it is drawn twice: in the bar (the 44px button's bars, or the disc with a caret) and in the turn bubble on the stage. Each option draws it once." block>
+              <Select id="pg-level-display" size="sm" value={levelDisplay} onValueChange={(value) => setVariants({ "level-display": value })}
+                options={LEVEL_DISPLAYS.map((value) => ({ value, label: LEVEL_DISPLAY_LABELS[value] }))} />
+            </Row>
           </Group>
           <Group title="Make it happen">
             {mock.kind === "app" && <Row label="Desktop app update" htmlFor="pg-update" description="The room says it once ready (automatic) or as soon as found (manual, Settings › Updates), with its other notices." block>
               <Select id="pg-update" size="sm" value={update} onValueChange={(value) => mock.showAppUpdate(value as AppUpdateState)}
                 options={(Object.keys(UPDATE_LABELS) as AppUpdateState[]).map((value) => ({ value, label: UPDATE_LABELS[value] }))} />
             </Row>}
-            <RoomStoreContext.Provider value={mock.store}><PageUpdateRow mock={mock} /><MicSilentRow mock={mock} />{mock.kind === "app" && <UnpairedRow mock={mock} />}</RoomStoreContext.Provider>
+            <RoomStoreContext.Provider value={mock.store}><VoiceRow mock={mock} /><PageUpdateRow mock={mock} /><MicSilentRow mock={mock} />{mock.kind === "app" && <UnpairedRow mock={mock} />}</RoomStoreContext.Provider>
             {mock.kind === "app" && <Row label="This computer's pairing codes" description="Settings › This device › Paired devices › Pair a device: a code that lasts ten minutes, as the app's do; one that runs out in forty seconds; or the app failing to make one." block>
               <Segmented<PairingCodeLife> label="This computer's pairing codes" size="sm" value={codeLife} onChange={(value) => { setCodeLife(value); mock.setPairingCodes(value); }}
                 items={[{ value: "ten-minutes", label: "10 minutes" }, { value: "short", label: "40 seconds" }, { value: "fails", label: "Fails" }]} />
@@ -174,6 +184,32 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
     </div>
   );
   return createPortal(<TooltipProvider>{panel}</TooltipProvider>, container ?? document.body);
+}
+
+const MICROPHONE_WORDS: Record<MicrophoneAnswer, string> = {
+  listening: "Listening to this device's microphone: speak, and the turn opens while it hears you.",
+  app: "The voice runs in the app here, which opens the microphone itself: the simulated voice goes on.",
+  denied: "The microphone was refused (this page's permission): the simulated voice goes on.",
+  unavailable: "No microphone could be opened: the simulated voice goes on.",
+};
+
+/** In the call, the person's voice: none, a simulated one speaking (the level moving like speech, the turn open on the stage) or
+ *  quiet, or this device's own microphone; the call bar's level and the turn bubble move with it as the level display draws them. */
+function VoiceRow({ mock }: { mock: PlaygroundMock }) {
+  const inCall = useRoomStore((state) => !!state.facts.ws);
+  const voice = useSyncExternalStore(mock.subscribeVoice, mock.voice, mock.voice);
+  const listening = useSyncExternalStore(mock.subscribeVoice, mock.microphoneOn, mock.microphoneOn);
+  const [said, setSaid] = useState<string | null>(null);
+  const description = !inCall ? "Join the call first." : said ?? "A simulated voice in the call, or this device's microphone (the turn opens while it hears you). Mute and Microphone silent still apply.";
+  return (
+    <Row label="Your voice" description={description} disabled={!inCall} block>
+      <Segmented<PlaygroundVoice> label="Your voice" size="sm" value={voice} onChange={(next) => { setSaid(null); mock.setVoice(next); }}
+        items={[{ value: "off", label: "Off" }, { value: "speaking", label: "Speaking", disabled: !inCall }, { value: "quiet", label: "Quiet", disabled: !inCall }]} />
+      <Button size="sm" variant="secondary" disabled={!inCall} onClick={() => {
+        void mock.useMicrophone(!listening).then((answer) => { if (answer !== "closed") setSaid(answer === "off" ? null : MICROPHONE_WORDS[answer]); });
+      }}>{listening ? "Stop my microphone" : "Use my microphone"}</Button>
+    </Row>
+  );
 }
 
 /** In the call, the microphone giving no sound (another app holds it): the room's notice, and the dot and the dimmed icon on the

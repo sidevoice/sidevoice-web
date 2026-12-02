@@ -283,19 +283,23 @@ export function SidevoiceMark({ className, size = 22 }: IconProps) {
 /** The brand tile, the app icon (the brand kit's logo/tile/sidevoice-tile.svg, the file unaltered): the mark in lila on a
  *  berenjena square with an app icon's corners (a quarter of its side), its fourth bar mustard. Its colours are its own,
  *  in every theme. Sized by `size`, or by a stylesheet (a width and height in CSS win over the attributes). `corner` is
- *  the catalogue's QR editor's alone: the square's corners as a share of its side (0 square … 0.5 round), to try others;
- *  the app draws the brand's. */
+ *  the QR's mark's: the square's corners as a share of its side (0 square … 0.5 round) — the product's QR draws it at 0.15
+ *  (QrCode's QR_FINAL), the catalogue's QR editor tries others; everywhere else, the brand's. */
 const SIDEVOICE_TILE = sidevoiceTile.replace(/^<svg[^>]*>|<\/svg>\s*$/g, "");
 export function SidevoiceTile({ className, size = 24, corner }: IconProps & { corner?: number }) {
-  const drawing = corner == null ? SIDEVOICE_TILE : SIDEVOICE_TILE.replace(/^(<rect width="24" height="24" rx=")6(")/, `$1${Math.min(Math.max(corner, 0), 0.5) * 24}$2`);
+  const drawing = corner == null ? SIDEVOICE_TILE : SIDEVOICE_TILE.replace(/^(<rect width="24" height="24" rx=")6(")/, `$1${Math.round(Math.min(Math.max(corner, 0), 0.5) * 24000) / 1000}$2`);
   return <svg className={className} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawing }} />;
 }
 
 /** The tile's five bars as the file draws them (in its 24 units, left to right, each with its own fill: lila, the fourth
  *  mustard), read from the file itself so a new tile brings its own: what the catalogue's QR editor draws a finder pattern's
- *  middle with (QrCode's `logo` pupil). */
-export const SIDEVOICE_TILE_BARS = [...sidevoiceTile.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)" fill="(#[0-9a-f]{6})"\/>/g)]
-  .map(([, x, y, width, height, rx, fill]) => ({ x: Number(x), y: Number(y), width: Number(width), height: Number(height), rx: Number(rx), fill }));
+ *  middle with (QrCodeLab's `logo` pupil). Read by a call marked pure: the app never reads them, and its build keeps none of
+ *  it. */
+function tileBars() {
+  return [...sidevoiceTile.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)" fill="(#[0-9a-f]{6})"\/>/g)]
+    .map(([, x, y, width, height, rx, fill]) => ({ x: Number(x), y: Number(y), width: Number(width), height: Number(height), rx: Number(rx), fill }));
+}
+export const SIDEVOICE_TILE_BARS = /* @__PURE__ */ tileBars();
 
 /** The logo for what a machine said it runs, from the first word of its platform line; a machine we
  *  cannot place gets the plain machine. */

@@ -21,6 +21,7 @@
       "@sidevoice/ui/primitives": ["./src/ui/primitives/index.ts"],
       "@sidevoice/ui/composites": ["./src/ui/composites/index.ts"],
       "@sidevoice/ui/icons": ["./src/ui/icons/index.ts"],
+      "@sidevoice/ui/lab": ["./src/ui/lab/index.ts"],
       "@sidevoice/ui/styles.css": ["./src/ui/styles/index.css"]
     }
   },

@@ -1,24 +1,26 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useArgs } from "storybook/preview-api";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Badge, Button, Input, QR_ACCENT, QR_CARDS, QR_EYES, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_EYE_STROKE, QR_LOOK_TUNING, QR_MARK_EDGES,
-  QR_MODULE_SHAPES, QrCode, QrEyeSwatch, Segmented, Select, Slider, Snippet, Switch, qrLayout, qrMarkBudget, type QrCard, type QrEcc,
-  type QrEye, type QrEyeFrame, type QrEyePupil, type QrLook, type QrMarkEdge, type QrModuleShape, type QrTuning } from "@sidevoice/ui/primitives";
+import { Badge, Button, Input, QR_FINAL, Segmented, Select, Slider, Snippet, Switch } from "@sidevoice/ui/primitives";
+import { QR_ACCENT, QR_CARDS, QR_EYES, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_EYE_STROKE, QR_FINAL_TUNING, QR_MARK_EDGES, QR_MODULE_SHAPES, QrCodeLab,
+  QrEyeSwatch, qrLayout, qrMarkBudget, type QrCard, type QrEcc, type QrEye, type QrEyeFrame, type QrEyePupil, type QrMarkEdge, type QrModuleShape,
+  type QrTuning } from "@sidevoice/ui/lab";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
 import { BRAND_COLOURS, EYE_PRESETS, OPERATOR_BASE, SCAN_WAYS, STROKE_SAMPLES, contrastOnWhite, inTurn, resolveColour, sampleCode, scans,
   tileColours, type ScanWay, type TileColours } from "./qr-editor";
 import { EYE_PRESET_READS, EYE_READS, EYE_READS_OUT_OF, EYE_STROKE_READS, EYE_SUMMARY, type EyeDecoders } from "./qr-eye-reads";
 
 /* Primitives/QrCode › Editor (T48, the operator's): every part of the QR drawn as he sets it, to find the one he wants and
- * send it back. The real QrCode, with the brand's tile in its centre, its parts set through QrCode's `tuning` (the
- * catalogue's alone: the app draws the square look until he picks). Set in the Controls panel or in the panel beside the
+ * send it back. The same symbol as QrCode, with the brand's tile in its centre, drawn by QrCodeLab with its parts set (the
+ * catalogue's alone: none of it is in the app). He closed the product's look with it (T54: QR_FINAL, what QrCode draws and
+ * nothing else); it starts from that. Set in the Controls panel or in the panel beside the
  * QR, the same args: module shape, the modules' colours (a radial gradient or one colour; the brand's palette or any), the
  * eyes, the mark's size (as large as the error correction affords, or a share of the side, with what it affords shown), its
  * corners, the ring of white round it, the quiet zone, the level and a sample code's length. Under the QR, whether it
  * scans: paulmillr's qr reads the tile back in the page (sharp, small, softened), and whether the mark is within what the
  * error correction mends with a third to spare. Copy settings gives all of it as JSON. The words are the catalogue's, not
  * the product's.
- * T49 (the operator's): it starts from his base (OPERATOR_BASE). The finder patterns' frame and pupil, each of fifteen
+ * T49 (the operator's): his base then (OPERATOR_BASE), a button away. The finder patterns' frame and pupil, each of fifteen
  * shapes, the ring's width, their colours and each eye's own (one pupil in mustard), the logo pupil's accent, the presets
  * in mustard; the tile's corners nested round what sits in them and the mark's white ring round the mark (nestedRadius: the
  * inner radius + the gap + any border), with a guide to see them; all of it in Copy settings. Primitives/QrCode › Eye
@@ -63,19 +65,19 @@ type EditorArgs = EyeColourArgs & {
   guides: boolean;
 };
 
-/** Any parts (a look, the operator's base, a preset over it) as the editor's args. */
+/** Any parts (the product's, the operator's base, a preset over it) as the editor's args. */
 type LookArgs = Omit<EditorArgs, "ecc" | "length" | "size" | "markShare" | "guides">;
 function argsOf(tuning: Partial<QrTuning>): LookArgs {
-  const t = { ...QR_LOOK_TUNING.square, ...tuning };
+  const t = { ...QR_FINAL_TUNING, ...tuning };
   const eyes = Object.fromEntries(QR_EYES.flatMap((eye) => [[EYE_ARGS[eye].frame, t.eyeColours?.[eye]?.frame ?? ""], [EYE_ARGS[eye].pupil, t.eyeColours?.[eye]?.pupil ?? ""]])) as EyeColourArgs;
   return { modules: t.modules, eyeRing: t.eyeRing, eyeCentre: t.eyeCentre, eyeStroke: t.eyeStroke, eyeFrame: t.eyeFrame, eyePupil: t.eyePupil,
     gradient: t.gradient, centre: t.centre ?? "", edge: t.edge ?? "", eye: t.eye ?? "", pupil: t.pupil ?? "", accent: t.accent ?? "",
     markAuto: t.markShare == null, markCorner: t.markCorner, markGap: t.markGap, markEdge: t.markEdge, quietZone: t.quietZone, card: t.card, ...eyes };
 }
-const fromLook = (look: QrLook) => argsOf(QR_LOOK_TUNING[look]);
+const fromFinal = () => argsOf(QR_FINAL_TUNING);
 const fromPreset = (tuning: Partial<QrTuning>) => argsOf({ ...OPERATOR_BASE, ...tuning });
 
-/** The editor's args as QrCode's tuning (colours left unset where the tile's own). */
+/** The editor's args as QrCodeLab's tuning (colours left unset where the tile's own). */
 function tuningOf(args: EditorArgs): Partial<QrTuning> {
   const eyeColours = Object.fromEntries(QR_EYES.flatMap((eye) => {
     const frame = args[EYE_ARGS[eye].frame] || undefined, pupil = args[EYE_ARGS[eye].pupil] || undefined;
@@ -92,18 +94,20 @@ function tuningOf(args: EditorArgs): Partial<QrTuning> {
 
 /** Each frame and pupil in the pickers' words. */
 const FRAME_WORDS: Record<QrEyeFrame, string> = {
-  rounded: "Rounded (the looks', ring radius)", square: "Square", circle: "Circle", squircle: "Squircle", "round-out": "Round outside, square inside",
+  rounded: "Rounded (ring radius)", square: "Square", circle: "Circle", squircle: "Squircle", "round-out": "Round outside, square inside",
   tile: "Tile (the mark's corners)", leaf: "Leaf (points at the centre)", drop: "Drop (points at the centre)", shield: "Shield (points at the centre)",
-  pill: "Pill", cut: "Cut corners", notched: "Notched corners", double: "Double ring (ring radius)", dotted: "Dotted ring", sound: "Sound (a broken ring)",
+  pill: "Pill (the product's)", cut: "Cut corners", notched: "Notched corners", double: "Double ring (ring radius)", dotted: "Dotted ring", sound: "Sound (a broken ring)",
 };
 const PUPIL_WORDS: Record<QrEyePupil, string> = {
-  rounded: "Rounded (the looks', centre radius)", square: "Square", circle: "Circle", squircle: "Squircle", leaf: "Leaf", drop: "Drop",
-  diamond: "Diamond", cut: "Cut corners", notched: "Notched corners", cross: "Cross", dots: "Dots", bars: "Bars", sound: "Sound (level bars)",
+  rounded: "Rounded (centre radius)", square: "Square", circle: "Circle", squircle: "Squircle", leaf: "Leaf", drop: "Drop",
+  diamond: "Diamond", cut: "Cut corners", notched: "Notched corners", cross: "Cross", dots: "Dots", bars: "Bars", sound: "Sound (level bars: the product's)",
   wave: "Wave (five bars)", logo: "Logo bars (the fourth mustard; no reader finds it)",
 };
 const EYE_WORDS: Record<QrEye, string> = { "top-left": "Top left", "top-right": "Top right", "bottom-left": "Bottom left" };
 
 const PRESETS = BRAND_COLOURS.map(({ hex }) => hex);
+/** Noche: the gradient's centre when it is turned on with no colours set (the product's ink at both ends draws no gradient). */
+const NOCHE = BRAND_COLOURS.find(({ name }) => name === "Noche")!.hex;
 const colour = (description: string) => ({ control: { type: "color" as const, presetColors: [...PRESETS] }, description: `${description}; the brand's palette, or any colour` });
 
 const meta = {
@@ -146,7 +150,7 @@ function Colour({ label, own = "The tile's own", value: asked, shown, onChange }
 
 /** jsQR's and ZXing's counts, said (sharp·small·soft, of EYE_READS_OUT_OF). */
 const counts = ({ jsqr, zxing }: EyeDecoders) => `jsQR ${jsqr.join("·")}, ZXing ${zxing.join("·")} of ${EYE_READS_OUT_OF}`;
-/** Whether jsQR or ZXing read half the codes or fewer, sharp or small (softened, they miss the looks' own too: not counted). */
+/** Whether jsQR or ZXing read half the codes or fewer, sharp or small (softened, they miss the base's own too: not counted). */
 const missed = ({ jsqr, zxing }: EyeDecoders) => [jsqr, zxing].some(([sharp, small]) => Math.min(sharp, small) <= EYE_READS_OUT_OF / 2);
 
 /** A layout's numbers, short (three decimals). */
@@ -166,8 +170,8 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
   const budget = qrMarkBudget(value, args.ecc, tuning);
   const marked = args.ecc === "Q" || args.ecc === "H";
   const layout = qrLayout(value, args.ecc, tuning);
-  // The brand's tile; its corners the brand's own unless set otherwise.
-  const mark = <SidevoiceTile corner={args.markCorner === QR_LOOK_TUNING.square.markCorner ? undefined : args.markCorner} />;
+  // The brand's tile, its corners the mark's (its own are a quarter of its side), as the product's.
+  const mark = <SidevoiceTile corner={args.markCorner} />;
 
   // Read back after every change, once it settles: the page's own decoder on the tile as drawn.
   const holder = useRef<HTMLDivElement>(null);
@@ -207,8 +211,8 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
   return <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 32, flexWrap: "wrap" }}>
     <div style={{ display: "grid", gap: 12, justifyItems: "center", width: Math.max(args.size, 280) + 40 }}>
       <div ref={holder}>
-        {args.ecc === "Q" || args.ecc === "H" ? <QrCode value={value} ecc={args.ecc} tuning={tuning} mark={mark} size={args.size} showValue={false} guides={args.guides} />
-          : <QrCode value={value} ecc={args.ecc} tuning={tuning} size={args.size} showValue={false} guides={args.guides} />}
+        {args.ecc === "Q" || args.ecc === "H" ? <QrCodeLab value={value} ecc={args.ecc} tuning={tuning} mark={mark} size={args.size} guides={args.guides} />
+          : <QrCodeLab value={value} ecc={args.ecc} tuning={tuning} size={args.size} guides={args.guides} />}
       </div>
       <div style={{ display: "grid", gap: 6, justifyItems: "start", width: "100%" }}>
         <span className="catalogue-label">Scans? (paulmillr's qr, in this page)</span>
@@ -240,9 +244,8 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
     <div style={{ display: "grid", gap: 10, width: 460 }}>
       <div className="catalogue-row" style={{ gap: 8 }}>
         <span className="catalogue-label" style={{ margin: 0 }}>Start from</span>
-        <Button size="sm" variant="secondary" onClick={() => set(fromPreset({}))}>Operator's base</Button>
-        <Button size="sm" variant="secondary" onClick={() => set(fromLook("square"))}>Square look</Button>
-        <Button size="sm" variant="secondary" onClick={() => set(fromLook("rounded"))}>Rounded look</Button>
+        <Button size="sm" variant="secondary" onClick={() => set({ ...fromFinal(), ecc: QR_FINAL.ecc })}>The product's</Button>
+        <Button size="sm" variant="secondary" onClick={() => set({ ...fromPreset({}), ecc: "Q" })}>Operator's base (T49)</Button>
       </div>
       <div className="catalogue-row" style={{ gap: 8 }}>
         <span className="catalogue-label" style={{ margin: 0 }}>Mustard</span>
@@ -252,7 +255,7 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
       <Row label="Code length"><Slider aria-label="Code length" value={args.length} min={20} max={600} onValueChange={(length) => set({ length })} format={(v) => `${v} chars`} /></Row>
       <Row label="Tile size"><Slider aria-label="Tile size" value={args.size} min={160} max={480} step={8} onValueChange={(size) => set({ size })} format={(v) => `${v} px`} /></Row>
       <Row label="Modules"><Segmented size="sm" label="Modules" value={args.modules} onChange={(modules) => set({ modules })} items={QR_MODULE_SHAPES.map((shape) => ({ value: shape, label: shape }))} /></Row>
-      <Row label="Gradient"><Switch size="sm" checked={args.gradient} onChange={(gradient) => set({ gradient })} aria-label="Gradient" /></Row>
+      <Row label="Gradient"><Switch size="sm" checked={args.gradient} onChange={(gradient) => set({ gradient, ...(gradient && !args.centre && !args.edge ? { centre: NOCHE } : {}) })} aria-label="Gradient" /></Row>
       <Colour label={args.gradient ? "Centre colour" : "Module colour"} value={args.centre} shown={shown.deep} onChange={(centre) => set({ centre })} />
       {args.gradient && <Colour label="Edge colour" value={args.edge} shown={shown.edge} onChange={(edge) => set({ edge })} />}
       <Row label="Eye frame"><Select size="sm" value={args.eyeFrame} onValueChange={(eyeFrame) => set({ eyeFrame: eyeFrame as QrEyeFrame })} aria-label="Eye frame"
@@ -273,9 +276,9 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
       <Row label="Mark size"><Slider aria-label="Mark size" disabled={args.markAuto} value={args.markShare} min={0.1} max={0.5} step={0.01} onValueChange={(markShare) => set({ markShare })} format={(v) => `${Math.round(v * 100)}%`} /></Row>
       <Row label="Mark corners"><Slider aria-label="Mark corners" value={args.markCorner} min={0} max={0.5} step={0.01} onValueChange={(markCorner) => set({ markCorner })} format={(v) => `${Math.round(v * 100)}%`} /></Row>
       <Row label="White ring"><Slider aria-label="White ring" value={args.markGap} min={0} max={3} step={0.5} onValueChange={(markGap) => set({ markGap })} format={(v) => `${v} mod`} /></Row>
-      <Row label="White ring edge"><Segmented size="sm" label="White ring edge" value={args.markEdge} onChange={(markEdge) => set({ markEdge })} items={QR_MARK_EDGES.map((edge) => ({ value: edge, label: edge === "smooth" ? "smooth (nested)" : "whole modules" }))} /></Row>
+      <Row label="White ring edge"><Segmented size="sm" label="White ring edge" value={args.markEdge} onChange={(markEdge) => set({ markEdge })} items={QR_MARK_EDGES.map((edge) => ({ value: edge, label: edge === "smooth" ? "smooth (nested: the product's)" : "whole modules" }))} /></Row>
       <Row label="Quiet zone"><Slider aria-label="Quiet zone" value={args.quietZone} min={0} max={8} onValueChange={(quietZone) => set({ quietZone })} format={(v) => `${v} mod`} /></Row>
-      <Row label="Tile corners"><Segmented size="sm" label="Tile corners" value={args.card} onChange={(card) => set({ card })} items={QR_CARDS.map((card) => ({ value: card, label: card === "nested" ? "nested" : "the looks'" }))} /></Row>
+      <Row label="Tile corners"><Segmented size="sm" label="Tile corners" value={args.card} onChange={(card) => set({ card })} items={QR_CARDS.map((card) => ({ value: card, label: card === "nested" ? "nested (the product's)" : "the quiet zone's" }))} /></Row>
       <Row label="Nested radii"><Switch size="sm" checked={args.guides} onChange={(guides) => set({ guides })} aria-label="Show the nested radii" /></Row>
       <span className="catalogue-label">Settings</span>
       <Snippet text={settings} label="Copy settings" />
@@ -283,21 +286,21 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
   </div>;
 }
 
-/** The editor (see the top of this file): starts from the operator's base, at Q, with a pairing code of 300 characters. */
+/** The editor (see the top of this file): starts from the product's look, at Q, with a pairing code of 300 characters. */
 export const Editor: StoryObj<EditorArgs> = {
-  args: { ecc: "Q", length: 300, size: 320, ...fromPreset({}), markShare: 0.28, guides: false },
+  args: { ecc: QR_FINAL.ecc, length: 300, size: 320, ...fromFinal(), markShare: 0.28, guides: false },
   argTypes: {
     ecc: { control: "inline-radio", options: ["L", "M", "Q", "H"] },
     length: { control: { type: "range", min: 20, max: 600, step: 1 } },
     size: { control: { type: "range", min: 160, max: 480, step: 8 } },
     modules: { control: "inline-radio", options: [...QR_MODULE_SHAPES] },
-    eyeRing: { control: { type: "range", min: 0, max: 3.5, step: 0.25 }, description: "The rounded and double frames' corner radius" },
-    eyeCentre: { control: { type: "range", min: 0, max: 1.5, step: 0.05 }, description: "The rounded pupil's corner radius" },
-    eyeStroke: { control: { type: "range", min: QR_EYE_STROKE.min, max: QR_EYE_STROKE.max, step: 0.05 }, description: "The eyes' ring width, in modules (1 the standard's)" },
+    eyeRing: { control: { type: "range", min: 0, max: 3.5, step: 0.25 }, description: "The rounded and double frames' corner radius (the product's pill reads none)" },
+    eyeCentre: { control: { type: "range", min: 0, max: 1.5, step: 0.05 }, description: "The rounded pupil's corner radius (the product's sound reads none)" },
+    eyeStroke: { control: { type: "range", min: QR_EYE_STROKE.min, max: QR_EYE_STROKE.max, step: 0.05 }, description: "The eyes' ring width, in modules (1 the standard's and the product's)" },
     gradient: { control: "boolean" },
-    centre: colour("The modules' colour (the centre's, with the gradient): \"\" for the tile's own"),
-    edge: colour("The modules' colour at the edges, with the gradient: \"\" for the tile's own"),
-    eye: colour("The eyes' frames' colour (their pupils' too, unless pupil): \"\" for the tile's own"),
+    centre: colour("The modules' colour (the centre's, with the gradient): \"\" for the tile's own (the product's berenjena)"),
+    edge: colour("The modules' colour at the edges, with the gradient: \"\" for the tile's own (the product's berenjena)"),
+    eye: colour("The eyes' frames' colour (their pupils' too, unless pupil): \"\" for the tile's own (the product's berenjena)"),
     eyeFrame: { control: "select", options: [...QR_EYE_FRAMES], description: "The finder patterns' frame" },
     eyePupil: { control: "select", options: [...QR_EYE_PUPILS], description: "The finder patterns' pupil" },
     pupil: colour("The eyes' pupils' colour: \"\" for the frames'"),
@@ -308,13 +311,13 @@ export const Editor: StoryObj<EditorArgs> = {
     blFrame: colour("The bottom-left eye's frame, its own: \"\" for the eyes'"),
     blPupil: colour("The bottom-left eye's pupil, its own: \"\" for the eyes'"),
     accent: colour("The logo pupil's fourth bar: \"\" for the tile's own mustard"),
-    markAuto: { control: "boolean", description: "As large as the error correction affords (the app's); off, markShare" },
+    markAuto: { control: "boolean", description: "As large as the error correction affords (the product's); off, markShare" },
     markShare: { control: { type: "range", min: 0.1, max: 0.5, step: 0.01 }, description: "The mark's side as a share of the symbol's, while markAuto is off (the page's switch starts it at the largest's)" },
     markCorner: { control: { type: "range", min: 0, max: 0.5, step: 0.01 } },
     markGap: { control: { type: "range", min: 0, max: 3, step: 0.5 } },
-    markEdge: { control: "inline-radio", options: [...QR_MARK_EDGES], description: "The white ring's edge: whole modules (the looks'), or smooth, nested round the mark" },
+    markEdge: { control: "inline-radio", options: [...QR_MARK_EDGES], description: "The white ring's edge: whole modules, or smooth, nested round the mark (the product's)" },
     quietZone: { control: { type: "range", min: 0, max: 8, step: 1 } },
-    card: { control: "inline-radio", options: [...QR_CARDS], description: "The tile's corners: the looks', or nested round what sits in each (the quiet zone away)" },
+    card: { control: "inline-radio", options: [...QR_CARDS], description: "The tile's corners: no rounder than the quiet zone, or nested round what sits in each, the quiet zone away (the product's)" },
     guides: { control: "boolean", description: "Draw the nested radii over the QR" },
   },
   render: function Render(args) {
@@ -332,7 +335,7 @@ const ZOOM = 12;
 const BASE_MARK = <SidevoiceTile corner={OPERATOR_BASE.markCorner} />;
 /** The base's tile side and quiet zone, in modules: where the enlarged eye's window sits. */
 const EYE_SIDE = qrLayout(EYE_SAMPLE, "Q", OPERATOR_BASE)?.side ?? 0;
-const EYE_ZONE = OPERATOR_BASE.quietZone ?? 4;
+const EYE_ZONE = OPERATOR_BASE.quietZone;
 
 /** What a tile is drawn in that a camera may miss: its eyes' colours under 4:1 on the white, with their ratios (each eye's own
  *  too). */
@@ -370,10 +373,10 @@ function EyeSample({ tuning, caption, apart, eye = "top-left" }: { tuning: Parti
   return <figure style={{ margin: 0, display: "grid", gap: 6, alignContent: "start", width: 150 }}>
     <div aria-hidden="true" style={{ position: "relative", width: 150, height: 9 * ZOOM + 4, overflow: "hidden", borderRadius: 6, background: "#ffffff", boxShadow: "0 0 0 1px var(--sv-hairline)" }}>
       <div style={{ position: "absolute", left: -left * ZOOM, top: -top * ZOOM, width: EYE_SIDE * ZOOM }}>
-        <QrCode value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={drawn} size={EYE_SIDE * ZOOM} showValue={false} />
+        <QrCodeLab value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={drawn} size={EYE_SIDE * ZOOM} />
       </div>
     </div>
-    <div ref={holder}><QrCode value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={drawn} size={150} showValue={false} label={`QR code: ${caption}`} /></div>
+    <div ref={holder}><QrCodeLab value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={drawn} size={150} label={`QR code: ${caption}`} /></div>
     <figcaption style={{ display: "grid", gap: 4, justifyItems: "start" }}>
       <span style={{ fontSize: "var(--sv-font-xs)" }}>{caption}</span>
       <div className="catalogue-row" style={{ gap: 4 }} role="status">
@@ -433,7 +436,7 @@ function EyeMatrix() {
     </div>
     {/* The tile read: off the page, one shape at a time. */}
     <div ref={holder} aria-hidden="true" style={{ position: "absolute", left: -10000, top: 0, width: 300 }}>
-      {at < combos.length && <QrCode value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={{ ...OPERATOR_BASE, eyeFrame: frame, eyePupil: pupil }} size={300} showValue={false} />}
+      {at < combos.length && <QrCodeLab value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={{ ...OPERATOR_BASE, eyeFrame: frame, eyePupil: pupil }} size={300} />}
     </div>
   </div>;
 }

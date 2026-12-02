@@ -5,13 +5,14 @@ import { expect, test } from "vitest";
  * from "./Badge"`, or from its door), or a whole module (`import * as Icons from "@sidevoice/ui/icons"`, the foundations' icon
  * set). The few left out say why. */
 
-const sources = import.meta.glob<string>("../ui/{primitives,composites,icons}/*.tsx", { query: "?raw", import: "default", eager: true });
+const sources = import.meta.glob<string>("../ui/{primitives,composites,icons,lab}/*.tsx", { query: "?raw", import: "default", eager: true });
 const stories = import.meta.glob<string>("../**/*.stories.tsx", { query: "?raw", import: "default", eager: true });
 
 const NOT_IN_THE_CATALOGUE: Record<string, string> = {
   TooltipProvider: "a context: the catalogue's preview wraps every story in it",
   OverlayPortalProvider: "a context for where overlays draw, used by Dialog itself",
   MenuItemBody: "the inside of every menu item (DropdownMenuItem, ContextMenuItem, the submenus' items): drawn by every Menus story",
+  QrTile: "the tile a QR symbol is drawn on, inside QrCode and the editor's QrCodeLab: drawn by every Primitives/QrCode story",
 };
 
 const moduleName = (path: string) => path.replace(/^.*\//, "").replace(/\.tsx$/, "");

@@ -1,8 +1,8 @@
 import decodeQR from "qr/decode.js";
-import type { QrTuning } from "@sidevoice/ui/primitives";
+import type { QrTuning } from "@sidevoice/ui/lab";
 
 /* The catalogue's QR editor (QrCodeEditor.stories.tsx, Primitives/QrCode › Editor and › Eye shapes): what it needs beside
- * QrCode itself. A sample pairing code of any length; the brand's colours for its pickers, and the eye presets in mustard;
+ * QrCodeLab itself. A sample pairing code of any length; the brand's colours for its pickers, and the eye presets in mustard;
  * the tile as drawn, back to one standalone SVG; and whether that SVG scans — rasterized in the page and read by paulmillr's
  * qr (one of the three decoders T43 and T48 checked the QR with, and the most lenient of them), sharp, small and softened. */
 
@@ -18,14 +18,15 @@ export const BRAND_COLOURS = [
 
 const brand = (name: (typeof BRAND_COLOURS)[number]["name"]) => BRAND_COLOURS.find((colour) => colour.name === name)!.hex;
 
-/** The operator's base (T49, from the editor's Copy settings, 2026-12-02): square modules noche to berenjena, the eyes' ring
- *  radius 2.5 and centre 1 in berenjena, the mark's corners 0.18 with three modules of white round it, eight of quiet zone,
- *  at Q; with the corners nested round what sits in them (the tile's round its eyes, the mark's white ring round the mark:
- *  his rule, T49). What Eye shapes draws every shape over, and the editor starts from. The app draws the square look until
- *  he closes it. */
-export const OPERATOR_BASE: Partial<QrTuning> = {
-  modules: "square", eyeRing: 2.5, eyeCentre: 1, gradient: true, centre: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b",
-  markCorner: 0.18, markGap: 3, quietZone: 8, card: "nested", markEdge: "smooth",
+/** The operator's base while he looked for the look (T49, from the editor's Copy settings, 2026-12-02): square modules noche
+ *  to berenjena, rounded eyes (ring radius 2.5, centre 1, the ring a module wide) in berenjena, the mark's corners 0.18 with
+ *  three modules of white round it, eight of quiet zone, at Q; with the corners nested round what sits in them (the tile's
+ *  round its eyes, the mark's white ring round the mark: his rule, T49). What Eye shapes draws every shape over (its record
+ *  of three decoders, qr-eye-reads.ts, was read on it), spelt whole so it stays itself whatever an unset part is. The
+ *  product's look, which he closed from here, is QR_FINAL (the editor's start). */
+export const OPERATOR_BASE: QrTuning = {
+  modules: "square", eyeRing: 2.5, eyeCentre: 1, eyeFrame: "rounded", eyePupil: "rounded", eyeStroke: 1, gradient: true, centre: "#2a1a40",
+  edge: "#4a2f6b", eye: "#4a2f6b", markCorner: 0.18, markGap: 3, quietZone: 8, card: "nested", markEdge: "smooth",
 };
 
 /** Eyes with the brand's mustard in them (the operator's, T49): about 2:1 on the white, under what a module wants, so each is
@@ -109,16 +110,15 @@ export function tileColours(tile: Element) {
 }
 export type TileColours = ReturnType<typeof tileColours>;
 
-/** A QrCode's tile as one standalone SVG, `px` pixels a module: the white, the symbol's own SVG with its colours spelt out
- *  (a standalone image reads no stylesheet), and the mark's own drawing nested where the tile puts its box. */
+/** A QR tile (QrCodeLab's, or QrCode's) as one standalone SVG, `px` pixels a module: the white, the symbol's own SVG with its
+ *  colours spelt out (a standalone image reads no stylesheet: what no path colours itself is the modules' colour, as the
+ *  stylesheet's ink is), and the mark's own drawing nested where the tile puts its box. */
 export function tileSvg(tile: Element, colours: Pick<TileColours, "deep" | "edge" | "eye" | "pupil">, px: number) {
   const symbol = tile.querySelector("svg")!;
   const side = Number(symbol.getAttribute("viewBox")!.split(" ")[2]);
-  const body = symbol.innerHTML
-    .replace(/var\(--ui-qr-deep\)/g, colours.deep).replace(/var\(--ui-qr-edge\)/g, colours.edge)
-    // Every eye's frame and pupil (an eye's own colour is a style on its path, which wins over these).
-    .replaceAll('class="ui-qr-eyes"', `class="ui-qr-eyes" fill="${colours.eye}"`)
-    .replaceAll('class="ui-qr-pupils"', `class="ui-qr-pupils" fill="${colours.pupil || colours.eye}"`);
+  // Each custom property the paths are drawn in, as the page resolved it (an eye's own colour is spelt on its path already).
+  const spelt: Record<string, string> = { deep: colours.deep, edge: colours.edge, eye: colours.eye, pupil: colours.pupil || colours.eye, ink: colours.deep };
+  const body = symbol.innerHTML.replace(/var\(--ui-qr-(deep|edge|eye|pupil|ink)\)/g, (_, name: string) => spelt[name]);
   let mark = "";
   const box = tile.querySelector<HTMLElement>(".ui-qr-mark");
   const drawing = box?.querySelector("svg");
@@ -132,7 +132,7 @@ export function tileSvg(tile: Element, colours: Pick<TileColours, "deep" | "edge
     mark = new XMLSerializer().serializeToString(copy);
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${side * px}" height="${side * px}" viewBox="0 0 ${side} ${side}">`
-    + `<rect width="${side}" height="${side}" fill="#ffffff"/>${body}${mark}</svg>`;
+    + `<rect width="${side}" height="${side}" fill="#ffffff"/><g fill="${colours.deep}">${body}</g>${mark}</svg>`;
 }
 
 /** The ways the editor reads the tile back: sharp at four pixels a module; small, at three (the least QrCode draws); soft,

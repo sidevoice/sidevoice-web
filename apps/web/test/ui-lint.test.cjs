@@ -61,6 +61,18 @@ for(const [name,code] of outside)test(`boundary, outside src/ui: ${name}`,async(
 });
 for(const [name,code] of doors)test(`boundary, outside src/ui, allowed: ${name}`,async()=>assert.deepEqual(await rules(code,FEATURE),[]));
 test('boundary: a story reaches the module through its doors too',async()=>assert.deepEqual(await rules('import { Button } from "../../ui/primitives/Button";',STORY),['ui/boundary']));
+test('boundary: the lab door (the catalogue\'s tools) only from src/design-system, a story or a test, never from what the app builds',async()=>{
+ const code='import { QrCodeLab } from "@sidevoice/ui/lab";';
+ const found=await lint(code,FEATURE);
+ assert.deepEqual(found.map(m=>[m.rule,m.severity]),[['ui/boundary',2]]);
+ assert.match(found[0].message,/catalogue/);
+ assert.deepEqual(await rules(code,'src/app/App.tsx'),['ui/boundary']);
+ assert.deepEqual(await rules('const lab = await import("@sidevoice/ui/lab");',FEATURE),['ui/boundary']);
+ for(const allowed of [STORY,TEST,'src/design-system/QrCodeEditor.stories.tsx','src/design-system/qr-editor.ts'])assert.deepEqual(await rules(code,allowed),[],allowed);
+ // Inside the module, no tier uses the lab; the lab uses the tiers below it.
+ assert.deepEqual(await rules('import { QrCodeLab } from "../lab/QrCodeLab";',PRIMITIVE),['ui/boundary']);
+ assert.deepEqual(await rules('import { QrCode } from "../primitives/QrCode"; import { SidevoiceTile } from "../icons/Icons";','src/ui/lab/Example.tsx'),[]);
+});
 test('boundary: a test may use Radix itself, but not a path into the module',async()=>{
  assert.deepEqual(await rules('import * as Popover from "@radix-ui/react-popover";',TEST),[]);
  assert.deepEqual(await rules('import { Button } from "../../ui/primitives/Button";',TEST),['ui/boundary']);

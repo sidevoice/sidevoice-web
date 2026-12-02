@@ -11,6 +11,7 @@ import { cn } from "@sidevoice/ui";
 import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts";
 import type { DockDevices } from "../../lib/dock-devices";
 import { CaptionsMenu } from "./CaptionsChoice";
+import type { LevelDisplay } from "../../lib/level-display";
 
 /* The lights of the call bar. Each one is a projection of the session store and nothing else
  * writes them: the runtime records the fact, React paints it. The microphone level is the one
@@ -97,14 +98,19 @@ export function CallButton() {
  *  reader (the button's description says it). The floating card draws none of it: a warning ring round the button instead.
  *  `devices`: the dock's devices trigger this pill holds, where the room's bar draws an option of that open decision
  *  (lib/dock-devices.ts): the pill says which (`data-devices`, for the CSS) and holds the level's disc behind the microphone's
- *  icon, which stands in for the level's five bars there; today's pill (and the floating card's) says nothing and holds none. */
-export function MicControl({ devices = "current", children }: { devices?: DockDevices; children: React.ReactNode }) {
+ *  icon, which stands in for the level's five bars there; today's pill (and the floating card's) says nothing and holds none.
+ *  `level`: where the room's bar shows the microphone's level, where it draws an option of that open decision
+ *  (lib/level-display.ts): the pill says which (`data-level`, for the CSS) and holds the disc where the disc shows it (`disc`,
+ *  or today's with a trigger option); the bars of `bars` are the caller's to place. Today's says nothing. */
+export function MicControl({ devices = "current", level = "current", children }: { devices?: DockDevices; level?: LevelDisplay; children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
   const option = devices === "current" ? undefined : devices;
-  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined} data-devices={option}>
+  const shown = level === "current" ? undefined : level;
+  const disc = shown ? shown === "disc" : !!option;
+  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined} data-devices={option} data-level={shown}>
     {children}
-    {option && <span className="mic-level-disc" aria-hidden="true" />}
+    {disc && <span className="mic-level-disc" aria-hidden="true" />}
     {silent && <span className="mic-silent-mark" aria-hidden="true" />}
   </div>;
 }

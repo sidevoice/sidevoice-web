@@ -9,6 +9,8 @@ import { TranscriptEntry } from "./TranscriptEntry";
 import { translator } from "../../i18n/translator";
 import { useDockDevices } from "../../lib/dock-devices";
 import { useCaptionsChoice } from "../../lib/captions-look";
+import { useLevelDisplay } from "../../lib/level-display";
+import { VoiceBars } from "../conversation/VoiceBars";
 
 /* The call's secondary actions, behind ⋮ beside the call's own, opening upwards. Its id and class are the runtime's:
  * it binds the statistics dialog to #stats-open, closes the menu when the statistics open, and closes it on a click
@@ -60,14 +62,19 @@ export function CallToolbar() {
   // Where a person chooses whose captions show and their size (an open decision, lib/captions-look.ts): a caret beside the
   // captions button, or elsewhere (Settings) or nowhere (today's), where the button stands alone.
   const captionsMenu = useCaptionsChoice() === "menu";
+  // Where the microphone's level shows (an open decision, lib/level-display.ts): the five bars at the microphone's start are
+  // today's button's own; with a caret, a badge or none (⋮) they are a meter of their own here, before the microphone.
+  const level = useLevelDisplay();
+  const bars = level === "bars" && devices !== "current";
   return (
     <footer className="call-bar">
       <div className="controls" id="call-controls">
         <JoinStatus />
         <div className="call-actions">
-          <MicControl devices={devices}>
+          <MicControl devices={devices} level={level}>
             <span id="mic-level-meter" className="sr-only" role="meter" aria-label={t("toolbar.micLevel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} />
             {devices !== "caret-end" && devices !== "menu" && <AudioDevices look={devices} />}
+            {bars && <span className="mic-level-bars" aria-hidden="true"><VoiceBars variant="meter" className="mic-wave" /></span>}
             <MuteButton />
             {devices === "caret-end" && <AudioDevices look={devices} />}
           </MicControl>

@@ -27,9 +27,9 @@ test("today's button is drawn as it was: unscoped, 44px, the bars at rest and th
   assert.equal(OPTIONS[0], "current");
   assert.match(css, /\.audio-devices-toggle \{ display: grid; place-items: center; width: 44px; height: var\(--sv-call-button, 48px\); padding: 0 0 0 4px; border: 0; border-radius: var\(--sv-radius-pill\) 0 0 var\(--sv-radius-pill\);/);
   assert.match(css, /\.audio-devices-toggle \.audio-chevron \{ opacity: 0; transform: rotate\(180deg\);/);
-  // The disc is in no pill but an option's, and drawn by none but them.
+  // The disc is in no pill but an option's (a trigger's, or the level display's disc: lib/level-display.ts), and drawn by none but them.
   assert.equal(one(".mic-level-disc").body, "display: none;");
-  assert.ok(!rules.some((rule) => !rule.selector.includes("data-devices") && /mic-level-disc/.test(rule.selector) && rule.body !== "display: none;"));
+  assert.ok(!rules.some((rule) => !/data-devices|data-level="disc"/.test(rule.selector) && /mic-level-disc/.test(rule.selector) && rule.body !== "display: none;"));
 });
 
 test("every option rule is the room's bar's, names a known option and never today's", () => {
@@ -84,15 +84,15 @@ test("hover only where something hovers; the badge's wash on its disc", () => {
 });
 
 test("the level's disc: the button's size behind its icon, transform and opacity from --mic-level, no transition; none muted or silent; still where motion is reduced", () => {
-  const disc = one(`${BAR}[data-devices] .mic-level-disc`);
+  const disc = one(`${BAR}:is([data-devices], [data-level="disc"]) .mic-level-disc`);
   assert.match(disc.body, /z-index: -1;/);
   assert.match(disc.body, /width: var\(--sv-call-button\); height: var\(--sv-call-button\);/);
   assert.match(disc.body, /opacity: calc\(var\(--mic-level, 0\) \* \.35\); transform: scale\(calc\(\.55 \+ var\(--mic-level, 0\) \* \.45\)\);/);
   assert.match(disc.body, /pointer-events: none;/);
   assert.doesNotMatch(disc.body, /transition|animation/);
-  assert.equal(one(`${BAR}[data-devices]:is([data-muted="true"], [data-silent]) .mic-level-disc`).body, "display: none;");
-  assert.equal(one(`${BAR}[data-devices] .mic-level-disc`, "(prefers-reduced-motion: reduce)").body, "transform: none;");
-  assert.equal(one(`:root[data-motion="still"] ${BAR}[data-devices] .mic-level-disc`).body, "transform: none;");
+  assert.equal(one(`${BAR}:is([data-devices], [data-level="disc"]):is([data-muted="true"], [data-silent]) .mic-level-disc`).body, "display: none;");
+  assert.equal(one(`${BAR}:is([data-devices], [data-level="disc"]) .mic-level-disc`, "(prefers-reduced-motion: reduce)").body, "transform: none;");
+  assert.equal(one(`:root[data-motion="still"] ${BAR}:is([data-devices], [data-level="disc"]) .mic-level-disc`).body, "transform: none;");
 });
 
 test("the silent microphone's dot keeps to the microphone when the caret is after it (moved in by the caret's width)", () => {

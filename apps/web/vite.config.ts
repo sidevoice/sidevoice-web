@@ -12,6 +12,7 @@ const UI_DOORS = [
   { find: /^@sidevoice\/ui\/primitives$/, replacement: door("primitives/index.ts") },
   { find: /^@sidevoice\/ui\/composites$/, replacement: door("composites/index.ts") },
   { find: /^@sidevoice\/ui\/icons$/, replacement: door("icons/index.ts") },
+  { find: /^@sidevoice\/ui\/lab$/, replacement: door("lab/index.ts") },
   { find: /^@sidevoice\/ui\/styles\.css$/, replacement: door("styles/index.css") },
 ];
 

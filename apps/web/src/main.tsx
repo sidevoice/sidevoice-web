@@ -17,6 +17,7 @@ import { translator } from "./i18n/translator";
 import { startPageTheme } from "./lib/theme";
 import { startDockDevices } from "./lib/dock-devices";
 import { startCaptionsChoice, startCaptionsLook } from "./lib/captions-look";
+import { startLevelDisplay } from "./lib/level-display";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -50,6 +51,9 @@ startDockDevices();
 // picks one of the open options (lib/captions-look.ts; the desktop card keeps today's look).
 startCaptionsLook();
 startCaptionsChoice();
+// Where the microphone's level shows while the person speaks: today's (the bar and the turn bubble both), unless the variants store
+// picks one of the open options (lib/level-display.ts).
+startLevelDisplay();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
