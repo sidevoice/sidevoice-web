@@ -76,21 +76,22 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/call/VoiceSetupCard.tsx:26", label: "voiceModels.openSettings", variant: "primary" },
     ] },
     { where: "Call bar · microphone, skip, call, transcript", surface: "call", buttons: [
-      { at: "features/call/CallIndicators.tsx:75", label: "session.mic.mute", alt: ["session.mic.unmute"], variant: "ghost", size: "icon", icon: "MicrophoneIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
-      { at: "features/call/CallIndicators.tsx:35", label: "toolbar.skip", variant: "ghost", size: "icon", icon: "SkipIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
-      { at: "features/call/CallIndicators.tsx:94", label: "session.call.join", alt: ["session.call.leave"], variant: "primary", size: "icon", icon: "CallIcon", iconOnly: true, callButton: "connect", note: "variant primary, painted green/red in place: the primary scope never reaches it; a short word (toolbar.label.join/leave) under the icon in the squarer tiles option and beside it in the block option (V7b)" },
-      { at: "features/call/CallIndicators.tsx:53", label: "toolbar.captionsHide", alt: ["toolbar.captionsShow"], variant: "ghost", size: "icon", icon: "CaptionsIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
+      { at: "features/call/CallIndicators.tsx:76", label: "session.mic.mute", alt: ["session.mic.unmute"], variant: "ghost", size: "icon", icon: "MicrophoneIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
+      { at: "features/call/CallIndicators.tsx:36", label: "toolbar.skip", variant: "ghost", size: "icon", icon: "SkipIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
+      { at: "features/call/CallIndicators.tsx:95", label: "session.call.join", alt: ["session.call.leave"], variant: "primary", size: "icon", icon: "CallIcon", iconOnly: true, callButton: "connect", note: "variant primary, painted green/red in place: the primary scope never reaches it; a short word (toolbar.label.join/leave) under the icon in the squarer tiles option and beside it in the block option (V7b)" },
+      { at: "features/call/CallIndicators.tsx:54", label: "toolbar.captionsHide", alt: ["toolbar.captionsShow"], variant: "ghost", size: "icon", icon: "CaptionsIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
       { at: "features/call/TranscriptEntry.tsx:17", label: "transcript.show", alt: ["transcript.hide"], variant: "secondary", size: "icon", icon: "TranscriptLinesIcon", iconOnly: true },
     ] },
     { where: "Call menu (⋮)", surface: "popover", buttons: [
-      { at: "features/call/CallToolbar.tsx:30", label: "header.stats", variant: "ghost", tone: "neutral", size: "sm", note: "restyled in place as a menu row (.call-menu-panel #stats-open)" },
+      { at: "features/call/CallToolbar.tsx:39", label: "devices.toggle", variant: "ghost", tone: "neutral", size: "sm", note: "Only where ⋮ holds the dock's devices trigger (open decision, lib/dock-devices.ts D); restyled in place as a menu row, as Connection statistics" },
+      { at: "features/call/CallToolbar.tsx:40", label: "header.stats", variant: "ghost", tone: "neutral", size: "sm", note: "restyled in place as a menu row (.call-menu-panel #stats-open)" },
     ] },
     { where: "Person's turn on the stage · cancel sending", surface: "page", buttons: [
       { at: "features/call/PersonTurn.tsx:126", label: "stage.cancelTurn", variant: "ghost", tone: "neutral", size: "sm" },
     ] },
     { where: "Audio devices panel", surface: "popover", buttons: [
-      { at: "features/call/AudioDevices.tsx:137", label: "devices.speaker", variant: "secondary", size: "md", block: true, icon: "SpeakerIcon" },
-      { at: "features/call/AudioDevices.tsx:218", label: "devices.gotIt", variant: "primary", size: "sm", note: "The panel's one button once a device is lost: primary sm (Popover's Got it, V5)" },
+      { at: "features/call/AudioDevices.tsx:157", label: "devices.speaker", variant: "secondary", size: "md", block: true, icon: "SpeakerIcon" },
+      { at: "features/call/AudioDevices.tsx:238", label: "devices.gotIt", variant: "primary", size: "sm", note: "The panel's one button once a device is lost: primary sm (Popover's Got it, V5)" },
     ] },
     { where: "Voice models panel · a model that needs something", surface: "popover", buttons: [
       { at: "features/call/VoiceModels.tsx:68", label: "voiceModels.addKey", variant: "tonal", size: "sm" },

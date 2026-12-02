@@ -10,7 +10,7 @@ import { App } from "../../app/App";
 import { BASE_FACTS } from "../../journeys/shots";
 import { RoomPage } from "../../journeys/room-page";
 import { SeededRoom, type SeededLayout } from "../../journeys/catalogue-kit";
-import type { Callbar } from "../../lib/callbar";
+import { CallbarScope, type Callbar } from "../../lib/callbar";
 import { createRoomStore, RoomStoreContext } from "../../state/room-store";
 import { CallLayoutContext, createCallLayoutStore } from "../../state/call-layout";
 import "./call-view.css";
@@ -105,12 +105,14 @@ function BarOnStage({ facts, level, height = 230 }: { facts: Record<string, unkn
   );
 }
 
+/** One option's frame: its scope for the CSS, and for what the bar draws by its look (the dock's devices trigger, which follows the
+ *  toolbar's "Dock devices" in the dock's frames: lib/dock-devices.ts). */
 function Frame({ option, children }: { option: Option; children: ReactNode }) {
   return (
     <section data-sv-callbar={option.look} aria-label={option.name}>
       <h3 className="catalogue-label" style={{ fontSize: 13 }}>{option.name}</h3>
       <p className="catalogue-label">{option.note}</p>
-      {children}
+      <CallbarScope look={option.look}>{children}</CallbarScope>
     </section>
   );
 }

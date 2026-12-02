@@ -1,19 +1,20 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Button, Card, CopyButton, FIELD_ERROR_LOOKS, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider, type FieldErrorLook } from "@sidevoice/ui/primitives";
+import { Button, Card, CopyButton, Group, IconButton, Row, Segmented, Select, Switch, TooltipProvider } from "@sidevoice/ui/primitives";
 import { CloseIcon, DeveloperIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { CALLBARS, type Callbar } from "../lib/callbar";
 import { MIC_SILENT_MARKS, type MicSilentMark } from "../lib/mic-silent-mark";
+import { DOCK_DEVICES, type DockDevices } from "../lib/dock-devices";
 import { UNPAIRED_LOOKS, type UnpairedLook } from "../lib/unpaired-look";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
- * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (field errors, the call bar,
- * a silent microphone's mark, a device paired with nothing), and what the mock can make happen (an app
+ * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (the call bar,
+ * a silent microphone's mark, the dock's devices trigger, a device paired with nothing), and what the mock can make happen (an app
  * update, a new build of the page, a pairing code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -89,14 +90,16 @@ const CALLBAR_LABELS: Record<Callbar, string> = { current: "Today (tray of sunke
   outline: "Squarer · outlined squares, no tray (lightest)", block: "Squarer · solid ink bar, wide Leave (boldest)" };
 const MIC_MARK_LABELS: Record<MicSilentMark, string> = { ring: "Today · thick warning ring", none: "A · no mark (the notice says it)", dot: "B · small amber corner dot",
   tint: "C · amber icon, no ring", dim: "D · dimmed mic + warning glyph", edge: "E · thin 1.5px amber edge" };
+const DOCK_DEVICES_LABELS: Record<DockDevices, string> = { current: "Today · 44px button (level + chevron)", caret: "A · small caret before the mic (split)",
+  badge: "B · caret badge on the mic", "caret-end": "C · small caret after the mic (split)", menu: "D · in the ⋮ menu" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
   const [prefs, setPrefs] = useState(readPrefs);
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
-  const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
   const callbar = useVariantValue("callbar", CALLBARS);
   const micMark = useVariantValue("mic-silent-mark", MIC_SILENT_MARKS);
+  const dockDevices = useVariantValue("dock-devices", DOCK_DEVICES);
   const unpaired = useVariantValue("unpaired-look", UNPAIRED_LOOKS);
   // Kept across reloads.
   useEffect(() => { writePrefs(prefs); }, [prefs]);
@@ -130,10 +133,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             </Row>
           </Group>
           <Group title="Open decisions">
-            <Row label="Field errors" description="Seen where a field refuses what was typed: a provider key with “bad” in it (with Details), or anything but a code in Pair a machine (without)." block>
-              <Segmented<FieldErrorLook> label="Field errors" size="sm" value={fieldError} onChange={(value) => setVariants({ "field-error-look": value })}
-                items={[{ value: "text", label: "A · text" }, { value: "alert", label: "B · inline Alert" }, { value: "hybrid", label: "C · hybrid" }]} />
-            </Row>
             <Row label="Call bar" htmlFor="pg-callbar" description="How the call's controls are drawn: join, mute and leave to watch their icons cross. The squarer ones square the turn pill too (speak to see it, on the stage and in the transcript)." block>
               <Select id="pg-callbar" size="sm" value={callbar} onValueChange={(value) => setVariants({ callbar: value })}
                 options={CALLBARS.map((value) => ({ value, label: CALLBAR_LABELS[value] }))} />
@@ -141,6 +140,10 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             <Row label="Mic silent mark" htmlFor="pg-mic-mark" description="How the microphone's button is marked while it gives no sound (Make it happen › Microphone silent, in the call); the notice at the top says it in every option. Try it with each call bar." block>
               <Select id="pg-mic-mark" size="sm" value={micMark} onValueChange={(value) => setVariants({ "mic-silent-mark": value })}
                 options={MIC_SILENT_MARKS.map((value) => ({ value, label: MIC_MARK_LABELS[value] }))} />
+            </Row>
+            <Row label="Dock devices" htmlFor="pg-dock-devices" description="How the dock opens the microphone and speaker choice (Call bar › Dock; every other bar keeps today's button). Without today's bars, the level is a soft disc behind the microphone's icon: speak to see it." block>
+              <Select id="pg-dock-devices" size="sm" value={dockDevices} onValueChange={(value) => setVariants({ "dock-devices": value })}
+                options={DOCK_DEVICES.map((value) => ({ value, label: DOCK_DEVICES_LABELS[value] }))} />
             </Row>
             <Row label="Unpaired" description="How the room says this device is paired with no machine (Make it happen › Paired with nothing, in the desktop app): the join's line (today), a notice with Pair a machine, or the stage itself." block>
               <Segmented<UnpairedLook> label="Unpaired" size="sm" value={unpaired} onChange={(value) => setVariants({ "unpaired-look": value })}

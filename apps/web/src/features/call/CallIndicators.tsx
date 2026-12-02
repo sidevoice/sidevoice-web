@@ -9,6 +9,7 @@ import { useBindings } from "../../state/use-shortcuts";
 import { host } from "../../host";
 import { cn } from "@sidevoice/ui";
 import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts";
+import type { DockDevices } from "../../lib/dock-devices";
 
 /* The lights of the call bar. Each one is a projection of the session store and nothing else
  * writes them: the runtime records the fact, React paints it. The microphone level is the one
@@ -104,12 +105,17 @@ export function CallButton() {
  *  why. How the button is marked is an open decision (lib/mic-silent-mark.ts): today's ring, or one of the options the room's
  *  call bar draws from `data-sv-mic-mark` (call-view.css "the silent microphone's mark"). Two of them draw a mark of their
  *  own over the button, this pill's `.mic-silent-mark` (a dot at its corner, or the warning glyph at the icon's foot): in
- *  the page only while silent, unseen by a screen reader (the button's description says it), and drawn by no other option. */
-export function MicControl({ children }: { children: React.ReactNode }) {
+ *  the page only while silent, unseen by a screen reader (the button's description says it), and drawn by no other option.
+ *  `devices`: the dock's devices trigger this pill holds, where the room's bar draws an option of that open decision
+ *  (lib/dock-devices.ts): the pill says which (`data-devices`, for the CSS) and holds the level's disc behind the microphone's
+ *  icon, which stands in for today's bars there; today's pill (and the floating card's) says nothing and holds none. */
+export function MicControl({ devices = "current", children }: { devices?: DockDevices; children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
-  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined}>
+  const option = devices === "current" ? undefined : devices;
+  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined} data-devices={option}>
     {children}
+    {option && <span className="mic-level-disc" aria-hidden="true" />}
     {silent && <span className="mic-silent-mark" aria-hidden="true"><WarningIcon size={14} /></span>}
   </div>;
 }
