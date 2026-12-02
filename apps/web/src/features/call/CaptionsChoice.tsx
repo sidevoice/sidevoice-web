@@ -10,7 +10,8 @@ import { CAPTIONS_SIZES, CAPTIONS_WHO, setCaptions, setCaptionsOptions, useCapti
  *    the button itself still turns them on and off in one press.
  *  - settings: Settings › Call › Captions, on or off with the two choices under it (CallSettings draws the group).
  * Whose words: both speakers', only the agent's, only the person's own. Size: small, medium (the stage's own), large. Each
- * applies at once, here and on the desktop card (the card shows whose words it is told, at its own size). */
+ * applies at once, here and on the desktop card: the card shows whose words it is told, in today's look at its own size. Kept
+ * whatever the choice, so a device that never shows either place keeps today's (both, medium). */
 
 const WHO_LABEL: Record<CaptionsWho, MessageKey> = { both: "captions.who.both", agent: "captions.who.agent", me: "captions.who.me" };
 const SIZE_LABEL: Record<CaptionsSize, MessageKey> = { s: "captions.size.small", m: "captions.size.medium", l: "captions.size.large" };

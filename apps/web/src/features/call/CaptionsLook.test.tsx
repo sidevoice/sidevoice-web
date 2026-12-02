@@ -36,14 +36,14 @@ function stage(look: CaptionsLook, extra: Partial<SessionFacts> = {}, piece: Rea
 }
 const layer = () => document.querySelector(".stage-tile .stage-voice")!;
 const reply = () => document.querySelector(".stage-voice .vcap.agent:not(.meas)");
-const window = () => reply()!.querySelector(".paged-text")!;
+const pages = () => reply()!.querySelector(".paged-text")!;
 const pill = () => document.querySelector(".stage-voice .vcap.pill:not(.meas)");
 
 test("today's look says nothing on the layer and pages three lines; an option says its name, and pages as it says", () => {
   stage("current");
   expect(layer()).not.toHaveAttribute("data-look");
-  expect(window()).toHaveAttribute("data-turn", "page");
-  expect(window()).toHaveStyle({ "--paged-lines": "3" });
+  expect(pages()).toHaveAttribute("data-turn", "page");
+  expect(pages()).toHaveStyle({ "--paged-lines": "3" });
   expect(reply()!.querySelector(".vcap-speaker")).toBeNull();
 });
 
@@ -56,16 +56,34 @@ test.each([
 ] as const)("%s: the layer says it, the reply pages %i lines (%s), the speaker named only in the lower third", (look, lines, turn, named) => {
   stage(look);
   expect(layer()).toHaveAttribute("data-look", look);
-  expect(window()).toHaveAttribute("data-turn", turn);
-  expect(window()).toHaveStyle({ "--paged-lines": String(lines) });
+  expect(pages()).toHaveAttribute("data-turn", turn);
+  expect(pages()).toHaveStyle({ "--paged-lines": String(lines) });
   const speaker = reply()!.querySelector(".vcap-speaker");
   if (named) {
     // The conversation's name over its words, unread (the transcript says who said what).
     expect(speaker).toHaveTextContent("Fix the slow login");
     expect(speaker).toHaveAttribute("aria-hidden", "true");
   } else expect(speaker).toBeNull();
-  // The cards measured for the framing are today's in every look: the creature makes the same room.
-  expect(document.querySelector(".stage-voice .vcap.agent.meas .vcap-speaker")).toBeNull();
+});
+
+test("the cards measured for the framing are today's in every look: the creature makes the same room whatever the option", () => {
+  const measured = () => [...document.querySelectorAll(".stage-voice > .meas")].map((card) => card.outerHTML);
+  stage("current");
+  const today = measured();
+  expect(today).toHaveLength(3);
+  for (const look of ["lower-third", "split", "karaoke", "minimal", "bubble"] as const) {
+    cleanup();
+    stage(look);
+    expect(measured()).toEqual(today);
+  }
+});
+
+test("the desktop card's picture of the stage keeps today's look at the tile's own size, whatever the page says", () => {
+  setCaptionsOptions({ size: "l" });
+  stage("lower-third", {}, <StageTile card />);
+  expect(layer()).not.toHaveAttribute("data-look");
+  expect(pages()).toHaveStyle({ "--paged-lines": "3" });
+  expect(reply()!.querySelector(".vcap-speaker")).toBeNull();
 });
 
 test("the lower third names the person too, \"You\", on their pill and on what they sent; no other look does", () => {
@@ -82,9 +100,11 @@ test("the balloons look gives what the person sent a tail of its own, out toward
   const store = stage("bubble", LISTENING);
   const sent = { segment: "u1", thread: THREAD, role: "user", text: "Look at the login first.", name: "", time: 2, session: "s1" };
   act(() => store.patch({ userLive: false, userTurn: null, pendingPhase: "", history: [...(facts().history as object[]), sent] } as Partial<SessionFacts>));
-  const card = document.querySelector(".stage-voice .vcap.sent:not(.meas)");
+  const card = document.querySelector<HTMLElement>(".stage-voice .vcap.sent:not(.meas)");
   expect(card).not.toBeNull();
   expect(card!.querySelector('.balloon-tail[data-tail="card"]')).not.toBeNull();
+  // Cut at the look's lines, which the card says (three here, as the reply's).
+  expect(card!.style.getPropertyValue("--vcap-lines")).toBe("3");
 });
 
 test("whose words: only the agent's leaves the person's pill out, only theirs leaves the reply out, both shows both", () => {
@@ -93,6 +113,11 @@ test("whose words: only the agent's leaves the person's pill out, only theirs le
   expect(reply()).not.toBeNull();
   act(() => store.patch(LISTENING));
   expect(pill()).toBeNull();
+  // Their turn is still said to a screen reader as it is transcribed: the announcer stays, with nothing drawn.
+  act(() => store.patch({ userLive: false, pendingPhase: "transcribing" } as Partial<SessionFacts>));
+  expect(pill()).toBeNull();
+  expect(document.querySelector(".stage-voice [data-turn-announcer]")).toHaveTextContent("Transcribing");
+  act(() => store.patch({ userLive: true, pendingPhase: "listening" } as Partial<SessionFacts>));
   act(() => setCaptionsOptions({ who: "me" }));
   expect(pill()).not.toBeNull();
   act(() => store.patch({ userLive: false, userTurn: null, pendingPhase: "", botLive: true, karaokeState: { segment: "h-2", from: 20, to: 20 } } as Partial<SessionFacts>));

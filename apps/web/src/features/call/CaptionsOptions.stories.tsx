@@ -24,7 +24,7 @@ import "./call-view.css";
  *                    their colour; two lines a page.
  *   B · split       — the agent's reply under the creature (today's surface card), the person's turn in the stage's bottom end
  *                    corner (where a picture of them would be) in their soft fill.
- *   C · karaoke     — a frosted band under the creature, larger type: the line being said under the one before (faded), the
+ *   C · karaoke     — a light translucent band under the creature, larger type: the line being said under the one before (faded), the
  *                    agent's words appearing as they are said (whole lines where motion is still).
  *   D · minimal     — no box: light text with a soft shadow over a shade rising from the tile's foot; two lines a page.
  *   E · bubble      — comic speech balloons: the agent's in its creature's skin and ink, tail up to it; the person's in their
@@ -51,7 +51,7 @@ const OPTIONS: Option[] = [
   { look: "current", name: "Today", note: "white cards under the creature · reply's tail up to it · 3 lines · the person's soft card in the same place" },
   { look: "lower-third", name: "A · Lower third", note: "one dark box at the foot for both · speaker's name in their colour · 2 lines · white 9:1" },
   { look: "split", name: "B · Split", note: "agent under the creature (surface) · you in the bottom end corner (soft fill) · taking turns" },
-  { look: "karaoke", name: "C · Karaoke", note: "frosted band · ¼ larger · line said under the one before (faded) · words appear (whole when still)" },
+  { look: "karaoke", name: "C · Karaoke", note: "light translucent band · ¼ larger · line said under the one before (faded) · words appear (whole when still)" },
   { look: "minimal", name: "D · Minimal", note: "no box · light text, soft shadow, over a shade from the tile's foot · 2 lines" },
   { look: "bubble", name: "E · Bubble", note: "comic balloons · agent's in its skin and ink, tail up · yours in lila at the end, tail to the corner" },
 ];
@@ -295,8 +295,9 @@ export const SideBySide: Story = { name: "Side by side · desktop, live", render
 export const SideBySidePhone: Story = { name: "Side by side · phone, live", globals: PHONE, parameters: { layout: "fullscreen", catalogue: { width: 0 } }, render: () => <EveryLook phone /> };
 
 /** Each option held at four moments: your turn open (the pill), what you sent, the agent part-way through its reply, and later in a
- *  longer one (the page turned). */
-export const Moments: Story = { name: "Moments · every option", parameters: { catalogue: { width: 1300 } }, render: () => <Stills looks={OPTIONS} /> };
+ *  longer one (the page turned). Three options a page: a browser draws a dozen or so creatures at once (WebGL contexts). */
+export const Moments: Story = { name: "Moments · Today, A, B", parameters: { catalogue: { width: 1300 } }, render: () => <Stills looks={OPTIONS.slice(0, 3)} /> };
+export const MomentsMore: Story = { name: "Moments · C, D, E", parameters: { catalogue: { width: 1300 } }, render: () => <Stills looks={OPTIONS.slice(3)} /> };
 
 export const Today: Story = { name: "Today · desktop", render: () => <OneLook look="current" /> };
 export const TodayPhone: Story = { name: "Today · phone", globals: PHONE, parameters: { layout: "fullscreen", catalogue: { width: 0 } }, render: () => <OneLook look="current" phone /> };

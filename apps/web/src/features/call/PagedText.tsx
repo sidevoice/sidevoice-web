@@ -4,9 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 export const PAGE_MS = 3000;
 
 /** How the window moves on: a page of its lines at a time, the last page only as tall as the lines it has; or a line at
- *  a time, the line heard kept with the next one under it, never a line left empty; or (`trail`, the stage's karaoke captions,
- *  lib/captions-look.ts) a line at a time, the line heard kept last, under the lines before it: the first line too, under an
- *  empty one, so the line being said is always in the same place. */
+ *  a time, the line heard kept with the next one under it, never a line left empty; or (`trail`) a line at a time, the line
+ *  heard kept last, under the lines before it: the first line too, under an empty one, so the line being said is always in the
+ *  same place. */
 export type PagedTurn = "page" | "scroll" | "trail";
 
 /* What is said on the stage, a few lines at a time (`lines`, three by default): a window that many lines tall, and when

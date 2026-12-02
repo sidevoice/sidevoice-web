@@ -87,7 +87,7 @@ export const messages = {
   "toolbar.skip": "Skip what is playing",
   "toolbar.captionsShow": "Show captions",
   "toolbar.captionsHide": "Hide captions",
-  // The captions' choices (CaptionsChoice) and the person's name over their words (the lower third's).
+  // The captions' choices (CaptionsChoice).
   "captions.title": "Captions",
   "captions.options": "Captions options",
   "captions.showHint": "What you and the agent say, shown during the call. The transcript keeps all of it.",
@@ -100,7 +100,6 @@ export const messages = {
   "captions.size.small": "Small",
   "captions.size.medium": "Medium",
   "captions.size.large": "Large",
-  "captions.you": "You",
 
   "transcript.show": "Show transcript",
   "transcript.hide": "Hide transcript",

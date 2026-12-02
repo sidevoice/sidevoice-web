@@ -96,7 +96,6 @@ export const messages: Messages = {
   "captions.size.small": "Piccolo",
   "captions.size.medium": "Medio",
   "captions.size.large": "Grande",
-  "captions.you": "Tu",
 
   "transcript.show": "Vedi la trascrizione",
   "transcript.hide": "Nascondi la trascrizione",

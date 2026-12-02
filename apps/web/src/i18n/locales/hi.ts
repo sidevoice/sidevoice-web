@@ -90,7 +90,6 @@ export const messages: Messages = {
   "captions.size.small": "छोटा",
   "captions.size.medium": "मध्यम",
   "captions.size.large": "बड़ा",
-  "captions.you": "आप",
   "transcript.show": "ट्रांसक्रिप्ट दिखाएँ",
   "transcript.hide": "ट्रांसक्रिप्ट छिपाएँ",
   "transcript.showUnread": "ट्रांसक्रिप्ट दिखाएँ, {n} अपठित",

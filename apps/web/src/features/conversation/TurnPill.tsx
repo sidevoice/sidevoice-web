@@ -29,7 +29,8 @@ export type TurnPillProps = Omit<ComponentPropsWithRef<"div">, "children"> & {
   frozen?: boolean;
   /** The × that takes the turn back, if it can be (CancelTurn, the one on every place). */
   action?: ReactNode;
-  /** Things that draw nothing (the stage's announcer). */
+  /** What the place adds: things that draw nothing (the stage's announcer), or a name the place's stylesheet sets before the
+   *  glyph (the stage's lower third captions, lib/captions-look.ts). */
   children?: ReactNode;
 };
 

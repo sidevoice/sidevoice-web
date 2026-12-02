@@ -113,7 +113,7 @@ const preview: Preview = {
         { value: "current", title: "Today · white cards under the creature" },
         { value: "lower-third", title: "A · lower third (one dark box, names)" },
         { value: "split", title: "B · split (agent under it, you in the corner)" },
-        { value: "karaoke", title: "C · karaoke (frosted band, words appear)" },
+        { value: "karaoke", title: "C · karaoke (light band, words appear)" },
         { value: "minimal", title: "D · minimal (plain text over a shade)" },
         { value: "bubble", title: "E · comic balloons" },
       ] },

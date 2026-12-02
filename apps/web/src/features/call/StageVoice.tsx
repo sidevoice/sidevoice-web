@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { StageFrame, desktopDevice, voiceType, type FrameCards } from "../avatar/creature/stage-frame";
 import { useMedia } from "../../state/call-layout";
 import { TurnPill } from "../conversation/TurnPill";
-import { useCaptionsLook } from "../../lib/captions-look";
+import { footCards, useCaptionsLook, type StageCard } from "../../lib/captions-look";
 import { CAPTIONS_SIZE_SCALE, useCaptionsOptions } from "../../state/captions";
 import "./stage-voice.css";
 
@@ -15,7 +15,9 @@ import "./stage-voice.css";
  * The captions' look (lib/captions-look.ts, an open decision) is said on the layer (`data-look`, today's none), for stage-voice.css
  * to paint and place the cards by; the cards measured for the framing stay today's in every look (each look's cards are no taller,
  * so the room made for today's holds them). Their size is the person's (state/captions.ts: small, medium, large), a scale of the
- * type the tile gives, the measured cards' too, lines on whole pixels. */
+ * type the tile gives, the measured cards' too, lines on whole pixels. `plain` (the desktop card's picture of the stage): today's
+ * look at the tile's own size, whatever the page says. A look that stands cards at the stage's foot (footCards) keeps those still
+ * while the creature eases (only the cards under it follow its lowest row), and holds them until the creature is clear of them. */
 
 /** The stage's framing channel, one per tile: the voice text asks, the creature drawn under it answers. */
 export function useStageFrame(): StageFrame {
@@ -28,7 +30,9 @@ const FILL = Array.from({ length: 90 }, () => "mmmm").join(" ");
 
 /** The layer: `turn`, whose turn the agent's state says it is (null between turns: a desktop then keeps its framing while no
  *  card shows), `phone` for the phone's framing (one for all states). */
-export function StageVoice({ frame, turn, phone, onGround, children }: { frame: StageFrame; turn: "listening" | "speaking" | null; phone: boolean;
+export function StageVoice({ frame, turn, phone, onGround, plain = false, children }: { frame: StageFrame; turn: "listening" | "speaking" | null; phone: boolean;
+  /** Today's look at the tile's own size whatever the page's captions options say (the desktop card's picture of the stage). */
+  plain?: boolean;
   /** Where the creature's feet stand once a framing change settles, a share of the scene's height (null: no creature drawn):
    *  the stage's backdrop paints its ground line there (StageBackdrop `feet`). */
   onGround?: (share: number | null) => void; children?: ReactNode }) {
@@ -74,8 +78,9 @@ export function StageVoice({ frame, turn, phone, onGround, children }: { frame: 
   }, []);
 
   // The person's caption size, a scale of the tile's type (medium: the tile's own), and the look the cards wear.
-  const scale = CAPTIONS_SIZE_SCALE[useCaptionsOptions().size];
-  const look = useCaptionsLook();
+  const options = useCaptionsOptions(), pageLook = useCaptionsLook();
+  const scale = plain ? 1 : CAPTIONS_SIZE_SCALE[options.size];
+  const look = plain ? "current" : pageLook;
   const tileType = size ? voiceType(size.w, size.h) : null;
   const type = tileType && { ...tileType, agent: tileType.agent * scale, person: tileType.person * scale,
     agentLine: Math.round(tileType.agentLine * scale), personLine: Math.round(tileType.personLine * scale) };
@@ -139,22 +144,24 @@ export function StageVoice({ frame, turn, phone, onGround, children }: { frame: 
   // that cannot be both under it and inside the tile yet (a reply's three lines while the creature still stands close, at
   // rest) is held, unseen and its pop-in not started, until it can (data-hold, released on a timer). Nothing is written
   // per frame; the backdrop's ground line is told where the feet end (onGround).
-  const place = useRef({ h: 0, heights: { agent: 0, pill: 0, sent: 0 } });
+  const place = useRef({ h: 0, heights: { agent: 0, pill: 0, sent: 0 }, foot: footCards("current"), bubble: false });
   const ground = useRef(onGround);
   ground.current = onGround;
-  place.current = { h: size?.h ?? 0, heights: { agent: cards?.agent ?? 0, pill: cards?.pill ?? 0, sent: cards?.sent ?? 0 } };
+  place.current = { h: size?.h ?? 0, heights: { agent: cards?.agent ?? 0, pill: cards?.pill ?? 0, sent: cards?.sent ?? 0 }, foot: footCards(look), bubble: look === "bubble" };
   useEffect(() => {
     const node = layer.current;
     if (!node) return;
-    let playing: Animation | null = null;
+    let playing: Animation[] = [];
+    let added: MutationObserver | null = null;
     const timers: number[] = [];
-    const stop = () => { playing?.cancel(); playing = null; for (const t of timers.splice(0)) window.clearTimeout(t); };
+    const stop = () => { for (const each of playing.splice(0)) each.cancel(); added?.disconnect(); added = null; for (const t of timers.splice(0)) window.clearTimeout(t); };
+    const kindOf = (card: Element): StageCard => card.classList.contains("agent") ? "agent" : card.classList.contains("pill") ? "pill" : "sent";
     const off = frame.watchMotion((m) => {
       stop();
       if (!m) { node.removeAttribute("data-hold"); ground.current?.(null); return; }
       // The cards rest where the change settles (its last floor, which the answer then gives as the layer's top: the render that
       // writes it comes after this, so the render's own value is the last change's, never the one this plays).
-      const { h, heights } = place.current, top = Math.max(0, m.floor[m.floor.length - 1]), sh = size?.sh || h, dy = size?.dy ?? 0;
+      const { h, heights, foot, bubble } = place.current, top = Math.max(0, m.floor[m.floor.length - 1]), sh = size?.sh || h, dy = size?.dy ?? 0;
       // the backdrop's ground line where the feet will stand (its canvas is painted once, there: the ground reaches the
       // tile's foot, as the reference's backdrops do with the feet it is given)
       ground.current?.(Math.round(((m.feet[m.feet.length - 1] - dy) / sh) * 1e4) / 1e4);
@@ -163,12 +170,34 @@ export function StageVoice({ frame, turn, phone, onGround, children }: { frame: 
       if (below.some((d) => d > 0.25)) {
         const keyframes = below.map((d) => ({ transform: `translateY(${d.toFixed(2)}px)` }));
         if (keyframes.length === 1) keyframes.push(keyframes[0]);
-        playing = node.animate(keyframes, { duration: Math.max(1, (below.length - 1) * m.step), easing: "linear", fill: "none" });
-        playing.startTime = m.t0;
+        const timing: KeyframeAnimationOptions = { duration: Math.max(1, (below.length - 1) * m.step), easing: "linear", fill: "none" };
+        if (!foot.size) {
+          const layerMoves = node.animate(keyframes, timing);
+          layerMoves.startTime = m.t0;
+          playing.push(layerMoves);
+        } else {
+          // Only the cards under the creature follow it, each on the same clock (added to its own transform), those coming in
+          // while it eases too; the cards at the stage's foot stay where they stand.
+          const follow = (card: Element) => {
+            if (card.matches(".meas") || foot.has(kindOf(card)) || typeof card.animate !== "function") return;
+            const moves = card.animate(keyframes, { ...timing, composite: "add" });
+            moves.startTime = m.t0;
+            playing.push(moves);
+          };
+          for (const card of node.querySelectorAll(":scope > .vcap")) follow(card);
+          if (typeof MutationObserver !== "undefined") {
+            added = new MutationObserver((records) => { for (const record of records) for (const card of record.addedNodes) if (card instanceof Element && card.matches(".vcap")) follow(card); });
+            added.observe(node, { childList: true });
+            timers.push(window.setTimeout(() => { added?.disconnect(); added = null; }, Math.max(0, m.t0 + (timing.duration as number) - performance.now()) + 1));
+          }
+        }
       }
-      // a card held until it fits under the creature and inside the tile
-      const fitsAt = (height: number) => below.findIndex((d) => top + d + height <= h - 2 + 0.5);
-      const kinds = (["agent", "pill", "sent"] as const).map((kind) => [kind, fitsAt(heights[kind])] as const);
+      // a card held until it fits under the creature and inside the tile; one at the stage's foot, until the creature is clear of
+      // where it stands (over the transcript's button where the tile holds it, a balloon's tail under it)
+      const entry = node.parentElement?.querySelector<HTMLElement>(":scope > .transcript-entry");
+      const footing = (entry ? h - entry.offsetTop + 8 : 16) + (bubble ? 14 : 0);
+      const fitsAt = (height: number, atFoot: boolean) => below.findIndex((d) => top + d + height <= h - (atFoot ? footing : 2) + 0.5);
+      const kinds = (["agent", "pill", "sent"] as const).map((kind) => [kind, fitsAt(heights[kind], foot.has(kind))] as const);
       const held = () => kinds.filter(([, n]) => n < 0 || m.t0 + n * m.step > performance.now()).map(([kind]) => kind).join(" ");
       const apply = () => { const hold = held(); if (hold) node.setAttribute("data-hold", hold); else node.removeAttribute("data-hold"); };
       apply();

@@ -153,19 +153,21 @@ function AgentBubbles({ reading, reply, sounding, messages, onUp, look, cut, doc
  *  starting lifts away what was sent. The stage lays them under the creature (StageVoice); the desktop card docks them
  *  (DockedVoice). `reading`: the reply's clock, kept by the caller; `onUp`: told whether a reply's card is up.
  *
- *  Whose words show is the person's (state/captions.ts: both, only the agent's, only theirs): the other speaker's cards are not
- *  drawn, their clocks unchanged (a reply's reading is the caller's). How they look is the captions' look (lib/captions-look.ts,
- *  an open decision) on the stage; the desktop card's docked cards keep today's whatever it is. */
-function VoiceCards({ stage, conversation, reply, reading, onUp, t, docked = false }: { stage: StageConversation; conversation: ConversationView; reply: ChatMessage | null; docked?: boolean;
-  reading: RefObject<Reading | null>; onUp: (up: boolean) => void; t: Translate }) {
+ *  Whose words show is the person's (state/captions.ts: both, only the agent's, only theirs): the agent's reply is not drawn when
+ *  only theirs show (its reading is the caller's, so it is where the voice is when it shows again); the person's turn keeps its
+ *  clocks and its spoken announcement ("Transcribing") when only the agent's show, drawing nothing (no pill, so no × on the
+ *  stage, as with captions off). How they look is the captions' look (lib/captions-look.ts, an open decision) on the room's
+ *  stage; the desktop card (`plain`: its docked cards and its picture of the stage) keeps today's whatever it is. */
+function VoiceCards({ stage, conversation, reply, reading, onUp, t, docked = false, plain = docked }: { stage: StageConversation; conversation: ConversationView; reply: ChatMessage | null; docked?: boolean;
+  plain?: boolean; reading: RefObject<Reading | null>; onUp: (up: boolean) => void; t: Translate }) {
   const pending = !!conversation.pendingText || !!conversation.pendingPhase;
   const { who } = useCaptionsOptions();
   const stageLook = useCaptionsLook();
-  const captions: CaptionsLook = docked ? "current" : stageLook;
+  const captions: CaptionsLook = plain ? "current" : stageLook;
   return <>
     {who !== "me" && <AgentBubbles key={stage.threadId} reading={reading} reply={reply} sounding={stage.speaking} messages={conversation.messages} onUp={onUp}
       look="card" cut={pending} docked={docked} captions={captions} speaker={stage.title} />}
-    {who !== "agent" && <PersonTurn conversation={conversation} t={t} look="card" cut={!!reply && stage.speaking} captions={captions} speaker={t("captions.you")} />}
+    <PersonTurn conversation={conversation} t={t} look="card" cut={!!reply && stage.speaking} captions={captions} speaker={t("stage.you")} unseen={who === "agent"} />
   </>;
 }
 
@@ -294,8 +296,8 @@ export function StageTile({ card = false }: { card?: boolean }) {
         <div className="stage-tags"><AgentBadge stage={stage} /></div>
         {/* What is said, under the creature: one turn's card at a time there, the newer sending the older away. Its own
             conversation's: another one on the stage starts with none of the replies before it. */}
-        <StageVoice frame={frame} turn={avatar.mood === "speaking" || avatar.mood === "listening" ? avatar.mood : null} phone={narrow && !card} onGround={onGround}>
-          {captions && <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} t={t} />}
+        <StageVoice frame={frame} turn={avatar.mood === "speaking" || avatar.mood === "listening" ? avatar.mood : null} phone={narrow && !card} onGround={onGround} plain={card}>
+          {captions && <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} t={t} plain={card} />}
         </StageVoice>
         {narrow && !card && <TranscriptEntry />}
       </div>

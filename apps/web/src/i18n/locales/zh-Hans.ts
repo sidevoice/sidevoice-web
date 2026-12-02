@@ -92,7 +92,6 @@ export const messages: Messages = {
   "captions.size.small": "小",
   "captions.size.medium": "中",
   "captions.size.large": "大",
-  "captions.you": "你",
   "transcript.show": "显示文字记录",
   "transcript.hide": "隐藏文字记录",
   "transcript.showUnread": "显示文字记录，{n} 条未读",

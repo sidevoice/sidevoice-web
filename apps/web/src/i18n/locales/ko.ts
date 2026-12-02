@@ -90,7 +90,6 @@ export const messages: Messages = {
   "captions.size.small": "작게",
   "captions.size.medium": "보통",
   "captions.size.large": "크게",
-  "captions.you": "나",
   "transcript.show": "대화록 보기",
   "transcript.hide": "대화록 숨기기",
   "transcript.showUnread": "대화록 보기, 읽지 않은 메시지 {n}개",

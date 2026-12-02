@@ -86,7 +86,7 @@ function reloadWith(change: Record<string, string | null>) {
 const DOCK_DEVICES_LABELS: Record<DockDevices, string> = { current: "Today · 44px button (level + chevron)", caret: "A · small caret before the mic (split)",
   badge: "B · caret badge on the mic", "caret-end": "C · small caret after the mic (split)", menu: "D · in the ⋮ menu" };
 const CAPTIONS_LOOK_LABELS: Record<CaptionsLook, string> = { current: "Today · white cards under the creature", "lower-third": "A · lower third (one dark box, names)",
-  split: "B · split (agent under it, you in the corner)", karaoke: "C · karaoke (frosted band, words appear)", minimal: "D · minimal (plain text over a shade)", bubble: "E · comic balloons" };
+  split: "B · split (agent under it, you in the corner)", karaoke: "C · karaoke (light band, words appear)", minimal: "D · minimal (plain text over a shade)", bubble: "E · comic balloons" };
 const CAPTIONS_CHOICE_LABELS: Record<CaptionsChoice, string> = { toggle: "Today · the button alone (on/off)", menu: "Menu · caret beside the captions button",
   settings: "Settings › Call › Captions" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };

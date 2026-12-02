@@ -79,11 +79,14 @@ function SentBubble({ turn, delivery, cut, under, away, from, onDone, look, capt
 /** The person's turn at the tile's foot: while they speak and while it is transcribed, the voice's bars; once
  *  transcribed, what is sent, for its moment, then it lifts away toward the agent and fades (a plain fade under reduced
  *  motion). */
-export function PersonTurn({ conversation, t, look = "balloon", cut: over = false, captions = "current", speaker }: { conversation: ConversationView; t: Translate; look?: PersonTurnLook;
+export function PersonTurn({ conversation, t, look = "balloon", cut: over = false, captions = "current", speaker, unseen = false }: { conversation: ConversationView; t: Translate; look?: PersonTurnLook;
   /** Something newer took the stage's place for it (the agent's reply, under the creature): what was sent lifts away. */
   cut?: boolean;
   /** The captions' look the stage draws (the card look's), and the person's name over their words where it names them. */
-  captions?: CaptionsLook; speaker?: string }) {
+  captions?: CaptionsLook; speaker?: string;
+  /** Only the agent's captions show (state/captions.ts): nothing drawn, the clocks kept (what is sent goes on its own time, unseen)
+   *  and the turn still announced to a screen reader (the card look's). */
+  unseen?: boolean }) {
   const pending = !!conversation.pendingText || !!conversation.pendingPhase;
   const { turns, done } = useSentTurns(conversation);
   const taken = useTakenBack(pending);
@@ -98,8 +101,9 @@ export function PersonTurn({ conversation, t, look = "balloon", cut: over = fals
     const transcribing = conversation.pendingPhase === "transcribing";
     return <>
       {turns.map((turn) => <SentBubble key={turn.key} turn={turn} onDone={done} look="card" captions={captions} speaker={speaker}
-        delivery={conversation.messages.find((message) => message.role === "user" && (message.segment ?? String(message.time)) === turn.key)?.delivery} cut={pending || over} under={false} away={turn.thread !== conversation.thread} from={null} />)}
-      {(pending || taken.leaving) && (
+        delivery={conversation.messages.find((message) => message.role === "user" && (message.segment ?? String(message.time)) === turn.key)?.delivery} cut={pending || over} under={false} away={unseen || turn.thread !== conversation.thread} from={null} />)}
+      {unseen && pending && <TurnAnnouncer phase={conversation.pendingPhase} />}
+      {!unseen && (pending || taken.leaving) && (
         // The one TurnPill (the transcript's is the same): five bars that follow the voice, and blink while transcribed; the announcer
         // beside them says "Transcribing" to a screen reader, once. No visible word.
         <TurnPill key={"live-" + taken.round} className="vcap card person pill" size="stage" phase={transcribing ? "transcribing" : "listening"} data-leaving={taken.leaving || undefined}

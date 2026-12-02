@@ -268,6 +268,23 @@ test("trailing (the karaoke captions): the line heard kept last, under the one b
   expect(windowOf().style.height).toBe(`calc(${2 * LINE}px + var(--peek))`);
 });
 
+test("trailing, with the lit text's mark: the line it says it is on kept last", async () => {
+  const words = text(5);
+  const marked = (line: number | null) => <PagedText measure={words} follow=".lit-heard" lines={2} turn="trail" fixed>
+    <span>{words}</span><span className="lit-heard" data-mark="" data-line={line ?? undefined} hidden={line === null} />
+  </PagedText>;
+  const lineShown = () => shift(run()) / LINE;
+  const view = render(marked(null));
+  expect(lineShown()).toBe(-1);
+  view.rerender(marked(0));
+  expect(lineShown()).toBe(-1);
+  view.rerender(marked(2));
+  expect(lineShown()).toBe(1);
+  // The mark moving on its own (its words reflowed), with no render here: followed.
+  await act(async () => { run().querySelector(".lit-heard")!.setAttribute("data-line", "4"); });
+  expect(lineShown()).toBe(3);
+});
+
 test("two lines a page, when asked", () => {
   const pages = vi.fn();
   render(<PagedText measure={text(5)} onPages={pages} lines={2}>{text(5)}</PagedText>);

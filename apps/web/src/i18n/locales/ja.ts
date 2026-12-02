@@ -93,7 +93,6 @@ export const messages: Messages = {
   "captions.size.small": "小",
   "captions.size.medium": "中",
   "captions.size.large": "大",
-  "captions.you": "あなた",
   "transcript.show": "文字起こしを表示",
   "transcript.hide": "文字起こしを隠す",
   "transcript.showUnread": "文字起こしを表示（未読 {n} 件）",

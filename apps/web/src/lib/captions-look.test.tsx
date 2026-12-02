@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
-import { CAPTIONS_CHOICES, CAPTIONS_LOOKS, CaptionsChoiceScope, CaptionsLookScope, applyCaptionsChoice, applyCaptionsLook, namesSpeaker, replyLines,
+import { CAPTIONS_CHOICES, CAPTIONS_LOOKS, CaptionsChoiceScope, CaptionsLookScope, applyCaptionsChoice, applyCaptionsLook, footCards, namesSpeaker, replyLines,
   startCaptionsChoice, startCaptionsLook, useCaptionsChoice, useCaptionsLook } from "./captions-look";
 import { VARIANTS_KEY } from "./variants";
 
@@ -55,5 +55,12 @@ test("how many lines each look pages and how, and which names the speaker", () =
   expect(CAPTIONS_LOOKS.map((look) => [look, replyLines(look).lines, replyLines(look).turn, namesSpeaker(look)])).toEqual([
     ["current", 3, "page", false], ["lower-third", 2, "page", true], ["split", 3, "page", false],
     ["karaoke", 2, "trail", false], ["minimal", 2, "page", false], ["bubble", 3, "page", false],
+  ]);
+});
+
+test("which cards each look stands at the stage's foot (kept still while the creature eases, held until it is clear of them)", () => {
+  expect(CAPTIONS_LOOKS.map((look) => [look, [...footCards(look)].sort()])).toEqual([
+    ["current", []], ["lower-third", ["agent", "pill", "sent"]], ["split", ["pill", "sent"]],
+    ["karaoke", []], ["minimal", ["agent", "pill", "sent"]], ["bubble", ["pill", "sent"]],
   ]);
 });

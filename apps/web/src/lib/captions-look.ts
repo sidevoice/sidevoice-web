@@ -15,7 +15,7 @@ import { rootLook } from "./root-look";
  *                 (the conversation's, "You"); two lines a page.
  *   split       — B: each speaker in their own place. The agent's reply under the creature in today's surface card; the person's
  *                 turn in the stage's bottom end corner (where a picture of them would be), in their bubble's soft fill.
- *   karaoke     — C: live. A frosted band under the creature, larger type, two lines: the line being said under the one before,
+ *   karaoke     — C: live. A light translucent band under the creature, larger type, two lines: the line being said under the one before,
  *                 which fades; the agent's words appear as they are said (all at once where motion is still).
  *   minimal     — D: no box. Plain light text with a soft shadow at the stage's foot, over a soft shade rising from the tile's
  *                 edge that keeps it readable on any scene; two lines a page.
@@ -53,7 +53,8 @@ export const CaptionsChoiceScope = choice.Scope;
 export const useCaptionsChoice: () => CaptionsChoice = choice.useLook;
 
 /** How many lines of the agent's reply a look shows at a time, and how its window moves on (PagedText): a page at a time, or
- *  (karaoke) the line being said kept under the one before. */
+ *  (karaoke) the line being said kept under the one before; what the person sent is cut at as many (StageCaptions). The one place
+ *  that says it: the stylesheet reads it off the cards. */
 export function replyLines(look: CaptionsLook): { lines: number; turn: "page" | "trail" } {
   if (look === "karaoke") return { lines: 2, turn: "trail" };
   return { lines: look === "lower-third" || look === "minimal" ? 2 : 3, turn: "page" };
@@ -61,3 +62,15 @@ export function replyLines(look: CaptionsLook): { lines: number; turn: "page" | 
 
 /** Whether a look names who is speaking over their words (the lower third's coloured name). */
 export const namesSpeaker = (look: CaptionsLook) => look === "lower-third";
+
+/** The stage's cards: the agent's reply, the person's pill, what they sent. */
+export type StageCard = "agent" | "pill" | "sent";
+const ALL: ReadonlySet<StageCard> = new Set(["agent", "pill", "sent"]);
+const PERSON: ReadonlySet<StageCard> = new Set(["pill", "sent"]);
+const NONE: ReadonlySet<StageCard> = new Set();
+
+/** The cards a look stands at the stage's foot rather than under the creature (stage-voice.css): StageVoice keeps them still while the
+ *  creature eases and holds them until it is clear of them. */
+export function footCards(look: CaptionsLook): ReadonlySet<StageCard> {
+  return look === "lower-third" || look === "minimal" ? ALL : look === "split" || look === "bubble" ? PERSON : NONE;
+}

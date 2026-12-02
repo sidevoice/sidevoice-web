@@ -35,7 +35,7 @@ const LOOKS = ["lower-third", "split", "karaoke", "minimal", "bubble"];
 test("every look has rules, and every one of them is the stage's voice layer's", () => {
   for (const look of LOOKS) assert.ok(looks.some((rule) => rule.selector.includes(`[data-look="${look}"]`)), look);
   for (const rule of looks) for (const part of rule.selector.split(/,(?![^(]*\))/)) {
-    assert.match(part, /\.stage-voice\[data-(phone|look)/, `${part}: not on the stage's voice layer`);
+    assert.match(part, /\.stage-voice(\[data-(phone|look)|:is\(\[data-look)/, `${part}: not on the stage's voice layer`);
   }
   assert.ok(!looks.some((rule) => /docked-voice/.test(rule.selector)), "a look reaches the desktop card's docked cards");
 });
@@ -46,6 +46,25 @@ test("no look resizes or moves a card the framing measures: each rule on the lay
   for (const rule of cards) for (const part of rule.selector.split(/,(?![^(]*\))/)) {
     assert.match(part, /> \.vcap[^ ]*:not\(\.meas/, `${part}: would reach a measured card`);
   }
+});
+
+test("a look rule that does not leave .meas out only paints (or names custom properties), or styles the speaker's name, which no measured card has", () => {
+  const GEOMETRY = /^(width|height|min-|max-|padding|margin|top|bottom|left|right|inset|display|position|font-size|line-height|letter-spacing|border-width|transform|translate|scale|rotate|order|flex|grid)/;
+  const reaching = looks.filter((rule) => !/:not\(\.meas/.test(rule.selector) && !/\.vcap-speaker/.test(rule.selector));
+  assert.ok(reaching.length > 5);
+  for (const rule of reaching) {
+    const properties = rule.body.split(";").map((d) => d.trim().split(":")[0].trim()).filter(Boolean);
+    for (const property of properties) assert.ok(property.startsWith("--") || !GEOMETRY.test(property), `${rule.selector} sets ${property}`);
+  }
+});
+
+test("how many lines a look pages is read off the cards (one owner, lib/captions-look.ts), and the wide looks keep to today's card's width", () => {
+  assert.match(declared('.stage-voice[data-look] > .vcap.agent:not(.meas) .paged-text', "height"), /var\(--paged-lines, 3\)/);
+  assert.match(declared('.stage-voice[data-look] > .vcap.sent:not(.meas) .vcap-said > span', "-webkit-line-clamp"), /var\(--vcap-lines, 3\)/);
+  assert.ok(!looks.some((rule) => /line-clamp: \d/.test(rule.body) || /height: calc\(\d \*/.test(rule.body)), "a look says its own count of lines");
+  const today = "min(90%, calc(640 * var(--vu, 1px) + 30px))";
+  assert.equal(declared('.stage-voice[data-look="karaoke"] > .vcap.card:not(.meas, .pill)', "width"), today);
+  assert.ok(declared('.stage-voice[data-look="minimal"] > .vcap.card:not(.meas, .pill)', "padding").includes(today));
 });
 
 test("karaoke: the words not said yet are hidden, and shown whole where motion is still (the page's choice and reduced motion)", () => {
@@ -65,6 +84,14 @@ test("what moves in a look is opacity or a transform, never a hover, and the min
   const minimal = looks.find((rule) => rule.selector === '.stage-voice[data-look="minimal"] > .vcap.card:not(.meas, .pill)');
   assert.match(minimal.body, /animation: vcap-show /);
   assert.match(minimal.body, /transform: none/);
+});
+
+test("the dock keeps its six buttons' share of a phone's width with the captions' caret beside the captions button", () => {
+  const dock = fs.readFileSync(__dirname + "/../src/features/call/call-view.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+  assert.match(dock, /\.call-bar:not\(\.card-call-bar\) \{ --sv-call-button: clamp\(40px, calc\(\(100vw - 96px\) \/ 6\), 56px\); \}/);
+  // 96px of the rest, and the caret's 28px (its coarse width) beside them.
+  assert.match(dock, /\.call-bar:not\(\.card-call-bar\):has\(\.captions-control\[data-menu\]\) \{ --sv-call-button: clamp\(40px, calc\(\(100vw - 124px\) \/ 6\), 56px\); \}/);
+  assert.match(dock, /@media \(pointer: coarse\) \{ \.call-bar:not\(\.card-call-bar\) \.captions-control \{ --captions-caret: 28px; \} \}/);
 });
 
 /* Contrast, WCAG 2: a colour composited over the scene behind it at its alpha. */
@@ -102,4 +129,23 @@ test("words are AA over any scene: light words on the brightest, dark ink on the
   // E — the agent's balloon in the darkest creature's skin; the words not said yet at their opacity of the ink.
   const skin = over(DARKEST_SKIN, 0.22, WHITE), bubbleInk = hex(declared('.stage-voice[data-look="bubble"] > .vcap.card:not(.meas, .pill)', "--vcap-ink"));
   assert.ok(ratio(over(bubbleInk, opacity('.stage-voice[data-look="bubble"] > .vcap:not(.meas) .lit-base'), skin), skin) >= 4.5, "balloon, not said yet");
+  // C in dark: the band's light ink over the brightest scene, the line before faded.
+  const darkSelector = '[data-theme="dark"] .stage-voice[data-look="karaoke"] > .vcap.card.agent:not(.meas)';
+  const darkBand = rgba(declared(darkSelector, "--vcap-fill")), darkInk = hex(declared(darkSelector, "--vcap-ink"));
+  const darkOnWhite = over(darkBand.rgb, darkBand.alpha, WHITE);
+  assert.ok(ratio(darkInk, darkOnWhite) >= 7, "karaoke dark words");
+  assert.ok(ratio(over(darkInk, opacity('.stage-voice[data-look="karaoke"] > .vcap:not(.meas) .lit-above > .lit-words'), darkOnWhite), darkOnWhite) >= 4.5, "karaoke dark, the line before");
+});
+
+test("marks are 3:1 on their look: the lower third's pill bars, every delivery state on the dark looks and in the balloon", () => {
+  const box = rgba(declared('.stage-voice[data-look="lower-third"] > .vcap.card:not(.meas)', "--vcap-fill"));
+  const boxOnWhite = over(box.rgb, box.alpha, WHITE);
+  assert.ok(ratio(hex(declared('.stage-voice[data-look="lower-third"] .vcap .turn-bars', "color")), boxOnWhite) >= 3, "pill bars");
+  const dark = (state) => `.stage-voice:is([data-look="lower-third"], [data-look="minimal"]) .vcap-receipt${state}`;
+  for (const state of ['[data-state="read"]', ':is([data-state="uncertain"], [data-state="not_sent"])']) assert.ok(ratio(hex(declared(dark(state), "color")), boxOnWhite) >= 3, state);
+  for (const state of ["", '[data-state="unconfirmed"]']) { const c = rgba(declared(dark(state), "color")); assert.ok(ratio(over(c.rgb, c.alpha, boxOnWhite), boxOnWhite) >= 3, state || "base"); }
+  const balloon = hex("#ece4f7");
+  for (const state of ["", '[data-state="read"]', '[data-state="unconfirmed"]', ':is([data-state="uncertain"], [data-state="not_sent"])']) {
+    assert.ok(ratio(hex(declared(`.stage-voice[data-look="bubble"] .vcap-receipt${state}`, "color")), balloon) >= 3, `balloon ${state || "base"}`);
+  }
 });

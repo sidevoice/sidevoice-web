@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 import { receiptView } from "../../state/room-session-state.js";
 import { TranscriptReceipt } from "../conversation/MessageBubble";
 import { BalloonTail } from "./BalloonTail";
@@ -46,7 +46,8 @@ export function SentCaption({ text, delivery, leaving = false, boxRef, look = "c
   look?: CaptionsLook; speaker?: string }) {
   const receipt = delivery && receiptView(delivery).label ? delivery : null;
   return (
-    <div ref={boxRef} className="vcap card person sent" data-leaving={leaving || undefined} translate="no">
+    <div ref={boxRef} className="vcap card person sent" data-leaving={leaving || undefined} translate="no"
+      style={look === "current" ? undefined : { "--vcap-lines": replyLines(look).lines } as CSSProperties}>
       {namesSpeaker(look) && <Speaker name={speaker} />}
       <span className="vcap-said"><span>{text}</span></span>
       {receipt && <TranscriptReceipt state={receipt} className="chat-receipt vcap-receipt" />}
