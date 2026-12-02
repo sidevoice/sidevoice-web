@@ -183,6 +183,13 @@ test("your voice in the call: speaking writes the level where the runtime does a
     await act(async () => { mock.actions.toggleMic(); });
     await act(async () => { vi.advanceTimersByTime(200); });
     expect(mock.store.getState().facts.pendingPhase).toBe("listening");
+    // The call moves to another conversation: the open turn goes with it.
+    const row = screen.getAllByRole("button", { name: /release/ })[0];
+    await act(async () => { fireEvent.click(row); });
+    await act(async () => { vi.advanceTimersByTime(800); });
+    expect(mock.store.getState().facts.roomBinding?.thread_id).toBe("t-release");
+    expect(mock.store.getState().facts.userTurn?.thread).toBe("fp-nuc|t-release");
+    expect(mock.store.getState().facts.pendingPhase).toBe("listening");
     await act(async () => { fireEvent.click(screen.getByRole("radio", { name: "Off" })); });
     await act(async () => { vi.advanceTimersByTime(1_000); });
     expect(level()).toBe(0);

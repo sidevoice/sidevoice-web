@@ -77,6 +77,17 @@ test("asked again, closed or stopped before it opened: what it got is let go of,
   expect(made[2].release).toHaveBeenCalled();
 });
 
+test("a refusal that comes after it was asked again is closed too: the later ask answers", async () => {
+  const voice = startVoice({ onLevel: () => undefined, onTurn: () => undefined });
+  const first = voice.microphone();
+  const second = voice.microphone();
+  made[0].refuse("microphone-denied");
+  await expect(first).resolves.toBe("closed");
+  made[1].open();
+  await expect(second).resolves.toBe("listening");
+  voice.stop();
+});
+
 test("refused, it says so and lets go; where an app runs the voice, it says that", async () => {
   const voice = startVoice({ onLevel: () => undefined, onTurn: () => undefined });
   const asked = voice.microphone();

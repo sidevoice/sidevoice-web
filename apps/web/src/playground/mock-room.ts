@@ -648,11 +648,12 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
   let closing: ReturnType<typeof setTimeout> | null = null;
   const showTurn = () => {
     const open = wantsTurn && heard();
-    const turn = facts().userTurn as { id?: string } | null | undefined;
+    const turn = facts().userTurn as { id?: string; thread?: string | null } | null | undefined;
     const ours = turn?.id === TURN;
-    if (open && (!ours || facts().pendingPhase !== "listening")) {
+    // On the call's conversation: where the call moves (another conversation picked), the open turn goes with it.
+    const thread = conversationKey(facts().callNode, facts().roomBinding?.thread_id);
+    if (open && (!ours || facts().pendingPhase !== "listening" || turn?.thread !== thread)) {
       stop(closing); closing = null;
-      const thread = conversationKey(facts().callNode, facts().roomBinding?.thread_id);
       if (thread) patch({ userLive: true, userTurn: { id: TURN, segment: TURN, thread }, pendingPhase: "listening" } as never);
     } else if (!open && ours && facts().pendingPhase === "listening") {
       // As a call does: transcribed a moment (the bars blink), then gone (nothing is sent: no words were said).

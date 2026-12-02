@@ -642,7 +642,8 @@
  *          trigger option they are their own quiet meter in the pill before the microphone (`.mic-level-bars`, never a stop), as
  *          wide as today's button's (--dock-bars, which a badge on the microphone moves along by); 4px more at the pill's round
  *          start. Muted or silent, their five dots at rest (muted, in the muted ink). Where motion is reduced or the page holds
- *          still they keep one shape and only brighten with the voice (today's button too, under this option).
+ *          still they keep one shape and only brighten with the voice, from the turn bubble's dimness (.55, 3:1) to full (today's
+ *          button too, under this option); muted or silent, still their dots (those rules leave them out).
  *   turn — none in the bar: today's button shows its chevron alone, the carets theirs; no disc, no bars. */
 .mic-level-bars { display: none; }
 .call-bar:not(.card-call-bar) #mic-control[data-level] { position: relative; }
@@ -652,12 +653,12 @@
 .call-bar:not(.card-call-bar) #mic-control[data-level="bars"] .mic-level-bars { display: grid; place-items: center; flex: none; width: var(--dock-bars); height: var(--sv-call-button); pointer-events: none; }
 .call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:not([data-devices="caret"]) .mic-level-bars { padding-inline-start: 4px; }
 .call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:is([data-muted="true"], [data-silent]) .mic-level-bars .voice-meter i { --h: 3; }
-.call-bar:not(.card-call-bar) #mic-control[data-level="bars"][data-muted="true"] .mic-level-bars { color: var(--sv-state-muted); }
+.call-bar:not(.card-call-bar) #mic-control[data-level="bars"][data-muted="true"] .mic-level-bars .mic-wave { color: var(--sv-state-muted); }
 .call-bar:not(.card-call-bar) #mic-control[data-devices="badge"][data-level="bars"] .audio-devices-toggle { margin-inline-start: var(--dock-bars); }
 @media (prefers-reduced-motion: reduce) {
-  .call-bar:not(.card-call-bar) #mic-control[data-level="bars"] .mic-wave i { --h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.4 + var(--mic-level, 0) * .6); }
+  .call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:not([data-muted="true"], [data-silent]) .mic-wave i { --h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.55 + var(--mic-level, 0) * .45); }
 }
-:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control[data-level="bars"] .mic-wave i { --h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.4 + var(--mic-level, 0) * .6); }
+:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:not([data-muted="true"], [data-silent]) .mic-wave i { --h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.55 + var(--mic-level, 0) * .45); }
 
 /* What is said on the stage, a few lines at a time (PagedText): a window --paged-lines tall (three unless it says), as
  * tall as the lines it shows and never an empty one — the last page, shorter, eases to its own height as it turns; the

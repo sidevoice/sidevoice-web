@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes } from "react";
 import { Tooltip } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { cn } from "@sidevoice/ui";
@@ -92,6 +92,18 @@ export function usePrefersReducedMotion(): boolean {
     return () => query.removeEventListener("change", update);
   }, []);
   return reduced;
+}
+
+/** Whether the page holds its drawings still (`data-motion="still"` on the root: lib/motion.ts, or the catalogue's toolbar), read live,
+ *  only where `watch`: the CSS of the bar's level reads the same attribute. */
+function usePageHeldStill(watch: boolean): boolean {
+  const subscribe = useCallback((changed: () => void) => {
+    if (!watch || typeof MutationObserver === "undefined") return () => {};
+    const observer = new MutationObserver(changed);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+    return () => observer.disconnect();
+  }, [watch]);
+  return useSyncExternalStore(subscribe, () => watch && document.documentElement.getAttribute("data-motion") === "still", () => false);
 }
 
 type WaveProps = {
@@ -257,8 +269,8 @@ type MarkProps = {
   /** Whether they read the microphone (only while listening, in sight, with motion allowed); false for a copy that is only measured,
    *  or where the level shows elsewhere (they hold the mark's shape). */
   live?: boolean;
-  /** Where motion is reduced, still at the shape but brightening with the voice (`--turn-level`, 0 to 1) rather than dim and
-   *  unmoving: where these bars are the one place the level shows. */
+  /** Where motion is reduced or the page holds still, still at the shape but brightening with the voice (`--turn-level`, 0 to 1)
+   *  rather than dim and unmoving (reduced) or growing (held still): where these bars are the one place the level shows. */
   brighten?: boolean;
 };
 
@@ -266,7 +278,8 @@ function Mark({ phase, level, live = true, brighten = false }: MarkProps) {
   const root = useRef<HTMLSpanElement>(null);
   const ownLevel = useRef(level);
   ownLevel.current = level;
-  const reduced = usePrefersReducedMotion();
+  // Where they alone show the level, a page that holds still holds them still too (they brighten, as the bar's level would).
+  const reduced = usePrefersReducedMotion() || usePageHeldStill(brighten);
   const t = translator();
 
   useEffect(() => {

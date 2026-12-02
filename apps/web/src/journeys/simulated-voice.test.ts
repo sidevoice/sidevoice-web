@@ -77,3 +77,21 @@ test("written where the runtime writes it: --mic-level on the pill, the meter's 
   giveBack();
   expect(window.sidevoiceAudio).toBe(before);
 });
+
+test("two voices standing in at once (a story drawn twice) go in either order and leave the page as it was; a stopped one reads silence", () => {
+  const was = { readWaveform: () => null, level: () => 0.2 };
+  window.sidevoiceAudio = was;
+  const first = standInForAudio(() => 0.5), second = standInForAudio(() => 0.6);
+  expect(window.sidevoiceAudio?.level?.()).toBe(0.6);
+  first();
+  expect(window.sidevoiceAudio?.level?.()).toBe(0.6);
+  second();
+  expect(window.sidevoiceAudio).toBe(was);
+  delete window.sidevoiceAudio;
+  const a = standInForAudio(() => 0.5), b = standInForAudio(() => 0.6);
+  b(); a();
+  expect(window.sidevoiceAudio).toBeUndefined();
+  const voice = startVoice({ onLevel: () => undefined, onTurn: () => undefined });
+  voice.stop();
+  expect(voice.level()).toBe(0);
+});

@@ -93,12 +93,12 @@ export const READING_MS = 33;
 const OPEN = 0.42, CLOSE = 0.28, OPEN_AFTER_MS = 90, CLOSE_AFTER_MS = 900;
 
 /** Drives a voice: `onLevel` with each reading (0 to 1), `onTurn` each time the person's turn opens or closes. Starts speaking. */
-export function startVoice({ onLevel, onTurn, moment: first = "speaking", seed = 7 }: {
-  onLevel(level: number): void; onTurn(open: boolean): void; moment?: VoiceMoment; seed?: number;
+export function startVoice({ onLevel, onTurn, moment: first = "speaking", paused: held = false, seed = 7 }: {
+  onLevel(level: number): void; onTurn(open: boolean): void; moment?: VoiceMoment; paused?: boolean; seed?: number;
 }): VoiceDriver {
   const speech = speechLevels(seed);
   let moment = first;
-  let paused = false;
+  let paused = held;
   // The simulated voice's own clock, which a pause holds.
   let clock = 0, last = performance.now();
   let level = 0, open = false;
@@ -161,25 +161,40 @@ export function startVoice({ onLevel, onTurn, moment: first = "speaking", seed =
         return "listening";
       } catch (failure) {
         activation.release();
+        if (mine !== opening || stopped) return "closed";
         return (failure as { code?: string } | null)?.code === "microphone-denied" ? "denied" : "unavailable";
       }
     },
     closeMicrophone,
-    level: () => level,
+    level: () => (stopped ? 0 : level),
     stop() { stopped = true; window.clearInterval(timer); closeMicrophone(); },
   };
 }
 
 type AudioGlobal = { sidevoiceAudio?: { readWaveform(): Float32Array | null; level?(): number } };
+type StandIn = { readWaveform(): null; level(): number };
+
+/** The voices standing in now, the newest last, and what the page had before the first (two stories drawn at once — the toolbar's
+ *  light and dark — stand in twice and go in either order). */
+const standing: StandIn[] = [];
+let before: AudioGlobal["sidevoiceAudio"];
 
 /** Stands in for the runtime's level on this page while a voice is driven: the turn's bars read `level` (as they read the runtime's
- *  `window.sidevoiceAudio`); returns what puts back what was there. */
+ *  `window.sidevoiceAudio`); returns what takes it away again, the newest still standing in its place, else what was there. */
 export function standInForAudio(level: () => number): () => void {
   const page = window as unknown as AudioGlobal;
-  const was = page.sidevoiceAudio;
-  const mine = { readWaveform: () => null, level };
+  if (!standing.length) before = page.sidevoiceAudio;
+  const mine: StandIn = { readWaveform: () => null, level };
+  standing.push(mine);
   page.sidevoiceAudio = mine;
-  return () => { if (page.sidevoiceAudio === mine) { if (was) page.sidevoiceAudio = was; else delete page.sidevoiceAudio; } };
+  return () => {
+    const at = standing.indexOf(mine);
+    if (at < 0) return;
+    standing.splice(at, 1);
+    if (standing.length) page.sidevoiceAudio = standing[standing.length - 1];
+    else if (before) page.sidevoiceAudio = before;
+    else delete page.sidevoiceAudio;
+  };
 }
 
 /** Writes a reading as the runtime does: `--mic-level` (0 to 1) on `pill`, which the bar's level reads, and the meter's value for a

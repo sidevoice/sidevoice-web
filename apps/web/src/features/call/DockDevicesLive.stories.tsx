@@ -84,9 +84,10 @@ const momentFacts = (moment: VoiceMoment, open: boolean) => ({
   userLive: open, userTurn: open ? { id: "live", segment: "live", thread: THREAD } : null, pendingPhase: open ? "listening" : "",
 });
 
-/** The voice, driven while the story is up: its level written on `target` (`--mic-level`, which the bar's level reads, as the runtime
- *  writes it on the pill) and given to the turn's bars (window.sidevoiceAudio), its reading shown in `readout`. Paused, the bar keeps
- *  the last reading and the turn's bars hold their shape. */
+/** The voice, driven while the story is up: its level written on every microphone pill in `target` (`--mic-level`, which the bar's
+ *  level reads, on the pill as the runtime writes it: nothing else is styled again per reading) and given to the turn's bars
+ *  (window.sidevoiceAudio), its reading shown in `readout`. Paused, the bar keeps the last reading and the turn's bars hold their
+ *  shape. Started again (a hot reload), it goes on as the controls say. */
 function useLiveVoice(target: RefObject<HTMLElement | null>, readout: RefObject<HTMLElement | null>) {
   const [moment, setMoment] = useState<VoiceMoment>("speaking");
   const [playing, setPlaying] = useState(true);
@@ -94,19 +95,24 @@ function useLiveVoice(target: RefObject<HTMLElement | null>, readout: RefObject<
   const [mic, setMic] = useState<MicrophoneAnswer | null>(null);
   const driver = useRef<VoiceDriver | null>(null);
   const paused = useRef(false);
+  const now = useRef(moment);
   useEffect(() => {
     const voice = startVoice({
-      onLevel: (level) => { writeLevel(target.current, level); if (readout.current) readout.current.textContent = level.toFixed(2); },
+      moment: now.current, paused: paused.current,
+      onLevel: (level) => {
+        for (const pill of target.current?.querySelectorAll<HTMLElement>(".mic-control") ?? []) writeLevel(pill, level);
+        if (readout.current) readout.current.textContent = level.toFixed(2);
+      },
       onTurn: setOpen,
     });
     driver.current = voice;
     // Paused, the turn's bars are given silence: silence adds no column, so they hold what they drew.
     const giveBack = standInForAudio(() => (paused.current ? 0 : voice.level()));
-    return () => { voice.stop(); giveBack(); driver.current = null; };
+    return () => { voice.stop(); giveBack(); driver.current = null; setOpen(false); };
   }, [target, readout]);
   return {
     moment, open, playing, mic,
-    choose(next: VoiceMoment) { setMoment(next); driver.current?.set(next); },
+    choose(next: VoiceMoment) { setMoment(next); now.current = next; driver.current?.set(next); },
     play(on: boolean) { setPlaying(on); paused.current = !on; driver.current?.pause(!on); },
     async microphone(on: boolean) {
       if (!on) { driver.current?.closeMicrophone(); setMic(null); return; }

@@ -65,14 +65,21 @@ test("bars: a meter before the microphone, as wide as today's button, never a st
   assert.equal(one(`${BAR}[data-level="bars"]:not([data-devices="caret"]) .mic-level-bars`).body, "padding-inline-start: 4px;");
   assert.equal(one(`${BAR}[data-level="bars"]:is([data-muted="true"], [data-silent]) .mic-level-bars .voice-meter i`).body, "--h: 3;");
   assert.equal(one(`${BAR}[data-devices="badge"][data-level="bars"] .audio-devices-toggle`).body, "margin-inline-start: var(--dock-bars);");
+  // Muted, the dots in the muted ink: on the meter itself, whose own rule (.mic-wave) gives it the accent.
+  assert.equal(one(`${BAR}[data-level="bars"][data-muted="true"] .mic-level-bars .mic-wave`).body, "color: var(--sv-state-muted);");
+  assert.match(css, /\.mic-wave \{ color: var\(--sv-accent\);/);
 });
 
-test("reduced motion and a page held still: the bars keep one shape and only brighten with the voice", () => {
-  const still = "--h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.4 + var(--mic-level, 0) * .6);";
-  assert.equal(one(`${BAR}[data-level="bars"] .mic-wave i`, "(prefers-reduced-motion: reduce)").body, still);
-  assert.equal(one(`:root[data-motion="still"] ${BAR}[data-level="bars"] .mic-wave i`).body, still);
+test("reduced motion and a page held still: the bars keep one shape and only brighten with the voice, never under the bubble's 3:1; muted or silent, still their dots", () => {
+  const still = "--h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.55 + var(--mic-level, 0) * .45);";
+  // Muted and silent are left out of these rules, so their dots (--h: 3) win whatever the order or the weight of the selectors.
+  const which = `${BAR}[data-level="bars"]:not([data-muted="true"], [data-silent]) .mic-wave i`;
+  assert.equal(one(which, "(prefers-reduced-motion: reduce)").body, still);
+  assert.equal(one(`:root[data-motion="still"] ${which}`).body, still);
   // A fixed height: nothing of it reads the level.
   assert.doesNotMatch(still.split(";")[0], /mic-level/);
+  // Every rule that holds the bars to one shape leaves muted and silent out.
+  for (const rule of rules.filter((each) => each.selector.includes('[data-level="bars"]') && /--h: calc/.test(each.body))) assert.ok(rule.selector.includes(':not([data-muted="true"], [data-silent])'), rule.selector);
 });
 
 test("the turn bubble's bars, where they alone show the level and motion is reduced: still at the shape, brightening by opacity alone", () => {

@@ -201,3 +201,23 @@ test("reduced motion where the bubble alone shows the level: still at the shape,
   expect(level).not.toHaveBeenCalled();
   expect(today.container.querySelector(".turn-bars")).not.toHaveAttribute("data-brighten");
 });
+
+test("a page that holds its drawings still: where the bubble alone shows the level it holds still and brightens; today's moves as it did", async () => {
+  document.documentElement.setAttribute("data-motion", "still");
+  try {
+    const { container, unmount } = render(<LevelDisplayScope look="turn"><TurnPill phase="listening" level={() => 0.7} /></LevelDisplayScope>);
+    const row = container.querySelector<HTMLElement>(".turn-bars")!;
+    await act(() => wait(150));
+    expect(row).toHaveAttribute("data-still");
+    expect(row).toHaveAttribute("data-brighten");
+    expect(row.style.getPropertyValue("--turn-level")).toBe("0.7");
+    for (const bar of bars(container)) expect(bar.style.transform).toBe("");
+    unmount();
+    const today = render(<TurnPill phase="listening" level={() => 0.7} />);
+    await act(() => wait(150));
+    expect(today.container.querySelector(".turn-bars")).not.toHaveAttribute("data-still");
+    expect(bars(today.container)[4].style.transform).toBe("scaleY(0.7)");
+  } finally {
+    document.documentElement.removeAttribute("data-motion");
+  }
+});
