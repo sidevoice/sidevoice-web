@@ -143,6 +143,11 @@ const preview: Preview = {
         { value: "dock", title: "Dock · one raised dock, grouped" },
         { value: "pill", title: "Pill · minimal floating pill" },
         { value: "stage", title: "Stage · the stage card's foot" },
+        { value: "dock-square", title: "Squarer · dock, 8px corners, straight ends" },
+        { value: "tiles", title: "Squarer · labelled tiles (icon over word)" },
+        { value: "segmented", title: "Squarer · one segmented bar" },
+        { value: "outline", title: "Squarer · outlined squares, no tray (lightest)" },
+        { value: "block", title: "Squarer · solid ink bar, wide Leave (boldest)" },
       ] },
     },
     micMark: {

@@ -2,7 +2,7 @@ import { useRef, type SyntheticEvent } from "react";
 import { Button, Tooltip } from "@sidevoice/ui/primitives";
 import { JoinStatus } from "./JoinStatus";
 import { AudioDevices } from "./AudioDevices";
-import { CallButton, CaptionsButton, MicControl, MuteButton, SkipButton } from "./CallIndicators";
+import { CallButton, CallLabel, CaptionsButton, MicControl, MuteButton, SkipButton } from "./CallIndicators";
 import { MoreVerticalIcon } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { TranscriptEntry } from "./TranscriptEntry";
@@ -24,7 +24,7 @@ function CallMenu() {
   return (
     <details id="call-menu" className="call-menu" ref={menu} onToggle={returnFocus}>
       <Tooltip action content={t("header.menu")}>
-        <summary className="call-button" aria-label={t("header.menu")}><MoreVerticalIcon size={22} /></summary>
+        <summary className="call-button" aria-label={t("header.menu")}><MoreVerticalIcon size={22} /><CallLabel show="more" faces={{ more: t("toolbar.label.more") }} /></summary>
       </Tooltip>
       <div className="call-menu-panel" onClick={() => { if (menu.current) menu.current.open = false; }}>
         <Button id="stats-open" variant="ghost" tone="neutral" size="sm">{t("header.stats")}</Button>

@@ -76,14 +76,14 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/call/VoiceSetupCard.tsx:26", label: "voiceModels.openSettings", variant: "primary" },
     ] },
     { where: "Call bar · microphone, skip, call, transcript", surface: "call", buttons: [
-      { at: "features/call/CallIndicators.tsx:64", label: "session.mic.mute", alt: ["session.mic.unmute"], variant: "ghost", size: "icon", icon: "MicrophoneIcon", iconOnly: true, callButton: true },
-      { at: "features/call/CallIndicators.tsx:26", label: "toolbar.skip", variant: "ghost", size: "icon", icon: "SkipIcon", iconOnly: true, callButton: true },
-      { at: "features/call/CallIndicators.tsx:81", label: "session.call.join", alt: ["session.call.leave"], variant: "primary", size: "icon", icon: "CallIcon", iconOnly: true, callButton: "connect", note: "variant primary, painted green/red in place: the primary scope never reaches it" },
-      { at: "features/call/CallIndicators.tsx:43", label: "toolbar.captionsHide", alt: ["toolbar.captionsShow"], variant: "ghost", size: "icon", icon: "CaptionsIcon", iconOnly: true, callButton: true },
+      { at: "features/call/CallIndicators.tsx:74", label: "session.mic.mute", alt: ["session.mic.unmute"], variant: "ghost", size: "icon", icon: "MicrophoneIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
+      { at: "features/call/CallIndicators.tsx:34", label: "toolbar.skip", variant: "ghost", size: "icon", icon: "SkipIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
+      { at: "features/call/CallIndicators.tsx:93", label: "session.call.join", alt: ["session.call.leave"], variant: "primary", size: "icon", icon: "CallIcon", iconOnly: true, callButton: "connect", note: "variant primary, painted green/red in place: the primary scope never reaches it; a short word (toolbar.label.join/leave) under the icon in the squarer tiles option and beside it in the block option (V7b)" },
+      { at: "features/call/CallIndicators.tsx:52", label: "toolbar.captionsHide", alt: ["toolbar.captionsShow"], variant: "ghost", size: "icon", icon: "CaptionsIcon", iconOnly: true, callButton: true, note: "Icon only; a short word (toolbar.label.*) under the icon in the squarer tiles call bar option (V7b)" },
       { at: "features/call/TranscriptEntry.tsx:17", label: "transcript.show", alt: ["transcript.hide"], variant: "secondary", size: "icon", icon: "TranscriptLinesIcon", iconOnly: true },
     ] },
     { where: "Call menu (⋮)", surface: "popover", buttons: [
-      { at: "features/call/CallToolbar.tsx:28", label: "header.stats", variant: "ghost", tone: "neutral", size: "sm", note: "restyled in place as a menu row (.call-menu-panel #stats-open)" },
+      { at: "features/call/CallToolbar.tsx:30", label: "header.stats", variant: "ghost", tone: "neutral", size: "sm", note: "restyled in place as a menu row (.call-menu-panel #stats-open)" },
     ] },
     { where: "Person's turn on the stage · cancel sending", surface: "page", buttons: [
       { at: "features/call/PersonTurn.tsx:126", label: "stage.cancelTurn", variant: "ghost", tone: "neutral", size: "sm" },

@@ -90,7 +90,7 @@ test("without the microphone allowed the call can still be joined, described by 
 
 test("the microphone, the captions and the call each keep both icons in one place, the one shown alone heard (the options cross them)", () => {
   const store = toolbar();
-  const shown = (id: string) => [...document.getElementById(id)!.querySelectorAll<HTMLElement>(".ui-swap-face")].map((face) => [face.dataset.face, face.hasAttribute("data-shown"), face.getAttribute("aria-hidden")]);
+  const shown = (id: string) => [...document.getElementById(id)!.querySelectorAll<HTMLElement>(".ui-swap--icon > .ui-swap-face")].map((face) => [face.dataset.face, face.hasAttribute("data-shown"), face.getAttribute("aria-hidden")]);
   act(() => { store.patch({ ws: {}, micEnabled: true, callNode: "n", roomBinding: { thread_id: "a", binding_id: "b" } }); });
   expect(shown("mute")).toEqual([["on", true, null], ["off", false, "true"]]);
   expect(shown("connect")).toEqual([["call", false, "true"], ["hangup", true, null]]);

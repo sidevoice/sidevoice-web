@@ -9,13 +9,24 @@ import { onVariantsChange, variantValue } from "./variants";
  *   pill  — a minimal floating pill: the same buttons hugging each other, no wells, the call a round button like the rest;
  *   stage — the stage card's foot: the bar is the bottom band of the stage's card (its edge, corner and lift, as the room's
  *           composition draws the tile: lib/shell.ts), its buttons flat on it.
+ * And the squarer ones (V7b, operator 2026-12-02: less rounded buttons, a different presence, the pill to match), every button a
+ * rounded square instead of a disc:
+ *   dock-square — the dock with 8px-cornered buttons in a straight-ended tray (its corner the buttons' plus its padding);
+ *   tiles       — labelled tiles: each control a 64px tile, its icon over a short word (toolbar.label.*), in a raised tray;
+ *                 icon-only tiles on a phone;
+ *   segmented   — one squared bar, the controls joined segments parted by hairlines, no gaps, no wells;
+ *   outline     — no tray: each control its own hairline-outlined square on the bar, the call a soft tint of its colour;
+ *   block       — the boldest: one solid ink bar (the brand's deepest berenjena), light icons on it, the call a wide squared
+ *                 block saying Join / Leave beside its handset.
+ * The person's turn pill (TurnPill, on the stage and in the transcript) follows the squarer ones: its corner a squarer one of its
+ * bar's family, so the two read as one shape language. Today's four keep the round pill.
  * In every option the microphone, the captions and the call trade their icons by a crossfade (the call's turning a little),
  * never a swap. The floating card keeps today's bar (its own composition). A room composition can bring a bar of its own
  * (lib/shell.ts SHELL_CALLBAR: float-depth-stage, the stage), worn while this switch is on today's. The app follows `callbar` under
  * `sidevoice.variants` live (lib/variants.ts); the catalogue's toolbar ("Call bar") and the playground's panel set the same
  * attribute. Deleted with whichever options lose. */
 
-export const CALLBARS = ["current", "dock", "pill", "stage"] as const;
+export const CALLBARS = ["current", "dock", "pill", "stage", "dock-square", "tiles", "segmented", "outline", "block"] as const;
 export type Callbar = (typeof CALLBARS)[number];
 export const CALLBAR_ATTRIBUTE = "data-sv-callbar";
 

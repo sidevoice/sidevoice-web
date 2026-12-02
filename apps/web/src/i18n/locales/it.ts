@@ -84,6 +84,13 @@ export const messages: Messages = {
   "toolbar.skip": "Salta quello che sta suonando",
   "toolbar.captionsShow": "Mostra i sottotitoli",
   "toolbar.captionsHide": "Nascondi i sottotitoli",
+  "toolbar.label.mute": "Silenzia",
+  "toolbar.label.unmute": "Attiva",
+  "toolbar.label.captions": "Sottotitoli",
+  "toolbar.label.skip": "Salta",
+  "toolbar.label.join": "Entra",
+  "toolbar.label.leave": "Esci",
+  "toolbar.label.more": "Altre",
 
   "transcript.show": "Vedi la trascrizione",
   "transcript.hide": "Nascondi la trascrizione",
