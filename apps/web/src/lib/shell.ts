@@ -11,11 +11,23 @@ import { onVariantsChange, variantValue } from "./variants";
  *   float-tinted — the canvas a faint vertical wash of the palette (berenjena at the top, mustard at the foot);
  *   float-glow   — the stage card deeper (a layered lift, a brighter rim) with a halo in the agent's state colour;
  *   float-depth  — the side columns sunk a hair behind a hairline, the stage's corner larger and its gutter generous.
+ * And Float + depth's own (V3c, operator 2026-12-02: leaning to float-depth, not sure against today's), each float-depth and one
+ * thing more, to pick a combination:
+ *   float-depth-classic-transcript — float-depth with today's transcript window (its warm card, corner, edge, shadow, place);
+ *   float-depth-tinted — float-depth with float-tinted's wash on the canvas round the stage (the sunk planes stay plain);
+ *   float-depth-glow   — float-depth with float-glow's stage card and halo, the halo kept inside depth's gutter;
+ *   float-depth-stage  — float-depth with the stage call bar (lib/callbar.ts "stage") as its own, while the call bar's switch
+ *                        is on today's (`SHELL_CALLBAR`).
  * The app follows `shell` under `sidevoice.variants` live (lib/variants.ts); the catalogue's toolbar ("Shell") and the
  * playground's panel set the same attribute. Deleted with whichever options lose. */
 
-export const SHELLS = ["current", "canvas", "panes", "float", "float-tinted", "float-glow", "float-depth"] as const;
+export const SHELLS = ["current", "canvas", "panes", "float", "float-tinted", "float-glow", "float-depth",
+  "float-depth-classic-transcript", "float-depth-tinted", "float-depth-glow", "float-depth-stage"] as const;
 export type Shell = (typeof SHELLS)[number];
+
+/** The call bar a composition brings with it (float-depth-stage: V7's stage foot), worn while the call bar's own switch is on
+ *  today's; a call bar chosen there wins. Read by the one that puts the call bar on the page (lib/callbar.ts, `callbarFor`). */
+export const SHELL_CALLBAR: Partial<Record<Shell, "stage">> = { "float-depth-stage": "stage" };
 
 /** Puts `shell` on `element`; today's takes the attribute away. A scope inside another (a catalogue frame) says "current"
  *  out loud instead (`data-sv-shell="current"`), which resets every token to today's. */

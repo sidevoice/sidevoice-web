@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "vitest";
-import { CALLBARS, applyCallbar, startCallbar } from "./callbar";
+import { CALLBARS, applyCallbar, callbarFor, startCallbar } from "./callbar";
+import { SHELLS } from "./shell";
 import { VARIANTS_KEY } from "./variants";
 
 afterEach(() => {
@@ -44,4 +45,22 @@ test("each option but today's is a scope of its own; today's takes it away", () 
   }
   applyCallbar(element, "current");
   expect(element.hasAttribute("data-sv-callbar")).toBe(false);
+});
+
+test("a composition that brings a bar of its own (float-depth-stage: the stage) has it while the switch is on today's; a bar chosen wins", () => {
+  for (const shell of SHELLS) expect(callbarFor("current", shell)).toBe(shell === "float-depth-stage" ? "stage" : "current");
+  for (const look of CALLBARS.slice(1)) expect(callbarFor(look, "float-depth-stage")).toBe(look);
+
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ shell: "float-depth-stage" }));
+  const stop = startCallbar();
+  expect(root().getAttribute("data-sv-callbar")).toBe("stage");
+
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ shell: "float-depth-stage", callbar: "dock" }));
+  changed();
+  expect(root().getAttribute("data-sv-callbar")).toBe("dock");
+
+  localStorage.setItem(VARIANTS_KEY, JSON.stringify({ shell: "float-depth", callbar: "current" }));
+  changed();
+  expect(root().hasAttribute("data-sv-callbar")).toBe(false);
+  stop();
 });
