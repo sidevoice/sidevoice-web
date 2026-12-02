@@ -88,3 +88,11 @@ test("the brand tile is the brand kit's file as it is; the catalogue's corner ro
   expect(round.drawn[0]).toBe("  24 24 12 #4a2f6b");
   expect(round.drawn.slice(1)).toEqual(file.slice(1));
 });
+
+test("the tile's bars, as its file draws them: five, left to right, lila but the fourth, mustard (the QR's logo pupil)", () => {
+  const file = [...sidevoiceTile.matchAll(/<rect x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)" rx="([^"]*)" fill="([^"]*)"\/>/g)]
+    .map(([, x, y, width, height, rx, fill]) => ({ x: Number(x), y: Number(y), width: Number(width), height: Number(height), rx: Number(rx), fill }));
+  expect(Icons.SIDEVOICE_TILE_BARS).toEqual(file);
+  expect(Icons.SIDEVOICE_TILE_BARS.map((bar) => bar.fill)).toEqual(["#c9b6ec", "#c9b6ec", "#c9b6ec", "#e0a82e", "#c9b6ec"]);
+  expect(Icons.SIDEVOICE_TILE_BARS.map((bar) => bar.x)).toEqual([...Icons.SIDEVOICE_TILE_BARS.map((bar) => bar.x)].sort((a, b) => a - b));
+});

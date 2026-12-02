@@ -5,7 +5,7 @@ import { encode } from "uqr";
 import decodeQR from "qr/decode.js";
 import { QR_MARK_CORNER, QR_MARK_GAP, QrCode, qrMarkBudget } from "@sidevoice/ui/primitives";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
-import { contrastOnWhite, sampleCode, tileSvg } from "./qr-editor";
+import { contrastOnWhite, inTurn, sampleCode, tileSvg } from "./qr-editor";
 
 afterEach(cleanup);
 
@@ -51,7 +51,7 @@ test.each(["Q", "H"] as const)("at %s, a real decoder reads the code through the
 test("the tile as one standalone SVG: its colours spelt out, the mark's own drawing nested where the tile puts it", () => {
   render(createElement(QrCode, { value: PAIRING, ecc: "Q", mark: createElement(SidevoiceTile), showValue: false }));
   const tile = screen.getByRole("img");
-  const svg = tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b" }, 4);
+  const svg = tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "#e0a82e" }, 4);
   expect(svg).not.toContain("var(");
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
   expect(doc.querySelector("parsererror")).toBeNull();
@@ -63,6 +63,10 @@ test("the tile as one standalone SVG: its colours spelt out, the mark's own draw
   expect(root.firstElementChild!.getAttribute("fill")).toBe("#ffffff");
   expect([...doc.querySelectorAll("stop")].map((stop) => stop.getAttribute("style")!.replace(/\s/g, ""))).toEqual(["stop-color:#2a1a40;", "stop-color:#4a2f6b;"]);
   expect(doc.querySelector(".ui-qr-eyes")!.getAttribute("fill")).toBe("#4a2f6b");
+  expect(doc.querySelector(".ui-qr-pupils")!.getAttribute("fill")).toBe("#e0a82e");
+  // No pupils' colour of their own: the frames'.
+  expect(new DOMParser().parseFromString(tileSvg(tile, { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "" }, 4), "image/svg+xml")
+    .querySelector(".ui-qr-pupils")!.getAttribute("fill")).toBe("#4a2f6b");
   // The mark: the brand's tile, at the box QrCode gives it, in the symbol's units.
   const box = tile.querySelector<HTMLElement>(".ui-qr-mark")!;
   const mark = root.querySelector("svg")!;
@@ -75,6 +79,14 @@ test("the tile as one standalone SVG: its colours spelt out, the mark's own draw
   expect(mark.querySelector("rect")!.getAttribute("fill")).toBe("#4a2f6b");
 });
 
+test("the standalone SVG keeps an eye's own colour over the eyes' (its style wins over the fill spelt in)", () => {
+  render(createElement(QrCode, { value: PAIRING, tuning: { eyeColours: { "top-right": { pupil: "#e0a82e" } } }, showValue: false }));
+  const doc = new DOMParser().parseFromString(tileSvg(screen.getByRole("img"), { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "" }, 4), "image/svg+xml");
+  const pupils = [...doc.querySelectorAll(".ui-qr-pupils")];
+  expect(pupils.map((path) => path.getAttribute("fill"))).toEqual(["#4a2f6b", "#4a2f6b", "#4a2f6b"]);
+  expect(pupils.map((path) => /fill:\s*(#e0a82e|rgb\(224, 168, 46\))/.test(path.getAttribute("style") ?? ""))).toEqual([false, true, false]);
+});
+
 test("contrast on the white, for a hex, rgb() and a translucent colour; none for what it cannot measure", () => {
   expect(contrastOnWhite("#4a2f6b")).toBeCloseTo(11.0, 1);
   expect(contrastOnWhite("#2a1a40")).toBeCloseTo(15.9, 1);
@@ -84,6 +96,19 @@ test("contrast on the white, for a hex, rgb() and a translucent colour; none for
   expect(contrastOnWhite("#4a2f6b80")!).toBeLessThan(contrastOnWhite("#4a2f6b")! / 2);
   expect(contrastOnWhite("rgba(74, 47, 107, 0.5)")).toBeCloseTo(contrastOnWhite("#4a2f6b80")!, 1);
   expect(contrastOnWhite("hsl(270 40% 30%)")).toBeNull();
+});
+
+test("jobs in turn: each after the last has settled, a failed or a stuck one holding up none after it", async () => {
+  const order: string[] = [];
+  const later = (name: string, ms: number) => () => new Promise<string>((resolve) => setTimeout(() => { order.push(name); resolve(name); }, ms));
+  const results = await Promise.allSettled([
+    inTurn(later("slow", 30)),
+    inTurn(() => Promise.reject(new Error("broken"))),
+    inTurn(() => new Promise<string>(() => {}), 20),
+    inTurn(later("fast", 1)),
+  ]);
+  expect(order).toEqual(["slow", "fast"]);
+  expect(results.map((result) => result.status)).toEqual(["fulfilled", "rejected", "rejected", "fulfilled"]);
 });
 
 test("a sample pairing code: the length asked, SV1. and base64url, the same each time", () => {
