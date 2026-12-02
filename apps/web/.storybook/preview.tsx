@@ -17,7 +17,6 @@ import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyCallbar, type Callbar } from "../src/lib/callbar";
 import { applyMicSilentMark, type MicSilentMark } from "../src/lib/mic-silent-mark";
-import { applyUnpairedLook, type UnpairedLook } from "../src/lib/unpaired-look";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -41,7 +40,6 @@ const withRoom: Decorator = (Story, context) => {
   const callbar = context.parameters.callbarFrames ? "current" : (context.globals.callbar as Callbar | undefined) ?? "current";
   // The same for the silent microphone's mark (parameters.micMarkFrames): the root keeps today's ring, each frame its own.
   const micMark = context.parameters.micMarkFrames ? "ring" : context.globals.micMark as MicSilentMark;
-  const unpaired = context.globals.unpaired as UnpairedLook;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -56,10 +54,7 @@ const withRoom: Decorator = (Story, context) => {
     // The open decision on the silent microphone's mark on its button: today's ring (default, no attribute), or an option's scope
     // (data-sv-mic-mark, which call-view.css "the silent microphone's mark" reads; the app's own switch is lib/mic-silent-mark.ts).
     applyMicSilentMark(root, micMark ?? "ring");
-    // The open unpaired decision (V11): today's join line (default, no attribute), A a notice, B the stage itself
-    // (data-sv-unpaired, read the same way; the app's own switch is lib/unpaired-look.ts). A story's frames hold their own.
-    applyUnpairedLook(root, unpaired ?? "current");
-  }, [theme, motion, roles, callbar, micMark, unpaired]);
+  }, [theme, motion, roles, callbar, micMark]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -124,14 +119,6 @@ const preview: Preview = {
         { value: "edge", title: "E · thin 1.5px amber edge" },
       ] },
     },
-    unpaired: {
-      description: "How a device paired with nothing is said (open decision, V11)",
-      toolbar: { title: "Unpaired", icon: "link", dynamicTitle: true, items: [
-        { value: "current", title: "Today (the join line)" },
-        { value: "alert", title: "A · notice with Pair a machine" },
-        { value: "stage", title: "B · the stage itself" },
-      ] },
-    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -140,7 +127,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", callbar: "current", micMark: "ring", unpaired: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", callbar: "current", micMark: "ring", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

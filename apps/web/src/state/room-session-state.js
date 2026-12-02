@@ -232,7 +232,7 @@ export function joinView(s) {
     // note rather than a step, gone by itself the moment the machine answers.
     if (!s.joinStep) {
         const note = !s.ws && !s.connecting ? reachNote(s) : '';
-        // Paired with nothing at all is the one note the room may say elsewhere (the room's notices, or the stage: V11).
+        // Paired with nothing at all is the one note the room says elsewhere: the stage itself (V11, decided).
         const unpaired = !(s.pairings || []).length;
         return note ? { step: 'no-machine', text: note, progress: null, failed: false, note: true, ...(unpaired ? { unpaired: true } : {}) } : null;
     }

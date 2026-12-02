@@ -17,7 +17,6 @@ import { translator } from "./i18n/translator";
 import { startPageTheme } from "./lib/theme";
 import { startCallbar } from "./lib/callbar";
 import { startMicSilentMark } from "./lib/mic-silent-mark";
-import { startUnpairedLook } from "./lib/unpaired-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -49,8 +48,6 @@ startCallbar();
 // How the microphone's button is marked while it gives no sound: today's ring, unless the variants store picks one of the open
 // options (lib/mic-silent-mark.ts).
 startMicSilentMark();
-// How a device paired with nothing is said: today's join line, unless the variants store picks A or B (lib/unpaired-look.ts).
-startUnpairedLook();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
@@ -77,6 +74,7 @@ forgetVariant("popover-look");
 forgetVariant("mic-silent-look");
 forgetVariant("shell");
 forgetVariant("field-error-look");
+forgetVariant("unpaired-look");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";
