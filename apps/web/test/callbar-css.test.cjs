@@ -163,7 +163,7 @@ test("the silent microphone's mark finds its place on every squarer bar: the dot
   assert.match(desktop, /#call-controls #mute \{ width: 80px; min-width: 0; \}/);
   // The dot's ring is the ground it sits on: the raised trays, the bar's own ground (outline), the ink (block).
   assert.ok(css.includes(`${scope(["dock", "pill", "dock-square", "tiles", "segmented"])} .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-surface-raised); }`));
-  // (The outline's bar is transparent on a composition's canvas: the ring the page's ground, never a transparent one.)
+  // (The outline's bar is transparent on the room's canvas: the ring the page's ground, never a transparent one.)
   assert.ok(css.includes('[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-bg); }'));
   assert.ok(css.includes('[data-sv-callbar="block"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--callbar-ink); }'));
   // The outline rings every control but the microphone and the call (the pair carries one ring, on a layer over its buttons, so a

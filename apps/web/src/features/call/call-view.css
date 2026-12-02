@@ -562,8 +562,8 @@
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--sv-hairline-strong); }
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control[data-muted="true"]::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-danger) 40%, transparent); }
-/* The dot's ring is the page's ground: the bar's own where it has one, and within a hair of the canvas where a composition lays
- * the bar on it (its sunken or subtle ground; never transparent, which would leave the dot unparted). */
+/* The dot's ring is the page's ground: the bar has none of its own, so the page's white, within a hair of the room's canvas
+ * (--sv-bg-subtle) it sits on (never transparent, which would leave the dot unparted). */
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-bg); }
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls #connect { background: var(--sv-positive-soft); color: var(--sv-positive);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-positive) 50%, transparent); }
