@@ -17,6 +17,7 @@ import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyCallbar, type Callbar } from "../src/lib/callbar";
 import { applyMicSilentMark, type MicSilentMark } from "../src/lib/mic-silent-mark";
+import { applyDockDevices, type DockDevices } from "../src/lib/dock-devices";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -40,6 +41,8 @@ const withRoom: Decorator = (Story, context) => {
   const callbar = context.parameters.callbarFrames ? "current" : (context.globals.callbar as Callbar | undefined) ?? "current";
   // The same for the silent microphone's mark (parameters.micMarkFrames): the root keeps today's ring, each frame its own.
   const micMark = context.parameters.micMarkFrames ? "ring" : context.globals.micMark as MicSilentMark;
+  // The same for the dock's devices trigger (parameters.dockDevicesFrames): the root keeps today's, each frame its own (a Scope).
+  const dockDevices = context.parameters.dockDevicesFrames ? "current" : context.globals.dockDevices as DockDevices;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -54,7 +57,10 @@ const withRoom: Decorator = (Story, context) => {
     // The open decision on the silent microphone's mark on its button: today's ring (default, no attribute), or an option's scope
     // (data-sv-mic-mark, which call-view.css "the silent microphone's mark" reads; the app's own switch is lib/mic-silent-mark.ts).
     applyMicSilentMark(root, micMark ?? "ring");
-  }, [theme, motion, roles, callbar, micMark]);
+    // The open decision on the dock's devices trigger: today's button (default, no attribute), or an option (data-sv-dock-devices,
+    // which the call bar reads as it draws, the dock alone: lib/dock-devices.ts, the app's own switch too).
+    applyDockDevices(root, dockDevices ?? "current");
+  }, [theme, motion, roles, callbar, micMark, dockDevices]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -119,6 +125,16 @@ const preview: Preview = {
         { value: "edge", title: "E · thin 1.5px amber edge" },
       ] },
     },
+    dockDevices: {
+      description: "How the dock opens the microphone and speaker choice (open decision; Call bar on Dock)",
+      toolbar: { title: "Dock devices", icon: "chevronsmallup", dynamicTitle: true, items: [
+        { value: "current", title: "Today · 44px button (level + chevron)" },
+        { value: "caret", title: "A · small caret before the mic (split)" },
+        { value: "badge", title: "B · caret badge on the mic" },
+        { value: "caret-end", title: "C · small caret after the mic (split)" },
+        { value: "menu", title: "D · in the ⋮ menu" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -127,7 +143,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", callbar: "current", micMark: "ring", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", callbar: "current", micMark: "ring", dockDevices: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

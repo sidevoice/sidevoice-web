@@ -17,6 +17,7 @@ import { translator } from "./i18n/translator";
 import { startPageTheme } from "./lib/theme";
 import { startCallbar } from "./lib/callbar";
 import { startMicSilentMark } from "./lib/mic-silent-mark";
+import { startDockDevices } from "./lib/dock-devices";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -48,6 +49,9 @@ startCallbar();
 // How the microphone's button is marked while it gives no sound: today's ring, unless the variants store picks one of the open
 // options (lib/mic-silent-mark.ts).
 startMicSilentMark();
+// How the dock opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
+// (lib/dock-devices.ts; the dock alone draws them).
+startDockDevices();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).

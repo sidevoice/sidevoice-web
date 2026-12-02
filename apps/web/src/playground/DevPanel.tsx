@@ -6,13 +6,15 @@ import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { CALLBARS, type Callbar } from "../lib/callbar";
 import { MIC_SILENT_MARKS, type MicSilentMark } from "../lib/mic-silent-mark";
+import { DOCK_DEVICES, type DockDevices } from "../lib/dock-devices";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (the call bar,
- * a silent microphone's mark), and what the mock can make happen (an app update, a device paired with nothing, a new build of the page, a pairing code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
+ * a silent microphone's mark, the dock's devices trigger), and what the mock can make happen (an app update, a device paired with
+ * nothing, a new build of the page, a pairing code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
  * inside it (still fixed to the screen's edge), and stays usable. */
@@ -87,6 +89,8 @@ const CALLBAR_LABELS: Record<Callbar, string> = { current: "Today (tray of sunke
   outline: "Squarer · outlined squares, no tray (lightest)", block: "Squarer · solid ink bar, wide Leave (boldest)" };
 const MIC_MARK_LABELS: Record<MicSilentMark, string> = { ring: "Today · thick warning ring", none: "A · no mark (the notice says it)", dot: "B · small amber corner dot",
   tint: "C · amber icon, no ring", dim: "D · dimmed mic + warning glyph", edge: "E · thin 1.5px amber edge" };
+const DOCK_DEVICES_LABELS: Record<DockDevices, string> = { current: "Today · 44px button (level + chevron)", caret: "A · small caret before the mic (split)",
+  badge: "B · caret badge on the mic", "caret-end": "C · small caret after the mic (split)", menu: "D · in the ⋮ menu" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
@@ -94,6 +98,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
   const callbar = useVariantValue("callbar", CALLBARS);
   const micMark = useVariantValue("mic-silent-mark", MIC_SILENT_MARKS);
+  const dockDevices = useVariantValue("dock-devices", DOCK_DEVICES);
   // Kept across reloads.
   useEffect(() => { writePrefs(prefs); }, [prefs]);
   // What the page wears now: Settings › General changes it too.
@@ -133,6 +138,10 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             <Row label="Mic silent mark" htmlFor="pg-mic-mark" description="How the microphone's button is marked while it gives no sound (Make it happen › Microphone silent, in the call); the notice at the top says it in every option. Try it with each call bar." block>
               <Select id="pg-mic-mark" size="sm" value={micMark} onValueChange={(value) => setVariants({ "mic-silent-mark": value })}
                 options={MIC_SILENT_MARKS.map((value) => ({ value, label: MIC_MARK_LABELS[value] }))} />
+            </Row>
+            <Row label="Dock devices" htmlFor="pg-dock-devices" description="How the dock opens the microphone and speaker choice (Call bar › Dock; every other bar keeps today's button). Without today's bars, the level is a soft disc behind the microphone's icon: speak to see it." block>
+              <Select id="pg-dock-devices" size="sm" value={dockDevices} onValueChange={(value) => setVariants({ "dock-devices": value })}
+                options={DOCK_DEVICES.map((value) => ({ value, label: DOCK_DEVICES_LABELS[value] }))} />
             </Row>
           </Group>
           <Group title="Make it happen">
