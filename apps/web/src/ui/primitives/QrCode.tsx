@@ -19,8 +19,8 @@ import { uiText } from "../text";
  * the catalogue's editor tries other shapes and colours for either, below). Every colour is fixed
  * (styles/components.css, the tile's), whatever the theme: a camera reads dark on light, so the tile stays white and both
  * colours are far past 4.5:1 on it (berenjena, the lighter, 11:1); the brand's lila and mostaza, too light for a module,
- * are only ever in the mark. The eyes are no rounder than a ring of radius 2¼: a reader finds the symbol by them, and a
- * round ring loses them sooner on a blurred frame (T43's decoder runs).
+ * are only ever in the mark. The looks' eyes are no rounder than a ring of radius 2¼: a reader finds the symbol by them,
+ * and a round ring loses them sooner on a blurred frame (T43's decoder runs; the editor's rounder frames are to try).
  *
  * Four modules of white around the symbol (the quiet zone the standard asks for), the card's hairline around the tile,
  * its radius no wider than the quiet zone (so it rounds only white, never a row of the symbol). An SVG in module units, its
@@ -507,10 +507,11 @@ export function QrCode({ value, ecc = "L", mark, look = "square", tuning, size =
             </radialGradient>
           </defs>
           <path className="ui-qr-modules" d={symbol.path} fill={`url(#${id}-modules)`} shapeRendering={parts.modules === "square" ? "crispEdges" : undefined} />
-          <path className="ui-qr-eyes" d={symbol.eyes} fillRule="evenodd" />
-          <path className="ui-qr-pupils" d={symbol.pupils} />
+          {/* Square frames and pupils, sharp as square modules are; every other shape a curve, antialiased. */}
+          <path className="ui-qr-eyes" d={symbol.eyes} fillRule="evenodd" shapeRendering={parts.eyeFrame === "square" ? "crispEdges" : undefined} />
+          <path className="ui-qr-pupils" d={symbol.pupils} shapeRendering={parts.eyePupil === "square" ? "crispEdges" : undefined} />
           {/* The accent (the editor's alone): its colour spelt here, the brand tile's own odd bar's unless set. */}
-          {symbol.accent && <path className="ui-qr-accent" d={symbol.accent} fill={parts.accent ?? QR_ACCENT} fillRule="evenodd" />}
+          {symbol.accent && <path className="ui-qr-accent" d={symbol.accent} fill={parts.accent || QR_ACCENT} fillRule="evenodd" />}
         </svg>
         {/* The mark on its square, centred, its edges between modules. */}
         {markSide > 0 && <span className="ui-qr-mark" aria-hidden="true"

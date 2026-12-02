@@ -124,10 +124,16 @@ export function tileSvg(tile: Element, colours: Pick<TileColours, "deep" | "edge
 export const SCAN_WAYS = ["sharp", "small", "soft"] as const;
 export type ScanWay = (typeof SCAN_WAYS)[number];
 
-/** Jobs one after another (each starts when the last has settled): a page of many QRs reads them back in turn, not all at once. */
+/** Jobs one after another (each starts when the last has settled): a page of many QRs reads them back in turn, not all at
+ *  once. A job that has not settled in `limit` milliseconds fails, and the next one starts: one image that never decodes
+ *  holds up none after it. */
 let line: Promise<unknown> = Promise.resolve();
-export function inTurn<T>(job: () => Promise<T>): Promise<T> {
-  const next = line.then(job, job);
+export function inTurn<T>(job: () => Promise<T>, limit = 15_000): Promise<T> {
+  const run = () => new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`inTurn: no answer in ${limit} ms`)), limit);
+    job().then((value) => { clearTimeout(timer); resolve(value); }, (error: unknown) => { clearTimeout(timer); reject(error); });
+  });
+  const next = line.then(run, run);
   line = next.catch(() => undefined);
   return next;
 }

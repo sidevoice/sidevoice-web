@@ -6,6 +6,7 @@ import { QR_EYE_FRAMES, QR_EYE_PUPILS, QrCode, type QrTuning } from "@sidevoice/
 import { SidevoiceTile } from "@sidevoice/ui/icons";
 import { canvas, flatten, rgb, soften } from "../test/svg-raster";
 import { EYE_PRESETS, SCAN_WAYS, contrastOnWhite, sampleCode, type ScanWay } from "./qr-editor";
+import { EYE_PRESET_READS, EYE_READS, EYE_READS_OUT_OF } from "./qr-eye-reads";
 
 afterEach(cleanup);
 
@@ -14,8 +15,8 @@ afterEach(cleanup);
  * as large as Q affords). jsdom draws nothing, so the tile is painted here (src/test/svg-raster: its paths, the gradient, the
  * mark's rectangles), in the stylesheet's colours (styles/components.css, held by test/qr-css.test.cjs) and the tuning's over
  * them. paulmillr's is the only decoder the web depends on; jsQR and ZXing-js are not (T49 read the same shapes with them
- * apart, on 11 real-length codes: the unit's report). What fails is pinned here as it is, not hidden: a shape that starts
- * or stops reading changes this table. */
+ * apart, on 11 real-length codes: qr-eye-reads.ts, shown on each card). What fails is pinned here as it is, not hidden: a
+ * shape that starts or stops reading changes these. */
 
 const VALUE = sampleCode(300);
 /** The stylesheet's colours: the modules noche to berenjena, the eyes berenjena, the pupils the eyes'. */
@@ -76,20 +77,29 @@ const marks = (result: Record<ScanWay, boolean>) => SCAN_WAYS.map((way) => (resu
  *  bars, or all of them berenjena, read no better: T49). Every other pupil reads with every frame. */
 const FAILS: Partial<Record<string, string>> = { logo: "---" };
 
-test("each frame with each pupil, read back as the editor reads it: all of them read but the logo pupil", { timeout: 300_000 }, () => {
+// One frame a test (seven pupils, three ways each): a few seconds each, so no one test holds a worker for a minute.
+test.each(QR_EYE_FRAMES)("a %s frame with each pupil, read back as the editor reads it: all of them read but the logo pupil", { timeout: 120_000 }, (eyeFrame) => {
   const measured: Record<string, string> = {}, expected: Record<string, string> = {};
-  for (const eyeFrame of QR_EYE_FRAMES) for (const eyePupil of QR_EYE_PUPILS) {
-    measured[`${eyeFrame} × ${eyePupil}`] = marks(reads({ eyeFrame, eyePupil }));
-    expected[`${eyeFrame} × ${eyePupil}`] = FAILS[eyePupil] ?? "+++";
+  for (const eyePupil of QR_EYE_PUPILS) {
+    measured[eyePupil] = marks(reads({ eyeFrame, eyePupil }));
+    expected[eyePupil] = FAILS[eyePupil] ?? "+++";
   }
   expect(measured).toEqual(expected);
 });
 
-test("the eye presets in mustard: under 3:1 on the white, and paulmillr's qr still reads all but the logo pupils", { timeout: 120_000 }, () => {
+test("the eye presets in mustard: under 3:1 on the white, and paulmillr's qr still reads all but the logo pupils", { timeout: 60_000 }, () => {
   // Mustard is about 2.1:1 on the white: a module wants 4:1. paulmillr's qr binarizes as it likes and reads it; jsQR and
   // ZXing-js read mustard pupils on none of 11 real-length codes and mustard frames on next to none (T49, apart): the story
   // says so beside each.
   expect(contrastOnWhite("#e0a82e")!).toBeLessThan(3);
   expect(EYE_PRESETS.map(({ name, tuning }) => [name, marks(reads(tuning))]))
     .toEqual(EYE_PRESETS.map(({ name, tuning }) => [name, tuning.eyePupil === "logo" ? "---" : "+++"]));
+});
+
+test("the three decoders' record (qr-eye-reads.ts) has every frame × pupil and every preset, and paulmillr there read as here", () => {
+  expect(Object.keys(EYE_READS).sort()).toEqual(QR_EYE_FRAMES.flatMap((frame) => QR_EYE_PUPILS.map((pupil) => `${frame} × ${pupil}`)).sort());
+  expect(Object.keys(EYE_PRESET_READS)).toEqual(EYE_PRESETS.map(({ name }) => name));
+  const all = [EYE_READS_OUT_OF, EYE_READS_OUT_OF, EYE_READS_OUT_OF];
+  for (const [shape, { paulmillr }] of Object.entries(EYE_READS)) expect([shape, paulmillr]).toEqual([shape, shape.endsWith("× logo") ? [0, 0, 0] : all]);
+  for (const { name, tuning } of EYE_PRESETS) expect([name, EYE_PRESET_READS[name].paulmillr]).toEqual([name, tuning.eyePupil === "logo" ? [0, 0, 0] : all]);
 });

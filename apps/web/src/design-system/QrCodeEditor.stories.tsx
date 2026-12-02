@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useArgs } from "storybook/preview-api";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Badge, Button, Input, QR_ACCENT, QR_EYES, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_LOOK_TUNING, QR_MODULE_SHAPES, QrCode, Segmented, Select, Slider,
+import { Badge, Button, Input, QR_ACCENT, QR_EYES, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_LOOK_TUNING, QR_MODULE_SHAPES, QR_QUIET_ZONE, QrCode, Segmented, Select, Slider,
   Snippet, Switch, qrMarkBudget, type QrEcc, type QrEye, type QrEyeFrame, type QrEyePupil, type QrLook, type QrModuleShape,
   type QrTuning } from "@sidevoice/ui/primitives";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
 import { BRAND_COLOURS, EYE_PRESETS, SCAN_WAYS, contrastOnWhite, inTurn, resolveColour, sampleCode, scans, tileColours, type ScanWay,
   type TileColours } from "./qr-editor";
+import { EYE_PRESET_READS, EYE_READS, EYE_READS_OUT_OF, type EyeDecoders } from "./qr-eye-reads";
 
 /* Primitives/QrCode › Editor (T48, the operator's): every part of the QR drawn as he sets it, to find the one he wants and
  * send it back. The real QrCode, with the brand's tile in its centre, its parts set through QrCode's `tuning` (the
@@ -68,11 +69,11 @@ const fromPreset = ({ eyeFrame, eyePupil, eye, pupil, accent, accentEye }: Parti
 /** Each frame and pupil in the pickers' words. */
 const FRAME_WORDS: Record<QrEyeFrame, string> = {
   rounded: "Rounded (the looks', ring radius)", square: "Square", circle: "Circle", squircle: "Squircle", leaf: "Leaf (points at the centre)",
-  pill: "Pill", sound: "Sound (a broken ring)", tile: "Tile (the logo's corners)",
+  pill: "Pill", sound: "Sound (a broken ring; jsQR misses it)", tile: "Tile (the logo's corners)",
 };
 const PUPIL_WORDS: Record<QrEyePupil, string> = {
   rounded: "Rounded (the looks', centre radius)", square: "Square", circle: "Circle", leaf: "Leaf", diamond: "Diamond",
-  sound: "Sound (level bars)", logo: "Logo bars (the fourth mustard)",
+  sound: "Sound (level bars)", logo: "Logo bars (the fourth mustard; no reader finds it)",
 };
 const EYE_WORDS: Record<"none" | QrEye, string> = { none: "None", "top-left": "Top left", "top-right": "Top right", "bottom-left": "Bottom left" };
 
@@ -117,6 +118,11 @@ function Colour({ label, own = "The tile's own", value: asked, shown, onChange }
   </Row>;
 }
 
+/** jsQR's and ZXing's counts, said (sharp·small·soft, of EYE_READS_OUT_OF). */
+const counts = ({ jsqr, zxing }: EyeDecoders) => `jsQR ${jsqr.join("·")}, ZXing ${zxing.join("·")} of ${EYE_READS_OUT_OF}`;
+/** Whether jsQR or ZXing read half the codes or fewer, sharp or small (softened, they miss the looks' own too: not counted). */
+const missed = ({ jsqr, zxing }: EyeDecoders) => [jsqr, zxing].some(([sharp, small]) => Math.min(sharp, small) <= EYE_READS_OUT_OF / 2);
+
 const SCAN_WORDS: Record<ScanWay, string> = { sharp: "Sharp (4 px a module)", small: "Small (3 px)", soft: "Softened" };
 
 /** The editor's page; `set` changes its args (useArgs is a story hook: called in the story's render and handed down). */
@@ -131,6 +137,8 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
   };
   // The accent is drawn only by the logo pupil and an accent eye.
   const accented = args.eyePupil === "logo" || tuning.accentEye != null;
+  // What three decoders made of this frame and pupil apart (over the square look, in its colours).
+  const apart: EyeDecoders | undefined = EYE_READS[`${args.eyeFrame} × ${args.eyePupil}`];
   const key = JSON.stringify([value, args.ecc, tuning, args.size]);
   const budget = qrMarkBudget(value, args.ecc, tuning);
   const marked = args.ecc === "Q" || args.ecc === "H";
@@ -189,6 +197,10 @@ function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArg
         {light.length > 0 && <Badge status="attention">Under 4:1 on the white ({light.join(", ")}): a phone's camera may miss them</Badge>}
         {light.length > 0 && <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>
           The reads above are paulmillr's, the most lenient of the three decoders T49 tried: jsQR and ZXing-js read a mustard eye far less often (Eye shapes).
+        </span>}
+        {apart && missed(apart) && <Badge status="attention">Stricter readers miss this frame and pupil (Eye shapes)</Badge>}
+        {apart && <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>
+          This frame and pupil over the square look, in its colours, apart (T49, sharp·small·soft): paulmillr {apart.paulmillr.join("·")}, {counts(apart)}
         </span>}
         {budget && <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>
           Version {budget.version}, {budget.modules} modules, level {budget.level}{marked && budget.side > 0 ? `; mark ${budget.side} modules (${share(budget.side)}), the error correction affords up to ${budget.largest} (${share(budget.largest)})` : ""}
@@ -268,16 +280,31 @@ export const Editor: StoryObj<EditorArgs> = {
 /** The sample every eye shape is read on: the editor's, at its start (a pairing code of 300 characters, at Q, the brand's
  *  tile as large as Q affords). */
 const EYE_SAMPLE = sampleCode(300);
+/** Its tile's side, in modules (the quiet zone with it). */
+const EYE_SIDE = (qrMarkBudget(EYE_SAMPLE, "Q")?.modules ?? 0) + 2 * QR_QUIET_ZONE;
+/** The enlarged eye's pixels a module: the tile drawn that large behind a window onto its top-left eye. */
+const ZOOM = 12;
 
-/** One QR of Eye shapes: drawn with `tuning` over the square look, read back in turn by paulmillr's qr as the editor reads
- *  it (sharp, small, soft), and flagged where any way fails; what else there is to say about it under. */
-function EyeSample({ tuning, caption, children }: { tuning: Partial<QrTuning>; caption: string; children?: ReactNode }) {
+/** What a tile is drawn in that a camera may miss: its eyes' colours under 4:1 on the white, with their ratios. */
+function lightEyes(tile: Element) {
+  const { eye, pupil, accent } = tileColours(tile);
+  return ([["frames", eye], ["pupils", pupil], ["accent", accent]] as const)
+    .filter(([, c]) => c && (contrastOnWhite(resolveColour(c)) ?? 0) < 4).map(([part, c]) => `${part} ${ratio(c)}`);
+}
+
+/** One QR of Eye shapes, drawn with `tuning` over the square look: its top-left eye enlarged (the same tile, drawn ZOOM pixels a
+ *  module behind a window), the tile as it is, read back in turn by paulmillr's qr as the editor reads it (sharp, small, soft)
+ *  and flagged where a way fails; then what jsQR and ZXing made of it apart (EYE_READS), flagged where they read half or
+ *  fewer, and its eyes' colours under 4:1, flagged. */
+function EyeSample({ tuning, caption, apart }: { tuning: Partial<QrTuning>; caption: string; apart?: EyeDecoders }) {
   const holder = useRef<HTMLDivElement>(null);
   const [read, setRead] = useState<Record<ScanWay, boolean> | "reading" | null>("reading");
+  const [light, setLight] = useState<string[]>([]);
   const key = JSON.stringify(tuning);
   useEffect(() => {
     const tile = holder.current?.querySelector(".ui-qr-tile");
     if (!tile) { setRead(null); return; }
+    setLight(lightEyes(tile));
     let current = true;
     setRead("reading");
     // One at a time, the page's QRs in turn; one gone from the page before its turn is skipped.
@@ -286,74 +313,68 @@ function EyeSample({ tuning, caption, children }: { tuning: Partial<QrTuning>; c
   }, [key]);
   const fails = read && read !== "reading" ? SCAN_WAYS.filter((way) => !read[way]) : [];
   return <figure style={{ margin: 0, display: "grid", gap: 6, alignContent: "start", width: 150 }}>
-    <div ref={holder}><QrCode value={EYE_SAMPLE} ecc="Q" mark={<SidevoiceTile />} tuning={tuning} size={150} showValue={false} /></div>
+    {/* The enlarged eye: a window onto modules 2 to 14 across and 2 to 11 down (the eye is 4 to 11), for the eyes only. */}
+    <div aria-hidden="true" style={{ position: "relative", width: 150, height: 9 * ZOOM + 4, overflow: "hidden", borderRadius: 6, background: "#ffffff", boxShadow: "0 0 0 1px var(--sv-hairline)" }}>
+      <div style={{ position: "absolute", left: -2 * ZOOM, top: -2 * ZOOM, width: EYE_SIDE * ZOOM }}>
+        <QrCode value={EYE_SAMPLE} ecc="Q" mark={<SidevoiceTile />} tuning={tuning} size={EYE_SIDE * ZOOM} showValue={false} />
+      </div>
+    </div>
+    <div ref={holder}><QrCode value={EYE_SAMPLE} ecc="Q" mark={<SidevoiceTile />} tuning={tuning} size={150} showValue={false} label={`QR code: ${caption}`} /></div>
     <figcaption style={{ display: "grid", gap: 4, justifyItems: "start" }}>
       <span style={{ fontSize: "var(--sv-font-xs)" }}>{caption}</span>
       <div className="catalogue-row" style={{ gap: 4 }} role="status">
         {read === "reading" || read === null ? <Badge size="sm" status="pending">{read === null ? "Nothing to read" : "Reading…"}</Badge>
           : SCAN_WAYS.map((way) => <Badge key={way} size="sm" status={read[way] ? "connected" : "error"}>{way}</Badge>)}
       </div>
-      {fails.length > 0 && <Badge size="sm" status="error">Fails: {fails.join(", ")}</Badge>}
-      {children}
+      {fails.length > 0 && <Badge size="sm" status="error">Fails here: {fails.join(", ")}</Badge>}
+      {apart && missed(apart) && <Badge size="sm" status="attention">Stricter readers miss it</Badge>}
+      {light.length > 0 && <Badge size="sm" status="attention">Under 4:1: {light.join(", ")}</Badge>}
+      {apart && <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>Apart: {counts(apart)}</span>}
     </figcaption>
   </figure>;
 }
 
-/** A colour's contrast on the white, said. */
-const onWhite = (name: string, hex: string) => `${name} ${ratio(hex)}`;
-
-/** What jsQR and ZXing-js made of each mustard preset (T49, apart from the catalogue: 11 real-length pairing codes, 215–415
- *  characters, at Q with the tile, the editor's three ways; paulmillr's qr read every one of them 11 of 11 but the logo's). */
-const MUSTARD_NOTES: Record<string, string> = {
-  "Mustard pupils, berenjena frames": `${onWhite("Mustard", "#e0a82e")}, berenjena ${ratio("#4a2f6b")}. jsQR and ZXing: 0 of 11 every way.`,
-  "Logo pupils, the fourth bar mustard": "No decoder reads it, 0 of 11 every way: its bars, not its mustard (all five berenjena read no better).",
-  "One eye mustard (top right)": `${onWhite("Mustard", "#e0a82e")}. jsQR and ZXing: 0 and 0 of 11 sharp, 7 and 6 small, 1 and 0 soft.`,
-  "Mustard frames, berenjena pupils": `${onWhite("Mustard", "#e0a82e")}. jsQR: 0 of 11 every way; ZXing: 2 small, 0 else.`,
-  "Circles, mustard pupils": `${onWhite("Mustard", "#e0a82e")}. jsQR and ZXing: 0 of 11 every way.`,
-  "Leaves, one eye mustard": `${onWhite("Mustard", "#e0a82e")}. jsQR and ZXing: 0 and 0 of 11 sharp, 7 and 6 small, 1 and 0 soft.`,
-};
-
-/** The same grid read by three decoders apart from the catalogue (T49): what this page cannot show. */
+/** The same grid read by three decoders apart from the catalogue (qr-eye-reads.ts): what this page cannot show, in short. */
 function EyeSummary() {
   const line = (text: string) => <li style={{ margin: 0 }}>{text}</li>;
   return <div style={{ display: "grid", gap: 6, maxWidth: 900 }}>
-    <span className="catalogue-label" style={{ margin: 0 }}>Read by three decoders (T49, apart: 11 real-length pairing codes, 215–415 characters, at Q with the tile, the three ways above)</span>
+    <span className="catalogue-label" style={{ margin: 0 }}>Read by three decoders (T49, apart: 11 real-length pairing codes, 215–415 characters, at Q with the tile, the three ways above; each card&apos;s &quot;Apart&quot; line, sharp·small·soft)</span>
     <ul className="muted" style={{ margin: 0, paddingInlineStart: 18, display: "grid", gap: 4, fontSize: "var(--sv-font-xs)" }}>
-      {line("paulmillr's qr (the one this page uses, the most lenient): every frame with every pupil 11 of 11 every way, but the logo pupil.")}
-      {line("The logo pupil: 0 of 11 every way in all three. The tile's bars leave the 3×3 mostly light: the pupil a reader looks for is not there.")}
-      {line("The sound frame: jsQR none (0 of 11, every pupil, every way); ZXing 10–11 of 11, as with the other frames.")}
-      {line("jsQR, sharp, misses a square-cornered frame round a round pupil and the other way about: square × circle 0, leaf × circle 0, square or leaf × diamond 0, circle × square or leaf 2 (the looks' rounded × rounded 11).")}
-      {line("Softened, jsQR and ZXing drop for most shapes, the looks' own too (rounded × rounded 8 and 5 of 11, square × square 3 and 0): the editor's softening is a harsh one.")}
-      {line("Mustard (2.1:1 on the white): paulmillr reads every preset below 11 of 11 but the logo's; jsQR and ZXing read mustard pupils or frames on none (ZXing 2 small for the frames), one mustard eye on 7 and 6 small and next to none sharp or soft.")}
+      {line("paulmillr's qr (the one this page uses, the most lenient): every frame with every pupil read every code every way, but the logo pupil.")}
+      {line("The logo pupil: no decoder reads it. The tile's bars leave the 3×3 mostly light: the pupil a reader looks for is not there (bolder bars, or all five berenjena, read no better).")}
+      {line("The sound frame: jsQR reads none, with any pupil, any way; ZXing as with the other frames.")}
+      {line("jsQR, sharp, misses some frames round a pupil of the other kind (square-cornered round a round one, or the other way about): the cards say which.")}
+      {line("Softened, jsQR and ZXing drop for most shapes, the looks' own too: the editor's softening is a harsh one, so a card is flagged by its sharp and small reads only.")}
+      {line("Mustard (2.1:1 on the white): paulmillr reads every preset but the logo's; jsQR and ZXing read mustard pupils or frames on none or next to none, one mustard eye on about half the codes small and next to none sharp or soft.")}
     </ul>
   </div>;
 }
 
 /** Primitives/QrCode › Eye shapes (T49, the operator's): every frame (a row) with every pupil (a column), over the square
- *  look, on the editor's sample, each read back here by paulmillr's qr as the editor reads it — sharp at four pixels a module,
- *  small at three, softened — and flagged where a way fails (nothing is hidden). Every shape keeps the finder's footprint:
- *  7 modules, the dark ring one module, the light one module, the 3×3 pupil, the 1:1:3:1:1 whole on its middle row and
- *  column; the shapes deform within those modules. Then the presets with mustard, each with its colours' contrast on the
- *  white. See the summary under the grid for what two stricter decoders made of the same shapes. */
+ *  look, on the editor's sample, each with its top-left eye enlarged, read back here by paulmillr's qr as the editor reads
+ *  it — sharp at four pixels a module, small at three, softened — and flagged where a way fails (nothing is hidden); with
+ *  what jsQR and ZXing-js made of it apart, flagged where they read half the codes or fewer. Every shape keeps the finder's
+ *  footprint: 7 modules, the dark ring one module, the light one module, the 3×3 pupil, the 1:1:3:1:1 whole on its middle
+ *  row and column; the shapes deform within those modules. Then the presets with mustard, their light colours flagged with
+ *  their contrast on the white. */
 export const EyeShapes: StoryObj = {
   name: "Eye shapes",
   parameters: { catalogue: { width: 1320 } },
   render: () => <div className="catalogue-stack" style={{ maxWidth: "none", gap: 28 }}>
-    <div style={{ display: "grid", gridTemplateColumns: `110px repeat(${QR_EYE_PUPILS.length}, 150px)`, gap: "18px 14px", alignItems: "start" }}>
+    <EyeSummary />
+    <div style={{ display: "grid", gridTemplateColumns: `110px repeat(${QR_EYE_PUPILS.length}, 150px)`, gap: "22px 14px", alignItems: "start" }}>
       <span />
       {QR_EYE_PUPILS.map((pupil) => <span key={pupil} className="catalogue-label" style={{ margin: 0 }}>Pupil: {PUPIL_WORDS[pupil]}</span>)}
       {QR_EYE_FRAMES.map((frame) => [
-        <span key={frame} className="catalogue-label" style={{ margin: 0, paddingTop: 60 }}>Frame: {FRAME_WORDS[frame]}</span>,
-        ...QR_EYE_PUPILS.map((pupil) => <EyeSample key={`${frame}-${pupil}`} tuning={{ eyeFrame: frame, eyePupil: pupil }} caption={`${frame} × ${pupil}`} />),
+        <span key={frame} className="catalogue-label" style={{ margin: 0, paddingTop: 40 }}>Frame: {FRAME_WORDS[frame]}</span>,
+        ...QR_EYE_PUPILS.map((pupil) => <EyeSample key={`${frame}-${pupil}`} tuning={{ eyeFrame: frame, eyePupil: pupil }} caption={`${frame} × ${pupil}`}
+          apart={EYE_READS[`${frame} × ${pupil}`]} />),
       ])}
     </div>
-    <EyeSummary />
     <div style={{ display: "grid", gap: 12 }}>
-      <span className="catalogue-label" style={{ margin: 0 }}>With mustard (the brand's mostaza: {ratio("#e0a82e")} on the white, where a module wants 4:1)</span>
+      <span className="catalogue-label" style={{ margin: 0 }}>With mustard (the brand&apos;s mostaza, {ratio("#e0a82e")} on the white, where a module wants 4:1)</span>
       <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 20 }}>
-        {EYE_PRESETS.map(({ name, tuning }) => <EyeSample key={name} tuning={tuning} caption={name}>
-          <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>{MUSTARD_NOTES[name] ?? ""}</span>
-        </EyeSample>)}
+        {EYE_PRESETS.map(({ name, tuning }) => <EyeSample key={name} tuning={tuning} caption={name} apart={EYE_PRESET_READS[name]} />)}
       </div>
     </div>
   </div>,

@@ -232,7 +232,7 @@ function eyesOf(svg: Element, zone: number, modules: number) {
 const darkAt = (eye: ReturnType<typeof eyesOf>[number], x: number, y: number) =>
   inside(eye.frames, x, y, "evenodd") || inside(eye.pupils, x, y) || inside(eye.accent, x, y, "evenodd");
 
-test.each(QR_EYE_FRAMES.flatMap((frame) => QR_EYE_PUPILS.map((pupil) => [frame, pupil] as const)))("a %s frame round a %s pupil stays within the finder's modules, and its middle row and column read 1:1:3:1:1", (eyeFrame, eyePupil) => {
+test.each(QR_EYE_FRAMES.flatMap((frame) => QR_EYE_PUPILS.map((pupil) => [frame, pupil] as const)))("a %s frame round a %s pupil stays within the finder's modules, and its middle row and column read 1:1:3:1:1 (the logo pupil's row apart)", (eyeFrame, eyePupil) => {
   render(<QrCode value={PAIRING} tuning={{ eyeFrame, eyePupil }} />);
   expect(tile()).toHaveAttribute("data-eye-frame", eyeFrame);
   expect(tile()).toHaveAttribute("data-eye-pupil", eyePupil);
@@ -268,12 +268,36 @@ test.each(QR_EYE_FRAMES.flatMap((frame) => QR_EYE_PUPILS.map((pupil) => [frame, 
         && merged.at(-1)!.dark && near(merged.at(-1)!.from, 6.01) && near(merged.at(-1)!.to, 6.99) && !merged.at(-2)!.dark && near(merged.at(-2)!.from, 5.01);
       const pupilWhole = merged.length === 5 && merged[2].dark && near(merged[2].from, 2.01) && near(merged[2].to, 4.99);
       if (!frameAndRing) wrong.push(`eye ${k} ${across ? "row" : "column"}: frame and light ring: ${said}`);
-      // The logo's five bars, the file's own, break the pupil's row with light wider than that: the one exception.
-      if (eyePupil === "logo" && across) { if (pupilWhole) wrong.push(`eye ${k}: the logo pupil's row reads whole`); }
-      else if (!pupilWhole) wrong.push(`eye ${k} ${across ? "row" : "column"}: pupil: ${said}`);
+      // The logo's five bars, the file's own, break the pupil's row with light wider than that (the next test): not held here.
+      if (!pupilWhole && !(eyePupil === "logo" && across)) wrong.push(`eye ${k} ${across ? "row" : "column"}: pupil: ${said}`);
     }
   }
   expect(wrong).toEqual([]);
+});
+
+test("the logo pupil's row is broken by light wider than a reader closes: why no decoder finds it (Eye shapes)", () => {
+  render(<QrCode value={PAIRING} tuning={{ eyePupil: "logo" }} />);
+  const [eye] = eyesOf(tile().querySelector("svg")!, QR_QUIET_ZONE, PAIRING_SYMBOL.modules);
+  const [x0, y0] = eye.corner;
+  // Across the pupil's middle row, every hundredth of a module: the widest stretch of light between its bars.
+  let widest = 0, light = 0;
+  for (let i = 0; i < 300; i++) {
+    light = darkAt(eye, x0 + 2 + (i + 0.5) / 100, y0 + 3.5) ? 0 : light + 0.01;
+    widest = Math.max(widest, light);
+  }
+  // The tile's bars are 2.16 wide on a pitch of 3.24 in 24: scaled into the 3×3, about 0.21 of a module apart.
+  expect(widest).toBeGreaterThan(0.18);
+  expect(widest).toBeLessThan(0.24);
+});
+
+test("square frames and pupils are sharp, as square modules are; every other shape a curve, antialiased", () => {
+  const { rerender } = render(<QrCode value={PAIRING} tuning={{ eyeFrame: "square", eyePupil: "square" }} />);
+  const rendering = () => [".ui-qr-eyes", ".ui-qr-pupils"].map((selector) => tile().querySelector(selector)!.getAttribute("shape-rendering"));
+  expect(rendering()).toEqual(["crispEdges", "crispEdges"]);
+  rerender(<QrCode value={PAIRING} tuning={{ eyeFrame: "circle", eyePupil: "square" }} />);
+  expect(rendering()).toEqual([null, "crispEdges"]);
+  rerender(<QrCode value={PAIRING} tuning={{ eyeFrame: "square", eyePupil: "logo" }} />);
+  expect(rendering()).toEqual(["crispEdges", null]);
 });
 
 test("a leaf points at the symbol's centre and away from it: sharp at the eye's outer corner and the one facing the centre", () => {
