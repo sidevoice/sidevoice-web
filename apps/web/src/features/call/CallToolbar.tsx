@@ -1,4 +1,4 @@
-import { useRef, useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Button, Tooltip } from "@sidevoice/ui/primitives";
 import { JoinStatus } from "./JoinStatus";
 import { AudioDevices, AudioDevicesBeside } from "./AudioDevices";
@@ -21,11 +21,14 @@ function returnFocus(event: SyntheticEvent<HTMLDetailsElement>) {
 
 /* `devices`: the dock's devices trigger lives here (lib/dock-devices.ts "menu"): the menu's first item, Microphone and speaker,
  * opens the microphone's panel beside ⋮ as the menu closes, focus in the panel; however the panel closes, focus that was in it,
- * or went nowhere, goes back to ⋮. */
+ * or went nowhere, goes back to ⋮. The menu is drawn beside that panel's anchor whatever the option, so changing it never draws
+ * the menu anew: the runtime bound #stats-open once, as the page started. */
 function CallMenu({ devices = false }: { devices?: boolean }) {
   const t = translator();
   const menu = useRef<HTMLDetailsElement>(null);
   const [choosing, setChoosing] = useState(false);
+  // Out of ⋮, the panel it opened goes with it (and does not come back by itself if the option does).
+  useEffect(() => { if (!devices) setChoosing(false); }, [devices]);
   const chosen = (open: boolean) => {
     setChoosing(open);
     if (!open) window.setTimeout(() => { const now = document.activeElement; if (!now || now === document.body) menu.current?.querySelector("summary")?.focus(); });
@@ -41,7 +44,7 @@ function CallMenu({ devices = false }: { devices?: boolean }) {
       </div>
     </details>
   );
-  return devices ? <AudioDevicesBeside anchor={details} open={choosing} onOpenChange={chosen} /> : details;
+  return <AudioDevicesBeside anchor={details} open={devices && choosing} onOpenChange={chosen} />;
 }
 
 /* The call's controls in the middle — the microphone with its level, captions, skip, the call, and ⋮ — in one tray under the

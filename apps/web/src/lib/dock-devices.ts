@@ -9,8 +9,9 @@ import { useCallbarLook } from "./callbar";
  *   current   — today's, the default: no attribute.
  *   caret     — A: a small caret joined at the microphone's start, a split button: 24px wide (28px where the pointer is
  *               coarse), the bar's full height, its chevron always shown, a hairline between it and the microphone.
- *   badge     — B: a caret badge on the microphone: a 16px disc (20px coarse) on the microphone's lower start corner, its
- *               centre on the rim, its own 24px (28px) hit area, its own stop and name; the two read as one control.
+ *   badge     — B: a caret badge on the microphone: a 16px disc on the microphone's lower start corner, just inside its rim
+ *               (inside the dock's padding), its own 24px (28px coarse) hit area reaching out from it, its own stop and name;
+ *               the two read as one control.
  *   caret-end — C: A's caret at the microphone's end instead, the stop after the microphone's (as it is seen).
  *   menu      — D: no trigger by the microphone: ⋮ (More) holds "Microphone and speaker", which opens the same panel
  *               beside ⋮.

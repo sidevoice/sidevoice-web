@@ -23,8 +23,9 @@ import "./call-view.css";
  *   Today · 44px button — the level's bars at rest, the chevron on hover, focus, open or muted.
  *   A · small caret before the mic — a split button: a 24px caret (28px on touch) joined at the microphone's start, the bar's
  *     height, a hairline between the two; the chevron always shown.
- *   B · caret badge on the mic — a 16px disc (20px on touch) on the microphone's lower start corner, its centre on the rim, with
- *     a 24px (28px) round hit area of its own: one control to the eye, two stops and two names.
+ *   B · caret badge on the mic — a 16px disc on the microphone's lower start corner, just inside its rim (so it stays inside the
+ *     dock's padding), with a 24px (28px on touch) round hit area of its own reaching out from it over the tray's padding rather
+ *     than over the microphone: one control to the eye, two stops and two names.
  *   C · small caret after the mic — A's caret at the microphone's end; its stop after the microphone's, as it is seen.
  *   D · in the ⋮ menu — no trigger by the microphone: ⋮ (More) starts with "Microphone and speaker", which opens the same
  *     panel beside ⋮ (focus in it; back to ⋮ when it closes).
@@ -41,7 +42,7 @@ interface Option { look: DockDevices; name: string; note: string }
 const OPTIONS: Option[] = [
   { look: "current", name: "Today · 44px button", note: "no option · 44px at the microphone's start: the level's five bars at rest (they read as ⋯), the chevron on hover / focus / open / muted" },
   { look: "caret", name: "A · small caret before the mic", note: "split button · 24px caret (28px touch), full height, hairline to the mic, chevron always; the level a disc behind the mic's icon" },
-  { look: "badge", name: "B · caret badge on the mic", note: "16px disc (20px touch) on the mic's lower start corner, its own 24px (28px) round hit area, stop and name; the level a disc" },
+  { look: "badge", name: "B · caret badge on the mic", note: "16px disc just inside the mic's lower start rim, its own 24px (28px touch) round hit area reaching outward, stop and name; the level a disc" },
   { look: "caret-end", name: "C · small caret after the mic", note: "A at the mic's end; its stop after the mic's; the silent mark kept on the mic; the level a disc" },
   { look: "menu", name: "D · in the ⋮ menu", note: "no trigger: ⋮ › Microphone and speaker opens the same panel beside ⋮; the mic alone in its well; the level a disc" },
 ];

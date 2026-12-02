@@ -110,3 +110,31 @@ test("in ⋮: its first item opens the panel beside ⋮ as the menu closes; Esca
     vi.useRealTimers();
   }
 });
+
+/** A box where the page would draw it (jsdom draws nothing). */
+const rect = (left: number, top: number, width: number, height: number) => DOMRect.fromRect({ x: left, y: top, width, height });
+
+test("where the button is not the pill's start (a badge, a caret after the microphone), the panel stands beside the whole pill: its start on the pill's", async () => {
+  for (const [look, at] of [["badge", rect(95, 543, 24, 24)], ["caret-end", rect(148, 500, 24, 48)], ["caret", rect(100, 500, 24, 48)]] as const) {
+    bar(look);
+    pill().getBoundingClientRect = () => rect(100, 500, look === "badge" ? 48 : 72, 48);
+    trigger()!.getBoundingClientRect = () => at;
+    fireEvent.click(trigger()!);
+    // The panel is placed once its anchor is measured (a promise).
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    const placed = document.getElementById("audio-devices")!.closest<HTMLElement>("[data-radix-popper-content-wrapper]")!;
+    expect(placed.style.transform, look).toMatch(/^translate\(100px, /);
+    cleanup();
+  }
+});
+
+test("changing the option live never draws ⋮ anew: the statistics' button the runtime bound at start stays the same element", async () => {
+  bar("menu");
+  const stats = document.getElementById("stats-open");
+  await act(async () => { applyDockDevices(document.documentElement, "caret"); });
+  expect(document.getElementById("devices-open")).toBeNull();
+  expect(document.getElementById("stats-open")).toBe(stats);
+  await act(async () => { applyDockDevices(document.documentElement, "menu"); });
+  expect(document.getElementById("devices-open")).not.toBeNull();
+  expect(document.getElementById("stats-open")).toBe(stats);
+});

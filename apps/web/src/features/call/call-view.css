@@ -839,14 +839,16 @@
  *               pill's start, its end square onto the microphone, a hairline between them (a split button).
  *   caret-end — the same at the pill's end. The silent microphone's dot and glyph keep to the microphone (they are placed from
  *               the pill's end: moved in by the caret's width).
- *   badge     — a 16px disc (20px coarse) of the dock's raised surface with a hairline edge, its centre on the microphone's rim
- *               at its lower start corner (the 45° point: 0.1464 of the button in from the corner), inside a 24px (28px) round
- *               hit area of its own over the tray's padding; hover and press wash the disc. Clear of the silent microphone's
- *               dot (top end) and glyph (bottom end).
+ *   badge     — a 16px disc of the dock's raised surface with a hairline edge on the microphone's lower start corner, its
+ *               centre 1.5px inside the rim's 45° point (0.1464 of the button in from the corner), so the disc and its edge stay
+ *               inside the dock's 8px padding at every button size (40–56px). Its round hit area, 24px (28px where the pointer is
+ *               coarse), holds the disc at its inner corner, 2px in, and reaches out from it over the tray's padding rather than
+ *               over the microphone. Hover and press wash the disc; the focus ring is round the disc. Clear of the silent
+ *               microphone's dot (top end) and glyph (bottom end).
  *   menu      — no button: the microphone alone in its well; ⋮ holds Microphone and speaker. */
 .mic-level-disc { display: none; }
 .call-bar:not(.card-call-bar) #mic-control[data-devices] { --dock-caret: 24px; --dock-badge: 24px; --dock-badge-disc: 16px; position: relative; }
-@media (pointer: coarse) { .call-bar:not(.card-call-bar) #mic-control[data-devices] { --dock-caret: 28px; --dock-badge: 28px; --dock-badge-disc: 20px; } }
+@media (pointer: coarse) { .call-bar:not(.card-call-bar) #mic-control[data-devices] { --dock-caret: 28px; --dock-badge: 28px; } }
 .call-bar:not(.card-call-bar) #mic-control[data-devices] .mic-level-disc { display: block; position: absolute; z-index: -1; top: 0; inset-inline-end: 0; width: var(--sv-call-button); height: var(--sv-call-button);
   border-radius: 50%; background: var(--sv-accent); opacity: calc(var(--mic-level, 0) * .35); transform: scale(calc(.55 + var(--mic-level, 0) * .45)); pointer-events: none; will-change: transform, opacity; }
 .call-bar:not(.card-call-bar) #mic-control[data-devices="caret-end"] .mic-level-disc { inset-inline: 0 auto; }
@@ -864,10 +866,13 @@
   background: var(--sv-hairline-strong); }
 .call-bar:not(.card-call-bar) #mic-control[data-devices="caret-end"] .audio-devices-toggle::after { inset-inline: 0 auto; }
 :is([data-sv-mic-mark="dot"], [data-sv-mic-mark="dim"]) .call-bar:not(.card-call-bar) #mic-control[data-devices="caret-end"] .mic-silent-mark { margin-inline-end: var(--dock-caret); }
-/* badge: on the microphone's lower start corner. */
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle { position: absolute; z-index: 2; bottom: calc(var(--sv-call-button) * .1464 - var(--dock-badge) / 2);
-  inset-inline-start: calc(var(--sv-call-button) * .1464 - var(--dock-badge) / 2); width: var(--dock-badge); height: var(--dock-badge); padding: 0; border-radius: 50%; background: transparent; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle::before { content: ""; position: absolute; z-index: -1; inset: calc((var(--dock-badge) - var(--dock-badge-disc)) / 2);
+/* badge: on the microphone's lower start corner. --badge-at is the disc's centre from the pill's corner (each way); the hit area's
+ * inner edges are 2px past the disc's, and its chevron is moved to the disc's centre (the padding on its outer sides). */
+.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle { --badge-at: calc(var(--sv-call-button) * .1464 + 1.5px);
+  position: absolute; z-index: 2; bottom: calc(var(--badge-at) + var(--dock-badge-disc) / 2 + 2px - var(--dock-badge)); inset-inline-start: calc(var(--badge-at) + var(--dock-badge-disc) / 2 + 2px - var(--dock-badge));
+  width: var(--dock-badge); height: var(--dock-badge); padding: 0; padding-block-end: calc(var(--dock-badge) - var(--dock-badge-disc) - 4px); padding-inline-start: calc(var(--dock-badge) - var(--dock-badge-disc) - 4px);
+  border-radius: 50%; background: transparent; }
+.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle::before { content: ""; position: absolute; z-index: -1; top: 2px; inset-inline-end: 2px; width: var(--dock-badge-disc); height: var(--dock-badge-disc);
   border-radius: 50%; background-color: var(--sv-surface-raised); box-shadow: 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-xs); }
 .call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle .audio-chevron { width: 12px; height: 12px; }
 @media (hover: hover) {
@@ -877,7 +882,9 @@
 .call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:active { background: transparent; }
 .call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:active::before { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 /* Its ring round the disc rather than the hit area round it. */
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:focus-visible { outline-offset: -2px; }
+.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:focus-visible { outline: none; }
+/* (On the disc, not what has focus: the pointer's focus draws none, as the root takes away the rings on what has it.) */
+.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:focus-visible:where(:not(:root[data-input="pointer"] *))::before { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 
 /* What is said on the stage, a few lines at a time (PagedText): a window --paged-lines tall (three unless it says), as
  * tall as the lines it shows and never an empty one — the last page, shorter, eases to its own height as it turns; the

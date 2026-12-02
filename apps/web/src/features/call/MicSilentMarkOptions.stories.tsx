@@ -6,7 +6,7 @@ import { BASE_FACTS } from "../../journeys/shots";
 import { RoomPage } from "../../journeys/room-page";
 import { AppHost, SeededRoom, desktopApp } from "../../journeys/catalogue-kit";
 import type { MicSilentMark } from "../../lib/mic-silent-mark";
-import type { Callbar } from "../../lib/callbar";
+import { CallbarScope, type Callbar } from "../../lib/callbar";
 import "./call-view.css";
 
 /* The open decision on how the microphone's button is marked while the microphone gives no sound though the person has not
@@ -64,11 +64,12 @@ const ROOM_FACTS = { ...BASE_FACTS, micEnabled: true, voiceState: voice("muted")
  *  the catalogue allows (so "listening only" never takes the silent notice's place). */
 const microphoneApp = () => ({ ...desktopApp(), microphone: { state: async () => "granted", request: async () => "granted" } });
 
-/** The scopes of one frame: a call bar option and a mark option; today's of either is no attribute. */
+/** The scopes of one frame: a call bar option and a mark option; today's of either is no attribute. The bar's look is the
+ *  frame's for what the bar draws by it too (the dock's devices trigger follows the toolbar's "Dock devices": lib/dock-devices.ts). */
 function Scope({ bar, mark, children, label }: { bar: Callbar; mark: MicSilentMark; children: ReactNode; label?: string }) {
   return (
     <section aria-label={label} data-sv-callbar={bar === "current" ? undefined : bar} data-sv-mic-mark={mark === "ring" ? undefined : mark}>
-      {children}
+      <CallbarScope look={bar}>{children}</CallbarScope>
     </section>
   );
 }
