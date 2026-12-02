@@ -87,7 +87,9 @@ function reloadWith(change: Record<string, string | null>) {
 
 const CALLBAR_LABELS: Record<Callbar, string> = { current: "Today (tray of sunken buttons)", dock: "Dock · one raised dock, grouped", pill: "Pill · minimal floating pill", stage: "Stage · the stage card's foot" };
 const SHELL_LABELS: Record<Shell, string> = { current: "Today (cut-and-paste panels)", canvas: "Canvas · inset cards", panes: "Panes · edge to edge", float: "Float · the stage raised",
-  "float-tinted": "Float + tinted canvas", "float-glow": "Float + stage glow", "float-depth": "Float + depth (sunken sides)" };
+  "float-tinted": "Float + tinted canvas", "float-glow": "Float + stage glow", "float-depth": "Float + depth (sunken sides)",
+  "float-depth-classic-transcript": "Float + depth, transcript as today", "float-depth-tinted": "Float + depth + tinted canvas",
+  "float-depth-glow": "Float + depth + soft stage glow", "float-depth-stage": "Float + depth + stage call bar" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
@@ -138,7 +140,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Select id="pg-shell" size="sm" value={shell} onValueChange={(value) => setVariants({ shell: value })}
                 options={SHELLS.map((value) => ({ value, label: SHELL_LABELS[value] }))} />
             </Row>
-            <Row label="Call bar" htmlFor="pg-callbar" description="How the call's controls are drawn: join, mute and leave to watch their icons cross; try it with each room composition." block>
+            <Row label="Call bar" htmlFor="pg-callbar" description="How the call's controls are drawn: join, mute and leave to watch their icons cross; try it with each room composition. On Today, a composition that brings its own bar wears it (Float + depth + stage call bar)." block>
               <Select id="pg-callbar" size="sm" value={callbar} onValueChange={(value) => setVariants({ callbar: value })}
                 options={CALLBARS.map((value) => ({ value, label: CALLBAR_LABELS[value] }))} />
             </Row>

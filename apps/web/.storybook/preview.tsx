@@ -16,7 +16,7 @@ import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyShell, type Shell } from "../src/lib/shell";
-import { applyCallbar, type Callbar } from "../src/lib/callbar";
+import { applyCallbar, callbarFor, type Callbar } from "../src/lib/callbar";
 import { applyMicSilentLook, type MicSilentLook } from "../src/lib/mic-silent-look";
 import { applyUnpairedLook, type UnpairedLook } from "../src/lib/unpaired-look";
 
@@ -40,8 +40,11 @@ const withRoom: Decorator = (Story, context) => {
   const fieldError = context.globals.fieldError as FieldErrorLook;
   const shell = context.globals.shell as Shell;
   // A story that shows every option of the call bar side by side (parameters.callbarFrames) frames each in its own scope: the
-  // page's root keeps today's there, so no frame wears the toolbar's option over its own.
-  const callbar = context.parameters.callbarFrames ? "current" : context.globals.callbar as Callbar;
+  // page's root keeps today's there, so no frame wears the toolbar's option over its own. Elsewhere, the toolbar's call bar left
+  // on today's, the one the composition brings with it (float-depth-stage: the stage; lib/shell.ts SHELL_CALLBAR) — unless the
+  // story frames its own compositions (parameters.shellFrames), where the toolbar's would put it in every frame.
+  const callbar = context.parameters.callbarFrames ? "current"
+    : callbarFor((context.globals.callbar as Callbar | undefined) ?? "current", context.parameters.shellFrames ? "current" : shell ?? "current");
   const micSilent = context.globals.micSilent as MicSilentLook;
   const unpaired = context.globals.unpaired as UnpairedLook;
   // Before the story renders: every component reads its words as it draws.
@@ -61,7 +64,7 @@ const withRoom: Decorator = (Story, context) => {
     applyShell(root, shell ?? "current");
     // The open call-bar decision (V7): today's (default, no attribute), or an option's scope (data-sv-callbar, which the call bar's
     // rules read: features/call/call-view.css "the call bar's options"; the app's own switch is lib/callbar.ts). Every bar wears it.
-    applyCallbar(root, callbar ?? "current");
+    applyCallbar(root, callbar);
     // The open silent-microphone decision (V10): A today's notice (default, no attribute), B the mark on the microphone itself
     // (data-sv-mic-silent, which the microphone's pieces read as they draw; the app's own switch is lib/mic-silent-look.ts).
     applyMicSilentLook(root, micSilent ?? "alert");
@@ -126,6 +129,10 @@ const preview: Preview = {
         { value: "float-tinted", title: "Float + tinted canvas" },
         { value: "float-glow", title: "Float + stage glow (state halo)" },
         { value: "float-depth", title: "Float + depth (sunken sides, larger corner)" },
+        { value: "float-depth-classic-transcript", title: "Float + depth, transcript as today" },
+        { value: "float-depth-tinted", title: "Float + depth + tinted canvas" },
+        { value: "float-depth-glow", title: "Float + depth + soft stage glow" },
+        { value: "float-depth-stage", title: "Float + depth + stage call bar (Call bar on Today)" },
       ] },
     },
     callbar: {
