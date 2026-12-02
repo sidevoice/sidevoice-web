@@ -39,14 +39,16 @@ import { WORKING_SHOWN_AFTER_MS } from "../state/room-session-state.js";
  * Float + depth's own (V3c, operator 2026-12-02: he leans to Float + depth but is not sure against today's), each float-depth and
  * one thing more, to pick a combination (their stories are at the end, beside Float + depth):
  *   Float + depth, transcript as today — the transcript window exactly as today's (its warm card, 22px corner, edge, shadow,
- *     12px off the edges; today's overlay and sheet), everything else Float + depth: transcript as today against integrated.
+ *     12px off the edges, its .28s fade and slide; today's overlay and sheet), everything else Float + depth: transcript as
+ *     today against integrated.
  *   Float + depth + tinted canvas — Float + tinted's wash on the canvas round the stage alone (its top 2%, so the canvas stays
  *     above the sunk columns), the sunk columns and transcript plain.
  *   Float + depth + soft stage glow — Float + stage glow's card (lift, rim, halo in the state's colour) over depth's planes, the
  *     halo fading out inside depth's 20px gutter, the transcript depth's sunk one.
  *   Float + depth + stage call bar — the call bar as the stage card's foot (V7 "stage") as its own, while the Call bar
  *     toolbar is on Today; a bar chosen there wins.
- * Those stories frame each option's call bar in its own scope (the Call bar toolbar held to today's there).
+ * Those stories frame each option's call bar in its own scope (the Call bar toolbar held to today's there). On this page the
+ * Shell toolbar brings no call bar into the frames (parameters.shellFrames): each frame's composition is its own.
  *
  * In every option the transcript opens and closes as the conversations fold (260ms, --sv-ease): its column grows while its
  * words fade in last, and they fade out first as it closes; the panel itself never fades. Opening it under 1200px folds the
@@ -138,7 +140,8 @@ const meta = {
   title: "Product/Room/Shell options",
   component: App,
   tags: ["!autodocs"],
-  parameters: { layout: "padded" },
+  // Every frame wears its own composition: the Shell toolbar's (float-depth-stage) brings no call bar onto the page's root here.
+  parameters: { layout: "padded", shellFrames: true },
   globals: DESKTOP,
 } satisfies Meta<typeof App>;
 export default meta;

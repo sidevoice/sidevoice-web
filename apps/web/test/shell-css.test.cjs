@@ -231,9 +231,14 @@ const mixed = (ground, ink, share) => ground.map((v, i) => v * (1 - share) + ink
 test("float-depth-classic-transcript: every transcript token Float and depth set is today's again, docked, overlaid and as a sheet", () => {
   const classic = scope("float-depth-classic-transcript");
   assert.ok(app.indexOf(classic) > app.indexOf(DEPTH), "after depth's block, so it wins");
-  // Docked: the whole transcript family back to today's (its card, place, head and motion; the phone sheet's corner too).
-  const family = [...reset.matchAll(/(--shell-(?:tr-[\w-]+|sheet-radius)): initial;/g)].map((m) => m[1]);
-  assert.ok(family.length >= 14, "the transcript's tokens");
+  // Docked: the whole transcript family back to today's (its card, place, head and motion; the phone sheet's corner too). The
+  // motion tokens are the transcript's alone (nothing else reads them), so the rest of float-depth moves as it did.
+  const family = [...reset.matchAll(/(--shell-(?:tr-[\w-]+|sheet-radius|move|fade|ease)): initial;/g)].map((m) => m[1]);
+  assert.ok(family.length >= 17, "the transcript's tokens");
+  for (const token of ["--shell-move", "--shell-fade", "--shell-ease"]) {
+    const readers = SHEETS.filter((file) => read(file).includes(`var(${token}`));
+    assert.deepEqual(readers, ["features/conversation/transcript.css"], `${token}: the transcript's alone`);
+  }
   for (const token of family) assert.match(block(classic), new RegExp(`${token}: initial;`), `docked: ${token} today's`);
   // Overlaid in a compact window and as a phone's sheet: whatever Float's or depth's rules there set, taken back after them.
   for (const [where, from, heads] of [["compact", COMPACT, ['[data-sv-shell^="float"], [data-sv-shell^="float"] [data-theme] {']],
@@ -241,8 +246,9 @@ test("float-depth-classic-transcript: every transcript token Float and depth set
     const own = block(classic, from);
     assert.notEqual(own, "", `${where}: a rule of its own`);
     for (const head of heads) {
+      assert.notEqual(block(head, from), "", `${where}: ${head}`);
       assert.ok(from.indexOf(classic) > from.indexOf(head), `${where}: after ${head}`);
-      for (const [, token] of block(head, from).matchAll(/(--shell-(?:tr-[\w-]+|sheet-radius)):(?! initial)/g)) {
+      for (const [, token] of block(head, from).matchAll(/(--shell-(?:tr-[\w-]+|sheet-radius|move|fade|ease)):(?! initial)/g)) {
         assert.match(own, new RegExp(`${token}: initial;`), `${where}: ${token} today's`);
       }
     }
@@ -295,5 +301,7 @@ test("float-depth-stage: no tokens of its own; it brings the stage call bar, wor
   assert.match(shell, /export const SHELL_CALLBAR: Partial<Record<Shell, "stage">> = \{ "float-depth-stage": "stage" \};/);
   assert.equal(app.indexOf('"float-depth-stage"'), -1);
   assert.match(callbar, /applyCallbar\(root, callbarFor\(variantValue\("callbar", CALLBARS\), variantValue\("shell", SHELLS\)\)\)/);
-  assert.match(fs.readFileSync(path.join(src, "../.storybook/preview.tsx"), "utf8"), /callbarFor\(\(context\.globals\.callbar as Callbar \| undefined\) \?\? "current", shell \?\? "current"\)/);
+  assert.match(fs.readFileSync(path.join(src, "../.storybook/preview.tsx"), "utf8"), /callbarFor\(\(context\.globals\.callbar as Callbar \| undefined\) \?\? "current", context\.parameters\.shellFrames \? "current" : shell \?\? "current"\)/);
+  // The page whose frames wear their own compositions keeps the toolbar's out of them.
+  assert.match(fs.readFileSync(path.join(src, "app/ShellOptions.stories.tsx"), "utf8"), /parameters: \{ layout: "padded", shellFrames: true \}/);
 });

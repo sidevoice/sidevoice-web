@@ -170,7 +170,7 @@ main[tabindex="-1"]:focus { outline: none; }
  * berenjena-tinted in light, black in Grafito; the rim's light far fainter there). Each refinement's rules name it by its
  * suffix or prefix, so Float + depth's combinations (V3c, below) take them as well: [data-sv-shell$="-tinted"],
  * [data-sv-shell$="-glow"], [data-sv-shell^="float-depth"]. The wash's top is a property of its own (--float-wash-top), said
- * again in every scope that washes, so one nested in another never inherits the outer's. */
+ * again in every scope that washes, so a washing scope nested in another never takes the outer's (nothing else reads it). */
 [data-sv-shell$="-tinted"], [data-sv-shell$="-tinted"] [data-theme] {
   --float-wash-top: 4%;
   --float-wash: linear-gradient(180deg, color-mix(in srgb, var(--sv-accent) var(--float-wash-top), transparent) calc(var(--sv-header-height) + var(--sv-inset-top)),
@@ -203,9 +203,10 @@ main[tabindex="-1"]:focus { outline: none; }
  * (its block above, the prefix) and one thing more, to compare beside it and pick a combination:
  *   float-depth-classic-transcript: the transcript as it is today, everything else float-depth: its own warm card (the
  *     panel's colour, its 22px corner, its edge and shadow) 12px off the room's edges, its head and its motion today's (the
- *     panel fading and sliding 24px as it goes, on the composition's 260ms); the compact window's overlay and the phone's
- *     sheet today's too. Every transcript token Float and depth set, taken back (its title sits 6px under the band the
- *     brand and the stage title share, as today's sits under the stage's).
+ *     panel fading and sliding 24px as it goes in .28s, the compact overlay's .25s; the motion tokens are the transcript's
+ *     alone, so the conversations' fold keeps the composition's; held still, it jumps as every option's does); the compact
+ *     window's overlay and the phone's sheet today's too. Every transcript token Float and depth set, taken back (its title
+ *     sits 6px under the band the brand and the stage title share, as today's sits under the stage's).
  *   float-depth-tinted: float-tinted's wash on the canvas round the stage alone, its top at 2% (Float's 4% would make the
  *     canvas darker than the sunk side columns there, the planes upside down: 0.852 against 0.871 of luminance), the sunk
  *     side columns and transcript plain (washed, their quiet text falls under AA: 4.34:1); a phone's header sunk, plain.
@@ -220,6 +221,7 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-tr-margin: initial; --shell-tr-margin-closed: initial; --shell-tr-radius: initial; --shell-tr-bg: initial; --shell-tr-edge: initial;
   --shell-tr-edge-w: initial; --shell-tr-shadow: initial; --shell-tr-head-pad: initial; --shell-tr-wash: initial; --shell-tr-ring: initial;
   --shell-tr-closed-opacity: initial; --shell-tr-closed-shift: initial; --shell-tr-content-closed: initial; --shell-sheet-radius: initial;
+  --shell-move: initial; --shell-fade: initial; --shell-ease: initial;
 }
 [data-sv-shell="float-depth-tinted"], [data-sv-shell="float-depth-tinted"] [data-theme] {
   --float-wash-top: 2%; --shell-side-wash: initial; --shell-tr-wash: initial; --shell-tr-ring: initial;

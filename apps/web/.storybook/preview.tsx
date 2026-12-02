@@ -41,8 +41,10 @@ const withRoom: Decorator = (Story, context) => {
   const shell = context.globals.shell as Shell;
   // A story that shows every option of the call bar side by side (parameters.callbarFrames) frames each in its own scope: the
   // page's root keeps today's there, so no frame wears the toolbar's option over its own. Elsewhere, the toolbar's call bar left
-  // on today's, the one the composition brings with it (float-depth-stage: the stage; lib/shell.ts SHELL_CALLBAR).
-  const callbar = context.parameters.callbarFrames ? "current" : callbarFor((context.globals.callbar as Callbar | undefined) ?? "current", shell ?? "current");
+  // on today's, the one the composition brings with it (float-depth-stage: the stage; lib/shell.ts SHELL_CALLBAR) — unless the
+  // story frames its own compositions (parameters.shellFrames), where the toolbar's would put it in every frame.
+  const callbar = context.parameters.callbarFrames ? "current"
+    : callbarFor((context.globals.callbar as Callbar | undefined) ?? "current", context.parameters.shellFrames ? "current" : shell ?? "current");
   const micSilent = context.globals.micSilent as MicSilentLook;
   const unpaired = context.globals.unpaired as UnpairedLook;
   // Before the story renders: every component reads its words as it draws.
