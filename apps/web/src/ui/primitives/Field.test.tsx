@@ -100,3 +100,16 @@ test("a field with no error draws neither, its Details or not", () => {
   expect(input.getAttribute("aria-describedby")).toBe(document.querySelector(".ui-field-hint")!.id);
   expect(document.querySelector(".ui-alert, .ui-field-error")).toBeNull();
 });
+
+test("with Details, a provider's words after the sentence (Connect a provider) describe the control with it; its × waits for other words", () => {
+  const providerError = (said: string) => <>OpenAI didn't accept this key.<span translate="no"> {said}</span></>;
+  const { rerender } = render(keyField({ error: providerError("Incorrect API key provided.") }));
+  const input = screen.getByLabelText("API key");
+  expect(input).toHaveAccessibleDescription("OpenAI didn't accept this key. Incorrect API key provided. Kept in this browser.");
+  fireEvent.click(screen.getByRole("button", { name: "Close notice" }));
+  expect(document.querySelector(".ui-field-alert")).toBeNull();
+  rerender(keyField({ error: providerError("Incorrect API key provided.") }));
+  expect(document.querySelector(".ui-field-alert")).toBeNull();
+  rerender(keyField({ error: providerError("You exceeded your current quota.") }));
+  expect(document.querySelector(".ui-field-alert")).toHaveTextContent("You exceeded your current quota.");
+});

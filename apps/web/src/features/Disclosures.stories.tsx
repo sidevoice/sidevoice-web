@@ -29,7 +29,7 @@ import "./pairing/pairing.css";
  *   preparing this computer (the setup, Settings › This device): "I'll do it myself";
  *   Settings › Crash reports: "See what is sent" (and "See logs": Product › Crash reports › CrashReportsSettings › Logs open);
  *   Settings › Voice, under a model: "Advanced: how it runs";
- *   a failure's "Details" (its raw text), in an Alert or under a field's error, wherever a failure is said.
+ *   a failure's "Details" (its raw text), in an Alert (a field's error with Details is one), wherever a failure is said.
  * The catalogue's captions are not the product's: they are not in the message catalogues. */
 
 const meta = {
