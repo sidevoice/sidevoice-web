@@ -62,6 +62,9 @@ test("the mark fills its box as it is: no colour, filter or background of the ti
 
 test("the mark is the brand kit's tile, the file unaltered", () => {
   const ours = fs.readFileSync(__dirname + "/../src/ui/icons/logos/sidevoice-tile.svg", "utf8");
+  // Byte for byte brand-resources' logo/tile/sidevoice-tile.svg (its SHA-256 when it was copied, T48): a new tile there is
+  // copied again, and this changes with it.
+  assert.equal(require("node:crypto").createHash("sha256").update(ours).digest("hex"), "bd3ed2be2a564921c3e04a06b9cd08210a3f24a2b9338af748b0b72479b1e9ad");
   assert.match(ours, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#4a2f6b"\/>/);
   const fills = [...ours.matchAll(/fill="(#[0-9a-f]{6})"/g)].map(([, fill]) => fill);
   assert.deepEqual(fills, [BRAND.berenjena, BRAND.lila, BRAND.lila, BRAND.lila, BRAND.mostaza, BRAND.lila]);

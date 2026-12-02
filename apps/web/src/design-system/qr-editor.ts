@@ -15,17 +15,44 @@ export const BRAND_COLOURS = [
   { name: "Mostaza", hex: "#e0a82e" },
 ] as const;
 
-/** A colour's contrast on white (WCAG's ratio), for #rgb or #rrggbb; null for anything else. */
+/** A colour's channels (0–255) and opacity (0–1), for #rgb, #rrggbb, #rrggbbaa, rgb() and rgba(); null for anything else
+ *  (a name, hsl(): resolveColour turns those into one of these in the page). */
+function channels(colour: string) {
+  const text = colour.trim().toLowerCase();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(text)?.[1];
+  if (hex) {
+    const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
+    const at = (i: number) => parseInt(full.slice(i, i + 2), 16);
+    return { r: at(0), g: at(2), b: at(4), a: full.length === 8 ? at(6) / 255 : 1 };
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(text);
+  if (!rgb) return null;
+  const alpha = rgb[4] === undefined ? 1 : Number(rgb[4]) / (rgb[5] ? 100 : 1);
+  return { r: Number(rgb[1]), g: Number(rgb[2]), b: Number(rgb[3]), a: alpha };
+}
+
+/** A colour's contrast on white (WCAG's ratio), a translucent one as it falls on the white; null where it cannot tell. */
 export function contrastOnWhite(colour: string): number | null {
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(colour.trim())?.[1];
-  if (!hex) return null;
-  const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
-  const channel = (i: number) => {
-    const c = parseInt(full.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const c = channels(colour);
+  if (!c) return null;
+  const linear = (v: number) => {
+    const on = (v * c.a + 255 * (1 - c.a)) / 255;
+    return on <= 0.04045 ? on / 12.92 : ((on + 0.055) / 1.055) ** 2.4;
   };
-  const luminance = 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
-  return 1.05 / (luminance + 0.05);
+  return 1.05 / (0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b) + 0.05);
+}
+
+/** In the page: any CSS colour as a canvas spells it back (#rrggbb, or rgba() when translucent), so a name or an hsl() can
+ *  be measured; as it came where there is no canvas or the page does not take it. */
+let painter: CanvasRenderingContext2D | null | undefined;
+export function resolveColour(colour: string): string {
+  // One canvas for every colour measured (none where the page has none: jsdom).
+  if (painter === undefined) painter = typeof document === "undefined" ? null : document.createElement("canvas").getContext?.("2d") ?? null;
+  const context = painter;
+  if (!context || !colour) return colour;
+  const spelt = (start: string) => { context.fillStyle = start; context.fillStyle = colour; return String(context.fillStyle); };
+  const one = spelt("#000000");
+  return one === spelt("#ffffff") ? one : colour;
 }
 
 /** A pairing code of `length` characters, as `pair-device` prints one (`SV1.` and base64url): the same for the same length,

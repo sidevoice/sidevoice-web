@@ -4,10 +4,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Badge, Button, Input, QR_LOOK_TUNING, QR_MODULE_SHAPES, QrCode, Segmented, Select, Slider, Snippet, Switch, qrMarkBudget,
   type QrEcc, type QrLook, type QrModuleShape, type QrTuning } from "@sidevoice/ui/primitives";
 import { SidevoiceTile } from "@sidevoice/ui/icons";
-import { BRAND_COLOURS, contrastOnWhite, sampleCode, scans, tileColours, type ScanWay } from "./qr-editor";
+import { BRAND_COLOURS, contrastOnWhite, resolveColour, sampleCode, scans, tileColours, type ScanWay } from "./qr-editor";
 
 /* Primitives/QrCode › Editor (T48, the operator's): every part of the QR drawn as he sets it, to find the one he wants and
- * send it back. The real QrCode, with the brand's tile in its centre, its parts set through QrCode's \`tuning\` (the
+ * send it back. The real QrCode, with the brand's tile in its centre, its parts set through QrCode's `tuning` (the
  * catalogue's alone: the app draws the square look until he picks). Set in the Controls panel or in the panel beside the
  * QR, the same args: module shape, the modules' colours (a radial gradient or one colour; the brand's palette or any), the
  * eyes' radii and colour, the mark's size (as large as the error correction affords, or a share of the side, with what it
@@ -55,8 +55,9 @@ const meta = {
 } satisfies Meta;
 export default meta;
 
+/** A colour's contrast on the white, as the page resolves it ("" where it cannot tell). */
 const ratio = (value: string) => {
-  const r = contrastOnWhite(value);
+  const r = contrastOnWhite(resolveColour(value));
   return r == null ? "" : `${r.toFixed(1)}:1`;
 };
 
@@ -69,23 +70,25 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** One of the symbol's colours: the tile's own, one of the brand's (with its contrast on the white), or any (the picker). */
-function Colour({ label, value, shown, onChange }: { label: string; value: string; shown: string; onChange: (value: string) => void }) {
+function Colour({ label, value: asked, shown, onChange }: { label: string; value?: string; shown: string; onChange: (value: string) => void }) {
+  // Cleared in the Controls panel, the arg is undefined: the tile's own.
+  const value = asked ?? "";
   const brand = BRAND_COLOURS.find(({ hex }) => hex === value.toLowerCase());
+  const picked = resolveColour(value || shown);
   const options = [{ value: "", label: `The tile's own (${shown})` },
     ...BRAND_COLOURS.map(({ name, hex }) => ({ value: hex, label: `${name} ${hex} · ${ratio(hex)}` })),
     ...(value && !brand ? [{ value, label: `Custom ${value} · ${ratio(value)}` }] : [])];
   return <Row label={label}>
     <Select size="sm" value={value} onValueChange={onChange} options={options} style={{ minWidth: 0, flex: 1 }} aria-label={label} />
-    <Input size="sm" type="color" value={/^#[0-9a-f]{6}$/i.test(value || shown) ? value || shown : "#000000"} onChange={(event) => onChange(event.target.value)}
+    <Input size="sm" type="color" value={/^#[0-9a-f]{6}$/i.test(picked) ? picked : "#000000"} onChange={(event) => onChange(event.target.value)}
       aria-label={`${label}: any colour`} style={{ width: 44, padding: 0 }} />
   </Row>;
 }
 
 const SCAN_WORDS: Record<ScanWay, string> = { sharp: "Sharp (4 px a module)", small: "Small (3 px)", soft: "Softened" };
 
-function QrEditor(args: EditorArgs) {
-  const [, update] = useArgs<EditorArgs>();
-  const set = (next: Partial<EditorArgs>) => update(next);
+/** The editor's page; `set` changes its args (useArgs is a story hook: called in the story's render and handed down). */
+function QrEditor({ set, ...args }: EditorArgs & { set: (next: Partial<EditorArgs>) => void }) {
   const value = useMemo(() => sampleCode(args.length), [args.length]);
   const tuning: Partial<QrTuning> = {
     modules: args.modules, eyeRing: args.eyeRing, eyeCentre: args.eyeCentre, gradient: args.gradient,
@@ -113,16 +116,19 @@ function QrEditor(args: EditorArgs) {
   }, [key, value]);
 
   // The decoder here binarizes as it likes and reads even mostaza modules; a phone's camera may not: under about 4:1 on the
-  // white, said apart.
-  const light = ([["modules", shown.deep], ["edge", shown.edge], ["eyes", shown.eye]] as const).filter(([, c]) => (contrastOnWhite(c) ?? 21) < 4).map(([part]) => part);
+  // white, said apart (and a colour it cannot measure, too).
+  const parts = [[args.gradient ? "centre" : "modules", shown.deep], ...(args.gradient ? [["edge", shown.edge] as const] : []), ["eyes", shown.eye]] as const;
+  const light = parts.filter(([, c]) => c && (contrastOnWhite(resolveColour(c)) ?? 0) < 4).map(([part]) => part);
   const share = (side: number) => (budget ? `${Math.round((side / budget.modules) * 100)}%` : "");
+  // As QrTuning has them (no edge without the gradient, no share for the largest), the colours as the page drew them; then
+  // the sample it was tried on and what it read.
   const settings = JSON.stringify({
     ecc: args.ecc,
-    tuning: { ...tuning, centre: args.centre || shown.deep, edge: args.gradient ? args.edge || shown.edge : null, eye: args.eye || shown.eye,
-      markShare: args.markAuto ? null : args.markShare },
-    sample: budget && { length: value.length, modules: budget.modules, version: budget.version, level: budget.level,
-      markSide: marked ? budget.side : 0, markLargest: marked ? budget.largest : 0, withinBudget: marked ? budget.fits : null },
-    scans: typeof read === "object" ? read : null,
+    tuning: { ...tuning, centre: args.centre || shown.deep || undefined, edge: args.gradient ? args.edge || shown.edge || undefined : undefined,
+      eye: args.eye || shown.eye || undefined },
+    sample: budget ? { length: value.length, modules: budget.modules, version: budget.version, level: budget.level,
+      ...(marked ? { markSide: budget.side, markLargest: budget.largest, withinBudget: budget.fits } : {}) } : undefined,
+    scans: read && read !== "reading" ? read : undefined,
   }, null, 2);
 
   return <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 32, flexWrap: "wrap" }}>
@@ -133,7 +139,7 @@ function QrEditor(args: EditorArgs) {
       </div>
       <div style={{ display: "grid", gap: 6, justifyItems: "start", width: "100%" }}>
         <span className="catalogue-label">Scans? (paulmillr's qr, in this page)</span>
-        <div className="catalogue-row" style={{ gap: 6 }}>
+        <div className="catalogue-row" style={{ gap: 6 }} role="status">
           {read === "reading" || read === null ? <Badge status="pending">{read === null ? "Nothing to read" : "Reading…"}</Badge>
             : (Object.keys(SCAN_WORDS) as ScanWay[]).map((way) => <Badge key={way} status={read[way] ? "connected" : "error"}>{SCAN_WORDS[way]}: {read[way] ? "reads" : "fails"}</Badge>)}
         </div>
@@ -157,17 +163,17 @@ function QrEditor(args: EditorArgs) {
       <Row label="Level"><Segmented size="sm" label="Level" value={args.ecc} onChange={(ecc) => set({ ecc })} items={(["L", "M", "Q", "H"] as const).map((level) => ({ value: level, label: level }))} /></Row>
       <Row label="Code length"><Slider aria-label="Code length" value={args.length} min={20} max={600} onValueChange={(length) => set({ length })} format={(v) => `${v} chars`} /></Row>
       <Row label="Tile size"><Slider aria-label="Tile size" value={args.size} min={160} max={480} step={8} onValueChange={(size) => set({ size })} format={(v) => `${v} px`} /></Row>
-      <Row label="Modules"><Segmented size="sm" label="Module shape" value={args.modules} onChange={(modules) => set({ modules })} items={QR_MODULE_SHAPES.map((shape) => ({ value: shape, label: shape }))} /></Row>
-      <Row label="Gradient"><Switch size="sm" checked={args.gradient} onChange={(gradient) => set({ gradient })} aria-label="Radial gradient" /></Row>
+      <Row label="Modules"><Segmented size="sm" label="Modules" value={args.modules} onChange={(modules) => set({ modules })} items={QR_MODULE_SHAPES.map((shape) => ({ value: shape, label: shape }))} /></Row>
+      <Row label="Gradient"><Switch size="sm" checked={args.gradient} onChange={(gradient) => set({ gradient })} aria-label="Gradient" /></Row>
       <Colour label={args.gradient ? "Centre colour" : "Module colour"} value={args.centre} shown={shown.deep} onChange={(centre) => set({ centre })} />
       {args.gradient && <Colour label="Edge colour" value={args.edge} shown={shown.edge} onChange={(edge) => set({ edge })} />}
       <Colour label="Eye colour" value={args.eye} shown={shown.eye} onChange={(eye) => set({ eye })} />
       <Row label="Eye ring radius"><Slider aria-label="Eye ring radius" value={args.eyeRing} min={0} max={3.5} step={0.25} onValueChange={(eyeRing) => set({ eyeRing })} format={(v) => `${v} mod`} /></Row>
       <Row label="Eye centre radius"><Slider aria-label="Eye centre radius" value={args.eyeCentre} min={0} max={1.5} step={0.05} onValueChange={(eyeCentre) => set({ eyeCentre })} format={(v) => `${v.toFixed(2)} mod`} /></Row>
-      <Row label="Mark: largest"><Switch size="sm" checked={args.markAuto} onChange={(markAuto) => set({ markAuto, markShare: budget && budget.side ? Math.round((budget.side / budget.modules) * 100) / 100 : args.markShare })} aria-label="Mark as large as the error correction affords" /></Row>
+      <Row label="Mark: largest"><Switch size="sm" checked={args.markAuto} onChange={(markAuto) => set({ markAuto, markShare: budget && budget.side ? Math.round((budget.side / budget.modules) * 100) / 100 : args.markShare })} aria-label="Mark: largest" /></Row>
       <Row label="Mark size"><Slider aria-label="Mark size" disabled={args.markAuto} value={args.markShare} min={0.1} max={0.5} step={0.01} onValueChange={(markShare) => set({ markShare })} format={(v) => `${Math.round(v * 100)}%`} /></Row>
       <Row label="Mark corners"><Slider aria-label="Mark corners" value={args.markCorner} min={0} max={0.5} step={0.01} onValueChange={(markCorner) => set({ markCorner })} format={(v) => `${Math.round(v * 100)}%`} /></Row>
-      <Row label="White ring"><Slider aria-label="White ring round the mark" value={args.markGap} min={0} max={3} step={0.5} onValueChange={(markGap) => set({ markGap })} format={(v) => `${v} mod`} /></Row>
+      <Row label="White ring"><Slider aria-label="White ring" value={args.markGap} min={0} max={3} step={0.5} onValueChange={(markGap) => set({ markGap })} format={(v) => `${v} mod`} /></Row>
       <Row label="Quiet zone"><Slider aria-label="Quiet zone" value={args.quietZone} min={0} max={8} onValueChange={(quietZone) => set({ quietZone })} format={(v) => `${v} mod`} /></Row>
       <span className="catalogue-label">Settings</span>
       <Snippet text={settings} label="Copy settings" />
@@ -190,10 +196,13 @@ export const Editor: StoryObj<EditorArgs> = {
     edge: colour("The modules' colour at the edges, with the gradient"),
     eye: colour("The eyes' colour"),
     markAuto: { control: "boolean", description: "As large as the error correction affords (the app's); off, markShare" },
-    markShare: { control: { type: "range", min: 0.1, max: 0.5, step: 0.01 } },
+    markShare: { control: { type: "range", min: 0.1, max: 0.5, step: 0.01 }, description: "The mark's side as a share of the symbol's, while markAuto is off (the page's switch starts it at the largest's)" },
     markCorner: { control: { type: "range", min: 0, max: 0.5, step: 0.01 } },
     markGap: { control: { type: "range", min: 0, max: 3, step: 0.5 } },
     quietZone: { control: { type: "range", min: 0, max: 8, step: 1 } },
   },
-  render: (args) => <QrEditor {...args} />,
+  render: function Render(args) {
+    const [, update] = useArgs<EditorArgs>();
+    return <QrEditor {...args} set={update} />;
+  },
 };

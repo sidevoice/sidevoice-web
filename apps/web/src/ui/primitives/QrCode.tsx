@@ -30,7 +30,7 @@ import { uiText } from "../text";
  * wide all round it (the modules within a module of it are left out, the ring's corners round). Only error correction
  * brings their data back, so only at Q or H. Its side is a whole, odd number of modules, centred on the middle one: its
  * straight edges land between modules, on whole pixels, and the ring is exactly one module there. As large as the symbol
- * allows, and no wider, ring and all, than MARK_MAX_SHARE of its side: every codeword with a module under the ring or the
+ * allows, and no wider, ring and all, than QR_MARK_MAX_SHARE of its side: every codeword with a module under the ring or the
  * tile counts as lost (left white or under the dark tile, a module reads right only by chance), and no Reed–Solomon block
  * may lose more than two thirds of what it mends (the third left over is for a smudge, a glare, a camera at an angle);
  * nor may it cover a finder, the timing, the format or the version. It may cover alignment patterns, as any logo does —
@@ -59,7 +59,7 @@ export const QR_MARK_GAP = 1;
 /** How round the mark's corners are, as a share of its side: an app icon's, as the brand's tile (rx 6 on 24). */
 export const QR_MARK_CORNER = 0.25;
 
-/** The widest the mark may be, its ring included, as a share of the symbol's side: about a third, the badge's size in the
+/** The widest the mark may be, its ring included, as a share of the symbol's side: about a third, the logo's size in the
  *  operator's reference (T43). Where the error correction affords less, it is smaller. */
 export const QR_MARK_MAX_SHARE = 0.36;
 
@@ -206,8 +206,9 @@ function affords({ data, types, version }: Encoded, level: "Q" | "H", lost: (x: 
 
 /** The mark for a symbol: its side in modules (a whole, odd number: centred on the middle module, its straight edges between
  *  modules; 0 for none), and whether the error correction affords it. Unless a share is asked for, the widest it affords
- *  within QR_MARK_MAX_SHARE. A wider mark never loses fewer codewords, so the widest is found by halving; `limit` is the
- *  widest tried (the share's, or the editor's whole symbol). Only at Q or H. */
+ *  within QR_MARK_MAX_SHARE. A wider mark never loses fewer codewords, so the widest is found by halving; `limit`, the
+ *  editor's (qrMarkBudget), is the widest side tried instead of that share's (and asks for the widest, share or not). Only at
+ *  Q or H. */
 function markFor(symbol: Encoded, tuning: QrTuning, limit?: number): { side: number; fits: boolean } {
   const level = levelOf(symbol.data);
   if (level !== "Q" && level !== "H") return { side: 0, fits: true };
