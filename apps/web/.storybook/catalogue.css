@@ -70,10 +70,10 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 
 /* Primitives/Alert › Narrow column: where the × goes (open, T8c). What ships keeps the × at the end of the first line; the option
    puts it under the words with the action, at the end of that line, so the words take the whole column. Catalogue only. */
-@container sv-alert (max-width: 479.98px) {
-  .alert-option-under .ui-alert[data-action] > .ui-alert-content { grid-column: 2 / span 2; }
-  .alert-option-under .ui-alert[data-action] > .ui-alert-end { display: flex; grid-area: 2 / 2 / auto / span 2; justify-content: space-between; height: auto; margin-top: var(--sv-space-2); }
-  .alert-option-under .ui-alert[data-action] > .ui-alert-end > :is(.ui-alert-action, .ui-alert-dismiss) { grid-area: auto; align-self: center; margin-top: 0; }
+@container sv-alert (max-width: 451.98px) {
+  .alert-option-under .ui-alert[data-placement="inline"][data-action] > .ui-alert-content { grid-column: 2 / span 2; }
+  .alert-option-under .ui-alert[data-placement="inline"][data-action] > .ui-alert-end { display: flex; grid-area: 2 / 2 / auto / span 2; justify-content: space-between; height: auto; margin-top: var(--sv-space-2); }
+  .alert-option-under .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > :is(.ui-alert-action, .ui-alert-dismiss) { grid-area: auto; align-self: center; margin-top: 0; }
 }
 
 /* Composites/ConfirmDialog › Phone · a compact card (option, open; R2 §19). Under 600px a dialog is the whole screen (ui/styles

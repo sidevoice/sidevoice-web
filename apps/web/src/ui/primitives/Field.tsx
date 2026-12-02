@@ -8,7 +8,7 @@ import { WarningIcon } from "../icons/Icons";
  * starred. A field's own error is said under its control, never in the form's alert (operator, 2026-11-30); what was raw
  * about it, if anything, is closed behind "Details" with it (`errorDetails`). When to give it `error` is the caller's, and
  * the rule is one (R1 §2.1, R2 §10): once the field is left or the form sent, never while someone is still typing it the
- * first time; once shown, it goes as soon as what is typed is right.
+ * first time.
  *
  * How the error looks is an open A/B (V8, operator 2026-12-01: the Details under the text read "a bit odd"): A ("text",
  * today, the default) the sentence under the control with Details after it; B ("alert") a compact danger inline Alert

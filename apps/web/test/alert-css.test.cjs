@@ -20,7 +20,8 @@ const rule = (text, selector) => {
   assert.notEqual(at, -1, `${selector} has a rule`);
   return text.slice(at + selector.length + 2, text.indexOf("}", at));
 };
-const NARROW = "@container sv-alert (max-width: 479.98px)";
+// Under 480px of the alert: the query reads its content box, 28px narrower (14px padding each side).
+const NARROW = "@container sv-alert (max-width: 451.98px)";
 
 test("only an inline alert with an action is the container: a quiet one (sized by the chip it sits in) and one without an action never are", () => {
   assert.match(rule(css, '.ui-alert[data-placement="inline"][data-action]'), /^\s*container: sv-alert \/ inline-size;\s*$/);
@@ -41,7 +42,7 @@ test("narrow: the action on a line of its own under the words, at their start, r
   assert.match(action, /margin-top: var\(--sv-space-2\);/, "a footer's distance under them");
   const dismiss = rule(narrow, ".ui-alert[data-placement=\"inline\"][data-action] > .ui-alert-end > .ui-alert-dismiss");
   assert.match(dismiss, /grid-area: 1 \/ 3;/, "the × stays at the end of the first line");
-  assert.match(dismiss, /align-self: start; margin-top: calc\(\(var\(--a-lh\) - 24px\) \/ 2\);/, "centred on the first line (the xs ×, 24px)");
+  assert.match(dismiss, /align-self: start; margin-block: calc\(\(var\(--a-lh\) - 24px\) \/ 2\);/, "centred on the first line (the xs ×, 24px), the row no taller than the line");
 });
 
 test("wide: the action and the × together at the end of the first line, as before", () => {
@@ -53,5 +54,5 @@ test("the open option (the × under too) is the catalogue's alone", () => {
   assert.doesNotMatch(css, /alert-option-under/);
   const catalogue = read(".storybook/catalogue.css");
   const option = block(catalogue, NARROW);
-  assert.match(option, /\.alert-option-under \.ui-alert\[data-action\] > \.ui-alert-end \{ display: flex; grid-area: 2 \/ 2 \/ auto \/ span 2;/);
+  assert.match(option, /\.alert-option-under \.ui-alert\[data-placement="inline"\]\[data-action\] > \.ui-alert-end \{ display: flex; grid-area: 2 \/ 2 \/ auto \/ span 2;/);
 });

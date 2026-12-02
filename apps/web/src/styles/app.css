@@ -237,6 +237,9 @@ main[tabindex="-1"]:focus { outline: none; }
 /* The page that could not start: its Alert alone, centred. A panel that failed (ErrorBoundary): its Alert, inset in the panel. */
 .startup-error { width: min(34rem, calc(100% - 2rem)); min-height: 100dvh; margin: auto; padding: var(--sv-space-8) 0; display: flex; flex-direction: column; justify-content: center; }
 .panel-error { margin: var(--sv-space-3); }
+/* In the room's row (the conversations' or the transcript's place) it is a flex item sized by nothing but what it holds, which an
+ * Alert with an action never gives (it is its own query container, components.css): the transcript's width instead. */
+main.call-layout > .panel-error { width: min(20rem, calc(100% - 2 * var(--sv-space-3))); }
 .setup-main { flex: 1; display: grid; place-items: center; min-height: 0; padding: var(--sv-space-4); overflow: auto; background: var(--sv-bg-subtle); }
 
 @media (prefers-reduced-motion: reduce) {
