@@ -4,7 +4,7 @@ import { App } from "./App";
 import { BASE_FACTS } from "../journeys/shots";
 import { RoomPage } from "../journeys/room-page";
 import type { SeededLayout } from "../journeys/catalogue-kit";
-import type { Callbar } from "../lib/callbar";
+import { callbarFor, type Callbar } from "../lib/callbar";
 import type { Shell } from "../lib/shell";
 import { WORKING_SHOWN_AFTER_MS } from "../state/room-session-state.js";
 
@@ -36,6 +36,18 @@ import { WORKING_SHOWN_AFTER_MS } from "../state/room-session-state.js";
  *     stage, the stage raised; its corner 36px and its gutter 20px (the call bar's and the notices' with it). A phone sinks
  *     its header instead.
  *
+ * Float + depth's own (V3c, operator 2026-12-02: he leans to Float + depth but is not sure against today's), each float-depth and
+ * one thing more, to pick a combination (their stories are at the end, beside Float + depth):
+ *   Float + depth, transcript as today — the transcript window exactly as today's (its warm card, 22px corner, edge, shadow,
+ *     12px off the edges; today's overlay and sheet), everything else Float + depth: transcript as today against integrated.
+ *   Float + depth + tinted canvas — Float + tinted's wash on the canvas round the stage alone (its top 2%, so the canvas stays
+ *     above the sunk columns), the sunk columns and transcript plain.
+ *   Float + depth + soft stage glow — Float + stage glow's card (lift, rim, halo in the state's colour) over depth's planes, the
+ *     halo fading out inside depth's 20px gutter, the transcript depth's sunk one.
+ *   Float + depth + stage call bar — the call bar as the stage card's foot (V7 "stage") as its own, while the Call bar
+ *     toolbar is on Today; a bar chosen there wins.
+ * Those stories frame each option's call bar in its own scope (the Call bar toolbar held to today's there).
+ *
  * In every option the transcript opens and closes as the conversations fold (260ms, --sv-ease): its column grows while its
  * words fade in last, and they fade out first as it closes; the panel itself never fades. Opening it under 1200px folds the
  * conversations into their rail in the same gesture. The three columns' heads share one band. Overlays (the compact window's
@@ -57,6 +69,21 @@ const OPTIONS: Option[] = [
 ];
 /** Float and its refinements, for the stories that look at them alone. */
 const FLOATS = OPTIONS.filter(({ shell }) => shell.startsWith("float"));
+const option = (shell: Shell) => OPTIONS.find((each) => each.shell === shell)!;
+/** Float + depth and its own (V3c), each float-depth and one thing more. */
+const DEPTHS: Option[] = [
+  option("float-depth"),
+  { shell: "float-depth-classic-transcript", name: "Float + depth, transcript as today", note: "data-sv-shell=\"float-depth-classic-transcript\" · Float + depth, the transcript today's warm card (22px, edge, shadow, 12px off), overlay and sheet" },
+  { shell: "float-depth-tinted", name: "Float + depth + tinted canvas", note: "data-sv-shell=\"float-depth-tinted\" · Float + depth, the canvas round the stage washed (2% berenjena at the top, 6% mustard at the foot), the sunk planes plain" },
+  { shell: "float-depth-glow", name: "Float + depth + soft stage glow", note: "data-sv-shell=\"float-depth-glow\" · Float + depth, the stage glow's lift, rim and state halo (24px, fading out inside the 20px gutter)" },
+  { shell: "float-depth-stage", name: "Float + depth + stage call bar", note: "data-sv-shell=\"float-depth-stage\" · Float + depth, the call bar the stage card's foot (V7 stage) while the Call bar switch is on Today" },
+];
+/** The transcript as today's window against the transcript as a plane of Float + depth, with today's room above them. */
+const TRANSCRIPTS: Option[] = [
+  option("current"),
+  { ...option("float-depth"), name: "Float + depth · transcript integrated", note: "data-sv-shell=\"float-depth\" · the transcript a sunk plane of the room, a hairline on its inner edge, edge to edge" },
+  { ...DEPTHS[1], name: "Float + depth · transcript as today" },
+];
 
 const THREAD = "fp-nuc|t-web";
 const HISTORY = BASE_FACTS.history as Record<string, unknown>[];
@@ -72,13 +99,17 @@ const WORKING = { ...BASE_FACTS, harness: { [THREAD]: true }, workingSince: { [T
 function Options({ height, draw, options = OPTIONS, callbar }: { height: number; draw: () => ReactNode; options?: Option[]; callbar?: Callbar }) {
   return (
     <div style={{ display: "grid", gap: 28 }}>
-      {options.map(({ shell, name, note }) => (
-        <section key={shell} data-sv-shell={shell} data-sv-callbar={callbar} aria-label={name}>
-          <h3 className="catalogue-label" style={{ fontSize: 13 }}>{name}</h3>
-          <p className="catalogue-label">{note}</p>
-          <div style={{ height, borderRadius: 4, outline: "1px solid var(--sv-border)", overflow: "hidden" }}>{draw()}</div>
-        </section>
-      ))}
+      {options.map(({ shell, name, note }) => {
+        // The frame's call bar: `callbar`, else the one its composition brings with it (float-depth-stage's stage), else none.
+        const look = callbarFor(callbar ?? "current", shell);
+        return (
+          <section key={shell} data-sv-shell={shell} data-sv-callbar={look === "current" ? undefined : look} aria-label={name}>
+            <h3 className="catalogue-label" style={{ fontSize: 13 }}>{name}</h3>
+            <p className="catalogue-label">{note}</p>
+            <div style={{ height, borderRadius: 4, outline: "1px solid var(--sv-border)", overflow: "hidden" }}>{draw()}</div>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -177,4 +208,66 @@ export const FloatsStageBarPhone: Story = {
   globals: PHONE,
   parameters: { callbarFrames: true },
   render: () => <Options height={760} options={FLOATS} callbar="stage" draw={room(undefined, SPEAKING)(760)} />,
+};
+
+/* ----- Float + depth's own (V3c). */
+
+/** The transcript docked on a desktop: today's room, then Float + depth with its transcript a sunk plane of the room
+ *  (integrated), then Float + depth with today's transcript window. Press × or the call bar's button to watch each go: the
+ *  integrated one moves as the conversations fold, its words fading first; today's window fades and slides as it does today. */
+export const DepthTranscript: Story = {
+  name: "Float + depth · transcript as today or integrated",
+  render: () => <Options height={720} options={TRANSCRIPTS} draw={room({ transcriptOpen: true })(720)} />,
+};
+
+/** The same in a compact desktop window: the transcript over the call, over its scrim (Float + depth's surface card, or today's). */
+export const DepthTranscriptCompact: Story = {
+  name: "Float + depth · transcript as today or integrated, compact",
+  globals: COMPACT,
+  render: () => <Options height={760} options={TRANSCRIPTS} draw={room({ transcriptOpen: true })(760)} />,
+};
+
+/** The same on a phone: the transcript's sheet (Float + depth's surface sheet on a 24px corner, or today's warm one on 26px). */
+export const DepthTranscriptPhone: Story = {
+  name: "Float + depth · transcript as today or integrated, phone",
+  globals: PHONE,
+  render: () => <Options height={760} options={TRANSCRIPTS} draw={room({ transcriptOpen: true }, WORKING)(760)} />,
+};
+
+/** Float + depth and each of its own on a desktop, the transcript docked and the agent speaking (the soft glow's halo blue, the
+ *  stage call bar's foot carrying it); every frame's call bar its own (the Call bar toolbar held to today's here). */
+export const DepthLooks: Story = {
+  name: "Float + depth · its combinations",
+  parameters: { callbarFrames: true },
+  render: () => <Options height={720} options={DEPTHS} draw={room({ transcriptOpen: true }, SPEAKING)(720)} />,
+};
+
+/** Float + depth and each of its own in a compact desktop window, the agent speaking. */
+export const DepthLooksCompact: Story = {
+  name: "Float + depth · its combinations, compact",
+  globals: COMPACT,
+  parameters: { callbarFrames: true },
+  render: () => <Options height={760} options={DEPTHS} draw={room(undefined, SPEAKING)(760)} />,
+};
+
+/** Float + depth and each of its own on a phone, the agent speaking. */
+export const DepthLooksPhone: Story = {
+  name: "Float + depth · its combinations, phone",
+  globals: PHONE,
+  parameters: { callbarFrames: true },
+  render: () => <Options height={760} options={DEPTHS} draw={room(undefined, SPEAKING)(760)} />,
+};
+
+/** Float + depth + soft stage glow through the agent's states, the transcript docked: at rest no halo, only the lift and rim;
+ *  listening green, speaking blue, working violet, each fading out inside the gutter before the sunk columns. */
+export const DepthGlowStates: Story = {
+  name: "Float + depth + soft stage glow · the agent's states",
+  render: () => (
+    <Moments shell="float-depth-glow" height={720} moments={[
+      { name: "At rest (no halo)", draw: room({ transcriptOpen: true })(720) },
+      { name: "Listening (the person speaking)", draw: room({ transcriptOpen: true }, LISTENING)(720) },
+      { name: "Speaking", draw: room({ transcriptOpen: true }, SPEAKING)(720) },
+      { name: "Working", draw: room({ transcriptOpen: true }, WORKING)(720) },
+    ]} />
+  ),
 };

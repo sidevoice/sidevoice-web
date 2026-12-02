@@ -77,6 +77,9 @@ main[tabindex="-1"]:focus { outline: none; }
  *     raised card (hairline + level 2); one 12px gutter round it; the tray floats under it.
  *   float-tinted, float-glow, float-depth: Float and one idea more each (V3b, "Float's refinements" below), every one of
  *     them a Float first (the prefix: [data-sv-shell^="float"]) and its own tokens over it.
+ *   float-depth-classic-transcript, -tinted, -glow, -stage: float-depth and one thing more each (V3c, "Float + depth's own"
+ *     below), every one a float-depth first (the prefix: [data-sv-shell^="float-depth"]); -tinted and -glow take the
+ *     refinement of their name too (the suffix: [data-sv-shell$="-tinted"], [data-sv-shell$="-glow"]).
  * In every option the transcript opens and closes on the conversations' fold (260ms --sv-ease, as their rail): its
  * column grows while its words fade in over the last 120ms, and they fade out first as it closes, the panel itself never
  * fading; held still (lib/motion.ts) both jump. The heads of the three columns share one band: the transcript's title
@@ -164,27 +167,31 @@ main[tabindex="-1"]:focus { outline: none; }
  *     round button 16px into its corner: 22 + 16 = 38, on the 4px grid) and its gutter generous (20px round it, the call bar's and the notices'
  *     too). A phone, with no columns beside the stage, sinks its header the same way and keeps Float's gutter and corner.
  * Light and Grafito alike from the same tokens, but float-glow's shadows and rim, which are the theme's own (a lift is
- * berenjena-tinted in light, black in Grafito; the rim's light far fainter there). */
-[data-sv-shell="float-tinted"], [data-sv-shell="float-tinted"] [data-theme] {
-  --float-wash: linear-gradient(180deg, color-mix(in srgb, var(--sv-accent) 4%, transparent) calc(var(--sv-header-height) + var(--sv-inset-top)),
+ * berenjena-tinted in light, black in Grafito; the rim's light far fainter there). Each refinement's rules name it by its
+ * suffix or prefix, so Float + depth's combinations (V3c, below) take them as well: [data-sv-shell$="-tinted"],
+ * [data-sv-shell$="-glow"], [data-sv-shell^="float-depth"]. The wash's top is a property of its own (--float-wash-top), said
+ * again in every scope that washes, so one nested in another never inherits the outer's. */
+[data-sv-shell$="-tinted"], [data-sv-shell$="-tinted"] [data-theme] {
+  --float-wash-top: 4%;
+  --float-wash: linear-gradient(180deg, color-mix(in srgb, var(--sv-accent) var(--float-wash-top), transparent) calc(var(--sv-header-height) + var(--sv-inset-top)),
     transparent 45%, transparent 55%, color-mix(in srgb, var(--sv-voice) 6%, transparent));
   --shell-canvas: var(--float-wash), var(--sv-bg-subtle); --shell-side-wash: var(--float-wash); --shell-tr-wash: var(--float-wash);
   --shell-tr-ring: color-mix(in srgb, var(--sv-voice) 5%, var(--sv-bg-subtle));
 }
-[data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme] {
+[data-sv-shell$="-glow"], [data-sv-shell$="-glow"] [data-theme] {
   --shell-tile-shadow: 0 1px 2px rgb(42 26 64 / 6%), 0 4px 10px -2px rgb(42 26 64 / 8%), 0 16px 32px -8px rgb(42 26 64 / 14%), 0 36px 64px -28px rgb(42 26 64 / 30%);
   --shell-tile-rim: inset 0 1px 0 rgb(255 255 255 / 85%), inset 0 0 0 1px rgb(255 255 255 / 20%), inset 0 18px 24px -18px rgb(255 255 255 / 55%);
   --shell-halo: 0 0 40px; --shell-halo-mix: 26%;
   --shell-tr-bg: transparent; --shell-tr-ring: var(--sv-bg-subtle);
 }
-[data-sv-shell="float-glow"] { --shell-tile-fade: var(--sv-dur-base); }
-:root[data-motion="still"][data-sv-shell="float-glow"], :root[data-motion="still"] [data-sv-shell="float-glow"] { --shell-tile-fade: 0s; }
-[data-sv-shell="float-glow"][data-theme="dark"], [data-theme="dark"] [data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme="dark"] {
+[data-sv-shell$="-glow"] { --shell-tile-fade: var(--sv-dur-base); }
+:root[data-motion="still"][data-sv-shell$="-glow"], :root[data-motion="still"] [data-sv-shell$="-glow"] { --shell-tile-fade: 0s; }
+[data-sv-shell$="-glow"][data-theme="dark"], [data-theme="dark"] [data-sv-shell$="-glow"], [data-sv-shell$="-glow"] [data-theme="dark"] {
   --shell-tile-shadow: 0 1px 2px rgb(0 0 0 / 60%), 0 16px 34px -10px rgb(0 0 0 / 55%), 0 36px 72px -28px rgb(0 0 0 / 70%);
   --shell-tile-rim: inset 0 1px 0 rgb(255 255 255 / 12%), inset 0 0 0 1px rgb(255 255 255 / 4%), inset 0 18px 24px -18px rgb(255 255 255 / 6%);
   --shell-halo-mix: 22%;
 }
-[data-sv-shell="float-depth"], [data-sv-shell="float-depth"] [data-theme] {
+[data-sv-shell^="float-depth"], [data-sv-shell^="float-depth"] [data-theme] {
   --shell-notices-inline: var(--sv-space-5);
   --shell-side-bg: var(--sv-bg-sunken); --shell-side-edge: var(--sv-hairline);
   --shell-stage-inline: var(--sv-space-5); --shell-stage-pad: var(--sv-space-3) var(--shell-stage-inline) var(--sv-space-2);
@@ -192,6 +199,32 @@ main[tabindex="-1"]:focus { outline: none; }
   --shell-bar-inline: var(--sv-space-5); --shell-bar-bottom: var(--sv-space-5);
   --shell-tr-bg: var(--sv-bg-sunken); --shell-tr-edge: var(--sv-hairline); --shell-tr-edge-w: 0 0 0 1px;
 }
+/* ----- Float + depth's own (V3c, operator 2026-12-02: leaning to float-depth, not sure against today's). Each is float-depth
+ * (its block above, the prefix) and one thing more, to compare beside it and pick a combination:
+ *   float-depth-classic-transcript: the transcript as it is today, everything else float-depth: its own warm card (the
+ *     panel's colour, its 22px corner, its edge and shadow) 12px off the room's edges, its head and its motion today's (the
+ *     panel fading and sliding 24px as it goes, on the composition's 260ms); the compact window's overlay and the phone's
+ *     sheet today's too. Every transcript token Float and depth set, taken back (its title sits 6px under the band the
+ *     brand and the stage title share, as today's sits under the stage's).
+ *   float-depth-tinted: float-tinted's wash on the canvas round the stage alone, its top at 2% (Float's 4% would make the
+ *     canvas darker than the sunk side columns there, the planes upside down: 0.852 against 0.871 of luminance), the sunk
+ *     side columns and transcript plain (washed, their quiet text falls under AA: 4.34:1); a phone's header sunk, plain.
+ *   float-depth-glow: float-glow's stage card (its layered lift, rim and the halo in the agent's state colour) over depth's
+ *     planes, the docked transcript depth's sunk one (not see-through: its dot ringed in it), the halo soft enough to fade
+ *     out inside depth's 20px gutter (24px of blur: under 1.5% of the colour left where the sunk columns begin, so they
+ *     never cut it with an edge); a phone's halo float-glow's.
+ *   float-depth-stage: float-depth with the stage call bar (V7 "stage": the bar as the stage card's foot) as its own while
+ *     the call bar's switch is on today's — no token here: the call bar's switch puts it on the page (lib/shell.ts
+ *     SHELL_CALLBAR, lib/callbar.ts), and the foot takes depth's corner, gutter and lift (call-view.css). */
+[data-sv-shell="float-depth-classic-transcript"], [data-sv-shell="float-depth-classic-transcript"] [data-theme] {
+  --shell-tr-margin: initial; --shell-tr-margin-closed: initial; --shell-tr-radius: initial; --shell-tr-bg: initial; --shell-tr-edge: initial;
+  --shell-tr-edge-w: initial; --shell-tr-shadow: initial; --shell-tr-head-pad: initial; --shell-tr-wash: initial; --shell-tr-ring: initial;
+  --shell-tr-closed-opacity: initial; --shell-tr-closed-shift: initial; --shell-tr-content-closed: initial; --shell-sheet-radius: initial;
+}
+[data-sv-shell="float-depth-tinted"], [data-sv-shell="float-depth-tinted"] [data-theme] {
+  --float-wash-top: 2%; --shell-side-wash: initial; --shell-tr-wash: initial; --shell-tr-ring: initial;
+}
+[data-sv-shell="float-depth-glow"], [data-sv-shell="float-depth-glow"] [data-theme] { --shell-halo: 0 0 24px; --shell-tr-ring: initial; }
 /* A compact desktop window: the transcript is an overlay, raised over its scrim, its head its own. */
 @media (min-width: 560px) and (max-width: 899px) and (pointer: fine) {
   [data-sv-shell="canvas"], [data-sv-shell="canvas"] [data-theme] { --shell-tr-margin: var(--sv-space-3); --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
@@ -200,8 +233,11 @@ main[tabindex="-1"]:focus { outline: none; }
     --shell-tr-margin: var(--sv-space-3); --shell-tr-radius: var(--sv-radius-2xl); --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline);
     --shell-tr-edge-w: 1px; --shell-tr-shadow: var(--sv-shadow-lg); --shell-tr-head-pad: initial; }
   /* (The transcript a card of the surface over the scrim: no wash on it, its dot ringed in its own ground.) */
-  [data-sv-shell="float-tinted"], [data-sv-shell="float-tinted"] [data-theme] { --shell-tr-wash: initial; --shell-tr-ring: initial; }
-  [data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme] { --shell-tr-ring: initial; }
+  [data-sv-shell$="-tinted"], [data-sv-shell$="-tinted"] [data-theme] { --shell-tr-wash: initial; --shell-tr-ring: initial; }
+  [data-sv-shell$="-glow"], [data-sv-shell$="-glow"] [data-theme] { --shell-tr-ring: initial; }
+  /* (Float + depth with today's transcript: today's overlay, its warm card 12px off the edges.) */
+  [data-sv-shell="float-depth-classic-transcript"], [data-sv-shell="float-depth-classic-transcript"] [data-theme] {
+    --shell-tr-margin: initial; --shell-tr-radius: initial; --shell-tr-bg: initial; --shell-tr-edge: initial; --shell-tr-edge-w: initial; --shell-tr-shadow: initial; }
 }
 /* A phone: one column, no outer gutter; the header on the room's ground; the stage as each option draws it; the sheets
  * opaque, on the 24px corner of the scale (26px today). */
@@ -215,13 +251,16 @@ main[tabindex="-1"]:focus { outline: none; }
     --shell-tr-bg: var(--sv-surface); --shell-tr-edge: var(--sv-hairline); --shell-tr-head-pad: initial; }
   /* Tinted: the header the wash's top, flat (its colour, solid, rings its dot); the sheets the surface, unwashed. Glow: the halo
      tight in the phone's 12px gutter (it would stop at the header's edge), the sheet's dot ringed in the sheet. Depth: the
-     header sunk behind its hairline, Float's gutter, corner and call bar. */
-  [data-sv-shell="float-tinted"], [data-sv-shell="float-tinted"] [data-theme] {
-    --shell-header-bg: color-mix(in srgb, var(--sv-accent) 4%, var(--sv-bg-subtle)); --shell-side-wash: initial; --shell-tr-wash: initial; --shell-tr-ring: initial; }
-  [data-sv-shell="float-glow"], [data-sv-shell="float-glow"] [data-theme] { --shell-halo: 0 0 20px; --shell-tr-ring: initial; }
-  [data-sv-shell="float-depth"], [data-sv-shell="float-depth"] [data-theme] {
+     header sunk behind its hairline, Float's gutter, corner and call bar (its combinations too: a tinted one's header sunk and
+     plain, after the wash's). Float + depth with today's transcript: today's sheet (the panel's colour, its edge; its 26px
+     corner, above). */
+  [data-sv-shell$="-tinted"], [data-sv-shell$="-tinted"] [data-theme] {
+    --shell-header-bg: color-mix(in srgb, var(--sv-accent) var(--float-wash-top), var(--sv-bg-subtle)); --shell-side-wash: initial; --shell-tr-wash: initial; --shell-tr-ring: initial; }
+  [data-sv-shell$="-glow"], [data-sv-shell$="-glow"] [data-theme] { --shell-halo: 0 0 20px; --shell-tr-ring: initial; }
+  [data-sv-shell^="float-depth"], [data-sv-shell^="float-depth"] [data-theme] {
     --shell-header-bg: var(--sv-bg-sunken); --shell-header-edge: var(--sv-hairline); --shell-side-edge: transparent; --shell-tile-radius: initial;
     --shell-bar-inline: var(--sv-space-3); --shell-bar-bottom: var(--sv-space-3); }
+  [data-sv-shell="float-depth-classic-transcript"], [data-sv-shell="float-depth-classic-transcript"] [data-theme] { --shell-tr-bg: initial; --shell-tr-edge: initial; }
 }
 /* A full page (Settings) is opaque and covers the whole room: while it is open, what moves behind it waits (the creatures, the
  * dots, the poster), and goes on from where it was when the page closes. */

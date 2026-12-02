@@ -81,7 +81,7 @@ test("the stage's foot is inset as the tile is, from the room's composition, wha
   // Today's stage: 16px a side, 12 on a phone; each composition says its inset once and makes its padding of it.
   assert.match(css, /\.call-stage \{[^}]*padding: var\(--shell-stage-pad, var\(--sv-space-4\) var\(--sv-space-4\) var\(--sv-space-1\)\); \}/);
   // (Float's block is every Float's, its refinements' too: the prefix.)
-  for (const shell of ["canvas", "panes", "^float", "float-depth"]) {
+  for (const shell of ["canvas", "panes", "^float", "^float-depth"]) {
     const name = shell.replace("^", "");
     const head = `[data-sv-shell${shell.startsWith("^") ? "^" : ""}="${name}"], [data-sv-shell${shell.startsWith("^") ? "^" : ""}="${name}"] [data-theme] {`;
     assert.ok(app.includes(head), head);

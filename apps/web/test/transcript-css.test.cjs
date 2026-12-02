@@ -85,7 +85,10 @@ test("\"Working…\" holds AA on every ground the transcript is drawn on: its pa
   const named = new Set([...app.matchAll(/--shell-tr-bg: var\(--(sv-[\w-]+)\)/g)].map((m) => "--" + m[1]));
   assert.deepEqual([...named].sort(), ["--sv-bg-subtle", "--sv-bg-sunken", "--sv-surface"], "a new ground is checked here too");
   assert.match(app, /--shell-tr-bg: transparent;/);
-  const [, top, foot] = app.match(/--float-wash: linear-gradient\(180deg, color-mix\(in srgb, var\(--sv-accent\) (\d+)%, transparent\)[^;]*color-mix\(in srgb, var\(--sv-voice\) (\d+)%, transparent\)\);/);
+  // (The wash's top a property of its own, Float + tinted's the strongest: Float + depth + tinted canvas's lighter, and its
+  // transcript unwashed.)
+  const top = Math.max(...[...app.matchAll(/--float-wash-top: (\d+)%;/g)].map((m) => Number(m[1])));
+  const [, foot] = app.match(/--float-wash: linear-gradient\(180deg, color-mix\(in srgb, var\(--sv-accent\) var\(--float-wash-top\), transparent\)[^;]*color-mix\(in srgb, var\(--sv-voice\) (\d+)%, transparent\)\);/);
   for (const [theme, [sheet, panel]] of Object.entries(themes)) {
     const ink = hex(panel, "--tr-working-ink");
     const grounds = [["--tr-panel", hex(panel, "--tr-panel")], ...[...named].map((name) => [name, hex(sheet, name)]),
