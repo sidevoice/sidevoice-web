@@ -1,16 +1,15 @@
 import { useEffect, useId, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Alert, Badge, Button, Dialog, DialogSurface, ProgressBar, QrCode, Snippet, type QrLook } from "@sidevoice/ui/primitives";
-import { RefreshIcon, SidevoiceTile } from "@sidevoice/ui/icons";
+import { Alert, Badge, Button, Dialog, DialogSurface, ProgressBar, QrCode, Snippet } from "@sidevoice/ui/primitives";
+import { RefreshIcon } from "@sidevoice/ui/icons";
 import type { LocalPairingCode } from "../../host";
 import { pluralKey, translator } from "../../i18n/translator";
 import "./pairing.css";
 
 /* Pair a device (Settings › This device, its paired devices): this computer gives another device a one-time pairing code,
  * as `pair-device` does in a terminal. The dialog opens at once and asks the app for a code (the room it will take is kept
- * meanwhile, so nothing jumps when it comes); then the code as a QR — the brand's tile in its centre, at Q, for a phone's
- * camera (Q is the lowest level with room for the mark: a pairing code takes some 70 to 95 modules at it, H two sizes more for
- * a little more mark) — how long it has left, and the code as text with its copy button, for a device that pastes it. The time left is
+ * meanwhile, so nothing jumps when it comes); then the code as a QR for a phone's camera (QrCode's one look: the brand's tile
+ * in its centre, at Q) — how long it has left, and the code as text with its copy button, for a device that pastes it. The time left is
  * shown to the second; a screen reader is told it politely each whole minute, once more under thirty seconds, and when it
  * has run out — never every second. Run out, the QR fades and blurs past reading (nobody scans a code that no longer
  * works), the text goes, and New code makes another; what failed is said in an Alert, with Retry in the same place. A code
@@ -92,13 +91,12 @@ export function PairDeviceDialog(props: PairDeviceDialogProps) {
   return <Pairing {...props} frame="modal" />;
 }
 
-/** The dialog drawn in place, open, without the modal around it (ConfirmSurface's counterpart). `qrLook` is the catalogue's,
- *  to show the QR's two final looks in place (T48, the operator's pick); the app draws QrCode's default, square. */
-export function PairDeviceSurface({ create, onClose, qrLook }: Omit<PairDeviceDialogProps, "open"> & { qrLook?: QrLook }) {
-  return <Pairing open create={create} onClose={onClose} frame="surface" qrLook={qrLook} />;
+/** The dialog drawn in place, open, without the modal around it (ConfirmSurface's counterpart). */
+export function PairDeviceSurface({ create, onClose }: Omit<PairDeviceDialogProps, "open">) {
+  return <Pairing open create={create} onClose={onClose} frame="surface" />;
 }
 
-function Pairing({ open, create, onClose, frame, qrLook }: PairDeviceDialogProps & { frame: "modal" | "surface"; qrLook?: QrLook }) {
+function Pairing({ open, create, onClose, frame }: PairDeviceDialogProps & { frame: "modal" | "surface" }) {
   const t = translator();
   const titleId = useId();
   const [phase, setPhase] = useState<Phase>({ name: "creating", previous: null, again: false });
@@ -167,7 +165,7 @@ function Pairing({ open, create, onClose, frame, qrLook }: PairDeviceDialogProps
       {/* Faded past reading once it ran out (hidden from a screen reader too, which is told it ran out); while the first
           code is made, the room its QR will take, and that it is being made. */}
       {shown ? <div className="pair-device-symbol" aria-hidden={runOut || undefined} inert={runOut || undefined}>
-          <QrCode value={shown.code} ecc="Q" look={qrLook} mark={<SidevoiceTile />} size={256} showValue={false} label={t("hosts.devices.qrLabel")} />
+          <QrCode value={shown.code} size={256} showValue={false} label={t("hosts.devices.qrLabel")} />
         </div>
         : <div className="pair-device-wait"><ProgressBar label={t("hosts.devices.creating")} value={null} size="sm" announce={false} /></div>}
       {live?.expiresAt != null && <TimeLeft expiresAt={live.expiresAt} />}

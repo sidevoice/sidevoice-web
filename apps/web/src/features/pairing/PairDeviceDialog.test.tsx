@@ -51,9 +51,9 @@ test("it opens at once, asks for a code, and shows it: the QR with the brand's t
 
   await act(async () => { answer.resolve(made()); });
   const qr = within(dialog()).getByRole("img", { name: "Pairing code as a QR code" });
-  // The square look (the default, until the operator picks), the brand's tile in its centre: its berenjena ground.
-  expect(qr).toHaveAttribute("data-look", "square");
-  expect(qr.querySelector(".ui-qr-mark svg rect[rx='6'][fill='#4a2f6b']")).not.toBeNull();
+  // QrCode's one look, the brand's tile in its centre (its berenjena ground, its corners 15% of its side) in a smooth white ring.
+  expect(qr.querySelector(".ui-qr-mark svg rect[rx='3.6'][fill='#4a2f6b']")).not.toBeNull();
+  expect(qr.querySelector(".ui-qr-badge")).not.toBeNull();
   expect(within(dialog()).queryByRole("progressbar")).toBeNull();
   expect(within(dialog()).getByText("Expires in 10:00")).toBeInTheDocument();
   expect(dialog().querySelector(".pair-device-text code")?.textContent).toBe(CODE);

@@ -153,3 +153,68 @@ export function soften({ width, height, data }: { width: number; height: number;
   }
   return { width, height, data: out };
 }
+
+/** What a tile's paths were painted under, by what they are and the pixels a module: the modules, the mark's white ring and
+ *  the mark, the same for every eye drawn round them (Eye shapes reads 225 eyes round one symbol). */
+const under = new Map<string, Uint8ClampedArray>();
+
+/** A QR tile as QrCode or QrCodeLab drew it, painted `px` pixels a module (RGBA, white round it), for a decoder to read: the
+ *  modules (one colour, or the lab's radial gradient), the mark's white ring, the mark (the brand tile's rectangles, where the
+ *  tile put its box), then each eye's frame (by its rule) and pupil and the accent. A colour is what the path says — its style
+ *  or its fill —, a custom property resolved on the tile (the lab sets them there), and the stylesheet's ink (`ink`,
+ *  styles/components.css' --ui-qr-ink, held by test/qr-css.test.cjs) for what nothing colours, as the SVG inherits it. */
+export function paintTile(tile: Element, px: number, ink: string) {
+  const svg = tile.querySelector("svg")!;
+  const side = Number(svg.getAttribute("viewBox")!.split(" ")[2]);
+  const style = (tile as HTMLElement).style;
+  const resolve = (value: string, depth = 0): string => {
+    const name = /^var\((--[\w-]+)\)$/.exec(value.trim())?.[1];
+    if (!name) return value.trim();
+    if (name === "--ui-qr-ink" || depth > 8) return ink;
+    return resolve(style.getPropertyValue(name) || "var(--ui-qr-ink)", depth + 1);
+  };
+  const colourOf = (path: Element) => {
+    const fill = resolve((path as SVGElement).style.fill || path.getAttribute("fill") || "var(--ui-qr-ink)");
+    const channels = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(fill);
+    return channels ? channels.slice(1).map(Number) : rgb(fill);
+  };
+  const picture = canvas(side * px, side * px, px);
+  const modules = svg.querySelector(".ui-qr-modules")!, ring = svg.querySelector(".ui-qr-badge"), box = tile.querySelector<HTMLElement>(".ui-qr-mark");
+  const gradient = svg.querySelector("radialGradient");
+  const stops = gradient ? [...gradient.querySelectorAll("stop")].map((stop) => resolve((stop as SVGElement).style.stopColor)) : [];
+  const key = JSON.stringify([px, side, modules.getAttribute("d"), stops, gradient ? ["cx", "cy", "r"].map((name) => gradient.getAttribute(name)) : colourOf(modules),
+    ring?.getAttribute("d"), box?.getAttribute("style"), box?.innerHTML]);
+  const ready = under.get(key);
+  if (ready) picture.data.set(ready);
+  else { paintUnder(); under.set(key, picture.data.slice()); }
+  for (const path of svg.querySelectorAll(".ui-qr-eyes")) picture.fill(flatten(path.getAttribute("d")!), colourOf(path), path.getAttribute("fill-rule") === "nonzero" ? "nonzero" : "evenodd");
+  for (const path of svg.querySelectorAll(".ui-qr-pupils")) picture.fill(flatten(path.getAttribute("d")!), colourOf(path));
+  const accent = svg.querySelector(".ui-qr-accent");
+  if (accent) picture.fill(flatten(accent.getAttribute("d")!), colourOf(accent), "evenodd");
+  return picture;
+
+  /** What the eyes are drawn round (none of it under them): the modules, the mark's white ring, the mark. */
+  function paintUnder() {
+    if (gradient && /^url\(/.test(modules.getAttribute("fill") ?? "")) {
+      // The radial gradient: its first colour to its 0.3 stop, its last at its rim.
+      const [cx, cy, r] = ["cx", "cy", "r"].map((name) => Number(gradient.getAttribute(name)));
+      const [from, to] = [rgb(stops[0]), rgb(stops[1])];
+      picture.fill(flatten(modules.getAttribute("d")!), (x, y) => {
+        const t = Math.min(Math.max((Math.hypot(x - cx, y - cy) / r - 0.3) / 0.7, 0), 1);
+        return from.map((c, k) => c + (to[k] - c) * t);
+      });
+    } else picture.fill(flatten(modules.getAttribute("d")!), colourOf(modules));
+    // The mark's white ring, its smooth edge, over the modules it cuts.
+    if (ring) picture.fill(flatten(ring.getAttribute("d")!), rgb(ring.getAttribute("fill")!));
+    // The mark: the brand tile's rectangles, where the tile put its box.
+    if (box) {
+      const at = (percent: string) => (parseFloat(percent) / 100) * side;
+      const left = at(box.style.left), top = at(box.style.top), k = at(box.style.width) / 24;
+      for (const rect of box.querySelectorAll("rect")) {
+        const [x, y, w, h, rx] = ["x", "y", "width", "height", "rx"].map((name) => Number(rect.getAttribute(name) ?? 0) * k);
+        const X = left + x, Y = top + y;
+        picture.fill(flatten(`M${X + rx} ${Y}h${w - 2 * rx}a${rx} ${rx} 0 0 1 ${rx} ${rx}v${h - 2 * rx}a${rx} ${rx} 0 0 1 ${-rx} ${rx}h${2 * rx - w}a${rx} ${rx} 0 0 1 ${-rx} ${-rx}v${2 * rx - h}a${rx} ${rx} 0 0 1 ${rx} ${-rx}z`), rgb(rect.getAttribute("fill")!));
+      }
+    }
+  }
+}
