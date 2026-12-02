@@ -8,6 +8,7 @@ import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { TranscriptEntry } from "./TranscriptEntry";
 import { translator } from "../../i18n/translator";
 import { useDockDevices } from "../../lib/dock-devices";
+import { useCaptionsChoice } from "../../lib/captions-look";
 
 /* The call's secondary actions, behind ⋮ beside the call's own, opening upwards. Its id and class are the runtime's:
  * it binds the statistics dialog to #stats-open, closes the menu when the statistics open, and closes it on a click
@@ -56,6 +57,9 @@ export function CallToolbar() {
   // The dock's devices trigger (an open decision, lib/dock-devices.ts): today's at the microphone's start, a caret there or after it,
   // a badge on it, or none (⋮ holds it). After the microphone, its stop is after the microphone's too, as it is seen.
   const devices = useDockDevices();
+  // Where a person chooses whose captions show and their size (an open decision, lib/captions-look.ts): a caret beside the
+  // captions button, or elsewhere (Settings) or nowhere (today's), where the button stands alone.
+  const captionsMenu = useCaptionsChoice() === "menu";
   return (
     <footer className="call-bar">
       <div className="controls" id="call-controls">
@@ -67,7 +71,7 @@ export function CallToolbar() {
             <MuteButton />
             {devices === "caret-end" && <AudioDevices look={devices} />}
           </MicControl>
-          <CaptionsButton />
+          <CaptionsButton menu={captionsMenu} />
           <SkipButton />
           <span className="call-divider" aria-hidden="true" />
           <CallButton />

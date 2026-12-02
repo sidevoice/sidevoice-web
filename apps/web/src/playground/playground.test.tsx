@@ -4,6 +4,7 @@ import { Playground, preparePlayground } from "./Playground";
 import type { HostKind } from "./mock-room";
 import { chooseOption } from "../test/select";
 import { startDockDevices } from "../lib/dock-devices";
+import { startCaptionsChoice, startCaptionsLook } from "../lib/captions-look";
 import { working } from "../state/room-session-state.js";
 
 // The runtime never loads here: the playground runs without it (App runtime={false}).
@@ -93,19 +94,27 @@ test("what is typed in the call is sent, and the agent answers", async () => {
 
 test("the panel switches an open decision and makes the app's update happen, and follows Settings when it opens", async () => {
   const stopDevices = startDockDevices();
+  const stopCaptions = [startCaptionsLook(), startCaptionsChoice()];
   try {
     const prepared = preparePlayground("app");
     dispose = prepared.dispose;
     render(<Playground mock={prepared.mock} />);
     chooseOption("pg-dock-devices", "caret");
     expect(document.documentElement).toHaveAttribute("data-sv-dock-devices", "caret");
+    // The captions' look and where they are chosen (lib/captions-look.ts): the app follows the panel's pick.
+    chooseOption("pg-captions-look", "lower-third");
+    expect(document.documentElement).toHaveAttribute("data-sv-captions", "lower-third");
+    chooseOption("pg-captions-choice", "menu");
+    expect(document.documentElement).toHaveAttribute("data-sv-captions-choice", "menu");
+    await waitFor(() => expect(document.getElementById("captions-options")).not.toBeNull());
     chooseOption("pg-update", "ready");
     await waitFor(() => expect(document.querySelector(".update-notice")).not.toBeNull());
     await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
     await waitFor(() => expect(settings().querySelector(".playground-dock")).not.toBeNull());
   } finally {
     stopDevices();
-    document.documentElement.removeAttribute("data-sv-dock-devices");
+    for (const stop of stopCaptions) stop();
+    for (const attribute of ["data-sv-dock-devices", "data-sv-captions", "data-sv-captions-choice"]) document.documentElement.removeAttribute(attribute);
   }
 }, 30_000);
 

@@ -245,6 +245,29 @@ test("a line at a time: the line heard kept with the next one under it, never pa
   expect(windowOf()).not.toHaveAttribute("data-more");
 });
 
+test("trailing (the karaoke captions): the line heard kept last, under the one before; the first line too, under an empty one", () => {
+  const words = text(5);
+  const trailed = (heard: number) => <PagedText measure={words} follow=".karaoke-played" lines={2} turn="trail" fixed>
+    <KaraokeText text={words} playback="playing" range={heard > 0 ? { from: 0, to: heard } : null} />
+  </PagedText>;
+  const lineShown = () => shift(run()) / LINE;
+  const view = render(trailed(0));
+  // Nothing heard yet, and its first line: one line down, so the line being said is the window's last.
+  expect(lineShown()).toBe(-1);
+  expect(windowOf()).toHaveAttribute("data-turn", "trail");
+  view.rerender(trailed(4));
+  expect(lineShown()).toBe(-1);
+  // Into its second line: the first above it.
+  view.rerender(trailed(CHARS + 1));
+  expect(lineShown()).toBe(0);
+  view.rerender(trailed(3 * CHARS + 1));
+  expect(lineShown()).toBe(2);
+  // Never past the last line.
+  view.rerender(trailed(words.length));
+  expect(lineShown()).toBe(3);
+  expect(windowOf().style.height).toBe(`calc(${2 * LINE}px + var(--peek))`);
+});
+
 test("two lines a page, when asked", () => {
   const pages = vi.fn();
   render(<PagedText measure={text(5)} onPages={pages} lines={2}>{text(5)}</PagedText>);

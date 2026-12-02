@@ -2,13 +2,20 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { StageFrame, desktopDevice, voiceType, type FrameCards } from "../avatar/creature/stage-frame";
 import { useMedia } from "../../state/call-layout";
 import { TurnPill } from "../conversation/TurnPill";
+import { useCaptionsLook } from "../../lib/captions-look";
+import { CAPTIONS_SIZE_SCALE, useCaptionsOptions } from "../../state/captions";
 import "./stage-voice.css";
 
 /* What is said on the stage, laid under the creature as the design reference lays it (T21–T24, T28, T33, T36, T43): the
  * agent's reply and the person's turn in white cards, a gap under the creature's lowest drawn row, never over it. The
  * cards are the stage's (CallStage: AgentCards, PersonTurn's card look); this is their layer: it sizes their type by the
  * tile, measures each at its largest and asks the stage's framing (creature/stage-frame.ts) for room for them, which the
- * creature host solves on what it draws, and places them where that framing says. */
+ * creature host solves on what it draws, and places them where that framing says.
+ *
+ * The captions' look (lib/captions-look.ts, an open decision) is said on the layer (`data-look`, today's none), for stage-voice.css
+ * to paint and place the cards by; the cards measured for the framing stay today's in every look (each look's cards are no taller,
+ * so the room made for today's holds them). Their size is the person's (state/captions.ts: small, medium, large), a scale of the
+ * type the tile gives, the measured cards' too, lines on whole pixels. */
 
 /** The stage's framing channel, one per tile: the voice text asks, the creature drawn under it answers. */
 export function useStageFrame(): StageFrame {
@@ -66,7 +73,12 @@ export function StageVoice({ frame, turn, phone, onGround, children }: { frame: 
     return () => { observer?.disconnect(); mounted.disconnect(); cancelAnimationFrame(later); };
   }, []);
 
-  const type = size ? voiceType(size.w, size.h) : null;
+  // The person's caption size, a scale of the tile's type (medium: the tile's own), and the look the cards wear.
+  const scale = CAPTIONS_SIZE_SCALE[useCaptionsOptions().size];
+  const look = useCaptionsLook();
+  const tileType = size ? voiceType(size.w, size.h) : null;
+  const type = tileType && { ...tileType, agent: tileType.agent * scale, person: tileType.person * scale,
+    agentLine: Math.round(tileType.agentLine * scale), personLine: Math.round(tileType.personLine * scale) };
   // A phone's rules are for its portrait tile; turned on its side (a short, wide tile), the desktop's: the phone's room for
   // the name over the creature and for its widest card would leave the creature no room (the reference has no landscape
   // phone: PR "Decisions").
@@ -92,7 +104,7 @@ export function StageVoice({ frame, turn, phone, onGround, children }: { frame: 
     const box = node.getBoundingClientRect(), r = A.getBoundingClientRect();
     const next = { below: Math.max(A.offsetHeight, P.offsetHeight, S.offsetHeight), above: 0, xa: r.left - box.left, xb: r.right - box.left, sent: S.offsetHeight, agent: A.offsetHeight, pill: P.offsetHeight };
     setCards((was) => was && was.below === next.below && was.sent === next.sent && was.agent === next.agent && was.pill === next.pill && was.above === next.above && Math.abs(was.xa - next.xa) < 0.01 && Math.abs(was.xb - next.xb) < 0.01 ? was : next);
-  }, [size, fonts, phone]);
+  }, [size, fonts, phone, scale]);
 
   // Whether a card is on the stage: the framing steps back for it, whatever the agent is doing (a reply lingering after
   // its voice, what the person sent while the agent works).
@@ -170,7 +182,7 @@ export function StageVoice({ frame, turn, phone, onGround, children }: { frame: 
     "--voice-top": top == null ? undefined : `${top}px`, "--voice-top-sent": topAny == null ? undefined : `${topAny}px`,
   } : {}) as CSSProperties;
   return (
-    <div ref={layer} className="stage-voice" data-phone={phone || undefined} data-framed={solved && !pending ? "" : undefined} style={style}>
+    <div ref={layer} className="stage-voice" data-phone={phone || undefined} data-look={look === "current" ? undefined : look} data-framed={solved && !pending ? "" : undefined} style={style}>
       <div ref={agent} className="vcap card agent meas" aria-hidden="true"><span className="paged-text"><span className="paged-text-run">{FILL}</span></span></div>
       <TurnPill ref={pill} className="vcap card person pill meas" size="stage" phase="listening" frozen aria-hidden="true" action={<span className="turn-cancel-space" />} />
       <div ref={sent} className="vcap card person sent meas" aria-hidden="true"><span className="vcap-said"><span>{FILL}</span></span></div>

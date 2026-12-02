@@ -13,6 +13,7 @@ import type { SidevoiceActions } from "../../state/room-types";
 import { chooseOption } from "../../test/select";
 import { tooltipOf } from "../../test/tooltip";
 import { MICROPHONE_PICKER } from "../call/AudioDevices";
+import { applyCaptionsChoice } from "../../lib/captions-look";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 afterEach(cleanup);
@@ -483,6 +484,22 @@ test("Call links to Permissions while the microphone is not allowed, and not onc
   act(() => again.patch({ settingsSection: "call" }));
   await within(document.getElementById("pane-call")!).findByText("Thinking sound");
   expect(within(document.getElementById("pane-call")!).queryByRole("button", { name: "Open Permissions" })).toBeNull();
+});
+
+test("Call holds Captions (on or off, whose words, the size) only where the open decision on choosing them puts it: Settings", async () => {
+  withMicrophone("granted");
+  onTestFinished(() => applyCaptionsChoice(document.documentElement, "toggle"));
+  const store = open("whisper-base");
+  act(() => store.patch({ settingsSection: "call" }));
+  const pane = () => document.getElementById("pane-call")!;
+  await within(pane()).findByText("Thinking sound");
+  expect(within(pane()).queryByRole("switch", { name: "Show captions" })).toBeNull();
+  await act(async () => { applyCaptionsChoice(document.documentElement, "menu"); });
+  expect(within(pane()).queryByRole("switch", { name: "Show captions" })).toBeNull();
+  await act(async () => { applyCaptionsChoice(document.documentElement, "settings"); });
+  expect(within(pane()).getByRole("switch", { name: "Show captions" })).toBeChecked();
+  expect(within(pane()).getByRole("radiogroup", { name: "Show" })).toBeInTheDocument();
+  expect(within(pane()).getByRole("radiogroup", { name: "Size" })).toBeInTheDocument();
 });
 
 test("Permissions wears the warning dot while the microphone is not allowed, said in words; none once it is", async () => {

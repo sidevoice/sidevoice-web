@@ -663,3 +663,20 @@
 .stage-holding-line { display: inline-flex; align-items: center; gap: .4em; }
 .stage-holding-why { font-size: 1em; font-weight: var(--sv-weight-normal, 400); color: var(--sv-text-muted); overflow-wrap: anywhere; }
 .call-details-holding h3 { display: flex; align-items: center; gap: var(--sv-space-1-5); }
+
+/* ---------- the captions' choice in the dock (an open decision, lib/captions-look.ts "menu") ----------
+ * The captions button and a narrow caret after it, one split control: the button still turns captions on and off in one press, the
+ * caret (24px wide, 28px where the pointer is coarse: never under 24, WCAG 2.5.8; the bar's full height) opens the panel over the
+ * bar, its chevron pointing up and turning down while open, the caret in the accent then, as ⋮ is; a hairline between them. The
+ * panel (CaptionsPanel) is a settings group: its title, then whose words and the size, each a segmented choice under its name. */
+.call-bar:not(.card-call-bar) .captions-control { --captions-caret: 24px; display: inline-flex; align-items: center; flex: none; }
+@media (pointer: coarse) { .call-bar:not(.card-call-bar) .captions-control { --captions-caret: 28px; } }
+.call-bar:not(.card-call-bar) #call-controls .captions-control #captions-toggle { border-start-end-radius: 0; border-end-end-radius: 0; }
+.call-bar:not(.card-call-bar) #call-controls .captions-control .captions-caret { position: relative; width: var(--captions-caret); padding-inline-end: 4px;
+  border-start-start-radius: 0; border-end-start-radius: 0; }
+.call-bar:not(.card-call-bar) #call-controls .captions-control .captions-caret::before { content: ""; position: absolute; inset-block: 14px; inset-inline-start: 0; width: 1px;
+  background: var(--sv-hairline-strong); }
+.call-bar:not(.card-call-bar) #call-controls .captions-control .captions-caret[aria-expanded="true"] { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+#call-controls .captions-caret .captions-chevron { width: 14px; height: 14px; transform: rotate(180deg); transition: transform var(--sv-dur-fast) var(--sv-ease); }
+#call-controls .captions-caret[aria-expanded="true"] .captions-chevron { transform: none; }
+.captions-panel-group { min-width: 16rem; }

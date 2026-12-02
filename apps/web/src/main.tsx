@@ -16,6 +16,7 @@ import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
 import { startDockDevices } from "./lib/dock-devices";
+import { startCaptionsChoice, startCaptionsLook } from "./lib/captions-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -45,6 +46,10 @@ startPageTheme();
 // How the call bar opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
 // (lib/dock-devices.ts; the room's call bar draws them, the floating card never).
 startDockDevices();
+// How captions look on the stage and where a person chooses whose words show and their size: today's, unless the variants store
+// picks one of the open options (lib/captions-look.ts; the desktop card keeps today's look).
+startCaptionsLook();
+startCaptionsChoice();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).

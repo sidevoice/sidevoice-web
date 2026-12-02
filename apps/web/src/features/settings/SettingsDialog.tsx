@@ -14,6 +14,8 @@ import { catalogueShown } from "./ModelSetup";
 import { DeleteUnusedChoice, DownloadedModels } from "./DownloadedModels";
 import { DangerZone } from "./DangerZone";
 import { AudioDeviceRows } from "../call/AudioDevices";
+import { CaptionsSettings } from "../call/CaptionsChoice";
+import { useCaptionsChoice } from "../../lib/captions-look";
 import { DeviceNameField } from "./DeviceNameField";
 import { FloatingCardSettings, useFloatingCardSection } from "./FloatingCardSettings";
 import { host } from "../../host";
@@ -116,6 +118,8 @@ function CallSettings({ t, microphone }: { t: Translate; microphone: MicrophoneS
   useEffect(() => subscribeCallPreferences(() => setPrefs(readCallPreferences())), []);
   const set = (patch: Partial<CallPreferences>) => setPrefs(writeCallPreferences(patch));
   const awake = host().presence.screenAwake;
+  // Captions' own group, where that open decision puts the choice of whose words show and their size (lib/captions-look.ts).
+  const captions = useCaptionsChoice() === "settings";
   const presence: { value: PresenceSound; label: MessageKey }[] = [
     { value: "off", label: "settings.call.presence.off" }, { value: "hidden", label: "settings.call.presence.hidden" }, { value: "always", label: "settings.call.presence.always" },
   ];
@@ -135,6 +139,7 @@ function CallSettings({ t, microphone }: { t: Translate; microphone: MicrophoneS
       <ThinkingSoundRows t={t} sound={prefs.sound} gainDb={prefs.soundGainDb} intervalScale={prefs.soundIntervalScale} disabled={prefs.presence === "off"} active={shown} onChange={set} />
     </Group>
     <MediaDuckRow t={t} openPermissions={() => store?.patch({ settingsSection: "permissions", settingsLevel: "page" })} />
+    {captions && <CaptionsSettings t={t} />}
     {/* Only where it can hold: a browser with a Screen Wake Lock, or a phone's app; not the desktop app, nor a browser without one. */}
     <Group title={t("settings.call.device")}>
       <Row label={t("settings.call.speaking")} description={t(SPEAKING_STYLE_OPTIONS.find((option) => option.value === prefs.speakingStyle)!.description)}>

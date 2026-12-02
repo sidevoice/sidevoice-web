@@ -81,7 +81,8 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/call/CallIndicators.tsx:65", label: "session.mic.mute", alt: ["session.mic.unmute"], variant: "ghost", size: "icon", icon: "MicrophoneIcon", iconOnly: true, callButton: true },
       { at: "features/call/CallIndicators.tsx:27", label: "toolbar.skip", variant: "ghost", size: "icon", icon: "SkipIcon", iconOnly: true, callButton: true },
       { at: "features/call/CallIndicators.tsx:83", label: "session.call.join", alt: ["session.call.leave"], variant: "primary", size: "icon", icon: "CallIcon", iconOnly: true, callButton: "connect", note: "variant primary, painted green/red in place: the primary scope never reaches it" },
-      { at: "features/call/CallIndicators.tsx:44", label: "toolbar.captionsHide", alt: ["toolbar.captionsShow"], variant: "ghost", size: "icon", icon: "CaptionsIcon", iconOnly: true, callButton: true },
+      { at: "features/call/CallIndicators.tsx:46", label: "toolbar.captionsHide", alt: ["toolbar.captionsShow"], variant: "ghost", size: "icon", icon: "CaptionsIcon", iconOnly: true, callButton: true },
+      { at: "features/call/CaptionsChoice.tsx:44", label: "captions.options", variant: "ghost", size: "icon", icon: "ChevronIcon", iconOnly: true, callButton: true, note: "Only where the captions choice is the dock's caret (open decision, lib/captions-look.ts menu): a 24px (28px touch) split end after captions, opening a panel" },
       { at: "features/call/TranscriptEntry.tsx:17", label: "transcript.show", alt: ["transcript.hide"], variant: "secondary", size: "icon", icon: "TranscriptLinesIcon", iconOnly: true },
     ] },
     { where: "Call menu (⋮)", surface: "popover", buttons: [

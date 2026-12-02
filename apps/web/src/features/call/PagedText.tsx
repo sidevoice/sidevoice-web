@@ -4,8 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 export const PAGE_MS = 3000;
 
 /** How the window moves on: a page of its lines at a time, the last page only as tall as the lines it has; or a line at
- *  a time, the line heard kept with the next one under it, never a line left empty. */
-export type PagedTurn = "page" | "scroll";
+ *  a time, the line heard kept with the next one under it, never a line left empty; or (`trail`, the stage's karaoke captions,
+ *  lib/captions-look.ts) a line at a time, the line heard kept last, under the lines before it: the first line too, under an
+ *  empty one, so the line being said is always in the same place. */
+export type PagedTurn = "page" | "scroll" | "trail";
 
 /* What is said on the stage, a few lines at a time (`lines`, three by default): a window that many lines tall, and when
  * there is more, it moves on as `turn` says — the next page scrolling up in its place like a page turned, or one line
@@ -31,8 +33,10 @@ function lastTop(total: number, lines: number, turn: PagedTurn, fixed = false) {
   return turn === "page" && !fixed ? Math.floor((total - 1) / lines) * lines : Math.max(0, total - lines);
 }
 
-/** The first line shown while line `current` is heard: its page's first, or the line that keeps the next one in view. */
+/** The first line shown while line `current` is heard: its page's first, or the line that keeps the next one in view (`trail`:
+ *  the one that keeps it last, before the first line where it is near the start). */
 function topFor(current: number, total: number, lines: number, turn: PagedTurn, fixed = false) {
+  if (turn === "trail") return Math.min(current - lines + 1, lastTop(total, lines, turn, fixed));
   const top = turn === "page" ? Math.floor(current / lines) * lines : current - lines + 2;
   return Math.max(0, Math.min(top, lastTop(total, lines, turn, fixed)));
 }
@@ -44,7 +48,7 @@ export function PagedText({ children, measure, onPages, follow, lines = 3, turn 
   const box = useRef<HTMLSpanElement>(null);
   const run = useRef<HTMLSpanElement>(null);
   const [layout, setLayout] = useState<Layout | null>(null);
-  const [top, setTop] = useState(0);
+  const [top, setTop] = useState(turn === "trail" ? 1 - lines : 0);
   const [, reflowed] = useState(0);
   // Once laid out: how many lines, and so how many pages.
   useLayoutEffect(() => {
