@@ -1,7 +1,7 @@
-import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useId, useMemo, type CSSProperties, type ReactNode } from "react";
 import { QrCodeDataType, encode } from "uqr";
 import { Snippet } from "./Snippet";
-import { SIDEVOICE_TILE_BARS } from "../icons/Icons";
+import { QR_ACCENT, QR_EYES, drawEye, frameCorner, n, nestedRadius, roundRect, type QrEye, type QrEyeFrame, type QrEyePupil } from "./qr-eyes";
 import { cn } from "../lib/cn";
 import { uiText } from "../text";
 
@@ -16,7 +16,7 @@ import { uiText } from "../text";
  *             so a lone module is a dot and a run ends round.
  * Both in the brand's own colours: the modules in a radial gradient from noche in the centre to berenjena at the edges, the
  * three finder patterns ("eyes") drawn apart, rounded (a little rounder in rounded), in berenjena (each a frame and a pupil:
- * the catalogue's editor tries other shapes and colours for either, below). Every colour is fixed
+ * the catalogue's editor tries other shapes and colours for either, qr-eyes.ts). Every colour is fixed
  * (styles/components.css, the tile's), whatever the theme: a camera reads dark on light, so the tile stays white and both
  * colours are far past 4.5:1 on it (berenjena, the lighter, 11:1); the brand's lila and mostaza, too light for a module,
  * are only ever in the mark. The looks' eyes are no rounder than a ring of radius 2¼: a reader finds the symbol by them,
@@ -73,32 +73,20 @@ const MARK_MIN_SIDE = 3;
 export const QR_MODULE_SHAPES = ["square", "rounded", "dots"] as const;
 export type QrModuleShape = (typeof QR_MODULE_SHAPES)[number];
 
-/* The finder patterns ("eyes") are drawn in two parts: the frame, a dark ring a module wide round a light one, and the
- * pupil, the 3×3 in the middle. A shape deforms them within those modules and never past: the eye stays 7 modules, and on
- * its middle row and its middle column a reader meets dark for one module, light for one, dark for three, light for one,
- * dark for one (the 1:1:3:1:1 it finds the symbol by), whatever the shape does off them. Both looks draw `rounded` frames
- * and pupils (eyeRing and eyeCentre their radii); the rest are the catalogue's editor's (T49), to try:
- *   frames — square; rounded (eyeRing); circle; squircle (a superellipse, |x|⁴ + |y|⁴ = 3.5⁴, its inside 2.5); leaf (two
- *            opposite corners sharp, on the diagonal through the symbol's centre — one points at the centre, the other
- *            away —, the other two round); pill (straight sides, its top and bottom half ellipses); sound (the circle
- *            broken at the four diagonals into arcs with round ends, like waves going out; whole on the middle row and
- *            column); tile (the brand tile's corners, markCorner of each side, as the mark in the centre has them);
- *   pupils — square; rounded (eyeCentre); circle; leaf (as the frame's); diamond (a square on its point); sound (bars with
- *            round ends, like a level meter); logo (the brand tile's five bars, read from its file, the fourth in the
- *            accent: the tile's own mustard).
- * Some of them a reader finds less well, or not at all: Primitives/QrCode › Eye shapes reads each back. */
+/* The finder patterns ("eyes") are qr-eyes.ts's: their frames and pupils, each eye's outer corner, the nested-radius rule. */
+export { QR_ACCENT, QR_EYES, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_EYE_STROKE, nestedRadius, type QrEye, type QrEyeFrame, type QrEyePupil } from "./qr-eyes";
 
-/** The finder patterns' frames (see above). */
-export const QR_EYE_FRAMES = ["rounded", "square", "circle", "squircle", "leaf", "pill", "sound", "tile"] as const;
-export type QrEyeFrame = (typeof QR_EYE_FRAMES)[number];
+/** How the tile's corners are rounded: `zone` (the looks'), no rounder than the quiet zone and the card's radius; `nested`
+ *  (the catalogue's editor's), each corner concentric with what sits in it — an eye's outer corner, or the data's square
+ *  corner at the bottom right — the quiet zone away (nestedRadius): the white the same width all round, corners included. */
+export const QR_CARDS = ["zone", "nested"] as const;
+export type QrCard = (typeof QR_CARDS)[number];
 
-/** The finder patterns' pupils (see above). */
-export const QR_EYE_PUPILS = ["rounded", "square", "circle", "leaf", "diamond", "sound", "logo"] as const;
-export type QrEyePupil = (typeof QR_EYE_PUPILS)[number];
-
-/** The three finder patterns, in the order they are drawn. */
-export const QR_EYES = ["top-left", "top-right", "bottom-left"] as const;
-export type QrEye = (typeof QR_EYES)[number];
+/** How the mark's white ring ends: `modules` (the looks'), whole modules left out (its edge a staircase); `smooth` (the
+ *  editor's), a white rounded square concentric with the mark (nestedRadius: its corner + markGap) over the modules it cuts,
+ *  those only partly under it drawn and cut by it. Either way every module under it counts as lost. */
+export const QR_MARK_EDGES = ["modules", "smooth"] as const;
+export type QrMarkEdge = (typeof QR_MARK_EDGES)[number];
 
 /** Every part of how a symbol is drawn, beyond what it says: a look is a set of them (QR_LOOK_TUNING); the catalogue's QR
  *  editor changes them one by one (QrCode's `tuning`), and its Copy settings hands them back as they are here. */
@@ -108,9 +96,11 @@ export type QrTuning = {
    *  centre's (0 square … 1.5 round). A round ring lost a reader the symbol sooner on a rough frame (T43). */
   eyeRing: number;
   eyeCentre: number;
-  /** The finder patterns' frame and pupil (see above): the looks' are `rounded`, with eyeRing and eyeCentre. */
+  /** The finder patterns' frame and pupil (qr-eyes.ts): the looks' are `rounded`, with eyeRing and eyeCentre; and the ring's
+   *  width, in modules (QR_EYE_STROKE: 1, the standard's, in the looks; thinner or heavier to try). */
   eyeFrame: QrEyeFrame;
   eyePupil: QrEyePupil;
+  eyeStroke: number;
   /** The modules in a radial gradient, the centre's colour to the edge's; off, the centre's throughout. */
   gradient: boolean;
   /** Colours over the tile's own (styles/components.css), as CSS colours: the modules' centre and edge, the eyes' frames
@@ -120,11 +110,11 @@ export type QrTuning = {
   edge?: string;
   eye?: string;
   pupil?: string;
-  /** The accent: the logo pupil's fourth bar, and the whole of `accentEye`; unset, the brand tile's own fourth bar's
-   *  (QR_ACCENT, mustard, about 2:1 on the white). */
+  /** One eye's frame or pupil in a colour of its own, over the eyes' (one pupil in mustard, as the tile has one mustard bar
+   *  among the lila). */
+  eyeColours?: Partial<Record<QrEye, { frame?: string; pupil?: string }>>;
+  /** The accent: the logo pupil's fourth bar; unset, the brand tile's own (QR_ACCENT, mustard, about 2:1 on the white). */
   accent?: string;
-  /** One eye drawn whole, frame and pupil, in the accent, as the tile has one mustard bar among the lila; unset, none. */
-  accentEye?: QrEye;
   /** The mark's side as a share of the symbol's; unset, as large as the error correction affords within
    *  QR_MARK_MAX_SHARE (what the app draws). Set, it is drawn that size even past what the error correction mends. */
   markShare?: number;
@@ -134,12 +124,15 @@ export type QrTuning = {
   markGap: number;
   /** The white round the symbol, in modules (QR_QUIET_ZONE, what the standard asks for). */
   quietZone: number;
+  /** The tile's corners and the mark's white ring's edge (QR_CARDS, QR_MARK_EDGES): the looks' `zone` and `modules`. */
+  card: QrCard;
+  markEdge: QrMarkEdge;
 };
 
 /** What each look draws. */
 export const QR_LOOK_TUNING: Record<QrLook, QrTuning> = {
-  square: { modules: "square", eyeRing: 2, eyeCentre: 0.9, eyeFrame: "rounded", eyePupil: "rounded", gradient: true, markCorner: QR_MARK_CORNER, markGap: QR_MARK_GAP, quietZone: QR_QUIET_ZONE },
-  rounded: { modules: "rounded", eyeRing: 2.25, eyeCentre: 1.1, eyeFrame: "rounded", eyePupil: "rounded", gradient: true, markCorner: QR_MARK_CORNER, markGap: QR_MARK_GAP, quietZone: QR_QUIET_ZONE },
+  square: { modules: "square", eyeRing: 2, eyeCentre: 0.9, eyeFrame: "rounded", eyePupil: "rounded", eyeStroke: 1, gradient: true, markCorner: QR_MARK_CORNER, markGap: QR_MARK_GAP, quietZone: QR_QUIET_ZONE, card: "zone", markEdge: "modules" },
+  rounded: { modules: "rounded", eyeRing: 2.25, eyeCentre: 1.1, eyeFrame: "rounded", eyePupil: "rounded", eyeStroke: 1, gradient: true, markCorner: QR_MARK_CORNER, markGap: QR_MARK_GAP, quietZone: QR_QUIET_ZONE, card: "zone", markEdge: "modules" },
 };
 
 /** ISO/IEC 18004 table 9 (qrcodegen's, which uqr's are) at Q and H: for versions 1–40, the error-correction codewords of
@@ -170,6 +163,8 @@ export type QrCodeProps = Mark & {
   look?: QrLook;
   /** The catalogue's (its QR editor): parts of the drawing over the look's. The app never sets it. */
   tuning?: Partial<QrTuning>;
+  /** The catalogue's (its QR editor): the nested radii drawn over the tile, faint (qrGuides). The app never sets it. */
+  guides?: boolean;
   /** About how wide the tile is, in CSS pixels (192 by default): rounded to a whole number of pixels per module, never
    *  fewer than three, so a long text (a pairing code of a few hundred characters, 73 modules with the quiet zone) comes
    *  out at 219. It never grows past its container. */
@@ -198,11 +193,28 @@ function levelOf(data: boolean[][]): QrEcc {
  *  comes nearer than `gap` to the mark, a square with round corners (a share `corner` of its side), so the ring's corners
  *  are round too. */
 function ringed(modules: number, side: number, corner: number, gap: number) {
-  const centre = modules / 2, radius = side * corner + gap, straight = side / 2 - side * corner;
+  const { centre, radius, straight } = badge(modules, side, corner, gap);
   return (x: number, y: number) => {
     // The point of the module nearest the centre, past the straight part of the mark's side.
     const dx = Math.max(x - centre, 0, centre - x - 1) - straight, dy = Math.max(y - centre, 0, centre - y - 1) - straight;
     return Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2 < radius * radius;
+  };
+}
+
+/** The mark's white ring as a rounded square round the symbol's centre: its corner nested round the mark's (nestedRadius:
+ *  the mark's corner radius + the gap), its straight part the mark's, its half-side the mark's half + the gap. */
+function badge(modules: number, side: number, corner: number, gap: number) {
+  const radius = nestedRadius(side * corner, gap), straight = side / 2 - side * corner;
+  return { centre: modules / 2, radius, straight, half: straight + radius };
+}
+
+/** The modules wholly under the mark's white ring (the smooth edge's: only those are left out, the rest cut by it). */
+function underBadge(modules: number, side: number, corner: number, gap: number) {
+  const { centre, radius, straight, half } = badge(modules, side, corner, gap);
+  return (x: number, y: number) => {
+    // The module's corner farthest from the centre (the ring is convex: it holds the module if it holds that).
+    const fx = Math.max(Math.abs(x - centre), Math.abs(x + 1 - centre)), fy = Math.max(Math.abs(y - centre), Math.abs(y + 1 - centre));
+    return fx <= half && fy <= half && Math.max(fx - straight, 0) ** 2 + Math.max(fy - straight, 0) ** 2 <= radius * radius;
   };
 }
 
@@ -279,6 +291,19 @@ function encoded(value: string, ecc: QrEcc): Encoded | null {
   }
 }
 
+/** For the catalogue's QR editor (its guides, its Copy settings): the tile's side and quiet zone, in modules; each eye's outer
+ *  corner radius and the tile's four corners nested round them (cornersOf); and the mark's side, its corner radius and its
+ *  white ring's (nestedRadius: the mark's corner + markGap). Null where there is no symbol. */
+export function qrLayout(value: string, ecc: QrEcc, tuning: Partial<QrTuning> = {}, withMark = ecc === "Q" || ecc === "H") {
+  const symbol = encoded(value, ecc);
+  if (!symbol) return null;
+  const parts = { ...QR_LOOK_TUNING.square, ...tuning };
+  const modules = symbol.data.length, mark = withMark ? markFor(symbol, parts).side : 0;
+  const { eyes, tile } = cornersOf(parts);
+  return { side: modules + 2 * parts.quietZone, quietZone: parts.quietZone, modules, eyes, tile,
+    mark: mark ? { side: mark, corner: mark * parts.markCorner, ring: badge(modules, mark, parts.markCorner, parts.markGap).radius } : null };
+}
+
 /** For the catalogue's QR editor: what a text's symbol is at a level, and what a mark in it may be — the widest the error
  *  correction affords on its own (`largest`, past QR_MARK_MAX_SHARE; 0 for none), the side drawn with `tuning`, and
  *  whether the error correction affords that one. Null where there is no symbol. */
@@ -290,128 +315,6 @@ export function qrMarkBudget(value: string, ecc: QrEcc, tuning: Partial<QrTuning
   return { modules: symbol.data.length, version: symbol.version, level: levelOf(symbol.data), largest: markFor(symbol, parts, symbol.data.length - 2).side, side: drawn.side, fits: drawn.fits };
 }
 
-/** Numbers in a path, short: at most three decimals, no trailing zeros, no leading one (".5", "-.9"). */
-const n = (value: number) => String(Math.round(value * 1000) / 1000).replace(/^(-?)0\./, "$1.");
-
-/** A corner's radii, across and down: a quarter of an ellipse (of a circle where they are equal; sharp at 0). */
-type Corner = readonly [rx: number, ry: number];
-
-/** A rectangle with round corners, each its own (top-left, top-right, bottom-right, bottom-left), clockwise, as a closed
- *  path. */
-function rect(x: number, y: number, w: number, h: number, [tl, tr, br, bl]: readonly Corner[]) {
-  const a = ([rx, ry]: Corner, dx: number, dy: number) => `a${n(rx)} ${n(ry)} 0 0 1 ${n(dx)} ${n(dy)}`;
-  return `M${n(x + tl[0])} ${n(y)}h${n(w - tl[0] - tr[0])}${a(tr, tr[0], tr[1])}v${n(h - tr[1] - br[1])}${a(br, -br[0], br[1])}`
-    + `h${n(br[0] + bl[0] - w)}${a(bl, -bl[0], -bl[1])}v${n(bl[1] + tl[1] - h)}${a(tl, tl[0], -tl[1])}z`;
-}
-
-/** A rectangle with round corners (radius `r`), clockwise, as a closed path. */
-const roundRect = (x: number, y: number, w: number, h: number, r: number) => rect(x, y, w, h, [[r, r], [r, r], [r, r], [r, r]]);
-
-/** A closed polygon through `points`. */
-const polygon = (points: readonly (readonly [number, number])[]) => `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}z`;
-
-const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
-
-/** A superellipse round (cx, cy), |x|ᵖ + |y|ᵖ = aᵖ — a squircle at 4, a diamond at 1 —, as a polygon fine enough to look
- *  smooth at any size a QR is drawn. */
-function superellipse(cx: number, cy: number, a: number, p: number) {
-  return polygon(Array.from({ length: 72 }, (_, i) => {
-    const t = (i / 72) * 2 * Math.PI, cos = Math.cos(t), sin = Math.sin(t);
-    return [cx + a * Math.sign(cos) * Math.abs(cos) ** (2 / p), cy + a * Math.sign(sin) * Math.abs(sin) ** (2 / p)] as const;
-  }));
-}
-
-/** The diamond pupil's exponent (superellipse): a square on its point, its sides bowed out a little. One with straight sides
- *  (1) half fills the 3×3, and paulmillr's qr read it on 5 of 11 real-length codes sharp and on none softened (T49). */
-const DIAMOND = 1.3;
-
-/** The light between two of the sound frame's arcs, in modules (where they come nearest, end to end). */
-const SOUND_GAP = 0.7;
-
-/** The sound frame round (cx, cy): the circle's ring (3.5 out, 2.5 in) broken at the four diagonals into arcs, each centred
- *  on a side, its ends round (half a module), SOUND_GAP of light between one arc's end and the next's. */
-function soundRing(cx: number, cy: number) {
-  const outer = 3.5, inner = 2.5, middle = 3, cap = 0.5;
-  // Each arc's half, to its ends' centres: two neighbours' end centres are SOUND_GAP and a whole cap apart.
-  const half = Math.PI / 4 - Math.asin((SOUND_GAP + 2 * cap) / (2 * middle));
-  const at = (r: number, t: number) => `${n(cx + r * Math.cos(t))} ${n(cy + r * Math.sin(t))}`;
-  return [0, 1, 2, 3].map((side) => {
-    const from = (side * Math.PI) / 2 - half, to = (side * Math.PI) / 2 + half;
-    return `M${at(outer, from)}A${n(outer)} ${n(outer)} 0 0 1 ${at(outer, to)}A${n(cap)} ${n(cap)} 0 0 1 ${at(inner, to)}`
-      + `A${n(inner)} ${n(inner)} 0 0 0 ${at(inner, from)}A${n(cap)} ${n(cap)} 0 0 1 ${at(outer, from)}z`;
-  }).join("");
-}
-
-/** A leaf's corners on eye `eye` (QR_EYES' order): sharp on the diagonal through the symbol's centre — the eye's outer
- *  corner, and the one facing the centre —, round (radius r) on the other two. */
-function leaf(eye: number, r: number): Corner[] {
-  const round: Corner = [r, r], sharp: Corner = [0, 0];
-  // Top-left's outer corner is its top-left, and it faces the centre with its bottom-right; the other two eyes, top-right
-  // and bottom-left, each with its top-right and bottom-left.
-  return eye === 0 ? [sharp, round, sharp, round] : [round, sharp, round, sharp];
-}
-
-/** The sound pupil's bars, in modules from the pupil's left: where each starts and how tall it is (all centred on the
- *  pupil's middle row, the middle one its full height), and how wide they are. The light between them is thin (0.15 of a
- *  module, under a pixel as the app draws a QR): with a third of a module, readers lost the pupil at three pixels a module
- *  (paulmillr's qr none of 11 real-length codes, jsQR and ZXing none at all; T49), and the bars still read by their tops. */
-const SOUND_BARS = { width: 0.9, bars: [[0, 2.2], [1.05, 3], [2.1, 2]] } as const;
-
-/** The logo pupil: the brand tile's bars (SIDEVOICE_TILE_BARS, its file's own) as they stand, scaled together into the 3×3
- *  (their span, the tallest as tall as it), and the odd one out, the one whose fill no other bar has: the fourth, mustard. */
-const LOGO = (() => {
-  const bars = SIDEVOICE_TILE_BARS;
-  const left = Math.min(...bars.map((bar) => bar.x)), top = Math.min(...bars.map((bar) => bar.y));
-  const wide = Math.max(...bars.map((bar) => bar.x + bar.width)) - left, tall = Math.max(...bars.map((bar) => bar.y + bar.height)) - top;
-  const k = 3 / Math.max(wide, tall);
-  const fills = bars.map((bar) => bar.fill);
-  const odd = fills.findIndex((fill) => fills.indexOf(fill) === fills.lastIndexOf(fill));
-  return {
-    bars: bars.map((bar) => ({ x: (bar.x - left) * k + (3 - wide * k) / 2, y: (bar.y - top) * k + (3 - tall * k) / 2, w: bar.width * k, h: bar.height * k, r: bar.rx * k })),
-    odd, accent: fills[odd],
-  };
-})();
-
-/** The accent's colour unless set (QrTuning's `accent`): the brand tile's own odd bar's, read from its file (mustard). */
-export const QR_ACCENT = LOGO.accent;
-
-/** A finder pattern's frame (see above), eye `eye` of QR_EYES, its top-left corner at (x, y): one path, to fill even-odd. */
-function frame(eye: number, x: number, y: number, { eyeFrame, eyeRing, markCorner }: QrTuning) {
-  const ring = (outside: number, inside: number) => roundRect(x, y, 7, 7, outside) + roundRect(x + 1, y + 1, 5, 5, inside);
-  const every = (corner: Corner) => [corner, corner, corner, corner];
-  switch (eyeFrame) {
-    case "square": return ring(0, 0);
-    case "circle": return ring(3.5, 2.5);
-    case "squircle": return superellipse(x + 3.5, y + 3.5, 3.5, 4) + superellipse(x + 3.5, y + 3.5, 2.5, 4);
-    case "leaf": return rect(x, y, 7, 7, leaf(eye, 3.5)) + rect(x + 1, y + 1, 5, 5, leaf(eye, 2.5));
-    case "pill": return rect(x, y, 7, 7, every([3.5, 2.25])) + rect(x + 1, y + 1, 5, 5, every([2.5, 1.25]));
-    case "sound": return soundRing(x + 3.5, y + 3.5);
-    case "tile": { const share = clamp(markCorner, 0, 0.5); return ring(7 * share, 5 * share); }
-    default: { const r = clamp(eyeRing, 0, 3.5); return ring(r, Math.max(r - 1, 0)); }
-  }
-}
-
-/** A finder pattern's pupil (see above), eye `eye` of QR_EYES, its top-left corner at (x, y): what is drawn in the pupils'
- *  colour, and what in the accent (the logo's odd bar). */
-function pupil(eye: number, x: number, y: number, { eyePupil, eyeCentre }: QrTuning): { own: string; accent: string } {
-  const own = (d: string) => ({ own: d, accent: "" });
-  switch (eyePupil) {
-    case "square": return own(roundRect(x, y, 3, 3, 0));
-    case "circle": return own(roundRect(x, y, 3, 3, 1.5));
-    case "leaf": return own(rect(x, y, 3, 3, leaf(eye, 1.5)));
-    case "diamond": return own(superellipse(x + 1.5, y + 1.5, 1.5, DIAMOND));
-    case "sound": {
-      const { width, bars } = SOUND_BARS;
-      return own(bars.map(([left, tall]) => roundRect(x + left, y + 1.5 - tall / 2, width, tall, width / 2)).join(""));
-    }
-    case "logo": {
-      const drawn = LOGO.bars.map((bar) => roundRect(x + bar.x, y + bar.y, bar.w, bar.h, bar.r));
-      return { own: drawn.filter((_, i) => i !== LOGO.odd).join(""), accent: drawn[LOGO.odd] ?? "" };
-    }
-    default: return own(roundRect(x, y, 3, 3, clamp(eyeCentre, 0, 1.5)));
-  }
-}
-
 /** A dot's radius, in modules: a tenth of a module between two dots. */
 const DOT = 0.45;
 
@@ -419,14 +322,26 @@ type Symbol = {
   modules: number;
   /** The modules, as one path. */
   path: string;
-  /** The three finder patterns' frames (to fill even-odd), their pupils, and what of them is drawn in the accent (the logo
-   *  pupil's odd bar, the accent eye's frame and pupil; even-odd, "" for none). */
-  eyes: string;
-  pupils: string;
+  /** The three finder patterns (QR_EYES' order), each its frame (to fill even-odd) and its pupil; and what of the pupils is
+   *  in the accent (the logo pupil's odd bar; "" for none). */
+  eyes: { frame: string; pupil: string }[];
   accent: string;
   /** The mark's side, in modules; 0 for no mark. */
   mark: number;
+  /** The mark's white ring drawn over the modules it cuts (the smooth edge's); "" for none. */
+  badge: string;
+  /** The tile's corners nested round what sits in them (the nested card's), in modules: top-left, top-right, bottom-right,
+   *  bottom-left. */
+  corners: number[];
 };
+
+/** Each eye's outer corner radius (QR_EYES' order), and the tile's four corners nested round them the quiet zone away
+ *  (nestedRadius): the top-left, top-right and bottom-left round their eyes', the bottom-right round the data's square
+ *  corner (0). The tile's hairline is a shadow outside its edge, which a browser rounds the same way: no border inside it. */
+function cornersOf(tuning: QrTuning) {
+  const eyes = QR_EYES.map((_, eye) => frameCorner(eye, tuning));
+  return { eyes, tile: [eyes[0], eyes[1], 0, eyes[2]].map((inner) => nestedRadius(inner, tuning.quietZone)) };
+}
 
 /** The symbol as drawn with a look's parts, in the tile's units (the quiet zone round it). Null where there is none. */
 function draw(value: string, ecc: QrEcc, tuning: QrTuning, withMark: boolean): Symbol | null {
@@ -435,7 +350,10 @@ function draw(value: string, ecc: QrEcc, tuning: QrTuning, withMark: boolean): S
   const { data } = symbol;
   const modules = data.length;
   const mark = withMark ? markFor(symbol, tuning).side : 0;
-  const covered = mark ? ringed(modules, mark, tuning.markCorner, tuning.markGap) : () => false;
+  // The modules the mark's white ring leaves out: every one it touches, or (its smooth edge) every one wholly under it, the
+  // ring then drawn over those it cuts.
+  const smooth = mark > 0 && tuning.markEdge === "smooth";
+  const covered = !mark ? () => false : (smooth ? underBadge : ringed)(modules, mark, tuning.markCorner, tuning.markGap);
   const inEye = (x: number, y: number) => (x < 7 || x >= modules - 7) && (y < 7 || y >= modules - 7) && !(x >= modules - 7 && y >= modules - 7);
   const dark = (x: number, y: number) => x >= 0 && y >= 0 && x < modules && y < modules && data[y][x] && !covered(x, y) && !inEye(x, y);
   const Z = tuning.quietZone;
@@ -463,18 +381,59 @@ function draw(value: string, ecc: QrEcc, tuning: QrTuning, withMark: boolean): S
     }
     x = end;
   }
-  // The finder patterns, in QR_EYES' order: each frame, and its pupil a module inside the light ring; the accent eye's whole
-  // in the accent.
-  let eyes = "", pupils = "", accent = "";
-  for (const [eye, [x, y]] of [[0, 0], [modules - 7, 0], [0, modules - 7]].entries()) {
-    const ring = frame(eye, x + Z, y + Z, tuning), middle = pupil(eye, x + Z + 2, y + Z + 2, tuning);
-    if (QR_EYES[eye] === tuning.accentEye) accent += ring + middle.own + middle.accent;
-    else { eyes += ring; pupils += middle.own; accent += middle.accent; }
-  }
-  return { modules, path, eyes, pupils, accent, mark };
+  // The finder patterns, in QR_EYES' order: each frame, and its pupil inside the light ring (qr-eyes.ts).
+  const drawn = [[0, 0], [modules - 7, 0], [0, modules - 7]].map(([x, y], eye) => drawEye(eye, x + Z, y + Z, tuning));
+  const ring = smooth ? badge(modules, mark, tuning.markCorner, tuning.markGap) : null;
+  return {
+    modules, path, mark, eyes: drawn.map(({ frame, pupil }) => ({ frame, pupil })), accent: drawn.map(({ accent }) => accent).join(""),
+    badge: ring ? roundRect(Z + ring.centre - ring.half, Z + ring.centre - ring.half, 2 * ring.half, 2 * ring.half, ring.radius) : "",
+    corners: cornersOf(tuning).tile,
+  };
 }
 
-export function QrCode({ value, ecc = "L", mark, look = "square", tuning, size = 192, label, showValue = true, copyLabel, className }: QrCodeProps) {
+/** The nested radii over a tile (the editor's guides), in its units: at each of its corners the circle's quarter what sits
+ *  there is drawn with (an eye's outer corner; the data's square corner, a dot) and the tile's own, concentric with it the
+ *  quiet zone out; at the mark's corners its own and its white ring's. `inner` the quarters inside, `outer` those round them. */
+function qrGuides(modules: number, mark: number, parts: QrTuning) {
+  const Z = parts.quietZone, side = modules + 2 * Z, { eyes, tile } = cornersOf(parts);
+  // A quarter of a circle round (cx, cy), radius r, in the quadrant (sx, sy) points to; a dot where there is no radius.
+  const quarter = (cx: number, cy: number, r: number, sx: number, sy: number) => (r > 0
+    ? `M${n(cx + sx * r)} ${n(cy)}A${n(r)} ${n(r)} 0 0 ${sx * sy > 0 ? 1 : 0} ${n(cx)} ${n(cy + sy * r)}` : `M${n(cx - 0.15)} ${n(cy)}a.15 .15 0 1 0 .3 0a.15 .15 0 1 0 -.3 0`);
+  // The tile's corners, top-left, top-right, bottom-right, bottom-left: which way each points, and what sits in it.
+  const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const, within = [eyes[0], eyes[1], 0, eyes[2]];
+  let inner = "", outer = "";
+  at.forEach(([sx, sy], i) => {
+    const offset = Z + within[i], cx = sx < 0 ? offset : side - offset, cy = sy < 0 ? offset : side - offset;
+    inner += quarter(cx, cy, within[i], sx, sy);
+    outer += quarter(cx, cy, tile[i], sx, sy);
+  });
+  if (mark) {
+    const from = Z + (modules - mark) / 2, to = from + mark, corner = mark * parts.markCorner, ring = badge(modules, mark, parts.markCorner, parts.markGap).radius;
+    for (const [sx, sy] of at) {
+      const cx = sx < 0 ? from + corner : to - corner, cy = sy < 0 ? from + corner : to - corner;
+      inner += quarter(cx, cy, corner, sx, sy);
+      outer += quarter(cx, cy, ring, sx, sy);
+    }
+  }
+  return { inner, outer };
+}
+
+/** For the catalogue's QR editor (Eye shapes' grid): one eye drawn alone, `size` pixels wide, on a white tile of its own in
+ *  the tile's colours (the stylesheet's, the tuning's over them, the eye's own over those); no symbol round it. */
+export function QrEyeSwatch({ tuning, eye = "top-left", size = 44 }: { tuning?: Partial<QrTuning>; eye?: QrEye; size?: number }) {
+  const parts = { ...QR_LOOK_TUNING.square, ...tuning };
+  const { frame, pupil, accent } = drawEye(QR_EYES.indexOf(eye), 0, 0, parts);
+  const own = (part: "frame" | "pupil") => { const fill = parts.eyeColours?.[eye]?.[part]; return fill ? { fill } : undefined; };
+  return <div className="ui-qr-tile" aria-hidden="true" style={{ "--ui-qr-size": `${size}px`, "--ui-qr-eye": parts.eye, "--ui-qr-pupil": parts.pupil } as CSSProperties}>
+    <svg viewBox="-0.5 -0.5 8 8" focusable="false">
+      <path className="ui-qr-eyes" d={frame} fillRule="evenodd" style={own("frame")} />
+      <path className="ui-qr-pupils" d={pupil} style={own("pupil")} />
+      {accent && <path className="ui-qr-accent" d={accent} fill={parts.accent || QR_ACCENT} />}
+    </svg>
+  </div>;
+}
+
+export function QrCode({ value, ecc = "L", mark, look = "square", tuning, guides = false, size = 192, label, showValue = true, copyLabel, className }: QrCodeProps) {
   // A mark is drawn only at Q or H, even where the types were got round; nothing to draw (`cond && <Logo />`), no ring.
   const marked = mark != null && mark !== false && mark !== "" && (ecc === "Q" || ecc === "H");
   // The look's parts, and the editor's over them (a new object each render there: compared by what it says).
@@ -492,12 +451,16 @@ export function QrCode({ value, ecc = "L", mark, look = "square", tuning, size =
   const markSide = symbol && marked ? symbol.mark : 0;
   // The editor's colours over the tile's own; no gradient, the centre's colour at the edge too.
   const colours = { "--ui-qr-deep": parts.centre, "--ui-qr-edge": parts.gradient ? parts.edge : "var(--ui-qr-deep)", "--ui-qr-eye": parts.eye, "--ui-qr-pupil": parts.pupil };
+  // One eye's frame or pupil in a colour of its own: over the stylesheet's rule (a style wins over it, an attribute would not).
+  const own = (eye: number, part: "frame" | "pupil") => { const fill = parts.eyeColours?.[QR_EYES[eye]]?.[part]; return fill ? { fill } : undefined; };
+  // The nested card's corners, as shares of the side (a square tile: each a circle's quarter).
+  const radius = symbol && parts.card === "nested" ? symbol.corners.map(share).join(" ") : undefined;
   return (
     <div className={cn("ui-qr", className)}>
       {/* A text too long for a QR code at its level draws no symbol: the text below still serves. */}
       {symbol && <div className="ui-qr-tile" data-look={look} data-modules={parts.modules} data-eye-frame={parts.eyeFrame} data-eye-pupil={parts.eyePupil}
         role="img" aria-label={label ?? uiText("ui.qrCode")}
-        style={{ ...colours, "--ui-qr-size": `${pixels}px`, "--ui-qr-zone": share(zone) } as CSSProperties}>
+        style={{ ...colours, "--ui-qr-size": `${pixels}px`, "--ui-qr-zone": share(zone), "--ui-qr-radius": radius } as CSSProperties}>
         <svg viewBox={`0 0 ${side} ${side}`} aria-hidden="true" focusable="false">
           <defs>
             {/* Noche in the centre to berenjena at the symbol's corners (the tile's colours). */}
@@ -507,9 +470,13 @@ export function QrCode({ value, ecc = "L", mark, look = "square", tuning, size =
             </radialGradient>
           </defs>
           <path className="ui-qr-modules" d={symbol.path} fill={`url(#${id}-modules)`} shapeRendering={parts.modules === "square" ? "crispEdges" : undefined} />
-          {/* Square frames and pupils, sharp as square modules are; every other shape a curve, antialiased. */}
-          <path className="ui-qr-eyes" d={symbol.eyes} fillRule="evenodd" shapeRendering={parts.eyeFrame === "square" ? "crispEdges" : undefined} />
-          <path className="ui-qr-pupils" d={symbol.pupils} shapeRendering={parts.eyePupil === "square" ? "crispEdges" : undefined} />
+          {/* The mark's white ring, its smooth edge (the editor's): over the modules it cuts. */}
+          {symbol.badge && <path className="ui-qr-badge" d={symbol.badge} fill="#ffffff" />}
+          {/* Each eye, its frame and its pupil; square ones sharp as square modules are, every other shape a curve. */}
+          {symbol.eyes.map(({ frame, pupil }, eye) => <Fragment key={eye}>
+            <path className="ui-qr-eyes" d={frame} fillRule="evenodd" style={own(eye, "frame")} shapeRendering={parts.eyeFrame === "square" ? "crispEdges" : undefined} />
+            <path className="ui-qr-pupils" d={pupil} style={own(eye, "pupil")} shapeRendering={parts.eyePupil === "square" ? "crispEdges" : undefined} />
+          </Fragment>)}
           {/* The accent (the editor's alone): its colour spelt here, the brand tile's own odd bar's unless set. */}
           {symbol.accent && <path className="ui-qr-accent" d={symbol.accent} fill={parts.accent || QR_ACCENT} fillRule="evenodd" />}
         </svg>
@@ -518,6 +485,15 @@ export function QrCode({ value, ecc = "L", mark, look = "square", tuning, size =
           style={{ left: share((side - markSide) / 2), top: share((side - markSide) / 2), width: share(markSide) }}>
           {mark}
         </span>}
+        {/* The editor's guides, over everything: the eyes' and the mark's corners (the accent's ink), the tile's and the white
+            ring's nested round them (the voice's). */}
+        {guides && (() => {
+          const { inner, outer } = qrGuides(symbol.modules, markSide, parts);
+          return <svg viewBox={`0 0 ${side} ${side}`} aria-hidden="true" focusable="false" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+            <path d={inner} fill="none" stroke="var(--sv-voice)" strokeWidth={1.5} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+            <path d={outer} fill="none" stroke="var(--sv-accent)" strokeWidth={1.5} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+          </svg>;
+        })()}
       </div>}
       {showValue && <Snippet text={value} label={copyLabel} />}
     </div>

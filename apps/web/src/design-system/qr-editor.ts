@@ -18,19 +18,34 @@ export const BRAND_COLOURS = [
 
 const brand = (name: (typeof BRAND_COLOURS)[number]["name"]) => BRAND_COLOURS.find((colour) => colour.name === name)!.hex;
 
+/** The operator's base (T49, from the editor's Copy settings, 2026-12-02): square modules noche to berenjena, the eyes' ring
+ *  radius 2.5 and centre 1 in berenjena, the mark's corners 0.18 with three modules of white round it, eight of quiet zone,
+ *  at Q; with the corners nested round what sits in them (the tile's round its eyes, the mark's white ring round the mark:
+ *  his rule, T49). What Eye shapes draws every shape over, and the editor starts from. The app draws the square look until
+ *  he closes it. */
+export const OPERATOR_BASE: Partial<QrTuning> = {
+  modules: "square", eyeRing: 2.5, eyeCentre: 1, gradient: true, centre: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b",
+  markCorner: 0.18, markGap: 3, quietZone: 8, card: "nested", markEdge: "smooth",
+};
+
 /** Eyes with the brand's mustard in them (the operator's, T49): about 2:1 on the white, under what a module wants, so each is
- *  read back as it is and flagged, never hidden. Mustard in the pupils, the frames berenjena; the logo pupil (the tile's bars,
- *  its fourth mustard, as in the tile); one eye whole in mustard as the tile has one mustard bar among the lila (the
- *  top-right: the tile's mustard bar is right of its middle); the frames mustard round berenjena pupils; and two of the
- *  shapes with one or the other. Over the square look. */
+ *  read back as it is and flagged, never hidden. Mustard pupils round berenjena frames; one eye's pupil, frame, or both in
+ *  mustard (the top-right: the tile's one mustard bar is right of its middle); the logo pupil (the tile's bars, its fourth
+ *  mustard); mustard frames round berenjena pupils; and circles with one mustard pupil. Over the operator's base. */
 export const EYE_PRESETS: readonly { name: string; tuning: Partial<QrTuning> }[] = [
   { name: "Mustard pupils, berenjena frames", tuning: { pupil: brand("Mostaza") } },
+  { name: "One pupil mustard (top right)", tuning: { eyeColours: { "top-right": { pupil: brand("Mostaza") } } } },
+  { name: "One frame mustard (top right)", tuning: { eyeColours: { "top-right": { frame: brand("Mostaza") } } } },
+  { name: "One eye mustard (top right)", tuning: { eyeColours: { "top-right": { frame: brand("Mostaza"), pupil: brand("Mostaza") } } } },
   { name: "Logo pupils, the fourth bar mustard", tuning: { eyePupil: "logo" } },
-  { name: "One eye mustard (top right)", tuning: { accentEye: "top-right" } },
   { name: "Mustard frames, berenjena pupils", tuning: { eye: brand("Mostaza"), pupil: brand("Berenjena") } },
-  { name: "Circles, mustard pupils", tuning: { eyeFrame: "circle", eyePupil: "circle", pupil: brand("Mostaza") } },
-  { name: "Leaves, one eye mustard", tuning: { eyeFrame: "leaf", eyePupil: "leaf", accentEye: "top-right" } },
+  { name: "Circles, one pupil mustard", tuning: { eyeFrame: "circle", eyePupil: "circle", eyeColours: { "top-right": { pupil: brand("Mostaza") } } } },
 ];
+
+/** Rings thinner and heavier than a module (eyeStroke), on three frames: what a reader makes of them. Over the operator's
+ *  base. */
+export const STROKE_SAMPLES: readonly { name: string; tuning: Partial<QrTuning> }[] = (["rounded", "circle", "square"] as const)
+  .flatMap((eyeFrame) => [0.6, 1.4].map((eyeStroke) => ({ name: `${eyeFrame}, ring ${eyeStroke}`, tuning: { eyeFrame, eyeStroke } })));
 
 /** A colour's channels (0–255) and opacity (0–1), for #rgb, #rrggbb, #rrggbbaa, rgb() and rgba(); null for anything else
  *  (a name, hsl(): resolveColour turns those into one of these in the page). */
@@ -101,8 +116,9 @@ export function tileSvg(tile: Element, colours: Pick<TileColours, "deep" | "edge
   const side = Number(symbol.getAttribute("viewBox")!.split(" ")[2]);
   const body = symbol.innerHTML
     .replace(/var\(--ui-qr-deep\)/g, colours.deep).replace(/var\(--ui-qr-edge\)/g, colours.edge)
-    .replace('class="ui-qr-eyes"', `class="ui-qr-eyes" fill="${colours.eye}"`)
-    .replace('class="ui-qr-pupils"', `class="ui-qr-pupils" fill="${colours.pupil || colours.eye}"`);
+    // Every eye's frame and pupil (an eye's own colour is a style on its path, which wins over these).
+    .replaceAll('class="ui-qr-eyes"', `class="ui-qr-eyes" fill="${colours.eye}"`)
+    .replaceAll('class="ui-qr-pupils"', `class="ui-qr-pupils" fill="${colours.pupil || colours.eye}"`);
   let mark = "";
   const box = tile.querySelector<HTMLElement>(".ui-qr-mark");
   const drawing = box?.querySelector("svg");

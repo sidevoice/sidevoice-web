@@ -4,7 +4,8 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
  * looks, in the brand's own colours, fixed in every theme, palette and contrast mode; its radius never past the quiet zone;
  * it shrinks with a narrow container; the mark (the brand's tile) drawn as it is. jsdom reads no stylesheet, so these are
  * held here. The eyes' pupils are their frames' colour (T49: the catalogue's editor sets either apart); its accent (the
- * logo pupil's odd bar, one eye whole) is spelt on its path by QrCode, never by this sheet, and no look draws it. */
+ * logo pupil's odd bar) and one eye's own colour are spelt on their paths by QrCode, never by this sheet, and no look draws
+ * either. */
 const read = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const ui = read("ui/styles/components.css");
 const rule = (selector) => {
@@ -83,8 +84,11 @@ test("a forced-colours mode and printing leave the tile as it is", () => {
   assert.match(tile, /print-color-adjust: exact;/);
 });
 
-test("the radius is the card's at most, and never wider than the quiet zone", () => {
-  assert.match(rule(".ui-qr-tile"), /border-radius: min\(var\(--sv-radius-xl\), var\(--ui-qr-zone, 0px\)\);/);
+test("the radius is the card's at most, and never wider than the quiet zone, unless the editor's nested card sets each corner", () => {
+  // The looks': no rounder than the card or the quiet zone. QrCode sets --ui-qr-radius only for the editor's nested card (each
+  // corner concentric with what sits in it, the quiet zone away: QrCode.test.tsx holds those radii).
+  assert.match(rule(".ui-qr-tile"), /border-radius: var\(--ui-qr-radius, min\(var\(--sv-radius-xl\), var\(--ui-qr-zone, 0px\)\)\);/);
+  assert.ok(!/--ui-qr-radius:/.test(rule(".ui-qr-tile")), "the sheet never sets the nested radius itself");
 });
 
 test("the tile takes its size, and shrinks with a narrower container: one column no wider than it", () => {
