@@ -7,18 +7,16 @@ import { App } from "../../app/App";
 import { BASE_FACTS } from "../../journeys/shots";
 import { RoomPage } from "../../journeys/room-page";
 import { AppHost, SeededRoom, desktopApp } from "../../journeys/catalogue-kit";
-import { CallbarScope } from "../../lib/callbar";
 import { DockDevicesScope, type DockDevices } from "../../lib/dock-devices";
-import type { MicSilentMark } from "../../lib/mic-silent-mark";
 import { translator } from "../../i18n/translator";
 import "./call-view.css";
 
-/* The open decision on the dock's devices trigger (operator 2026-12-02: he likes the dock call bar, but the button at the
- * microphone's left that opens the microphone and speaker choice feels too big). Today it is 44px wide and, at rest, shows the
+/* The open decision on the dock's devices trigger (operator 2026-12-02: he likes the dock call bar, now the room's only bar, but
+ * the button at the microphone's left that opens the microphone and speaker choice feels too big). Today it is 44px wide and, at rest, shows the
  * microphone's level as five 3px bars, which read as a "⋯" button; the chevron takes their place on hover, on focus, open and
- * muted. Every frame below is the dock (`data-sv-callbar="dock"` and its Scope) holding one option (lib/dock-devices.ts; the
- * rules: call-view.css "the dock's devices trigger"); the toolbar's "Dock devices" puts one option on the rest of the catalogue
- * (on the dock: the other bars keep today's), and steps aside on this page.
+ * muted. Every frame below is the room's call bar (the dock) holding one option (its Scope: lib/dock-devices.ts; the rules:
+ * call-view.css "the dock's devices trigger"); the toolbar's "Dock devices" puts one option on the rest of the catalogue, and
+ * steps aside on this page.
  *
  *   Today · 44px button — the level's bars at rest, the chevron on hover, focus, open or muted.
  *   A · small caret before the mic — a split button: a 24px caret (28px on touch) joined at the microphone's start, the bar's
@@ -32,7 +30,8 @@ import "./call-view.css";
  * Without today's bars, the options show the level in the microphone's own button: a disc of the accent behind its icon that
  * grows and brightens with the voice (none while muted or silent; under reduced motion it only brightens). In every option the
  * button keeps its name (Microphone and speaker), the panel its choices, and the ways to open it (a rest of the pointer, a click,
- * Enter, Space, ArrowUp); the silent microphone's mark is the toolbar's "Mic silent mark" (its own grid: "Silent marks").
+ * Enter, Space, ArrowUp); the silent microphone's mark is the decided one, a dot on the rim and the icon dimmed (its grid with
+ * every option: "Silent mark × options").
  *
  * "Panel open" draws the panel still (the catalogue's popover surface, where it opens; one open popover closes the next), the
  * trigger in its open look; "⋮ open" shows the menu each option leaves (D's has its first item). The frames share one document:
@@ -59,7 +58,7 @@ const IN_CALL = { machinesReady: true, pairings: [NUC], callNode: NUC.fp, machin
  *  what is drawn open. */
 interface Moment { name: string; facts: Record<string, unknown>; level?: number; open?: "panel" | "menu" }
 const SPEAKING: Moment = { name: "Mic on · you speaking (the level, 72%)", facts: IN_CALL, level: 0.72 };
-const SILENT: Moment = { name: "Mic silent (the toolbar's Mic silent mark)", facts: { ...IN_CALL, voiceState: voice("muted") } };
+const SILENT: Moment = { name: "Mic silent (its mark: the dot, the icon dimmed)", facts: { ...IN_CALL, voiceState: voice("muted") } };
 const MOMENTS: Moment[] = [
   SPEAKING,
   { name: "Mic on · quiet (level 0)", facts: IN_CALL },
@@ -69,12 +68,11 @@ const MOMENTS: Moment[] = [
   { name: "⋮ open", facts: IN_CALL, open: "menu" },
 ];
 
-/** The dock holding `look`, for the CSS (`data-sv-callbar`) and for what the bar draws (the Scopes); `mark`: the silent
- *  microphone's mark this frame shows, else the toolbar's. */
-function Frame({ look, mark, label, children }: { look: DockDevices; mark?: MicSilentMark; label?: string; children: ReactNode }) {
+/** The dock holding `look` for what the bar draws (its Scope). */
+function Frame({ look, label, children }: { look: DockDevices; label?: string; children: ReactNode }) {
   return (
-    <section aria-label={label} data-sv-callbar="dock" data-sv-mic-mark={mark === undefined || mark === "ring" ? undefined : mark}>
-      <CallbarScope look="dock"><DockDevicesScope look={look}>{children}</DockDevicesScope></CallbarScope>
+    <section aria-label={label}>
+      <DockDevicesScope look={look}>{children}</DockDevicesScope>
     </section>
   );
 }
@@ -156,8 +154,8 @@ const meta = {
   title: "Product/Call/Dock devices options",
   component: App,
   tags: ["!autodocs"],
-  // Each frame holds the dock and its own option: the page's root keeps today's bar and today's trigger (the toolbar's step aside).
-  parameters: { layout: "padded", callbarFrames: true, dockDevicesFrames: true },
+  // Each frame holds its own option: the page's root keeps today's trigger (the toolbar's steps aside).
+  parameters: { layout: "padded", dockDevicesFrames: true },
   globals: DESKTOP,
 } satisfies Meta<typeof App>;
 export default meta;
@@ -199,37 +197,25 @@ export const CloseUp: Story = {
   ),
 };
 
-const MARKS: { mark: MicSilentMark; name: string }[] = [
-  { mark: "ring", name: "Today · thick warning ring" },
-  { mark: "none", name: "A · no mark" },
-  { mark: "dot", name: "B · small amber corner dot" },
-  { mark: "tint", name: "C · amber icon, no ring" },
-  { mark: "dim", name: "D · dimmed mic + warning glyph" },
-  { mark: "edge", name: "E · thin 1.5px amber edge" },
-];
-
-/** The silent microphone's mark (its own open decision, lib/mic-silent-mark.ts) on each option: one row per mark, one column per
- *  option, the microphone silent. The dot keeps to the microphone's top end corner, the glyph to its icon's foot, whichever side the
- *  caret is on; the badge stays clear of both. */
+/** The silent microphone's mark (decided: the dot on the rim, the icon dimmed) on each option, the microphone silent: the dot keeps
+ *  to the microphone's top end corner whichever side the caret is on, and the badge stays clear of it. */
 export const SilentMarks: Story = {
-  name: "Silent marks × options",
-  parameters: { micMarkFrames: true },
+  name: "Silent mark × options",
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: `repeat(${OPTIONS.length}, minmax(460px, 1fr))`, gap: "12px 20px", overflowX: "auto" }}>
-      {OPTIONS.map((option) => <div key={option.look} style={{ gridRow: 1 }}><Caption title={option.name} /></div>)}
-      {MARKS.flatMap((mark) => OPTIONS.map((option) => (
-        <Frame key={`${mark.mark}-${option.look}`} look={option.look} mark={mark.mark} label={`${option.name}, ${mark.name}`}>
-          <p className="catalogue-label">{mark.name}</p>
+      {OPTIONS.map((option) => (
+        <Frame key={option.look} look={option.look} label={`${option.name}, mic silent`}>
+          <Caption title={option.name} />
           <Bar moment={SILENT} look={option.look} height={130} />
         </Frame>
-      )))}
+      ))}
     </div>
   ),
 };
 
 /** A desktop in the call, the dock, you speaking: the whole room, each option. */
 export const Desktop: Story = { name: "Desktop · in the call", render: () => <Rooms facts={ROOM} height={720} level={0.72} /> };
-/** The same with the microphone silent: the notice at the top, the toolbar's mark on the microphone. */
+/** The same with the microphone silent: the notice at the top, the dot and the dimmed icon on the microphone. */
 export const DesktopSilent: Story = { name: "Desktop · mic silent", render: () => <Rooms facts={ROOM_SILENT} height={720} /> };
 /** A phone in the call, the dock, you speaking: the tray takes the screen's width (its buttons down to 40px; the caret and the
  *  badge their touch sizes where the pointer is coarse), each option. */

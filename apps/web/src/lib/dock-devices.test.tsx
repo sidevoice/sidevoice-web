@@ -1,17 +1,15 @@
 import { afterEach, expect, test } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 import { DOCK_DEVICES, DockDevicesScope, applyDockDevices, startDockDevices, useDockDevices } from "./dock-devices";
-import { CallbarScope, applyCallbar } from "./callbar";
 import { VARIANTS_KEY } from "./variants";
 
 /* The open decision on the dock's devices trigger (lib/dock-devices.ts): the page's root carries the option, the app sets it from
- * its variants store and follows it, today's is no attribute; the room's bar draws it only where the bar is the dock. */
+ * its variants store and follows it, today's is no attribute; the room's bar (the dock) draws it. */
 
 afterEach(() => {
   cleanup();
   localStorage.removeItem(VARIANTS_KEY);
   applyDockDevices(document.documentElement, "current");
-  applyCallbar(document.documentElement, "current");
 });
 
 const root = () => document.documentElement;
@@ -39,18 +37,16 @@ const shown = () => document.querySelector("output")!.textContent;
 /** Sets the root's attribute and lets its observer tell the components (a microtask). */
 const set = async (change: () => void) => { await act(async () => { change(); }); };
 
-test("the bar draws the option only where it is the dock; every other bar keeps today's trigger; a Scope wins over the root", async () => {
+test("the bar draws the root's option, following it live; a Scope wins over the root", async () => {
   render(<Shown />);
+  expect(shown()).toBe("current");
   await set(() => applyDockDevices(root(), "caret"));
-  expect(shown()).toBe("current");
-  await set(() => applyCallbar(root(), "dock"));
   expect(shown()).toBe("caret");
-  await set(() => applyCallbar(root(), "dock-square"));
-  expect(shown()).toBe("current");
-  await set(() => applyCallbar(root(), "pill"));
+  await set(() => applyDockDevices(root(), "current"));
   expect(shown()).toBe("current");
   cleanup();
-  // A catalogue frame: the dock and an option of its own, whatever the root says.
-  render(<CallbarScope look="dock"><DockDevicesScope look="caret-end"><Shown /></DockDevicesScope></CallbarScope>);
+  // A catalogue frame: an option of its own, whatever the root says.
+  await set(() => applyDockDevices(root(), "badge"));
+  render(<DockDevicesScope look="caret-end"><Shown /></DockDevicesScope>);
   expect(shown()).toBe("caret-end");
 });

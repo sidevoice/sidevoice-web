@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { Playground, preparePlayground } from "./Playground";
 import type { HostKind } from "./mock-room";
 import { chooseOption } from "../test/select";
-import { startMicSilentMark } from "../lib/mic-silent-mark";
+import { startDockDevices } from "../lib/dock-devices";
 import { working } from "../state/room-session-state.js";
 
 // The runtime never loads here: the playground runs without it (App runtime={false}).
@@ -92,20 +92,20 @@ test("what is typed in the call is sent, and the agent answers", async () => {
 }, 30_000);
 
 test("the panel switches an open decision and makes the app's update happen, and follows Settings when it opens", async () => {
-  const stopMark = startMicSilentMark();
+  const stopDevices = startDockDevices();
   try {
     const prepared = preparePlayground("app");
     dispose = prepared.dispose;
     render(<Playground mock={prepared.mock} />);
-    chooseOption("pg-mic-mark", "dot");
-    expect(document.documentElement).toHaveAttribute("data-sv-mic-mark", "dot");
+    chooseOption("pg-dock-devices", "caret");
+    expect(document.documentElement).toHaveAttribute("data-sv-dock-devices", "caret");
     chooseOption("pg-update", "ready");
     await waitFor(() => expect(document.querySelector(".update-notice")).not.toBeNull());
     await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
     await waitFor(() => expect(settings().querySelector(".playground-dock")).not.toBeNull());
   } finally {
-    stopMark();
-    document.documentElement.removeAttribute("data-sv-mic-mark");
+    stopDevices();
+    document.documentElement.removeAttribute("data-sv-dock-devices");
   }
 }, 30_000);
 

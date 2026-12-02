@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { Button, Tooltip } from "@sidevoice/ui/primitives";
 import { JoinStatus } from "./JoinStatus";
 import { AudioDevices, AudioDevicesBeside } from "./AudioDevices";
-import { CallButton, CallLabel, CaptionsButton, MicControl, MuteButton, SkipButton } from "./CallIndicators";
+import { CallButton, CaptionsButton, MicControl, MuteButton, SkipButton } from "./CallIndicators";
 import { MoreVerticalIcon } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { TranscriptEntry } from "./TranscriptEntry";
@@ -36,7 +36,7 @@ function CallMenu({ devices = false }: { devices?: boolean }) {
   const details = (
     <details id="call-menu" className="call-menu" ref={menu} onToggle={returnFocus}>
       <Tooltip action content={t("header.menu")}>
-        <summary className="call-button" aria-label={t("header.menu")}><MoreVerticalIcon size={22} /><CallLabel show="more" faces={{ more: t("toolbar.label.more") }} /></summary>
+        <summary className="call-button" aria-label={t("header.menu")}><MoreVerticalIcon size={22} /></summary>
       </Tooltip>
       <div className="call-menu-panel" onClick={() => { if (menu.current) menu.current.open = false; }}>
         {devices && <Button id="devices-open" variant="ghost" tone="neutral" size="sm" aria-haspopup="dialog" onClick={() => chosen(true)}>{t("devices.toggle")}</Button>}
@@ -47,9 +47,9 @@ function CallMenu({ devices = false }: { devices?: boolean }) {
   return <AudioDevicesBeside anchor={details} open={devices && choosing} onOpenChange={chosen} />;
 }
 
-/* The call's controls in the middle — the microphone with its level, captions, skip, the call, and ⋮ — in one tray under the
- * join's line, and the transcript's button at the right edge. The tray's hairlines part the call from what tunes it and ⋮
- * from the call where an option of the call bar draws them (lib/callbar.ts: the dock); today they take no room. */
+/* The room's call bar, the dock: the call's controls in the middle — the microphone with its level, captions, skip, the call,
+ * and ⋮ — in one raised tray under the join's line, and the transcript's button at the right edge. The tray's hairlines part
+ * the call from what tunes it and ⋮ from the call (call-view.css "the room's call bar: the dock"). */
 export function CallToolbar() {
   const t = translator();
   const narrow = useMedia(NARROW_QUERY);
@@ -82,9 +82,9 @@ export function CallToolbar() {
 }
 
 /* The call's controls alone, for the desktop app's floating card: the microphone with its level and devices, captions,
- * skip and the call, the same components as above; no ⋮ (nothing of it belongs on a card), no join line, no transcript. A silent
- * microphone keeps today's warning ring on it whatever the open decision on its mark (lib/mic-silent-mark.ts: the card has no
- * notices to say the rest). */
+ * skip and the call, the same components as above, in the card's own bar (the tray of sunken round buttons, not the dock);
+ * no ⋮ (nothing of it belongs on a card), no join line, no transcript. A silent microphone wears a warning ring there instead
+ * of the room's dot and dimmed icon (the card has no notices to say the rest). */
 export function CardCallBar() {
   const t = translator();
   return (

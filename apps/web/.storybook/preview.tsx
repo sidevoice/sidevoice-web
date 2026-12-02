@@ -15,8 +15,6 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyCallbar, type Callbar } from "../src/lib/callbar";
-import { applyMicSilentMark, type MicSilentMark } from "../src/lib/mic-silent-mark";
 import { applyDockDevices, type DockDevices } from "../src/lib/dock-devices";
 import { applyUnpairedLook, type UnpairedLook } from "../src/lib/unpaired-look";
 
@@ -37,12 +35,8 @@ const withRoom: Decorator = (Story, context) => {
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
   const roles = context.globals.roles === "on";
-  // A story that shows every option of the call bar side by side (parameters.callbarFrames) frames each in its own scope: the
-  // page's root keeps today's there, so no frame wears the toolbar's option over its own.
-  const callbar = context.parameters.callbarFrames ? "current" : (context.globals.callbar as Callbar | undefined) ?? "current";
-  // The same for the silent microphone's mark (parameters.micMarkFrames): the root keeps today's ring, each frame its own.
-  const micMark = context.parameters.micMarkFrames ? "ring" : context.globals.micMark as MicSilentMark;
-  // The same for the dock's devices trigger (parameters.dockDevicesFrames): the root keeps today's, each frame its own (a Scope).
+  // A story that shows every option of the dock's devices trigger side by side (parameters.dockDevicesFrames) frames each in its own
+  // scope: the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
   const dockDevices = context.parameters.dockDevicesFrames ? "current" : context.globals.dockDevices as DockDevices;
   const unpaired = context.globals.unpaired as UnpairedLook;
   // Before the story renders: every component reads its words as it draws.
@@ -53,19 +47,13 @@ const withRoom: Decorator = (Story, context) => {
     root.setAttribute("data-motion", motion);
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-    // The open call-bar decision (V7): today's (default, no attribute), or an option's scope (data-sv-callbar, which the call bar's
-    // rules read: features/call/call-view.css "the call bar's options"; the app's own switch is lib/callbar.ts). Every bar wears it.
-    applyCallbar(root, callbar);
-    // The open decision on the silent microphone's mark on its button: today's ring (default, no attribute), or an option's scope
-    // (data-sv-mic-mark, which call-view.css "the silent microphone's mark" reads; the app's own switch is lib/mic-silent-mark.ts).
-    applyMicSilentMark(root, micMark ?? "ring");
     // The open decision on the dock's devices trigger: today's button (default, no attribute), or an option (data-sv-dock-devices,
-    // which the call bar reads as it draws, the dock alone: lib/dock-devices.ts, the app's own switch too).
+    // which the room's call bar reads as it draws: lib/dock-devices.ts, the app's own switch too).
     applyDockDevices(root, dockDevices ?? "current");
     // The open unpaired decision (V11): today's join line (default, no attribute), A a notice, B the stage itself
     // (data-sv-unpaired, read the same way; the app's own switch is lib/unpaired-look.ts). A story's frames hold their own.
     applyUnpairedLook(root, unpaired ?? "current");
-  }, [theme, motion, roles, callbar, micMark, dockDevices, unpaired]);
+  }, [theme, motion, roles, dockDevices, unpaired]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -105,33 +93,8 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
-    callbar: {
-      description: "How the call bar is drawn (open decision, V7)",
-      toolbar: { title: "Call bar", icon: "component", dynamicTitle: true, items: [
-        { value: "current", title: "Today (tray of sunken buttons)" },
-        { value: "dock", title: "Dock · one raised dock, grouped" },
-        { value: "pill", title: "Pill · minimal floating pill" },
-        { value: "stage", title: "Stage · the stage card's foot" },
-        { value: "dock-square", title: "Squarer · dock, 8px corners, straight ends" },
-        { value: "tiles", title: "Squarer · labelled tiles (icon over word)" },
-        { value: "segmented", title: "Squarer · one segmented bar" },
-        { value: "outline", title: "Squarer · outlined squares, no tray (lightest)" },
-        { value: "block", title: "Squarer · solid ink bar, wide Leave (boldest)" },
-      ] },
-    },
-    micMark: {
-      description: "How the microphone's button is marked while it gives no sound (open decision)",
-      toolbar: { title: "Mic silent mark", icon: "speaker", dynamicTitle: true, items: [
-        { value: "ring", title: "Today · thick warning ring" },
-        { value: "none", title: "A · no mark (the notice says it)" },
-        { value: "dot", title: "B · small amber corner dot" },
-        { value: "tint", title: "C · amber icon, no ring" },
-        { value: "dim", title: "D · dimmed mic + warning glyph" },
-        { value: "edge", title: "E · thin 1.5px amber edge" },
-      ] },
-    },
     dockDevices: {
-      description: "How the dock opens the microphone and speaker choice (open decision; Call bar on Dock)",
+      description: "How the call bar (the dock) opens the microphone and speaker choice (open decision)",
       toolbar: { title: "Dock devices", icon: "chevronsmallup", dynamicTitle: true, items: [
         { value: "current", title: "Today · 44px button (level + chevron)" },
         { value: "caret", title: "A · small caret before the mic (split)" },
@@ -156,7 +119,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", callbar: "current", micMark: "ring", dockDevices: "current", unpaired: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", unpaired: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

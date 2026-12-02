@@ -5,7 +5,6 @@ import { createRoomStore } from "../../state/room-store";
 import type { SidevoiceActions } from "../../state/room-types";
 import { CallToolbar, CardCallBar } from "./CallToolbar";
 import { DOCK_DEVICES, applyDockDevices, type DockDevices } from "../../lib/dock-devices";
-import { applyCallbar } from "../../lib/callbar";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -16,7 +15,6 @@ vi.mock("../../services/room-session-controller.js", () => ({}));
 afterEach(() => {
   cleanup();
   applyDockDevices(document.documentElement, "current");
-  applyCallbar(document.documentElement, "current");
   delete window.sidevoiceActions;
 });
 
@@ -25,9 +23,8 @@ const IN_CALL = { ws: {}, sessionId: "s", micEnabled: true, callNode: "fp-nuc", 
   people: [{ thread_id: "t-web", title: "sidevoice-web", available: true, reach: { state: "listening" } }],
   roomBinding: { thread_id: "t-web", title: "sidevoice-web", binding_id: "b1" } };
 
-function bar(look: DockDevices, callbar: "dock" | "pill" = "dock", card = false) {
+function bar(look: DockDevices, card = false) {
   window.sidevoiceActions = { setAudioDevices: vi.fn(async () => undefined), refreshAudioDevices: vi.fn(async () => undefined) } as unknown as SidevoiceActions;
-  applyCallbar(document.documentElement, callbar);
   applyDockDevices(document.documentElement, look);
   const store = createRoomStore();
   act(() => store.patch(IN_CALL as never));
@@ -48,7 +45,7 @@ test("today's: the 44px button at the microphone's start, the level's bars in it
   expect(trigger()!.querySelector(".mic-wave")).not.toBeNull();
 });
 
-test("each option in the dock: the pill says which, holds the level's disc unseen, and the button keeps its name and its place in the order seen", () => {
+test("each option in the room's bar (the dock): the pill says which, holds the level's disc unseen, and the button keeps its name and its place in the order seen", () => {
   for (const look of DOCK_DEVICES.slice(1)) {
     bar(look);
     expect(pill()).toHaveAttribute("data-devices", look);
@@ -63,14 +60,14 @@ test("each option in the dock: the pill says which, holds the level's disc unsee
   }
 });
 
-test("every other bar and the floating card keep today's trigger, whatever the option", () => {
-  bar("caret-end", "pill");
-  expect(pill()).not.toHaveAttribute("data-devices");
-  expect(stops()).toEqual(["audio-devices-toggle", "mute"]);
-  cleanup();
-  bar("menu", "dock", true);
-  expect(pill()).not.toHaveAttribute("data-devices");
-  expect(trigger()).not.toBeNull();
+test("the floating card keeps today's trigger, whatever the option", () => {
+  for (const look of ["caret-end", "menu"] as const) {
+    bar(look, true);
+    expect(pill()).not.toHaveAttribute("data-devices");
+    expect(pill().querySelector(".mic-level-disc")).toBeNull();
+    expect(stops()).toEqual(["audio-devices-toggle", "mute"]);
+    cleanup();
+  }
 });
 
 test("a caret or a badge opens the same panel: a click, ArrowUp from the keyboard", () => {

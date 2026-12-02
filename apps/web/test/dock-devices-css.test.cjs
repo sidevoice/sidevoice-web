@@ -1,7 +1,7 @@
 const fs = require("node:fs"), path = require("node:path"), test = require("node:test"), assert = require("node:assert/strict");
 
 /* The dock's devices trigger (an open decision: lib/dock-devices.ts, features/call/call-view.css "the dock's devices trigger"):
- * options the microphone's pill draws from its own `data-devices`, which the room's bar puts there in the dock alone. Today's is
+ * options the microphone's pill draws from its own `data-devices`, which the room's bar (the dock) puts there. Today's is
  * the absence of it, so no rule outside an option changes what the 44px button drew; every option rule is the room's bar's; the
  * hit areas stay at 24px and more (28px where the pointer is coarse); the level's disc moves by transform and opacity alone. */
 const src = path.join(__dirname, "../src");
@@ -55,7 +55,7 @@ test("hit areas: the caret 24px wide (28px coarse) at the bar's height, the badg
   for (const rule of scoped) assert.doesNotMatch(rule.body, /(^|; )(left|right|padding-left|padding-right|margin-left|margin-right):/, rule.selector);
 });
 
-test("the badge's geometry at every button size: its disc inside the dock's padding and inside its own hit area, clear of the silent marks", () => {
+test("the badge's geometry at every button size: its disc inside the dock's padding and inside its own hit area, clear of the silent dot", () => {
   // The rules the arithmetic below follows.
   const badge = one(`${BAR}[data-devices="badge"] .audio-devices-toggle`).body;
   assert.match(badge, /--badge-at: calc\(var\(--sv-call-button\) \* \.1464 \+ 1\.5px\);/);
@@ -63,8 +63,7 @@ test("the badge's geometry at every button size: its disc inside the dock's padd
   assert.ok(badge.includes(`bottom: ${edge}; inset-inline-start: ${edge};`), "the hit area's outer sides");
   assert.match(one(`${BAR}[data-devices="badge"] .audio-devices-toggle::before`).body, /top: 2px; inset-inline-end: 2px; width: var\(--dock-badge-disc\); height: var\(--dock-badge-disc\);/);
   assert.match(css, /\.call-bar \.call-actions \{ grid-row: 2; display: flex; align-items: center; gap: var\(--sv-space-3\); padding: var\(--sv-space-2\);/, "the dock's 8px padding");
-  assert.match(css, /\.mic-silent-mark \{ top: calc\(var\(--call-corner, calc\(var\(--sv-call-button\) \/ 2\)\) \* \.2929 - 5px\);/, "the dot at the top end");
-  assert.match(css, /\.mic-silent-mark \{ bottom: var\(--mic-glyph-bottom, calc\(var\(--sv-call-button\) \/ 2 - 17px\)\); inset-inline-end: var\(--mic-glyph-end, calc\(var\(--sv-call-button\) \/ 2 - 17px\)\);/, "the glyph at the foot's end");
+  assert.match(css, /\.mic-silent-mark \{ display: block; position: absolute; z-index: 1; pointer-events: none; top: calc\(var\(--sv-call-button\) \/ 2 \* \.2929 - 5px\); inset-inline-end: calc\(var\(--sv-call-button\) \/ 2 \* \.2929 - 5px\); width: 10px; height: 10px;/, "the dot at the top end");
   const disc = 16, padding = 8;
   for (const button of [40, 48, 56]) for (const hit of [24, 28]) {
     const r = button / 2, at = button * 0.1464 + 1.5;
@@ -74,8 +73,7 @@ test("the badge's geometry at every button size: its disc inside the dock's padd
     // The disc is inside its hit circle, which reaches out from it.
     const off = hit / 2 - disc / 2 - 2;
     assert.ok(off >= 0 && off * Math.SQRT2 + disc / 2 <= hit / 2, `disc inside its ${hit}px hit circle`);
-    // Clear of the glyph (its start edge, from the pill's start, at r + 3) and of the dot (its foot at r × 0.2929 + 5 from the top).
-    assert.ok(r + 3 - (at + disc / 2) >= 3, `clear of the glyph at ${button}px`);
+    // Clear of the dot (its foot at r × 0.2929 + 5 from the top).
     assert.ok(button - at - disc / 2 - (r * 0.2929 + 5) >= 3, `clear of the dot at ${button}px`);
   }
 });
@@ -97,7 +95,7 @@ test("the level's disc: the button's size behind its icon, transform and opacity
   assert.equal(one(`:root[data-motion="still"] ${BAR}[data-devices] .mic-level-disc`).body, "transform: none;");
 });
 
-test("the silent microphone's dot and glyph keep to the microphone when the caret is after it (moved in by the caret's width)", () => {
-  const shift = one(`:is([data-sv-mic-mark="dot"], [data-sv-mic-mark="dim"]) ${BAR}[data-devices="caret-end"] .mic-silent-mark`);
+test("the silent microphone's dot keeps to the microphone when the caret is after it (moved in by the caret's width)", () => {
+  const shift = one(`${BAR}[data-devices="caret-end"] .mic-silent-mark`);
   assert.equal(shift.body, "margin-inline-end: var(--dock-caret);");
 });

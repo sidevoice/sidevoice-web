@@ -6,7 +6,7 @@ import { onVariantsChange, variantValue } from "./variants";
  * toolbar, the playground's panel through the store — and the components it changes read it from there as they draw
  * (`useLook`), following it live. A `Scope` overrides it for what it holds: the catalogue's frames that show the options side
  * by side. The first value is today's (or the default) and takes the attribute away. A look that only paints differently needs
- * none of this: its CSS reads the attribute (lib/callbar.ts, lib/mic-silent-mark.ts). Deleted with the last decision that uses
+ * none of this: its CSS reads the attribute alone. Deleted with the last decision that uses
  * it. */
 
 export interface RootLook<Value extends string> {

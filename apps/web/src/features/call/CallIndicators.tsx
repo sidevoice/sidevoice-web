@@ -1,6 +1,6 @@
 import { useRoomStore } from "../../state/room-store";
-import { Button, IconSwap, Keys, TextSwap, Tooltip } from "@sidevoice/ui/primitives";
-import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon, WarningIcon } from "@sidevoice/ui/icons";
+import { Button, IconSwap, Keys, Tooltip } from "@sidevoice/ui/primitives";
+import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon } from "@sidevoice/ui/icons";
 import { setCaptions, useCaptions } from "../../state/captions";
 import { translator } from "../../i18n/translator";
 import { shortcutTip } from "../shortcuts/ShortcutKeys";
@@ -16,15 +16,6 @@ import type { DockDevices } from "../../lib/dock-devices";
  * exception, and it is not in the store — it changes with every reading, so the runtime writes it onto the page
  * itself (`--mic-level` on #mic-control, which the devices button's VoiceBars meter reads). */
 
-/** A call button's short word (toolbar.label.*): words found in the button's name in every language, so what is seen is what is
- *  said. Drawn by the call bar options that show one (lib/callbar.ts: the squarer tiles under every icon, the block's call beside
- *  its handset), hidden in every other bar (call-view.css .call-label); a word that changes with its button crossfades as its
- *  icon does, in the widest word's room. The button's name is its aria-label, so this adds nothing to what is heard. `unsaid`:
- *  kept in its place but not shown, while the button's name says something else (the microphone's "Choose a conversation…"). */
-export function CallLabel<K extends string>({ show, faces, unsaid = false }: { show: NoInfer<K>; faces: Record<K, string>; unsaid?: boolean }) {
-  return <TextSwap className={cn("call-label", unsaid && "call-label-unsaid")} show={show} faces={faces} />;
-}
-
 /* Skip what is sounding without saying anything: speaking over a reply to stop it also sends a message. Only this
  * device skips; the reply stays written. */
 export function SkipButton() {
@@ -36,7 +27,6 @@ export function SkipButton() {
       <Button id="skip-reply" variant="ghost" size="icon" className="call-button" disabled={!playing} aria-label={t("toolbar.skip")} aria-keyshortcuts={ariaKeyShortcuts("skip")}
         onClick={() => window.sidevoiceActions?.skipReply()}>
         <SkipIcon size={22} />
-        <CallLabel show="skip" faces={{ skip: t("toolbar.label.skip") }} />
       </Button>
     </Tooltip>
   );
@@ -53,7 +43,6 @@ export function CaptionsButton() {
     <Tooltip action content={label}>
       <Button id="captions-toggle" variant="ghost" size="icon" className="call-button" aria-label={label} aria-pressed={on} onClick={() => setCaptions(!on)}>
         <IconSwap show={on ? "on" : "off"} faces={{ on: <CaptionsIcon size={22} />, off: <CaptionsOffIcon size={22} /> }} />
-        <CallLabel show="captions" faces={{ captions: t("toolbar.label.captions") }} />
       </Button>
     </Tooltip>
   );
@@ -78,7 +67,6 @@ export function MuteButton() {
         aria-pressed={mic.pressed} disabled={mic.disabled} aria-keyshortcuts={keyShortcuts}
         onClick={() => window.sidevoiceActions?.toggleMic()}>
         <IconSwap show={mic.pressed ? "off" : "on"} faces={{ on: <MicrophoneIcon size={22} />, off: <MicrophoneOffIcon size={22} /> }} />
-        <CallLabel show={mic.pressed ? "unmute" : "mute"} faces={{ mute: t("toolbar.label.mute"), unmute: t("toolbar.label.unmute") }} unsaid={mic.disabled} />
       </Button>
     </Tooltip>
   );
@@ -95,17 +83,15 @@ export function CallButton() {
       <Button id="connect" variant="primary" size="icon" className={cn("call-button", call.joined && "joined", call.busy && "reconnecting")}
         aria-label={call.label} aria-describedby={listenOnly ? LISTEN_ONLY_WHY : undefined} onClick={() => void window.sidevoiceActions?.toggleCall()}>
         <IconSwap show={call.joined ? "hangup" : "call"} faces={{ call: <CallIcon />, hangup: <HangupIcon /> }} />
-        <CallLabel show={call.joined ? "leave" : "join"} faces={{ join: t("toolbar.label.join"), leave: t("toolbar.label.leave") }} />
       </Button>
     </Tooltip>
   );
 }
 
 /** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; its tooltip and description say
- *  why. How the button is marked is an open decision (lib/mic-silent-mark.ts): today's ring, or one of the options the room's
- *  call bar draws from `data-sv-mic-mark` (call-view.css "the silent microphone's mark"). Two of them draw a mark of their
- *  own over the button, this pill's `.mic-silent-mark` (a dot at its corner, or the warning glyph at the icon's foot): in
- *  the page only while silent, unseen by a screen reader (the button's description says it), and drawn by no other option.
+ *  why. The room's call bar marks it with a dot on the button's rim and its icon dimmed (call-view.css "the silent microphone's
+ *  mark on the room's bar"); the dot is this pill's `.mic-silent-mark`, in the page only while silent and unseen by a screen
+ *  reader (the button's description says it). The floating card draws none of it: a warning ring round the button instead.
  *  `devices`: the dock's devices trigger this pill holds, where the room's bar draws an option of that open decision
  *  (lib/dock-devices.ts): the pill says which (`data-devices`, for the CSS) and holds the level's disc behind the microphone's
  *  icon, which stands in for today's bars there; today's pill (and the floating card's) says nothing and holds none. */
@@ -116,6 +102,6 @@ export function MicControl({ devices = "current", children }: { devices?: DockDe
   return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined} data-devices={option}>
     {children}
     {option && <span className="mic-level-disc" aria-hidden="true" />}
-    {silent && <span className="mic-silent-mark" aria-hidden="true"><WarningIcon size={14} /></span>}
+    {silent && <span className="mic-silent-mark" aria-hidden="true" />}
   </div>;
 }

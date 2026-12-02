@@ -15,8 +15,6 @@ import { RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
-import { startCallbar } from "./lib/callbar";
-import { startMicSilentMark } from "./lib/mic-silent-mark";
 import { startDockDevices } from "./lib/dock-devices";
 import { startUnpairedLook } from "./lib/unpaired-look";
 import { startMotion } from "./lib/motion";
@@ -45,11 +43,6 @@ applyViewport(document, host().identity.build !== null);
 
 // The theme this device chose in Settings, else the system's (lib/theme.ts).
 startPageTheme();
-// How the call bar is drawn: today's, unless the variants store picks one of the open options (lib/callbar.ts).
-startCallbar();
-// How the microphone's button is marked while it gives no sound: today's ring, unless the variants store picks one of the open
-// options (lib/mic-silent-mark.ts).
-startMicSilentMark();
 // How the dock opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
 // (lib/dock-devices.ts; the dock alone draws them).
 startDockDevices();
@@ -81,6 +74,8 @@ forgetVariant("popover-look");
 forgetVariant("mic-silent-look");
 forgetVariant("shell");
 forgetVariant("field-error-look");
+forgetVariant("callbar");
+forgetVariant("mic-silent-mark");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";
