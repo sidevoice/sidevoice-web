@@ -1,13 +1,12 @@
 import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { onVariantsChange, variantValue } from "./variants";
 
-/* An open decision whose options draw differently, not only paint differently (V11 a device paired with nothing): the page's
- * root carries the option as an attribute — the app from its variants store (lib/variants.ts, `start`), the catalogue from its
- * toolbar, the playground's panel through the store — and the components it changes read it from there as they draw
- * (`useLook`), following it live. A `Scope` overrides it for what it holds: the catalogue's frames that show the options side
- * by side. The first value is today's (or the default) and takes the attribute away. A look that only paints differently needs
- * none of this: its CSS reads the attribute alone. Deleted with the last decision that uses
- * it. */
+/* An open decision whose options draw differently, not only paint differently (the dock's devices trigger, lib/dock-devices.ts):
+ * the page's root carries the option as an attribute — the app from its variants store (lib/variants.ts, `start`), the
+ * catalogue from its toolbar, the playground's panel through the store — and the components it changes read it from there as
+ * they draw (`useLook`), following it live. A `Scope` overrides it for what it holds: the catalogue's frames that show the
+ * options side by side. The first value is today's (or the default) and takes the attribute away. A look that only paints
+ * differently needs none of this: its CSS reads the attribute alone. Deleted with the last decision that uses it. */
 
 export interface RootLook<Value extends string> {
   /** The options, the default first. */

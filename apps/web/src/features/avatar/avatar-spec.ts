@@ -21,8 +21,12 @@ export function avatarFor(identity: string): AvatarSpec {
 /** The person's own bicho, until they choose one (#65). */
 export const PERSON_AVATAR: Extract<AvatarSpec, { kind: "person" }> = { kind: "person" };
 
-/** The Sidevoice mascot. Nothing shows it yet; it is here to be asked for by name. */
+/** The Sidevoice mascot (the engine's drawing of the mark, with a face): drawn only where it is asked for by name. */
 export const SIDEVOICE_MASCOT: Extract<AvatarSpec, { kind: "mascot" }> = { kind: "mascot", mascot: "sidevoice" };
+
+/** The agent to come, where no conversation's agent is there to show: always the same creature, drawn as every agent's is. Its
+ *  seed, "new", rolls a purple one in headphones: the brand's colour and a listener's. */
+export const AGENT_TO_COME: Extract<AvatarSpec, { kind: "bicho" }> = { kind: "bicho", seed: "new" };
 
 /** One key per drawing: two specs with the same key draw the same figure. */
 export function avatarKey(spec: AvatarSpec): string {

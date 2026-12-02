@@ -249,12 +249,16 @@
   background: var(--sv-stage-bg); text-align: center; color: var(--sv-text-muted); }
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) { .stage-empty .stage-choose { display: none; } }
 
-/* Paired with no machine, where the stage itself says so (V11 option B, open: lib/unpaired-look.ts; features/pairing/
- * Unpaired.tsx): the empty stage's tile (the whole stage, its words at the interface's size), Sidevoice's creature resting in
- * the middle on the faint glow of its lilac, the sentence under it in the stage's heading weight, then its one step, primary,
- * on every screen (the conversations beside it hold nothing to choose). */
+/* Paired with no machine (features/pairing/Unpaired.tsx; decided, V11 B): the stage itself is the state. The empty stage's tile
+ * (the whole stage, its words at the interface's size), a creature at rest in the middle on the faint glow of its own colour —
+ * the room's agent's, or the agent to come — drawn sharp in its square as the New conversation panel's,
+ * the sentence under it in the stage's heading weight, then its one step, primary, on every screen (the conversations beside it
+ * hold nothing to choose). */
 .stage-tile.stage-unpaired { --u: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sv-space-4); padding: var(--sv-space-6); text-align: center; }
-.stage-unpaired-figure { width: 160px; height: 160px; margin-bottom: calc(-1 * var(--sv-space-2)); }
+.stage-unpaired-figure { position: relative; display: block; flex: none; width: 160px; height: 160px; margin-bottom: calc(-1 * var(--sv-space-2)); pointer-events: none; }
+.stage-unpaired-figure, .stage-unpaired-figure * { -webkit-user-select: none; user-select: none; }
+.stage-unpaired-figure .sv-avatar { position: absolute; inset: 0; }
+.stage-unpaired-figure .creature-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage-unpaired-words { max-width: 30ch; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); color: var(--sv-text); text-wrap: balance; }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
   .stage-tile.stage-unpaired { gap: var(--sv-space-3); padding: var(--sv-space-5) var(--sv-space-4); }

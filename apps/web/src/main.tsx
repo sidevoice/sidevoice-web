@@ -16,7 +16,6 @@ import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
 import { startDockDevices } from "./lib/dock-devices";
-import { startUnpairedLook } from "./lib/unpaired-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -46,8 +45,6 @@ startPageTheme();
 // How the call bar opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
 // (lib/dock-devices.ts; the room's call bar draws them, the floating card never).
 startDockDevices();
-// How a device paired with nothing is said: today's join line, unless the variants store picks A or B (lib/unpaired-look.ts).
-startUnpairedLook();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
@@ -74,6 +71,7 @@ forgetVariant("popover-look");
 forgetVariant("mic-silent-look");
 forgetVariant("shell");
 forgetVariant("field-error-look");
+forgetVariant("unpaired-look");
 forgetVariant("callbar");
 forgetVariant("mic-silent-mark");
 

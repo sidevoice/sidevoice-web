@@ -29,7 +29,6 @@ import { host } from "../../host";
 import { useCaptions } from "../../state/captions";
 import { useStageRef } from "./stage-visibility";
 import { UnpairedStage, useUnpaired } from "../pairing/Unpaired";
-import { useUnpairedLook } from "../../lib/unpaired-look";
 
 import "./call-view.css";
 
@@ -197,16 +196,14 @@ export function CallStage() {
   const captions = useCaptions();
   // The choose screen is the room's stage with nothing on it: it keeps the desktop card from opening over it.
   const emptyRef = useStageRef<HTMLDivElement>(true, true);
-  // A device paired with nothing, where the stage itself says so (V11 option B, open: lib/unpaired-look.ts): the stage is that
-  // state, whatever else it would show (features/pairing/Unpaired.tsx).
+  // A device paired with nothing: the stage is that state, whatever else it would show (features/pairing/Unpaired.tsx).
   const unpaired = useUnpaired();
-  const unpairedLook = useUnpairedLook();
 
-  if (unpaired && unpairedLook === "stage") {
+  if (unpaired) {
     return (
       <section className="call-stage" aria-label={t("stage.label")}>
         <BootError />
-        <UnpairedStage ref={emptyRef} text={unpaired} />
+        <UnpairedStage ref={emptyRef} text={unpaired}>{narrow && <TranscriptEntry />}</UnpairedStage>
       </section>
     );
   }

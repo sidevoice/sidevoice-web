@@ -5,15 +5,14 @@ import { CloseIcon, DeveloperIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { DOCK_DEVICES, type DockDevices } from "../lib/dock-devices";
-import { UNPAIRED_LOOKS, type UnpairedLook } from "../lib/unpaired-look";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (the dock's
- * devices trigger, a device paired with nothing), and what the mock can make happen (an app
- * update, a new build of the page, a pairing code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
+ * devices trigger), and what the mock can make happen (an app update, a device paired with nothing, a new build of the page,
+ * a pairing code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
  * inside it (still fixed to the screen's edge), and stays usable. */
@@ -91,7 +90,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const [prefs, setPrefs] = useState(readPrefs);
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
   const dockDevices = useVariantValue("dock-devices", DOCK_DEVICES);
-  const unpaired = useVariantValue("unpaired-look", UNPAIRED_LOOKS);
   // Kept across reloads.
   useEffect(() => { writePrefs(prefs); }, [prefs]);
   // What the page wears now: Settings › General changes it too.
@@ -127,10 +125,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             <Row label="Dock devices" htmlFor="pg-dock-devices" description="How the call bar opens the microphone and speaker choice. Without the level's five bars, the level is a soft disc behind the microphone's icon: speak to see it." block>
               <Select id="pg-dock-devices" size="sm" value={dockDevices} onValueChange={(value) => setVariants({ "dock-devices": value })}
                 options={DOCK_DEVICES.map((value) => ({ value, label: DOCK_DEVICES_LABELS[value] }))} />
-            </Row>
-            <Row label="Unpaired" description="How the room says this device is paired with no machine (Make it happen › Paired with nothing, in the desktop app): the join's line (today), a notice with Pair a machine, or the stage itself." block>
-              <Segmented<UnpairedLook> label="Unpaired" size="sm" value={unpaired} onChange={(value) => setVariants({ "unpaired-look": value })}
-                items={[{ value: "current", label: "Today" }, { value: "alert", label: "A · notice" }, { value: "stage", label: "B · stage" }]} />
             </Row>
           </Group>
           <Group title="Make it happen">
@@ -179,7 +173,7 @@ function MicSilentRow({ mock }: { mock: PlaygroundMock }) {
   );
 }
 
-/** This device paired with nothing, this computer's service still there: what the open decision "Unpaired" says. */
+/** This device paired with nothing, this computer's service still there: the stage says so (features/pairing/Unpaired.tsx). */
 function UnpairedRow({ mock }: { mock: PlaygroundMock }) {
   const unpaired = useRoomStore((state) => !(state.facts.pairings ?? []).length);
   return (

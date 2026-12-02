@@ -1,9 +1,10 @@
 import decodeQR from "qr/decode.js";
+import type { QrTuning } from "@sidevoice/ui/primitives";
 
-/* The catalogue's QR editor (QrCodeEditor.stories.tsx, Primitives/QrCode › Editor): what it needs beside QrCode itself. A
- * sample pairing code of any length; the brand's colours for its pickers; the tile as drawn, back to one standalone SVG; and
- * whether that SVG scans — rasterized in the page and read by paulmillr's qr (one of the three decoders T43 and T48 checked
- * the QR with), sharp, small and softened. */
+/* The catalogue's QR editor (QrCodeEditor.stories.tsx, Primitives/QrCode › Editor and › Eye shapes): what it needs beside
+ * QrCode itself. A sample pairing code of any length; the brand's colours for its pickers, and the eye presets in mustard;
+ * the tile as drawn, back to one standalone SVG; and whether that SVG scans — rasterized in the page and read by paulmillr's
+ * qr (one of the three decoders T43 and T48 checked the QR with, and the most lenient of them), sharp, small and softened. */
 
 /** The brand's palette (sidevoice/brand-resources, color/palette.json): the editor's preset colours, each with its contrast on
  *  the tile's white. A module wants about 4:1 at least; lila and mostaza are there to see why not. */
@@ -14,6 +15,37 @@ export const BRAND_COLOURS = [
   { name: "Lila", hex: "#c9b6ec" },
   { name: "Mostaza", hex: "#e0a82e" },
 ] as const;
+
+const brand = (name: (typeof BRAND_COLOURS)[number]["name"]) => BRAND_COLOURS.find((colour) => colour.name === name)!.hex;
+
+/** The operator's base (T49, from the editor's Copy settings, 2026-12-02): square modules noche to berenjena, the eyes' ring
+ *  radius 2.5 and centre 1 in berenjena, the mark's corners 0.18 with three modules of white round it, eight of quiet zone,
+ *  at Q; with the corners nested round what sits in them (the tile's round its eyes, the mark's white ring round the mark:
+ *  his rule, T49). What Eye shapes draws every shape over, and the editor starts from. The app draws the square look until
+ *  he closes it. */
+export const OPERATOR_BASE: Partial<QrTuning> = {
+  modules: "square", eyeRing: 2.5, eyeCentre: 1, gradient: true, centre: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b",
+  markCorner: 0.18, markGap: 3, quietZone: 8, card: "nested", markEdge: "smooth",
+};
+
+/** Eyes with the brand's mustard in them (the operator's, T49): about 2:1 on the white, under what a module wants, so each is
+ *  read back as it is and flagged, never hidden. Mustard pupils round berenjena frames; one eye's pupil, frame, or both in
+ *  mustard (the top-right: the tile's one mustard bar is right of its middle); the logo pupil (the tile's bars, its fourth
+ *  mustard); mustard frames round berenjena pupils; and circles with one mustard pupil. Over the operator's base. */
+export const EYE_PRESETS: readonly { name: string; tuning: Partial<QrTuning> }[] = [
+  { name: "Mustard pupils, berenjena frames", tuning: { pupil: brand("Mostaza") } },
+  { name: "One pupil mustard (top right)", tuning: { eyeColours: { "top-right": { pupil: brand("Mostaza") } } } },
+  { name: "One frame mustard (top right)", tuning: { eyeColours: { "top-right": { frame: brand("Mostaza") } } } },
+  { name: "One eye mustard (top right)", tuning: { eyeColours: { "top-right": { frame: brand("Mostaza"), pupil: brand("Mostaza") } } } },
+  { name: "Logo pupils, the fourth bar mustard", tuning: { eyePupil: "logo" } },
+  { name: "Mustard frames, berenjena pupils", tuning: { eye: brand("Mostaza"), pupil: brand("Berenjena") } },
+  { name: "Circles, one pupil mustard", tuning: { eyeFrame: "circle", eyePupil: "circle", eyeColours: { "top-right": { pupil: brand("Mostaza") } } } },
+];
+
+/** Rings thinner and heavier than a module (eyeStroke), on three frames: what a reader makes of them. Over the operator's
+ *  base. */
+export const STROKE_SAMPLES: readonly { name: string; tuning: Partial<QrTuning> }[] = (["rounded", "circle", "square"] as const)
+  .flatMap((eyeFrame) => [0.6, 1.4].map((eyeStroke) => ({ name: `${eyeFrame}, ring ${eyeStroke}`, tuning: { eyeFrame, eyeStroke } })));
 
 /** A colour's channels (0–255) and opacity (0–1), for #rgb, #rrggbb, #rrggbbaa, rgb() and rgba(); null for anything else
  *  (a name, hsl(): resolveColour turns those into one of these in the page). */
@@ -68,21 +100,25 @@ export function sampleCode(length: number) {
 }
 
 /** The colours the tile's symbol is drawn in, as the page resolved them (its custom properties: the stylesheet's, or the
- *  editor's over them). */
+ *  editor's over them), and the accent as its path spells it ("" where there is none). */
 export function tileColours(tile: Element) {
   const style = getComputedStyle(tile);
   const get = (name: string) => style.getPropertyValue(name).trim();
-  return { deep: get("--ui-qr-deep"), edge: get("--ui-qr-edge"), eye: get("--ui-qr-eye") };
+  const accent = tile.querySelector(".ui-qr-accent")?.getAttribute("fill") ?? "";
+  return { deep: get("--ui-qr-deep"), edge: get("--ui-qr-edge"), eye: get("--ui-qr-eye"), pupil: get("--ui-qr-pupil"), accent };
 }
+export type TileColours = ReturnType<typeof tileColours>;
 
 /** A QrCode's tile as one standalone SVG, `px` pixels a module: the white, the symbol's own SVG with its colours spelt out
  *  (a standalone image reads no stylesheet), and the mark's own drawing nested where the tile puts its box. */
-export function tileSvg(tile: Element, colours: { deep: string; edge: string; eye: string }, px: number) {
+export function tileSvg(tile: Element, colours: Pick<TileColours, "deep" | "edge" | "eye" | "pupil">, px: number) {
   const symbol = tile.querySelector("svg")!;
   const side = Number(symbol.getAttribute("viewBox")!.split(" ")[2]);
   const body = symbol.innerHTML
     .replace(/var\(--ui-qr-deep\)/g, colours.deep).replace(/var\(--ui-qr-edge\)/g, colours.edge)
-    .replace('class="ui-qr-eyes"', `class="ui-qr-eyes" fill="${colours.eye}"`);
+    // Every eye's frame and pupil (an eye's own colour is a style on its path, which wins over these).
+    .replaceAll('class="ui-qr-eyes"', `class="ui-qr-eyes" fill="${colours.eye}"`)
+    .replaceAll('class="ui-qr-pupils"', `class="ui-qr-pupils" fill="${colours.pupil || colours.eye}"`);
   let mark = "";
   const box = tile.querySelector<HTMLElement>(".ui-qr-mark");
   const drawing = box?.querySelector("svg");
@@ -103,6 +139,20 @@ export function tileSvg(tile: Element, colours: { deep: string; edge: string; ey
  *  drawn at four then through a canvas at half its width, as a camera's frame blurs it. */
 export const SCAN_WAYS = ["sharp", "small", "soft"] as const;
 export type ScanWay = (typeof SCAN_WAYS)[number];
+
+/** Jobs one after another (each starts when the last has settled): a page of many QRs reads them back in turn, not all at
+ *  once. A job that has not settled in `limit` milliseconds fails, and the next one starts: one image that never decodes
+ *  holds up none after it. */
+let line: Promise<unknown> = Promise.resolve();
+export function inTurn<T>(job: () => Promise<T>, limit = 15_000): Promise<T> {
+  const run = () => new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`inTurn: no answer in ${limit} ms`)), limit);
+    job().then((value) => { clearTimeout(timer); resolve(value); }, (error: unknown) => { clearTimeout(timer); reject(error); });
+  });
+  const next = line.then(run, run);
+  line = next.catch(() => undefined);
+  return next;
+}
 
 /** Whether paulmillr's qr reads `value` back from the tile, each way. In the browser only (an image and a canvas). */
 export async function scans(tile: Element, value: string): Promise<Record<ScanWay, boolean>> {

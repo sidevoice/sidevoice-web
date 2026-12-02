@@ -16,7 +16,6 @@ import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyDockDevices, type DockDevices } from "../src/lib/dock-devices";
-import { applyUnpairedLook, type UnpairedLook } from "../src/lib/unpaired-look";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -38,7 +37,6 @@ const withRoom: Decorator = (Story, context) => {
   // A story that shows every option of the dock's devices trigger side by side (parameters.dockDevicesFrames) frames each in its own
   // scope: the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
   const dockDevices = context.parameters.dockDevicesFrames ? "current" : context.globals.dockDevices as DockDevices;
-  const unpaired = context.globals.unpaired as UnpairedLook;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -50,10 +48,7 @@ const withRoom: Decorator = (Story, context) => {
     // The open decision on the dock's devices trigger: today's button (default, no attribute), or an option (data-sv-dock-devices,
     // which the room's call bar reads as it draws: lib/dock-devices.ts, the app's own switch too).
     applyDockDevices(root, dockDevices ?? "current");
-    // The open unpaired decision (V11): today's join line (default, no attribute), A a notice, B the stage itself
-    // (data-sv-unpaired, read the same way; the app's own switch is lib/unpaired-look.ts). A story's frames hold their own.
-    applyUnpairedLook(root, unpaired ?? "current");
-  }, [theme, motion, roles, dockDevices, unpaired]);
+  }, [theme, motion, roles, dockDevices]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -103,14 +98,6 @@ const preview: Preview = {
         { value: "menu", title: "D · in the ⋮ menu" },
       ] },
     },
-    unpaired: {
-      description: "How a device paired with nothing is said (open decision, V11)",
-      toolbar: { title: "Unpaired", icon: "link", dynamicTitle: true, items: [
-        { value: "current", title: "Today (the join line)" },
-        { value: "alert", title: "A · notice with Pair a machine" },
-        { value: "stage", title: "B · the stage itself" },
-      ] },
-    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -119,7 +106,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", unpaired: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

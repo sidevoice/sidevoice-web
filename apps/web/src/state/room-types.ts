@@ -182,8 +182,8 @@ export interface JoinStatusView {
   failed: boolean;
   /** A standing note rather than a step (no machine to talk to): no progress dot, and no alert. */
   note?: boolean;
-  /** The note is that this device is paired with no machine at all (session.reach.unpaired): the room may say it elsewhere
-   *  (lib/unpaired-look.ts). */
+  /** The note is that this device is paired with no machine at all (session.reach.unpaired): the stage says it instead
+   *  (features/pairing/Unpaired.tsx), and the line only to assistive tech. */
   unpaired?: boolean;
   /** A failure's raw text, for its Details (error-message.ts). */
   details?: string;

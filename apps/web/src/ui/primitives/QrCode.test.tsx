@@ -2,8 +2,10 @@ import { expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { createHash } from "node:crypto";
 import { encode } from "uqr";
-import { QR_LOOKS, QR_LOOK_TUNING, QR_MARK_CORNER, QR_MARK_GAP, QR_MARK_MAX_SHARE, QR_MODULE_SHAPES, QR_QUIET_ZONE, QrCode, qrMarkBudget, type QrEcc, type QrModuleShape } from "./QrCode";
+import { QR_ACCENT, QR_EYE_FRAMES, QR_EYE_PUPILS, QR_LOOKS, nestedRadius, qrLayout, QR_LOOK_TUNING, QR_MARK_CORNER, QR_MARK_GAP, QR_MARK_MAX_SHARE, QR_MODULE_SHAPES,
+  QR_QUIET_ZONE, QrCode, QrEyeSwatch, qrMarkBudget, type QrEcc, type QrEyeFrame, type QrEyePupil, type QrModuleShape } from "./QrCode";
 import { SidevoiceTile } from "../icons/Icons";
+import { flatten, inside, type Polygons } from "../../test/svg-raster";
 
 /* The symbol is the connector's (`pair-device` draws its terminal QR with qrcodegen 1.8, `QrCode::encode_text(code,
  * QrCodeEcc::Low)`): the references below are that crate's output for these codes, each module 1 for dark, rows joined by
@@ -30,9 +32,9 @@ const SMALL_SYMBOL = [
  *  middle of its left side, clockwise, its top and bottom straight across the modules inside it and each of its four corners
  *  round exactly where neither side it joins has a drawn module (the run's end, nothing above or below it there), checked
  *  against the modules drawn; dots (the editor's), a dot per module from its left, its radius 0.45. All draw the finder
- *  patterns apart (`.ui-qr-eyes`), each three rounded rectangles — its ring's outside and inside, its centre — 7, 5 and 3
- *  modules wide, each a module inside the last; they are put back as the pattern they stand for. What is wrong is collected
- *  and asserted once (a symbol has thousands of modules). */
+ *  patterns apart, in the looks' rounded eyes: each a frame (`.ui-qr-eyes`: its ring's outside and inside) and a pupil
+ *  (`.ui-qr-pupils`), rounded rectangles 7, 5 and 3 modules wide, each a module inside the last; they are put back as the
+ *  pattern they stand for. What is wrong is collected and asserted once (a symbol has thousands of modules). */
 function drawn(tile: Element, zone = QR_QUIET_ZONE) {
   const svg = tile.querySelector("svg")!;
   const side = Number(svg.getAttribute("viewBox")!.split(" ")[2]);
@@ -80,14 +82,15 @@ function drawn(tile: Element, zone = QR_QUIET_ZONE) {
       if (at(x - 1, y) || at(last + 1, y)) wrong.push(`run at ${x},${y} stops short of a module next to it`);
     }
   }
-  const eyes = svg.querySelector(".ui-qr-eyes")!;
   const corners: [number, number][] = [];
   {
-    const rects = [...eyes.getAttribute("d")!.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)a/g)].map(([, x, y, h]) => ({ x: Number(x), y: Number(y), h: Number(h) }));
-    expect(rects).toHaveLength(9);
-    for (let k = 0; k < 9; k += 3) {
+    const rectsOf = (selector: string) => [...[...svg.querySelectorAll(selector)].map((path) => path.getAttribute("d")).join("").matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)a/g)].map(([, x, y, h]) => ({ x: Number(x), y: Number(y), h: Number(h) }));
+    const frames = rectsOf(".ui-qr-eyes"), pupils = rectsOf(".ui-qr-pupils");
+    expect(frames).toHaveLength(6);
+    expect(pupils).toHaveLength(3);
+    for (let k = 0; k < 3; k++) {
       // Each rectangle starts after its top-left corner's radius: its width less its straight top, halved.
-      const [ring, inside, centre] = [7, 5, 3].map((wide, i) => ({ ...rects[k + i], left: rects[k + i].x - (wide - rects[k + i].h) / 2 }));
+      const [ring, inside, centre] = ([[7, frames[2 * k]], [5, frames[2 * k + 1]], [3, pupils[k]]] as const).map(([wide, rect]) => ({ ...rect, left: rect.x - (wide - rect.h) / 2 }));
       expect(inside.left).toBeCloseTo(ring.left + 1, 6);
       expect(inside.y).toBe(ring.y + 1);
       expect(centre.left).toBeCloseTo(ring.left + 2, 6);
@@ -159,7 +162,7 @@ test("the modules are filled by the tile's own gradient, its id this tile's alon
     const id = fill.match(/^url\(#([\w-]+)\)$/)![1];
     expect(svg.querySelector(`radialGradient#${id}`)).not.toBeNull();
     // The modules and the eyes, and nothing else: the mark brings its own ground.
-    expect([...svg.children].filter((child) => child.tagName !== "defs").map((child) => child.getAttribute("class"))).toEqual(["ui-qr-modules", "ui-qr-eyes"]);
+    expect([...svg.children].filter((child) => child.tagName !== "defs").map((child) => child.getAttribute("class"))).toEqual(["ui-qr-modules", "ui-qr-eyes", "ui-qr-pupils", "ui-qr-eyes", "ui-qr-pupils", "ui-qr-eyes", "ui-qr-pupils"]);
     expect(svg.querySelectorAll("linearGradient, circle")).toHaveLength(0);
   }
   expect(one.querySelector("radialGradient")!.id).not.toBe(two.querySelector("radialGradient")!.id);
@@ -182,16 +185,293 @@ test("tuned: the quiet zone, the eyes' radii, and the colours over the tile's ow
   expect(sha256(symbol.rows)).toBe(PAIRING_SYMBOL.sha256);
   expect(tile().style.getPropertyValue("--ui-qr-zone")).toBe(`${(1 / symbol.side) * 100}%`);
   // The eyes' ring round (3.5, its inside 2.5) and their centre a dot (1.5): the first eye's three radii.
-  const radii = [...tile().querySelector(".ui-qr-eyes")!.getAttribute("d")!.matchAll(/a([\d.]+) /g)].map(([, r]) => Number(r));
-  expect([radii[0], radii[4], radii[8]]).toEqual([3.5, 2.5, 1.5]);
+  const radii = (selector: string) => [...tile().querySelector(selector)!.getAttribute("d")!.matchAll(/a([\d.]+) /g)].map(([, r]) => Number(r));
+  expect([radii(".ui-qr-eyes")[0], radii(".ui-qr-eyes")[4], radii(".ui-qr-pupils")[0]]).toEqual([3.5, 2.5, 1.5]);
   // No colours of its own by default: the stylesheet's.
   rerender(<QrCode value={PAIRING} />);
-  for (const name of ["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye"]) expect(tile().style.getPropertyValue(name)).toBe("");
-  rerender(<QrCode value={PAIRING} tuning={{ centre: "#1b1d24", edge: "#4a2f6b", eye: "#2a1a40" }} />);
-  expect([tile().style.getPropertyValue("--ui-qr-deep"), tile().style.getPropertyValue("--ui-qr-edge"), tile().style.getPropertyValue("--ui-qr-eye")]).toEqual(["#1b1d24", "#4a2f6b", "#2a1a40"]);
+  for (const name of ["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye", "--ui-qr-pupil"]) expect(tile().style.getPropertyValue(name)).toBe("");
+  rerender(<QrCode value={PAIRING} tuning={{ centre: "#1b1d24", edge: "#4a2f6b", eye: "#2a1a40", pupil: "#e0a82e" }} />);
+  expect(["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye", "--ui-qr-pupil"].map((name) => tile().style.getPropertyValue(name))).toEqual(["#1b1d24", "#4a2f6b", "#2a1a40", "#e0a82e"]);
   // No gradient: the centre's colour at the edge too.
   rerender(<QrCode value={PAIRING} tuning={{ gradient: false, edge: "#4a2f6b" }} />);
   expect(tile().style.getPropertyValue("--ui-qr-edge")).toBe("var(--ui-qr-deep)");
+});
+
+/* The finder patterns' shapes (T49): the looks' as they were, every other shape within the finder's modules. */
+
+test.each(QR_LOOKS)("the %s look's eyes are as they were before eye shapes: the same rings and centres, in one colour", (look) => {
+  // How every eye was drawn until T49: three rounded rectangles each, the ring's radius r (its inside r - 1) and the centre's.
+  const n = (v: number) => String(Math.round(v * 1000) / 1000).replace(/^(-?)0\./, "$1.");
+  const before = (x: number, y: number, w: number, r: number) => {
+    const a = (dx: number, dy: number) => `a${n(r)} ${n(r)} 0 0 1 ${n(dx)} ${n(dy)}`;
+    return `M${n(x + r)} ${n(y)}h${n(w - 2 * r)}${a(r, r)}v${n(w - 2 * r)}${a(-r, r)}h${n(2 * r - w)}${a(-r, -r)}v${n(2 * r - w)}${a(r, -r)}z`;
+  };
+  render(<QrCode value={PAIRING} look={look} />);
+  const { eyeRing: ring, eyeCentre: centre } = QR_LOOK_TUNING[look];
+  const corners = [[4, 4], [4 + 65 - 7, 4], [4, 4 + 65 - 7]];
+  const svg = tile().querySelector("svg")!;
+  const all = (selector: string) => [...svg.querySelectorAll(selector)].map((path) => path.getAttribute("d")).join("");
+  expect(all(".ui-qr-eyes")).toBe(corners.map(([x, y]) => before(x, y, 7, ring) + before(x + 1, y + 1, 5, ring - 1)).join(""));
+  expect(all(".ui-qr-pupils")).toBe(corners.map(([x, y]) => before(x + 2, y + 2, 3, centre)).join(""));
+  expect(svg.querySelector(".ui-qr-accent")).toBeNull();
+  expect(tile()).toHaveAttribute("data-eye-frame", "rounded");
+  expect(tile()).toHaveAttribute("data-eye-pupil", "rounded");
+  // The pupils in the frames' colour unless set (styles/components.css: --ui-qr-pupil is --ui-qr-eye).
+  expect(tile().style.getPropertyValue("--ui-qr-pupil")).toBe("");
+});
+
+/** An eye's paths, split by eye: the polygons whose first point lies in each eye's 7 modules. */
+function eyesOf(svg: Element, zone: number, modules: number) {
+  const corners = [[0, 0], [modules - 7, 0], [0, modules - 7]].map(([x, y]) => [x + zone, y + zone] as const);
+  const of = (selector: string) => flatten([...svg.querySelectorAll(selector)].map((path) => path.getAttribute("d")).join(""));
+  const frames = of(".ui-qr-eyes"), pupils = of(".ui-qr-pupils"), accent = of(".ui-qr-accent");
+  const mine = (polygons: Polygons, [x, y]: readonly [number, number]) => polygons.filter(([[px, py]]) => px >= x - 1e-9 && px <= x + 7 + 1e-9 && py >= y - 1e-9 && py <= y + 7 + 1e-9);
+  // Each eye's frame is a path of its own, filled by its own rule (even-odd but the dotted ring's dots).
+  const rules = [...svg.querySelectorAll(".ui-qr-eyes")].map((path) => (path.getAttribute("fill-rule") === "nonzero" ? "nonzero" : "evenodd") as "nonzero" | "evenodd");
+  return corners.map((corner, k) => ({ corner, rule: rules[k] ?? "evenodd", frames: mine(frames, corner), pupils: mine(pupils, corner), accent: mine(accent, corner) }));
+}
+
+/** Whether a point of an eye is dark: in its frame (even-odd), its pupil, or what of it is in the accent. */
+const darkAt = (eye: ReturnType<typeof eyesOf>[number], x: number, y: number) =>
+  inside(eye.frames, x, y, eye.rule) || inside(eye.pupils, x, y) || inside(eye.accent, x, y, "evenodd");
+
+/** What is wrong with an eye drawn with these: anything of it outside the finder's 7 modules or its pupil outside the 3×3,
+ *  and, across the middle row and down the middle column (every fiftieth of a module), anything but dark for the ring's
+ *  width, light to the pupil, dark for three, light, dark — light no wider than the double ring's (a fifth of the ring)
+ *  taken as the ring's, and none wider than the bars' (0.15) as the pupil's: a reader's pixels close them. The logo
+ *  pupil's row is the one exception (its own test below). */
+function footprint(eyeFrame: QrEyeFrame, eyePupil: QrEyePupil, eyeStroke = 1) {
+  const { unmount } = render(<QrCode value={PAIRING} tuning={{ eyeFrame, eyePupil, eyeStroke }} />);
+  const eyes = eyesOf(tile().querySelector("svg")!, QR_QUIET_ZONE, PAIRING_SYMBOL.modules);
+  const wrong: string[] = [];
+  const w = eyeStroke;
+  // Within a thousandth of a module: the path's own precision (an arc's ends are rounded to it, and so is its centre).
+  const out = (v: number, low: number, high: number) => v < low - 1e-3 || v > high + 1e-3;
+  for (const [k, eye] of eyes.entries()) {
+    const [x0, y0] = eye.corner;
+    if (!eye.frames.length || !(eye.pupils.length || eye.accent.length)) wrong.push(`eye ${k}: nothing drawn`);
+    for (const [x, y] of eye.frames.flat()) if (out(x, x0, x0 + 7) || out(y, y0, y0 + 7)) wrong.push(`eye ${k}: frame at ${x},${y}`);
+    for (const [x, y] of [...eye.pupils, ...eye.accent].flat()) if (out(x, x0 + 2, x0 + 5) || out(y, y0 + 2, y0 + 5)) wrong.push(`eye ${k}: pupil at ${x},${y}`);
+    for (const across of [true, false]) {
+      const runs: { dark: boolean; from: number; to: number }[] = [];
+      for (let i = 0; i < 350; i++) {
+        const t = (i + 0.5) / 50, sample = across ? darkAt(eye, x0 + t, y0 + 3.5) : darkAt(eye, x0 + 3.5, y0 + t);
+        const last = runs.at(-1);
+        if (last?.dark === sample) last.to = t; else runs.push({ dark: sample, from: t, to: t });
+      }
+      const merged: typeof runs = [];
+      for (const run of runs) {
+        const inRing = (run.from > 0 && run.to < w) || (run.from > 7 - w && run.to < 7), inPupil = run.from > 2 && run.to < 5;
+        const dark = run.dark || (inRing && run.to - run.from <= 0.2 * w) || (inPupil && run.to - run.from <= 0.15);
+        const last = merged.at(-1);
+        if (last?.dark === dark) last.to = run.to; else merged.push({ ...run, dark });
+      }
+      const said = merged.map((run) => `${run.dark ? "dark" : "light"} ${run.from.toFixed(2)}–${run.to.toFixed(2)}`).join(", ");
+      const near = (a: number, b: number) => Math.abs(a - b) < 0.03;
+      const frameAndRing = merged.length >= 5 && merged[0].dark && near(merged[0].from, 0.01) && near(merged[0].to, w - 0.01) && !merged[1].dark && near(merged[1].to, 1.99)
+        && merged.at(-1)!.dark && near(merged.at(-1)!.from, 7 - w + 0.01) && near(merged.at(-1)!.to, 6.99) && !merged.at(-2)!.dark && near(merged.at(-2)!.from, 5.01);
+      const pupilWhole = merged.length === 5 && merged[2].dark && near(merged[2].from, 2.01) && near(merged[2].to, 4.99);
+      if (!frameAndRing) wrong.push(`eye ${k} ${across ? "row" : "column"}: frame and light ring: ${said}`);
+      if (!pupilWhole && !(eyePupil === "logo" && across)) wrong.push(`eye ${k} ${across ? "row" : "column"}: pupil: ${said}`);
+    }
+  }
+  unmount();
+  return wrong;
+}
+
+test.each(QR_EYE_FRAMES.flatMap((frame) => QR_EYE_PUPILS.map((pupil) => [frame, pupil] as const)))("a %s frame round a %s pupil stays within the finder's modules, and its middle row and column read 1:1:3:1:1 (the logo pupil's row apart)", (eyeFrame, eyePupil) => {
+  expect(footprint(eyeFrame, eyePupil)).toEqual([]);
+});
+
+test.each(QR_EYE_FRAMES.flatMap((frame) => [0.6, 1.4].map((stroke) => [frame, stroke] as const)))("a %s frame with a ring %s modules wide keeps its 7 modules and its pupil, the ring that wide and the light the rest", (eyeFrame, eyeStroke) => {
+  expect(footprint(eyeFrame, "rounded", eyeStroke)).toEqual([]);
+});
+
+test("the logo pupil's row is broken by light wider than a reader closes: why no decoder finds it (Eye shapes)", () => {
+  render(<QrCode value={PAIRING} tuning={{ eyePupil: "logo" }} />);
+  const [eye] = eyesOf(tile().querySelector("svg")!, QR_QUIET_ZONE, PAIRING_SYMBOL.modules);
+  const [x0, y0] = eye.corner;
+  // Across the pupil's middle row, every hundredth of a module: the widest stretch of light between its bars.
+  let widest = 0, light = 0;
+  for (let i = 0; i < 300; i++) {
+    light = darkAt(eye, x0 + 2 + (i + 0.5) / 100, y0 + 3.5) ? 0 : light + 0.01;
+    widest = Math.max(widest, light);
+  }
+  // The tile's bars are 2.16 wide on a pitch of 3.24 in 24: scaled into the 3×3, about 0.21 of a module apart.
+  expect(widest).toBeGreaterThan(0.18);
+  expect(widest).toBeLessThan(0.24);
+});
+
+test("square frames and pupils are sharp, as square modules are; every other shape a curve, antialiased", () => {
+  const { rerender } = render(<QrCode value={PAIRING} tuning={{ eyeFrame: "square", eyePupil: "square" }} />);
+  const rendering = () => [".ui-qr-eyes", ".ui-qr-pupils"].map((selector) => tile().querySelector(selector)!.getAttribute("shape-rendering"));
+  expect(rendering()).toEqual(["crispEdges", "crispEdges"]);
+  rerender(<QrCode value={PAIRING} tuning={{ eyeFrame: "circle", eyePupil: "square" }} />);
+  expect(rendering()).toEqual([null, "crispEdges"]);
+  rerender(<QrCode value={PAIRING} tuning={{ eyeFrame: "square", eyePupil: "logo" }} />);
+  expect(rendering()).toEqual(["crispEdges", null]);
+});
+
+test.each([1.2, 1.4])("a dotted ring %s modules wide: its dots overlap and stay dark where they do (filled nonzero, every other frame even-odd)", (eyeStroke) => {
+  const { rerender } = render(<QrCode value={PAIRING} tuning={{ eyeFrame: "dotted", eyeStroke }} />);
+  const [eye] = eyesOf(tile().querySelector("svg")!, QR_QUIET_ZONE, PAIRING_SYMBOL.modules);
+  expect(eye.rule).toBe("nonzero");
+  // Midway between the first two dots of the top side, on the ring's middle line: where they overlap.
+  const step = (7 - eyeStroke) / 6, [x0, y0] = eye.corner;
+  expect(darkAt(eye, x0 + eyeStroke / 2 + step / 2, y0 + eyeStroke / 2)).toBe(true);
+  rerender(<QrCode value={PAIRING} tuning={{ eyeFrame: "double" }} />);
+  expect([...tile().querySelectorAll(".ui-qr-eyes")].map((path) => path.getAttribute("fill-rule"))).toEqual(["evenodd", "evenodd", "evenodd"]);
+});
+
+test("a drop's sharp corner faces the symbol's centre, per eye; a shield's point too (down for the top eyes, up for the bottom one)", () => {
+  const { rerender } = render(<QrCode value={PAIRING} tuning={{ eyeFrame: "drop" }} />);
+  const outsides = () => [...tile().querySelectorAll(".ui-qr-eyes")].map((path) => [...path.getAttribute("d")!.split("M")[1].matchAll(/a([\d.]+) /g)].map(([, r]) => Number(r)));
+  // Each outside's corners as a path goes round: top-right, bottom-right, bottom-left, top-left.
+  expect(outsides()).toEqual([[3.5, 0, 3.5, 3.5], [3.5, 3.5, 0, 3.5], [0, 3.5, 3.5, 3.5]]);
+  rerender(<QrCode value={PAIRING} tuning={{ eyeFrame: "shield" }} />);
+  const starts = [...tile().querySelectorAll(".ui-qr-eyes")].map((path) => path.getAttribute("d")!.match(/^M([\d.]+) ([\d.]+)/)!.slice(1).map(Number));
+  // Each starts on its flat side, a module in from its outer edge: the top for the top eyes, the bottom for the bottom one.
+  const far = 4 + PAIRING_SYMBOL.modules - 7;
+  expect(starts).toEqual([[5, 4], [far + 1, 4], [5, far + 7]]);
+  for (const eye of [0, 1, 2] as const) expect(qrLayout(PAIRING, "L", { eyeFrame: "shield" })!.eyes[eye]).toBe(1);
+});
+
+test("a mark with no corner and no white ring still loses what is under it: the budget no wider than with a hair of either", () => {
+  const none = qrMarkBudget(PAIRING, "Q", { markCorner: 0, markGap: 0 })!, hair = qrMarkBudget(PAIRING, "Q", { markCorner: 0.01, markGap: 0 })!;
+  expect(none.largest).toBeLessThanOrEqual(hair.largest + 2);
+  expect(none.largest).toBeLessThan(PAIRING_SYMBOL.modules / 2);
+});
+
+test("a leaf points at the symbol's centre and away from it: sharp at the eye's outer corner and the one facing the centre", () => {
+  render(<QrCode value={PAIRING} tuning={{ eyeFrame: "leaf", eyePupil: "leaf" }} />);
+  const d = [...tile().querySelectorAll(".ui-qr-eyes")].map((path) => path.getAttribute("d")).join("");
+  // Each rectangle's four corners' radii, top-right, bottom-right, bottom-left, top-left (the order a path goes round).
+  const radii = d.split("M").slice(1).map((shape) => [...shape.matchAll(/a([\d.]+) /g)].map(([, r]) => Number(r)));
+  expect(radii).toEqual([[3.5, 0, 3.5, 0], [2.5, 0, 2.5, 0], [0, 3.5, 0, 3.5], [0, 2.5, 0, 2.5], [0, 3.5, 0, 3.5], [0, 2.5, 0, 2.5]]);
+  const pupils = [...tile().querySelectorAll(".ui-qr-pupils")].map((path) => path.getAttribute("d")).join("").split("M").slice(1).map((shape) => [...shape.matchAll(/a([\d.]+) /g)].map(([, r]) => Number(r)));
+  expect(pupils).toEqual([[1.5, 0, 1.5, 0], [0, 1.5, 0, 1.5], [0, 1.5, 0, 1.5]]);
+});
+
+test("one eye's frame or pupil in a colour of its own; the logo pupil's fourth bar in the accent, the tile's own mustard; neither in the looks", () => {
+  expect(QR_ACCENT).toBe("#e0a82e");
+  const { rerender } = render(<QrCode value={PAIRING} tuning={{ eyePupil: "logo" }} />);
+  const svg = () => tile().querySelector("svg")!;
+  const shapes = (selector: string) => [...svg().querySelectorAll(selector)].map((path) => path.getAttribute("d")).join("").split("M").length - 1;
+  // Five bars an eye: four in the pupils' colour, the fourth in the accent.
+  expect([shapes(".ui-qr-pupils"), shapes(".ui-qr-accent")]).toEqual([12, 3]);
+  expect(svg().querySelector(".ui-qr-accent")).toHaveAttribute("fill", QR_ACCENT);
+  rerender(<QrCode value={PAIRING} tuning={{ eyePupil: "logo", accent: "" }} />);
+  expect(svg().querySelector(".ui-qr-accent")).toHaveAttribute("fill", QR_ACCENT);
+  rerender(<QrCode value={PAIRING} tuning={{ eyePupil: "logo", accent: "#123456" }} />);
+  expect(svg().querySelector(".ui-qr-accent")).toHaveAttribute("fill", "#123456");
+  // One pupil mustard, one eye's frame and pupil their own: a style over the stylesheet's colours, on those paths alone.
+  rerender(<QrCode value={PAIRING} tuning={{ eyeColours: { "top-right": { pupil: "#e0a82e" }, "bottom-left": { frame: "#1b1d24", pupil: "#2a1a40" } } }} />);
+  const fills = (selector: string) => [...svg().querySelectorAll<SVGElement>(selector)].map((path) => path.style.fill);
+  const rgb = (hex: string) => { const v = parseInt(hex.slice(1), 16); return [`rgb(${v >> 16}, ${(v >> 8) & 255}, ${v & 255})`, hex]; };
+  expect(fills(".ui-qr-eyes").map((fill, i) => fill === "" || rgb(["", "", "#1b1d24"][i]).includes(fill))).toEqual([true, true, true]);
+  expect(fills(".ui-qr-eyes")[2]).not.toBe("");
+  expect(fills(".ui-qr-pupils").map((fill, i) => (i === 0 ? fill === "" : rgb(["", "#e0a82e", "#2a1a40"][i]).includes(fill)))).toEqual([true, true, true]);
+  expect(svg().querySelector(".ui-qr-accent")).toBeNull();
+  for (const look of QR_LOOKS) {
+    rerender(<QrCode value={PAIRING} look={look} ecc="Q" mark={<SidevoiceTile />} />);
+    expect(svg().querySelector(".ui-qr-accent")).toBeNull();
+    expect(fills(".ui-qr-eyes").concat(fills(".ui-qr-pupils"))).toEqual(["", "", "", "", "", ""]);
+  }
+});
+
+test("the nested card: each corner concentric with what sits in it, the quiet zone away; the looks keep theirs", () => {
+  expect(nestedRadius(2, 4)).toBe(6);
+  expect(nestedRadius(2, 4, 0.5)).toBe(6.5);
+  const { rerender } = render(<QrCode value={PAIRING} />);
+  expect(tile().style.getPropertyValue("--ui-qr-radius")).toBe("");
+  const radii = (zone: number) => tile().style.getPropertyValue("--ui-qr-radius").split(" ").map((share) => Math.round(parseFloat(share) / 100 * (PAIRING_SYMBOL.modules + 2 * zone) * 1000) / 1000);
+  // A circle's corner (3.5) at the eyes' three, the data's square one at the bottom right: each + the quiet zone.
+  rerender(<QrCode value={PAIRING} tuning={{ card: "nested", eyeFrame: "circle", quietZone: 6 }} />);
+  expect(radii(6)).toEqual([9.5, 9.5, 6, 9.5]);
+  // The looks' rounded eyes (eyeRing), and a leaf's sharp outer corner: the quiet zone alone.
+  rerender(<QrCode value={PAIRING} tuning={{ card: "nested", eyeRing: 2.5, quietZone: 8 }} />);
+  expect(radii(8)).toEqual([10.5, 10.5, 8, 10.5]);
+  rerender(<QrCode value={PAIRING} tuning={{ card: "nested", eyeFrame: "leaf" }} />);
+  expect(radii(4)).toEqual([4, 4, 4, 4]);
+  // Where a frame has no circle's quarter at its corner, the largest that still holds its outline (the next test measures it).
+  expect(qrLayout(PAIRING, "L", { eyeFrame: "squircle" })!.eyes[0]).toBeGreaterThan(1.8);
+  expect(qrLayout(PAIRING, "L", { eyeFrame: "pill" })!.eyes[0]).toBeCloseTo(2.25, 3);
+  expect([qrLayout(PAIRING, "L", { eyeFrame: "cut" })!.eyes[0], qrLayout(PAIRING, "L", { eyeFrame: "notched" })!.eyes[0]].map((r) => Math.round(r * 1000) / 1000)).toEqual([1.6, 1.4]);
+  expect(qrLayout(PAIRING, "L", { eyeFrame: "circle", quietZone: 6 })!.tile).toEqual([9.5, 9.5, 6, 9.5]);
+});
+
+test.each(QR_EYE_FRAMES.flatMap((frame) => [[frame, 1, 8], [frame, 0.6, 4], [frame, 1.4, 1]] as const))("the nested card round a %s frame (ring %s, quiet zone %s) is never nearer it than the quiet zone, and touches it", (eyeFrame, eyeStroke, quietZone) => {
+  render(<QrCode value={PAIRING} tuning={{ eyeFrame, eyeStroke, quietZone, card: "nested" }} />);
+  const side = PAIRING_SYMBOL.modules + 2 * quietZone;
+  const tileRadii = tile().style.getPropertyValue("--ui-qr-radius").split(" ").map((share) => (parseFloat(share) / 100) * side);
+  const paths = [...tile().querySelectorAll(".ui-qr-eyes")].map((path) => flatten(path.getAttribute("d")!));
+  const wrong: string[] = [];
+  // Each eye in its own corner's terms (mirrored so its outer corner is the top-left), its tile corner's radius round it.
+  for (const [eye, corner] of [[0, 0], [1, 1], [2, 3]] as const) {
+    const R = tileRadii[corner], c = R;
+    let nearest = Infinity;
+    for (const [x0, y0] of paths[eye].flat()) {
+      const x = eye === 1 ? side - x0 : x0, y = eye === 2 ? side - y0 : y0;
+      nearest = Math.min(nearest, x < c && y < c ? R - Math.hypot(x - c, y - c) : Math.min(x, y));
+    }
+    if (Math.abs(nearest - quietZone) > 1e-3) wrong.push(`eye ${eye}: nearest ${nearest} to the tile's edge, not the quiet zone`);
+  }
+  // The bottom-right corner, round the data's square corner: the quiet zone itself.
+  if (Math.abs(tileRadii[2] - quietZone) > 1e-9) wrong.push(`bottom-right ${tileRadii[2]}`);
+  expect(wrong).toEqual([]);
+});
+
+test("the smooth badge: a white rounded square nested round the mark (its corner + markGap) over the modules it cuts, only those wholly under it left out", () => {
+  const gap = 2;
+  render(<QrCode value={PAIRING} ecc="Q" mark={<svg />} tuning={{ markEdge: "smooth", markGap: gap }} />);
+  const layout = qrLayout(PAIRING, "Q", { markEdge: "smooth", markGap: gap })!;
+  const { side: mark, corner } = layout.mark!;
+  const svg = tile().querySelector("svg")!;
+  const d = svg.querySelector(".ui-qr-badge")!.getAttribute("d")!;
+  expect(svg.querySelector(".ui-qr-badge")).toHaveAttribute("fill", "#ffffff");
+  // Its corners' radius: the mark's corner + the gap; its side: the mark's + the gap each side.
+  expect(Number(d.match(/a([\d.]+) /)![1])).toBeCloseTo(nestedRadius(corner, gap), 3);
+  expect(layout.mark!.ring).toBeCloseTo(nestedRadius(mark * QR_MARK_CORNER, gap), 6);
+  const modules = layout.modules, c = modules / 2, half = mark / 2 + gap, straight = mark / 2 - corner, r = nestedRadius(corner, gap);
+  const under = (px: number, py: number) => Math.abs(px - c) <= half && Math.abs(py - c) <= half && Math.max(Math.abs(px - c) - straight, 0) ** 2 + Math.max(Math.abs(py - c) - straight, 0) ** 2 <= r * r;
+  const { data } = encode(PAIRING, { ecc: "Q", boostEcc: true, border: 0 });
+  // The modules drawn: every dark one outside the eyes but those wholly under the ring; some drawn only partly out of it.
+  const rows = drawn(tile()).rows;
+  const inEye = (x: number, y: number) => (x < 7 || x >= modules - 7) && (y < 7 || y >= modules - 7) && !(x >= modules - 7 && y >= modules - 7);
+  let cut = 0;
+  for (let y = 0; y < modules; y++) for (let x = 0; x < modules; x++) {
+    if (inEye(x, y)) continue;
+    const wholly = [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]].every(([px, py]) => under(px, py));
+    const partly = !wholly && [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]].some(([px, py]) => under(px, py));
+    expect([x, y, rows[y][x]]).toEqual([x, y, data[y][x] && !wholly ? "1" : "0"]);
+    if (partly && data[y][x]) cut++;
+  }
+  expect(cut).toBeGreaterThan(0);
+});
+
+test("the editor's guides: none unless asked; asked, over the tile in its units, each corner's own quarter and the tile's nested round it, and the mark's", () => {
+  const { rerender } = render(<QrCode value={PAIRING} ecc="Q" mark={<svg />} tuning={{ card: "nested", eyeFrame: "circle" }} />);
+  const guides = () => [...tile().children].filter((child) => child.tagName.toLowerCase() === "svg").slice(1);
+  expect(guides()).toEqual([]);
+  rerender(<QrCode value={PAIRING} ecc="Q" mark={<svg />} tuning={{ card: "nested", eyeFrame: "circle" }} guides />);
+  const [overlay] = guides();
+  const layout = qrLayout(PAIRING, "Q", { card: "nested", eyeFrame: "circle" })!;
+  expect(overlay.getAttribute("viewBox")).toBe(`0 0 ${layout.side} ${layout.side}`);
+  const [inner, outer] = [...overlay.querySelectorAll("path")].map((path) => [...path.getAttribute("d")!.matchAll(/A([\d.]+) /g)].map(([, r]) => Number(r)));
+  // The eyes' three quarters (3.5), the data corner's dot (no arc), the mark's four; round them the tile's and the ring's.
+  expect(inner).toEqual([3.5, 3.5, 3.5, ...Array(4).fill(Math.round(layout.mark!.corner * 1000) / 1000)]);
+  expect(outer).toEqual([...layout.tile.map((r) => Math.round(r * 1000) / 1000), ...Array(4).fill(Math.round(layout.mark!.ring * 1000) / 1000)]);
+});
+
+test("an eye alone (the editor's swatch): the frame and pupil QrCode draws for it, in the tile's colours and the eye's own", () => {
+  const { container } = render(<QrEyeSwatch tuning={{ eyeFrame: "leaf", eyePupil: "logo", eye: "#2a1a40", eyeColours: { "top-right": { pupil: "#e0a82e" } } }} eye="top-right" size={40} />);
+  const swatch = container.querySelector(".ui-qr-tile") as HTMLElement;
+  expect(swatch.style.getPropertyValue("--ui-qr-size")).toBe("40px");
+  expect(swatch.style.getPropertyValue("--ui-qr-eye")).toBe("#2a1a40");
+  // The top-right leaf: sharp at its top-right and bottom-left.
+  expect([...swatch.querySelector(".ui-qr-eyes")!.getAttribute("d")!.matchAll(/a([\d.]+) /g)].map(([, r]) => Number(r)).slice(0, 4)).toEqual([0, 3.5, 0, 3.5]);
+  expect((swatch.querySelector(".ui-qr-pupils") as SVGElement).style.fill).not.toBe("");
+  expect(swatch.querySelector(".ui-qr-accent")).toHaveAttribute("fill", QR_ACCENT);
 });
 
 test("tuned: a mark of the share asked, odd and centred, even past the budget, which says so", () => {

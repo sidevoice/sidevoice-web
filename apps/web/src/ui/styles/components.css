@@ -1429,16 +1429,22 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * module units, sharp at any size.
  * Both looks (square, rounded: the operator's final pick, T48) in the brand's own colours: the modules in a radial gradient
  * from noche (--ui-qr-deep, 15.9:1 on the white) to berenjena (--ui-qr-edge, 11:1), the eyes berenjena. The brand's lila
- * and mostaza, too light for a module, are only in the mark: the brand's tile, drawn as it is, its colours its own. */
+ * and mostaza, too light for a module, are only in the mark: the brand's tile, drawn as it is, its colours its own. The eyes'
+ * pupils are the frames' colour (--ui-qr-pupil); the catalogue's QR editor sets either apart, and its accent (the logo
+ * pupil's odd bar) is spelt on its path, the tile's own mustard unless set, as is one eye's colour of its own: no look
+ * draws either. The editor's nested card sets --ui-qr-radius: each corner concentric with what sits in it, the quiet zone
+ * away (QrCode's nestedRadius); the looks keep the radius no wider than the quiet zone. */
 .ui-qr { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sv-space-3); min-width: 0; }
 .ui-qr > .ui-snippet { justify-self: stretch; }
 .ui-qr-tile { --ui-qr-brand: #4a2f6b; --ui-qr-deep: #2a1a40; --ui-qr-edge: var(--ui-qr-brand); --ui-qr-eye: var(--ui-qr-brand);
+  --ui-qr-pupil: var(--ui-qr-eye);
   position: relative; width: var(--ui-qr-size, 192px); max-width: 100%; aspect-ratio: 1;
-  border-radius: min(var(--sv-radius-xl), var(--ui-qr-zone, 0px)); background: #ffffff; box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm);
+  border-radius: var(--ui-qr-radius, min(var(--sv-radius-xl), var(--ui-qr-zone, 0px))); background: #ffffff; box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm);
   forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 /* The symbol only (the tile's own SVG): the mark's drawing keeps its own size and colours. */
 .ui-qr-tile > svg { display: block; width: 100%; height: 100%; }
 .ui-qr-eyes { fill: var(--ui-qr-eye); }
+.ui-qr-pupils { fill: var(--ui-qr-pupil); }
 /* The mark, filling its square in the white ring the symbol leaves it. */
 .ui-qr-mark { position: absolute; display: grid; aspect-ratio: 1; }
 .ui-qr-mark > * { width: 100%; height: 100%; }
