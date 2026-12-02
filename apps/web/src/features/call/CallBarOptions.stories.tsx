@@ -45,7 +45,7 @@ import "./stage-voice.css";
  * controls as rounded squares, from the lightest to the boldest; their stories are the "Squarer ·" ones, beside Today and the
  * Dock for reference (and "Press them" and "Every state" hold every option):
  *   Dock-square — the dock with 8px corners and a straight-ended tray.
- *   Tiles — each control a labelled tile, its icon over a short word (toolbar.label.*), in a raised tray; icon-only on a phone.
+ *   Tiles — each control a labelled tile, its icon over a short word (toolbar.label.*), in a raised tray; icon-only on a narrow bar.
  *   Segmented — one squared bar, the controls joined segments parted by hairlines, no gaps.
  *   Outline — no tray, each control a hairline-outlined square, the call a soft tint of its colour: the lightest.
  *   Block — one solid ink bar (berenjena), light icons, the call a wide squared block saying Join / Leave: the boldest.
@@ -62,7 +62,7 @@ const OPTIONS: Option[] = [
 /** The squarer ones (V7b), lightest presence last but one, boldest last. */
 const SQUARER: Option[] = [
   { look: "dock-square", name: "Squarer · dock-square", note: "data-sv-callbar=\"dock-square\" · the dock, 8px-cornered buttons, the tray's ends straight (16px, concentric)" },
-  { look: "tiles", name: "Squarer · labelled tiles", note: "data-sv-callbar=\"tiles\" · 64px tiles with 10px corners, icon over a short word, a raised tray; icon-only on a phone" },
+  { look: "tiles", name: "Squarer · labelled tiles", note: "data-sv-callbar=\"tiles\" · 64px tiles with 10px corners, icon over a short word, a raised tray; icon-only where the bar is under 580px (a phone, a narrow column)" },
   { look: "segmented", name: "Squarer · segmented bar", note: "data-sv-callbar=\"segmented\" · one 10px-cornered bar, the controls joined segments parted by hairlines, no gaps, no wells" },
   { look: "outline", name: "Squarer · outline (lightest)", note: "data-sv-callbar=\"outline\" · no tray, each control a hairline-outlined 8px square, the call a soft tint of its colour" },
   { look: "block", name: "Squarer · ink block (boldest)", note: "data-sv-callbar=\"block\" · one solid berenjena bar, light icons, 6px corners, the call a wide block saying Join / Leave" },
@@ -287,13 +287,14 @@ const TranscriptPill = () => (
 );
 
 /** Each bar in its scope, one row per option: in the call with the microphone working, then silent, then its turn pill (on the
- *  stage, listening and transcribing, and in the transcript). A phone stacks them, its bar the screen's width. */
+ *  stage, listening and transcribing, and in the transcript). A phone stacks them, its bar the screen's width. A desktop's frames
+ *  are 640px: the tiles show their words from 580px inside the bar (its own room, a container), the block its call's from 520px. */
 function SideBySide({ phone = false }: { phone?: boolean }) {
   return (
     <div style={{ display: "grid", gap: 32 }}>
       {COMPARED.map((option) => (
         <Frame key={option.look} option={option}>
-          <div style={{ display: "grid", gridTemplateColumns: phone ? "minmax(0, 1fr)" : "600px 600px max-content", gap: "8px 20px", alignItems: "start" }}>
+          <div style={{ display: "grid", gridTemplateColumns: phone ? "minmax(0, 1fr)" : "640px 640px max-content", gap: "8px 20px", alignItems: "start" }}>
             <div><p className="catalogue-label">In the call · microphone working</p><BarOnStage facts={IN_CALL} level={0.4} height={phone ? 180 : 190} /></div>
             <div><p className="catalogue-label">In the call · microphone silent (its mark: toolbar › Mic silent mark)</p><BarOnStage facts={SILENT} height={phone ? 180 : 190} /></div>
             <div>
@@ -338,3 +339,23 @@ export const SquarerPhoneSilent: Story = { name: "Squarer · phone, microphone s
 
 /** A phone, the person speaking: the pill on the stage. */
 export const SquarerPhoneSpeaking: Story = { name: "Squarer · phone, you speaking (the pill)", globals: PHONE, render: () => <Options options={COMPARED} height={760} draw={room(YOU_SPEAKING)(760)} /> };
+
+/** A narrow call column on a desktop (the rail, the conversations or the docked transcript beside it): under 580px inside the bar
+ *  the tiles drop their words and stay squares; under 520px the block's call drops its word. The bar's own width decides, never
+ *  the window's. Frames 640, 560 and 480px wide. */
+export const SquarerNarrow: Story = {
+  name: "Squarer · narrow call columns (the words give way)",
+  render: () => (
+    <div style={{ display: "grid", gap: 28 }}>
+      {SQUARER.filter((option) => option.look === "tiles" || option.look === "block").map((option) => (
+        <Frame key={option.look} option={option}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "start", gap: 20 }}>
+            {[640, 560, 480].map((width) => (
+              <div key={width} style={{ width }}><p className="catalogue-label">{`${width}px`}</p><BarOnStage facts={IN_CALL} height={190} /></div>
+            ))}
+          </div>
+        </Frame>
+      ))}
+    </div>
+  ),
+};

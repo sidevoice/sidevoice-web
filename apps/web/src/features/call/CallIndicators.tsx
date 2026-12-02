@@ -18,9 +18,10 @@ import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts
 /** A call button's short word (toolbar.label.*): words found in the button's name in every language, so what is seen is what is
  *  said. Drawn by the call bar options that show one (lib/callbar.ts: the squarer tiles under every icon, the block's call beside
  *  its handset), hidden in every other bar (call-view.css .call-label); a word that changes with its button crossfades as its
- *  icon does, in the widest word's room. The button's name is its aria-label, so this adds nothing to what is heard. */
-export function CallLabel<K extends string>({ show, faces }: { show: NoInfer<K>; faces: Record<K, string> }) {
-  return <TextSwap className="call-label" show={show} faces={faces} />;
+ *  icon does, in the widest word's room. The button's name is its aria-label, so this adds nothing to what is heard. `unsaid`:
+ *  kept in its place but not shown, while the button's name says something else (the microphone's "Choose a conversation…"). */
+export function CallLabel<K extends string>({ show, faces, unsaid = false }: { show: NoInfer<K>; faces: Record<K, string>; unsaid?: boolean }) {
+  return <TextSwap className={cn("call-label", unsaid && "call-label-unsaid")} show={show} faces={faces} />;
 }
 
 /* Skip what is sounding without saying anything: speaking over a reply to stop it also sends a message. Only this
@@ -76,7 +77,7 @@ export function MuteButton() {
         aria-pressed={mic.pressed} disabled={mic.disabled} aria-keyshortcuts={keyShortcuts}
         onClick={() => window.sidevoiceActions?.toggleMic()}>
         <IconSwap show={mic.pressed ? "off" : "on"} faces={{ on: <MicrophoneIcon size={22} />, off: <MicrophoneOffIcon size={22} /> }} />
-        <CallLabel show={mic.pressed ? "unmute" : "mute"} faces={{ mute: t("toolbar.label.mute"), unmute: t("toolbar.label.unmute") }} />
+        <CallLabel show={mic.pressed ? "unmute" : "mute"} faces={{ mute: t("toolbar.label.mute"), unmute: t("toolbar.label.unmute") }} unsaid={mic.disabled} />
       </Button>
     </Tooltip>
   );

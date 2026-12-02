@@ -86,7 +86,7 @@ export const messages: Messages = {
   "toolbar.label.skip": "Überspringen",
   "toolbar.label.join": "Beitreten",
   "toolbar.label.leave": "Verlassen",
-  "toolbar.label.more": "Weitere",
+  "toolbar.label.more": "Optionen",
   "transcript.show": "Transkript anzeigen",
   "transcript.hide": "Transkript ausblenden",
   "transcript.showUnread": "Transkript anzeigen, {n} neu",

@@ -39,7 +39,7 @@ test("every option rule names its scope and leaves the floating card's bar alone
     for (const part of rule.selector.split(/,(?![^(]*\))/)) {
       const card = /\.call-bar:not\(\.card-call-bar\)/.test(part), stage = /\.call-column > \.call-stage/.test(part);
       // The squarer bars' turn pill: the stage's own layer's (never the floating card's docked one) and the transcript's.
-      const pill = /^\[data-sv-callbar="[^"]+"\] :is\(\.stage-voice > \.vcap\.card\.pill, \.chat-bubble\.turn-pill\)$/.test(part.trim());
+      const pill = /^\[data-sv-callbar="[^"]+"\] :is\(\.stage-voice > \.vcap\.card\.pill, \.chat-bubble\.turn-pill\):not\(\.picture-stage \*\)$/.test(part.trim());
       assert.ok(card || stage || pill, `the room's bar, the room's stage or the turn pill only: ${part.trim()}`);
     }
   }
@@ -53,7 +53,8 @@ test("the options keep every state's own colours: muted, held, silent, the call'
   for (const rule of scoped.filter((rule) => /\.mic-control/.test(rule.selector) && /background:/.test(rule.body) && !/transition/.test(rule.body))) {
     assert.match(rule.selector, /:not\(\[data-muted="true"\]\)/, rule.selector);
   }
-  assert.ok(!scoped.some((rule) => /\.holding|data-silent/.test(rule.selector)), "the hold and the silent ring stay today's");
+  // The hold and the silent ring stay today's: an option names them only to give a tile's word the text's ink on their tint.
+  assert.ok(!scoped.some((rule) => /\.holding|data-silent/.test(rule.selector) && !/\.call-label$/.test(rule.selector) && rule.body !== "color: var(--sv-text);"), "the hold and the silent ring stay today's");
   const flat = scoped.find((rule) => / #call-controls \.call-button$/.test(rule.selector));
   assert.equal(flat.body, "background: transparent;");
   // The call keeps its join green and leave red: only the outline paints it, as a soft tint of the same two (positive to join,
@@ -110,10 +111,9 @@ test("the stage's foot is inset as the tile is, from the room's composition, wha
 /* ---------- the squarer bars (V7b) ---------- */
 const rule = (selector) => rules.filter((r) => r.selector === selector);
 const one = (selector) => { const found = rule(selector); assert.equal(found.length, 1, selector); return found[0]; };
-const desktop = (() => {
-  const head = "@media (min-width: 900px), (min-width: 560px) and (pointer: fine) {";
-  return css.split(head).slice(1).map((chunk) => chunk.slice(0, chunk.indexOf("} }") + 1)).join(" ");
-})();
+/** The rules inside the @container blocks whose head is `head` (the bar's own room, not the window's). */
+const roomy = (head) => css.split(head).slice(1).map((chunk) => chunk.slice(0, chunk.indexOf("} }") + 1)).join(" ");
+const desktop = roomy("@container callbar (min-width: 580px) {") + " " + roomy("@container callbar (min-width: 520px) {");
 
 test("the squarer bars are options after V7's, each drawn, every button a rounded square of the option's corner", () => {
   assert.deepEqual(CALLBARS, ["current", "dock", "pill", "stage", ...SQUARER]);
@@ -132,20 +132,33 @@ test("the squarer bars are options after V7's, each drawn, every button a rounde
   assert.ok(scoped.find((r) => / #call-controls \.call-button$/.test(r.selector) && r.body === "background: transparent;").selector.startsWith(scope(OPTIONS)));
 });
 
-test("a button's short word is hidden in every bar but the tiles (a desktop's) and the block's call", () => {
+test("a button's short word is hidden in every bar but the tiles and the block's call", () => {
   assert.equal(one("#call-controls .call-label").body, "display: none;");
-  const shown = scoped.filter((r) => /\.call-label$/.test(r.selector));
+  const shown = scoped.filter((r) => /\.call-label$/.test(r.selector) && /display:/.test(r.body));
   assert.deepEqual(shown.map((r) => r.selector).sort(), ['[data-sv-callbar="block"] .call-bar:not(.card-call-bar) #call-controls #connect .call-label', '[data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls .call-label']);
   for (const r of shown) {
     assert.match(r.body, /^display: inline-grid; font-size: var\(--sv-font-(xs|md)\);/, r.selector);
-    assert.ok(desktop.includes(r.selector), `a desktop's bar only (a phone's six words don't fit): ${r.selector}`);
+    assert.ok(desktop.includes(r.selector), `only where the bar has the room (its container's width, not the window's): ${r.selector}`);
   }
+});
+
+test("the words show by the bar's own room: the tiles' and the block's bars are containers, their words inside the queries", () => {
+  assert.ok(css.includes(`${scope(["tiles", "block"])} .call-bar:not(.card-call-bar) { container: callbar / inline-size; }`));
+  assert.ok(roomy("@container callbar (min-width: 580px) {").includes('[data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls .call-label {'));
+  assert.ok(roomy("@container callbar (min-width: 520px) {").includes('[data-sv-callbar="block"] .call-bar:not(.card-call-bar) #call-controls #connect .call-label {'));
+  // No window query decides them (a docked transcript or the rail narrows the bar at any window width).
+  assert.doesNotMatch(css, /@media[^{]*\{[^@]*\[data-sv-callbar="(tiles|block)"\][^{]*\.call-label/);
+  // A word kept but unsaid keeps its room; a word on a state's tint takes the text's ink.
+  assert.equal(one("#call-controls .call-label.call-label-unsaid").body, "visibility: hidden;");
+  assert.match(desktop, /#mic-control:is\(\[data-muted="true"\], \[data-silent\]\) #mute:not\(:disabled\) \.call-label, \[data-sv-callbar="tiles"\] \.call-bar:not\(\.card-call-bar\) #mic-control #mute\.holding \.call-label \{ color: var\(--sv-text\); \}/);
 });
 
 test("touch sizes: a tile is 64px wide at least and taller than the bar's 48px; the block's call widens, never narrows", () => {
   assert.ok(desktop.includes('[data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls .call-button { width: auto; min-width: 64px; height: var(--call-tile-h);'));
   assert.match(desktop, /--call-tile-h: calc\(2 \* var\(--sv-space-2\) \+ 22px \+ var\(--sv-space-1\) \+ var\(--call-label-lh\)\);/);
-  assert.match(desktop, /\[data-sv-callbar="tiles"\] \.call-bar:not\(\.card-call-bar\) \.audio-devices-toggle \{ width: 36px;/);
+  // The devices' button keeps its 44px width (a coarse pointer's size), only as tall as the tiles.
+  assert.match(desktop, /\[data-sv-callbar="tiles"\] \.call-bar:not\(\.card-call-bar\) \.audio-devices-toggle \{ height: var\(--call-tile-h\); \}/);
+  assert.doesNotMatch(desktop, /audio-devices-toggle \{ width/);
   assert.match(desktop, /\[data-sv-callbar="block"\] \.call-bar:not\(\.card-call-bar\) #call-controls #connect \{ width: auto; min-width: 112px;/);
   assert.match(css, /\[data-sv-callbar="block"\] \.call-bar:not\(\.card-call-bar\) #call-controls #connect \{ width: calc\(var\(--sv-call-button\) \* 1\.5\); \}/);
 });
@@ -154,21 +167,32 @@ test("the silent microphone's mark finds its place on every squarer bar: the dot
   // Today's round button: the corner is half the button, so the dot sits where it did (0.2929 × 24 = 7px at 48px).
   assert.match(css, /\.mic-silent-mark \{ top: calc\(var\(--call-corner, calc\(var\(--sv-call-button\) \/ 2\)\) \* \.2929 - 5px\); inset-inline-end: calc\(var\(--call-corner, calc\(var\(--sv-call-button\) \/ 2\)\) \* \.2929 - 5px\);/);
   assert.match(css, /\.mic-silent-mark \{ bottom: var\(--mic-glyph-bottom, calc\(var\(--sv-call-button\) \/ 2 - 17px\)\); inset-inline-end: var\(--mic-glyph-end, calc\(var\(--sv-call-button\) \/ 2 - 17px\)\);/);
-  // The tiles' microphone is 76px, its icon 22px in the middle: the glyph's end 76 / 2 - 17 = 21px in; its foot over the word.
-  assert.match(desktop, /--mic-glyph-bottom: calc\(var\(--sv-space-1-5\) \+ var\(--call-label-lh\)\); --mic-glyph-end: 21px;/);
-  assert.match(desktop, /#call-controls #mute \{ width: 76px; min-width: 0; \}/);
+  // The tiles' microphone is 80px, its icon 22px in the middle: the glyph's end 80 / 2 - 17 = 23px in; its foot over the word.
+  assert.match(desktop, /--mic-glyph-bottom: calc\(var\(--sv-space-1-5\) \+ var\(--call-label-lh\)\); --mic-glyph-end: 23px;/);
+  assert.match(desktop, /#call-controls #mute \{ width: 80px; min-width: 0; \}/);
   // The dot's ring is the ground it sits on: the raised trays, the bar's own ground (outline), the ink (block).
   assert.ok(css.includes(`${scope(["dock", "pill", "dock-square", "tiles", "segmented"])} .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-surface-raised); }`));
-  assert.ok(css.includes('[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--shell-bar-bg, var(--sv-bg)); }'));
+  // (The outline's bar is transparent on a composition's canvas: the ring the page's ground, never a transparent one.)
+  assert.ok(css.includes('[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-bg); }'));
   assert.ok(css.includes('[data-sv-callbar="block"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--callbar-ink); }'));
-  // The outline rings every control but the microphone (the pair carries its ring), so a silent ring or edge on it is the mark's.
-  assert.ok(scoped.some((r) => r.selector === '[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls :is(.call-button:not(#mute, #connect), .mic-control)'));
+  // The outline rings every control but the microphone and the call (the pair carries one ring, on a layer over its buttons, so a
+  // muted microphone's fill never covers it and its red wins by weight), so a silent ring or edge on the microphone is the mark's.
+  assert.equal(one('[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .call-button:not(#mute, #connect)').body, "box-shadow: inset 0 0 0 1px var(--sv-hairline-strong);");
+  const ring = one('[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control::after');
+  assert.match(ring.body, /position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px var\(--sv-hairline-strong\);/);
+  const muted = one('[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control[data-muted="true"]::after');
+  assert.match(muted.body, /color-mix\(in srgb, var\(--sv-danger\) 40%, transparent\)/);
+  assert.ok(rules.indexOf(muted) > rules.indexOf(ring), "later, and heavier by its attribute");
+  assert.ok(!scoped.some((r) => /^\[data-sv-callbar="outline"\][^,]*\.mic-control$/.test(r.selector) && /box-shadow/.test(r.body)), "no ring under the buttons");
 });
 
 test("the block's ink bar: Grafito's inks on its controls alone, the states' own tokens never redefined, a muted pair today's", () => {
   const island = one('[data-sv-callbar="block"] .call-bar:not(.card-call-bar) #call-controls :is(.mic-control, .call-button)').body;
   assert.match(island, /--sv-text: #fff;/);
   assert.match(island, /--sv-focus: #c9b6ec;/);
+  // The level's bars are drawn in the accent (.mic-wave): Grafito's lila on the ink, never the light theme's berenjena.
+  assert.match(island, /--sv-accent: #c9b6ec;/);
+  assert.match(css, /\.mic-wave \{ color: var\(--sv-accent\);/);
   assert.match(island, /--sv-warning: #f5a35c;/);
   assert.match(island, /--sv-positive: #74d3a6; --sv-positive-soft: #14271e; --sv-danger-fill: #d0382d;/);
   // The state colours are tokens.css's alone, and a muted pair, the hold and the reconnect keep the page's (today's pale red).
@@ -188,7 +212,8 @@ test("the block's ink bar: Grafito's inks on its controls alone, the states' own
 });
 
 test("the turn pill takes a squarer corner with each squarer bar, in em of its own type; V7's four and today's keep it round", () => {
-  const pills = scoped.filter((r) => /\.turn-pill\)$/.test(r.selector));
+  // Never the floating card's pill: its picture-in-picture holds the room's stage tile (the catalogue's toolbar reaches it).
+  const pills = scoped.filter((r) => /\.turn-pill\):not\(\.picture-stage \*\)$/.test(r.selector));
   assert.deepEqual(pills.map((r) => r.selector.match(/data-sv-callbar="([^"]+)"/)[1]), SQUARER);
   for (const r of pills) assert.match(r.body, /^border-radius: \.\d+em;$/, r.selector);
   assert.match(fs.readFileSync(path.join(src, "features/call/stage-voice.css"), "utf8"), /\.vcap\.card\.pill \{ padding: var\(--pill-pad\); border-radius: var\(--sv-radius-pill, 999px\);/);

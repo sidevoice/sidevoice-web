@@ -13,7 +13,7 @@ import { onVariantsChange, variantValue } from "./variants";
  * rounded square instead of a disc:
  *   dock-square — the dock with 8px-cornered buttons in a straight-ended tray (its corner the buttons' plus its padding);
  *   tiles       — labelled tiles: each control a 64px tile, its icon over a short word (toolbar.label.*), in a raised tray;
- *                 icon-only tiles on a phone;
+ *                 square icon-only tiles where the bar is narrower than 580px (a phone, a narrow call column);
  *   segmented   — one squared bar, the controls joined segments parted by hairlines, no gaps, no wells;
  *   outline     — no tray: each control its own hairline-outlined square on the bar, the call a soft tint of its colour;
  *   block       — the boldest: one solid ink bar (the brand's deepest berenjena), light icons on it, the call a wide squared

@@ -318,6 +318,8 @@
 /* The buttons' short words (CallIndicators CallLabel), in every bar's page and drawn by none but the options that show them (the
  * squarer bars' tiles, and the block's call: "the squarer call bars", below). */
 #call-controls .call-label { display: none; }
+/* Kept in its place but not shown: the button's name says something else (CallLabel unsaid). */
+#call-controls .call-label.call-label-unsaid { visibility: hidden; }
 .call-bar-end #transcript-toggle[aria-expanded="true"], #call-menu[open] > summary { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
 
 /* The microphone: one pill — the devices' button at its left showing the level, then the microphone (as Meet, and the
@@ -497,10 +499,11 @@
  * keeps the bar's 48px (a phone's share of the screen) unless the option says otherwise:
  *   dock-square — the dock (its raised tray, its hairlines, the microphone's well) with 8px corners and the tray's ends straight:
  *                 its corner the buttons' plus its 8px padding, concentric.
- *   tiles       — labelled tiles in a raised tray: each control a tile 64px wide at least (the microphone 76px, the call 72px),
+ *   tiles       — labelled tiles in a raised tray: each control a tile 64px wide at least (the microphone 80px, the call 72px),
  *                 10px corners, its icon over its short word (toolbar.label.*, words found in its name in every language: what is
- *                 seen is what is said) in the button's own ink; the transcript's button a tile as tall, its icon alone. A
- *                 phone: the words go (six of them don't fit 360px in every language) and the tiles stay square.
+ *                 seen is what is said) in the button's own ink (the text's on a state's tint); the transcript's button a tile as
+ *                 tall, its icon alone. Where the bar is under 580px (a phone, a narrow call column) the words go and the
+ *                 tiles stay square.
  *   segmented   — one squared bar (a hairline edge, a 10px corner, a small lift) with the controls joined in it as segments
  *                 parted by hairlines, no gaps, no wells: the microphone's level and the microphone two segments, the call a
  *                 filled one; the end segments take the bar's corner, the rest none. A focused segment rises over its
@@ -513,8 +516,8 @@
  *                 icons 15.9:1, the quiet ink 10.6:1, disabled 3.5:1, the focus ring Grafito's lila 8.6:1, the silent
  *                 microphone's amber 7.8:1; the microphone's pair in a white-washed well, a muted pair today's pale red; the
  *                 call a wide squared block saying Join / Leave beside its handset (Grafito's green, its icon 8.7:1; the
- *                 danger fill, its white 4.9:1, the block 3.2:1 on the ink). A phone: the call one and a half buttons wide,
- *                 its word gone. The transcript's button an ink square of its own.
+ *                 danger fill, its white 4.9:1, the block 3.2:1 on the ink), the level's bars Grafito's lila. A bar under
+ *                 520px: the word goes; a phone: the call one and a half buttons wide. The transcript's button an ink square of its own.
  * The person's turn pill follows the squarer bars, on the stage and in the transcript (TurnPill, sized in em of --pill-fs): a
  * squarer corner of its bar's family, its fill, edge and inside as they are (its × stays round). The floating card keeps its own
  * pill and bar (no scope reaches its page). */
@@ -539,22 +542,32 @@
 [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-1); padding: var(--sv-space-1-5); border-color: var(--sv-hairline);
   border-radius: calc(var(--call-corner) + var(--sv-space-1-5)); background: var(--sv-surface-raised); }
 [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) .call-bar-end { padding-bottom: calc(var(--sv-space-1-5) + 1px); }
-@media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
+/* The words where the bar has the room for them, whatever takes the window's width beside the call (the rail, the conversations,
+ * the docked transcript) or the window itself (a phone): the bar is a container (its width is its column's, never its content's),
+ * and from 580px inside it the tray with its words (418px in English, about 440px in German) and the transcript's tile at the
+ * end stand centred without touching. Narrower, the tiles are squares of the bar's size, as on a phone. */
+:is([data-sv-callbar="tiles"], [data-sv-callbar="block"]) .call-bar:not(.card-call-bar) { container: callbar / inline-size; }
+@container callbar (min-width: 580px) {
   /* A tile: 8px over its icon, 4px to its word, 8px under it; its word's line on the text scale. The silent microphone's warning
-   * glyph (the open mark D) sits at the icon's foot as on a round button: the microphone's tile is 76px, so the icon's end is
-   * 27px in from the tile's end and the glyph's 21px; its foot is 6px and the word's line above the tile's foot. */
-  [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) { --call-label-lh: calc(.9375rem * var(--sv-line-k, 1));
+   * glyph (the open mark D) sits at the icon's foot as on a round button: the microphone's tile is 80px, so the icon's end is
+   * 29px in from the tile's end and the glyph's 23px; its foot is 6px and the word's line above the tile's foot. */
+  [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) :is(#call-controls, .call-bar-end) { --call-label-lh: calc(.9375rem * var(--sv-line-k, 1));
     --call-tile-h: calc(2 * var(--sv-space-2) + 22px + var(--sv-space-1) + var(--call-label-lh));
-    --mic-glyph-bottom: calc(var(--sv-space-1-5) + var(--call-label-lh)); --mic-glyph-end: 21px; }
+    --mic-glyph-bottom: calc(var(--sv-space-1-5) + var(--call-label-lh)); --mic-glyph-end: 23px; }
   [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls .call-button { width: auto; min-width: 64px; height: var(--call-tile-h); padding: var(--sv-space-2) var(--sv-space-1-5); }
-  [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls #mute { width: 76px; min-width: 0; }
+  [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls #mute { width: 80px; min-width: 0; }
   [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls #connect { width: auto; min-width: 72px; }
-  [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) .audio-devices-toggle { width: 36px; height: var(--call-tile-h); padding: 0; }
+  [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) .audio-devices-toggle { height: var(--call-tile-h); }
   [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls .call-button .ui-button-content { flex-direction: column; gap: var(--sv-space-1); }
   [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-menu > summary.call-button { gap: var(--sv-space-1); }
-  /* The word centred under its icon whichever of its words shows (a TextSwap starts them at its start: the widest one's room). */
+  /* The word centred under its icon whichever of its words shows (a TextSwap starts them at its start: the widest one's room),
+   * kept inside its tile. */
   [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #call-controls .call-label { display: inline-grid; font-size: var(--sv-font-xs); line-height: var(--call-label-lh);
-    font-weight: var(--sv-weight-semibold); letter-spacing: 0; justify-items: center; }
+    font-weight: var(--sv-weight-semibold); letter-spacing: 0; justify-items: center; max-width: 100%; overflow: hidden; }
+  /* A word is said in the button's ink, but where that ink is a state's colour on its tint (muted, the hold, a silent microphone's
+   * marks) it is said in the text's ink, 4.5:1 and more; the icon keeps the state's colour. */
+  [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #mic-control:is([data-muted="true"], [data-silent]) #mute:not(:disabled) .call-label,
+  [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) #mic-control #mute.holding .call-label { color: var(--sv-text); }
   [data-sv-callbar="tiles"] .call-bar:not(.card-call-bar) .call-bar-end .transcript-entry { width: 56px; height: var(--call-tile-h); }
 }
 
@@ -573,9 +586,16 @@
 
 /* outline: no tray; every control a hairline-outlined square (the pair one), the call a soft tint with an edge of its colour. */
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-2); padding: 0; border-width: 0; background: transparent; box-shadow: none; }
-[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls :is(.call-button:not(#mute, #connect), .mic-control) { box-shadow: inset 0 0 0 1px var(--sv-hairline-strong); }
-[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control[data-muted="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-danger) 40%, transparent); }
-[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--shell-bar-bg, var(--sv-bg)); }
+[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .call-button:not(#mute, #connect) { box-shadow: inset 0 0 0 1px var(--sv-hairline-strong); }
+/* The pair's one outline is a layer over its two buttons (a muted microphone's fill would cover a ring drawn under it), under the
+ * silent microphone's dot or glyph; reddened while muted. */
+[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control { position: relative; }
+[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--sv-hairline-strong); }
+[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control[data-muted="true"]::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-danger) 40%, transparent); }
+/* The dot's ring is the page's ground: the bar's own where it has one, and within a hair of the canvas where a composition lays
+ * the bar on it (its sunken or subtle ground; never transparent, which would leave the dot unparted). */
+[data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-bg); }
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls #connect { background: var(--sv-positive-soft); color: var(--sv-positive);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-positive) 50%, transparent); }
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls #connect.joined { background: var(--sv-danger-soft); color: var(--sv-danger);
@@ -596,7 +616,7 @@
 [data-sv-callbar="block"] .call-bar:not(.card-call-bar) #call-controls :is(.mic-control, .call-button) {
   --sv-text: #fff; --sv-text-muted: #d9cfe8; --sv-hover: rgb(255 255 255 / 12%); --sv-pressed: rgb(255 255 255 / 20%);
   --sv-bg-subtle: rgb(255 255 255 / 8%); --sv-hairline: rgb(255 255 255 / 16%); --sv-disabled-text: rgb(255 255 255 / 38%);
-  --sv-focus: #c9b6ec; --sv-accent-soft: rgb(201 182 236 / 28%); --sv-accent-text: #fff; --sv-warning: #f5a35c;
+  --sv-focus: #c9b6ec; --sv-accent: #c9b6ec; --sv-accent-soft: rgb(201 182 236 / 28%); --sv-accent-text: #fff; --sv-warning: #f5a35c;
   --sv-positive: #74d3a6; --sv-positive-soft: #14271e; --sv-danger-fill: #d0382d; --sv-danger-fill-hover: #b52e25; }
 [data-sv-callbar="block"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--callbar-ink); }
 [data-sv-callbar="block"] .call-bar:not(.card-call-bar) .call-bar-end { padding-bottom: var(--sv-space-1-5); }
@@ -604,7 +624,9 @@
   box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); }
 @media (hover: hover) { [data-sv-callbar="block"] .call-bar:not(.card-call-bar) .call-bar-end .transcript-entry:not([aria-expanded="true"]):hover { --b-bg: color-mix(in srgb, #fff 12%, var(--callbar-ink)); } }
 [data-sv-callbar="block"] .call-bar:not(.card-call-bar) .call-bar-end .transcript-entry:not([aria-expanded="true"]):active { --b-bg: color-mix(in srgb, #fff 20%, var(--callbar-ink)); }
-@media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
+/* The call's word where the bar has the room (the bar a container, as the tiles'): its tray with the word (about 390px at the
+ * longest) and the transcript's button stand centred from 520px inside it. */
+@container callbar (min-width: 520px) {
   [data-sv-callbar="block"] .call-bar:not(.card-call-bar) #call-controls #connect { width: auto; min-width: 112px; padding-inline: var(--sv-space-4); }
   [data-sv-callbar="block"] .call-bar:not(.card-call-bar) #call-controls #connect .call-label { display: inline-grid; font-size: var(--sv-font-md); line-height: 1; font-weight: var(--sv-weight-semibold); }
 }
@@ -612,12 +634,13 @@
   [data-sv-callbar="block"] .call-bar:not(.card-call-bar) #call-controls #connect { width: calc(var(--sv-call-button) * 1.5); }
 }
 
-/* The turn pill's corner, per bar: on the stage (its own layer's pill, the measured copy too) and in the transcript. */
-[data-sv-callbar="dock-square"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill) { border-radius: .6em; }
-[data-sv-callbar="tiles"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill) { border-radius: .75em; }
-[data-sv-callbar="segmented"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill) { border-radius: .45em; }
-[data-sv-callbar="outline"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill) { border-radius: .6em; }
-[data-sv-callbar="block"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill) { border-radius: .4em; }
+/* The turn pill's corner, per bar: on the stage (its own layer's pill, the measured copy too) and in the transcript; never the
+ * floating card's (its picture-in-picture holds the room's stage tile, and the catalogue's toolbar would reach it). */
+[data-sv-callbar="dock-square"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill):not(.picture-stage *) { border-radius: .6em; }
+[data-sv-callbar="tiles"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill):not(.picture-stage *) { border-radius: .75em; }
+[data-sv-callbar="segmented"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill):not(.picture-stage *) { border-radius: .45em; }
+[data-sv-callbar="outline"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill):not(.picture-stage *) { border-radius: .6em; }
+[data-sv-callbar="block"] :is(.stage-voice > .vcap.card.pill, .chat-bubble.turn-pill):not(.picture-stage *) { border-radius: .4em; }
 
 /* The stage's conversation named above its tile on a desktop (no header there); on a phone the tile names it. As the
  * tile's own name, in the same look (the stageTitle rules below). It fills the band the sidebar's brand fills (40px

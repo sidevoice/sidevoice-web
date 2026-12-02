@@ -90,7 +90,7 @@ export const messages: Messages = {
   "toolbar.label.skip": "Salta",
   "toolbar.label.join": "Entra",
   "toolbar.label.leave": "Esci",
-  "toolbar.label.more": "Altre",
+  "toolbar.label.more": "Opzioni",
 
   "transcript.show": "Vedi la trascrizione",
   "transcript.hide": "Nascondi la trascrizione",

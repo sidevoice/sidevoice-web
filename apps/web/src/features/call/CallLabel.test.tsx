@@ -31,6 +31,12 @@ test("every call button carries its short word, the one its state says; the butt
   expect(word(screen.getByRole("button", { name: "Leave the call" }))).toBe("Leave");
   // A word that changes crossfades in one place: both faces are there, the other one unheard.
   expect(mute().querySelector('.call-label > .ui-swap-face[data-face="mute"]')).toHaveAttribute("aria-hidden", "true");
+  expect(mute().querySelector(".call-label")).not.toHaveClass("call-label-unsaid");
+
+  // In a call with nobody chosen, the microphone's name is "Choose a conversation to talk to": its word keeps its place, unshown.
+  act(() => { store.patch({ roomBinding: null } as never); });
+  expect(mute()).toHaveAttribute("aria-label", "Choose a conversation to talk to");
+  expect(mute().querySelector(".call-label")).toHaveClass("call-label-unsaid");
 });
 
 test("the floating card's bar has the same buttons, so the same words (hidden there: no option reaches its page)", () => {
