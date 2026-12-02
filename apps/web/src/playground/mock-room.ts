@@ -6,6 +6,7 @@ import { conversationKey, conversationOf, focusedThread, selectedThread } from "
 import { defaultVoiceSettings, editVoiceSettings } from "../services/voice-settings.js";
 import { setUiLanguage, translator } from "../i18n/translator";
 import { followWorking } from "../services/working-clock";
+import { standInForAudio, startVoice, writeLevel, type MicrophoneAnswer, type VoiceDriver } from "../journeys/simulated-voice";
 import type { HostAgentsState, HostDeviceView, SidevoiceActions } from "../state/room-types";
 import type { SessionFacts } from "../state/room-session-state.js";
 import type { PairingSummary } from "../services/device-pairing.js";
@@ -122,6 +123,10 @@ const refused = (code: string) => Object.assign(new Error(code), { code });
  *  app's do; forty seconds, to watch one run out; or the app failing to make one. */
 export type PairingCodeLife = "ten-minutes" | "short" | "fails";
 
+/** The person's voice in the call, as the panel picks it: none, a simulated one speaking (a turn open, the level moving like
+ *  speech) or quiet (the microphone on, nobody speaking). */
+export type PlaygroundVoice = "off" | "speaking" | "quiet";
+
 export interface PlaygroundMock {
   kind: HostKind;
   store: RoomStore;
@@ -144,6 +149,17 @@ export interface PlaygroundMock {
   /** This device paired with no machine at all (its pairings set aside, the call left), or paired as before again. In the
    *  desktop app this computer's service stays, so the room shows the call's space (V11); in a browser, the no-machine screen. */
   setUnpaired(on: boolean): void;
+  /** The person's voice (journeys/simulated-voice.ts), in the call only: the level written as the runtime writes it (the call bar's
+   *  pill, the turn's bars) and the person's turn opened on the call's conversation while they speak. Muted or silent, nothing is
+   *  heard, as in a call. */
+  setVoice(voice: PlaygroundVoice): void;
+  voice(): PlaygroundVoice;
+  /** Whether this device's microphone drives the voice instead of the simulated one. */
+  microphoneOn(): boolean;
+  /** This device's microphone instead of the simulated voice (from the click that asks), or the simulated one again. */
+  useMicrophone(on: boolean): Promise<MicrophoneAnswer | "off" | "closed">;
+  /** Be told when the voice changes; returns the unsubscription. */
+  subscribeVoice(listener: () => void): () => void;
   /** Binds what the runtime binds by id in `doc`; returns what unbinds it. */
   bind(doc?: Document): () => void;
   /** Stops every timer the mock runs. */
@@ -618,15 +634,73 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     }
   }
 
+  /* The person's voice: a driver while it is on, its level written as the runtime writes it and its turn on the call's conversation
+   * (the stage's bubble, the transcript's open turn). Only what a call would hear: in a call, the microphone on and giving sound. */
+  let driver: VoiceDriver | null = null;
+  let voice: PlaygroundVoice = "off";
+  let microphone = false;
+  let wantsTurn = false;
+  let giveBackAudio: (() => void) | null = null;
+  const voiceListeners = new Set<() => void>();
+  const voiceChanged = () => { for (const listener of [...voiceListeners]) listener(); };
+  const heard = () => { const now = facts(); return !!now.ws && !!now.micEnabled && now.voiceState?.microphone !== "muted"; };
+  const TURN = "pg-voice";
+  let closing: ReturnType<typeof setTimeout> | null = null;
+  const showTurn = () => {
+    const open = wantsTurn && heard();
+    const turn = facts().userTurn as { id?: string } | null | undefined;
+    const ours = turn?.id === TURN;
+    if (open && (!ours || facts().pendingPhase !== "listening")) {
+      stop(closing); closing = null;
+      const thread = conversationKey(facts().callNode, facts().roomBinding?.thread_id);
+      if (thread) patch({ userLive: true, userTurn: { id: TURN, segment: TURN, thread }, pendingPhase: "listening" } as never);
+    } else if (!open && ours && facts().pendingPhase === "listening") {
+      // As a call does: transcribed a moment (the bars blink), then gone (nothing is sent: no words were said).
+      patch({ userLive: false, pendingPhase: "transcribing" } as never);
+      closing = after(700, () => { closing = null; if ((facts().userTurn as { id?: string } | null)?.id === TURN) patch({ userTurn: null, pendingPhase: "" } as never); });
+    }
+  };
+  function setVoice(next: PlaygroundVoice) {
+    voice = next;
+    if (next === "off") {
+      driver?.stop(); driver = null; microphone = false; wantsTurn = false;
+      writeLevel(document.getElementById("mic-control"), 0, document.getElementById("mic-level-meter"));
+      giveBackAudio?.(); giveBackAudio = null;
+      showTurn();
+    } else if (driver) driver.set(next);
+    else {
+      driver = startVoice({
+        moment: next,
+        onLevel: (level) => { writeLevel(document.getElementById("mic-control"), heard() ? level : 0, document.getElementById("mic-level-meter")); showTurn(); },
+        onTurn: (open) => { wantsTurn = open; showTurn(); },
+      });
+      giveBackAudio = standInForAudio(() => (heard() && driver ? driver.level() : 0));
+    }
+    voiceChanged();
+  }
+  async function useMicrophone(on: boolean): Promise<MicrophoneAnswer | "off" | "closed"> {
+    if (!on) { driver?.closeMicrophone(); microphone = false; voiceChanged(); return "off"; }
+    if (voice === "off") setVoice("quiet");
+    const answer = await driver!.microphone();
+    if (answer === "closed") return answer;
+    microphone = answer === "listening";
+    voiceChanged();
+    return answer;
+  }
+
   return {
     kind, store, actions, members, bind, showAppUpdate, appUpdate,
+    setVoice, useMicrophone,
+    voice: () => voice,
+    microphoneOn: () => microphone,
+    subscribeVoice: (listener) => { voiceListeners.add(listener); return () => voiceListeners.delete(listener); },
     setMicSilent: (on) => patch({ voiceState: { listening: "listening", recognising: 0, playback: "idle", ...facts().voiceState, microphone: on ? "muted" : "live" } } as never),
     setUnpaired,
     subscribeAppUpdate: (listener) => updater.subscribe(() => listener()),
     showPageUpdate: (on) => patch({ webUpdate: on ? "b-next" : null } as never),
     setPairingCodes: (life) => { codeLife = life; },
     pairingCodes: () => codeLife,
-    dispose: () => { stopWorking(); for (const timer of timers) { clearTimeout(timer); clearInterval(timer); } timers.clear(); trying = null; },
+    dispose: () => { setVoice("off"); stopWorking(); for (const timer of timers) { clearTimeout(timer); clearInterval(timer); } timers.clear(); trying = null; },
   };
 }
 

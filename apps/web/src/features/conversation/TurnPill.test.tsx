@@ -4,6 +4,7 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { TurnPill } from "./TurnPill";
 import { VOICE_MARK_SHAPE as TURN_BAR_SHAPE, markBarScales as turnBarScales } from "./VoiceBars";
+import { LevelDisplayScope } from "../../lib/level-display";
 
 const stylesheet = () => readFileSync(path.join(import.meta.dirname, "voice-bars.css"), "utf8");
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -155,4 +156,48 @@ test("one capsule of its own: the place's class beside its own, the transcript's
   expect(pill).toHaveAttribute("translate", "no");
   // The glyph and the bars lead it, in that order.
   expect([...pill!.querySelector(".turn-pill-lead")!.children].map((child) => child.className)).toEqual(["ui-swap ui-swap--icon turn-glyph", "turn-bars"]);
+});
+
+/* Where the microphone's level shows (an open decision, lib/level-display.ts): the turn bubble's bars follow the voice today and where
+ * they alone show it; where the call bar shows it (the disc, the bars) they hold the mark's shape, so the level is drawn once. */
+test("where the call bar shows the level, the bars hold the mark's shape and read nothing; today's and the turn bubble's follow it", async () => {
+  for (const look of ["disc", "bars"] as const) {
+    const level = vi.fn(() => 0.8);
+    const { container, unmount } = render(<LevelDisplayScope look={look}><TurnPill phase="listening" level={level} /></LevelDisplayScope>);
+    await act(() => wait(150));
+    expect(level, look).not.toHaveBeenCalled();
+    for (const bar of bars(container)) expect(bar.style.transform, look).toBe("");
+    expect(bars(container).map((bar) => Number(bar.style.getPropertyValue("--s")))).toEqual(TURN_BAR_SHAPE);
+    unmount();
+  }
+  for (const look of ["current", "turn"] as const) {
+    const level = vi.fn(() => 0.8);
+    const { container, unmount } = render(<LevelDisplayScope look={look}><TurnPill phase="listening" level={level} /></LevelDisplayScope>);
+    await act(() => wait(150));
+    expect(level, look).toHaveBeenCalled();
+    expect(bars(container)[4].style.transform, look).toBe("scaleY(0.8)");
+    unmount();
+  }
+});
+
+test("reduced motion where the bubble alone shows the level: still at the shape, brightening with the voice (opacity), never growing", async () => {
+  reducedMotion(true);
+  let now = 0.6;
+  const { container, unmount } = render(<LevelDisplayScope look="turn"><TurnPill phase="listening" level={() => now} /></LevelDisplayScope>);
+  const row = container.querySelector<HTMLElement>(".turn-bars")!;
+  await act(() => wait(150));
+  expect(row).toHaveAttribute("data-still");
+  expect(row).toHaveAttribute("data-brighten");
+  expect(row.style.getPropertyValue("--turn-level")).toBe("0.6");
+  now = 0.2;
+  await act(() => wait(120));
+  expect(row.style.getPropertyValue("--turn-level")).toBe("0.2");
+  for (const bar of bars(container)) expect(bar.style.transform).toBe("");
+  unmount();
+  // Today's (the bar shows it too): still and dim, as ever, nothing read.
+  const level = vi.fn(() => 0.6);
+  const today = render(<TurnPill phase="listening" level={level} />);
+  await act(() => wait(150));
+  expect(level).not.toHaveBeenCalled();
+  expect(today.container.querySelector(".turn-bars")).not.toHaveAttribute("data-brighten");
 });

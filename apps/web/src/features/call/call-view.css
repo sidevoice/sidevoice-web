@@ -595,12 +595,12 @@
 .mic-level-disc { display: none; }
 .call-bar:not(.card-call-bar) #mic-control[data-devices] { --dock-caret: 24px; --dock-badge: 24px; --dock-badge-disc: 16px; position: relative; }
 @media (pointer: coarse) { .call-bar:not(.card-call-bar) #mic-control[data-devices] { --dock-caret: 28px; --dock-badge: 28px; } }
-.call-bar:not(.card-call-bar) #mic-control[data-devices] .mic-level-disc { display: block; position: absolute; z-index: -1; top: 0; inset-inline-end: 0; width: var(--sv-call-button); height: var(--sv-call-button);
+.call-bar:not(.card-call-bar) #mic-control:is([data-devices], [data-level="disc"]) .mic-level-disc { display: block; position: absolute; z-index: -1; top: 0; inset-inline-end: 0; width: var(--sv-call-button); height: var(--sv-call-button);
   border-radius: 50%; background: var(--sv-accent); opacity: calc(var(--mic-level, 0) * .35); transform: scale(calc(.55 + var(--mic-level, 0) * .45)); pointer-events: none; will-change: transform, opacity; }
 .call-bar:not(.card-call-bar) #mic-control[data-devices="caret-end"] .mic-level-disc { inset-inline: 0 auto; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices]:is([data-muted="true"], [data-silent]) .mic-level-disc { display: none; }
-@media (prefers-reduced-motion: reduce) { .call-bar:not(.card-call-bar) #mic-control[data-devices] .mic-level-disc { transform: none; } }
-:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control[data-devices] .mic-level-disc { transform: none; }
+.call-bar:not(.card-call-bar) #mic-control:is([data-devices], [data-level="disc"]):is([data-muted="true"], [data-silent]) .mic-level-disc { display: none; }
+@media (prefers-reduced-motion: reduce) { .call-bar:not(.card-call-bar) #mic-control:is([data-devices], [data-level="disc"]) .mic-level-disc { transform: none; } }
+:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control:is([data-devices], [data-level="disc"]) .mic-level-disc { transform: none; }
 /* The chevron alone, at every moment. */
 .call-bar:not(.card-call-bar) #mic-control[data-devices] .audio-devices-toggle .mic-wave { display: none; }
 .call-bar:not(.card-call-bar) #mic-control[data-devices] .audio-devices-toggle .audio-chevron { width: 14px; height: 14px; opacity: 1; }
@@ -631,6 +631,33 @@
 .call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:focus-visible { outline: none; }
 /* (On the disc, not what has focus: the pointer's focus draws none, as the root takes away the rings on what has it.) */
 .call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:focus-visible:where(:not(:root[data-input="pointer"] *))::before { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+
+/* ---------- where the level shows (an open decision: lib/level-display.ts) ----------
+ * Today's is the absence of it: the bar's level as the trigger draws it (above) and the turn bubble's bars following the voice
+ * too. An option is the pill's `data-level`, which the room's bar (the dock) puts there; the floating card never has it. Each
+ * shows the level in one place only (TurnPill holds its bars still where the bar shows it):
+ *   disc — the disc above, behind the microphone's icon, with any trigger (with today's button, the microphone is the pill's end,
+ *          as with a caret before it); today's button then shows its chevron alone.
+ *   bars — the five bars at the microphone's start: today's button keeps them as it has them (its own rules, untouched); with a
+ *          trigger option they are their own quiet meter in the pill before the microphone (`.mic-level-bars`, never a stop), as
+ *          wide as today's button's (--dock-bars, which a badge on the microphone moves along by); 4px more at the pill's round
+ *          start. Muted or silent, their five dots at rest (muted, in the muted ink). Where motion is reduced or the page holds
+ *          still they keep one shape and only brighten with the voice (today's button too, under this option).
+ *   turn — none in the bar: today's button shows its chevron alone, the carets theirs; no disc, no bars. */
+.mic-level-bars { display: none; }
+.call-bar:not(.card-call-bar) #mic-control[data-level] { position: relative; }
+.call-bar:not(.card-call-bar) #mic-control:not([data-devices]):is([data-level="disc"], [data-level="turn"]) .audio-devices-toggle .mic-wave { display: none; }
+.call-bar:not(.card-call-bar) #mic-control:not([data-devices]):is([data-level="disc"], [data-level="turn"]) .audio-devices-toggle .audio-chevron { opacity: 1; }
+.call-bar:not(.card-call-bar) #mic-control[data-devices][data-level="bars"] { --dock-bars: 36px; }
+.call-bar:not(.card-call-bar) #mic-control[data-level="bars"] .mic-level-bars { display: grid; place-items: center; flex: none; width: var(--dock-bars); height: var(--sv-call-button); pointer-events: none; }
+.call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:not([data-devices="caret"]) .mic-level-bars { padding-inline-start: 4px; }
+.call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:is([data-muted="true"], [data-silent]) .mic-level-bars .voice-meter i { --h: 3; }
+.call-bar:not(.card-call-bar) #mic-control[data-level="bars"][data-muted="true"] .mic-level-bars { color: var(--sv-state-muted); }
+.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"][data-level="bars"] .audio-devices-toggle { margin-inline-start: var(--dock-bars); }
+@media (prefers-reduced-motion: reduce) {
+  .call-bar:not(.card-call-bar) #mic-control[data-level="bars"] .mic-wave i { --h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.4 + var(--mic-level, 0) * .6); }
+}
+:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control[data-level="bars"] .mic-wave i { --h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.4 + var(--mic-level, 0) * .6); }
 
 /* What is said on the stage, a few lines at a time (PagedText): a window --paged-lines tall (three unless it says), as
  * tall as the lines it shows and never an empty one — the last page, shorter, eases to its own height as it turns; the

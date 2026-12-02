@@ -35,7 +35,8 @@ import "./call-view.css";
  *
  * "Panel open" draws the panel still (the catalogue's popover surface, where it opens; one open popover closes the next), the
  * trigger in its open look; "⋮ open" shows the menu each option leaves (D's has its first item). The frames share one document:
- * what the page finds by id is the first frame's. */
+ * what the page finds by id is the first frame's. To see the level move, and where it shows (lib/level-display.ts), see
+ * Product/Call/Dock devices · live. */
 
 interface Option { look: DockDevices; name: string; note: string }
 const OPTIONS: Option[] = [
