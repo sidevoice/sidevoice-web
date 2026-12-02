@@ -29,12 +29,20 @@ test("five bars, in the brand mark's shape, whichever the phase", () => {
   }
 });
 
-test("the microphone shows while they speak and goes while it is transcribed; the bars stay and are an image", () => {
+test("the microphone shows while they speak and turns into the transcript's lines while it is transcribed, in one place; the bars stay and are an image", () => {
   const { container, rerender } = render(<TurnPill phase="listening" frozen />);
-  expect(container.querySelector(".ui-pill-lead > svg.turn-mic")).not.toBeNull();
+  const glyph = container.querySelector(".turn-pill-lead > .turn-glyph");
+  const shown = () => container.querySelector(".turn-glyph [data-shown] > svg");
+  expect(shown()).toHaveClass("turn-mic");
+  expect(container.querySelector(".turn-glyph [data-face=transcribing]")).toHaveAttribute("aria-hidden", "true");
   expect(screen.getByRole("img", { name: "Listening" })).toBe(container.querySelector(".turn-bars"));
   rerender(<TurnPill phase="transcribing" frozen />);
-  expect(container.querySelector("svg")).toBeNull();
+  // The same place, its faces crossfading (IconSwap): the pill keeps its width and the eye follows the voice into text.
+  expect(container.querySelector(".turn-pill-lead > .turn-glyph")).toBe(glyph);
+  expect(shown()).toHaveClass("turn-lines");
+  expect(shown()).toHaveAttribute("data-icon-key", "transcriptLines");
+  expect(container.querySelector(".turn-glyph [data-face=listening]")).toHaveAttribute("aria-hidden", "true");
+  expect(container.querySelectorAll(".turn-glyph svg")).toHaveLength(2);
   expect(screen.getByRole("img", { name: "Transcribing what you said" })).toBe(container.querySelector(".turn-bars"));
   // No word, no live region of its own: the one announcer is the caller's.
   expect(container).not.toHaveTextContent(/\S/);
@@ -131,8 +139,20 @@ test("the × and the announcer are the caller's, in the pill; a copy that is onl
   const { container } = render(<TurnPill phase="listening" level={level} frozen size="stage" action={<button type="button" className="cancel">x</button>}><span data-turn-announcer /></TurnPill>);
   await act(() => wait(120));
   expect(level).not.toHaveBeenCalled();
-  expect(container.querySelector(".ui-pill")).toHaveAttribute("data-size", "stage");
-  expect(container.querySelector(".ui-pill")).toHaveAttribute("data-action");
+  expect(container.querySelector(".turn-pill")).toHaveAttribute("data-size", "stage");
+  expect(container.querySelector(".turn-pill")).toHaveAttribute("data-action");
   expect(container.querySelector("button.cancel")).not.toBeNull();
   expect(container.querySelector("[data-turn-announcer]")).not.toBeNull();
+});
+
+test("one capsule of its own: the place's class beside its own, the transcript's size unless told, room for an × only with one", () => {
+  const { container } = render(<TurnPill phase="listening" frozen className="chat-bubble" />);
+  const pill = container.querySelector(".turn-pill");
+  expect(pill).toHaveClass("chat-bubble");
+  expect(pill).toHaveAttribute("data-size", "inline");
+  expect(pill).toHaveAttribute("data-phase", "listening");
+  expect(pill).not.toHaveAttribute("data-action");
+  expect(pill).toHaveAttribute("translate", "no");
+  // The glyph and the bars lead it, in that order.
+  expect([...pill!.querySelector(".turn-pill-lead")!.children].map((child) => child.className)).toEqual(["ui-swap ui-swap--icon turn-glyph", "turn-bars"]);
 });

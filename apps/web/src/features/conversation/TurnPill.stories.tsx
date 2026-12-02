@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { TurnPill } from "./TurnPill";
 import { MessageGroup } from "./MessageGroup";
 import type { LiveRow, RunView } from "./transcript-blocks";
@@ -12,7 +12,13 @@ import { CancelTurn } from "./MessageBubble";
 /* The person's open turn, one component (TurnPill) at every place that shows it. The stage's copy is drawn by PersonTurn
  * (the stage's card look), the transcript's by MessageGroup's live row (OpenTurn): both rendered here as the app renders
  * them, so the two can be compared side by side. Neither reads a level in the catalogue (there is no call), so their bars
- * rest at the brand mark's shape; "With a level" feeds TurnPill one, as a voice try does. */
+ * rest at the brand mark's shape; "With a level" feeds TurnPill one, as a voice try does.
+ *
+ * It was built on a primitive, Pill, that had no other user; T8b folded it in here (Product), so its capsule, its slots and
+ * its em sizes are TurnPill's own, and gave it presence: the person's colour (their bubble's fill and inner light, as what it
+ * becomes once sent), a live accent edge while listening, and the microphone turning into the transcript's lines as it is
+ * transcribed (IconSwap), the edge and the ink crossfading with it. "Looks" sets it beside how it was; "Phase change" plays
+ * the change. */
 
 const THREAD = "fp-nuc|t-web";
 
@@ -38,6 +44,25 @@ function Stage({ phase, cancellable = true, person }: { phase: "listening" | "tr
 function Transcript({ live }: { live: LiveRow[] }) {
   const run: RunView = { id: "you", role: "user", name: "", messages: [], thread: null, live };
   return <div className="transcript" style={{ width: 320 }}><MessageGroup run={run} sig={JSON.stringify(live)} /></div>;
+}
+
+/** The comparison's scope: "before" draws the pill as it was (the place's white card, the microphone gone while transcribing). */
+type Look = "now" | "before";
+const LOOKS: { look: Look; name: string }[] = [
+  { look: "before", name: "Before: the place's white card, the microphone simply goes" },
+  { look: "now", name: "Now: the person's colour, a live edge, the microphone turns into lines" },
+];
+const scope = (look: Look) => (look === "before" ? "before" : undefined);
+
+/** listening and transcribing in turn, every 1.6s, unless held (reduced motion: the faces only fade). */
+function useAlternating(hold: boolean) {
+  const [phase, setPhase] = useState<"listening" | "transcribing">("listening");
+  useEffect(() => {
+    if (hold) return;
+    const timer = window.setInterval(() => setPhase((now) => (now === "listening" ? "transcribing" : "listening")), 1600);
+    return () => window.clearInterval(timer);
+  }, [hold]);
+  return phase;
 }
 
 const meta = {
@@ -124,4 +149,48 @@ export const TranscriptLiveRows: Story = {
       <div><Label>Draft (being said, not sent yet)</Label><Transcript live={[{ kind: "draft", text: "Can you run the release checklist again", cancellable: true }]} /></div>
     </div>
   ),
+};
+
+/** Before and now, each phase, on the stage (PersonTurn's card) and in the transcript (OpenTurn): the decision for the human
+ *  (the default is now). Contrast, light: the live edge 3.5:1 on white and 3.4:1 on the stage's ground; the microphone in the
+ *  accent's ink 8.9:1 and the lines in the muted ink 5.8:1 on the person's fill; the bars 8.9:1. */
+export const Looks: Story = {
+  parameters: { catalogue: { width: 760 } },
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "max-content max-content max-content", gap: "16px 32px", alignItems: "center" }}>
+      <span /><Label>Listening</Label><Label>Transcribing</Label>
+      {LOOKS.map(({ look, name }) => (
+        <div key={look} style={{ display: "contents" }}>
+          <Label>{name}</Label>
+          <div data-sv-turn-pill={scope(look)} className="catalogue-stack"><Stage phase="listening" /><Transcript live={[{ kind: "turn", phase: "listening", cancellable: true }]} /></div>
+          <div data-sv-turn-pill={scope(look)} className="catalogue-stack"><Stage phase="transcribing" /><Transcript live={[{ kind: "turn", phase: "transcribing", cancellable: true }]} /></div>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** The change, played: listening and transcribing in turn every 1.6s (Hold stops it). Now, the glyph crossfades in one place
+ *  (the pill keeps its width) and the edge and the ink fade with it; before, the microphone went in a frame and the pill
+ *  narrowed. Reduced motion: the faces only fade; a still page: no blur. */
+export const PhaseChange: Story = {
+  name: "Phase change",
+  args: { hold: false } as never,
+  argTypes: { hold: { control: "boolean", description: "Catalogue only: stop the alternation." }, phase: { table: { disable: true } }, size: { table: { disable: true } } } as never,
+  render: function Render(args) {
+    const phase = useAlternating(Boolean((args as { hold?: boolean }).hold));
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "max-content max-content", gap: "16px 32px", alignItems: "center" }}>
+        {LOOKS.map(({ look, name }) => (
+          <div key={look} style={{ display: "contents" }}>
+            <Label>{name}</Label>
+            <div data-sv-turn-pill={scope(look)} className="catalogue-stack">
+              <div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap card person pill" size="stage" phase={phase} level={speech} action={<CancelTurn />} /></div>
+              <div className="transcript" style={{ width: 320, display: "grid", justifyItems: "end" }}><TurnPill className="chat-bubble" data-role="user" phase={phase} level={speech} action={<CancelTurn />} /></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  },
 };

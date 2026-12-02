@@ -546,22 +546,49 @@
 .ui-tabs-indicator { position: absolute; z-index: 1; left: 0; bottom: 0; width: var(--ind-w, 0); height: 2px; border-radius: 2px 2px 0 0; background: var(--sv-accent); translate: var(--ind-x, 0) 0; pointer-events: none; }
 .ui-tab:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-tab:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
-/* Segmented: a sunken well (a hue hairline and a hair of inner shade), pill segments inside a pill track (concentric). */
+/* Segmented: a sunken well (a hue hairline and a hair of inner shade), pill segments inside a pill track (concentric). The
+ * chosen one is marked by the indicator, whose look is four custom properties of the well: its fill (--seg-ind-bg), its
+ * edge (--seg-ind-edge, an inset ring, so it never changes its size), its depth (--seg-ind-depth) and the chosen segment's
+ * ink (--seg-on-ink). Default (T8b), light theme: the raised white with an edge of 3:1 against the well (--sv-border-strong,
+ * 3.2:1 on #f3eefa), where the white alone was 1.1:1 and only its shadow showed it (R1 §3.1, WCAG 1.4.11). The comparison's options
+ * (data-sv-segmented on an ancestor: "white", today's; "accent", the accent's soft fill; "mustard", the primary's tonal)
+ * change only those four; the scope goes with whichever loses. Grafito keeps its raised surface and top highlight as they
+ * were (dark not reviewed yet): about 1.2:1 against its well, so its 3:1 is still open (--sv-border-strong would give 4.3:1). */
 .ui-segmented { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; box-sizing: border-box; max-width: 100%; min-height: var(--sv-control-md); padding: 3px;
-  border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 6%); }
-[data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%); }
+  border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 6%);
+  --seg-ind-bg: var(--sv-surface); --seg-ind-edge: var(--sv-border-strong); --seg-on-ink: var(--sv-text);
+  --seg-ind-depth: 0 1px 2px rgb(42 26 64 / 12%), 0 2px 6px -2px rgb(42 26 64 / 14%); }
+[data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  --seg-ind-bg: var(--sv-surface-raised); --seg-ind-edge: transparent; --seg-ind-depth: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
 .ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: var(--sv-radius-pill);
-  background: var(--sv-surface); box-shadow: 0 0 0 .5px rgb(42 26 64 / 10%), 0 1px 2px rgb(42 26 64 / 10%), 0 2px 6px -2px rgb(42 26 64 / 12%); pointer-events: none; }
-[data-theme="dark"] .ui-segmented-indicator { background: var(--sv-surface-raised); box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
+  background: var(--seg-ind-bg); box-shadow: inset 0 0 0 1px var(--seg-ind-edge), var(--seg-ind-depth); pointer-events: none; }
+/* The options, for the comparison (Primitives/Segmented › Indicator options). Each edge holds 3:1 against the well but today's. */
+[data-sv-segmented="white"] .ui-segmented { --seg-ind-edge: transparent; --seg-ind-depth: 0 0 0 .5px rgb(42 26 64 / 10%), 0 1px 2px rgb(42 26 64 / 10%), 0 2px 6px -2px rgb(42 26 64 / 12%); }
+[data-sv-segmented="accent"] .ui-segmented { --seg-ind-bg: var(--sv-accent-soft); --seg-ind-edge: color-mix(in srgb, var(--sv-accent) 55%, var(--sv-accent-soft));
+  --seg-on-ink: var(--sv-accent-text); --seg-ind-depth: 0 1px 2px rgb(42 26 64 / 8%); }
+[data-sv-segmented="mustard"] .ui-segmented { --seg-ind-bg: var(--sv-button-tonal-bg, var(--sv-accent-soft)); --seg-ind-edge: color-mix(in srgb, var(--sv-button-primary-edge) 85%, black);
+  --seg-on-ink: var(--sv-button-tonal-fg, var(--sv-accent-text)); --seg-ind-depth: 0 1px 2px rgb(120 80 0 / 14%); }
 .ui-segment {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-1-5); flex: 1 1 auto; min-width: 0;
   padding: 0 14px; margin: 0; border: 0; border-radius: var(--sv-radius-pill);
   background: transparent; color: var(--sv-text-muted); font: 600 var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap; cursor: pointer;
   transition: color var(--sv-dur-swap) var(--sv-ease), scale var(--sv-dur-fast) var(--sv-ease-out);
 }
-.ui-segment svg { width: 16px; height: 16px; }
-@media (hover: hover) { .ui-segment:hover:not(:disabled) { color: var(--sv-text); } }
-.ui-segment[aria-checked="true"] { color: var(--sv-text); }
+.ui-segment svg { width: 16px; height: 16px; flex: none; }
+/* A label one line, cut with an ellipsis where the well is narrower than its words (its full words stay its name); its box a
+ * line and a half tall, so the cut never takes a descender (the segment's own line is 1), as Badge's label. */
+.ui-segment-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
+/* Hover (the neutral rule, S7): a wash the indicator's shape, inside the segment (the well's 3px in, as the indicator), so it
+ * previews where the choice would land; the hairlines beside it go, as beside the chosen one. Pressed: a firmer wash. */
+.ui-segment::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: transparent; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
+@media (hover: hover) {
+  .ui-segment:not([aria-checked="true"]):not(:disabled):hover { color: var(--sv-text); }
+  .ui-segment:not([aria-checked="true"]):not(:disabled):hover::after { background: var(--sv-hover); }
+  .ui-segment:not([aria-checked="true"]):not(:disabled):hover:active::after { background: var(--sv-pressed); }
+  .ui-segment:not(:disabled):hover::before, .ui-segment:not(:disabled):hover + .ui-segment::before { opacity: 0; }
+}
+@media (pointer: coarse) { .ui-segment:not([aria-checked="true"]):not(:disabled):active::after { background: var(--sv-pressed); } }
+.ui-segment[aria-checked="true"] { color: var(--seg-on-ink); }
 @media (hover: hover) { .ui-segment:not([aria-checked="true"]):not(:disabled):hover:active { scale: .97; transition-duration: var(--sv-dur-press); } }
 @media (pointer: coarse) { .ui-segment:not([aria-checked="true"]):not(:disabled):active { scale: .97; transition-duration: var(--sv-dur-press); } }
 /* Apple's detail: a hairline between two unselected segments, none beside the selected one. */
@@ -857,14 +884,16 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 :root[data-motion="still"] .ui-dot[data-live]::after { display: none; }
 :root[data-motion="still"] .ui-dot[data-live="blink"] { --dot-still: 0 0 0 calc(var(--dot-ring-width, 0px) + 2px) color-mix(in srgb, var(--dot-color, currentColor) 45%, transparent); }
 
-/* ----- Switch (ds-polish/switch.md). A white thumb with its own depth on a sunken track that turns accent; the state is
- * position and fill, never colour alone (the off track's edge keeps 3:1). The default (A, "spring + stretch") moves the
- * thumb on a spring (260ms, 2.8% overshoot), stretches it toward its destination while pressed, squashes it in flight,
- * and crossfades the track (--sv-dur-swap on, --sv-dur-fast off). Same feel both ways; a transition, so a click mid-flight
- * retargets.
- * Reduced motion: the thumb jumps, the colours still fade. Two alternatives for the comparison, scoped by an ancestor's
- * data-sv-switch: "grow" (B, Material 3's growing handle with a check) and "classic" (C, Radix Themes: a plain curve, no
- * stretch). The scopes go with whichever options lose. */
+/* ----- Switch (ds-polish/switch.md, T8b). A thumb with its own depth on a sunken track that turns accent; the state is
+ * position, size and fill, never colour alone (the off track's edge keeps 3:1). The default (A, "spring + stretch") rests
+ * its thumb a little smaller while off (.85, 17 of its 20px) and grows it to full size on the way on, and back: the travel
+ * and the size on the thumb's own spring (260ms, 2.8% overshoot), so it grows as it moves. Pressed, it stretches toward
+ * where it will go; in flight it squashes (a transform over its size, so the two compose); the track crossfades
+ * (--sv-dur-swap on, --sv-dur-fast off). Same feel both ways; transitions, so a click mid-flight retargets.
+ * Reduced motion: the thumb jumps (its place and its size), the colours still fade. A page that holds still
+ * (data-motion="still") loses nothing: no blur, no backdrop, nothing that loops. One alternative for the comparison, scoped
+ * by an ancestor's data-sv-switch: "grow" (B, Material 3's growing handle), with its check unless an ancestor says
+ * data-sv-switch-check="off". The scope goes with whichever loses. C ("classic") was dropped (operator, 2026-12-01). */
 .ui-switch {
   --sw-w: 40px; --sw-h: 24px; --sw-pad: 2px; --sw-thumb: 20px; --sw-stretch: 4px;
   --sw-travel: calc(var(--sw-w) - var(--sw-thumb) - 2 * var(--sw-pad));
@@ -878,16 +907,17 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   background: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth);
   transition-duration: var(--sv-dur-swap);
 }
+/* Its size is `scale` about its centre (off .85: it sits 3.5px in from the track's edge, on 1: 2px), on the compositor. */
 .ui-switch-thumb {
   position: absolute; top: var(--sw-pad); left: var(--sw-pad); display: grid; place-items: center;
   width: var(--sw-thumb); height: var(--sw-thumb); border-radius: var(--sv-radius-pill);
   background: var(--sv-switch-thumb-off); box-shadow: var(--sv-switch-thumb-shadow); color: var(--sv-accent);
-  translate: 0 0;
-  transition: translate var(--sv-spring-snappy-dur) var(--sv-spring-snappy), width var(--sv-dur-swap) var(--sv-ease-out), left var(--sv-dur-swap) var(--sv-ease-out),
-    scale var(--sv-dur-swap) var(--sv-ease-out), background-color var(--sv-dur-swap) linear;
+  translate: 0 0; scale: .85;
+  transition: translate var(--sv-spring-snappy-dur) var(--sv-spring-snappy), scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy),
+    width var(--sv-dur-swap) var(--sv-ease-out), left var(--sv-dur-swap) var(--sv-ease-out), background-color var(--sv-dur-swap) linear;
 }
 .ui-switch-check { display: none; width: 12px; height: 12px; }
-.ui-switch[aria-checked="true"] .ui-switch-thumb { translate: var(--sw-travel) 0; background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-on-shadow); }
+.ui-switch[aria-checked="true"] .ui-switch-thumb { translate: var(--sw-travel) 0; scale: 1; background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-on-shadow); }
 /* Press and hold: the thumb widens toward where it will go (off: to the right; on: to the left, its left edge moving back). */
 @media (hover: hover) {
   .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: calc(var(--sw-thumb) + var(--sw-stretch)); }
@@ -899,12 +929,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   /* 44px to touch: the row's label is clickable too. */
   .ui-switch::after { content: ""; position: absolute; inset: -10px -2px; }
 }
-/* In flight: 18% wider and 8% shorter at 40% of the travel. One keyframe under two names, so each change restarts it;
- * data-touched (Switch.tsx, on the first change) keeps it from playing on mount. */
+/* In flight: 18% wider and 8% shorter at 40% of the travel, as a transform, so it multiplies the thumb's size (`scale`) and
+ * never fights its growth. One keyframe under two names, so each change restarts it; data-touched (Switch.tsx, on the first
+ * change) keeps it from playing on mount. */
 .ui-switch[data-touched][aria-checked="true"] .ui-switch-thumb { animation: ui-switch-squash-on var(--sv-spring-snappy-dur) var(--sv-ease-out); }
 .ui-switch[data-touched][aria-checked="false"] .ui-switch-thumb { animation: ui-switch-squash-off var(--sv-spring-snappy-dur) var(--sv-ease-out); }
-@keyframes ui-switch-squash-on { 0% { scale: 1 1; } 40% { scale: 1.18 .92; } 100% { scale: 1 1; } }
-@keyframes ui-switch-squash-off { 0% { scale: 1 1; } 40% { scale: 1.18 .92; } 100% { scale: 1 1; } }
+@keyframes ui-switch-squash-on { 0% { transform: scale(1); } 40% { transform: scale(1.18, .92); } 100% { transform: scale(1); } }
+@keyframes ui-switch-squash-off { 0% { transform: scale(1); } 40% { transform: scale(1.18, .92); } 100% { transform: scale(1); } }
 .ui-switch:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 @media (hover: hover) {
   .ui-switch:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--sv-text-muted), var(--sv-switch-track-off-depth); }
@@ -915,20 +946,21 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); box-shadow: none; }
 .ui-switch[aria-checked="true"]:disabled .ui-switch-thumb { background: var(--sv-disabled-bg); }
 
-/* B, "grow" (Material 3): a small outlined-looking handle off that grows on, with a check; 22px while pressed. Size is
- * scale on the 20px thumb, so it stays on the compositor. */
-[data-sv-switch="grow"] .ui-switch .ui-switch-thumb { scale: .7; background: var(--sv-border-strong); box-shadow: none; animation: none; }
+/* B, "grow" (Material 3): a small outlined-looking handle off that grows on, 22px while pressed, no squash. Off it starts at
+ * .8 (16 of 20px; it was .7), so it grows less to the same end, its size on its own curve (--sv-dur-swap, easing out: no
+ * overshoot), as before. Its check pops in as it grows, unless the ancestor's data-sv-switch-check is "off" (the comparison:
+ * with or without). Size is scale on the 20px thumb, on the compositor. A's squash is A's: B's own "none" outweighs it. */
+[data-sv-switch="grow"] .ui-switch .ui-switch-thumb { scale: .8; background: var(--sv-border-strong); box-shadow: none; animation: none;
+  transition: translate var(--sv-spring-snappy-dur) var(--sv-spring-snappy), scale var(--sv-dur-swap) var(--sv-ease-out),
+    width var(--sv-dur-swap) var(--sv-ease-out), left var(--sv-dur-swap) var(--sv-ease-out), background-color var(--sv-dur-swap) linear; }
+[data-sv-switch="grow"] .ui-switch[data-touched] .ui-switch-thumb { animation: none; }
 [data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-thumb { scale: 1; background: var(--sv-on-accent); }
 @media (hover: hover) { [data-sv-switch="grow"] .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); scale: 1.1; } }
 @media (pointer: coarse) { [data-sv-switch="grow"] .ui-switch:not(:disabled):active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); scale: 1.1; } }
 [data-sv-switch="grow"] .ui-switch-check { display: block; opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) linear, scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 [data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-check { opacity: 1; scale: 1; }
+[data-sv-switch-check="off"] .ui-switch-check { display: none; }
 [data-sv-switch="grow"] .ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); }
-
-/* C, "classic" (Radix Themes): the same depth, an ease-in-out for the thumb, no spring, no stretch, no squash. */
-[data-sv-switch="classic"] .ui-switch .ui-switch-thumb { animation: none; transition: translate var(--sv-dur-swap) var(--sv-ease-in-out), background-color var(--sv-dur-swap) linear; }
-@media (hover: hover) { [data-sv-switch="classic"] .ui-switch:not(:disabled):hover:active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); } }
-@media (pointer: coarse) { [data-sv-switch="classic"] .ui-switch:not(:disabled):active .ui-switch-thumb { width: var(--sw-thumb); left: var(--sw-pad); } }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-switch .ui-switch-thumb, [data-sv-switch] .ui-switch .ui-switch-thumb { animation: none !important; transition: background-color var(--sv-dur-fast) linear !important; }
@@ -1498,19 +1530,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .state-glyph-offline { color: var(--sv-state-offline); }
 @keyframes state-glyph-blink { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .state-glyph-working { animation: none; } }
-
-/* Pill (Pill.tsx): one surface, sized in `em` from `--pill-fs`, so a size step scales all of it. The callers colour and place it. */
-.ui-pill[data-size] {
-  --pill-fs: calc(13px * var(--sv-text-scale, 1));
-  --pill-pad: .45em .95em;
-  display: inline-flex; align-items: center; gap: .5em; box-sizing: border-box; max-width: 100%;
-  padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px);
-  font-size: var(--pill-fs); line-height: 1; white-space: nowrap;
-}
-.ui-pill[data-size="stage"] { --pill-fs: calc(var(--fs, 16px) * .78); }
-.ui-pill[data-action] { --pill-pad: .45em .4em .45em .95em; }
-.ui-pill-lead { display: inline-flex; align-items: center; gap: .5em; }
-.ui-pill-label { font-weight: 550; }
 
 /* Keys (Keys.tsx): each key its own cap, as macOS menus and keyboards draw them, a small raised tile (a thicker bottom edge),
    the system font, centred; the caps of one shortcut side by side. In a tooltip, smaller, on the tooltip's own ground. */

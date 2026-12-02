@@ -86,9 +86,11 @@
 .vcap.sent .vcap-said { display: block; padding-top: calc(var(--lh) * .55); margin-top: calc(var(--lh) * -.55); }
 .vcap.sent .vcap-said > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
-/* The person's pill (TurnPill, the one the transcript and the card share): its size, padding and inside are its own (conversation/turn-pill.css,
- * ui/styles/components.css); the frame here only keeps the card's padding off it. */
-.vcap.card.pill { padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); }
+/* The person's pill (TurnPill, the one the transcript and the card share): its padding and inside are its own
+ * (conversation/turn-pill.css); the card draws it as the pill says (--turn-*: the person's fill and inner light, a live edge
+ * while listening, its glyph's ink) at the pill's type (--pill-fs, a share of the person's), without the card's padding. */
+.vcap.card.pill { padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); font-size: var(--pill-fs); line-height: 1;
+  --vcap-fill: var(--turn-fill, var(--vcap-card-fill)); --vcap-ink: var(--turn-ink, var(--vcap-card-ink)); --vcap-edge: var(--turn-edge, var(--vcap-card-edge)); --vcap-inner: var(--turn-inner, var(--vcap-card-inner)); }
 
 /* The turn's spoken announcement (TurnAnnouncer): text for a screen reader only. Its own rule, because the floating card's page does
  * not load the room's `.sr-only`. */
