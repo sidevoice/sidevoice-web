@@ -17,9 +17,9 @@ const OPTIONS = MARKS.slice(1);
 test("today's ring is drawn as it was, unscoped; the pill's own mark draws nothing outside an option", () => {
   assert.equal(MARKS[0], "ring");
   assert.match(css, /#mic-control\[data-silent\] #mute \{ box-shadow: 0 0 0 2px var\(--sv-warning\); \}/);
-  assert.match(css, /\.mic-silent-mark \{ display: none; \}/);
+  assert.match(css, /\.mic-silent-mark \{ display: none; animation: mic-silent-mark-in var\(--sv-dur-enter\) var\(--sv-ease-out\); \}/);
   const loose = rules.filter((rule) => !rule.selector.includes("data-sv-mic-mark") && /mic-silent-mark/.test(rule.selector));
-  for (const rule of loose) assert.match(rule.body, /^(display: none|animation: none);$/, rule.selector);
+  for (const rule of loose) assert.match(rule.body, /^(display: none; animation: mic-silent-mark-in [^;]+|animation: none);$/, rule.selector);
 });
 
 test("every option rule names a known option, never today's, and only the room's bar", () => {
@@ -59,6 +59,10 @@ test("an option's ink never covers the hold's look or a disabled button's; only 
 
 test("the mark's pop: opacity and scale only, at once under reduced motion and on a page that holds still", () => {
   assert.match(css, /@keyframes mic-silent-mark-in \{ from \{ opacity: 0; transform: scale\(\.4\); \} \}/);
+  // The pop is declared at the bare class's weight, so the guards (as light, later) win over it; an option only shows the mark.
+  const pops = rules.filter((rule) => /animation: mic-silent-mark-in/.test(rule.body));
+  assert.deepEqual(pops.map((rule) => rule.selector), [".mic-silent-mark"]);
+  assert.ok(!scoped.some((rule) => /animation/.test(rule.body)), "no option names an animation");
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.mic-silent-mark \{ animation: none; \} \}/);
   assert.match(css, /:root\[data-motion="still"\] \.mic-silent-mark \{ animation: none; \}/);
 });

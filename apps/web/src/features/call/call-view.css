@@ -619,8 +619,8 @@
  * the room's notices say why (MicrophoneNotices). */
 #mic-control[data-silent] #mute { box-shadow: 0 0 0 2px var(--sv-warning); }
 /* The pill's own mark (CallIndicators MicControl, in the page only while silent): drawn by none but the two options below
- * that use it. */
-.mic-silent-mark { display: none; }
+ * that use it, which it pops in as they show it (the guards at the end of the section, at its weight, hold it still). */
+.mic-silent-mark { display: none; animation: mic-silent-mark-in var(--sv-dur-enter) var(--sv-ease-out); }
 
 /* ---------- the silent microphone's mark (an open decision: lib/mic-silent-mark.ts) ----------
  * Today's ring (above) is the absence of every option: no data-sv-mic-mark on the page's root. An option is a scope on the root
@@ -628,9 +628,9 @@
  * the ring: it has no notices to say the rest). The notice at the top says it in all of them, and the button's tooltip and
  * description keep the sentence. Neither the hold's look nor a disabled button's ink is covered by an option's colour.
  *   none — no mark.
- *   dot  — a 10px dot at the button's top end corner, its centre on the rim (the 45° of a round 48px button is 7px in from its
- *          box's corner), in the status colours' amber with the warning's ink as its edge (a StatusDot's "attention"), parted
- *          from the button by a ring of the tray's surface.
+ *   dot  — a 10px dot at the button's top end corner, its centre on the rim (the 45° of a round button is 14.64% of its size
+ *          in from its box's corner: 7px at 48px), in the status colours' amber with the warning's ink as its edge (a
+ *          StatusDot's "attention"), parted from the button by a ring of the tray's surface.
  *   tint — the microphone's icon in the warning's ink, no ring.
  *   dim  — the icon in the disabled ink (still 3:1: it reads as a shape) and, at its foot on the end side, a 14px warning glyph
  *          in the warning's ink; the icon is cut away under the glyph (a mask), so the two never touch whatever the button's
@@ -639,24 +639,24 @@
  * The dot and the glyph come in with a small pop; at once where motion is reduced or the page holds still. */
 :is([data-sv-mic-mark="none"], [data-sv-mic-mark="dot"], [data-sv-mic-mark="tint"], [data-sv-mic-mark="dim"], [data-sv-mic-mark="edge"]) .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute { box-shadow: none; }
 :is([data-sv-mic-mark="dot"], [data-sv-mic-mark="dim"]) .call-bar:not(.card-call-bar) #mic-control[data-silent] { position: relative; }
-:is([data-sv-mic-mark="dot"], [data-sv-mic-mark="dim"]) .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { display: block; position: absolute; z-index: 1; pointer-events: none;
-  animation: mic-silent-mark-in var(--sv-dur-enter) var(--sv-ease-out); }
+:is([data-sv-mic-mark="dot"], [data-sv-mic-mark="dim"]) .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { display: block; position: absolute; z-index: 1; pointer-events: none; }
 @keyframes mic-silent-mark-in { from { opacity: 0; transform: scale(.4); } }
 /* dot: on today's tray and the stage's foot the ring is the surface; on the dock's and the pill's raised tray, the raised one. */
-[data-sv-mic-mark="dot"] .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { top: 1px; inset-inline-end: 1px; width: 10px; height: 10px; border-radius: 50%;
+[data-sv-mic-mark="dot"] .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { top: calc(var(--sv-call-button) * .1464 - 5px); inset-inline-end: calc(var(--sv-call-button) * .1464 - 5px); width: 10px; height: 10px; border-radius: 50%;
   background: var(--sv-status-attention); box-shadow: inset 0 0 0 1px var(--sv-status-attention-edge), 0 0 0 2px var(--mic-mark-ground, var(--sv-surface)); }
 [data-sv-mic-mark="dot"] .call-bar:not(.card-call-bar) .mic-silent-mark svg { display: none; }
 :is([data-sv-callbar="dock"], [data-sv-callbar="pill"]) .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-surface-raised); }
 /* tint */
 [data-sv-mic-mark="tint"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute:not(.holding, :disabled) { color: var(--sv-warning); }
 /* dim: the button is the pill's end (its last), as tall as the pill; the 22px icon sits in its middle, so its foot's end corner
- * is half the button and 11px from the middle: the glyph's centre 3px in from there (8px from the middle), the cut 2px round it. */
+ * is 11px from the middle: the glyph's centre 1px in from there (10px from the middle, 21px into the icon), the cut 1.5px round
+ * it — the end of the stand's foot, never the capsule or the cup. */
 [data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute:not(.holding, :disabled) { color: var(--sv-disabled-text); }
 [data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute svg {
-  -webkit-mask-image: radial-gradient(circle 9px at 19px 19px, transparent 8.5px, #000 9px); mask-image: radial-gradient(circle 9px at 19px 19px, transparent 8.5px, #000 9px); }
+  -webkit-mask-image: radial-gradient(circle 8.5px at 21px 21px, transparent 8px, #000 8.5px); mask-image: radial-gradient(circle 8.5px at 21px 21px, transparent 8px, #000 8.5px); }
 [data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] #mute svg:dir(rtl) {
-  -webkit-mask-image: radial-gradient(circle 9px at 3px 19px, transparent 8.5px, #000 9px); mask-image: radial-gradient(circle 9px at 3px 19px, transparent 8.5px, #000 9px); }
-[data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { bottom: calc(var(--sv-call-button) / 2 - 15px); inset-inline-end: calc(var(--sv-call-button) / 2 - 15px);
+  -webkit-mask-image: radial-gradient(circle 8.5px at 1px 21px, transparent 8px, #000 8.5px); mask-image: radial-gradient(circle 8.5px at 1px 21px, transparent 8px, #000 8.5px); }
+[data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { bottom: calc(var(--sv-call-button) / 2 - 17px); inset-inline-end: calc(var(--sv-call-button) / 2 - 17px);
   width: 14px; height: 14px; color: var(--sv-warning); }
 [data-sv-mic-mark="dim"] .call-bar:not(.card-call-bar) .mic-silent-mark svg { display: block; width: 14px; height: 14px; }
 /* edge */
