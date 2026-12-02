@@ -11,8 +11,7 @@
  * clsx, cmdk and uqr (QrCode's encoder). Composites may use primitives; primitives never use composites.
  *
  * Page contract: the CSS reads `data-theme` and `data-motion` on any ancestor (the page sets them), and the input modality
- * (`data-input` on the root, `data-takes-keys`) that `startInputModality` keeps; a Field's error reads `data-sv-field-error`
- * (the open field-error decision; `applyFieldErrorLook` from the primitives door sets it). */
+ * (`data-input` on the root, `data-takes-keys`) that `startInputModality` keeps. */
 export * from "./text";
 export * from "./lib/bytes";
 export * from "./lib/cn";

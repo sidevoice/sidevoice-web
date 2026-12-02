@@ -73,7 +73,7 @@ const inside=[
  ['the app\'s state','import { recordingShortcut } from "../../state/shortcuts";'],
  ['a feature','import { ModelPrepare } from "../../features/settings/ModelPrepare";'],
  ['a feature\'s stylesheet','import "../../features/settings/settings.css";'],
- ['the app\'s lib','import { applyShell } from "../../lib/shell";'],
+ ['the app\'s lib','import { startMotion } from "../../lib/motion";'],
  ['its own door','import { Button } from "@sidevoice/ui/primitives";'],
  ['its own root door','import { cn } from "@sidevoice/ui";'],
  ['a composite, from a primitive','import { ConfirmDialog } from "../composites/ConfirmDialog";'],

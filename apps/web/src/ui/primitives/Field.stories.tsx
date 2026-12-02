@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { Field, FieldErrorLookScope, type FieldErrorLook } from "./Field";
+import { Field } from "./Field";
 import { Input, Textarea } from "./Input";
 import { Select } from "./Select";
 
@@ -13,11 +13,22 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Opens the Details of every error in the story that is still shut (only those under `[data-open-details]` where the story
+ *  marks some), in every copy the page draws (light and dark). */
+async function openDetails({ canvasElement }: { canvasElement: HTMLElement }) {
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  const marked = canvasElement.querySelector("[data-open-details]") ? "[data-open-details] " : "";
+  canvasElement.querySelectorAll<HTMLElement>(marked + ".ui-field-alert .ui-failure-details > .ui-disclosure[aria-expanded=\"false\"]").forEach((toggle) => toggle.click());
+}
+
 export const Playground: Story = {};
-export const WithError: Story = { args: { label: "Room address", error: "That does not look like an address.", hint: "Copy it from the room's pairing screen.", children: <Input defaultValue="sidevoice:/room" invalid /> } };
-/** A field's own error under its control, what was raw about it closed behind Details: in the look the toolbar's "Field
- *  errors" switch picks (A, text, by default). */
+/** An error with nothing raw about it: the sentence as danger text under the control, its warning icon before it. */
+export const WithError: Story = { name: "With error", args: { label: "Room address", error: "That does not look like an address.", hint: "Copy it from the room's pairing screen.", children: <Input defaultValue="sidevoice:/room" invalid /> } };
+/** An error with something raw about it: a compact danger inline Alert under the control, a quiet Details at the end of its
+ *  line, its × as every Alert has. */
 export const WithErrorDetails: Story = { name: "With error and Details", args: { label: "API key", error: "The provider didn't accept the key.", errorDetails: "401 invalid_api_key", hint: undefined, children: <Input defaultValue="sk-…" invalid /> } };
+/** The same, its Details open: the raw text in a small sunken panel under the sentence. */
+export const WithErrorDetailsOpen: Story = { ...WithErrorDetails, name: "With error and Details, open", play: openDetails };
 export const WithAside: Story = { args: { label: "Interface language", aside: "(optional)", hint: undefined, children: <Select defaultValue="en" options={[{ value: "en", label: "English" }, { value: "es", label: "Español" }]} /> } };
 
 function Inputs() {
@@ -35,45 +46,45 @@ function Inputs() {
 }
 export const InputsAndTextarea: Story = { name: "Input and Textarea", render: () => <Inputs /> };
 
-/* ----- The open field-error decision (V8, operator 2026-12-01): A, today, the sentence as text under the control with
- * Details after it; B, a compact danger inline Alert right under the control, the sentence its body and Details inside it;
- * C (V8b), A's text for an error with nothing raw about it and B's box for one with Details, their toggle quiet at the end of
- * the sentence's first line and their small sunken panel under it. The toolbar's "Field errors" switch puts every field of the
- * catalogue in one of them; here all three, side by side (the address and the code have no Details, the key and the long
- * error do).
- * Not the errors that draw their own line rather than a Field's (ShortcutField's, the device name's in Settings): they stay A. */
+/* ----- A field's error, as the product says it (V8 closed on C, operator 2026-12-02): with nothing raw about it, the sentence as
+ * danger text under the control; with Details, a compact danger inline Alert there, the Details' toggle quiet at the end of the
+ * sentence's first line, their small sunken panel under it, and the Alert's × (put away, it stays away until the error
+ * changes). The words are the English catalogue's.
+ * Not the errors that draw their own line rather than a Field's: ShortcutField's and the device name's in Settings. */
 
-const LOOKS: { look: FieldErrorLook; name: string }[] = [
-  { look: "text", name: "A · text under the control (today)" },
-  { look: "alert", name: "B · compact inline Alert" },
-  { look: "hybrid", name: "C · text, or the inline Alert where there are Details" },
-];
+/** The provider's key refused (Connect a provider): the provider's words after the sentence, the raw reply behind Details. */
+function ProviderKey({ open = false }: { open?: boolean }) {
+  return (
+    <div data-open-details={open || undefined}>
+      <p className="catalogue-label">Connect a provider · its key refused, the provider's words after, the raw reply behind Details{open ? " (open)" : ""}</p>
+      <Field label="API key"
+        error={<>OpenAI didn't accept this key. Check you copied all of it.<span translate="no"> Incorrect API key provided: sk-bad-…0000.</span></>}
+        errorDetails={"401 invalid_api_key\nIncorrect API key provided: sk-bad-…0000. You can find your API key at https://platform.openai.com/account/api-keys."}
+        hint={<span style={{ display: "grid" }}><span>Kept in this browser, unencrypted.</span><span>Get a key at OpenAI</span></span>}>
+        <Input type="password" defaultValue="sk-bad-key-0000" />
+      </Field>
+    </div>
+  );
+}
 
-/** The fields that refuse what was typed, as the app draws them (the words are the English catalogue's). */
-function Specimens({ phone = false }: { phone?: boolean }) {
+/** The fields that refuse what was typed, as the app draws them. */
+function Specimens() {
   return (
     <div className="catalogue-stack" style={{ gap: 24 }}>
       <div>
-        <p className="catalogue-label">Pair a machine · its address</p>
+        <p className="catalogue-label">Pair a machine · its address (no Details)</p>
         <Field label="Machine address" error="That is not an address. Write the machine's IP or name, like 192.168.1.20 or mac.example.">
           <Input defaultValue="mac example" placeholder="192.168.1.20 or https://mac.example" inputMode="url" spellCheck={false} />
         </Field>
       </div>
+      <ProviderKey />
+      <ProviderKey open />
       <div>
-        <p className="catalogue-label">Connect a provider · its key refused, the provider's words after, the raw reply behind Details</p>
-        <Field label="API key"
-          error={<>OpenAI didn't accept this key. Check you copied all of it.<span translate="no"> Incorrect API key provided: sk-bad-…0000.</span></>}
-          errorDetails={"401 invalid_api_key\nIncorrect API key provided: sk-bad-…0000. You can find your API key at https://platform.openai.com/account/api-keys."}
-          hint={<span style={{ display: "grid" }}><span>Kept in this browser, unencrypted.</span><span>Get a key at OpenAI</span></span>}>
-          <Input type="password" defaultValue="sk-bad-key-0000" />
-        </Field>
-      </div>
-      {!phone && <div>
-        <p className="catalogue-label">Pair a machine · its code</p>
+        <p className="catalogue-label">Pair a machine · its code (no Details)</p>
         <Field label="Pairing code" error="That's not a Sidevoice code. Codes start with SV1.">
           <Textarea minRows={2} defaultValue="hello, here is the code you asked for" spellCheck={false} />
         </Field>
-      </div>}
+      </div>
       <div>
         <p className="catalogue-label">A long error, with a long raw text</p>
         <Field label="Machine address"
@@ -87,23 +98,22 @@ function Specimens({ phone = false }: { phone?: boolean }) {
   );
 }
 
-/** A, B and C side by side: at a dialog's width, then at a phone's (360). Open a Details to see each one's panel. */
-export const SideBySide: Story = {
-  name: "A/B/C · side by side",
+/** Every case at a dialog's width and at a phone's (360): no Details, the provider's key with its Details shut and open, the
+ *  pairing code, a long error. */
+export const Errors: Story = {
+  name: "Errors · dialog and phone",
   tags: ["!autodocs"],
-  parameters: { catalogue: { width: 1240 } },
+  parameters: { catalogue: { width: 820 } },
   render: () => (
-    <div style={{ display: "grid", gap: 40 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 380px) 360px", gap: 40, alignItems: "start" }}>
       {[false, true].map((phone) => (
-        <div key={String(phone)} style={{ display: "grid", gridTemplateColumns: `repeat(${LOOKS.length}, ${phone ? "360px" : "minmax(0, 380px)"})`, gap: 40, alignItems: "start" }}>
-          {LOOKS.map(({ look, name }) => (
-            <section key={look} style={{ display: "grid", gap: 12, minWidth: 0 }}>
-              <p className="catalogue-label" style={{ fontSize: "var(--sv-font-sm)", color: "var(--sv-text)" }}>{name}{phone ? " · phone, 360" : ""}</p>
-              <FieldErrorLookScope look={look}><Specimens phone={phone} /></FieldErrorLookScope>
-            </section>
-          ))}
-        </div>
+        <section key={String(phone)} style={{ display: "grid", gap: 12, minWidth: 0 }}>
+          <p className="catalogue-label" style={{ fontSize: "var(--sv-font-sm)", color: "var(--sv-text)" }}>{phone ? "Phone, 360" : "Dialog width"}</p>
+          <Specimens />
+        </section>
       ))}
     </div>
   ),
+  play: openDetails,
 };
+
