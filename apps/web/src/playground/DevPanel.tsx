@@ -4,7 +4,6 @@ import { Button, Card, CopyButton, FIELD_ERROR_LOOKS, Group, IconButton, Row, Se
 import { CloseIcon, DeveloperIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
-import { SHELLS, type Shell } from "../lib/shell";
 import { CALLBARS, type Callbar } from "../lib/callbar";
 import { MIC_SILENT_MARKS, type MicSilentMark } from "../lib/mic-silent-mark";
 import { UNPAIRED_LOOKS, type UnpairedLook } from "../lib/unpaired-look";
@@ -13,8 +12,8 @@ import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock } from "./mock-room";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
- * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (field errors, the room's
- * composition, the call bar, a silent microphone's mark, a device paired with nothing), and what the mock can make happen (an app
+ * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (field errors, the call bar,
+ * a silent microphone's mark, a device paired with nothing), and what the mock can make happen (an app
  * update, a new build of the page, a pairing code to paste, the first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
  * A modal dialog makes the rest of the page inert, so while Settings or the first-run setup is open the panel is drawn
@@ -88,10 +87,6 @@ function reloadWith(change: Record<string, string | null>) {
 const CALLBAR_LABELS: Record<Callbar, string> = { current: "Today (tray of sunken buttons)", dock: "Dock · one raised dock, grouped", pill: "Pill · minimal floating pill", stage: "Stage · the stage card's foot",
   "dock-square": "Squarer · dock, 8px corners, straight ends", tiles: "Squarer · labelled tiles (icon over word)", segmented: "Squarer · one segmented bar",
   outline: "Squarer · outlined squares, no tray (lightest)", block: "Squarer · solid ink bar, wide Leave (boldest)" };
-const SHELL_LABELS: Record<Shell, string> = { current: "Today (cut-and-paste panels)", canvas: "Canvas · inset cards", panes: "Panes · edge to edge", float: "Float · the stage raised",
-  "float-tinted": "Float + tinted canvas", "float-glow": "Float + stage glow", "float-depth": "Float + depth (sunken sides)",
-  "float-depth-classic-transcript": "Float + depth, transcript as today", "float-depth-tinted": "Float + depth + tinted canvas",
-  "float-depth-glow": "Float + depth + soft stage glow", "float-depth-stage": "Float + depth + stage call bar" };
 const MIC_MARK_LABELS: Record<MicSilentMark, string> = { ring: "Today · thick warning ring", none: "A · no mark (the notice says it)", dot: "B · small amber corner dot",
   tint: "C · amber icon, no ring", dim: "D · dimmed mic + warning glyph", edge: "E · thin 1.5px amber edge" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
@@ -100,7 +95,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const [prefs, setPrefs] = useState(readPrefs);
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
   const fieldError = useVariantValue("field-error-look", FIELD_ERROR_LOOKS);
-  const shell = useVariantValue("shell", SHELLS);
   const callbar = useVariantValue("callbar", CALLBARS);
   const micMark = useVariantValue("mic-silent-mark", MIC_SILENT_MARKS);
   const unpaired = useVariantValue("unpaired-look", UNPAIRED_LOOKS);
@@ -140,11 +134,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Segmented<FieldErrorLook> label="Field errors" size="sm" value={fieldError} onChange={(value) => setVariants({ "field-error-look": value })}
                 items={[{ value: "text", label: "A · text" }, { value: "alert", label: "B · inline Alert" }, { value: "hybrid", label: "C · hybrid" }]} />
             </Row>
-            <Row label="Room composition" htmlFor="pg-shell" description="How the conversations, the stage and the transcript meet: open and close the transcript and the rail to see them move." block>
-              <Select id="pg-shell" size="sm" value={shell} onValueChange={(value) => setVariants({ shell: value })}
-                options={SHELLS.map((value) => ({ value, label: SHELL_LABELS[value] }))} />
-            </Row>
-            <Row label="Call bar" htmlFor="pg-callbar" description="How the call's controls are drawn: join, mute and leave to watch their icons cross; try it with each room composition. On Today, a composition that brings its own bar wears it (Float + depth + stage call bar). The squarer ones square the turn pill too (speak to see it, on the stage and in the transcript)." block>
+            <Row label="Call bar" htmlFor="pg-callbar" description="How the call's controls are drawn: join, mute and leave to watch their icons cross. The squarer ones square the turn pill too (speak to see it, on the stage and in the transcript)." block>
               <Select id="pg-callbar" size="sm" value={callbar} onValueChange={(value) => setVariants({ callbar: value })}
                 options={CALLBARS.map((value) => ({ value, label: CALLBAR_LABELS[value] }))} />
             </Row>

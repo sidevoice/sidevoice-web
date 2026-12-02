@@ -31,7 +31,7 @@ import "./stage-voice.css";
  *   Pill · minimal floating pill — the same flat buttons hugging each other in a 4px hairline ring and a soft shadow: no wells,
  *     no hairlines, the call round as the rest. The smallest the bar gets.
  *   Stage · the stage card's foot — the bar is the bottom band of the stage's card: the tile's edge, corner and lift carry on
- *     round it (whatever the room's composition, lib/shell.ts, draws the tile with), a hairline between the scene and the
+ *     round it (as the room's composition, styles/app.css, draws the tile), a hairline between the scene and the
  *     controls; the buttons flat on it, the join's line inside it.
  *
  * In every option the microphone, the captions and the call trade their icons by a crossfade the eye follows (IconSwap), the

@@ -81,31 +81,22 @@ test("the options cross their icons, the call's turning; under reduced motion no
   assert.match(css, /:root\[data-motion="still"\] \.call-bar:not\(\.card-call-bar\) #connect \.ui-swap-face\[data-face\]:not\(\[data-shown\]\) \{ rotate: none; \}/);
 });
 
-test("the stage's foot is inset as the tile is, from the room's composition, whatever it is", () => {
+test("the stage's foot is inset as the tile is, and wears the tile's edge, corner and lift (the room's composition)", () => {
   const foot = scoped.find((rule) => /::before$/.test(rule.selector) && /inset: 0 /.test(rule.body));
   assert.ok(foot, "the foot");
-  // As far off the room's foot as off its sides: none edge to edge (panes), the canvas's gutter, today's 16px (12 on a phone).
-  assert.match(foot.body, /inset: 0 var\(--shell-stage-inline, var\(--sv-space-4\)\) calc\(var\(--shell-stage-inline, var\(--sv-space-4\)\) \+ var\(--sv-inset-bottom\)\);/);
-  assert.match(css, /::before \{ inset-inline: var\(--shell-stage-inline, var\(--sv-space-3\)\); bottom: calc\(var\(--shell-stage-inline, var\(--sv-space-3\)\) \+ var\(--sv-inset-bottom\)\); \}/);
-  assert.match(foot.body, /border: 1px solid var\(--shell-tile-edge, var\(--sv-border\)\); border-width: var\(--shell-tile-edge-w, 1px\); border-top-width: 0;/);
-  assert.match(foot.body, /border-radius: 0 0 var\(--shell-tile-radius, var\(--sv-radius-2xl\)\) var\(--shell-tile-radius, var\(--sv-radius-2xl\)\);/);
-  // Its lift the tile's, and the tile's halo after it (Float's glowing refinement; unset, a shadow of nothing), fading as the tile's.
-  assert.match(foot.body, /box-shadow: var\(--shell-tile-shadow, var\(--sv-shadow-sm\)\), var\(--stage-halo-shadow\);/);
-  // The foot changes at once as it always did, unless the composition fades it with the tile (the same token; the tile's today's fade).
-  assert.match(foot.body, /transition: border-color var\(--shell-tile-fade, 0s\) var\(--sv-ease\), box-shadow var\(--shell-tile-fade, 0s\) var\(--sv-ease\);/);
-  assert.match(css, /\.stage-tile \{[^}]*transition: border-color var\(--shell-tile-fade, var\(--sv-dur-base\)\) var\(--sv-ease\), box-shadow var\(--shell-tile-fade, var\(--sv-dur-base\)\) var\(--sv-ease\); \}/, "the tile's own");
-  // Today's stage: 16px a side, 12 on a phone; each composition says its inset once and makes its padding of it.
-  assert.match(css, /\.call-stage \{[^}]*padding: var\(--shell-stage-pad, var\(--sv-space-4\) var\(--sv-space-4\) var\(--sv-space-1\)\); \}/);
-  // (Float's block is every Float's, its refinements' too: the prefix.)
-  for (const shell of ["canvas", "panes", "^float", "^float-depth"]) {
-    const name = shell.replace("^", "");
-    const head = `[data-sv-shell${shell.startsWith("^") ? "^" : ""}="${name}"], [data-sv-shell${shell.startsWith("^") ? "^" : ""}="${name}"] [data-theme] {`;
-    assert.ok(app.includes(head), head);
-    const block = app.slice(app.indexOf(head), app.indexOf("}", app.indexOf(head)));
-    assert.match(block, /--shell-stage-inline: [^;]+; --shell-stage-pad: [^;]*var\(--shell-stage-inline\)/, `${shell}: the padding is made of the inset`);
-  }
-  // Where a composition hands a phone's stage back to today's, its inset goes back too.
-  assert.equal((app.match(/--shell-stage-pad: initial;/g) || []).length, (app.match(/--shell-stage-inline: initial;/g) || []).length);
+  // As far off the room's foot as off its sides: the room's gutter (styles/app.css: 20px, 12px on a phone), the stage's own inset.
+  assert.match(foot.body, /inset: 0 var\(--room-gutter\) calc\(var\(--room-gutter\) \+ var\(--sv-inset-bottom\)\);/);
+  assert.match(css, /\.call-stage \{[^}]*padding: var\(--sv-space-3\) var\(--room-gutter\) var\(--sv-space-2\); \}/);
+  assert.match(css, /\.call-stage \{ padding: var\(--sv-space-3\) var\(--room-gutter\) var\(--sv-space-1\); \}/, "a phone's");
+  // The tile's edge, corner and lift, named as the tile names them.
+  assert.match(foot.body, /border: 1px solid var\(--sv-hairline\); border-top-width: 0; border-radius: 0 0 var\(--stage-corner\) var\(--stage-corner\);/);
+  assert.match(css, /\.stage-tile \{[^}]*border: 1px solid var\(--sv-hairline\); border-radius: var\(--stage-corner\);/);
+  assert.match(foot.body, /box-shadow: var\(--sv-shadow-md\);/);
+  assert.match(css, /\.stage-tile \{ --stage-ring: 0 0 0 0 transparent; --stage-lift: var\(--sv-shadow-md\);/);
+  // The foot changes at once as it always did (no transition of its own); the tile fades its colours.
+  assert.doesNotMatch(foot.body, /transition/);
+  assert.match(css, /\.stage-tile \{[^}]*transition: border-color var\(--sv-dur-base\) var\(--sv-ease\), box-shadow var\(--sv-dur-base\) var\(--sv-ease\); \}/, "the tile's own");
+  for (const token of ["--room-gutter", "--stage-corner"]) assert.match(app, new RegExp(`:root \\{[^}]*${token}: `), `${token}: the room's composition`);
 });
 
 /* ---------- the squarer bars (V7b) ---------- */

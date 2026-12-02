@@ -28,16 +28,16 @@ test("the text box is never resized by hand, and there is no keyboard button to 
 });
 
 test("on a phone the transcript is a sheet over a scrim; on a desktop a docked card that is gone while closed", () => {
-  // The creature redesign's panel (T40): 320px, 12px off the call's edges, a 22px corner and its own edge — today's, the
-  // fallbacks of the room's composition tokens (V3, styles/app.css), which only an option sets.
-  assert.match(rule(".call-layout > .transcript"), /width: 320px; min-width: 0; min-height: 0; margin: var\(--shell-tr-margin, 12px 12px 12px 0\);/);
-  assert.match(rule(".call-layout > .transcript"), /border: 1px solid var\(--shell-tr-edge, var\(--tr-edge\)\); border-width: var\(--shell-tr-edge-w, 1px\); border-radius: var\(--shell-tr-radius, 22px\);/);
+  // The creature redesign's panel (T40): 320px, 12px off the call's edges, a 22px corner and its own edge, on its own warm
+  // ground (the room's composition keeps it its own window: styles/app.css; its one surface: transcript-surface-css.test.cjs).
+  assert.match(rule(".call-layout > .transcript"), /width: 320px; min-width: 0; min-height: 0; margin: 12px 12px 12px 0;/);
+  assert.match(rule(".call-layout > .transcript"), /border: 1px solid var\(--tr-edge\); border-radius: 22px; background: var\(--tr-panel\); color: var\(--tr-ink\); box-shadow: var\(--tr-panel-shadow\);/);
   assert.match(css, /\.call-layout > \.transcript:not\(\[data-open\]\) \{ display: none; \}/);
   const phone = css.slice(css.indexOf("@media (max-width: 559px), (max-width: 899px) and (pointer: coarse)"));
   assert.match(phone, /\.transcript-scrim\[data-open\] \{ opacity: 1; pointer-events: auto; \}/);
   assert.match(phone, /\.call-layout > \.transcript, \.call-layout > \.transcript:not\(\[data-open\]\) \{ display: flex; position: fixed;/);
   assert.match(phone, /\.transcript-grab \{ display: block;/);
-  assert.match(phone, /height: 76dvh; margin: 0; border-width: 1px 0 0; border-radius: var\(--shell-sheet-radius, 26px\) var\(--shell-sheet-radius, 26px\) 0 0;/);
+  assert.match(phone, /height: 76dvh; margin: 0; border-width: 1px 0 0; border-radius: 26px 26px 0 0;/);
 });
 
 test("a message's time sits at its bubble's foot (T47): one line of the words high, floated to the end, its marks at that line's foot and lowered into the padding", () => {
@@ -62,41 +62,29 @@ test("a message's time sits at its bubble's foot (T47): one line of the words hi
   assert.match(rule(".unheard[data-open] .chat-meta .listen-again"), /margin-block: 0/);
 });
 
-test("\"Working…\" holds AA on every ground the transcript is drawn on: its panel, and each shell option's (V3), light and Grafito (T8c)", () => {
-  // It was the tag's ink, 3.55:1 on the panel and 3.2–3.4 on the options' grounds.
+test("the transcript's inks hold AA on its panel, the one ground it is drawn on, light and Grafito (\"Working…\": T8c)", () => {
+  // "Working…" was the tag's ink, 3.55:1 on the panel.
   assert.match(rule(".working-label"), /color: var\(--tr-working-ink\);/);
-  const raw = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  const tokens = raw("ui/styles/tokens.css"), tr = raw("features/conversation/transcript.css"), app = raw("styles/app.css");
+  const tr = fs.readFileSync(__dirname + "/../src/features/conversation/transcript.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const themes = {
-    light: [tokens.slice(tokens.indexOf(':root, [data-theme="light"] {'), tokens.indexOf('[data-theme="dark"] {')), tr.slice(tr.indexOf(".transcript {"), tr.indexOf('[data-theme="dark"] .transcript'))],
-    dark: [tokens.slice(tokens.indexOf('[data-theme="dark"] {')), tr.slice(tr.indexOf('[data-theme="dark"] .transcript'), tr.indexOf("}", tr.indexOf('[data-theme="dark"] .transcript')))],
+    light: tr.slice(tr.indexOf(".transcript {"), tr.indexOf('[data-theme="dark"] .transcript')),
+    // Grafito says only what differs: the light block underneath, its own after it.
+    dark: tr.slice(tr.indexOf(".transcript {"), tr.indexOf('[data-theme="dark"] .transcript')) + tr.slice(tr.indexOf('[data-theme="dark"] .transcript'), tr.indexOf("}", tr.indexOf('[data-theme="dark"] .transcript'))),
   };
   const hex = (text, name) => {
-    const found = text.match(new RegExp(`${name}: (#[0-9a-f]{6})\\b`));
+    const found = [...text.matchAll(new RegExp(`${name}: (#[0-9a-f]{6})\\b`, "g"))].at(-1);
     assert.ok(found, `${name} is a colour`);
     return found[1].match(/[0-9a-f]{2}/g).map((v) => parseInt(v, 16));
   };
   const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const lum = (rgb) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  const over = (ground, ink, share) => ground.map((v, i) => v * (1 - share) + ink[i] * share);
-  // Every ground an option gives the transcript (a token, or transparent: the canvas, --sv-bg-subtle under Float's), and
-  // Float's tinted wash at both its stops over that canvas.
-  const named = new Set([...app.matchAll(/--shell-tr-bg: var\(--(sv-[\w-]+)\)/g)].map((m) => "--" + m[1]));
-  assert.deepEqual([...named].sort(), ["--sv-bg-subtle", "--sv-bg-sunken", "--sv-surface"], "a new ground is checked here too");
-  assert.match(app, /--shell-tr-bg: transparent;/);
-  // (The wash's top a property of its own, Float + tinted's the strongest: Float + depth + tinted canvas's lighter, and its
-  // transcript unwashed.)
-  const top = Math.max(...[...app.matchAll(/--float-wash-top: (\d+)%;/g)].map((m) => Number(m[1])));
-  const [, foot] = app.match(/--float-wash: linear-gradient\(180deg, color-mix\(in srgb, var\(--sv-accent\) var\(--float-wash-top\), transparent\)[^;]*color-mix\(in srgb, var\(--sv-voice\) (\d+)%, transparent\)\);/);
-  for (const [theme, [sheet, panel]] of Object.entries(themes)) {
-    const ink = hex(panel, "--tr-working-ink");
-    const grounds = [["--tr-panel", hex(panel, "--tr-panel")], ...[...named].map((name) => [name, hex(sheet, name)]),
-      ["the wash's top", over(hex(sheet, "--sv-bg-subtle"), hex(sheet, "--sv-accent"), top / 100)],
-      ["the wash's foot", over(hex(sheet, "--sv-bg-subtle"), hex(sheet, "--sv-voice"), foot / 100)]];
-    for (const [name, ground] of grounds) {
-      const r = ratio(ink, ground);
-      assert.ok(r >= 4.5, `${theme}: "Working…" on ${name} ${r.toFixed(2)}:1`);
+  for (const [theme, text] of Object.entries(themes)) {
+    const panel = hex(text, "--tr-panel");
+    // Its words, a message's time and marks where they sit on the panel (an empty transcript's words), and "Working…".
+    for (const ink of ["--tr-ink", "--tr-time", "--tr-working-ink"]) {
+      const r = ratio(hex(text, ink), panel);
+      assert.ok(r >= 4.5, `${theme}: ${ink} on the panel ${r.toFixed(2)}:1`);
     }
   }
 });

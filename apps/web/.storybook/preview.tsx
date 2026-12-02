@@ -15,8 +15,7 @@ import { TooltipProvider, applyFieldErrorLook, type FieldErrorLook } from "@side
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyShell, type Shell } from "../src/lib/shell";
-import { applyCallbar, callbarFor, type Callbar } from "../src/lib/callbar";
+import { applyCallbar, type Callbar } from "../src/lib/callbar";
 import { applyMicSilentMark, type MicSilentMark } from "../src/lib/mic-silent-mark";
 import { applyUnpairedLook, type UnpairedLook } from "../src/lib/unpaired-look";
 
@@ -38,13 +37,9 @@ const withRoom: Decorator = (Story, context) => {
   const motion = context.globals.motion as Motion;
   const roles = context.globals.roles === "on";
   const fieldError = context.globals.fieldError as FieldErrorLook;
-  const shell = context.globals.shell as Shell;
   // A story that shows every option of the call bar side by side (parameters.callbarFrames) frames each in its own scope: the
-  // page's root keeps today's there, so no frame wears the toolbar's option over its own. Elsewhere, the toolbar's call bar left
-  // on today's, the one the composition brings with it (float-depth-stage: the stage; lib/shell.ts SHELL_CALLBAR) — unless the
-  // story frames its own compositions (parameters.shellFrames), where the toolbar's would put it in every frame.
-  const callbar = context.parameters.callbarFrames ? "current"
-    : callbarFor((context.globals.callbar as Callbar | undefined) ?? "current", context.parameters.shellFrames ? "current" : shell ?? "current");
+  // page's root keeps today's there, so no frame wears the toolbar's option over its own.
+  const callbar = context.parameters.callbarFrames ? "current" : (context.globals.callbar as Callbar | undefined) ?? "current";
   // The same for the silent microphone's mark (parameters.micMarkFrames): the root keeps today's ring, each frame its own.
   const micMark = context.parameters.micMarkFrames ? "ring" : context.globals.micMark as MicSilentMark;
   const unpaired = context.globals.unpaired as UnpairedLook;
@@ -60,9 +55,6 @@ const withRoom: Decorator = (Story, context) => {
     // inline Alert there, C A without Details and B with them (data-sv-field-error, which every Field's error reads; the app's own
     // switch is lib/field-error-look.ts).
     applyFieldErrorLook(root, fieldError ?? "text");
-    // The open room-composition decision (V3): today's (default, no attribute), or an option's scope (data-sv-shell, whose tokens the
-    // room's stylesheets read: styles/app.css "The room's composition"; the app's own switch is lib/shell.ts). Every room story wears it.
-    applyShell(root, shell ?? "current");
     // The open call-bar decision (V7): today's (default, no attribute), or an option's scope (data-sv-callbar, which the call bar's
     // rules read: features/call/call-view.css "the call bar's options"; the app's own switch is lib/callbar.ts). Every bar wears it.
     applyCallbar(root, callbar);
@@ -72,7 +64,7 @@ const withRoom: Decorator = (Story, context) => {
     // The open unpaired decision (V11): today's join line (default, no attribute), A a notice, B the stage itself
     // (data-sv-unpaired, read the same way; the app's own switch is lib/unpaired-look.ts). A story's frames hold their own.
     applyUnpairedLook(root, unpaired ?? "current");
-  }, [theme, motion, roles, fieldError, shell, callbar, micMark, unpaired]);
+  }, [theme, motion, roles, fieldError, callbar, micMark, unpaired]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -120,22 +112,6 @@ const preview: Preview = {
         { value: "hybrid", title: "C · text, or the inline Alert where there are Details" },
       ] },
     },
-    shell: {
-      description: "How the room's columns meet (open decision, V3)",
-      toolbar: { title: "Shell", icon: "sidebaralt", dynamicTitle: true, items: [
-        { value: "current", title: "Today (cut-and-paste panels)" },
-        { value: "canvas", title: "Canvas · inset cards" },
-        { value: "panes", title: "Panes · edge to edge" },
-        { value: "float", title: "Float · the stage raised" },
-        { value: "float-tinted", title: "Float + tinted canvas" },
-        { value: "float-glow", title: "Float + stage glow (state halo)" },
-        { value: "float-depth", title: "Float + depth (sunken sides, larger corner)" },
-        { value: "float-depth-classic-transcript", title: "Float + depth, transcript as today" },
-        { value: "float-depth-tinted", title: "Float + depth + tinted canvas" },
-        { value: "float-depth-glow", title: "Float + depth + soft stage glow" },
-        { value: "float-depth-stage", title: "Float + depth + stage call bar (Call bar on Today)" },
-      ] },
-    },
     callbar: {
       description: "How the call bar is drawn (open decision, V7)",
       toolbar: { title: "Call bar", icon: "component", dynamicTitle: true, items: [
@@ -177,7 +153,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", shell: "current", callbar: "current", micMark: "ring", unpaired: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", fieldError: "text", callbar: "current", micMark: "ring", unpaired: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

@@ -16,7 +16,6 @@ import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
 import { startFieldErrorLook } from "./lib/field-error-look";
-import { startShell } from "./lib/shell";
 import { startCallbar } from "./lib/callbar";
 import { startMicSilentMark } from "./lib/mic-silent-mark";
 import { startUnpairedLook } from "./lib/unpaired-look";
@@ -48,8 +47,6 @@ applyViewport(document, host().identity.build !== null);
 startPageTheme();
 // How a field says its error: as text under it, unless the variants store picks the open option B (lib/field-error-look.ts).
 startFieldErrorLook();
-// How the room's columns meet: today's, unless the variants store picks one of the open compositions (lib/shell.ts).
-startShell();
 // How the call bar is drawn: today's, unless the variants store picks one of the open options (lib/callbar.ts).
 startCallbar();
 // How the microphone's button is marked while it gives no sound: today's ring, unless the variants store picks one of the open
@@ -81,6 +78,7 @@ forgetVariant("icon-line");
 forgetVariant("person-bubble");
 forgetVariant("popover-look");
 forgetVariant("mic-silent-look");
+forgetVariant("shell");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";
