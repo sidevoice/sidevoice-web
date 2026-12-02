@@ -6,10 +6,8 @@
  * (COMPACT_QUERY), laid out as a desktop. */
 
 /* ---------- the stage ----------
- * Its inset, the tile's frame and the call bar's ground are the room's composition's when an option says them (V3,
- * styles/app.css "The room's composition": the tile an inset card on the canvas, full bleed between hairlines, or the one
- * raised card); today's otherwise. */
-.call-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sv-space-2); padding: var(--shell-stage-pad, var(--sv-space-4) var(--sv-space-4) var(--sv-space-1)); }
+ * The one raised card on the room's canvas, the room's gutter round it (styles/app.css "The room's composition"). */
+.call-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sv-space-2); padding: var(--sv-space-3) var(--room-gutter) var(--sv-space-2); }
 /* The stage's error (CallStage BootError), laid over the stage's top, over its title rather than the call, pushing
  * nothing (decided 2026-10-15); it closes with its ×, and its Details open inside it. */
 .call-stage { position: relative; }
@@ -20,9 +18,9 @@
 
 /* The tile fills the call. */
 .stage-tile { container: stage / inline-size; position: relative; flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden;
-  border: 1px solid var(--shell-tile-edge, var(--sv-border)); border-width: var(--shell-tile-edge-w, 1px); border-radius: var(--shell-tile-radius, var(--sv-radius-2xl));
+  border: 1px solid var(--sv-hairline); border-radius: var(--stage-corner);
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg);
-  transition: border-color var(--shell-tile-fade, var(--sv-dur-base)) var(--sv-ease), box-shadow var(--shell-tile-fade, var(--sv-dur-base)) var(--sv-ease); }
+  transition: border-color var(--sv-dur-base) var(--sv-ease), box-shadow var(--sv-dur-base) var(--sv-ease); }
 
 /* A slide (2026-10-15): what is laid on the tile — the name, the voice models, the badge, the balloons, the transcript's
  * button, the pill — is drawn once for a tile --stage-ref px tall (one per form factor, beside its --stage-ratio below)
@@ -67,33 +65,15 @@
 }
 .stage-canvas { position: absolute; inset: 0; overflow: hidden;
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg); }
-/* Speaking: a quiet ring in speaking's blue (the state tokens, tokens.css) around the whole tile. The tile itself sits a step off
- * the page (T40): a low layered shadow under it, and a top-lit inner edge over its scene (::after, over the canvas, under what is
- * laid on the tile), a pane of glass's rim. Under a composition option (V3, styles/app.css "The room's composition") the tile's
- * lift and its speaking ring are the option's: an inset card's first level, the floating stage's second, or none for the panes'
- * full-bleed tile, which has no ring outside (it would lie over its neighbours) and rings itself inside, over its scene, on the
- * rim's layer (an outline, painted with that layer, over the canvas; unset, there is none). Float's glowing refinement (V3b) also
- * brightens the rim (--shell-tile-rim) and casts a halo round the tile, after its lift: a soft light in the colour of what the
- * agent does, T40's state colours as the stage's own light (listening's green, speaking's blue, working's violet; none at rest
- * or offline, where the light is the creature's or none), bleeding a little past the tile onto the canvas. Its size and strength
- * are the option's (--shell-halo, --shell-halo-mix); unset, it is a shadow of nothing. It fades with the tile's other colours
- * as the state changes (the tile's transition, a colour, never a move: the option's --shell-tile-fade, at once held still and
- * under reduced motion; today's fade otherwise). The stage call bar's foot carries the same halo round itself (the call bar's
- * options, below) and fades with the tile where the option says so (today it changes at once, as it did). */
-.stage-tile, .call-bar:not(.card-call-bar) { --stage-halo: transparent;
-  --stage-halo-shadow: var(--shell-halo, 0 0 0) color-mix(in srgb, var(--stage-halo) var(--shell-halo-mix, 0%), transparent); }
-.stage-tile[data-mood="listening"] { --stage-halo: var(--sv-state-listening); }
-.stage-tile[data-mood="speaking"] { --stage-halo: var(--sv-state-speaking); }
-.stage-tile[data-mood="working"] { --stage-halo: var(--sv-state-working); }
-.stage-tile { --stage-ring: 0 0 0 0 transparent; --stage-lift: var(--shell-tile-shadow, var(--sv-shadow-sm)); box-shadow: var(--stage-ring), var(--stage-lift), var(--stage-halo-shadow); }
-/* Grafito's small shadow is none, which a list of shadows cannot hold (the whole declaration, the ring with it, would drop): its
- * contact shadow instead. */
-[data-theme="dark"] .stage-tile { --stage-lift: var(--shell-tile-shadow, var(--sv-shadow-xs)); }
-.stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border)); --stage-ring: var(--shell-speaking-ring, 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent)); }
+/* Speaking: a quiet ring in speaking's blue (the state tokens, tokens.css) around the whole tile. The tile itself is the one
+ * card raised off the room's canvas (styles/app.css "The room's composition"): the second level of elevation under it (its
+ * own in each theme), and a top-lit inner edge over its scene (::after, over the canvas, under what is laid on the tile), a
+ * pane of glass's rim (T40). */
+.stage-tile { --stage-ring: 0 0 0 0 transparent; --stage-lift: var(--sv-shadow-md); box-shadow: var(--stage-ring), var(--stage-lift); }
+.stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border)); --stage-ring: 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent); }
 .stage-tile[data-mood]::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none;
-  box-shadow: var(--shell-tile-rim, inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 0 0 1px rgb(255 255 255 / 14%)); }
-[data-theme="dark"] .stage-tile[data-mood]::after { box-shadow: var(--shell-tile-rim, inset 0 1px 0 rgb(255 255 255 / 7%)); }
-.stage-tile[data-mood="speaking"]::after { outline: var(--shell-speaking-inner); outline-offset: var(--shell-speaking-inset); }
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 0 0 1px rgb(255 255 255 / 14%); }
+[data-theme="dark"] .stage-tile[data-mood]::after { box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%); }
 
 /* The light the agent's state casts round it (StageFigure, T40): a glow behind the figure rising from where its feet stand, and a
  * pool of it on the ground under them, in the state's colour (the agent-state tokens; at rest the creature's own, quieter; none
@@ -281,10 +261,10 @@
 }
 
 /* ---------- the call bar: one tray of round buttons in the middle, under the join's line; the transcript at the
- * right edge. The call's own colour says join (positive) or leave (danger). ---------- */
+ * right edge. The call's own colour says join (positive) or leave (danger). It has no ground of its own: the tray floats on
+ * the room's canvas under the stage, the room's gutter round it (styles/app.css "The room's composition"). ---------- */
 .call-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: var(--sv-space-3);
-  padding: var(--sv-space-3) var(--shell-bar-inline, var(--sv-space-4)) calc(var(--shell-bar-bottom, var(--sv-space-4)) + var(--sv-inset-bottom));
-  background: var(--shell-bar-bg, var(--sv-bg)); }
+  padding: var(--sv-space-3) var(--room-gutter) calc(var(--room-gutter) + var(--sv-inset-bottom)); }
 /* The join's line keeps its row whether or not it says anything, so the tray never moves when it comes and goes. */
 .call-bar .controls { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: minmax(var(--sv-space-5), auto) auto; justify-items: center; row-gap: var(--sv-space-2); min-width: 0; }
 .call-bar .call-actions { grid-row: 2; display: flex; align-items: center; gap: var(--sv-space-3); padding: var(--sv-space-2);
@@ -370,7 +350,7 @@
 
 /* ---------- a phone: the tray alone in the bar, a little tighter; the transcript's button is on the stage ---------- */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
-  .call-stage { padding: var(--shell-stage-pad, var(--sv-space-3) var(--sv-space-3) var(--sv-space-1)); }
+  .call-stage { padding: var(--sv-space-3) var(--room-gutter) var(--sv-space-1); }
   .call-bar { grid-template-columns: minmax(0, 1fr); padding: var(--sv-space-2) var(--sv-space-2) calc(var(--sv-space-3) + var(--sv-inset-bottom)); }
   .call-bar .controls { grid-column: 1; }
   .call-bar .call-actions { gap: var(--sv-space-2); }
@@ -452,32 +432,22 @@
 /* stage: the stage's card reaches down into the bar. No gap under the tile and the tile on its slot's foot (a tile narrower than
  * its slot keeps its own sides; the foot spans the slot), its bottom corners square, its lift and its speaking ring cut at its
  * foot so the band under it carries the card on. The band (::before, under the bar's content) is inset as the tile is (the
- * composition's --shell-stage-inline; today's 16px, 12px on a phone) and stands as far off the room's foot (none where the
- * composition runs edge to edge, the canvas's gutter where it is the canvas's), its edge, corner and lift the tile's; the
- * join's line, the tray and the transcript's button (flat as the rest) sit inside it, 8px from its edges (4px a side on a
- * phone, where the tray takes the width). While the agent speaks, the tile's tinted edge carries on round the foot (the ring
+ * room's gutter, --room-gutter: 20px, 12px on a phone) and stands as far off the room's foot, its edge, corner and lift the
+ * tile's; the join's line, the tray and the transcript's button (flat as the rest) sit inside it, 8px from its edges (4px a
+ * side on a phone, where the tray takes the width). While the agent speaks, the tile's tinted edge carries on round the foot (the ring
  * stays the scene's). A tile narrower than its slot (a window wider than 21:9 round the stage: the tile never becomes a strip)
- * stands on a foot as wide as the slot, a step each side. Where the composition casts a halo round the tile (Float's glowing
- * refinement), the foot casts it too, in the tile's state, and both fade together as it changes (each cut at the join, the halo
- * narrows a little there, as the lifts do). */
+ * stands on a foot as wide as the slot, a step each side. */
 [data-sv-callbar="stage"] .call-column > .call-stage { padding-bottom: 0; }
 [data-sv-callbar="stage"] .call-column > .call-stage .stage-slot { align-items: end; }
 [data-sv-callbar="stage"] .call-column > .call-stage .stage-tile { border-end-start-radius: 0; border-end-end-radius: 0; clip-path: inset(-48px -48px 0 -48px); }
 [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) { position: relative; isolation: isolate;
-  padding: var(--sv-space-2) calc(var(--shell-stage-inline, var(--sv-space-4)) + var(--sv-space-2)) calc(var(--shell-stage-inline, var(--sv-space-4)) + var(--sv-space-2) + var(--sv-inset-bottom)); }
-[data-sv-callbar="stage"] .call-bar:not(.card-call-bar)::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--shell-stage-inline, var(--sv-space-4)) calc(var(--shell-stage-inline, var(--sv-space-4)) + var(--sv-inset-bottom));
-  border: 1px solid var(--shell-tile-edge, var(--sv-border)); border-width: var(--shell-tile-edge-w, 1px); border-top-width: 0;
-  border-radius: 0 0 var(--shell-tile-radius, var(--sv-radius-2xl)) var(--shell-tile-radius, var(--sv-radius-2xl));
-  background: var(--sv-surface); box-shadow: var(--shell-tile-shadow, var(--sv-shadow-sm)), var(--stage-halo-shadow); clip-path: inset(0 -48px -48px -48px);
-  transition: border-color var(--shell-tile-fade, 0s) var(--sv-ease), box-shadow var(--shell-tile-fade, 0s) var(--sv-ease); }
-/* (Grafito's small shadow is none: the tile's contact shadow, as the tile has it.) */
-[data-sv-callbar="stage"] .call-bar:not(.card-call-bar):is([data-theme="dark"] *)::before { box-shadow: var(--shell-tile-shadow, var(--sv-shadow-xs)), var(--stage-halo-shadow); }
-[data-sv-callbar="stage"] .call-column:has(> .call-stage .stage-tile[data-mood="listening"]) > .call-bar:not(.card-call-bar) { --stage-halo: var(--sv-state-listening); }
-[data-sv-callbar="stage"] .call-column:has(> .call-stage .stage-tile[data-mood="speaking"]) > .call-bar:not(.card-call-bar) { --stage-halo: var(--sv-state-speaking); }
-[data-sv-callbar="stage"] .call-column:has(> .call-stage .stage-tile[data-mood="working"]) > .call-bar:not(.card-call-bar) { --stage-halo: var(--sv-state-working); }
+  padding: var(--sv-space-2) calc(var(--room-gutter) + var(--sv-space-2)) calc(var(--room-gutter) + var(--sv-space-2) + var(--sv-inset-bottom)); }
+[data-sv-callbar="stage"] .call-bar:not(.card-call-bar)::before { content: ""; position: absolute; z-index: -1; inset: 0 var(--room-gutter) calc(var(--room-gutter) + var(--sv-inset-bottom));
+  border: 1px solid var(--sv-hairline); border-top-width: 0; border-radius: 0 0 var(--stage-corner) var(--stage-corner);
+  background: var(--sv-surface); box-shadow: var(--sv-shadow-md); clip-path: inset(0 -48px -48px -48px); }
 [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-2); padding: 0; border-width: 0; background: transparent; box-shadow: none; }
 [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-bar-end { padding-bottom: 0; }
-[data-sv-callbar="stage"] .call-column:has(> .call-stage .stage-tile[data-mood="speaking"]) > .call-bar:not(.card-call-bar)::before { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--shell-tile-edge, var(--sv-border))); }
+[data-sv-callbar="stage"] .call-column:has(> .call-stage .stage-tile[data-mood="speaking"]) > .call-bar:not(.card-call-bar)::before { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-hairline)); }
 [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-bar-end .transcript-entry:not([aria-expanded="true"]) { --b-bg: transparent; box-shadow: none; }
 @media (hover: hover) { [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-bar-end .transcript-entry:not([aria-expanded="true"]):hover { --b-bg: var(--sv-hover); } }
 [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-bar-end .transcript-entry:not([aria-expanded="true"]):active { --b-bg: var(--sv-pressed); }
@@ -485,8 +455,7 @@
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
   /* A phone's tray takes the screen's width: the dock's hairlines take no margin, the foot's buttons 6px apart. */
   :is([data-sv-callbar="dock"], [data-sv-callbar="dock-square"]) .call-bar:not(.card-call-bar) .call-divider { margin-inline: 0; }
-  [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) { padding: var(--sv-space-2) calc(var(--shell-stage-inline, var(--sv-space-3)) + var(--sv-space-1)) calc(var(--shell-stage-inline, var(--sv-space-3)) + var(--sv-space-2) + var(--sv-inset-bottom)); }
-  [data-sv-callbar="stage"] .call-bar:not(.card-call-bar)::before { inset-inline: var(--shell-stage-inline, var(--sv-space-3)); bottom: calc(var(--shell-stage-inline, var(--sv-space-3)) + var(--sv-inset-bottom)); }
+  [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) { padding: var(--sv-space-2) calc(var(--room-gutter) + var(--sv-space-1)) calc(var(--room-gutter) + var(--sv-space-2) + var(--sv-inset-bottom)); }
   [data-sv-callbar="stage"] .call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-1-5); }
 }
 
@@ -593,8 +562,8 @@
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--sv-hairline-strong); }
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls .mic-control[data-muted="true"]::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-danger) 40%, transparent); }
-/* The dot's ring is the page's ground: the bar's own where it has one, and within a hair of the canvas where a composition lays
- * the bar on it (its sunken or subtle ground; never transparent, which would leave the dot unparted). */
+/* The dot's ring is the page's ground: the bar has none of its own, so the page's white, within a hair of the room's canvas
+ * (--sv-bg-subtle) it sits on (never transparent, which would leave the dot unparted). */
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #mic-control { --mic-mark-ground: var(--sv-bg); }
 [data-sv-callbar="outline"] .call-bar:not(.card-call-bar) #call-controls #connect { background: var(--sv-positive-soft); color: var(--sv-positive);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-positive) 50%, transparent); }
@@ -649,7 +618,7 @@
 .stage-title { display: none; font-size: var(--sv-font-xl); }
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .room-shell .call-stage { padding-top: var(--sv-space-3); }
-  .room-shell .stage-title { display: grid; align-content: center; flex: none; min-width: 0; min-height: 40px; padding: 0 var(--shell-title-inline, var(--sv-space-2)); }
+  .room-shell .stage-title { display: grid; align-content: center; flex: none; min-width: 0; min-height: 40px; padding: 0 var(--sv-space-2); }
   .room-shell .stage-name { display: none; }
 }
 

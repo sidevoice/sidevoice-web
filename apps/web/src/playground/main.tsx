@@ -13,7 +13,6 @@ import "../i18n/translator";
 import { startInputModality } from "@sidevoice/ui";
 import { readThemePreference, setThemePreference, startPageTheme } from "../lib/theme";
 import { startFieldErrorLook } from "../lib/field-error-look";
-import { startShell } from "../lib/shell";
 import { startCallbar } from "../lib/callbar";
 import { startMicSilentMark } from "../lib/mic-silent-mark";
 import { startUnpairedLook } from "../lib/unpaired-look";
@@ -38,7 +37,6 @@ writePrefs({ ...prefs, host: kind, started: true });
 
 startPageTheme();
 startFieldErrorLook();
-startShell();
 startCallbar();
 startMicSilentMark();
 startUnpairedLook();

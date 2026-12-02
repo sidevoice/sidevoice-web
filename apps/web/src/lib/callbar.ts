@@ -1,4 +1,3 @@
-import { SHELLS, SHELL_CALLBAR, type Shell } from "./shell";
 import { onVariantsChange, variantValue } from "./variants";
 
 /* The open call-bar decision (V7, operator 2026-12-01: the call's controls, better integrated): how the room's call bar is
@@ -8,7 +7,7 @@ import { onVariantsChange, variantValue } from "./variants";
  *           button flat on the dock, the call the one filled control;
  *   pill  — a minimal floating pill: the same buttons hugging each other, no wells, the call a round button like the rest;
  *   stage — the stage card's foot: the bar is the bottom band of the stage's card (its edge, corner and lift, as the room's
- *           composition draws the tile: lib/shell.ts), its buttons flat on it.
+ *           composition draws the tile: styles/app.css), its buttons flat on it.
  * And the squarer ones (V7b, operator 2026-12-02: less rounded buttons, a different presence, the pill to match), every button a
  * rounded square instead of a disc:
  *   dock-square — the dock with 8px-cornered buttons in a straight-ended tray (its corner the buttons' plus its padding);
@@ -21,8 +20,7 @@ import { onVariantsChange, variantValue } from "./variants";
  * The person's turn pill (TurnPill, on the stage and in the transcript) follows the squarer ones: its corner a squarer one of its
  * bar's family, so the two read as one shape language. Today's four keep the round pill.
  * In every option the microphone, the captions and the call trade their icons by a crossfade (the call's turning a little),
- * never a swap. The floating card keeps today's bar (its own composition). A room composition can bring a bar of its own
- * (lib/shell.ts SHELL_CALLBAR: float-depth-stage, the stage), worn while this switch is on today's. The app follows `callbar` under
+ * never a swap. The floating card keeps today's bar (its own composition). The app follows `callbar` under
  * `sidevoice.variants` live (lib/variants.ts); the catalogue's toolbar ("Call bar") and the playground's panel set the same
  * attribute. Deleted with whichever options lose. */
 
@@ -36,15 +34,9 @@ export function applyCallbar(element: HTMLElement, look: Callbar) {
   else element.setAttribute(CALLBAR_ATTRIBUTE, look);
 }
 
-/** The look the bar wears: `look`, the switch's, unless it is today's and the room's composition `shell` brings one. */
-export function callbarFor(look: Callbar, shell: Shell): Callbar {
-  return look === "current" ? SHELL_CALLBAR[shell] ?? look : look;
-}
-
-/** At start: the stored variant's look on the page's root (or the composition's, the variant left on today's: `callbarFor`), kept
- *  in step as either changes; returns what stops that. */
+/** At start: the stored variant's look on the page's root, kept in step as it changes; returns what stops that. */
 export function startCallbar(root: HTMLElement = document.documentElement) {
-  const apply = () => applyCallbar(root, callbarFor(variantValue("callbar", CALLBARS), variantValue("shell", SHELLS)));
+  const apply = () => applyCallbar(root, variantValue("callbar", CALLBARS));
   apply();
   return onVariantsChange(apply);
 }
