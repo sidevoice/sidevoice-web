@@ -67,24 +67,20 @@ export const Phone: Story = { name: "Phone · the agent to come", globals: PHONE
 /** At a phone's width, the room still listing a machine's conversations: sidevoice-web's creature. */
 export const PhoneAgent: Story = { name: "Phone · the room's agent", globals: PHONE, render: room("Phone · a conversation listed: its agent's creature", 760, UNPAIRED_LISTED) };
 
-/** The state on its own, which creature in each case: a desktop stage's size and a phone's, with no conversation listed (the
- *  agent to come) and with one (its agent's). */
+/** The state on its own, side by side: which creature in each case, in a desktop stage's tile (the Phone stories have the
+ *  phone's sizes, which follow the window, not the tile). */
 export const WhichCreature: Story = {
   name: "Which creature",
   render: () => {
     const text = translator()("session.reach.unpaired");
     const tile = (facts: Record<string, unknown>, caption: string) => (
       <SeededRoom facts={facts}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "start" }}>
-          <section aria-label={caption + " · desktop"}><p className="catalogue-label">{caption} · desktop stage</p>
-            <div className="call-stage" style={{ width: 720, height: 460, padding: 0 }}><UnpairedStage text={text} /></div></section>
-          <section aria-label={caption + " · phone"}><p className="catalogue-label">{caption} · phone stage</p>
-            <div className="call-stage" style={{ width: 360, height: 560, padding: 0 }}><UnpairedStage text={text} /></div></section>
-        </div>
+        <section aria-label={caption}><p className="catalogue-label">{caption}</p>
+          <div className="call-stage" style={{ width: 600, height: 420, padding: 0 }}><UnpairedStage text={text} /></div></section>
       </SeededRoom>
     );
     return (
-      <div style={{ display: "grid", gap: 32 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "start" }}>
         {tile(UNPAIRED, "No conversation listed: the agent to come")}
         {tile(UNPAIRED_LISTED, "A conversation listed (sidevoice-web): its agent's creature")}
       </div>

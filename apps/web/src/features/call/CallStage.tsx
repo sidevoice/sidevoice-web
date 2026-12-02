@@ -203,7 +203,7 @@ export function CallStage() {
     return (
       <section className="call-stage" aria-label={t("stage.label")}>
         <BootError />
-        <UnpairedStage ref={emptyRef} text={unpaired} />
+        <UnpairedStage ref={emptyRef} text={unpaired}>{narrow && <TranscriptEntry />}</UnpairedStage>
       </section>
     );
   }

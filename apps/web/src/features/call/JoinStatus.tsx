@@ -13,7 +13,7 @@ import { Alert, StatusDot } from "@sidevoice/ui/primitives";
  */
 export function JoinStatus() {
   const join = useRoomStore((state) => state.join);
-  const elsewhere = !!join?.unpaired;
+  const unpaired = !!join?.unpaired;
   const line = join
     ? { text: join.text, state: join.failed ? "failed" as const : join.note ? "note" as const : "busy" as const, details: join.details } : null;
   return (
@@ -28,7 +28,7 @@ export function JoinStatus() {
       {line ? line.state === "failed" ? <Alert tone="danger" failure={{ text: line.text, details: line.details }} />
         : <>
           {line.state === "note" ? null : <StatusDot kind="accent" size="sm" live="blink" className="join-status-dot" />}
-          <span className={elsewhere ? "sr-only" : undefined}>{line.text}</span>
+          <span className={unpaired ? "sr-only" : undefined}>{line.text}</span>
         </> : null}
     </div>
   );

@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Button } from "@sidevoice/ui/primitives";
 import { LinkIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
@@ -31,19 +31,41 @@ const pair = () => window.sidevoiceActions?.openPairing();
 /** At rest: nothing is going on with it while this device can reach no machine. */
 const RESTING = stillAvatar("idle");
 
+/** Whether the figure has a box: the room keeps the stage in the page, hidden, while the call's space waits on something else
+ *  (the no-machine screen, the voice models), and the setup can hide the whole room; a creature there would load the creature's
+ *  code and hold a drawing stage for nobody. Its box observer says when that changes. */
+function useHasBox(element: { current: HTMLElement | null }): boolean {
+  const [shown, setShown] = useState(false);
+  useLayoutEffect(() => {
+    const figure = element.current;
+    if (!figure) return;
+    const read = () => { const box = figure.getBoundingClientRect(); setShown(box.width > 0 && box.height > 0); };
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(read);
+    observer.observe(figure);
+    return () => observer.disconnect();
+  }, [element]);
+  return shown;
+}
+
 /** The stage as the state. The figure is a creature exactly as the room draws an agent's (CharacterAvatar, a still face drawn
  *  sharp at its box's size): the room's agent's when it lists a conversation (useRoomAgent), else the agent to come
  *  (AGENT_TO_COME, the same one the New conversation panel waits with); the tile takes its colour, as the stage takes its
- *  agent's. `ref`: the room's stage, for the desktop's floating card to stay away while it shows. */
-export function UnpairedStage({ text, ref }: { text: string; ref?: Ref<HTMLDivElement> }) {
+ *  agent's; drawn only while it is shown (useHasBox). `ref`: the room's stage, for the desktop's floating card to stay away
+ *  while it shows. `children`: what else the room lays on its tile (a phone's transcript button, in its corner). */
+export function UnpairedStage({ text, ref, children }: { text: string; ref?: Ref<HTMLDivElement>; children?: ReactNode }) {
   const t = translator();
   const agent = useRoomAgent();
   const spec = agent ? avatarFor(agent) : AGENT_TO_COME;
+  const figure = useRef<HTMLSpanElement>(null);
+  const shown = useHasBox(figure);
   return <div ref={ref} className="stage-tile stage-unpaired" style={avatarTone(avatarColor(spec)) as CSSProperties}>
-    <span className="stage-unpaired-figure" aria-hidden="true">
-      <CharacterAvatar spec={spec} state={RESTING} size="small" mouth="still" liveFace />
+    <span ref={figure} className="stage-unpaired-figure" aria-hidden="true">
+      {shown && <CharacterAvatar spec={spec} state={RESTING} size="small" mouth="still" liveFace />}
     </span>
     <div className="stage-unpaired-words">{text}</div>
     <Button variant="primary" onClick={pair}><LinkIcon />{t("call.pairMachine")}</Button>
+    {children}
   </div>;
 }

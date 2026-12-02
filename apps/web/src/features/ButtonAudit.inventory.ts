@@ -70,7 +70,9 @@ export const BUTTON_AUDIT: AuditScreen[] = [
   { screen: "Call: stage and call bar", rows: [
     { where: "Stage · nobody chosen", surface: "page", buttons: [
       { at: "features/call/CallStage.tsx:216", label: "stage.chooseConversation", variant: "primary" },
-      { at: "features/pairing/Unpaired.tsx:47", label: "call.pairMachine", variant: "primary", icon: "LinkIcon", note: "The stage as the unpaired state (decided, V11 B): opens the pairing dialog" },
+    ] },
+    { where: "Stage · paired with no machine", surface: "page", buttons: [
+      { at: "features/pairing/Unpaired.tsx:68", label: "call.pairMachine", variant: "primary", icon: "LinkIcon", note: "The stage as the unpaired state (decided, V11 B): opens the pairing dialog" },
     ] },
     { where: "Stage · a voice model needs setting up", surface: "card", buttons: [
       { at: "features/call/VoiceSetupCard.tsx:26", label: "voiceModels.openSettings", variant: "primary" },
