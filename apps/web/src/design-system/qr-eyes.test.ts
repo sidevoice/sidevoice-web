@@ -50,7 +50,7 @@ function paint(tile: Element, px: number) {
   const ready = under.get(key);
   if (ready) picture.data.set(ready);
   else { paintUnder(); under.set(key, picture.data.slice()); }
-  for (const path of svg.querySelectorAll(".ui-qr-eyes")) picture.fill(flatten(path.getAttribute("d")!), colourOf(path, eye), "evenodd");
+  for (const path of svg.querySelectorAll(".ui-qr-eyes")) picture.fill(flatten(path.getAttribute("d")!), colourOf(path, eye), path.getAttribute("fill-rule") === "nonzero" ? "nonzero" : "evenodd");
   for (const path of svg.querySelectorAll(".ui-qr-pupils")) picture.fill(flatten(path.getAttribute("d")!), colourOf(path, pupil));
   const accent = svg.querySelector(".ui-qr-accent");
   if (accent) picture.fill(flatten(accent.getAttribute("d")!), rgb(accent.getAttribute("fill")!), "evenodd");
@@ -82,7 +82,7 @@ function paint(tile: Element, px: number) {
 
 /** Whether paulmillr's qr reads the editor's sample back from QrCode drawn with `tuning`, each way. */
 function reads(tuning: Partial<QrTuning>): Record<ScanWay, boolean> {
-  const { unmount } = render(createElement(QrCode, { value: VALUE, ecc: "Q", mark: createElement(SidevoiceTile), tuning: { ...OPERATOR_BASE, ...tuning }, showValue: false }));
+  const { unmount } = render(createElement(QrCode, { value: VALUE, ecc: "Q", mark: createElement(SidevoiceTile, { corner: OPERATOR_BASE.markCorner }), tuning: { ...OPERATOR_BASE, ...tuning }, showValue: false }));
   const tile = screen.getByRole("img");
   const read = (image: { width: number; height: number; data: Uint8ClampedArray }) => {
     try { return decodeQR(image) === VALUE; } catch { return false; }

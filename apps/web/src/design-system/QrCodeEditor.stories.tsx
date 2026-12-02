@@ -328,6 +328,8 @@ export const Editor: StoryObj<EditorArgs> = {
 const EYE_SAMPLE = sampleCode(300);
 /** The enlarged eye's pixels a module: the tile drawn that large behind a window onto its eye. */
 const ZOOM = 12;
+/** The brand's tile with the base's corners (its white ring is nested round those). */
+const BASE_MARK = <SidevoiceTile corner={OPERATOR_BASE.markCorner} />;
 /** The base's tile side and quiet zone, in modules: where the enlarged eye's window sits. */
 const EYE_SIDE = qrLayout(EYE_SAMPLE, "Q", OPERATOR_BASE)?.side ?? 0;
 const EYE_ZONE = OPERATOR_BASE.quietZone ?? 4;
@@ -368,10 +370,10 @@ function EyeSample({ tuning, caption, apart, eye = "top-left" }: { tuning: Parti
   return <figure style={{ margin: 0, display: "grid", gap: 6, alignContent: "start", width: 150 }}>
     <div aria-hidden="true" style={{ position: "relative", width: 150, height: 9 * ZOOM + 4, overflow: "hidden", borderRadius: 6, background: "#ffffff", boxShadow: "0 0 0 1px var(--sv-hairline)" }}>
       <div style={{ position: "absolute", left: -left * ZOOM, top: -top * ZOOM, width: EYE_SIDE * ZOOM }}>
-        <QrCode value={EYE_SAMPLE} ecc="Q" mark={<SidevoiceTile />} tuning={drawn} size={EYE_SIDE * ZOOM} showValue={false} />
+        <QrCode value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={drawn} size={EYE_SIDE * ZOOM} showValue={false} />
       </div>
     </div>
-    <div ref={holder}><QrCode value={EYE_SAMPLE} ecc="Q" mark={<SidevoiceTile />} tuning={drawn} size={150} showValue={false} label={`QR code: ${caption}`} /></div>
+    <div ref={holder}><QrCode value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={drawn} size={150} showValue={false} label={`QR code: ${caption}`} /></div>
     <figcaption style={{ display: "grid", gap: 4, justifyItems: "start" }}>
       <span style={{ fontSize: "var(--sv-font-xs)" }}>{caption}</span>
       <div className="catalogue-row" style={{ gap: 4 }} role="status">
@@ -431,7 +433,7 @@ function EyeMatrix() {
     </div>
     {/* The tile read: off the page, one shape at a time. */}
     <div ref={holder} aria-hidden="true" style={{ position: "absolute", left: -10000, top: 0, width: 300 }}>
-      {at < combos.length && <QrCode value={EYE_SAMPLE} ecc="Q" mark={<SidevoiceTile />} tuning={{ ...OPERATOR_BASE, eyeFrame: frame, eyePupil: pupil }} size={300} showValue={false} />}
+      {at < combos.length && <QrCode value={EYE_SAMPLE} ecc="Q" mark={BASE_MARK} tuning={{ ...OPERATOR_BASE, eyeFrame: frame, eyePupil: pupil }} size={300} showValue={false} />}
     </div>
   </div>;
 }

@@ -79,6 +79,14 @@ test("the tile as one standalone SVG: its colours spelt out, the mark's own draw
   expect(mark.querySelector("rect")!.getAttribute("fill")).toBe("#4a2f6b");
 });
 
+test("the standalone SVG keeps an eye's own colour over the eyes' (its style wins over the fill spelt in)", () => {
+  render(createElement(QrCode, { value: PAIRING, tuning: { eyeColours: { "top-right": { pupil: "#e0a82e" } } }, showValue: false }));
+  const doc = new DOMParser().parseFromString(tileSvg(screen.getByRole("img"), { deep: "#2a1a40", edge: "#4a2f6b", eye: "#4a2f6b", pupil: "" }, 4), "image/svg+xml");
+  const pupils = [...doc.querySelectorAll(".ui-qr-pupils")];
+  expect(pupils.map((path) => path.getAttribute("fill"))).toEqual(["#4a2f6b", "#4a2f6b", "#4a2f6b"]);
+  expect(pupils.map((path) => /fill:\s*(#e0a82e|rgb\(224, 168, 46\))/.test(path.getAttribute("style") ?? ""))).toEqual([false, true, false]);
+});
+
 test("contrast on the white, for a hex, rgb() and a translucent colour; none for what it cannot measure", () => {
   expect(contrastOnWhite("#4a2f6b")).toBeCloseTo(11.0, 1);
   expect(contrastOnWhite("#2a1a40")).toBeCloseTo(15.9, 1);

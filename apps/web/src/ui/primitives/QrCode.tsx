@@ -197,7 +197,8 @@ function ringed(modules: number, side: number, corner: number, gap: number) {
   return (x: number, y: number) => {
     // The point of the module nearest the centre, past the straight part of the mark's side.
     const dx = Math.max(x - centre, 0, centre - x - 1) - straight, dy = Math.max(y - centre, 0, centre - y - 1) - straight;
-    return Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2 < radius * radius;
+    // No radius (a square mark with no white round it): those whose inside is under the mark's square.
+    return radius > 0 ? Math.max(dx, 0) ** 2 + Math.max(dy, 0) ** 2 < radius * radius : dx < 0 && dy < 0;
   };
 }
 
@@ -324,7 +325,7 @@ type Symbol = {
   path: string;
   /** The three finder patterns (QR_EYES' order), each its frame (to fill even-odd) and its pupil; and what of the pupils is
    *  in the accent (the logo pupil's odd bar; "" for none). */
-  eyes: { frame: string; pupil: string }[];
+  eyes: { frame: string; rule: "evenodd" | "nonzero"; pupil: string }[];
   accent: string;
   /** The mark's side, in modules; 0 for no mark. */
   mark: number;
@@ -385,7 +386,7 @@ function draw(value: string, ecc: QrEcc, tuning: QrTuning, withMark: boolean): S
   const drawn = [[0, 0], [modules - 7, 0], [0, modules - 7]].map(([x, y], eye) => drawEye(eye, x + Z, y + Z, tuning));
   const ring = smooth ? badge(modules, mark, tuning.markCorner, tuning.markGap) : null;
   return {
-    modules, path, mark, eyes: drawn.map(({ frame, pupil }) => ({ frame, pupil })), accent: drawn.map(({ accent }) => accent).join(""),
+    modules, path, mark, eyes: drawn.map(({ frame, rule, pupil }) => ({ frame, rule, pupil })), accent: drawn.map(({ accent }) => accent).join(""),
     badge: ring ? roundRect(Z + ring.centre - ring.half, Z + ring.centre - ring.half, 2 * ring.half, 2 * ring.half, ring.radius) : "",
     corners: cornersOf(tuning).tile,
   };
@@ -422,11 +423,11 @@ function qrGuides(modules: number, mark: number, parts: QrTuning) {
  *  the tile's colours (the stylesheet's, the tuning's over them, the eye's own over those); no symbol round it. */
 export function QrEyeSwatch({ tuning, eye = "top-left", size = 44 }: { tuning?: Partial<QrTuning>; eye?: QrEye; size?: number }) {
   const parts = { ...QR_LOOK_TUNING.square, ...tuning };
-  const { frame, pupil, accent } = drawEye(QR_EYES.indexOf(eye), 0, 0, parts);
+  const { frame, rule, pupil, accent } = drawEye(QR_EYES.indexOf(eye), 0, 0, parts);
   const own = (part: "frame" | "pupil") => { const fill = parts.eyeColours?.[eye]?.[part]; return fill ? { fill } : undefined; };
   return <div className="ui-qr-tile" aria-hidden="true" style={{ "--ui-qr-size": `${size}px`, "--ui-qr-eye": parts.eye, "--ui-qr-pupil": parts.pupil } as CSSProperties}>
     <svg viewBox="-0.5 -0.5 8 8" focusable="false">
-      <path className="ui-qr-eyes" d={frame} fillRule="evenodd" style={own("frame")} />
+      <path className="ui-qr-eyes" d={frame} fillRule={rule} style={own("frame")} />
       <path className="ui-qr-pupils" d={pupil} style={own("pupil")} />
       {accent && <path className="ui-qr-accent" d={accent} fill={parts.accent || QR_ACCENT} />}
     </svg>
@@ -473,8 +474,8 @@ export function QrCode({ value, ecc = "L", mark, look = "square", tuning, guides
           {/* The mark's white ring, its smooth edge (the editor's): over the modules it cuts. */}
           {symbol.badge && <path className="ui-qr-badge" d={symbol.badge} fill="#ffffff" />}
           {/* Each eye, its frame and its pupil; square ones sharp as square modules are, every other shape a curve. */}
-          {symbol.eyes.map(({ frame, pupil }, eye) => <Fragment key={eye}>
-            <path className="ui-qr-eyes" d={frame} fillRule="evenodd" style={own(eye, "frame")} shapeRendering={parts.eyeFrame === "square" ? "crispEdges" : undefined} />
+          {symbol.eyes.map(({ frame, rule, pupil }, eye) => <Fragment key={eye}>
+            <path className="ui-qr-eyes" d={frame} fillRule={rule} style={own(eye, "frame")} shapeRendering={parts.eyeFrame === "square" ? "crispEdges" : undefined} />
             <path className="ui-qr-pupils" d={pupil} style={own(eye, "pupil")} shapeRendering={parts.eyePupil === "square" ? "crispEdges" : undefined} />
           </Fragment>)}
           {/* The accent (the editor's alone): its colour spelt here, the brand tile's own odd bar's unless set. */}
@@ -489,7 +490,7 @@ export function QrCode({ value, ecc = "L", mark, look = "square", tuning, guides
             ring's nested round them (the voice's). */}
         {guides && (() => {
           const { inner, outer } = qrGuides(symbol.modules, markSide, parts);
-          return <svg viewBox={`0 0 ${side} ${side}`} aria-hidden="true" focusable="false" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          return <svg viewBox={`0 0 ${side} ${side}`} aria-hidden="true" focusable="false" opacity={0.6} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
             <path d={inner} fill="none" stroke="var(--sv-voice)" strokeWidth={1.5} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
             <path d={outer} fill="none" stroke="var(--sv-accent)" strokeWidth={1.5} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
           </svg>;

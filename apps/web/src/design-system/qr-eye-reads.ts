@@ -4,7 +4,8 @@
  * characters) at Q with the brand's tile as large as Q affords, over the operator's base (OPERATOR_BASE): the tile as QrCode
  * draws it, its colours spelt out, rasterized by librsvg (sharp) the editor's three ways — sharp at four pixels a module,
  * small at three, soft (to half by the mean of four pixels, as a canvas does, and back up, cubic). Each: how many of the
- * 7 each read [sharp, small, soft]. Generated from that run, not typed. A record of it: a shape changed since reads as its
+ * 7 each read [sharp, small, soft]. The mark was drawn with its own corners (a quarter of its side) inside the white ring nested
+ * for the base's (0.18): only inside the ring, where no module lies. Generated from that run, not typed. A record of it: a shape changed since reads as its
  * own page says, not as this. */
 
 /** How many of the codes a decoder read: sharp, small, soft. */
@@ -269,11 +270,11 @@ export const EYE_STROKE_READS: Readonly<Record<string, EyeDecoders>> = {
 
 /** The run in words (its numbers computed from it). */
 export const EYE_SUMMARY: readonly string[] = [
-  "paulmillr's qr (the one this page uses, the most lenient): 166 of 225 frame × pupil read every code every way; the wave pupil misses codes with 13 of 15 frames (its five bars' gaps against the pixels); with the dots pupil and round the double and dotted frames it misses a code or more small (the dotted frame round the cross, none); the logo pupil none.",
+  "paulmillr's qr (the one this page uses, the most lenient): 166 of 225 frame × pupil read every code every way; the wave pupil misses codes with 13 of 15 frames (its five bars' gaps against the pixels); with the dots pupil and round the double and dotted frames it misses a code or more small (the dotted frame round the cross, none), and a code elsewhere only with shield × cross small, sound × sound soft; the logo pupil none.",
   "The logo pupil: no decoder reads it sharp or small. The tile's bars leave the 3×3 mostly light: the pupil a reader looks for is not there (bolder bars, or all five berenjena, read no better).",
   "The sound frame: jsQR reads none, with any pupil but the dots, sharp or small; ZXing as with the other frames.",
   "jsQR, sharp or small, misses frames round a pupil of the other kind (square-cornered round a round one, or the other way about) and the pupils broken by light (cross, diamond, dots, wave); jsQR and ZXing read the double and dotted rings small on next to none.",
   "Flagged (jsQR or ZXing read 3 of 7 or fewer, sharp or small): 127 of 225. Softened, both drop for most shapes, the base's own too (rounded × rounded: jsQR 6, ZXing 2 of 7): the editor's softening is a harsh one, so it flags nothing.",
   "A ring thinner or heavier than a module: ZXing reads none sharp; paulmillr misses codes with each (the thin square none sharp, the heavy circle few any way).",
-  "Mustard (2.1:1 on the white): paulmillr reads every preset but the logo's; jsQR none of them sharp or small; ZXing none, but one whole mustard eye sharp on 5 of 7.",
+  "Mustard (2.1:1 on the white): paulmillr reads every preset but the logo's, on every code but Mustard pupils, berenjena frames (small 4 of 7); One pupil mustard (top right) (small 6 of 7); jsQR none of them sharp or small; ZXing none, but one whole mustard eye sharp on 5 of 7.",
 ];

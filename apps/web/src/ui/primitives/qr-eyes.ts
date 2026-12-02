@@ -23,9 +23,11 @@ import { SIDEVOICE_TILE_BARS } from "../icons/Icons";
  * Every corner nests by one rule (nestedRadius, as the UI's buttons): a corner round another, a gap away, with a border on
  * its inside edge, is concentric with it at the inner radius + the gap + the border. The tile's corners (QrCode's
  * `card: "nested"`) are each eye's outer corner radius + the quiet zone, and the mark's white ring the mark's corner + its
- * gap. A frame's outer corner radius (frameCorner) is the circle's quarter it is drawn with where it has one; where it has
- * none (a squircle, an ellipse's quarter, a chamfer, a notch, a dot) it is the circle's quarter that meets its outline
- * where the corner's diagonal does (diagonalRadius): the gap is the quiet zone along the sides and on the diagonal. */
+ * gap. A frame's outer corner radius (frameCorner) is the circle's quarter it is drawn with where it has one (rounded,
+ * circle, tile, drop, shield, round-out, double, sound; a dot's for the dotted ring; 0 where the corner is sharp: square,
+ * leaf); where it has none (a squircle, an ellipse's quarter, a chamfer, a notch) it is the largest circle's quarter that
+ * still holds the outline (containingRadius): the two touch, so the white is the quiet zone wide there and along the
+ * sides, and no narrower anywhere (wider where such an outline leaves the circle). */
 
 /** Numbers in a path, short: at most three decimals, no trailing zeros, no leading one (".5", "-.9"). */
 export const n = (value: number) => String(Math.round(value * 1000) / 1000).replace(/^(-?)0\./, "$1.");
@@ -66,9 +68,19 @@ function superellipse(cx: number, cy: number, a: number, p: number) {
  *  eyes (the quiet zone the gap), the mark's white ring round the mark (markGap). */
 export const nestedRadius = (inner: number, gap: number, border = 0) => inner + gap + border;
 
-/** The circle's quarter that meets an outline lying `inset` in from its corner on each axis along the corner's diagonal:
- *  the effective corner radius of an outline that is not a circle's quarter there. */
-const diagonalRadius = (inset: number) => inset / (1 - Math.SQRT1_2);
+/** The largest radius a corner's circle quarter can have and still hold every one of `points` (in the corner's own units:
+ *  the corner at 0,0, the outline toward +x and +y): an outline's effective corner radius where it is not a circle's
+ *  quarter. A point is held where it is past the quarter (x or y at least r) or within it (no farther than r from r,r);
+ *  the held region is convex, so an outline's straight pieces are held where their ends are. By halving. */
+function containingRadius(points: readonly (readonly [number, number])[]) {
+  const holds = (r: number) => points.every(([x, y]) => x >= r || y >= r || Math.hypot(x - r, y - r) <= r + 1e-9);
+  let low = 0, high = 3.5;
+  for (let i = 0; i < 40; i++) { const r = (low + high) / 2; if (holds(r)) low = r; else high = r; }
+  return low;
+}
+
+/** A quarter of a curve, as points in its corner's units, every degree: `at(t)` for t from 0 to a right angle. */
+const quarterOf = (at: (t: number) => readonly [number, number]) => Array.from({ length: 91 }, (_, i) => at((i / 90) * (Math.PI / 2)));
 
 /** The finder patterns' frames (see above). */
 export const QR_EYE_FRAMES = ["rounded", "square", "circle", "squircle", "round-out", "tile", "leaf", "drop", "shield", "pill", "cut", "notched", "double", "dotted", "sound"] as const;
@@ -99,23 +111,13 @@ const corners = (r: number, sharp: (corner: number) => boolean): Corner[] => [0,
 /** The light between two of the sound frame's arcs, in modules (where they come nearest, end to end). */
 const SOUND_GAP = 0.7;
 
-/** A frame: its path (one, to fill even-odd) for eye `eye` with its top-left at (x, y), the ring `w` wide; and the radius of
- *  its outer corner (the symbol's), for the corners nested round it. */
-type FrameShape = { draw(eye: number, x: number, y: number, parts: EyeParts, w: number): string; corner(eye: number, parts: EyeParts, w: number): number };
+/** A frame: its path for eye `eye` with its top-left at (x, y), the ring `w` wide, filled even-odd (its outside and inside
+ *  one path) unless it says nonzero (the dotted ring's dots, which overlap past a module and must not leave light where they
+ *  do); and the radius of its outer corner (the symbol's), for the corners nested round it. */
+type FrameShape = { draw(eye: number, x: number, y: number, parts: EyeParts, w: number): string; corner(eye: number, parts: EyeParts, w: number): number; rule?: "nonzero" };
 
 /** A ring of two rounded squares, the outside's radius `r`, the inside `w` in and concentric with it. */
 const ring = (x: number, y: number, r: number, w: number) => roundRect(x, y, 7, 7, r) + roundRect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, Math.max(r - w, 0));
-
-/** An ellipse's quarter (radii a across, b down) in a corner: where it crosses the corner's diagonal, how far in on each axis
- *  (by halving: a(1 − cos t) = b(1 − sin t)). */
-function ellipseInset(a: number, b: number) {
-  let low = 0, high = Math.PI / 2;
-  for (let i = 0; i < 40; i++) {
-    const t = (low + high) / 2;
-    if (a * (1 - Math.cos(t)) < b * (1 - Math.sin(t))) low = t; else high = t;
-  }
-  return a * (1 - Math.cos(low));
-}
 
 /** The shield, pointing down in its own 7 units (its flat side up), flipped for the bottom eye so it points up, toward the
  *  centre: top corners round (radius 1), straight sides to the middle row, two arcs to the point; the inside `w` in. */
@@ -150,9 +152,15 @@ const FRAMES: Record<QrEyeFrame, FrameShape> = {
   circle: { draw: (_, x, y, __, w) => ring(x, y, 3.5, w), corner: () => 3.5 },
   squircle: {
     draw: (_, x, y, __, w) => superellipse(x + 3.5, y + 3.5, 3.5, 4) + superellipse(x + 3.5, y + 3.5, 3.5 - w, 4),
-    corner: () => diagonalRadius(3.5 * (1 - 2 ** -0.25)),
+    // Its outline's top-left quarter (every degree: the drawn polygon's corners, every fifth, among them).
+    corner: () => containingRadius(quarterOf((t) => [3.5 - 3.5 * Math.sqrt(Math.cos(t)), 3.5 - 3.5 * Math.sqrt(Math.sin(t))])),
   },
-  "round-out": { draw: (_, x, y, __, w) => roundRect(x, y, 7, 7, 2.5) + roundRect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, 0), corner: () => 2.5 },
+  "round-out": {
+    // Square inside, unless a thin ring would put the inside's corner past the outside's round one (an even-odd sliver outside the
+    // frame): then round just enough for it to stay within ((2.5 − w)√2 − r(√2 − 1) ≤ 2.5).
+    draw: (_, x, y, __, w) => roundRect(x, y, 7, 7, 2.5) + roundRect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, Math.max(((2.5 - w) * Math.SQRT2 - 2.5) / (Math.SQRT2 - 1), 0)),
+    corner: () => 2.5,
+  },
   tile: { draw: (_, x, y, { markCorner }, w) => ring(x, y, 7 * clamp(markCorner, 0, 0.5), w), corner: (_, { markCorner }) => 7 * clamp(markCorner, 0, 0.5) },
   leaf: {
     draw: (eye, x, y, __, w) => {
@@ -174,17 +182,18 @@ const FRAMES: Record<QrEyeFrame, FrameShape> = {
       const every = (corner: Corner) => [corner, corner, corner, corner];
       return rect(x, y, 7, 7, every([3.5, 2.25])) + rect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, every([3.5 - w, 2.25 - w]));
     },
-    corner: () => diagonalRadius(ellipseInset(3.5, 2.25)),
+    corner: () => containingRadius(quarterOf((t) => [3.5 * (1 - Math.cos(t)), 2.25 * (1 - Math.sin(t))])),
   },
   cut: {
     // The inside's chamfer: the outside's moved in w square to it.
     draw: (_, x, y, __, w) => chamfered(x, y, 7, 1.6) + chamfered(x + w, y + w, 7 - 2 * w, Math.max(1.6 - w * (2 - Math.SQRT2), 0)),
-    corner: () => diagonalRadius(1.6 / 2),
+    corner: () => containingRadius([[1.6, 0], [0, 1.6]]),
   },
   notched: {
     // The inside's notches round the same corners, w wider: the ring keeps its width round them.
     draw: (_, x, y, __, w) => notchedSquare(x, y, 7, 1.4) + notchedSquare(x + w, y + w, 7 - 2 * w, 1.4 + w, w),
-    corner: () => diagonalRadius(1.4 * Math.SQRT1_2),
+    // The notch's circle bulges into the eye, away from the corner: its two ends are what the corner's quarter must hold.
+    corner: () => containingRadius([[1.4, 0], [0, 1.4]]),
   },
   double: {
     // The ring as two, each two fifths of it, a fifth of light between.
@@ -203,6 +212,7 @@ const FRAMES: Record<QrEyeFrame, FrameShape> = {
       return dots.join("");
     },
     corner: (_, __, w) => w / 2,
+    rule: "nonzero",
   },
   sound: {
     draw: (_, x, y, __, w) => {
@@ -278,12 +288,13 @@ const PUPILS: Record<QrEyePupil, PupilShape> = {
 /** The ring's width the editor asked for, within what a reader still takes for a module's. */
 const strokeOf = ({ eyeStroke }: EyeParts) => clamp(eyeStroke, QR_EYE_STROKE.min, QR_EYE_STROKE.max);
 
-/** Eye `eye` (QR_EYES' order), its top-left at (x, y): its frame (to fill even-odd), its pupil, and what of the pupil is in the
- *  accent ("" for none). */
+/** Eye `eye` (QR_EYES' order), its top-left at (x, y): its frame and the rule to fill it by, its pupil, and what of the pupil
+ *  is in the accent ("" for none). */
 export function drawEye(eye: number, x: number, y: number, parts: EyeParts) {
-  const middle = PUPILS[parts.eyePupil] ?? PUPILS.rounded;
+  const middle = PUPILS[parts.eyePupil] ?? PUPILS.rounded, shape = FRAMES[parts.eyeFrame] ?? FRAMES.rounded;
   const { own, accent = "" } = middle(eye, x + 2, y + 2, parts);
-  return { frame: (FRAMES[parts.eyeFrame] ?? FRAMES.rounded).draw(eye, x, y, parts, strokeOf(parts)), pupil: own, accent };
+  const rule: "evenodd" | "nonzero" = shape.rule ?? "evenodd";
+  return { frame: shape.draw(eye, x, y, parts, strokeOf(parts)), rule, pupil: own, accent };
 }
 
 /** Eye `eye`'s outer corner radius, in modules (the symbol's corner it sits in; see the top of this file). */
