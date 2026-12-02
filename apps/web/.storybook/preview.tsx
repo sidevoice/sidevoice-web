@@ -16,6 +16,7 @@ import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
 import { applyDockDevices, type DockDevices } from "../src/lib/dock-devices";
+import { applyLevelDisplay, type LevelDisplay } from "../src/lib/level-display";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -37,6 +38,8 @@ const withRoom: Decorator = (Story, context) => {
   // A story that shows every option of the dock's devices trigger side by side (parameters.dockDevicesFrames) frames each in its own
   // scope: the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
   const dockDevices = context.parameters.dockDevicesFrames ? "current" : context.globals.dockDevices as DockDevices;
+  // The same for where the microphone's level shows (parameters.levelDisplayFrames).
+  const levelDisplay = context.parameters.levelDisplayFrames ? "current" : context.globals.levelDisplay as LevelDisplay;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -48,7 +51,10 @@ const withRoom: Decorator = (Story, context) => {
     // The open decision on the dock's devices trigger: today's button (default, no attribute), or an option (data-sv-dock-devices,
     // which the room's call bar reads as it draws: lib/dock-devices.ts, the app's own switch too).
     applyDockDevices(root, dockDevices ?? "current");
-  }, [theme, motion, roles, dockDevices]);
+    // The open decision on where the microphone's level shows: today's (the bar and the turn bubble both; no attribute), or an option
+    // (data-sv-level-display, which the call bar and the turn bubble read as they draw: lib/level-display.ts).
+    applyLevelDisplay(root, levelDisplay ?? "current");
+  }, [theme, motion, roles, dockDevices, levelDisplay]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -98,6 +104,15 @@ const preview: Preview = {
         { value: "menu", title: "D · in the ⋮ menu" },
       ] },
     },
+    levelDisplay: {
+      description: "Where the microphone's level shows while the person speaks (open decision)",
+      toolbar: { title: "Level display", icon: "graphbar", dynamicTitle: true, items: [
+        { value: "current", title: "Today · bar and turn bubble (twice)" },
+        { value: "disc", title: "Disc in the mic only" },
+        { value: "bars", title: "Five bars at the mic's start only" },
+        { value: "turn", title: "Turn bubble only" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -106,7 +121,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", levelDisplay: "current", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
