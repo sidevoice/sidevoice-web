@@ -87,6 +87,15 @@ export const messages = {
   "toolbar.skip": "Skip what is playing",
   "toolbar.captionsShow": "Show captions",
   "toolbar.captionsHide": "Hide captions",
+  /** A call button's short word, under its icon (or beside it) where a call bar option shows one: words found in the button's own
+   *  name (session.mic.mute, toolbar.captionsShow, toolbar.skip, session.call.join, header.menu…), so what is seen is said. */
+  "toolbar.label.mute": "Mute",
+  "toolbar.label.unmute": "Unmute",
+  "toolbar.label.captions": "Captions",
+  "toolbar.label.skip": "Skip",
+  "toolbar.label.join": "Join",
+  "toolbar.label.leave": "Leave",
+  "toolbar.label.more": "More",
 
   "transcript.show": "Show transcript",
   "transcript.hide": "Hide transcript",

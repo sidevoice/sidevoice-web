@@ -84,6 +84,13 @@ export const messages: Messages = {
   "toolbar.skip": "Pomiń to, co gra",
   "toolbar.captionsShow": "Pokaż napisy",
   "toolbar.captionsHide": "Ukryj napisy",
+  "toolbar.label.mute": "Wycisz",
+  "toolbar.label.unmute": "Włącz",
+  "toolbar.label.captions": "Napisy",
+  "toolbar.label.skip": "Pomiń",
+  "toolbar.label.join": "Dołącz",
+  "toolbar.label.leave": "Opuść",
+  "toolbar.label.more": "Więcej",
 
   "transcript.show": "Pokaż transkrypcję",
   "transcript.hide": "Ukryj transkrypcję",

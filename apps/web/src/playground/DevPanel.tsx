@@ -85,7 +85,9 @@ function reloadWith(change: Record<string, string | null>) {
   location.assign(location.pathname + (search ? "?" + search : ""));
 }
 
-const CALLBAR_LABELS: Record<Callbar, string> = { current: "Today (tray of sunken buttons)", dock: "Dock · one raised dock, grouped", pill: "Pill · minimal floating pill", stage: "Stage · the stage card's foot" };
+const CALLBAR_LABELS: Record<Callbar, string> = { current: "Today (tray of sunken buttons)", dock: "Dock · one raised dock, grouped", pill: "Pill · minimal floating pill", stage: "Stage · the stage card's foot",
+  "dock-square": "Squarer · dock, 8px corners, straight ends", tiles: "Squarer · labelled tiles (icon over word)", segmented: "Squarer · one segmented bar",
+  outline: "Squarer · outlined squares, no tray (lightest)", block: "Squarer · solid ink bar, wide Leave (boldest)" };
 const SHELL_LABELS: Record<Shell, string> = { current: "Today (cut-and-paste panels)", canvas: "Canvas · inset cards", panes: "Panes · edge to edge", float: "Float · the stage raised",
   "float-tinted": "Float + tinted canvas", "float-glow": "Float + stage glow", "float-depth": "Float + depth (sunken sides)",
   "float-depth-classic-transcript": "Float + depth, transcript as today", "float-depth-tinted": "Float + depth + tinted canvas",
@@ -142,7 +144,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Select id="pg-shell" size="sm" value={shell} onValueChange={(value) => setVariants({ shell: value })}
                 options={SHELLS.map((value) => ({ value, label: SHELL_LABELS[value] }))} />
             </Row>
-            <Row label="Call bar" htmlFor="pg-callbar" description="How the call's controls are drawn: join, mute and leave to watch their icons cross; try it with each room composition. On Today, a composition that brings its own bar wears it (Float + depth + stage call bar)." block>
+            <Row label="Call bar" htmlFor="pg-callbar" description="How the call's controls are drawn: join, mute and leave to watch their icons cross; try it with each room composition. On Today, a composition that brings its own bar wears it (Float + depth + stage call bar). The squarer ones square the turn pill too (speak to see it, on the stage and in the transcript)." block>
               <Select id="pg-callbar" size="sm" value={callbar} onValueChange={(value) => setVariants({ callbar: value })}
                 options={CALLBARS.map((value) => ({ value, label: CALLBAR_LABELS[value] }))} />
             </Row>
