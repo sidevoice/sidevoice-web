@@ -1,15 +1,13 @@
 import { useState, type ComponentPropsWithRef, type ReactElement } from "react";
 import { afterEach, expect, test } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Alert, type AlertPlacement, type AlertTone } from "./Alert";
 import { Button } from "./Button";
-import { Field } from "./Field";
-import { Input } from "./Input";
 
 /* One message, one structure: an icon, a title, a body, its Details, at most one action, and its × — always. A failure is said by it:
  * its sentence, a provider's words after it, and what was raw about it closed behind Details — in the interface's
- * language, and never translated itself. A field's own error is the one failure said as text, in Field, with the same
- * Details. */
+ * language, and never translated itself. A field's own error is Field's: text under its control, or its compact box where
+ * it has Details (Field.test.tsx). */
 
 afterEach(() => { cleanup(); localStorage.removeItem("sidevoice.settings"); });
 
@@ -202,18 +200,4 @@ test("put away inside a popover or a dialog, the focus stays in it (focus outsid
   close.focus();
   fireEvent.click(close);
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("dialog")));
-});
-
-test("a field's own error stays text under its control, its Details folded in, and describes the control", () => {
-  render(<Field label="API key" error="The provider didn't accept the key." errorDetails="401 invalid_api_key"><Input defaultValue="sk-" /></Field>);
-  const input = screen.getByLabelText("API key");
-  expect(input).toHaveAttribute("aria-invalid", "true");
-  const error = document.getElementById(input.getAttribute("aria-describedby")!)!;
-  expect(error).toHaveClass("ui-field-error");
-  expect(error.querySelector(".ui-field-error-text")).toHaveTextContent(/^The provider didn't accept the key\.Details/);
-  const details = within(error).getByText("Details").closest(".ui-failure-details")!;
-  expect(details.querySelector(".ui-disclosure")).toHaveAttribute("aria-expanded", "false");
-  expect(details.querySelector("pre")).toHaveAttribute("translate", "no");
-  expect(details.querySelector("pre")!.textContent).toBe("401 invalid_api_key");
-  expect(document.querySelector(".ui-alert")).toBeNull();
 });

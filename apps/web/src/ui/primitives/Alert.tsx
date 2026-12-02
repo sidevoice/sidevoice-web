@@ -52,14 +52,14 @@ type AlertOwn = {
 };
 
 /** What was raw about a failure, closed behind "Details": never the headline, never translated. A disclosure like every
- *  other (DisclosureButton, its DisclosurePanel), the raw text kept in the page while shut. An Alert's own part, and a
- *  Field's error's (Field.tsx); nothing else draws it. */
-export function FailureDetails({ details, className }: { details?: string; className?: string }) {
+ *  other (DisclosureButton, its DisclosurePanel), the raw text kept in the page while shut. An Alert's own part (a Field's
+ *  error with Details is an Alert too, Field.tsx); nothing else draws it. */
+function FailureDetails({ details }: { details?: string }) {
   const t = uiText;
   const { buttonProps, panelProps } = useDisclosure();
   if (!details) return null;
   return (
-    <div className={cn("ui-failure-details", className)}>
+    <div className="ui-failure-details">
       <DisclosureButton {...buttonProps}>{t("ui.details")}</DisclosureButton>
       <DisclosurePanel {...panelProps} keepMounted><pre translate="no">{details}</pre></DisclosurePanel>
     </div>

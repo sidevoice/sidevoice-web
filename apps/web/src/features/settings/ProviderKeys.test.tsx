@@ -148,8 +148,10 @@ test("a key that fails for a reason with no words here says so generically: what
   fireEvent.change(within(dialog).getByLabelText("API key"), { target: { value: "sk-x" } });
   await act(async () => { fireEvent.click(within(dialog).getByRole("button", { name: "Connect" })); });
   await settle();
-  const error = dialog.querySelector(".ui-field-error")!;
-  expect(error.textContent!.startsWith("Something went wrong with the provider's key.")).toBe(true);
+  // With Details, the field's compact box (Field.tsx): the sentence describes the key's field, the raw text is behind Details.
+  const error = dialog.querySelector(".ui-field-alert")!;
+  expect(error.querySelector(".ui-alert-body")!.textContent).toBe("Something went wrong with the provider's key.");
+  expect(within(dialog).getByLabelText("API key")).toHaveAccessibleDescription(/^Something went wrong with the provider's key\./);
   expect(error.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")!.textContent).toBe("internal\nThe native engine failed: keychain locked");
 });
 

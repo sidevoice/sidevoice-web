@@ -12,7 +12,6 @@ import { createRoot } from "react-dom/client";
 import "../i18n/translator";
 import { startInputModality } from "@sidevoice/ui";
 import { readThemePreference, setThemePreference, startPageTheme } from "../lib/theme";
-import { startFieldErrorLook } from "../lib/field-error-look";
 import { startCallbar } from "../lib/callbar";
 import { startMicSilentMark } from "../lib/mic-silent-mark";
 import { startUnpairedLook } from "../lib/unpaired-look";
@@ -36,7 +35,6 @@ if (!prefs.started && readThemePreference() === "system") setThemePreference("li
 writePrefs({ ...prefs, host: kind, started: true });
 
 startPageTheme();
-startFieldErrorLook();
 startCallbar();
 startMicSilentMark();
 startUnpairedLook();
