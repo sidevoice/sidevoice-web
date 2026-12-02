@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import * as Icons from "./Icons";
 import { CaptionsOffIcon, ReadTicksIcon, StateGlyph, type StateGlyphKind } from "./Icons";
 import DRAWINGS from "./sets/tabler";
+import sidevoiceTile from "./logos/sidevoice-tile.svg?raw";
 import { ICON_KEYS, type IconKey } from "./sets/map";
 
 afterEach(cleanup);
@@ -65,4 +66,25 @@ test("turning captions off is the set's own struck drawing, not one the room cut
   const { container } = render(<CaptionsOffIcon />);
   expect(container.querySelector("mask")).toBeNull();
   expect(container.querySelector("svg")).toHaveAttribute("data-icon-key", "captionsOff");
+});
+
+test("the brand tile is the brand kit's file as it is; the catalogue's corner rounds its ground and nothing else", () => {
+  const rects = (corner?: number) => {
+    const { container, unmount } = render(<Icons.SidevoiceTile size={32} corner={corner} />);
+    const svg = container.querySelector("svg")!;
+    const drawn = [...svg.querySelectorAll("rect")].map((rect) => ["x", "y", "width", "height", "rx", "fill"].map((name) => rect.getAttribute(name)).join(" "));
+    const box = [svg.getAttribute("viewBox"), svg.getAttribute("width"), svg.getAttribute("aria-hidden")];
+    unmount();
+    return { drawn, box };
+  };
+  // The file's own rectangles, in its order (logos/sidevoice-tile.svg, from brand-resources' logo/tile/sidevoice-tile.svg).
+  const file = [...sidevoiceTile.matchAll(/<rect ([^>]*)\/>/g)].map(([, attributes]) => ["x", "y", "width", "height", "rx", "fill"]
+    .map((name) => attributes.match(new RegExp(`(?:^| )${name}="([^"]*)"`))?.[1] ?? "").join(" "));
+  const plain = rects();
+  expect(plain.box).toEqual(["0 0 24 24", "32", "true"]);
+  expect(plain.drawn).toEqual(file);
+  expect(file[0]).toBe("  24 24 6 #4a2f6b");
+  const round = rects(0.5);
+  expect(round.drawn[0]).toBe("  24 24 12 #4a2f6b");
+  expect(round.drawn.slice(1)).toEqual(file.slice(1));
 });

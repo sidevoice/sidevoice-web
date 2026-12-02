@@ -4,7 +4,7 @@
  * copied from Tabler's package by `npm run icons:sets`. That table and this file are the only places that decide which
  * drawing each thing in Sidevoice wears; swapping one is a line of the table.
  *
- * The exceptions are below, drawn here: the attention burst (an illustration in colours of its own), Sidevoice's own mark,
+ * The exceptions are below, drawn here: the attention burst (an illustration in colours of its own), Sidevoice's own mark and tile,
  * the logos of other people's products (unaltered from their brand kits), and Linux's, for which the set has no mark. */
 import DRAWINGS from "./sets/tabler";
 import type { IconKey } from "./sets/map";
@@ -15,6 +15,8 @@ import cursorLogo from "./logos/cursor.svg?raw";
 import elevenLabsLogo from "./logos/elevenlabs.svg?raw";
 import openAiLogo from "./logos/openai.svg?raw";
 import mcpLogo from "./logos/mcp.svg?raw";
+// Sidevoice's own tile (the app icon), the brand kit's file as it is.
+import sidevoiceTile from "./logos/sidevoice-tile.svg?raw";
 
 type IconProps = { className?: string; size?: number };
 
@@ -276,6 +278,17 @@ export function ProviderLogo({ provider, size = 20 }: { provider: string; size?:
  *  other voice, always in mustard. */
 export function SidevoiceMark({ className, size = 22 }: IconProps) {
   return <svg className={className} viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true"><rect x="1.5" y="9" width="3" height="6" rx="1.5" /><rect x="6" y="6" width="3" height="12" rx="1.5" /><rect x="10.5" y="1.5" width="3" height="21" rx="1.5" /><rect x="15" y="6" width="3" height="12" rx="1.5" style={{ fill: "var(--sv-voice)" }} /><rect x="19.5" y="9" width="3" height="6" rx="1.5" /></svg>;
+}
+
+/** The brand tile, the app icon (the brand kit's logo/tile/sidevoice-tile.svg, the file unaltered): the mark in lila on a
+ *  berenjena square with an app icon's corners (a quarter of its side), its fourth bar mustard. Its colours are its own,
+ *  in every theme. Sized by `size`, or by a stylesheet (a width and height in CSS win over the attributes). `corner` is
+ *  the catalogue's QR editor's alone: the square's corners as a share of its side (0 square … 0.5 round), to try others;
+ *  the app draws the brand's. */
+const SIDEVOICE_TILE = sidevoiceTile.replace(/^<svg[^>]*>|<\/svg>\s*$/g, "");
+export function SidevoiceTile({ className, size = 24, corner }: IconProps & { corner?: number }) {
+  const drawing = corner == null ? SIDEVOICE_TILE : SIDEVOICE_TILE.replace(/^(<rect width="24" height="24" rx=")6(")/, `$1${Math.min(Math.max(corner, 0), 0.5) * 24}$2`);
+  return <svg className={className} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawing }} />;
 }
 
 /** The logo for what a machine said it runs, from the first word of its platform line; a machine we

@@ -1,8 +1,9 @@
 const fs = require("node:fs"), test = require("node:test"), assert = require("node:assert/strict");
 
-/* The QR code's tile (ui/primitives/QrCode.tsx) is what a camera reads: white, its modules and eyes dark on it in every
- * look, fixed colours in every theme, palette and contrast mode; its radius never past the quiet zone; it shrinks with a
- * narrow container. jsdom reads no stylesheet, so these are held here. */
+/* The QR code's tile (ui/primitives/QrCode.tsx) is what a camera reads: white, its modules and eyes dark on it in both
+ * looks, in the brand's own colours, fixed in every theme, palette and contrast mode; its radius never past the quiet zone;
+ * it shrinks with a narrow container; the mark (the brand's tile) drawn as it is. jsdom reads no stylesheet, so these are
+ * held here. */
 const read = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const ui = read("ui/styles/components.css");
 const rule = (selector) => {
@@ -10,15 +11,11 @@ const rule = (selector) => {
   assert.ok(found, selector);
   return found[2];
 };
-const LOOKS = ["square", "rounded", "dots", "ink"];
-/** A look's custom properties: the tile's, then its own over them, each resolved down to a colour (--sv-voice, the brand's
- *  mostaza token, the same in every theme, as the tokens give it). */
-function colours(look) {
-  const props = (body) => Object.fromEntries([...body.matchAll(/(--[\w-]+): ([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
-  const tokens = read("ui/styles/tokens.css");
-  const voice = tokens.match(/--sv-voice: (#[0-9a-f]{6});/)[1];
-  const own = ui.includes(`.ui-qr-tile[data-look="${look}"] {`) ? props(rule(`.ui-qr-tile[data-look="${look}"]`)) : {};
-  const vars = { "--sv-voice": voice, ...props(rule(".ui-qr-tile")), ...own };
+/** The brand's palette (brand-resources, color/palette.json): the colours a module may be, and the two too light for one. */
+const BRAND = { berenjena: "#4a2f6b", noche: "#2a1a40", lila: "#c9b6ec", mostaza: "#e0a82e" };
+/** The tile's custom properties, each resolved down to a colour. */
+function colours() {
+  const vars = Object.fromEntries([...rule(".ui-qr-tile").matchAll(/(--[\w-]+): ([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
   const resolve = (value, depth = 0) => (depth > 8 ? value : value.replace(/var\((--[\w-]+)\)/g, (_, name) => resolve(vars[name], depth + 1)));
   return Object.fromEntries(Object.keys(vars).map((name) => [name, resolve(vars[name])]));
 }
@@ -28,56 +25,48 @@ const luminance = (hex) => {
   return 0.2126 * channel(n >> 16) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
 };
 const onWhite = (hex) => 1.05 / (luminance(hex) + 0.05);
+const DRAWN = ["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye"];
 
-test("the tile is white in every look, its colours fixed, never a theme's or a palette's", () => {
+test("the tile is white, its colours fixed, never a theme's or a palette's, and the same for both looks", () => {
   const tile = rule(".ui-qr-tile");
   assert.match(tile, /background: #ffffff;/);
-  assert.match(tile, /--ui-qr-ink: #1b1d24;/);
-  assert.match(tile, /--ui-qr-brand: #4a2f6b;/);
-  // Every colour the symbol is drawn with is spelt here, or is the brand's mostaza token: no theme's token.
-  for (const look of LOOKS) for (const [name, value] of Object.entries(colours(look)))
-    if (name.startsWith("--ui-qr-") && !["--ui-qr-size", "--ui-qr-zone"].includes(name)) assert.match(value, /^#[0-9a-f]{6}$/, `${look} ${name}: ${value}`);
-  // Nothing restyles the tile or its parts anywhere else: no theme, palette or other override.
-  const elsewhere = [...ui.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(([, head]) => head.trim()).filter((head) => /\.ui-qr-(tile|mark|eyes|badge|modules)\b/.test(head));
-  assert.deepEqual(elsewhere, [".ui-qr-tile", '.ui-qr-tile[data-look="dots"]', '.ui-qr-tile[data-look="ink"]', ".ui-qr-tile > svg", ".ui-qr-eyes",
-    '.ui-qr-tile[data-look="ink"] .ui-qr-badge', ".ui-qr-mark", '.ui-qr-tile:not([data-look="ink"]) > .ui-qr-mark', ".ui-qr-mark > *", '.ui-qr-tile[data-look="ink"] > .ui-qr-mark > *']);
+  // Every colour the symbol is drawn with is spelt here: no theme's token.
+  for (const [name, value] of Object.entries(colours()))
+    if (!["--ui-qr-size", "--ui-qr-zone"].includes(name)) assert.match(value, /^#[0-9a-f]{6}$/, `${name}: ${value}`);
+  // Nothing restyles the tile or its parts anywhere else: no look, theme, palette or other override.
+  const elsewhere = [...ui.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(([, head]) => head.trim()).filter((head) => /\.ui-qr-(tile|mark|eyes|modules)\b/.test(head));
+  assert.deepEqual(elsewhere, [".ui-qr-tile", ".ui-qr-tile > svg", ".ui-qr-eyes", ".ui-qr-mark", ".ui-qr-mark > *"]);
   for (const sheet of ["ui/styles/tokens.css", "ui/styles/base.css"]) assert.ok(!read(sheet).includes("ui-qr"), sheet);
 });
 
-test("every module and eye is dark enough on the white for a camera, in every look: 4.5:1 at the least", () => {
-  for (const look of LOOKS) {
-    const c = colours(look);
-    // The gradient's two ends (everything between is darker than the lighter), and the eyes.
-    for (const name of ["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye"]) assert.ok(onWhite(c[name]) >= 4.5, `${look} ${name} ${c[name]}: ${onWhite(c[name]).toFixed(2)}`);
-    // The eyes as dark as the berenjena at least: a reader finds the symbol by them (a lighter violet loses them sooner).
-    assert.ok(onWhite(c["--ui-qr-eye"]) >= onWhite("#4a2f6b") - 0.01, `${look} eyes`);
-  }
-  // Ink is the look before: ink all over.
-  const ink = colours("ink");
-  for (const name of ["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye"]) assert.ok(onWhite(ink[name]) >= onWhite("#4a2f6b"), name);
-  assert.equal(ink["--ui-qr-deep"], "#1b1d24");
+test("the modules and the eyes are the brand's own dark colours, noche to berenjena, far past 4.5:1 on the white", () => {
+  const c = colours();
+  assert.equal(c["--ui-qr-deep"], BRAND.noche);
+  assert.equal(c["--ui-qr-edge"], BRAND.berenjena);
+  assert.equal(c["--ui-qr-eye"], BRAND.berenjena);
+  for (const name of DRAWN) assert.ok(onWhite(c[name]) >= 4.5, `${name} ${c[name]}: ${onWhite(c[name]).toFixed(2)}`);
 });
 
-test("the mostaza, too light for a module (2.1:1), goes only on the badge", () => {
-  const voice = colours("dots")["--sv-voice"];
-  assert.ok(onWhite(voice) < 4.5);
-  for (const look of LOOKS) {
-    const c = colours(look);
-    for (const name of ["--ui-qr-deep", "--ui-qr-edge", "--ui-qr-eye"]) assert.notEqual(c[name], voice, `${look} ${name}`);
+test("the lila and the mostaza, too light for a module, are never one: only the mark wears them", () => {
+  const c = colours();
+  for (const light of [BRAND.lila, BRAND.mostaza]) {
+    assert.ok(onWhite(light) < 4.5);
+    for (const name of DRAWN) assert.notEqual(c[name], light, name);
   }
-  assert.match(rule('.ui-qr-tile[data-look="dots"]'), /--ui-qr-badge-to: var\(--sv-voice\);/);
 });
 
-test("the mark is white on a brand look's badge, its other voice too; on ink's white badge, the brand's colours", () => {
-  assert.match(rule(".ui-qr-tile"), /--ui-qr-mark: #ffffff;/);
-  assert.match(rule(".ui-qr-mark"), /color: var\(--ui-qr-mark\);/);
-  assert.match(rule('.ui-qr-tile:not([data-look="ink"]) > .ui-qr-mark'), /--sv-voice: currentColor;/);
-  const ink = rule('.ui-qr-tile[data-look="ink"]');
-  assert.match(ink, /--ui-qr-mark: var\(--ui-qr-brand\);/);
-  for (const end of ["from", "via", "to"]) assert.match(ink, new RegExp(`--ui-qr-badge-${end}: #ffffff;`));
-  // Ink's badge edge: the brand's hue, at most a sixth of it.
-  const edge = rule('.ui-qr-tile[data-look="ink"] .ui-qr-badge');
-  for (const alpha of edge.matchAll(/\/ (\d+)%/g)) assert.ok(Number(alpha[1]) <= 16, edge);
+test("the mark fills its box as it is: no colour, filter or background of the tile's put on it", () => {
+  assert.equal(rule(".ui-qr-mark"), " position: absolute; display: grid; aspect-ratio: 1; ");
+  assert.equal(rule(".ui-qr-mark > *"), " width: 100%; height: 100%; ");
+});
+
+test("the mark is the brand kit's tile, the file unaltered", () => {
+  const ours = fs.readFileSync(__dirname + "/../src/ui/icons/logos/sidevoice-tile.svg", "utf8");
+  assert.match(ours, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#4a2f6b"\/>/);
+  const fills = [...ours.matchAll(/fill="(#[0-9a-f]{6})"/g)].map(([, fill]) => fill);
+  assert.deepEqual(fills, [BRAND.berenjena, BRAND.lila, BRAND.lila, BRAND.lila, BRAND.mostaza, BRAND.lila]);
+  // The pairing dialog's QR wears it.
+  assert.match(fs.readFileSync(__dirname + "/../src/features/pairing/PairDeviceDialog.tsx", "utf8"), /<QrCode [^>]*mark=\{<SidevoiceTile \/>\}/);
 });
 
 test("a forced-colours mode and printing leave the tile as it is", () => {

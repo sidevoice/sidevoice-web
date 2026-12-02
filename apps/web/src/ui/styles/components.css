@@ -1424,30 +1424,21 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * shadow around it; its radius no wider than the quiet zone (--ui-qr-zone), so it rounds only white. Its one column is as
  * wide as its container and no wider (minmax(0, 1fr)), so a tile wider than the container shrinks to it: the SVG is in
  * module units, sharp at any size.
- * The looks (T43, an open decision; QrCode.tsx): the modules in a radial gradient from noche (--ui-qr-deep, 15.9:1 on the
- * white) to the brand's violet (--ui-qr-edge, 6.7:1), every one of them darker than 4.5:1; the eyes berenjena (11:1: a
- * lighter eye loses a reader the symbol sooner); the badge lila→berenjena, or berenjena→violet→mostaza in dots (the
- * mostaza, 2.1:1, never on a module), the mark white on it. Ink, the colours before: ink modules and eyes, a white badge with
- * a hairline in the brand's hue, the mark in the brand's colours — the logo's berenjena (currentColor) and mostaza
- * (--sv-voice, the same token in every theme). */
+ * Both looks (square, rounded: the operator's final pick, T48) in the brand's own colours: the modules in a radial gradient
+ * from noche (--ui-qr-deep, 15.9:1 on the white) to berenjena (--ui-qr-edge, 11:1), the eyes berenjena. The brand's lila
+ * and mostaza, too light for a module, are only in the mark: the brand's tile, drawn as it is, its colours its own. */
 .ui-qr { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sv-space-3); min-width: 0; }
 .ui-qr > .ui-snippet { justify-self: stretch; }
-.ui-qr-tile { --ui-qr-ink: #1b1d24; --ui-qr-brand: #4a2f6b; --ui-qr-deep: #2a1a40; --ui-qr-edge: #6e46ae;
-  --ui-qr-eye: var(--ui-qr-brand); --ui-qr-badge-from: #7b55c0; --ui-qr-badge-via: #5b3c8b; --ui-qr-badge-to: #3b2456; --ui-qr-mark: #ffffff;
+.ui-qr-tile { --ui-qr-brand: #4a2f6b; --ui-qr-deep: #2a1a40; --ui-qr-edge: var(--ui-qr-brand); --ui-qr-eye: var(--ui-qr-brand);
   position: relative; width: var(--ui-qr-size, 192px); max-width: 100%; aspect-ratio: 1;
   border-radius: min(var(--sv-radius-xl), var(--ui-qr-zone, 0px)); background: #ffffff; box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm);
   forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-.ui-qr-tile[data-look="dots"] { --ui-qr-badge-from: var(--ui-qr-brand); --ui-qr-badge-via: var(--ui-qr-edge); --ui-qr-badge-to: var(--sv-voice); }
-.ui-qr-tile[data-look="ink"] { --ui-qr-deep: var(--ui-qr-ink); --ui-qr-edge: var(--ui-qr-ink); --ui-qr-badge-from: #ffffff; --ui-qr-badge-via: #ffffff; --ui-qr-badge-to: #ffffff; --ui-qr-mark: var(--ui-qr-brand); }
-/* The symbol only (the tile's own SVG): the mark's drawing keeps its size and its colours. */
+/* The symbol only (the tile's own SVG): the mark's drawing keeps its own size and colours. */
 .ui-qr-tile > svg { display: block; width: 100%; height: 100%; }
 .ui-qr-eyes { fill: var(--ui-qr-eye); }
-.ui-qr-tile[data-look="ink"] .ui-qr-badge { stroke: rgb(74 47 107 / 16%); stroke-width: .3; }
-/* The mark, on the badge's square: white on a brand look's badge, its other voice too; on ink's white badge, the brand's. */
-.ui-qr-mark { position: absolute; display: grid; place-items: center; aspect-ratio: 1; color: var(--ui-qr-mark); }
-.ui-qr-tile:not([data-look="ink"]) > .ui-qr-mark { --sv-voice: currentColor; }
-.ui-qr-mark > * { width: 58%; height: 58%; }
-.ui-qr-tile[data-look="ink"] > .ui-qr-mark > * { width: 64%; height: 64%; }
+/* The mark, filling its square in the white ring the symbol leaves it. */
+.ui-qr-mark { position: absolute; display: grid; aspect-ratio: 1; }
+.ui-qr-mark > * { width: 100%; height: 100%; }
 
 /* ----- JumpToLatest (JumpToLatest.tsx): the way back to the newest line, over the foot of the box it belongs to (its positioned
  * ancestor). An IconButton md circle secondary elevated (above); it rises in by translate and scale, and only fades under reduced

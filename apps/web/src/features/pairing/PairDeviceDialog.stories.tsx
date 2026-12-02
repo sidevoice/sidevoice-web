@@ -8,7 +8,7 @@ import type { HostDeviceView } from "../../state/room-types";
 import { AppHost, SeededRoom, desktopApp } from "../../journeys/catalogue-kit";
 
 /* Pair a device (Settings › This device › Paired devices): this computer gives another device a one-time pairing code. The
- * dialog opens at once and asks the app for a code; then the code as a QR (the brand's mark on its badge, at Q), how long
+ * dialog opens at once and asks the app for a code; then the code as a QR (the brand's tile in its centre, at Q), how long
  * it has left (a badge to the second, amber in its last thirty seconds; a screen reader is told each minute and once
  * under thirty seconds), and the code as text with Copy code. Run out, the QR fades and blurs past reading, the text goes
  * and New code (primary) makes another; what failed is an Alert, with Retry in the same place. Close, and its ×, close it.
@@ -64,15 +64,15 @@ export const States: Story = {
   ),
 };
 
-/** The QR's open look decision (T43, Primitives/QrCode › Styles) in its place: the same fresh code in each look — square
- *  (the default), rounded, dots, and ink (the colours before) — at Q with the brand's mark, the badge as large as the code
- *  affords. Only the QR differs. */
-export const QrStyles: Story = {
-  name: "QR styles",
-  parameters: { catalogue: { width: 2080 } },
+/** The QR's two final looks (T48, the operator's pick; Primitives/QrCode › Final options) in their place: the same fresh
+ *  code in each — square (the default, what the app draws until he picks) and rounded —, at Q with the brand's tile in the
+ *  centre, as large as the code affords, a module of white round it. Only the QR differs. */
+export const QrFinalOptions: Story = {
+  name: "QR: final options",
+  parameters: { catalogue: { width: 1080 } },
   render: () => (
     <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 32, flexWrap: "wrap" }}>
-      {QR_LOOKS.map((look) => <Specimen key={look} name={look} note={look === "square" ? "the default" : look === "ink" ? "the colours before" : "an option"}>
+      {QR_LOOKS.map((look) => <Specimen key={look} name={look} note={look === "square" ? "the default" : "the other option"}>
         <PairDeviceSurface create={lasting(600)} onClose={noop} qrLook={look} />
       </Specimen>)}
     </div>

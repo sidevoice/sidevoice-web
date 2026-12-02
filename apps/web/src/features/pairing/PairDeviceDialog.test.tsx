@@ -38,7 +38,7 @@ async function open(create: () => Promise<LocalPairingCode>) {
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a device" })); });
 }
 
-test("it opens at once, asks for a code, and shows it: the QR with the brand's mark, the time left, the text with Copy code", async () => {
+test("it opens at once, asks for a code, and shows it: the QR with the brand's tile, the time left, the text with Copy code", async () => {
   const answer = deferred<LocalPairingCode>();
   const create = vi.fn(() => answer.promise);
   await open(create);
@@ -51,7 +51,9 @@ test("it opens at once, asks for a code, and shows it: the QR with the brand's m
 
   await act(async () => { answer.resolve(made()); });
   const qr = within(dialog()).getByRole("img", { name: "Pairing code as a QR code" });
-  expect(qr.querySelector(".ui-qr-mark svg")).not.toBeNull();
+  // The square look (the default, until the operator picks), the brand's tile in its centre: its berenjena ground.
+  expect(qr).toHaveAttribute("data-look", "square");
+  expect(qr.querySelector(".ui-qr-mark svg rect[rx='6'][fill='#4a2f6b']")).not.toBeNull();
   expect(within(dialog()).queryByRole("progressbar")).toBeNull();
   expect(within(dialog()).getByText("Expires in 10:00")).toBeInTheDocument();
   expect(dialog().querySelector(".pair-device-text code")?.textContent).toBe(CODE);
