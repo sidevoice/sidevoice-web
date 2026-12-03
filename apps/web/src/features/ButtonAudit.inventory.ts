@@ -86,15 +86,14 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/call/TranscriptEntry.tsx:17", label: "transcript.show", alt: ["transcript.hide"], variant: "secondary", size: "icon", icon: "TranscriptLinesIcon", iconOnly: true },
     ] },
     { where: "Call menu (⋮)", surface: "popover", buttons: [
-      { at: "features/call/CallToolbar.tsx:44", label: "devices.toggle", variant: "ghost", tone: "neutral", size: "sm", note: "Only where ⋮ holds the dock's devices trigger (open decision, lib/dock-devices.ts D); restyled in place as a menu row, as Connection statistics" },
-      { at: "features/call/CallToolbar.tsx:45", label: "header.stats", variant: "ghost", tone: "neutral", size: "sm", note: "restyled in place as a menu row (.call-menu-panel #stats-open)" },
+      { at: "features/call/CallToolbar.tsx:31", label: "header.stats", variant: "ghost", tone: "neutral", size: "sm", note: "restyled in place as a menu row (.call-menu-panel #stats-open)" },
     ] },
     { where: "Person's turn on the stage · cancel sending", surface: "page", buttons: [
       { at: "features/call/PersonTurn.tsx:126", label: "stage.cancelTurn", variant: "ghost", tone: "neutral", size: "sm" },
     ] },
     { where: "Audio devices panel", surface: "popover", buttons: [
-      { at: "features/call/AudioDevices.tsx:157", label: "devices.speaker", variant: "secondary", size: "md", block: true, icon: "SpeakerIcon" },
-      { at: "features/call/AudioDevices.tsx:238", label: "devices.gotIt", variant: "primary", size: "sm", note: "The panel's one button once a device is lost: primary sm (Popover's Got it, V5)" },
+      { at: "features/call/AudioDevices.tsx:139", label: "devices.speaker", variant: "secondary", size: "md", block: true, icon: "SpeakerIcon" },
+      { at: "features/call/AudioDevices.tsx:220", label: "devices.gotIt", variant: "primary", size: "sm", note: "The panel's one button once a device is lost: primary sm (Popover's Got it, V5)" },
     ] },
     { where: "Voice models panel · a model that needs something", surface: "popover", buttons: [
       { at: "features/call/VoiceModels.tsx:68", label: "voiceModels.addKey", variant: "tonal", size: "sm" },

@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from "react";
 import { Tooltip } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { cn } from "@sidevoice/ui";
@@ -92,18 +92,6 @@ export function usePrefersReducedMotion(): boolean {
     return () => query.removeEventListener("change", update);
   }, []);
   return reduced;
-}
-
-/** Whether the page holds its drawings still (`data-motion="still"` on the root: lib/motion.ts, or the catalogue's toolbar), read live,
- *  only where `watch`: the CSS of the bar's level reads the same attribute. */
-function usePageHeldStill(watch: boolean): boolean {
-  const subscribe = useCallback((changed: () => void) => {
-    if (!watch || typeof MutationObserver === "undefined") return () => {};
-    const observer = new MutationObserver(changed);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
-    return () => observer.disconnect();
-  }, [watch]);
-  return useSyncExternalStore(subscribe, () => watch && document.documentElement.getAttribute("data-motion") === "still", () => false);
 }
 
 type WaveProps = {
@@ -234,9 +222,8 @@ function Wave({ phase, level, announce = true }: WaveProps) {
 /* ----- mark: five bars always, in the brand mark's shape at rest (6 : 12 : 21 : 12 : 6 on a 24 grid, SidevoiceMark). While the
  * person speaks they follow the microphone, each bar its own reading, scrolling right to left as the wave does; while it is
  * transcribed they blink, a gentle wave across the five (no word: a screen reader is told by the one TurnAnnouncer, and the bars
- * are an image). A device that asks for less motion sees them still, at the shape, dimmer (`brighten`: brightening with the voice
- * instead, the five together, where they are the one place the level shows: lib/level-display.ts "turn"). They move only by
- * transform and opacity. */
+ * are an image). A device that asks for less motion sees them still, at the shape, dimmer. They move only by transform and
+ * opacity. */
 
 /** The bars' heights as a share of the tallest: the brand mark's. */
 export const VOICE_MARK_SHAPE = [6, 12, 21, 12, 6].map((height) => height / 21);
@@ -267,30 +254,23 @@ type MarkProps = {
   /** The microphone's level now, 0 to 1 (a voice try, say); by default the call's own. */
   level?: () => number;
   /** Whether they read the microphone (only while listening, in sight, with motion allowed); false for a copy that is only measured,
-   *  or where the level shows elsewhere (they hold the mark's shape). */
+   *  or where the level shows elsewhere (the person's pill, TurnPill: the room's bar shows it): they hold the mark's shape. */
   live?: boolean;
-  /** Where motion is reduced or the page holds still, still at the shape but brightening with the voice (`--turn-level`, 0 to 1)
-   *  rather than dim and unmoving (reduced) or growing (held still): where these bars are the one place the level shows. */
-  brighten?: boolean;
 };
 
-function Mark({ phase, level, live = true, brighten = false }: MarkProps) {
+function Mark({ phase, level, live = true }: MarkProps) {
   const root = useRef<HTMLSpanElement>(null);
   const ownLevel = useRef(level);
   ownLevel.current = level;
-  // Where they alone show the level, a page that holds still holds them still too (they brighten, as the bar's level would).
-  const reduced = usePrefersReducedMotion() || usePageHeldStill(brighten);
+  const reduced = usePrefersReducedMotion();
   const t = translator();
 
   useEffect(() => {
     const node = root.current;
-    // Reduced, they read the microphone only to brighten (the five together, one property on the row: no bar moves).
-    const lit = reduced && brighten;
-    if (!node || !live || (reduced && !lit) || phase !== "listening") return;
+    if (!node || !live || reduced || phase !== "listening") return;
     const bars = [...node.children] as HTMLElement[];
     const columns: number[] = [];
     const drawn: number[] = [];
-    let litLevel = NaN;
     let timer = 0;
     const paint = () => markBarScales(columns).forEach((scale, bar) => {
       if (scale === drawn[bar]) return;
@@ -302,13 +282,8 @@ function Mark({ phase, level, live = true, brighten = false }: MarkProps) {
       const own = ownLevel.current ?? window.sidevoiceAudio?.level?.bind(window.sidevoiceAudio);
       const samples = own ? null : window.sidevoiceAudio?.readWaveform() ?? null;
       const read = own ? Math.max(0, Math.min(1, own() || 0)) : samples ? waveColumn(samples) : 0;
-      if (lit) {
-        // Hundredths: a reading that did not change writes nothing.
-        const now = Math.round(read * 100) / 100;
-        if (now !== litLevel) { litLevel = now; node.style.setProperty("--turn-level", String(now)); }
-      }
       // Silence adds no column: what was said holds its shape through the pauses (as the wave's does).
-      else if (read >= SILENCE) { columns.push(read); if (columns.length > VOICE_MARK_SHAPE.length) columns.shift(); paint(); }
+      if (read >= SILENCE) { columns.push(read); if (columns.length > VOICE_MARK_SHAPE.length) columns.shift(); paint(); }
       timer = window.setTimeout(tick, TICK_MS);
     };
     // Only while it can be seen: bars mounted out of sight (a hidden tab) read and schedule nothing (desktop#149).
@@ -327,12 +302,11 @@ function Mark({ phase, level, live = true, brighten = false }: MarkProps) {
       stop(); sight?.disconnect(); document.removeEventListener("visibilitychange", visibility);
       // What the loop wrote must not outlive it: the blink (CSS) and the still shape start from the mark's own.
       bars.forEach((bar) => bar.style.removeProperty("transform"));
-      node.style.removeProperty("--turn-level");
     };
-  }, [phase, live, reduced, brighten]);
+  }, [phase, live, reduced]);
 
   return (
-    <span ref={root} className="turn-bars" data-phase={phase} data-still={reduced || undefined} data-brighten={(reduced && brighten && live) || undefined} role="img" aria-label={t(LABELS[phase].aria)}>
+    <span ref={root} className="turn-bars" data-phase={phase} data-still={reduced || undefined} role="img" aria-label={t(LABELS[phase].aria)}>
       {VOICE_MARK_SHAPE.map((shape, bar) => <i key={bar} style={{ "--s": shape, "--k": bar } as CSSProperties} />)}
     </span>
   );
