@@ -79,6 +79,8 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   // A room shortcut's keys (the module's Keys, from the shortcuts table): in the call's buttons' tooltips.
   "features/shortcuts/ShortcutKeys": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/VoiceModels": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
+  // The floating card's avatar controls near the creature (an open decision, lib/card-avatar.ts), drawn by the card in each option.
+  "call-controls/AvatarControls": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar options/SideBySide" },
   "features/call/StageVoice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/AgentSpeaking" },
   "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/LongPaging" },
   "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/LongPaging" },

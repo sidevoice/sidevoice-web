@@ -1476,7 +1476,6 @@ export const messages: Messages = {
   "card.agent.speaking": "에이전트가 말하는 중이에요",
   "card.agent.unknown": "에이전트",
   "card.reconnecting": "다시 연결하는 중…",
-  "card.switchConversation": "대화 전환",
   "card.controls": "통화 컨트롤",
   "card.conversations": "대화",
   "card.openApp": "Sidevoice 열기",

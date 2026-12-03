@@ -1476,7 +1476,6 @@ export const messages: Messages = {
   "card.agent.speaking": "एजेंट बोल रहा है",
   "card.agent.unknown": "एजेंट",
   "card.reconnecting": "फिर से कनेक्ट हो रहा है…",
-  "card.switchConversation": "बातचीत बदलें",
   "card.controls": "कॉल नियंत्रण",
   "card.conversations": "बातचीत",
   "card.openApp": "Sidevoice खोलें",
