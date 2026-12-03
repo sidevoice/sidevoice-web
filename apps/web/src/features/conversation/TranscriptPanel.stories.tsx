@@ -88,7 +88,8 @@ export const Empty: Story = { render: () => <Docked facts={{ ...BASE_FACTS, hist
 /** The agent working on your turn: its row last, the conversations' purple dot blinking, "Working…". */
 export const Working: Story = { render: () => <Docked facts={{ ...BASE_FACTS, ...WORKING }} /> };
 
-/** You speaking: your turn as a pill with the microphone and its bars as they are heard, and the × that takes it back. */
+/** You speaking: your turn as a pill with the microphone and its bars (still: the call bar's meter shows the voice), and the × that
+ *  takes it back. */
 export const YouSpeaking: Story = {
   render: () => <Docked facts={{ ...BASE_FACTS, userLive: true, userTurn: { id: "u", segment: "u", thread: THREAD }, pendingPhase: "listening" }} />,
 };

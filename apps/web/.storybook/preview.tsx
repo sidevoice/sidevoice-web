@@ -15,9 +15,7 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyDockDevices, type DockDevices } from "../src/lib/dock-devices";
 import { applyCaptionsChoice, applyCaptionsLook, type CaptionsChoice, type CaptionsLook } from "../src/lib/captions-look";
-import { applyLevelDisplay, type LevelDisplay } from "../src/lib/level-display";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -36,15 +34,10 @@ const withRoom: Decorator = (Story, context) => {
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
   const roles = context.globals.roles === "on";
-  // A story that shows every option of the dock's devices trigger side by side (parameters.dockDevicesFrames) frames each in its own
-  // scope: the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
-  const dockDevices = context.parameters.dockDevicesFrames ? "current" : context.globals.dockDevices as DockDevices;
-  // The same for the captions' look and where they are chosen (parameters.captionsFrames: a story that draws every option in its own
-  // scope keeps the page's root at today's).
+  // A story that shows every option of the captions' look and where they are chosen side by side (parameters.captionsFrames) frames
+  // each in its own scope: the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
   const captionsLook = context.parameters.captionsFrames ? "current" : context.globals.captionsLook as CaptionsLook;
   const captionsChoice = context.parameters.captionsFrames ? "toggle" : context.globals.captionsChoice as CaptionsChoice;
-  // The same for where the microphone's level shows (parameters.levelDisplayFrames).
-  const levelDisplay = context.parameters.levelDisplayFrames ? "current" : context.globals.levelDisplay as LevelDisplay;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -53,17 +46,11 @@ const withRoom: Decorator = (Story, context) => {
     root.setAttribute("data-motion", motion);
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-    // The open decision on the dock's devices trigger: today's button (default, no attribute), or an option (data-sv-dock-devices,
-    // which the room's call bar reads as it draws: lib/dock-devices.ts, the app's own switch too).
-    applyDockDevices(root, dockDevices ?? "current");
     // The open decisions on captions: today's look and today's lone button (default, no attributes), or an option
     // (data-sv-captions, data-sv-captions-choice: lib/captions-look.ts, the app's own switches too).
     applyCaptionsLook(root, captionsLook ?? "current");
     applyCaptionsChoice(root, captionsChoice ?? "toggle");
-    // The open decision on where the microphone's level shows: today's (the bar and the turn bubble both; no attribute), or an option
-    // (data-sv-level-display, which the call bar and the turn bubble read as they draw: lib/level-display.ts).
-    applyLevelDisplay(root, levelDisplay ?? "current");
-  }, [theme, motion, roles, dockDevices, captionsLook, captionsChoice, levelDisplay]);
+  }, [theme, motion, roles, captionsLook, captionsChoice]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -103,16 +90,6 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
-    dockDevices: {
-      description: "How the call bar (the dock) opens the microphone and speaker choice (open decision)",
-      toolbar: { title: "Dock devices", icon: "chevronsmallup", dynamicTitle: true, items: [
-        { value: "current", title: "Today · 44px button (level + chevron)" },
-        { value: "caret", title: "A · small caret before the mic (split)" },
-        { value: "badge", title: "B · caret badge on the mic" },
-        { value: "caret-end", title: "C · small caret after the mic (split)" },
-        { value: "menu", title: "D · in the ⋮ menu" },
-      ] },
-    },
     captionsLook: {
       description: "How captions look on the call's stage (open decision)",
       toolbar: { title: "Captions", icon: "comment", dynamicTitle: true, items: [
@@ -132,15 +109,6 @@ const preview: Preview = {
         { value: "settings", title: "Settings › Call › Captions" },
       ] },
     },
-    levelDisplay: {
-      description: "Where the microphone's level shows while the person speaks (open decision)",
-      toolbar: { title: "Level display", icon: "graphbar", dynamicTitle: true, items: [
-        { value: "current", title: "Today · bar and turn bubble (twice)" },
-        { value: "disc", title: "Disc in the mic only" },
-        { value: "bars", title: "Five bars at the mic's start only" },
-        { value: "turn", title: "Turn bubble only" },
-      ] },
-    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -149,7 +117,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", captionsLook: "current", captionsChoice: "toggle", levelDisplay: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", captionsLook: "current", captionsChoice: "toggle", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

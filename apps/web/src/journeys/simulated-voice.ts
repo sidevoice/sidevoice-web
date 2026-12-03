@@ -5,7 +5,7 @@ import { waveColumn } from "../features/conversation/VoiceBars";
  * report it (0 to 1, the meter's 60 dB window), from a simulated speaker or from this device's own microphone, and whether the
  * person's turn is open. What they do with it is theirs: the runtime writes the level as `--mic-level` on the microphone's pill and
  * keeps `window.sidevoiceAudio.level` for the turn's bars (room-session-controller.js voiceLevel); a story or the playground
- * writes the same (`publishLevel`) and opens the turn in its room's store. Used by Product/Call/Dock devices · live and by the
+ * writes the same (`publishLevel`) and opens the turn in its room's store. Used by Product/Call/Dock · live and by the
  * playground's "Your voice" row, so both move the same way. */
 
 /** What the voice is doing: speaking (a turn open, the level moving like speech), quiet (the microphone on, nobody speaking:

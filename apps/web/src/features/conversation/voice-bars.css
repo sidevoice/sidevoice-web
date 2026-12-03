@@ -34,14 +34,11 @@
   0%, 100% { transform: scaleY(var(--s)); opacity: 1; }
   50% { transform: scaleY(calc(var(--s) * .3)); opacity: .4; }
 }
-/* A device that asks for less motion: still, at the shape, dimmer. Where they are the one place the level shows (data-brighten,
- * listening), still at the shape and brightening with the voice instead, from that dimness to full (--turn-level, written on the
- * row from the readings: opacity only). */
+/* A device that asks for less motion: still, at the shape, dimmer. */
 .turn-bars[data-still] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
 @media (prefers-reduced-motion: reduce) {
   .turn-bars[data-phase] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
 }
-.turn-bars[data-still][data-brighten][data-phase="listening"] i { opacity: calc(.55 + var(--turn-level, 0) * .45); }
 
 /* ----- meter: five fully rounded bars, `--vm-max` px at the tallest (set by the component): a middle that scales and two round ends
  * that slide with it, so every moving part is a transform. Each bar's height (`--h`, px) is a reading the component wrote, or,
