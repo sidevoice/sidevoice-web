@@ -11,12 +11,13 @@ import { voiceType } from "../avatar/creature/stage-frame";
 import { LONG_REPLY } from "../../journeys/shots";
 import "./call-view.css";
 
-/* What is said on the call's stage, as captions under the creature: the agent's reply in a card three lines tall, a page at a
+/* The desktop app's floating card's captions (its picture of the stage; the room's stage wears the lower third since 2026-12-03:
+ * Product/Call/Lower third captions). What is said, as captions under the creature: the agent's reply in a card three lines tall, a page at a
  * time, its words lit as the voice says them, a tail up to the creature; the person's turn as the pill (the microphone and the
  * voice's bars, the bars alone blinking while it is transcribed, the × to take it back), then what they sent, cut to three lines,
  * with its delivery mark and a tucked corner on their side. These are the stage's own pieces (AgentCaption, SentCaption,
  * TurnPill) in a strip of the stage at a desktop tile's type (720 × 405: voiceType), the creature over them as a still face so
- * the tail has something to point at; the stage places them under the real creature by its framing (Product/Call/CallStage).
+ * the tail has something to point at; the card's stage places them under the real creature by its framing.
  * Each state holds still to be looked at; "Turn by turn" plays a whole exchange on a loop, to see them come and go (the Motion
  * switch and the system's reduced motion change how). The person's card follows the Person bubble switch. */
 

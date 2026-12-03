@@ -5,7 +5,6 @@ import { CloseIcon, DeveloperIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
 import { DOCK_DEVICES, type DockDevices } from "../lib/dock-devices";
-import { CAPTIONS_CHOICES, CAPTIONS_LOOKS, type CaptionsChoice, type CaptionsLook } from "../lib/captions-look";
 import { LEVEL_DISPLAYS, type LevelDisplay } from "../lib/level-display";
 import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
@@ -14,7 +13,7 @@ import type { MicrophoneAnswer } from "../journeys/simulated-voice";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (the dock's
- * devices trigger, where the microphone's level shows, the captions' look and where they are chosen), and what the mock can make happen (your voice in the call, simulated or
+ * devices trigger, where the microphone's level shows), and what the mock can make happen (your voice in the call, simulated or
  * this device's microphone; an app update, a device paired with nothing, a new build of the page, a pairing code to paste, the
  * first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
@@ -88,10 +87,6 @@ function reloadWith(change: Record<string, string | null>) {
 
 const DOCK_DEVICES_LABELS: Record<DockDevices, string> = { current: "Today · 44px button (level + chevron)", caret: "A · small caret before the mic (split)",
   badge: "B · caret badge on the mic", "caret-end": "C · small caret after the mic (split)", menu: "D · in the ⋮ menu" };
-const CAPTIONS_LOOK_LABELS: Record<CaptionsLook, string> = { current: "Today · white cards under the creature", "lower-third": "A · lower third (one dark box, names)",
-  split: "B · split (agent under it, you in the corner)", karaoke: "C · karaoke (light band, words appear)", minimal: "D · minimal (plain text over a shade)", bubble: "E · comic balloons" };
-const CAPTIONS_CHOICE_LABELS: Record<CaptionsChoice, string> = { toggle: "Today · the button alone (on/off)", menu: "Menu · caret beside the captions button",
-  settings: "Settings › Call › Captions" };
 const LEVEL_DISPLAY_LABELS: Record<LevelDisplay, string> = { current: "Today · in the bar and in the turn bubble (twice)", disc: "Disc in the mic only",
   bars: "Five bars at the mic's start only", turn: "Turn bubble only (none in the bar)" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
@@ -100,8 +95,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   const [prefs, setPrefs] = useState(readPrefs);
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
   const dockDevices = useVariantValue("dock-devices", DOCK_DEVICES);
-  const captionsLook = useVariantValue("captions-look", CAPTIONS_LOOKS);
-  const captionsChoice = useVariantValue("captions-choice", CAPTIONS_CHOICES);
   const levelDisplay = useVariantValue("level-display", LEVEL_DISPLAYS);
   // Kept across reloads.
   useEffect(() => { writePrefs(prefs); }, [prefs]);
@@ -138,14 +131,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
             <Row label="Dock devices" htmlFor="pg-dock-devices" description="How the call bar opens the microphone and speaker choice. Where its level shows is the next row: turn on Your voice (below) to see it move." block>
               <Select id="pg-dock-devices" size="sm" value={dockDevices} onValueChange={(value) => setVariants({ "dock-devices": value })}
                 options={DOCK_DEVICES.map((value) => ({ value, label: DOCK_DEVICES_LABELS[value] }))} />
-            </Row>
-            <Row label="Captions" htmlFor="pg-captions-look" description="How what is said shows on the stage, yours and the agent's. Join the call and speak, or let the agent answer, to see it." block>
-              <Select id="pg-captions-look" size="sm" value={captionsLook} onValueChange={(value) => setVariants({ "captions-look": value })}
-                options={CAPTIONS_LOOKS.map((value) => ({ value, label: CAPTIONS_LOOK_LABELS[value] }))} />
-            </Row>
-            <Row label="Captions choice" htmlFor="pg-captions-choice" description="Where a person chooses whose captions show (both, the agent, you) and their size." block>
-              <Select id="pg-captions-choice" size="sm" value={captionsChoice} onValueChange={(value) => setVariants({ "captions-choice": value })}
-                options={CAPTIONS_CHOICES.map((value) => ({ value, label: CAPTIONS_CHOICE_LABELS[value] }))} />
             </Row>
             <Row label="Level display" htmlFor="pg-level-display" description="Where the microphone's level shows while you speak. Today it is drawn twice: in the bar (the 44px button's bars, or the disc with a caret) and in the turn bubble on the stage. Each option draws it once." block>
               <Select id="pg-level-display" size="sm" value={levelDisplay} onValueChange={(value) => setVariants({ "level-display": value })}

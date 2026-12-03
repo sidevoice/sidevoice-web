@@ -13,7 +13,6 @@ import "../i18n/translator";
 import { startInputModality } from "@sidevoice/ui";
 import { readThemePreference, setThemePreference, startPageTheme } from "../lib/theme";
 import { startDockDevices } from "../lib/dock-devices";
-import { startCaptionsChoice, startCaptionsLook } from "../lib/captions-look";
 import { startLevelDisplay } from "../lib/level-display";
 import { startMotion } from "../lib/motion";
 import { startTextScale } from "../lib/text-scale";
@@ -36,8 +35,6 @@ writePrefs({ ...prefs, host: kind, started: true });
 
 startPageTheme();
 startDockDevices();
-startCaptionsLook();
-startCaptionsChoice();
 startLevelDisplay();
 startMotion();
 startTextScale();

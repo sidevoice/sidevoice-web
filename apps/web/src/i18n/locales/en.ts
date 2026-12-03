@@ -87,9 +87,8 @@ export const messages = {
   "toolbar.skip": "Skip what is playing",
   "toolbar.captionsShow": "Show captions",
   "toolbar.captionsHide": "Hide captions",
-  // The captions' choices (CaptionsChoice).
+  // The captions' choices (CaptionsSettings: Settings › Call › Captions).
   "captions.title": "Captions",
-  "captions.options": "Captions options",
   "captions.showHint": "What you and the agent say, shown during the call. The transcript keeps all of it.",
   "captions.who": "Show",
   "captions.whoHint": "Both of you, only the agent, or only you.",

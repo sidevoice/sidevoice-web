@@ -16,7 +16,6 @@ import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
 import { startDockDevices } from "./lib/dock-devices";
-import { startCaptionsChoice, startCaptionsLook } from "./lib/captions-look";
 import { startLevelDisplay } from "./lib/level-display";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
@@ -47,10 +46,6 @@ startPageTheme();
 // How the call bar opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
 // (lib/dock-devices.ts; the room's call bar draws them, the floating card never).
 startDockDevices();
-// How captions look on the stage and where a person chooses whose words show and their size: today's, unless the variants store
-// picks one of the open options (lib/captions-look.ts; the desktop card keeps today's look).
-startCaptionsLook();
-startCaptionsChoice();
 // Where the microphone's level shows while the person speaks: today's (the bar and the turn bubble both), unless the variants store
 // picks one of the open options (lib/level-display.ts).
 startLevelDisplay();
@@ -83,6 +78,8 @@ forgetVariant("field-error-look");
 forgetVariant("unpaired-look");
 forgetVariant("callbar");
 forgetVariant("mic-silent-mark");
+forgetVariant("captions-look");
+forgetVariant("captions-choice");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";

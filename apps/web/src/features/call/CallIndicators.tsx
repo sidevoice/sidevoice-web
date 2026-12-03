@@ -10,7 +10,6 @@ import { host } from "../../host";
 import { cn } from "@sidevoice/ui";
 import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts";
 import type { DockDevices } from "../../lib/dock-devices";
-import { CaptionsMenu } from "./CaptionsChoice";
 import type { LevelDisplay } from "../../lib/level-display";
 
 /* The lights of the call bar. Each one is a projection of the session store and nothing else
@@ -36,20 +35,18 @@ export function SkipButton() {
 
 
 /* Captions: what is said, in balloons on the stage. On unless turned off; the same choice as the desktop app's floating
- * card (state/captions.ts, sidevoice-web#239). `menu`: the dock's captions choice is the caret beside it (lib/captions-look.ts,
- * an open decision): the button and the caret in one group, the button still turning them on and off in one press. */
-export function CaptionsButton({ menu = false }: { menu?: boolean }) {
+ * card (state/captions.ts, sidevoice-web#239). Whose words show and their size are chosen in Settings › Call › Captions. */
+export function CaptionsButton() {
   const t = translator();
   const on = useCaptions();
   const label = t(on ? "toolbar.captionsHide" : "toolbar.captionsShow");
-  const button = (
+  return (
     <Tooltip action content={label}>
       <Button id="captions-toggle" variant="ghost" size="icon" className="call-button" aria-label={label} aria-pressed={on} onClick={() => setCaptions(!on)}>
         <IconSwap show={on ? "on" : "off"} faces={{ on: <CaptionsIcon size={22} />, off: <CaptionsOffIcon size={22} /> }} />
       </Button>
     </Tooltip>
   );
-  return menu ? <div className="captions-control" data-menu="">{button}<CaptionsMenu /></div> : button;
 }
 
 export function MuteButton() {

@@ -85,7 +85,6 @@ export const messages: Messages = {
   "toolbar.captionsShow": "Pokaż napisy",
   "toolbar.captionsHide": "Ukryj napisy",
   "captions.title": "Napisy",
-  "captions.options": "Opcje napisów",
   "captions.showHint": "To, co mówisz ty i agent, wyświetlane podczas połączenia. Transkrypcja zachowuje wszystko.",
   "captions.who": "Pokaż",
   "captions.whoHint": "Ty i agent, tylko agent albo tylko ty.",

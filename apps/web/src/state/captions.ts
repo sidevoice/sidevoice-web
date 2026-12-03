@@ -5,8 +5,8 @@ import { useSyncExternalStore } from "react";
  * The room and the card are pages of one origin, so the card hears a change through the storage event.
  *
  * With them on, whose words show (both speakers', only the agent's, only the person's own) and how large (small, medium,
- * large): kept on this device too, under their own key, both at today's (both, medium) until a person picks otherwise. Where a
- * person picks them is an open decision (lib/captions-look.ts, the captions choice: today nowhere). */
+ * large): kept on this device too, under their own key, both at today's (both, medium) until a person picks otherwise, in
+ * Settings › Call › Captions (CaptionsSettings). */
 
 export const CAPTIONS_KEY = "sidevoice.captions";
 export const CAPTIONS_OPTIONS_KEY = "sidevoice.captions-options";

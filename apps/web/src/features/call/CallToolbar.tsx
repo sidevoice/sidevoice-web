@@ -8,7 +8,6 @@ import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { TranscriptEntry } from "./TranscriptEntry";
 import { translator } from "../../i18n/translator";
 import { useDockDevices } from "../../lib/dock-devices";
-import { useCaptionsChoice } from "../../lib/captions-look";
 import { useLevelDisplay } from "../../lib/level-display";
 import { VoiceBars } from "../conversation/VoiceBars";
 
@@ -59,9 +58,6 @@ export function CallToolbar() {
   // The dock's devices trigger (an open decision, lib/dock-devices.ts): today's at the microphone's start, a caret there or after it,
   // a badge on it, or none (⋮ holds it). After the microphone, its stop is after the microphone's too, as it is seen.
   const devices = useDockDevices();
-  // Where a person chooses whose captions show and their size (an open decision, lib/captions-look.ts): a caret beside the
-  // captions button, or elsewhere (Settings) or nowhere (today's), where the button stands alone.
-  const captionsMenu = useCaptionsChoice() === "menu";
   // Where the microphone's level shows (an open decision, lib/level-display.ts): the five bars at the microphone's start are
   // today's button's own; with a caret, a badge or none (⋮) they are a meter of their own here, before the microphone.
   const level = useLevelDisplay();
@@ -78,7 +74,7 @@ export function CallToolbar() {
             <MuteButton />
             {devices === "caret-end" && <AudioDevices look={devices} />}
           </MicControl>
-          <CaptionsButton menu={captionsMenu} />
+          <CaptionsButton />
           <SkipButton />
           <span className="call-divider" aria-hidden="true" />
           <CallButton />
