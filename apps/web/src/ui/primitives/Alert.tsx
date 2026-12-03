@@ -1,11 +1,9 @@
 import { isValidElement, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
-import { cn } from "../lib/cn";
 import { returnFocus } from "../lib/focus-return";
 import { uiText } from "../text";
-import { DisclosureButton } from "./DisclosureButton";
-import { DisclosurePanel, useDisclosure } from "./DisclosurePanel";
+import { AlertFrame } from "./alert-frame";
 import { IconButton } from "./IconButton";
-import { CheckIcon, CloseIcon, InfoIcon, WarningIcon } from "../icons/Icons";
+import { CloseIcon } from "../icons/Icons";
 
 export type AlertTone = "neutral" | "accent" | "positive" | "warning" | "danger";
 /** inline: a box in the page's flow, where what it says is (default) — a screen-wide notice is one too, at the top of the
@@ -51,21 +49,6 @@ type AlertOwn = {
   as?: "div" | "aside" | "section";
 };
 
-/** What was raw about a failure, closed behind "Details": never the headline, never translated. A disclosure like every
- *  other (DisclosureButton, its DisclosurePanel), the raw text kept in the page while shut. An Alert's own part (a Field's
- *  error with Details is an Alert too, Field.tsx); nothing else draws it. */
-function FailureDetails({ details }: { details?: string }) {
-  const t = uiText;
-  const { buttonProps, panelProps } = useDisclosure();
-  if (!details) return null;
-  return (
-    <div className="ui-failure-details">
-      <DisclosureButton {...buttonProps}>{t("ui.details")}</DisclosureButton>
-      <DisclosurePanel {...panelProps} keepMounted><pre translate="no">{details}</pre></DisclosurePanel>
-    </div>
-  );
-}
-
 /** A surface an alert may be said in, which focus must not leave: a dialog, a popover (Radix gives its content this role). */
 const SURFACE = "dialog[open], [role=dialog], [role=alertdialog]";
 const FOCUSABLE = "button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])";
@@ -91,12 +74,11 @@ function wordsOf(node: ReactNode): string {
  * `live` for a failure that just happened (read out at once); a standing notice is not. A failure's raw text is
  * `details` (or `failure.details`): closed behind "Details" under the rest, never the title. `footer`: what goes under
  * the words, in the message's own column (a command to copy). Put away by its ×, focus lost with it goes on to the
- * dialog or popover it was said in, else to the page's main region, rather than to nothing (lib/focus-return.ts). */
+ * dialog or popover it was said in, else to the page's main region, rather than to nothing (lib/focus-return.ts). Its look is
+ * AlertFrame's (alert-frame.tsx), which a Field's error with Details shares without the × (Field.tsx: the one exception). */
 export function Alert({ tone = "accent", placement = "inline", title, children, failure, details, action, footer, live = false, icon, onDismiss, dismissLabel, remains, as = "div", className, ...props }:
   AlertOwn & Omit<ComponentPropsWithRef<"div">, keyof AlertOwn>) {
   const t = uiText;
-  const Tone = tone === "positive" ? CheckIcon : tone === "accent" || tone === "neutral" ? InfoIcon : WarningIcon;
-  const Tag = as as "div";
   const body = failure ? <>{failure.text}{failure.said && <span className="ui-alert-said" translate="no"> {failure.said}</span>}</> : children;
   const raw = details ?? failure?.details;
   // Its cause, as far as the alert can tell: put away, it stays away while this is the same, and comes back once it is not.
@@ -118,20 +100,6 @@ export function Alert({ tone = "accent", placement = "inline", title, children, 
       else returnFocus(surface, surface?.querySelector(FOCUSABLE));
     });
   }}><CloseIcon /></IconButton>;
-  return (
-    <Tag className={cn("ui-alert", className)} data-tone={tone} data-placement={placement} data-titled={title ? "" : undefined}
-      data-action={action ? "" : undefined} role={live ? "alert" : undefined} {...props}>
-      <span className="ui-alert-icon" aria-hidden="true">{icon ?? <Tone />}</span>
-      <div className="ui-alert-content">
-        {title && <p className="ui-alert-title">{title}</p>}
-        {body && <div className="ui-alert-body">{body}</div>}
-        <FailureDetails details={raw} />
-        {footer && <div className="ui-alert-footer">{footer}</div>}
-      </div>
-      <div className="ui-alert-end">
-        {action && <div className="ui-alert-action">{action}</div>}
-        {dismiss}
-      </div>
-    </Tag>
-  );
+  return <AlertFrame tone={tone} placement={placement} title={title} body={body} details={raw} action={action} footer={footer} live={live}
+    icon={icon} as={as} className={className} end={dismiss} {...props} />;
 }

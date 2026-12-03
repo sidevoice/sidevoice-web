@@ -25,7 +25,7 @@ export const Playground: Story = {};
 /** An error with nothing raw about it: the sentence as danger text under the control, its warning icon before it. */
 export const WithError: Story = { name: "With error", args: { label: "Room address", error: "That does not look like an address.", hint: "Copy it from the room's pairing screen.", children: <Input defaultValue="sidevoice:/room" invalid /> } };
 /** An error with something raw about it: a compact danger inline Alert under the control, a quiet Details at the end of its
- *  line, its × as every Alert has. */
+ *  line, and no × — it goes once the field is corrected (operator, 2026-12-03). */
 export const WithErrorDetails: Story = { name: "With error and Details", args: { label: "API key", error: "The provider didn't accept the key.", errorDetails: "401 invalid_api_key", hint: undefined, children: <Input defaultValue="sk-…" invalid /> } };
 /** The same, its Details open: the raw text in a small sunken panel under the sentence. */
 export const WithErrorDetailsOpen: Story = { ...WithErrorDetails, name: "With error and Details, open", play: openDetails };
@@ -48,8 +48,8 @@ export const InputsAndTextarea: Story = { name: "Input and Textarea", render: ()
 
 /* ----- A field's error, as the product says it (V8 closed on C, operator 2026-12-02): with nothing raw about it, the sentence as
  * danger text under the control; with Details, a compact danger inline Alert there, the Details' toggle quiet at the end of the
- * sentence's first line, their small sunken panel under it, and the Alert's × (put away, it stays away until the error
- * changes). The words are the English catalogue's.
+ * sentence's first line, their small sunken panel under it, and no × (operator, 2026-12-03: the error goes once the field is
+ * corrected; the one exception to every Alert's ×). The words are the English catalogue's.
  * Not the errors that draw their own line rather than a Field's: ShortcutField's and the device name's in Settings. */
 
 /** The provider's key refused (Connect a provider): the provider's words after the sentence, the raw reply behind Details. */
