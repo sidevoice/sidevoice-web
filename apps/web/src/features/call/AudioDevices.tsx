@@ -1,9 +1,9 @@
 import { collisionPadding } from "@sidevoice/ui";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactElement, type RefObject } from "react";
+import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
 import { host, onHostMember } from "../../host";
 import type { AudioRouteBridge } from "../../host/types";
-import { Alert, Button, Group, overlayContainer, Popover, Row, Select, useOverlayPortal } from "@sidevoice/ui/primitives";
+import { Alert, Button, Group, overlayContainer, Row, Select, useOverlayPortal } from "@sidevoice/ui/primitives";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
 import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
@@ -11,7 +11,6 @@ import { VoiceBars } from "../conversation/VoiceBars";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { errorMessage, failureParts, type ErrorMessage } from "../settings/error-message";
 import { useSectionShown } from "../settings/settings-levels";
-import type { DockDevices } from "../../lib/dock-devices";
 
 /* The microphone and the speaker, as Meet has them: the chevron joined to the microphone's button opens a small panel
  * right above it, clear of the call's tray (below only where there is no room above) with a Microphone select and a Speaker select. The voice
@@ -31,19 +30,15 @@ import type { DockDevices } from "../../lib/dock-devices";
 const HOVER_OPEN_MS = 100;
 const HOVER_CLOSE_MS = 300;
 
-/** The devices' button, joined at the left of the microphone's in one pill, and the panel it opens. The button shows
- *  the microphone's level while it listens, and its chevron on hover, on focus, while the panel is open and while
- *  muted (as Meet). `look`: the dock's devices trigger where the room's bar draws an option of that open decision
- *  (lib/dock-devices.ts; how it looks is the CSS's, from its pill's `data-devices`): where the button is not the pill's start
- *  (after the microphone, or a badge on it) the panel is drawn beside the whole pill, so it stands where it always does. */
-export function AudioDevices({ look = "current" }: { look?: DockDevices }) {
+/** The devices' button, joined at the start of the microphone's pill, and the panel it opens. On the floating card it is
+ *  today's 44px button: it shows the microphone's level while it listens, and its chevron on hover, on focus, while the
+ *  panel is open and while muted (as Meet). On the room's bar it is the group's narrow caret, its chevron always shown (the level is
+ *  the group's meter): how each looks is the CSS's (call-view.css "the microphone's group on the room's bar"). The panel opens
+ *  right above the button, its start on the pill's. */
+export function AudioDevices() {
   const t = translator();
   const provided = useOverlayPortal();
   const trigger = useRef<HTMLButtonElement>(null);
-  // The microphone's pill the button is in (itself where it is in none), read once it is drawn, for the panel to stand beside.
-  const pill = useRef<Element | null>(null);
-  useLayoutEffect(() => { pill.current = trigger.current?.closest(".mic-control") ?? trigger.current; });
-  const besidePill = look === "badge" || look === "caret-end";
   const [open, setOpen] = useState(false);
   // "hover": the pointer opened it and takes it away. "held": a click, a key or a tap opened it, or it was used.
   const [mode, setMode] = useState<"hover" | "held">("held");
@@ -67,7 +62,6 @@ export function AudioDevices({ look = "current" }: { look?: DockDevices }) {
   };
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={(next) => next ? show("held") : hide()}>
-      {besidePill && <PopoverPrimitive.Anchor virtualRef={pill as RefObject<Element>} />}
       <PopoverPrimitive.Trigger asChild ref={trigger}>
         <button type="button" className="audio-devices-toggle" aria-controls="audio-devices" aria-label={t("devices.toggle")}
           onPointerEnter={pointerEnter} onPointerLeave={pointerLeave}
@@ -90,18 +84,6 @@ export function AudioDevices({ look = "current" }: { look?: DockDevices }) {
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>
-  );
-}
-
-/** The same panel opened from elsewhere than its button (the dock's devices trigger in ⋮: lib/dock-devices.ts "menu"), drawn
- *  beside `anchor` (⋮) and opened by `open`; it closes as the button's does (a click outside, Escape) and asks
- *  `onOpenChange(false)`. Opened by a menu's item, it is held: nothing a pointer's rest opens or takes away. */
-export function AudioDevicesBeside({ anchor, open, onOpenChange }: { anchor: ReactElement; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const t = translator();
-  return (
-    <Popover anchor={anchor} open={open} onOpenChange={onOpenChange} label={t("devices.toggle")} side="top" align="end" className="audio-devices">
-      <DeviceChoices />
-    </Popover>
   );
 }
 

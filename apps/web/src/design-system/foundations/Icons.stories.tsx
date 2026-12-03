@@ -1,14 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Component, type ComponentType, type ReactNode } from "react";
 import * as Icons from "@sidevoice/ui/icons";
-import { CaptionsOptionIcon, ICON_DRAWING_NAMES, ICON_KEYS, type CaptionsOption, type IconKey } from "@sidevoice/ui/icons";
-import { IconButton } from "@sidevoice/ui/primitives";
+import { ICON_DRAWING_NAMES, ICON_KEYS, type IconKey } from "@sidevoice/ui/icons";
 import "./foundations.css";
 
 /* The icons (decided 2026-12-01, V2: Tabler at its own line, ui/icons/Icons.tsx and its table ui/icons/sets/map.ts): every
  * meaning the room draws, by its key, with the Tabler drawing it wears; then the marks that are not the set's (the state glyphs
  * as a state picks them, the brand marks, other products' logos, the platforms', the attention burst), listed from the icons'
- * exports, so an icon added there shows here; and an open choice for the captions button. Catalogue labels are English. */
+ * exports, so an icon added there shows here. Catalogue labels are English. */
 
 const meta = {
   title: "Foundations/Icons",
@@ -62,8 +61,6 @@ const PROVIDERS = ["openai", "elevenlabs"];
 const HARNESSES = ["claude-code", "codex", "cursor"];
 const PLATFORMS = ["macos", "windows", "linux"];
 const NEEDS_PROPS = new Set(["StateGlyph", "ProviderLogo", "HarnessIcon", "PlatformIcon"]);
-// Not a mark of the room: the captions button's candidates, drawn by the board below.
-const NOT_MARKS = new Set(["CaptionsOptionIcon"]);
 const SET_COMPONENTS = new Set(ICON_KEYS.map((key) => `${key[0].toUpperCase() + key.slice(1)}Icon`));
 
 /** What is not a meaning of the set: drawn by hand or taken from a brand kit, and what picks among the set's icons. */
@@ -71,7 +68,7 @@ export const Marks: Story = {
   name: "Marks and logos",
   render: () => {
     const marks = Object.entries(exported)
-      .filter(([name, value]) => /^[A-Z]/.test(name) && typeof value === "function" && !NEEDS_PROPS.has(name) && !NOT_MARKS.has(name) && !SET_COMPONENTS.has(name)) as [string, Mark][];
+      .filter(([name, value]) => /^[A-Z]/.test(name) && typeof value === "function" && !NEEDS_PROPS.has(name) && !SET_COMPONENTS.has(name)) as [string, Mark][];
     return (
       <>
         <section className="fd-group"><h3>{`Not the set's (${marks.length}), at their own default size`}</h3>
@@ -92,39 +89,3 @@ export const Marks: Story = {
   },
 };
 
-/* ----- The captions button's candidates (operator 2026-12-01: Tabler's subtitles is not great). Each is Tabler's drawing at the
- * set's line and the captions button's size; its off face is Tabler's own where the set has one, else the drawing with a slash
- * cut through it (marked: the product would have to draw it). The product keeps A until one is picked. */
-
-interface CaptionsCandidate { name: string; on: CaptionsOption; off?: CaptionsOption; note: string }
-const CANDIDATES: CaptionsCandidate[] = [
-  { name: "A · subtitles (today)", on: "subtitles", off: "subtitles-off", note: "A caption box with two lines of text; Tabler has its off face." },
-  { name: "B · badge-cc", on: "badge-cc", note: "The CC badge players and TVs use; no off face in Tabler: a slash drawn over it." },
-  { name: "C · message-2", on: "message-2", off: "message-2-off", note: "A speech bubble with lines: what is said, written; Tabler has its off face." },
-  { name: "D · text-caption", on: "text-caption", note: "A picture with its caption under it; no off face in Tabler: a slash drawn over it." },
-];
-
-function Candidate({ candidate }: { candidate: CaptionsCandidate }) {
-  const off = (size: number) => candidate.off ? <CaptionsOptionIcon name={candidate.off} size={size} /> : <CaptionsOptionIcon name={candidate.on} size={size} struck />;
-  return (
-    <section className="fd-group">
-      <h3>{candidate.name}</h3>
-      <p className="fd-value">{candidate.note}</p>
-      <div className="fd-icons">
-        <Cell name={"on · 22"} note={candidate.on}><CaptionsOptionIcon name={candidate.on} size={22} /></Cell>
-        <Cell name={"off · 22"} note={candidate.off ?? `${candidate.on} + slash`}>{off(22)}</Cell>
-        <Cell name={"on · 17 (the floating card)"}><CaptionsOptionIcon name={candidate.on} size={17} /></Cell>
-        <Cell name={"in a round button"}>
-          <IconButton label={"Hide captions"} shape="circle" variant="secondary" aria-pressed={true}><CaptionsOptionIcon name={candidate.on} size={22} /></IconButton>
-          <IconButton label={"Show captions"} shape="circle" variant="secondary" aria-pressed={false}>{off(22)}</IconButton>
-        </Cell>
-      </div>
-    </section>
-  );
-}
-
-/** The captions button's icon: four Tabler candidates side by side, on and off, for the operator to pick. */
-export const CaptionsIconOptions: Story = {
-  name: "Captions icon options",
-  render: () => <>{CANDIDATES.map((candidate) => <Candidate key={candidate.name} candidate={candidate} />)}</>,
-};

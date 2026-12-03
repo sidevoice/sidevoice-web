@@ -13,6 +13,7 @@ const NOT_IN_THE_CATALOGUE: Record<string, string> = {
   OverlayPortalProvider: "a context for where overlays draw, used by Dialog itself",
   MenuItemBody: "the inside of every menu item (DropdownMenuItem, ContextMenuItem, the submenus' items): drawn by every Menus story",
   QrTile: "the tile a QR symbol is drawn on, inside QrCode and the editor's QrCodeLab: drawn by every Primitives/QrCode story",
+  AlertFrame: "the Alert's look inside the module (alert-frame.tsx): drawn by every Primitives/Alert story, and by Field's error with Details (Primitives/Field)",
 };
 
 const moduleName = (path: string) => path.replace(/^.*\//, "").replace(/\.tsx$/, "");

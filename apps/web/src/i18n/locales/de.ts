@@ -81,7 +81,6 @@ export const messages: Messages = {
   "toolbar.captionsShow": "Untertitel anzeigen",
   "toolbar.captionsHide": "Untertitel ausblenden",
   "captions.title": "Untertitel",
-  "captions.options": "Untertitel-Optionen",
   "captions.showHint": "Was du und der Agent sagen, während des Anrufs eingeblendet. Das Transkript behält alles.",
   "captions.who": "Anzeigen",
   "captions.whoHint": "Ihr beide, nur der Agent oder nur du.",

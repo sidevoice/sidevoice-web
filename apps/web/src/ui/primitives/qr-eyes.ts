@@ -4,9 +4,10 @@
  * and middle column a reader meets dark for the ring's width, light up to the pupil, dark for three, light, dark (the
  * 1:1:3:1:1 it finds the symbol by), whatever the shape does off them.
  *
- * The product's eye (the operator's close, T54): a pill frame — straight sides, its top and bottom half ellipses — a module
- * wide, round a sound pupil — three level bars, full height in the middle, round ended. The helpers here draw any other
- * shape too, which the catalogue's editor may try.
+ * The product's eye (the operator's close, T54; its frame a squircle since 2026-12-03, T55, for cohesion with the UI's
+ * corners): a squircle frame — |x|⁴ + |y|⁴, straight-ish sides easing into round corners — a module wide, round a sound
+ * pupil — three level bars, full height in the middle, round ended. The pill (T54's frame) is the catalogue's now
+ * (ui/lab/qr-eye-shapes.ts), as is every other shape the helpers here draw for its editor.
  *
  * Every corner nests by one rule (nestedRadius, as the UI's buttons): a corner round another, a gap away, with a border on
  * its inside edge, is concentric with it at the inner radius + the gap + the border. The tile's corners are each eye's outer
@@ -63,18 +64,24 @@ export type FrameShape = { draw(eye: number, x: number, y: number, parts: EyePar
 /** A pupil: what of eye `eye`'s pupil, its top-left at (x, y), is drawn in the pupil's colour, and what in the accent. */
 export type PupilShape = (eye: number, x: number, y: number, parts: EyeParts) => { own: string; accent?: string };
 
-/** The pill's corner: a quarter of an ellipse, across the eye's half and down most of it. */
-const PILL_CORNER = [3.5, 2.25] as const;
+/** A closed polygon through `points`. */
+export const polygon = (points: readonly (readonly [number, number])[]) => `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}z`;
 
-/** The product's frame: a pill, straight sides, its top and bottom half ellipses; the inside the ring's width in and
- *  concentric with it. */
-export const PILL: FrameShape = {
-  draw: (_, x, y, __, w) => {
-    const [rx, ry] = PILL_CORNER;
-    const every = (corner: Corner) => [corner, corner, corner, corner];
-    return rect(x, y, 7, 7, every([rx, ry])) + rect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, every([rx - w, ry - w]));
-  },
-  corner: () => containingRadius(quarterOf((t) => [PILL_CORNER[0] * (1 - Math.cos(t)), PILL_CORNER[1] * (1 - Math.sin(t))])),
+/** A superellipse round (cx, cy), |x|ᵖ + |y|ᵖ = aᵖ — a squircle at 4, a diamond at 1 —, as a polygon fine enough to look
+ *  smooth at any size a QR is drawn. */
+export function superellipse(cx: number, cy: number, a: number, p: number) {
+  return polygon(Array.from({ length: 72 }, (_, i) => {
+    const t = (i / 72) * 2 * Math.PI, cos = Math.cos(t), sin = Math.sin(t);
+    return [cx + a * Math.sign(cos) * Math.abs(cos) ** (2 / p), cy + a * Math.sign(sin) * Math.abs(sin) ** (2 / p)] as const;
+  }));
+}
+
+/** The product's frame: a squircle (|x|⁴ + |y|⁴) as wide as the eye, the inside the ring's width in and concentric with it.
+ *  Its outer corner, for the corners nested round it, the largest circle's quarter that holds its outline's top-left quarter
+ *  (every degree: the drawn polygon's corners, every fifth, among them). */
+export const SQUIRCLE: FrameShape = {
+  draw: (_, x, y, __, w) => superellipse(x + 3.5, y + 3.5, 3.5, 4) + superellipse(x + 3.5, y + 3.5, 3.5 - w, 4),
+  corner: () => containingRadius(quarterOf((t) => [3.5 - 3.5 * Math.sqrt(Math.cos(t)), 3.5 - 3.5 * Math.sqrt(Math.sin(t))])),
 };
 
 /** Bars side by side across the 3×3, centred on its middle row, the light between them `gap`: each bar's height. Round

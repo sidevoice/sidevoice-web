@@ -9,14 +9,11 @@ import { useBindings } from "../../state/use-shortcuts";
 import { host } from "../../host";
 import { cn } from "@sidevoice/ui";
 import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts";
-import type { DockDevices } from "../../lib/dock-devices";
-import { CaptionsMenu } from "./CaptionsChoice";
-import type { LevelDisplay } from "../../lib/level-display";
 
 /* The lights of the call bar. Each one is a projection of the session store and nothing else
  * writes them: the runtime records the fact, React paints it. The microphone level is the one
  * exception, and it is not in the store — it changes with every reading, so the runtime writes it onto the page
- * itself (`--mic-level` on #mic-control, which the devices button's VoiceBars meter reads). */
+ * itself (`--mic-level` on #mic-control, which the room's meter and the floating card's devices button's bars read). */
 
 /* Skip what is sounding without saying anything: speaking over a reply to stop it also sends a message. Only this
  * device skips; the reply stays written. */
@@ -36,20 +33,18 @@ export function SkipButton() {
 
 
 /* Captions: what is said, in balloons on the stage. On unless turned off; the same choice as the desktop app's floating
- * card (state/captions.ts, sidevoice-web#239). `menu`: the dock's captions choice is the caret beside it (lib/captions-look.ts,
- * an open decision): the button and the caret in one group, the button still turning them on and off in one press. */
-export function CaptionsButton({ menu = false }: { menu?: boolean }) {
+ * card (state/captions.ts, sidevoice-web#239). Whose words show and their size are chosen in Settings › Call › Captions. */
+export function CaptionsButton() {
   const t = translator();
   const on = useCaptions();
   const label = t(on ? "toolbar.captionsHide" : "toolbar.captionsShow");
-  const button = (
+  return (
     <Tooltip action content={label}>
       <Button id="captions-toggle" variant="ghost" size="icon" className="call-button" aria-label={label} aria-pressed={on} onClick={() => setCaptions(!on)}>
         <IconSwap show={on ? "on" : "off"} faces={{ on: <CaptionsIcon size={22} />, off: <CaptionsOffIcon size={22} /> }} />
       </Button>
     </Tooltip>
   );
-  return menu ? <div className="captions-control" data-menu="">{button}<CaptionsMenu /></div> : button;
 }
 
 export function MuteButton() {
@@ -92,25 +87,16 @@ export function CallButton() {
   );
 }
 
-/** The microphone's pill. Silent (useMicSilent), the microphone's button wears the warning; its tooltip and description say
+/** The microphone's pill (the room's: its group with the devices' caret and the level's meter; the floating card's: today's devices
+ *  button and the microphone). Silent (useMicSilent), the microphone's button wears the warning; its tooltip and description say
  *  why. The room's call bar marks it with a dot on the button's rim and its icon dimmed (call-view.css "the silent microphone's
  *  mark on the room's bar"); the dot is this pill's `.mic-silent-mark`, in the page only while silent and unseen by a screen
- *  reader (the button's description says it). The floating card draws none of it: a warning ring round the button instead.
- *  `devices`: the dock's devices trigger this pill holds, where the room's bar draws an option of that open decision
- *  (lib/dock-devices.ts): the pill says which (`data-devices`, for the CSS) and holds the level's disc behind the microphone's
- *  icon, which stands in for the level's five bars there; today's pill (and the floating card's) says nothing and holds none.
- *  `level`: where the room's bar shows the microphone's level, where it draws an option of that open decision
- *  (lib/level-display.ts): the pill says which (`data-level`, for the CSS) and holds the disc where the disc shows it (`disc`,
- *  or today's with a trigger option); the bars of `bars` are the caller's to place. Today's says nothing. */
-export function MicControl({ devices = "current", level = "current", children }: { devices?: DockDevices; level?: LevelDisplay; children: React.ReactNode }) {
+ *  reader (the button's description says it). The floating card draws none of it: a warning ring round the button instead. */
+export function MicControl({ children }: { children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
-  const option = devices === "current" ? undefined : devices;
-  const shown = level === "current" ? undefined : level;
-  const disc = shown ? shown === "disc" : !!option;
-  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined} data-devices={option} data-level={shown}>
+  return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined}>
     {children}
-    {disc && <span className="mic-level-disc" aria-hidden="true" />}
     {silent && <span className="mic-silent-mark" aria-hidden="true" />}
   </div>;
 }

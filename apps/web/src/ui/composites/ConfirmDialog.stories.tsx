@@ -6,8 +6,8 @@ import { ConfirmDialog, ConfirmSurface } from "./ConfirmDialog";
 import { DeleteIcon, RestoreIcon, StopIcon, UnlinkIcon, WarningIcon } from "../icons/Icons";
 
 /* ConfirmDialog: the question before every destructive action, in a modal (operator, 2026-11-30: never a line under the
- * row). Built on Dialog: the question with its object as the title, what follows in a line or two, Cancel (ghost
- * neutral, first, focused as it opens) and the action in danger led by its icon — Unlink, Delete, Stop, Restore — named as
+ * row). Built on Dialog: the question with its object as the title, what follows in a line or two, Cancel (secondary,
+ * first, focused as it opens) and the action in danger led by its icon — Unlink, Delete, Stop, Restore — named as
  * where it started. Escape, the scrim and Cancel call it off; focus goes back to what opened it. Read out as an alert
  * dialog. The scrim blurs the page 2px in the light theme; with Motion › Still there is no blur, the scrim denser.
  * In, it rises and fades (220ms); out, it shrinks a little and fades (150ms); reduced motion, a fade only.

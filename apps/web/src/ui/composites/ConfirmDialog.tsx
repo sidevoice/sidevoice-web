@@ -8,7 +8,7 @@ import { uiText } from "../text";
 /* The question before a destructive action, always the same and always in a modal (operator, 2026-11-30: every
  * confirmation of something destructive is a pop-up, never a line under the row): the question as its title, with what
  * it acts on ("Forget NUC?"); what follows, in a line or two (what is lost, whether it comes back); then Cancel — first,
- * quiet, and where the focus starts — and the action itself, in danger and led by its icon (Unlink, Delete, Stop,
+ * secondary, and where the focus starts — and the action itself, in danger and led by its icon (Unlink, Delete, Stop,
  * Restore). Escape, a press on the scrim and Cancel call it off; focus goes back to what opened it (Dialog). It is read out
  * as an alert dialog, title and consequence together.
  *
@@ -60,7 +60,7 @@ function Actions({ confirm, icon, onConfirm, onCancel, busy = false, status, con
   };
   return <>
     {status !== undefined && <p className="ui-dialog-reason" role="status">{busy ? status : ""}</p>}
-    <Button ref={cancel} variant="ghost" tone="neutral" disabled={busy} onClick={onCancel}>{cancelLabel ?? t("ui.cancel")}</Button>
+    <Button ref={cancel} variant="secondary" disabled={busy} onClick={onCancel}>{cancelLabel ?? t("ui.cancel")}</Button>
     <Button variant="danger" loading={busy} disabled={confirmDisabled} onClick={press}>{icon}{confirm}</Button>
   </>;
 }

@@ -82,7 +82,6 @@ export const messages: Messages = {
   "toolbar.captionsShow": "字幕を表示",
   "toolbar.captionsHide": "字幕を非表示",
   "captions.title": "字幕",
-  "captions.options": "字幕のオプション",
   "captions.showHint": "あなたとエージェントの発言を通話中に表示します。文字起こしにはすべて残ります。",
   "captions.who": "表示",
   "captions.whoHint": "両方、エージェントのみ、または自分のみ。",

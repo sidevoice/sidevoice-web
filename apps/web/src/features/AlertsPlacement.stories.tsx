@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { Alert, type AlertTone, Button } from "@sidevoice/ui/primitives";
-import { DownloadsIcon, RefreshIcon, StopIcon, UpdateIcon } from "@sidevoice/ui/icons";
+import { DownloadsIcon, RefreshIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import { translator, type Translate } from "../i18n/translator";
 import { failureDetails } from "./crash-reports/ServiceFailureNotices";
 import type { ServiceFailure } from "./crash-reports/service-failures";
@@ -46,10 +46,9 @@ function spec(kind: Kind, t: Translate): Spec {
     case "update":
     case "downloading": {
       const { text, label } = updateLine(kind, t);
-      // As the update notice draws them (UpdateNotice): Download with its icon; Cancel download a neutral ghost, with its own.
+      // As the update notice draws them (UpdateNotice): both secondary; Download with its icon, Cancel download its words alone.
       return { tone: "accent", dismissLabel: t("updates.notice.hide"), icon: <UpdateIcon />, title: text,
-        action: kind === "update" ? <Button variant="secondary" size="sm"><DownloadsIcon />{label}</Button>
-          : <Button variant="ghost" tone="neutral" size="sm"><StopIcon />{label}</Button> };
+        action: <Button variant="secondary" size="sm">{kind === "update" && <DownloadsIcon />}{label}</Button> };
     }
   }
 }

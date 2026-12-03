@@ -41,7 +41,7 @@ export const Hierarchy: Story = {
       <Role name="primary" use="The region's most likely next step. One per region."><Button variant="primary">Continue</Button><Button variant="primary"><DownloadsIcon />Download</Button></Role>
       <Role name="tonal (new)" use="An affirmative action repeated per row: Connect, Install, Try it."><Button variant="tonal"><LinkIcon />Connect</Button><Button variant="tonal">Try it</Button></Role>
       <Role name="secondary" use="A supporting action beside a primary; an Alert's action. Copy details is the real copy action (Primitives/CopyButton, labelled): press it."><CopyButton labelled variant="secondary" size="md" label={"Copy details"} text={DETAILS} /><Button variant="secondary"><RefreshIcon />Retry</Button></Role>
-      <Role name="ghost (tertiary)" use="Cancel, Close, Back (neutral); inline actions (accent)."><Button variant="ghost" tone="neutral">Cancel</Button><Button variant="ghost">Test again</Button></Role>
+      <Role name="ghost (tertiary)" use="Close, Back, Skip for now (neutral); inline actions (accent). Cancel is secondary."><Button variant="ghost" tone="neutral">Skip for now</Button><Button variant="ghost">Test again</Button></Role>
       <Role name="destructive entry" use="Opens the confirmation: danger text, no fill."><Button variant="ghost" tone="danger"><UnlinkIcon />Disconnect</Button><Button variant="secondary" tone="danger">Delete all data…</Button></Role>
       <Role name="danger" use="Only the confirming step of a destructive action."><Button variant="danger">Forget this machine</Button></Role>
       <Role name="link" use="Inline, inside a sentence (the crash reports notice's link to Settings was a hand-made link of its own until T20)."><p style={{ margin: 0 }}>Crash reports are on. <Button variant="link">Learn more</Button></p></Role>
@@ -49,7 +49,7 @@ export const Hierarchy: Story = {
   ),
 };
 
-/** A region in use: one primary, tonal for repeated actions, a quiet cancel; a destructive entry and its confirm. */
+/** A region in use: one primary, tonal for repeated actions, a secondary Cancel; a destructive entry and its confirm. */
 export const InARegion: Story = {
   render: () => (
     <div className="catalogue-stack">
@@ -58,12 +58,12 @@ export const InARegion: Story = {
           <span>{name}</span><Button variant="tonal" size="sm"><LinkIcon />Connect</Button></div>)}
       </div>
       <div className="catalogue-row" style={{ justifyContent: "flex-end" }}>
-        <Button variant="ghost" tone="neutral">Cancel</Button><Button variant="primary">Save</Button>
+        <Button variant="secondary">Cancel</Button><Button variant="primary">Save</Button>
       </div>
       <div className="catalogue-row">
         <Button variant="ghost" tone="danger">Forget this machine…</Button>
         <span className="muted">→</span>
-        <Button variant="ghost" tone="neutral" size="sm">Cancel</Button><Button variant="danger" size="sm">Forget</Button>
+        <Button variant="secondary" size="sm">Cancel</Button><Button variant="danger" size="sm">Forget</Button>
       </div>
     </div>
   ),
@@ -207,7 +207,7 @@ function FinishInARegion({ theme, finish }: { theme: FinishTheme; finish: Finish
         <span>{name}</span><Button variant="tonal" size="sm"><LinkIcon />Connect</Button></div>)}
       <div className="catalogue-row" style={{ justifyContent: "space-between" }}>
         <Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>
-        <span className="catalogue-row"><Button variant="ghost" tone="neutral">Cancel</Button><Button variant="primary"><SaveIcon />Save</Button></span>
+        <span className="catalogue-row"><Button variant="secondary">Cancel</Button><Button variant="primary"><SaveIcon />Save</Button></span>
       </div>
       <div className="catalogue-row"><Button variant="ghost" tone="danger" size="sm"><UnlinkIcon />Forget this machine…</Button><Button variant="danger" size="sm"><UnlinkIcon />Forget</Button></div>
     </div></div>

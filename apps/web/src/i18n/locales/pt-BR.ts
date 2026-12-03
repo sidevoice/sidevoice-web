@@ -79,7 +79,6 @@ export const messages: Messages = {
   "toolbar.captionsShow": "Mostrar legendas",
   "toolbar.captionsHide": "Ocultar legendas",
   "captions.title": "Legendas",
-  "captions.options": "Opções de legendas",
   "captions.showHint": "O que você e o agente dizem, exibido durante a chamada. A transcrição guarda tudo.",
   "captions.who": "Mostrar",
   "captions.whoHint": "Os dois, só o agente ou só você.",

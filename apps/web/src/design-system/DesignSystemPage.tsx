@@ -255,7 +255,7 @@ function Dialogs({ onOpen }: { onOpen: (layout: "dialog" | "page") => void }) {
   return <div className="ds-stack">
     <div className="ds-dialog-preview">
       <DialogSurface titleId={previewId} eyebrow="Office iMac" title="Pair a machine" onClose={() => {}}
-        footer={<><Button variant="ghost" tone="neutral">Cancel</Button><Button variant="primary">Pair</Button></>}>
+        footer={<><Button variant="secondary">Cancel</Button><Button variant="primary">Pair</Button></>}>
         <p className="sv-text-md">Run this on the machine you want to add, then paste the code it shows.</p>
         <Field label="Code"><Input placeholder="XXXX-XXXX" /></Field>
       </DialogSurface>
@@ -368,7 +368,7 @@ export function DesignSystemPage() {
       </div>)}
     </div>
     <Dialog open={open === "dialog"} layout="dialog" titleId="ds-dialog-title" eyebrow="Office iMac" title="Rename machine" onClose={() => setOpen(null)}
-      footer={<><Button variant="ghost" tone="neutral" onClick={() => setOpen(null)}>Cancel</Button><Button variant="primary" onClick={() => setOpen(null)}>Save</Button></>}>
+      footer={<><Button variant="secondary" onClick={() => setOpen(null)}>Cancel</Button><Button variant="primary" onClick={() => setOpen(null)}>Save</Button></>}>
       <p className="sv-text-md">A card over the page; the whole screen on a phone. Escape or the close button dismiss it.</p>
       <Field label="Name"><Input defaultValue="Office iMac" /></Field>
     </Dialog>

@@ -1,6 +1,6 @@
 import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { Alert } from "./Alert";
+import { AlertFrame } from "./alert-frame";
 import { WarningIcon } from "../icons/Icons";
 
 /* A labelled control: its label, the control, then the error when there is one, then the hint. The control is given
@@ -12,8 +12,10 @@ import { WarningIcon } from "../icons/Icons";
  * How the error looks (V8 closed on C, operator 2026-12-02): with nothing raw about it, the sentence as plain danger text
  * under the control, its warning icon before it; with something raw (`errorDetails`), a compact danger inline Alert there,
  * the sentence its title-less body, a quiet "Details" at the end of its first line opening a small sunken panel under it
- * (styles/components.css), and its × as every Alert has (put away, it stays away until the error changes). Either way the
- * control is aria-invalid and described by the sentence alone, never by the Details. */
+ * (styles/components.css), and no × (operator, 2026-12-03): the error goes once the field is corrected, it is not a notice to
+ * put away. The one exception to "every Alert has its ×" (T45), and the Field's own: it draws the Alert's look (AlertFrame,
+ * inside the components module) rather than an Alert, so no prop can turn an Alert's × off. Either way the control is
+ * aria-invalid and described by the sentence alone, never by the Details. */
 
 interface FieldProps {
   label: ReactNode;
@@ -49,11 +51,11 @@ export function Field({ label, hint, error, errorDetails, aside, className, chil
   );
 }
 
-/** The error under the control. `id` is what the control is described by: the sentence alone, so an Alert's Details are not
- *  read as part of it. */
+/** The error under the control. `id` is what the control is described by: the sentence alone, so its Details are not read
+ *  as part of it. With Details, the Alert's look without its ×: there while the error is, gone once it is corrected. */
 function FieldError({ id, details, children }: { id: string; details?: string; children: ReactNode }) {
   if (details) {
-    return <Alert tone="danger" className="ui-field-alert" details={details}><span id={id}>{children}</span></Alert>;
+    return <AlertFrame tone="danger" className="ui-field-alert" details={details} body={<span id={id}>{children}</span>} />;
   }
   return <div className="ui-field-error" id={id}><WarningIcon /><div className="ui-field-error-text">{children}</div></div>;
 }

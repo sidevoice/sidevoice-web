@@ -54,7 +54,7 @@ function KeyDialogFrame({ id }: { id: string }) {
         leading={<span className="provider-mark" aria-hidden="true"><ProviderLogo provider="elevenlabs" size={18} /></span>}
         footer={<>
           <p className="ui-dialog-reason" role="status" />
-          <Button variant="ghost" tone="neutral">{t("hosts.cancel")}</Button>
+          <Button variant="secondary">{t("hosts.cancel")}</Button>
           <Button variant="primary">{t("keys.connect")}</Button>
         </>}>
         <Field label={t("keys.apiKey")} hint={<span className="provider-key-help">
@@ -87,7 +87,7 @@ function PairingScreen({ id }: { id: string }) {
   return (
     <div className="catalogue-dialog-preview screens-dialog">
       <DialogSurface titleId={`${id}-title`} title={t("noMachine.connect")} closeLabel={t("noMachine.closePairing")} onClose={() => {}}
-        footer={<><Button variant="ghost" tone="neutral">{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
+        footer={<><Button variant="secondary">{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
         <Seeded facts={{}}><PairMachine idPrefix={id} submitIn={actions} /></Seeded>
       </DialogSurface>
     </div>
@@ -128,10 +128,10 @@ export const BUTTON_SCREENS: { key: string; title: string; note: string; draw: (
     note: "Connect is tonal on each provider to add, and primary in the dialog it opens. The dialog is its frame: as a modal it would cover the board.",
     draw: (id) => <ProvidersScreen id={id} /> },
   { key: "pairing", title: "Connect to a machine (the pairing dialog; the setup's step shows the same form)",
-    note: "Connect is the primary; Cancel and the close are ghost neutral; how to get a code is a ghost accent toggle.",
+    note: "Connect is the primary; Cancel is secondary and the close a ghost neutral; how to get a code is a ghost accent toggle.",
     draw: (id) => <PairingScreen id={id} /> },
   { key: "machine", title: "Settings › a machine's page, renaming it",
-    note: "Save is the rename's primary beside a ghost Cancel; Connect is tonal on each agent; Disconnect, Revoke and Forget are ghost danger entries, each asking in its question (Composites › ConfirmDialog), whose Yes, forget is the danger confirm.",
+    note: "Save is the rename's primary beside a secondary Cancel; Connect is tonal on each agent; Disconnect, Revoke and Forget are ghost danger entries, each asking in its question (Composites › ConfirmDialog), whose Yes, forget is the danger confirm.",
     draw: () => <MachineScreen /> },
 ];
 

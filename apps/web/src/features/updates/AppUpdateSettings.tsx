@@ -132,7 +132,7 @@ function AppUpdateRow({ status, can, busy, error, act, t }: { status: UpdaterSta
       onClick={() => act("restart")}><RestartIcon />{t("updates.action.restartAll")}</Button>
     : status.state === "available" && hasAction(status, can) ? <Button size="sm" variant="primary" loading={busy === "download"}
         aria-describedby={copyId} onClick={() => act("download")}>{downloadFailed ? <RefreshIcon /> : <DownloadsIcon />}{t(downloadFailed ? "updates.action.retryDownload" : "updates.action.download")}</Button>
-      : status.state === "downloading" ? <Button size="sm" variant="ghost" tone="neutral" loading={busy === "cancel"} aria-describedby={copyId}
+      : status.state === "downloading" ? <Button size="sm" variant="secondary" loading={busy === "cancel"} aria-describedby={copyId}
         onClick={() => act("cancel")}>{t("updates.action.cancelDownload")}</Button>
       : null;
   const copy = rowWords(status, moving, t);

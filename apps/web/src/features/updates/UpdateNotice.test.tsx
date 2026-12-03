@@ -7,7 +7,7 @@ import { fakeUpdater } from "../../test/updater";
 import { CallStage } from "../call/CallStage";
 import { ConversationSidebar } from "../room/ConversationSidebar";
 import { SettingsDialog } from "../settings/SettingsDialog";
-import { UpdateNotice, UpdateNoticeOptions } from "./UpdateNotice";
+import { UpdateNotice } from "./UpdateNotice";
 import type { UpdaterStatus } from "../../host";
 import type { PairingSummary } from "../../services/device-pairing.js";
 import type { LocalHostStatus, LocalHostVersion } from "../../host";
@@ -47,9 +47,9 @@ const STALE = [undefined, "notification"] as const;
 
 /** The desktop app (a release, its updater as fakeUpdater makes it), its service as `service` says, the stage with a
  *  conversation on it (none: `stage` false) and Settings, the room's notice with the room's notices as App puts it; `notice`
- *  stored for both gone variants; `progress`, the catalogue's V9 option (UpdateNoticeOptions). */
-function room({ updater = {}, service = CURRENT, remote = {}, facts = {}, stage = true, notice, sidebar = false, progress }: { updater?: Parameters<typeof fakeUpdater>[0]; service?: LocalHostVersion;
-  remote?: Record<string, unknown>; facts?: Record<string, unknown>; stage?: boolean; notice?: string; sidebar?: boolean; progress?: boolean } = {}) {
+ *  stored for both gone variants. */
+function room({ updater = {}, service = CURRENT, remote = {}, facts = {}, stage = true, notice, sidebar = false }: { updater?: Parameters<typeof fakeUpdater>[0]; service?: LocalHostVersion;
+  remote?: Record<string, unknown>; facts?: Record<string, unknown>; stage?: boolean; notice?: string; sidebar?: boolean } = {}) {
   if (notice) localStorage.setItem("sidevoice.variants", JSON.stringify({ "update-notice": notice, "update-notice-look": notice }));
   const fake = fakeUpdater(updater);
   const update = vi.fn(async () => running);
@@ -66,8 +66,8 @@ function room({ updater = {}, service = CURRENT, remote = {}, facts = {}, stage 
       people: [{ thread_id: "t-login", title: "Fix the slow login", available: true, reach: { state: "listening" }, node: "fp-local", machine: { host: "MacBook", id: "m1" } }] } : {}),
     ...facts } as never); });
   // As App lays it out: the conversations, the room's notices and the stage in the room's main region.
-  render(<RoomProvider store={store}><UpdateNoticeOptions progress={progress}><main>{sidebar && <ConversationSidebar />}
-    <div className="room-notices"><UpdateNotice /></div><CallStage /></main><SettingsDialog /></UpdateNoticeOptions></RoomProvider>);
+  render(<RoomProvider store={store}><main>{sidebar && <ConversationSidebar />}
+    <div className="room-notices"><UpdateNotice /></div><CallStage /></main><SettingsDialog /></RoomProvider>);
   return { store, fake, update, reloadToUpdate };
 }
 const settle = () => act(async () => {});
@@ -347,41 +347,14 @@ test("its polite region is in the page before anything is said in it, and reads 
   await waitFor(() => expect(region).toContainElement(notice()));
 });
 
-/* V9's open A/B: while it downloads, the download's progress bar in the alert's body (the catalogue's UpdateNoticeOptions
- * progress), or none (the app's, until the operator picks). */
+/* V9, closed (A): while it downloads, its words alone, no progress bar. */
 
-test("while it downloads, no progress bar in the room by default: its progress is Settings › Updates' to show", async () => {
-  room({ updater: { mode: "manual", status: { ...FOUND, state: "downloading", progress: 0.4 } } });
+test("while it downloads, no progress bar in the room, before or after its figure moves: its progress is Settings › Updates' to show", async () => {
+  const { fake } = room({ updater: { mode: "manual", status: { ...FOUND, state: "downloading", progress: 0.4 } } });
   await waitFor(() => expect(said()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download"));
   expect(within(notice()!).queryByRole("progressbar")).toBeNull();
-});
-
-test("V9 with its bar: in the alert's body under the words while it downloads, at its figure, named by the words, silent; moving without a figure; gone once ready", async () => {
-  const { fake } = room({ updater: { mode: "manual", status: FOUND }, progress: true });
-  await waitFor(() => expect(said()).toBe("Version 0.4.0 available · Download"));
-  // Not before it downloads.
-  expect(within(notice()!).queryByRole("progressbar")).toBeNull();
-  await act(async () => { fake.push({ ...FOUND, state: "downloading", progress: 0.42 }); });
-  const bar = within(notice()!).getByRole("progressbar");
-  expect(bar.closest(".ui-alert-body")).not.toBeNull();
-  expect(bar).toHaveAttribute("aria-valuenow", "42");
-  expect(bar).toHaveAccessibleName("Sidevoice 0.4.0 · Downloading…");
-  // Its figure in sight; its words the title's alone (the bar's label is for assistive technology).
-  expect(notice()!.querySelector(".ui-progress-label")).toHaveClass("sr-only");
-  expect(notice()!.querySelector(".ui-progress-amount")).toHaveTextContent(/42\s?%/);
-  // Silent: no region of its own, nothing written for a screen reader as it moves on, and the notice's region is off
-  // over it (neither its arrival nor its figure read out there).
-  expect(bar.closest("[aria-live]")).toHaveAttribute("aria-live", "off");
-  expect(notice()!.querySelectorAll("[aria-live]:not([aria-live=off])")).toHaveLength(0);
   await act(async () => { fake.push({ ...FOUND, state: "downloading", progress: 0.8 }); });
-  expect(within(notice()!).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "80");
-  expect(notice()!.querySelector(".ui-progress .sr-only:not(.ui-progress-label)")).toBeNull();
-  // The words and the action as without it.
   expect(said()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download");
-  await act(async () => { fake.push({ ...FOUND, state: "downloading" }); });
-  expect(within(notice()!).getByRole("progressbar")).not.toHaveAttribute("aria-valuenow");
-  await act(async () => { fake.push(READY); });
-  await waitFor(() => expect(said()).toBe("Sidevoice 0.4.0 is ready · Restart to update"));
   expect(within(notice()!).queryByRole("progressbar")).toBeNull();
 });
 

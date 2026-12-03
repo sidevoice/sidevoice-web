@@ -4,8 +4,8 @@ import { Field } from "./Field";
 import { Input } from "./Input";
 
 /* A field's error (V8 closed on C): with nothing raw about it, the sentence as text under the control; with Details, a compact
- * danger inline Alert there, its Details' toggle after the sentence and their panel under it, its × as every Alert's. Either way
- * the control is invalid and described by the sentence alone. */
+ * danger inline Alert there, its Details' toggle after the sentence and their panel under it, and no × (operator, 2026-12-03:
+ * it goes once the field is corrected). Either way the control is invalid and described by the sentence alone. */
 
 afterEach(cleanup);
 
@@ -33,7 +33,7 @@ test("without Details: the sentence as text under the control, before the hint, 
   expect([...control.children].indexOf(error)).toBe([...control.children].indexOf(document.getElementById(hintId)!) - 1);
 });
 
-test("with Details: a compact danger inline Alert under the control, the sentence alone describing it, Details at its end, its ×", () => {
+test("with Details: a compact danger inline Alert under the control, the sentence alone describing it, Details at its end, no ×", () => {
   render(keyField());
   const input = screen.getByLabelText("API key");
   expect(input).toHaveAttribute("aria-invalid", "true");
@@ -66,20 +66,22 @@ test("with Details: a compact danger inline Alert under the control, the sentenc
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute("aria-expanded", "true");
   expect(panel).not.toHaveAttribute("hidden");
-  expect(within(alert as HTMLElement).getByRole("button", { name: "Close notice" })).toBeInTheDocument();
+  // No ×: the Details' toggle is its only button, and nothing is drawn at the end of its line.
+  expect(within(alert as HTMLElement).getAllByRole("button")).toEqual([toggle]);
+  expect(alert.querySelector(".ui-alert-dismiss, .ui-alert-end")).toBeNull();
   // Under the control, before the hint.
   const control = input.closest(".ui-field-control")!;
   expect([...control.children].indexOf(alert)).toBe([...control.children].indexOf(document.getElementById(hintId)!) - 1);
 });
 
-test("with Details: its × puts the error away until the error changes, and then it is back", () => {
+test("with Details: there for as long as the error is, its new words at once; gone, and the control valid, once it is corrected", () => {
   const { rerender } = render(keyField());
-  fireEvent.click(screen.getByRole("button", { name: "Close notice" }));
-  expect(document.querySelector(".ui-field-alert")).toBeNull();
-  rerender(keyField());
-  expect(document.querySelector(".ui-field-alert")).toBeNull();
+  expect(document.querySelector(".ui-field-alert")).toHaveTextContent("The provider didn't accept the key.");
   rerender(keyField({ error: "The provider is out of credit." }));
   expect(document.querySelector(".ui-field-alert")).toHaveTextContent("The provider is out of credit.");
+  rerender(keyField({ error: undefined }));
+  expect(document.querySelector(".ui-field-alert")).toBeNull();
+  expect(screen.getByLabelText("API key")).not.toHaveAttribute("aria-invalid");
 });
 
 test("the same field goes from text to the box and back as the error gains and loses its Details", () => {
@@ -101,15 +103,11 @@ test("a field with no error draws neither, its Details or not", () => {
   expect(document.querySelector(".ui-alert, .ui-field-error")).toBeNull();
 });
 
-test("with Details, a provider's words after the sentence (Connect a provider) describe the control with it; its × waits for other words", () => {
+test("with Details, a provider's words after the sentence (Connect a provider) describe the control with it", () => {
   const providerError = (said: string) => <>OpenAI didn't accept this key.<span translate="no"> {said}</span></>;
   const { rerender } = render(keyField({ error: providerError("Incorrect API key provided.") }));
   const input = screen.getByLabelText("API key");
   expect(input).toHaveAccessibleDescription("OpenAI didn't accept this key. Incorrect API key provided. Kept in this browser.");
-  fireEvent.click(screen.getByRole("button", { name: "Close notice" }));
-  expect(document.querySelector(".ui-field-alert")).toBeNull();
-  rerender(keyField({ error: providerError("Incorrect API key provided.") }));
-  expect(document.querySelector(".ui-field-alert")).toBeNull();
   rerender(keyField({ error: providerError("You exceeded your current quota.") }));
-  expect(document.querySelector(".ui-field-alert")).toHaveTextContent("You exceeded your current quota.");
+  expect(input).toHaveAccessibleDescription("OpenAI didn't accept this key. You exceeded your current quota. Kept in this browser.");
 });

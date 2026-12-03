@@ -15,9 +15,6 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyDockDevices, type DockDevices } from "../src/lib/dock-devices";
-import { applyCaptionsChoice, applyCaptionsLook, type CaptionsChoice, type CaptionsLook } from "../src/lib/captions-look";
-import { applyLevelDisplay, type LevelDisplay } from "../src/lib/level-display";
 import { applyCardAvatar, applyCardMuted, type CardAvatar, type CardMuted } from "../src/lib/card-avatar";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
@@ -37,16 +34,8 @@ const withRoom: Decorator = (Story, context) => {
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
   const roles = context.globals.roles === "on";
-  // A story that shows every option of the dock's devices trigger side by side (parameters.dockDevicesFrames) frames each in its own
-  // scope: the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
-  const dockDevices = context.parameters.dockDevicesFrames ? "current" : context.globals.dockDevices as DockDevices;
-  // The same for the captions' look and where they are chosen (parameters.captionsFrames: a story that draws every option in its own
-  // scope keeps the page's root at today's).
-  const captionsLook = context.parameters.captionsFrames ? "current" : context.globals.captionsLook as CaptionsLook;
-  const captionsChoice = context.parameters.captionsFrames ? "toggle" : context.globals.captionsChoice as CaptionsChoice;
-  // The same for where the microphone's level shows (parameters.levelDisplayFrames).
-  const levelDisplay = context.parameters.levelDisplayFrames ? "current" : context.globals.levelDisplay as LevelDisplay;
-  // The same for the floating card's avatar controls and its muted mark (parameters.cardAvatarFrames).
+  // A story that shows the floating card's avatar options side by side (parameters.cardAvatarFrames) frames each in its own scope:
+  // the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
   const cardAvatar = context.parameters.cardAvatarFrames ? "current" : context.globals.cardAvatar as CardAvatar;
   const cardMuted = context.parameters.cardAvatarFrames ? "foot" : context.globals.cardMuted as CardMuted;
   // Before the story renders: every component reads its words as it draws.
@@ -57,21 +46,11 @@ const withRoom: Decorator = (Story, context) => {
     root.setAttribute("data-motion", motion);
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-    // The open decision on the dock's devices trigger: today's button (default, no attribute), or an option (data-sv-dock-devices,
-    // which the room's call bar reads as it draws: lib/dock-devices.ts, the app's own switch too).
-    applyDockDevices(root, dockDevices ?? "current");
-    // The open decisions on captions: today's look and today's lone button (default, no attributes), or an option
-    // (data-sv-captions, data-sv-captions-choice: lib/captions-look.ts, the app's own switches too).
-    applyCaptionsLook(root, captionsLook ?? "current");
-    applyCaptionsChoice(root, captionsChoice ?? "toggle");
-    // The open decision on where the microphone's level shows: today's (the bar and the turn bubble both; no attribute), or an option
-    // (data-sv-level-display, which the call bar and the turn bubble read as they draw: lib/level-display.ts).
-    applyLevelDisplay(root, levelDisplay ?? "current");
     // The open decisions on the floating card's avatar format: today's compact card and the mark at the feet (default, no
     // attributes), or an option (data-sv-card-avatar, data-sv-card-muted: lib/card-avatar.ts, the card page's own switches too).
     applyCardAvatar(root, cardAvatar ?? "current");
     applyCardMuted(root, cardMuted ?? "foot");
-  }, [theme, motion, roles, dockDevices, captionsLook, captionsChoice, levelDisplay, cardAvatar, cardMuted]);
+  }, [theme, motion, roles, cardAvatar, cardMuted]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -111,44 +90,6 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
-    dockDevices: {
-      description: "How the call bar (the dock) opens the microphone and speaker choice (open decision)",
-      toolbar: { title: "Dock devices", icon: "chevronsmallup", dynamicTitle: true, items: [
-        { value: "current", title: "Today · 44px button (level + chevron)" },
-        { value: "caret", title: "A · small caret before the mic (split)" },
-        { value: "badge", title: "B · caret badge on the mic" },
-        { value: "caret-end", title: "C · small caret after the mic (split)" },
-        { value: "menu", title: "D · in the ⋮ menu" },
-      ] },
-    },
-    captionsLook: {
-      description: "How captions look on the call's stage (open decision)",
-      toolbar: { title: "Captions", icon: "comment", dynamicTitle: true, items: [
-        { value: "current", title: "Today · white cards under the creature" },
-        { value: "lower-third", title: "A · lower third (one dark box, names)" },
-        { value: "split", title: "B · split (agent under it, you in the corner)" },
-        { value: "karaoke", title: "C · karaoke (light band, words appear)" },
-        { value: "minimal", title: "D · minimal (plain text over a shade)" },
-        { value: "bubble", title: "E · comic balloons" },
-      ] },
-    },
-    captionsChoice: {
-      description: "Where a person chooses whose captions show and their size (open decision)",
-      toolbar: { title: "Captions choice", icon: "filter", dynamicTitle: true, items: [
-        { value: "toggle", title: "Today · the button alone (on/off)" },
-        { value: "menu", title: "Menu · caret beside the captions button" },
-        { value: "settings", title: "Settings › Call › Captions" },
-      ] },
-    },
-    levelDisplay: {
-      description: "Where the microphone's level shows while the person speaks (open decision)",
-      toolbar: { title: "Level display", icon: "graphbar", dynamicTitle: true, items: [
-        { value: "current", title: "Today · bar and turn bubble (twice)" },
-        { value: "disc", title: "Disc in the mic only" },
-        { value: "bars", title: "Five bars at the mic's start only" },
-        { value: "turn", title: "Turn bubble only" },
-      ] },
-    },
     cardAvatar: {
       description: "The floating card's avatar format: where its controls come out (open decision)",
       toolbar: { title: "Card avatar", icon: "user", dynamicTitle: true, items: [
@@ -177,7 +118,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", captionsLook: "current", captionsChoice: "toggle", levelDisplay: "current", cardAvatar: "current", cardMuted: "foot", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardAvatar: "current", cardMuted: "foot", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
