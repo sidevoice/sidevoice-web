@@ -18,6 +18,7 @@ import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translato
 import { applyDockDevices, type DockDevices } from "../src/lib/dock-devices";
 import { applyCaptionsChoice, applyCaptionsLook, type CaptionsChoice, type CaptionsLook } from "../src/lib/captions-look";
 import { applyLevelDisplay, type LevelDisplay } from "../src/lib/level-display";
+import { applyCardAvatar, applyCardMuted, type CardAvatar, type CardMuted } from "../src/lib/card-avatar";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -45,6 +46,9 @@ const withRoom: Decorator = (Story, context) => {
   const captionsChoice = context.parameters.captionsFrames ? "toggle" : context.globals.captionsChoice as CaptionsChoice;
   // The same for where the microphone's level shows (parameters.levelDisplayFrames).
   const levelDisplay = context.parameters.levelDisplayFrames ? "current" : context.globals.levelDisplay as LevelDisplay;
+  // The same for the floating card's avatar controls and its muted mark (parameters.cardAvatarFrames).
+  const cardAvatar = context.parameters.cardAvatarFrames ? "current" : context.globals.cardAvatar as CardAvatar;
+  const cardMuted = context.parameters.cardAvatarFrames ? "foot" : context.globals.cardMuted as CardMuted;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -63,7 +67,11 @@ const withRoom: Decorator = (Story, context) => {
     // The open decision on where the microphone's level shows: today's (the bar and the turn bubble both; no attribute), or an option
     // (data-sv-level-display, which the call bar and the turn bubble read as they draw: lib/level-display.ts).
     applyLevelDisplay(root, levelDisplay ?? "current");
-  }, [theme, motion, roles, dockDevices, captionsLook, captionsChoice, levelDisplay]);
+    // The open decisions on the floating card's avatar format: today's compact card and the mark at the feet (default, no
+    // attributes), or an option (data-sv-card-avatar, data-sv-card-muted: lib/card-avatar.ts, the card page's own switches too).
+    applyCardAvatar(root, cardAvatar ?? "current");
+    applyCardMuted(root, cardMuted ?? "foot");
+  }, [theme, motion, roles, dockDevices, captionsLook, captionsChoice, levelDisplay, cardAvatar, cardMuted]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -141,6 +149,26 @@ const preview: Preview = {
         { value: "turn", title: "Turn bubble only" },
       ] },
     },
+    cardAvatar: {
+      description: "The floating card's avatar format: where its controls come out (open decision)",
+      toolbar: { title: "Card avatar", icon: "user", dynamicTitle: true, items: [
+        { value: "current", title: "Today · compact card under the creature" },
+        { value: "arc", title: "A · arc round the creature's lower half" },
+        { value: "pill", title: "B · pill out from under its feet" },
+        { value: "rails", title: "C · rails at its flanks" },
+        { value: "orbit", title: "D · orbit (conversations on an arc over it)" },
+      ] },
+    },
+    cardMuted: {
+      description: "Where the floating card's avatar says you are muted, at rest (open decision)",
+      toolbar: { title: "Card muted mark", icon: "mute", dynamicTitle: true, items: [
+        { value: "foot", title: "Today · at its feet" },
+        { value: "side-left", title: "On its side · left" },
+        { value: "side-right", title: "On its side · right" },
+        { value: "ring-left", title: "On a ring · lower left" },
+        { value: "ring-right", title: "On a ring · lower right" },
+      ] },
+    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -149,7 +177,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", captionsLook: "current", captionsChoice: "toggle", levelDisplay: "current", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", dockDevices: "current", captionsLook: "current", captionsChoice: "toggle", levelDisplay: "current", cardAvatar: "current", cardMuted: "foot", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

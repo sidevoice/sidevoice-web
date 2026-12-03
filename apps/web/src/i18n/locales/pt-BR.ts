@@ -1477,7 +1477,6 @@ export const messages: Messages = {
   "card.agent.speaking": "O agente está falando",
   "card.agent.unknown": "O agente",
   "card.reconnecting": "Reconectando…",
-  "card.switchConversation": "Trocar de conversa",
   "card.controls": "Controles da chamada",
   "card.conversations": "Conversas",
   "card.openApp": "Abrir o Sidevoice",

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CallCard } from "./CallCard";
 import { ConversationPicker } from "./card-shell";
 import { ConversationAvatar } from "../features/call/ConversationAvatar";
@@ -30,12 +30,22 @@ const CARD_WINDOW = (cardSheet.match(KEYFRAMES) ?? []).join("\n") + `\n@scope (.
   .replace(/\bhtml,\s*body\b|:root\b|#root\b/g, ":scope")
   .replace(/(^|[\s,}])body(?=\s*[{,])/g, "$1:scope")}\n}`;
 
-/** The card's window: the card page's sheet applies inside it, its root wearing the theme of the column it is in. */
-function CardWindow({ children }: { children: ReactNode }) {
+/** The card's window: the card page's sheet applies inside it, its root wearing the theme of the column it is in. Shared with the
+ *  avatar options' board (CardAvatarOptions.stories.tsx); not a story (excludeStories). */
+export function CardWindow({ children }: { children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<string | null>(null);
   useLayoutEffect(() => setTheme(box.current?.parentElement?.closest("[data-theme]")?.getAttribute("data-theme") ?? "light"), []);
-  return <div ref={box} className="catalogue-card-window" data-theme={theme ?? undefined}><style>{CARD_WINDOW}</style>{theme && children}</div>;
+  // The page's motion (the toolbar's Motion switch): the card page's root rules on it read the window's root, its scope.
+  const motion = useSyncExternalStore(watchMotion, () => document.documentElement.getAttribute("data-motion"), () => null);
+  return <div ref={box} className="catalogue-card-window" data-theme={theme ?? undefined} data-motion={motion ?? undefined}><style>{CARD_WINDOW}</style>{theme && children}</div>;
+}
+
+/** The page root's data-motion, watched. */
+function watchMotion(changed: () => void) {
+  const observer = new MutationObserver(changed);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+  return () => observer.disconnect();
 }
 
 /** A call with one conversation, you muted or not: the host relays it once and carries nothing back. */
@@ -67,6 +77,7 @@ type Args = { size: CardSize };
 
 const meta = {
   title: "Product/Call/CallCard",
+  excludeStories: ["CardWindow"],
   args: { size: "m" },
   argTypes: { size: { control: "inline-radio", options: ["s", "m", "l"], description: "The card's size (Settings › Floating card): one for the page." } },
   beforeEach: () => {

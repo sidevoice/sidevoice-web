@@ -1532,7 +1532,6 @@ export const messages = {
   /** A state of the agent this version does not know yet (sidevoice-core#112): it is named, and nothing said of it. */
   "card.agent.unknown": "The agent",
   "card.reconnecting": "Reconnecting…",
-  "card.switchConversation": "Switch conversation",
   "card.controls": "Call controls",
   "card.conversations": "Conversations",
   "card.openApp": "Open Sidevoice",
