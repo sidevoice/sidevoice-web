@@ -83,10 +83,10 @@ test("what is typed in the call is sent, and the agent answers", async () => {
     expect(mock.store.getState().facts.history).toHaveLength(before + 2);
     expect(working(mock.store.getState().facts, "fp-nuc|t-web")).toBe(false);
     expect(mock.store.getState().facts.history.at(-1)?.role).toBe("assistant");
-    // Out of the call the box waits again, and says why, as the runtime has it.
+    // Out of the call the box waits again; its placeholder stays the same, as the runtime has it (#653).
     await act(async () => { await mock.actions.toggleCall(); });
     expect(box).toHaveAttribute("disabled");
-    expect(box).toHaveAttribute("placeholder", "Join the call to write");
+    expect(box).toHaveAttribute("placeholder", "Send a message");
   } finally { vi.useRealTimers(); }
 }, 30_000);
 
