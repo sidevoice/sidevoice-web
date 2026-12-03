@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { TurnPill } from "./TurnPill";
+import { TurnFollowsCall, TurnPill } from "./TurnPill";
 import { VOICE_MARK_SHAPE as TURN_BAR_SHAPE, markBarScales as turnBarScales } from "./VoiceBars";
 
 const stylesheet = () => readFileSync(path.join(import.meta.dirname, "voice-bars.css"), "utf8");
@@ -160,4 +160,13 @@ test("one capsule of its own: the place's class beside its own, the transcript's
   expect(pill).toHaveAttribute("translate", "no");
   // The glyph and the bars lead it, in that order.
   expect([...pill!.querySelector(".turn-pill-lead")!.children].map((child) => child.className)).toEqual(["ui-swap ui-swap--icon turn-glyph", "turn-bars"]);
+});
+
+test("on the floating card (TurnFollowsCall) the pill follows the call's microphone with no level given, as it always did there", async () => {
+  const level = vi.fn(() => 0.6);
+  window.sidevoiceAudio = { level, readWaveform: () => null } as unknown as typeof window.sidevoiceAudio;
+  const { container } = render(<TurnFollowsCall.Provider value><TurnPill phase="listening" size="stage" /></TurnFollowsCall.Provider>);
+  await act(() => wait(150));
+  expect(level).toHaveBeenCalled();
+  expect(bars(container)[4].style.transform).toBe("scaleY(0.6)");
 });

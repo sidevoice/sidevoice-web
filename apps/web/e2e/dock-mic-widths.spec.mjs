@@ -12,7 +12,8 @@ const box = (page) => page.evaluate(() => {
   const size = (node) => { const { width, height } = node.getBoundingClientRect(); return { width: Math.round(width * 100) / 100, height: Math.round(height * 100) / 100 }; };
   const pill = document.getElementById("mic-control");
   return { group: size(pill).width, dock: size(document.querySelector("#call-controls .call-actions")).width, call: size(document.getElementById("connect")).width,
-    caret: size(pill.querySelector(".audio-devices-toggle")), mic: size(document.getElementById("mute")), meter: size(pill.querySelector(".mic-meter")) };
+    caret: size(pill.querySelector(".audio-devices-toggle")), mic: size(document.getElementById("mute")), meter: size(pill.querySelector(".mic-meter")),
+    coarse: matchMedia("(pointer: coarse)").matches };
 });
 const patch = (page, facts) => page.evaluate((next) => window.__journeyStore.patch(next), facts);
 const level = (page, value) => page.evaluate((v) => document.getElementById("mic-control").style.setProperty("--mic-level", String(v)), value);
@@ -57,6 +58,10 @@ for (const [where, device] of [["desktop", { viewport: { width: 1280, height: 86
       await page.locator("#mute").blur();
       await patch(page, { userLive: false }); await level(page, 0.02); await settle(page);
       states.quietAgain = await box(page);
+      // Held to talk while muted: the hold opens the microphone (its green ring), the group as ever.
+      await patch(page, { micEnabled: true, holding: true, userLive: true }); await level(page, 0.7); await settle(page);
+      states.held = await box(page);
+      await patch(page, { holding: false, userLive: false });
       await patch(page, { micEnabled: false }); await settle(page);
       states.muted = await box(page);
       await patch(page, { micEnabled: true, voiceState: { ...LIVE, microphone: "muted" } }); await settle(page);
@@ -73,9 +78,14 @@ for (const [where, device] of [["desktop", { viewport: { width: 1280, height: 86
       // The group is the caret and the microphone, nothing more; each a hit area of 24px and more both ways.
       expect(first.group).toBe(Math.round((first.caret.width + first.mic.width) * 100) / 100);
       for (const part of [first.caret, first.mic]) expect(Math.min(part.width, part.height)).toBeGreaterThanOrEqual(24);
+      // The caret's touch size where the pointer is coarse (the phone here), 24px otherwise.
+      expect(first.caret.width).toBe(first.coarse ? 28 : 24);
+      expect(first.coarse).toBe(where === "phone");
       expect(first.meter).toEqual({ width: 4, height: 20 });
-      // About the call's button's width: within a quarter of it.
-      expect(Math.abs(first.group - first.call)).toBeLessThanOrEqual(first.call / 4);
+      // About the call's button's width: on a desktop within 4px of it; on a phone the caret's touch size and the call's 8px more
+      // leave the group 14px wider than the call (66 vs 52 at 360px, 71 vs 57 at 390px): never more.
+      if (where === "desktop") expect(Math.abs(first.group - first.call)).toBeLessThanOrEqual(4);
+      else expect(first.group - first.call).toBeLessThanOrEqual(14);
     });
   });
 }

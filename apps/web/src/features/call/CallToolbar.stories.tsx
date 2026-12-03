@@ -7,12 +7,12 @@ import { translator } from "../../i18n/translator";
 import "./call-view.css";
 
 /* The room's call bar, the dock (Product/Call/Call bar): the join's line over one raised tray with the microphone (the
- * devices' button showing its level, joined to mute), captions, skip, the call button and ⋮, and the transcript's button at
+ * devices' caret, the level's meter and mute, in one group), captions, skip, the call button and ⋮, and the transcript's button at
  * the right end. Every control is a projection of the room's store (CallIndicators: MuteButton, CaptionsButton, SkipButton,
  * CallButton; JoinStatus), so each story seeds the facts of one moment of a call. Its controls keep the ids the runtime binds
  * (#mute, #connect…), so one bar per story. Pressing them asks the runtime, which is not here; Captions is the one that acts
  * (it is this device's choice, kept in this browser). The microphone's level is written by the runtime on #mic-control: here
- * the bars rest. What keeps the agents from hearing the person (the microphone not allowed, or silent) is said by the room's
+ * the meter rests empty (Product/Call/Dock · live moves it). What keeps the agents from hearing the person (the microphone not allowed, or silent) is said by the room's
  * notices, not by the bar: see Product/Room/RoomShell's Listen Only and Microphone Silent. */
 
 const NUC = { fp: "fp-nuc", host: "NUC", urls: [], device_id: "d-nuc", paired_at: 1_700_000_000, revoked: false };

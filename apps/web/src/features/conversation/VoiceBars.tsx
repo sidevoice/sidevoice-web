@@ -8,10 +8,12 @@ import "./voice-bars.css";
  * constants). Each variant keeps the render path its place needs; what they share (the column pitch, the brand mark's shape,
  * the fully rounded bar, reduced motion, the labels) is here, once.
  *   wave   the voice so far, scrolling right to left as it is spoken: the person's balloon, a settings try (was VoiceWaveform).
- *   mark   five bars in the brand mark's shape that follow the voice, blinking while it is transcribed: the person's pill
- *          (TurnPill), on the stage, in the transcript and on the floating card (was TurnPill's own bars).
- *   meter  five bars of the microphone's level now: the call bar's devices button, from `--mic-level` that the runtime writes on
- *          the page with no render (was MicWave), or the floating card's, from the last readings (was the card's own).
+ *   mark   five bars in the brand mark's shape that follow a voice where they are live, blinking while it is transcribed: the
+ *          person's pill (TurnPill), on the stage and in the transcript (still there: the call bar's meter shows the voice) and on
+ *          the floating card (live) (was TurnPill's own bars).
+ *   meter  five bars of the microphone's level now: the floating card's devices button, from `--mic-level` that the runtime writes
+ *          on the page with no render (was MicWave; the room's bar shows a meter of its own instead), or the card's own, from the
+ *          last readings (was the card's own).
  *   take   a recording, drawn once, at the wave's pitch: a try's take (was TryTake's own SVG, re-declaring the wave's pitch).
  *
  * The wave: a row of bars that pulls the meter's analyser once per animation frame and sets their heights. React renders this
@@ -220,7 +222,7 @@ function Wave({ phase, level, announce = true }: WaveProps) {
 }
 
 /* ----- mark: five bars always, in the brand mark's shape at rest (6 : 12 : 21 : 12 : 6 on a 24 grid, SidevoiceMark). While the
- * person speaks they follow the microphone, each bar its own reading, scrolling right to left as the wave does; while it is
+ * person speaks they follow the microphone where they are live, each bar its own reading, scrolling right to left as the wave does; while it is
  * transcribed they blink, a gentle wave across the five (no word: a screen reader is told by the one TurnAnnouncer, and the bars
  * are an image). A device that asks for less motion sees them still, at the shape, dimmer. They move only by transform and
  * opacity. */

@@ -25,7 +25,7 @@ const PILL = ".call-bar:not(.card-call-bar) #mic-control";
 
 test("no switch is left of the dock's devices trigger or of where the level shows; their stored choices are forgotten", () => {
   for (const file of ["lib/dock-devices.ts", "lib/level-display.ts", "features/call/DockDevicesOptions.stories.tsx"]) assert.ok(!fs.existsSync(path.join(src, file)), file);
-  for (const pattern of [/data-devices/, /data-level/, /data-speaking/, /mic-level-disc/, /mic-level-bars/, /--dock-badge/, /--swap/]) assert.doesNotMatch(css, pattern);
+  for (const pattern of [/data-devices/, /data-level/, /mic-level-disc/, /mic-level-bars/, /--dock-badge/, /#devices-open/]) assert.doesNotMatch(css, pattern);
   for (const [file, patterns] of [
     [".storybook/preview.tsx", [/dockDevices/, /levelDisplay/, /"Dock devices"/, /"Level display"/]],
     ["src/playground/DevPanel.tsx", [/pg-dock-devices/, /pg-level-display/, /dock-devices/, /level-display/]],
@@ -81,9 +81,13 @@ test("no rule of the group keyed on a state (hover, focus, open, held, muted, si
   const BOX = /(^|; )(width|height|min-width|max-width|padding[a-z-]*|margin[a-z-]*|inset[a-z-]*|top|left|right|bottom|flex[a-z-]*|gap|border-width|font-size|position|grid[a-z-]*|place-items):/;
   const group = rules.filter((rule) => /#mic-control|\.mic-control|\.audio-devices-toggle|#mute/.test(rule.selector) && STATE.test(rule.selector));
   assert.ok(group.length >= 8, "the group's state rules");
+  // The room's own state rules are among them (the muted meter, the silent icon): the guard reads them, not only the shared ones.
+  for (const selector of [`${PILL}[data-muted="true"] .mic-meter`, `${PILL}:is([data-muted="true"], [data-silent]) .mic-meter i`]) assert.ok(group.some((rule) => rule.selector === selector), selector);
   for (const rule of group) {
-    // The silent dot is drawn over the pill (absolute) and placed once; the card's rules are the card's.
-    if (/\.mic-silent-mark/.test(rule.selector) || /\.card-call-bar/.test(rule.selector)) continue;
+    // The silent dot is drawn over the pill (absolute) and placed once, from the pill it makes the containing block of; the card's
+    // rules (the floating card's bar) are the card's.
+    if (/\.mic-silent-mark/.test(rule.selector) || /(^|, )\.card-call-bar /.test(rule.selector)) continue;
+    if (rule.selector === `${PILL}[data-silent]` && rule.body === "position: relative;") continue;
     assert.doesNotMatch(rule.body, BOX, rule.selector);
   }
   // The fill gone (muted, silent) is inside a track of fixed size; the meter itself is never hidden by a state.

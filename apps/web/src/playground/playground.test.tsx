@@ -198,3 +198,65 @@ test("your voice in the call: speaking writes the level where the runtime does a
     expect(window.sidevoiceAudio).toBeUndefined();
   } finally { vi.useRealTimers(); }
 }, 30_000);
+
+/* Hold to talk (the runtime's held key, which never loads here: the mock stands in, mock-room.ts): held, a muted microphone opens and
+ * the call hears the voice (the meter moves); let go, it mutes again — only if the hold opened it; nothing outside a call or in a
+ * text field; the host's hold (holdStart/holdEnd) the same. */
+test("holding Space opens a muted microphone while held, the meter moving with the voice; letting go mutes it again", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const mock = boot();
+    const facts = () => mock.store.getState().facts;
+    const level = () => Number(document.getElementById("mic-control")!.style.getPropertyValue("--mic-level"));
+    const space = (type: "keydown" | "keyup", target: EventTarget = document.body) => act(async () => {
+      target.dispatchEvent(new KeyboardEvent(type, { code: "Space", key: " ", bubbles: true, cancelable: true }));
+    });
+    mock.setVoice("speaking");
+    await act(async () => { mock.actions.toggleMic(); });
+    expect(facts().micEnabled).toBe(false);
+    await act(async () => { vi.advanceTimersByTime(400); });
+    expect(level()).toBe(0);
+    await space("keydown");
+    expect(facts().micEnabled).toBe(true);
+    expect(facts().holding).toBe(true);
+    expect(document.getElementById("mute")).toHaveClass("holding");
+    // Held, the key repeats: nothing changes.
+    await space("keydown");
+    const heard: number[] = [];
+    for (let tick = 0; tick < 30; tick += 1) { await act(async () => { vi.advanceTimersByTime(40); }); heard.push(level()); }
+    expect(Math.max(...heard)).toBeGreaterThan(0.4);
+    await space("keyup");
+    expect(facts().micEnabled).toBe(false);
+    expect(facts().holding).toBe(false);
+    // Open already: a hold neither opens nor, let go, mutes it.
+    await act(async () => { mock.actions.toggleMic(); });
+    await space("keydown");
+    expect(facts().holding).toBe(false);
+    await space("keyup");
+    expect(facts().micEnabled).toBe(true);
+    // In a text field the key is the field's.
+    await act(async () => { mock.actions.toggleMic(); });
+    const box = document.getElementById("text-message")!;
+    await space("keydown", box);
+    expect(facts().micEnabled).toBe(false);
+    await space("keyup", box);
+    // The host's hold, the same; the window losing focus does not let go of it.
+    await act(async () => { mock.actions.holdStart!(); });
+    expect(facts().micEnabled).toBe(true);
+    await act(async () => { window.dispatchEvent(new Event("blur")); });
+    expect(facts().micEnabled).toBe(true);
+    await act(async () => { mock.actions.holdEnd!(); });
+    expect(facts().micEnabled).toBe(false);
+    // The page's hold is let go of when the window loses focus.
+    await space("keydown");
+    expect(facts().micEnabled).toBe(true);
+    await act(async () => { window.dispatchEvent(new Event("blur")); });
+    expect(facts().micEnabled).toBe(false);
+    // Out of the call nothing opens.
+    await act(async () => { await mock.actions.toggleCall(); });
+    await space("keydown");
+    expect(facts().micEnabled).toBe(false);
+    await space("keyup");
+    mock.setVoice("off");
+  } finally { vi.useRealTimers(); }
+}, 30_000);

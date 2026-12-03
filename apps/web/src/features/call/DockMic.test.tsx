@@ -10,7 +10,7 @@ vi.mock("../../services/room-session-controller.js", () => ({}));
 /* The microphone's group on the room's bar (decided, operator 2026-12-03: A, the small caret before the microphone, and the meter):
  * the devices' caret at the pill's start, then the level's meter (drawn, never a stop, unseen by a screen reader, which reads the one
  * meter), then the microphone; the panel opens from the caret by a click and from the keyboard. Its look is the CSS's
- * (test/dock-mic-css.test.cjs), its width at every moment the browser's (e2e/dock-level-widths.spec.mjs). The floating card keeps
+ * (test/dock-mic-css.test.cjs), its width at every moment the browser's (e2e/dock-mic-widths.spec.mjs). The floating card keeps
  * today's 44px button with its bars, no meter. */
 
 afterEach(() => {
