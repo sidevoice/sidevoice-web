@@ -1,5 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { Badge, type BadgeAppearance, type BadgeTone, ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { Badge, ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, IconButton, Tooltip } from "@sidevoice/ui/primitives";
 import { CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
@@ -29,13 +29,8 @@ function harnessLine(row: ParticipantView) {
 /** Asked for by the runtime when a call finds no conversation to land on. */
 export const OPEN_CONVERSATIONS = "sidevoice-conversations-open";
 
-/** The rail's count badge on the heading's icon (T41): a solid neutral count until the human decides (the catalogue's
- *  Product/Room/ConversationSidebar › Rail count options shows the three). Accent is the gear's "new" count's colour, so
- *  beside it a total would read as new; soft is the quietest. The catalogue's options only. */
-export type RailCountLook = "neutral" | "accent" | "soft";
-const COUNT_LOOK: Record<RailCountLook, { tone: BadgeTone; appearance: BadgeAppearance }> = {
-  neutral: { tone: "neutral", appearance: "solid" }, accent: { tone: "accent", appearance: "solid" }, soft: { tone: "neutral", appearance: "soft" },
-};
+/* The rail's count badge on the heading's icon (T41): the count recipe's solid in the accent (decided 2026-12-03, "B"), as the
+ * gear's count is. */
 /** Past this the rail's badge says "99+" (the heading's words, and its name, say the whole count). */
 const RAIL_COUNT_MAX = 99;
 
@@ -49,8 +44,8 @@ const RAIL_COUNT_MAX = 99;
  * toggle opens the whole list over the dimmed stage, from the rail's own place, without moving the call or touching the
  * saved choice — a dialog as the phone's is, put away the same ways, focus back to the toggle or to the one chosen. */
 /** `blocked`: nothing set up to talk to yet (the setup put off, or no machine): no conversations and no New
- *  conversation, only the brand and Settings (operator, 2026-10-16). `countLook`: the rail's count badge (RailCountLook). */
-export function ConversationSidebar({ blocked = false, countLook = "neutral" }: { blocked?: boolean; countLook?: RailCountLook } = {}) {
+ *  conversation, only the brand and Settings (operator, 2026-10-16). */
+export function ConversationSidebar({ blocked = false }: { blocked?: boolean } = {}) {
   // The conversation on the stage is the one marked in the list, whether or not the call has moved to it yet.
   const onStage = useStageConversation().threadId;
   const t = translator();
@@ -130,7 +125,7 @@ export function ConversationSidebar({ blocked = false, countLook = "neutral" }: 
           <h2 className="sidebar-heading"><ConversationsIcon size={16} /><span className="sidebar-title"><span className="sidebar-title-text">{t("sidebar.title")}</span></span>
             {/* A space for assistive tech ("Conversations 5"); a flex row draws none. */}
             {!blocked && <>{" "}<span className="conversations-count">{participants.length}</span></>}
-            {!blocked && !narrow && participants.length > 0 && <Badge {...COUNT_LOOK[countLook]} size="xs" count={participants.length} max={RAIL_COUNT_MAX} ring
+            {!blocked && !narrow && participants.length > 0 && <Badge tone="accent" appearance="solid" size="xs" count={participants.length} max={RAIL_COUNT_MAX} ring
               className="conversations-badge" aria-hidden="true" />}</h2>
           <IconButton size="sm" className="sidebar-close" label={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />

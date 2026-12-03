@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Badge, Button, DisclosureButton, DisclosurePanel, IconButton, InfoTip, Snippet, type Status, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, IconButton, InfoTip, Snippet, type Status, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { cn } from "@sidevoice/ui";
-import { ChevronIcon, ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
+import { ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import type { AgentManualStep, DetectedAgent, HostAgentsListing, HostAgentsState } from "../../state/room-types";
 import { useRoomStore } from "../../state/room-store";
 import { actionableAgent, scanFailed } from "../../services/host-agents";
@@ -246,18 +246,16 @@ export function sidevoiceEntry(snippet: string): string {
   return snippet;
 }
 
-/** For an agent the list does not show: one discreet link at its foot, opening how to connect any MCP agent by hand —
- *  add Sidevoice to the agent's list of MCP servers, with its entry to paste there. The command alone is not offered:
+/** For an agent the list does not show: one quiet link at its foot (help, it changes nothing), opening how to connect any MCP
+ *  agent by hand — add Sidevoice to the agent's list of MCP servers, with its entry to paste there. The command alone is not offered:
  *  the entry holds it with its arguments and the environment it needs, which the command line leaves out. */
 function OtherAgentSection({ custom }: { custom: HostAgentsListing["custom"] }) {
   const t = translator();
-  const { open, buttonProps: { controls, onClick }, panelProps } = useDisclosure({ id: "host-agent-other-howto" });
+  const { buttonProps, panelProps } = useDisclosure({ id: "host-agent-other-howto" });
   if (!custom?.snippet) return null;
   return (
     <section className="host-agent-other">
-      <button type="button" className="host-agent-other-link" aria-expanded={open} aria-controls={controls} onClick={onClick}>
-        {t("agents.other.link")}<ChevronIcon size={14} />
-      </button>
+      <DisclosureLink className="host-agent-other-link" {...buttonProps}>{t("agents.other.link")}</DisclosureLink>
       <DisclosurePanel {...panelProps}>
         <div className="host-agent-howto">
           <p className="muted">{t("agents.other.detail")}</p>

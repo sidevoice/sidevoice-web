@@ -367,16 +367,18 @@ test("in order: the code, the address's link and its one tip, its field, what ca
   expect(body).toContainElement(address());
 });
 
-test("the address is a quiet link with a chevron, folded: it opens its field, with the focus, and closes it again; optional while the code's addresses can reach the machine, and folded it is not used", async () => {
+test("the address is a DisclosureButton with a chevron, folded: it opens its field, with the focus, and closes it again; optional while the code's addresses can reach the machine, and folded it is not used", async () => {
   const pairDevice = vi.fn().mockResolvedValue({ host: "nuc" });
   dialog(pairDevice);
   const toggle = disclosure();
   expect(toggle).toHaveAccessibleName(toggleOptional);
-  // A link, not How's boxed toggle; its chevron after its words turns with aria-expanded (pairing-css.test.cjs).
-  expect(toggle).toHaveClass("pairing-address-link");
-  expect(toggle).not.toHaveClass("pairing-how-toggle");
+  // A DisclosureButton (what it opens changes where the pairing goes; decided 2026-12-03), not How's quiet link (help, which
+  // changes nothing); its chevron after its words turns with aria-expanded.
+  expect(toggle).toHaveClass("pairing-address-toggle", "ui-button", "ui-disclosure");
+  expect(toggle).not.toHaveClass("ui-disclosure-link");
   expect(toggle.closest(".pairing-how")).toBeNull();
-  expect(toggle.lastElementChild?.tagName.toLowerCase()).toBe("svg");
+  expect(toggle.querySelector(".ui-button-content > svg.ui-disclosure-chevron:last-child")).not.toBeNull();
+  expect(document.querySelector(".pairing-how-toggle")).toHaveClass("ui-disclosure-link");
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   const body = document.getElementById(toggle.getAttribute("aria-controls")!)!;
   expect(body).not.toBeVisible();
@@ -536,12 +538,12 @@ test("otherwise it is optional: with no code, with an unrecognised one, with one
   expect(pairDevice).toHaveBeenLastCalledWith(other, expect.any(String), "");
 });
 
-test("a stale stored `pair-address` choice changes nothing: the link, folded, whatever the preview's panel kept or writes", () => {
+test("a stale stored `pair-address` choice changes nothing: the one toggle, folded, whatever the preview's panel kept or writes", () => {
   const unchanged = () => {
     expect(disclosure()).toHaveAccessibleName(toggleOptional);
-    expect(disclosure()).toHaveClass("pairing-address-link");
+    expect(disclosure()).toHaveClass("pairing-address-toggle");
     expect(disclosure()).toHaveAttribute("aria-expanded", "false");
-    expect(document.querySelector(".pairing-address-toggle")).toBeNull();
+    expect(document.querySelectorAll(".pairing-address-toggle")).toHaveLength(1);
     noAddress();
   };
   for (const stale of ["link", "always", "disclosure", "something else"]) {

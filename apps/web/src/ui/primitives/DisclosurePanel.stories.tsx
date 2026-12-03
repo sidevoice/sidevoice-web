@@ -13,8 +13,9 @@ import { Snippet } from "./Snippet";
  * chevron turns in the same time, landing on the snappy spring. The catalogue's Motion switch (data-motion="still") and reduced motion open
  * and close it at once. Shut, nothing of its content is in the page and the panel is `hidden`; the focus stays on the
  * trigger. Press the triggers: every story is live (useDisclosure wires the button's aria-expanded / aria-controls to the
- * panel). The places that use it, and the two quiet links that open it instead of a DisclosureButton (a decision for the
- * human), are in Product › Disclosures. */
+ * panel). Its two triggers, by what it holds (decided 2026-12-03): a DisclosureButton for secondary options that change
+ * something, the quiet link (DisclosureLink) for help and explanations that change nothing. The places that use it, and the
+ * rule, are in Product › Disclosures. */
 const meta = {
   title: "Primitives/DisclosurePanel",
   component: DisclosurePanel,

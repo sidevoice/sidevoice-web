@@ -2,8 +2,7 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
 
 /* What T8b changed in the Switch and the Segmented control, the parts no jsdom test can see: the switch's thumb resting a
  * little smaller off and growing on its spring (A), B's thumb starting bigger and its check optional, C gone, and the motion
- * held for reduced motion; the segmented indicator's edge of 3:1 against its well (measured from the tokens), its options
- * for the comparison, and its neutral hover. */
+ * held for reduced motion; the segmented indicator (decided: the raised white, no edge of its own) and its neutral hover. */
 
 // A stylesheet, comments out and one space per run of whitespace.
 const read = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
@@ -67,25 +66,15 @@ test("Switch under reduced motion: no squash, and only the colour fades (the thu
   assert.match(reduced[1], /animation: none !important; transition: background-color var\(--sv-dur-fast\) linear !important;/);
 });
 
-test("Segmented: the indicator draws from the well's four properties, its edge an inset ring of 3:1 against the well", () => {
+test("Segmented: the indicator draws from the well's four properties — decided, the raised white with no edge of its own, lifted by its shadow", () => {
   const well = rule(css, ".ui-segmented");
-  assert.match(well, /--seg-ind-bg: var\(--sv-surface\); --seg-ind-edge: var\(--sv-border-strong\); --seg-on-ink: var\(--sv-text\);/);
+  assert.match(well, /--seg-ind-bg: var\(--sv-surface\); --seg-ind-edge: transparent; --seg-on-ink: var\(--sv-text\);/);
+  assert.match(well, /--seg-ind-depth: 0 0 0 \.5px rgb\(42 26 64 \/ 10%\), 0 1px 2px rgb\(42 26 64 \/ 10%\), 0 2px 6px -2px rgb\(42 26 64 \/ 12%\);/);
   assert.match(rule(css, ".ui-segmented-indicator"), /background: var\(--seg-ind-bg\); box-shadow: inset 0 0 0 1px var\(--seg-ind-edge\), var\(--seg-ind-depth\);/);
   assert.match(rule(css, '.ui-segment[aria-checked="true"]'), /color: var\(--seg-on-ink\);/);
-  const ground = colour("var(--sv-bg-sunken)");
-  assert.ok(contrast(colour("var(--sv-border-strong)"), ground) >= 3, "the default edge against the well");
-  // The options' edges and words, measured the same way (today's white is the one that relies on its shadow).
-  const option = (scope) => rule(css, `[data-sv-segmented="${scope}"] .ui-segmented`);
-  assert.match(option("white"), /--seg-ind-edge: transparent;/);
-  for (const scope of ["accent", "mustard"]) {
-    const body = option(scope);
-    const edge = /--seg-ind-edge: (color-mix\([^;]*\));/.exec(body)[1];
-    assert.ok(contrast(colour(edge), ground) >= 3, `${scope}: its edge against the well`);
-    const fill = colour(/--seg-ind-bg: ([^;]+);/.exec(body)[1]);
-    // A theme with no tonal of its own (Grafito) falls back to the accent's soft pair, as Button does.
-    if (scope === "mustard") assert.match(body, /--seg-ind-bg: var\(--sv-button-tonal-bg, var\(--sv-accent-soft\)\);.*--seg-on-ink: var\(--sv-button-tonal-fg, var\(--sv-accent-text\)\);/);
-    assert.ok(contrast(colour(/--seg-on-ink: ([^;]+);/.exec(body)[1]), fill) >= 4.5, `${scope}: its words on its fill`);
-  }
+  // The chosen words in the full ink, the others muted: what marks the choice besides the shadow.
+  assert.ok(contrast(colour("var(--sv-text)"), colour("var(--sv-surface)")) >= 7);
+  assert.doesNotMatch(css, /data-sv-segmented/, "the comparison's scopes are gone");
 });
 
 test("Segmented hover is neutral: a wash of the indicator's shape on an unchosen segment, firmer pressed; labels cut with an ellipsis", () => {

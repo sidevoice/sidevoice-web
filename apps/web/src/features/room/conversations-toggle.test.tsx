@@ -100,7 +100,7 @@ test("while the call moves, the rows wait unfaded and the one it moves to wears 
 
 // T41: in the rail the count is a count Badge on the heading icon's corner, as a notification count; the heading's words
 // and count stay its name. Shown and hidden by room.css (jsdom draws nothing): here, what is in the page.
-test("the rail's count is a ringed count badge on the heading's icon, hidden from assistive tech; the heading keeps its name", async () => {
+test("the rail's count is a ringed accent count badge on the heading's icon, hidden from assistive tech; the heading keeps its name", async () => {
   render(<App store={seeded()} />);
   const sidebar = document.getElementById("conversations")!;
   const heading = () => screen.getByRole("heading", { level: 2, name: "Conversations 3" });
@@ -109,7 +109,8 @@ test("the rail's count is a ringed count badge on the heading's icon, hidden fro
   expect(badge).toHaveClass("ui-badge");
   expect(badge).toHaveAttribute("aria-hidden", "true");
   expect(badge).toHaveAttribute("data-appearance", "solid");
-  expect(badge).toHaveAttribute("data-tone", "neutral");
+  // Solid in the accent (decided 2026-12-03, "B"), as the gear's count is.
+  expect(badge).toHaveAttribute("data-tone", "accent");
   expect(badge).toHaveAttribute("data-size", "xs");
   expect(badge).toHaveAttribute("data-ring");
   expect(badge).toHaveTextContent(/^3$/);

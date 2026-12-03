@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useContext, useEffect, useState, type CSSProperties } from "react";
 import { SettingsDialog } from "./SettingsDialog";
-import { Segmented, Switch } from "@sidevoice/ui/primitives";
+import { Switch } from "@sidevoice/ui/primitives";
 import { RoomStoreContext } from "../../state/room-store";
 import { voiceFailure } from "./error-message";
 import { BASE_FACTS, absent } from "../../journeys/shots";
@@ -108,44 +108,25 @@ export const Advanced: Story = { args: { section: "advanced" } };
 /** A machine under Machines shown: the indicator on its indented sub-entry, shorter than a section's. */
 export const MachinePage: Story = { name: "Machines · a machine", args: { section: "machines" }, render: ({ section }) => <Opened section={section} facts={{ machinesView: { machine: "fp-nuc" } }} /> };
 
-/* The nav's indicator, three ways (Decision for the human). Press a section, or Play to let it walk the sections by itself.
- * A: an accent-soft pill with its accent mark at the inline start (per-component §25; the default). B: the mark alone, a
- * little taller. C: a raised white pill, as Segmented's. Each glides on the snappy spring, its edges one by one: the leading
- * edge first, the trailing one a few ms behind, so the shape stretches toward the entry it goes to, then catches up and
- * settles with the spring's slight bounce; a hop to the next entry takes 240ms, four entries or more 280ms (indicator.ts
- * glide). It resizes into a machine's indented, shorter sub-entry on the way; the page crossfades. The mark: a 3px capsule
- * rounded at both ends, centred, 60% of the pill's height, 4px in from its edge. The controls: Slow motion (five times
- * slower: the stretch and the settle can be followed), Stretch off (both edges together, as before: to compare), the mark's
- * height and its place (Decisions for the human). Under reduced motion, or the toolbar's Motion set to Still, it jumps. */
-const INDICATORS = [{ value: "pill", label: "A · Pill + mark" }, { value: "bar", label: "B · Mark" }, { value: "raised", label: "C · Raised pill" }] as const;
-const MARK_HEIGHTS = [{ value: "50%", label: "50%" }, { value: "60%", label: "60%" }, { value: "70%", label: "70%" }] as const;
-const MARK_PLACES = [{ value: "4px", label: "Inset 4px" }, { value: "0px", label: "On the edge" }] as const;
-function IndicatorOptions({ section }: { section: string }) {
-  const [shape, setShape] = useState<(typeof INDICATORS)[number]["value"]>("pill");
+/* The nav's indicator (decided 2026-12-03, "A"): an accent-soft pill with its accent mark at the inline start — a 3px capsule
+ * rounded at both ends, centred, 70% of the pill's height, 4px inside its edge. Press a section, or Play to let it walk the
+ * sections by itself. It glides on the snappy spring, its edges one by one: the leading edge first, the trailing one a few ms
+ * behind, so the shape stretches toward the entry it goes to, then catches up and settles with the spring's slight bounce; a
+ * hop to the next entry takes 240ms, four entries or more 280ms (indicator.ts glide). It resizes into a machine's indented,
+ * shorter sub-entry on the way; the page crossfades. Slow motion: five times slower, so the stretch and the settle can be
+ * followed. Under reduced motion, or the toolbar's Motion set to Still, it jumps. */
+function NavIndicatorDemo({ section }: { section: string }) {
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
-  const [stretch, setStretch] = useState(true);
-  const [mark, setMark] = useState<(typeof MARK_HEIGHTS)[number]["value"]>("60%");
-  const [place, setPlace] = useState<(typeof MARK_PLACES)[number]["value"]>("4px");
-  // Each shape starts at its own mark (B's is taller); the catalogue's knobs (ui/styles/components.css) set only what differs
-  // from it, so what is drawn by default is the product's own.
-  const ownMark = shape === "bar" ? "70%" : "60%";
-  const choose = (next: typeof shape) => { setShape(next); setMark(next === "bar" ? "70%" : "60%"); };
-  const knobs = { ...(slow && { "--ui-indicator-slow": 5 }), ...(!stretch && { "--ui-indicator-stretch": 0 }),
-    ...(shape !== "raised" && mark !== ownMark && { "--ui-nav-mark": mark }), ...(shape !== "raised" && place !== "4px" && { "--ui-nav-mark-inset": place }) } as CSSProperties;
   return <div style={{ display: "grid", gap: 12 }}>
     <div className="catalogue-row" style={{ padding: "12px 16px 0", flexWrap: "wrap" }}>
-      <Segmented size="sm" label="Indicator" value={shape} onChange={choose} items={[...INDICATORS]} />
       <label className="catalogue-row"><Switch checked={playing} onChange={setPlaying} aria-label="Play" />Play</label>
       <label className="catalogue-row"><Switch checked={slow} onChange={setSlow} aria-label="Slow motion" />Slow motion</label>
-      <label className="catalogue-row"><Switch checked={stretch} onChange={setStretch} aria-label="Stretch" />Stretch</label>
-      {shape !== "raised" && <Segmented size="sm" label="Mark height" value={mark} onChange={setMark} items={[...MARK_HEIGHTS]} />}
-      {shape !== "raised" && <Segmented size="sm" label="Mark place" value={place} onChange={setPlace} items={[...MARK_PLACES]} />}
     </div>
-    <div data-nav-indicator={shape === "pill" ? undefined : shape} style={knobs}><Opened section={section} playing={playing} every={slow ? 4000 : 1400} /></div>
+    <div style={slow ? { "--ui-indicator-slow": 5 } as CSSProperties : undefined}><Opened section={section} playing={playing} every={slow ? 4000 : 1400} /></div>
   </div>;
 }
-export const NavIndicatorOptions: Story = { name: "Nav indicator options", args: { section: "general" }, render: ({ section }) => <IndicatorOptions section={section} /> };
+export const NavIndicator: Story = { name: "Nav indicator", args: { section: "general" }, render: ({ section }) => <NavIndicatorDemo section={section} /> };
 
 /** The nav when something needs attention: Transcription's model chosen but not downloaded wears the warning dot. */
 export const NavAttention: Story = { args: { section: "transcription" }, render: ({ section }) => <Opened section={section} facts={absent("whisper-base")} /> };

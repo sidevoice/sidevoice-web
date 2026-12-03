@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ConversationSidebar, type RailCountLook } from "./ConversationSidebar";
+import { ConversationSidebar } from "./ConversationSidebar";
 import { RoomHeader } from "./RoomHeader";
 import { createRoomStore, RoomStoreContext } from "../../state/room-store";
 import { CallLayoutContext, createCallLayoutStore, type CallLayoutState } from "../../state/call-layout";
@@ -82,7 +82,7 @@ const meta = {
       "**Before / after (T41, 2026-12-01).**",
       "",
       "- **Before:** in the rail the count floated to the right of the conversations icon, a loose number. A short, wide creature (whose width cap keeps its head inside its square) showed the top half of its square above it: a lighter rounded box, read as a clipped hover.",
-      "- **After:** in the rail the count is a count Badge (xs, ringed in the rail's ground) on the icon's top-right corner, as a notification count: its start edge on the avatars' column, growing away from the icon, \"99+\" past 99, none at 0; the heading's words and count fade and stay its name (\"Conversations 5\"). It comes in once the words have gone (fading, popping from .6 on the snappy spring) and leaves first as the list opens. Open, the count is part of the title as before. In the rail a card is just its creature: its square fades with the card's frame, so only the chosen row has a shape behind it (and a hovered one, the whole pill). Its look is the human's to pick: `Rail count options`.",
+      "- **After:** in the rail the count is a count Badge (xs, ringed in the rail's ground) on the icon's top-right corner, as a notification count: its start edge on the avatars' column, growing away from the icon, \"99+\" past 99, none at 0, solid in the accent; the heading's words and count fade and stay its name (\"Conversations 5\"). It comes in once the words have gone (fading, popping from .6 on the snappy spring) and leaves first as the list opens. Open, the count is part of the title as before. In the rail a card is just its creature: its square fades with the card's frame, so only the chosen row has a shape behind it (and a hovered one, the whole pill).",
       "",
       "The `Transition` story plays the fold, slowed down if you like, with the avatars' column and the rows' tops drawn as guides.",
     ].join("\n") } },
@@ -111,36 +111,15 @@ function roomOf(n: number) {
       : person(NUC, `t-n${index}`, `${TITLES[index % TITLES.length]} ${index}`, { harness: HARNESSES[index % HARNESSES.length] })) };
 }
 
-/** The rail's count on the heading's icon (T41), as a notification count: one digit a circle, two a pill, past 99 "99+"
- *  (here 100), never wider than the rail; the heading's name says the whole count. Each rail's top only. */
+/** The rail's count on the heading's icon (T41), as a notification count, solid in the accent (decided 2026-12-03, "B"): one
+ *  digit a circle, two a pill, past 99 "99+" (here 100), never wider than the rail; the heading's name says the whole count.
+ *  Each rail's top only; the toolbar's theme shows it in Grafito. */
 export const RailCounts: Story = {
   name: "Rail counts (1, 3, 12, 99+)",
   render: (args) => <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
     {[1, 3, 12, 100].map((n) => <div key={n} style={{ display: "grid", gap: 6 }}>
       <p className="catalogue-label" style={{ margin: 0 }}>{n} conversation{n === 1 ? "" : "s"}</p>
       <Room facts={roomOf(n)} collapsed style={{ height: 240 }}><ConversationSidebar {...args} /></Room>
-    </div>)}
-  </div>,
-};
-
-const LOOKS: { look: RailCountLook; name: string }[] = [
-  { look: "neutral", name: "A · neutral solid (default)" },
-  { look: "accent", name: "B · accent solid (as the gear's \"new\" count)" },
-  { look: "soft", name: "C · neutral soft" },
-];
-
-/** Decision for the human (T41): the rail count's look. A, the default, is the count recipe's solid in the neutral tone (a
- *  fact, not news); B is the accent of the gear's count, which says "new" (beside it a total reads as new conversations); C
- *  is the quietest, the soft neutral (its fill is close to the rail's ground: the number carries it). Each at 3 and 12; the
- *  toolbar's theme shows them in Grafito. */
-export const RailCountOptions: Story = {
-  name: "Rail count options",
-  render: (args) => <div style={{ display: "flex", gap: 32, alignItems: "flex-start" }}>
-    {LOOKS.map(({ look, name }) => <div key={look} style={{ display: "grid", gap: 6 }}>
-      <p className="catalogue-label" style={{ margin: 0 }}>{name}</p>
-      <div style={{ display: "flex", gap: 12 }}>
-        {[3, 12].map((n) => <Room key={n} facts={roomOf(n)} collapsed style={{ height: 240 }}><ConversationSidebar {...args} countLook={look} /></Room>)}
-      </div>
     </div>)}
   </div>,
 };

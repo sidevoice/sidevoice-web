@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useId, useState, type ReactNode } from "react";
 import type { ModelBuild } from "@sidevoice/engine";
-import { Alert, DisclosureButton, DisclosurePanel, Snippet, useDisclosure } from "@sidevoice/ui/primitives";
-import { ChevronIcon } from "@sidevoice/ui/icons";
+import { Alert, DisclosureButton, DisclosureLink, DisclosurePanel, Snippet, useDisclosure } from "@sidevoice/ui/primitives";
 import { translator } from "../i18n/translator";
 import { AppHost, LogSourcesHost, LogsRoom, desktopApp, drawn } from "../journeys/catalogue-kit";
 import type { LocalHostInstallController } from "../services/local-host-install";
@@ -21,11 +20,12 @@ import "./pairing/pairing.css";
 
 /* Every disclosure of the app, opened, each in the one panel the design system has for what a disclosure opens
  * (Primitives › DisclosurePanel): a sunken card attached under its trigger, growing open and shutting, the trigger's
- * chevron turning with it. Each is the real component on a room store seeded as the page has it (as its own story seeds
+ * chevron turning with it. Its trigger follows one rule (decided 2026-12-03; Triggers, last): a DisclosureButton for secondary
+ * options that change something, the quiet link (DisclosureLink) for help and explanations that change nothing. Each is the real component on a room store seeded as the page has it (as its own story seeds
  * it), its disclosures pressed by the story's play, as a person presses them:
  *   Settings › a machine's agents: "I'll do it myself" on a row (its steps by hand), the readiness chip (why it needs
  *     attention) and "Don't see yours? Connect it by hand" (the entry to paste);
- *   the pairing form (Settings › Machines › Add, the setup's step): "Enter the machine address" and "How do I get a code?";
+ *   the pairing form (Settings › Machines › Add, the setup's step): "Enter the machine's address" and "How do I get a code?";
  *   preparing this computer (the setup, Settings › This device): "I'll do it myself";
  *   Settings › Crash reports: "See what is sent" (and "See logs": Product › Crash reports › CrashReportsSettings › Logs open);
  *   Settings › Voice, under a model: "Advanced: how it runs";
@@ -83,7 +83,7 @@ export const MachineAgents: Story = {
   play: press(".host-agent-row[data-registration=not-connected] .ui-disclosure, .host-agent-readiness-toggle, .host-agent-other-link"),
 };
 
-/** The pairing form: the machine's address (its quiet link) and how to get a code (its DisclosureButton), both open. */
+/** The pairing form: the machine's address (its DisclosureButton: a field) and how to get a code (its quiet link: help), both open. */
 /** Ids of its own for each copy the catalogue draws (light and dark), so no trigger names the other copy's panel. */
 function PairingSpecimen() {
   const id = useId();
@@ -92,7 +92,7 @@ function PairingSpecimen() {
 export const Pairing: Story = {
   name: "Pairing a machine",
   render: () => <PairingSpecimen />,
-  play: press(".pairing-address-link, .pairing-how-toggle"),
+  play: press(".pairing-address-toggle, .pairing-how-toggle"),
 };
 
 /** Preparing this computer, where the app installs Sidevoice itself: Prepare, then "I'll do it myself" open — the command
@@ -148,34 +148,58 @@ export const FailureDetails: Story = {
   play: press(".ui-failure-details .ui-disclosure"),
 };
 
-/** Decision for the human: what opens a panel. Every button-like trigger is a DisclosureButton (ghost, its chevron at the
- *  end turning up); two places keep a quiet link of their own (muted, underlined, the same chevron after its words turning
- *  the same way) — the pairing form's "Enter the machine address" and the agents' "Don't see yours? Connect it by hand".
- *  The panel they open is the same. Left as they are (a quiet link); right, as a DisclosureButton. Press them. */
+/* ----- Triggers: the rule (decided 2026-12-03). What a disclosure opens says which trigger opens it:
+ *   DisclosureButton (a ghost sm button, its chevron at the end) — secondary options that change something: a field, a choice,
+ *     advanced settings, the steps to do a step by hand;
+ *   DisclosureLink (the quiet link: muted words underlined in a hairline, the chevron after them) — help and explanations that
+ *     change nothing: how to do something elsewhere, why something is so, what is sent, a failure's raw Details.
+ * Both turn their chevron with the panel, which is the same DisclosurePanel. A state chip that opens its reasons (an agent's
+ * readiness) is a DisclosureButton with the chip for its face. Every place the app has one, with its trigger and why. */
+type Kind = "button" | "link";
+const PLACES: { where: string; trigger: string; kind: Kind; why: string }[] = [
+  { where: "Settings › Voice, under a model", trigger: "Advanced: how it runs", kind: "button", why: "Choices that change how the model runs." },
+  { where: "Pairing a machine", trigger: "Enter the machine's address", kind: "button", why: "A field: it changes where the pairing goes." },
+  { where: "Settings › a machine's agents, a row", trigger: "I'll do it myself", kind: "button", why: "The row's action done by hand: the steps change the agent, and the row watches for it." },
+  { where: "Preparing this computer", trigger: "I'll do it myself", kind: "button", why: "The step done by hand: the command installs Sidevoice." },
+  { where: "Settings › a machine's agents, a row", trigger: "Needs attention (a chip)", kind: "button", why: "A state chip that opens its reasons: the chip is its face." },
+  { where: "Settings › a machine's agents, the foot", trigger: "Don't see yours? Connect it by hand", kind: "link", why: "Help: how to connect an agent elsewhere; nothing here changes." },
+  { where: "Pairing a machine", trigger: "How do I get a code?", kind: "link", why: "Help: the command to run on the other machine." },
+  { where: "Settings › Crash reports", trigger: "See what is sent", kind: "link", why: "An explanation: the report's preview." },
+  { where: "Settings › Crash reports", trigger: "See logs", kind: "link", why: "To read: the logs, filtered and copied, never changed." },
+  { where: "Every failure's Alert (a field's error with Details too)", trigger: "Details", kind: "link", why: "An explanation: the raw text of what failed." },
+];
+
 function Triggers() {
   const t = translator();
   const link = useDisclosure();
   const button = useDisclosure();
-  const entry = <><p className="muted">{t("agents.other.detail")}</p><Snippet text={`"sidevoice": {\n  "command": "${CONNECTOR}"\n}`} label={t("agents.other.copy")} /></>;
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))", gap: 32, maxWidth: 880 }}>
-      <figure style={{ margin: 0, display: "grid", gap: 12, alignContent: "start" }}>
-        <figcaption><strong>Quiet link (as it is)</strong></figcaption>
-        <div className="host-agent-other">
-          <button type="button" className="host-agent-other-link" aria-expanded={link.open} aria-controls={link.panelProps.id} onClick={link.toggle}>
-            {t("agents.other.link")}<ChevronIcon size={14} />
-          </button>
-          <DisclosurePanel {...link.panelProps}>{entry}</DisclosurePanel>
-        </div>
-      </figure>
-      <figure style={{ margin: 0, display: "grid", gap: 12, alignContent: "start" }}>
-        <figcaption><strong>DisclosureButton</strong></figcaption>
-        <div style={{ display: "grid", justifyItems: "start" }}>
-          <DisclosureButton {...button.buttonProps} style={{ marginInlineStart: -12 }}>{t("agents.other.link")}</DisclosureButton>
-          <DisclosurePanel {...button.panelProps} style={{ justifySelf: "stretch" }}>{entry}</DisclosurePanel>
-        </div>
-      </figure>
+    <div style={{ display: "grid", gap: 24, maxWidth: 880 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))", gap: 32 }}>
+        <figure style={{ margin: 0, display: "grid", gap: 12, alignContent: "start" }}>
+          <figcaption><strong>DisclosureButton</strong> — secondary options that change something</figcaption>
+          <div style={{ display: "grid", justifyItems: "start" }}>
+            <DisclosureButton {...button.buttonProps} style={{ marginInlineStart: -12 }}>{t("runtime.advanced")}</DisclosureButton>
+            <DisclosurePanel {...button.panelProps} style={{ justifySelf: "stretch" }}><p className="muted">{"Automatic, or one of this device's builds."}</p></DisclosurePanel>
+          </div>
+        </figure>
+        <figure style={{ margin: 0, display: "grid", gap: 12, alignContent: "start" }}>
+          <figcaption><strong>DisclosureLink</strong> — help and explanations that change nothing</figcaption>
+          <div style={{ display: "grid", justifyItems: "start" }}>
+            <DisclosureLink {...link.buttonProps}>{t("agents.other.link")}</DisclosureLink>
+            <DisclosurePanel {...link.panelProps} style={{ justifySelf: "stretch" }}>
+              <p className="muted">{t("agents.other.detail")}</p><Snippet text={`"sidevoice": {\n  "command": "${CONNECTOR}"\n}`} label={t("agents.other.copy")} />
+            </DisclosurePanel>
+          </div>
+        </figure>
+      </div>
+      <table className="catalogue-table">
+        <thead><tr><th>Where</th><th>Trigger</th><th>Opens from</th><th>Why</th></tr></thead>
+        <tbody>{PLACES.map((place) => <tr key={place.where + place.trigger}>
+          <td>{place.where}</td><td>{place.trigger}</td><td>{place.kind === "button" ? "DisclosureButton" : "DisclosureLink"}</td><td>{place.why}</td>
+        </tr>)}</tbody>
+      </table>
     </div>
   );
 }
-export const TriggerOptions: Story = { name: "Triggers: quiet link or DisclosureButton (decision)", render: () => <Triggers /> };
+export const TriggerRule: Story = { name: "Triggers: the rule", render: () => <Triggers /> };

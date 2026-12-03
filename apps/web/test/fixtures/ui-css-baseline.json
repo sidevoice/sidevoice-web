@@ -32,7 +32,7 @@
   "paint": 52
  },
  "features/highlights/highlights.css": {
-  "uiSelectors": 6,
+  "uiSelectors": 3,
   "paint": 0
  },
  "features/onboarding/onboarding.css": {
@@ -41,7 +41,7 @@
  },
  "features/pairing/pairing.css": {
   "uiSelectors": 17,
-  "paint": 70
+  "paint": 60
  },
  "features/permissions/permissions.css": {
   "uiSelectors": 4,
@@ -69,7 +69,7 @@
  },
  "features/settings/host-agents.css": {
   "uiSelectors": 3,
-  "paint": 39
+  "paint": 29
  },
  "features/settings/machine-state.css": {
   "uiSelectors": 0,

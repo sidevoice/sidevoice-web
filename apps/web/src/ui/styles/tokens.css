@@ -192,10 +192,17 @@
   /* The toast: a dark card. */
   --sv-toast-bg: #2a1a40;
   --sv-toast-text: #ffffff;
-  /* The tooltip (decided 2026-12-01, V6 C): the Popover's family — the raised white, a hairline and the menu's shadow, the body's
-   * text; and the keycaps a tooltip shows. 16.8:1 (keycaps 15.5); the shortcut hint's 80% text 7:1 and more. */
-  --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #1b1d24; --sv-tooltip-border: rgb(74 47 107 / 24%);
-  --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 6%), 0 16px 34px rgb(42 26 64 / 14%);
+  /* The brand's wash (decided 2026-12-01, V5 C; the tooltip's too, 2026-12-03): the accent's soft partner at 60% at the top of a
+   * floating surface, fading out by its foot — the popover's and the tooltip's (ui/styles/components.css), laid over their own
+   * fill. Re-declared in Grafito, so it is mixed from the soft partner of the theme it is drawn in. */
+  --sv-brand-wash: linear-gradient(color-mix(in srgb, var(--sv-accent-soft) 60%, transparent), transparent);
+  /* The tooltip (decided 2026-12-01, V6 C; its wash 2026-12-03): the Popover's family — the raised white under the brand's wash, a
+   * ring and the menu's shadow, the body's text; and the keycaps a tooltip shows. 14.9:1 at the wash's top (#f4effa), 16.8:1 at
+   * its foot (keycaps 15.5 on their own cap); the shortcut hint's 80% text 7:1 and more. Its ring is the secondary's hovered one
+   * (32%, 1.8:1 on any ground): over the lila grounds (the room's column, a selected row, an accent Alert, Settings' nav) the
+   * wash's top is the ground's own colour (1.0–1.1:1), so the ring and the shadow are what draw its edge. */
+  --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #1b1d24; --sv-tooltip-border: rgb(74 47 107 / 32%);
+  --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 10%), 0 16px 34px rgb(42 26 64 / 14%);
   --sv-tooltip-key-bg: #f7f4fb; --sv-tooltip-key-text: #1b1d24; --sv-tooltip-key-edge: rgb(74 47 107 / 24%);
   /* The chat's bubbles: a fill, its text and its quieter text (the time, the marks, what is not said yet), 4.5:1 and more on
    * the fill (16.8 and 5.3; 11.0 and 7.4). The agent a white card; the person's balloon on the stage (transcript.css
@@ -224,15 +231,23 @@
   --sv-shadow-md: 0 2px 6px rgb(42 26 64 / 6%), 0 16px 34px rgb(42 26 64 / 14%);
   --sv-shadow-lg: 0 8px 24px rgb(42 26 64 / 10%), 0 30px 70px -30px rgb(42 26 64 / 50%);
   /* Buttons (styles/components.css). The primary is the brand's mustard (--sv-voice; decided 2026-12-01: the palette changes its
-   * primary only, every other brand token stays berenjena), flat — no gloss, a 1px inner highlight and bottom shade, a 1px edge and
-   * one tight shadow, no coloured glow — with the body's ink on it: 7.9:1 (hover 7.0, pressed 6.1). Its edge, a darker ochre, is
+   * primary only, every other brand token stays berenjena) — a 1px inner highlight and bottom shade, a 1px edge and one tight
+   * shadow, no coloured glow — with the body's ink on it: 7.9:1 (hover 7.0, pressed 6.1). Its edge, a darker ochre, is
    * 3.3:1 on white, so the shape holds on a white page where the fill alone (2.1:1) would not. Its tonal: deep ochre on cream,
    * 7.3:1 (hover 6.7, pressed 5.9), with an edge in its own ink — a hairline of the deep ochre at 28% (36% hovered), 1.6:1 on
    * white, the secondary's ring's weight (1.55) in the tonal's hue (operator, 2026-12-01: "the tonal lacks an edge") — and the
    * secondary's resting depth: a top bevel and a bottom shade of its own, over the control shadow. Mustard is also the agent's
    * voice: the two share a colour. Light only: Grafito keeps the lila primary and the accent's tonal (below). The secondary: its
    * surface, ring and depth. Ratios held by styles/palette.test.ts. */
-  --sv-button-highlight: rgb(255 255 255 / 28%); --sv-button-shade: rgb(110 70 0 / 16%); --sv-button-gloss: transparent;
+  /* The finish (decided 2026-12-03: the top-lit gradient): each raised role's own, over its fill at rest and hovered, gone when
+   * pressed — white at the top, clear by 55%, a shade of the role's hue at the foot. The text holds 4.5:1 against every stop
+   * (ui/primitives/button-finish.ts), at rest and hovered: primary 6.5 at worst, tonal 6.2, secondary 14.5 (its danger
+   * words 5.2), danger 5.5. */
+  --sv-button-highlight: rgb(255 255 255 / 28%); --sv-button-shade: rgb(110 70 0 / 16%);
+  --sv-button-primary-gloss: linear-gradient(180deg, rgb(255 255 255 / 18%) 0%, rgb(255 255 255 / 0%) 55%, rgb(110 70 0 / 0%) 55%, rgb(110 70 0 / 6%) 100%);
+  --sv-button-tonal-gloss: linear-gradient(180deg, rgb(255 255 255 / 60%) 0%, rgb(255 255 255 / 0%) 55%, rgb(107 70 0 / 0%) 55%, rgb(107 70 0 / 5%) 100%);
+  --sv-button-secondary-gloss: linear-gradient(180deg, rgb(255 255 255 / 0%) 0%, rgb(255 255 255 / 0%) 55%, rgb(74 47 107 / 0%) 55%, rgb(74 47 107 / 4%) 100%);
+  --sv-button-danger-gloss: linear-gradient(180deg, rgb(255 255 255 / 10%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
   --sv-button-raise: 0 1px 2px rgb(42 26 64 / 10%);
   --sv-button-primary-bg: var(--sv-voice); --sv-button-primary-fg: var(--sv-text); --sv-button-primary-hover: #d69d1f;
   --sv-button-primary-active: #c99216; --sv-button-primary-edge: #b5841b; --sv-button-primary-raise: 0 1px 2px rgb(120 80 0 / 22%);
@@ -264,8 +279,10 @@
   --sv-voice: #e0a82e; --sv-on-voice: #2a1a40; --sv-voice-soft: #2d2412; --sv-voice-text: #ecbe5c;
   --sv-disabled-bg: #26262b; --sv-disabled-text: #73737c;
   --sv-scrim: rgb(0 0 0 / 70%); --sv-toast-bg: #fafafa; --sv-toast-text: #18181b;
-  /* The tooltip on the raised grey: 15.4:1 (keycaps 12.1). */
-  --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 16%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
+  --sv-brand-wash: linear-gradient(color-mix(in srgb, var(--sv-accent-soft) 60%, transparent), transparent);
+  /* The tooltip on the raised grey, under the wash: 14.3:1 at its top (#292536), 15.4:1 at its foot (keycaps 12.1); its ring
+   * 22%, 1.9–2.0:1 on any ground, the lila ones included (the wash's top is theirs: 1.0–1.1:1). */
+  --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 22%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
   --sv-tooltip-key-bg: rgb(255 255 255 / 8%); --sv-tooltip-key-text: #fafafa; --sv-tooltip-key-edge: rgb(255 255 255 / 20%);
   /* 15.4 and 5.3 on the agent's fill; 10.5 and 7.0 on the person's (a failure 6.2, an unconfirmed mark 4.6). */
   --sv-bubble-edge: #4b4756; --sv-bubble-shadow: 0 12px 32px rgb(0 0 0 / 60%);
@@ -280,10 +297,16 @@
   --sv-shadow-sunken: inset 0 1px 2px rgb(0 0 0 / 40%); --sv-shadow-control: 0 1px 2px rgb(0 0 0 / 50%);
   --sv-highlight-top: inset 0 1px 0 rgb(255 255 255 / 6%);
   --sv-shadow-xs: 0 1px 2px rgb(0 0 0 / 60%); --sv-shadow-sm: none; --sv-shadow-md: 0 16px 34px rgb(0 0 0 / 55%); --sv-shadow-lg: 0 30px 80px rgb(0 0 0 / 70%);
-  /* Buttons: the primary is the lila accent here, not the light theme's mustard; its fill takes a gloss and a strong highlight (it
-   * is light), a dark edge and a black raise. The tonal is the accent's own: unset, so styles/components.css's fallbacks resolve
+  /* Buttons: the primary is the lila accent here, not the light theme's mustard; its fill takes a strong highlight (it is light),
+   * a dark edge and a black raise. The tonal is the accent's own: unset, so styles/components.css's fallbacks resolve
    * the accent where the button is. */
-  --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%); --sv-button-gloss: rgb(255 255 255 / 22%);
+  /* Its finish: lighter at the top, a black shade at the foot; at worst primary 7.3:1, tonal 5.8, secondary 10.6 (its danger
+   * words 7.4), danger 4.6 — white on Grafito's red is 4.9:1 flat, so its top lightens it only 5% and the foot does the work. */
+  --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%);
+  --sv-button-primary-gloss: linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 8%) 100%);
+  --sv-button-tonal-gloss: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 10%) 100%);
+  --sv-button-secondary-gloss: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
+  --sv-button-danger-gloss: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
   --sv-button-raise: 0 1px 2px rgb(0 0 0 / 45%);
   /* Re-declared, not inherited: a var() resolves where it is declared, so the light block's alias would carry the light accent in. */
   --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
