@@ -1,7 +1,7 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { uiText } from "../text";
-import { DisclosureButton } from "./DisclosureButton";
+import { DisclosureLink } from "./DisclosureLink";
 import { DisclosurePanel, useDisclosure } from "./DisclosurePanel";
 import { CheckIcon, InfoIcon, WarningIcon } from "../icons/Icons";
 
@@ -17,7 +17,8 @@ export type AlertTone = "neutral" | "accent" | "positive" | "warning" | "danger"
 export type AlertPlacement = "inline" | "quiet";
 
 /** What was raw about a failure, closed behind "Details": never the headline, never translated. A disclosure like every
- *  other (DisclosureButton, its DisclosurePanel), the raw text kept in the page while shut. An Alert's own part (a Field's
+ *  other, opened by the quiet link (DisclosureLink: help that changes nothing) into its DisclosurePanel, the raw text kept in
+ *  the page while shut. An Alert's own part (a Field's
  *  error with Details is drawn as one too, Field.tsx); nothing else draws it. */
 function FailureDetails({ details }: { details?: string }) {
   const t = uiText;
@@ -25,7 +26,7 @@ function FailureDetails({ details }: { details?: string }) {
   if (!details) return null;
   return (
     <div className="ui-failure-details">
-      <DisclosureButton {...buttonProps}>{t("ui.details")}</DisclosureButton>
+      <DisclosureLink {...buttonProps}>{t("ui.details")}</DisclosureLink>
       <DisclosurePanel {...panelProps} keepMounted><pre translate="no">{details}</pre></DisclosurePanel>
     </div>
   );

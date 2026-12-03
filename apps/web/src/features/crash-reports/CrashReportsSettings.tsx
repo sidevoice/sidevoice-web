@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useState, type ReactNode } from "react";
-import { Alert, DisclosureButton, DisclosurePanel, Group, Section, Segmented } from "@sidevoice/ui/primitives";
+import { Alert, DisclosureLink, DisclosurePanel, Group, Section, Segmented } from "@sidevoice/ui/primitives";
 import { CheckIcon } from "@sidevoice/ui/icons";
 import type { CrashReportsMode } from "../../host";
 import { chooseCrashReports, useCrashReports, useCrashReportsOffered } from "../../services/crash-reports";
@@ -12,8 +12,8 @@ import "./crash-reports.css";
 /* Settings → Crash reports. Where something fails, Sidevoice sends a report, on by default and never asked about; the one
  * setting says so and lets the person stop it ("Send automatically", "Don't send"), with "See what is sent" under its words.
  * Under it, the logs: what Sidevoice writes down while it works, on this device and on each machine, opening in this very
- * panel ("See logs"), with the line of advice for when something does not work. Each opens like the agents' "I'll do it
- * myself": a ghost button under the row's words, its DisclosurePanel under the row, the row's whole width.
+ * panel ("See logs"), with the line of advice for when something does not work. Each opens from the quiet link under the row's
+ * words (DisclosureLink: to read, it changes nothing), its DisclosurePanel under the row, the row's whole width.
  *
  * Only where the app sends crash reports (it offers `host().crashReports`, possibly after the page loaded): a browser sends
  * none, so offers no choice. The setting is the app's: this shows what the app says, and none is claimed until it has said. */
@@ -22,8 +22,9 @@ export function useCrashReportsSection(): boolean {
   return useCrashReportsOffered();
 }
 
-/** A row of a group whose words carry a disclosure (the agents' DisclosureButton), and what it opens in its panel below
- *  the row's whole width. `control` is the row's own, at its end. */
+/** A row of a group whose words carry a disclosure — the quiet link (DisclosureLink): what it opens, the report's preview or
+ *  the logs, is there to read and changes nothing — and what it opens in its panel below the row's whole width. `control`
+ *  is the row's own, at its end. */
 function DisclosureRow({ label, description, note, toggle, open, onToggle, panel, control, block }: {
   label: ReactNode; description: ReactNode; note?: ReactNode; toggle: ReactNode; open: boolean; onToggle: () => void; panel: ReactNode; control?: ReactNode; block?: boolean;
 }) {
@@ -34,7 +35,7 @@ function DisclosureRow({ label, description, note, toggle, open, onToggle, panel
         <span className="ui-row-label">{label}</span>
         <p className="ui-row-description">{description}</p>
         {note}
-        <DisclosureButton className="crash-disclosure" open={open} controls={panelId} onClick={onToggle}>{toggle}</DisclosureButton>
+        <DisclosureLink className="crash-disclosure" open={open} controls={panelId} onClick={onToggle}>{toggle}</DisclosureLink>
       </div>
       {control && <div className="ui-row-control">{control}</div>}
       <DisclosurePanel id={panelId} className="crash-row-panel" open={open}>{panel}</DisclosurePanel>

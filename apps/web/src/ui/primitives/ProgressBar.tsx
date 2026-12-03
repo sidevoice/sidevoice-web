@@ -9,7 +9,9 @@ import { CheckIcon, PauseIcon, WarningIcon } from "../icons/Icons";
  *  fill complete), `failed` (red, the fill where it stopped). Each but active says so with an icon and a word as well. */
 export type ProgressState = "active" | "paused" | "done" | "failed";
 
-/** How the value is said: a percentage ("25%"), or bytes of the total ("120 MB of 480 MB"; `value` and `max` in bytes). */
+/** How the value is said: bytes of the total ("120 MB of 480 MB"; `value` and `max` in bytes), or a percentage ("25%"). The
+ *  rule (decided 2026-12-03): an amount whenever there is one to measure — bytes for what downloads, `valueText` for another
+ *  amount ("12 s left") — and the percentage only where nothing measurable is known (a fraction alone). */
 export type ProgressUnits = "percent" | "bytes";
 
 export type ProgressBarProps = {

@@ -76,7 +76,9 @@ test("at rest: the agent, the conversation, where it runs, what is happening, an
   expect(screen.getByRole("button", { name: "Conversations (3), 1 with unread replies" })).toHaveAttribute("aria-expanded", "false");
   // The unread cue is the list's "!", decorative; its meaning is in the control's name (and tooltip).
   expect(document.querySelector(".card-conversations-button .card-unread-bang")).toHaveAttribute("aria-hidden", "true");
-  expect(document.querySelector(".card-conversations-button")).toHaveAttribute("title", "Conversations (3), 1 with unread replies");
+  expect(document.querySelector(".card-conversations-button")).toHaveAttribute("aria-label", "Conversations (3), 1 with unread replies");
+  // No tooltips on the card (operator, 2026-12-03, decided): names alone.
+  expect(document.querySelector(".floating-card [title]:is(button, [role=button])")).toBeNull();
   expect(document.querySelector(".card-conversations-button .card-unread")).toBeNull();
   expect(screen.getByText("daimon")).toBeInTheDocument();
   // The harness is its mark, never its name in words.
@@ -229,7 +231,8 @@ test("near the pointer the call controls appear; they carry the room's commands 
   fireEvent.click(screen.getByRole("button", { name: "Hang up" }));
   fireEvent.click(screen.getByRole("button", { name: "Open Sidevoice" }));
   expect(vi.mocked(host.run).mock.calls.map(([c]) => c.command)).toEqual(["toggle-mute", "skip-reply", "hang-up", "open-app"]);
-  expect(screen.getByRole("button", { name: "Mute" })).toHaveAttribute("title", "Mute (⌃⌥M)");
+  expect(screen.getByRole("button", { name: "Mute" })).toHaveAttribute("aria-description", "Mute (⌃⌥M)");
+  expect(screen.getByRole("button", { name: "Mute" })).not.toHaveAttribute("title");
 });
 
 test("the app's own view of the pointer wins over the card's hover events", () => {

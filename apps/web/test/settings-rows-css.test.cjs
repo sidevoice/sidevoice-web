@@ -58,14 +58,17 @@ test("an agent's row in a narrow list: the list's width decides (a container), t
   assert.match(rule(narrow, ".host-agent-failure, .host-agent-panel"), /margin-inline: var\(--sv-space-4\);/);
 });
 
-test("the nav's mark: a capsule rounded at both ends, centred, 60% of the pill (never its full height), in from its edge", () => {
+test("the nav's mark (decided: A, 70%, 4px inside): a capsule rounded at both ends, centred, 70% of the pill (never its full height), 4px in from its edge", () => {
   const css = read("ui/styles/components.css");
   const mark = rule(css, ".ui-nav-indicator::before");
-  assert.match(mark, /height: var\(--ui-nav-mark, 60%\);/);
+  assert.match(mark, /height: 70%;/);
   assert.match(mark, /top: 50%;.*translate: 0 -50%;/);
   assert.match(mark, /border-radius: var\(--sv-radius-pill\);/);
-  assert.match(mark, /inset-inline-start: var\(--ui-nav-mark-inset, 4px\);/);
+  assert.match(mark, /inset-inline-start: 4px;/);
   assert.doesNotMatch(mark, /height: \d+px/);
+  // The pill is the accent's soft fill; the comparison's other shapes and knobs are gone.
+  assert.match(rule(css, ".ui-nav-indicator"), /background: var\(--sv-accent-soft\);/);
+  assert.doesNotMatch(css + read("features/highlights/highlights.css"), /data-nav-indicator|--ui-nav-mark/);
 });
 
 test("the nav's indicator glides its edges one by one where they can be animated, and jumps under reduced motion or still", () => {

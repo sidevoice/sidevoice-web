@@ -1,10 +1,10 @@
 const fs = require("node:fs"), test = require("node:test"), assert = require("node:assert/strict");
 
 /* A field's error (V8 closed on C, Field.tsx): with Details, the compact danger Alert under the control, its Details' toggle at
- * the end of the sentence's first line. The toggle is a ghost sm DisclosureButton with its chevron after the words, so the
- * button's own icon-end padding rule matches it too: the field's rule has to be at least as specific, and later, for its
- * padding to hold (dropping the old look's attribute once took it a step under). On a touch screen it takes a 44px tap. And
- * nothing in the stylesheets still reads the old look switch. */
+ * the end of the sentence's first line. The toggle is the quiet link (DisclosureLink, decided 2026-12-03: what it opens changes
+ * nothing), no button: no button's padding rule reaches it, and the field's rule sizes it to 24px with no padding of its own,
+ * over every rule of the link's that pads it. On a touch screen it takes a 44px tap. And nothing in the stylesheets still
+ * reads the old look switch. */
 const read = (file) => fs.readFileSync(__dirname + "/../" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const css = read("src/ui/styles/components.css");
 
@@ -64,25 +64,29 @@ function subject(selector) {
 
 /** Every rule of the sheet (inside at-rules too), in order: its selectors and its declarations. */
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m, order) => ({ selectors: split(m[1].trim()), body: m[2], order }));
-const TOGGLE = ".ui-alert.ui-field-alert > .ui-alert-content > .ui-failure-details > .ui-button.ui-disclosure";
+const TOGGLE = ".ui-alert.ui-field-alert > .ui-alert-content > .ui-failure-details > .ui-disclosure-link";
 
-test("the toggle's own size and padding outweigh every button padding rule that reaches it, the icon-end one included", () => {
+test("the toggle is the quiet link, 24px tall with no padding of its own, over every rule that pads the link", () => {
   const toggle = rules.find((rule) => rule.selectors.includes(TOGGLE));
   assert.ok(toggle, "the toggle has its rule");
   assert.match(toggle.body, /min-height: 24px;/);
-  assert.match(toggle.body, /padding-inline: var\(--sv-space-1-5\);/);
-  // The rules that pad a button's inline sides (its subject a .ui-button), outside the toggle's own.
-  const padding = rules.filter((rule) => rule !== toggle && /padding-inline(-start|-end)?:/.test(rule.body))
-    .flatMap((rule) => rule.selectors.filter((selector) => /^\.ui-button(?![\w-])/.test(subject(selector))).map((selector) => ({ selector, order: rule.order })));
-  assert.ok(padding.some(({ selector }) => selector.includes("[data-icon-end]")), "the icon-end padding rule is among them");
+  assert.match(toggle.body, /padding: 0;/);
+  // The rules that pad the link (their subject a .ui-disclosure-link), outside the toggle's own.
+  const padding = rules.filter((rule) => rule !== toggle && /padding(-inline|-block)?(-start|-end)?:/.test(rule.body))
+    .flatMap((rule) => rule.selectors.filter((selector) => /\.ui-disclosure-link(?![\w-])/.test(subject(selector))).map((selector) => ({ selector, order: rule.order })));
+  assert.ok(padding.length, "the link's own padding rule is among them");
   for (const { selector, order } of padding) {
     const weight = compare(specificity(TOGGLE), specificity(selector));
     assert.ok(weight > 0 || (weight === 0 && toggle.order > order), `${selector} (${specificity(selector)}) would win over the toggle (${specificity(TOGGLE)})`);
   }
+  // No button: no rule for a .ui-button reaches it.
+  const alert = fs.readFileSync(__dirname + "/../src/ui/primitives/alert-frame.tsx", "utf8");
+  assert.match(alert, /<DisclosureLink \{\.\.\.buttonProps\}>\{t\("ui\.details"\)\}<\/DisclosureLink>/);
 });
 
 test("on a touch screen the toggle takes a 44px tap (24px and 10px above and below), up and down only", () => {
-  assert.match(css, /@media \(pointer: coarse\) \{ \.ui-alert\.ui-field-alert > \.ui-alert-content > \.ui-failure-details > \.ui-button\.ui-disclosure::after \{ inset: -10px 0; \} \}/);
+  assert.match(css, /@media \(pointer: coarse\) \{ \.ui-disclosure-link::after \{ content: ""; position: absolute; inset: -10px 0; \} \}/);
+  assert.match(rules.find((rule) => rule.selectors.includes(".ui-disclosure-link")).body, /position: relative;/);
 });
 
 test("nothing reads the old field-error look switch", () => {

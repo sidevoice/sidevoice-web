@@ -118,7 +118,7 @@ function renderShot(shot: Shot) {
       await drawn();
       if (shot.pairAddress) {
         // Its field opened from the link under the code, unless it is open already.
-        document.querySelector<HTMLButtonElement>("#device-pairing .pairing-address-link[aria-expanded=false]")?.click();
+        document.querySelector<HTMLButtonElement>("#device-pairing .pairing-address-toggle[aria-expanded=false]")?.click();
         await drawn();
         const address = document.getElementById("device-pairing-address") as HTMLInputElement | null;
         if (address) type(address, shot.pairAddress);

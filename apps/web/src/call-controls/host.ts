@@ -36,17 +36,24 @@ export interface CallControlsState {
    *  `sidevoiceUI.playbackLevel` channel (state/playback-level.ts), relayed as it publishes, so the card's avatar moves
    *  its mouth as the stage's does. Absent from a host that does not relay it: the mouth stays at rest. */
   playback?: { level: number; threadId: string | null };
-  /** Which half of the screen's work area the card's middle is in: its captions and lists open toward the screen's
-   *  middle (below it in the upper half, above it in the lower), and the avatar's dock opens on its left or right.
-   *  Absent: upper right. */
+  /** Which half of the screen's work area the card's middle is in: the avatar's dock opens on its left or right, and the
+   *  picture's grip sits toward the screen's middle. Its captions and lists open below it unless the screen has no room there
+   *  (`room.below`, open-side.ts); from a host that does not measure that room, toward the screen's middle (below it in the
+   *  upper half, above it in the lower). Absent: upper right. */
   place?: { vertical: "upper" | "lower"; horizontal: "left" | "right" };
   /** The room the avatar's creature has to each side before the screen's work area ends (CSS pixels, from its box's edges, less the
    *  window's shadow margin). The avatar's window reaches no further past the creature on a side than this (the host keeps the
    *  creature where it rests and moves the window in only where it would reach past the work area, the creature with it): its voice
    *  text and compact card are centred on the creature and slide inward by what is missing on a side, the window growing away from
    *  the edge; where the creature and both sides together are narrower than the text, the text wraps to that width (voice-centre.ts).
-   *  Absent where the host cannot tell: always centred, as wide as its words. */
-  room?: { left: number; right: number };
+   *  Absent where the host cannot tell: always centred, as wide as its words.
+   *  `below` and `above`, read by every format (the title card, the picture, the avatar): the room from the card's resting box (its
+   *  body and the window's shadow margin, as left and right) to the work area's bottom and top edges. What opens from the card by
+   *  itself (captions, the person's pill) opens below it while `below` holds it, else above (open-side.ts, decided 2026-12-03); a
+   *  list opened by hand opens on the same side and, taller than that room, may still have the host keep the window in the work
+   *  area. Optional: a host that does not send them keeps the half rule (`place`) — the desktop host must send them for the rule
+   *  to take effect in the app. */
+  room?: { left: number; right: number; below?: number; above?: number };
   /** The picture-in-picture's window, as the person last resized it (CSS pixels, its margin included); null or absent at
    *  a preset size, which the card lays out itself (`layout`). */
   size?: { width: number; height: number } | null;

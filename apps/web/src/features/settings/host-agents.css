@@ -32,16 +32,10 @@
 .host-agent-howto { display: grid; gap: var(--sv-space-2); min-width: 0; }
 .host-agent-howto p { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .host-agent-howto-label { font-weight: 600; color: var(--sv-text-muted); }
-/* The way to an agent the list does not show: a quiet link under it, its instructions opening below in the disclosure's
- * panel (which brings its own space above it: the section's gap is taken back). Its chevron turns as the panel opens,
- * in the panel's time, landing on the snappy spring (ui/styles/components.css, --ui-chevron-in / -out). */
+/* The way to an agent the list does not show: the quiet link under it (DisclosureLink: help, it changes nothing), its
+ * instructions opening below in the disclosure's panel (which brings its own space above it: the section's gap is taken back). */
 .host-agent-other { display: grid; gap: var(--sv-space-2); min-width: 0; }
 .host-agent-other > .ui-disclosure-panel { margin-top: calc(-1 * var(--sv-space-2)); }
-.host-agent-other-link svg { flex: none; transition: rotate var(--ui-chevron-out); }
-.host-agent-other-link[aria-expanded="true"] svg { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
-.host-agent-other-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); justify-self: start; padding: var(--sv-space-1) 0; border: 0; background: none; color: var(--sv-text-muted); font: inherit; font-size: var(--sv-font-sm); text-decoration: underline; text-decoration-color: var(--sv-border-strong); text-underline-offset: 3px; cursor: pointer; }
-@media (hover: hover) { .host-agent-other-link:hover { color: var(--sv-text); } }
-.host-agent-other-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-sm); }
 .host-agent-tab-label { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); }
 
 .host-agents-stale { margin: 0; font-size: var(--sv-font-xs); }

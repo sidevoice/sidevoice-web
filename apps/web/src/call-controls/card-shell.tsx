@@ -27,7 +27,10 @@ export const DRAG_THRESHOLD_PX = 4;
 export const WAVE_SAMPLE_MS = 100;
 const WAVE_BARS = 5;
 
-export type Panel = "conversations" | "devices" | null;
+/** The open panel: the conversations, the devices, or (the avatar's controls near the creature, lib/card-avatar.ts) ⋯'s. */
+export type Panel = "conversations" | "devices" | "more" | null;
+/** The class of a control that opens a panel and closes it again: a press on one never closes the panel first (onPointerDown). */
+export const PANEL_TOGGLE = "card-panel-toggle";
 
 /** The latest state the app sent, null until the first. */
 export function useHostState(host: CallControlsHost): CallControlsState | null {
@@ -104,9 +107,11 @@ export interface CardShell {
   dragging: boolean;
   /** What the pointer is on (the card opens after SHOW_DELAY_MS on the creature or the card, folds after HIDE_DELAY_MS off
    *  both), the keyboard's focus in the card, and Escape. */
-  zone: { aim(zone: "none" | "creature" | "card"): void; fold(): void; focusWithin(within: boolean): void };
+  zone: { aim(zone: "none" | "creature" | "card"): void; fold(): void; focusWithin(within: boolean): void; tap(): void };
   /** Runs a command unless the click guard holds it. */
   run(command: CallCommand): void;
+  /** Does what the card does by itself (captions, a panel) unless the click guard holds it, as `run` does for commands. */
+  guarded(action: () => void): void;
   /** Tells the app again what the card shows, if that changed: for a body that moved inside a window that kept its size (the avatar's
    *  creature, placed across its column), which no size observer sees. */
   relayout(): void;
@@ -119,7 +124,7 @@ export interface CardShell {
 }
 
 /** The card's plumbing with its host. The click guard holds every command. */
-export function useCardShell(host: CallControlsHost, state: CallControlsState, resizable?: { minWidth: number; minHeight: number }, zones = false): CardShell {
+export function useCardShell(host: CallControlsHost, state: CallControlsState, resizable?: { minWidth: number; minHeight: number }, zones = false, tapOpens = false): CardShell {
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const resizeRule = resizable ? resizable.minWidth + "x" + resizable.minHeight : "";
@@ -139,6 +144,8 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
   const [aim, setAim] = useState<"none" | "creature" | "card">("none");
   const [opened, setOpened] = useState(false);
   const [focusIn, setFocusIn] = useState(false);
+  // A tap on the creature (a touch, which has no hover) holds the card open until the next tap, Escape, a drag or a click outside.
+  const [tapped, setTapped] = useState(false);
   const [escaped, setEscaped] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [dragBox, setDragBox] = useState(false);
@@ -150,7 +157,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     return () => clearTimeout(timer);
   }, [zones, dragging, wantOpen, opened]);
   const held = useDelayed(zones && (state.alwaysExpanded || panel !== null), 0, HIDE_DELAY_MS);
-  const open = zones && !dragging && !escaped && (held || opened || focusIn);
+  const open = zones && !dragging && !escaped && (held || opened || focusIn || tapped);
   const expanded = zones ? open : state.alwaysExpanded || hovered || panel !== null;
   const lingering = useDelayed(open, 0, FADE_MS);
   const flow = zones && (open || lingering || dragBox);
@@ -165,11 +172,12 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       setAim(next);
     }, []),
     fold: useCallback(() => {
-      setEscaped(true); setFocusIn(false); setAim("none"); setOpened(false);
+      setEscaped(true); setFocusIn(false); setTapped(false); setAim("none"); setOpened(false);
       const active = document.activeElement as HTMLElement | null;
-      if (active?.closest(".avatar-compact")) active.blur();
+      if (active?.closest(".avatar-compact, .avatar-controls")) active.blur();
     }, []),
     focusWithin: useCallback((within: boolean) => { setFocusIn(within); if (within) setEscaped(false); }, []),
+    tap: useCallback(() => { setEscaped(false); setTapped((now) => !now); }, []),
   };
   // The app says the pointer is not in the window: nothing is on the creature or the card.
   useEffect(() => { if (zones && state.pointerInside === false) setAim("none"); }, [zones, state.pointerInside]);
@@ -184,7 +192,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
   const outside = state.outsideClicks ?? 0;
   const firstOutside = useRef(outside);
   useEffect(() => {
-    if (outside !== firstOutside.current) setPanel(null);
+    if (outside !== firstOutside.current) { setPanel(null); setTapped(false); }
   }, [outside]);
 
   // The window is the card's size, margin included: the app sizes (and may move) it to what is shown, so every change
@@ -232,7 +240,9 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
 
   // The click guard is for a pointer landing on controls that just appeared; a key press is never that (spec §2.4).
   const keyboardClick = useRef(false);
-  const run = (command: CallCommand) => { if (keyboardClick.current || Date.now() >= guardUntil.current) host.run(command); };
+  const free = () => keyboardClick.current || Date.now() >= guardUntil.current;
+  const run = (command: CallCommand) => { if (free()) host.run(command); };
+  const guarded = (action: () => void) => { if (free()) action(); };
 
   // Dropped: the card comes back (after SHOW_DELAY_MS) if the pointer is on the creature, or at once if it is always shown.
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -253,7 +263,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       dragged.current = false;
       const target = event.target as Element;
       // A press anywhere in the card but in an open panel or on what opens it closes the panel.
-      if (panel && !target.closest(".card-panel, .card-title, .card-devices, .card-conversations-button")) setPanel(null);
+      if (panel && !target.closest(`.card-panel, .card-title, .card-devices, .card-conversations-button, .${PANEL_TOGGLE}`)) setPanel(null);
       // Dragging from anywhere but a button (the title counts as card): past the threshold it moves the window.
       // The avatar's voice text is inert, as the room's are: a press on it moves nothing (its button acts).
       if (event.button > 0 || target.closest("button:not(.card-title), .card-panel, .card-grip, .ui-popover, .avatar-voice")) return;
@@ -269,14 +279,22 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
         setPanel(null);
         if (zones) {
           draggingNow.current = true;
-          setDragBox(open); setDragging(true); setAim("none"); setOpened(false); setFocusIn(false);
+          setDragBox(open); setDragging(true); setAim("none"); setOpened(false); setFocusIn(false); setTapped(false);
         }
         event.currentTarget.setPointerCapture?.(event.pointerId);
         host.drag("start");
       }
       host.drag("move");
     },
-    onPointerUp: (event) => endDrag(event),
+    onPointerUp: (event) => {
+      // A touch or a pen that pressed the creature and let go without dragging: a tap, which holds the controls out or puts them
+      // away (`tapOpens`: the avatar's controls drawn on the creature, lib/card-avatar.ts). A mouse has hover for that.
+      const d = drag.current;
+      if (tapOpens && d && !d.moving && d.id === event.pointerId && (event.pointerType === "touch" || event.pointerType === "pen") && (event.target as Element).closest?.(".avatar-figure")) {
+        setEscaped(false); setTapped((now) => !now);
+      }
+      endDrag(event);
+    },
     onPointerCancel: (event) => endDrag(event),
     onClickCapture(event) {
       keyboardClick.current = event.detail === 0;
@@ -291,7 +309,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     },
   };
   const relayoutNow = useCallback(() => relayout.current(), []);
-  return { card, body, panel, setPanel, expanded, flow, dragging, zone, run, relayout: relayoutNow, handlers };
+  return { card, body, panel, setPanel, expanded, flow, dragging, zone, run, guarded, relayout: relayoutNow, handlers };
 }
 
 /** A device as the card words it: a real device keeps its own name; the system's choice, an unnamed device and a
@@ -328,7 +346,6 @@ export function DevicePicker({ call, run, onDone, t }: { call: CallSnapshot; run
         return (
           <div key={row.kind}>
             <button type="button" className="device-row" aria-expanded={open === row.kind} disabled={devices.busy || !row.usable}
-              title={row.usable ? undefined : t("card.devicesInSystem")}
               onClick={() => setOpen(open === row.kind ? null : row.kind)}>
               <row.Icon size={15} /><span className="device-kind">{row.label}</span>
               <span className="device-current">{current ? deviceName(current, row.kind, t) : t("card.systemDefault")}</span><ChevronIcon size={14} />

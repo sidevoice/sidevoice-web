@@ -106,7 +106,8 @@ export const Alignment: Story = {
 };
 
 /** A narrow column (under 480px: a phone's notices, a full-screen dialog, a popover): the action goes under the words, at
- *  their start edge, and the × stays at the end of the first line; the words keep the column's width. The same alerts at
+ *  their start edge, and the × stays at the end of the first line, top right, as in every alert (decided 2026-12-03); the
+ *  words keep the column's width. The same alerts at
  *  360px and at 560px, where the action is back on the first line. The layout follows the alert's own width, not the
  *  screen's, so a narrow column on a desktop does the same. */
 export const NarrowColumn: Story = {
@@ -125,24 +126,6 @@ export const NarrowColumn: Story = {
       {(["360px", "560px"] as const).map((width) => <div key={width} className="catalogue-stack">
         <p className="catalogue-label">{width}</p>
         {alerts().map(([name, alert]) => <div key={name} className="catalogue-stack" style={{ gap: 6 }}><p className="catalogue-label">{name}</p>{alert}</div>)}
-      </div>)}
-    </div>;
-  },
-};
-
-/** Open (T8c, for the human): where the × goes in a narrow column. Shipped: it stays at the end of the first line, where every
- *  alert has it. The option: it goes under with the action, at the end of that line, so the words get the whole column. */
-export const NarrowColumnOptions: Story = {
-  name: "Narrow column: where the × goes (open)",
-  parameters: { catalogue: { width: 760 } },
-  render: () => {
-    const options = [["shipped", "× on the first line"], ["under", "option: × under, with the action"]] as const;
-    return <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 360px)", gap: 28, alignItems: "start" }}>
-      {options.map(([option, name]) => <div key={option} className={option === "under" ? "catalogue-stack alert-option-under" : "catalogue-stack"}>
-        <p className="catalogue-label">{name}</p>
-        <Alert tone="accent" title="Sidevoice 0.36.0 is ready" action={<Button variant="secondary" size="sm"><RefreshIcon />Restart</Button>}>Restart to finish updating.</Alert>
-        <Alert tone="warning" title="Sidevoice can only listen" action={<Button variant="secondary" size="sm">Allow microphone</Button>}>It can't hear you until the microphone is allowed.</Alert>
-        <Alert tone="danger" action={retry}>The connection dropped.</Alert>
       </div>)}
     </div>;
   },

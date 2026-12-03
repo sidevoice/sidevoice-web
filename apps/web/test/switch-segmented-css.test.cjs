@@ -2,8 +2,7 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
 
 /* What T8b changed in the Switch and the Segmented control, the parts no jsdom test can see: the switch's thumb resting a
  * little smaller off and growing on its spring (A), B's thumb starting bigger and its check optional, C gone, and the motion
- * held for reduced motion; the segmented indicator's edge of 3:1 against its well (measured from the tokens), its options
- * for the comparison, and its neutral hover. */
+ * held for reduced motion; the segmented indicator (decided: the raised white, no edge of its own) and its neutral hover. */
 
 // A stylesheet, comments out and one space per run of whitespace.
 const read = (file) => fs.readFileSync(__dirname + "/../src/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
@@ -67,25 +66,15 @@ test("Switch under reduced motion: no squash, and only the colour fades (the thu
   assert.match(reduced[1], /animation: none !important; transition: background-color var\(--sv-dur-fast\) linear !important;/);
 });
 
-test("Segmented: the indicator draws from the well's four properties, its edge an inset ring of 3:1 against the well", () => {
+test("Segmented: the indicator draws from the well's four properties — decided, the raised white with no edge of its own, lifted by its shadow", () => {
   const well = rule(css, ".ui-segmented");
-  assert.match(well, /--seg-ind-bg: var\(--sv-surface\); --seg-ind-edge: var\(--sv-border-strong\); --seg-on-ink: var\(--sv-text\);/);
+  assert.match(well, /--seg-ind-bg: var\(--sv-surface\); --seg-ind-edge: transparent; --seg-on-ink: var\(--sv-text\);/);
+  assert.match(well, /--seg-ind-depth: 0 0 0 \.5px rgb\(42 26 64 \/ 10%\), 0 1px 2px rgb\(42 26 64 \/ 10%\), 0 2px 6px -2px rgb\(42 26 64 \/ 12%\);/);
   assert.match(rule(css, ".ui-segmented-indicator"), /background: var\(--seg-ind-bg\); box-shadow: inset 0 0 0 1px var\(--seg-ind-edge\), var\(--seg-ind-depth\);/);
   assert.match(rule(css, '.ui-segment[aria-checked="true"]'), /color: var\(--seg-on-ink\);/);
-  const ground = colour("var(--sv-bg-sunken)");
-  assert.ok(contrast(colour("var(--sv-border-strong)"), ground) >= 3, "the default edge against the well");
-  // The options' edges and words, measured the same way (today's white is the one that relies on its shadow).
-  const option = (scope) => rule(css, `[data-sv-segmented="${scope}"] .ui-segmented`);
-  assert.match(option("white"), /--seg-ind-edge: transparent;/);
-  for (const scope of ["accent", "mustard"]) {
-    const body = option(scope);
-    const edge = /--seg-ind-edge: (color-mix\([^;]*\));/.exec(body)[1];
-    assert.ok(contrast(colour(edge), ground) >= 3, `${scope}: its edge against the well`);
-    const fill = colour(/--seg-ind-bg: ([^;]+);/.exec(body)[1]);
-    // A theme with no tonal of its own (Grafito) falls back to the accent's soft pair, as Button does.
-    if (scope === "mustard") assert.match(body, /--seg-ind-bg: var\(--sv-button-tonal-bg, var\(--sv-accent-soft\)\);.*--seg-on-ink: var\(--sv-button-tonal-fg, var\(--sv-accent-text\)\);/);
-    assert.ok(contrast(colour(/--seg-on-ink: ([^;]+);/.exec(body)[1]), fill) >= 4.5, `${scope}: its words on its fill`);
-  }
+  // The chosen words in the full ink, the others muted: what marks the choice besides the shadow.
+  assert.ok(contrast(colour("var(--sv-text)"), colour("var(--sv-surface)")) >= 7);
+  assert.doesNotMatch(css, /data-sv-segmented/, "the comparison's scopes are gone");
 });
 
 test("Segmented hover is neutral: a wash of the indicator's shape on an unchosen segment, firmer pressed; labels cut with an ellipsis", () => {
@@ -99,4 +88,30 @@ test("Segmented hover is neutral: a wash of the indicator's shape on an unchosen
   assert.doesNotMatch(hover[1], /\.ui-segment:hover/);
   assert.match(rule(css, ".ui-segment-label"), /min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1\.5;/);
   assert.match(fs.readFileSync(__dirname + "/../src/ui/primitives/Segmented.tsx", "utf8"), /<span className="ui-segment-label">\{item\.label\}<\/span>/);
+});
+
+test("drag (operator, 2026-12-03): a horizontal move on Segmented or a Switch is the control's, a vertical one scrolls; no drag selects their words", () => {
+  for (const selector of [".ui-segmented", ".ui-switch"]) {
+    const body = rule(css, selector);
+    assert.match(body, /touch-action: pan-y pinch-zoom;/, selector);
+    assert.match(body, /user-select: none;/, selector);
+  }
+  // Pressed, the indicator gives a little; its scale rides the indicator's own transition, which reduced motion and still drop.
+  assert.match(rule(css, ".ui-segmented[data-grabbed] > .ui-segmented-indicator"), /scale: \.96;/);
+  assert.match(rule(css, ".ui-segmented[data-indicator-ready] > .ui-segmented-indicator"), /transition-property: translate, width, scale;/);
+  // Where the engine animates the edges (indicator.ts), the edges rule shared with Tabs weighs as much: Segmented's own comes
+  // after it, with the scale, so the press's give and the snap from where it was let go both run there too.
+  const edges = ".ui-segmented[data-indicator-ready][data-indicator-edges] > .ui-segmented-indicator";
+  assert.match(rule(css, edges), /transition-property: --ind-l, --ind-r, scale;/);
+  assert.ok(css.indexOf(edges + " {") > css.indexOf(":is(.ui-tabs, .ui-segmented)[data-indicator-ready][data-indicator-edges] > :is(.ui-tabs-indicator, .ui-segmented-indicator) {"));
+  // Dragged: the segment under it wears the chosen ink, the chosen one the others' while it is away.
+  assert.match(rule(css, '.ui-segmented[data-dragging] .ui-segment[data-under]'), /color: var\(--seg-on-ink\);/);
+  assert.match(rule(css, '.ui-segmented[data-dragging] .ui-segment[aria-checked="true"]:not([data-under])'), /color: var\(--sv-text-muted\);/);
+  // The switch's track and thumb say the side it would land on, over the hover's colours (later and heavier) and in B's look.
+  assert.match(rule(css, '.ui-switch[data-drag-side="on"]:not(:disabled)'), /background: var\(--sv-accent\);/);
+  assert.match(rule(css, '.ui-switch[data-drag-side="off"]:not(:disabled)'), /background: var\(--sv-switch-track-off\);/);
+  // The hover stands aside while it is dragged or held on a side, so a hovered track never says the other side.
+  assert.match(css, /\.ui-switch\[aria-checked="true"\]:not\(:disabled, \[data-drag-side\]\):hover \{ background: var\(--sv-accent-hover\);/);
+  assert.match(css, /\.ui-switch:not\(:disabled, \[data-drag-side\]\):hover \{ box-shadow:/);
+  assert.ok(css.indexOf('[data-sv-switch="grow"] .ui-switch[data-drag-side="off"] .ui-switch-thumb') > css.indexOf('[data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-thumb'), "after B's own");
 });

@@ -136,7 +136,8 @@ function AppUpdateRow({ status, can, busy, error, act, t }: { status: UpdaterSta
         onClick={() => act("cancel")}>{t("updates.action.cancelDownload")}</Button>
       : null;
   const copy = rowWords(status, moving, t);
-  // Downloading, its words are the bar's label, its percentage the bar's value (ProgressBar), Cancel beside them.
+  // Downloading, its words are the bar's label, its percentage the bar's value (ProgressBar), Cancel beside them. A percentage,
+  // not bytes: the app's updater reports a fraction alone (UpdaterStatus.progress), nothing measurable to say.
   return (
     <div id={UPDATE_PLACE.app} className="update-action-row" data-settings-row="" data-state={status.state}>
       <div className="update-action">

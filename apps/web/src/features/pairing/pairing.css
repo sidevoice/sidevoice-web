@@ -36,7 +36,7 @@
 /* ----- preparing this computer, two ways one under the other (PrepareThisComputer): the app's Prepare, then "I'll do it
  * myself" opening the command and the wait, as an agent's manual option opens its steps: in the disclosure's panel (which
  * brings its own space above it: the gap is taken back). The toggle's text lines up with the text above it (its own
- * padding pulled back), as the pairing's "how to get a code" does. */
+ * padding pulled back), as the pairing's address toggle does. */
 .prepare-here { display: grid; justify-items: start; gap: var(--sv-space-3); min-width: 0; }
 .prepare-here > .prepare-here-toggle { margin-inline-start: calc(-1 * var(--sv-space-3)); }
 .prepare-here-manual { display: grid; gap: var(--sv-space-3); justify-self: stretch; min-width: 0; }
@@ -50,31 +50,20 @@
 .ui-textarea.pairing-code { font-family: var(--sv-font-mono); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); word-break: break-all; }
 .pairing-recognised { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); color: var(--sv-positive); font-variant-numeric: tabular-nums; }
 .pairing-recognised svg { flex: none; }
-/* How to get a code: a disclosure (DisclosureButton), its text lined up with the form's (its own padding pulled back), the
- * commands in its panel the form's whole width (which brings its own space above it: the gap is taken back). */
+/* How to get a code: the quiet link (DisclosureLink: help, it changes nothing), on the form's edge, the commands in its panel the
+ * form's whole width (which brings its own space above it: the gap is taken back). */
 .pairing-how { display: grid; justify-items: start; gap: var(--sv-space-3); min-width: 0; margin-top: calc(-1 * var(--sv-space-2)); }
-.pairing-how-toggle { margin-inline-start: calc(-1 * var(--sv-space-3)); }
 .pairing-how > .pairing-how-body { justify-self: stretch; margin-top: calc(-1 * var(--sv-space-3)); }
 /* The address's (i) right by its label, not at the far end of the row. */
 .pairing-address .ui-field-head { justify-content: flex-start; align-items: center; gap: var(--sv-space-1); }
 .pairing-address .ui-infotip { margin-block: -4px; }
-/* Where the address goes (VARIANTS `pair-address`): A, a disclosure like How's (its toggle is How's); B, a quiet link under
- * the code that brings the field in. Either way the field is in the disclosure's panel (DisclosurePanel), the form's whole
- * width, which brings its own space above it (the form's gap is taken back). */
+/* The address: a DisclosureButton under the code (what it opens changes where the pairing goes), its words on the form's edge
+ * (the ghost button hangs by its padding); its field in the disclosure's panel (DisclosurePanel), the form's whole width, which
+ * brings its own space above it (the form's gap is taken back). */
+.pairing-address-toggle { margin-inline-start: calc(-1 * var(--sv-space-3)); }
 .pairing-form > .pairing-address-body { justify-self: stretch; margin-top: calc(-1 * var(--sv-space-4)); }
-.pairing-address-link {
-  padding: var(--sv-space-1) 0; border: 0; background: none; color: var(--sv-text-muted);
-  font: inherit; font-size: var(--sv-font-sm); text-align: start; text-decoration: underline; text-decoration-color: var(--sv-border-strong); text-underline-offset: 3px; cursor: pointer;
-}
-.pairing-address-link { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
-/* Its chevron after its words says it opens and turns as it does, as every disclosure's: down while shut, up while open, on
- * the panel's time, landing on the snappy spring (ui/styles/components.css, --ui-chevron-in / -out). Pressed again, it closes. */
-.pairing-address-link svg { flex: none; transition: rotate var(--ui-chevron-out); }
-.pairing-address-link[aria-expanded="true"] svg { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
 /* Open, the field has no visible label: the toggle above says what it is, the placeholder how it looks. */
 .pairing-address .ui-field-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (hover: hover) { .pairing-address-link:hover { color: var(--sv-text); } }
-.pairing-address-link:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: var(--sv-radius-sm); }
 /* Its ✓ sits on the first line however many the words take (T20: it was centred on all of them). */
 .pairing-status { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .pairing-status > svg { flex: none; margin-top: calc((1.25rem * var(--sv-line-k, 1) - 16px) / 2); }
@@ -99,7 +88,6 @@
 @media (pointer: coarse) {
   .pair-machine .ui-button--sm:not(.ui-button--icon) { min-height: 44px; }
   .pair-machine .ui-infotip::after { content: ""; position: absolute; inset: -10px; }
-  .pairing-address-link { min-height: 44px; }
 }
 
 /* ----- this computer's preparation: the offer, then its progress */

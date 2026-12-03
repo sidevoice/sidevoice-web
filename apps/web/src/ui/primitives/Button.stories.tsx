@@ -4,7 +4,7 @@ import { fn } from "storybook/test";
 import tokensCss from "../styles/tokens.css?raw";
 import { Button } from "./Button";
 import { CopyButton } from "./CopyButton";
-import { FINISHES, FINISH_ROLES, SHIPPED_TONAL_EDGE, colour, edgeOnPage, finishCss, lowestContrast, resolve, themeTokens, type Finish, type FinishRole, type FinishTheme } from "./button-finish";
+import { FINISH_ROLES, SHIPPED_TONAL_EDGE, colour, edgeOnPage, lowestContrast, resolve, themeTokens, type FinishRole, type FinishTheme } from "./button-finish";
 import { AddIcon, ArrowRightIcon, DownloadsIcon, LinkIcon, RefreshIcon, SaveIcon, UnlinkIcon } from "../icons/Icons";
 
 /* The one button, and its hierarchy (ds-polish/button.md). There is no default look: every call site names its role.
@@ -159,12 +159,10 @@ export const InteractionStates: Story = {
   ),
 };
 
-/* ----- Finish options (T8a, catalogue only; decision for the human). The operator asked for buttons "a bit more interesting":
- * today's flat finish beside a subtle top-lit gradient and an inner highlight with a layered shadow (R1 §4.3–4.4), for the
- * raised roles, in both themes. The options are this story's own stylesheet (button-finish.ts), laid over the real tokens;
- * the product keeps today's. Hover them: each option hovers on its role's own hover fill; pressed, all press as today. Under
- * each, the lowest contrast of its text against any stop of its gradient, at rest and hovered (button-finish.test.ts holds
- * every one to 4.5:1). */
+/* ----- The finish (decided 2026-12-03: T8a's top-lit gradient). Every raised role wears a gradient over its fill — white at the
+ * top, clear by the middle, a shade of its hue at the foot — its own per theme (ui/styles/tokens.css --sv-button-<role>-gloss), at
+ * rest and hovered; pressed it goes, as the button sinks. Hover them. Under each, the lowest contrast of its text against any stop
+ * of its gradient, at rest and hovered (button-finish.test.ts holds every one to 4.5:1). */
 const TOKENS = themeTokens(tokensCss);
 const SPECIMEN: Record<FinishRole, ReactNode> = {
   primary: <Button variant="primary"><DownloadsIcon />Download</Button>,
@@ -175,34 +173,29 @@ const SPECIMEN: Record<FinishRole, ReactNode> = {
 const panel = (): CSSProperties => ({ padding: 20, borderRadius: 18, background: "var(--sv-surface)", color: "var(--sv-text)", boxShadow: "inset 0 0 0 1px var(--sv-hairline)" });
 const ratio = (value: number) => `${value.toFixed(1)}:1`;
 
-function Contrast({ theme, role, finish }: { theme: FinishTheme; role: FinishRole; finish: Finish }) {
-  const edges = lowestContrast(TOKENS, theme, role, finish);
-  const words = lowestContrast(TOKENS, theme, role, finish, "words");
-  const style = { fontSize: "var(--sv-font-xs)", color: edges >= 4.5 ? "var(--sv-text-muted)" : "var(--sv-warning)" };
-  return <span style={style}>{edges >= 4.5 ? `AA · ${ratio(edges)} at worst` : `${ratio(edges)} at the top edge · ${ratio(words)} under the words`}</span>;
+/** The lowest contrast of a role's text on its gradient: AA, or a warning where a token change took it under 4.5:1. */
+function Lowest({ value }: { value: number }) {
+  return <span style={{ fontSize: "var(--sv-font-xs)", color: value >= 4.5 ? "var(--sv-text-muted)" : "var(--sv-danger)" }}>{value >= 4.5 ? "AA" : "Under AA"} · {ratio(value)} at worst</span>;
 }
 
 function FinishPanel({ theme }: { theme: FinishTheme }) {
   return (
-    <div data-theme={theme} data-finish-theme={theme} style={{ ...panel(), display: "grid", gridTemplateColumns: `minmax(160px, 220px) repeat(${FINISH_ROLES.length}, max-content)`, gap: "16px 20px", alignItems: "start" }}>
+    <div data-theme={theme} style={{ ...panel(), display: "grid", gridTemplateColumns: `minmax(120px, 160px) repeat(${FINISH_ROLES.length}, max-content)`, gap: "16px 20px", alignItems: "start" }}>
       <p className="catalogue-label" style={{ margin: 0 }}>{theme === "light" ? "Light" : "Grafito (dark)"}</p>
-      {FINISH_ROLES.map((role) => <p key={role} className="catalogue-label" style={{ margin: 0 }}>{role}</p>)}
-      {FINISHES.map((finish) => <div key={finish.id} data-finish={finish.id} style={{ display: "contents" }}>
-        <div><p className="catalogue-label" style={{ margin: 0 }}>{finish.name}</p><span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>{finish.note}</span></div>
-        {FINISH_ROLES.map((role) => <div key={role} style={{ display: "grid", gap: 6, justifyItems: "start" }}>
-          {SPECIMEN[role]}
-          <Contrast theme={theme} role={role} finish={finish.id} />
-        </div>)}
+      {FINISH_ROLES.map((role) => <div key={role} style={{ display: "grid", gap: 6, justifyItems: "start" }}>
+        <p className="catalogue-label" style={{ margin: 0 }}>{role}</p>
+        {SPECIMEN[role]}
+        <Lowest value={lowestContrast(TOKENS, theme, role)} />
       </div>)}
     </div>
   );
 }
 
-/** One finish in a region, as a screen would wear it: rows of tonal Connect, an Alert-like Retry, Cancel + Save, a destructive
+/** The finish in a region, as a screen wears it: rows of tonal Connect, an Alert-like Retry, Cancel + Save, a destructive
  *  entry and its confirm. */
-function FinishInARegion({ theme, finish }: { theme: FinishTheme; finish: Finish }) {
+function FinishInARegion({ theme }: { theme: FinishTheme }) {
   return (
-    <div data-theme={theme} data-finish-theme={theme} style={panel()}><div data-finish={finish} style={{ display: "grid", gap: 12 }}>
+    <div data-theme={theme} style={{ ...panel(), display: "grid", gap: 12 }}>
       {["OpenAI", "ElevenLabs"].map((name) => <div key={name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <span>{name}</span><Button variant="tonal" size="sm"><LinkIcon />Connect</Button></div>)}
       <div className="catalogue-row" style={{ justifyContent: "space-between" }}>
@@ -210,24 +203,19 @@ function FinishInARegion({ theme, finish }: { theme: FinishTheme; finish: Finish
         <span className="catalogue-row"><Button variant="secondary">Cancel</Button><Button variant="primary"><SaveIcon />Save</Button></span>
       </div>
       <div className="catalogue-row"><Button variant="ghost" tone="danger" size="sm"><UnlinkIcon />Forget this machine…</Button><Button variant="danger" size="sm"><UnlinkIcon />Forget</Button></div>
-    </div></div>
+    </div>
   );
 }
 
-export const FinishOptions: StoryObj<{ finish: Finish }> = {
-  name: "Finish options",
-  args: { finish: "flat" },
-  argTypes: { finish: { name: "In a region", control: "inline-radio", options: FINISHES.map((finish) => finish.id) } },
-  parameters: { controls: { include: ["finish"] } },
-  render: ({ finish }) => (
+export const Finish: Story = {
+  name: "Finish: the top-lit gradient",
+  render: () => (
     <div className="catalogue-stack" style={{ gap: 20, maxWidth: "none" }}>
-      <style>{finishCss()}</style>
       <FinishPanel theme="light" />
       <FinishPanel theme="dark" />
-      <p className="catalogue-label" style={{ margin: 0 }}>In a region: {FINISHES.find((option) => option.id === finish)?.name} (the control above)</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 20 }}>
-        <FinishInARegion theme="light" finish={finish} />
-        <FinishInARegion theme="dark" finish={finish} />
+        <FinishInARegion theme="light" />
+        <FinishInARegion theme="dark" />
       </div>
     </div>
   ),

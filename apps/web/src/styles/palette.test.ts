@@ -229,11 +229,12 @@ describe.each(["light", "dark"] as const)("%s", (mode) => {
   });
 });
 
-test("light: the primary is the brand's mustard with the body's ink on it, flat, its edge 3:1 on the page", () => {
+test("light: the primary is the brand's mustard with the body's ink on it, its edge 3:1 on the page", () => {
   const light = SCOPES.light;
   expect(at(light, "--sv-button-primary-bg")).toEqual(at(light, "--sv-voice"));
   expect(at(light, "--sv-button-primary-fg")).toEqual(at(light, "--sv-text"));
-  expect(light["--sv-button-gloss"]).toBe("transparent");
+  // Its finish, the top-lit gradient, is held to AA by ui/primitives/button-finish.test.ts.
+  expect(light["--sv-button-primary-gloss"]).toMatch(/^linear-gradient\(180deg, /);
   check(light, [["the primary's edge on the page", "--sv-button-primary-edge", WHITE, 3]]);
   // Primary only: the accent, its soft fill and its text stay berenjena's.
   expect(light["--sv-accent"]).toBe("#4a2f6b");

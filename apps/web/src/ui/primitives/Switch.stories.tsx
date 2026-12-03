@@ -7,7 +7,9 @@ import { Switch } from "./Switch";
  * thumb rests a little smaller off and grows to full size as it travels on. B (Material 3's growing handle) is the scoped
  * alternative to compare, its thumb off a bit bigger than before (.8), with or without its check. C (classic) was dropped
  * (operator, 2026-12-01). The story's own args choose: `animation` (A or B) and `tick` (B's check), in the Controls panel
- * or the toggles above Interactive and States; Compare shows them all at once. Click and hold one to see the press. */
+ * or the toggles above Interactive and States; Compare shows them all at once. Click and hold one to see the press; drag its
+ * thumb across (operator, 2026-12-03): it follows the pointer, the track says which side it would land on, and let go it lands
+ * on the nearer side — a click, Space and Enter toggle it as before. */
 type Animation = "A · spring + stretch" | "B · grow (M3)";
 const SCOPE: Record<Animation, string | undefined> = { "A · spring + stretch": undefined, "B · grow (M3)": "grow" };
 const ANIMATIONS = Object.keys(SCOPE) as Animation[];
@@ -58,6 +60,7 @@ function Live({ size, initial = false }: { size?: "sm" | "md"; initial?: boolean
   return <Switch checked={on} onChange={setOn} size={size} aria-label="Thinking sound" />;
 }
 
+/** Click them, or drag their thumbs. */
 export const Interactive: Story = {
   ...LOOK_ARGS,
   render: function Render() {

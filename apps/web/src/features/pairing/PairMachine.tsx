@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Alert, Button, CopyButton, DisclosureButton, DisclosurePanel, Field, IconButton, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
-import { CheckIcon, ChevronIcon, KeyboardIcon, LinkIcon, ScanCodeIcon } from "@sidevoice/ui/icons";
+import { Alert, Button, CopyButton, DisclosureButton, DisclosureLink, DisclosurePanel, Field, IconButton, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
+import { CheckIcon, KeyboardIcon, LinkIcon, ScanCodeIcon } from "@sidevoice/ui/icons";
 import { host as hostOfPage } from "../../host";
 import { currentDeviceName } from "../../state/device-name";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -391,21 +391,23 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
         action={scanNote === "denied" && settingsOffered ? <Button variant="secondary" size="sm" onClick={() => void scanner?.openSettings().catch(() => undefined)}>{t("pairing.scanSettings")}</Button> : undefined} />}
       {scanning && scanner && look !== "scanFirst" && <ScanOverlay onCancel={cancelScan} />}
       <p className="sr-only" role="status">{heard}</p>
-      {/* The address, a quiet link under the code that opens its field (in the disclosure's panel) and closes it again;
-          open by itself, and needed, where the code carries no usable address or its addresses did not reach the machine. */}
+      {/* The address, a disclosure under the code that opens its field (in the disclosure's panel) and closes it again: a
+          DisclosureButton, as what it opens changes where the pairing goes (decided 2026-12-03: secondary options that change
+          something); open by itself, and needed, where the code carries no usable address or its addresses did not reach the
+          machine. */}
       <span className="pairing-address-head" hidden={!codeShown && !addressOpen}>
-        <button type="button" className="pairing-address-link" aria-expanded={addressOpen} aria-controls={addressBodyId}
+        <DisclosureButton className="pairing-address-toggle" open={addressOpen} controls={addressBodyId}
           onClick={() => { addressOpenedByUser.current = !addressOpen; if (!addressOpen) focusAddress.current = true; setAddressOpen(!addressOpen); }}>
-          {t(addressRequired ? "pairing.addressToggleNeeded" : "pairing.addressToggle")}<ChevronIcon size={14} />
-        </button>
+          {t(addressRequired ? "pairing.addressToggleNeeded" : "pairing.addressToggle")}
+        </DisclosureButton>
         <InfoTip label={t("pairing.addressWhenAbout")}>{t("pairing.addressWhen")}</InfoTip>
       </span>
       <DisclosurePanel id={addressBodyId} className="pairing-address-body" open={addressOpen} keepMounted>{addressInput}</DisclosurePanel>
       <p className="pairing-status" role="status" data-connected={(!busy && !!connected) || undefined}>{!busy && connected && <CheckIcon size={16} />}{status}</p>
       <div ref={alertBox} className="pairing-alert"><Fragment key={alert?.n}>{alertView()}</Fragment></div>
-      {/* How to get a code, last: a disclosure, the commands in its panel. */}
+      {/* How to get a code, last: the quiet link (help, it changes nothing), the commands in its panel. */}
       <div className="pairing-how">
-        <DisclosureButton className="pairing-how-toggle" open={how} controls={howId} onClick={() => setHow(!how)}>{t("pairing.howToggle")}</DisclosureButton>
+        <DisclosureLink className="pairing-how-toggle" open={how} controls={howId} onClick={() => setHow(!how)}>{t("pairing.howToggle")}</DisclosureLink>
         <DisclosurePanel id={howId} className="pairing-how-body" open={how}><ConnectorSteps /></DisclosurePanel>
       </div>
       {submitIn === undefined ? <div className="pairing-form-actions">{connect}</div> : submitIn && createPortal(connect, submitIn)}

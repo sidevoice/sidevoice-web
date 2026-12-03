@@ -4,8 +4,11 @@ import { Segmented } from "./Segmented";
 import { GeneralIcon, MachinesIcon, ModelsIcon } from "../icons/Icons";
 
 /* Segmented picks one value of a few, all in sight (appearance, a floating card's corner, a log level). Switching panels is Tabs.
- * The chosen one wears the indicator: raised white with an edge of 3:1 against the well (T8b; white alone was 1.1:1, only its
- * shadow showed it). A pointer over another previews it with a neutral wash of the indicator's shape. */
+ * The chosen one wears the indicator: the raised white, lifted off the well by its shadow, the chosen words in the full ink
+ * (decided 2026-12-03). A pointer over another previews it with a neutral wash of the indicator's shape. The indicator can be
+ * dragged (operator, 2026-12-03): pressed on the chosen segment it gives a little, moved it follows the pointer along the row
+ * (the segment it is over takes the chosen words' ink), let go it snaps to the nearest segment on its spring and chooses it —
+ * at once under reduced motion; a click and the arrow keys choose as before. */
 const meta = {
   title: "Primitives/Segmented",
   component: Segmented,
@@ -20,34 +23,9 @@ function SegmentedDemo({ size, items = APPEARANCE, initial = "system", label = "
   const [value, setValue] = useState(initial);
   return <Segmented size={size} label={label} value={value} onChange={setValue} items={items} />;
 }
+/** Click a segment, or drag the indicator. */
 export const SegmentedMedium: Story = { name: "Medium", render: () => <SegmentedDemo size="md" /> };
 export const SegmentedSmall: Story = { name: "Small", render: () => <SegmentedDemo size="sm" /> };
-
-/** The indicator's options, side by side and live, md and sm (open decision for the human). In the light theme, each one but
- *  today's has an edge of 3:1 or more against the well (#f3eefa), measured: raised white 3.2:1 (--sv-border-strong), accent-soft 3.1:1 (the
- *  accent at 55%), mustard 3.9:1 (the primary's ochre edge, darkened). The chosen words: the body's ink on white (16.8:1), the
- *  accent's text on its soft fill (8.9:1), the tonal's ochre on its cream (7.3:1). Grafito (dark, not reviewed yet) keeps its
- *  indicator as it was, about 1.2:1 against its well. */
-const OPTIONS: { scope?: string; name: string }[] = [
-  { scope: "white", name: "White (before): its shadow alone, 1.1:1" },
-  { name: "Raised white, a 3:1 edge (default)" },
-  { scope: "accent", name: "Accent-soft fill, accent edge and words" },
-  { scope: "mustard", name: "Mustard: the primary's tonal, ochre edge" },
-];
-
-export const IndicatorOptions: Story = {
-  name: "Indicator options",
-  parameters: { catalogue: { width: 760 } },
-  render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: "max-content max-content max-content", gap: "18px 28px", alignItems: "center" }}>
-      {OPTIONS.map((option) => <div key={option.name} style={{ display: "contents" }}>
-        <p className="catalogue-label" style={{ margin: 0 }}>{option.name}</p>
-        <div data-sv-segmented={option.scope}><SegmentedDemo size="md" /></div>
-        <div data-sv-segmented={option.scope}><SegmentedDemo size="sm" label="Runs on" initial="provider" items={[{ value: "local", label: "This device" }, { value: "provider", label: "Provider" }]} /></div>
-      </div>)}
-    </div>
-  ),
-};
 
 /** Hover (a neutral wash the indicator's shape, the hairlines beside it gone), pressed (a firmer wash, .97) and the keyboard's
  *  ring, on the second segment of each; then a disabled one. */

@@ -50,9 +50,9 @@ test("wide: the action and the × together at the end of the first line, as befo
   assert.match(rule(css, ".ui-alert[data-action]"), /--a-first: max\(var\(--a-lh\), var\(--sv-control-sm\)\);/);
 });
 
-test("the open option (the × under too) is the catalogue's alone", () => {
+test("decided (operator, 2026-12-03): the × stays on the first line, at its end, in a narrow column too; the option that put it under is gone", () => {
   assert.doesNotMatch(css, /alert-option-under/);
-  const catalogue = read(".storybook/catalogue.css");
-  const option = block(catalogue, NARROW);
-  assert.match(option, /\.alert-option-under \.ui-alert\[data-placement="inline"\]\[data-action\] > \.ui-alert-end \{ display: flex; grid-area: 2 \/ 2 \/ auto \/ span 2;/);
+  assert.doesNotMatch(read(".storybook/catalogue.css"), /alert-option-under/);
+  const stories = read("src/ui/primitives/Alert.stories.tsx");
+  assert.doesNotMatch(stories, /alert-option-under|NarrowColumnOptions/);
 });

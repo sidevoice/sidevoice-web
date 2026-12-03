@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { Chip } from "./Chip";
 import { TranscriptionIcon } from "../icons/Icons";
 
 /* A pressable pill (T30): a filter turned on or off, or one applied that comes off. At rest it is raised as the secondary
  * Button is — its surface, a hue hairline, a whisper of depth (a bottom shade in light, a top highlight in Grafito) and the
- * control shadow; hovered, the secondary's hover surface and a firmer hairline; pressed, it sinks (.97, an inner shade). On,
+ * control shadow — with a whisper of the brand's hue down it, clear at the top to 4% of the accent at the foot (decided
+ * 2026-12-03, "B"); hovered, the secondary's hover surface and a firmer hairline; pressed, it sinks (.97, an inner shade). On,
  * it is flat in its hue: the accent's soft fill, an inset accent edge, and a check that pops in on the snappy spring. The ×
  * of one that comes off has its own hover and press, a wash of the chip's ink. The keyboard's ring is the one ring (T15),
  * only after keys. In use: the logs' filters (Product/Crash reports/LogControls › Chips, in the viewer). */
@@ -18,15 +19,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Toggle({ name, count, size, on = false, style }: { name: string; count?: number; size?: "sm" | "md"; on?: boolean; style?: CSSProperties }) {
+function Toggle({ name, count, size, on = false }: { name: string; count?: number; size?: "sm" | "md"; on?: boolean }) {
   const [pressed, setPressed] = useState(on);
-  return <Chip size={size} pressed={pressed} count={count} style={pressed ? undefined : style} onClick={() => setPressed(!pressed)}>{name}</Chip>;
+  return <Chip size={size} pressed={pressed} count={count} onClick={() => setPressed(!pressed)}>{name}</Chip>;
 }
 
 export const Playground: Story = { args: { pressed: false, count: 12 } };
 
 /** A toggle chip: press it — the check's slot grows in (160ms, easing out) while the check pops in from .6 on the snappy
- *  spring, and both go faster (110ms, easing in). Off is raised; on is flat in its hue. */
+ *  spring, and both go faster (110ms, easing in). Off is raised, the accent's 4% whisper down it; on is flat in its hue. */
 export const Toggles: Story = {
   render: () => (
     <div className="catalogue-stack">
@@ -88,25 +89,6 @@ export const InteractionStates: Story = {
             : <Chip {...props} size="sm" className={state === "press" ? "is-hover is-press" : `is-${state}`} disabled={state === "disabled"}>Connector</Chip>}
         </span>)}
       </div>)}
-    </div>
-  ),
-};
-
-/* What option B would add: a whisper of the brand's hue down the chip (a transparent top to 4% at the foot), over the rest
- * fill, so hover and press still show through. Off chips only: on stays flat in its hue. */
-const WHISPER: CSSProperties = { backgroundImage: "linear-gradient(180deg, transparent, color-mix(in srgb, var(--sv-accent) 4%, transparent))" };
-
-/** Decision for the human: the chip at rest. A (shipped): raised as the secondary Button, flat — a hue hairline, its whisper
- *  of depth and the control shadow; R1 §4.3 counts a gradient on a light fill as too much ("looks dirty"). B: the same with a
- *  4% gradient of the accent down it (a specimen here, not in the stylesheet). Press them: on is flat in its hue either way. */
-export const RestDepthOptions: Story = {
-  name: "Rest depth options",
-  render: () => (
-    <div className="catalogue-stack">
-      <div><p className="catalogue-label">A · flat, raised (shipped)</p>
-        <div className="catalogue-row"><Toggle name="App" count={812} /><Toggle name="Connector" count={96} on /><Toggle name="Core" count={4} /><Toggle size="sm" name="Errors" /></div></div>
-      <div><p className="catalogue-label">B · + a 4% gradient of the accent</p>
-        <div className="catalogue-row"><Toggle name="App" count={812} style={WHISPER} /><Toggle name="Connector" count={96} on style={WHISPER} /><Toggle name="Core" count={4} style={WHISPER} /><Toggle size="sm" name="Errors" style={WHISPER} /></div></div>
     </div>
   ),
 };

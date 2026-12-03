@@ -2,11 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState, type ReactNode } from "react";
 import { ProgressBar, type ProgressState } from "./ProgressBar";
 import { Button } from "./Button";
-import { formatBytes } from "../lib/bytes";
-import { uiText } from "../text";
 
 /* How far something has got, one way everywhere (ds R1 §6.3, R2 §21). Two kinds: determinate — a value of a whole, said
- * as a percentage or as bytes of the total — and indeterminate, a segment that sweeps the track while nobody knows how
+ * as an amount whenever there is one (bytes of the total, time left), as a percentage only where nothing measurable is known —
+ * and indeterminate, a segment that sweeps the track while nobody knows how
  * long (reduced motion, or a page that holds still: the whole track breathing slowly). The bar owns its words: the label
  * at the head's start, the value text at its end, and once it is not simply moving, the state's icon and word before the
  * value — paused (amber; a download that stalls says "No data is arriving"), done (green, the fill complete, the check
@@ -88,19 +87,16 @@ export const WithUnits: Story = {
   </div>,
 };
 
-/** The value text: how a download says how far (Decision for the human, R2 §21). Today's standard is bytes of the total
- *  (the operator's "120 MB of 480 MB"); the alternatives side by side. */
-export const ValueTextOptions: Story = {
-  name: "Value text options (decision)",
-  render: () => {
-    const amount = uiText("ui.progress.amount", { done: formatBytes(120e6), total: formatBytes(480e6) });
-    const percent = new Intl.NumberFormat(document.documentElement.lang || "en", { style: "percent" }).format(0.25);
-    return <div className="catalogue-stack">
-      <Labelled label="A · bytes of the total (current)"><ProgressBar value={120e6} max={480e6} units="bytes" label="Downloading whisper-small" announce={false} /></Labelled>
-      <Labelled label="B · bytes and percentage"><ProgressBar value={0.25} valueText={`${amount} · ${percent}`} label="Downloading whisper-small" announce={false} /></Labelled>
-      <Labelled label="C · percentage only"><ProgressBar value={0.25} label="Downloading whisper-small" announce={false} /></Labelled>
-    </div>;
-  },
+/** The value text's rule (decided 2026-12-03, R2 §21): an amount whenever there is one to measure — bytes of the total for a
+ *  download ("120 MB of 480 MB"), time left for a try ("12 s left") — and a percentage only where nothing measurable is known
+ *  (an update whose updater reports a fraction alone). */
+export const ValueText: Story = {
+  name: "Value text: an amount when there is one",
+  render: () => <div className="catalogue-stack">
+    <Labelled label="a download: bytes of the total"><ProgressBar value={120e6} max={480e6} units="bytes" label="Downloading whisper-small" announce={false} /></Labelled>
+    <Labelled label="a try: the time left"><ProgressBar value={3000} max={15000} valueText="12 s left" label="Try" announce={false} /></Labelled>
+    <Labelled label="nothing measurable known: the percentage"><ProgressBar value={0.25} label="Sidevoice 0.4.0 · Downloading…" announce={false} /></Labelled>
+  </div>,
 };
 
 /** The motion on its own: figures arriving every 700 ms on the spring, then a state to choose. A lower figure (Back)
