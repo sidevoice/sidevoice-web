@@ -4,13 +4,17 @@ import { uiText } from "../text";
 import { DisclosureButton } from "./DisclosureButton";
 import { DisclosurePanel, useDisclosure } from "./DisclosurePanel";
 import { CheckIcon, InfoIcon, WarningIcon } from "../icons/Icons";
-import type { AlertPlacement, AlertTone } from "./Alert";
 
 /* The Alert's look, inside the components module only (index.ts does not export it): the icon, the words, their Details, the
  * action, and what goes at the end of the first line (`end`). Two own it, and only two (Alert.test.tsx holds it):
  *   Alert       every alert, its × at the end, always (T45; operator, 2026-12-01: "every Alert, always").
  *   Field       a field's error with Details (operator, 2026-12-03): no ×, it goes once the field is corrected — the field's
  *               error, not a notice to put away. Its own drawing, not a switch on Alert: no caller can turn an Alert's × off. */
+
+export type AlertTone = "neutral" | "accent" | "positive" | "warning" | "danger";
+/** inline: a box in the page's flow, where what it says is (default) — a screen-wide notice is one too, at the top of the
+ *  content. quiet: an icon and a sentence, no fill and no ring, for a hint in a dense place (logs, a model's facts). */
+export type AlertPlacement = "inline" | "quiet";
 
 /** What was raw about a failure, closed behind "Details": never the headline, never translated. A disclosure like every
  *  other (DisclosureButton, its DisclosurePanel), the raw text kept in the page while shut. An Alert's own part (a Field's

@@ -94,9 +94,9 @@ function tuningOf(args: EditorArgs): Partial<QrTuning> {
 
 /** Each frame and pupil in the pickers' words. */
 const FRAME_WORDS: Record<QrEyeFrame, string> = {
-  rounded: "Rounded (ring radius)", square: "Square", circle: "Circle", squircle: "Squircle", "round-out": "Round outside, square inside",
+  rounded: "Rounded (ring radius)", square: "Square", circle: "Circle", squircle: "Squircle (the product's)", "round-out": "Round outside, square inside",
   tile: "Tile (the mark's corners)", leaf: "Leaf (points at the centre)", drop: "Drop (points at the centre)", shield: "Shield (points at the centre)",
-  pill: "Pill (the product's)", cut: "Cut corners", notched: "Notched corners", double: "Double ring (ring radius)", dotted: "Dotted ring", sound: "Sound (a broken ring)",
+  pill: "Pill (T54's)", cut: "Cut corners", notched: "Notched corners", double: "Double ring (ring radius)", dotted: "Dotted ring", sound: "Sound (a broken ring)",
 };
 const PUPIL_WORDS: Record<QrEyePupil, string> = {
   rounded: "Rounded (centre radius)", square: "Square", circle: "Circle", squircle: "Squircle", leaf: "Leaf", drop: "Drop",
@@ -294,7 +294,7 @@ export const Editor: StoryObj<EditorArgs> = {
     length: { control: { type: "range", min: 20, max: 600, step: 1 } },
     size: { control: { type: "range", min: 160, max: 480, step: 8 } },
     modules: { control: "inline-radio", options: [...QR_MODULE_SHAPES] },
-    eyeRing: { control: { type: "range", min: 0, max: 3.5, step: 0.25 }, description: "The rounded and double frames' corner radius (the product's pill reads none)" },
+    eyeRing: { control: { type: "range", min: 0, max: 3.5, step: 0.25 }, description: "The rounded and double frames' corner radius (the product's squircle reads none)" },
     eyeCentre: { control: { type: "range", min: 0, max: 1.5, step: 0.05 }, description: "The rounded pupil's corner radius (the product's sound reads none)" },
     eyeStroke: { control: { type: "range", min: QR_EYE_STROKE.min, max: QR_EYE_STROKE.max, step: 0.05 }, description: "The eyes' ring width, in modules (1 the standard's and the product's)" },
     gradient: { control: "boolean" },

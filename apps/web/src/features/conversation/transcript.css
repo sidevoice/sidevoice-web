@@ -341,14 +341,17 @@
 
 /* ----- the conversation's pieces the call's stage shows too, at its own size and colour */
 /* The person's balloon on the call's stage (call-view.css .person-bubble, PersonTurn): the chat's person colours, and an
- * island of light inks on that deep fill — the time, the marks, the waveform, the cancel button and its hover and focus
- * ring all take them. The transcript's own person messages wear the person's bubble (T40 B, the soft fill) and do not share it. */
+ * island of light inks on that deep fill — the time, the marks, the waveform, the cancel button (secondary: its fill and edge a
+ * light wash of the fill, as the dark theme's, so its white words read on it in every theme) and its hover and focus ring all
+ * take them. The transcript's own person messages wear the person's bubble (T40 B, the soft fill) and do not share it. */
 .person-bubble {
   --sv-text: var(--sv-chat-person-fg); --sv-text-subtle: var(--sv-chat-person-subtle); background: var(--sv-chat-person-bg); color: var(--sv-text);
   --sv-text-muted: var(--sv-chat-person-subtle); --sv-border-strong: var(--sv-chat-person-subtle); --sv-border: var(--sv-chat-person-bg);
   --sv-accent: var(--sv-chat-person-mark); --sv-accent-text: var(--sv-chat-person-mark); --sv-focus: var(--sv-chat-person-mark);
   --sv-danger: var(--sv-chat-person-danger); --sv-disabled-text: var(--sv-chat-person-quiet);
   --sv-hover: var(--sv-chat-person-wash-hover); --sv-pressed: var(--sv-chat-person-wash-pressed); --sv-accent-soft: var(--sv-chat-person-wash); --sv-danger-soft: var(--sv-chat-person-wash);
+  --sv-button-secondary-bg: rgb(255 255 255 / 8%); --sv-button-secondary-hover: rgb(255 255 255 / 12%); --sv-button-secondary-active: rgb(255 255 255 / 16%);
+  --sv-button-border: rgb(255 255 255 / 25%); --sv-button-border-hover: rgb(255 255 255 / 35%); --sv-button-secondary-depth: inset 0 1px 0 rgb(255 255 255 / 6%);
 }
 /* Small to the eye, not to a finger. */
 .person-bubble .cancel-input::after { content: ""; position: absolute; inset: -6px; }

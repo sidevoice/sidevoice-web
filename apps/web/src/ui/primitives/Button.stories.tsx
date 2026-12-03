@@ -49,7 +49,7 @@ export const Hierarchy: Story = {
   ),
 };
 
-/** A region in use: one primary, tonal for repeated actions, a quiet cancel; a destructive entry and its confirm. */
+/** A region in use: one primary, tonal for repeated actions, a secondary Cancel; a destructive entry and its confirm. */
 export const InARegion: Story = {
   render: () => (
     <div className="catalogue-stack">

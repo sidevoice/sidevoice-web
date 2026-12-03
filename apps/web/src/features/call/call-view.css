@@ -217,7 +217,6 @@
 .person-turns .person-bubble[data-live] .voice-wave[data-phase="transcribing"] .voice-wave-bars { animation: person-wave-blink 1s ease-in-out infinite; }
 @keyframes person-wave-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .person-live-actions { display: flex; justify-content: flex-end; min-height: max(28px, calc(32 * var(--u))); }
-.person-live-actions .ui-button.cancel-input { margin-inline-end: calc(-8 * var(--u)); }
 
 /* What was sent: its space above and below is margin, so a page is cut at its last line and not a sliver below it;
  * with the bubble's padding, the strip where the page before fades. It is never smaller than the bars' balloon it pops

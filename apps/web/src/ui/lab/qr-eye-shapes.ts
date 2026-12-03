@@ -1,5 +1,5 @@
 import { SIDEVOICE_TILE_BARS } from "../icons/Icons";
-import { PILL, SOUND, SQUIRCLE, bars, containingRadius, n, polygon, quarterOf, rect, roundRect, superellipse, type Corner, type FrameShape, type PupilShape } from "../primitives/qr-eyes";
+import { SOUND, SQUIRCLE, bars, containingRadius, n, polygon, quarterOf, rect, roundRect, superellipse, type Corner, type FrameShape, type PupilShape } from "../primitives/qr-eyes";
 
 /* The catalogue's eye shapes (T49), for its QR editor alone (QrCodeLab: Primitives/QrCode › Editor and › Eye shapes): every
  * frame and pupil there is to try, the product's own (qr-eyes.ts: squircle round sound) among them. Behind the lab's door, as the
@@ -25,6 +25,20 @@ import { PILL, SOUND, SQUIRCLE, bars, containingRadius, n, polygon, quarterOf, r
 const circle = (cx: number, cy: number, r: number) => `M${n(cx - r)} ${n(cy)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0z`;
 
 export const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
+
+/** The pill's corner: a quarter of an ellipse, across the eye's half and down most of it. */
+const PILL_CORNER = [3.5, 2.25] as const;
+
+/** T54's frame (the product's until 2026-12-03, T55): a pill, straight sides, its top and bottom half ellipses; the inside the ring's width in
+ *  and concentric with it. */
+export const PILL: FrameShape = {
+  draw: (_, x, y, __, w) => {
+    const [rx, ry] = PILL_CORNER;
+    const every = (corner: Corner) => [corner, corner, corner, corner];
+    return rect(x, y, 7, 7, every([rx, ry])) + rect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, every([rx - w, ry - w]));
+  },
+  corner: () => containingRadius(quarterOf((t) => [PILL_CORNER[0] * (1 - Math.cos(t)), PILL_CORNER[1] * (1 - Math.sin(t))])),
+};
 
 /** The finder patterns' frames (see above). */
 export const QR_EYE_FRAMES = ["rounded", "square", "circle", "squircle", "round-out", "tile", "leaf", "drop", "shield", "pill", "cut", "notched", "double", "dotted", "sound"] as const;

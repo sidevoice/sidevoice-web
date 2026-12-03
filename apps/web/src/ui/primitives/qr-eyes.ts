@@ -6,8 +6,8 @@
  *
  * The product's eye (the operator's close, T54; its frame a squircle since 2026-12-03, T55, for cohesion with the UI's
  * corners): a squircle frame — |x|⁴ + |y|⁴, straight-ish sides easing into round corners — a module wide, round a sound
- * pupil — three level bars, full height in the middle, round ended. The pill (T54's frame) stays here for the catalogue's
- * editor, which may try it and every other shape the helpers here draw.
+ * pupil — three level bars, full height in the middle, round ended. The pill (T54's frame) is the catalogue's now
+ * (ui/lab/qr-eye-shapes.ts), as is every other shape the helpers here draw for its editor.
  *
  * Every corner nests by one rule (nestedRadius, as the UI's buttons): a corner round another, a gap away, with a border on
  * its inside edge, is concentric with it at the inner radius + the gap + the border. The tile's corners are each eye's outer
@@ -82,20 +82,6 @@ export function superellipse(cx: number, cy: number, a: number, p: number) {
 export const SQUIRCLE: FrameShape = {
   draw: (_, x, y, __, w) => superellipse(x + 3.5, y + 3.5, 3.5, 4) + superellipse(x + 3.5, y + 3.5, 3.5 - w, 4),
   corner: () => containingRadius(quarterOf((t) => [3.5 - 3.5 * Math.sqrt(Math.cos(t)), 3.5 - 3.5 * Math.sqrt(Math.sin(t))])),
-};
-
-/** The pill's corner: a quarter of an ellipse, across the eye's half and down most of it. */
-const PILL_CORNER = [3.5, 2.25] as const;
-
-/** T54's frame, now the catalogue's: a pill, straight sides, its top and bottom half ellipses; the inside the ring's width in
- *  and concentric with it. */
-export const PILL: FrameShape = {
-  draw: (_, x, y, __, w) => {
-    const [rx, ry] = PILL_CORNER;
-    const every = (corner: Corner) => [corner, corner, corner, corner];
-    return rect(x, y, 7, 7, every([rx, ry])) + rect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, every([rx - w, ry - w]));
-  },
-  corner: () => containingRadius(quarterOf((t) => [PILL_CORNER[0] * (1 - Math.cos(t)), PILL_CORNER[1] * (1 - Math.sin(t))])),
 };
 
 /** Bars side by side across the 3×3, centred on its middle row, the light between them `gap`: each bar's height. Round

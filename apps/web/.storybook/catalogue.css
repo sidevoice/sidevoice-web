@@ -27,7 +27,7 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 [data-sv-roles] .ui-button--tonal { --role: #0284c7; } [data-sv-roles] .ui-button--tonal::after { content: "tonal"; background: #0284c7; }
 [data-sv-roles] .ui-button--secondary { --role: #059669; } [data-sv-roles] .ui-button--secondary::after { content: "secondary"; background: #059669; }
 [data-sv-roles] .ui-button--ghost { --role: #a16207; } [data-sv-roles] .ui-button--ghost::after { content: "ghost"; background: #a16207; }
-[data-sv-roles] .ui-button--ghost.ui-button--neutral { --role: #6b7280; } [data-sv-roles] .ui-button--ghost.ui-button--neutral::after { content: "cancel·ghost"; background: #6b7280; }
+[data-sv-roles] .ui-button--ghost.ui-button--neutral { --role: #6b7280; } [data-sv-roles] .ui-button--ghost.ui-button--neutral::after { content: "neutral·ghost"; background: #6b7280; }
 [data-sv-roles] .ui-button--danger-text { --role: #dc2626; } [data-sv-roles] .ui-button--ghost.ui-button--danger-text::after { content: "danger entry·ghost"; background: #dc2626; }
 [data-sv-roles] .ui-button--secondary.ui-button--danger-text::after { content: "danger entry·secondary"; background: #dc2626; }
 [data-sv-roles] .ui-button--danger { --role: #b91c1c; } [data-sv-roles] .ui-button--danger::after { content: "danger confirm"; background: #b91c1c; }

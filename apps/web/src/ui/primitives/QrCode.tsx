@@ -13,7 +13,9 @@ import { uiText } from "../text";
  *  - the modules rounded: each row's runs joined, a corner round where neither of its two sides has a module next to it, so a
  *    lone module is a dot and a run ends round;
  *  - the three finder patterns ("eyes") a squircle frame, a module wide, round a sound pupil (three level bars) — qr-eyes.ts
- *    (the frame a squircle since 2026-12-03, operator, for cohesion; T54 closed it on a pill);
+ *    (the frame a squircle since 2026-12-03, operator, for cohesion; T54 closed it on a pill). Read back on 7 real-length
+ *    codes (T55, the tests' painter, sharp/small/soft): paulmillr's qr 7/7/7 (the pill's too), zxing 5/5/5 (the pill's too),
+ *    jsQR 3/7/7 where the pill read 5/7/7 — weaker sharp in jsQR alone;
  *  - all of it in berenjena, the brand's (11:1 on the white), one colour: the stylesheet's (styles/components.css), fixed in
  *    every theme (a camera reads dark on light, so the tile stays white);
  *  - the brand's tile (SidevoiceTile, the brand kit's file) in the centre, its corners 15% of its side, as large as Q affords

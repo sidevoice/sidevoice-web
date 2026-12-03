@@ -219,7 +219,7 @@ test("only Alert and Field draw the Alert's look, the Field once — a danger fi
   expect(drawn[0]).toMatch(/tone="danger"/);
   expect(drawn[0]).toMatch(/className="ui-field-alert"/);
   expect(drawn[0]).not.toMatch(/\bend=/);
-  const doors = Object.entries(moduleSources).filter(([path]) => /ui\/(primitives\/|composites\/)?index\.ts$|ui\/lab\.ts$/.test(path));
+  const doors = Object.entries(moduleSources).filter(([path]) => /ui\/((primitives|composites|lab|icons)\/)?index\.ts$/.test(path));
   expect(doors.length).toBeGreaterThan(0);
   for (const [path, source] of doors) expect(source, path).not.toMatch(/from "[^"]*alert-frame"|AlertFrame/);
 });

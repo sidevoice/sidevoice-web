@@ -1,14 +1,12 @@
 import { isValidElement, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { returnFocus } from "../lib/focus-return";
 import { uiText } from "../text";
-import { AlertFrame } from "./alert-frame";
+import { AlertFrame, type AlertPlacement, type AlertTone } from "./alert-frame";
 import { IconButton } from "./IconButton";
 import { CloseIcon } from "../icons/Icons";
 
-export type AlertTone = "neutral" | "accent" | "positive" | "warning" | "danger";
-/** inline: a box in the page's flow, where what it says is (default) — a screen-wide notice is one too, at the top of the
- *  content. quiet: an icon and a sentence, no fill and no ring, for a hint in a dense place (logs, a model's facts). */
-export type AlertPlacement = "inline" | "quiet";
+// Its tone and placement are its look's (alert-frame.tsx), said here as the Alert's.
+export type { AlertPlacement, AlertTone } from "./alert-frame";
 
 /** A failure as a person reads it (AGENTS.md): a sentence in their language, never the raw text of what failed. What was
  *  raw about it — its code, the engine's or the browser's own words — is kept, closed, behind "Details", for whoever has
@@ -101,5 +99,5 @@ export function Alert({ tone = "accent", placement = "inline", title, children, 
     });
   }}><CloseIcon /></IconButton>;
   return <AlertFrame tone={tone} placement={placement} title={title} body={body} details={raw} action={action} footer={footer} live={live}
-    icon={icon} as={as} className={className} end={dismiss} {...props} />;
+    icon={icon} as={as} className={className} {...props} end={dismiss} />;
 }
