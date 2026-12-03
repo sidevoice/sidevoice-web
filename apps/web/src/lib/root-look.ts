@@ -1,7 +1,7 @@
 import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { onVariantsChange, variantValue } from "./variants";
 
-/* An open decision whose options draw differently, not only paint differently (the dock's devices trigger, lib/dock-devices.ts):
+/* An open decision whose options draw differently, not only paint differently (the captions' look and where they are chosen, lib/captions-look.ts):
  * the page's root carries the option as an attribute — the app from its variants store (lib/variants.ts, `start`), the
  * catalogue from its toolbar, the playground's panel through the store — and the components it changes read it from there as
  * they draw (`useLook`), following it live. A `Scope` overrides it for what it holds: the catalogue's frames that show the

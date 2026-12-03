@@ -61,7 +61,7 @@ export const Working: Story = {
   render: () => <Column facts={{ ...BASE_FACTS, harness: { [THREAD]: true }, workingSince: { [THREAD]: 0 }, now: WORKING_SHOWN_AFTER_MS }} />,
 };
 
-/** You speaking: your turn rises at the tile's foot, its bars as they are heard. */
+/** You speaking: your turn rises at the tile's foot, its bars still (the call bar's meter shows the voice). */
 export const YouSpeaking: Story = {
   render: () => <Column facts={{ ...BASE_FACTS, userLive: true, userTurn: { id: "u", segment: "u", thread: THREAD }, pendingPhase: "listening" }} />,
 };
