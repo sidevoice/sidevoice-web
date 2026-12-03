@@ -4,15 +4,12 @@ import { Button, Card, CopyButton, Group, IconButton, Row, Segmented, Select, Sw
 import { CloseIcon, DeveloperIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { setThemePreference, usePageTheme } from "../lib/theme";
 import { MOTION_KEY, startMotion } from "../lib/motion";
-import { CAPTIONS_CHOICES, CAPTIONS_LOOKS, type CaptionsChoice, type CaptionsLook } from "../lib/captions-look";
-import { VARIANTS_KEY, onVariantsChange, variantValue } from "../lib/variants";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock, type PlaygroundVoice } from "./mock-room";
 import type { MicrophoneAnswer } from "../journeys/simulated-voice";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
- * browser's), the theme, motion, the open design decisions the catalogue's toolbar switches too (the captions' look and where
- * they are chosen), and what the mock can make happen (your voice in the call, simulated or
+ * browser's), the theme, motion, and what the mock can make happen (your voice in the call, simulated or
  * this device's microphone; an app update, a device paired with nothing, a new build of the page, a pairing code to paste, the
  * first-run setup). Words in English: a developer's tool, not the product (as the journeys' storyboard).
  *
@@ -48,17 +45,6 @@ export function writePrefs(prefs: PlaygroundPrefs) {
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* this visit only */ }
 }
 
-/** Writes variants into the store the app follows (lib/variants.ts), and tells this page: a write here fires no `storage`. */
-function setVariants(values: Record<string, string>) {
-  let stored: Record<string, unknown> = {};
-  try { stored = JSON.parse(localStorage.getItem(VARIANTS_KEY) || "{}") ?? {}; } catch { /* none */ }
-  try { localStorage.setItem(VARIANTS_KEY, JSON.stringify({ ...stored, ...values })); } catch { /* this visit only */ }
-  window.dispatchEvent(new StorageEvent("storage", { key: VARIANTS_KEY }));
-}
-
-const useVariantValue = <Value extends string>(name: string, values: readonly Value[]) =>
-  useSyncExternalStore(onVariantsChange, () => variantValue(name, values), () => values[0]);
-
 /** The open page-sized dialog the panel is drawn in (Settings, the first-run setup), or none. */
 function usePageDialog(): HTMLElement | null {
   const [dialog, setDialog] = useState<HTMLElement | null>(null);
@@ -84,17 +70,11 @@ function reloadWith(change: Record<string, string | null>) {
   location.assign(location.pathname + (search ? "?" + search : ""));
 }
 
-const CAPTIONS_LOOK_LABELS: Record<CaptionsLook, string> = { current: "Today · white cards under the creature", "lower-third": "A · lower third (one dark box, names)",
-  split: "B · split (agent under it, you in the corner)", karaoke: "C · karaoke (light band, words appear)", minimal: "D · minimal (plain text over a shade)", bubble: "E · comic balloons" };
-const CAPTIONS_CHOICE_LABELS: Record<CaptionsChoice, string> = { toggle: "Today · the button alone (on/off)", menu: "Menu · caret beside the captions button",
-  settings: "Settings › Call › Captions" };
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
 export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
   const [prefs, setPrefs] = useState(readPrefs);
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
-  const captionsLook = useVariantValue("captions-look", CAPTIONS_LOOKS);
-  const captionsChoice = useVariantValue("captions-choice", CAPTIONS_CHOICES);
   // Kept across reloads.
   useEffect(() => { writePrefs(prefs); }, [prefs]);
   // What the page wears now: Settings › General changes it too.
@@ -124,16 +104,6 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
                 try { if (next === "auto") localStorage.removeItem(MOTION_KEY); else localStorage.setItem(MOTION_KEY, next); } catch { /* none */ }
                 setMotion(next); startMotion();
               }} items={[{ value: "auto", label: "Auto" }, { value: "gpu", label: "Moving" }, { value: "still", label: "Still" }]} />
-            </Row>
-          </Group>
-          <Group title="Open decisions">
-            <Row label="Captions" htmlFor="pg-captions-look" description="How what is said shows on the stage, yours and the agent's. Join the call and speak, or let the agent answer, to see it." block>
-              <Select id="pg-captions-look" size="sm" value={captionsLook} onValueChange={(value) => setVariants({ "captions-look": value })}
-                options={CAPTIONS_LOOKS.map((value) => ({ value, label: CAPTIONS_LOOK_LABELS[value] }))} />
-            </Row>
-            <Row label="Captions choice" htmlFor="pg-captions-choice" description="Where a person chooses whose captions show (both, the agent, you) and their size." block>
-              <Select id="pg-captions-choice" size="sm" value={captionsChoice} onValueChange={(value) => setVariants({ "captions-choice": value })}
-                options={CAPTIONS_CHOICES.map((value) => ({ value, label: CAPTIONS_CHOICE_LABELS[value] }))} />
             </Row>
           </Group>
           <Group title="Make it happen">

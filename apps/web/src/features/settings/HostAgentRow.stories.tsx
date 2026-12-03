@@ -181,7 +181,7 @@ export const Busy: Story = {
 export const DisconnectAsked: Story = {
   tags: ["!autodocs"],
   render: () => <Rows specimens={[
-    { name: "Connected · Disconnect pressed", note: "ConfirmDialog: Disconnect Claude Code? · Cancel (ghost, focused) · Remove from Claude Code (danger, Unlink)", agent: agent("claude", { registration: "connected" }) },
+    { name: "Connected · Disconnect pressed", note: "ConfirmDialog: Disconnect Claude Code? · Cancel (secondary, focused) · Remove from Claude Code (danger, Unlink)", agent: agent("claude", { registration: "connected" }) },
   ]} />,
   play: async ({ canvasElement }) => {
     canvasElement.querySelector<HTMLButtonElement>(".host-agent-actions .ui-button--danger-text")?.click();

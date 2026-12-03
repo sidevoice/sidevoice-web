@@ -201,3 +201,25 @@ test("put away inside a popover or a dialog, the focus stays in it (focus outsid
   fireEvent.click(close);
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("dialog")));
 });
+
+/* The one exception (operator, 2026-12-03): a field's error with Details has no × — it goes once the field is corrected. The
+ * Field draws the Alert's look itself (AlertFrame, alert-frame.tsx, which the module's doors do not export) rather than an
+ * Alert with a switch, and nothing else draws it: every other alert is an Alert, and has its ×. */
+const globbed = import.meta.glob<string>(["../../**/*.{ts,tsx}", "!../../**/*.test.{ts,tsx}"], { query: "?raw", import: "default", eager: true });
+/** Each source by its path under src/ (the glob names this folder's own files "./…"). */
+const moduleSources = Object.fromEntries(Object.entries(globbed).map(([path, source]) => [new URL(path, "file:///src/ui/primitives/").pathname.slice("/src/".length), source]));
+
+test("only Alert and Field draw the Alert's look, the Field once — a danger field error without an end — and no door exports it", () => {
+  const importers = Object.entries(moduleSources).filter(([, source]) => /from "\.{1,2}\/(?:[\w-]+\/)*alert-frame"/.test(source)).map(([path]) => path);
+  expect(importers.sort()).toEqual(["ui/primitives/Alert.tsx", "ui/primitives/Field.tsx"]);
+  const field = moduleSources["ui/primitives/Field.tsx"];
+  // Each one drawn, to the end of its line (it is written on one).
+  const drawn = [...field.matchAll(/<AlertFrame\b.*/g)].map((match) => match[0]);
+  expect(drawn).toHaveLength(1);
+  expect(drawn[0]).toMatch(/tone="danger"/);
+  expect(drawn[0]).toMatch(/className="ui-field-alert"/);
+  expect(drawn[0]).not.toMatch(/\bend=/);
+  const doors = Object.entries(moduleSources).filter(([path]) => /ui\/((primitives|composites|lab|icons)\/)?index\.ts$/.test(path));
+  expect(doors.length).toBeGreaterThan(0);
+  for (const [path, source] of doors) expect(source, path).not.toMatch(/from "[^"]*alert-frame"|AlertFrame/);
+});

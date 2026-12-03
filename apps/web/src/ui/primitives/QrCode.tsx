@@ -1,6 +1,6 @@
 import { Fragment, useMemo } from "react";
 import { Snippet } from "./Snippet";
-import { PILL, SOUND } from "./qr-eyes";
+import { SOUND, SQUIRCLE } from "./qr-eyes";
 import { QrTile, drawSymbol, encoded, roundedRun, widestMark, type QrDrawing } from "./qr-symbol";
 import { SidevoiceTile } from "../icons/Icons";
 import { cn } from "../lib/cn";
@@ -12,7 +12,10 @@ import { uiText } from "../text";
  *    code takes some 70 to 95 modules at it;
  *  - the modules rounded: each row's runs joined, a corner round where neither of its two sides has a module next to it, so a
  *    lone module is a dot and a run ends round;
- *  - the three finder patterns ("eyes") a pill frame, a module wide, round a sound pupil (three level bars) — qr-eyes.ts;
+ *  - the three finder patterns ("eyes") a squircle frame, a module wide, round a sound pupil (three level bars) — qr-eyes.ts
+ *    (the frame a squircle since 2026-12-03, operator, for cohesion; T54 closed it on a pill). Read back on 7 real-length
+ *    codes (T55, the tests' painter, sharp/small/soft): paulmillr's qr 7/7/7 (the pill's too), zxing 5/5/5 (the pill's too),
+ *    jsQR 3/7/7 where the pill read 5/7/7 — weaker sharp in jsQR alone;
  *  - all of it in berenjena, the brand's (11:1 on the white), one colour: the stylesheet's (styles/components.css), fixed in
  *    every theme (a camera reads dark on light, so the tile stays white);
  *  - the brand's tile (SidevoiceTile, the brand kit's file) in the centre, its corners 15% of its side, as large as Q affords
@@ -29,15 +32,15 @@ import { uiText } from "../text";
  * from it; this file imports nothing of the editor, which stays out of the app. */
 
 /** The product's look, as the editor's settings spell it (the operator's Copy settings, 2026-12-02): what QrCode draws. Every colour the stylesheet's berenjena (no gradient: from berenjena to berenjena is none). The
- *  rounded frame's and pupil's radii (eyeRing, eyeCentre) are his, unread by a pill round a sound pupil. */
+ *  rounded frame's and pupil's radii (eyeRing, eyeCentre) are his, unread by a squircle round a sound pupil. */
 export const QR_FINAL = {
-  ecc: "Q", modules: "rounded", eyeFrame: "pill", eyePupil: "sound", eyeRing: 2.5, eyeCentre: 1, eyeStroke: 1,
+  ecc: "Q", modules: "rounded", eyeFrame: "squircle", eyePupil: "sound", eyeRing: 2.5, eyeCentre: 1, eyeStroke: 1,
   markCorner: 0.15, markGap: 2, markEdge: "smooth", quietZone: 6, card: "nested",
 } as const;
 
 /** QR_FINAL with its shapes. */
 const DRAWING: QrDrawing = {
-  run: roundedRun, frame: PILL, pupil: SOUND, parts: QR_FINAL, stroke: QR_FINAL.eyeStroke, quietZone: QR_FINAL.quietZone,
+  run: roundedRun, frame: SQUIRCLE, pupil: SOUND, parts: QR_FINAL, stroke: QR_FINAL.eyeStroke, quietZone: QR_FINAL.quietZone,
   markCorner: QR_FINAL.markCorner, markGap: QR_FINAL.markGap, markEdge: QR_FINAL.markEdge, card: QR_FINAL.card,
 };
 

@@ -79,7 +79,6 @@ export const messages: Messages = {
   "toolbar.captionsShow": "कैप्शन दिखाएँ",
   "toolbar.captionsHide": "कैप्शन छिपाएँ",
   "captions.title": "कैप्शन",
-  "captions.options": "कैप्शन विकल्प",
   "captions.showHint": "आप और एजेंट जो कहते हैं, वह कॉल के दौरान दिखता है। ट्रांसक्रिप्ट में सब कुछ रहता है।",
   "captions.who": "दिखाएँ",
   "captions.whoHint": "दोनों, सिर्फ़ एजेंट, या सिर्फ़ आप।",

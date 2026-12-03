@@ -92,7 +92,7 @@ const LADDER: { variant: ButtonVariant; tone?: "neutral"; label: MessageKey; ico
   { variant: "primary", label: "wizard.continue" },
   { variant: "tonal", label: "keys.connect", icon: "LinkIcon" },
   { variant: "secondary", label: "keys.replace" },
-  { variant: "ghost", tone: "neutral", label: "hosts.cancel" },
+  { variant: "ghost", tone: "neutral", label: "wizard.skip.later" },
   { variant: "danger", label: "hosts.forgetConfirm" },
   { variant: "link", label: "try.seeAll" },
 ];

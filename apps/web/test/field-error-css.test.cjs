@@ -2,7 +2,7 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
 
 /* A field's error (V8 closed on C, Field.tsx): with Details, the compact danger Alert under the control, its Details' toggle at
  * the end of the sentence's first line. The toggle is the quiet link (DisclosureLink, decided 2026-12-03: what it opens changes
- * nothing), no button: no button's padding rule reaches it, and the field's rule sizes it to the ×'s 24px with no padding of its
+ * nothing), no button: no button's padding rule reaches it, and the field's rule sizes it to 24px (the line's ×'s size; no × there now) with no padding of its
  * own, over every rule of the link's that pads it. On a touch screen it takes a 44px tap. And nothing in the stylesheets still
  * reads the old look switch. */
 const read = (file) => fs.readFileSync(__dirname + "/../" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
@@ -80,7 +80,7 @@ test("the toggle is the quiet link, 24px tall with no padding of its own, over e
     assert.ok(weight > 0 || (weight === 0 && toggle.order > order), `${selector} (${specificity(selector)}) would win over the toggle (${specificity(TOGGLE)})`);
   }
   // No button: no rule for a .ui-button reaches it.
-  const alert = fs.readFileSync(__dirname + "/../src/ui/primitives/Alert.tsx", "utf8");
+  const alert = fs.readFileSync(__dirname + "/../src/ui/primitives/alert-frame.tsx", "utf8");
   assert.match(alert, /<DisclosureLink \{\.\.\.buttonProps\}>\{t\("ui\.details"\)\}<\/DisclosureLink>/);
 });
 

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test } from "vitest";
-import { CAPTIONS_OPTIONS, ICON_KEYS, SET_FILES, TABLER, choicesOf, tableOf, type Drawings } from "./map";
+import { ICON_KEYS, SET_FILES, TABLER, choicesOf, tableOf, type Drawings } from "./map";
 
 /* The set's files are made from their table (map.ts) by `npm run icons:sets`: a table changed without running it fails here (a
  * change to how the files are made is `--check`'s to see), and so does a file that holds anything but plain shapes in the
@@ -21,9 +21,8 @@ test.each(SET_FILES.map((file) => [file.file, file] as const))("%s is what its t
   expect(Object.keys(module.default.icons).sort()).toEqual(choicesOf(file).map(([key]) => key).sort());
 });
 
-test("the product's set has every meaning; the captions options are only the catalogue's candidates", () => {
+test("the product's set has every meaning", () => {
   expect(Object.keys(fileOf("tabler").default.icons).sort()).toEqual([...ICON_KEYS].sort());
-  expect(Object.keys(fileOf("captions-options").default.icons).sort()).toEqual([...CAPTIONS_OPTIONS].sort());
 });
 
 const SHAPES = /^(path|circle|rect|line|polyline|polygon|ellipse|g)$/;

@@ -79,7 +79,6 @@ export const messages: Messages = {
   "toolbar.captionsShow": "자막 표시",
   "toolbar.captionsHide": "자막 숨기기",
   "captions.title": "자막",
-  "captions.options": "자막 옵션",
   "captions.showHint": "내 말과 에이전트의 말을 통화 중에 보여 줘요. 대화록에는 모두 남아요.",
   "captions.who": "표시",
   "captions.whoHint": "둘 다, 에이전트만, 또는 나만.",
