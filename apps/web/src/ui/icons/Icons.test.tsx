@@ -39,6 +39,9 @@ test("the icon's size is the caller's, its own default otherwise", () => {
   expect([a.getAttribute("width"), b.getAttribute("width"), c.getAttribute("width")]).toEqual(["16", "11", "22"]);
 });
 
+/** The meanings whose off face the set has no drawing for, struck through by Icons.tsx: the set's drawing under a slash. */
+const STRUCK = new Set(["captionsOff"]);
+
 test("every meaning has its component, which draws the set's drawing for it and names the meaning", () => {
   for (const key of ICON_KEYS) {
     const Icon = (Icons as unknown as Record<string, ComponentType>)[componentName(key)];
@@ -47,10 +50,10 @@ test("every meaning has its component, which draws the set's drawing for it and 
     const svg = container.querySelector("svg")!;
     expect(svg, key).toHaveAttribute("data-icon-key", key);
     expect(svg.getAttribute("viewBox"), key).toBe("0 0 24 24");
-    // As the generator wrote it, parsed and serialised as the page has it.
+    // As the generator wrote it, parsed and serialised as the page has it (a struck one's, under its mask).
     const expected = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     expected.innerHTML = DRAWINGS.icons[key];
-    expect(svg.innerHTML, key).toBe(expected.innerHTML);
+    expect((STRUCK.has(key) ? svg.querySelector(":scope > g[mask]")! : svg).innerHTML, key).toBe(expected.innerHTML);
     unmount();
   }
 });
@@ -62,10 +65,26 @@ test("a box wider than tall keeps the square drawing at its height: the read tic
   expect([b.getAttribute("width"), b.getAttribute("height")]).toEqual(["30", "20"]);
 });
 
-test("turning captions off is the set's own struck drawing, not one the room cuts", () => {
-  const { container } = render(<CaptionsOffIcon />);
-  expect(container.querySelector("mask")).toBeNull();
-  expect(container.querySelector("svg")).toHaveAttribute("data-icon-key", "captionsOff");
+test("captions are the CC badge; turned off, the same badge struck through, cut back round the slash by a mask of each icon's own", () => {
+  expect(DRAWINGS.icons.captionsOff).toBe(DRAWINGS.icons.captions);
+  const { container } = render(<><CaptionsOffIcon /><CaptionsOffIcon size={17} /></>);
+  const [a, b] = [...container.querySelectorAll("svg")];
+  for (const svg of [a, b]) {
+    expect(svg).toHaveAttribute("data-icon-key", "captionsOff");
+    const mask = svg.querySelector(":scope > mask")!;
+    // The light: the whole square white, the slash black and wider than the line, so the badge is cut back either side of it.
+    expect(mask.querySelector("rect")).toHaveAttribute("fill", "#fff");
+    expect(mask.querySelector("path")).toHaveAttribute("d", "M3 3l18 18");
+    expect(mask.querySelector("path")).toHaveAttribute("stroke", "#000");
+    expect(Number(mask.querySelector("path")!.getAttribute("stroke-width"))).toBeGreaterThan(DRAWINGS.line);
+    expect(svg.querySelector(":scope > g")).toHaveAttribute("mask", `url(#${mask.id})`);
+    // The slash itself, at the set's line, over the badge.
+    expect(svg.lastElementChild).toHaveAttribute("d", "M3 3l18 18");
+    expect(svg.lastElementChild).not.toHaveAttribute("stroke-width");
+  }
+  // Each its own mask: two on a page never share one.
+  expect(a.querySelector("mask")!.id).not.toBe(b.querySelector("mask")!.id);
+  expect(b).toHaveAttribute("width", "17");
 });
 
 test("the brand tile is the brand kit's file as it is; the catalogue's corner rounds its ground and nothing else", () => {

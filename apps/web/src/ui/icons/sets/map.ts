@@ -1,8 +1,7 @@
 /* The icon set (decided 2026-12-01, V2: Tabler, at its own line): which of Tabler's drawings every meaning in Icons.tsx wears.
  * Icons.tsx names each meaning with a key; this table gives each key its drawing. The web's `npm run icons:sets` reads it, takes
  * only those drawings from Tabler's Iconify package (pinned below) and writes them to sets/tabler.ts, which Icons.tsx draws. Change a
- * drawing here, then run it again; the test fails a file that no longer matches this table. The same run writes the drawings of
- * an open choice the catalogue shows (CAPTIONS_OPTIONS: sets/captions-options.ts), which the product never imports.
+ * drawing here, then run it again; the test fails a file that no longer matches this table.
  *
  * Plain TypeScript with nothing but erasable types: node runs the generator on it as it is. */
 
@@ -104,8 +103,10 @@ export const ICONS: Record<IconKey, Choice> = {
   playRecording: "player-play",
   pauseRecording: "player-pause",
   keyboard: "keyboard",
-  captions: "subtitles",
-  captionsOff: "subtitles-off",
+  // The CC badge (operator, 2026-12-03: B of the candidates, over Tabler's subtitles). Tabler has no off face for it: the off
+  // face is the same drawing, struck through by Icons.tsx (CaptionsOffIcon).
+  captions: "badge-cc",
+  captionsOff: "badge-cc",
   send: "send",
   sent: "check",
   read: "checks",
@@ -157,26 +158,19 @@ export const ICONS: Record<IconKey, Choice> = {
   windows: "brand-windows",
 };
 
-/** The captions button's candidates (operator 2026-12-01: Tabler's subtitles is not great; the catalogue's Foundations/Icons ›
- *  Captions icon options shows them, each with its off drawing where Tabler has one). The product keeps `subtitles` until one is
- *  picked; then the pick goes into ICONS above and this list goes. */
-export const CAPTIONS_OPTIONS = ["subtitles", "subtitles-off", "badge-cc", "message-2", "message-2-off", "text-caption"] as const;
-export type CaptionsOption = (typeof CAPTIONS_OPTIONS)[number];
-
 /** A file's drawings as the generator writes them: the set's line, and each name's drawing (the inside of a `grid`-square svg). */
 export type Drawings<Name extends string> = { line: number; icons: Record<Name, string> };
 
-/** The files made from this table (sets/<file>.ts): the product's set, keyed by meaning, and the catalogue's captions options, keyed
- *  by Tabler's name. `type` is the key's type, as the file names it. */
+/** The files made from this table (sets/<file>.ts): the product's set, keyed by meaning. `type` is the key's type, as the file
+ *  names it. */
 export const SET_FILES = [
   { file: "tabler", type: "IconKey" },
-  { file: "captions-options", type: "CaptionsOption" },
 ] as const;
 export type SetFile = (typeof SET_FILES)[number];
 
 /** A file's part of this table: each key and the drawing it takes. */
 export function choicesOf(file: SetFile): [string, Choice][] {
-  return file.file === "tabler" ? ICON_KEYS.map((key) => [key, ICONS[key]]) : CAPTIONS_OPTIONS.map((name) => [name, name]);
+  return file.file === "tabler" ? ICON_KEYS.map((key) => [key, ICONS[key]]) : [];
 }
 
 /** This table's part in a file, as one string: its hash, written into the file, is what the test holds it to (a change to how a

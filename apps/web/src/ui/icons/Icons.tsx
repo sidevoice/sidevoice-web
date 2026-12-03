@@ -5,7 +5,10 @@
  * drawing each thing in Sidevoice wears; swapping one is a line of the table.
  *
  * The exceptions are below, drawn here: the attention burst (an illustration in colours of its own), Sidevoice's own mark and tile,
- * the logos of other people's products (unaltered from their brand kits), and Linux's, for which the set has no mark. */
+ * the logos of other people's products (unaltered from their brand kits), and Linux's, for which the set has no mark. And one
+ * off face the set has no drawing for, struck through here (struck: captions off, the CC badge with a slash).
+ */
+import { useId } from "react";
 import DRAWINGS from "./sets/tabler";
 import type { IconKey } from "./sets/map";
 // Other products' own marks, from their brand kits (logos/README.md: where each comes from and its rules).
@@ -29,6 +32,26 @@ function icon(key: IconKey, box: number | readonly [number, number]) {
     const [width, height] = typeof box === "number" ? [size ?? box, size ?? box] : size ? [size, (size * box[1]) / box[0]] : box;
     return <svg className={className} width={width} height={height} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={DRAWINGS.line}
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon-key={key} dangerouslySetInnerHTML={{ __html: drawing }} />;
+  }
+  Icon.displayName = `Icon(${key})`;
+  return Icon;
+}
+
+/** The slash an off face is struck with, corner to corner as Tabler's own off faces have it. */
+const SLASH = "M3 3l18 18";
+/** The meaning `key` turned off where the set has no off face for its drawing: the set's drawing, cut back round a slash (a
+ *  mask of its own, 5 wide: the light either side of the line), and the slash over it at the set's line. As `icon`
+ *  otherwise: its default `box`, the caller's size, hidden, `data-icon-key` the meaning. */
+function struck(key: IconKey, box: number) {
+  const drawing = DRAWINGS.icons[key];
+  function Icon({ className, size }: IconProps) {
+    const mask = "sv-struck-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
+    return <svg className={className} width={size ?? box} height={size ?? box} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={DRAWINGS.line}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon-key={key}>
+      <mask id={mask}><rect width="24" height="24" fill="#fff" stroke="none" /><path d={SLASH} stroke="#000" strokeWidth={5} /></mask>
+      <g mask={`url(#${mask})`} dangerouslySetInnerHTML={{ __html: drawing }} />
+      <path d={SLASH} />
+    </svg>;
   }
   Icon.displayName = `Icon(${key})`;
   return Icon;
@@ -130,9 +153,10 @@ export const PauseIcon = icon("pause", 16);
 export const PlayRecordingIcon = icon("playRecording", 16);
 export const PauseRecordingIcon = icon("pauseRecording", 16);
 export const KeyboardIcon = icon("keyboard", 20);
-/** What is said, shown on the stage as it is said: on, or turned off. */
+/** What is said, shown on the stage as it is said: on (the CC badge), or turned off (the badge struck through: the set has no off
+ *  face for it). */
 export const CaptionsIcon = icon("captions", 22);
-export const CaptionsOffIcon = icon("captionsOff", 22);
+export const CaptionsOffIcon = struck("captionsOff", 22);
 /** Sends what was written: the composer's paper plane. */
 export const SendIcon = icon("send", 18);
 
