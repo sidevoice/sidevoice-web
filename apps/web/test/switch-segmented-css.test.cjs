@@ -89,3 +89,27 @@ test("Segmented hover is neutral: a wash of the indicator's shape on an unchosen
   assert.match(rule(css, ".ui-segment-label"), /min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1\.5;/);
   assert.match(fs.readFileSync(__dirname + "/../src/ui/primitives/Segmented.tsx", "utf8"), /<span className="ui-segment-label">\{item\.label\}<\/span>/);
 });
+
+test("drag (operator, 2026-12-03): a horizontal move on Segmented or a Switch is the control's, a vertical one scrolls; no drag selects their words", () => {
+  for (const selector of [".ui-segmented", ".ui-switch"]) {
+    const body = rule(css, selector);
+    assert.match(body, /touch-action: pan-y pinch-zoom;/, selector);
+    assert.match(body, /user-select: none;/, selector);
+  }
+  // Pressed, the indicator gives a little; its scale rides the indicator's own transition, which reduced motion and still drop.
+  assert.match(rule(css, ".ui-segmented[data-grabbed] > .ui-segmented-indicator"), /scale: \.96;/);
+  assert.match(rule(css, ".ui-segmented[data-indicator-ready] > .ui-segmented-indicator"), /transition-property: translate, width, scale;/);
+  // Where the engine animates the edges (indicator.ts), the edges rule shared with Tabs weighs as much: Segmented's own comes
+  // after it, with the scale, so the press's give and the snap from where it was let go both run there too.
+  const edges = ".ui-segmented[data-indicator-ready][data-indicator-edges] > .ui-segmented-indicator";
+  assert.match(rule(css, edges), /transition-property: --ind-l, --ind-r, scale;/);
+  assert.ok(css.indexOf(edges + " {") > css.indexOf(":is(.ui-tabs, .ui-segmented)[data-indicator-ready][data-indicator-edges] > :is(.ui-tabs-indicator, .ui-segmented-indicator) {"));
+  // Dragged: the segment under it wears the chosen ink, the chosen one the others' while it is away.
+  assert.match(rule(css, '.ui-segmented[data-dragging] .ui-segment[data-under]'), /color: var\(--seg-on-ink\);/);
+  assert.match(rule(css, '.ui-segmented[data-dragging] .ui-segment[aria-checked="true"]:not([data-under])'), /color: var\(--sv-text-muted\);/);
+  // The switch's track and thumb say the side it would land on, over the hover's colours (later and heavier) and in B's look.
+  const on = '.ui-switch[data-drag-side="on"]:not(:disabled), .ui-switch[data-drag-side="on"]:not(:disabled):hover';
+  assert.match(rule(css, on), /background: var\(--sv-accent\);/);
+  assert.ok(css.indexOf(on) > css.indexOf('.ui-switch[aria-checked="true"]:not(:disabled):hover {'), "after the hover, and as heavy hovered");
+  assert.ok(css.indexOf('[data-sv-switch="grow"] .ui-switch[data-drag-side="off"] .ui-switch-thumb') > css.indexOf('[data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-thumb'), "after B's own");
+});

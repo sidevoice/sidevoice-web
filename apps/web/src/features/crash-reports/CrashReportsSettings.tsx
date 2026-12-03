@@ -12,8 +12,8 @@ import "./crash-reports.css";
 /* Settings → Crash reports. Where something fails, Sidevoice sends a report, on by default and never asked about; the one
  * setting says so and lets the person stop it ("Send automatically", "Don't send"), with "See what is sent" under its words.
  * Under it, the logs: what Sidevoice writes down while it works, on this device and on each machine, opening in this very
- * panel ("See logs"), with the line of advice for when something does not work. Each opens like the agents' "I'll do it
- * myself": a ghost button under the row's words, its DisclosurePanel under the row, the row's whole width.
+ * panel ("See logs"), with the line of advice for when something does not work. Each opens from the quiet link under the row's
+ * words (DisclosureLink: to read, it changes nothing), its DisclosurePanel under the row, the row's whole width.
  *
  * Only where the app sends crash reports (it offers `host().crashReports`, possibly after the page loaded): a browser sends
  * none, so offers no choice. The setting is the app's: this shows what the app says, and none is claimed until it has said. */

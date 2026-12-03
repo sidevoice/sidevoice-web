@@ -173,6 +173,11 @@ const SPECIMEN: Record<FinishRole, ReactNode> = {
 const panel = (): CSSProperties => ({ padding: 20, borderRadius: 18, background: "var(--sv-surface)", color: "var(--sv-text)", boxShadow: "inset 0 0 0 1px var(--sv-hairline)" });
 const ratio = (value: number) => `${value.toFixed(1)}:1`;
 
+/** The lowest contrast of a role's text on its gradient: AA, or a warning where a token change took it under 4.5:1. */
+function Lowest({ value }: { value: number }) {
+  return <span style={{ fontSize: "var(--sv-font-xs)", color: value >= 4.5 ? "var(--sv-text-muted)" : "var(--sv-danger)" }}>{value >= 4.5 ? "AA" : "Under AA"} · {ratio(value)} at worst</span>;
+}
+
 function FinishPanel({ theme }: { theme: FinishTheme }) {
   return (
     <div data-theme={theme} style={{ ...panel(), display: "grid", gridTemplateColumns: `minmax(120px, 160px) repeat(${FINISH_ROLES.length}, max-content)`, gap: "16px 20px", alignItems: "start" }}>
@@ -180,7 +185,7 @@ function FinishPanel({ theme }: { theme: FinishTheme }) {
       {FINISH_ROLES.map((role) => <div key={role} style={{ display: "grid", gap: 6, justifyItems: "start" }}>
         <p className="catalogue-label" style={{ margin: 0 }}>{role}</p>
         {SPECIMEN[role]}
-        <span style={{ fontSize: "var(--sv-font-xs)", color: "var(--sv-text-muted)" }}>AA · {ratio(lowestContrast(TOKENS, theme, role))} at worst</span>
+        <Lowest value={lowestContrast(TOKENS, theme, role)} />
       </div>)}
     </div>
   );

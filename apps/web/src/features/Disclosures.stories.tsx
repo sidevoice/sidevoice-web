@@ -149,20 +149,22 @@ export const FailureDetails: Story = {
 };
 
 /* ----- Triggers: the rule (decided 2026-12-03). What a disclosure opens says which trigger opens it:
- *   DisclosureButton (a ghost sm button, its chevron at the end) — secondary options that change something: a field, a choice,
- *     advanced settings, the steps to do a step by hand;
+ *   DisclosureButton (a ghost sm button, its chevron at the end) — secondary options that change something here: a field, a
+ *     choice, advanced settings; or this place's own action done another way, which the place watches for and shows when it is
+ *     done (a row's "I'll do it myself");
  *   DisclosureLink (the quiet link: muted words underlined in a hairline, the chevron after them) — help and explanations that
- *     change nothing: how to do something elsewhere, why something is so, what is sent, a failure's raw Details.
- * Both turn their chevron with the panel, which is the same DisclosurePanel. A state chip that opens its reasons (an agent's
- * readiness) is a DisclosureButton with the chip for its face. Every place the app has one, with its trigger and why. */
+ *     change nothing here and that nothing here waits on: how to do something elsewhere ("Don't see yours? Connect it by hand"
+ *     is for an agent the page does not list: nothing on it watches), why something is so, what is sent, a failure's Details.
+ * Both turn their chevron with the panel, which is the same DisclosurePanel. One exception: a state chip that opens its reasons
+ * (an agent's readiness) is a DisclosureButton with the chip for its face. Every place the app has one, with its trigger and why. */
 type Kind = "button" | "link";
 const PLACES: { where: string; trigger: string; kind: Kind; why: string }[] = [
   { where: "Settings › Voice, under a model", trigger: "Advanced: how it runs", kind: "button", why: "Choices that change how the model runs." },
   { where: "Pairing a machine", trigger: "Enter the machine's address", kind: "button", why: "A field: it changes where the pairing goes." },
   { where: "Settings › a machine's agents, a row", trigger: "I'll do it myself", kind: "button", why: "The row's action done by hand: the steps change the agent, and the row watches for it." },
   { where: "Preparing this computer", trigger: "I'll do it myself", kind: "button", why: "The step done by hand: the command installs Sidevoice." },
-  { where: "Settings › a machine's agents, a row", trigger: "Needs attention (a chip)", kind: "button", why: "A state chip that opens its reasons: the chip is its face." },
-  { where: "Settings › a machine's agents, the foot", trigger: "Don't see yours? Connect it by hand", kind: "link", why: "Help: how to connect an agent elsewhere; nothing here changes." },
+  { where: "Settings › a machine's agents, a row", trigger: "Needs attention (a chip)", kind: "button", why: "The exception: a state chip that opens its reasons keeps its chip (it is the state, seen first)." },
+  { where: "Settings › a machine's agents, the foot", trigger: "Don't see yours? Connect it by hand", kind: "link", why: "Help: how to connect an agent the list does not show; nothing here watches for it." },
   { where: "Pairing a machine", trigger: "How do I get a code?", kind: "link", why: "Help: the command to run on the other machine." },
   { where: "Settings › Crash reports", trigger: "See what is sent", kind: "link", why: "An explanation: the report's preview." },
   { where: "Settings › Crash reports", trigger: "See logs", kind: "link", why: "To read: the logs, filtered and copied, never changed." },
