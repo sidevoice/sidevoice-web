@@ -296,7 +296,7 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
               <Input size="sm" aria-label={t("hosts.renameLabel")} value={naming} maxLength={60} autoFocus onChange={(event) => setNaming(event.target.value)}
                 onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setNaming(null); } if (event.key === "Enter") { event.preventDefault(); saveAlias(); } }} />
               <span className="host-rename-actions">
-                <Button size="sm" variant="ghost" tone="neutral" onClick={() => setNaming(null)}>{t("hosts.cancel")}</Button>
+                <Button size="sm" variant="secondary" onClick={() => setNaming(null)}>{t("hosts.cancel")}</Button>
                 <Button size="sm" variant="primary" onClick={saveAlias}><SaveIcon />{t("hosts.devices.renameSave")}</Button>
               </span>
             </div>

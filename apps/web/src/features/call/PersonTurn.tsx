@@ -125,7 +125,7 @@ export function PersonTurn({ conversation, t, look = "balloon", cut: over = fals
       {pending && (
         <LiveVoiceBalloon key="live" balloonRef={live} phase={conversation.pendingPhase === "transcribing" ? "transcribing" : "listening"}>
           {conversation.pendingCancellable && <Tooltip action content={t("stage.cancelTurn")}>
-            <Button variant="ghost" tone="neutral" size="sm" className="cancel-input"
+            <Button variant="secondary" size="sm" className="cancel-input"
               onClick={() => void window.sidevoiceActions?.cancelInput()}>{t("stage.cancelTurn")}</Button>
           </Tooltip>}
         </LiveVoiceBalloon>

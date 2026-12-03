@@ -140,7 +140,7 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
       onClose={testing ? undefined : onCancel}
       footer={<>
         <p className="ui-dialog-reason" role="status">{testing ? t("keys.testingWith", { provider: name }) : ""}</p>
-        <Button variant="ghost" tone="neutral" disabled={testing} onClick={onCancel}>{t("hosts.cancel")}</Button>
+        <Button variant="secondary" disabled={testing} onClick={onCancel}>{t("hosts.cancel")}</Button>
         <Button variant="primary" disabled={!value.trim()} loading={testing} onClick={() => void submit()}>{replacing ? <ReplaceKeyIcon /> : <LinkIcon />}{t(replacing ? "keys.replace" : "keys.connect")}</Button>
       </>}>
       {replacing && <p className="provider-key-replacing">{t("keys.replacing", { last4: replacing })}</p>}

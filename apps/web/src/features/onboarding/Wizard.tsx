@@ -443,7 +443,7 @@ function SkipConfirm({ id, title, body, onSkip, t }: { id: string; title: string
     {asking && createPortal(<Dialog open size="sm" id={id} titleId={`${id}-title`} title={title}
       initialFocus={back} onClose={() => setAsking(false)}
       footer={<>
-        <Button ref={back} type="button" variant="ghost" tone="neutral" onClick={() => setAsking(false)}>{t("wizard.skip.goBack")}</Button>
+        <Button ref={back} type="button" variant="secondary" onClick={() => setAsking(false)}>{t("wizard.skip.goBack")}</Button>
         <Button type="button" variant="primary" onClick={() => { setAsking(false); onSkip(); }}>{t("wizard.skip.gotIt")}</Button>
       </>}>
       <p>{body}</p>
