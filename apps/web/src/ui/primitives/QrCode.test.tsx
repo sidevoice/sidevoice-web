@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { QR_FINAL, QrCode } from "./QrCode";
-import { PILL, SOUND, drawEye, nestedRadius } from "./qr-eyes";
+import { SOUND, SQUIRCLE, drawEye, nestedRadius } from "./qr-eyes";
 import { QR_MARK_MAX_SHARE } from "./qr-symbol";
 import { PAIRING, drawn, errorBudget, footprint, inEye, levelOf, markOf, nestedWrong, radiiOf, ringed, rowsOf, sweep, textOfVersion, tile, underRing } from "./qr.test-util";
 import { encode } from "uqr";
@@ -14,8 +14,8 @@ const Z = QR_FINAL.quietZone, CORNER = QR_FINAL.markCorner, GAP = QR_FINAL.markG
 /** PAIRING at Q: 81 modules, 93 with the quiet zone. */
 const MODULES = 81;
 
-test("the closed settings: Q, rounded modules, pill eyes round sound pupils a module wide, the mark's corners 15% in a smooth ring of two, six of quiet zone, the card nested", () => {
-  expect(QR_FINAL).toEqual({ ecc: "Q", modules: "rounded", eyeFrame: "pill", eyePupil: "sound", eyeRing: 2.5, eyeCentre: 1, eyeStroke: 1,
+test("the closed settings: Q, rounded modules, squircle eyes round sound pupils a module wide, the mark's corners 15% in a smooth ring of two, six of quiet zone, the card nested", () => {
+  expect(QR_FINAL).toEqual({ ecc: "Q", modules: "rounded", eyeFrame: "squircle", eyePupil: "sound", eyeRing: 2.5, eyeCentre: 1, eyeStroke: 1,
     markCorner: 0.15, markGap: 2, markEdge: "smooth", quietZone: 6, card: "nested" });
 });
 
@@ -49,15 +49,18 @@ test("a short text is raised past Q where a higher level fits in the same size, 
   expect(symbol.rows).toEqual(rowsOf("SV1.eyJ2IjoxfQ", "Q"));
 });
 
-test("the eyes: a pill frame a module wide round a sound pupil, as qr-eyes.ts draws them, at the three corners; their middle row and column read 1:1:3:1:1", () => {
+test("the eyes: a squircle frame a module wide round a sound pupil, as qr-eyes.ts draws them, at the three corners; their middle row and column read 1:1:3:1:1", () => {
   render(<QrCode value={PAIRING} />);
   const svg = tile().querySelector("svg")!;
   const at = [[0, 0], [MODULES - 7, 0], [0, MODULES - 7]];
   expect([...svg.querySelectorAll(".ui-qr-eyes")].map((path) => [path.getAttribute("d"), path.getAttribute("fill-rule")]))
-    .toEqual(at.map(([x, y], eye) => [drawEye(PILL, SOUND, eye, x + Z, y + Z, QR_FINAL, 1).frame, "evenodd"]));
-  expect([...svg.querySelectorAll(".ui-qr-pupils")].map((path) => path.getAttribute("d"))).toEqual(at.map(([x, y], eye) => drawEye(PILL, SOUND, eye, x + Z, y + Z, QR_FINAL, 1).pupil));
-  // The pill's straight sides and half-ellipse ends; three round-ended bars for the pupil, the middle one full height.
-  expect(svg.querySelector(".ui-qr-eyes")!.getAttribute("d")).toContain("a3.5 2.25 0 0 1");
+    .toEqual(at.map(([x, y], eye) => [drawEye(SQUIRCLE, SOUND, eye, x + Z, y + Z, QR_FINAL, 1).frame, "evenodd"]));
+  expect([...svg.querySelectorAll(".ui-qr-pupils")].map((path) => path.getAttribute("d"))).toEqual(at.map(([x, y], eye) => drawEye(SQUIRCLE, SOUND, eye, x + Z, y + Z, QR_FINAL, 1).pupil));
+  // The squircle, its outside and its inside each a closed polygon of 72 points (no arc: not a circle's, not a pill's); three
+  // round-ended bars for the pupil, the middle one full height.
+  const frame = svg.querySelector(".ui-qr-eyes")!.getAttribute("d")!;
+  expect(frame).not.toMatch(/a/);
+  expect(frame.split("M").filter(Boolean).map((outline) => outline.split("L").length)).toEqual([72, 72]);
   expect(svg.querySelector(".ui-qr-pupils")!.getAttribute("d")!.split("M")).toHaveLength(4);
   expect(svg.querySelector(".ui-qr-accent")).toBeNull();
   cleanup();
@@ -82,14 +85,15 @@ test("one colour, the stylesheet's: nothing on the paths but the white ring's ow
   }
 });
 
-test("six modules of quiet zone, and the tile's corners nested round what sits in each: the pills' outer corner + the quiet zone, the data's square corner the quiet zone alone", () => {
+test("six modules of quiet zone, and the tile's corners nested round what sits in each: the squircles' outer corner + the quiet zone, the data's square corner the quiet zone alone", () => {
   render(<QrCode value={PAIRING} />);
   const side = MODULES + 2 * Z;
   expect(tile().style.getPropertyValue("--ui-qr-zone")).toBe(`${(Z / side) * 100}%`);
-  const pill = PILL.corner(0, QR_FINAL, 1);
-  expect(pill).toBeCloseTo(2.25, 3);
-  expect(radiiOf(tile(), side)).toEqual([pill, pill, 0, pill].map((inner) => Math.round(nestedRadius(inner, Z) * 1000) / 1000));
-  // The white between the pills and the tile's edge is the quiet zone everywhere, corners included, and no narrower.
+  // The largest circle's quarter that holds the squircle's corner (|x|⁴ + |y|⁴ = 3.5⁴): some 1.9 modules.
+  const squircle = SQUIRCLE.corner(0, QR_FINAL, 1);
+  expect(squircle).toBeCloseTo(1.901, 3);
+  expect(radiiOf(tile(), side)).toEqual([squircle, squircle, 0, squircle].map((inner) => Math.round(nestedRadius(inner, Z) * 1000) / 1000));
+  // The white between the squircles and the tile's edge is the quiet zone everywhere, corners included, and no narrower.
   expect(nestedWrong(tile(), side, Z)).toEqual([]);
 });
 

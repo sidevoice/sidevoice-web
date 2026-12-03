@@ -11,13 +11,13 @@ import { sampleCode } from "./qr-editor";
 
 afterEach(cleanup);
 
-/* The product's QR (QrCode, T54: rounded modules, pill eyes round sound pupils, berenjena, the brand's tile as large as Q
- * affords in a smooth white ring) read back by a real decoder, paulmillr's qr (the only one the web depends on: a dev
- * dependency, never in the app), on real-length pairing codes, as the catalogue's editor reads a tile: sharp at four pixels
- * a module, small at three (the least QrCode draws), softened (to half and back, as a camera's frame blurs it). jsdom draws
- * nothing, so the tile is painted from its paths (src/test/svg-raster's paintTile), the logo too, in its own colours. And
- * the same look with a logo twice as wide (the catalogue's QrCodeLab, the product's parts with the mark's side asked) does
- * not read: the budget is what keeps it readable, not luck. */
+/* The product's QR (QrCode, T54: rounded modules, squircle eyes — T55; a pill until 2026-12-03 — round sound pupils,
+ * berenjena, the brand's tile as large as Q affords in a smooth white ring) read back by a real decoder, paulmillr's qr (the
+ * only one the web depends on: a dev dependency, never in the app), on real-length pairing codes, as the catalogue's editor
+ * reads a tile: sharp at four pixels a module, small at three (the least QrCode draws), softened (to half and back, as a
+ * camera's frame blurs it). jsdom draws nothing, so the tile is painted from its paths (src/test/svg-raster's paintTile),
+ * the logo too, in its own colours. And the same look with a logo twice as wide (the catalogue's QrCodeLab, the product's
+ * parts with the mark's side asked) does not read: the budget is what keeps it readable, not luck. */
 
 /** The stylesheet's ink (styles/components.css' --ui-qr-ink, held by test/qr-css.test.cjs): the product's one colour. */
 const INK = "#4a2f6b";

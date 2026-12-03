@@ -1,14 +1,14 @@
 import { SIDEVOICE_TILE_BARS } from "../icons/Icons";
-import { PILL, SOUND, bars, containingRadius, n, quarterOf, rect, roundRect, type Corner, type FrameShape, type PupilShape } from "../primitives/qr-eyes";
+import { PILL, SOUND, SQUIRCLE, bars, containingRadius, n, polygon, quarterOf, rect, roundRect, superellipse, type Corner, type FrameShape, type PupilShape } from "../primitives/qr-eyes";
 
 /* The catalogue's eye shapes (T49), for its QR editor alone (QrCodeLab: Primitives/QrCode › Editor and › Eye shapes): every
- * frame and pupil there is to try, the product's own (qr-eyes.ts: pill round sound) among them. Behind the lab's door, as the
+ * frame and pupil there is to try, the product's own (qr-eyes.ts: squircle round sound) among them. Behind the lab's door, as the
  * editor is: none of it is in the app's bundle.
- *   frames — rounded (eyeRing: the old looks'); square; circle; squircle (|x|⁴ + |y|⁴); round-out (round outside, square
+ *   frames — rounded (eyeRing: the old looks'); square; circle; squircle (|x|⁴ + |y|⁴, the product's); round-out (round outside, square
  *            inside); tile (the mark's corners, markCorner of its side); leaf (sharp at the eye's outer corner and at the
  *            one facing the symbol's centre — it points at the centre and away —, round at the other two); drop (round but
  *            at the corner facing the centre: a drop pointing at it); shield (a flat side out, its point toward the centre:
- *            down for the top eyes, up for the bottom one); pill (the product's); cut (chamfered corners); notched (corners
+ *            down for the top eyes, up for the bottom one); pill (T54's); cut (chamfered corners); notched (corners
  *            cut in, round); double (two thin rings for one); dotted (a dot a ring module); sound (the circle broken at the
  *            diagonals into round-ended arcs, like waves going out);
  *   pupils — rounded (eyeCentre: the old looks'); square; circle; squircle; leaf and drop (as the frames'); diamond (sides
@@ -21,22 +21,10 @@ import { PILL, SOUND, bars, containingRadius, n, quarterOf, rect, roundRect, typ
  * circle, tile, drop, shield, round-out, double, sound; a dot's for the dotted ring; 0 where the corner is sharp: square,
  * leaf), else the largest that holds its outline (containingRadius: squircle, pill, cut, notched). */
 
-/** A closed polygon through `points`. */
-const polygon = (points: readonly (readonly [number, number])[]) => `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}z`;
-
 /** A circle round (cx, cy), as two half circles. */
 const circle = (cx: number, cy: number, r: number) => `M${n(cx - r)} ${n(cy)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0z`;
 
 export const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
-
-/** A superellipse round (cx, cy), |x|ᵖ + |y|ᵖ = aᵖ — a squircle at 4, a diamond at 1 —, as a polygon fine enough to look
- *  smooth at any size a QR is drawn. */
-function superellipse(cx: number, cy: number, a: number, p: number) {
-  return polygon(Array.from({ length: 72 }, (_, i) => {
-    const t = (i / 72) * 2 * Math.PI, cos = Math.cos(t), sin = Math.sin(t);
-    return [cx + a * Math.sign(cos) * Math.abs(cos) ** (2 / p), cy + a * Math.sign(sin) * Math.abs(sin) ** (2 / p)] as const;
-  }));
-}
 
 /** The finder patterns' frames (see above). */
 export const QR_EYE_FRAMES = ["rounded", "square", "circle", "squircle", "round-out", "tile", "leaf", "drop", "shield", "pill", "cut", "notched", "double", "dotted", "sound"] as const;
@@ -98,11 +86,7 @@ export const QR_FRAME_SHAPES: Record<QrEyeFrame, FrameShape> = {
   rounded: { draw: (_, x, y, { eyeRing }, w) => ring(x, y, clamp(eyeRing, 0, 3.5), w), corner: (_, { eyeRing }) => clamp(eyeRing, 0, 3.5) },
   square: { draw: (_, x, y, __, w) => ring(x, y, 0, w), corner: () => 0 },
   circle: { draw: (_, x, y, __, w) => ring(x, y, 3.5, w), corner: () => 3.5 },
-  squircle: {
-    draw: (_, x, y, __, w) => superellipse(x + 3.5, y + 3.5, 3.5, 4) + superellipse(x + 3.5, y + 3.5, 3.5 - w, 4),
-    // Its outline's top-left quarter (every degree: the drawn polygon's corners, every fifth, among them).
-    corner: () => containingRadius(quarterOf((t) => [3.5 - 3.5 * Math.sqrt(Math.cos(t)), 3.5 - 3.5 * Math.sqrt(Math.sin(t))])),
-  },
+  squircle: SQUIRCLE,
   "round-out": {
     // Square inside, unless a thin ring would put the inside's corner past the outside's round one (an even-odd sliver outside the
     // frame): then round just enough for it to stay within ((2.5 − w)√2 − r(√2 − 1) ≤ 2.5).
