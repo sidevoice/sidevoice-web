@@ -4,7 +4,8 @@
  * (the microphone and the voice's bars, or "Transcribing" while it is), the × to take it back on it, and what was sent
  * popping out of it, cut to three lines. Sized by the tile (StageVoice sets --vu: min(w/900, h/600), and the agent's and
  * the person's type, lines on whole pixels); placed by the stage's framing (--voice-top, a gap under the creature's
- * lowest drawn row, the creature/stage-frame.ts solver's). */
+ * lowest drawn row, the creature/stage-frame.ts solver's). These cards are the desktop app's floating card's (its picture of the
+ * stage, its docked cards); the room's stage repaints the same cards as the lower third (at the end of this sheet), at its foot. */
 
 .stage-voice { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 
@@ -134,128 +135,39 @@
 .vcap-receipt[data-state="unconfirmed"] { color: var(--sv-person-bubble-quiet); }
 .vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-person-bubble-danger); }
 
-/* ===== The captions' looks (an open decision, lib/captions-look.ts): the stage's voice layer says which (StageVoice, data-look;
- * today's none). The same cards, clocks and framing in every look; a look repaints and moves the cards seen, never the ones
- * measured for the framing (.meas), so the room the creature makes is today's, and each look's cards are no taller than
- * today's (two lines where today's three; karaoke's two larger ones under three today's). The desktop card's docked cards keep
- * today's (no layer, no look). Words over a scene are AA there whatever the scene: a box, a band, or a shade under them. */
+/* ===== The room's stage: the lower third (decided 2026-12-03). StageVoice says it on its layer (data-look="lower-third"); the desktop
+ * card's picture of the stage and its docked cards keep the cards above. Classic subtitles: one dark box at the stage's foot for both
+ * speakers, centred, its words centred, two lines a page (StageCaptions says how many and the cards carry it), no tail, no names;
+ * the person's pill the same box in the same place, its bars in lila. The box is painted over the stage, over the creature where they
+ * meet: it never moves it (no room made for it, no step back for a turn). 84% ink over whatever is behind, so the words are 9:1
+ * and more over the brightest scene or creature, the words not yet said 4.9:1. What the person sent keeps apart from the reply by
+ * their lila (their pill's bars' hue: 5:1 and more) and a lila hairline round its box. The delivery marks light: the read one lila, a
+ * mark that could not be told the white at 55%, the warnings a light red (3:1 and more). It pops in from its foot and lifts away as
+ * every card does, a plain fade where motion is reduced. */
 
-/* Where a card at the stage's foot stands: the tile's inset, over the transcript's button where the tile holds it (a phone). */
-.stage-voice[data-look] { --vcap-floor: var(--stage-inset, 16px); }
-.stage-tile:has(> .transcript-entry) > .stage-voice[data-look] { --vcap-floor: calc(var(--stage-inset, 16px) + var(--entry, 44px) + 8 * var(--u, 1px)); }
-/* How many lines a look pages is its card's to say (StageCaptions: the reply's window, PagedText's --paged-lines, as tall as that
- * many once laid out; what was sent, --vcap-lines): no line peeking over them in any look. */
-.stage-voice[data-look] > .vcap.agent:not(.meas) .paged-text { --paged-peek: 0px; height: calc(var(--paged-lines, 3) * var(--lh)); }
-.stage-voice[data-look] > .vcap.sent:not(.meas) .vcap-said > span { -webkit-line-clamp: var(--vcap-lines, 3); line-clamp: var(--vcap-lines, 3); }
-/* The speaker's name over their words (the lower third's): small capitals, a line of its own, across a sent card's grid, never
- * under 11px; one line whatever the conversation is called (cut with an ellipsis), so a long name never grows the card. */
-.vcap-speaker { display: block; grid-column: 1 / -1; min-width: 0; margin-bottom: .12em; overflow: hidden; font-size: max(11px, .66em); font-weight: 700; letter-spacing: .07em;
-  line-height: 1.6; white-space: nowrap; text-overflow: ellipsis; text-transform: uppercase; }
-/* Leaving with no rise where a card has no place to rise to (a shade across the tile's foot): a fade. */
-@keyframes vcap-fade-out { to { opacity: 0; } }
-
-/* A — lower third: classic subtitles. One dark box at the stage's foot for both speakers, centred, its words centred and white,
- * the speaker's name over them in their colour (the conversation's tone lifted to 32% of it in white, "You" the person's lila):
- * 84% ink over the scene, so the words are 9:1 and more on the brightest scene, the words not yet said 4.9:1, the names 5:1. Two
- * lines a page, no tail; the person's pill the same box, its bars in lila; the delivery marks light (the read one lila, the
- * warnings a light red). */
-.stage-voice[data-look="lower-third"] > .vcap:not(.meas) { top: auto; bottom: var(--vcap-floor); transform-origin: 50% 100%; }
-.stage-voice[data-look="lower-third"] > .vcap.card:not(.meas) { --vcap-fill: rgb(22 16 32 / 84%); --vcap-ink: #fff; --vcap-edge: rgb(255 255 255 / 12%);
+/* Where the box stands: the tile's inset, over the transcript's button where the tile holds it (a phone). */
+.stage-voice[data-look="lower-third"] { --vcap-floor: var(--stage-inset, 16px); }
+.stage-tile:has(> .transcript-entry) > .stage-voice[data-look="lower-third"] { --vcap-floor: calc(var(--stage-inset, 16px) + var(--entry, 44px) + 8 * var(--u, 1px)); }
+.stage-voice[data-look="lower-third"] > .vcap { top: auto; bottom: var(--vcap-floor); transform-origin: 50% 100%; }
+/* (After every card rule above: it wins their ties, the person's soft fill included.) */
+.stage-voice[data-look="lower-third"] > .vcap.card { --vcap-fill: rgb(22 16 32 / 84%); --vcap-ink: #fff; --vcap-edge: rgb(255 255 255 / 12%);
   --vcap-inner: inset 0 1px 0 rgb(255 255 255 / 8%); --vcap-shadow: 0 10px 28px -12px rgb(0 0 0 / 55%); text-align: center; }
-.stage-voice[data-look="lower-third"] > .vcap.card:not(.meas, .pill) { width: min(88%, calc(620 * var(--vu, 1px) + 30px)); border-radius: 12px; }
-.stage-voice[data-look="lower-third"] > .vcap.card.agent:not(.meas) { --vcap-pad-y: calc(var(--lh) * .22 + 4px); }
-.stage-voice[data-look="lower-third"] > .vcap.card.sent:not(.meas) { padding: calc(var(--lh) * .22 + 4px) 15px; }
-.stage-voice[data-look="lower-third"] > .vcap:not(.meas) .lit-base { opacity: .64; }
-.stage-voice[data-look="lower-third"] > .vcap:not(.meas) .lit-words { background: none; }
-.stage-voice[data-look="lower-third"] > .vcap:not(.meas) .balloon-tail { display: none; }
-.stage-voice[data-look="lower-third"] > .vcap.sent:not(.meas) .vcap-said { padding-top: 0; margin-top: 0; }
-.stage-voice[data-look="lower-third"] .vcap.agent .vcap-speaker { color: color-mix(in srgb, var(--av-color, #c9b6ec) 32%, #fff); }
-.stage-voice[data-look="lower-third"] .vcap.person .vcap-speaker { color: #d9cbf5; }
-.stage-voice[data-look="lower-third"] .vcap.pill .vcap-speaker { display: inline; order: -1; max-width: 8em; margin: 0 .15em 0 0; font-size: .82em; line-height: 1; }
+.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: min(88%, calc(620 * var(--vu, 1px) + 30px)); border-radius: 12px; }
+/* The reply's window as many lines tall as it pages (PagedText's --paged-lines), no line peeking over it. */
+.stage-voice[data-look="lower-third"] > .vcap.card.agent { --vcap-pad-y: calc(var(--lh) * .22 + 4px); }
+.stage-voice[data-look="lower-third"] > .vcap.agent .paged-text { --paged-peek: 0px; height: calc(var(--paged-lines, 2) * var(--lh)); }
+.stage-voice[data-look="lower-third"] > .vcap .lit-base { opacity: .64; }
+.stage-voice[data-look="lower-third"] > .vcap .lit-words { background: none; }
+/* What the person sent: their lila, cut at as many lines (--vcap-lines). */
+.stage-voice[data-look="lower-third"] > .vcap.card.sent { --vcap-ink: #d9cbf5; --vcap-edge: rgb(217 203 245 / 45%); padding: calc(var(--lh) * .22 + 4px) 15px; }
+.stage-voice[data-look="lower-third"] > .vcap.sent .vcap-said { padding-top: 0; margin-top: 0; }
+.stage-voice[data-look="lower-third"] > .vcap.sent .vcap-said > span { -webkit-line-clamp: var(--vcap-lines, 2); line-clamp: var(--vcap-lines, 2); }
+/* Its delivery mark at the foot's end, an empty column as wide at the start, so its words stay centred in the box. */
+.stage-voice[data-look="lower-third"] > .vcap.card.sent:has(.vcap-receipt) { grid-template-columns: 16px minmax(0, 1fr) 16px; }
+.stage-voice[data-look="lower-third"] > .vcap.card.sent:has(.vcap-receipt) .vcap-said { grid-column: 2; }
+.stage-voice[data-look="lower-third"] > .vcap.sent .vcap-receipt { grid-column: 3; justify-content: flex-end; }
 .stage-voice[data-look="lower-third"] .vcap .turn-bars { color: #cdbbf0; }
-
-/* B — split: each speaker in their own place and their own style. The agent's reply stays today's surface card under the creature,
- * its tail up to it; the person's turn (their pill, then what they sent, in their bubble's soft fill with its tucked corner) stands
- * in the stage's bottom end corner, where a picture of them would be, as wide as its words up to a little under half the tile (a
- * phone's whole width). They take turns as today: one comes in, the other lifts away, so the two never cross. */
-.stage-voice[data-look="split"] > .vcap.card.person:not(.meas) { top: auto; bottom: var(--vcap-floor); left: auto; right: var(--stage-inset, 16px);
-  max-width: min(46%, calc(380 * var(--vu, 1px) + 30px)); transform: none; transform-origin: 100% 100%; }
-.stage-voice[data-phone][data-look="split"] > .vcap.card.person:not(.meas) { max-width: calc(100% - 2 * var(--stage-inset, 12px)); }
-
-/* C — karaoke: live. A light translucent band under the creature (no blur: the scene moves behind it), as wide as today's card, a
- * quarter larger and heavier, its words from the start edge (they appear as said: centred, a half-said line would wander): two
- * lines, the one being said under the one before (PagedText "trail"); the agent's words appear as they are said, the lines before
- * fade to 68% (5.3:1 on the band over the darkest scene; in dark, the band's light ink 8:1 over the brightest). Where motion is
- * still (the page's choice, reduced motion) a line shows whole, never word by word (and the line before is not faded then: the
- * words not said yet are drawn in full under the lit ones). The person's words come whole (the voice gives them once
- * transcribed) in their own soft band; their pill is today's. */
-.stage-voice[data-look="karaoke"] > .vcap.card:not(.meas, .pill) { --fs: calc(var(--fsA, 18px) * 1.25); --lh: round(nearest, calc(var(--lhA, 25px) * 1.25), 1px);
-  --vcap-fill: rgb(255 255 255 / 86%); --vcap-ink: #1b1d24; --vcap-edge: rgb(255 255 255 / 70%); --vcap-inner: none;
-  --vcap-shadow: 0 1px 2px rgb(42 26 64 / 10%), 0 14px 32px -16px rgb(42 26 64 / 45%);
-  width: min(90%, calc(640 * var(--vu, 1px) + 30px)); max-width: none; border-radius: 16px; font-weight: 600; letter-spacing: -.015em; text-align: start; }
-.stage-voice[data-phone][data-look="karaoke"] > .vcap.card:not(.meas, .pill) { width: calc(100% - 24px); }
-.stage-voice[data-look="karaoke"] > .vcap.card.agent:not(.meas) { --vcap-pad-y: calc(var(--lh) * .2 + 4px); }
-.stage-voice[data-look="karaoke"] > .vcap.card.sent:not(.meas) { --vcap-fill: color-mix(in srgb, var(--sv-person-bubble-bg) 92%, transparent); --vcap-ink: var(--sv-person-bubble-fg);
-  --vcap-edge: var(--sv-person-bubble-edge); padding: calc(var(--lh) * .2 + 4px) 15px; border-bottom-right-radius: 16px; }
-[data-theme="dark"] .stage-voice[data-look="karaoke"] > .vcap.card.agent:not(.meas) { --vcap-fill: rgb(28 26 34 / 88%); --vcap-ink: #fafafa; --vcap-edge: rgb(255 255 255 / 10%);
-  --vcap-shadow: 0 14px 32px -14px rgb(0 0 0 / 70%); }
-.stage-voice[data-look="karaoke"] > .vcap:not(.meas) .paged-text[data-turn="trail"] .paged-text-run { transition-duration: 320ms; }
-.stage-voice[data-look="karaoke"] > .vcap:not(.meas) .lit-base { opacity: 0; }
-.stage-voice[data-look="karaoke"] > .vcap:not(.meas) .lit-words { background: none; }
-.stage-voice[data-look="karaoke"] > .vcap:not(.meas) .lit-above > .lit-words { opacity: .68; }
-.stage-voice[data-look="karaoke"] > .vcap:not(.meas) .balloon-tail { display: none; }
-.stage-voice[data-look="karaoke"] > .vcap.sent:not(.meas) .vcap-said { padding-top: 0; margin-top: 0; }
-:root[data-motion="still"] .stage-voice[data-look="karaoke"] > .vcap:not(.meas) .lit-base { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .stage-voice[data-look="karaoke"] > .vcap:not(.meas) .lit-base { opacity: 1; } }
-
-/* D — minimal: no box. Light words with a soft shadow at the stage's foot, centred in today's card's width, over a shade across the
- * tile rising from its edge and gone a line above them (68% ink where the words are: white 6.8:1, the words not yet said 4.9:1,
- * the person's lila 5.8:1, on the brightest scene; the shade stays inside the room made for today's card). Two lines a page; it
- * fades in and out, never rising (the shade spans the tile). The person's pill is today's, at the foot. */
-.stage-voice[data-look="minimal"] > .vcap:not(.meas) { top: auto; bottom: var(--vcap-floor); transform-origin: 50% 100%; }
-.stage-voice[data-look="minimal"] > .vcap.card:not(.meas, .pill) { --vcap-fill: transparent; --vcap-ink: #fff; --vcap-edge: transparent; --vcap-inner: none; --vcap-shadow: none;
-  bottom: 0; left: 0; width: auto; max-width: none; right: 0; border: 0; border-radius: 0;
-  padding: var(--lh) max(8%, calc((100% - min(90%, calc(640 * var(--vu, 1px) + 30px))) / 2)) var(--vcap-floor);
-  background: linear-gradient(to top, rgb(14 10 22 / 78%), rgb(14 10 22 / 68%) calc(100% - var(--lh)), transparent);
-  text-align: center; text-shadow: 0 1px 2px rgb(0 0 0 / 70%), 0 0 14px rgb(0 0 0 / 45%); transform: none; animation: vcap-show 160ms var(--sv-ease-out) both; }
-.stage-voice[data-look="minimal"] > .vcap.card[data-leaving]:not(.meas, .pill) { animation: vcap-fade-out 200ms var(--sv-ease-in) forwards; }
-.stage-voice[data-look="minimal"] > .vcap.card.person:not(.meas, .pill) { --vcap-ink: #e6dcfa; }
-.stage-voice[data-look="minimal"] > .vcap:not(.meas) .lit-base { opacity: .78; }
-.stage-voice[data-look="minimal"] > .vcap:not(.meas) .balloon-tail { display: none; }
-.stage-voice[data-look="minimal"] > .vcap.sent:not(.meas) .vcap-said { padding-top: 0; margin-top: 0; }
-
-/* The delivery marks on a dark look (A, D): light, the read one lila, a mark that could not be told the white at 55%, the warnings
- * a light red (3:1 and more for a mark, on the box and on the shade). */
-.stage-voice:is([data-look="lower-third"], [data-look="minimal"]) .vcap-receipt { color: rgb(255 255 255 / 75%); }
-.stage-voice:is([data-look="lower-third"], [data-look="minimal"]) .vcap-receipt[data-state="read"] { color: #d9cbf5; }
-.stage-voice:is([data-look="lower-third"], [data-look="minimal"]) .vcap-receipt[data-state="unconfirmed"] { color: rgb(255 255 255 / 55%); }
-.stage-voice:is([data-look="lower-third"], [data-look="minimal"]) .vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: #ffb4a8; }
-
-/* E — bubble: comic speech balloons, as the bichos are drawn. The agent's reply in its creature's own skin (its colour at 22% in
- * white) and ink (#1b1428, 2.5px, the corners uneven, a hair of a lean), its tail up to the creature; the person's in their lila,
- * at the stage's bottom end, its tail out of the tile's corner toward them, off the picture. Light in either theme, as the bichos
- * are: the said words 10:1 and more, the ones not yet said 4.9:1; its delivery marks in the balloon's inks. The person's pill is
- * today's, where their balloon will be. */
-.stage-voice[data-look="bubble"] > .vcap.card:not(.meas, .pill) { --vcap-edge: #1b1428; --vcap-ink: #1b1428; --vcap-inner: inset 0 2px 0 rgb(255 255 255 / 70%);
-  --vcap-shadow: 0 calc(10 * var(--vu, 1px)) calc(18 * var(--vu, 1px)) calc(-10 * var(--vu, 1px)) rgb(27 20 40 / 50%);
-  --vtail-w: clamp(22px, calc(28 * var(--vu, 1px)), 34px); --vtail-h: calc(var(--vtail-w) * 12 / 28);
-  border-width: 2.5px; border-radius: 26px 30px 28px 24px / 28px 24px 30px 28px; rotate: -.4deg; }
-.stage-voice[data-look="bubble"] > .vcap.card.agent:not(.meas) { --vcap-fill: color-mix(in srgb, var(--av-color, #b48cff) 22%, #fff); }
-.stage-voice[data-look="bubble"] > .vcap.card.person:not(.meas) { top: auto; bottom: calc(var(--vcap-floor) + var(--vtail-h, 10px)); left: auto; right: var(--stage-inset, 16px);
-  max-width: min(52%, calc(420 * var(--vu, 1px) + 30px)); transform: none; transform-origin: 85% 100%; }
-.stage-voice[data-look="bubble"] > .vcap.card.sent:not(.meas) { --vcap-fill: #ece4f7; rotate: .5deg; }
-.stage-voice[data-phone][data-look="bubble"] > .vcap.card.person:not(.meas) { max-width: calc(100% - 2 * var(--stage-inset, 12px)); }
-.stage-voice[data-look="bubble"] > .vcap:not(.meas) .lit-base { opacity: .7; }
-.stage-voice[data-look="bubble"] > .vcap:not(.meas) .balloon-tail[data-tail="card"] { top: calc(-1.25px - var(--vtail-h)); }
-.stage-voice[data-look="bubble"] > .vcap:not(.meas) .balloon-tail[data-tail="card"] .tail-ink { stroke-width: 2.5px; }
-.stage-voice[data-look="bubble"] > .vcap.sent:not(.meas) .balloon-tail[data-tail="card"] { top: auto; bottom: calc(-1.25px - var(--vtail-h)); left: auto; right: 16%;
-  transform: scaleY(-1) skewX(-30deg); }
-.stage-voice[data-look="bubble"] .vcap-receipt { color: #5b5368; }
-.stage-voice[data-look="bubble"] .vcap-receipt[data-state="read"] { color: #4a2f6b; }
-.stage-voice[data-look="bubble"] .vcap-receipt[data-state="unconfirmed"] { color: #7a7387; }
-.stage-voice[data-look="bubble"] .vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: #b42318; }
-
-/* A card held (StageVoice, data-hold) stays held in a look whose own animation would set it going again (minimal's fade). */
-.stage-voice[data-look][data-hold~="agent"] > .vcap.agent:not(.meas, [data-leaving]),
-.stage-voice[data-look][data-hold~="pill"] > .vcap.pill:not(.meas, [data-leaving]),
-.stage-voice[data-look][data-hold~="sent"] > .vcap.sent:not(.meas, [data-leaving]) { animation-play-state: paused; }
+.stage-voice[data-look="lower-third"] .vcap-receipt { color: rgb(255 255 255 / 75%); }
+.stage-voice[data-look="lower-third"] .vcap-receipt[data-state="read"] { color: #d9cbf5; }
+.stage-voice[data-look="lower-third"] .vcap-receipt[data-state="unconfirmed"] { color: rgb(255 255 255 / 55%); }
+.stage-voice[data-look="lower-third"] .vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: #ffb4a8; }

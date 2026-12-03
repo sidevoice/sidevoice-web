@@ -7,7 +7,6 @@ import { MoreVerticalIcon } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useMedia } from "../../state/call-layout";
 import { TranscriptEntry } from "./TranscriptEntry";
 import { translator } from "../../i18n/translator";
-import { useCaptionsChoice } from "../../lib/captions-look";
 
 /* The call's secondary actions, behind ⋮ beside the call's own, opening upwards. Its id and class are the runtime's:
  * it binds the statistics dialog to #stats-open, closes the menu when the statistics open, and closes it on a click
@@ -41,9 +40,6 @@ function CallMenu() {
 export function CallToolbar() {
   const t = translator();
   const narrow = useMedia(NARROW_QUERY);
-  // Where a person chooses whose captions show and their size (an open decision, lib/captions-look.ts): a caret beside the
-  // captions button, or elsewhere (Settings) or nowhere (today's), where the button stands alone.
-  const captionsMenu = useCaptionsChoice() === "menu";
   return (
     <footer className="call-bar">
       <div className="controls" id="call-controls">
@@ -57,7 +53,7 @@ export function CallToolbar() {
             <span className="mic-meter" aria-hidden="true"><i /></span>
             <MuteButton />
           </MicControl>
-          <CaptionsButton menu={captionsMenu} />
+          <CaptionsButton />
           <SkipButton />
           <span className="call-divider" aria-hidden="true" />
           <CallButton />

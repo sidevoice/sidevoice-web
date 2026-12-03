@@ -81,7 +81,6 @@ export const messages: Messages = {
   "toolbar.captionsShow": "显示字幕",
   "toolbar.captionsHide": "隐藏字幕",
   "captions.title": "字幕",
-  "captions.options": "字幕选项",
   "captions.showHint": "通话中显示你和智能体说的话。文字记录会保留全部内容。",
   "captions.who": "显示",
   "captions.whoHint": "双方、仅智能体或仅你自己。",

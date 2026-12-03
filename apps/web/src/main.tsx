@@ -15,7 +15,6 @@ import { RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
-import { startCaptionsChoice, startCaptionsLook } from "./lib/captions-look";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -42,10 +41,6 @@ applyViewport(document, host().identity.build !== null);
 
 // The theme this device chose in Settings, else the system's (lib/theme.ts).
 startPageTheme();
-// How captions look on the stage and where a person chooses whose words show and their size: today's, unless the variants store
-// picks one of the open options (lib/captions-look.ts; the desktop card keeps today's look).
-startCaptionsLook();
-startCaptionsChoice();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
@@ -77,6 +72,8 @@ forgetVariant("callbar");
 forgetVariant("mic-silent-mark");
 forgetVariant("dock-devices");
 forgetVariant("level-display");
+forgetVariant("captions-look");
+forgetVariant("captions-choice");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";

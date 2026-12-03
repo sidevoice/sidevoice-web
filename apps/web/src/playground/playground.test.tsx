@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { Playground, preparePlayground } from "./Playground";
 import type { HostKind } from "./mock-room";
 import { chooseOption } from "../test/select";
-import { startCaptionsChoice, startCaptionsLook } from "../lib/captions-look";
 import { working } from "../state/room-session-state.js";
 
 // The runtime never loads here: the playground runs without it (App runtime={false}).
@@ -91,29 +90,17 @@ test("what is typed in the call is sent, and the agent answers", async () => {
   } finally { vi.useRealTimers(); }
 }, 30_000);
 
-test("the panel switches an open decision and makes the app's update happen, and follows Settings when it opens", async () => {
-  const stopCaptions = [startCaptionsLook(), startCaptionsChoice()];
-  try {
-    const prepared = preparePlayground("app");
-    dispose = prepared.dispose;
-    render(<Playground mock={prepared.mock} />);
-    // The captions' look and where they are chosen (lib/captions-look.ts): the app follows the panel's pick.
-    chooseOption("pg-captions-look", "lower-third");
-    expect(document.documentElement).toHaveAttribute("data-sv-captions", "lower-third");
-    chooseOption("pg-captions-choice", "menu");
-    expect(document.documentElement).toHaveAttribute("data-sv-captions-choice", "menu");
-    await waitFor(() => expect(document.getElementById("captions-options")).not.toBeNull());
-    // The dock's devices and the level's display are decided (A and the meter): no row for them.
-    expect(document.getElementById("pg-dock-devices")).toBeNull();
-    expect(document.getElementById("pg-level-display")).toBeNull();
-    chooseOption("pg-update", "ready");
-    await waitFor(() => expect(document.querySelector(".update-notice")).not.toBeNull());
-    await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
-    await waitFor(() => expect(settings().querySelector(".playground-dock")).not.toBeNull());
-  } finally {
-    for (const stop of stopCaptions) stop();
-    for (const attribute of ["data-sv-captions", "data-sv-captions-choice"]) document.documentElement.removeAttribute(attribute);
-  }
+test("the panel makes the app's update happen, and follows Settings when it opens", async () => {
+  const prepared = preparePlayground("app");
+  dispose = prepared.dispose;
+  render(<Playground mock={prepared.mock} />);
+  // The dock's devices and the level's display are decided (A and the meter), the captions' look and where they are chosen too
+  // (the lower third; Settings › Call › Captions): no row for them.
+  for (const row of ["pg-dock-devices", "pg-level-display", "pg-captions-look", "pg-captions-choice"]) expect(document.getElementById(row)).toBeNull();
+  chooseOption("pg-update", "ready");
+  await waitFor(() => expect(document.querySelector(".update-notice")).not.toBeNull());
+  await act(async () => { fireEvent.click(document.getElementById("settings-open")!); });
+  await waitFor(() => expect(settings().querySelector(".playground-dock")).not.toBeNull());
 }, 30_000);
 
 test("picking another conversation moves the call to it", async () => {

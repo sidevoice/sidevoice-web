@@ -81,7 +81,6 @@ export const messages: Messages = {
   "toolbar.captionsShow": "Afficher les sous-titres",
   "toolbar.captionsHide": "Masquer les sous-titres",
   "captions.title": "Sous-titres",
-  "captions.options": "Options des sous-titres",
   "captions.showHint": "Ce que vous et l’agent dites, affiché pendant l’appel. La transcription garde tout.",
   "captions.who": "Afficher",
   "captions.whoHint": "Vous deux, seulement l’agent, ou seulement vous.",

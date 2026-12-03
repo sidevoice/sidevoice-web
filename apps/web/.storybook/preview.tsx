@@ -15,7 +15,6 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyCaptionsChoice, applyCaptionsLook, type CaptionsChoice, type CaptionsLook } from "../src/lib/captions-look";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -34,10 +33,6 @@ const withRoom: Decorator = (Story, context) => {
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
   const roles = context.globals.roles === "on";
-  // A story that shows every option of the captions' look and where they are chosen side by side (parameters.captionsFrames) frames
-  // each in its own scope: the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
-  const captionsLook = context.parameters.captionsFrames ? "current" : context.globals.captionsLook as CaptionsLook;
-  const captionsChoice = context.parameters.captionsFrames ? "toggle" : context.globals.captionsChoice as CaptionsChoice;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -46,11 +41,7 @@ const withRoom: Decorator = (Story, context) => {
     root.setAttribute("data-motion", motion);
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-    // The open decisions on captions: today's look and today's lone button (default, no attributes), or an option
-    // (data-sv-captions, data-sv-captions-choice: lib/captions-look.ts, the app's own switches too).
-    applyCaptionsLook(root, captionsLook ?? "current");
-    applyCaptionsChoice(root, captionsChoice ?? "toggle");
-  }, [theme, motion, roles, captionsLook, captionsChoice]);
+  }, [theme, motion, roles]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -90,25 +81,6 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
-    captionsLook: {
-      description: "How captions look on the call's stage (open decision)",
-      toolbar: { title: "Captions", icon: "comment", dynamicTitle: true, items: [
-        { value: "current", title: "Today · white cards under the creature" },
-        { value: "lower-third", title: "A · lower third (one dark box, names)" },
-        { value: "split", title: "B · split (agent under it, you in the corner)" },
-        { value: "karaoke", title: "C · karaoke (light band, words appear)" },
-        { value: "minimal", title: "D · minimal (plain text over a shade)" },
-        { value: "bubble", title: "E · comic balloons" },
-      ] },
-    },
-    captionsChoice: {
-      description: "Where a person chooses whose captions show and their size (open decision)",
-      toolbar: { title: "Captions choice", icon: "filter", dynamicTitle: true, items: [
-        { value: "toggle", title: "Today · the button alone (on/off)" },
-        { value: "menu", title: "Menu · caret beside the captions button" },
-        { value: "settings", title: "Settings › Call › Captions" },
-      ] },
-    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -117,7 +89,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", captionsLook: "current", captionsChoice: "toggle", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
