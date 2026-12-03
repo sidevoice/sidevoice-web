@@ -30,6 +30,7 @@ export * from "./Switch";
 export * from "./Tabs";
 export * from "./Tooltip";
 export * from "./Truncate";
+export * from "./Viewfinder";
 export * from "./status";
 // Settings' nav indicator, until the Nav primitive absorbs it.
 export { currentEntry, useIndicator } from "./indicator";

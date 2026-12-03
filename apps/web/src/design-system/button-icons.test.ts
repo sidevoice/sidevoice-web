@@ -39,6 +39,7 @@ const ICON_OF: Record<string, string> = {
   "hosts.devices.renameSave": "SaveIcon",
   "hosts.addShort": "AddIcon", "hosts.devices.pair": "AddIcon", "noMachine.connect": "AddIcon", "localInstall.connectAnother": "AddIcon",
   "keys.replace": "ReplaceKeyIcon", "agents.update": "UpdateIcon", "voiceModels.openSettings": "SettingsIcon", "stage.chooseConversation": "ConversationsIcon",
+  "pairing.scan": "ScanCodeIcon", "pairing.scanShort": "ScanCodeIcon", "pairing.typeCode": "KeyboardIcon",
 };
 
 interface Drawn { at: string; open: string; body: string }

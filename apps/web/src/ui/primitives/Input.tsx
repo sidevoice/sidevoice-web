@@ -31,10 +31,15 @@ export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   minRows?: number;
   maxRows?: number;
   invalid?: boolean;
+  /** Inside the box at its top end (an action on what is written: the pairing code's Scan, an IconButton md); the text keeps
+   *  clear of it. */
+  trailing?: ReactNode;
+  /** The box's own class when it has a slot (its layout in the page); `className` stays the textarea's. */
+  boxClassName?: string;
 };
 
 /* A text box that grows with what is written in it, up to `maxRows`, and is never resized by hand. */
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ className, minRows = 3, maxRows = 10, invalid, onInput, value, ...props }, ref) {
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ className, minRows = 3, maxRows = 10, invalid, onInput, value, trailing, boxClassName, ...props }, ref) {
   const own = useRef<HTMLTextAreaElement | null>(null);
   const setRef = useCallback((node: HTMLTextAreaElement | null) => {
     own.current = node;
@@ -67,6 +72,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     observer.observe(node);
     return () => observer.disconnect();
   }, [fit]);
-  return <textarea ref={setRef} rows={minRows} value={value} className={cn("ui-textarea", className)} aria-invalid={invalid || undefined}
+  const textarea = <textarea ref={setRef} rows={minRows} value={value} className={cn("ui-textarea", className)} aria-invalid={invalid || undefined}
     onInput={(event) => { fit(); onInput?.(event); }} {...props} />;
+  if (trailing === undefined) return textarea;
+  return <span className={cn("ui-textarea-box", boxClassName)}>{textarea}<span className="ui-textarea-trailing">{trailing}</span></span>;
 });

@@ -37,7 +37,8 @@ import { cn } from "../lib/cn";
  * Stop → Stop; Restart, Restart now, Restart to update → Restart; Download → Downloads; Use agents on / Prepare this
  * computer → Install; Connect (a key, an agent, the pairing's own), Add the key, Pair again (a machine paired before) →
  * Link; Allow → Allow; Save → Save; Add, Pair a device, Connect to a machine (a new one) → Add; Replace key → ReplaceKey;
- * Update (an agent's entry) → Update; Open its settings → Settings; Choose a conversation → Conversations. A new action
+ * Update (an agent's entry) → Update; Open its settings → Settings; Choose a conversation → Conversations; Scan QR code, Scan
+ * (the camera, the pairing code) → ScanCode; Type the code (its other way) → Keyboard. A new action
  * names its icon here first. An icon alone is IconButton, never this. The
  * catalogue's Product/Button roles › Rules draws all of it; design-system/button-icons.test.ts holds the app to it. */
 const buttonVariants = cva("ui-button", {

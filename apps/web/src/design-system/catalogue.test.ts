@@ -69,7 +69,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "app/RoomProvider": { holder: "app/App", story: "Product/Room/RoomShell/InCall" },
   "features/pairing/NoMachineScreen": { holder: "app/App", story: "Product/Room/RoomShell/NoMachine" },
   "features/pairing/MachineChoices": { holder: "features/pairing/NoMachineScreen", story: "Product/Room/RoomShell/NoMachineInTheApp" },
-  "features/pairing/PairingDialog": { holder: "app/App", story: "Product/Room/RoomShell/Pairing" },
   "features/call/VoiceSetupCard": { holder: "app/App", story: "Product/Room/RoomShell/VoiceNotReady" },
   "features/settings/StorageBlockedBanner": { holder: "app/App", story: "Product/Room/RoomShell/WithANotice" },
   "features/settings/LocalHostBanner": { holder: "app/App", story: "Product/Room/RoomShell/ThisComputerStopped" },
