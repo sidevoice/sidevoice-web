@@ -11,7 +11,7 @@ import "./update-notice-board.css";
 /* The update notice: how the room says this computer's update waits. An inline info Alert at the top of the room's content,
  * with the room's other notices (storage blocked, this computer unavailable, a service failure, crash reports), which pushes
  * the stage down as they do (V1's B, decided 2026-12-01). The update's icon, its words, one action (secondary with its icon;
- * Cancel download a neutral ghost), × (hidden until a newer version). What failed hangs under it as a danger Alert. At a
+ * Cancel download secondary, its words alone), × (hidden until a newer version). What failed hangs under it as a danger Alert. At a
  * phone's width too, as every notice in that stack.
  *
  * Open (V9): while it downloads, the download's progress bar in the alert's body, or not. The app has none (until the
@@ -31,7 +31,7 @@ const STATUS: Record<State, UpdaterStatus> = {
 /** Each state as the room says it, with the action it offers there (manual mode: a check found the update). */
 const STATES: { state: State; title: string; note: string; action: NoticeActionKind }[] = [
   { state: "available", title: "1 · Available", note: "Manual mode, once a check found it: Download.", action: "download" },
-  { state: "downloading", title: "2 · Downloading", note: "Either mode: Cancel download (a neutral ghost). Its progress is Settings › Updates' to show (in the room: V9, below).", action: "cancel" },
+  { state: "downloading", title: "2 · Downloading", note: "Either mode: Cancel download (secondary, its words alone). Its progress is Settings › Updates' to show (in the room: V9, below).", action: "cancel" },
   { state: "ready", title: "3 · Ready to restart", note: "Downloaded: Restart to update. Restarting is only ever the person's press.", action: "restart" },
   { state: "failed", title: "4 · Its download failed", note: "Retry download; what failed hangs under it, read out at once.", action: "retry" },
 ];
@@ -89,7 +89,7 @@ export const DownloadProgress: Story = {
         <header><h3>V9 · While it downloads</h3>
           <p>A: the words and Cancel download alone (the app today). B: the download's bar under the words, its percentage in sight; silent for a screen reader (the words said it downloads), its figure read on the bar. Settings › Updates shows the bar either way.</p></header>
         {SIZES.map(({ size, name }) => (
-          <div key={size} className="ap-row un-row">
+          <div key={size} className="ap-row un-row un-row--wrap">
             <h4>{name}</h4>
             <div className="ap-col"><strong>A · without (default)</strong><Frame size={size} state="downloading" action="cancel" /></div>
             <div className="ap-col"><strong>B · with its progress bar</strong><Frame size={size} state="downloading" action="cancel" progress /></div>

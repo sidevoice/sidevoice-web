@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { returnFocus } from "@sidevoice/ui";
 import { Alert, Button, ProgressBar } from "@sidevoice/ui/primitives";
-import { DownloadsIcon, RefreshIcon, RestartIcon, SettingsIcon, StopIcon, UpdateIcon } from "@sidevoice/ui/icons";
+import { DownloadsIcon, RefreshIcon, RestartIcon, SettingsIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext } from "../../state/room-store";
 import { updaterFailure } from "../settings/error-message";
 import { translator, type MessageKey, type Translate } from "../../i18n/translator";
@@ -73,13 +73,14 @@ const appFailure = (status: UpdaterStatus) => status.error && status.error.code 
  *  Reload; else See updates, landing on the app's row in Settings › Updates. */
 export type NoticeActionKind = "download" | "retry" | "cancel" | "restart" | "reload" | "see";
 
-/** Each action's words and icon (the notice's one action carries its icon: Restart, Reload and Retry the Retry-type one),
- *  and whether it backs out of what is under way (`back`: Cancel download, a neutral ghost; every other one secondary — a
- *  notice never outranks the screen under it). `aria`: a fuller name where its words lean on the notice's. */
-const ACTIONS: Record<NoticeActionKind, { label: MessageKey; aria?: MessageKey; Icon: ComponentType<{ size?: number }>; back?: boolean }> = {
+/** Each action's words and icon. Every one is secondary — a notice never outranks the screen under it, and a button standing
+ *  alone in it needs its edge to read as one (Button.tsx) — and carries its action's icon (Restart, Reload and Retry the
+ *  Retry-type one), but Cancel download: a back-out, its words alone (no square that reads as a checkbox).
+ *  `aria`: a fuller name where its words lean on the notice's. */
+const ACTIONS: Record<NoticeActionKind, { label: MessageKey; aria?: MessageKey; Icon?: ComponentType<{ size?: number }> }> = {
   download: { label: "updates.action.download", Icon: DownloadsIcon },
   retry: { label: "updates.action.retryDownload", Icon: RefreshIcon },
-  cancel: { label: "updates.action.cancelDownload", Icon: StopIcon, back: true },
+  cancel: { label: "updates.action.cancelDownload" },
   restart: { label: "updates.notice.restart", Icon: RestartIcon },
   reload: { label: "updates.reload", aria: "updates.reloadNamed", Icon: RefreshIcon },
   see: { label: "settings.updates.see", Icon: SettingsIcon },
@@ -143,8 +144,8 @@ export function UpdateNoticeView({ notice, action, busy = false, error = null, l
   const words = notice ? noticeText(notice, t) : "";
   const spec = action ? ACTIONS[action] : null;
   // Its action reads the notice's words as its description, unless its own name already says them (Reload Sidevoice).
-  const button = spec && <Button size="sm" variant={spec.back ? "ghost" : "secondary"} tone={spec.back ? "neutral" : undefined} loading={busy}
-    aria-label={spec.aria && t(spec.aria)} aria-describedby={spec.aria ? undefined : textId} onClick={onAct}><spec.Icon />{t(spec.label)}</Button>;
+  const button = spec && <Button size="sm" variant="secondary" loading={busy}
+    aria-label={spec.aria && t(spec.aria)} aria-describedby={spec.aria ? undefined : textId} onClick={onAct}>{spec.Icon && <spec.Icon />}{t(spec.label)}</Button>;
   // What failed of it: a danger Alert, read out at once, outside the polite region (one region, one way of being read);
   // going with the notice, out of reach as it does.
   const failure = notice && !!error && <Alert tone="danger" live className="update-notice-error" failure={updaterFailure(error, { t })}

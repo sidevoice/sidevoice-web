@@ -109,7 +109,7 @@ export function LocalHostInstallEntry({
           {snapshot.phase === "cancelled" && <p className="local-install-status" role="status">{t("localInstall.cancelled")}</p>}
           {snapshot.phase === "succeeded" && <p className="local-install-status" role="status">{t("localInstall.selecting")}</p>}
           <div className="local-install-actions">
-            {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="ghost" tone="neutral" size="sm" disabled={snapshot.cancelling}
+            {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="secondary" size="sm" disabled={snapshot.cancelling}
               onClick={() => void controller.cancel()}>{t("localInstall.cancel")}</Button>}
             {(snapshot.phase === "failed" || snapshot.phase === "cancelled") && <Button variant="primary" size="sm" onClick={start}><RefreshIcon />{t("localInstall.retry")}</Button>}
             {/* The one copy action (CopyButton): what failed, as the bridge said it; not on screen, so nothing to select if refused. */}

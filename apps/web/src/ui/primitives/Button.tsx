@@ -6,8 +6,12 @@ import { cn } from "../lib/cn";
  * site names its role, so a main action can't end up white by omission.
  *   primary    the region's most likely next step; one per region (a dialog's footer, a page's, a step, an empty state).
  *   tonal      an affirmative action repeated per row or inside a dense card (Connect on each provider, Install, Try it).
- *   secondary  a supporting action beside a primary, and any notice's action (an Alert's: Retry, Replace key).
- *   ghost      tertiary: Cancel, Close, Back, Dismiss (tone neutral), quiet helpers in place (accent: View log, Copy details).
+ *   secondary  a supporting action beside a primary, and any notice's action (an Alert's: Retry, Replace key). Also a back-out
+ *              of what is under way that stands alone, with no action beside it (operator, 2026-12-03: a lone ghost does not
+ *              read as a button): Cancel download in the update notice and in Settings › Updates, a model's Cancel while it
+ *              downloads, Cancel while this computer installs.
+ *   ghost      tertiary: Cancel, Close, Back, Dismiss (tone neutral) beside the action they back out of (a dialog's footer, a
+ *              confirm row), quiet helpers in place (accent: View log, Copy details).
  *   danger     only the confirming step of a destructive action; the entry that opens it is ghost or secondary + tone danger.
  *              Both lead with the action's icon (Unlink, Delete, Stop, Restore).
  *   link       inline text inside a sentence.
@@ -26,8 +30,8 @@ import { cn } from "../lib/cn";
  *   secondary, ghost · accent   only when the action is one of the list below (Start in a notice keeps its play); a
  *              supporting action or a helper is its words alone (Reinstall, View log, Open System Settings). Connect
  *              without encryption, in its warning, stays words alone too: an icon would push the risky choice.
- *   ghost · neutral (Cancel, Close, Skip for now, Continue without trying) and link: never — Back's chevron aside (the
- *              update notice's Cancel download still wears Stop: its notice's own decision, not this list).
+ *   ghost · neutral (Cancel, Close, Skip for now, Continue without trying), a secondary back-out (Cancel download) and
+ *              link: never — Back's chevron aside. Stop's square is a run's end (a try, the service), not a cancel.
  * Which icon (@sidevoice/ui/icons, each named for its meaning; the meaning decides where words repeat): Continue, Enter →
  * ArrowRight (after); Try, and a try run again (Try again, Speak again, Play again) → Try, its Stop → Stop; Start → Start,
  * Stop → Stop; Restart, Restart now, Restart to update → Restart; Download → Downloads; Use agents on / Prepare this

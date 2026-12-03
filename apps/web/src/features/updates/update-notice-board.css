@@ -2,6 +2,9 @@
  * AlertsPlacement.css). One section per state (a desktop and a phone side by side), and V9's A and B side by side at each
  * width; each frame cropped to the room's top, where a notice is (a desktop's conversations' column narrower). */
 .ap-row.un-row { grid-template-columns: repeat(2, max-content); }
+/* V9's A and B: two desktops (760px each) are wider than the catalogue's frame, so B wraps under A rather than being cut. */
+.ap-row.un-row--wrap { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.ap-row.un-row--wrap > h4 { flex-basis: 100%; }
 .ap-frame.un-frame[data-size="desktop"] { width: 760px; height: 360px; }
 .ap-frame.un-frame[data-size="phone"] { width: 390px; height: 440px; }
 .ap-frame.un-frame .ap-sidebar { width: 220px; }
