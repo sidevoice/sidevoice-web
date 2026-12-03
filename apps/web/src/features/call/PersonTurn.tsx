@@ -104,7 +104,8 @@ export function PersonTurn({ conversation, t, look = "balloon", cut: over = fals
         delivery={conversation.messages.find((message) => message.role === "user" && (message.segment ?? String(message.time)) === turn.key)?.delivery} cut={pending || over} under={false} away={unseen || turn.thread !== conversation.thread} from={null} />)}
       {unseen && pending && <TurnAnnouncer phase={conversation.pendingPhase} />}
       {!unseen && (pending || taken.leaving) && (
-        // The one TurnPill (the transcript's is the same): five bars that follow the voice, and blink while transcribed; the announcer
+        // The one TurnPill (the transcript's is the same): five bars, still while the bar's meter shows the voice (following it on the
+        // floating card), and blinking while transcribed; the announcer
         // beside them says "Transcribing" to a screen reader, once. No visible word.
         <TurnPill key={"live-" + taken.round} className="vcap card person pill" size="stage" phase={transcribing ? "transcribing" : "listening"} data-leaving={taken.leaving || undefined}
           action={(conversation.pendingCancellable || taken.leaving) && <CancelTurn disabled={taken.leaving} onCancel={taken.take} />}>
@@ -124,7 +125,7 @@ export function PersonTurn({ conversation, t, look = "balloon", cut: over = fals
       {pending && (
         <LiveVoiceBalloon key="live" balloonRef={live} phase={conversation.pendingPhase === "transcribing" ? "transcribing" : "listening"}>
           {conversation.pendingCancellable && <Tooltip action content={t("stage.cancelTurn")}>
-            <Button variant="ghost" tone="neutral" size="sm" className="cancel-input"
+            <Button variant="secondary" size="sm" className="cancel-input"
               onClick={() => void window.sidevoiceActions?.cancelInput()}>{t("stage.cancelTurn")}</Button>
           </Tooltip>}
         </LiveVoiceBalloon>

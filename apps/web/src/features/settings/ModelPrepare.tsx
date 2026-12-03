@@ -93,7 +93,7 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
     : sized && <span className="model-prepare-note">{sized}</span>;
   // The pieces both layouts show: what to do, how far the work is, and a failure.
   const download = <Button variant="primary" size="sm" id={actionId("download")} onClick={onDownload}><DownloadsIcon />{t("voice.prepare.download")}</Button>;
-  const cancel = <Button size="sm" variant="ghost" tone="neutral" id={actionId("cancel")} onClick={onCancel}>{t("voice.prepare.cancel")}</Button>;
+  const cancel = <Button size="sm" variant="secondary" id={actionId("cancel")} onClick={onCancel}>{t("voice.prepare.cancel")}</Button>;
   // The download, then its check and its load: one bar through the steps. Its bytes of the size where the size is known,
   // else how much of it; nothing that arrives for a while holds it (paused, in the attention colour, saying so).
   const working = locked || status === "verifying" || status === "loading";

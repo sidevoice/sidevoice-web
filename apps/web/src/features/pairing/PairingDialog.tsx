@@ -44,7 +44,7 @@ export function PairingDialog() {
   return (
     <dialog ref={dialog} id="device-pairing" className="ui-dialog pair-dialog" data-layout="dialog" aria-labelledby="device-pairing-title">
       <DialogSurface titleId="device-pairing-title" title={t("noMachine.connect")} closeId="device-pairing-close" closeLabel={t("noMachine.closePairing")} onClose={close}
-        footer={<><Button variant="ghost" tone="neutral" onClick={close}>{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
+        footer={<><Button variant="secondary" onClick={close}>{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
         {prompt.note && <div className="pairing-note" role="status"><Alert tone="warning" title={prompt.note} /></div>}
         <PairMachine key={opened} autoFocus submitIn={actions} />
       </DialogSurface>

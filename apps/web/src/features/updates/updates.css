@@ -21,7 +21,5 @@
 /* Where the room says an update waits (UpdateNotice): an inline info Alert at the top of the room's content, with the
  * room's other notices (app.css .room-notices lays them out); what failed under it. Its region is in the page while nothing
  * is said (an empty block, it takes no room). Its version in even figures, and a long one breaks wherever it must rather
- * than push past the alert's action on a phone's width. While it downloads, the catalogue's V9 option puts the
- * download's bar under its words (UpdateNoticeOptions progress). */
+ * than push past the alert's action on a phone's width. */
 .update-notice-words { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.update-notice-progress { margin-top: var(--sv-space-1); }

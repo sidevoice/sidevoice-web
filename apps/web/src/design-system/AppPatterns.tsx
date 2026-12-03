@@ -160,7 +160,7 @@ function StageTile({ mood, compact = false, phone = false }: { mood: "speaking" 
       <div className="pt-stage-tags"><span className="pt-tag"><HarnessIcon harness="claude-code" size={12} />claude-opus-5-5 · xhigh</span></div>
       {mood === "listening" && <div className="pt-bubble pt-bubble--person">
         <span>…and make the dark theme a little warmer</span>
-        <Button variant="ghost" tone="neutral" size="sm">{t("stage.cancelTurn")}</Button>
+        <Button variant="secondary" size="sm">{t("stage.cancelTurn")}</Button>
       </div>}
       {/* The way into the transcript, phone and desktop: a round button in the tile's corner. */}
       <Button size="icon" variant="secondary" className="pt-transcript" aria-label={t("transcript.show")}><TranscriptLinesIcon size={20} /></Button>
@@ -573,7 +573,7 @@ export function AppPatterns() {
       </Pattern>
       <Pattern title="Pairing dialog" note="Prepare the other machine with two commands, then its address and the code it gives.">
         <Frame className="pt-frame--dialog">
-          <DialogSurface titleId="pt-pair-title" title="Connect to a machine" onClose={() => {}} footer={<><Button variant="ghost" tone="neutral">Cancel</Button><Button variant="primary" loading>Connect</Button></>}>
+          <DialogSurface titleId="pt-pair-title" title="Connect to a machine" onClose={() => {}} footer={<><Button variant="secondary">Cancel</Button><Button variant="primary" loading>Connect</Button></>}>
             <ol className="pt-steps">
               <li><p>On the machine where your agents run, install Sidevoice from a terminal:</p><Snippet text={CONNECTOR_INSTALL} label="Copy setup command" /></li>
               <li><p>Then get a pairing code there and paste it below with the machine's address:</p></li>

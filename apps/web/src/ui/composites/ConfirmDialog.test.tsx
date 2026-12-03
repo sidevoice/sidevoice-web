@@ -39,7 +39,7 @@ test("opened, it is an alert dialog named by its question and described by what 
   expect(question).toHaveAccessibleDescription("Unpairs this device from NUC. NUC is offline: it will be told when it’s back.");
   const [cancel, action] = within(question.querySelector("footer")!).getAllByRole("button");
   expect(cancel).toHaveTextContent("Cancel");
-  expect(cancel).toHaveClass("ui-button--ghost", "ui-button--neutral");
+  expect(cancel).toHaveClass("ui-button--secondary");
   expect(cancel).toHaveFocus();
   expect(action).toHaveTextContent("Forget NUC");
   expect(action).toHaveClass("ui-button--danger");

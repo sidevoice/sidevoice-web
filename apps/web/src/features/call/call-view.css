@@ -344,11 +344,10 @@
 .call-menu > summary::-webkit-details-marker { display: none; }
 .call-menu-panel { position: absolute; right: 0; bottom: calc(100% + var(--sv-space-5)); z-index: 25; display: grid; min-width: 13rem; max-width: calc(100vw - 2 * var(--sv-space-3));
   padding: var(--sv-space-1-5); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); box-shadow: var(--sv-shadow-md); }
-/* Its rows: Connection statistics, and Microphone and speaker where ⋮ holds the dock's devices trigger (lib/dock-devices.ts). */
-.call-menu-panel :is(#stats-open, #devices-open) { justify-content: flex-start; width: 100%; height: calc(var(--sv-space-8) + var(--sv-space-1)); padding: 0 var(--sv-space-3); border-radius: var(--sv-radius-sm);
+.call-menu-panel #stats-open { justify-content: flex-start; width: 100%; height: calc(var(--sv-space-8) + var(--sv-space-1)); padding: 0 var(--sv-space-3); border-radius: var(--sv-radius-sm);
   font-size: var(--sv-font-md); font-weight: var(--sv-weight-regular); color: var(--sv-text); }
-.call-menu-panel :is(#stats-open, #devices-open):focus-visible { background: var(--sv-accent-soft); outline: none; }
-@media (hover: hover) { .call-menu-panel :is(#stats-open, #devices-open):hover { background: var(--sv-accent-soft); color: var(--sv-text); } }
+.call-menu-panel #stats-open:focus-visible { background: var(--sv-accent-soft); outline: none; }
+@media (hover: hover) { .call-menu-panel #stats-open:hover { background: var(--sv-accent-soft); color: var(--sv-text); } }
 
 /* ---------- a phone: the tray alone in the bar, a little tighter; the transcript's button is on the stage ---------- */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
@@ -374,9 +373,9 @@
 
 /* ---------- the room's call bar: the dock (decided, operator 2026-12-02: V7's dock, the only bar) ----------
  * One raised dock: the tray is the bar's one raised surface (its edge a hairline, the bar's lift) and every button lies flat on
- * it, 4px apart: the microphone's pair in a quiet well, captions and skip, a hairline, the call (the one filled control, 64px
- * wide), a hairline, ⋮. Every button keeps the bar's round 48px (the touch size where the pointer is coarse; a phone's share of
- * the screen), and every state keeps its colours: muted's red pair, the hold's green ring, the call's join green and leave red,
+ * it, 4px apart: the microphone's group in a quiet well (the caret, the meter and the microphone: "the microphone's group on the
+ * room's bar", below), captions and skip, a hairline, the call (the one filled control, 64px wide), a hairline, ⋮. Every other
+ * button keeps the bar's round 48px (the touch size where the pointer is coarse; a phone's share of the screen), and every state keeps its colours: muted's red pair, the hold's green ring, the call's join green and leave red,
  * a reconnect's breath, ⋮ open in the accent. Hover and press lay the theme's neutral wash on the button alone.
  * The microphone, the captions and the call trade their icons by a crossfade (IconSwap) and the call's handset turns 30° as it
  * goes, clockwise to hang up and back to call; the pair's well crossfades its colour. Reduced motion: every change at once (the
@@ -572,93 +571,40 @@
 @media (prefers-reduced-motion: reduce) { .mic-silent-mark { animation: none; } }
 :root[data-motion="still"] .mic-silent-mark { animation: none; }
 
-/* ---------- the dock's devices trigger (an open decision: lib/dock-devices.ts) ----------
- * Today's (the 44px button at the microphone's start, its level's bars at rest, the chevron on hover, focus, open or muted) is
- * the absence of every option: the microphone's pill says nothing. An option is the pill's `data-devices`, which the room's bar
- * (the dock) puts there (CallToolbar); the floating card never has it. In every option the button shows its
- * chevron alone (12–14px, today's turn when open), and the level moves into the microphone's own button:
- *   level — a disc of the accent behind the microphone's icon, the button's size, growing from 55% to all of it and brightening
- *           to 35% with the voice (`--mic-level`, which the runtime writes on the pill: transform and opacity only, no
- *           transition, as the bars). None while muted or silent (there is no level). Where motion is reduced or the page holds
- *           still it does not grow, only brightens.
- *   caret     — the button 24px wide (28px where the pointer is coarse: never under 24, WCAG 2.5.8), the bar's height, at the
- *               pill's start, its end square onto the microphone, a hairline between them (a split button).
- *   caret-end — the same at the pill's end. The silent microphone's dot keeps to the microphone (it is placed from the pill's
- *               end: moved in by the caret's width).
- *   badge     — a 16px disc of the dock's raised surface with a hairline edge on the microphone's lower start corner, its
- *               centre 1.5px inside the rim's 45° point (0.1464 of the button in from the corner), so the disc and its edge stay
- *               inside the dock's 8px padding at every button size (40–56px). Its round hit area, 24px (28px where the pointer is
- *               coarse), holds the disc at its inner corner, 2px in, and reaches out from it over the tray's padding rather than
- *               over the microphone. Hover and press wash the disc; the focus ring is round the disc. Clear of the silent
- *               microphone's dot (top end).
- *   menu      — no button: the microphone alone in its well; ⋮ holds Microphone and speaker. */
-.mic-level-disc { display: none; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices] { --dock-caret: 24px; --dock-badge: 24px; --dock-badge-disc: 16px; position: relative; }
-@media (pointer: coarse) { .call-bar:not(.card-call-bar) #mic-control[data-devices] { --dock-caret: 28px; --dock-badge: 28px; } }
-.call-bar:not(.card-call-bar) #mic-control:is([data-devices], [data-level="disc"]) .mic-level-disc { display: block; position: absolute; z-index: -1; top: 0; inset-inline-end: 0; width: var(--sv-call-button); height: var(--sv-call-button);
-  border-radius: 50%; background: var(--sv-accent); opacity: calc(var(--mic-level, 0) * .35); transform: scale(calc(.55 + var(--mic-level, 0) * .45)); pointer-events: none; will-change: transform, opacity; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="caret-end"] .mic-level-disc { inset-inline: 0 auto; }
-.call-bar:not(.card-call-bar) #mic-control:is([data-devices], [data-level="disc"]):is([data-muted="true"], [data-silent]) .mic-level-disc { display: none; }
-@media (prefers-reduced-motion: reduce) { .call-bar:not(.card-call-bar) #mic-control:is([data-devices], [data-level="disc"]) .mic-level-disc { transform: none; } }
-:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control:is([data-devices], [data-level="disc"]) .mic-level-disc { transform: none; }
-/* The chevron alone, at every moment. */
-.call-bar:not(.card-call-bar) #mic-control[data-devices] .audio-devices-toggle .mic-wave { display: none; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices] .audio-devices-toggle .audio-chevron { width: 14px; height: 14px; opacity: 1; }
-/* caret, caret-end: a split button's narrow end. */
-.call-bar:not(.card-call-bar) #mic-control:is([data-devices="caret"], [data-devices="caret-end"]) .audio-devices-toggle { position: relative; width: var(--dock-caret); padding: 0; border-radius: 0; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="caret"] .audio-devices-toggle { padding-inline-start: 4px; border-start-start-radius: var(--sv-radius-pill); border-end-start-radius: var(--sv-radius-pill); }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="caret-end"] .audio-devices-toggle { padding-inline-end: 4px; border-start-end-radius: var(--sv-radius-pill); border-end-end-radius: var(--sv-radius-pill); }
-.call-bar:not(.card-call-bar) #mic-control:is([data-devices="caret"], [data-devices="caret-end"]) .audio-devices-toggle::after { content: ""; position: absolute; inset-block: 14px; inset-inline-end: 0; width: 1px;
-  background: var(--sv-hairline-strong); }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="caret-end"] .audio-devices-toggle::after { inset-inline: 0 auto; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="caret-end"] .mic-silent-mark { margin-inline-end: var(--dock-caret); }
-/* badge: on the microphone's lower start corner. --badge-at is the disc's centre from the pill's corner (each way); the hit area's
- * inner edges are 2px past the disc's, and its chevron is moved to the disc's centre (the padding on its outer sides). */
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle { --badge-at: calc(var(--sv-call-button) * .1464 + 1.5px);
-  position: absolute; z-index: 2; bottom: calc(var(--badge-at) + var(--dock-badge-disc) / 2 + 2px - var(--dock-badge)); inset-inline-start: calc(var(--badge-at) + var(--dock-badge-disc) / 2 + 2px - var(--dock-badge));
-  width: var(--dock-badge); height: var(--dock-badge); padding: 0; padding-block-end: calc(var(--dock-badge) - var(--dock-badge-disc) - 4px); padding-inline-start: calc(var(--dock-badge) - var(--dock-badge-disc) - 4px);
-  border-radius: 50%; background: transparent; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle::before { content: ""; position: absolute; z-index: -1; top: 2px; inset-inline-end: 2px; width: var(--dock-badge-disc); height: var(--dock-badge-disc);
-  border-radius: 50%; background-color: var(--sv-surface-raised); box-shadow: 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-xs); }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle .audio-chevron { width: 12px; height: 12px; }
-@media (hover: hover) {
-  .call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:hover { background: transparent; }
-  .call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:hover::before { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); }
-}
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:active { background: transparent; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:active::before { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-/* Its ring round the disc rather than the hit area round it. */
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:focus-visible { outline: none; }
-/* (On the disc, not what has focus: the pointer's focus draws none, as the root takes away the rings on what has it.) */
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"] .audio-devices-toggle:focus-visible:where(:not(:root[data-input="pointer"] *))::before { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-
-/* ---------- where the level shows (an open decision: lib/level-display.ts) ----------
- * Today's is the absence of it: the bar's level as the trigger draws it (above) and the turn bubble's bars following the voice
- * too. An option is the pill's `data-level`, which the room's bar (the dock) puts there; the floating card never has it. Each
- * shows the level in one place only (TurnPill holds its bars still where the bar shows it):
- *   disc — the disc above, behind the microphone's icon, with any trigger (with today's button, the microphone is the pill's end,
- *          as with a caret before it); today's button then shows its chevron alone.
- *   bars — the five bars at the microphone's start: today's button keeps them as it has them (its own rules, untouched); with a
- *          trigger option they are their own quiet meter in the pill before the microphone (`.mic-level-bars`, never a stop), as
- *          wide as today's button's (--dock-bars, which a badge on the microphone moves along by); 4px more at the pill's round
- *          start. Muted or silent, their five dots at rest (muted, in the muted ink). Where motion is reduced or the page holds
- *          still they keep one shape and only brighten with the voice, from the turn bubble's dimness (.55, 3:1) to full (today's
- *          button too, under this option); muted or silent, still their dots (those rules leave them out).
- *   turn — none in the bar: today's button shows its chevron alone, the carets theirs; no disc, no bars. */
-.mic-level-bars { display: none; }
-.call-bar:not(.card-call-bar) #mic-control[data-level] { position: relative; }
-.call-bar:not(.card-call-bar) #mic-control:not([data-devices]):is([data-level="disc"], [data-level="turn"]) .audio-devices-toggle .mic-wave { display: none; }
-.call-bar:not(.card-call-bar) #mic-control:not([data-devices]):is([data-level="disc"], [data-level="turn"]) .audio-devices-toggle .audio-chevron { opacity: 1; }
-.call-bar:not(.card-call-bar) #mic-control[data-devices][data-level="bars"] { --dock-bars: 36px; }
-.call-bar:not(.card-call-bar) #mic-control[data-level="bars"] .mic-level-bars { display: grid; place-items: center; flex: none; width: var(--dock-bars); height: var(--sv-call-button); pointer-events: none; }
-.call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:not([data-devices="caret"]) .mic-level-bars { padding-inline-start: 4px; }
-.call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:is([data-muted="true"], [data-silent]) .mic-level-bars .voice-meter i { --h: 3; }
-.call-bar:not(.card-call-bar) #mic-control[data-level="bars"][data-muted="true"] .mic-level-bars .mic-wave { color: var(--sv-state-muted); }
-.call-bar:not(.card-call-bar) #mic-control[data-devices="badge"][data-level="bars"] .audio-devices-toggle { margin-inline-start: var(--dock-bars); }
-@media (prefers-reduced-motion: reduce) {
-  .call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:not([data-muted="true"], [data-silent]) .mic-wave i { --h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.55 + var(--mic-level, 0) * .45); }
-}
-:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control[data-level="bars"]:not([data-muted="true"], [data-silent]) .mic-wave i { --h: calc(3 + .5 * var(--bar, 1) * (var(--vm-max) - 3.08)); opacity: calc(.55 + var(--mic-level, 0) * .45); }
+/* ---------- the microphone's group on the room's bar (decided, operator 2026-12-03: A, the small caret, and the meter) ----------
+ * One pill about as wide as the call's button beside it: the devices' caret at its start, a split button's narrow end (24px wide,
+ * 28px where the pointer is coarse: never under 24, WCAG 2.5.8; the bar's full height; its chevron alone, always, today's turn when
+ * open; a hairline between it and the rest), then the microphone, its button the pill's round end, a little narrower than the bar's
+ * round buttons (--dock-mic: 6px less) and still the bar's height, so its hit area keeps over 24px both ways at every size (34–50px
+ * by 40–56px). On the microphone's start, snug against its icon, the level's meter (`.mic-meter`, never a stop, under no pointer): a
+ * 4px track 20px tall, rounded, of the accent faint, and the accent filling it from the bottom with the voice (the fill moved
+ * down out of the track by what is not heard: `--mic-level`, which the runtime writes on the pill; transform alone, no transition,
+ * clipped by the track's round ends). Always drawn, so the group keeps one width at every moment (speaking, quiet, hover, focus,
+ * the panel open, muted, silent: e2e/dock-mic-widths.spec.mjs); empty muted or silent (muted, its track in the muted tint). Where
+ * motion is reduced or the page holds still the fill stands full and only brightens with the voice (opacity). The microphone's
+ * hover, press and hold wash its own end of the pill, the meter over it. The floating card keeps today's 44px button with its
+ * bars (above). */
+.mic-meter { display: none; }
+.call-bar:not(.card-call-bar) #mic-control { --dock-caret: 24px; --dock-mic: calc(var(--sv-call-button) - 6px); --dock-meter-at: 8px; position: relative; }
+@media (pointer: coarse) { .call-bar:not(.card-call-bar) #mic-control { --dock-caret: 28px; } }
+/* The caret. */
+.call-bar:not(.card-call-bar) #mic-control .audio-devices-toggle { position: relative; width: var(--dock-caret); padding: 0; padding-inline-start: 4px; border-radius: 0;
+  border-start-start-radius: var(--sv-radius-pill); border-end-start-radius: var(--sv-radius-pill); }
+.call-bar:not(.card-call-bar) #mic-control .audio-devices-toggle::after { content: ""; position: absolute; inset-block: 14px; inset-inline-end: 0; width: 1px; background: var(--sv-hairline-strong); }
+.call-bar:not(.card-call-bar) #mic-control .audio-devices-toggle .mic-wave { display: none; }
+.call-bar:not(.card-call-bar) #mic-control .audio-devices-toggle .audio-chevron { width: 14px; height: 14px; opacity: 1; }
+/* The microphone: the pill's round end, its icon right after the meter. */
+.call-bar:not(.card-call-bar) #mic-control #mute { width: var(--dock-mic); padding-inline-start: calc(var(--dock-meter-at) + 4px); place-items: center start;
+  border-start-start-radius: 0; border-end-start-radius: 0; }
+/* The meter. */
+.call-bar:not(.card-call-bar) #mic-control .mic-meter { display: block; position: absolute; z-index: 1; top: calc(50% - 10px); inset-inline-start: calc(var(--dock-caret) + var(--dock-meter-at));
+  width: 4px; height: 20px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--sv-accent) 18%, transparent); pointer-events: none; }
+.call-bar:not(.card-call-bar) #mic-control .mic-meter i { display: block; height: 100%; border-radius: 2px; background: var(--sv-accent);
+  transform: translateY(calc((1 - var(--mic-level, 0)) * 100%)); will-change: transform; }
+.call-bar:not(.card-call-bar) #mic-control:is([data-muted="true"], [data-silent]) .mic-meter i { display: none; }
+.call-bar:not(.card-call-bar) #mic-control[data-muted="true"] .mic-meter { background: color-mix(in srgb, var(--sv-state-muted) 22%, transparent); }
+@media (prefers-reduced-motion: reduce) { .call-bar:not(.card-call-bar) #mic-control .mic-meter i { transform: none; opacity: var(--mic-level, 0); } }
+:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control .mic-meter i { transform: none; opacity: var(--mic-level, 0); }
 
 /* What is said on the stage, a few lines at a time (PagedText): a window --paged-lines tall (three unless it says), as
  * tall as the lines it shows and never an empty one — the last page, shorter, eases to its own height as it turns; the

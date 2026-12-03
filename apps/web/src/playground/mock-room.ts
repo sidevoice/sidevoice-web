@@ -8,6 +8,7 @@ import { setUiLanguage, translator } from "../i18n/translator";
 import { followWorking } from "../services/working-clock";
 import { standInForAudio, startVoice, writeLevel, type MicrophoneAnswer, type VoiceDriver } from "../journeys/simulated-voice";
 import type { HostAgentsState, HostDeviceView, SidevoiceActions } from "../state/room-types";
+import { holdPressed } from "../state/shortcuts";
 import type { SessionFacts } from "../state/room-session-state.js";
 import type { PairingSummary } from "../services/device-pairing.js";
 import type { CatalogView } from "../services/model-catalogs.js";
@@ -214,7 +215,9 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
   };
   function leave() {
     stop(join);
-    patch({ ws: null, sessionId: null, connecting: false, joinStep: null, joinSubject: "", voiceState: null, userLive: false, botLive: false, userTurn: null } as never);
+    // Out of the call no hold is held (the runtime lets go of it as the call ends), the microphone left as it is.
+    held.key = null; held.host = false; held.opened = false;
+    patch({ ws: null, sessionId: null, connecting: false, joinStep: null, joinSubject: "", voiceState: null, userLive: false, botLive: false, userTurn: null, holding: false } as never);
   }
   function startJoin() {
     const key = facts().viewedThread || selectedThread(facts()) || conversationKey(NUC.fp, "t-web");
@@ -367,9 +370,9 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     testProviderKey: async () => { await later(900); },
     loadVoiceCatalogue: async () => { patch({ voiceCatalogue: { ...facts().voiceCatalogue, state: "loading", error: "" } } as never); await later(500); setCatalogs(catalogs()); },
     replayReply: async () => undefined,
-    toggleMic: () => patch({ micEnabled: !facts().micEnabled }),
-    holdStart: () => patch({ micEnabled: true }),
-    holdEnd: () => patch({ micEnabled: false }),
+    toggleMic: () => { held.opened = false; held.host = false; patch({ micEnabled: !facts().micEnabled, holding: false } as never); },
+    holdStart: () => { if (!inCall() || held.host) return; held.host = true; openForHold(); },
+    holdEnd: () => { if (!held.host) return; held.host = false; releaseHold(); },
     oneTurn: () => undefined,
     toggleCall: async () => { if (inCall() || facts().connecting) leave(); else startJoin(); },
     keepVoiceOn: () => patch({ callIdleWarning: false } as never),
@@ -520,6 +523,23 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
   }
   const appUpdate = (): AppUpdateState => update.error ? "failed" : update.state;
 
+  /* Hold to talk, as the runtime has it (room-session-controller.js, which never loads here: App runtime={false}): the held key (the
+   * shortcuts' table, state/shortcuts.ts holdPressed) or the host's hold (holdStart/holdEnd) opens a muted microphone while it is
+   * held, in a call only, and mutes it again on release only if the hold opened it; `holding` is that hold. The page's key is let go
+   * of with its keyup, the window's blur or the page hidden; the host's hold only by holdEnd. */
+  const held: { key: string | null; host: boolean; opened: boolean } = { key: null, host: false, opened: false };
+  function openForHold() {
+    if (facts().micEnabled) return;
+    held.opened = true;
+    patch({ micEnabled: true, holding: true } as never);
+  }
+  function releaseHold() {
+    held.key = null;
+    if (!held.opened) return;
+    held.opened = false;
+    patch({ micEnabled: false, holding: false } as never);
+  }
+
   function bind(doc: Document = document) {
     const dialog = (id: string) => doc.getElementById(id) as HTMLDialogElement | null;
     const open = (id: string) => {
@@ -602,6 +622,26 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       const words = translator()(!live ? "transcript.joinToWrite" : away ? "transcript.placeholderWaits" : "transcript.placeholder");
       if (box.getAttribute("placeholder") !== words) box.setAttribute("placeholder", words);
     };
+    // The held key, on the window and before anything else hears it (capture), as the runtime's: never in a text field, a menu or
+    // with Alt; on ⋮'s summary it is the summary's own Space.
+    const view = doc.defaultView ?? window;
+    const typing = (event: KeyboardEvent) => event.target instanceof Element
+      && !!event.target.closest("input,textarea,select,[contenteditable=true],[role=menu],[role=menuitem],[data-radix-popper-content-wrapper]");
+    const holdDown = (event: KeyboardEvent) => {
+      if (typing(event) || event.altKey || !inCall() || !holdPressed(event)) return;
+      if (event.target instanceof Element && event.target.closest("summary")) return;
+      event.preventDefault();
+      if (held.key) return;
+      held.key = event.code;
+      openForHold();
+    };
+    const holdUp = (event: KeyboardEvent) => { if (held.key && event.code === held.key) { event.preventDefault(); if (!held.host) releaseHold(); else held.key = null; } };
+    const letGo = () => { if (held.key && !held.host) releaseHold(); };
+    const hidden = () => { if (doc.hidden) letGo(); };
+    view.addEventListener("keydown", holdDown, true);
+    view.addEventListener("keyup", holdUp, true);
+    view.addEventListener("blur", letGo);
+    doc.addEventListener("visibilitychange", hidden);
     doc.addEventListener("click", onClick);
     doc.addEventListener("submit", onSubmit);
     doc.addEventListener("keydown", onKey);
@@ -610,6 +650,10 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     const unsubscribe = store.subscribe(syncComposer);
     syncComposer();
     return () => {
+      view.removeEventListener("keydown", holdDown, true);
+      view.removeEventListener("keyup", holdUp, true);
+      view.removeEventListener("blur", letGo);
+      doc.removeEventListener("visibilitychange", hidden);
       doc.removeEventListener("click", onClick);
       doc.removeEventListener("submit", onSubmit);
       doc.removeEventListener("keydown", onKey);

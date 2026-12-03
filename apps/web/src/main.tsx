@@ -15,8 +15,6 @@ import { RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
-import { startDockDevices } from "./lib/dock-devices";
-import { startLevelDisplay } from "./lib/level-display";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
 import { startInputModality } from "@sidevoice/ui";
@@ -43,12 +41,6 @@ applyViewport(document, host().identity.build !== null);
 
 // The theme this device chose in Settings, else the system's (lib/theme.ts).
 startPageTheme();
-// How the call bar opens the microphone and speaker choice: today's button, unless the variants store picks one of the open options
-// (lib/dock-devices.ts; the room's call bar draws them, the floating card never).
-startDockDevices();
-// Where the microphone's level shows while the person speaks: today's (the bar and the turn bubble both), unless the variants store
-// picks one of the open options (lib/level-display.ts).
-startLevelDisplay();
 // Whether its drawings move: only where the GPU moves them (lib/motion.ts).
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
@@ -78,6 +70,8 @@ forgetVariant("field-error-look");
 forgetVariant("unpaired-look");
 forgetVariant("callbar");
 forgetVariant("mic-silent-mark");
+forgetVariant("dock-devices");
+forgetVariant("level-display");
 forgetVariant("captions-look");
 forgetVariant("captions-choice");
 

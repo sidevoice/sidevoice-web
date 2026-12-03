@@ -28,6 +28,7 @@ import { CharacterAvatar } from "../features/avatar/CharacterAvatar";
 import { avatarFor, avatarTone, SIDEVOICE_MASCOT, type AvatarSpec } from "../features/avatar/avatar-spec";
 import { avatarColor } from "../features/avatar/bicho-draw";
 import { DockedVoice, StageTile } from "../features/call/CallStage";
+import { TurnFollowsCall } from "../features/conversation/TurnPill";
 import { CardCallBar } from "../features/call/CallToolbar";
 import { useStageConversation } from "../features/call/stage-view";
 import { setCaptions, useCaptions } from "../state/captions";
@@ -50,7 +51,8 @@ export function CallCard({ host, t }: { host: CallControlsHost; t: Translate }) 
   if (!state || !state.call.joined) return null;
   // Each call gets a card of its own: nothing of the last one (a panel, the wave, a drag) carries over; nor of another
   // format.
-  return <FloatingCard key={(state.call.since ?? "call") + prefs.format} host={host} state={state} format={prefs.format} size={prefs.size} t={t} />;
+  // The person's pill follows the call's microphone here, as it always did (the avatar format shows it with no bar beside it).
+  return <TurnFollowsCall.Provider value><FloatingCard key={(state.call.since ?? "call") + prefs.format} host={host} state={state} format={prefs.format} size={prefs.size} t={t} /></TurnFollowsCall.Provider>;
 }
 
 /** Who the card shows: the call's conversation; else the first in the list; else Sidevoice's own mascot. */

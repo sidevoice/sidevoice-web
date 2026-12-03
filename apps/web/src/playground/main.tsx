@@ -12,8 +12,6 @@ import { createRoot } from "react-dom/client";
 import "../i18n/translator";
 import { startInputModality } from "@sidevoice/ui";
 import { readThemePreference, setThemePreference, startPageTheme } from "../lib/theme";
-import { startDockDevices } from "../lib/dock-devices";
-import { startLevelDisplay } from "../lib/level-display";
 import { startMotion } from "../lib/motion";
 import { startTextScale } from "../lib/text-scale";
 import { startNativeMenuGuard } from "../lib/native-menu";
@@ -34,8 +32,6 @@ if (!prefs.started && readThemePreference() === "system") setThemePreference("li
 writePrefs({ ...prefs, host: kind, started: true });
 
 startPageTheme();
-startDockDevices();
-startLevelDisplay();
 startMotion();
 startTextScale();
 startInputModality();

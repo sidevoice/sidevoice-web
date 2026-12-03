@@ -164,8 +164,10 @@ const RULES: { role: string; variant: ButtonVariant; tone?: "neutral" | "danger"
     line: "An affirmative action repeated on every row or card: Connect, Allow, Try it." },
   { role: "secondary", variant: "secondary", label: "keys.replace",
     line: "Beside a primary; the action of any notice (an Alert); a settings row's own button." },
-  { role: "ghost · neutral", variant: "ghost", tone: "neutral", label: "hosts.cancel",
-    line: "Leaving without doing anything: Cancel, Close, Back, Dismiss. First in a footer." },
+  { role: "secondary · cancel", variant: "secondary", label: "hosts.cancel",
+    line: "Cancel: backing out without doing anything, first in a footer or a confirm row, or alone while something runs (Cancel download). Its edge makes it read as a button." },
+  { role: "ghost · neutral", variant: "ghost", tone: "neutral", label: "wizard.skip.later",
+    line: "Moving on quietly, or closing what is open: Skip for now, Close, Back, Dismiss." },
   { role: "ghost · accent", variant: "ghost", label: "hosts.viewLog",
     line: "A quiet helper in place, not the next step: disclosures, View log, Copy details." },
   { role: "danger entry", variant: "ghost", tone: "danger", label: "hosts.forget", params: { machine: "NUC" }, icon: "UnlinkIcon",
@@ -194,7 +196,8 @@ const ICON_ROLES: { role: string; variant: ButtonVariant; tone?: "neutral" | "da
   { role: "secondary (a notice)", variant: "secondary", label: "hosts.start", icon: "StartIcon", note: "the action keeps its icon in any role" },
   { role: "a retry, any role", variant: "secondary", label: "hosts.retry", icon: "RefreshIcon", note: "always" },
   { role: "danger", variant: "danger", label: "keys.disconnect", icon: "UnlinkIcon", note: "always, entry and confirm" },
-  { role: "ghost · neutral", variant: "ghost", tone: "neutral", label: "hosts.cancel", note: "never: leaving does nothing to show" },
+  { role: "secondary · cancel", variant: "secondary", label: "hosts.cancel", note: "never: leaving does nothing to show" },
+  { role: "ghost · neutral", variant: "ghost", tone: "neutral", label: "wizard.skip.later", note: "never: moving on does nothing to show" },
   { role: "primary, acknowledgement", variant: "primary", label: "wizard.skip.gotIt", note: "the exception: Got it, Done only put away what is open" },
 ];
 
@@ -235,7 +238,7 @@ export const Rules: Story = {
           </figure>;
         })}
         <figure className="roles-rule">
-          <div className="roles-order"><Button variant="ghost" tone="neutral" size="sm">{t("hosts.cancel")}</Button>
+          <div className="roles-order"><Button variant="secondary" size="sm">{t("hosts.cancel")}</Button>
             <Button variant="danger" size="sm"><Icons.UnlinkIcon />{t("keys.disconnect")}</Button></div>
           <figcaption><b>order</b><p>Cancel first (and focused), the action last at the trailing edge. A Retry keeps the role of what it retries; in a notice it is secondary.</p></figcaption>
         </figure>
