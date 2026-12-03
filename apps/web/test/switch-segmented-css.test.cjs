@@ -108,8 +108,10 @@ test("drag (operator, 2026-12-03): a horizontal move on Segmented or a Switch is
   assert.match(rule(css, '.ui-segmented[data-dragging] .ui-segment[data-under]'), /color: var\(--seg-on-ink\);/);
   assert.match(rule(css, '.ui-segmented[data-dragging] .ui-segment[aria-checked="true"]:not([data-under])'), /color: var\(--sv-text-muted\);/);
   // The switch's track and thumb say the side it would land on, over the hover's colours (later and heavier) and in B's look.
-  const on = '.ui-switch[data-drag-side="on"]:not(:disabled), .ui-switch[data-drag-side="on"]:not(:disabled):hover';
-  assert.match(rule(css, on), /background: var\(--sv-accent\);/);
-  assert.ok(css.indexOf(on) > css.indexOf('.ui-switch[aria-checked="true"]:not(:disabled):hover {'), "after the hover, and as heavy hovered");
+  assert.match(rule(css, '.ui-switch[data-drag-side="on"]:not(:disabled)'), /background: var\(--sv-accent\);/);
+  assert.match(rule(css, '.ui-switch[data-drag-side="off"]:not(:disabled)'), /background: var\(--sv-switch-track-off\);/);
+  // The hover stands aside while it is dragged or held on a side, so a hovered track never says the other side.
+  assert.match(css, /\.ui-switch\[aria-checked="true"\]:not\(:disabled, \[data-drag-side\]\):hover \{ background: var\(--sv-accent-hover\);/);
+  assert.match(css, /\.ui-switch:not\(:disabled, \[data-drag-side\]\):hover \{ box-shadow:/);
   assert.ok(css.indexOf('[data-sv-switch="grow"] .ui-switch[data-drag-side="off"] .ui-switch-thumb') > css.indexOf('[data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-thumb'), "after B's own");
 });

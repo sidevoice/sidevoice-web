@@ -970,9 +970,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @keyframes ui-switch-squash-on { 0% { transform: scale(1); } 40% { transform: scale(1.18, .92); } 100% { transform: scale(1); } }
 @keyframes ui-switch-squash-off { 0% { transform: scale(1); } 40% { transform: scale(1.18, .92); } 100% { transform: scale(1); } }
 .ui-switch:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
+/* Hover, except while dragged or held on a side (data-drag-side, below), where the track says the side it lands on instead. */
 @media (hover: hover) {
-  .ui-switch:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--sv-text-muted), var(--sv-switch-track-off-depth); }
-  .ui-switch[aria-checked="true"]:not(:disabled):hover { background: var(--sv-accent-hover); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
+  .ui-switch:not(:disabled, [data-drag-side]):hover { box-shadow: inset 0 0 0 1px var(--sv-text-muted), var(--sv-switch-track-off-depth); }
+  .ui-switch[aria-checked="true"]:not(:disabled, [data-drag-side]):hover { background: var(--sv-accent-hover); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
 }
 .ui-switch:disabled { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1px var(--sv-border); cursor: not-allowed; }
 .ui-switch[aria-checked="true"]:disabled { background: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); box-shadow: none; }
@@ -999,10 +1000,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * transition and no squash), and the track and the thumb take the look of the side it would land on (data-drag-side) before
  * it is let go, fading as a change of state does — and keep it while a caller takes the value later; let go, it lands there on
  * its spring. A horizontal move on it is the
- * switch's (touch-action: pan-y, above), a vertical one still scrolls. Over the hover's colours, in either look. */
+ * switch's (touch-action: pan-y, above), a vertical one still scrolls. The hover stands aside meanwhile; in either look. */
 .ui-switch[data-dragging] { cursor: grabbing; }
-.ui-switch[data-drag-side="on"]:not(:disabled), .ui-switch[data-drag-side="on"]:not(:disabled):hover { background: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
-.ui-switch[data-drag-side="off"]:not(:disabled), .ui-switch[data-drag-side="off"]:not(:disabled):hover { background: var(--sv-switch-track-off); box-shadow: inset 0 0 0 1px var(--sv-border-strong), var(--sv-switch-track-off-depth); }
+.ui-switch[data-drag-side="on"]:not(:disabled) { background: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
+.ui-switch[data-drag-side="off"]:not(:disabled) { background: var(--sv-switch-track-off); box-shadow: inset 0 0 0 1px var(--sv-border-strong), var(--sv-switch-track-off-depth); }
 .ui-switch[data-drag-side="on"] .ui-switch-thumb { background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-on-shadow); }
 .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: var(--sv-switch-thumb-off); box-shadow: var(--sv-switch-thumb-shadow); }
 [data-sv-switch="grow"] .ui-switch[data-drag-side="on"] .ui-switch-thumb { background: var(--sv-on-accent); box-shadow: none; }
