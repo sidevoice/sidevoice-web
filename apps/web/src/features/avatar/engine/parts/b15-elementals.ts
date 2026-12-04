@@ -639,7 +639,7 @@ export default batch({
   ],
 
   css: `
-    /* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+    /* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
     /* sheens on ice and crystal faces, translucent; the rime only shows asleep (frosting over) */
     .pg-b15-sheen { opacity: .38 }
     .pg-b15-rime { opacity: 0 }

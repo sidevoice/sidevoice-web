@@ -175,29 +175,23 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "ui/primitives/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
     ] },
     { where: "Code expired", surface: "alert-danger", buttons: [
-      { at: "features/pairing/PairMachine.tsx:104", label: "pairing.copyCommand", variant: "secondary", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
+      { at: "features/pairing/PairMachine.tsx:97", label: "pairing.copyCommand", variant: "secondary", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
     ] },
     { where: "Machine answers only without encryption", surface: "alert-warning", buttons: [
-      { at: "features/pairing/PairMachine.tsx:372", label: "pairing.connectInsecure", alt: ["pairing.connectingInsecure"], variant: "secondary" },
+      { at: "features/pairing/PairMachine.tsx:344", label: "pairing.connectInsecure", alt: ["pairing.connectingInsecure"], variant: "secondary" },
     ] },
-    { where: "Form · scanning the code (the phone app's camera only; where Scan sits is open, VARIANTS pairingScan)", surface: "dialog", buttons: [
-      { at: "features/pairing/PairMachine.tsx:433", label: "pairing.scan", variant: "secondary", icon: "ScanCodeIcon", when: "under the field (the default)" },
-      { at: "features/pairing/PairMachine.tsx:412", label: "pairing.scan", variant: "ghost", tone: "neutral", icon: "ScanCodeIcon", iconButton: { size: "md" }, when: "A · in the field" },
-      { at: "features/pairing/PairMachine.tsx:423", label: "pairing.scanShort", variant: "secondary", size: "lg", icon: "ScanCodeIcon", when: "B · two ways" },
-      { at: "features/pairing/PairMachine.tsx:424", label: "pairing.typeCode", variant: "secondary", size: "lg", icon: "KeyboardIcon", when: "B · two ways" },
-      { at: "features/pairing/PairMachine.tsx:419", label: "pairing.scan", variant: "tonal", icon: "ScanCodeIcon", when: "C · scan first, in the card", note: "on the viewfinder card's berenjena (Grafito tokens)" },
-      { at: "features/pairing/PairMachine.tsx:391", label: "pairing.typeCode", variant: "ghost", size: "sm", icon: "KeyboardIcon", when: "C · under the card; beside Cancel in the camera's layer while it scans" },
-      { at: "features/pairing/PairMachine.tsx:428", label: "pairing.scan", variant: "ghost", size: "sm", icon: "ScanCodeIcon", when: "D · in the label row" },
+    { where: "Form · scanning the code (the phone app's camera only: host().codeScanner)", surface: "dialog", buttons: [
+      { at: "features/pairing/PairMachine.tsx:382", label: "pairing.scan", variant: "ghost", size: "sm", icon: "ScanCodeIcon", when: "in the code field's label row (decided: D)" },
     ] },
     { where: "Camera not allowed (the system said no)", surface: "alert-warning", buttons: [
-      { at: "features/pairing/PairMachine.tsx:435", label: "pairing.scanSettings", variant: "secondary", size: "sm" },
+      { at: "features/pairing/PairMachine.tsx:387", label: "pairing.scanSettings", variant: "secondary", size: "sm" },
     ] },
     { where: "Viewfinder (over the camera)", surface: "dialog", buttons: [
-      { at: "features/pairing/ScanOverlay.tsx:26", label: "pairing.scanCancel", variant: "secondary", also: ["features/pairing/ScanOverlay.tsx:38"], note: "on the viewfinder's berenjena scrim, Grafito tokens; C's in the card's layer" },
+      { at: "features/pairing/ScanOverlay.tsx:16", label: "pairing.scanCancel", variant: "secondary", note: "on the viewfinder's berenjena scrim, Grafito tokens" },
     ] },
     { where: "Footer", surface: "dialog", buttons: [
       { at: "features/pairing/PairingDialog.tsx:47", label: "hosts.cancel", variant: "secondary" },
-      { at: "features/pairing/PairMachine.tsx:394", label: "pairing.connect", variant: "primary", icon: "LinkIcon" },
+      { at: "features/pairing/PairMachine.tsx:359", label: "pairing.connect", variant: "primary", icon: "LinkIcon" },
     ] },
   ] },
   { screen: "Onboarding (setup wizard)", rows: [

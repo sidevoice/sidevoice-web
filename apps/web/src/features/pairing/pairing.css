@@ -12,21 +12,9 @@
 .connector-steps > li > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 
 /* ----- scanning the pairing code (the mobile app's camera: PairMachine's Scan, ScanOverlay). Placement only: the viewfinder is
- * the module's (Viewfinder), every way to start a scan a Button or IconButton, a camera not to be used an Alert. Where Scan sits
- * is the open decision (VARIANTS `pairingScan`, PairMachine). */
-.pairing-scan { justify-self: start; }
-/* The hidden attribute wins over a rule that lays a piece out (the address's head is inline-flex). */
-.pair-machine [hidden] { display: none !important; }
-/* B: the two ways side by side, each half the form's width; one under the other where a language's words need more. */
-.pairing-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--sv-space-3); }
-/* C: Type the code under the card, in its middle. */
-.pairing-type-link { justify-self: center; }
-/* D: the ghost Scan in the field's label row keeps the row its height. */
+ * the module's (ViewfinderDialog), Scan a ghost Button in the code field's label row (decided: D), a camera not to be used an
+ * Alert. The ghost Scan keeps the label row its height. */
 .pairing-scan-link { margin-block: calc(-1 * var(--sv-space-2)); }
-/* The mascot by the window: its size beside the frame, larger in C's lens at rest. */
-.scan-mascot { display: grid; place-items: center; }
-.scan-mascot .sv-avatar { width: 52px; height: 52px; }
-.scan-card .scan-mascot .sv-avatar { width: 72px; height: 72px; }
 
 /* ----- the install command to run on this computer, where the app does not install Sidevoice itself */
 .install-here { display: grid; gap: var(--sv-space-2); min-width: 0; }

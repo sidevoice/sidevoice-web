@@ -512,8 +512,6 @@ export const messages: Messages = {
   "pairing.scanUnavailable": "此设备没有可用于扫描的相机。请改为输入代码。",
   "pairing.scanAsk": "未允许使用相机。请再次扫描以允许，或改为输入代码。",
   "pairing.scanFailed": "相机无法扫描。请重试，或改为输入代码。",
-  "pairing.scanShort": "扫描",
-  "pairing.typeCode": "输入代码",
   "pairing.expired": "此代码已失效或已被使用。请重新运行 pair-device。",
   "pairing.copyCommand": "复制命令",
   "pairing.unreachable": "无法连接到 {host}。请检查它是否正在运行并位于你的网络中，或输入它的地址。",

@@ -134,6 +134,8 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/settings/ProviderConnect": { holder: "features/settings/ProviderKeys", story: "Product/Settings/ProviderKeys/InItsSection" },
   // Preparing this computer by hand: its steps (Product/Disclosures).
   "features/pairing/ConnectorSteps": { holder: "features/pairing/PrepareThisComputer", story: "Product/Disclosures/PrepareHere" },
+  // The pairing's viewfinder, opened by Scan QR code in the code's label row (the phone app's stand-in camera).
+  "features/pairing/ScanOverlay": { holder: "features/pairing/PairMachine", story: "Product/Pairing/Scan a code/Entry" },
   // The microphone's picture in the permissions' list.
   "features/avatar/MicrophoneHero": { holder: "features/permissions/PermissionsList", story: "Product/Permissions/PermissionsList/NotAsked" },
 };

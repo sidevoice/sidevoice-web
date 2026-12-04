@@ -1,38 +1,17 @@
-import { n, uid, type AvatarStyle, type Drawn, type Size } from "../core";
-import { flatten } from "../bichos/kit";
-import { profileOf, props, renderSpec, spotsOf } from "../bichos/render";
+import { n } from "../core";
 import { IDLE_CSS } from "../bichos/idle";
 import { CSS as PARTS_CSS } from "../bichos/registry";
-import { HARNESSES, mascot, type Harness } from "./mascots";
 
-/* What every figure shares: the mascot frame and the CSS (moods, sizes, shared groups). A mascot is drawn only when
- * asked for by name (renderMascot), never because a seed spells one. src/styles/bichos.css is built from `CSS`
+/* What every figure shares: the CSS (moods, sizes, shared groups). The engine draws the person alone (bichos/render.ts
+ * renderSpec): a conversation's agent is its creature (creature/). src/styles/bichos.css is built from `CSS`
  * (engine-stylesheet.ts). */
 
 export { renderSpec } from "../bichos/render";
 export { normalizeSpec } from "../bichos/spec";
 export type { Spec } from "../bichos/kit";
 
-/** A mascot's cues go beside its mark the way a bicho's go beside its silhouette: from the mark's hull (mascots.ts). */
-export function renderMascot(kind: Harness, size: Size): Drawn {
-  const m = mascot(kind, uid("bx"));
-  const spots = spotsOf(profileOf([{ loops: flatten(m.hull ?? "M30 30H90V106H30Z"), r: 0 }]), m.eyeY ?? 58, size);
-  const html = `<svg viewBox="0 0 120 120" aria-hidden="true" data-kind="${kind}" data-logo>
-      <defs>${m.defs}</defs>
-      <ellipse class="ground" cx="60" cy="110" rx="26" ry="4"/>
-      <g class="fig"><g class="squash">
-        ${m.body}
-        ${m.shine ? `<path class="shine" d="${m.shine}"/>` : ""}
-        <g class="eyes">${m.eyes}</g><g class="eyes-closed">${m.closed}</g>
-        <g class="m-rest">${m.mouthRest}</g><g class="m-open">${m.mouthOpen}</g>
-      </g></g>
-      ${props(spots, size)}
-    </svg>`;
-  return { html, traits: m.traits, tone: m.tone };
-}
-
 /* What every figure shares: the frame, the moods, the sizes and the shared animation groups (pg-arm, pg-ear,
- * pg-sprout, pg-tail, pg-bulb, pg-leg-a/b, the mascots' groups, wing/flick/float/spin for the catalogue, and hang and
+ * pg-sprout, pg-tail, pg-bulb, pg-leg-a/b, wing/flick/float/spin for the catalogue, and hang and
  * upright from fw3). A pivot (transform-box, transform-origin) is set outside any state, so that it can be measured once
  * on a still drawing. */
 const BASE_CSS = `
@@ -68,34 +47,6 @@ const BASE_CSS = `
     .pg-claw-r { transform-box: view-box; transform-origin: 94px 53px }
     .pg-ant-l { transform-box: view-box; transform-origin: 45px 15px; animation: bx-feel 2s ease-in-out infinite }
     .pg-ant-r { transform-box: view-box; transform-origin: 75px 15px; animation: bx-feel 2s ease-in-out infinite reverse }
-    [data-logo] .eyes { animation-duration: 3s }
-
-    /* the Sidevoice mark: every bar scales from its own foot, so any frame without motion is the mark exactly.
-       --sv-amp/--sv-t: its speaking waveform; --sv-lift/--sv-lag: its turn in the working pulse (travelling 1 → 5). */
-    .pg-sv { transform-box: fill-box; transform-origin: 50% 100% }
-    .pg-sv-1 { --sv-amp: 1.5; --sv-t: .38s; --sv-lift: 1.28; --sv-lag: 0s }
-    .pg-sv-2 { --sv-amp: 1.3; --sv-t: .3s; --sv-lift: 1.22; --sv-lag: -.48s }
-    .pg-sv-3 { --sv-amp: 1.1; --sv-t: .46s; --sv-lift: 1.1; --sv-lag: -.36s }
-    .pg-sv-4 { --sv-amp: 1.45; --sv-t: .26s; --sv-lift: 1.22; --sv-lag: -.24s }
-    .pg-sv-5 { --sv-amp: 1.5; --sv-t: .34s; --sv-lift: 1.28; --sv-lag: -.12s }
-    /* Placa (the tile with the mark for a mouth): the same bars, scaled about their middle, a small hop and a deeper hush */
-    &[data-size=rail] .sv-brows { display: none }
-    &[data-mood=idle] .pg-sv { animation: sv-doze 4s ease-in-out infinite }
-    &[data-mood=idle] .sv-face { animation: sv-face-doze 4s ease-in-out infinite }
-    &[data-mood=speaking] .pg-sv { animation: sv-eq var(--sv-t) ease-in-out infinite }
-    &[data-mood=speaking][data-beat=a] .pg-sv-4 { animation: sv-kick-a .34s cubic-bezier(.3,1.5,.5,1) }
-    &[data-mood=speaking][data-beat=b] .pg-sv-4 { animation: sv-kick-b .34s cubic-bezier(.3,1.5,.5,1) }
-    &[data-mood=speaking][data-pause] .pg-sv { animation: sv-settle .45s ease-out }
-    &[data-mood=working] .pg-sv { animation: sv-run .6s cubic-bezier(.4,0,.3,1) infinite var(--sv-lag) }
-    /* listening: the agent's bar (and the eye it carries) perks up */
-    &[data-mood=listening] :is(.pg-sv-4, .sv-ride) { transform: translateY(-3px) }
-    @keyframes sv-doze { 0%,100% { transform: scaleY(var(--sv-doze, .7)) } 50% { transform: scaleY(calc(var(--sv-doze, .7) + .05)) } }
-    @keyframes sv-face-doze { 0%,100% { transform: translateY(8.8px) } 50% { transform: translateY(7.3px) } }
-    @keyframes sv-eq { 0%,100% { transform: scaleY(1) } 40% { transform: scaleY(var(--sv-amp)) } 70% { transform: scaleY(.92) } }
-    @keyframes sv-kick-a { 0% { transform: scaleY(1) } 30% { transform: scaleY(1.6) } 100% { transform: scaleY(1) } }
-    @keyframes sv-kick-b { 0% { transform: scaleY(1) } 30% { transform: scaleY(1.6) } 100% { transform: scaleY(1) } }
-    @keyframes sv-settle { 0% { transform: scaleY(1.08) } 100% { transform: scaleY(1) } }
-    @keyframes sv-run { 0%,55%,100% { transform: scaleY(1) } 22% { transform: scaleY(var(--sv-lift)) } 38% { transform: scaleY(.95) } }
 
     /* shared groups added for the catalogue (wing, flick, float, spin): they only reuse the keyframes above */
     &[data-mood=speaking] :is(.pg-wing-l, .pg-wing-r) { animation: bx-sway .4s ease-in-out infinite }
@@ -177,7 +128,7 @@ const BASE_CSS = `
     &[data-mood=working] .pg-claw-r { animation: bx-claw-r .25s steps(2) infinite .12s }
 
     /* working styles (src/bichos/work.ts). The client sets data-work on the root when the bicho starts working and
-       swaps it for another every 20–30 s; a root without it (the mascots) keeps the
+       swaps it for another every 20–30 s; a root without it (the person) keeps the
        crank above, untouched. Each style keys its own keyframes for the shared groups (squash, arms, .look, brows), so
        every part that joins them follows. On every change the body hops (bx-bounce), the old props pop out and the new
        ones pop in; the style's loops start after the hop (.5s). The cog pair keeps turning through every style: it's

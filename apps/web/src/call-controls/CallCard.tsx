@@ -26,7 +26,7 @@ import { ConversationAvatar } from "../features/call/ConversationAvatar";
 import { useConversationAvatar, useConversationAvatars, useMovingCopy } from "../features/call/conversation-avatars";
 import { CharacterAvatar } from "../features/avatar/CharacterAvatar";
 import { WantedPoster } from "../features/avatar/WantedPoster";
-import { avatarFor, avatarTone, SIDEVOICE_MASCOT, type AvatarSpec } from "../features/avatar/avatar-spec";
+import { AGENT_TO_COME, avatarFor, avatarTone, type AvatarSpec } from "../features/avatar/avatar-spec";
 import { avatarColor } from "../features/avatar/bicho-draw";
 import { DockedVoice, StageTile } from "../features/call/CallStage";
 import { TurnFollowsCall } from "../features/conversation/TurnPill";
@@ -60,10 +60,11 @@ export function CallCard({ host, t }: { host: CallControlsHost; t: Translate }) 
   return <TurnFollowsCall.Provider value><FloatingCard key={(state.call.since ?? "call") + prefs.format} host={host} state={state} format={prefs.format} size={prefs.size} t={t} /></TurnFollowsCall.Provider>;
 }
 
-/** Who the card shows: the call's conversation; else the first in the list; else Sidevoice's own mascot. */
+/** Who the card shows: the call's conversation's agent; else the first listed; else the agent to come (AGENT_TO_COME), as the unpaired
+ *  stage and the New conversation panel draw it. */
 function useCardAgent(state: CallControlsState): { threadId: string | null; spec: AvatarSpec } {
   const threadId = state.call.conversation ?? state.call.participants[0]?.threadId ?? null;
-  return { threadId, spec: threadId ? avatarFor(threadId) : SIDEVOICE_MASCOT };
+  return { threadId, spec: threadId ? avatarFor(threadId) : AGENT_TO_COME };
 }
 
 function FloatingCard({ host, state, format, size, t }: { host: CallControlsHost; state: CallControlsState; format: CardFormat; size: CardSize; t: Translate }) {
@@ -228,22 +229,23 @@ function TitleCard({ state, shell, t }: { state: CallControlsState; shell: CardS
   const selected = call.participants.find((participant) => participant.selected);
   const agent = useCardAgent(state);
   const muteLabel = muted ? t("card.unmute") : t("card.mute");
-  const tone = agent.threadId ? avatarColor(agent.spec) : undefined;
+  // The face chip in the shown creature's colour, the agent to come's too (operator, 2026-12-04).
+  const tone = avatarColor(agent.spec);
   return (
     <div ref={shell.body} className="call-card title-card" data-expanded={expanded || undefined}>
       <div className="card-row">
-        {<span className="card-face" style={tone ? avatarTone(tone) as CSSProperties : undefined}>
+        <span className="card-face" style={avatarTone(tone) as CSSProperties}>
           <CardFigure state={state} size="small" label={t("stage.agentState", { title: call.title, state: moodText(call.mood, t) })} />
-        </span>}
+        </span>
         <div className="card-who">
           <span className="card-title">
             <span className="card-title-text" title={call.title} translate="no">{call.title}</span>
             <ConversationsButton state={state} shell={shell} t={t} />
           </span>
-          {<span className="card-sub">{[
+          <span className="card-sub">{[
             selected?.machine && <span key="machine" className="card-machine"><MachinesIcon size={11} /> <span>{selected.machine}</span></span>,
             (selected?.harness || selected?.model) && <span key="harness" className="card-harness">{selected?.harness && <HarnessIcon harness={selected.harness} size={11} />} <span>{[selected?.model, selected?.effort].filter(Boolean).join(" · ")}</span></span>,
-          ].filter(Boolean).flatMap((part, i) => (i ? [<span key={"dot" + i} aria-hidden="true">·</span>, part] : [part]))}</span>}
+          ].filter(Boolean).flatMap((part, i) => (i ? [<span key={"dot" + i} aria-hidden="true">·</span>, part] : [part]))}</span>
           <StateLine state={state} t={t} />
         </div>
         <YourWave level={state.level} muted={muted} still={reconnecting} t={t} />

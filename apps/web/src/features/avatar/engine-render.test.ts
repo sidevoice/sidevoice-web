@@ -3,9 +3,8 @@ import { expect, test } from "vitest";
 import { uid, type Size } from "./engine/core";
 import { renderSpec } from "./engine/bichos/render";
 import { normalizeSpec } from "./engine/bichos/spec";
-import { renderMascot } from "./engine/styles/bichos";
 
-/* The engine draws the person and the Sidevoice mascot (a conversation's agent is its creature: creature/; the stage's
+/* The engine draws the person (a conversation's agent is its creature: creature/; the stage's
  * backdrops are scene/). It is edited in place, so what it draws is held to a committed snapshot: one line per drawing, the markup's
  * hash and length. Any change that moves a drawing (a part, a roll, the renderer, a cue) shows in review as the lines it
  * moved in __snapshots__/engine-render.txt; a change that is meant is accepted with
@@ -30,8 +29,7 @@ const line = (name: string, html: string) => `${name} ${createHash("sha256").upd
 
 function sample(): string[] {
   const lines: string[] = [];
-  // The person (the old person avatar, in the cast's style: as bicho-draw.ts pins it), with and without the microphone,
-  // and the mascot.
+  // The person (the old person avatar, in the cast's style: as bicho-draw.ts pins it), with and without the microphone.
   for (const hold of [undefined, "microphone"] as const) {
     const person = normalizeSpec({
       body: "round",
@@ -42,7 +40,6 @@ function sample(): string[] {
     });
     for (const size of SIZES) lines.push(line(`person ${hold ?? "-"} ${size}`, stable("bx", () => renderSpec(person, size).html)));
   }
-  for (const size of SIZES) lines.push(line(`mascot sidevoice ${size}`, stable("bx", () => renderMascot("sidevoice", size).html)));
   return lines;
 }
 
@@ -51,6 +48,7 @@ test("the engine draws what it drew: a sample of figures and sizes holds to its 
 });
 
 test("a drawing is the same whenever it is drawn", () => {
-  const draw = () => stable("bx", () => renderMascot("sidevoice", "stage").html);
+  const person = normalizeSpec({ body: "round", parts: { eyes: "two", mouth: "smile", arms: "nubs", legs: "feet", headgear: "beanie" }, color: { hue: 214, sat: 75, light: 75, spot: 160 }, shape: "sidevoice-person", name: "person" });
+  const draw = () => stable("bx", () => renderSpec(person, "stage").html);
   expect(draw()).toBe(draw());
 });

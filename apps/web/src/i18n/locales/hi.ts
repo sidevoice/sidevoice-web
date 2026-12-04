@@ -505,8 +505,6 @@ export const messages: Messages = {
   "pairing.scanUnavailable": "इस डिवाइस में स्कैन करने के लिए कैमरा नहीं है। कोड टाइप करें।",
   "pairing.scanAsk": "कैमरे की अनुमति नहीं मिली। अनुमति देने के लिए फिर से स्कैन करें, या कोड टाइप करें।",
   "pairing.scanFailed": "कैमरा स्कैन नहीं कर सका। फिर से कोशिश करें, या कोड टाइप करें।",
-  "pairing.scanShort": "स्कैन करें",
-  "pairing.typeCode": "कोड टाइप करें",
   "pairing.expired": "यह कोड खत्म हो चुका है या पहले ही इस्तेमाल हो चुका है। pair-device फिर चलाएँ।",
   "pairing.copyCommand": "कमांड कॉपी करें",
   "pairing.unreachable": "{host} तक नहीं पहुँचा जा सका। जाँचें कि वह चालू है और आपके नेटवर्क पर है, या उसका पता डालें।",

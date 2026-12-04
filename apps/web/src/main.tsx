@@ -74,6 +74,7 @@ forgetVariant("dock-devices");
 forgetVariant("level-display");
 forgetVariant("captions-look");
 forgetVariant("captions-choice");
+forgetVariant("pairingScan");
 forgetVariant("card-avatar");
 forgetVariant("card-muted");
 forgetVariant("card-offline");

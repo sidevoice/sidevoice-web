@@ -505,8 +505,6 @@ export const messages: Messages = {
   "pairing.scanUnavailable": "이 기기에는 스캔할 카메라가 없어요. 코드를 직접 입력하세요.",
   "pairing.scanAsk": "카메라가 허용되지 않았어요. 다시 스캔해서 허용하거나 코드를 직접 입력하세요.",
   "pairing.scanFailed": "카메라로 스캔하지 못했어요. 다시 시도하거나 코드를 직접 입력하세요.",
-  "pairing.scanShort": "스캔",
-  "pairing.typeCode": "코드 입력",
   "pairing.expired": "이 코드는 만료되었거나 이미 사용되었어요. pair-device를 다시 실행하세요.",
   "pairing.copyCommand": "명령 복사",
   "pairing.unreachable": "{host}에 연결하지 못했어요. 컴퓨터가 실행 중이고 같은 네트워크에 있는지 확인하거나, 주소를 입력하세요.",

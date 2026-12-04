@@ -277,7 +277,10 @@ export function StageTile({ card = false }: { card?: boolean }) {
   // Where its feet stand (a share of the scene's height) once the framing settles: the backdrop's ground line is painted there.
   const [ground, setGround] = useState<number | undefined>();
   const onGround = useCallback((share: number | null) => setGround(share ?? undefined), []);
-  if (!stage.threadId) return null;
+  // No conversation: the room's stage draws its tile of the agent to come (UnpairedStage); the desktop card's picture draws that same
+  // tile, with the stage's words for it and none of the room's buttons (operator, 2026-12-04: the picture is the stage in small).
+  const unpaired = useUnpaired();
+  if (!stage.threadId) return card ? <UnpairedStage text={unpaired ?? t("stage.empty")} action={false} /> : null;
   const tone = avatarColor(avatarFor(stage.threadId));
   return (
       /* The tile keeps its form factor's shape, as a slide does: as large as the room allows, centred, the app's own

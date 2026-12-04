@@ -654,7 +654,7 @@ export default batch({
   ],
 
   css: `
-    /* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+    /* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
     /* clips: the face of the clip, over the brows */
     .b09-clip path { stroke: #1b1428; stroke-width: 2.2; stroke-linejoin: round }
     .b09-clip .b09-fold { fill: none; stroke: color-mix(in oklab, var(--bx-spot), #1b1428 45%); stroke-width: 1.3; stroke-linecap: round }

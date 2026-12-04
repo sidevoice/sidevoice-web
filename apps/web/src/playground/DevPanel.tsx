@@ -7,8 +7,6 @@ import { MOTION_KEY, startMotion } from "../lib/motion";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock, type PlaygroundVoice } from "./mock-room";
 import type { MicrophoneAnswer } from "../journeys/simulated-voice";
-import { setVariant, useVariant } from "../lib/variants";
-import { SCAN_VARIANTS, type ScanVariant } from "../features/pairing/PairMachine";
 import { standCamera } from "./stand-in-camera";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
@@ -185,21 +183,14 @@ function MicSilentRow({ mock }: { mock: PlaygroundMock }) {
   );
 }
 
-const SCAN_PLACES: Record<ScanVariant, string> = { current: "Under", inField: "A", twoWays: "B", scanFirst: "C", labelRow: "D" };
-
-/** The phone app's camera, stood in: the pairing screen's Scan, the viewfinder over a stand-in camera that reads this playground's
- *  code; and where Scan sits, the open decision (VARIANTS `pairingScan`, PairMachine), read as the pairing screen draws. */
+/** The phone app's camera, stood in: the pairing screen's Scan (in the code's label row), the viewfinder over a stand-in camera
+ *  that reads this playground's code. */
 function CameraRows({ camera, onCamera }: { camera: boolean; onCamera: (on: boolean) => void }) {
-  const place = useVariant("pairingScan", SCAN_VARIANTS);
-  return <>
+  return (
     <Row label="Phone app's camera" htmlFor="pg-camera" description="The pairing screen (Settings › Machines › Pair a machine, the setup's Connect to your machine) offers Scan QR code: the page goes see-through to a stand-in camera, which reads this playground's code (it adds the Workstation). Read as that screen opens.">
       <Switch id="pg-camera" size="sm" checked={camera} onChange={onCamera} />
     </Row>
-    <Row label="Where Scan sits" description="An open decision: under the field (the default), A in the field, B two ways, C scan first, D in the label row." disabled={!camera} block>
-      <Segmented<ScanVariant> label="Where Scan sits" size="sm" value={place} onChange={(value) => setVariant("pairingScan", value)}
-        items={SCAN_VARIANTS.map((value) => ({ value, label: SCAN_PLACES[value], disabled: !camera }))} />
-    </Row>
-  </>;
+  );
 }
 
 /** This device paired with nothing, this computer's service still there: the stage says so (features/pairing/Unpaired.tsx). */
