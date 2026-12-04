@@ -1,6 +1,6 @@
 /* Updates (UpdatesSettings): the app's card — its row, its build's note under it, what updates it (AppUpdateSettings) —
  * with the card's padding around them. The machines are rows (MachineRows.tsx, service-version.css). */
-.updates-settings { display: grid; gap: var(--sv-space-3); min-width: 0; padding: 14px var(--sv-space-5); }
+.updates-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-3); min-width: 0; padding: 14px var(--sv-space-5); }
 /* The row a landing asked for (settingsFocus: the sidebar's entry, the rail, a check that found one), lit for a moment. */
 [data-settings-row].settings-highlight { box-shadow: inset 0 0 0 2px var(--sv-accent); transition: box-shadow var(--sv-dur-slow) var(--sv-ease), background-color var(--sv-dur-slow) var(--sv-ease); }
 .updates-settings[data-settings-row].settings-highlight, .update-action-row[data-settings-row].settings-highlight { background: var(--sv-accent-soft); }
