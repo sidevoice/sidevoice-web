@@ -80,6 +80,8 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/call/VoiceModels": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
   // The floating card's avatar controls near the creature (an open decision, lib/card-avatar.ts), drawn by the card in each option.
   "call-controls/AvatarControls": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar options/SideBySide" },
+  // The floating card's offline look "wanted" (an open decision, lib/card-avatar.ts): the stage's poster in the creature's place.
+  "features/avatar/WantedPoster": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar options/Disconnected" },
   "features/call/StageVoice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/AgentSpeaking" },
   "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/LongPaging" },
   "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/LongPaging" },
