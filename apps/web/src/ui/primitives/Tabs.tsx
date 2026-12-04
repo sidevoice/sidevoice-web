@@ -1,9 +1,9 @@
-import { useId, useRef } from "react";
+import { useId, useRef, type HTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 import { useRoving, type Item } from "./choice-row";
 import { useIndicator } from "./indicator";
 
-/* Tabs: switch which panel shows. Each tab controls `${idPrefix}-panel-${value}`, which the caller renders. */
+/* Tabs: switch which panel shows. Each tab controls `${idPrefix}-panel-${value}`, which the caller renders (TabPanel). */
 export function Tabs<Value extends string>({ items, value, onChange, label, idPrefix, className }: { items: Item<Value>[]; value: Value; onChange: (value: Value) => void; label: string; idPrefix?: string; className?: string }) {
   const auto = useId();
   const prefix = idPrefix ?? auto;
@@ -23,4 +23,10 @@ export function Tabs<Value extends string>({ items, value, onChange, label, idPr
       ))}
     </div>
   );
+}
+
+/* The panel a tab shows: the caller draws the chosen tab's, with the Tabs' `idPrefix` and that tab's `value`, so the tab
+ * controls it and it is named by the tab. Its look is its place's. */
+export function TabPanel({ idPrefix, value, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "role" | "id"> & { idPrefix: string; value: string }) {
+  return <div role="tabpanel" id={`${idPrefix}-panel-${value}`} aria-labelledby={`${idPrefix}-tab-${value}`} {...props} />;
 }

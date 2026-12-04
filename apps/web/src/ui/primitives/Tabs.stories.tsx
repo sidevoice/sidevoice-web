@@ -3,7 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { CallSettingsIcon, GeneralIcon, MachinesIcon, OtherMachineIcon, ShortcutsIcon, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "../icons/Icons";
 import { Segmented } from "./Segmented";
 import { Switch } from "./Switch";
-import { Tabs } from "./Tabs";
+import { TabPanel, Tabs } from "./Tabs";
 
 /* Tabs switch which panel shows (the logs' devices, in Settings › Crash reports, is their first product use: a machine's mark in each tab, and a row that scrolls sideways when the machines do not fit). Picking one value of a few is Segmented, its own primitive. */
 const meta = {
@@ -20,7 +20,7 @@ function TabsDemo() {
     <div className="catalogue-stack">
       <Tabs label="Settings sections" idPrefix="ds-tabs" value={tab} onChange={setTab}
         items={[{ value: "general", label: "General", icon: <GeneralIcon /> }, { value: "voice", label: "Voice", icon: <VoicesIcon /> }, { value: "keys", label: "Shortcuts", icon: <ShortcutsIcon />, disabled: true }]} />
-      <div id={`ds-tabs-panel-${tab}`} role="tabpanel">Panel: {tab}</div>
+      <TabPanel idPrefix="ds-tabs" value={tab}>Panel: {tab}</TabPanel>
     </div>
   );
 }
@@ -34,7 +34,7 @@ function ScrollingDemo() {
     <div style={{ width: 340 }}>
       <Tabs label="Devices" idPrefix="ds-tabs-scroll" value={tab} onChange={setTab}
         items={names.map((name, index) => ({ value: name, label: name, icon: index === 0 ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} /> }))} />
-      <div id={`ds-tabs-scroll-panel-${tab}`} role="tabpanel" style={{ paddingTop: 12 }}>Panel: {tab}</div>
+      <TabPanel idPrefix="ds-tabs-scroll" value={tab} style={{ paddingTop: 12 }}>Panel: {tab}</TabPanel>
     </div>
   );
 }
