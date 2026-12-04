@@ -101,6 +101,7 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/conversation/UnheardReply": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/Unheard" },
   // The conversations' column (Product/Room/ConversationSidebar).
   "features/room/conversations-toggle": { holder: "features/room/ConversationSidebar", story: "Product/Room/ConversationSidebar/Expanded" },
+  "features/room/SwitchingSpinner": { holder: "features/room/ConversationSidebar", story: "Product/Room/ConversationSidebar/Switching" },
   // Settings (Product/Settings/SettingsDialog), a story per section.
   "features/settings/settings-levels": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/PhonePage" },
   "features/settings/SettingsMenu": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/PhoneMenu" },
