@@ -5,10 +5,8 @@
 .turn-try-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-width: 0; min-height: 36px; }
 .turn-try-lead { flex: 1; min-width: 0; }
 .turn-try-hint { display: grid; gap: 2px; }
-.turn-try-state { margin: 0; color: var(--sv-text); }
 .turn-try-lead .model-try-listening { gap: var(--sv-space-2); }
 .turn-try .voice-wave { width: min(6rem, 24vw); height: 20px; }
-.turn-try-reason, .turn-try-adjust { margin: 0; color: var(--sv-text-muted); }
 .turn-try-result { display: grid; gap: var(--sv-space-2); min-width: 0; }
 
 

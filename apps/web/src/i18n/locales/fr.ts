@@ -1148,7 +1148,6 @@ export const messages: Messages = {
   "keys.showKey": "Afficher la clé",
   "keys.hideKey": "Masquer la clé",
   "keys.getKey": "Obtenir une clé chez {provider}",
-  "keys.newTab": "(s’ouvre dans un nouvel onglet)",
   "keys.cost": "{provider} facture le compte propriétaire de la clé. Fixez-y un budget mensuel.",
   "keys.cost.elevenlabs": "ElevenLabs facture le compte propriétaire de la clé. Donnez à la clé une limite de crédits et uniquement les accès dont Sidevoice a besoin.",
   "keys.replacing": "Remplace la clé se terminant par {last4}.",

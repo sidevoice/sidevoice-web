@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRoomStore } from "../../state/room-store";
-import { Alert, Badge, Button, Field, Group, InfoTip, Row, Segmented, Select, Slider, type SelectOption } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Field, Group, InfoTip, Row, Segmented, Select, Slider, type SelectOption, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { LanguagePicker } from "@sidevoice/ui/composites";
 import { RefreshIcon } from "@sidevoice/ui/icons";
 import { voiceChoices, voiceSettingsToLoad, endOfTurnModel, endOfTurnModels, IDLE_UNLOAD_MINUTES, SPEED, type DeviceVoiceSettings as Settings, type Note } from "../../services/voice-settings.js";
@@ -142,7 +142,7 @@ function ModelPickers({ task, draft, options, locked, needsKey, t }: { task: Tas
     return {
       value: option.id, label: option.id, disabled: option.disabled,
       ...(isRecommended ? { badge: <span className="model-list-badges"><RecommendedBadge t={t} />{badge}</span> } : badge ? { badge } : {}),
-      ...(description || soft ? { description: <>{description}{soft && <span className="model-list-unsupported">{description && <span className="sr-only"> · </span>}{unsupportedText()}</span>}</> } : {}),
+      ...(description || soft ? { description: <>{description}{soft && <span className="model-list-unsupported">{description && <VisuallyHidden> · </VisuallyHidden>}{unsupportedText()}</span>}</> } : {}),
       ...noted(t, option),
     };
   };
@@ -273,10 +273,10 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
         <div className="turn-try turn-try-card" id={task + "-try-block"}>
           {/* Each try lays out its own button, beside its level (SttTry, TtsTry). */}
           {tryPanel}
-          {tryReason && handle.trial.phase !== "running" && <p className="turn-try-reason" id={reasonId}>{tryReason}</p>}
+          {tryReason && handle.trial.phase !== "running" && <Text className="turn-try-reason" tone="muted" id={reasonId}>{tryReason}</Text>}
         </div>
       </Row>}
-      <p ref={announce} className="sr-only" role="status">{keyNote}</p>
+      <VisuallyHidden as="p" ref={announce} announce="polite">{keyNote}</VisuallyHidden>
     </Group>
   );
 }
@@ -379,7 +379,7 @@ export function SlotPane({ task }: { task: Task }) {
   // Reading the catalogue again: the failure's only way back, left in its place when its × puts it away.
   const retry = <Button variant="secondary" id={task + "-catalogue-retry"} size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}><RefreshIcon />{t("voice.retry")}</Button>;
   return <>
-    {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <p className="muted" role="status">{t("voice.loading")}</p> : null}
+    {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <Text tone="muted" announce="polite">{t("voice.loading")}</Text> : null}
     {catalogue.state === "failed" ? <Alert tone="danger" title={catalogue.error} details={catalogue.details} action={retry} remains={retry} /> : null}
     {catalogueShown(catalogue) && draft ? (task === "stt" ? <TranscriptionChoices draft={draft} /> : <SpeechChoices draft={draft} />) : null}
   </>;

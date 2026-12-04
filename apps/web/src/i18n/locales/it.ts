@@ -1163,7 +1163,6 @@ export const messages: Messages = {
   "keys.showKey": "Mostra la chiave",
   "keys.hideKey": "Nascondi la chiave",
   "keys.getKey": "Ottieni una chiave su {provider}",
-  "keys.newTab": "(si apre in una nuova scheda)",
   "keys.cost": "{provider} addebita i costi all’account proprietario della chiave. Imposta lì un budget mensile.",
   "keys.cost.elevenlabs": "ElevenLabs addebita i costi all’account proprietario della chiave. Dalle un limite di crediti e solo l’accesso che serve a Sidevoice.",
   "keys.replacing": "Sostituisce la chiave che termina con {last4}.",

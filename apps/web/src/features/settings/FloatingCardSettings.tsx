@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Button, ChoiceCard, Group, Row, Section, Segmented, Switch, Tooltip } from "@sidevoice/ui/primitives";
+import { Button, ChoiceCard, Group, Pressable, RadioGroup, Row, Section, Segmented, Switch, Text, Tooltip } from "@sidevoice/ui/primitives";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { stillAvatar } from "../avatar/avatar-state";
 import { avatarFor, avatarTone, SIDEVOICE_MASCOT } from "../avatar/avatar-spec";
@@ -46,16 +46,17 @@ export function FloatingCardSettings({ t }: { t: Translate }) {
     {bridge.setEnabled && <Group><EnabledRow bridge={bridge} on={!off} t={t} onChange={(enabled) => setApp((now) => ({ ...now, enabled }))} /></Group>}
     <Group>
       <Row label={t("settings.floatingCard.style")} block>
-        <div className="floating-card-choices" role="radiogroup" aria-label={t("settings.floatingCard.style")}>
+        {/* Each card chooses through its own press (a press on the chosen one shows the card again). */}
+        <RadioGroup className="floating-card-choices" label={t("settings.floatingCard.style")}>
           {CARD_FORMATS.map((format) => (
             <ChoiceCard key={format} className="floating-card-choice" selected={prefs.format === format} disabled={off}
               onSelect={() => { setFloatingCard({ format }); changed(); }}>
               <CardPreview format={format} controls={app?.alwaysShown === true} />
-              <strong>{t(FORMAT_WORDS[format].name)}</strong>
-              <small>{t(FORMAT_WORDS[format].hint)}</small>
+              <Text as="strong">{t(FORMAT_WORDS[format].name)}</Text>
+              <Text as="small" size="xs" tone="muted" weight="regular">{t(FORMAT_WORDS[format].hint)}</Text>
             </ChoiceCard>
           ))}
-        </div>
+        </RadioGroup>
       </Row>
       <DesktopCallSettings t={t} disabled={off} onChange={(alwaysShown) => setApp((now) => ({ ...now, alwaysShown }))} />
       <Row label={t("settings.floatingCard.size")} description={prefs.format === "pip" ? t("settings.floatingCard.sizeHint") : undefined}>
@@ -81,15 +82,16 @@ export function FloatingCardSettings({ t }: { t: Translate }) {
 /** Where a card first appears: four spots on a small screen. */
 function CornerRow({ bridge, corner, onChange, t, disabled }: { bridge: CallControlsBridge; corner: CardCorner; onChange(corner: CardCorner): void; t: Translate; disabled: boolean }) {
   return <Row label={t("settings.floatingCard.corner")} description={t("settings.floatingCard.cornerHint")}>
-    <div className="floating-card-corners" role="radiogroup" aria-label={t("settings.floatingCard.corner")}>
+    {/* Each spot is a tile drawn as the corner it chooses (a Pressable radio), choosing through its own press. */}
+    <RadioGroup className="floating-card-corners" label={t("settings.floatingCard.corner")}>
       {CARD_CORNERS.map((each) => {
         const label = t(`settings.floatingCard.corner.${each}` as MessageKey);
         return <Tooltip key={each} action content={label}>
-          <button type="button" role="radio" className="floating-card-corner ui-state" data-corner={each} aria-checked={each === corner}
+          <Pressable role="radio" className="floating-card-corner" data-corner={each} aria-checked={each === corner}
             aria-label={label} disabled={disabled} onClick={() => { void bridge.setCorner!(each).then((value) => onChange(value.corner)); }} />
         </Tooltip>;
       })}
-    </div>
+    </RadioGroup>
   </Row>;
 }
 
@@ -103,14 +105,18 @@ function CardPreview({ format, controls }: { format: CardFormat; controls: boole
   const tone = avatarTone(threadId ? avatarColor(spec) : "#c9b6ec") as CSSProperties;
   const figure = <CharacterAvatar spec={spec} state={STILL} size={format === "avatar" ? "stage" : "small"} />;
   return <span className="floating-card-preview" data-format={format} aria-hidden="true" style={tone}>
-    {format === "card" && <span className="fcp-card"><span className="fcp-face">{figure}</span><span className="fcp-lines"><i /><i /><i /></span>{controls && <span className="fcp-card-controls"><i /><i /><i /><i /></span>}</span>}
-    {format === "pip" && <span className="fcp-pip"><span className="fcp-lines"><i />{controls && <b className="fcp-actions"><i /><i /><i /></b>}</span><span className="fcp-stage">{figure}</span><span className="fcp-bar"><i /><i /><i /><i /></span></span>}
+    {format === "card" && <span className="fcp-card"><span className="fcp-face">{figure}</span><span className="fcp-lines">{LINE}{LINE}{LINE}</span>{controls && <span className="fcp-card-controls">{DOTS}</span>}</span>}
+    {format === "pip" && <span className="fcp-pip"><span className="fcp-lines">{LINE}{controls && <span className="fcp-actions">{DOT}{DOT}{DOT}</span>}</span><span className="fcp-stage">{figure}</span><span className="fcp-bar">{DOTS}</span></span>}
     {format === "avatar" && <span className="fcp-avatar">{figure}</span>}
-    {format === "avatar" && controls && <span className="fcp-card fcp-compact" data-out><span className="fcp-lines"><i /></span><span className="fcp-bar"><i /><i /><i /><i /></span></span>}
+    {format === "avatar" && controls && <span className="fcp-card fcp-compact" data-out><span className="fcp-lines">{LINE}</span><span className="fcp-bar">{DOTS}</span></span>}
   </span>;
 }
 
 const STILL = stillAvatar("idle");
+/** A preview's shapes: a line of words, and a control (a call bar's four, the last its hang-up). */
+const LINE = <span className="fcp-line" />;
+const DOT = <span className="fcp-dot" />;
+const DOTS = <>{DOT}{DOT}{DOT}{DOT}</>;
 
 /** The master switch, first in the section: on by default; off, no card shows during a call and the rest stays in view,
  *  disabled, with this row's line saying what turns it back on (decided 2026-10-20). */
@@ -122,6 +128,6 @@ function EnabledRow({ bridge, on, onChange, t }: { bridge: CallControlsBridge; o
   };
   return <Row label={t("settings.callCard.enabled")} description={failed ? undefined : t(on ? "settings.callCard.enabledOnHint" : "settings.callCard.enabledOffHint")}>
     <Switch checked={on} aria-label={t("settings.callCard.enabled")} onChange={change} />
-    {failed && <span className="desktop-shortcut-error" role="alert">{t("settings.desktop.changeFailed")}</span>}
+    {failed && <Text as="span" className="desktop-shortcut-error" tone="danger" announce="assertive">{t("settings.desktop.changeFailed")}</Text>}
   </Row>;
 }

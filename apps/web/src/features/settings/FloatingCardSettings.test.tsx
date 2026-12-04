@@ -67,8 +67,8 @@ test("Always show the call controls sits right under Style, and the previews dra
   // Just the avatar: the compact card right under the creature, one title line over the four controls.
   const compact = document.querySelector(".fcp-compact")!;
   expect(compact.previousElementSibling).toHaveClass("fcp-avatar");
-  expect(compact.querySelectorAll(".fcp-lines i")).toHaveLength(1);
-  expect(compact.querySelectorAll(".fcp-bar i")).toHaveLength(4);
+  expect(compact.querySelectorAll(".fcp-lines .fcp-line")).toHaveLength(1);
+  expect(compact.querySelectorAll(".fcp-bar .fcp-dot")).toHaveLength(4);
   // Off again: the card stays up as a preview first (it would otherwise leave the screen), then shows its new state.
   fireEvent.click(screen.getByRole("switch", { name: "Always show the call controls" }));
   await waitFor(() => expect(bridge.setAlwaysShown).toHaveBeenLastCalledWith(false));

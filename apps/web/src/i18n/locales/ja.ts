@@ -1149,7 +1149,6 @@ export const messages: Messages = {
   "keys.showKey": "キーを表示",
   "keys.hideKey": "キーを隠す",
   "keys.getKey": "{provider} でキーを取得",
-  "keys.newTab": "（新しいタブで開きます）",
   "keys.cost": "{provider} はキーを所有するアカウントに請求します。そちらで月ごとの予算を設定してください。",
   "keys.cost.elevenlabs": "ElevenLabs はキーを所有するアカウントに請求します。キーにはクレジットの上限と、Sidevoice に必要なアクセス権だけを設定してください。",
   "keys.replacing": "末尾が {last4} のキーを置き換えます。",

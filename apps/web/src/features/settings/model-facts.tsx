@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { ModelBuild } from "@sidevoice/engine";
 import type { Translate } from "../../i18n/translator";
-import { Alert, Badge, type SelectOption } from "@sidevoice/ui/primitives";
+import { Alert, Badge, type SelectOption, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { sizeText } from "./ModelSetup";
 
 /* What a model of this device takes and where it runs, from the build it runs as: its download, its memory, and the
@@ -70,7 +70,7 @@ export function hardwareLabel(build: ModelBuild, t: Translate): { main: string; 
 
 /** The hardware with its technical name lighter: "GPU · Metal". */
 function HardwareText({ label }: { label: { main: string; name: string } }) {
-  return <>{label.main}{label.name && <span className="model-hardware-name"> · {label.name}</span>}</>;
+  return <>{label.main}{label.name && <Text as="span" className="model-hardware-name" tone="muted" weight="regular"> · {label.name}</Text>}</>;
 }
 
 /** The hardware as a chip, in the spec sheet: known before any download, so the same whether the model is here or not.
@@ -138,7 +138,7 @@ export function listedOption(model: Listed, t: Translate): Pick<SelectOption, "b
   if (!hardware) return size ? { description: size } : {};
   return {
     ...(size ? { badge: <span className="model-list-size" aria-hidden>{size}</span> } : {}),
-    description: <>{size && <span className="sr-only">{size} · </span>}<HardwareText label={hardware} /></>,
+    description: <>{size && <VisuallyHidden>{size} · </VisuallyHidden>}<HardwareText label={hardware} /></>,
   };
 }
 

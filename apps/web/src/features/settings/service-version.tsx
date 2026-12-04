@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Alert, Badge, Group, ProgressBar, Snippet, type Status, StatusDot } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Group, Heading, ProgressBar, Row, Snippet, type Status, StatusDot, Text } from "@sidevoice/ui/primitives";
 import { host } from "../../host";
 import type { Translate } from "../../i18n/translator";
 import { listeningPort } from "../../services/device-pairing.js";
@@ -117,7 +117,7 @@ export function ServiceCardTop({ who, titleId, info, progress = null, port, end,
   const version = info.version;
   return <>
     <div className="host-status-head">
-      <h4 id={titleId} tabIndex={-1}>{t("hosts.section.service")}</h4>
+      <Heading level={4} id={titleId} focusTarget>{t("hosts.section.service")}</Heading>
       {end}
     </div>
     {(version || port) && <dl className="svc-strip">
@@ -128,7 +128,7 @@ export function ServiceCardTop({ who, titleId, info, progress = null, port, end,
         the bridge reports a fraction alone (LocalHostVersion.progress). It updates by itself: nobody waits on it, so it says nothing
         on its own. */}
     {kind === "updating" && <ProgressBar value={progress} label={t(BADGE.updating)} hideLabel announce={false} className="svc-bar" />}
-    {guidance && <p className="host-update-guidance" role="status">{guidance}</p>}
+    {guidance && <Text className="host-update-guidance" tone="muted" announce="polite">{guidance}</Text>}
     {/* Closing a notice leaves focus on the card's title. */}
     {kind && <ServiceNotice who={who} info={info} machine={machine} command={command} onClosed={() => document.getElementById(titleId)?.focus()} t={t} />}
   </>;
@@ -137,12 +137,12 @@ export function ServiceCardTop({ who, titleId, info, progress = null, port, end,
 /** The card's state at its right: a remote machine's service running, with its dot. Not a live region: the page's header
  *  says the machine's state as it changes, once (MachineState). */
 export function RunningState({ t }: { t: Translate }) {
-  return <span className="host-status-state"><StatusDot kind="connected" size="md" className="host-status-dot" />{t("hosts.machineState.running")}</span>;
+  return <Text as="span" className="host-status-state"><StatusDot kind="connected" size="md" className="host-status-dot" />{t("hosts.machineState.running")}</Text>;
 }
 
 /** A remote machine that does not answer: its state at the card's right. */
 export function OfflineState({ t }: { t: Translate }) {
-  return <span className="host-status-state"><StatusDot kind="disconnected" size="md" className="host-status-dot" />{t("hosts.machineState.unreachable")}</span>;
+  return <Text as="span" className="host-status-state"><StatusDot kind="disconnected" size="md" className="host-status-dot" />{t("hosts.machineState.unreachable")}</Text>;
 }
 
 /** The app's icon, the one the app has. */
@@ -154,13 +154,5 @@ export function AppIcon({ size = 40 }: { size?: number }) {
 export function AppRow({ t }: { t: Translate }) {
   const version = host().identity.build?.version;
   if (!version) return null;
-  return <Group>
-    <div className="ui-row svc-app-row">
-      <AppIcon />
-      <div className="ui-row-text">
-        <span className="ui-row-label">{t("settings.updates.one")}</span>
-        <p className="ui-row-description">{t("settings.updates.version", { version })}</p>
-      </div>
-    </div>
-  </Group>;
+  return <Group><Row className="svc-app-row" lead={<AppIcon />} label={t("settings.updates.one")} description={t("settings.updates.version", { version })} /></Group>;
 }
