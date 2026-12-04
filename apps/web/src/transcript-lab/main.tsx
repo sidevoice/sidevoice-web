@@ -1,12 +1,14 @@
 import "../styles/tokens.css";
 import "../styles/call.css";
 import "../styles/bichos.css";
-import "../styles/theme.css";
-import "../components/ui/ui.css";
+import "../styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "../styles/app.css";
 import "./transcript-lab.css";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+// The components' words (@sidevoice/ui), registered before anything draws (i18n/translator.ts).
+import "../i18n/translator";
 import { MessageList } from "../features/conversation/MessageList";
 import { VARIANTS_KEY } from "../lib/variants";
 import type { ChatMessage, ConversationView } from "../state/room-types";
@@ -21,7 +23,8 @@ const MID = "The migration is ready. It adds the column, backfills it in batches
 let n = 0;
 const reply = (text: string, extra: Partial<ChatMessage> = {}, minutes = 0): ChatMessage =>
   ({ segment: `lab-${n++}`, thread: "lab", session: "call", role: "assistant", name: "Agent", text, time: NOW - 60_000 * (30 - minutes), ...extra });
-const person = (text: string, minutes: number): ChatMessage => ({ ...reply(text, {}, minutes), role: "user", name: "You" });
+/** What the person said, read by the conversation (its two ticks, as the room says of an answered message). */
+const person = (text: string, minutes: number): ChatMessage => ({ ...reply(text, {}, minutes), role: "user", name: "You", delivery: "read" });
 const heardOf = (text: string, chars: number) => ({ hearing: "partial" as const, heard_chars: chars, interrupted: true, audio: "interrupted", audio_reason: "user_interrupted" as const, text });
 
 /** Words in a run of text, for a message of a known length: ~N lines at the lab's widths (the fold is at 25). */

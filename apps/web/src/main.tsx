@@ -1,22 +1,24 @@
-// The avatars' palette (styles/tokens.css) and drawing (styles/call.css), then the design tokens, which win, the shared
-// components and the page — before anything that imports a feature, so each feature's own CSS comes after them and
+// The avatars' palette (styles/tokens.css) and drawing (styles/call.css), then the design tokens, which win, and the shared
+// components (both @sidevoice/ui/styles.css, after the brand's typeface), and the page — before anything that imports a feature, so each feature's own CSS comes after them and
 // wins a tie against a shared component's.
 import "./styles/tokens.css";
 import "./styles/call.css";
 // The bichos (the conversations' agents) and their stage: before the design tokens, which win a tie.
 import "./styles/bichos.css";
-import "./styles/theme.css";
-import "./components/ui/ui.css";
+import "./styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "./styles/app.css";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
-import { Button } from "./components/ui/Button";
-import { ErrorDetails } from "./components/ui/ErrorText";
+import { Alert, Button } from "@sidevoice/ui/primitives";
+import { RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "./i18n/translator";
 
 import { startPageTheme } from "./lib/theme";
 import { startMotion } from "./lib/motion";
 import { startTextScale } from "./lib/text-scale";
+import { startInputModality } from "@sidevoice/ui";
+import { startNativeMenuGuard } from "./lib/native-menu";
 import { forgetVariant } from "./lib/variants";
 import { applyViewport, host } from "./host";
 
@@ -43,6 +45,10 @@ startPageTheme();
 startMotion();
 // The phone's text size, which the type tokens follow (lib/text-scale.ts).
 startTextScale();
+// Focus rings for the keyboard only (lib/input-modality.ts), and never the browser's own context menu (lib/native-menu.ts):
+// a development build lets Alt with the secondary click through, to Inspect.
+startInputModality();
+startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
 
 const root = createRoot(document.getElementById("root")!);
 
@@ -50,6 +56,24 @@ const root = createRoot(document.getElementById("root")!);
 forgetVariant("unrunnable-models");
 forgetVariant("conversationsToggle");
 forgetVariant("sidebarBrand");
+forgetVariant("update-notice");
+forgetVariant("update-notice-look");
+forgetVariant("palette");
+forgetVariant("mustardText");
+forgetVariant("icons");
+forgetVariant("icon-line");
+forgetVariant("person-bubble");
+forgetVariant("popover-look");
+forgetVariant("mic-silent-look");
+forgetVariant("shell");
+forgetVariant("field-error-look");
+forgetVariant("unpaired-look");
+forgetVariant("callbar");
+forgetVariant("mic-silent-mark");
+forgetVariant("dock-devices");
+forgetVariant("level-display");
+forgetVariant("captions-look");
+forgetVariant("captions-choice");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";
@@ -61,11 +85,11 @@ try {
   // What it threw is no sentence for people: behind Details.
   const message = error instanceof Error ? error.message : String(error);
   const t = translator();
+  // Retry is the page's only way back: put away by its ×, the alert leaves it, never an empty page.
+  const retry = <Button variant="secondary" size="sm" onClick={() => location.reload()}><RefreshIcon />{t("app.retry")}</Button>;
   root.render(
-    <main className="startup-error" role="alert">
-      <h1>{t("app.startFailed")}</h1>
-      <ErrorDetails details={message} />
-      <Button variant="primary" onClick={() => location.reload()}>{t("app.retry")}</Button>
+    <main className="startup-error">
+      <Alert tone="danger" live title={t("app.startFailed")} details={message} action={retry} remains={retry} />
     </main>,
   );
 }

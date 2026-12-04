@@ -1,6 +1,6 @@
 /* The room's page: the box model, the page itself on the theme's background, and the room's shell — header, the call,
  * the call bar — filling the screen. Each part styles itself in its own feature's CSS; the tokens and shared components
- * are styles/theme.css and components/ui/ui.css. */
+ * are ui/styles/tokens.css and ui/styles/components.css. */
 
 *, *::before, *::after { box-sizing: border-box; }
 /* The screen's own edges (the notch, the status bar, the home indicator), 0 in a browser window. Named once so the shell pads by them and a test can stand in for a phone's. */
@@ -29,7 +29,7 @@ html { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; -web
  * mouse selects as it always did. */
 @media (hover: none) and (pointer: coarse) {
   body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  :is(input, textarea, [contenteditable="true"], [contenteditable=""], .chat-bubble, .ui-error-details pre) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  :is(input, textarea, [contenteditable="true"], [contenteditable=""], .chat-bubble, .ui-failure-details pre) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
   img, svg { -webkit-user-drag: none; }
 }
 h1, h2, h3, h4, h5, p { margin: 0; }
@@ -38,7 +38,6 @@ code, kbd, pre, output { font-family: var(--sv-font-mono); }
 /* The main region holds focus only as where to read on from, once what had it closes (lib/focus-return.ts): no ring
  * around the whole page. */
 main[tabindex="-1"]:focus { outline: none; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .muted { color: var(--sv-text-muted); }
 
 /* The room (header, call, call bar) is one box, so the first-run setup can hide it whole. */
@@ -46,9 +45,34 @@ main[tabindex="-1"]:focus { outline: none; }
 #root > .room-shell > header { flex: none; }
 #root > .room-shell > main { flex: 1; min-width: 0; min-height: 0; display: flex; overflow: hidden; }
 #root > .room-shell > main.call-layout { position: relative; flex-direction: row; }
+/* Between the conversations and the transcript: the room's notices on top, then the call's column (the stage over its bar, or
+ * what the call's space waits on). */
+.call-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .call-column { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .call-column > .call-bar { flex: none; }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { #root > .room-shell > main.call-layout { flex-direction: column; } }
+/* The room's notices (App.tsx): inline Alerts stacked at the top of the content, inset as the stage is so their edges run
+ * with the tile's (the room's gutter: 20px a side, 12px on a phone; "The room's composition", below), 12px from the top,
+ * 8px apart, with the stage's own top padding under the last. Nothing takes room while none shows (the crash notice's polite region is always there, empty). Each comes in
+ * 4px down as it fades in (at once under reduced motion, as every animation below). */
+.room-notices { flex: none; display: flow-root; padding-inline: var(--room-gutter); }
+.room-notices:has(.ui-alert) { padding-top: var(--sv-space-1); }
+.room-notices .ui-alert { margin-top: var(--sv-space-2); animation: room-notice-in 220ms var(--sv-ease-decelerate); }
+@keyframes room-notice-in { from { opacity: 0; translate: 0 -4px; } }
+
+/* ----- The room's composition (V3 → V3c; decided 2026-12-02: Float + depth with today's transcript window). Three planes:
+ * the conversations' column sunk a hair (--sv-bg-sunken) behind a hairline on its inner edge (room.css), the canvas round
+ * the stage (--sv-bg-subtle: the room's own ground, room.css), and the stage raised over it as the one card (a hairline and
+ * the second level of elevation, call-view.css). The stage's corner is larger (--stage-corner, 36px: near concentric with
+ * the 44px round button 16px into its corner, 22 + 16 = 38 on the 4px grid) and the gutter round it generous (--room-gutter,
+ * 20px: the stage's sides, the call bar's and the room's notices'). The transcript stays its own warm window, 12px off the
+ * room's edges, docked beside the call, over it in a compact window and a sheet on a phone, one surface in all three
+ * (transcript.css; test/transcript-surface-css.test.cjs). A phone, with no column beside the stage, sinks its header the
+ * same way (room.css) and keeps a 12px gutter and the scale's 24px corner. Lengths only here: the colours are named where
+ * they paint, so they resolve in whichever theme the element wears. (The floating card loads none of this: its tile and
+ * its bar set their own corner and padding, call-card.css.) */
+:root { --room-gutter: var(--sv-space-5); --stage-corner: calc(var(--sv-radius-2xl) + var(--sv-space-3)); }
+@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { :root { --room-gutter: var(--sv-space-3); --stage-corner: var(--sv-radius-2xl); } }
 /* A full page (Settings) is opaque and covers the whole room: while it is open, what moves behind it waits (the creatures, the
  * dots, the poster), and goes on from where it was when the page closes. */
 #root > .room-shell:has(> .ui-dialog[data-layout="page"][open]) > :not(.ui-dialog),
@@ -60,7 +84,12 @@ main[tabindex="-1"]:focus { outline: none; }
 #root > .room-shell > :not(.ui-dialog) { contain-intrinsic-size: auto none; }
 #root > .room-shell:has(> .ui-dialog[data-layout="page"][open]) > :not(.ui-dialog) { content-visibility: hidden; }
 
-.startup-error { width: min(34rem, calc(100% - 2rem)); min-height: 100dvh; margin: auto; padding: var(--sv-space-8); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--sv-space-3); }
+/* The page that could not start: its Alert alone, centred. A panel that failed (ErrorBoundary): its Alert, inset in the panel. */
+.startup-error { width: min(34rem, calc(100% - 2rem)); min-height: 100dvh; margin: auto; padding: var(--sv-space-8) 0; display: flex; flex-direction: column; justify-content: center; }
+.panel-error { margin: var(--sv-space-3); }
+/* In the room's row (the conversations' or the transcript's place) it is a flex item sized by nothing but what it holds, which an
+ * Alert with an action never gives (it is its own query container, components.css): the transcript's width instead. */
+main.call-layout > .panel-error { width: min(20rem, calc(100% - 2 * var(--sv-space-3))); }
 .setup-main { flex: 1; display: grid; place-items: center; min-height: 0; padding: var(--sv-space-4); overflow: auto; background: var(--sv-bg-subtle); }
 
 @media (prefers-reduced-motion: reduce) {

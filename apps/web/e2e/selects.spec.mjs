@@ -3,7 +3,8 @@ import { installHarness } from "./harness.mjs";
 
 /* The shared Select in Settings and the language picker in the first-run setup, inside modal dialogs. Their popups
  * must be in the browser's top layer, visible and anchored to their triggers. On a desktop with the mouse and the
- * keyboard, on a phone by tap. */
+ * keyboard, on a phone by tap. The language picker is searched in its box (an input, role combobox): its value is the
+ * field's, not its text. */
 
 // The setup's record at its first step, the basics.
 const AT_BASICS = {
@@ -68,12 +69,12 @@ for (const [name, viewport, phone] of [["desktop", { width: 1280, height: 800 },
       // The interface's language is the basics' one list (the language spoken is the speech model's own setting).
       const language = page.locator("#wizard-ui-language");
       if (phone) await language.tap(); else await language.click();
-      const popup = page.locator(".language-picker-popover");
+      const popup = page.locator(".ui-select-popover");
       await expect(popup).toBeVisible();
       const box = await popup.boundingBox();
       const anchor = await language.boundingBox();
       expect(box && anchor).toBeTruthy();
-      expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".language-picker-popover"),
+      expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".ui-select-popover"),
         { x: box.x + box.width / 2, y: box.y + box.height / 2 })).toBe(true);
       const side = await popup.getAttribute("data-side");
       const gap = side === "top" ? anchor.y - (box.y + box.height) : box.y - (anchor.y + anchor.height);
@@ -82,10 +83,16 @@ for (const [name, viewport, phone] of [["desktop", { width: 1280, height: 800 },
       if (phone) await german.tap(); else await german.click();
       await expect(popup).toHaveCount(0);
       await expect(language).toHaveAttribute("data-value", "de");
-      await expect(language).toContainText("Deutsch");
+      await expect(language).toHaveValue("Deutsch");
       if (!phone) {
         await language.click();
         await expect(popup).toBeVisible();
+        // Typed in the box itself: it filters the list, and Escape takes the typing back before it closes.
+        await page.keyboard.type("engl");
+        await expect(popup.getByRole("option")).toHaveCount(1);
+        await page.keyboard.press("Escape");
+        await expect(popup).toBeVisible();
+        await expect(language).toHaveValue("");
         await page.keyboard.press("Escape");
         await expect(popup).toHaveCount(0);
         await expect(wizard).toBeVisible();

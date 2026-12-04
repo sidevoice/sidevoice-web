@@ -1,9 +1,6 @@
 import { useId, useMemo, type KeyboardEvent } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { CheckIcon, CloseIcon, FiltersIcon, SearchIcon } from "../../components/ui/Icons";
-import { Input } from "../../components/ui/Input";
-import { Popover } from "../../components/ui/Popover";
+import { Badge, Button, Chip, ChoiceCard, IconButton, Input, Popover } from "@sidevoice/ui/primitives";
+import { CloseIcon, FiltersIcon, SearchIcon } from "@sidevoice/ui/icons";
 import { pluralKey, translator, type MessageKey } from "../../i18n/translator";
 import { LEVEL_FILTERS, LOG_PIECES, activeFilterCount, facets, type LevelFilter, type LogEvent, type LogFilters, type LogPiece, NO_FILTERS } from "./log-model";
 
@@ -39,21 +36,18 @@ export function LogControls({ filters, onChange, events, shown }: Props) {
   return (
     <div className="logs-bar">
       <div className="logs-row">
-        <div className="logs-search">
-          <SearchIcon size={16} />
-          <Input size="sm" type="text" role="searchbox" value={filters.query} placeholder={t("logs.search")} aria-label={t("logs.search")} autoComplete="off" spellCheck={false}
-            onChange={(event) => onChange({ ...filters, query: event.target.value })}
-            onKeyDown={(event) => { if (event.key === "Escape" && filters.query) { event.preventDefault(); event.stopPropagation(); onChange({ ...filters, query: "" }); } }} />
-          {filters.query && <Button variant="ghost" tone="neutral" size="icon-sm" className="logs-clear" aria-label={t("logs.search.clear")} onClick={() => onChange({ ...filters, query: "" })}><CloseIcon size={16} /></Button>}
-        </div>
+        <Input size="sm" boxClassName="logs-search" type="text" role="searchbox" value={filters.query} placeholder={t("logs.search")} aria-label={t("logs.search")} autoComplete="off" spellCheck={false}
+          leading={<SearchIcon size={16} />}
+          trailing={filters.query ? <IconButton size="xs" shape="circle" className="logs-clear" label={t("logs.search.clear")} onClick={() => onChange({ ...filters, query: "" })}><CloseIcon size={14} /></IconButton> : null}
+          onChange={(event) => onChange({ ...filters, query: event.target.value })}
+          onKeyDown={(event) => { if (event.key === "Escape" && filters.query) { event.preventDefault(); event.stopPropagation(); onChange({ ...filters, query: "" }); } }} />
         <Popover side="bottom" align="end" label={t("logs.filters.label")} className="logs-pop"
-          trigger={<Button variant="secondary" size="sm"><FiltersIcon size={16} />{t("logs.filters")}{count > 0 && <Badge tone="accent">{count}</Badge>}</Button>}>
+          trigger={<Button variant="secondary" size="sm"><FiltersIcon size={16} />{t("logs.filters")}{count > 0 && <Badge tone="accent" size="sm" count={count} />}</Button>}>
           <FiltersPanel filters={filters} onChange={onChange} events={events} shown={shown} pieces={pieces} />
         </Popover>
       </div>
       {chips.length > 0 && <div className="logs-row logs-chips" role="group" aria-label={t("logs.filters.active")}>
-        {chips.map((chip) => <span key={chip.key} className="logs-chip logs-chip--on"><span>{chip.name}</span>
-          <Button variant="ghost" tone="neutral" size="icon-sm" className="logs-chip-x" aria-label={t("logs.filters.remove", { name: chip.name })} onClick={chip.remove}><CloseIcon size={12} /></Button></span>)}
+        {chips.map((chip) => <Chip key={chip.key} size="sm" selected className="logs-chip logs-chip--on" onRemove={chip.remove} removeLabel={t("logs.filters.remove", { name: chip.name })}>{chip.name}</Chip>)}
         <Button variant="ghost" tone="neutral" size="sm" onClick={() => onChange(NO_FILTERS)}>{t("logs.filters.clear")}</Button>
       </div>}
     </div>
@@ -87,19 +81,13 @@ export function FiltersPanel({ filters, onChange, events, shown, pieces }: Props
     </div>
     <div className="logs-pop-group" role="radiogroup" aria-labelledby={levelLabel} onKeyDown={arrows}>
       <span className="logs-pop-label" id={levelLabel}>{t("logs.level")}</span>
-      {LEVEL_FILTERS.map((value) => <button key={value} type="button" role="radio" className="ui-card ui-card--interactive logs-level-card" aria-checked={filters.level === value}
-        tabIndex={filters.level === value ? 0 : -1} data-selected={filters.level === value || undefined} data-level={value} onClick={() => onChange({ ...filters, level: value })}>
-        <span className="logs-level-check" aria-hidden="true">{filters.level === value && <CheckIcon size={14} />}</span>
-        <span className="logs-level-name">{t(LEVEL_KEY[value])}</span>
-        <span className="logs-level-count">{counts.level[value]}</span>
-      </button>)}
+      {LEVEL_FILTERS.map((value) => <ChoiceCard key={value} compact className="logs-level-card" selected={filters.level === value} count={counts.level[value]}
+        tabIndex={filters.level === value ? 0 : -1} data-level={value} onSelect={() => onChange({ ...filters, level: value })}>{t(LEVEL_KEY[value])}</ChoiceCard>)}
     </div>
     {pieces.length > 1 && <div className="logs-pop-group" role="group" aria-labelledby={piecesLabel}>
       <span className="logs-pop-label" id={piecesLabel}>{t("logs.pieces")}</span>
       <div className="logs-pop-chips">
-        {pieces.map((piece) => <button key={piece} type="button" className="logs-chip" aria-pressed={filters.pieces.includes(piece)} onClick={() => toggle(piece)}>
-          {filters.pieces.includes(piece) && <CheckIcon size={12} />}{pieceName(piece)}<span className="logs-chip-n">{counts.piece[piece]}</span>
-        </button>)}
+        {pieces.map((piece) => <Chip key={piece} size="sm" className="logs-chip" pressed={filters.pieces.includes(piece)} count={counts.piece[piece]} onClick={() => toggle(piece)}>{pieceName(piece)}</Chip>)}
       </div>
       <p className="logs-pop-hint">{t("logs.pieces.hint")}</p>
     </div>}

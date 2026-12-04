@@ -3,10 +3,12 @@
  * And only `host()` is how: what is inside `src/host` is not imported from outside it.
  *
  * This is a convention guard, not a sandbox: it closes the holes that code written in good faith falls into, and does not
- * chase the ones that need intent. Two core rules, one small rule of its own (the navigator, below), and nothing else: this
- * repository has no other lint. The patterns are the ones the code has used, and `test/host-lint.test.cjs` holds a fixture
- * for each: optional chaining, `window.` against `globalThis.`, bracket access, an alias, a destructuring, `in`, and every
- * way of importing (`import`, `export ... from`, `import()`, `require()`, `import.meta.glob()`, `import()` types).
+ * chase the ones that need intent. Two core rules and one small rule of its own (the navigator, below). The only other lint,
+ * the components module's (lint/ui-rules.mjs), is custom rules alone, so it adds to these and never replaces their options
+ * (a core rule set twice for the same files keeps only the last). The patterns are the ones the code has used, and
+ * `test/host-lint.test.cjs` holds a fixture for each: optional chaining, `window.` against `globalThis.`, bracket access, an
+ * alias, a destructuring, `in`, and every way of importing (`import`, `export ... from`, `import()`, `require()`,
+ * `import.meta.glob()`, `import()` types).
  *
  * The key of a member or of a pattern's property is read as it is written out, whichever way a literal key can be written:
  * `.name`, `["name"]`, `` [`name`] `` (a template with nothing interpolated). That goes for `navigator` and `clientInformation`
@@ -153,9 +155,10 @@ export const hostRules = [
     rules: rules("index|types"),
   },
   {
-    // The dev harness and the helpers tests share inject an app through `host/testing`; nothing else of the host's inside.
+    // The dev harness (the journeys' storyboard, the playground) and the helpers tests share inject an app through
+    // `host/testing`; nothing else of the host's inside.
     ...scope,
-    files: [`src/journeys/**/*.${SOURCE}`, `src/test/**/*.${SOURCE}`],
+    files: [`src/journeys/**/*.${SOURCE}`, `src/playground/**/*.${SOURCE}`, `src/test/**/*.${SOURCE}`],
     ignores: TESTS,
     rules: rules("index|types|testing"),
   },

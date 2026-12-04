@@ -107,10 +107,10 @@ const installed = () => {
 };
 /** Each machine's row as Updates says it: its name, its version line, its badge (where its service stands). */
 const machineRows = () => [...pane("updates").querySelectorAll<HTMLElement>("[data-machine-row]")].map((row) => [
-  row.querySelector(".svc-link-name")?.textContent, row.querySelector(".ui-row-description")?.textContent ?? null, row.querySelector(".svc-badge")?.textContent ?? null]);
+  row.querySelector(".svc-link-name")?.textContent, row.querySelector(".ui-list-row-sub")?.textContent ?? null, row.querySelector(".svc-badge")?.textContent ?? null]);
 /** The rows that say they are this device (the tag beside the name): the machine each belongs to, by its name. */
 const thisDeviceRows = () => [...pane("updates").querySelectorAll<HTMLElement>("[data-machine-row]")]
-  .filter((row) => row.querySelector(".ui-row-label > .ui-badge")?.textContent === "This device").map((row) => row.querySelector(".svc-link-name")?.textContent);
+  .filter((row) => row.querySelector(".ui-list-row-title > .ui-badge")?.textContent === "This device").map((row) => row.querySelector(".svc-link-name")?.textContent);
 const settle = () => act(async () => {});
 const inSpanish = () => {
   localStorage.setItem("sidevoice.settings", JSON.stringify({ ui_language: "es" }));
@@ -201,16 +201,15 @@ test("the machines' list says it is the Sidevoice service, and this device's row
   // This device alone has the tag, in its name's line; its service's standing is still the badge at the right.
   expect(thisDeviceRows()).toHaveLength(1);
   const row = pane("updates").querySelector<HTMLElement>("[data-machine-row=local]")!;
-  const tag = row.querySelector<HTMLElement>(".ui-row-label > .ui-badge")!;
+  const tag = row.querySelector<HTMLElement>(".ui-list-row-title > .ui-badge")!;
   expect(tag).toHaveTextContent(/^This device$/);
   expect(tag).toHaveAttribute("data-tone", "accent");
   expect(tag.previousElementSibling).toHaveClass("svc-link-name");
-  expect(row.querySelector(".ui-row-control .svc-badge")).toHaveTextContent(/^Out of date$/);
+  expect(row.querySelector(".ui-list-row-trail .svc-badge")).toHaveTextContent(/^Out of date$/);
   expect(row).toHaveAccessibleName(new RegExp("This device"));
   // The others' rows are as they were.
   for (const other of [...pane("updates").querySelectorAll<HTMLElement>("[data-machine-row]")].filter((entry) => entry !== row)) {
-    expect(other.querySelector(".ui-row-label > .ui-badge")).toBeNull();
-    expect(other.querySelector(".ui-row-label")).not.toHaveAttribute("data-tagged");
+    expect(other.querySelector(".ui-list-row-title > .ui-badge")).toBeNull();
     expect(other).not.toHaveTextContent("This device");
   }
   // The tag does not change what the row does: it still opens this device's page.
@@ -285,7 +284,7 @@ test("a computer listed among the machines (a host that is not the app: no secti
   act(() => { store.patch({ settingsSection: "updates" }); });
   await waitFor(() => expect(machineRows()).toEqual([["MacBook", "Version 0.9.0", "Out of date"], ["Lab box", "Version 0.21.1", "Up to date"]]));
   const row = pane("updates").querySelector<HTMLElement>("[data-machine-row=local]")!;
-  expect(row.querySelector("svg")).toHaveClass("lucide-laptop");
+  expect(row.querySelector("svg")).toHaveAttribute("data-icon-key", "thisComputer");
   expect(thisDeviceRows()).toEqual(["MacBook"]);
   // It opens its page among the machines'.
   await act(async () => { fireEvent.click(row); });
@@ -345,8 +344,8 @@ test("in Spanish: Actualizaciones, the app's row, the machines' rows with their 
   await settle();
   expect(entry()).toHaveTextContent(/^Actualizaciones$/);
   expect(groups()).toEqual(["Servicio de Sidevoice en tus máquinas"]);
-  expect(pane("updates").querySelectorAll("[data-machine-row] .ui-row-label > .ui-badge")).toHaveLength(1);
-  expect(pane("updates").querySelector("[data-machine-row=local] .ui-row-label > .ui-badge")).toHaveTextContent(/^Este dispositivo$/);
+  expect(pane("updates").querySelectorAll("[data-machine-row] .ui-list-row-title > .ui-badge")).toHaveLength(1);
+  expect(pane("updates").querySelector("[data-machine-row=local] .ui-list-row-title > .ui-badge")).toHaveTextContent(/^Este dispositivo$/);
   expect(updates().getByText("Sidevoice en este dispositivo y en tus máquinas: sus versiones y en qué punto está cada una.")).toBeInTheDocument();
   expect(installedLine()!.querySelector(".ui-row-label")).toHaveTextContent(/^App de Sidevoice$/);
   await waitFor(() => expect(installed()).toHaveTextContent(/^Versión 0\.9\.0 · Al día$/));
@@ -508,7 +507,8 @@ test("with no version known: Update available · Download, then Downloading the 
   expect(appRow()).toHaveTextContent(/^Update readyRestart to update$/);
 });
 
-const noticeBox = () => document.querySelector<HTMLElement>(".update-notice")!;
+/** The room's notice with what failed of it (its place: the notice's Alert, the danger Alert under it). */
+const noticeBox = () => document.querySelector<HTMLElement>(".update-notice")!.closest<HTMLElement>(".update-notice-alerts")!;
 
 test("a download in progress has a Cancel: it calls cancel once and the line is available again, with its Download", async () => {
   const { fake } = open({ section: "updates", updater: { mode: "manual", status: { state: "available", version: "0.10.0" } } });
@@ -607,7 +607,9 @@ test.each(["en", "es", "de", "fr", "it", "pl", "ja", "zh-Hans", "pt-BR", "ko", "
   const cancel = within(appRow()!).getByRole("button");
   expect(cancel).not.toHaveAttribute("aria-label");
   expect(within(appRow()!).getByRole("button", { name: cancel.textContent!.trim() })).toBe(cancel);
-  expect(cancel).toHaveAccessibleDescription(appRow()!.querySelector(".update-action-copy")!.textContent!);
+  // The line is the progress bar's label while it downloads.
+  const bar = within(appRow()!).getByRole("progressbar");
+  expect(cancel).toHaveAccessibleDescription(document.getElementById(bar.getAttribute("aria-labelledby")!)!.textContent!);
 });
 
 const FAILURES = [
@@ -653,7 +655,7 @@ test("a check or a download the app rejected is said as that failure, its own wo
   await settle();
   await act(async () => { fireEvent.click(updates().getByRole("button", { name: "Check for updates" })); });
   const alert = updates().getAllByRole("alert").find((item) => item.textContent?.includes("Couldn't check for updates."))!;
-  expect(alert.querySelector("details")).toHaveTextContent("socket hang up");
+  expect(alert.querySelector(".ui-failure-details")).toHaveTextContent("socket hang up");
   expect(within(alert).queryByRole("button", { name: "Retry" })).toBeNull();
   await act(async () => { fireEvent.click(updates().getByRole("button", { name: "Check for updates" })); });
   expect(fake.updater.check).toHaveBeenCalledTimes(2);
@@ -661,7 +663,7 @@ test("a check or a download the app rejected is said as that failure, its own wo
   await act(async () => { fireEvent.click(within(appRow()!).getByRole("button", { name: "Retry download" })); });
   expect(fake.updater.download).toHaveBeenCalledTimes(1);
   expect(within(appRow()!).getByRole("alert")).toHaveTextContent("The update couldn't be downloaded.");
-  expect(within(appRow()!).getByRole("alert").querySelector("details")).toHaveTextContent("disk full");
+  expect(within(appRow()!).getByRole("alert").querySelector(".ui-failure-details")).toHaveTextContent("disk full");
 });
 
 test("Check for updates is busy while the app checks — Sidevoice 0.9.0 · Checking… — then Sidevoice 0.9.0 · Up to date, said to a screen reader too, and when it checked is kept", async () => {

@@ -17,9 +17,10 @@ test("search and language filter use the same catalogue choices, then pick a voi
   fireEvent.click(screen.getByRole("button", { name: "Automatic" }));
   expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Search voices" }));
   expect(names()).toEqual(["Automatic", "Luna", "River", "Ash"]);
-  expect(document.querySelector("#voice-picker-language .lucide-languages")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Language: All languages" }));
-  const languageSearch = screen.getByRole("combobox", { name: "Search languages" });
+  expect(document.getElementById("voice-picker-language")!.closest(".ui-select")!.querySelector('[data-icon-key="language"]')).toBeInTheDocument();
+  const languageSearch = screen.getByRole("combobox", { name: "Language" });
+  expect(languageSearch).toHaveValue("All languages");
+  fireEvent.click(languageSearch);
   expect(document.activeElement).toBe(languageSearch);
   fireEvent.change(languageSearch, { target: { value: "spa" } });
   fireEvent.keyDown(languageSearch, { key: "Enter" });
@@ -37,7 +38,7 @@ test("search and language filter use the same catalogue choices, then pick a voi
 test("language filter is absent when no voice has language data", () => {
   render(<VoicePicker id="voice" value="" automatic="Automatic" voices={[{ id: "ash", name: "Ash", languages: [] }]} onValueChange={() => {}} />);
   fireEvent.click(screen.getByRole("button", { name: "Automatic" }));
-  expect(screen.queryByRole("button", { name: /Language:/ })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Language" })).toBeNull();
   fireEvent.change(screen.getByRole("combobox", { name: "Search voices" }), { target: { value: "missing" } });
   expect(screen.getByText("No voices found.")).toBeInTheDocument();
 });

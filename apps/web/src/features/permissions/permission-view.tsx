@@ -1,8 +1,6 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { CheckIcon } from "../../components/ui/Icons";
+import { useLayoutEffect, useState, useSyncExternalStore, type Ref } from "react";
+import { Alert, Badge, Button, type Status } from "@sidevoice/ui/primitives";
+import { CheckIcon } from "@sidevoice/ui/icons";
 import { host, type MicrophoneHelp } from "../../host";
 import { createMicrophoneAccess, type MicrophoneAccess, type MicrophoneSnapshot } from "../../services/microphone-access";
 import { uiLanguage, type MessageKey, type Translate } from "../../i18n/translator";
@@ -57,13 +55,16 @@ export function announcement(microphone: MicrophoneSnapshot, t: Translate) {
   return "";
 }
 
-/** Where it stands, as a badge whose word says it (its colour only repeats it); a spinner while it is being read or
- *  asked. */
-export function MicrophoneBadge({ view, t }: { view: MicrophoneView; t: Translate }) {
-  const tone = view.state === "granted" ? "positive" : view.state === "denied" || view.state === "missing" ? "warning" : "neutral";
-  return <Badge tone={tone} className="perm-badge">
-    {view.busy ? <span className="ui-spinner ui-spinner--inline" aria-hidden /> : view.state === "granted" ? <CheckIcon size={12} /> : null}{t(view.label)}
-  </Badge>;
+/** Where it stands, as a badge whose word says it (its colour only repeats it, ui/primitives/status.ts): allowed is ready
+ *  (green, its check in the dot's place), blocked or none found needs the person (amber), not allowed yet is not
+ *  connected (grey), being read or asked is on its way (a spinner); with nothing to allow, a fact. `focusRef`: where
+ *  focus lands once it is allowed (programmatic only, never a tab stop). */
+export function MicrophoneBadge({ view, t, focusRef }: { view: MicrophoneView; t: Translate; focusRef?: Ref<HTMLSpanElement> }) {
+  const status: Status | null = view.state === "granted" ? "connected" : view.state === "denied" || view.state === "missing" ? "attention"
+    : view.state === "checking" || view.state === "requesting" ? "pending" : view.state === "none" ? null : "disconnected";
+  const icon = view.busy ? <span className="ui-spinner ui-spinner--inline" aria-hidden /> : view.state === "granted" ? <CheckIcon size={12} /> : undefined;
+  const props = { icon, className: focusRef ? "perm-badge perm-badge-focus" : "perm-badge", ref: focusRef, tabIndex: focusRef ? -1 : undefined };
+  return status ? <Badge status={status} {...props}>{t(view.label)}</Badge> : <Badge {...props}>{t(view.label)}</Badge>;
 }
 
 /** Blocked or none found: what to do, with the system settings where the app opens them. Blocked: how to allow it where this page runs — and, where the app can open them, the system's settings. */

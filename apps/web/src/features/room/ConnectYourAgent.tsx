@@ -1,5 +1,5 @@
 import { translator } from "../../i18n/translator";
-import { avatarFor } from "../avatar/avatar-spec";
+import { AGENT_TO_COME } from "../avatar/avatar-spec";
 import { stillAvatar } from "../avatar/avatar-state";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { AgentMessage } from "./AgentMessage";
@@ -25,14 +25,12 @@ export function ConnectYourAgent({ why = false, titleAs: Title = "p", compact = 
   );
 }
 
-/** The agent to come, whole, before the line that says what to tell it: always the same one, at rest; a picture, not
- *  something to read. Drawn sharp (`liveFace`: the box's device pixels, once, as it holds still), not the 144px still face,
- *  which shows soft at this size on a 2x screen. Its seed: any would do (a conversation's creature is rolled from its key);
- *  this one rolls a purple one in headphones, the brand's colour and a listener's. */
-const WAITING_SEED = "new";
+/** The agent to come, whole, before the line that says what to tell it: always the same one (AGENT_TO_COME), at rest; a
+ *  picture, not something to read. Drawn sharp (`liveFace`: the box's device pixels, once, as it holds still), not the 144px
+ *  still face, which shows soft at this size on a 2x screen. */
 const WAITING = stillAvatar("idle");
 function WaitingCreature() {
   return <span className="connect-waiting-creature" aria-hidden="true">
-    <CharacterAvatar spec={avatarFor(WAITING_SEED)} state={WAITING} size="small" mouth="still" liveFace />
+    <CharacterAvatar spec={AGENT_TO_COME} state={WAITING} size="small" mouth="still" liveFace />
   </span>;
 }

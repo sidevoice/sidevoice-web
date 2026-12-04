@@ -1,9 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createMicLevelChannel } from "../../state/mic-level";
-import { Button } from "../../components/ui/Button";
-import { Row } from "../../components/ui/Card";
-import { ErrorText } from "../../components/ui/ErrorText";
-import { VoiceWaveform } from "../conversation/VoiceWaveform";
+import { Alert, Button, IconSwap, Row, TextSwap } from "@sidevoice/ui/primitives";
+import { StopIcon, TryIcon } from "@sidevoice/ui/icons";
+import { VoiceBars } from "../conversation/VoiceBars";
 import { useModelState } from "./ModelSetup";
 import { seconds } from "./try-time";
 import { TryTake } from "./TryTake";
@@ -188,15 +187,16 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
     <p className="model-try-hint">{t("turnTry.hint")}</p>
     {!setup && <p className="model-try-hint">{t("turnTry.draft")}</p>}
   </div>;
-  const failure = trial.phase === "failed" && trial.error ? <ErrorText className="stage-try-error" role="alert" message={trial.error} /> : null;
+  const failure = trial.phase === "failed" && trial.error ? <Alert tone="danger" live className="stage-try-error" failure={trial.error} /> : null;
   // Once the try is over, its take takes the level's place on the first row.
   const take = !running && trial.take ? <TryTake key={trial.attempt} take={trial.take} id="turn-try-take" inline t={t} /> : null;
   // While it runs, the label it was pressed with (a first try is still one).
   const label = t(trial.attempt > (running ? 1 : 0) ? "turnTry.again" : "turnTry.try");
   // In the setup its footer is the one Stop: here a try running is only said (busy).
-  const button = running && handle ? <Button size="sm" id="turn-try" className="turn-try-button" loading>{label}</Button>
-    : <Button size="sm" id="turn-try" className="turn-try-button" disabled={!!reason} blockedBy={reason ? reasonId : undefined} onClick={running ? stop : start}>
-      {running ? t("try.stop") : label}
+  const button = running && handle ? <Button variant="tonal" size="sm" id="turn-try" className="turn-try-button" loading><TryIcon />{label}</Button>
+    : <Button variant="tonal" size="sm" id="turn-try" className="turn-try-button" disabled={!!reason} blockedBy={reason ? reasonId : undefined} onClick={running ? stop : start}>
+      <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
+      <TextSwap show={running ? "stop" : "try"} faces={{ try: label, stop: t("try.stop") }} />
     </Button>;
   const said = trial.said ? t(trial.said.key, trial.said.ms != null ? { s: seconds(trial.said.ms) } : undefined) : "";
   // Read out as a whole, and again when the same message comes again (its content then differs by a trailing space).
@@ -210,7 +210,7 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
     <div ref={root} className="turn-try turn-try-card stt-try" id="turn-try-panel" data-variant="card" data-phase={trial.phase}>
       <div className="stt-try-head">
         {button}
-        {take ?? <span className="model-try-wave" aria-hidden><VoiceWaveform phase="listening" level={wave} /></span>}
+        {take ?? <span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={wave} /></span>}
       </div>
       <div className="stt-try-area">
         {!trial.attempt && !running && hint}

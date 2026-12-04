@@ -10,6 +10,9 @@ import { createRoomStore } from "../../state/room-store";
 import { defaultVoiceSettings, editVoiceSettings } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
 import type { SidevoiceActions } from "../../state/room-types";
+import { chooseOption } from "../../test/select";
+import { tooltipOf } from "../../test/tooltip";
+import { MICROPHONE_PICKER } from "../call/AudioDevices";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 afterEach(cleanup);
@@ -49,6 +52,60 @@ test("the sections are General, Transcription, Voice, Call, Permissions, Provide
   fireEvent.click(document.getElementById("settings-call")!);
   expect(document.getElementById("voice-end-of-turn")).toBeInTheDocument();
   expect(screen.getByRole("radiogroup", { name: "Thinking sound" })).toBeInTheDocument();
+});
+
+/** A frame after Settings opened: it is up, and a section switched from then on crossfades. */
+const settle = () => act(async () => { await new Promise((resolve) => requestAnimationFrame(resolve)); });
+
+test("a desktop's nav has one indicator for the current section, and a section's page crossfades in from the way the nav moved", async () => {
+  withMicrophone();
+  open("whisper-base");
+  await settle();
+  const indicator = document.querySelector(".settings-nav > .ui-nav-indicator");
+  expect(indicator).toHaveAttribute("aria-hidden", "true");
+  // The nav stays a navigation (per-component §25): its entries keep aria-current, and nothing else in it is a button.
+  expect(document.getElementById("settings-general")).toHaveAttribute("aria-current", "page");
+  fireEvent.click(document.getElementById("settings-advanced")!);
+  const general = document.getElementById("pane-general")!, advanced = document.getElementById("pane-advanced")!;
+  // The page left is hidden as before (and inert while it fades); the stylesheet draws its fade only where motion is allowed.
+  expect(general).toHaveAttribute("hidden");
+  expect(general).toHaveAttribute("data-pane", "out");
+  expect(general).toHaveAttribute("inert");
+  expect(advanced).not.toHaveAttribute("hidden");
+  expect(advanced).toHaveAttribute("data-pane", "in");
+  expect(advanced).toHaveAttribute("data-way", "forward");
+  // A switch mid-flight undoes the last one at once; the page that was still coming in goes at once (no fade from full),
+  // and up the list the new page comes from above.
+  fireEvent.click(document.getElementById("settings-voice")!);
+  expect(general).not.toHaveAttribute("data-pane");
+  expect(general).not.toHaveAttribute("inert");
+  expect(advanced).toHaveAttribute("hidden");
+  expect(advanced).not.toHaveAttribute("data-pane");
+  const voice = document.getElementById("pane-voice")!;
+  expect(voice).toHaveAttribute("data-way", "back");
+  await waitFor(() => expect(voice).not.toHaveAttribute("data-pane"));
+  // Settled, a switch fades the page left out again.
+  fireEvent.click(document.getElementById("settings-call")!);
+  expect(voice).toHaveAttribute("data-pane", "out");
+  expect(document.getElementById("pane-call")).toHaveAttribute("data-way", "forward");
+});
+
+test("Settings opened straight onto a section (shown, then the place set, as openSettings does) does not crossfade", async () => {
+  withMicrophone();
+  const store = open("whisper-base");
+  // Shown and the place set in the same turn, before a frame: the page it opens at, not a switch.
+  const dialog = document.getElementById("language-settings")!;
+  dialog.removeAttribute("open");
+  await settle();
+  act(() => { dialog.setAttribute("open", ""); store.patch({ settingsSection: "advanced" }); });
+  expect(document.getElementById("pane-advanced")).not.toHaveAttribute("hidden");
+  expect(document.getElementById("pane-advanced")).not.toHaveAttribute("data-pane");
+  expect(document.getElementById("pane-general")).not.toHaveAttribute("data-pane");
+  // Closed, nothing switches either.
+  dialog.removeAttribute("open");
+  await settle();
+  act(() => store.patch({ settingsSection: "voice" }));
+  expect(document.getElementById("pane-voice")).not.toHaveAttribute("data-pane");
 });
 
 /** A device with a mouse or a trackpad, where a keyboard is all but certain (jsdom's media queries match nothing). */
@@ -134,7 +191,7 @@ test("General: appearance, this device's name, then the interface's language", (
   open("whisper-base");
   expect([...document.querySelectorAll("#pane-general .ui-row-label")].map((label) => label.textContent))
     .toEqual(["Appearance", "This device’s name", "Language"]);
-  expect(document.querySelector("#ui-language .lucide-languages")).toBeNull();
+  expect(document.getElementById("ui-language")!.closest(".ui-select")!.querySelector('[data-icon-key="language"]')).toBeNull();
 });
 
 /** Leaving Settings: the back arrow before the title, the button whose click the runtime binds to close it. */
@@ -148,11 +205,11 @@ test("Settings is left by a back arrow before its title, named Back; there is no
   expect(leave()).toHaveAttribute("type", "button");
   expect(leave()).not.toHaveAttribute("hidden");
   expect(leave()).toHaveAccessibleName("Back");
-  expect(leave()).toHaveAttribute("title", "Close Settings and return to your conversations");
-  expect(leave().querySelector("svg")).toHaveClass("lucide-arrow-left");
+  expect(tooltipOf(leave())).toBe("Close Settings and return to your conversations");
+  expect(leave().querySelector("svg")).toHaveAttribute("data-icon-key", "arrowLeft");
   // The arrow is the header's only button: no close × at its end.
   expect(head().querySelectorAll("button")).toHaveLength(1);
-  expect(head().querySelector(".ui-dialog-close, .lucide-x")).toBeNull();
+  expect(head().querySelector('.ui-dialog-close, [data-icon-key="close"]')).toBeNull();
 });
 
 test("in Spanish the arrow that leaves Settings is Volver", () => {
@@ -160,7 +217,7 @@ test("in Spanish the arrow that leaves Settings is Volver", () => {
   try {
     open("whisper-base");
     expect(leave()).toHaveAccessibleName("Volver");
-    expect(leave()).toHaveAttribute("title", "Cerrar la configuración y volver a tus conversaciones");
+    expect(tooltipOf(leave())).toBe("Cerrar la configuración y volver a tus conversaciones");
   } finally {
     localStorage.removeItem("sidevoice.settings");
   }
@@ -254,9 +311,12 @@ test("Advanced lists the models in one list, those in use first, by what they ar
   expect(screen.queryByRole("button", { name: "Delete whisper-base from this device" })).toBeNull();
   act(() => store.patch({ voiceSettings: { ...store.getState().facts.voiceSettings!, stt: openai } }));
   fireEvent.click(screen.getByRole("button", { name: "Delete whisper-base from this device" }));
-  expect(screen.getByRole("group", { name: "Delete whisper-base from this device" })).toHaveTextContent("whisper-base");
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
+  // Asked in its question: the model and what it frees, then that it downloads again if chosen.
+  const question = screen.getByRole("alertdialog", { name: "Delete whisper-base from this device and free 63 MB?" });
+  expect(question).toHaveAccessibleDescription("It downloads again if you choose it.");
+  await act(async () => fireEvent.click(within(question).getByRole("button", { name: "Delete" })));
   expect(uninstall).toHaveBeenCalledWith("whisper-base");
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 });
 
 test("a delete that fails says why in words: a model still downloading, or one that couldn't be deleted, its detail behind Details", async () => {
@@ -275,14 +335,14 @@ test("a delete that fails says why in words: a model still downloading, or one t
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
   expect(uninstall).toHaveBeenCalledWith("whisper-small");
   expect(errorOf("whisper-small")).toHaveTextContent(/^This model is still downloading\. Try again when it finishes\.$/);
-  expect(errorOf("whisper-small")!.querySelector("details")).toBeNull();
+  expect(errorOf("whisper-small")!.querySelector(".ui-failure-details")).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: "Delete whisper-tiny from this device" }));
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete" })));
   const error = errorOf("whisper-tiny")!;
   expect(error.textContent!.startsWith("Couldn't delete this model.")).toBe(true);
-  expect(error.querySelector("details:not([open]) > pre")!.textContent).toBe(detail);
-  expect(error.textContent!.replace(error.querySelector("details")!.textContent!, "")).not.toContain("EBUSY");
+  expect(error.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")!.textContent).toBe(detail);
+  expect(error.textContent!.replace(error.querySelector(".ui-failure-details")!.textContent!, "")).not.toContain("EBUSY");
 });
 
 test("the voice detector comes first, is never deletable, and says why right by its name; a row's tags are its purpose then In use", () => {
@@ -295,7 +355,7 @@ test("the voice detector comes first, is never deletable, and says why right by 
   expect(listed(list).map(([id]) => id)).toEqual(["silero-vad", "whisper-base", "kokoro-82m-v1.0", "whisper-small", "whisper-tiny"]);
   expect(screen.queryByRole("button", { name: "Delete silero-vad from this device" })).toBeNull();
   expect(list?.querySelector('[data-model="silero-vad"] .ui-infotip')).not.toBeNull();
-  const tags = (id: string) => [...list!.querySelector(`[data-model="${id}"] .downloaded-model-title`)!.children].map((tag) => tag.matches(".ui-infotip") ? "ui-infotip" : tag.className.split(" ")[0]);
+  const tags = (id: string) => [...list!.querySelector(`[data-model="${id}"] .downloaded-model-title`)!.children].map((tag) => tag.matches(".ui-infotip") ? "ui-infotip" : tag.matches(".model-purpose") ? "model-purpose" : tag.className.split(" ")[0]);
   expect(tags("silero-vad")).toEqual(["downloaded-model-name", "ui-infotip", "model-purpose", "ui-badge"]);
   expect(tags("whisper-base")).toEqual(["downloaded-model-name", "model-purpose", "ui-badge"]);
 });
@@ -308,10 +368,60 @@ test("Remove all deletes every model not in use, asking first with how many and 
   fireEvent.click(document.getElementById("settings-advanced")!);
   fireEvent.click(screen.getByRole("button", { name: "Remove all not in use · 126 MB" }));
   expect(uninstall).not.toHaveBeenCalled();
-  expect(screen.getByRole("group", { name: "Remove all" })).toHaveTextContent("Delete 2 models not in use and free 126 MB?");
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete 2 models" })));
+  const question = screen.getByRole("alertdialog", { name: "Delete 2 models not in use and free 126 MB?" });
+  expect(question).toHaveAccessibleDescription("Each downloads again if you choose it.");
+  await act(async () => fireEvent.click(within(question).getByRole("button", { name: "Delete 2 models" })));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(uninstall.mock.calls.map(([id]) => id)).toEqual(["whisper-small", "whisper-tiny"]);
   expect(screen.getByText(/^Deleted 1 of 2\. whisper-tiny is running right now/).closest(".downloaded-model-error")).toHaveAttribute("role", "status");
+});
+
+test("Reset all settings asks first in its question: Cancel focused resets nothing and gives the focus back; Reset resets once", async () => {
+  open("whisper-base");
+  const resetSettings = vi.fn();
+  window.sidevoiceActions = { ...window.sidevoiceActions, resetSettings } as unknown as SidevoiceActions;
+  fireEvent.click(document.getElementById("settings-advanced")!);
+  const entry = document.getElementById("reset-settings")!;
+  expect(entry).toHaveAttribute("aria-haspopup", "dialog");
+  await act(async () => { entry.focus(); fireEvent.click(entry); });
+  const question = screen.getByRole("alertdialog", { name: "Reset all settings on this device?" });
+  expect(question).toHaveAccessibleDescription("The interface language and the voice settings go back to their defaults. Pairings, downloaded models and provider keys stay.");
+  expect(within(question).getByRole("button", { name: "Cancel" })).toHaveFocus();
+  expect(resetSettings).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.click(within(question).getByRole("button", { name: "Cancel" })); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(resetSettings).not.toHaveBeenCalled();
+  await waitFor(() => expect(entry).toHaveFocus());
+  await act(async () => { fireEvent.click(entry); });
+  const reset = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Reset" });
+  expect(reset).toHaveClass("ui-button--danger");
+  expect(reset.querySelector("svg")).not.toBeNull();
+  await act(async () => { fireEvent.click(reset); });
+  expect(resetSettings).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+});
+
+test("a period that deletes models at once asks first in its question, with what it frees; Cancel keeps the period as it was", async () => {
+  const old = (entry: ReturnType<typeof model>) => ({ ...entry, lastUsedAt: Date.now() - 40 * 86_400_000 });
+  const stale = [{ ...withUnused[0], models: (withUnused[0] as unknown as { models: ReturnType<typeof model>[] }).models.map((entry) => entry.id === "whisper-small" ? old(entry) : entry) }] as unknown as CatalogView[];
+  const store = open("whisper-base");
+  act(() => store.patch({ modelsRemovable: true, deleteUnusedDays: null, voiceCatalogue: { state: "ready", catalogs: stale, error: "" } }));
+  const setDeleteUnusedModels = vi.fn(async () => {});
+  window.sidevoiceActions = { ...window.sidevoiceActions, setDeleteUnusedModels } as unknown as SidevoiceActions;
+  fireEvent.click(document.getElementById("settings-advanced")!);
+  chooseOption("delete-unused-models", "30");
+  await act(async () => {});
+  const question = screen.getByRole("alertdialog", { name: "Delete unused models now?" });
+  expect(question).toHaveAccessibleDescription("This deletes 1 model now and frees 63 MB. After that, it happens on its own.");
+  expect(setDeleteUnusedModels).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.click(within(question).getByRole("button", { name: "Cancel" })); });
+  expect(setDeleteUnusedModels).not.toHaveBeenCalled();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  chooseOption("delete-unused-models", "30");
+  await act(async () => {});
+  await act(async () => { fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete and turn on" })); });
+  expect(setDeleteUnusedModels).toHaveBeenCalledExactlyOnceWith(30);
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 });
 
 test("where the engine can't delete models, they are listed without Delete, and it says so", () => {
@@ -373,6 +483,17 @@ test("Call links to Permissions while the microphone is not allowed, and not onc
   act(() => again.patch({ settingsSection: "call" }));
   await within(document.getElementById("pane-call")!).findByText("Thinking sound");
   expect(within(document.getElementById("pane-call")!).queryByRole("button", { name: "Open Permissions" })).toBeNull();
+});
+
+test("Call holds Captions: on or off, whose words, the size", async () => {
+  withMicrophone("granted");
+  const store = open("whisper-base");
+  act(() => store.patch({ settingsSection: "call" }));
+  const pane = () => document.getElementById("pane-call")!;
+  await within(pane()).findByText("Thinking sound");
+  expect(within(pane()).getByRole("switch", { name: "Show captions" })).toBeChecked();
+  expect(within(pane()).getByRole("radiogroup", { name: "Show" })).toBeInTheDocument();
+  expect(within(pane()).getByRole("radiogroup", { name: "Size" })).toBeInTheDocument();
 });
 
 test("Permissions wears the warning dot while the microphone is not allowed, said in words; none once it is", async () => {
@@ -607,4 +728,17 @@ test.each([
 ])("%s: the keep-the-screen-on row is shown: %s", (_, appHost, wakeLock, shown) => {
   const row = keepAwakeRow(appHost, wakeLock);
   if (shown) { expect(row).toBeEnabled(); expect(row).not.toBeChecked(); } else expect(row).toBeNull();
+});
+
+test("a silent microphone's place (Settings › Call, its microphone picker) lands on the picker itself, focused (T34)", async () => {
+  withMicrophone("granted");
+  const store = open("whisper-base");
+  window.sidevoiceActions = { ...window.sidevoiceActions, refreshAudioDevices: vi.fn(async () => undefined), setAudioDevices: vi.fn(async () => undefined) } as unknown as SidevoiceActions;
+  // As MicrophoneNotices' Choose microphone asks for it (openSettings), the devices known.
+  act(() => store.patch({ audioDevices: { inputs: [{ id: "mic-a", label: "Built-in" }], outputs: [], input: "mic-a", output: null, outputSelectable: true },
+    settingsSection: "call", settingsLevel: "page", settingsFocus: MICROPHONE_PICKER } as never));
+  await waitFor(() => expect(document.activeElement).toHaveAttribute("id", MICROPHONE_PICKER));
+  expect(document.getElementById("pane-call")).toContainElement(document.activeElement as HTMLElement);
+  expect(document.activeElement).toHaveAccessibleName(/^Microphone/);
+  expect(store.getState().facts.settingsFocus).toBeNull();
 });

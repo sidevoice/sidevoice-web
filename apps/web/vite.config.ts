@@ -1,6 +1,20 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { writeFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+/* The components module (src/ui) is reached only through its doors (src/ui/index.ts): exact names, anchored, so a deep
+ * `@sidevoice/ui/primitives/Button` does not resolve. tsconfig.app.json `paths` says the same to the typecheck. Storybook and
+ * vitest read this file, so the catalogue and the tests resolve them as the app does. */
+const door = (file: string) => fileURLToPath(new URL(`./src/ui/${file}`, import.meta.url));
+const UI_DOORS = [
+  { find: /^@sidevoice\/ui$/, replacement: door("index.ts") },
+  { find: /^@sidevoice\/ui\/primitives$/, replacement: door("primitives/index.ts") },
+  { find: /^@sidevoice\/ui\/composites$/, replacement: door("composites/index.ts") },
+  { find: /^@sidevoice\/ui\/icons$/, replacement: door("icons/index.ts") },
+  { find: /^@sidevoice\/ui\/lab$/, replacement: door("lab/index.ts") },
+  { find: /^@sidevoice\/ui\/styles\.css$/, replacement: door("styles/index.css") },
+];
 
 const buildId = process.env.SIDEVOICE_BUILD_ID || Date.now().toString(36);
 
@@ -9,6 +23,7 @@ export default defineConfig({
   // Scripts loaded outside the hashed bundle (browser audio, worklets, workers) carry this in their URL:
   // a fixed tag let Safari keep serving a day-old audio engine from its cache (2026-09-19).
   define: { __BUILD_ID__: JSON.stringify(buildId) },
+  resolve: { alias: UI_DOORS },
   plugins: [react(), {
     name: "sidevoice-build-id",
     // Only a real build writes it: a test run through this same config used to overwrite it with an id no

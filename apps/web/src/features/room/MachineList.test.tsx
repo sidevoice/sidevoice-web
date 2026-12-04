@@ -10,7 +10,8 @@ import type { PairingSummary } from "../../services/device-pairing.js";
 import type { LocalHostBridge, LocalHostStatus, LocalHostVersion, LocalPairingCode } from "../../host";
 import { fakeUpdater } from "../../test/updater";
 import { localHostInstallController } from "../../services/local-host-install";
-import { CONNECTOR_INSTALL } from "../pairing/connector-commands";
+import { CONNECTOR_INSTALL, CONNECTOR_PAIR_DEVICE } from "../pairing/connector-commands";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -63,9 +64,9 @@ test("the local host is This device's; every remote row says Online however it i
   // Through the room or directly, the same word: how it is reached is not said while the relay is not shipping.
   expect(rows[0].getAttribute("aria-label")).toBe("NUC, Online");
   expect(rows[0].getAttribute("aria-label")).not.toMatch(/room|nuc-1|fingerprint|relay/i);
-  expect(rows[0]).toHaveAttribute("title", "NUC · Online");
+  expect(tooltipOf(rows[0])).toBe("NUC · Online");
   expect(rows[1].getAttribute("aria-label")).toBe("Other PC, Online");
-  expect(rows[1]).toHaveAttribute("title", "Other PC · Online");
+  expect(tooltipOf(rows[1])).toBe("Other PC · Online");
   expect(rows.some((row) => row.hasAttribute("data-in-use"))).toBe(false);
   // Every machine is live at once: no page says In use or offers Use.
   for (const name of ["NUC", "Other PC"]) {
@@ -84,8 +85,9 @@ test("an unreachable remote machine only says Offline, and can still be forgotte
   // Its list can't be read, so no row of this device's: Forget is offered on its own, and never waits on the machine.
   expect(done.machineDevices).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Forget NUC" }));
-  expect(screen.getByRole("group", { name: "Forget NUC" })).toHaveTextContent("NUC is offline: it will be told when it’s back.");
-  fireEvent.click(screen.getByRole("button", { name: "Yes, forget" }));
+  const question = screen.getByRole("alertdialog", { name: "Forget NUC?" });
+  expect(question).toHaveTextContent("NUC is offline: it will be told when it’s back.");
+  fireEvent.click(within(question).getByRole("button", { name: "Yes, forget" }));
   expect(done.forgetMachine).toHaveBeenCalledWith("fp-nuc");
 });
 
@@ -257,16 +259,25 @@ test("stopping the local host while calls are active asks first, and Cancel leav
   actions();
   room([local], { localHostStatus: { ...running, calls: 1 } });
 
-  await act(async () => { screen.getByRole("button", { name: "Stop" }).click(); });
-  expect(screen.getByText("Stop the service on this computer? Active calls will end.")).toBeInTheDocument();
+  const entry = screen.getByRole("button", { name: "Stop" });
+  expect(entry).toHaveAttribute("aria-haspopup", "dialog");
+  await act(async () => { entry.click(); });
+  // Asked in its question, a modal: the question, what follows, Cancel focused, then Stop in danger with its icon.
+  const question = screen.getByRole("alertdialog", { name: "Stop the service on this computer?" });
+  expect(question).toHaveTextContent("Active calls will end.");
+  expect(within(question).getByRole("button", { name: "Cancel" })).toHaveFocus();
+  expect(within(question).getByRole("button", { name: "Stop" })).toHaveClass("ui-button--danger");
   expect(stop).not.toHaveBeenCalled();
-  await act(async () => { screen.getByRole("button", { name: "Cancel" }).click(); });
+  await act(async () => { within(question).getByRole("button", { name: "Cancel" }).click(); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(thisDevice().querySelector(".host-status-state")).toHaveTextContent("Running");
   expect(stop).not.toHaveBeenCalled();
 
-  await act(async () => { screen.getByRole("button", { name: "Stop" }).click(); });
-  await act(async () => { screen.getByRole("button", { name: "Stop" }).click(); });
+  await act(async () => { entry.click(); });
+  await act(async () => { within(screen.getByRole("alertdialog")).getByRole("button", { name: "Stop" }).click(); });
   expect(stop).toHaveBeenCalledOnce();
+  // Stopped: its question goes with it.
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 });
 
 test("with no active calls, Stop stops the local host without asking", async () => {
@@ -277,7 +288,7 @@ test("with no active calls, Stop stops the local host without asking", async () 
   await act(async () => {});
 
   await act(async () => { screen.getByRole("button", { name: "Stop" }).click(); });
-  expect(screen.queryByText("Stop the service on this computer? Active calls will end.")).toBeNull();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(stop).toHaveBeenCalledOnce();
 });
 
@@ -351,13 +362,14 @@ test("Devices clears cached contents on loss and refreshes them when native reac
   await act(async () => {});
   await waitFor(() => expect(screen.getByText("Phone")).toBeInTheDocument());
   await act(async () => { screen.getByRole("button", { name: "Revoke Phone" }).click(); });
-  expect(screen.getByRole("group", { name: "Revoke Phone" })).toBeInTheDocument();
+  expect(screen.getByRole("alertdialog", { name: "Revoke Phone?" })).toBeInTheDocument();
 
   act(() => { store.patch({ pairings: [], localHostStatus: { ...status, reachable: false } }); });
   await waitFor(() => expect(screen.queryByText("Phone")).toBeNull());
   expect(screen.queryByRole("textbox", { name: "Room address" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
-  expect(screen.queryByRole("group", { name: "Revoke Phone" })).toBeNull();
+  // Its device gone from the list, its question goes too.
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 
   act(() => { store.patch({ pairings: [local], localHostStatus: { ...status, reachable: true, state: "service-failed" } }); });
   await waitFor(() => expect(screen.getByText("Tablet")).toBeInTheDocument());
@@ -402,7 +414,7 @@ test("in a browser (this device can't host) it is plain Machines, Add a machine,
   // Add, short, its whole words its name and its tooltip.
   expect([...machines.querySelectorAll(".machine-nav button")].map((button) => button.textContent)).toEqual([expect.stringMatching(/^NUC/), "Add"]);
   expect(machines.querySelector(".machine-nav-add")).toHaveAccessibleName("Add a machine");
-  expect(machines.querySelector(".machine-nav-add")).toHaveAttribute("title", "Add a machine");
+  expect(tooltipOf(machines.querySelector(".machine-nav-add"))).toBe("Add a machine");
   expect(screen.queryByText(/remote machine/i)).toBeNull();
   expect(screen.queryByTitle(/remote machine/i)).toBeNull();
   cleanup();
@@ -410,7 +422,7 @@ test("in a browser (this device can't host) it is plain Machines, Add a machine,
   room([]);
   expect(document.getElementById("pair-device-open")).toHaveTextContent(/^Add$/);
   expect(document.getElementById("pair-device-open")).toHaveAccessibleName("Add a machine");
-  expect(document.getElementById("pair-device-open")).toHaveAttribute("title", "Add a machine");
+  expect(tooltipOf(document.getElementById("pair-device-open"))).toBe("Add a machine");
   cleanup();
   // Not even a browser talking to a local Sidevoice: that one is a machine among the others.
   room([local, paired()], { localHostAvailable: true, inApp: false, machinesView: { machine: null } });
@@ -428,7 +440,7 @@ test("where this device hosts, Remote machines with none says Add, named Add a r
   for (const add of [document.getElementById("pair-device-open"), machines.querySelector(".machine-nav-add")]) {
     expect(add).toHaveTextContent(/^Add$/);
     expect(add).toHaveAccessibleName("Add a remote machine");
-    expect(add).toHaveAttribute("title", "Add a remote machine");
+    expect(tooltipOf(add)).toBe("Add a remote machine");
   }
 });
 
@@ -440,7 +452,7 @@ test("in Spanish, Add is Añadir, named with its whole words", async () => {
     for (const add of [document.getElementById("pair-device-open"), document.querySelector("#machines .machine-nav-add")]) {
       expect(add).toHaveTextContent(/^Añadir$/);
       expect(add).toHaveAccessibleName("Añadir una máquina remota");
-      expect(add).toHaveAttribute("title", "Añadir una máquina remota");
+      expect(tooltipOf(add)).toBe("Añadir una máquina remota");
     }
     cleanup();
     room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } } });
@@ -460,6 +472,21 @@ test("Add machine opens the explicit remote setup and pairing flow", async () =>
   expect(screen.getByText("This device is not paired with a machine yet.")).toBeInTheDocument();
   await act(async () => { document.getElementById("pair-device-open")!.click(); });
   expect(done.openPairing).toHaveBeenCalledOnce();
+});
+
+test("no machine yet: Add is the page's primary alone, and steps back to secondary while preparing this computer is offered beside it", () => {
+  actions();
+  const before = Object.getOwnPropertyDescriptor(window, "__sidevoiceHost");
+  onTestFinished(() => { localHostInstallController.clear(); if (before) Object.defineProperty(window, "__sidevoiceHost", before); else delete (window as { __sidevoiceHost?: unknown }).__sidevoiceHost; });
+  // An app that does not install Sidevoice itself offers only the command: nothing beside Add competes with it.
+  setBridge({});
+  room([], { localHostStatus: { state: "absent" } });
+  expect(document.getElementById("pair-device-open")).toHaveClass("ui-button--primary");
+  cleanup();
+  setBridge({ install: vi.fn() });
+  room([], { localHostStatus: { state: "absent" } });
+  expect(screen.getByRole("button", { name: "Use agents on this computer" })).toHaveClass("ui-button--primary");
+  expect(document.getElementById("pair-device-open")).toHaveClass("ui-button--secondary");
 });
 
 test("the no-machine screen offers Connect; install guidance starts only in the pairing flow", () => {
@@ -542,16 +569,18 @@ test("a remote machine's page has it all: how it is reached, its agents, its dev
   expect(screen.queryByRole("button", { name: /^Rename (Ana’s laptop|Phone)/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Revoke Phone" }));
-  const confirm = screen.getByRole("group", { name: "Revoke Phone" });
+  const confirm = screen.getByRole("alertdialog", { name: "Revoke Phone?" });
+  expect(confirm).toHaveTextContent("It will need a new pairing code.");
   await act(async () => { fireEvent.click(within(confirm).getByRole("button", { name: "Revoke Phone" })); });
   expect(done.revokeMachineDevice).toHaveBeenCalledWith("fp-nuc", "d-phone");
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   // Pairing goes from a device to the machine, never from here.
   expect(screen.queryByRole("button", { name: "Pair another device" })).toBeNull();
   // Its Sidevoice service's card is to read: it is run there.
   expect(screen.getByRole("heading", { name: "Sidevoice service" }).closest(".host-status-card")).toHaveAttribute("data-remote");
   expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Forget NUC" }));
-  fireEvent.click(screen.getByRole("button", { name: "Yes, forget" }));
+  fireEvent.click(within(screen.getByRole("alertdialog", { name: "Forget NUC?" })).getByRole("button", { name: "Yes, forget" }));
   expect(done.forgetMachine).toHaveBeenCalledWith("fp-nuc");
 });
 
@@ -596,7 +625,7 @@ test("the remote machines are entries under Remote machines, Add a remote machin
   expect(nav.querySelector(".machine-nav-add")).toHaveAccessibleName("Add a remote machine");
   expect(entry("NUC")).toHaveAccessibleName("NUC, Online");
   // Each a server, as Remote machines' own icon is: in its entry and in its page's header.
-  expect(entry("NUC").querySelector("svg")).toHaveClass("lucide-server");
+  expect(entry("NUC").querySelector("svg")).toHaveAttribute("data-icon-key", "otherMachine");
   // Remote machines alone is their overview, no machine's page; this computer's page is This device's.
   // Each card is the Sidevoice service: the remote machine's, to read, on its page; this computer's, with its controls, here.
   expect(machines.querySelector(".host-status-card")).toBeNull();
@@ -612,7 +641,7 @@ test("the remote machines are entries under Remote machines, Add a remote machin
   expect(within(page("Other PC")!).getByRole("heading", { name: "Sidevoice service" }).closest(".host-status-card")).toHaveAttribute("data-remote");
   await act(async () => { entry("NUC").click(); });
   expect(within(page("NUC")!).getByRole("heading", { name: "Sidevoice service" }).closest(".host-status-card")).toHaveAttribute("data-remote");
-  expect(machines.querySelector('.host-detail[aria-label="NUC"] .machine-icon svg')).toHaveClass("lucide-server");
+  expect(machines.querySelector('.host-detail[aria-label="NUC"] .machine-icon svg')).toHaveAttribute("data-icon-key", "otherMachine");
   expect(within(machines).getByRole("heading", { name: "Paired devices" })).toBeInTheDocument();
   expect(entry("NUC")).toHaveAttribute("aria-current", "page");
 });
@@ -621,7 +650,7 @@ test("the remote machines are entries under Remote machines, Add a remote machin
  * machine's page shows that machine and nothing about the section. */
 /** The overview's rows: each machine's name, its version line and its badge. */
 const overviewRows = () => [...document.querySelectorAll<HTMLElement>("#machines [data-machine-row]")].map((row) => [
-  row.querySelector(".svc-link-name")?.textContent, row.querySelector(".ui-row-description")?.textContent ?? null, row.querySelector(".ui-badge")?.textContent ?? null]);
+  row.querySelector(".svc-link-name")?.textContent, row.querySelector(".ui-list-row-sub")?.textContent ?? null, row.querySelector(".ui-badge")?.textContent ?? null]);
 
 test("Remote machines opens its overview: each machine a row — name, version, where it stands — and Add a remote machine; no machine's page, no card", async () => {
   onTestFinished(() => localStorage.removeItem("sidevoice.service-last-seen"));
@@ -717,8 +746,8 @@ test("this computer, listed among the machines where it has no section of its ow
   room([local, paired()], { localHostAvailable: true, inApp: false, machinesView: { machine: null }, localHostStatus: { ...running, product_version: "0.21.1" },
     machineLinks: { "fp-nuc": { reach: "ok", via: "node" } }, remoteHostStatus: { "fp-nuc": { state: "connected", checkedAt: 1, version: "0.21.4" } } });
   await waitFor(() => expect(overviewRows()).toEqual([["MacBook", "Version 0.21.1", "Out of date"], ["NUC", "Version 0.21.4", "Up to date"]]));
-  expect(document.querySelector("#machines [data-machine-row=local] svg")).toHaveClass("lucide-laptop");
-  expect(document.querySelector("#machines [data-machine-row=fp-nuc] svg")).toHaveClass("lucide-server");
+  expect(document.querySelector("#machines [data-machine-row=local] svg")).toHaveAttribute("data-icon-key", "thisComputer");
+  expect(document.querySelector("#machines [data-machine-row=fp-nuc] svg")).toHaveAttribute("data-icon-key", "otherMachine");
 });
 
 test("asked for a machine's agents, Machines shows that machine once, without feeding the store back into itself", () => {
@@ -767,7 +796,7 @@ test("a machine paired without encryption shows exactly what the same machine pa
   const plain = await shown(unencrypted);
   expect(plain).toBe(await shown(encrypted));
   // And nothing in it speaks of encryption: no words, no open lock, no (i) about the connection.
-  expect(plain).not.toMatch(/encrypt|lucide-lock|insecure|About this connection/i);
+  expect(plain).not.toMatch(/encrypt|data-icon-key="lock|insecure|About this connection/i);
   expect(plain).toContain("Lab box, Online");
 });
 
@@ -816,21 +845,30 @@ test("only a remote machine's page has Forget at its foot; this device's page ne
   expect(screen.getAllByRole("button", { name: /^Forget/ }).map((button) => button.textContent)).toEqual(["Forget NUC"]);
 });
 
-test("Forget at a machine's foot is a danger button that asks first: the hint, then the online line; Yes forgets it", () => {
+test("Forget at a machine's foot is a destructive entry (danger text, no fill) that asks first in its question: what it does; Yes forgets it", () => {
   const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), forgetMachine: vi.fn(), loadHostAgents: vi.fn() };
   window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
   room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } },
     remoteHostStatus: { "fp-nuc": { state: "connected", checkedAt: 1_700_000_000_000 } } });
   const open = within(forgetFoot()!).getByRole("button", { name: "Forget NUC" });
-  expect(open).toHaveClass("ui-button--danger");
+  expect(open).toHaveClass("ui-button--ghost", "ui-button--danger-text");
+  expect(open).not.toHaveClass("ui-button--danger");
+  expect(open).toHaveAttribute("aria-haspopup", "dialog");
   fireEvent.click(open);
-  const confirm = within(forgetFoot()!).getByRole("group", { name: "Forget NUC" });
-  expect([...confirm.querySelectorAll("p")].map((line) => line.textContent)).toEqual([
-    "Unpairs this device from NUC: its conversations and calls stop here until you pair it again with a new code.",
-    "Forget this machine? You will need a new code to use it again."]);
-  expect(within(confirm).getByRole("button", { name: "Cancel" })).toHaveFocus();
+  // A modal, never a line under the row: the question with the machine's name, what it does; Cancel first and focused.
+  const confirm = screen.getByRole("alertdialog", { name: "Forget NUC?" });
+  expect(forgetFoot()!.contains(confirm)).toBe(false);
+  expect(confirm).toHaveAccessibleDescription("Unpairs this device from NUC: its conversations and calls stop here until you pair it again with a new code.");
+  expect([...confirm.querySelectorAll(".ui-confirm-body p")].map((line) => line.textContent)).toEqual([
+    "Unpairs this device from NUC: its conversations and calls stop here until you pair it again with a new code."]);
+  const [cancel, yes] = within(confirm.querySelector("footer")!).getAllByRole("button");
+  expect(cancel).toHaveTextContent("Cancel");
+  expect(cancel).toHaveFocus();
+  expect(yes).toHaveTextContent("Yes, forget");
+  expect(yes).toHaveClass("ui-button--danger");
+  expect(yes.querySelector("svg")).not.toBeNull();
   expect(done.forgetMachine).not.toHaveBeenCalled();
-  fireEvent.click(within(confirm).getByRole("button", { name: "Yes, forget" }));
+  fireEvent.click(yes);
   expect(done.forgetMachine).toHaveBeenCalledExactlyOnceWith("fp-nuc");
 });
 
@@ -839,10 +877,10 @@ test("Forget asked of a machine that doesn't answer says it will be told when it
   window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
   room([paired()], { machineLinks: { "fp-nuc": { reach: "away", via: "" } } });
   fireEvent.click(within(forgetFoot()!).getByRole("button", { name: "Forget NUC" }));
-  const confirm = within(forgetFoot()!).getByRole("group", { name: "Forget NUC" });
-  expect([...confirm.querySelectorAll("p")].map((line) => line.textContent)).toEqual([
+  const confirm = screen.getByRole("alertdialog", { name: "Forget NUC?" });
+  expect([...confirm.querySelectorAll(".ui-confirm-body p")].map((line) => line.textContent)).toEqual([
     "Unpairs this device from NUC: its conversations and calls stop here until you pair it again with a new code.",
-    "Forget this machine? You will need a new code to use it again. NUC is offline: it will be told when it’s back."]);
+    "NUC is offline: it will be told when it’s back."]);
   fireEvent.click(within(confirm).getByRole("button", { name: "Yes, forget" }));
   expect(done.forgetMachine).toHaveBeenCalledExactlyOnceWith("fp-nuc");
   expect(done.machineDevices).not.toHaveBeenCalled();
@@ -852,10 +890,33 @@ test("Cancel closes Forget's question without forgetting, and the focus goes bac
   const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), forgetMachine: vi.fn(), loadHostAgents: vi.fn() };
   window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
   room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } } });
-  fireEvent.click(within(forgetFoot()!).getByRole("button", { name: "Forget NUC" }));
-  fireEvent.click(within(forgetFoot()!).getByRole("button", { name: "Cancel" }));
-  expect(within(forgetFoot()!).queryByRole("group")).toBeNull();
+  const open = within(forgetFoot()!).getByRole("button", { name: "Forget NUC" });
+  // A press, as a browser does it: focus on what was pressed, then the click; each press a moment of its own.
+  await act(async () => { open.focus(); fireEvent.click(open); });
+  await act(async () => { fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" })); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   await waitFor(() => expect(within(forgetFoot()!).getByRole("button", { name: "Forget NUC" })).toHaveFocus());
+  expect(done.forgetMachine).not.toHaveBeenCalled();
+});
+
+test("Forget's question is called off by Escape and by a press on the scrim, never forgetting; the focus goes back to Forget", async () => {
+  const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), forgetMachine: vi.fn(), loadHostAgents: vi.fn() };
+  window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
+  room([paired()], { machineLinks: { "fp-nuc": { reach: "ok", via: "node" } } });
+  const open = within(forgetFoot()!).getByRole("button", { name: "Forget NUC" });
+  await act(async () => { open.focus(); fireEvent.click(open); });
+  // Escape: the browser's cancel on the modal.
+  await act(async () => { fireEvent(screen.getByRole("alertdialog"), new Event("cancel", { cancelable: true })); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  await waitFor(() => expect(open).toHaveFocus());
+  // The scrim: a press that starts and ends on the dialog itself, around its card. One that starts in the card is not.
+  await act(async () => { fireEvent.click(open); });
+  const question = screen.getByRole("alertdialog");
+  await act(async () => { fireEvent.pointerDown(within(question).getByText(/Unpairs this device/)); fireEvent.click(question); });
+  expect(screen.getByRole("alertdialog")).toBe(question);
+  await act(async () => { fireEvent.pointerDown(question); fireEvent.click(question); });
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  await waitFor(() => expect(open).toHaveFocus());
   expect(done.forgetMachine).not.toHaveBeenCalled();
 });
 
@@ -1003,7 +1064,7 @@ test("a remote machine's card is the same card, to read: Running at the right, i
   expect(document.querySelector(".svc-app-row")).toBeNull();
 });
 
-test("a remote machine out of date: the notice, in the permissions notice's alert, says what to do with the command to copy inside — not to be closed", async () => {
+test("a remote machine out of date: the notice, in the permissions notice's alert, says what to do with the command to copy inside; its × puts it away for the page, kept nowhere", async () => {
   const { card } = await remotePage("0.20.2");
   expect(cardFacts(card.parentElement!)[0]).toEqual(["Version", "0.20.2", "Out of date"]);
   const alert = card.querySelector<HTMLElement>(".ui-alert")!;
@@ -1012,7 +1073,13 @@ test("a remote machine out of date: the notice, in the permissions notice's aler
   expect(alert).toHaveTextContent("This app works with 0.21.x. Update it on NUC:");
   expect(alert.querySelector(".ui-snippet-text")).toHaveTextContent("npx sidevoice@0.21 install");
   expect(within(alert).getByRole("button", { name: "Copy the command for NUC" })).toBeInTheDocument();
-  expect(within(alert).queryByRole("button", { name: /^Close/ })).toBeNull();
+  // Every Alert has its × (T45): out of date still needs doing, so closing it is for the page only, kept nowhere.
+  const close = within(alert).getByRole("button", { name: "Close Sidevoice 0.20.2 is out of date" });
+  close.focus();
+  await act(async () => { fireEvent.click(close); });
+  expect(card.querySelector(".ui-alert")).toBeNull();
+  expect(document.activeElement).toBe(card.querySelector("h4"));
+  expect(localStorage.getItem("sidevoice.service-notice-dismissed")).toBeNull();
 });
 
 test("a remote machine newer than the app supports: the notice says it may misbehave and can be closed, kept closed for that machine and version; the badge stays", async () => {
@@ -1086,4 +1153,58 @@ test("This device's title follows a rename made while the page is mounted", asyn
   localStorage.setItem("sidevoice.deviceName", "Ana’s laptop");
   act(() => { store.patch({ deviceName: "Ana’s laptop" }); });
   expect(thisDevice().querySelector(".this-device-title")).toHaveTextContent("Ana’s laptop");
+});
+
+test("this computer, where the app makes pairing codes: Pair a device at its Paired devices' head opens its code, and the list is read again as it closes", async () => {
+  const pairingCode = vi.fn().mockResolvedValue({ code: "SV1.for-the-phone", expires_in: 600, reach: "direct" as const });
+  setBridge({ pairingCode });
+  const done = actions();
+  done.localHostDevices.mockResolvedValueOnce([]).mockResolvedValue([{ device_id: "d-phone", name: "Phone", kind: "code" }]);
+  room([local]);
+  await waitFor(() => expect(done.localHostDevices).toHaveBeenCalledOnce());
+  const head = thisDevice().querySelector<HTMLElement>(".host-devices-head")!;
+  const pair = within(head).getByRole("button", { name: "Pair a device" });
+  expect(pair).toHaveAttribute("aria-haspopup", "dialog");
+  // Codes are made here: no command to run on the machine.
+  expect(within(thisDevice()).queryByText(/Pairing codes are made on the machine itself/)).toBeNull();
+  await act(async () => { fireEvent.click(pair); });
+  const dialog = await screen.findByRole("dialog", { name: "Pair a device" });
+  expect(pairingCode).toHaveBeenCalledOnce();
+  await waitFor(() => expect(dialog.querySelector(".pair-device-text code")?.textContent).toBe("SV1.for-the-phone"));
+  // Closed, the device it paired shows: the list read again, quietly (no Working… over it).
+  await act(async () => { fireEvent.click(within(dialog).getByRole("button", { name: "Close" })); });
+  await waitFor(() => expect(within(thisDevice()).getByText("Phone")).toBeInTheDocument());
+  expect(done.localHostDevices).toHaveBeenCalledTimes(2);
+});
+
+test("this computer not answering: Pair a device stays, unavailable, and says why", async () => {
+  const status: LocalHostStatus = { state: "stopped-by-person", reachable: false, installed: true, service: "launchd" };
+  const pairingCode = vi.fn();
+  setBridge({ state: vi.fn(async () => status), pairingCode });
+  actions();
+  room([local], { localHostStatus: status, machineLinks: { "fp-local": { reach: "away", via: "" } } });
+  await act(async () => {});
+  const pair = within(thisDevice()).getByRole("button", { name: "Pair a device" });
+  // Reachable, saying why it can't be used; a press opens nothing.
+  expect(pair).toHaveAttribute("aria-disabled", "true");
+  expect(pair).toHaveAccessibleDescription("Devices cannot be loaded while this machine is unavailable.");
+  await act(async () => { fireEvent.click(pair); });
+  expect(screen.queryByRole("dialog", { name: "Pair a device" })).toBeNull();
+  expect(pairingCode).not.toHaveBeenCalled();
+});
+
+test("another machine's page, and this computer where the app makes no codes: the command to run on the machine, under the list", async () => {
+  // A desktop app that makes no codes (one before them): this computer says how, as any machine does.
+  setBridge({ pairingCode: undefined });
+  const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), loadHostAgents: vi.fn() };
+  window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
+  room([local, paired()], { machineLinks: { "fp-local": { reach: "ok", via: "node" }, "fp-nuc": { reach: "ok", via: "node" } } });
+  await waitFor(() => expect(done.machineDevices).toHaveBeenCalledWith("fp-nuc"));
+  expect(screen.queryByRole("button", { name: "Pair a device" })).toBeNull();
+  const nuc = document.querySelector<HTMLElement>('#machines .host-detail[aria-label="NUC"]')!;
+  expect(within(nuc).getByText("Pair another device")).toBeInTheDocument();
+  expect(within(nuc).getByText("Pairing codes are made on the machine itself. On NUC, run this, or ask an agent there to pair a device:")).toBeInTheDocument();
+  expect(within(nuc).getByText(CONNECTOR_PAIR_DEVICE)).toBeInTheDocument();
+  expect(within(nuc).getByRole("button", { name: "Copy pairing command" })).toBeInTheDocument();
+  expect(within(thisDevice()).getByText(/On MacBook, run this/)).toBeInTheDocument();
 });

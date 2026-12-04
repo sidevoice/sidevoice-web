@@ -19,7 +19,7 @@ declare global {
     sidevoiceUI?: {
       store?: import("../state/room-store").RoomStore;
       /** The room's error above the stage: a sentence worded for people, or a failure as error-message.ts words it. */
-      setBootError(value: string | import("../components/ui/ErrorText").ErrorMessage | null): void;
+      setBootError(value: string | import("@sidevoice/ui/primitives").ErrorMessage | null): void;
       /** The microphone's level as the meter measures it (state/mic-level.ts). */
       micLevel?: import("../state/mic-level").MicLevelChannel;
       /** The agent's rendered output level, separate from the microphone. */

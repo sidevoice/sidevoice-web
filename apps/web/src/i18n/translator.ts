@@ -2,7 +2,9 @@
  * by adding its file, and nothing else names the list. English is the reference (every other catalogue is typed against
  * its keys) and the fallback for a language without a catalogue. The language the interface speaks is kept here, and
  * whoever draws words subscribes to it, so a switch redraws them all. */
+import { configureUi, UI_COUNTED, type UiCountedKey, type UiMessageKey, type UiParams } from "@sidevoice/ui";
 import { systemLanguage } from "../services/system-language.js";
+import { uiLocale } from "./locale";
 import { messages as en, type MessageKey } from "./locales/en";
 
 export type { MessageKey } from "./locales/en";
@@ -95,3 +97,15 @@ export function pluralKey<Base extends string>(base: Base, count: number, langua
 export function hasTranslation(language: string, key: string): key is MessageKey {
   return Object.hasOwn(locales[language]?.messages ?? en, key);
 }
+
+/** The components module's words (@sidevoice/ui): its keys are this catalogue's, read in the language spoken now. A key with
+ *  forms by count takes the form its count asks for. Typed against the catalogue: a key of the module's that en.ts lacks
+ *  (or a counted one without its forms) fails the typecheck here. */
+function moduleWords(key: UiMessageKey, params?: UiParams): string {
+  const count = (UI_COUNTED as Partial<Record<UiMessageKey, string>>)[key];
+  const message: MessageKey = count === undefined ? key as Exclude<UiMessageKey, UiCountedKey> : pluralKey(key as UiCountedKey, Number(params?.[count]));
+  return translator()(message, params);
+}
+
+// Registered here, once: every entry, the catalogue and the tests' setup import this module before anything draws.
+configureUi({ text: moduleWords, locale: uiLocale });

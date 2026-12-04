@@ -2,7 +2,7 @@ import { expect, test, vi, afterEach } from "vitest";
 import type { ReactElement } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { HostAgentsPanel, sidevoiceEntry } from "./HostAgentsPanel";
-import { LinkIcon, UnlinkIcon } from "../../components/ui/Icons";
+import { LinkIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import { createHostAgentsController } from "../../services/host-agents";
 import { RoomHeader } from "../room/RoomHeader";
 import { MachineList } from "../room/MachineList";
@@ -71,8 +71,8 @@ test("a search that failed for a reason with no words here says the panel's own 
   act(() => store.patch({ hostAgents: { fp: { status: "failed", value: null, error: { key: "connector.quarantined" }, busy: {}, actionErrors: {} } } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const quiet = document.querySelector(".host-agent-problem-quiet")!;
-  expect(quiet.querySelector("p")).toHaveTextContent(/^This action could not be completed\.$/);
-  expect(quiet.querySelector("details:not([open]) > pre")!.textContent).toBe("connector.quarantined");
+  expect(quiet.querySelector(".ui-alert-body")).toHaveTextContent(/^This action could not be completed\.$/);
+  expect(quiet.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")!.textContent).toBe("connector.quarantined");
 });
 
 test("manual instructions come from the selected host and trigger four-second watch rescans", async () => {
@@ -254,9 +254,13 @@ test("foreign Codex manual replacement closes and confirms on connect, then stay
     expect(row).not.toHaveTextContent("Codex is ready for new conversations");
     fireEvent.click(within(row).getByRole("button", { name: /^Disconnect .* from Sidevoice$/ }));
     expect(hostAgentAction).not.toHaveBeenCalledWith("fp", "codex", "disconnect");
-    expect(within(row).getByRole("group", { name: /^Disconnect .* from Sidevoice$/ })).toHaveTextContent("MCP servers");
-    fireEvent.click(within(row).getByRole("button", { name: /^Remove from / }));
+    // Asked in its question, a modal drawn outside the row.
+    const question = screen.getByRole("alertdialog", { name: "Disconnect Codex?" });
+    expect(row.contains(question)).toBe(false);
+    expect(question).toHaveTextContent("MCP servers");
+    fireEvent.click(within(question).getByRole("button", { name: /^Remove from / }));
     expect(hostAgentAction).toHaveBeenCalledWith("fp", "codex", "disconnect");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
 
     const disconnected = known("codex", { registration: "not-connected", actionable: false });
     act(() => store.patch({ hostAgents: { fp: ready([disconnected]) } }));
@@ -293,7 +297,7 @@ test("foreign rows without host instructions stay read-only while an automatic c
 /** A row's state, as its tag beside the name says it: the words, Providers' tone, and whether it has a dot. */
 const tagOf = (row: HTMLElement) => {
   const tag = row.querySelector(".host-agent-title .host-agent-state.ui-badge") as HTMLElement;
-  return { text: tag.textContent, tone: tag.getAttribute("data-tone"), dot: !!tag.querySelector(".ui-badge-dot"), tag: tag.hasAttribute("data-tag") };
+  return { text: tag.textContent, tone: tag.getAttribute("data-tone"), dot: !!tag.querySelector(".ui-badge-dot"), tag: tag.getAttribute("data-appearance") === "outline" };
 };
 
 test("a row says where it stands in a tag beside its name: connecting reads Connecting…, then Connected with a moment of ready under the name; disconnecting, Not connected", () => {
@@ -314,7 +318,7 @@ test("a row says where it stands in a tag beside its name: connecting reads Conn
     act(() => store.patch({ hostAgents: { fp: { ...ready([notConnected]), busy: { codex: "connect" } } } }));
     expect(tagOf(row())).toEqual({ text: "Connecting…", tone: "neutral", dot: false, tag: true });
     act(() => store.patch({ hostAgents: { fp: ready([known("codex", { registration: "connected" })]) } }));
-    expect(tagOf(row())).toEqual({ text: "Connected", tone: "positive", dot: false, tag: true });
+    expect(tagOf(row())).toEqual({ text: "Connected", tone: "positive", dot: true, tag: true });
     expect(lines()).toEqual(["Codex is ready for new conversations"]);
     expect(row().querySelector(".host-agent-status")).toHaveClass("host-agent-ok");
     act(() => { vi.advanceTimersByTime(5000); });
@@ -347,7 +351,7 @@ test("a Connect or a Disconnect that fails says so in a danger tag beside the na
 
   // Disconnect fails (asked first, as ever): Couldn't disconnect, in danger.
   act(() => store.patch({ hostAgents: { fp: ready([known("codex", { registration: "connected" })]) } }));
-  expect(tagOf(row())).toEqual({ text: "Connected", tone: "positive", dot: false, tag: true });
+  expect(tagOf(row())).toEqual({ text: "Connected", tone: "positive", dot: true, tag: true });
   fireEvent.click(screen.getByRole("button", { name: "Disconnect Codex from Sidevoice" }));
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Remove from Codex" })); });
   expect(store.getState().facts.hostAgents.fp.actionErrors.codex).toMatchObject({ key: "no-connector", action: "disconnect" });
@@ -378,56 +382,65 @@ test("a failed Update reads Couldn't update; an error from before actions were r
   expect(tagOf(row())).toEqual({ text: "Connecting…", tone: "neutral", dot: false, tag: true });
 });
 
-test("Connect, Update and Disconnect are a provider's buttons: secondary, Connect with its link, Disconnect with the link broken", async () => {
+test("Connect, Update and Disconnect are a provider's buttons: Connect and Update tonal, Disconnect a destructive entry; Connect with its link, Update with its own mark, Disconnect with the link broken", async () => {
   const store = createRoomStore();
   const hostAgentAction = vi.fn(async () => {});
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction });
   const drawn = (icon: ReactElement) => { const view = render(icon); const markup = view.container.innerHTML; view.unmount(); return markup; };
-  const link = drawn(<LinkIcon />), unlink = drawn(<UnlinkIcon />);
+  const link = drawn(<LinkIcon />), unlink = drawn(<UnlinkIcon />), updated = drawn(<UpdateIcon />);
   act(() => store.patch({ hostAgents: { fp: ready([known("codex"), known("cursor", { registration: "connected" }), known("claude", { registration: "outdated", actionable: false })]) } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const connect = screen.getByRole("button", { name: "Connect Codex to Sidevoice" });
   const disconnect = screen.getByRole("button", { name: "Disconnect cursor from Sidevoice" });
   const update = screen.getByRole("button", { name: "Update claude’s Sidevoice entry" });
-  for (const button of [connect, disconnect, update]) {
-    expect(button).toHaveClass("ui-button--secondary", "ui-button--sm");
+  for (const button of [connect, update]) {
+    expect(button).toHaveClass("ui-button--tonal", "ui-button--sm");
     expect(button).not.toHaveClass("ui-button--primary");
-    expect(button).not.toHaveClass("ui-button--ghost");
   }
+  expect(disconnect).toHaveClass("ui-button--ghost", "ui-button--danger-text", "ui-button--sm");
+  expect(disconnect).not.toHaveClass("ui-button--danger");
   expect(connect).toHaveTextContent(/^Connect$/);
   expect(connect.querySelector("svg")?.outerHTML).toBe(link);
   expect(disconnect).toHaveTextContent(/^Disconnect$/);
   expect(disconnect.querySelector("svg")?.outerHTML).toBe(unlink);
-  // Update fixes what is there, as a provider's Replace key: the same button, without Connect's link.
+  // Update fixes what is there, as a provider's Replace key: the same button with its own mark (the Button's icon rule: a tonal
+  // button carries its action's icon), not Connect's link.
   expect(update).toHaveTextContent(/^Update$/);
-  expect(update.querySelector("svg")).toBeNull();
+  expect(update.querySelector("svg")?.outerHTML).toBe(updated);
   // Each still does what it did: Connect runs the connector's connect; Disconnect asks first.
   await act(async () => { fireEvent.click(connect); });
   expect(hostAgentAction).toHaveBeenCalledWith("fp", "codex", "connect");
+  expect(disconnect).toHaveAttribute("aria-haspopup", "dialog");
   fireEvent.click(disconnect);
-  expect(screen.getByRole("group", { name: "Disconnect cursor from Sidevoice" })).toBeInTheDocument();
+  const question = screen.getByRole("alertdialog", { name: "Disconnect cursor?" });
+  const confirm = within(question).getByRole("button", { name: "Remove from cursor" });
+  expect(confirm).toHaveClass("ui-button--danger");
+  expect(confirm.querySelector("svg")?.outerHTML).toBe(unlink);
   expect(hostAgentAction).not.toHaveBeenCalledWith("fp", "cursor", "disconnect");
   // Busy, the button keeps its look and says so.
   act(() => store.patch({ hostAgents: { fp: { ...ready([known("codex")]), busy: { codex: "connect" } } } }));
   const loading = screen.getByRole("button", { name: "Connect Codex to Sidevoice" });
-  expect(loading).toHaveClass("ui-button--secondary");
+  expect(loading).toHaveClass("ui-button--tonal");
   expect(loading).toHaveAttribute("aria-busy", "true");
 });
 
-test("the row's actions: doing it by hand, and Connect or Disconnect, are buttons on the row, as the connector can", () => {
+test("the row's actions: Connect or Disconnect, then doing it by hand, are buttons on the row, as the connector can", () => {
   const store = createRoomStore();
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction: vi.fn(async () => {}) });
   act(() => store.patch({ hostAgents: { fp: ready() } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const row = () => document.querySelector(".host-agent-row") as HTMLElement;
   const actions = () => [...row().querySelectorAll(".host-agent-actions button")].map((button) => button.textContent);
-  expect(actions()).toEqual(["I’ll do it myself", "Connect"]);
+  // The main one first in the markup (T42): the order they are seen in is the order they are tabbed in, on every width
+  // (host-agents.css never reorders them, settings-rows-css.test.cjs), and none takes a tab stop out of that order.
+  expect(actions()).toEqual(["Connect", "I’ll do it myself"]);
+  expect([...row().querySelectorAll(".host-agent-actions [tabindex]")].filter((element) => Number(element.getAttribute("tabindex")) > 0)).toEqual([]);
   fireEvent.click(within(row()).getByText("I’ll do it myself"));
   expect(steps(row())[0]).toBe("/opt/sidevoice/bin/connector mcp --stdio");
 
   // Connected: taking Sidevoice out, by hand (its own steps) or by Disconnect.
   act(() => store.patch({ hostAgents: { fp: ready([known("codex", { registration: "connected" })]) } }));
-  expect(actions()).toEqual(["I’ll do it myself", "Disconnect"]);
+  expect(actions()).toEqual(["Disconnect", "I’ll do it myself"]);
   fireEvent.click(within(row()).getByText("I’ll do it myself"));
   expect(steps(row())).toEqual(["codex mcp remove sidevoice"]);
   expect(row()).toHaveTextContent("after you remove it");
@@ -496,7 +509,7 @@ test("a row's status is one of three — Connected, Not connected, Needs attenti
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const row = () => document.querySelector(".host-agent-row") as HTMLElement;
   const reason = () => row().querySelector(".host-agent-status") as HTMLElement | null;
-  // As a provider's: Connected positive and plain; Not connected neutral, a problem warning, each with its dot.
+  // The status rule (ui/primitives/status.ts), as a provider's: Connected green, Not connected grey, a problem amber, each with its dot.
   const cases: [Partial<DetectedAgent>, string, string, string | null][] = [
     [{ registration: "connected" }, "Connected", "positive", null],
     [{ registration: "not-connected" }, "Not connected", "neutral", null],
@@ -507,12 +520,12 @@ test("a row's status is one of three — Connected, Not connected, Needs attenti
   ];
   for (const [changes, state, tone, why] of cases) {
     act(() => store.patch({ hostAgents: { fp: ready([known("codex", changes)]) } }));
-    expect(tagOf(row())).toEqual({ text: state, tone, dot: state !== "Connected", tag: true });
+    expect(tagOf(row())).toEqual({ text: state, tone, dot: true, tag: true });
     expect(reason()?.textContent ?? null).toBe(why);
     if (why) {
       expect(reason()).toHaveClass("muted");
-      // One line, cut if it must: the whole of it in its title.
-      expect(reason()).toHaveAttribute("title", why);
+      // One line, cut if it must: the whole of it in a tooltip while it is cut (Truncate), never a native title.
+      expect(reason()).not.toHaveAttribute("title");
     }
     // Needs attention keeps its (i), the why.
     if (state === "Needs attention") expect(within(row()).getByRole("button", { name: "About Codex’s status" })).toBeInTheDocument();

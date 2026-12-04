@@ -1,19 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../../components/ui/Button";
-import { DisclosureButton } from "../../components/ui/DisclosureButton";
-import { cn } from "../../lib/cn";
-import { Badge, type BadgeTone } from "../../components/ui/Badge";
-import { ChevronIcon, ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon } from "../../components/ui/Icons";
-import { Snippet } from "../../components/ui/Snippet";
-import { ErrorDetails } from "../../components/ui/ErrorText";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, IconButton, InfoTip, Snippet, type Status, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
+import { ConfirmDialog } from "@sidevoice/ui/composites";
+import { cn } from "@sidevoice/ui";
+import { ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import type { AgentManualStep, DetectedAgent, HostAgentsListing, HostAgentsState } from "../../state/room-types";
 import { useRoomStore } from "../../state/room-store";
 import { actionableAgent, scanFailed } from "../../services/host-agents";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { errorMessage, keyFor, type ErrorMessage } from "./error-message";
 import { NewMark } from "../highlights/highlights";
-import { InfoTip } from "../../components/ui/InfoTip";
 import "./host-agents.css";
 import { uiLocale } from "../../i18n/locale";
 import { AgentReadiness, AgentReadinessDetails } from "./AgentReadiness";
@@ -73,7 +68,7 @@ function groupedSteps(steps: AgentManualStep[]): AgentManualStep[] {
   return grouped;
 }
 
-function Instructions({ agent, fp, id, kind, onClose }: { agent: DetectedAgent; fp: string; id: string; kind: ManualKind; onClose: () => void }) {
+function Instructions({ agent, fp, kind, onClose }: { agent: DetectedAgent; fp: string; kind: ManualKind; onClose: () => void }) {
   const t = translator();
   const status = useRoomStore((state) => state.facts.hostAgents[fp]?.status ?? "idle");
   const steps = manualSteps(agent, kind);
@@ -88,7 +83,7 @@ function Instructions({ agent, fp, id, kind, onClose }: { agent: DetectedAgent; 
     return () => window.clearInterval(timer);
   }, [fp, agent.id, steps.length, status]);
   return (
-    <div className="host-agent-howto" id={id}>
+    <div className="host-agent-howto">
       {!steps.length ? <p className="muted">{t("agents.manual.none")}</p> : <>
         {/* The connector's steps, in order, each one to copy: commands one after another are one step, one per line,
             copied at once; anything else (a file to edit, a snippet to paste) is a step of its own. */}
@@ -98,7 +93,7 @@ function Instructions({ agent, fp, id, kind, onClose }: { agent: DetectedAgent; 
           {step.snippet?.trim() && <><p className="host-agent-howto-label">{step.file ? t("agents.manual.file", { file: step.file }) : t("agents.manual.snippet")}</p><Snippet text={step.snippet} /></>}
         </li>)}</ol>
         <p className="muted" role="status">{t(kind === "disconnect" ? "agents.manual.removeWaiting" : kind === "replace" || kind === "update" ? "agents.manual.foreignWaiting" : "agents.manual.waiting")}</p>
-        <Button variant="ghost" size="sm" onClick={onClose}>{t("agents.close")}</Button>
+        <Button variant="ghost" tone="neutral" size="sm" onClick={onClose}>{t("agents.close")}</Button>
       </>}
     </div>
   );
@@ -147,8 +142,9 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
   const run = (action: "connect" | "disconnect") =>
     void window.sidevoiceActions?.hostAgentAction?.(fp, agent.id, action);
   const failure = error ? translatedError(t, error.key, error.params) : null;
-  const errorText = failure?.text ?? null;
   const connected = agent.registration === "connected";
+  // Its question is about a connected agent at rest: no longer that, it is not asked any more (nor again by itself later).
+  useEffect(() => { if (!connected || busy) setConfirming(false); }, [connected, busy]);
   const outdated = agent.registration === "outdated";
   const unknown = agent.registration === "unknown" || !recognized;
   // A Connect, Update or Disconnect that failed (the action the error recorded; else the row's own, from where it
@@ -157,80 +153,84 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
   const failed = error && !unchecked ? error.action ?? (connected ? "disconnect" : "connect") : null;
   const failedKey = failed === "disconnect" ? "agents.state.disconnectFailed"
     : failed === "connect" ? (outdated ? "agents.state.updateFailed" : "agents.state.connectFailed") : null;
-  // Where it stands, at a glance, as a provider's row says it: a tag beside the name in Providers' tones — what it is
-  // doing meanwhile (as a provider's Checking…), an action that failed (danger, as a provider's refused key), Connected,
-  // Not connected, Needs attention (an entry an older Sidevoice made, another 'sidevoice' entry, settings that can't be
-  // read), or unknown.
+  // Where it stands, at a glance, as a provider's row says it: a tag beside the name, its colour the status rule's
+  // (ui/primitives/status.ts) — what it is doing meanwhile (pending, as a provider's Checking…), an action that failed
+  // (an error), Connected (green, with its dot), Not connected or unknown (grey), Needs attention (amber: an entry an
+  // older Sidevoice made, another 'sidevoice' entry, settings that can't be read).
   const reason = agent.registration === "foreign" ? "agents.foreign" : outdated ? "agents.outdated" : agent.registration === "invalid" ? "agents.invalid" : null;
-  const state: { text: string; tone: BadgeTone; dot: boolean } = busy ? { text: t(`agents.busy.${busy}` as MessageKey), tone: "neutral", dot: false }
-    : failedKey ? { text: t(failedKey), tone: "danger", dot: true }
-    : unchecked ? { text: t("agents.unknown"), tone: "neutral", dot: true }
-    : connected ? { text: t("agents.state.connected"), tone: "positive", dot: false }
-    : reason ? { text: t("agents.state.attention"), tone: "warning", dot: true }
-    : unknown ? { text: t("agents.unknown"), tone: "neutral", dot: true }
-    : { text: t("agents.state.notConnected"), tone: "neutral", dot: true };
-  // Under the name, only what there is more to say: what went wrong, else a moment of "ready" once connected, else why it
-  // needs attention (short; what it means and what to do, only in its (i)) or that it is connected by hand.
-  const detail: { text: string; tone: "ok" | "error" | "muted"; info?: string } | null = errorText ? { text: errorText, tone: "error" }
-    : justConnected && connected ? { text: t("agents.justConnected", { agent: agent.label }), tone: "ok" }
+  const state: { text: string; status: Status } = busy ? { text: t(`agents.busy.${busy}` as MessageKey), status: "pending" }
+    : failedKey ? { text: t(failedKey), status: "error" }
+    : unchecked ? { text: t("agents.unknown"), status: "disconnected" }
+    : connected ? { text: t("agents.state.connected"), status: "connected" }
+    : reason ? { text: t("agents.state.attention"), status: "attention" }
+    : unknown ? { text: t("agents.unknown"), status: "disconnected" }
+    : { text: t("agents.state.notConnected"), status: "disconnected" };
+  // Under the name, only what there is more to say: a moment of "ready" once connected, else why it needs attention
+  // (short; what it means and what to do, only in its (i)) or that it is connected by hand. What went wrong is an Alert
+  // under the row (as a provider's key problem): red for an action that failed, amber for a change not checked after.
+  const detail: { text: string; tone: "ok" | "muted"; info?: string } | null = justConnected && connected ? { text: t("agents.justConnected", { agent: agent.label }), tone: "ok" }
     : reason ? { text: t(reason), tone: "muted", info: t(`${reason}.info` as MessageKey, { agent: agent.label, file: agent.instructions?.file ?? "" }) }
     : !connected && !unknown && manualOnly ? { text: t("agents.manualOnly"), tone: "muted" }
     : null;
-  // The confirm goes: the focus goes back to Disconnect (after Remove, to the row's action as it now stands).
+  // Its question goes: the focus goes back to Disconnect (Dialog); after Remove, to the row's action as it now stands.
   const action = useRef<HTMLButtonElement>(null);
-  const cancelConfirm = () => { setConfirming(false); requestAnimationFrame(() => action.current?.focus()); };
   // The hints say what each button does: Sidevoice doing it, or the person.
   const handHint = t(connected ? "agents.hint.removeByHand" : agent.registration === "foreign" ? "agents.hint.replaceByHand" : agent.registration === "outdated" ? "agents.hint.updateByHand" : "agents.hint.byHand", { agent: agent.label });
   return (
     <li className="host-agent-row" data-registration={agent.registration} data-open={open || undefined}>
       <div className="host-agent-main">
         <span className="host-agent-icon">{agent.id === "other" ? <ConnectorIcon size={16} /> : <HarnessIcon harness={agent.id} size={18} />}</span>
-        {/* The row keeps its height whether or not there is a line under the name (host-agents.css). */}
+        {/* On a desktop the row keeps its height whether or not there is a line under the name; in a narrow list it is three
+            lines, each with one job (host-agents.css). */}
         <span className="host-agent-copy">
           <span className="host-agent-title">
             <span className="host-agent-name"><strong>{agent.label}</strong>{agent.version && <span className="muted"> {agent.version}</span>}</span>
-            <Badge tag className="host-agent-state" tone={state.tone} dot={state.dot} role="status">{state.text}</Badge>
+            <Badge appearance="outline" size="sm" className="host-agent-state" status={state.status} role="status">{state.text}</Badge>
             <NewMark id={`agent:${fp}:${agent.id}`} />
           </span>
-          {(detail || failure || agent.readiness) && <span className="host-agent-status-line">
-            {detail && <span className={cn("host-agent-status", detail.tone === "ok" && "host-agent-ok", detail.tone === "error" && "host-agent-error", detail.tone === "muted" && "muted")}
-              role={errorText ? "alert" : undefined} title={detail.text}>{detail.text}</span>}
-            {failure && <ErrorDetails details={failure.details} />}
+          {(detail || agent.readiness) && <span className="host-agent-status-line">
+            {detail && <Truncate><span className={cn("host-agent-status", detail.tone === "ok" && "host-agent-ok", detail.tone === "muted" && "muted")}>{detail.text}</span></Truncate>}
             {detail?.info && <InfoTip label={t("agents.statusInfo", { agent: agent.label })}>{detail.info}</InfoTip>}
             {agent.readiness && <AgentReadiness readiness={agent.readiness} id={readinessId} open={readinessOpen} onToggle={() => setReadinessOpen((value) => !value)} />}
           </span>}
         </span>
-        {/* Every action a button on the row, each with a hint: doing it by hand (add, replace, or take Sidevoice out), and
-            Connect or Disconnect, which Sidevoice does itself — at the row's end, the same buttons as a provider's. */}
+        {/* Every action a button on the row, each with a hint: Connect or Disconnect, which Sidevoice does itself, then doing
+            it by hand (add, replace, or take Sidevoice out) — at the row's end, as a provider's buttons; in a narrow list, a
+            row of their own under the words, the by-hand one under the main one when they do not fit, right over the steps
+            it opens. The main one first in the markup, so the order they are seen in is the order they are tabbed in, on
+            every width (host-agents.css never reorders them). */}
         <span className="host-agent-actions">
+          {connected ? can.disconnect !== false && <Tooltip content={t("agents.hint.disconnect", { agent: agent.label })}>
+              <Button ref={action} variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
+                aria-haspopup="dialog" onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
+            </Tooltip>
+            // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
+            // what it has, as a provider's Replace key: the same button, with its own mark rather than Connect's link.
+            : !readOnly && (outdated ? can.update ?? can.connect : can.connect) && <Tooltip content={t(outdated ? "agents.hint.update" : "agents.hint.connect", { agent: agent.label })}>
+              <Button ref={action} variant="tonal" size="sm" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
+                onClick={() => run("connect")}>{outdated ? <><UpdateIcon />{t("agents.update")}</> : <><LinkIcon />{t("agents.connect")}</>}</Button>
+            </Tooltip>}
           {hasManualInstructions && <Tooltip content={handHint}>
             <DisclosureButton disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>
               {t(agent.registration === "foreign" ? "agents.foreign.manual.toggle" : "agents.manual.toggle")}
             </DisclosureButton>
           </Tooltip>}
-          {connected ? can.disconnect !== false && <Tooltip content={t("agents.hint.disconnect", { agent: agent.label })}>
-              <Button ref={action} variant="secondary" size="sm" loading={busy === "disconnect"} disabled={busy === "connect" || confirming} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
-                onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
-            </Tooltip>
-            // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
-            // what it has, as a provider's Replace key: the same button, without Connect's link.
-            : !readOnly && (outdated ? can.update ?? can.connect : can.connect) && <Tooltip content={t(outdated ? "agents.hint.update" : "agents.hint.connect", { agent: agent.label })}>
-              <Button ref={action} variant="secondary" size="sm" loading={busy === "connect"} disabled={busy === "disconnect"} aria-label={t(outdated ? "agents.updateNamed" : "agents.connectNamed", { agent: agent.label })}
-                onClick={() => run("connect")}>{outdated ? t("agents.update") : <><LinkIcon />{t("agents.connect")}</>}</Button>
-            </Tooltip>}
         </span>
       </div>
-      {agent.readiness && readinessOpen && <AgentReadinessDetails readiness={agent.readiness} id={readinessId} />}
-      {confirming && agent.registration === "connected" && !busy && <div className="host-agent-confirm" role="group" aria-label={t("agents.disconnectNamed", { agent: agent.label })}
-        onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); cancelConfirm(); } }}>
+      {failure && <Alert tone={unchecked ? "warning" : "danger"} live className="host-agent-failure" failure={failure} />}
+      {/* What it opens, each in the disclosure's panel under the row: why it needs attention, and the steps by hand. */}
+      {agent.readiness && <DisclosurePanel id={readinessId} className="host-agent-panel" open={readinessOpen && agent.readiness.state !== "ready"}>
+        <AgentReadinessDetails readiness={agent.readiness} />
+      </DisclosurePanel>}
+      {/* Disconnect asks first, in its question; it goes as the row stops being connected or starts something else. */}
+      <ConfirmDialog open={confirming && connected && !busy} className="host-agent-dialog" title={t("agents.disconnectTitle", { agent: agent.label })}
+        confirm={t("agents.disconnectYes", { agent: agent.label })} icon={<UnlinkIcon />} onCancel={() => setConfirming(false)}
+        onConfirm={() => { setConfirming(false); run("disconnect"); requestAnimationFrame(() => action.current?.focus()); }}>
         <p>{t("agents.disconnectConfirm", { agent: agent.label })}</p>
-        <span className="host-agent-confirm-actions">
-          <Button variant="ghost" tone="neutral" size="sm" autoFocus onClick={cancelConfirm}>{t("hosts.cancel")}</Button>
-          <Button variant="danger" size="sm" onClick={() => { cancelConfirm(); run("disconnect"); }}>{t("agents.disconnectYes", { agent: agent.label })}</Button>
-        </span>
-      </div>}
-      {open && recognized && agent.registration !== "unknown" &&
-        <Instructions agent={agent} fp={fp} id={panelId} kind={kind} onClose={() => setOpen(false)} />}
+      </ConfirmDialog>
+      <DisclosurePanel id={panelId} className="host-agent-panel" open={open && recognized && agent.registration !== "unknown"}>
+        <Instructions agent={agent} fp={fp} kind={kind} onClose={() => setOpen(false)} />
+      </DisclosurePanel>
     </li>
   );
 }
@@ -246,22 +246,22 @@ export function sidevoiceEntry(snippet: string): string {
   return snippet;
 }
 
-/** For an agent the list does not show: one discreet link at its foot, opening how to connect any MCP agent by hand —
- *  add Sidevoice to the agent's list of MCP servers, with its entry to paste there. The command alone is not offered:
+/** For an agent the list does not show: one quiet link at its foot (help, it changes nothing), opening how to connect any MCP
+ *  agent by hand — add Sidevoice to the agent's list of MCP servers, with its entry to paste there. The command alone is not offered:
  *  the entry holds it with its arguments and the environment it needs, which the command line leaves out. */
 function OtherAgentSection({ custom }: { custom: HostAgentsListing["custom"] }) {
   const t = translator();
-  const [open, setOpen] = useState(false);
+  const { buttonProps, panelProps } = useDisclosure({ id: "host-agent-other-howto" });
   if (!custom?.snippet) return null;
   return (
     <section className="host-agent-other">
-      <button type="button" className="host-agent-other-link" aria-expanded={open} aria-controls="host-agent-other-howto" onClick={() => setOpen((value) => !value)}>
-        {t("agents.other.link")}<ChevronIcon size={14} className={open ? "host-agent-chevron-up" : undefined} />
-      </button>
-      {open && <div className="host-agent-howto" id="host-agent-other-howto">
-        <p className="muted">{t("agents.other.detail")}</p>
-        <Snippet text={sidevoiceEntry(custom.snippet)} label={t("agents.other.copy")} />
-      </div>}
+      <DisclosureLink className="host-agent-other-link" {...buttonProps}>{t("agents.other.link")}</DisclosureLink>
+      <DisclosurePanel {...panelProps}>
+        <div className="host-agent-howto">
+          <p className="muted">{t("agents.other.detail")}</p>
+          <Snippet text={sidevoiceEntry(custom.snippet)} label={t("agents.other.copy")} />
+        </div>
+      </DisclosurePanel>
     </section>
   );
 }
@@ -270,11 +270,6 @@ function scanError(t: Translate, key: string, params?: Record<string, string | n
   if (key === "no-connector") return { text: t("agents.noConnector") };
   if (key === "unreachable" || key === "timeout") return { text: t("agents.unreachable") };
   return translatedError(t, key, params);
-}
-
-/** Why a search failed, quietly, with its Details. */
-function ScanError({ why }: { why: ErrorMessage }) {
-  return <div><p className="muted">{why.text}</p><ErrorDetails details={why.details} /></div>;
 }
 
 export function HostAgentsPanel({ fp }: { fp: string | null }) {
@@ -286,16 +281,16 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
     if (fp) void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true });
   }, [fp]);
 
-  if (!fp) return <div className="host-agent-problem" role="alert"><p>{t("agents.unreachable")}</p></div>;
+  if (!fp) return <Alert tone="danger" live className="host-agent-problem">{t("agents.unreachable")}</Alert>;
   // A search that failed with nothing found before: the heading stays, and why, quietly, with searching again. With a
   // list already shown (a rescan while connecting by hand blipped), the list stays and the header says it.
+  // Searching again: the failed search's only way back, left in its place when its × puts it away.
+  const searchAgain = <Button size="sm" variant="secondary" onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}><RefreshIcon />{t("agents.refresh")}</Button>;
   if (listing?.status === "failed" && !value) return (
     <section className="host-agents" aria-labelledby="host-agents-title">
       <div className="host-agents-heading"><h4 id="host-agents-title" tabIndex={-1}>{t("agents.heading")}</h4></div>
-      <div className="host-agent-problem-quiet">
-        <ScanError why={scanError(t, listing.error?.key ?? "unknown", listing.error?.params)} />
-        <Button size="sm" variant="secondary" onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}>{t("agents.refresh")}</Button>
-      </div>
+      {/* Why, with its Details, and Search again: a standing failure, not read out (it is what the panel opened on). */}
+      <Alert tone="danger" className="host-agent-problem-quiet" failure={scanError(t, listing.error?.key ?? "unknown", listing.error?.params)} action={searchAgain} remains={searchAgain} />
     </section>
   );
   if (!value && (listing?.status === "loading" || !listing || listing.status === "idle")) return <p className="muted" role="status">{t("agents.scanning")}</p>;
@@ -312,12 +307,10 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
         <h4 id="host-agents-title" tabIndex={-1}>{t("agents.heading")}</h4>
         {/* Not a live region: it changes every minute, and with each rescan while connecting by hand. */}
         <span className="host-agents-scanned" data-failed={failed || undefined}>{scanning ? t("agents.searching") : failed ? t("agents.searchFailed") : searchedAgo ? t("agents.searchedAgo", { time: searchedAgo }) : ""}</span>
-        <Tooltip content={t("agents.searchAgain")}>
-          <Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("agents.searchAgain")} loading={scanning}
-            onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}>
-            <RefreshIcon size={16} />
-          </Button>
-        </Tooltip>
+        <IconButton size="sm" label={t("agents.searchAgain")} loading={scanning}
+          onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}>
+          <RefreshIcon size={16} />
+        </IconButton>
       </div>
       {/* The first search failed (the connector sends no agents): nothing was ever found, so no "last scan" to show. */}
       {scanFailed(value) && <p className="muted host-agents-stale" role="status">{t(firstScanFailed ? "agents.scanFailedFirst" : "agents.staleScan")}</p>}

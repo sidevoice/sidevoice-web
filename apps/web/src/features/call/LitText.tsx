@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { Tooltip } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { wordEnd } from "../conversation/KaraokeText";
 import "./lit-text.css";
@@ -14,7 +15,12 @@ import "./lit-text.css";
  * two layers cancel exactly. A word lights whole (`wordEnd`), as before.
  *
  * `lit-heard` is an empty box at the lit end, one line tall, saying the line it is on (data-line), for PagedText to find the
- * line holding the last word heard. */
+ * line holding the last word heard.
+ *
+ * Along a line the window glides to each word's end (lit-text.css: a short transition on the two opposite transforms, which
+ * keeps them cancelling at every frame), so the light sweeps across the word as it is said instead of jumping onto it (T40). A
+ * new line, an earlier word (the text heard again) or a new width moves the windows at once (data-jump while they are placed): a
+ * window gliding down a line would cross two lines half lit. */
 
 /** The lines of the dim copy and where `end` falls: the line holding the last lit character and the right edge of it, in the
  *  box's own pixels (what an ancestor's transform does to the box is divided out), or null when nothing is lit. */
@@ -40,6 +46,8 @@ export function LitText({ text, spoken }: { text: string; spoken: number }) {
   const above = useRef<HTMLSpanElement>(null);
   const line = useRef<HTMLSpanElement>(null);
   const heard = useRef<HTMLSpanElement>(null);
+  // Where the line window last stood: it glides from there to a later word on the same line, and is placed anywhere else.
+  const was = useRef<{ down: number; across: number; width: number } | null>(null);
   const end = spoken > 0 ? wordEnd(text, Math.min(spoken, text.length)) : 0;
   const place = () => {
     const node = base.current, rows = above.current, row = line.current, mark = heard.current;
@@ -52,12 +60,19 @@ export function LitText({ text, spoken }: { text: string; spoken: number }) {
     // Each window and its text move by opposite whole pixels. Nothing lit: both windows are out of the box.
     const down = at ? Math.round(at.line * lineHeight) : 0;
     const across = at ? Math.round(at.x) : 0;
+    // A glide only along the line it was on, toward a later word, in a box of the same width: anything else is placed at once.
+    const glide = !!was.current && was.current.width === width && was.current.down === down && was.current.across <= across;
+    was.current = { down, across, width };
+    const root = node.parentElement;
+    if (!glide) root?.setAttribute("data-jump", "");
     rows.style.transform = `translateY(${down - height}px)`;
     (rows.firstElementChild as HTMLElement).style.transform = `translateY(${height - down}px)`;
     row.style.transform = `translate(${across - width}px, ${down}px)`;
     (row.firstElementChild as HTMLElement).style.transform = `translate(${width - across}px, ${-down}px)`;
     mark.hidden = !at;
     mark.style.transform = `translate(${across}px, ${down}px)`;
+    // Placed with no transition, then let go: the style is read once so the jump is applied before transitions come back.
+    if (!glide && root) { void getComputedStyle(row).transform; root.removeAttribute("data-jump"); }
     // The line it is on, for whatever pages these words (PagedText): measured here, on the words' own client rects.
     // Written when it changes only (a line a few times a second at most, not on every word lit).
     const said = at ? String(at.line) : "0";
@@ -74,14 +89,17 @@ export function LitText({ text, spoken }: { text: string; spoken: number }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  // Playing, its tooltip says so: on while it plays, the same element on and off, so the text is never drawn anew.
   return (
-    <span className="lit-text" data-spoken={end} title={end > 0 ? translator()("karaoke.playing") : undefined}>
-      <span ref={base} className="lit-base">{text}</span>
-      <span className="lit-copy" aria-hidden="true">
-        <span ref={above} className="lit-clip lit-above"><span className="lit-words">{text}</span></span>
-        <span ref={line} className="lit-clip lit-line"><span className="lit-words">{text}</span></span>
-        <span ref={heard} className="lit-heard" data-mark="" />
+    <Tooltip content={translator()("karaoke.playing")} enabled={end > 0}>
+      <span className="lit-text" data-spoken={end}>
+        <span ref={base} className="lit-base">{text}</span>
+        <span className="lit-copy" aria-hidden="true">
+          <span ref={above} className="lit-clip lit-above"><span className="lit-words">{text}</span></span>
+          <span ref={line} className="lit-clip lit-line"><span className="lit-words">{text}</span></span>
+          <span ref={heard} className="lit-heard" data-mark="" />
+        </span>
       </span>
-    </span>
+    </Tooltip>
   );
 }

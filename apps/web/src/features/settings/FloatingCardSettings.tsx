@@ -1,8 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Button } from "../../components/ui/Button";
-import { ChoiceCard, Group, Row, Section } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Tabs";
-import { Switch } from "../../components/ui/Switch";
+import { Button, ChoiceCard, Group, Row, Section, Segmented, Switch, Tooltip } from "@sidevoice/ui/primitives";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { stillAvatar } from "../avatar/avatar-state";
 import { avatarFor, avatarTone, SIDEVOICE_MASCOT } from "../avatar/avatar-spec";
@@ -87,8 +84,10 @@ function CornerRow({ bridge, corner, onChange, t, disabled }: { bridge: CallCont
     <div className="floating-card-corners" role="radiogroup" aria-label={t("settings.floatingCard.corner")}>
       {CARD_CORNERS.map((each) => {
         const label = t(`settings.floatingCard.corner.${each}` as MessageKey);
-        return <button key={each} type="button" role="radio" className="floating-card-corner ui-state" data-corner={each} aria-checked={each === corner}
-          aria-label={label} title={label} disabled={disabled} onClick={() => { void bridge.setCorner!(each).then((value) => onChange(value.corner)); }} />;
+        return <Tooltip key={each} action content={label}>
+          <button type="button" role="radio" className="floating-card-corner ui-state" data-corner={each} aria-checked={each === corner}
+            aria-label={label} disabled={disabled} onClick={() => { void bridge.setCorner!(each).then((value) => onChange(value.corner)); }} />
+        </Tooltip>;
       })}
     </div>
   </Row>;

@@ -1,9 +1,9 @@
 const fs = require("node:fs"), test = require("node:test"), assert = require("node:assert/strict");
 
-// The chat's colours (theme.css --sv-chat-*), in each theme as the page resolves it, and the two bubbles
+// The chat's colours (ui/styles/tokens.css --sv-chat-*), in each theme as the page resolves it, and the two bubbles
 // that read them: the transcript's and the stage's person bubble.
 const read = (path) => fs.readFileSync(__dirname + "/../src/" + path, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-const theme = read("styles/theme.css");
+const theme = read("ui/styles/tokens.css");
 const rules = [...theme.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
   selector: selector.trim(),
   tokens: Object.fromEntries([...body.matchAll(/(--sv-chat-[a-z-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])),
@@ -13,6 +13,7 @@ const rules = [...theme.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, bod
 function resolve(mode) {
   const steps = [
     (s) => s.includes(":root") && s.includes('[data-theme="light"]'),
+    // The dark block.
     (s) => mode === "dark" && s === '[data-theme="dark"]',
   ];
   return Object.assign({}, ...steps.flatMap((step) => rules.filter((rule) => step(rule.selector)).map((rule) => rule.tokens)));
@@ -65,4 +66,34 @@ test("the person's bubble on the stage is one rule on the chat's tokens; the tra
   // The transcript's messages, the person's as the agent's, are the stage's cards in a bubble's shape (T40): white.
   assert.doesNotMatch(transcript, /\.chat-bubble\[data-role="user"\][^{]*\{[^}]*--sv-chat-person-bg/);
   assert.match(transcript, /--tr-bubble: #fff;/);
+});
+
+test("the person's bubble (T40 B, decided): the accent's soft fill as tokens every theme declares, which the transcript's person messages and the stage's sent card read", () => {
+  const transcript = read("features/conversation/transcript.css");
+  const stage = read("features/call/stage-voice.css");
+  // Tokens declared wherever a theme is set, so a light block in a dark page resolves its own; no scope picks among looks.
+  assert.match(theme, /:root, \[data-theme\] \{ --sv-person-bubble-bg: var\(--sv-accent-soft\); --sv-person-bubble-fg: var\(--sv-text\);/);
+  assert.doesNotMatch(theme, /data-sv-person-bubble/);
+  // The transcript's bubble keeps its own white for the agent; only the person's sent messages read the person's bubble.
+  assert.match(transcript, /\.chat-bubble \{[^}]*background: var\(--bubble-fill, var\(--tr-bubble\)\)/);
+  assert.match(transcript, /\.message-group\[data-role="user"\] \.chat-bubble:not\(\.turn-pill, \[data-draft\]\) \{ --bubble-fill: var\(--sv-person-bubble-bg\);/);
+  assert.doesNotMatch(transcript, /data-role="assistant"[^{]*\{[^}]*--sv-person-bubble/);
+  // The stage's sent card the same.
+  assert.match(stage, /\.vcap\.card\.person\.sent \{ --vcap-fill: var\(--sv-person-bubble-bg\);/);
+});
+
+test("the transcript's time and marks are AA on its bubbles and its panel, in both themes", () => {
+  const transcript = read("features/conversation/transcript.css");
+  const block = (selector) => { const at = transcript.indexOf(selector + " {"); return transcript.slice(at, transcript.indexOf("}", at)); };
+  const light = block(".transcript"), dark = block(`[data-theme="dark"] .transcript, .transcript[data-theme="dark"]`);
+  const token = (body, name) => body.match(new RegExp(`${name}: (#[0-9a-f]{6})`, "i"))?.[1];
+  for (const [theme, body] of [["light", light], ["dark", dark]]) {
+    const time = token(body, "--tr-time");
+    assert.ok(time, `${theme} names its own time ink`);
+    for (const ground of ["--tr-bubble", "--tr-never-bg", "--tr-opened-bg", "--tr-panel"]) {
+      const bg = token(body, ground) ?? (ground === "--tr-bubble" && theme === "light" ? "#ffffff" : undefined);
+      if (!bg) continue;
+      assert.ok(ratio(time, bg) >= 4.5, `${theme}: time ${time} on ${ground} ${bg}: ${ratio(time, bg).toFixed(2)}`);
+    }
+  }
 });

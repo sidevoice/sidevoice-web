@@ -1,0 +1,114 @@
+{
+ "call-controls/call-card.css": {
+  "uiSelectors": 1,
+  "paint": 129
+ },
+ "features/AlertsPlacement.css": {
+  "uiSelectors": 0,
+  "paint": 35
+ },
+ "features/ButtonAudit.css": {
+  "uiSelectors": 1,
+  "paint": 16
+ },
+ "features/ButtonRoles.css": {
+  "uiSelectors": 1,
+  "paint": 64
+ },
+ "features/ButtonScreens.css": {
+  "uiSelectors": 1,
+  "paint": 15
+ },
+ "features/conversation/transcript.css": {
+  "uiSelectors": 8,
+  "paint": 108
+ },
+ "features/crash-reports/crash-reports.css": {
+  "uiSelectors": 7,
+  "paint": 62
+ },
+ "features/diagnostics/diagnostics.css": {
+  "uiSelectors": 4,
+  "paint": 52
+ },
+ "features/highlights/highlights.css": {
+  "uiSelectors": 3,
+  "paint": 0
+ },
+ "features/onboarding/onboarding.css": {
+  "uiSelectors": 16,
+  "paint": 80
+ },
+ "features/pairing/pairing.css": {
+  "uiSelectors": 17,
+  "paint": 60
+ },
+ "features/permissions/permissions.css": {
+  "uiSelectors": 4,
+  "paint": 8
+ },
+ "features/room/agent-message.css": {
+  "uiSelectors": 2,
+  "paint": 13
+ },
+ "features/room/connect-agent.css": {
+  "uiSelectors": 0,
+  "paint": 9
+ },
+ "features/room/machines.css": {
+  "uiSelectors": 8,
+  "paint": 96
+ },
+ "features/room/new-conversation.css": {
+  "uiSelectors": 2,
+  "paint": 0
+ },
+ "features/room/room.css": {
+  "uiSelectors": 5,
+  "paint": 108
+ },
+ "features/settings/host-agents.css": {
+  "uiSelectors": 3,
+  "paint": 29
+ },
+ "features/settings/machine-state.css": {
+  "uiSelectors": 0,
+  "paint": 6
+ },
+ "features/settings/model-prepare.css": {
+  "uiSelectors": 10,
+  "paint": 105
+ },
+ "features/settings/service-version.css": {
+  "uiSelectors": 4,
+  "paint": 10
+ },
+ "features/settings/settings.css": {
+  "uiSelectors": 42,
+  "paint": 158
+ },
+ "features/settings/try-take.css": {
+  "uiSelectors": 0,
+  "paint": 32
+ },
+ "features/settings/turn-try.css": {
+  "uiSelectors": 0,
+  "paint": 8
+ },
+ "features/settings/updates-settings.css": {
+  "uiSelectors": 0,
+  "paint": 3
+ },
+ "features/settings/voice-picker.css": {
+  "uiSelectors": 1,
+  "paint": 24
+ },
+ "features/updates/updates.css": {
+  "uiSelectors": 1,
+  "paint": 9
+ },
+ "styles/app.css": {
+  "uiSelectors": 10,
+  "paint": 9
+ }
+}

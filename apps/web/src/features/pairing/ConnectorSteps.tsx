@@ -1,4 +1,4 @@
-import { Snippet } from "../../components/ui/Snippet";
+import { Snippet } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { CONNECTOR_INSTALL, CONNECTOR_PAIR_DEVICE } from "./connector-commands";
 import "./pairing.css";

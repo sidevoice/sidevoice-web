@@ -1,12 +1,14 @@
-/* The call (CallStage, CallToolbar): the stage the conversation's agent fills, and the call bar under it, as the design
- * system's "Call · stage" and "Call · bar" patterns draw them (design-system/app-patterns.css), on its tokens alone.
- * The shared components' CSS (components/ui/ui.css) is loaded after this file, so whatever restyles a component here
+/* The call (CallStage, CallToolbar): the stage the conversation's agent fills, and the call bar under it (the dock), on the
+ * design system's tokens alone; the legacy design-system page's "Call · stage" and "Call · bar" patterns
+ * (design-system/app-patterns.css) are static mockups of the same.
+ * The shared components' CSS (ui/styles/components.css) is loaded after this file, so whatever restyles a component here
  * goes through an id of the call's rather than through the order of the files. A phone is a touch screen under 900px or
  * any window under 560px (state/call-layout.ts NARROW_QUERY); a desktop window between is a compact desktop
  * (COMPACT_QUERY), laid out as a desktop. */
 
-/* ---------- the stage ---------- */
-.call-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sv-space-2); padding: var(--sv-space-4) var(--sv-space-4) var(--sv-space-1); }
+/* ---------- the stage ----------
+ * The one raised card on the room's canvas, the room's gutter round it (styles/app.css "The room's composition"). */
+.call-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--sv-space-2); padding: var(--sv-space-3) var(--room-gutter) var(--sv-space-2); }
 /* The stage's error (CallStage BootError), laid over the stage's top, over its title rather than the call, pushing
  * nothing (decided 2026-10-15); it closes with its ×, and its Details open inside it. */
 .call-stage { position: relative; }
@@ -17,7 +19,7 @@
 
 /* The tile fills the call. */
 .stage-tile { container: stage / inline-size; position: relative; flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden;
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl);
+  border: 1px solid var(--sv-hairline); border-radius: var(--stage-corner);
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg);
   transition: border-color var(--sv-dur-base) var(--sv-ease), box-shadow var(--sv-dur-base) var(--sv-ease); }
 
@@ -64,8 +66,35 @@
 }
 .stage-canvas { position: absolute; inset: 0; overflow: hidden;
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg); }
-/* Speaking: a quiet ring in speaking's blue (the state tokens, tokens.css) around the whole tile. */
-.stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent); }
+/* Speaking: a quiet ring in speaking's blue (the state tokens, tokens.css) around the whole tile. The tile itself is the one
+ * card raised off the room's canvas (styles/app.css "The room's composition"): the second level of elevation under it (its
+ * own in each theme), and a top-lit inner edge over its scene (::after, over the canvas, under what is laid on the tile), a
+ * pane of glass's rim (T40). */
+.stage-tile { --stage-ring: 0 0 0 0 transparent; --stage-lift: var(--sv-shadow-md); box-shadow: var(--stage-ring), var(--stage-lift); }
+.stage-tile[data-mood="speaking"] { border-color: color-mix(in srgb, var(--sv-state-speaking) 45%, var(--sv-border)); --stage-ring: 0 0 0 3px color-mix(in srgb, var(--sv-state-speaking) 20%, transparent); }
+.stage-tile[data-mood]::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 0 0 1px rgb(255 255 255 / 14%); }
+[data-theme="dark"] .stage-tile[data-mood]::after { box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%); }
+
+/* The light the agent's state casts round it (StageFigure, T40): a glow behind the figure rising from where its feet stand, and a
+ * pool of it on the ground under them, in the state's colour (the agent-state tokens; at rest the creature's own, quieter; none
+ * offline, where the poster stands in). Laid in the scene's frame (440 tall, scaled with the tile) between the backdrop and the
+ * creature, anchored at the feet the framing reports (--feet, the backdrop's ground line), never at the figure's box: the
+ * framing draws the creature where a card needs it. One still light per state, painted once; a change of state crossfades them
+ * by opacity alone (composited: the motion guard's rule), never loops (web#272), and where the page's drawings hold still it
+ * changes at once. */
+.stage-light { position: absolute; left: 50%; top: calc(var(--feet, .8114) * 100% + var(--fig) * .14); width: calc(var(--fig) * 2); height: calc(var(--fig) * 1.6);
+  translate: -50% -100%; pointer-events: none; }
+.stage-light > * { position: absolute; inset: 0; opacity: 0; transition: opacity var(--sv-dur-slow) var(--sv-ease);
+  background: radial-gradient(ellipse 30% 8% at 50% 91.25%, color-mix(in srgb, var(--light) 40%, transparent), transparent),
+    radial-gradient(ellipse 46% 52% at 50% 60%, color-mix(in srgb, var(--light) 26%, transparent), transparent); }
+.stage-light > [data-light="rest"] { --light: color-mix(in srgb, var(--av-color, var(--sv-accent)) 60%, transparent); }
+.stage-light > [data-light="speaking"] { --light: var(--sv-state-speaking); }
+.stage-light > [data-light="listening"] { --light: var(--sv-state-listening); }
+.stage-light > [data-light="working"] { --light: var(--sv-state-working); }
+.stage-canvas[data-glow="rest"] .stage-light > [data-light="rest"], .stage-canvas[data-glow="speaking"] .stage-light > [data-light="speaking"],
+.stage-canvas[data-glow="listening"] .stage-light > [data-light="listening"], .stage-canvas[data-glow="working"] .stage-light > [data-light="working"] { opacity: 1; }
+:root[data-motion="still"] .stage-light > * { transition: none; }
 
 /* The conversation's name and its machine, in the tile's top corner as a call names whoever is on screen. */
 .stage-name { position: absolute; z-index: 2; top: var(--stage-inset); left: calc(var(--stage-inset) + 4 * var(--u)); display: grid; max-width: min(60%, calc(100% - 2 * var(--stage-inset)));
@@ -140,10 +169,8 @@
 /* The harness and model, at the tile's foot; they step aside while the person's bubble is up. */
 .stage-tags { position: absolute; z-index: 2; left: 50%; bottom: var(--stage-inset); display: flex; justify-content: center; gap: .5em; max-width: calc(100% - 2 * var(--stage-inset)); transform: translateX(-50%);
   font-size: var(--chip-fs); }
-.stage-tag { display: inline-flex; align-items: center; gap: .5em; min-width: 0; height: max(24px, 2.1667em); padding: 0 1em;
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: color-mix(in srgb, var(--sv-surface) 80%, transparent);
-  font-size: 1em; font-weight: var(--sv-weight-semibold); white-space: nowrap; color: var(--sv-text-muted); }
-.stage-tag > svg { flex: none; width: 1em; height: 1em; }
+/* A Badge, size stage (em-based) and glass; it gives way to its words' ellipsis. */
+.stage-tag { flex: 0 1 auto; min-width: 0; }
 .stage-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .stage-tile:has(.person-bubble) .stage-tags { display: none; }
 
@@ -190,7 +217,6 @@
 .person-turns .person-bubble[data-live] .voice-wave[data-phase="transcribing"] .voice-wave-bars { animation: person-wave-blink 1s ease-in-out infinite; }
 @keyframes person-wave-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .person-live-actions { display: flex; justify-content: flex-end; min-height: max(28px, calc(32 * var(--u))); }
-.person-live-actions .ui-button.cancel-input { margin-inline-end: calc(-8 * var(--u)); }
 
 /* What was sent: its space above and below is margin, so a page is cut at its last line and not a sliver below it;
  * with the bubble's padding, the strip where the page before fades. It is never smaller than the bars' balloon it pops
@@ -222,10 +248,30 @@
   background: var(--sv-stage-bg); text-align: center; color: var(--sv-text-muted); }
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) { .stage-empty .stage-choose { display: none; } }
 
+/* Paired with no machine (features/pairing/Unpaired.tsx; decided, V11 B): the stage itself is the state. The empty stage's tile
+ * (the whole stage, its words at the interface's size), a creature at rest in the middle on the faint glow of its own colour —
+ * the room's agent's, or the agent to come — drawn sharp in its square as the New conversation panel's,
+ * the sentence under it in the stage's heading weight, then its one step, primary, on every screen (the conversations beside it
+ * hold nothing to choose). */
+.stage-tile.stage-unpaired { --u: 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sv-space-4); padding: var(--sv-space-6); text-align: center; }
+.stage-unpaired-figure { position: relative; display: block; flex: none; width: 160px; height: 160px; margin-bottom: calc(-1 * var(--sv-space-2)); pointer-events: none; }
+.stage-unpaired-figure, .stage-unpaired-figure * { -webkit-user-select: none; user-select: none; }
+.stage-unpaired-figure .sv-avatar { position: absolute; inset: 0; }
+.stage-unpaired-figure .creature-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage-unpaired-words { max-width: 30ch; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); color: var(--sv-text); text-wrap: balance; }
+@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
+  .stage-tile.stage-unpaired { gap: var(--sv-space-3); padding: var(--sv-space-5) var(--sv-space-4); }
+  .stage-unpaired-figure { width: 120px; height: 120px; }
+}
+
 /* ---------- the call bar: one tray of round buttons in the middle, under the join's line; the transcript at the
- * right edge. The call's own colour says join (positive) or leave (danger). ---------- */
+ * right edge. The call's own colour says join (positive) or leave (danger). It has no ground of its own: the tray floats on
+ * the room's canvas under the stage, the room's gutter round it (styles/app.css "The room's composition").
+ * The rules here draw the tray of sunken round buttons the desktop app's floating card keeps (CardCallBar, call-card.css);
+ * the room's bar is the dock (decided, operator 2026-12-02), which "the room's call bar: the dock" below draws over them,
+ * on `.call-bar:not(.card-call-bar)` alone. ---------- */
 .call-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: var(--sv-space-3);
-  padding: var(--sv-space-3) var(--sv-space-4) calc(var(--sv-space-4) + var(--sv-inset-bottom)); background: var(--sv-bg); }
+  padding: var(--sv-space-3) var(--room-gutter) calc(var(--room-gutter) + var(--sv-inset-bottom)); }
 /* The join's line keeps its row whether or not it says anything, so the tray never moves when it comes and goes. */
 .call-bar .controls { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: minmax(var(--sv-space-5), auto) auto; justify-items: center; row-gap: var(--sv-space-2); min-width: 0; }
 .call-bar .call-actions { grid-row: 2; display: flex; align-items: center; gap: var(--sv-space-3); padding: var(--sv-space-2);
@@ -236,24 +282,22 @@
  * to the bar's own corner, loose under the stage. */
 .call-bar-end .transcript-entry { position: relative; width: var(--sv-call-button); height: var(--sv-call-button); }
 
-/* Centred, its mark inline with the first line however many lines it takes. */
+/* Centred, its dot inline with the first line however many lines it takes. */
 .join-status { grid-row: 1; align-self: end; max-width: min(100%, 30rem); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); text-align: center; color: var(--sv-text-muted); }
-.join-status > svg { display: inline-block; margin-inline-end: var(--sv-space-1-5); vertical-align: -3px; }
-.join-status[data-state="failed"] { color: var(--sv-danger); }
-.join-status-dot { display: inline-block; width: 8px; height: 8px; margin-inline-end: var(--sv-space-1-5); vertical-align: 0; border-radius: 50%; background: var(--sv-accent); animation: call-join-pulse 1.4s ease-in-out infinite; }
-/* A failed join's raw text, closed under its line (ErrorText.tsx): quiet, and read from the start. */
-.join-status .ui-error-details { font-weight: var(--sv-weight-regular); }
-.join-status .ui-error-details > summary { margin-inline: auto; }
-.join-status .ui-error-details > pre { text-align: start; }
-@keyframes call-join-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+/* A failure: an Alert in the line's place, its words as an Alert says them (start-aligned, regular weight). */
+.join-status[data-state="failed"] { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); text-align: start; }
+/* The step's dot: a StatusDot sm in the accent, blinking while the step goes on; only its place in the line is here. */
+.join-status-dot { margin-inline-end: var(--sv-space-1-5); vertical-align: 0; }
 
 /* The round buttons: the microphone, skip, the call, ⋮ and the transcript. */
 :is(#call-controls, .call-bar-end) .call-button { display: grid; place-items: center; flex: none; width: var(--sv-call-button); height: var(--sv-call-button); padding: 0;
   border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); color: var(--sv-text); box-shadow: none; cursor: pointer;
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease); }
 :is(#call-controls, .call-bar-end) .call-button svg { width: 22px; height: 22px; }
-@media (hover: hover) { :is(#call-controls, .call-bar-end) .call-button:not(:disabled):hover { background: var(--sv-accent-soft); } }
-:is(#call-controls, .call-bar-end) .call-button:not(:disabled):active { background: var(--sv-accent-soft-hover); }
+/* Hover and press lay the theme's neutral wash over the button's own fill (sunken, or the accent's soft while what it opens is
+ * open), as `ui-state` does: the button alone, never an accent fill on a control that is not the primary (operator, 2026-12-01). */
+@media (hover: hover) { :is(#call-controls, .call-bar-end) .call-button:not(:disabled):hover { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); } }
+:is(#call-controls, .call-bar-end) .call-button:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 :is(#call-controls, .call-bar-end) .call-button:disabled { background: var(--sv-bg-sunken); color: var(--sv-disabled-text); cursor: not-allowed; }
 :is(#call-controls, .call-bar-end) .call-button:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .call-bar-end #transcript-toggle[aria-expanded="true"], #call-menu[open] > summary { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
@@ -267,21 +311,10 @@
  * microphone turns the muted red (the state tokens, tokens.css); held to talk while muted, it turns listening's green. */
 #call-controls .mic-control { display: flex; align-items: center; gap: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); isolation: isolate; }
 #call-controls #mute { border-radius: var(--sv-radius-pill); }
-.mic-wave { display: flex; align-items: center; gap: 2.4px; height: 22px; transition: opacity var(--sv-dur-fast) var(--sv-ease); }
-/* A bar is 3px to 22px tall and fully rounded: a middle that scales and two round ends that slide with it, so every
-   moving part is a transform (the middle spans its height less the ends, 2.6px). No transition: readings come ~30 a
-   second, and retargeting a 70ms transition on each one cost ~10 points of a core while the person spoke (desktop#149). */
-.mic-wave i { --h: calc(3 + var(--mic-level, 0) * var(--bar) * 18.92); position: relative; display: block; width: 2.6px; height: 22px; }
-.mic-wave i::before, .mic-wave i::after, .mic-wave b { content: ""; position: absolute; left: 0; top: 50%; width: 2.6px; background: var(--sv-accent); will-change: transform; }
-.mic-wave i::before, .mic-wave i::after { height: 2.6px; margin-top: -1.3px; border-radius: 50%; }
-.mic-wave i::before { transform: translateY(calc((var(--h) - 2.6) * -.5px)); }
-.mic-wave i::after { transform: translateY(calc((var(--h) - 2.6) * .5px)); }
-.mic-wave b { height: 19.4px; margin-top: -9.7px; transform: scaleY(calc((var(--h) - 2.6) / 19.4)); }
-.mic-wave i:nth-child(1) { --bar: .45; }
-.mic-wave i:nth-child(2) { --bar: .8; }
-.mic-wave i:nth-child(3) { --bar: 1; }
-.mic-wave i:nth-child(4) { --bar: .7; }
-.mic-wave i:nth-child(5) { --bar: .4; }
+/* The bars are a VoiceBars meter (voice-bars.css: 3px to 22px tall, fully rounded, every moving part a transform), in the accent.
+   No transition on the bars: readings come ~30 a second, and retargeting a 70ms transition on each one cost ~10 points of a core
+   while the person spoke (desktop#149). */
+.mic-wave { color: var(--sv-accent); transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 #mic-control[data-muted="true"] { background: var(--sv-danger-soft); }
 #mic-control[data-muted="true"] #mute { background: var(--sv-danger-soft); color: var(--sv-state-muted); }
 @media (hover: hover) { #mic-control[data-muted="true"] #mute:not(:disabled):hover { background: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); } }
@@ -289,7 +322,8 @@
 #mic-control #mute.holding { background: color-mix(in srgb, var(--sv-state-listening) 16%, var(--sv-surface)); color: var(--sv-state-listening); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-state-listening) 25%, transparent); }
 
 #call-controls #connect { width: 64px; background: var(--sv-positive); color: var(--sv-positive-soft); }
-#call-controls #connect:not(.joined) svg { transform: rotate(-135deg); }
+/* The call's two faces (an IconSwap: CallIndicators CallButton): the handset drawn turned to call, the other to hang up. */
+#call-controls #connect [data-face="call"] svg { transform: rotate(-135deg); }
 #call-controls #connect.joined { background: var(--sv-danger-fill); color: var(--sv-on-danger-fill); }
 @media (hover: hover) {
   #call-controls #connect:not(:disabled):hover { background: color-mix(in srgb, var(--sv-positive) 85%, var(--sv-text)); }
@@ -298,6 +332,10 @@
 /* Getting the call back: the call button breathes until it is. */
 #call-controls #connect.reconnecting { animation: call-reconnecting 1.4s ease-in-out infinite; }
 @keyframes call-reconnecting { 50% { opacity: .6; } }
+
+/* The floating card's bar trades its icons (the microphone's, the captions', the call's: IconSwap faces) at once, as it always
+ * did; the room's dock crossfades them (below, "the room's call bar: the dock"). */
+.card-call-bar .ui-swap-face { transition: none; }
 
 /* ⋮: a menu that opens upwards, over the stage. */
 .call-menu { position: relative; margin: 0; }
@@ -312,7 +350,7 @@
 
 /* ---------- a phone: the tray alone in the bar, a little tighter; the transcript's button is on the stage ---------- */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
-  .call-stage { padding: var(--sv-space-3) var(--sv-space-3) var(--sv-space-1); }
+  .call-stage { padding: var(--sv-space-3) var(--room-gutter) var(--sv-space-1); }
   .call-bar { grid-template-columns: minmax(0, 1fr); padding: var(--sv-space-2) var(--sv-space-2) calc(var(--sv-space-3) + var(--sv-inset-bottom)); }
   .call-bar .controls { grid-column: 1; }
   .call-bar .call-actions { gap: var(--sv-space-2); }
@@ -327,10 +365,49 @@
   .call-bar .join-status { justify-self: stretch; contain: inline-size; }
 }
 
-/* Nothing here moves for a device that asks for less motion: the dot, the call and the waveform hold still. */
+/* Nothing here moves for a device that asks for less motion: the call and the waveform hold still (the join's dot is a StatusDot, still by itself). */
 @media (prefers-reduced-motion: reduce) {
-  .join-status-dot, #call-controls #connect.reconnecting, .person-bubble .voice-wave-bars { animation: none; }
-  .join-status-dot { opacity: .8; }
+  #call-controls #connect.reconnecting, .person-bubble .voice-wave-bars { animation: none; }
+}
+
+/* ---------- the room's call bar: the dock (decided, operator 2026-12-02: V7's dock, the only bar) ----------
+ * One raised dock: the tray is the bar's one raised surface (its edge a hairline, the bar's lift) and every button lies flat on
+ * it, 4px apart: the microphone's group in a quiet well (the caret, the meter and the microphone: "the microphone's group on the
+ * room's bar", below), captions and skip, a hairline, the call (the one filled control, 64px wide), a hairline, ⋮. Every other
+ * button keeps the bar's round 48px (the touch size where the pointer is coarse; a phone's share of the screen), and every state keeps its colours: muted's red pair, the hold's green ring, the call's join green and leave red,
+ * a reconnect's breath, ⋮ open in the accent. Hover and press lay the theme's neutral wash on the button alone.
+ * The microphone, the captions and the call trade their icons by a crossfade (IconSwap) and the call's handset turns 30° as it
+ * goes, clockwise to hang up and back to call; the pair's well crossfades its colour. Reduced motion: every change at once (the
+ * page's own rule, styles/app.css), nothing turned on the way; a page that holds still: no blur, no turn. The transcript's
+ * button at the bar's end wears the dock's raised edge. The room's bar alone: the floating card keeps its own (above). */
+.call-bar:not(.card-call-bar) .call-actions { gap: var(--sv-space-1); border-color: var(--sv-hairline); background: var(--sv-surface-raised); }
+.call-bar:not(.card-call-bar) #call-controls .call-button { background: transparent; }
+@media (hover: hover) {
+  .call-bar:not(.card-call-bar) #call-controls .call-button:not(:disabled):hover { background: var(--sv-hover); }
+  .call-bar:not(.card-call-bar) #call-menu[open] > summary.call-button:hover { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+}
+.call-bar:not(.card-call-bar) #call-controls .call-button:not(:disabled):active { background: var(--sv-pressed); }
+.call-bar:not(.card-call-bar) #call-controls .call-button:disabled,
+.call-bar:not(.card-call-bar) #mic-control #mute:disabled { background: transparent; }
+.call-bar:not(.card-call-bar) #call-menu[open] > summary.call-button { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+/* The microphone's pair: a quiet well; muted, the red above; its colour crossfades. */
+.call-bar:not(.card-call-bar) #call-controls .mic-control { transition: background-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease); }
+.call-bar:not(.card-call-bar) #call-controls .mic-control:not([data-muted="true"]) { background: var(--sv-bg-subtle); box-shadow: inset 0 0 0 1px var(--sv-hairline); }
+/* The hairlines between the call and what tunes it, and before ⋮. */
+.call-bar:not(.card-call-bar) .call-divider { display: block; flex: none; width: 1px; height: 28px; margin-inline: var(--sv-space-1); border-radius: 1px; background: var(--sv-hairline-strong); }
+.call-bar:not(.card-call-bar) .call-bar-end .transcript-entry { box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); }
+/* The icons cross: the one going blurs out smaller, the one coming sharpens in (the IconSwap's own move); the handset turns. */
+.call-bar:not(.card-call-bar) .ui-swap-face {
+  transition: opacity 160ms var(--sv-ease-out), filter 160ms var(--sv-ease-out), transform var(--sv-spring-standard-dur) var(--sv-spring-standard), rotate 220ms var(--sv-ease-out); }
+.call-bar:not(.card-call-bar) #connect .ui-swap-face[data-face="call"]:not([data-shown]) { rotate: 30deg; }
+.call-bar:not(.card-call-bar) #connect .ui-swap-face[data-face="hangup"]:not([data-shown]) { rotate: -30deg; }
+@media (prefers-reduced-motion: reduce) {
+  .call-bar:not(.card-call-bar) #connect .ui-swap-face[data-face]:not([data-shown]) { rotate: none; }
+}
+:root[data-motion="still"] .call-bar:not(.card-call-bar) #connect .ui-swap-face[data-face]:not([data-shown]) { rotate: none; }
+/* A phone's tray takes the screen's width: the hairlines take no margin. */
+@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
+  .call-bar:not(.card-call-bar) .call-divider { margin-inline: 0; }
 }
 
 /* The stage's conversation named above its tile on a desktop (no header there); on a phone the tile names it. As the
@@ -373,8 +450,9 @@
   font-size: .6em; line-height: 1.3333em; font-weight: var(--sv-weight-semibold); white-space: nowrap; color: var(--sv-text-muted); }
 .stage-machine > svg { flex: none; width: 1em; height: 1em; }
 .stage-machine > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Two rows, the name over its machine, as one quiet button that opens what the call runs on (CallDetails): no wash on hover,
- * a wash in the accent while its details are open, a chevron after the name, and the warning dot
+/* Two rows, the name over its machine, as one quiet button that opens what the call runs on (CallDetails): the theme's
+ * neutral wash on hover and on press (`ui-state`) and while its details are open — never an accent block over the title
+ * (operator, 2026-12-01) —, a chevron after the name that turns while they are, and the warning dot
  * while a voice model needs something (said in words to assistive tech). The stage carries nothing else of the models
  * (operator, 2026-10-15); the agent's badge keeps the tile's foot. */
 .stage-name { display: grid; gap: .3em; justify-items: start; }
@@ -382,12 +460,20 @@
   border-radius: var(--sv-radius-md); background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer;
   transition: background-color var(--sv-dur-fast) var(--sv-ease); }
 .stage-heading:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.stage-heading[aria-expanded="true"] { background: var(--sv-accent-soft); }
-/* On a phone the heading sits inside the name's frosted frame: the wash goes on that one surface, the frame itself, and
- * not on the heading inside it (two layers, one inset in the other). */
-.stage-name { transition: background-color var(--sv-dur-fast) var(--sv-ease); }
+.stage-heading[aria-expanded="true"] { background-color: var(--sv-hover); }
+/* On a phone the heading sits inside the name's card: the card is the one surface. Every wash — hover, press, open — goes on
+ * the card, never on the heading inset in it (a box inside a box, which read oddly), and so does the focus ring; the heading
+ * reaches the card's edges, so the whole card is what is pressed and the details open under the card, not over its foot. */
+.stage-name .stage-heading { max-width: calc(100% + 1.3em); margin: -.35em -.65em -.2em; padding: .35em .65em .2em; border-radius: calc(var(--sv-radius-lg) - 1px); }
+.stage-name > h2:only-child .stage-heading { margin-bottom: -.35em; padding-bottom: .35em; }
 .stage-name .stage-heading[aria-expanded="true"] { background: none; }
-.stage-name:has(.stage-heading[aria-expanded="true"]) { background: color-mix(in srgb, var(--sv-accent-soft) 84%, transparent); }
+@media (hover: hover) { .stage-name .stage-heading.ui-state:hover { background-image: none; } }
+.stage-name .stage-heading.ui-state:active { background-image: none; }
+.stage-name .stage-heading:focus-visible { outline: none; }
+@media (hover: hover) { .stage-name:has(.stage-heading:hover) { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); } }
+.stage-name:has(.stage-heading[aria-expanded="true"]) { background-image: linear-gradient(var(--sv-hover), var(--sv-hover)); }
+.stage-name:has(.stage-heading:active) { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+.stage-name:has(.stage-heading:focus-visible):where(:not(:root[data-input="pointer"] *)) { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .stage-heading-name { display: flex; align-items: center; gap: .3em; min-width: 0; max-width: 100%; }
 .stage-heading-name > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .stage-heading-chevron { flex: none; width: .7em; height: .7em; color: var(--sv-text-muted); transition: transform var(--sv-dur-fast) var(--sv-ease); }
@@ -428,10 +514,9 @@
 .voice-model[data-attention] .voice-model-state { font-weight: var(--sv-weight-semibold); color: var(--sv-text); }
 .voice-model-action { grid-column: 2; justify-self: start; }
 .ui-popover.call-details-popover { width: min(22rem, calc(100vw - 24px)); max-height: min(70dvh, 34rem); overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-4); }
-/* The sheet: the window's height at its right edge, sliding in; a phone's from its foot, as tall as it needs. */
-@media (max-width: 899px) {
-}
-.stage-badge { background: color-mix(in srgb, var(--sv-surface) 84%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+/* A phone: the screen's width less an even margin each side (it is moved in from the card's start to keep it), so it reads
+ * as the phone's own panel under the name's card rather than a desktop box set off to one side. */
+@media (max-width: 559px) { .ui-popover.call-details-popover { width: calc(100vw - 2 * var(--sv-space-3)); } }
 
 /* The microphone and the speaker (AudioDevices): the devices' button at the microphone's left, in its pill, and the
  * small panel it opens right above it, its left edge on the pill's. The level and the chevron share the button's
@@ -453,28 +538,72 @@
  * screen above the call's controls, as the bar did. */
 .ui-popover.audio-devices { width: min(18rem, calc(100vw - 24px)); padding: var(--sv-space-3) var(--sv-space-4) var(--sv-space-4); border-radius: var(--sv-radius-xl); }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .ui-popover.audio-devices { width: calc(100vw - 24px); } }
-.audio-devices-note, .audio-devices-lost, .audio-devices-error { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.audio-devices-note, .audio-devices-lost { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .audio-devices-choice { display: grid; gap: var(--sv-space-1); min-width: 0; }
 .audio-devices-lost { color: var(--sv-text); }
-.audio-devices-error { flex-direction: column; align-items: flex-start; gap: 0; color: var(--sv-danger); }
-@media (prefers-reduced-motion: reduce) { .audio-devices-toggle, .audio-devices-toggle .audio-chevron, .mic-wave, .mic-wave i::before, .mic-wave i::after, .mic-wave b { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .audio-devices-toggle, .audio-devices-toggle .audio-chevron, .mic-wave { transition: none; } }
 
-/* The microphone gives no sound though the person has not muted it (another app holds it): said above it, and the
- * button wears the warning. */
-#call-controls .mic-control { position: relative; }
-/* The held call's note centres on the bar's controls, so under the tile's middle, not over the button (operator). */
-.call-bar .controls { position: relative; }
-.call-held { display: contents; }
-/* Just above the tray (its buttons and its padding), as the silent microphone's note sits just above the microphone. */
-.call-bar .controls .call-listen-note { bottom: calc(var(--sv-call-button) + 3 * var(--sv-space-2)); }
-:is(.mic-silent-note, .call-listen-note) { position: absolute; z-index: 4; left: 50%; bottom: calc(100% + var(--sv-space-2)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--sv-space-1-5);
-  width: max-content; max-width: min(320px, calc(100vw - 2 * var(--sv-space-4))); padding: var(--sv-space-1-5) var(--sv-space-3); border: 1px solid color-mix(in srgb, var(--sv-warning) 45%, transparent);
-  border-radius: var(--sv-radius-lg); background: var(--sv-warning-soft); color: var(--sv-text); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); box-shadow: var(--sv-shadow-sm); }
-:is(.mic-silent-note, .call-listen-note) svg { flex: none; color: var(--sv-state-attention); }
-/* Listen only is no warning: the same note, quiet. */
-.call-listen-note { border-color: var(--sv-border); background: var(--sv-bg-sunken); }
-.call-listen-note svg { color: var(--sv-text-muted); }
-#mic-control[data-silent] #mute { box-shadow: 0 0 0 2px var(--sv-warning); }
+/* The microphone gives no sound though the person has not muted it (another app holds it): the button wears the warning; the
+ * room's notices say why (MicrophoneNotices). The floating card's mark: a 2px warning ring round the button (it has no notices to
+ * say the rest), over the hold's ring as it always was; the room's dock marks it its own way (below). */
+.card-call-bar #mic-control[data-silent] #mute { box-shadow: 0 0 0 2px var(--sv-warning); }
+/* The pill's own mark (CallIndicators MicControl, in the page only while silent): drawn by the room's bar alone, which pops it in
+ * (the guards at the end of the section, at its weight, hold it still). */
+.mic-silent-mark { display: none; animation: mic-silent-mark-in var(--sv-dur-enter) var(--sv-ease-out); }
+
+/* ---------- the silent microphone's mark on the room's bar (decided, operator 2026-12-02: a dot on the rim, the icon dimmed) ----------
+ * The warning Alert at the top of the room's notices says it, with Choose microphone; the button's tooltip and description keep
+ * the sentence. On the button, no ring (the card's alone, above: held to talk, which opens the microphone, the hold's green ring
+ * shows), and two marks together:
+ *   the dot — 10px at the button's top end corner, its centre on the rim (the 45° point of the round button's corner is r × 0.2929
+ *     in from its box's corner: 7px on 48px), in the status colours' amber (mostaza) with the warning's ink as its edge (a
+ *     StatusDot's "attention"), parted from the button by a ring of the dock's raised surface;
+ *   the icon dimmed — the microphone's icon in the disabled ink (still 3:1: it reads as a shape). Dimmed, not disabled: the button
+ *     works as ever, and neither the hold's look nor a disabled button's ink is covered.
+ * The dot comes in with a small pop; at once where motion is reduced or the page holds still. */
+.call-bar:not(.card-call-bar) #mic-control[data-silent] { position: relative; }
+.call-bar:not(.card-call-bar) #mic-control[data-silent] #mute:not(.holding, :disabled) { color: var(--sv-disabled-text); }
+.call-bar:not(.card-call-bar) #mic-control[data-silent] .mic-silent-mark { display: block; position: absolute; z-index: 1; pointer-events: none;
+  top: calc(var(--sv-call-button) / 2 * .2929 - 5px); inset-inline-end: calc(var(--sv-call-button) / 2 * .2929 - 5px); width: 10px; height: 10px; border-radius: 50%;
+  background: var(--sv-status-attention); box-shadow: inset 0 0 0 1px var(--sv-status-attention-edge), 0 0 0 2px var(--sv-surface-raised); }
+@keyframes mic-silent-mark-in { from { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .mic-silent-mark { animation: none; } }
+:root[data-motion="still"] .mic-silent-mark { animation: none; }
+
+/* ---------- the microphone's group on the room's bar (decided, operator 2026-12-03: A, the small caret, and the meter) ----------
+ * One pill about as wide as the call's button beside it: the devices' caret at its start, a split button's narrow end (24px wide,
+ * 28px where the pointer is coarse: never under 24, WCAG 2.5.8; the bar's full height; its chevron alone, always, today's turn when
+ * open; a hairline between it and the rest), then the microphone, its button the pill's round end, a little narrower than the bar's
+ * round buttons (--dock-mic: 6px less) and still the bar's height, so its hit area keeps over 24px both ways at every size (34–50px
+ * by 40–56px). On the microphone's start, snug against its icon, the level's meter (`.mic-meter`, never a stop, under no pointer): a
+ * 4px track 20px tall, rounded, of the accent faint, and the accent filling it from the bottom with the voice (the fill moved
+ * down out of the track by what is not heard: `--mic-level`, which the runtime writes on the pill; transform alone, no transition,
+ * clipped by the track's round ends). Always drawn, so the group keeps one width at every moment (speaking, quiet, hover, focus,
+ * the panel open, muted, silent: e2e/dock-mic-widths.spec.mjs); empty muted or silent (muted, its track in the muted tint). Where
+ * motion is reduced or the page holds still the fill stands full and only brightens with the voice (opacity). The microphone's
+ * hover, press and hold wash its own end of the pill, the meter over it. The floating card keeps today's 44px button with its
+ * bars (above). */
+.mic-meter { display: none; }
+.call-bar:not(.card-call-bar) #mic-control { --dock-caret: 24px; --dock-mic: calc(var(--sv-call-button) - 6px); --dock-meter-at: 8px; position: relative; }
+@media (pointer: coarse) { .call-bar:not(.card-call-bar) #mic-control { --dock-caret: 28px; } }
+/* The caret. */
+.call-bar:not(.card-call-bar) #mic-control .audio-devices-toggle { position: relative; width: var(--dock-caret); padding: 0; padding-inline-start: 4px; border-radius: 0;
+  border-start-start-radius: var(--sv-radius-pill); border-end-start-radius: var(--sv-radius-pill); }
+.call-bar:not(.card-call-bar) #mic-control .audio-devices-toggle::after { content: ""; position: absolute; inset-block: 14px; inset-inline-end: 0; width: 1px; background: var(--sv-hairline-strong); }
+.call-bar:not(.card-call-bar) #mic-control .audio-devices-toggle .mic-wave { display: none; }
+.call-bar:not(.card-call-bar) #mic-control .audio-devices-toggle .audio-chevron { width: 14px; height: 14px; opacity: 1; }
+/* The microphone: the pill's round end, its icon right after the meter. */
+.call-bar:not(.card-call-bar) #mic-control #mute { width: var(--dock-mic); padding-inline-start: calc(var(--dock-meter-at) + 4px); place-items: center start;
+  border-start-start-radius: 0; border-end-start-radius: 0; }
+/* The meter. */
+.call-bar:not(.card-call-bar) #mic-control .mic-meter { display: block; position: absolute; z-index: 1; top: calc(50% - 10px); inset-inline-start: calc(var(--dock-caret) + var(--dock-meter-at));
+  width: 4px; height: 20px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--sv-accent) 18%, transparent); pointer-events: none; }
+.call-bar:not(.card-call-bar) #mic-control .mic-meter i { display: block; height: 100%; border-radius: 2px; background: var(--sv-accent);
+  transform: translateY(calc((1 - var(--mic-level, 0)) * 100%)); will-change: transform; }
+.call-bar:not(.card-call-bar) #mic-control:is([data-muted="true"], [data-silent]) .mic-meter i { display: none; }
+.call-bar:not(.card-call-bar) #mic-control[data-muted="true"] .mic-meter { background: color-mix(in srgb, var(--sv-state-muted) 22%, transparent); }
+@media (prefers-reduced-motion: reduce) { .call-bar:not(.card-call-bar) #mic-control .mic-meter i { transform: none; opacity: var(--mic-level, 0); } }
+:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control .mic-meter i { transform: none; opacity: var(--mic-level, 0); }
 
 /* What is said on the stage, a few lines at a time (PagedText): a window --paged-lines tall (three unless it says), as
  * tall as the lines it shows and never an empty one — the last page, shorter, eases to its own height as it turns; the
@@ -496,7 +625,7 @@
 .voice-setup-card h1 { margin: var(--sv-space-2) 0 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; color: var(--sv-text); }
 .voice-setup-card > p { max-width: 42ch; margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .voice-setup-card > .voice-models { justify-self: stretch; margin-top: var(--sv-space-3); text-align: start; }
-.voice-model-progress { grid-column: 1 / -1; width: 100%; height: 4px; accent-color: var(--sv-accent); }
+.voice-model-progress { grid-column: 1 / -1; }
 
 /* Can't receive (reach holding): its own look, never the resting one: the slashed tray in the mustard of the state tokens and a wash of it
  * behind the words, which stay in the ink. */

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ModelBuild } from "@sidevoice/engine";
 import { HardwareChip, ModelSheet } from "./model-facts";
-import { Badge } from "../../components/ui/Badge";
+import { Badge } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import "./model-prepare.css";
 
@@ -47,8 +47,8 @@ export const InTheSheet: Story = {
   render: () => {
     const t = translator();
     return <div className="catalogue-stack" style={{ maxWidth: 520 }}>
-      <ModelSheet build={BUILDS[0][1]} installed={false} state={<Badge>{t("voice.prepare.badge.absent")}</Badge>} t={t} />
-      <ModelSheet build={{ ...BUILDS[5][1], installed: true }} installed state={<Badge tone="positive" dot>{t("voice.prepare.badge.ready")}</Badge>} t={t} />
+      <ModelSheet build={BUILDS[0][1]} installed={false} state={<Badge status="disconnected">{t("voice.prepare.badge.absent")}</Badge>} t={t} />
+      <ModelSheet build={{ ...BUILDS[5][1], installed: true }} installed state={<Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>} t={t} />
     </div>;
   },
 };

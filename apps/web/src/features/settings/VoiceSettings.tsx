@@ -1,13 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRoomStore } from "../../state/room-store";
-import { Select, type SelectOption } from "../../components/ui/Select";
-import { LanguagePicker } from "../../components/ui/LanguagePicker";
-import { Button } from "../../components/ui/Button";
-import { Field } from "../../components/ui/Field";
-import { Group, Row } from "../../components/ui/Card";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Segmented } from "../../components/ui/Tabs";
+import { Alert, Badge, Button, Field, Group, InfoTip, Row, Segmented, Select, Slider, type SelectOption } from "@sidevoice/ui/primitives";
+import { LanguagePicker } from "@sidevoice/ui/composites";
+import { RefreshIcon } from "@sidevoice/ui/icons";
 import { voiceChoices, voiceSettingsToLoad, endOfTurnModel, endOfTurnModels, IDLE_UNLOAD_MINUTES, SPEED, type DeviceVoiceSettings as Settings, type Note } from "../../services/voice-settings.js";
 import { SPEECH_LANGUAGES } from "../../services/system-language.js";
 import { voicePreview } from "../../services/voice-preview";
@@ -17,7 +12,6 @@ import { PROVIDER_SAYS, ProviderKeyNeeded, reasonState } from "./ProviderConnect
 import { NewMark } from "../highlights/highlights";
 import { ModelPrepare } from "./ModelPrepare";
 import { ModelRuntime } from "./ModelRuntime";
-import { InfoTip } from "../../components/ui/InfoTip";
 import { cancelDownload, catalogueShown, downloadModel, TryButton, TryPanel, useModelState, useVoiceTry, type ModelState, type SetupTry, type VoiceTry } from "./ModelSetup";
 import { TurnTry, type TurnTryHandle } from "./TurnTry";
 import { useMedia } from "../../state/call-layout";
@@ -243,7 +237,7 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
   // The model's own settings (language; voice and speed), in a card of their own under the model once it can take them.
   const modelSettings = model.ready ? <>
     {model.ready && task === "stt" && <Row label={<>{t("voice.language")}<NewMark id="feature:speech-language" /></>} description={t("voice.language.hint")} htmlFor="stt-language">
-      <LanguagePicker id="stt-language" value={draft.stt.language ?? ""} label={t("voice.language")} onValueChange={(language) => edit({ stt: { language: language || null } })}
+      <LanguagePicker id="stt-language" value={draft.stt.language ?? ""} onValueChange={(language) => edit({ stt: { language: language || null } })}
         options={[{ value: "", label: t("voice.language.detect") }, ...choices.stt.languages.map((tag: string) => ({ value: tag, label: languageName(tag) }))]} />
     </Row>}
     {/* Always a list, even with the automatic voice alone in it: what the voice is, and that it is a choice. */}
@@ -252,10 +246,8 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
         voices={voices} onValueChange={(voice) => edit({ tts: { voice: voice || null } })} />
     </Row>}
     {model.ready && speed && <Row label={t("voice.speed")} htmlFor="tts-speed">
-      <span className="voice-speed">
-        <input id="tts-speed" type="range" min={speed.min} max={speed.max} step={SPEED.step} value={draft.tts.speed} onChange={(event) => edit({ tts: { speed: Number(event.target.value) } })} />
-        <output id="tts-speed-value" htmlFor="tts-speed">{draft.tts.speed.toFixed(2)}×</output>
-      </span>
+      <Slider id="tts-speed" min={speed.min} max={speed.max} step={SPEED.step} value={draft.tts.speed} format={(value) => `${value.toFixed(2)}×`}
+        onValueChange={(value) => edit({ tts: { speed: value } })} />
     </Row>}
   </> : null;
   return (
@@ -384,9 +376,11 @@ export function SlotPane({ task }: { task: Task }) {
   const t = translator();
   const draft = useRoomStore((state) => state.facts.voiceDraft ?? state.facts.voiceSettings);
   const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
+  // Reading the catalogue again: the failure's only way back, left in its place when its × puts it away.
+  const retry = <Button variant="secondary" id={task + "-catalogue-retry"} size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}><RefreshIcon />{t("voice.retry")}</Button>;
   return <>
     {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <p className="muted" role="status">{t("voice.loading")}</p> : null}
-    {catalogue.state === "failed" ? <Alert tone="danger" title={catalogue.error} details={catalogue.details} action={<Button id={task + "-catalogue-retry"} size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}>{t("voice.retry")}</Button>} /> : null}
+    {catalogue.state === "failed" ? <Alert tone="danger" title={catalogue.error} details={catalogue.details} action={retry} remains={retry} /> : null}
     {catalogueShown(catalogue) && draft ? (task === "stt" ? <TranscriptionChoices draft={draft} /> : <SpeechChoices draft={draft} />) : null}
   </>;
 }

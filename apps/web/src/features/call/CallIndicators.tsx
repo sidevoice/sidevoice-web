@@ -1,31 +1,19 @@
 import { useRoomStore } from "../../state/room-store";
-import { Button } from "../../components/ui/Button";
-import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon, WarningIcon } from "../../components/ui/Icons";
+import { Button, IconSwap, Keys, Tooltip } from "@sidevoice/ui/primitives";
+import { CallIcon, CaptionsIcon, CaptionsOffIcon, HangupIcon, MicrophoneIcon, MicrophoneOffIcon, SkipIcon } from "@sidevoice/ui/icons";
 import { setCaptions, useCaptions } from "../../state/captions";
-import { translator, type MessageKey } from "../../i18n/translator";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { Keys, shortcutTip } from "../../components/ui/Keycaps";
+import { translator } from "../../i18n/translator";
+import { shortcutTip } from "../shortcuts/ShortcutKeys";
 import { ariaKeyShortcuts, shortcutCombo } from "../../state/shortcuts";
 import { useBindings } from "../../state/use-shortcuts";
 import { host } from "../../host";
-import { cn } from "../../lib/cn";
-import { useOnboardingIfAny } from "../onboarding/onboarding-context";
+import { cn } from "@sidevoice/ui";
+import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts";
 
-/* The lights and notes of the call bar. Each one is a projection of the session store and nothing else
+/* The lights of the call bar. Each one is a projection of the session store and nothing else
  * writes them: the runtime records the fact, React paints it. The microphone level is the one
  * exception, and it is not in the store — it changes with every reading, so the runtime writes it onto the page
- * itself (MicWave). */
-
-export function ScreenLock() {
-  const t = translator();
-  const lock = useRoomStore((state) => state.screenLock);
-  return (
-    <span id="screen-lock" className="screen-lock" role="status" data-state={lock.state || undefined} hidden={!lock.state}>
-      <i className="screen-lock-dot" aria-hidden="true" />
-      <span id="screen-lock-text" className="sr-only">{lock.state && lock.note ? t(lock.note as MessageKey) : ""}</span>
-    </span>
-  );
-}
+ * itself (`--mic-level` on #mic-control, which the room's meter and the floating card's devices button's bars read). */
 
 /* Skip what is sounding without saying anything: speaking over a reply to stop it also sends a message. Only this
  * device skips; the reply stays written. */
@@ -35,7 +23,7 @@ export function SkipButton() {
   useBindings();
   return (
     <Tooltip action content={shortcutTip(t("toolbar.skip"), "skip")}>
-      <Button id="skip-reply" variant="ghost" className="call-button" disabled={!playing} aria-label={t("toolbar.skip")} aria-keyshortcuts={ariaKeyShortcuts("skip")}
+      <Button id="skip-reply" variant="ghost" size="icon" className="call-button" disabled={!playing} aria-label={t("toolbar.skip")} aria-keyshortcuts={ariaKeyShortcuts("skip")}
         onClick={() => window.sidevoiceActions?.skipReply()}>
         <SkipIcon size={22} />
       </Button>
@@ -45,33 +33,18 @@ export function SkipButton() {
 
 
 /* Captions: what is said, in balloons on the stage. On unless turned off; the same choice as the desktop app's floating
- * card (state/captions.ts, sidevoice-web#239). */
+ * card (state/captions.ts, sidevoice-web#239). Whose words show and their size are chosen in Settings › Call › Captions. */
 export function CaptionsButton() {
   const t = translator();
   const on = useCaptions();
   const label = t(on ? "toolbar.captionsHide" : "toolbar.captionsShow");
   return (
     <Tooltip action content={label}>
-      <Button id="captions-toggle" variant="ghost" className="call-button" aria-label={label} aria-pressed={on} onClick={() => setCaptions(!on)}>
-        {on ? <CaptionsIcon size={22} /> : <CaptionsOffIcon size={22} />}
+      <Button id="captions-toggle" variant="ghost" size="icon" className="call-button" aria-label={label} aria-pressed={on} onClick={() => setCaptions(!on)}>
+        <IconSwap show={on ? "on" : "off"} faces={{ on: <CaptionsIcon size={22} />, off: <CaptionsOffIcon size={22} /> }} />
       </Button>
     </Tooltip>
   );
-}
-
-/* The microphone's level, as five bars on the devices' button at the left of the microphone (as Meet, and the room
- * before): the runtime writes it as `--mic-level` on #mic-control on every reading, and the bars take their height from
- * it in CSS (call-view.css), so no render happens per reading. */
-export function MicWave() {
-  return <span className="mic-wave" aria-hidden="true"><i><b /></i><i><b /></i><i><b /></i><i><b /></i><i><b /></i></span>;
-}
-
-/** The microphone gives no sound though the person has not muted it: its device is held elsewhere (another app, the
- *  system), as the voice reports it (microphone "muted"). */
-export function useMicSilent() {
-  const t = translator();
-  const silent = useRoomStore((state) => !!state.facts.ws && state.mic.enabled && state.facts.voiceState?.microphone === "muted");
-  return silent ? t("mic.silent") : null;
 }
 
 export function MuteButton() {
@@ -88,11 +61,11 @@ export function MuteButton() {
   const hint = !silent && !mic.disabled && holdKey ? t("session.mic.holdHint", { key: "\u0000" }).split("\u0000").flatMap((part, index) => index ? [<Keys key="k" combo={holdKey} />, part] : [part]) : undefined;
   return (
     <Tooltip action content={shortcutTip(text, "mute", hint)}>
-      <Button id="mute" variant="ghost" className={cn("call-button", mic.holding && "holding")} aria-label={mic.label}
+      <Button id="mute" variant="ghost" size="icon" className={cn("call-button", mic.holding && "holding")} aria-label={mic.label}
         aria-description={silent ?? undefined} data-silent={silent ? true : undefined}
         aria-pressed={mic.pressed} disabled={mic.disabled} aria-keyshortcuts={keyShortcuts}
         onClick={() => window.sidevoiceActions?.toggleMic()}>
-        {mic.pressed ? <MicrophoneOffIcon size={22} /> : <MicrophoneIcon size={22} />}
+        <IconSwap show={mic.pressed ? "off" : "on"} faces={{ on: <MicrophoneIcon size={22} />, off: <MicrophoneOffIcon size={22} /> }} />
       </Button>
     </Tooltip>
   );
@@ -101,27 +74,29 @@ export function MuteButton() {
 export function CallButton() {
   const t = translator();
   const call = useRoomStore((state) => state.call);
-  const onboarding = useOnboardingIfAny();
-  // The microphone not allowed: the call is joined anyway, to listen (operator, 2026-10-28, replacing the hold of
-  // 2026-10-16). A calm note says the agents cannot hear the person and where to allow it; the runtime gives the call
-  // its microphone as soon as it can be had.
-  const listenOnly = !(onboarding?.microphone?.ready ?? true);
-  return (<span className="call-held">
-    {listenOnly && <span id="connect-why" className="call-listen-note" role="status"><MicrophoneOffIcon size={14} />{t("call.listenOnly")}</span>}
+  // Listening only (the call joined without the microphone allowed), the button is described by the words that say so,
+  // wherever the page says them (LISTEN_ONLY_WHY); nothing of its own over the bar.
+  const listenOnly = useListenOnly();
+  return (
     <Tooltip action content={call.label}>
-      <Button id="connect" variant="primary" className={cn("call-button", call.joined && "joined", call.busy && "reconnecting")}
-        aria-label={call.label} aria-describedby={listenOnly ? "connect-why" : undefined} onClick={() => void window.sidevoiceActions?.toggleCall()}>
-        {call.joined ? <HangupIcon /> : <CallIcon />}
+      <Button id="connect" variant="primary" size="icon" className={cn("call-button", call.joined && "joined", call.busy && "reconnecting")}
+        aria-label={call.label} aria-describedby={listenOnly ? LISTEN_ONLY_WHY : undefined} onClick={() => void window.sidevoiceActions?.toggleCall()}>
+        <IconSwap show={call.joined ? "hangup" : "call"} faces={{ call: <CallIcon />, hangup: <HangupIcon /> }} />
       </Button>
     </Tooltip>
-  </span>);
+  );
 }
 
+/** The microphone's pill (the room's: its group with the devices' caret and the level's meter; the floating card's: today's devices
+ *  button and the microphone). Silent (useMicSilent), the microphone's button wears the warning; its tooltip and description say
+ *  why. The room's call bar marks it with a dot on the button's rim and its icon dimmed (call-view.css "the silent microphone's
+ *  mark on the room's bar"); the dot is this pill's `.mic-silent-mark`, in the page only while silent and unseen by a screen
+ *  reader (the button's description says it). The floating card draws none of it: a warning ring round the button instead. */
 export function MicControl({ children }: { children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
   return <div id="mic-control" className="mic-control" data-muted={String(!mic.enabled)} data-silent={silent ? true : undefined}>
-    {silent && <span className="mic-silent-note" role="status"><WarningIcon size={14} />{silent}</span>}
     {children}
+    {silent && <span className="mic-silent-mark" aria-hidden="true" />}
   </div>;
 }

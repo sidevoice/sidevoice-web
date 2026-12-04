@@ -6,18 +6,26 @@ import { useEffect, type ReactNode } from "react";
 import "../src/styles/tokens.css";
 import "../src/styles/call.css";
 import "../src/styles/bichos.css";
-import "../src/styles/theme.css";
-import "../src/components/ui/ui.css";
+import "../src/styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "../src/styles/app.css";
 import "./catalogue.css";
 
-import { TooltipProvider } from "../src/components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
+import { startInputModality } from "@sidevoice/ui";
+import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
+import { applyCardAvatar, applyCardMuted, type CardAvatar, type CardMuted } from "../src/lib/card-avatar";
+
+// As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
+// the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
+startInputModality();
+startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
 
 type Theme = "light" | "dark" | "both";
 type Motion = "gpu" | "still";
 
-/* The toolbar's three switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
+/* The toolbar's switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
  * side by side. Language: the interface's (`setUiLanguage`), every catalogue the app ships. Motion: the page's own
  * decision (`data-motion`, lib/motion.ts) — "still" is what reduced motion and a machine without a GPU get. The media
  * query `prefers-reduced-motion` itself is the browser's: emulate it in the devtools (Rendering) to see those rules. */
@@ -25,13 +33,24 @@ const withRoom: Decorator = (Story, context) => {
   const theme = context.globals.theme as Theme;
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
+  const roles = context.globals.roles === "on";
+  // A story that shows the floating card's avatar options side by side (parameters.cardAvatarFrames) frames each in its own scope:
+  // the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
+  const cardAvatar = context.parameters.cardAvatarFrames ? "current" : context.globals.cardAvatar as CardAvatar;
+  const cardMuted = context.parameters.cardAvatarFrames ? "foot" : context.globals.cardMuted as CardMuted;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
     root.setAttribute("data-motion", motion);
-  }, [theme, motion]);
+    // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
+    if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
+    // The open decisions on the floating card's avatar format: today's compact card and the mark at the feet (default, no
+    // attributes), or an option (data-sv-card-avatar, data-sv-card-muted: lib/card-avatar.ts, the card page's own switches too).
+    applyCardAvatar(root, cardAvatar ?? "current");
+    applyCardMuted(root, cardMuted ?? "foot");
+  }, [theme, motion, roles, cardAvatar, cardMuted]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -71,8 +90,35 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
+    cardAvatar: {
+      description: "The floating card's avatar format: where its controls come out (open decision)",
+      toolbar: { title: "Card avatar", icon: "user", dynamicTitle: true, items: [
+        { value: "current", title: "Today · compact card under the creature" },
+        { value: "arc", title: "A · arc round the creature's lower half" },
+        { value: "pill", title: "B · pill out from under its feet" },
+        { value: "rails", title: "C · rails at its flanks" },
+        { value: "orbit", title: "D · orbit (conversations on an arc over it)" },
+      ] },
+    },
+    cardMuted: {
+      description: "Where the floating card's avatar says you are muted, at rest (open decision)",
+      toolbar: { title: "Card muted mark", icon: "mute", dynamicTitle: true, items: [
+        { value: "foot", title: "Today · at its feet" },
+        { value: "side-left", title: "On its side · left" },
+        { value: "side-right", title: "On its side · right" },
+        { value: "ring-left", title: "On a ring · lower left" },
+        { value: "ring-right", title: "On a ring · lower right" },
+      ] },
+    },
+    roles: {
+      description: "Tag every button with its role (variant)",
+      toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
+        { value: "off", title: "Roles hidden" },
+        { value: "on", title: "Roles shown" },
+      ] },
+    },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardAvatar: "current", cardMuted: "foot", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
@@ -80,7 +126,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     a11y: { test: "todo" },
     options: {
-      storySort: { order: ["Overview", "Foundations", ["Colour", "Type", "Spacing", "Radii", "Icons", "Motion"], "Primitives", "Product"] },
+      storySort: { order: ["Overview", "Foundations", ["Colour", "Type", "Spacing", "Radii", "Icons", "Motion"], "Primitives", "Composites", "Product"] },
     },
   },
   tags: ["autodocs"],

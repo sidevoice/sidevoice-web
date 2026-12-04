@@ -1,12 +1,7 @@
 import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { Button } from "../../components/ui/Button";
-import { Badge, type BadgeTone } from "../../components/ui/Badge";
-import { Alert } from "../../components/ui/Alert";
-import { ErrorDetails } from "../../components/ui/ErrorText";
-import { Section } from "../../components/ui/Card";
-import { Input } from "../../components/ui/Input";
-import { CloseIcon, LinkIcon, ProviderLogo, SearchIcon, UnlinkIcon, WarningIcon } from "../../components/ui/Icons";
+import { Alert, Badge, Button, IconButton, Input, Section, type Status, statusTone } from "@sidevoice/ui/primitives";
+import { CloseIcon, LinkIcon, ProviderLogo, RefreshIcon, ReplaceKeyIcon, SearchIcon, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { remoteProviders } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -27,9 +22,12 @@ function keyState(kept: boolean | null | undefined, catalog: CatalogView | undef
   return reasonState(catalog?.status.reason?.code);
 }
 
-const TONE: Record<KeyState, BadgeTone> = {
-  absent: "neutral", connected: "positive", rejected: "danger", permission: "warning", quota: "warning",
-  limited: "warning", unreachable: "neutral", unreadable: "danger", unknown: "neutral", problem: "warning",
+/** What each key state means (ui/primitives/status.ts), which colours its badge and its Alert: the provider cannot be
+ *  reached, or nothing is known, grey; a key the provider refused or limits, amber (the person replaces it, or waits); only
+ *  a key Sidevoice cannot read, an error. */
+const STATUS: Record<KeyState, Status> = {
+  absent: "disconnected", connected: "connected", rejected: "attention", permission: "attention", quota: "attention",
+  limited: "attention", unreachable: "disconnected", unreadable: "error", unknown: "disconnected", problem: "attention",
 };
 
 /** The one thing to do about a key's problem: another key where this one is refused or can't do the job; else asking
@@ -92,30 +90,25 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
     if (after === "connected") { setNote(t("keys.tested")); row.current?.focus(); }
     else setNote(t(("keys.why." + after) as MessageKey, { provider: name, last4: last4 ?? "" }));
   }
-  const pill = testing || waiting ? <Badge tag tone="neutral">{t("keys.state.checking")}</Badge>
-    : state === "connected" ? <Badge tag tone="positive">{t("keys.state.connected")}</Badge>
-    : <Badge tag tone={TONE[state]} dot>{t(("keys.state." + state) as MessageKey)}</Badge>;
+  const pill = testing || waiting ? <Badge appearance="outline" size="sm" status="pending">{t("keys.state.checking")}</Badge>
+    : <Badge appearance="outline" size="sm" status={STATUS[state]}>{t(("keys.state." + state) as MessageKey)}</Badge>;
   return (
     <div ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-row-copy">
-        <span className="provider-row-title"><strong>{name}</strong>{pill}
-          {inUse.length > 0 && <Badge tag tone="accent">{t("keys.inUseFor", { uses: listed(inUse) })}</Badge>}</span>
-        <span className="provider-row-line">{usedFor(provider, catalog, t)}</span>
-        {problem && <div className="provider-row-problem">
-          <WarningIcon size={14} />
-          <div className="provider-row-why">
-            <p>{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
-              {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</p>
-            <ErrorDetails details={raw} />
-          </div>
-          {REPLACE_FOR.has(state)
-            ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}>{t("keys.replace")}</Button>
-            : <Button variant="secondary" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}>{t("keys.testAgain")}</Button>}
-        </div>}
+        {/* Connected or not is all the row says (operator, 2026-11-30): what it is used for and what uses it now are not shown. */}
+        <span className="provider-row-title"><strong>{name}</strong>{pill}</span>
       </div>
-      <Button className="provider-row-action" variant="secondary" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
+      <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
         onClick={(event) => show("disconnect", event.currentTarget)}><UnlinkIcon />{t("keys.disconnect")}</Button>
+      {/* What is wrong with its key: the inline Alert every other place uses, under the whole row, its action with its icon. */}
+      {problem && <Alert tone={statusTone(STATUS[state]) === "danger" ? "danger" : "warning"} className="provider-row-problem" details={raw}
+        action={REPLACE_FOR.has(state)
+          ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}><ReplaceKeyIcon />{t("keys.replace")}</Button>
+          : <Button variant="secondary" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}><RefreshIcon />{t("keys.testAgain")}</Button>}>
+        <p className="provider-row-why">{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
+          {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</p>
+      </Alert>}
       {open === "replace" && <KeyDialog provider={provider} name={name} replacing={last4 ?? "····"}
         onDone={() => { setNote(t("keys.replaced", { provider: name })); setOpen(null); row.current?.focus(); }} onCancel={close} />}
       {open === "disconnect" && <DisconnectDialog provider={provider} name={name} last4={last4} inUse={inUse} onDone={() => { setOpen(null); onDisconnected(); }} onCancel={close} />}
@@ -137,7 +130,7 @@ function AvailableCard({ provider, name, catalog, onConnected }: ProviderProps &
         <strong>{name}</strong>
         <span className="provider-card-purpose">{usedFor(provider, catalog, t)}</span>
       </div>
-      <Button ref={connect} id={`provider-connect-${provider}`} className="provider-card-action" variant="secondary" size="sm"
+      <Button ref={connect} id={`provider-connect-${provider}`} className="provider-card-action" variant="tonal" size="sm"
         aria-label={t("keys.connectNamed", { provider: name })} aria-haspopup="dialog" onClick={() => setOpen(true)}><LinkIcon />{t("keys.connect")}</Button>
       {open && <KeyDialog provider={provider} name={name} replacing={null} onDone={() => { setOpen(false); onConnected(); }} onCancel={() => { setOpen(false); focusBack(); }} />}
     </div>
@@ -160,11 +153,11 @@ function ProviderSearch({ query, onQuery, matches, t }: { query: string; onQuery
     if (event.key === "Escape" && query) { event.preventDefault(); event.stopPropagation(); onQuery(""); }
   };
   return <div className="provider-search">
-    <SearchIcon className="provider-search-icon" />
     <Input ref={field} type="search" size="sm" value={query} aria-label={t("keys.search.label")} placeholder={t("keys.search.label")}
-      autoComplete="off" spellCheck={false} onChange={(event) => onQuery(event.target.value)} onKeyDown={keys} />
-    {query && <Button className="provider-search-clear" variant="ghost" tone="neutral" size="icon-sm" aria-label={t("keys.search.clear")} title={t("keys.search.clear")}
-      onClick={() => { onQuery(""); field.current?.focus(); }}><CloseIcon /></Button>}
+      autoComplete="off" spellCheck={false} onChange={(event) => onQuery(event.target.value)} onKeyDown={keys}
+      leading={<SearchIcon />}
+      trailing={query ? <IconButton className="provider-search-clear" size="xs" shape="circle" label={t("keys.search.clear")}
+        onClick={() => { onQuery(""); field.current?.focus(); }}><CloseIcon size={14} /></IconButton> : null} />
     <p className="sr-only" role="status">{said}</p>
   </div>;
 }
@@ -173,6 +166,8 @@ export function ProviderKeys() {
   const t = translator();
   const inApp = useRoomStore((state) => state.facts.inApp);
   const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
+  // Reading the catalogue again: its failure's only way back, left in its place when the alert's × puts it away.
+  const catalogueRetry = <Button variant="secondary" id="provider-keys-retry" size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}><RefreshIcon />{t("voice.retry")}</Button>;
   const keys = useRoomStore((state) => state.facts.providerKeys);
   const settings = useRoomStore((state) => state.facts.voiceDraft ?? state.facts.voiceSettings);
   const [query, setQuery] = useState("");
@@ -213,8 +208,7 @@ export function ProviderKeys() {
             rather than listing none. */}
         {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <p className="muted" role="status" id="provider-keys-loading">{t("keys.loading")}</p> : null}
         {catalogue.state === "failed" ? (
-          <div id="provider-keys-failed" role="alert"><Alert tone="danger" title={catalogue.error} details={catalogue.details}
-            action={<Button id="provider-keys-retry" size="sm" onClick={() => void window.sidevoiceActions?.loadVoiceCatalogue()}>{t("voice.retry")}</Button>} /></div>
+          <div id="provider-keys-failed" role="alert"><Alert tone="danger" title={catalogue.error} details={catalogue.details} action={catalogueRetry} remains={catalogueRetry} /></div>
         ) : null}
         {catalogueShown(catalogue) && !providers.length ? <p className="muted" id="provider-keys-none">{t("keys.none")}</p> : null}
         {catalogueShown(catalogue) && providers.length > 0 && <section className="ui-card providers-card" aria-labelledby="providers-yours">

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AgentMessage } from "./AgentMessage";
-import { COPY_FEEDBACK_MS } from "../../components/ui/Snippet";
+import { COPY_FEEDBACK_MS } from "@sidevoice/ui/primitives";
 
 /* The phrase to say to an agent (the landing's message for the agent): the mark, the phrase, its copy button. */
 
@@ -85,8 +85,8 @@ test("the button is always there, named and in the tab order: pointing at the li
   expect(button).toHaveFocus();
 });
 
-/** A theme's value of `token` in theme.css: the light one (the root block) or the dark one. */
-const theme = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../styles/theme.css"), "utf8");
+/** A theme's value of `token` in ui/styles/tokens.css: the light one (the root block) or the dark one. */
+const theme = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../ui/styles/tokens.css"), "utf8");
 function tokenOf(token: string, scheme: "light" | "dark") {
   const start = scheme === "light" ? theme.indexOf(':root, [data-theme="light"] {') : theme.indexOf('[data-theme="dark"] {\n  color-scheme: dark;');
   const value = theme.slice(start, theme.indexOf("\n}", start)).match(new RegExp(token + ": (#[0-9a-f]{6})"));

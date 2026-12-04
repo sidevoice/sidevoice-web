@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
-import { CheckIcon, EndOfTurnIcon, MachinesIcon, MicrophoneIcon, OtherMachineIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "../../components/ui/Icons";
+import { Truncate } from "@sidevoice/ui/primitives";
+import { CheckIcon, EndOfTurnIcon, MachinesIcon, MicrophoneIcon, OtherMachineIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { currentDeviceName } from "../../state/device-name";
 import { ConnectYourAgent } from "../room/ConnectYourAgent";
@@ -20,8 +21,8 @@ function RecapRow({ icon, label, value, detail, state = "done" }: { icon: ReactN
   return <div className="wizard-recap-row" data-state={state}>
     <span className="wizard-recap-icon" aria-hidden>{icon}</span>
     <dt>{label}</dt>
-    {/* One line always: a long model name ends in an ellipsis, said whole on hover. */}
-    <dd title={detail ? `${value} · ${detail}` : value}>{value}{detail && <span className="wizard-recap-detail"> · {detail}</span>}</dd>
+    {/* One line always: a long model name ends in an ellipsis, said whole in a tooltip while it is cut. */}
+    <Truncate text={detail ? `${value} · ${detail}` : value}><dd>{value}{detail && <span className="wizard-recap-detail"> · {detail}</span>}</dd></Truncate>
     {state === "done" && <span className="wizard-recap-check" aria-hidden><CheckIcon size={12} /></span>}
     {state === "missing" && <span className="wizard-recap-dash" aria-hidden>–</span>}
   </div>;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Input } from "../../components/ui/Input";
+import { Input } from "@sidevoice/ui/primitives";
 import { currentDeviceName } from "../../state/device-name";
 import { translator } from "../../i18n/translator";
 import { clampDeviceName, deviceNameProblem } from "../../services/device-name-rules.js";

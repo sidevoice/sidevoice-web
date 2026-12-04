@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type Ref } from "react";
-import { cn } from "../../lib/cn";
+import { cn } from "@sidevoice/ui";
 import { useMotion } from "../../lib/motion";
 import { avatarKey, avatarTone, type AvatarSpec } from "./avatar-spec";
 import { ENGINE_MOOD, toTimeline, type AvatarState, type MouthLevel } from "./avatar-state";

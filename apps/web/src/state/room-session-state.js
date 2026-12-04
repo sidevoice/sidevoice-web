@@ -232,7 +232,9 @@ export function joinView(s) {
     // note rather than a step, gone by itself the moment the machine answers.
     if (!s.joinStep) {
         const note = !s.ws && !s.connecting ? reachNote(s) : '';
-        return note ? { step: 'no-machine', text: note, progress: null, failed: false, note: true } : null;
+        // Paired with nothing at all is the one note the room says elsewhere: the stage itself (V11, decided).
+        const unpaired = !(s.pairings || []).length;
+        return note ? { step: 'no-machine', text: note, progress: null, failed: false, note: true, ...(unpaired ? { unpaired: true } : {}) } : null;
     }
     const base = say(JOIN_STEPS[s.joinStep], s.joinStep === 'conversation' ? { name: s.joinSubject || say('session.yourConversation') } : undefined);
     const note = s.joinProgress != null ? Math.round(s.joinProgress) + ' %' : s.joinDetail;

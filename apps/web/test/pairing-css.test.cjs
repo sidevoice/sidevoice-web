@@ -15,12 +15,9 @@ const rules = (selector) => {
   return found.join(" ");
 };
 
-test("the address's link turns its chevron as it opens: sideways folded, pointing down open, mirrored right to left", () => {
-  assert.match(rules(".pairing-address-link svg"), /transform: rotate\(-90deg\)/);
-  assert.match(rules(".pairing-address-link svg"), /transition: transform/);
-  assert.match(rules('.pairing-address-link[aria-expanded="true"] svg'), /transform: none/);
-  assert.match(rules(".pairing-address-link svg:dir(rtl)"), /transform: rotate\(90deg\)/);
-  assert.match(rules('.pairing-address-link[aria-expanded="true"] svg:dir(rtl)'), /transform: none/);
+test("the address's toggle is a DisclosureButton (its chevron the primitive's), its words on the form's edge; How's is the quiet link, no own look", () => {
+  assert.match(rules(".pairing-address-toggle"), /margin-inline-start: calc\(-1 \* var\(--sv-space-3\)\)/);
+  assert.doesNotMatch(css, /\.pairing-address-link|\.pairing-how-toggle/);
 });
 
 test("open, the address's field shows no label, and keeps it for assistive tech: clipped out of sight, never display: none", () => {

@@ -44,7 +44,7 @@ test("Delete's confirmation is one sentence, then one line on what it leaves alo
   bridge(null, { uninstall: true });
   show();
   fireEvent.click(screen.getByRole("button", { name: "Delete all Sidevoice data" }));
-  const dialog = screen.getByRole("dialog");
+  const dialog = screen.getByRole("alertdialog");
   expect(dialog).toHaveTextContent(/restarts at setup; the app itself stays/);
   expect(dialog).toHaveTextContent("Only Sidevoice’s own data on this device is removed; nothing else is touched.");
   expect(within(dialog).queryByRole("button", { expanded: false })).toBeNull();
@@ -54,7 +54,7 @@ test("Uninstall's confirmation says the app quits and moves itself to the Trash;
   const data = bridge(null, { uninstall: true });
   show();
   fireEvent.click(screen.getByRole("button", { name: "Uninstall Sidevoice" }));
-  expect(screen.getByRole("dialog", { name: "Uninstall Sidevoice?" })).toHaveTextContent(/quits and moves itself to the Trash/);
+  expect(screen.getByRole("alertdialog", { name: "Uninstall Sidevoice?" })).toHaveTextContent(/quits and moves itself to the Trash/);
   expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(data.uninstall).not.toHaveBeenCalled();
@@ -93,7 +93,7 @@ test("Cancel is focused in the confirmation and does not call native reset", () 
   const data = bridge();
   show();
   fireEvent.click(screen.getByRole("button", { name: "Delete all Sidevoice data" }));
-  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByRole("alertdialog")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(data.deleteAll).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ test("Escape closes the confirmation without calling native reset", () => {
   const data = bridge();
   show();
   fireEvent.click(screen.getByRole("button", { name: "Delete all Sidevoice data" }));
-  fireEvent(screen.getByRole("dialog"), new Event("cancel", { bubbles: true, cancelable: true }));
+  fireEvent(screen.getByRole("alertdialog"), new Event("cancel", { bubbles: true, cancelable: true }));
   expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
   expect(data.deleteAll).not.toHaveBeenCalled();
 });
@@ -133,7 +133,7 @@ test("native cancellation closes the web confirmation without a reset result", a
   show();
   fireEvent.click(screen.getByRole("button", { name: "Delete all Sidevoice data" }));
   fireEvent.click(screen.getAllByRole("button", { name: "Delete all Sidevoice data" }).at(-1)!);
-  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   expect(data.deleteAll).toHaveBeenCalledOnce();
   expect(screen.queryByText(/closing to finish deleting/)).not.toBeInTheDocument();
 });

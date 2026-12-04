@@ -86,9 +86,9 @@ describe("the notice", () => {
   test("keeps its facts behind Details: the code, the time, the version and how it ended — raw, untranslated", () => {
     renderInRoom(<ServiceFailureNotices />, roomWith([[NUC, "ok"]]));
     act(() => { reportServiceFailure(connectorHere); });
-    const details = notices()[0].querySelector("details")!;
-    expect(details.querySelector("summary")).toHaveTextContent("Details");
-    expect(details.open).toBe(false);
+    const details = notices()[0].querySelector(".ui-failure-details")!;
+    expect(details.querySelector(".ui-disclosure")).toHaveTextContent("Details");
+    expect(details.querySelector(".ui-disclosure")).toHaveAttribute("aria-expanded", "false");
     const text = details.querySelector("pre")!;
     expect(text).toHaveAttribute("translate", "no");
     expect(text.textContent!.split("\n")).toEqual([
@@ -137,7 +137,7 @@ describe("the notice", () => {
     const [newest, first] = notices();
     expect(first.querySelector(".ui-alert-title")).toHaveTextContent("El conector de este dispositivo falló y se reinició");
     expect(newest.querySelector(".ui-alert-title")).toHaveTextContent("El núcleo de «NUC» falló y se reinició");
-    expect(first.querySelector("summary")).toHaveTextContent("Detalles");
+    expect(first.querySelector(".ui-failure-details .ui-disclosure")).toHaveTextContent("Detalles");
     expect(first.querySelector("pre")!.textContent!.split("\n").filter((line, i) => i !== 1)).toEqual([
       "Código de error: connector.process_exited", "Versión: Conector 0.21.0", "Salida del proceso: código 101"]);
     expect(within(first).getByRole("button", { name: "Cerrar aviso" })).toBeInTheDocument();

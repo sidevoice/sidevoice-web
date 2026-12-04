@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { ChevronIcon, HarnessIcon, MachinesIcon, StateGlyph } from "../../components/ui/Icons";
-import { Popover } from "../../components/ui/Popover";
+import { Popover, Truncate } from "@sidevoice/ui/primitives";
+import { ChevronIcon, HarnessIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { translator, type Translate } from "../../i18n/translator";
 import type { StageConversation } from "./stage-view";
 import { VoiceModels, type VoiceModelRow } from "./VoiceModels";
@@ -55,7 +55,8 @@ export function StageHeading({ stage, voice }: { stage: StageConversation; voice
   const trigger = (
     <button type="button" className="stage-heading ui-state" aria-haspopup="dialog">
       <span className="stage-heading-name">
-        <span title={stage.title}>{stage.title}</span>
+        {/* Cut short, its whole name in a tooltip (the button keeps the press and the focus). */}
+        <Truncate><span>{stage.title}</span></Truncate>
         {voice.attention && <i className="stage-attention" aria-hidden="true" />}
         <ChevronIcon size={14} className="stage-heading-chevron" />
       </span>

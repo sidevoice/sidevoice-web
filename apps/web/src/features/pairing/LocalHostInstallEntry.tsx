@@ -1,8 +1,7 @@
-import { useState, useSyncExternalStore } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { cn } from "../../lib/cn";
+import { useSyncExternalStore } from "react";
+import { Alert, Button, CopyButton, ProgressBar } from "@sidevoice/ui/primitives";
+import { AddIcon, InstallIcon, RefreshIcon } from "@sidevoice/ui/icons";
+import { cn } from "@sidevoice/ui";
 import { host, type LocalHostInstallProgress } from "../../host";
 import {
   isVisibleLocalHostInstall,
@@ -13,7 +12,6 @@ import { translator, type MessageKey } from "../../i18n/translator";
 import { localHostBridgeError } from "../settings/local-host-status";
 import { InstallCommandHere } from "./ConnectorSteps";
 import "./pairing.css";
-import { uiLocale } from "../../i18n/locale";
 
 const stepKeys: Record<string, MessageKey> = {
   download: "localInstall.step.download",
@@ -25,10 +23,6 @@ const stepKeys: Record<string, MessageKey> = {
   pairing: "localInstall.step.pairing",
   wait: "localInstall.step.pairing",
 };
-
-function formatMegabytes(bytes: number) {
-  return new Intl.NumberFormat(uiLocale(), { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024));
-}
 
 /** Whether a screen may offer to prepare this computer: `supported` when this app can (the desktop app's install),
  *  `offered` while no preparation is on screen either — its panel then stands where the offer was. For screens that
@@ -61,32 +55,18 @@ export function LocalHostInstallEntry({
   const supportsInstall = typeof bridge?.install === "function";
   const showingAttempt = isVisibleLocalHostInstall(snapshot, source);
   const attemptActive = isVisibleLocalHostInstall(snapshot);
-  const [note, setNote] = useState("");
 
   // A desktop app that does not install Sidevoice itself offers the command to run here instead; a browser, nothing.
   if (showCta && !supportsInstall && !showingAttempt) return bridge ? <div className={cn("local-install-entry", className)}><InstallCommandHere /></div> : null;
   if ((!supportsInstall && !showingAttempt) || (!showCta && !showingAttempt) || (snapshot.phase === "succeeded" && !holdSuccess)) return null;
 
   function start() {
-    setNote("");
     controller.start(source);
   }
 
   async function connectAnotherMachine() {
     if (snapshot.phase !== "installing") controller.clear();
     window.sidevoiceActions?.openPairing();
-  }
-
-  async function copyDetails() {
-    if (snapshot.phase !== "failed") return;
-    const details = JSON.stringify(snapshot.error, null, 2);
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
-      await navigator.clipboard.writeText(details);
-      setNote(t("localInstall.detailsCopied"));
-    } catch {
-      setNote(t("localInstall.detailsCopyFailed"));
-    }
   }
 
   const progress: LocalHostInstallProgress | null = snapshot.phase === "installing" && snapshot.step
@@ -103,25 +83,22 @@ export function LocalHostInstallEntry({
     <div className={cn("local-install-entry", className)}>
       {showCta && !attemptActive && (
         <div className="local-install-cta">
-          <Button variant="primary" onClick={start}>{t("localInstall.cta")}</Button>
+          <Button variant="primary" onClick={start}><InstallIcon />{t("localInstall.cta")}</Button>
           <p className="muted">{t("localInstall.description")}</p>
         </div>
       )}
       {showingAttempt && (
         <section className="local-install-panel" aria-labelledby="local-install-title" aria-live="polite" data-phase={snapshot.phase}>
           <div className="local-install-head">
-            {snapshot.phase === "installing" && <span className="ui-spinner ui-spinner--inline" aria-hidden />}
             <h4 id="local-install-title">{t("localInstall.panelTitle")}</h4>
           </div>
           {snapshot.phase === "installing" && <>
             <p className="local-install-status" role="status">{t("localInstall.preparing")}</p>
-            {mappedStep && <p className="muted">{t(mappedStep)}</p>}
-            {byteProgress && <div className="local-install-progress">
-              <ProgressBar label={t("localInstall.progressLabel")} value={Math.min(progress!.done!, progress!.total!) / Math.max(1, progress!.total!)} />
-              <p className="muted">{t("localInstall.progressBytes", {
-                done: formatMegabytes(progress!.done!), total: formatMegabytes(progress!.total!),
-              })}</p>
-            </div>}
+            {/* Its steps, one bar through them (ProgressBar), moving from the press on: the step its label, the download
+                in bytes of its size, any other step a segment that moves. Before the first step, the track alone, named by
+                the line above. */}
+            <ProgressBar className="local-install-progress" label={t(mappedStep ?? "localInstall.preparing")} hideLabel={!mappedStep} units="bytes"
+              value={byteProgress ? progress!.done! : null} max={byteProgress ? Math.max(1, progress!.total!) : 1} announce="enclosing" />
             {snapshot.cancelling && <p className="muted" role="status">{t("localInstall.cancelling")}</p>}
             {snapshot.cancelState === "too-late" && <p className="muted" role="status">{t("localInstall.cancelTooLate")}</p>}
             {snapshot.cancelState === "failed" && <p className="muted" role="status">{t("localInstall.cancelFailed")}</p>}
@@ -132,13 +109,13 @@ export function LocalHostInstallEntry({
           {snapshot.phase === "cancelled" && <p className="local-install-status" role="status">{t("localInstall.cancelled")}</p>}
           {snapshot.phase === "succeeded" && <p className="local-install-status" role="status">{t("localInstall.selecting")}</p>}
           <div className="local-install-actions">
-            {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="ghost" tone="neutral" size="sm" disabled={snapshot.cancelling}
+            {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="secondary" size="sm" disabled={snapshot.cancelling}
               onClick={() => void controller.cancel()}>{t("localInstall.cancel")}</Button>}
-            {(snapshot.phase === "failed" || snapshot.phase === "cancelled") && <Button variant="primary" size="sm" onClick={start}>{t("localInstall.retry")}</Button>}
-            {snapshot.phase === "failed" && <Button size="sm" onClick={() => void copyDetails()}>{t("localInstall.copyDetails")}</Button>}
-            {anotherMachine && <Button variant="ghost" size="sm" onClick={() => void connectAnotherMachine()}>{t("localInstall.connectAnother")}</Button>}
+            {(snapshot.phase === "failed" || snapshot.phase === "cancelled") && <Button variant="primary" size="sm" onClick={start}><RefreshIcon />{t("localInstall.retry")}</Button>}
+            {/* The one copy action (CopyButton): what failed, as the bridge said it; not on screen, so nothing to select if refused. */}
+            {error && <CopyButton labelled variant="ghost" size="sm" label={t("localInstall.copyDetails")} text={() => JSON.stringify(error, null, 2)} />}
+            {anotherMachine && <Button variant="ghost" size="sm" onClick={() => void connectAnotherMachine()}><AddIcon />{t("localInstall.connectAnother")}</Button>}
           </div>
-          {note && <p className="muted" role="status">{note}</p>}
         </section>
       )}
     </div>

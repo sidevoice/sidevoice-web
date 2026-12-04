@@ -1,0 +1,7 @@
+/* ConversationAvatar's own placement of its state dot (a StatusDot sm, ringed), wherever the avatar is drawn: the room's sidebar,
+ * its rail, a phone's header and panel, and the floating card's picker (whose page does not load room.css). The avatar's size and
+ * its creature's ground are its places' (room.css, call-card.css); the dot sits at its foot-right. Its ring is a shadow outside its
+ * 8px, so it sits 2px in from where the 12px it reads as ends; on a card (`pop`) 2px past the square's corner. */
+.conversation-avatar { position: relative; }
+.conversation-avatar > .state-dot { position: absolute; right: 1px; bottom: 1px; }
+.conversation-avatar[data-pop] > .state-dot { z-index: 2; right: -1px; bottom: -1px; }

@@ -11,18 +11,20 @@ let controllerImport: Promise<unknown> | null = null;
 
 interface RoomProviderProps extends PropsWithChildren {
   store?: RoomStore;
+  /** How the call is laid out, where a storyboard holds its own (the catalogue: nothing read from or saved to storage). */
+  layout?: CallLayoutStore;
   /** Whether the runtime (the controller) runs: off for a storyboard of seeded states. */
   runtime?: boolean;
 }
 
-export function RoomProvider({ children, store: suppliedStore, runtime = true }: RoomProviderProps) {
+export function RoomProvider({ children, store: suppliedStore, layout: suppliedLayout, runtime = true }: RoomProviderProps) {
   const started = useRef(false);
   const storeRef = useRef<RoomStore | null>(null);
   if (!storeRef.current) storeRef.current = suppliedStore ?? createRoomStore();
   const store = storeRef.current;
   const layoutRef = useRef<CallLayoutStore | null>(null);
   // How the call view is laid out on this device (state/call-layout.ts).
-  if (!layoutRef.current) layoutRef.current = createCallLayoutStore();
+  if (!layoutRef.current) layoutRef.current = suppliedLayout ?? createCallLayoutStore();
   useRoomShortcuts();
 
   // The theme and the language the page wears (its root's data-theme, and the interface's language), in the facts: the

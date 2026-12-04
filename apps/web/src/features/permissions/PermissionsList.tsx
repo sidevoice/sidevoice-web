@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../../components/ui/Button";
-import { Group, Row } from "../../components/ui/Card";
-import { MicrophoneIcon, MicrophoneOffIcon } from "../../components/ui/Icons";
+import { Button, Group, IconSwap, Row, TextSwap } from "@sidevoice/ui/primitives";
+import { AllowIcon, MicrophoneIcon, MicrophoneOffIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { MicrophoneHero } from "../avatar/MicrophoneHero";
 import type { MicState } from "../avatar/creature/mic-hero-spec";
 import { announcement, MicrophoneBadge, MicrophoneHowTo, microphoneAction, MIC_HELP_ID, microphoneView, type MicrophoneView } from "./permission-view";
@@ -35,15 +34,17 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
     hadFocus.current = false;
   }, [allowed]);
   return <>
-    <Row className="perm-settings-row perm-step-row" label={<span className="perm-label"><span className="perm-plain-icon" aria-hidden>{view.blocked ? <MicrophoneOffIcon size={18} /> : <MicrophoneIcon size={18} />}</span>{t("wizard.mic.label")}</span>}
+    <Row className="perm-settings-row perm-step-row" label={<span className="perm-label"><span className="perm-plain-icon" aria-hidden><IconSwap motion="fade" show={view.blocked ? "blocked" : "open"} faces={{ open: <MicrophoneIcon size={18} />, blocked: <MicrophoneOffIcon size={18} /> }} /></span>{t("wizard.mic.label")}</span>}
       description={t("perm.mic.why")}>
       <span className="perm-settings-control">
         {allowed
-          ? <span ref={badge} tabIndex={-1} className="perm-badge-focus"><MicrophoneBadge view={view} t={t} /></span>
-          : <Button id={actionId} size="sm" variant="primary" loading={busy}
+          ? <MicrophoneBadge view={view} t={t} focusRef={badge} />
+          : <Button id={actionId} size="sm" variant="tonal" loading={busy}
               aria-describedby={view.blocked ? helpId : undefined}
               onFocus={() => { hadFocus.current = true; }} onBlur={() => { hadFocus.current = false; }}
-              onClick={() => { hadFocus.current = true; onRequest(); }}>{t(again ? "wizard.mic.checkAgain" : "wizard.mic.allow")}</Button>}
+              onClick={() => { hadFocus.current = true; onRequest(); }}>
+              <IconSwap show={again ? "again" : "allow"} faces={{ allow: <AllowIcon />, again: <RefreshIcon /> }} />
+              <TextSwap show={again ? "again" : "allow"} faces={{ allow: t("wizard.mic.allow"), again: t("wizard.mic.checkAgain") }} /></Button>}
       </span>
     </Row>
     <MicrophoneHowTo view={view} openSettings={openSettings} t={t} id={helpId} />

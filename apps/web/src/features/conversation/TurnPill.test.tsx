@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { TURN_BAR_SHAPE, TurnPill, turnBarScales } from "./TurnPill";
+import { TurnFollowsCall, TurnPill } from "./TurnPill";
+import { VOICE_MARK_SHAPE as TURN_BAR_SHAPE, markBarScales as turnBarScales } from "./VoiceBars";
 
-const stylesheet = () => readFileSync(path.join(import.meta.dirname, "turn-pill.css"), "utf8");
+const stylesheet = () => readFileSync(path.join(import.meta.dirname, "voice-bars.css"), "utf8");
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function reducedMotion(matches: boolean) {
@@ -28,12 +29,20 @@ test("five bars, in the brand mark's shape, whichever the phase", () => {
   }
 });
 
-test("the microphone shows while they speak and goes while it is transcribed; the bars stay and are an image", () => {
+test("the microphone shows while they speak and turns into the transcript's lines while it is transcribed, in one place; the bars stay and are an image", () => {
   const { container, rerender } = render(<TurnPill phase="listening" frozen />);
-  expect(container.querySelector(".ui-pill-lead > svg.turn-mic")).not.toBeNull();
+  const glyph = container.querySelector(".turn-pill-lead > .turn-glyph");
+  const shown = () => container.querySelector(".turn-glyph [data-shown] > svg");
+  expect(shown()).toHaveClass("turn-mic");
+  expect(container.querySelector(".turn-glyph [data-face=transcribing]")).toHaveAttribute("aria-hidden", "true");
   expect(screen.getByRole("img", { name: "Listening" })).toBe(container.querySelector(".turn-bars"));
   rerender(<TurnPill phase="transcribing" frozen />);
-  expect(container.querySelector("svg")).toBeNull();
+  // The same place, its faces crossfading (IconSwap): the pill keeps its width and the eye follows the voice into text.
+  expect(container.querySelector(".turn-pill-lead > .turn-glyph")).toBe(glyph);
+  expect(shown()).toHaveClass("turn-lines");
+  expect(shown()).toHaveAttribute("data-icon-key", "transcriptLines");
+  expect(container.querySelector(".turn-glyph [data-face=listening]")).toHaveAttribute("aria-hidden", "true");
+  expect(container.querySelectorAll(".turn-glyph svg")).toHaveLength(2);
   expect(screen.getByRole("img", { name: "Transcribing what you said" })).toBe(container.querySelector(".turn-bars"));
   // No word, no live region of its own: the one announcer is the caller's.
   expect(container).not.toHaveTextContent(/\S/);
@@ -77,12 +86,17 @@ test("while listening the bars follow the level they are given, by transform", a
   expect(bars(container).map((bar) => bar.style.transform)).toEqual(moved);
 });
 
-test("while listening with no level given, it reads the call's microphone", async () => {
+/* In a call no level is given: the room's call bar shows the microphone's level in its meter (decided, operator 2026-12-03; the
+ * floating card's bar in its own bars), so the pill says the turn is open and holds the mark's shape: the level is drawn once. */
+test("in a call (no level given) the bars hold the mark's shape while listening and read nothing of the call's microphone", async () => {
   const level = vi.fn(() => 0.5);
-  window.sidevoiceAudio = { level } as unknown as typeof window.sidevoiceAudio;
-  render(<TurnPill phase="listening" />);
-  await act(() => wait(120));
-  expect(level).toHaveBeenCalled();
+  window.sidevoiceAudio = { level, readWaveform: vi.fn(() => null) } as unknown as typeof window.sidevoiceAudio;
+  const { container } = render(<TurnPill phase="listening" size="stage" />);
+  await act(() => wait(200));
+  expect(level).not.toHaveBeenCalled();
+  expect(window.sidevoiceAudio!.readWaveform).not.toHaveBeenCalled();
+  for (const bar of bars(container)) expect(bar.style.transform).toBe("");
+  expect(bars(container).map((bar) => Number(bar.style.getPropertyValue("--s")))).toEqual(TURN_BAR_SHAPE);
 });
 
 test("transcribing blinks: nothing reads the microphone, the bars are marked for the blink, and what listening wrote is gone", async () => {
@@ -95,7 +109,7 @@ test("transcribing blinks: nothing reads the microphone, the bars are marked for
   await act(() => wait(150));
   expect(level.mock.calls.length).toBe(calls);
   expect(container.querySelector(".turn-bars")).toHaveAttribute("data-phase", "transcribing");
-  // The blink is the stylesheet's (turn-pill.css, @keyframes turn-bar-blink); an inline transform would be under it.
+  // The blink is the stylesheet's (voice-bars.css, @keyframes turn-bar-blink); an inline transform would be under it.
   for (const bar of bars(container)) expect(bar.style.transform).toBe("");
   // Each bar carries its place in the wave.
   expect(bars(container).map((bar) => bar.style.getPropertyValue("--k"))).toEqual(["0", "1", "2", "3", "4"]);
@@ -130,8 +144,29 @@ test("the × and the announcer are the caller's, in the pill; a copy that is onl
   const { container } = render(<TurnPill phase="listening" level={level} frozen size="stage" action={<button type="button" className="cancel">x</button>}><span data-turn-announcer /></TurnPill>);
   await act(() => wait(120));
   expect(level).not.toHaveBeenCalled();
-  expect(container.querySelector(".ui-pill")).toHaveAttribute("data-size", "stage");
-  expect(container.querySelector(".ui-pill")).toHaveAttribute("data-action");
+  expect(container.querySelector(".turn-pill")).toHaveAttribute("data-size", "stage");
+  expect(container.querySelector(".turn-pill")).toHaveAttribute("data-action");
   expect(container.querySelector("button.cancel")).not.toBeNull();
   expect(container.querySelector("[data-turn-announcer]")).not.toBeNull();
+});
+
+test("one capsule of its own: the place's class beside its own, the transcript's size unless told, room for an × only with one", () => {
+  const { container } = render(<TurnPill phase="listening" frozen className="chat-bubble" />);
+  const pill = container.querySelector(".turn-pill");
+  expect(pill).toHaveClass("chat-bubble");
+  expect(pill).toHaveAttribute("data-size", "inline");
+  expect(pill).toHaveAttribute("data-phase", "listening");
+  expect(pill).not.toHaveAttribute("data-action");
+  expect(pill).toHaveAttribute("translate", "no");
+  // The glyph and the bars lead it, in that order.
+  expect([...pill!.querySelector(".turn-pill-lead")!.children].map((child) => child.className)).toEqual(["ui-swap ui-swap--icon turn-glyph", "turn-bars"]);
+});
+
+test("on the floating card (TurnFollowsCall) the pill follows the call's microphone with no level given, as it always did there", async () => {
+  const level = vi.fn(() => 0.6);
+  window.sidevoiceAudio = { level, readWaveform: () => null } as unknown as typeof window.sidevoiceAudio;
+  const { container } = render(<TurnFollowsCall.Provider value><TurnPill phase="listening" size="stage" /></TurnFollowsCall.Provider>);
+  await act(() => wait(150));
+  expect(level).toHaveBeenCalled();
+  expect(bars(container)[4].style.transform).toBe("scaleY(0.6)");
 });

@@ -5,8 +5,8 @@
 import "../styles/tokens.css";
 import "../styles/call.css";
 import "../styles/bichos.css";
-import "../styles/theme.css";
-import "../components/ui/ui.css";
+import "../styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "./call-card.css";
 import { createRoot } from "react-dom/client";
 import { CallCard } from "./CallCard";
@@ -16,7 +16,10 @@ import { RoomProvider } from "../app/RoomProvider";
 import { SETTINGS_STORAGE_KEY, setUiLanguage, translator } from "../i18n/translator";
 import { applyTheme, readThemePreference, THEME_KEY } from "../lib/theme";
 import { startMotion } from "../lib/motion";
+import { startInputModality } from "@sidevoice/ui";
+import { startNativeMenuGuard } from "../lib/native-menu";
 import { cardLanguage } from "./i18n";
+import { startCardAvatar, startCardMuted } from "../lib/card-avatar";
 
 const host = callControlsHost();
 if (host) {
@@ -30,6 +33,12 @@ if (host) {
   let stopTheme = applyTheme(readThemePreference());
   // Whether its creature moves: only where the GPU moves it (lib/motion.ts).
   startMotion();
+  // As the room: focus rings for the keyboard only, and never the webview's own context menu (Reload, Inspect).
+  startInputModality();
+  startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
+  // The avatar's controls and its muted mark, two open decisions (lib/card-avatar.ts), followed live from this device's variants.
+  startCardAvatar();
+  startCardMuted();
   const render = () => {
     const language = cardLanguage();
     setUiLanguage(language);

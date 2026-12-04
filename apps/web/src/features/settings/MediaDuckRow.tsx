@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { Button } from "../../components/ui/Button";
-import { RefreshIcon, WarningIcon } from "../../components/ui/Icons";
-import { Group, Row } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Tabs";
+import { Alert, Button, Group, Row, Segmented } from "@sidevoice/ui/primitives";
+import { RefreshIcon } from "@sidevoice/ui/icons";
 import type { MediaDuckLevel, MediaDuckMode, MediaDuckStatus } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { AllowButton, neededPermission, RestartButton, useMediaActions, useMediaDuck } from "../permissions/media-permissions";
@@ -72,14 +70,14 @@ function MediaNeed({ t, needed, capture, inCall, asking, restarting, refused, on
   const waiting = needed === "capture" && capture === "restart";
   const text: MessageKey = waiting ? (refused === "perm.capture.restartFailed" ? refused : inCall || refused === "perm.capture.restartInCall" ? "settings.call.mediaNeed.restartInCall" : "settings.call.mediaNeed.restart")
     : needed === "capture" ? "settings.call.mediaNeed.capture" : "settings.call.mediaNeed.automation";
-  const link = <Button type="button" variant="ghost" size="sm" onClick={openPermissions}>{t("settings.call.openPermissionsLink")}</Button>;
-  return <div className="media-need" data-kind={waiting ? "restart" : "missing"}>
-    <span className="media-need-icon" aria-hidden>{waiting ? <RefreshIcon size={18} /> : <WarningIcon size={18} />}</span>
-    <p className="media-need-text">{t(text)}</p>
-    <span className="media-need-action">
-      {waiting ? (onRestart ? <RestartButton restarting={restarting} inCall={inCall} onClick={onRestart} t={t} /> : link)
-        : needed === "capture" && capture === "undetermined" && onAllow ? <AllowButton asking={asking} onClick={onAllow} t={t} />
-        : link}
-    </span>
-  </div>;
+  // The note's own fix (Restart now, Allow) sits at its end; without one, Open Permissions › is a link that ends its sentence.
+  const action = waiting ? (onRestart ? <RestartButton restarting={restarting} inCall={inCall} onClick={onRestart} t={t} /> : null)
+    : needed === "capture" && capture === "undetermined" && onAllow ? <AllowButton asking={asking} onClick={onAllow} t={t} />
+    : null;
+  // An Alert (T20: it was a box of its own, its icon centred on however many lines the words took): its icon, words and action on their
+  // first line.
+  return <Alert tone={waiting ? "accent" : "warning"} icon={waiting ? <RefreshIcon /> : undefined} className="media-need" data-kind={waiting ? "restart" : "missing"}
+    action={action}>
+    <span className="media-need-text">{t(text)}{!action && <> <Button type="button" variant="link" onClick={openPermissions}>{t("settings.call.openPermissionsLink")}</Button></>}</span>
+  </Alert>;
 }

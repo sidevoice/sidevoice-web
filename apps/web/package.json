@@ -9,9 +9,12 @@
     "build": "tsc -b && vite build",
     "test": "node --test test/*.cjs && vitest run",
     "lint": "eslint --quiet src",
+    "lint:ui": "eslint src",
     "e2e": "playwright test -c playwright.config.mjs",
     "catalogue": "storybook dev --port 5560 --no-open",
-    "catalogue:build": "storybook build -o storybook-static"
+    "catalogue:build": "storybook build -o storybook-static",
+    "icons:sets": "node scripts/icon-sets.mjs",
+    "playground:build": "vite build -c vite.playground.config.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",
@@ -26,10 +29,10 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "lucide-react": "^1.47.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "three": "0.187.0",
+    "uqr": "^0.1.3",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
@@ -44,6 +47,7 @@
     "@vitejs/plugin-react": "^5.0.2",
     "eslint": "^10.14.0",
     "jsdom": "^26.1.0",
+    "qr": "^0.7.2",
     "storybook": "^10.6.6",
     "storybook-addon-pseudo-states": "^10.6.6",
     "typescript": "^5.9.2",

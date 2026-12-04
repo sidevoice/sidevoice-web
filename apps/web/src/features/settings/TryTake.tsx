@@ -1,9 +1,9 @@
-import { Fragment, memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { Button } from "../../components/ui/Button";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { PauseRecordingIcon, PlayRecordingIcon } from "../../components/ui/Icons";
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { IconButton, IconSwap, Tooltip } from "@sidevoice/ui/primitives";
+import { PauseRecordingIcon, PlayRecordingIcon } from "@sidevoice/ui/icons";
 import type { VoiceTake } from "@sidevoice/voice";
 import { takeMs } from "./take-audio";
+import { VoiceBars, VOICE_PITCH } from "../conversation/VoiceBars";
 import { createTakePlayer, takeColumns } from "./take-audio";
 import { seconds } from "./try-time";
 import type { Translate } from "../../i18n/translator";
@@ -18,33 +18,32 @@ import "./try-take.css";
  * Its marks are said in words as well (the line under it, which the waveform's slider names as its description), and
  * the slider says where it stands and how long it lasts. React draws the take and its marks; where it stands — the
  * playhead, the part played, the clock and the slider's value — is written here, after each render and, while it plays,
- * frame by frame, never through a render. */
+ * frame by frame, never through a render.
+ *
+ * Drawn as a voice note (T29): one raised capsule (try-take.css) holding Play — the IconButton, a circle concentric with the
+ * capsule's round ends — the waveform and the clock. Play turns into Pause by IconSwap's turn (the two icons crossfade in one
+ * cell as they turn a quarter, back the way they came on the way back; pressed, the icon winds a little first); the
+ * capsule's edge takes the accent while it plays; the playhead shows once the take has been played or moved in (or the
+ * slider has keyboard focus), so a take at rest is the capsule, Play, the bars and the clock. */
 
-/** The live waveform's pitch (VoiceWaveform): a column every 5 px, a bar 3 px wide, never under 2 px tall. */
-const CELL = 5;
-const BAR = 3;
-const FLOOR = 2;
-const HEIGHT = 40;
+/** The take's columns are the live wave's (VoiceBars): one every `VOICE_PITCH.cell` px. */
+const CELL = VOICE_PITCH.cell;
 /** How far an arrow key moves, and Page Up or Down. */
 const STEP_MS = 500;
 const PAGE_MS = 2000;
-
-/** The bars for `columns`, drawn once per take and width. */
-const Bars = memo(function Bars({ columns }: { columns: number[] }) {
-  return <svg className="try-take-bars" viewBox={`0 0 ${columns.length * CELL} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden focusable="false">
-    {columns.map((value, column) => {
-      const height = Math.max(FLOOR, value * (HEIGHT - 2));
-      return <rect key={column} x={column * CELL + (CELL - BAR) / 2} y={(HEIGHT - height) / 2} width={BAR} height={height} rx={BAR / 2} />;
-    })}
-  </svg>;
-});
+/** The playhead's fade (try-take.css, --sv-dur-fast): at rest again it fades where it stood, then goes back unseen. */
+const HEAD_FADE_MS = 120;
 
 type Mark = { kind: "speech" | "pause" | "end"; text: string };
 
+/** Play's role in the capsule: tonal until the human decides (Product/Settings/TryTake › Play options shows the three). */
+export type TakePlay = "tonal" | "primary" | "ghost";
+
 /** `turns`: whether the voice's turns are marked in it (the end of turn's try); without them, only its ends are.
  *  `inline`: drawn in the try's first row, where the live level was (Play, the waveform and the clock): no title, its
- *  marks in words only for assistive tech, each mark naming itself on hover (TakeKey says what the colours are). */
-export function TryTake({ take, id, turns = true, inline = false, t }: { take: VoiceTake; id: string; turns?: boolean; inline?: boolean; t: Translate }) {
+ *  marks in words only for assistive tech (TakeKey says what the colours are). Each mark names itself on hover either way.
+ *  `play`: Play's role (TakePlay); the catalogue's options only. */
+export function TryTake({ take, id, turns = true, inline = false, play = "tonal", t }: { take: VoiceTake; id: string; turns?: boolean; inline?: boolean; play?: TakePlay; t: Translate }) {
   const length = takeMs(take);
   const marked = turns ? take.turns : [];
   const player = useMemo(() => createTakePlayer(take), [take]);
@@ -83,10 +82,15 @@ export function TryTake({ take, id, turns = true, inline = false, t }: { take: V
   const valueOf = (ms: number) => Math.round(ms / 100) / 10;
   const valueText = (ms: number) => t("take.at", { at: seconds(ms), total: seconds(length) });
 
+  // Played, or moved in: the playhead shows (try-take.css).
+  const started = playing || at > 0;
+  const placeHead = (ms: number) => head.current?.style.setProperty("left", percent(ms));
   /** Where it stands, written into the page: the playhead and the part played; the clock and the slider's value only
-   *  when the tenth of a second they say changes. */
+   *  when the tenth of a second they say changes. At rest again (played to its end, or back at its start), the playhead
+   *  is left where it stood while it fades, unless the slider has focus (where it stays in sight): it never snaps back
+   *  across the take as it goes. */
   const show = (ms: number) => {
-    head.current?.style.setProperty("left", percent(ms));
+    if (started || document.activeElement === wave.current) placeHead(ms);
     played.current?.style.setProperty("clip-path", clip(ms));
     const tenth = Math.round(ms / 100);
     if (tenth === said.current) return;
@@ -97,6 +101,12 @@ export function TryTake({ take, id, turns = true, inline = false, t }: { take: V
   };
   // Still: where it was left, after each render (a new width, a seek, a pause, the end).
   useLayoutEffect(() => { if (!playing) show(at); });
+  // At rest again: once faded, the playhead goes back to the start, unseen.
+  useEffect(() => {
+    if (started) return;
+    const timer = setTimeout(() => placeHead(at), HEAD_FADE_MS);
+    return () => clearTimeout(timer);
+  }, [started, at]);
   // Playing: each frame.
   useEffect(() => {
     if (!playing) return;
@@ -147,17 +157,18 @@ export function TryTake({ take, id, turns = true, inline = false, t }: { take: V
   ]);
   const described = useId();
 
-  return <figure className="try-take" id={id} data-inline={inline || undefined}>
+  return <figure className="try-take" id={id} data-inline={inline || undefined} data-playing={playing || undefined} data-started={started || undefined}>
     <figcaption className={inline ? "sr-only" : "try-take-title"}>{t("take.title")}</figcaption>
     <div className="try-take-player">
-      <Button variant="secondary" size="icon-sm" className="try-take-play" id={id + "-play"} aria-label={t("take.play")} aria-pressed={playing} onClick={toggle}>
-        {playing ? <PauseRecordingIcon /> : <PlayRecordingIcon />}
-      </Button>
+      <IconButton variant={play} tone={play === "ghost" ? "accent" : undefined} size="sm" shape="circle" id={id + "-play"} label={t("take.play")} aria-pressed={playing} onClick={toggle}>
+        {/* Both icons in one cell, the one not shown faded, smaller and blurred: Play and Pause turn into each other, never swap. */}
+        <IconSwap motion="rotate" show={playing ? "pause" : "play"} faces={{ play: <PlayRecordingIcon />, pause: <PauseRecordingIcon /> }} />
+      </IconButton>
       <div ref={wave} className="try-take-wave" id={id + "-wave"} role="slider" tabIndex={0} aria-label={t("take.position")} aria-describedby={described}
         aria-valuemin={0} aria-valuemax={valueOf(length)}
         onKeyDown={keyDown} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-        <Bars columns={columns} />
-        <span ref={played} className="try-take-played" aria-hidden><Bars columns={columns} /></span>
+        <VoiceBars variant="take" className="try-take-bars" columns={columns} />
+        <span ref={played} className="try-take-played" aria-hidden><VoiceBars variant="take" className="try-take-bars" columns={columns} /></span>
         {marked.map((turn) => <Fragment key={turn.turn_id}>
           {turn.pauses.map((pause) => <Tooltip key={pause.from_ms} content={t("take.pause", { from: seconds(pause.from_ms), to: seconds(pause.to_ms) })}><span className="try-take-pause" data-kind="pause" aria-hidden
             style={{ left: percent(pause.from_ms), width: `${(share(pause.to_ms) - share(pause.from_ms)) * 100}%` }} /></Tooltip>)}

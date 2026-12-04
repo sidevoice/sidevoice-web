@@ -7,6 +7,7 @@ import { RoomProvider } from "../../app/RoomProvider";
 import { createRoomStore } from "../../state/room-store";
 import type { PairingSummary } from "../../services/device-pairing.js";
 import type { LocalHostStatus } from "../../host";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 afterEach(() => { cleanup(); localStorage.removeItem("sidevoice.settings"); localStorage.removeItem("sidevoice.deviceName"); });
@@ -41,7 +42,7 @@ const machinesNav = () => [...document.querySelectorAll(".settings-nav .machine-
 const machinesPane = () => document.getElementById("pane-machines")!;
 /** The nav's Add, short ("Add"), its whole words its name and its tooltip. */
 const add = () => document.querySelector<HTMLElement>(".settings-nav .machine-nav .machine-nav-add")!;
-const addSays = (whole: string) => { expect(add()).toHaveAccessibleName(whole); expect(add()).toHaveAttribute("title", whole); };
+const addSays = (whole: string) => { expect(add()).toHaveAccessibleName(whole); expect(tooltipOf(add())).toBe(whole); };
 
 const navIcon = (id: string) => document.getElementById("settings-" + id)!.querySelector("svg")!;
 
@@ -50,9 +51,8 @@ test("in the desktop app: Providers, then This device and Remote machines side b
   open([local, paired()]);
   expect(sections()).toEqual(["General", "Transcription", "Voice", "Call", "Permissions", "Providers", "This device", "Remote machines", "Advanced"]);
   // A laptop for this device, a server for the others: the wizard's This computer and Another machine.
-  expect(navIcon("this-computer")).toHaveClass("lucide-laptop");
-  expect(navIcon("machines")).toHaveClass("lucide-server");
-  expect(navIcon("machines")).not.toHaveClass("lucide-monitor");
+  expect(navIcon("this-computer")).toHaveAttribute("data-icon-key", "thisComputer");
+  expect(navIcon("machines")).toHaveAttribute("data-icon-key", "otherMachine");
   expect(machinesPane().querySelector(".ui-section-title")).toHaveTextContent(/^Remote machines$/);
   expect(machinesNav()).toEqual([expect.stringMatching(/^NUC/), "Add"]);
   addSays("Add a remote machine");
@@ -76,7 +76,7 @@ test("in a browser: no This device, and plain Machines with its own icon, in Eng
   open([paired()]);
   expect(sections()).toEqual(["General", "Transcription", "Voice", "Call", "Permissions", "Providers", "Machines", "Advanced"]);
   expect(document.getElementById("pane-this-computer")).toBeNull();
-  expect(navIcon("machines")).toHaveClass("lucide-monitor");
+  expect(navIcon("machines")).toHaveAttribute("data-icon-key", "machines");
   expect(machinesPane().querySelector(".ui-section-title")).toHaveTextContent(/^Machines$/);
   expect(machinesNav()).toEqual([expect.stringMatching(/^NUC/), "Add"]);
   addSays("Add a machine");
@@ -94,7 +94,7 @@ test("in a browser talking to a local Sidevoice (it can host, but it isn't the a
   expect(sections()).not.toContain("This device");
   expect(sections()).toContain("Machines");
   expect(document.getElementById("pane-this-computer")).toBeNull();
-  expect(navIcon("machines")).toHaveClass("lucide-monitor");
+  expect(navIcon("machines")).toHaveAttribute("data-icon-key", "machines");
   expect(machinesNav()).toEqual([expect.stringMatching(/MacBook/), expect.stringMatching(/^NUC/), "Add"]);
   addSays("Add a machine");
   expect(machinesPane().querySelector('.machine-entry[data-name="MacBook"]')).not.toBeNull();

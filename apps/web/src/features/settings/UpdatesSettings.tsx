@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Group, Section } from "../../components/ui/Card";
+import { Group, Section } from "@sidevoice/ui/primitives";
 import { DESKTOP_NIGHTLY_URL } from "../../services/desktop-host";
 import { host, type AppBuild } from "../../host";
 import { currentDeviceName } from "../../state/device-name";

@@ -14,6 +14,10 @@ const modules = import.meta.glob<Module>("../**/*.stories.tsx", { eager: true })
 /** The story that best shows a component at a glance, by name; else its first. */
 const SHOWCASE = ["Variants", "Tones", "SideBySide", "States", "StageAndTranscript", "Sizes", "Line", "Expanded", "InCall", "Builds", "Interactive", "Default"];
 
+/** The sections in the sidebar's order (.storybook/preview.tsx storySort): the tiers from generic to the product's own. */
+const SECTIONS = ["Primitives", "Composites", "Product"];
+const rank = (group: string) => SECTIONS.includes(group) ? SECTIONS.indexOf(group) : SECTIONS.length;
+
 interface Specimen { title: string; group: string; name: string; id: string; width?: number; Story: ComponentType }
 
 function specimens(): Specimen[] {
@@ -26,7 +30,7 @@ function specimens(): Specimen[] {
     if (!name) return [];
     const [group] = title.split("/");
     return [{ title: title.split("/").slice(1).join(" / "), group, name, id: toId(title, name), width: composed[name].parameters?.catalogue?.width, Story: composed[name] }];
-  }).sort((a, b) => a.group.localeCompare(b.group) || a.title.localeCompare(b.title));
+  }).sort((a, b) => rank(a.group) - rank(b.group) || a.group.localeCompare(b.group) || a.title.localeCompare(b.title));
 }
 
 /** One specimen that fails to draw on its own says so, and the board goes on. */

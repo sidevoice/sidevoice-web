@@ -6,6 +6,7 @@ import { NARROW_QUERY } from "../../state/call-layout";
 import { headerRowWidth } from "../../test/header-row";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { RoomHeader } from "./RoomHeader";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -98,7 +99,7 @@ test("Settings sits at the conversations' foot: it opens Settings through the he
   expect(document.querySelectorAll("#settings-open")).toHaveLength(1);
 });
 
-test("an update waiting: nothing by the brand, nothing at the conversations' foot — Settings alone, named as ever (the room's notice is over the stage: UpdateNotice.test.tsx)", () => {
+test("an update waiting: nothing by the brand, nothing at the conversations' foot — Settings alone, named as ever (the room's notice is with the room's notices: UpdateNotice.test.tsx)", () => {
   const store = room();
   const foot = document.querySelector(".conversation-sidebar .sidebar-foot")!;
   const alone = () => {
@@ -150,7 +151,7 @@ test("a phone's row: the room's order with the one on the stage marked where it 
   expect(titles()).toEqual(["Fix the slow login", "Review the nightly backups", "Migrate the payments API", "Plan the week"]);
   expect(avatars().map((avatar) => avatar.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false"]);
   expect(plus()).toHaveAccessibleName("New conversation");
-  expect(plus()).toHaveAttribute("title", "New conversation");
+  expect(tooltipOf(plus())).toBe("New conversation");
   // Every conversation in the row: the chevron still there (the operator's decision; CHEVRON_ALWAYS), showing how many there are.
   expect(chevron()).toHaveAccessibleName("All conversations (4)");
   expect(chevron()!.querySelector(".conversations-count")).toHaveTextContent(/^4$/);
@@ -232,15 +233,20 @@ test("\"+\" opens what a new conversation needs, below it; with the list down, t
   expect(panel).toHaveAttribute("data-side", "bottom");
 });
 
-test("the sidebar wears the count inside the conversations icon, as the card's switcher, not beside the title", () => {
+test("the sidebar's heading is its icon, its title and the count as part of the title (T9: no chip of its own)", () => {
   phone(284);
   room();
   const head = document.querySelector(".sidebar-head h2")!;
-  const chip = head.querySelector(".conversations-chip")!;
-  expect(chip.querySelector("svg")).not.toBeNull();
-  expect(chip.querySelector(".conversations-count")).toHaveTextContent(/^4$/);
+  expect(head.querySelector(".conversations-chip")).toBeNull();
+  // The icon leads, on the avatars' column; then the title; then how many, after the title, once.
+  expect(head.firstElementChild?.tagName.toLowerCase()).toBe("svg");
+  expect(head.querySelector(".sidebar-title-text")).toHaveTextContent(/^Conversations$/);
   expect(head.querySelectorAll(".conversations-count")).toHaveLength(1);
-  expect(chip.nextSibling).toHaveTextContent("Conversations");
+  expect(head.querySelector(".sidebar-title")?.nextElementSibling).toHaveClass("conversations-count");
+  expect(head.querySelector(".conversations-count")).toHaveTextContent(/^4$/);
+  expect(head).toHaveTextContent(/^Conversations 4$/);
+  // A phone has no rail, so no count badge on the icon (T41).
+  expect(head.querySelector(".conversations-badge")).toBeNull();
 });
 
 test("an agent that cannot receive says so on its card with the slashed tray, in the state's own colour; the dot stays the connected green", () => {
@@ -250,7 +256,7 @@ test("an agent that cannot receive says so on its card with the slashed tray, in
   expect(holding.querySelector(".sidebar-state-text")).toHaveTextContent(/^Can't receive$/);
   expect(holding.querySelector(".sidebar-state svg.state-glyph-holding")).not.toBeNull();
   // The card's dot says connected (spec §4): the can't-receive mustard is the icon's and the header avatar's.
-  expect(holding.querySelector(".state-dot")).toHaveAttribute("data-kind", "holding");
+  expect(holding.querySelector(".state-dot")).toHaveAttribute("data-kind", "connected");
   // Offline and waiting say it in words alone: no state icon beside them.
   expect(row("Old notes").querySelector(".sidebar-state svg.state-glyph")).toBeNull();
   expect(row("Migrate the payments API").querySelector(".sidebar-state svg.state-glyph")).toBeNull();

@@ -2,7 +2,7 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
 
 // The shared components' stylesheet, comments out and one space per run of whitespace, as rules: selector and body.
 // What a phone's media query holds is read apart.
-const css = fs.readFileSync(__dirname + "/../src/components/ui/ui.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+const css = fs.readFileSync(__dirname + "/../src/ui/styles/components.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const rules = (text) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
 const at = css.indexOf("@media (max-width: 599px) {");
 const end = css.indexOf("} }", at) + 3;

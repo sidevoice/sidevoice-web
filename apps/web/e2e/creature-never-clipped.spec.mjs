@@ -184,7 +184,7 @@ test("in the desktop app, at every window size and in every state, the creature 
   await page.locator("#participants").getByText("project-t2").first().click();
   await expect(stage, "the second creature's reach measured").toHaveAttribute("data-reach", "measured", { timeout: 90_000 });
   await page.locator("#participants").getByText("sidevoice-core").first().click();
-  await expect(page.getByRole("button", { name: /^sidevoice-core ·/ }), "the first conversation back on the stage").toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /^sidevoice-core ·/ }), "the first conversation back on the stage").toHaveAttribute("aria-current", "true");
   await settled(page, stage);
   let collapsed = false;
   for (const [width, height, rail = true] of WINDOWS) {

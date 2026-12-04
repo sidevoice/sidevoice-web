@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { TooltipProvider } from "../../components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { ProviderKeys } from "./ProviderKeys";
 import { createRoomStore, installRoomBridge, RoomStoreContext, type RoomStore } from "../../state/room-store";
 import { defaultVoiceSettings } from "../../services/voice-settings.js";
@@ -58,15 +58,19 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)))
 const hint = (provider: string, last4: string) => localStorage.setItem("sidevoice.provider-key-hint." + provider, JSON.stringify({ last4, addedAt: 1 }));
 
 
-test("connected providers are rows in Your providers — the name with Connected right after it, what it's for, Disconnect; the rest are cards to Connect in Add a provider", () => {
+test("connected providers are rows in Your providers — the name with Connected right after it and nothing else said, Disconnect; the rest are cards to Connect in Add a provider", () => {
   hint("elevenlabs", "9xyz");
   renderKeys();
   const eleven = row("elevenlabs")!;
   expect(yours()).toContainElement(eleven);
   expect(within(eleven).getByText("Connected").closest(".provider-row-title")).toHaveTextContent(/^ElevenLabs\s*Connected/);
-  // A Badge tag, the look an agent's row shares (HostAgentsPanel).
-  expect(within(eleven).getByText("Connected")).toHaveAttribute("data-tag");
-  expect(eleven.querySelector(".provider-row-line")).toHaveTextContent(/^Voice · Transcription$/);
+  // An outline Badge, the look an agent's row shares (HostAgentsPanel): connected, green with its green dot (the status rule).
+  const connected = within(eleven).getByText("Connected").closest(".ui-badge");
+  expect(connected).toHaveAttribute("data-appearance", "outline");
+  expect(connected).toHaveAttribute("data-tone", "positive");
+  expect(connected!.querySelector(".ui-badge-dot")).toHaveAttribute("data-kind", "connected");
+  expect(eleven.querySelector(".provider-row-line")).toBeNull();
+  expect(eleven.querySelector(".provider-row-title")).toHaveTextContent(/^ElevenLabs\s*Connected$/);
   expect(card("openai")!.querySelector(".provider-card-purpose")).toHaveTextContent(/^Transcription · Voice$/);
   expect(within(eleven).getByRole("button", { name: "Disconnect ElevenLabs" })).toHaveAttribute("aria-haspopup", "dialog");
   expect(row("openai")).toBeNull();
@@ -144,9 +148,13 @@ test("a key that fails for a reason with no words here says so generically: what
   fireEvent.change(within(dialog).getByLabelText("API key"), { target: { value: "sk-x" } });
   await act(async () => { fireEvent.click(within(dialog).getByRole("button", { name: "Connect" })); });
   await settle();
-  const error = dialog.querySelector(".ui-field-error")!;
-  expect(error.textContent!.startsWith("Something went wrong with the provider's key.")).toBe(true);
-  expect(error.querySelector("details:not([open]) > pre")!.textContent).toBe("internal\nThe native engine failed: keychain locked");
+  // With Details, the field's compact box (Field.tsx): the sentence describes the key's field, the raw text is behind Details.
+  const error = dialog.querySelector(".ui-field-alert")!;
+  expect(error.querySelector(".ui-alert-body")!.textContent).toBe("Something went wrong with the provider's key.");
+  const described = within(dialog).getByLabelText("API key");
+  expect(described).toHaveAccessibleDescription(/^Something went wrong with the provider's key\./);
+  expect(described).not.toHaveAccessibleDescription(/internal|keychain|Details/);
+  expect(error.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")!.textContent).toBe("internal\nThe native engine failed: keychain locked");
 });
 
 test("Disconnect asks first — what stops, that the key is forgotten, Cancel focused — then moves the provider down, its Connect focused", async () => {
@@ -154,9 +162,9 @@ test("Disconnect asks first — what stops, that the key is forgotten, Cancel fo
   const settings = defaultVoiceSettings();
   const openai = { catalog: "openai", model: "whisper-1", language: null };
   const { actions } = renderKeys({ providerKeys: { openai: true, elevenlabs: true }, voiceSettings: { ...settings, stt: openai, tts: { ...settings.tts, catalog: "openai", model: "tts-1" } } });
-  expect(within(row("openai")!).getByText("In use: Transcription and Voice")).toBeInTheDocument();
+  expect(within(row("openai")!).queryByText(/In use/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Disconnect OpenAI" }));
-  const question = screen.getByRole("dialog", { name: "Disconnect OpenAI?" });
+  const question = screen.getByRole("alertdialog", { name: "Disconnect OpenAI?" });
   expect(document.activeElement).toBe(within(question).getByRole("button", { name: "Cancel" }));
   expect(question).toHaveTextContent("Transcription and Voice use OpenAI and will stop working");
   expect(question).toHaveTextContent("Sidevoice will forget the key ending in 7f3a.");
@@ -166,7 +174,7 @@ test("Disconnect asks first — what stops, that the key is forgotten, Cancel fo
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Disconnect OpenAI" }));
   expect(actions.saveProviderKey).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Disconnect OpenAI" }));
-  await act(async () => { fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Disconnect" })); });
+  await act(async () => { fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Disconnect" })); });
   expect(actions.saveProviderKey).toHaveBeenCalledWith("openai", null);
   expect(row("openai")).toBeNull();
   expect(card("openai")).toBeInTheDocument();
@@ -240,6 +248,29 @@ test("a kept key with a problem says it in words, its state in place of Connecte
   await act(async () => { fireEvent.click(within(row("elevenlabs")!).getByRole("button", { name: "Test the ElevenLabs connection" })); });
   expect(actions.testProviderKey).toHaveBeenCalledWith("elevenlabs");
   expect(row("elevenlabs")).toHaveAttribute("data-state", "connected");
+});
+
+test("a key's state is coloured by what it means: refused or limited amber, not reachable grey, a key that can't be read red", () => {
+  hint("elevenlabs", "9xyz");
+  const { store } = renderKeys();
+  const look = () => {
+    const eleven = row("elevenlabs")!;
+    const badge = eleven.querySelector(".provider-row-title .ui-badge")!;
+    return [badge.textContent, badge.getAttribute("data-tone"), badge.querySelector(".ui-badge-dot")?.getAttribute("data-kind"),
+      eleven.querySelector(".provider-row-problem")?.getAttribute("data-tone") ?? null];
+  };
+  const cases: [string, (string | null)[]][] = [
+    ["credential-rejected", ["Key rejected", "warning", "attention", "warning"]],
+    ["listing-not-permitted", ["Missing permission", "warning", "attention", "warning"]],
+    ["provider-quota", ["No credit", "warning", "attention", "warning"]],
+    ["rate-limited", ["Rate limited", "warning", "attention", "warning"]],
+    ["provider-unreachable", ["Can't reach", "neutral", "disconnected", "warning"]],
+    ["credentials-failed", ["Key unreadable", "danger", "error", "danger"]],
+  ];
+  for (const [reason, expected] of cases) {
+    act(() => hostSays(store, "elevenlabs", true, reason));
+    expect(look(), reason).toEqual(expected);
+  }
 });
 
 test("in the app the key is said to be kept in the system keychain", () => {

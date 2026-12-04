@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { act, fireEvent, render } from "@testing-library/react";
-import { TooltipProvider } from "../../components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { TurnChoices } from "./VoiceSettings";
 import { VARIANTS_KEY } from "../../lib/variants";
 import { createRoomStore, installRoomBridge, RoomStoreContext, useRoomStore } from "../../state/room-store";

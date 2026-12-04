@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import type { ModelBuild } from "@sidevoice/engine";
 import type { Translate } from "../../i18n/translator";
-import { Badge } from "../../components/ui/Badge";
-import { WarningIcon } from "../../components/ui/Icons";
-import type { SelectOption } from "../../components/ui/Select";
+import { Alert, Badge, type SelectOption } from "@sidevoice/ui/primitives";
 import { sizeText } from "./ModelSetup";
 
 /* What a model of this device takes and where it runs, from the build it runs as: its download, its memory, and the
@@ -92,7 +90,7 @@ export const stopsInBackground = (build: ModelBuild) => (build as ModelBuild & {
  *  (sidevoice-web#572): beside where it runs in the spec sheet. Nothing for a build that keeps working. */
 export function BackgroundNotice({ build, t }: { build: ModelBuild; t: Translate }) {
   if (!stopsInBackground(build)) return null;
-  return <span className="model-prepare-notice"><WarningIcon size={16} /><span>{t("runtime.stopsInBackground")}</span></span>;
+  return <Alert placement="quiet" tone="warning" className="model-prepare-notice">{t("runtime.stopsInBackground")}</Alert>;
 }
 
 /** Its engine and precision. */

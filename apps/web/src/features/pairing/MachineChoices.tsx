@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { ChoiceCard } from "../../components/ui/Card";
-import { OtherMachineIcon, ThisComputerIcon } from "../../components/ui/Icons";
+import { ChoiceCard } from "@sidevoice/ui/primitives";
+import { OtherMachineIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import type { Translate } from "../../i18n/translator";
 
 export type MachineChoice = "agents" | "remote";

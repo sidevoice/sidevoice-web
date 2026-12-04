@@ -1846,7 +1846,6 @@ let statsReplies=[];
 function renderLatencyAggregates(replies){
  const host=$('stats-aggregates');if(!host)return;
  statsReplies=(Array.isArray(replies)?replies:[]).filter(Boolean);
- $('stats-aggregates-copied').textContent='';
  $('stats-aggregates-copy').disabled=!statsReplies.length;
  const t=translator();
  if(!statsReplies.length){host.replaceChildren();$('stats-aggregates-note').textContent=t('stats.noRepliesCall');return}
@@ -1878,17 +1877,9 @@ function statsAggregatesText(replies){
  if(audio)blocks.push('Sidevoice · audio diagnostics (last events, oldest first)\n'+audio);
  return [t('stats.copyHeading'),...blocks].join('\n\n');
 }
-async function copyLatencyAggregates(){
- const status=$('stats-aggregates-copied');
- const t=translator();
- if(!statsReplies.length){status.textContent=t('stats.nothingToCopy');return}
- try{
-  const clipboard=globalThis.navigator?.clipboard;
-  if(!clipboard?.writeText)throw Error('no clipboard');
-  await clipboard.writeText(statsAggregatesText(statsReplies));
-  status.textContent=t('stats.copiedAsText');
- }catch{status.textContent=t('stats.copyFailedTable')}
-}
+// What the dialog's copy button copies (a CopyButton, the one copy action: it writes, and says how that went): nothing
+// while nothing is measured, when its button is disabled too.
+function latencyAggregatesText(){return statsReplies.length?statsAggregatesText(statsReplies):''}
 
 /* ----- the turn in the conversation's hands -----
  * Receipts and replies record turn work; the store derives from them, and from what the harness reports, whether the
@@ -1996,11 +1987,10 @@ function stopConnectionStats(){
 }
 function openConnectionStats(){
  stopConnectionStats();const menu=$('call-menu');if(menu)menu.open=false;resetStats();
- $('stats-status').textContent='Recogiendo mediciones…';
+ $('stats-status').textContent=translator()('stats.collecting');
  if(!$('connection-stats').open)$('connection-stats').showModal();
  return refreshConnectionStats();
 }
-$('stats-aggregates-copy').onclick=copyLatencyAggregates;
 $('stats-open').onclick=openConnectionStats;
 $('stats-close').onclick=()=>$('connection-stats').close();
 $('stats-refresh').onclick=()=>{clearTimeout(statsTimer);return refreshConnectionStats()};
@@ -3223,8 +3213,9 @@ $('settings-open').onclick=()=>{try{
 // Which section Settings shows is the page's (SettingsDialog): asked for here when Settings opens on the machines
 // (no machine yet) or on an agent waiting to be connected — that section's own page on a phone, not the list of them.
 function settingsSection(name){roomStore.patch({settingsSection:name,settingsLevel:'page'})}
-$('reset-settings').onclick=()=>{try{localStorage.removeItem(SETTINGS_KEY)}catch{}$('settings-open').onclick();saveLanguage('');
- roomStore.patch({voiceDraft:defaultVoiceSettings()});void applyVoiceSettings();$('reset-settings-note').textContent=translator()('session.settingsReset')};
+// Every setting back to its default: Settings › Advanced asks first (its question), then calls it (`resetSettings`).
+function resetSettings(){try{localStorage.removeItem(SETTINGS_KEY)}catch{}$('settings-open').onclick();saveLanguage('');
+ roomStore.patch({voiceDraft:defaultVoiceSettings()});void applyVoiceSettings();const note=$('reset-settings-note');if(note)note.textContent=translator()('session.settingsReset')}
 $('settings-close').onclick=()=>$('language-settings').close();
 // Every setting belongs to this device, and the room keeps no copy: what this browser saved wins over what its system
 // says. Only the settings of today's shape are read back.
@@ -3267,6 +3258,7 @@ window.sidevoiceActions={
   const query=new URLSearchParams(location.search);query.set('v',served);location.replace(location.pathname+'?'+query);
  },
  setInterfaceLanguage(value){saveLanguage(value||'')},
+ resetSettings,
  testProviderKey,
  loadVoiceCatalogue,
  replayReply,
@@ -3330,6 +3322,7 @@ window.sidevoiceActions={
  machineDevices,
  revokeMachineDevice,
  openPairing:()=>openPairing(),
+ statsAggregatesText:latencyAggregatesText,
  closePairing,
 };
 // ----- the lock screen and the headphones' button (sidevoice/sidevoice-web#8) -----
@@ -3370,7 +3363,7 @@ function applyLockScreen(on){
  if(!on){for(const made of new Set([remote,usedRemote]))made?.clear();usedRemote=null;return}
  if(!remote)return;
  usedRemote=remote;
- lockScreenTitle=conversationTitle(targetId())||'Llamada';
+ lockScreenTitle=conversationTitle(targetId())||translator()('stage.label');
  stopRemote=remote.onCommand(remoteCommand);
  syncNowPlaying();
 }

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { installApp, removeApp } from "../host/testing";
 import { installLogSources } from "../features/crash-reports/log-sources";
 import { createRoomStore, RoomStoreContext } from "../state/room-store";
+import { CallLayoutContext, createCallLayoutStore, type CallLayoutState } from "../state/call-layout";
 import { fixtureLogSources, type FixtureOptions } from "./log-fixtures";
 
 /* What the catalogue's stories stand in for, as the journeys' storyboard does: an app (the members it gives the page), the
@@ -70,4 +71,40 @@ export const drawn = (ms = 120) => new Promise((resolve) => setTimeout(resolve, 
 export function typeInto(field: HTMLInputElement, value: string) {
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")!.set!.call(field, value);
   field.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** Set up on this release (the setup's record): no first-run setup over the room, and no news to show. */
+export const SET_UP = { basics_done: true, choice: "remote" as const, agents_done: true, turn_done: true, completed_at: 1, baseline_release: 2 };
+
+/** How the call is laid out for a story: the transcript open, the sidebar its rail, the conversations' list down. */
+export type SeededLayout = Partial<Pick<CallLayoutState, "transcriptOpen" | "sidebarCollapsed" | "conversationsOpen">>;
+
+/** A room's two stores for a story, made once per drawing: the room's seeded with `facts`, and a layout store of the
+ *  catalogue's own seeded with `layout` (nothing read from or saved to this browser's storage, so a story drawn again — a
+ *  theme or a language switched — is drawn as it says). */
+export function useSeededStores(facts: Record<string, unknown>, layout?: SeededLayout) {
+  const [store] = useState(() => {
+    const store = createRoomStore();
+    store.patch(facts as never);
+    return store;
+  });
+  const [layoutStore] = useState(() => {
+    const layoutStore = createCallLayoutStore(null);
+    if (layout) layoutStore.setState(layout);
+    return layoutStore;
+  });
+  return { store, layout: layoutStore };
+}
+
+/** A piece of the call on a room of its own (useSeededStores). */
+export function SeededRoom({ facts, layout, children }: { facts: Record<string, unknown>; layout?: SeededLayout; children: ReactNode }) {
+  const stores = useSeededStores(facts, layout);
+  return <RoomStoreContext.Provider value={stores.store}><CallLayoutContext.Provider value={stores.layout}>{children}</CallLayoutContext.Provider></RoomStoreContext.Provider>;
+}
+
+/** A box the size of a screen that keeps what the page fixes to the screen (a full page such as Settings, a phone's sheet)
+ *  inside it: each theme's column, and each card of the overview board, holds its own. `height`: the screen's (the story's
+ *  viewport by default). */
+export function Screen({ height, children }: { height?: CSSProperties["height"]; children: ReactNode }) {
+  return <div className="catalogue-screen" style={height === undefined ? undefined : { height }}>{children}</div>;
 }

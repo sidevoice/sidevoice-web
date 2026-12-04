@@ -1,12 +1,9 @@
 import { useEffect, type ReactNode, useRef, useState, useSyncExternalStore } from "react";
+import { Alert, Button, Dialog, Group, IconSwap, Row, Select, TextSwap, Tooltip, Truncate } from "@sidevoice/ui/primitives";
 import { createPortal } from "react-dom";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { Dialog } from "../../components/ui/Dialog";
-import { Tooltip } from "../../components/ui/Tooltip";
-import { ArrowRightIcon, SidevoiceMark, BackIcon } from "../../components/ui/Icons";
+import { ArrowRightIcon, BackIcon, SidevoiceMark, StopIcon, TryIcon } from "@sidevoice/ui/icons";
 import { localHostInstallController } from "../../services/local-host-install";
-import { useDialogFocusReturn } from "../../lib/focus-return";
+import { useDialogFocusReturn } from "@sidevoice/ui";
 import { LocalHostInstallEntry } from "../pairing/LocalHostInstallEntry";
 import { PrepareThisComputer } from "../pairing/PrepareThisComputer";
 import { PairMachine } from "../pairing/PairMachine";
@@ -15,13 +12,11 @@ import { HostAgentsPanel } from "../settings/HostAgentsPanel";
 import { SpeechChoices, TranscriptionChoices, TurnChoices } from "../settings/VoiceSettings";
 import { useTurnTry, type TurnTryHandle } from "../settings/TurnTry";
 import { Appearance } from "../settings/SettingsDialog";
-import { Group, Row } from "../../components/ui/Card";
-import { Select } from "../../components/ui/Select";
-import { LanguagePicker } from "../../components/ui/LanguagePicker";
+import { LanguagePicker } from "@sidevoice/ui/composites";
 import { useModelState, useVoiceTry, type ModelState, type SetupTry, catalogueShown } from "../settings/ModelSetup";
 import { useUiLanguage } from "../../i18n/use-ui-language";
 import { languageName, translator, UI_LANGUAGES, type MessageKey, type Translate } from "../../i18n/translator";
-import { hostStatusText, localHostRecovery, runLocalHostAction, type LocalHostAction } from "../settings/local-host-status";
+import { hostStatusText, localHostActionIcon, localHostRecovery, runLocalHostAction, type LocalHostAction } from "../settings/local-host-status";
 import { useOnboarding } from "./onboarding-context";
 import { DeviceNameField } from "../settings/DeviceNameField";
 import { ReadyStep } from "./ReadyStep";
@@ -83,14 +78,14 @@ function BasicsStep({ t }: { t: Translate }) {
   const [language, setLanguage] = useState(() => window.sidevoiceActions?.interfaceLanguage?.() ?? "");
   // Each language in its own name, as language pickers have them. The language spoken is no basic (operator,
   // 2026-10-16): it is the speech-to-text model's own setting, among the languages that model hears.
-  const languages = [{ value: "", label: t("wizard.languageAuto") }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value) }))];
+  const languages = [{ value: "", label: t("wizard.languageAuto") }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value), lang: value }))];
   return <section className="wizard-basics">
     <p>{t("wizard.basics.body")}</p>
     <Group>
       <Row label={t("settings.appearance")} description={t("settings.appearance.hint")}><Appearance t={t} /></Row>
       <Row label={t("settings.deviceName")} description={t("settings.deviceName.hint")} htmlFor="wizard-device-name"><DeviceNameField id="wizard-device-name" /></Row>
       <Row label={t("wizard.basics.uiLanguage")} htmlFor="wizard-ui-language">
-        <LanguagePicker id="wizard-ui-language" value={language} label={t("wizard.basics.uiLanguage")} onValueChange={(next) => { setLanguage(next); window.sidevoiceActions?.setInterfaceLanguage?.(next); }} options={languages} />
+        <LanguagePicker id="wizard-ui-language" value={language} onValueChange={(next) => { setLanguage(next); window.sidevoiceActions?.setInterfaceLanguage?.(next); }} options={languages} />
       </Row>
     </Group>
   </section>;
@@ -138,6 +133,7 @@ function PrepareStep({ ready, t }: { ready: boolean; t: Translate }) {
     if (installSnapshot.phase === "cancelled") setPreparing(false);
   }, [installSnapshot.phase]);
   const recovery = localHostRecovery(status);
+  const RecoveryIcon = recovery ? localHostActionIcon(recovery.label) : null;
   const [recovering, setRecovering] = useState(false);
   const [recoveryFailed, setRecoveryFailed] = useState(false);
   async function recover(action: LocalHostAction) {
@@ -159,7 +155,7 @@ function PrepareStep({ ready, t }: { ready: boolean; t: Translate }) {
     {ready || twoWays ? null
       : recovery ? <div className="wizard-prepare-recover" role={status.state === "failed" || status.state === "service-failed" ? "alert" : undefined}>
           <p>{hostStatusText(status, t)}</p>
-          <Button type="button" variant="primary" id="wizard-prepare-recover" loading={recovering} onClick={() => void recover(recovery.action)}>{t(recovery.label)}</Button>
+          <Button type="button" variant="primary" id="wizard-prepare-recover" loading={recovering} onClick={() => void recover(recovery.action)}>{RecoveryIcon && <RecoveryIcon />}{t(recovery.label)}</Button>
           {recoveryFailed && <p className="muted" role="status">{t("hosts.actionFailed")}</p>}
         </div>
         : wait(status.state === "backoff" ? hostStatusText(status, t) : t(status.state === "running" ? "wizard.prepareAnswering" : "wizard.prepareStarting"))}
@@ -204,16 +200,19 @@ function ModelStepFooter({ waiting: held, reason = "", reasonQuiet, tryReason, r
 }) {
   const waiting = held && !running;
   const said = waiting && reason ? reason : !running && tryReason ? tryReason : "";
-  const line = said ? <p className={reasonQuiet && waiting ? "sr-only" : "wizard-reason"} id="wizard-stage-reason" title={said}>{said}</p> : null;
+  // Shown, one line that a long reason cuts short: said whole in a tooltip while it is (Truncate); hidden, for a screen reader only.
+  const line = !said ? null : reasonQuiet && waiting ? <p className="sr-only" id="wizard-stage-reason">{said}</p>
+    : <Truncate><p className="wizard-reason" id="wizard-stage-reason">{said}</p></Truncate>;
   const blocked = (on: boolean) => ({ disabled: on, blockedBy: on ? "wizard-stage-reason" : undefined });
   const goOn = () => { if (running) onStop(); onContinue(); };
-  if (tried && !running) return <Button type="button" variant="primary" id="wizard-stage-action" onClick={onContinue}>{t("wizard.continue")}</Button>;
+  if (tried && !running) return <Button type="button" variant="primary" id="wizard-stage-action" onClick={onContinue}>{t("wizard.continue")}<ArrowRightIcon /></Button>;
   return <>
     {line}
     {!waiting && <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" id="wizard-stage-action" onClick={goOn}>{t("wizard.continueWithoutTrying")}</Button>}
     {waiting && skip}
     <Button type="button" variant="primary" id="wizard-try" {...blocked(waiting || (!running && !!tryReason))} onClick={running ? onStop : onTry}>
-      {running ? t("try.stop") : t("try.tryIt")}</Button>
+      <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
+      <TextSwap show={running ? "stop" : "try"} faces={{ try: t("try.tryIt"), stop: t("try.stop") }} /></Button>
   </>;
 }
 
@@ -403,9 +402,9 @@ export function Wizard() {
           </div>
     <footer className="wizard-actions" data-model-step={stageTask || step === "W5" || step === "W4m" ? "" : undefined}>
       {back && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" onClick={() => onboarding.goTo(back)}><BackIcon /><span className="wizard-back-label">{t("wizard.back")}</span></Button>}
-      {step === "W0" && <Button type="button" variant="primary" onClick={() => void finishBasics()}>{t("wizard.continue")}</Button>}
+      {step === "W0" && <Button type="button" variant="primary" onClick={() => void finishBasics()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {step === "W1" && <SkipConfirm id="wizard-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
-      {step === "W1" && <Button type="button" variant="primary" disabled={!choice} onClick={() => choice && void choosePath(choice)}>{t("wizard.continue")}</Button>}
+      {step === "W1" && <Button type="button" variant="primary" disabled={!choice} onClick={() => choice && void choosePath(choice)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {/* Skip for now, secondary, always left of the step's forward action (operator, 2026-10-16). */}
       {machineWaits && <SkipConfirm id="wizard-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
       {/* Continue in sight while this computer is prepared, waiting and saying why, as the permissions step does
@@ -413,12 +412,12 @@ export function Wizard() {
       {step === "W2" && <Tooltip content={onboarding.localReady ? null : t("wizard.prepare.continueWaiting")}>
         <Button type="button" variant="primary" id="wizard-prepare-continue" className={onboarding.localReady ? undefined : "wizard-continue-waiting"}
           disabled={!onboarding.localReady} blockedBy={onboarding.localReady ? undefined : "wizard-prepare-continue-why"}
-          onClick={() => onboarding.goTo("W3")}>{t("wizard.continue")}</Button>
+          onClick={() => onboarding.goTo("W3")}>{t("wizard.continue")}<ArrowRightIcon /></Button>
       </Tooltip>}
       {step === "W2" && !onboarding.localReady && <span id="wizard-prepare-continue-why" className="sr-only">{t("wizard.prepare.continueWaiting")}</span>}
-      {step === "W2r" && onboarding.remoteReady && <Button type="button" variant="primary" onClick={() => onboarding.goTo(sttStep)}>{t("wizard.continue")}</Button>}
+      {step === "W2r" && onboarding.remoteReady && <Button type="button" variant="primary" onClick={() => onboarding.goTo(sttStep)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       <span ref={setFooterSlot} className="wizard-slot" />
-      {step === "W3" && <Button type="button" variant="primary" onClick={() => void finishAgents()}>{t("wizard.continue")}</Button>}
+      {step === "W3" && <Button type="button" variant="primary" onClick={() => void finishAgents()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {step === "W4m" && <MicrophoneContinue microphone={onboarding.microphone} onContinue={() => void onboarding.markMicrophoneDone().then((done) => { if (done) onboarding.goTo(permissionsNext); })}
         skip={<SkipConfirm id="wizard-skip-microphone" title={t("wizard.skip.microphoneTitle")} body={t("wizard.skip.microphoneReason")} onSkip={() => void skipMicrophone()} t={t} />} t={t} />}
       {stageTask && <ModelStepFooter waiting={!(model.model && model.ready)} reason={t(stageTask === "stt" ? "wizard.skip.sttReason" : "wizard.skip.ttsReason")} reasonQuiet skip={stageSkip}
@@ -444,7 +443,7 @@ function SkipConfirm({ id, title, body, onSkip, t }: { id: string; title: string
     {asking && createPortal(<Dialog open size="sm" id={id} titleId={`${id}-title`} title={title}
       initialFocus={back} onClose={() => setAsking(false)}
       footer={<>
-        <Button ref={back} type="button" variant="ghost" tone="neutral" onClick={() => setAsking(false)}>{t("wizard.skip.goBack")}</Button>
+        <Button ref={back} type="button" variant="secondary" onClick={() => setAsking(false)}>{t("wizard.skip.goBack")}</Button>
         <Button type="button" variant="primary" onClick={() => { setAsking(false); onSkip(); }}>{t("wizard.skip.gotIt")}</Button>
       </>}>
       <p>{body}</p>

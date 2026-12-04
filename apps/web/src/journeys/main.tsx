@@ -1,11 +1,13 @@
 import "../styles/tokens.css";
 import "../styles/call.css";
 import "../styles/bichos.css";
-import "../styles/theme.css";
-import "../components/ui/ui.css";
+import "../styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "../styles/app.css";
 import "./journeys.css";
 import { createRoot } from "react-dom/client";
+// The components' words (@sidevoice/ui), registered before anything draws (i18n/translator.ts).
+import "../i18n/translator";
 import { LARGE_TEXT_SCALE } from "../lib/text-scale";
 import { App } from "../app/App";
 import { createRoomStore } from "../state/room-store";
@@ -16,6 +18,7 @@ import { CRASH_REPORTS_KEY } from "../services/crash-reports";
 import { reportServiceFailure } from "../features/crash-reports/service-failures";
 import { installLogSources } from "../features/crash-reports/log-sources";
 import { fixtureLogSources } from "./log-fixtures";
+import { SET_UP } from "./catalogue-kit";
 
 /* The journeys' storyboard (journeys.html, served by the dev server only): every screen and state of the app laid out
  * as the person meets them, on a phone and a desktop, light and dark, each captioned. Not interactive: each frame is
@@ -34,8 +37,6 @@ if (scale > 0) {
 }
 const root = createRoot(document.getElementById("root")!);
 
-// Set up on this release: no news to show, unless a shot says otherwise.
-const DONE = { basics_done: true, choice: "remote" as const, agents_done: true, turn_done: true, completed_at: 1, baseline_release: 2 };
 const noop = () => undefined;
 const later = () => Promise.resolve(undefined);
 
@@ -43,7 +44,7 @@ const later = () => Promise.resolve(undefined);
 function renderShot(shot: Shot) {
   document.documentElement.dataset.shot = "";
   const memory = new Map<string, string>();
-  const record = shot.setup ? { ...emptyOnboardingRecord(), ...shot.setup.record } : { ...emptyOnboardingRecord(), ...DONE, ...shot.record };
+  const record = shot.setup ? { ...emptyOnboardingRecord(), ...shot.setup.record } : { ...emptyOnboardingRecord(), ...SET_UP, ...shot.record };
   memory.set("sidevoice.onboarding", JSON.stringify(record));
   const repository = createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
   // The variants this shot shows, read by this frame alone: the frames share one storage, and each shows its own.
@@ -117,7 +118,7 @@ function renderShot(shot: Shot) {
       await drawn();
       if (shot.pairAddress) {
         // Its field opened from the link under the code, unless it is open already.
-        document.querySelector<HTMLButtonElement>("#device-pairing .pairing-address-link[aria-expanded=false]")?.click();
+        document.querySelector<HTMLButtonElement>("#device-pairing .pairing-address-toggle[aria-expanded=false]")?.click();
         await drawn();
         const address = document.getElementById("device-pairing-address") as HTMLInputElement | null;
         if (address) type(address, shot.pairAddress);

@@ -15,11 +15,14 @@ function prepare(props: Partial<React.ComponentProps<typeof ModelPrepare>>) {
   return <ModelPrepare status="downloading" model="whisper-small" size={466e6} fraction={0.4} {...props} />;
 }
 
-test("a download with no new bytes for a while reads as stalled", () => {
-  render(prepare({}));
+test("a download with no new bytes for a while reads as stalled: its bar holds, paused, saying so", () => {
+  const { container } = render(prepare({}));
   expect(screen.queryByText(stalled())).toBeNull();
+  expect(container.querySelector(".ui-progress")).toHaveAttribute("data-state", "active");
   act(() => { vi.advanceTimersByTime(STALL_AFTER_MS); });
   expect(screen.getByText(stalled())).toBeTruthy();
+  expect(container.querySelector(".ui-progress")).toHaveAttribute("data-state", "paused");
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", stalled() + " · 186 MB of 466 MB");
 });
 
 test("bytes arriving again clear the stalled state and restart the wait", () => {
@@ -41,6 +44,16 @@ test("a failed download offers Retry", () => {
   expect(onRetry).toHaveBeenCalled();
 });
 
+test("its alert put away by its ×, Retry stays where it was: a failed download is never left with no way to try again", () => {
+  const onRetry = vi.fn();
+  const { container } = render(prepare({ status: "failed", error: "It stopped.", onRetry }));
+  act(() => { screen.getByRole("button", { name: "Close notice" }).click(); });
+  expect(container.querySelector(".ui-alert")).toBeNull();
+  expect(screen.queryByText("It stopped.")).toBeNull();
+  screen.getByRole("button", { name: translator()("voice.prepare.retry") }).click();
+  expect(onRetry).toHaveBeenCalled();
+});
+
 test("a note about a model of this device is a line of its own above its spec sheet, never a Languages row", () => {
   const build = { id: "b", backend: "sherpa-onnx", precision: "int8", accelerator: "cpu", acceleratorClass: "cpu" as const, downloadBytes: 1e6, memoryMb: 1, available: true, reasons: [], installed: true };
   const { container } = render(<ModelPrepare status="ready" model="whisper-base" build={build} meta="Best for short phrases" />);
@@ -57,14 +70,20 @@ test("in its spec sheet, where a model stands is its last row, said as it change
     const state = container.querySelector(".model-sheet-state")!;
     const seen = { state: state.textContent, live: [state.getAttribute("role"), state.getAttribute("aria-live")],
       footer: [...container.querySelectorAll(".model-sheet-footer button")].map((button) => button.id || button.textContent),
-      bar: !!container.querySelector(".model-sheet-footer [role=progressbar]"), row: !!container.querySelector(".model-prepare-status") };
+      bar: !!container.querySelector(".model-sheet-footer [role=progressbar]"), row: !!container.querySelector(".model-prepare-status"),
+      stateBar: container.querySelector(".model-sheet-state [role=progressbar]")?.getAttribute("aria-valuetext") ?? null };
     cleanup();
     return seen;
   };
-  expect(at("absent")).toEqual({ state: "Not downloaded", live: ["status", "polite"], footer: ["stt-model-download"], bar: false, row: false });
-  expect(at("downloading")).toEqual({ state: "Downloading… 40%", live: ["status", "polite"], footer: ["stt-model-cancel"], bar: true, row: false });
-  expect(at("verifying").state).toBe(translator()("voice.prepare.verifying"));
-  expect(at("ready", { build: { ...build, installed: true } })).toEqual({ state: "Ready", live: ["status", "polite"], footer: [], bar: false, row: false });
+  expect(at("absent")).toEqual({ state: "Not downloaded", live: ["status", "polite"], footer: ["stt-model-download"], bar: false, row: false, stateBar: null });
+  // Downloading: the state row is its progress bar (Downloading…, the bytes of the size), Cancel at the foot.
+  expect(at("downloading")).toEqual({ state: "Downloading…186 MB of 466 MB", live: ["status", "polite"], footer: ["stt-model-cancel"], bar: false, row: false,
+    stateBar: "186 MB of 466 MB" });
+  // Then the same bar, its step its label, a segment that moves: no figure.
+  const verifying = at("verifying");
+  expect(verifying.state).toBe(translator()("voice.prepare.verifying"));
+  expect(verifying.stateBar).toBeNull();
+  expect(at("ready", { build: { ...build, installed: true } })).toEqual({ state: "Ready", live: ["status", "polite"], footer: [], bar: false, row: false, stateBar: null });
   // Failed: still not downloaded; why, and Retry, in an alert of its own at the foot.
   const failed = at("failed");
   expect(failed.state).toBe("Not downloaded");

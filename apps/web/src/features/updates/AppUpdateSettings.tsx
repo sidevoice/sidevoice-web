@@ -1,8 +1,6 @@
 import { useContext, useEffect, useId, useState } from "react";
-import { Button } from "../../components/ui/Button";
-import { ErrorText } from "../../components/ui/ErrorText";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { Segmented } from "../../components/ui/Tabs";
+import { Alert, Button, ProgressBar, Segmented } from "@sidevoice/ui/primitives";
+import { DownloadsIcon, RefreshIcon, RestartIcon } from "@sidevoice/ui/icons";
 import { host } from "../../host";
 import { RoomStoreContext } from "../../state/room-store";
 import { updaterFailure } from "../settings/error-message";
@@ -11,9 +9,6 @@ import { translator, type Translate } from "../../i18n/translator";
 import { UPDATE_PLACE, useAppUpdate } from "./useUpdates";
 import type { UpdateMode, UpdaterStatus } from "../../host";
 import "./updates.css";
-import { uiLocale } from "../../i18n/locale";
-
-const percent = (progress: number) => new Intl.NumberFormat(uiLocale(), { style: "percent" }).format(progress);
 
 /** Whether the app's update, as `status` says it, has a button in its row: Download (an update available, as the app
  *  says it: whichever mode, so a download the app stopped is never left without one), Cancel (downloading) or Restart
@@ -44,6 +39,8 @@ export function AppUpdateSettings() {
   // A call of this page's that failed; and whether the person's own check found nothing.
   const [failure, setFailure] = useState<unknown>(null);
   const [upToDate, setUpToDate] = useState(false);
+  // The person's calls, counted: a check that fails again with the same words is said again (its alert drawn anew).
+  const [calls, setCalls] = useState(0);
   const { status, mode, can, checkedAt, inView } = update;
   // What the app says next replaces what a call of this page's said.
   useEffect(() => { setFailure(null); }, [status?.state]);
@@ -55,7 +52,7 @@ export function AppUpdateSettings() {
   }
   async function act(action: "check" | "download" | "cancel" | "restart") {
     if (busy) return;
-    setFailure(null); setUpToDate(false);
+    setFailure(null); setUpToDate(false); setCalls((n) => n + 1);
     setBusy(action);
     try {
       if (action === "restart") { await update.restart(); return; }
@@ -100,9 +97,9 @@ export function AppUpdateSettings() {
           {upToDate && status?.state === "idle" && <span role="status" className="sr-only">{t("updates.upToDate")}</span>}
         </span>
         {!checking && upToDateNow && <ServiceBadge kind="current" t={t} />}
-        {can.check && <Button size="sm" variant="secondary" loading={checking} onClick={() => void act("check")}>{t("updates.check")}</Button>}
+        {can.check && <Button size="sm" variant="ghost" loading={checking} onClick={() => void act("check")}>{t("updates.check")}</Button>}
       </div>
-      {!!checkError && <div className="app-update-failure" role="alert"><ErrorText message={updaterFailure(checkError, { t })} /></div>}
+      {!!checkError && <Alert key={`${calls}:${checkedAt ?? ""}`} tone="danger" live className="app-update-failure" failure={updaterFailure(checkError, { t })} />}
       {/* A newer version, once found. */}
       {found && <AppUpdateRow status={found} can={can} busy={busy} error={rowError} act={(action) => void act(action)} t={t} />}
     </div>
@@ -132,23 +129,23 @@ function AppUpdateRow({ status, can, busy, error, act, t }: { status: UpdaterSta
   const copyId = useId();
   const moving = status.state === "downloading";
   const button = status.state === "ready" ? can.restart && <Button size="sm" variant="primary" loading={busy === "restart"} aria-describedby={copyId}
-      onClick={() => act("restart")}>{t("updates.action.restartAll")}</Button>
-    : status.state === "available" && hasAction(status, can) ? <Button size="sm" variant={downloadFailed ? "secondary" : "primary"} loading={busy === "download"}
-        aria-describedby={copyId} onClick={() => act("download")}>{t(downloadFailed ? "updates.action.retryDownload" : "updates.action.download")}</Button>
+      onClick={() => act("restart")}><RestartIcon />{t("updates.action.restartAll")}</Button>
+    : status.state === "available" && hasAction(status, can) ? <Button size="sm" variant="primary" loading={busy === "download"}
+        aria-describedby={copyId} onClick={() => act("download")}>{downloadFailed ? <RefreshIcon /> : <DownloadsIcon />}{t(downloadFailed ? "updates.action.retryDownload" : "updates.action.download")}</Button>
       : status.state === "downloading" ? <Button size="sm" variant="secondary" loading={busy === "cancel"} aria-describedby={copyId}
         onClick={() => act("cancel")}>{t("updates.action.cancelDownload")}</Button>
       : null;
   const copy = rowWords(status, moving, t);
-  const shownProgress = status.state === "downloading" ? progress : null;
+  // Downloading, its words are the bar's label, its percentage the bar's value (ProgressBar), Cancel beside them. A percentage,
+  // not bytes: the app's updater reports a fraction alone (UpdaterStatus.progress), nothing measurable to say.
   return (
     <div id={UPDATE_PLACE.app} className="update-action-row" data-settings-row="" data-state={status.state}>
       <div className="update-action">
-        <span id={copyId} className="update-action-copy">{copy}</span>
-        {moving && <ProgressBar className="app-update-progress" value={shownProgress} label={copy} />}
-        {moving && shownProgress != null && <span className="app-update-percent">{percent(shownProgress)}</span>}
+        {moving ? <ProgressBar className="app-update-progress" labelId={copyId} label={copy} value={progress} />
+          : <span id={copyId} className="update-action-copy">{copy}</span>}
         {button}
       </div>
-      {!!error && <ErrorText className="app-update-error" role="alert" message={updaterFailure(error, { t })} />}
+      {!!error && <Alert tone="danger" live className="app-update-error" failure={updaterFailure(error, { t })} />}
     </div>
   );
 }

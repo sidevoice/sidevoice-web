@@ -14,7 +14,7 @@
 .wizard-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex: none; min-height: 32px; padding: var(--sv-space-5) var(--sv-space-6) 0; }
 .wizard-brand { display: inline-flex; align-items: center; gap: var(--sv-space-2); font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
 .wizard-brand svg { color: var(--sv-accent-text); }
-/* Feature styles load before ui.css: a rule that moves a shared button says where it is, to outweigh the button's own. */
+/* Feature styles load before ui/styles/components.css: a rule that moves a shared button says where it is, to outweigh the button's own. */
 
 .wizard-stepper { display: grid; gap: var(--sv-space-2); flex: none; padding: var(--sv-space-4) var(--sv-space-6) 0; }
 .wizard-stepper-label { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
@@ -160,13 +160,16 @@
      wrap and never wider than the card: Back and the quiet action are text buttons at their own width, the main action
      the rest, gaps and paddings tight. When even that does not fit (a narrow phone, a long language), the footer is
      deliberately stacked instead: the main action full width on top, then Back at the start and the quiet action at
-     the end of one row. The dialog is the container, so the choice is the CSS's, by the width the footer really has. */
+     the end of one row. The dialog is the container, so the choice is the CSS's, by the width the footer really has.
+     Between the two, a one-row footer that would not quite fit (a longer language, the main action's icon: the Button's
+     icon rule) gives the room from the quiet action, whose words wrap onto a second line; the main action keeps its whole
+     label and icon, never shrunk below them. */
   .wizard-dialog { container: wizard-dialog / inline-size; }
   .wizard-actions:has(> .wizard-quiet) { flex-wrap: nowrap; gap: var(--sv-space-1); }
   .wizard-actions:has(> .wizard-quiet) > .ui-button { padding-inline: var(--sv-space-3); }
   .wizard-actions:has(> .wizard-quiet) > .wizard-back { padding-inline: var(--sv-space-2); }
-  .wizard-actions:has(> .wizard-quiet) > .wizard-quiet { flex: none; }
-  .wizard-actions:has(> .wizard-quiet) > .ui-button--primary, .wizard-actions:has(> .wizard-quiet) .wizard-slot > .ui-button { flex: 1 1 auto; min-width: 0; }
+  .wizard-actions:has(> .wizard-quiet) > .wizard-quiet { flex: 0 1 auto; min-width: min-content; white-space: normal; }
+  .wizard-actions:has(> .wizard-quiet) > .ui-button--primary, .wizard-actions:has(> .wizard-quiet) .wizard-slot > .ui-button { flex: 1 0 auto; }
 }
 @container wizard-dialog (max-width: 23rem) {
   .wizard-actions:has(> .wizard-quiet) { flex-wrap: wrap; row-gap: var(--sv-space-2); }

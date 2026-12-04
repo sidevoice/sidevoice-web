@@ -1,17 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Alert } from "../components/ui/Alert";
-import { Badge } from "../components/ui/Badge";
-import { Button } from "../components/ui/Button";
-import { ChoiceCard, Group, Row, Section } from "../components/ui/Card";
-import { Dialog, DialogSurface } from "../components/ui/Dialog";
-import { Field } from "../components/ui/Field";
-import { Input, Textarea } from "../components/ui/Input";
-import { ProgressBar } from "../components/ui/ProgressBar";
-import { Select, type SelectItems } from "../components/ui/Select";
-import { Segmented, Tabs } from "../components/ui/Tabs";
-import { Quote, Snippet, type CopyFeedback } from "../components/ui/Snippet";
-import { Switch } from "../components/ui/Switch";
-import { AddIcon, AdvancedIcon, CallSettingsIcon, CloseIcon, CopyIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, ProviderLogo, SettingsIcon, ShortcutsIcon, SidevoiceMark, TranscriptionIcon, VoicesIcon } from "../components/ui/Icons";
+import { Alert, Badge, Button, ChoiceCard, type CopyFeedback, Dialog, DialogSurface, Field, Group, Input, ProgressBar, Row, Section, Segmented, Select, type SelectItems, Snippet, StatusDot, Switch, Tabs, Textarea } from "@sidevoice/ui/primitives";
+import { AddIcon, AdvancedIcon, CallSettingsIcon, CloseIcon, CopyIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, ProviderLogo, SettingsIcon, ShortcutsIcon, SidevoiceMark, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { translator } from "../i18n/translator";
 import { GearNewMark, NewAtEnd, NewBadge, NewOnIcon } from "../features/highlights/highlights";
 import { CONNECTOR_INSTALL } from "../features/pairing/connector-commands";
@@ -62,7 +51,7 @@ function Buttons() {
   return <>
     <div className="ds-row">
       <Button variant="primary">Primary</Button>
-      <Button>Secondary</Button>
+      <Button variant="secondary">Secondary</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="ghost" tone="neutral">Ghost neutral</Button>
       <Button variant="ghost" tone="danger">Remove</Button>
@@ -74,13 +63,13 @@ function Buttons() {
       <Button variant="primary" size="sm">Small</Button>
       <Button size="icon" variant="ghost" tone="neutral" aria-label="Settings" title="Settings"><SettingsIcon /></Button>
       <Button size="icon-sm" variant="ghost" tone="neutral" aria-label="Close" title="Close"><CloseIcon /></Button>
-      <Button size="icon" aria-label="Copy" title="Copy"><CopyIcon /></Button>
+      <Button variant="secondary" size="icon" aria-label="Copy" title="Copy"><CopyIcon /></Button>
     </div>
     <div className="ds-row">
       <Button variant="primary"><AddIcon />Add machine</Button>
       <Button loading variant="primary">Saving</Button>
       <Button disabled variant="primary">Disabled</Button>
-      <Button disabled>Disabled</Button>
+      <Button variant="secondary" disabled>Disabled</Button>
     </div>
     <Button variant="primary" block>Block — fills its column (phone footers)</Button>
   </>;
@@ -105,7 +94,7 @@ function Fields() {
 
 const MODELS: SelectItems = [
   { label: "Whisper", options: [
-    { value: "whisper-base", label: "whisper-base", description: "74 MB · fast, good accuracy", badge: <Badge tone="positive" dot>Downloaded</Badge> },
+    { value: "whisper-base", label: "whisper-base", description: "74 MB · fast, good accuracy", badge: <Badge status="connected">Downloaded</Badge> },
     { value: "whisper-small", label: "whisper-small", description: "466 MB · better accuracy", badge: <Badge tone="accent">Recommended</Badge> },
     { value: "whisper-large", label: "whisper-large", description: "3 GB · the best accuracy", disabled: true, reason: "Does not run here: it does not fit in this device's memory." },
   ] },
@@ -116,7 +105,7 @@ const MODELS: SelectItems = [
 
 const SOURCES: SelectItems = [
   { value: "local", label: "On this device", icon: <MachinesIcon />, description: "Private and free; a one-time download." },
-  { value: "openai", label: "OpenAI", icon: <ProviderLogo provider="openai" size={16} />, badge: <Badge tone="warning" dot>Needs a key</Badge> },
+  { value: "openai", label: "OpenAI", icon: <ProviderLogo provider="openai" size={16} />, badge: <Badge status="attention">Needs a key</Badge> },
   { value: "elevenlabs", label: "ElevenLabs", icon: <ProviderLogo provider="elevenlabs" size={16} /> },
 ];
 
@@ -167,8 +156,8 @@ function Navigation() {
 
 function Badges() {
   return <div className="ds-row">
-    <Badge>Neutral</Badge><Badge tone="accent">Recommended</Badge><Badge tone="positive" dot>Ready</Badge>
-    <Badge tone="warning" dot>Needs a key</Badge><Badge tone="danger" dot>Failed</Badge>
+    <Badge>Neutral</Badge><Badge tone="accent">Recommended</Badge><Badge status="connected">Ready</Badge>
+    <Badge status="attention">Needs a key</Badge><Badge status="error">Failed</Badge>
   </div>;
 }
 
@@ -185,14 +174,14 @@ function NewHighlights() {
     <span className="ds-gear"><SettingsIcon size={20} /><GearNewMark count={1} /></span>
     <span className="ui-nav-item" style={{ width: 200 }}><NewOnIcon icon={<MachinesIcon size={18} />} isNew /><span>Machines</span><NewAtEnd isNew spoken=", new" /></span>
     <span>Codex <NewBadge /></span>
-    <Badge tone="warning" dot>Needs a key</Badge>
+    <Badge status="attention">Needs a key</Badge>
   </div>;
 }
 
 function Alerts() {
   return <div className="ds-stack">
     <Alert title="Storage is blocked" tone="warning">This browser won't keep settings. Allow site data to keep them.</Alert>
-    <Alert title="Couldn't reach the machine" tone="danger" action={<Button size="sm">Retry</Button>}>It stopped answering 2 minutes ago.</Alert>
+    <Alert title="Couldn't reach the machine" tone="danger" action={<Button variant="secondary" size="sm">Retry</Button>}>It stopped answering 2 minutes ago.</Alert>
     <Alert title="Paired" tone="positive">Office iMac is in the room.</Alert>
     <Alert title="One more step">Install the connector on the machine you want to add.</Alert>
   </div>;
@@ -212,7 +201,6 @@ function Copyables() {
   return <div className="ds-stack">
     {COPY_STATES.map(({ name, feedback }) => <div className="ds-state" key={name}><code>{name}</code>
       <Snippet text={CONNECTOR_INSTALL} label={t("noMachine.copyCommand")} feedback={feedback} />
-      <Quote text={t("connect.phrase")} label={t("sidebar.newCopy")} feedback={feedback} />
     </div>)}
     <div className="ds-state"><code>a file's lines</code><Snippet text={CONFIG} /></div>
   </div>;
@@ -257,7 +245,7 @@ function Prepare() {
   return <div className="ds-stack">
     <ModelPrepare status="absent" model="whisper-small" size={466e6} meta="English, Spanish and 4 more · good accuracy, fast" pickers={(locked) => <Pickers locked={locked} />} />
     {STATES.map((state) => <div className="ds-state" key={state.status}><code>{state.status}</code>
-      <ModelPrepare model="whisper-small" size={466e6} {...state} readyAction={<Button size="sm">Try it</Button>} />
+      <ModelPrepare model="whisper-small" size={466e6} {...state} readyAction={<Button variant="tonal" size="sm">Try it</Button>} />
     </div>)}
   </div>;
 }
@@ -267,21 +255,21 @@ function Dialogs({ onOpen }: { onOpen: (layout: "dialog" | "page") => void }) {
   return <div className="ds-stack">
     <div className="ds-dialog-preview">
       <DialogSurface titleId={previewId} eyebrow="Office iMac" title="Pair a machine" onClose={() => {}}
-        footer={<><Button variant="ghost" tone="neutral">Cancel</Button><Button variant="primary">Pair</Button></>}>
+        footer={<><Button variant="secondary">Cancel</Button><Button variant="primary">Pair</Button></>}>
         <p className="sv-text-md">Run this on the machine you want to add, then paste the code it shows.</p>
         <Field label="Code"><Input placeholder="XXXX-XXXX" /></Field>
       </DialogSurface>
     </div>
     <div className="ds-row">
-      <Button onClick={() => onOpen("dialog")}>Open dialog</Button>
-      <Button onClick={() => onOpen("page")}>Open full-screen page</Button>
+      <Button variant="secondary" onClick={() => onOpen("dialog")}>Open dialog</Button>
+      <Button variant="secondary" onClick={() => onOpen("page")}>Open full-screen page</Button>
     </div>
   </div>;
 }
 
 function Showcase({ onOpen }: { onOpen: (layout: "dialog" | "page") => void }) {
   return <div className="ds-showcase">
-    <Specimen title="Colour" note="Semantic tokens; components never use a raw colour. Mustard is the other voice, nothing else."><Palette /></Specimen>
+    <Specimen title="Colour" note="Semantic tokens; components never use a raw colour. Mustard is the agent's voice and the light theme's primary."><Palette /></Specimen>
     <Specimen title="Type" note="DM Sans, the landing's typeface. 15px body; nothing under 12px; sentence case."><Type /></Specimen>
     <Specimen title="Button" note="Soft solid: 10px corners like the fields, a light raise on fills, a small press. Content always centred; one primary per region; loading keeps the width."><Buttons /></Specimen>
     <Specimen title="Field · Input · Select · Textarea" note="Label, control, error, hint. Textareas grow and are never resized by hand."><Fields /></Specimen>
@@ -290,9 +278,9 @@ function Showcase({ onOpen }: { onOpen: (layout: "dialog" | "page") => void }) {
     <Specimen title="Badge"><Badges /></Specimen>
     <Specimen title="New (highlights)"><NewHighlights /></Specimen>
     <Specimen title="Alert"><Alerts /></Specimen>
-    <Specimen title="Snippet · Quote" note="The only two ways to show something to copy. A Snippet is for a terminal or a file (monospace; it wraps, and scrolls once tall); a Quote is a phrase to say to an agent, between guillemets. A tap or click selects the whole text. The button turns into a ✓ once copied, or a warning when the clipboard refuses, said out of sight to a screen reader; nothing appears under it. The button is faint until the pointer or the keyboard is in the snippet, then solid."><Copyables /></Specimen>
+    <Specimen title="Snippet" note="Something to copy for a terminal or a file (monospace; it wraps, and scrolls once tall); the copy button stays at its top right. A tap or click selects a one-line text whole. The button turns into a ✓ once copied, its tooltip saying Copied, or a warning when the clipboard refuses, said out of sight to a screen reader too. The button is faint until the pointer or the keyboard is in the snippet, then solid."><Copyables /></Specimen>
     <Specimen title="Section · Group · Row · Choice card" note="Settings: a section, its groups as cards, rows label-left and control-right; stacked when narrow."><Cards /></Specimen>
-    <Specimen title="Progress"><ProgressBar value={0.66} label="Example progress" /><ProgressBar value={null} label="Example indeterminate progress" /></Specimen>
+    <Specimen title="Progress"><ProgressBar value={316e6} max={480e6} units="bytes" label="Example download" /><ProgressBar value={null} label="Example indeterminate progress" /></Specimen>
     <Specimen title="Model · prepare" note="One block wherever a model is chosen, onboarding and Settings alike. Every state below. In Settings the one in use stays until a new one is ready (no Save); the setup's Continue waits for it."><Prepare /></Specimen>
     <Specimen title="Dialog · page shell" note="A head, a body that alone scrolls, a footer in sight. Full screen below 600px."><Dialogs onOpen={onOpen} /></Specimen>
   </div>;
@@ -324,7 +312,7 @@ function SettingsExample({ open, onClose }: { open: boolean; onClose: () => void
       <div className="ds-settings">
         <nav className="ui-nav ds-settings-nav" aria-label="Settings sections">
           {NAV.map((item) => <button key={item.value} type="button" className="ui-nav-item" aria-current={item.value === "transcription" ? "page" : undefined}>
-            {item.icon}<span>{item.label}</span>{item.value === "transcription" && <span className="ui-nav-dirty" aria-hidden />}</button>)}
+            {item.icon}<span>{item.label}</span>{item.value === "transcription" && <StatusDot kind="accent" size="xs" className="ui-nav-dirty" />}</button>)}
         </nav>
         <div className="ds-settings-scroll"><div className="ds-settings-content">
           <Section title="Transcription" description="What turns your voice into text for the agent.">
@@ -333,7 +321,7 @@ function SettingsExample({ open, onClose }: { open: boolean; onClose: () => void
               <Row label="Model" description="Pick a family, then one of its models." block>
                 <ModelPrepare id="ds-prepare" pending="Will switch when ready: whisper-base stays in use until then." status={status} model="whisper-small" size={466e6} fraction={fraction} meta="English, Spanish and 4 more · good accuracy, fast"
                   pickers={(locked) => <Pickers locked={locked} />} onDownload={() => { setFraction(0); setStatus("downloading"); }} onCancel={() => setStatus("absent")}
-                  readyAction={<Button size="sm">Try it</Button>} />
+                  readyAction={<Button variant="tonal" size="sm">Try it</Button>} />
               </Row>
               <Row label="Language" htmlFor="ds-lang" description="What you speak; auto-detect when unsure.">
                 <Select id="ds-lang" defaultValue="" options={LANGUAGES} />
@@ -380,7 +368,7 @@ export function DesignSystemPage() {
       </div>)}
     </div>
     <Dialog open={open === "dialog"} layout="dialog" titleId="ds-dialog-title" eyebrow="Office iMac" title="Rename machine" onClose={() => setOpen(null)}
-      footer={<><Button variant="ghost" tone="neutral" onClick={() => setOpen(null)}>Cancel</Button><Button variant="primary" onClick={() => setOpen(null)}>Save</Button></>}>
+      footer={<><Button variant="secondary" onClick={() => setOpen(null)}>Cancel</Button><Button variant="primary" onClick={() => setOpen(null)}>Save</Button></>}>
       <p className="sv-text-md">A card over the page; the whole screen on a phone. Escape or the close button dismiss it.</p>
       <Field label="Name"><Input defaultValue="Office iMac" /></Field>
     </Dialog>

@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { OpenPageIcon, OtherMachineIcon, ThisComputerIcon } from "../../components/ui/Icons";
+import { Badge, ListRow } from "@sidevoice/ui/primitives";
+import { OtherMachineIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import { NewAtEnd, NewOnIcon } from "../highlights/highlights";
 import { useRoomStore } from "../../state/room-store";
@@ -13,19 +13,15 @@ import { ServiceBadge, useLocalService, useRemoteService } from "./service-versi
  * service's version, then, at the right, where that stands (up to date, out of date, newer than the app supports, or that
  * the machine does not answer) and a chevron. The same row in both places; its page has the card and the notices. */
 
-/** The row: `icon`, `name` (and its `tag`, beside it) over `description`, `badge`, a chevron. A button: the whole row opens the page. */
+/** The row, a ListRow: `icon`, `name` (and its `tag`, beside it) over `description`, `badge`, a chevron. A button: the whole row opens the page. */
 function LinkRow({ icon, name, tag, spoken, description, badge, isNew = 0, onOpen, ...data }: {
   icon: ReactNode; name: string; tag?: ReactNode; spoken?: string | null; description: string | null; badge: ReactNode; isNew?: number; onOpen: () => void;
 } & Record<`data-${string}`, string | undefined>) {
-  return <button type="button" className="ui-row svc-link-row" onClick={onOpen} {...data}>
-    <span className="svc-machine-icon" aria-hidden="true"><NewOnIcon icon={icon} isNew={isNew} /></span>
-    <span className="ui-row-text">
-      <span className="ui-row-label" data-tagged={tag ? "" : undefined}><span className="svc-link-name">{name}</span>{tag && <>{" "}{tag}</>}{spoken && <span className="sr-only">{", " + spoken}</span>}</span>
-      {description && <>{" "}<span className="ui-row-description">{description}</span></>}
-    </span>
-    {" "}
-    <span className="ui-row-control">{badge}<NewAtEnd isNew={isNew} spoken={translator()("highlights.navNew")} /><span className="svc-chevron" aria-hidden="true"><OpenPageIcon /></span></span>
-  </button>;
+  return <ListRow as="button" className="svc-link-row" onClick={onOpen} chevron {...data}
+    lead={<span className="svc-machine-icon" aria-hidden="true"><NewOnIcon icon={icon} isNew={isNew} /></span>}
+    title={<><span className="svc-link-name">{name}</span>{tag}{spoken && <span className="sr-only">{", " + spoken}</span>}</>}
+    sub={description ?? undefined}
+    trail={<>{badge}<NewAtEnd isNew={isNew} spoken={translator()("highlights.navNew")} /></>} />;
 }
 
 /** This device's row: its name, its service's version and where the app says it stands; the green dot on its icon while its
@@ -53,7 +49,7 @@ export function RemoteMachineRow({ machine, name, isNew = 0, onOpen }: { machine
   useEffect(() => { if (machine.pairingId && machine.state === "connected") void window.sidevoiceActions?.loadMachineInfo?.(machine.pairingId); }, [machine.pairingId, machine.state]);
   const answering = state.key === "direct" && service.kind !== "unknown";
   const badge = answering ? <ServiceBadge kind={service.kind as Exclude<typeof service.kind, "unknown">} t={t} />
-    : state.key === "unpaired" || state.key === "unreachable" ? <Badge tone={state.tone === "warning" ? "warning" : "neutral"} dot className="svc-badge">{state.short}</Badge> : null;
+    : state.key === "unpaired" || state.key === "unreachable" ? <Badge status={state.status} className="svc-badge">{state.short}</Badge> : null;
   // Connected is the green dot on its icon, said in words to a screen reader; the rest the badge says.
   return <LinkRow icon={<StateOnIcon icon={<OtherMachineIcon size={20} />} status={state} />} name={name} spoken={state.key === "direct" ? state.short : null}
     isNew={isNew} onOpen={onOpen} data-machine-row={machine.id} data-machine={machine.id} data-name={name} data-state={machine.state}

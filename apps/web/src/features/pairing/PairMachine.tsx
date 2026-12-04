@@ -1,11 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { Field } from "../../components/ui/Field";
-import { CheckIcon, ChevronIcon } from "../../components/ui/Icons";
-import { InfoTip } from "../../components/ui/InfoTip";
-import { Input, Textarea } from "../../components/ui/Input";
+import { Alert, Button, CopyButton, DisclosureButton, DisclosureLink, DisclosurePanel, Field, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
+import { CheckIcon, LinkIcon } from "@sidevoice/ui/icons";
 import { host as hostOfPage } from "../../host";
 import { currentDeviceName } from "../../state/device-name";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -69,14 +65,11 @@ const upperFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 /** A phone or a tablet: the keyboard would cover the screen, so nothing takes the focus by itself. */
 const touchFirst = () => typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 
-/** The command that prints a new code, copied from the alert that says the old one is spent. */
+/** The command that prints a new code, copied from the alert that says the old one is spent: the alert's action, the one
+ *  copy action (CopyButton). The command is not on screen there, so a refusal has nothing to select. */
 function CopyCommand() {
   const t = translator();
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try { await navigator.clipboard.writeText(CONNECTOR_PAIR_DEVICE); setCopied(true); } catch { setCopied(false); }
-  }
-  return <Button variant="secondary" size="sm" onClick={() => void copy()}>{t(copied ? "noMachine.commandCopied" : "pairing.copyCommand")}</Button>;
+  return <CopyButton labelled variant="secondary" size="sm" label={t("pairing.copyCommand")} text={CONNECTOR_PAIR_DEVICE} />;
 }
 
 /** The pairing screen's content: the code, the machine's address when it is needed, and what came of connecting, and how
@@ -97,7 +90,9 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   // Connecting: over https (Connect), or without encryption once the person agreed (its own button).
   const [busy, setBusy] = useState<"https" | "insecure" | null>(null);
   const [fieldError, setFieldError] = useState<{ field: "code" | "address"; key: MessageKey } | null>(null);
-  const [alert, setAlert] = useState<{ kind: AlertKind; key?: MessageKey; why?: ErrorMessage; host: string; address: string } | null>(null);
+  // `n`: which refusal it is, so the same one again is said again (its alert drawn anew, even if its × had put it away).
+  const [alert, setAlert] = useState<{ kind: AlertKind; key?: MessageKey; why?: ErrorMessage; host: string; address: string; n: number } | null>(null);
+  const refusals = useRef(0);
   const [connected, setConnected] = useState("");
   // What a screen reader hears once when a code is recognised; the line under the field counts the minutes down quietly.
   const [heard, setHeard] = useState("");
@@ -174,7 +169,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       setAddressOpen(true);
       if (!refocusConnect.current) focusAddress.current = true;
     }
-    setAlert({ kind: why.alert, key: why.key, why: why.why, host, address: typed });
+    setAlert({ kind: why.alert, key: why.key, why: why.why, host, address: typed, n: ++refusals.current });
   }
 
   async function submit(event: FormEvent) {
@@ -258,7 +253,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
 
   const formId = `${idPrefix}-form`, howId = `${idPrefix}-how`, addressBodyId = `${idPrefix}-address-body`;
   // Connect only ever tries https: no encryption is never the default, nor what Enter does.
-  const connect = <Button ref={connectButton} type="submit" form={formId} variant="primary" loading={busy === "https"} disabled={busy === "insecure"}>{t("pairing.connect")}</Button>;
+  const connect = <Button ref={connectButton} type="submit" form={formId} variant="primary" loading={busy === "https"} disabled={busy === "insecure"}><LinkIcon />{t("pairing.connect")}</Button>;
   const status = busy === "https" ? t("pairing.connectingTo", { host: named(preview?.host, t) }) : busy ? "" : connected;
   // The machine's address (an IP or a domain): optional while the code carries addresses that reach it, needed when not.
   // Its label is for assistive tech only (the toggle says it, the placeholder shows it); when to use it, the toggle's tip.
@@ -281,24 +276,24 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
           onChange={(event) => changeCode(event.currentTarget.value)} onKeyDown={enterSubmits} />
       </Field>
       <p className="sr-only" role="status">{heard}</p>
-      {/* The address, a quiet link under the code that opens its field and closes it again; open by itself, and needed,
-          where the code carries no usable address or its addresses did not reach the machine. */}
+      {/* The address, a disclosure under the code that opens its field (in the disclosure's panel) and closes it again: a
+          DisclosureButton, as what it opens changes where the pairing goes (decided 2026-12-03: secondary options that change
+          something); open by itself, and needed, where the code carries no usable address or its addresses did not reach the
+          machine. */}
       <span className="pairing-address-head">
-        <button type="button" className="pairing-address-link" aria-expanded={addressOpen} aria-controls={addressBodyId}
+        <DisclosureButton className="pairing-address-toggle" open={addressOpen} controls={addressBodyId}
           onClick={() => { addressOpenedByUser.current = !addressOpen; if (!addressOpen) focusAddress.current = true; setAddressOpen(!addressOpen); }}>
-          <ChevronIcon size={14} />{t(addressRequired ? "pairing.addressToggleNeeded" : "pairing.addressToggle")}
-        </button>
+          {t(addressRequired ? "pairing.addressToggleNeeded" : "pairing.addressToggle")}
+        </DisclosureButton>
         <InfoTip label={t("pairing.addressWhenAbout")}>{t("pairing.addressWhen")}</InfoTip>
       </span>
-      <div id={addressBodyId} className="pairing-address-body" hidden={!addressOpen}>{addressInput}</div>
+      <DisclosurePanel id={addressBodyId} className="pairing-address-body" open={addressOpen} keepMounted>{addressInput}</DisclosurePanel>
       <p className="pairing-status" role="status" data-connected={(!busy && !!connected) || undefined}>{!busy && connected && <CheckIcon size={16} />}{status}</p>
-      <div ref={alertBox} className="pairing-alert">{alertView()}</div>
-      {/* How to get a code, last. */}
+      <div ref={alertBox} className="pairing-alert"><Fragment key={alert?.n}>{alertView()}</Fragment></div>
+      {/* How to get a code, last: the quiet link (help, it changes nothing), the commands in its panel. */}
       <div className="pairing-how">
-        <Button variant="ghost" size="sm" className="pairing-how-toggle" aria-expanded={how} aria-controls={howId} onClick={() => setHow(!how)}>
-          <ChevronIcon size={16} />{t("pairing.howToggle")}
-        </Button>
-        <div id={howId} className="pairing-how-body" hidden={!how}><ConnectorSteps /></div>
+        <DisclosureLink className="pairing-how-toggle" open={how} controls={howId} onClick={() => setHow(!how)}>{t("pairing.howToggle")}</DisclosureLink>
+        <DisclosurePanel id={howId} className="pairing-how-body" open={how}><ConnectorSteps /></DisclosurePanel>
       </div>
       {submitIn === undefined ? <div className="pairing-form-actions">{connect}</div> : submitIn && createPortal(connect, submitIn)}
     </form>

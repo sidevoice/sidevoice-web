@@ -4,7 +4,7 @@ import { MachineEntryCopy, MachineState, StateOnIcon } from "./MachineState";
 import { machineStatus, type MachineStatus } from "./machine-status";
 import type { LocalHostStatus } from "../../host";
 import type { MachineView } from "../../state/room-types";
-import { OtherMachineIcon, ThisComputerIcon } from "../../components/ui/Icons";
+import { OtherMachineIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 
 /* A machine's state, in one set of words wherever it shows (machine-status.ts): a remote machine says whether this device
@@ -43,7 +43,7 @@ const meta = {
   title: "Product/Settings/MachineState",
   parameters: { catalogue: { width: 490 } },
   component: MachineState,
-  args: { status: { key: "direct", tone: "positive", short: "", long: "" }, form: "short", live: false },
+  args: { status: { key: "direct", status: "connected", short: "", long: "" }, form: "short", live: false },
   argTypes: { status: { control: false } },
 } satisfies Meta<typeof MachineState>;
 export default meta;

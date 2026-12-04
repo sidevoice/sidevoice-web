@@ -1,17 +1,13 @@
-import { collisionPadding } from "../../lib/safe-area";
+import { collisionPadding } from "@sidevoice/ui";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
 import { host, onHostMember } from "../../host";
 import type { AudioRouteBridge } from "../../host/types";
-import { Button } from "../../components/ui/Button";
-import { ErrorText } from "../../components/ui/ErrorText";
-import { Select } from "../../components/ui/Select";
-import { Group, Row } from "../../components/ui/Card";
+import { Alert, Button, Group, overlayContainer, Row, Select, useOverlayPortal } from "@sidevoice/ui/primitives";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
-import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "../../components/ui/Icons";
-import { overlayContainer, useOverlayPortal } from "../../components/ui/Tooltip";
+import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { MicWave } from "./CallIndicators";
+import { VoiceBars } from "../conversation/VoiceBars";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { errorMessage, failureParts, type ErrorMessage } from "../settings/error-message";
 import { useSectionShown } from "../settings/settings-levels";
@@ -34,9 +30,11 @@ import { useSectionShown } from "../settings/settings-levels";
 const HOVER_OPEN_MS = 100;
 const HOVER_CLOSE_MS = 300;
 
-/** The devices' button, joined at the left of the microphone's in one pill, and the panel it opens. The button shows
- *  the microphone's level while it listens, and its chevron on hover, on focus, while the panel is open and while
- *  muted (as Meet). */
+/** The devices' button, joined at the start of the microphone's pill, and the panel it opens. On the floating card it is
+ *  today's 44px button: it shows the microphone's level while it listens, and its chevron on hover, on focus, while the
+ *  panel is open and while muted (as Meet). On the room's bar it is the group's narrow caret, its chevron always shown (the level is
+ *  the group's meter): how each looks is the CSS's (call-view.css "the microphone's group on the room's bar"). The panel opens
+ *  right above the button, its start on the pill's. */
 export function AudioDevices() {
   const t = translator();
   const provided = useOverlayPortal();
@@ -70,7 +68,7 @@ export function AudioDevices() {
           // A click opens it held, holds one the pointer opened, and closes one held (instead of Radix's own toggle).
           onClick={(event) => { event.preventDefault(); if (!open) show("held"); else if (mode === "hover") hold(); else hide(); }}
           onKeyDown={(event) => { if (event.key === "ArrowUp" && !open) { event.preventDefault(); show("held"); } }}>
-          <MicWave />
+          <VoiceBars variant="meter" className="mic-wave" />
           <ChevronIcon size={18} className="audio-chevron" />
         </button>
       </PopoverPrimitive.Trigger>
@@ -163,6 +161,9 @@ function useDeviceChoices(shown = true) {
   return { t, devices, busy, error, setError, choose, inputs, outputs };
 }
 
+/** The id of Settings › Call's microphone picker: where a silent microphone's notice sends the person (MicrophoneNotices). */
+export const MICROPHONE_PICKER = "settings-audio-input";
+
 /** Settings › Call: the microphone and the speaker as rows, the same choices as the call's panel, the system's by
  *  default (operator, 2026-10-16: where people look for them). */
 export function AudioDeviceRows() {
@@ -175,21 +176,23 @@ export function AudioDeviceRows() {
   const usable = !!devices && allowed;
   const fallback = [{ value: "", label: t("devices.default") }];
   const why = !allowed ? t("devices.needsMic") : !devices ? t("devices.loading") : undefined;
-  return <Group title={t("devices.toggle")}>
+  // Why a choice failed: the group's note, over its rows (Alert, danger), until put away or the next choice.
+  return <Group title={t("devices.toggle")} note={error && <Alert tone="danger" live failure={error} onDismiss={() => setError(null)} />}>
     <Row label={t("devices.mic")} description={why}>
-      <Select id="settings-audio-input" aria-label={t("devices.mic")} leading={<MicrophoneIcon />} value={usable ? devices.input ?? "" : ""} disabled={busy || !usable}
+      <Select id={MICROPHONE_PICKER} aria-label={t("devices.mic")} leading={<MicrophoneIcon />} value={usable ? devices.input ?? "" : ""} disabled={busy || !usable}
         onValueChange={(input) => void choose({ input: input || null })} options={usable ? inputs : fallback} />
     </Row>
     <Row label={t("devices.speaker")} description={usable && !devices.outputSelectable && !pickable ? t("devices.speakerFixed") : undefined}>
       {pickable ? <OutputRouteButton route={route} onError={setError} /> : <Select id="settings-audio-output" aria-label={t("devices.speaker")} leading={<SpeakerIcon />} value={usable && devices.outputSelectable ? devices.output ?? "" : ""}
         disabled={busy || !usable || !devices.outputSelectable} onValueChange={(output) => void choose({ output: output || null })} options={usable ? outputs : fallback} />}
     </Row>
-    {error && <ErrorText className="audio-devices-error" role="alert" message={error} />}
   </Group>;
 }
 
-/** What the panel holds: the microphone and the speaker to choose, a lost device said once, and why a choice failed. */
-function DeviceChoices() {
+/** What the panel holds: the microphone and the speaker to choose, a lost device said once, and why a choice failed. A lost
+ *  device's Got it is the panel's one button, the next step once it is read: primary, small (Popover's rule; operator,
+ *  2026-12-01). Exported for the catalogue, which draws it in the popover's surface (Primitives/Popover › In the product). */
+export function DeviceChoices() {
   // Drawn only while the panel is open: opened, it reads the list again.
   const { t, devices, busy, error, setError, choose, inputs, outputs } = useDeviceChoices();
   const route = useAudioRoute();
@@ -214,8 +217,8 @@ function DeviceChoices() {
     </>}
     {(lost?.input || lost?.output) && <p className="audio-devices-lost" role="status">
       {t(lost.input && lost.output ? "devices.lostBoth" : lost.input ? "devices.lostInput" : "devices.lostOutput")}
-      <Button variant="ghost" tone="neutral" size="sm" onClick={dismissLost}>{t("devices.gotIt")}</Button>
+      <Button variant="primary" size="sm" onClick={dismissLost}>{t("devices.gotIt")}</Button>
     </p>}
-    {error && <ErrorText className="audio-devices-error" role="alert" message={error} />}
+    {error && <Alert tone="danger" live failure={error} onDismiss={() => setError(null)} />}
   </>;
 }

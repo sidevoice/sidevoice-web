@@ -4,6 +4,7 @@ import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
 import { audioNote } from "../../state/room-session-state.js";
 import { dayLabel, JUMP_SETTLE_MS, MessageList, PIN_MS } from "./MessageList";
+import { ARRIVED_MS } from "./MessageGroup";
 
 const base = 1_700_000_000_000;
 const message = (overrides: Partial<ChatMessage>): ChatMessage => ({ segment: crypto.randomUUID(), thread: "one", session: "call", role: "assistant", text: "Hola", name: "Agente", time: base, ...overrides });
@@ -168,8 +169,8 @@ test("the open turn, without streaming, is a pill: the microphone, its bars and 
   const { container } = render(<MessageList conversation={{ messages: [], pendingText: "", pendingCancellable: true, pendingPhase: "listening" }} />);
   const pill = container.querySelector(".message-group[data-role=user] .chat-bubble.turn-pill[data-phase=listening]");
   expect(pill?.querySelectorAll(".turn-bars i")).toHaveLength(5);
-  // Its microphone is the pill's (TurnPill), in the colour of listening; the word is never tinted.
-  expect(pill?.querySelector(".ui-pill-lead > svg")).toHaveClass("turn-mic");
+  // Its glyph is the microphone (TurnPill's, the face shown of its two), in the colour of listening.
+  expect(pill?.querySelector(".turn-pill-lead [data-shown] > svg")).toHaveClass("turn-mic");
   // The bars are labelled, not live: the turn is announced once, by the stage (TurnAnnouncer).
   expect(screen.getByRole("img", { name: "Listening" })).toBeInTheDocument();
   expect(screen.queryByRole("status")).toBeNull();
@@ -184,9 +185,10 @@ test("transcribing keeps one pill: the bars pulse, no word, announced once", () 
   const { container } = render(<MessageList conversation={{ messages: [], pendingText: "", pendingCancellable: true, pendingPhase: "transcribing" }} />);
   expect(container.querySelectorAll(".turn-pill")).toHaveLength(1);
   expect(container.querySelector(".turn-pill")?.getAttribute("data-phase")).toBe("transcribing");
-  // The bars stay (marked transcribing, which pulses them), the microphone and the word go.
+  // The bars stay (marked transcribing, which pulses them); the microphone turns into the transcript's lines, in its place; no word.
   expect(container.querySelector(".turn-bars")).toHaveAttribute("data-phase", "transcribing");
-  expect(container.querySelector(".ui-pill-lead > svg")).toBeNull();
+  expect(container.querySelector(".turn-pill-lead [data-shown] > svg")).toHaveAttribute("data-icon-key", "transcriptLines");
+  expect(container.querySelector(".turn-pill-lead [data-face=listening]")).toHaveAttribute("aria-hidden", "true");
   expect(screen.queryByRole("status")).toBeNull();
   expect(screen.getByRole("img", { name: "Transcribing what you said" })).toBe(container.querySelector(".turn-bars"));
   expect(container.querySelector(".turn-pill")).not.toHaveTextContent(/\S/);
@@ -374,6 +376,45 @@ test("a reply nobody was there for opens with no 'No audio' subtitle, whatever t
     expect(mark.querySelector(".chat-audio-note")).toBeNull();
     expect(mark.textContent).not.toMatch(/No audio|not in the call/i);
   }
+});
+
+test("a message that arrives while the transcript is shown rises into its place; the ones there when it is drawn or opened do not", () => {
+  vi.useFakeTimers();
+  try {
+    const first = [message({ segment: "a" }), message({ segment: "b", role: "user", name: "Tú", text: "Vale", time: base + 1_000 })];
+    const { container, rerender } = render(<MessageList conversation={view(first)} />);
+    const arrived = () => [...container.querySelectorAll(".chat-message-row[data-arrived]")].map((row) => row.querySelector(".chat-bubble")!.textContent);
+    expect(arrived()).toEqual([]);
+    // A new one, in the person's run: only it.
+    rerender(<MessageList conversation={view([...first, message({ segment: "c", role: "user", name: "Tú", text: "Y otra", time: base + 2_000 })])} />);
+    expect(arrived()).toEqual([expect.stringContaining("Y otra")]);
+    // It says so for its rise only.
+    act(() => { vi.advanceTimersByTime(ARRIVED_MS); });
+    expect(arrived()).toEqual([]);
+    // Hidden, what comes is not marked: it would rise all at once as the transcript opens.
+    const more = [...first, message({ segment: "c", role: "user", name: "Tú", text: "Y otra", time: base + 2_000 }), message({ segment: "d", text: "Respuesta", time: base + 3_000 })];
+    rerender(<MessageList conversation={view(more)} visible={false} />);
+    expect(arrived()).toEqual([]);
+    rerender(<MessageList conversation={view(more)} visible />);
+    expect(arrived()).toEqual([]);
+  } finally { vi.useRealTimers(); }
+});
+
+test("another conversation, or a history loading in a batch, draws its rows still: only one or two new messages rise", () => {
+  const thread = (id: string, messages: ChatMessage[]): ConversationView => ({ ...view(messages), thread: id });
+  const { container, rerender } = render(<MessageList conversation={thread("one", [message({ segment: "a" })])} />);
+  const arrived = () => container.querySelectorAll(".chat-message-row[data-arrived]").length;
+  // The stage moves to another conversation: its messages are all new here, and none rises.
+  rerender(<MessageList conversation={thread("two", [message({ segment: "x", thread: "two" }), message({ segment: "y", role: "user", name: "Tú", thread: "two", time: base + 1_000 })])} />);
+  expect(arrived()).toBe(0);
+  // Its history arriving in a batch: none rises either.
+  const history = Array.from({ length: 6 }, (_, n) => message({ segment: `h${n}`, thread: "two", role: n % 2 ? "user" : "assistant", name: n % 2 ? "Tú" : "Agente", time: base - 60_000 + n }));
+  const now = [...history, message({ segment: "x", thread: "two" }), message({ segment: "y", role: "user", name: "Tú", thread: "two", time: base + 1_000 })];
+  rerender(<MessageList conversation={thread("two", now)} />);
+  expect(arrived()).toBe(0);
+  // Then one new message: it rises.
+  rerender(<MessageList conversation={thread("two", [...now, message({ segment: "z", thread: "two", time: base + 2_000 })])} />);
+  expect(arrived()).toBe(1);
 });
 
 /** jsdom has no layout: the list's scroll position and extent are set by hand, and scrollTo records without moving it. */

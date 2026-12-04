@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { CloseIcon } from "../../components/ui/Icons";
+import { Badge, IconButton, StatusDot } from "@sidevoice/ui/primitives";
+import { CloseIcon } from "@sidevoice/ui/icons";
 import { actionableAgent } from "../../services/host-agents";
 import { useRoomStore } from "../../state/room-store";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
@@ -137,7 +137,7 @@ export function NewOnIcon({ icon, isNew }: { icon: ReactNode; isNew: boolean | n
   const place = useSectionNewDot();
   const here = !!isNew && place !== "end";
   return <span className="new-on-icon" data-dot={here ? place : undefined}>{icon}
-    {here && <span className="new-on-icon-dot" aria-hidden="true" />}
+    {here && <StatusDot kind="accent" size="sm" ring={place === "corner"} className="new-on-icon-dot" />}
   </span>;
 }
 
@@ -146,23 +146,23 @@ export function NewOnIcon({ icon, isNew }: { icon: ReactNode; isNew: boolean | n
 export function NewAtEnd({ isNew, spoken }: { isNew: boolean | number; spoken?: string }) {
   const place = useSectionNewDot();
   if (!isNew) return null;
-  return <>{place === "end" && <span className="new-end-dot" aria-hidden="true" />}{spoken && <span className="sr-only">{spoken}</span>}</>;
+  return <>{place === "end" && <StatusDot kind="accent" size="sm" className="new-end-dot" />}{spoken && <span className="sr-only">{spoken}</span>}</>;
 }
 
 /** The Settings gear's mark, with `count` things new under it: how many, on its corner — never a dot, which beside the
  *  conversations' avatars would read as a state. The gear's own name says it in words. */
 export function GearNewMark({ count, attention = false, update = false }: { count: number; attention?: boolean; update?: boolean }) {
-  // Something needing the person outranks what is new: the warning dot in the count's place.
-  if (attention) return <span className="settings-notice settings-attention" data-mark="attention" aria-hidden="true" />;
+  // Something needing the person outranks what is new: the attention dot (amber) in the count's place.
+  if (attention) return <StatusDot kind="attention" size="sm" ring className="settings-notice" data-mark="attention" />;
   // An update waiting (the app's, unseen in Updates) is the accent's dot, after the count.
-  if (count <= 0) return update ? <span className="settings-notice" data-mark="update" aria-hidden="true" /> : null;
-  return <span className="settings-notice" data-mark="count" aria-hidden="true">{count}</span>;
+  if (count <= 0) return update ? <StatusDot kind="accent" size="sm" ring className="settings-notice" data-mark="update" /> : null;
+  return <Badge tone="accent" appearance="solid" size="xs" count={count} ring className="settings-notice" data-mark="count" aria-hidden="true" />;
 }
 
 /** The word "New" as the thing itself wears it. */
 export function NewBadge() {
   const t = translator();
-  return <Badge tone="accent" className="new-badge">{t("highlights.new")}</Badge>;
+  return <Badge tone="accent" size="sm" className="new-badge">{t("highlights.new")}</Badge>;
 }
 
 /** "New" on the thing itself. Seen (half of it in view for a second) it is cleared, but stays on screen until this view
@@ -197,6 +197,6 @@ export function NewMark({ id }: { id: string }) {
   if (!showing) return null;
   return <span className="new-mark" ref={ref} data-highlight={id}>
     <NewBadge />
-    {<button type="button" className="new-mark-dismiss" aria-label={t("highlights.dismiss")} title={t("highlights.dismiss")} onClick={dismiss}><CloseIcon size={12} /></button>}
+    <IconButton size="xs" label={t("highlights.dismiss")} className="new-mark-dismiss" onClick={dismiss}><CloseIcon size={12} /></IconButton>
   </span>;
 }

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 /* Which theme the page wears: the person's choice (`light`, `dark`), else the system's, followed as it changes. The
- * tokens (styles/theme.css) read it from `data-theme` on the root. The choice is this device's (Settings → General),
+ * tokens (ui/styles/tokens.css) read it from `data-theme` on the root. The choice is this device's (Settings → General),
  * applied at once. */
 export type ThemePreference = "system" | "light" | "dark";
 

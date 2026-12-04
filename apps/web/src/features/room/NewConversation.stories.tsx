@@ -1,16 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
-import { NewConversation } from "./NewConversation";
-import { ConnectYourAgent } from "./ConnectYourAgent";
-import { OverlayPortalProvider } from "../../components/ui/Tooltip";
+import { NewConversation, NewConversationPanel } from "./NewConversation";
+import { OverlayPortalProvider } from "@sidevoice/ui/primitives";
 import "./new-conversation.css";
 
-/* A new conversation, from the foot of the conversations: the sidebar's button, or a "+" in its rail (a phone's header
- * has a third trigger, a dashed circle in the avatars' row, styled only at a phone's width: not shown). The page cannot
+/* A new conversation, from the foot of the conversations: the sidebar's button, its "+" on the avatars' column and its
+ * words after it; in the rail the same button, narrowed by the column to its "+" (its words and frame gone, its name its
+ * tooltip: ConversationSidebar › Rail; T9). A phone's header has another trigger, a dashed circle in the avatars' row,
+ * styled only at a phone's width: not shown. The page cannot
  * start one yet, so its panel says what to tell the agent (ConnectYourAgent with `why`), wider than a popover (30rem) so
- * the phrase to copy has room. "Panel" draws it as its popover does (`.ui-popover.connect-popover`) but in the page, so it
- * shows open in both themes: an open popover closes when another takes the focus. "Triggers" are the real ones: press one
- * to open the real panel beside it. */
+ * the phrase to copy has room. It closes by Got it (primary, sm, under the note) or by the × at its top corner, as well as
+ * by Escape or a press outside, and gives the focus back to what opened it (T27). "Panel" draws it as its popover does
+ * (`.ui-popover.connect-popover`) but in the page, so it shows open in both themes: an open popover closes when another
+ * takes the focus. "Triggers" are the real ones: press one to open the real panel beside it, and close it either way. */
 
 /** Overlays opened inside drawn in this box, so they wear its theme (each theme's column is its own). */
 function Overlays({ children }: { children: ReactNode }) {
@@ -28,20 +30,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The panel, open: the popover's frame (raised surface, its border and shadow, 30rem) around what to tell the agent. */
+/** The panel, open: the popover's frame (raised surface, its border and shadow, 30rem) around what to tell the agent, Got it
+ *  under it and the × at its top corner (here they close nothing: the panel is drawn in the page). */
 export const Panel: Story = {
-  render: () => <div className="ui-popover connect-popover" style={{ position: "static" }}><ConnectYourAgent why /></div>,
+  render: () => <div className="ui-popover connect-popover" style={{ position: "relative", zIndex: "auto" }}><NewConversationPanel onClose={() => {}} /></div>,
 };
 
-/** The sidebar's button (secondary, the column's width) and the rail's "+" (ghost icon): each opens the panel, above the
- *  button and to the right of the "+". */
+/** The sidebar's button (secondary, the column's width): it opens the panel above it (in the rail, to the right of its
+ *  "+": ConversationSidebar › Rail). */
 export const Triggers: Story = {
   parameters: { layout: "fullscreen" },
   render: () => (
     <Overlays>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 48, minHeight: 560, padding: 24 }}>
         <div style={{ width: 240 }}><p className="catalogue-label">Sidebar</p><NewConversation /></div>
-        <div><p className="catalogue-label">Rail</p><NewConversation rail /></div>
       </div>
     </Overlays>
   ),

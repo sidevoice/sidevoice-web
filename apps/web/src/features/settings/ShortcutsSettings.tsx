@@ -1,10 +1,8 @@
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
-import { Group, Row, Section } from "../../components/ui/Card";
-import { Select } from "../../components/ui/Select";
-import { ShortcutField } from "../../components/ui/ShortcutField";
-import { useShortcutRecorder, type Captured } from "../../components/ui/use-shortcut-recorder";
+import { Alert, Button, Group, Row, Section, Select } from "@sidevoice/ui/primitives";
+import { AllowIcon } from "@sidevoice/ui/icons";
+import { ShortcutField } from "@sidevoice/ui/composites";
+import { useShortcutRecorder, type Captured } from "../shortcuts/use-shortcut-recorder";
 import { host, type GlobalShortcut, type HeadsetPress, type HeadsetStatus, type RecordHint, type ShortcutAction, type ShortcutsStatus } from "../../host";
 import { uiLanguage, type MessageKey, type Translate } from "../../i18n/translator";
 import {
@@ -12,7 +10,7 @@ import {
   type Trigger, type Words,
 } from "../../state/accelerators";
 import {
-  SHORTCUTS, bindingClash, bindingCombo, isDefault, keyName, macModifier, resetBinding, sameBinding, setBinding, type Binding, type ShortcutId,
+  SHORTCUTS, bindingClash, bindingCombo, isDefault, keyName, macModifier, recordingShortcut, resetBinding, sameBinding, setBinding, type Binding, type ShortcutId,
 } from "../../state/shortcuts";
 import { useBindings } from "../../state/use-shortcuts";
 
@@ -201,7 +199,7 @@ function GlobalGroup({ t, global, set, words }: { t: Translate; global: Global; 
   })();
   return <Group title={t("settings.shortcuts.global")} note={<Alert tone="accent" className="shortcut-tip-note">{tip}</Alert>}>
     {rows.map((entry) => <GlobalRow key={entry.action} t={t} global={global} set={set} words={words} entry={entry} shortcut={value(entry.action)} clash={clashOf(entry.action)} />)}
-    {needsPermission && <Alert tone="warning" className="shortcut-note" action={global.request && <Button size="sm" variant="primary" onClick={() => void global.request!().catch(() => {})}>{t("settings.shortcuts.allow")}</Button>}>
+    {needsPermission && <Alert tone="warning" className="shortcut-note" action={global.request && <Button size="sm" variant="secondary" onClick={() => void global.request!().catch(() => {})}><AllowIcon />{t("settings.shortcuts.allow")}</Button>}>
       {t(singleRows.length > 1 ? "settings.shortcuts.permissionMany" : "settings.shortcuts.permissionOne", { actions: names })}
       {singleRows.some((entry) => isFnKey(value(entry.action).accelerator)) && " " + t("settings.shortcuts.permissionFn")}
       {status?.permission?.state === "denied" && " " + t("settings.shortcuts.permissionDenied")}
@@ -222,7 +220,10 @@ function GlobalRow({ t, global, set, words, entry, shortcut, clash }: { t: Trans
   // The default the host reports; an older host reports none, and has only the mute one.
   const defaultKeys = shortcut.default !== undefined ? shortcut.default : action === "mute" ? defaultGlobalMute(words.mac) : null;
   const onDefault = shortcut.isDefault !== undefined ? shortcut.isDefault : defaultKeys === null || sameAccelerator(accelerator, defaultKeys);
-  const [hint, setHint] = useState<string | null>(null);
+  // What recording is told (a lone modifier, a left one), and how many times: the same hint again is said again (its alert
+  // drawn anew, even if its × had put it away).
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
+  const setHint = (text: string | null) => setSaid((was) => text === null ? null : { text, n: (was?.n ?? 0) + 1 });
   const hintOf = (hint: RecordHint) => t(hint === "leftModifier" ? "settings.shortcuts.hintLeftModifier" : "settings.shortcuts.hintLoneModifier");
   const failure = (failed: unknown) => (failed as { key?: string } | null)?.key === "record_timeout" ? t("settings.shortcuts.recordTimeout") : t("settings.shortcuts.recordFailed");
   /** Sets it; the reason it could not be, or null. */
@@ -282,12 +283,12 @@ function GlobalRow({ t, global, set, words, entry, shortcut, clash }: { t: Trans
         error={error} errorId={`shortcut-${action}-error`} escLabel={t("settings.shortcuts.escape")}
         onToggle={toggle} clearLabel={t("settings.shortcuts.clear")} onClear={accelerator ? () => { setError(null); void apply(null).then(setError); } : undefined}
         restoreLabel={defaultKeys ? t("settings.shortcuts.restore", { keys: readAccelerator(defaultKeys, words).combo }) : undefined}
-        onRestore={!onDefault && defaultKeys ? restore : undefined} />
+        onRestore={!onDefault && defaultKeys ? restore : undefined} onRecordingChange={recordingShortcut} />
     </Row>
     {recording && native && words.mac && <Alert tone="accent" className="shortcut-note">{t("settings.shortcuts.recordFnHint")}</Alert>}
-    {recording && hint && <Alert tone="warning" className="shortcut-note" live>{hint}</Alert>}
+    {recording && said && <Alert key={said.n} tone="warning" className="shortcut-note" live>{said.text}</Alert>}
     {shortcut.managedBySystem && <p className="shortcut-managed">{t("settings.shortcuts.managed")}</p>}
-    {clash && <Alert tone="warning" className="shortcut-note" action={alternative && <Button size="sm" variant="ghost" onClick={() => void apply(alternative).then(setError)}>{t("settings.shortcuts.use", { keys: readAccelerator(alternative, words).combo })}</Button>}>
+    {clash && <Alert tone="warning" className="shortcut-note" action={alternative && <Button size="sm" variant="secondary" onClick={() => void apply(alternative).then(setError)}>{t("settings.shortcuts.use", { keys: readAccelerator(alternative, words).combo })}</Button>}>
       {clash.message}
     </Alert>}
   </div>;
@@ -389,7 +390,7 @@ function InAppRow({ t, words, id, label, hint, combo, clash, defaultKeys }: { t:
         escLabel={t("settings.shortcuts.escape")} onToggle={() => setRecording(!recording)}
         clearLabel={t("settings.shortcuts.clear")} onClear={combo ? () => setBinding(id, null) : undefined}
         restoreLabel={defaultKeys ? t("settings.shortcuts.restore", { keys: defaultKeys }) : undefined}
-        onRestore={defaultKeys && !isDefault(id) ? () => resetBinding(id) : undefined} />
+        onRestore={defaultKeys && !isDefault(id) ? () => resetBinding(id) : undefined} onRecordingChange={recordingShortcut} />
     </Row>
     {clash && <Alert tone="warning" className="shortcut-note">{clash}</Alert>}
   </div>;

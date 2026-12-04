@@ -1,19 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Alert } from "../components/ui/Alert";
-import { Badge } from "../components/ui/Badge";
-import { Button } from "../components/ui/Button";
-import { ChoiceCard, Group, Row, Section } from "../components/ui/Card";
-import { DialogSurface } from "../components/ui/Dialog";
-import { Field } from "../components/ui/Field";
-import { Select } from "../components/ui/Select";
-import { Snippet } from "../components/ui/Snippet";
-import { Input, Textarea } from "../components/ui/Input";
-import { Switch } from "../components/ui/Switch";
-import {
-  AddIcon, CallIcon, CheckIcon, ChevronIcon, CloseIcon, CloseUpIcon, ConnectorIcon, HangupIcon, HarnessIcon, ProviderLogo,
-  ListenAgainIcon, MachinesIcon, OtherMachineIcon, ThisComputerIcon, MicrophoneIcon, MicrophoneOffIcon, MoreIcon, MoreVerticalIcon, PlatformIcon, ReadIcon, RefreshIcon, SentIcon,
-  SettingsIcon, SendIcon, SidebarCollapseIcon, SidebarExpandIcon, SidevoiceMark, SkipIcon, TranscriptLinesIcon,
-} from "../components/ui/Icons";
+import { Alert, Badge, Button, ChoiceCard, DialogSurface, Field, Group, Input, Row, Section, Select, Snippet, StatusDot, Switch, Textarea } from "@sidevoice/ui/primitives";
+import { ConfirmDialog } from "@sidevoice/ui/composites";
+import { AddIcon, CallIcon, CheckIcon, ChevronIcon, CloseIcon, CloseUpIcon, ConnectorIcon, HangupIcon, HarnessIcon, ListenAgainIcon, MachinesIcon, MicrophoneIcon, MicrophoneOffIcon, MoreIcon, MoreVerticalIcon, OtherMachineIcon, PlatformIcon, ProviderLogo, ReadIcon, RefreshIcon, SendIcon, SentIcon, SettingsIcon, SidebarCollapseIcon, SidebarExpandIcon, SidevoiceMark, SkipIcon, StopIcon, ThisComputerIcon, TranscriptLinesIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { avatarFor, PERSON_AVATAR, type AvatarMood } from "../features/avatar/avatar-spec";
 import { avatarColor } from "../features/avatar/bicho-draw";
 import { StageBackdrop, useSceneScale } from "../features/avatar/StageScene";
@@ -44,7 +32,7 @@ function Avatar({ id, mood = "idle", state, size = "small", person = false }: { 
   return (
     <span className="pt-avatar" data-size={size} style={tone}>
       <CharacterAvatar spec={spec} state={avatar} size={size} />
-      {state && <span className="pt-state-dot" data-state={state} aria-hidden />}
+      {state && <StatusDot className="pt-state-dot" kind={state === "in-call" ? "listening" : state === "working" ? "working" : "idle"} size="sm" ring live={state === "working" ? "blink" : false} />}
     </span>
   );
 }
@@ -172,7 +160,7 @@ function StageTile({ mood, compact = false, phone = false }: { mood: "speaking" 
       <div className="pt-stage-tags"><span className="pt-tag"><HarnessIcon harness="claude-code" size={12} />claude-opus-5-5 · xhigh</span></div>
       {mood === "listening" && <div className="pt-bubble pt-bubble--person">
         <span>…and make the dark theme a little warmer</span>
-        <Button variant="ghost" tone="neutral" size="sm">{t("stage.cancelTurn")}</Button>
+        <Button variant="secondary" size="sm">{t("stage.cancelTurn")}</Button>
       </div>}
       {/* The way into the transcript, phone and desktop: a round button in the tile's corner. */}
       <Button size="icon" variant="secondary" className="pt-transcript" aria-label={t("transcript.show")}><TranscriptLinesIcon size={20} /></Button>
@@ -189,14 +177,14 @@ function DevicesPanel({ fixed = false, lost = false }: { fixed?: boolean; lost?:
       <Field label={t("devices.speaker")} hint={fixed ? t("devices.speakerFixed") : undefined}>
         <Select defaultValue="" disabled={fixed} options={[{ value: "", label: t("devices.default") }, { value: "headset", label: "AirPods Pro" }, { value: "built-in", label: "MacBook Pro Speakers" }]} />
       </Field>
-      {lost && <p className="pt-devices-lost">{t("devices.lostInput")} <Button variant="ghost" tone="neutral" size="sm">{t("devices.gotIt")}</Button></p>}
+      {lost && <p className="pt-devices-lost">{t("devices.lostInput")} <Button variant="primary" size="sm">{t("devices.gotIt")}</Button></p>}
     </div>
   );
 }
 
 function StageEmpty() {
   const t = translator();
-  return <div className="pt-stage pt-stage--empty"><p>{t("stage.empty")}</p><Button>{t("stage.chooseConversation")}</Button></div>;
+  return <div className="pt-stage pt-stage--empty"><p>{t("stage.empty")}</p><Button variant="primary">{t("stage.chooseConversation")}</Button></div>;
 }
 
 function CallBar({ joined = false, muted = false, menu = false, transcript = false, phone = false }: { joined?: boolean; muted?: boolean; menu?: boolean; transcript?: boolean; phone?: boolean }) {
@@ -211,7 +199,9 @@ function CallBar({ joined = false, muted = false, menu = false, transcript = fal
             <button type="button" className="pt-call-button pt-mute" aria-pressed={muted} aria-label={muted ? "Turn on microphone" : "Turn off microphone"}>{muted ? <MicrophoneOffIcon size={22} /> : <MicrophoneIcon size={22} />}</button>
           </span>
           <button type="button" className="pt-call-button" disabled={!joined} aria-label={t("toolbar.skip")}><SkipIcon size={22} /></button>
+          <span className="pt-call-divider" aria-hidden />
           <button type="button" className="pt-call-button pt-call" data-joined={joined || undefined} aria-label={joined ? "Leave the call" : "Join the call"}>{joined ? <HangupIcon /> : <CallIcon />}</button>
+          <span className="pt-call-divider" aria-hidden />
           <span className="pt-menu-anchor">
             <button type="button" className="pt-call-button" aria-expanded={menu} aria-label={t("header.menu")}><MoreVerticalIcon size={22} /></button>
             {menu && <div className="pt-menu pt-menu--up" role="menu"><button type="button" role="menuitem" className="pt-menu-item">{t("header.stats")}</button></div>}
@@ -359,7 +349,7 @@ function PairAnotherDevice() {
         <output className="pt-code" aria-label="Pairing code">SV1.8F42-K7QD</output>
         <p className="pt-hint">{t("hosts.devices.codeExpires", { minutes: 10 })}</p>
         <Button variant="ghost" tone="neutral" size="sm" onClick={() => setCode(false)}>Done</Button>
-      </div> : <Button onClick={() => setCode(true)}>{t("hosts.devices.generateCode")}</Button>}
+      </div> : <Button variant="secondary" onClick={() => setCode(true)}>{t("hosts.devices.generateCode")}</Button>}
     </Row>
   );
 }
@@ -387,11 +377,12 @@ function MachineDetail() {
       </div>
       <Group title="Sidevoice on this computer">
         <Row label={t("hosts.status.running")} description="Started 2 hours ago · 3 calls">
-          {confirm
-            ? <span className="pt-confirm"><Button variant="ghost" tone="neutral" size="sm" onClick={() => setConfirm(false)}>Cancel</Button><Button variant="danger" size="sm">{t("hosts.stop")}</Button></span>
-            : <span className="pt-confirm"><Button size="sm">{t("hosts.restart")}</Button><Button variant="ghost" tone="danger" size="sm" onClick={() => setConfirm(true)}>{t("hosts.stop")}</Button></span>}
+          <span className="pt-confirm"><Button variant="secondary" size="sm">{t("hosts.restart")}</Button><Button variant="ghost" tone="danger" size="sm" aria-haspopup="dialog" onClick={() => setConfirm(true)}><StopIcon />{t("hosts.stop")}</Button></span>
         </Row>
-        {confirm && <div className="pt-row-note"><Alert tone="warning" title={t("hosts.stopConfirm")} /></div>}
+        {/* A destructive action asks in its question (ConfirmDialog), never in a line under the row. */}
+        <ConfirmDialog open={confirm} title={t("hosts.stopTitle")} confirm={t("hosts.stop")} icon={<StopIcon />} onCancel={() => setConfirm(false)} onConfirm={() => setConfirm(false)}>
+          <p>{t("hosts.stopCallsEnd")}</p>
+        </ConfirmDialog>
         <Row label={t("hosts.startAtLogin")}><Switch checked onChange={() => {}} aria-label={t("hosts.startAtLogin")} /></Row>
       </Group>
       <Group title={t("hosts.tab.devices")}>
@@ -431,11 +422,11 @@ function Providers() {
     <Section title={t("keys.title")} description={t("keys.intro")}>
       <Alert tone="warning" title="Kept in this browser">{t("keys.browser").split(". ")[0]}.</Alert>
       <Group>
-        <Row label={<span className="pt-provider-name"><span className="pt-provider-logo"><ProviderLogo provider="openai" /></span>OpenAI</span>} description="Transcription and voice"><Badge tone="positive" dot>{t("keys.kept")}</Badge></Row>
+        <Row label={<span className="pt-provider-name"><span className="pt-provider-logo"><ProviderLogo provider="openai" /></span>OpenAI</span>} description="Transcription and voice"><Badge status="connected">{t("keys.kept")}</Badge></Row>
         <Row label={<span className="pt-provider-name"><span className="pt-provider-logo"><ProviderLogo provider="elevenlabs" /></span>ElevenLabs</span>} description="Voice" block>
           <div className="pt-key-form">
             <Field label={t("keys.label", { provider: "ElevenLabs" })} aside={<Badge>{t("keys.missing")}</Badge>}><Input type="password" placeholder={t("keys.placeholder.new")} /></Field>
-            <div className="pt-key-actions"><Button variant="ghost" tone="neutral" size="sm" disabled>{t("keys.remove")}</Button><Button size="sm">{t("keys.save")}</Button></div>
+            <div className="pt-key-actions"><Button variant="ghost" tone="neutral" size="sm" disabled>{t("keys.remove")}</Button><Button variant="secondary" size="sm">{t("keys.save")}</Button></div>
           </div>
         </Row>
       </Group>
@@ -466,14 +457,15 @@ function HostAgents() {
   );
 }
 
-// ---------------------------------------------------------------- banners, menus, status, empty states, stats
+// ---------------------------------------------------------------- notices, menus, status, empty states, stats
 
-function Banners() {
+/** The room's notices, inline Alerts with their × (no banners: operator, 2026-11-30), and a failure that just happened. */
+function Notices() {
   const t = translator();
   return (
     <div className="pt-stack">
-      <div className="pt-banner" data-tone="warning"><Alert tone="warning" title="Site data is blocked">{t("storage.blocked")}</Alert></div>
-      <div className="pt-banner" data-tone="danger"><Alert tone="danger" title={t("noMachine.retryBanner", { cause: "it stopped answering" })} action={<Button size="sm"><RefreshIcon />Retry</Button>} /></div>
+      <Alert tone="warning" title="Site data is blocked">{t("storage.blocked")}</Alert>
+      <Alert tone="danger" title={t("noMachine.retryBanner", { cause: "it stopped answering" })} action={<Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>} />
       <Alert tone="danger" live title="Couldn't join the call">The machine refused the connection. Try again in a moment.</Alert>
     </div>
   );
@@ -486,7 +478,7 @@ function Menus() {
         <button type="button" role="menuitem" className="pt-menu-item"><RefreshIcon />Rename</button>
         <button type="button" role="menuitemradio" aria-checked className="pt-menu-item" data-selected><CheckIcon />Pinned</button>
         <span className="pt-menu-separator" role="separator" />
-        <button type="button" role="menuitem" className="pt-menu-item" data-danger><CloseIcon />Remove from this device</button>
+        <button type="button" role="menuitem" className="pt-menu-item" data-danger><UnlinkIcon />Remove from this device</button>
       </div>
       <div className="pt-tooltip" role="tooltip">landing copy · Waiting for you<br />Claude Code · via the NUC</div>
     </div>
@@ -523,7 +515,7 @@ function EmptyStates() {
 function Stats() {
   return (
     <DialogSurface titleId="pt-stats-title" eyebrow="Call diagnostics" title="Connection and latency" onClose={() => {}}
-      footer={<><p className="ui-dialog-reason">Updated 11:04:12</p><Button><RefreshIcon />Refresh</Button></>}>
+      footer={<><p className="ui-dialog-reason">Updated 11:04:12</p><Button variant="secondary"><RefreshIcon />Refresh</Button></>}>
       <div className="pt-metrics">
         <div className="pt-metric"><span>End of turn → text</span><strong>412 ms</strong><small>Median · recognition on this device</small></div>
         <div className="pt-metric"><span>Text sent → reply</span><strong>2.8 s</strong><small>Median · first reply per turn</small></div>
@@ -534,8 +526,8 @@ function Stats() {
       <div className="pt-table-wrap" tabIndex={0}><table className="pt-table">
         <thead><tr><th>Turn</th><th>Silence</th><th>Recognition</th><th>Agent</th><th>State</th></tr></thead>
         <tbody>
-          <tr><td>11:04</td><td>620 ms</td><td>398 ms</td><td>2.6 s</td><td><Badge tone="positive">Played</Badge></td></tr>
-          <tr><td>11:02</td><td>540 ms</td><td>441 ms</td><td>3.1 s</td><td><Badge tone="warning">Cut</Badge></td></tr>
+          <tr><td>11:04</td><td>620 ms</td><td>398 ms</td><td>2.6 s</td><td><Badge status="connected">Played</Badge></td></tr>
+          <tr><td>11:02</td><td>540 ms</td><td>441 ms</td><td>3.1 s</td><td><Badge status="attention">Cut</Badge></td></tr>
           <tr><td>11:01</td><td>—</td><td>—</td><td>—</td><td><Badge>Text</Badge></td></tr>
         </tbody>
       </table></div>
@@ -561,7 +553,7 @@ export function AppPatterns() {
         <div className="pt-two"><StageTile mood="working" compact /><StageTile mood="listening" compact /></div>
         <div className="pt-two"><StageEmpty /><Phone label="Phone · the transcript's button floats in the corner"><StageTile mood="waiting" compact phone /></Phone></div>
       </Pattern>
-      <Pattern title="Call · bar" note="The microphone (its devices and level beside it), skip, the call, ⋮, and the transcript at the right. Only their look changes: their meaning is as today.">
+      <Pattern title="Call · bar" note="The dock: one raised tray, every button flat on it — the microphone (its devices and level beside it) in a quiet well, skip, a hairline, the call, a hairline, ⋮ — and the transcript at the right. The desktop app's floating card keeps its own bar.">
         <Frame><CallBar /></Frame>
         <Frame><CallBar joined transcript /></Frame>
         <Frame className="pt-frame--tall"><CallBar joined muted menu /></Frame>
@@ -581,7 +573,7 @@ export function AppPatterns() {
       </Pattern>
       <Pattern title="Pairing dialog" note="Prepare the other machine with two commands, then its address and the code it gives.">
         <Frame className="pt-frame--dialog">
-          <DialogSurface titleId="pt-pair-title" title="Connect to a machine" onClose={() => {}} footer={<><Button variant="ghost" tone="neutral">Cancel</Button><Button variant="primary" loading>Connect</Button></>}>
+          <DialogSurface titleId="pt-pair-title" title="Connect to a machine" onClose={() => {}} footer={<><Button variant="secondary">Cancel</Button><Button variant="primary" loading>Connect</Button></>}>
             <ol className="pt-steps">
               <li><p>On the machine where your agents run, install Sidevoice from a terminal:</p><Snippet text={CONNECTOR_INSTALL} label="Copy setup command" /></li>
               <li><p>Then get a pairing code there and paste it below with the machine's address:</p></li>
@@ -600,8 +592,8 @@ export function AppPatterns() {
       <Pattern title="Settings · agents on a machine" note="Connected, new (connect or not now), and one to connect by hand with its command.">
         <HostAgents />
       </Pattern>
-      <Pattern title="Banners and errors" note="Storage blocked, this computer unavailable (with retry), and a failure that just happened.">
-        <Banners />
+      <Pattern title="Notices and errors" note="Storage blocked, this computer unavailable (with retry), and a failure that just happened.">
+        <Notices />
       </Pattern>
       <Pattern title="Menus and tooltips"><Menus /></Pattern>
       <Pattern title="Status lines and toasts" note="Inline status after an action, a working line, and a toast — which the app does not have today; proposed for confirmations that have no place of their own.">

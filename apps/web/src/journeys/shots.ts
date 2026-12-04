@@ -69,10 +69,10 @@ export const CATALOGS = [
   { id: "openai", name: "OpenAI", status: { stale: false, reason: { code: "credential-missing", params: {} } }, models: [] },
 ] as unknown as CatalogView[];
 
-const NUC: PairingSummary = { fp: "fp-nuc", host: "NUC", urls: ["https://nuc.example"], device_id: "d-nuc", paired_at: 1_700_000_000, revoked: false };
+export const NUC: PairingSummary = { fp: "fp-nuc", host: "NUC", urls: ["https://nuc.example"], device_id: "d-nuc", paired_at: 1_700_000_000, revoked: false };
 const WORKSTATION: PairingSummary = { fp: "fp-ws", host: "Workstation", urls: [], device_id: "d-ws", paired_at: 1_700_000_000, revoked: false };
-const LAPTOP: PairingSummary = { fp: "fp-old", host: "Old laptop", urls: ["https://laptop.example"], device_id: "d-old", paired_at: 1_690_000_000, revoked: false };
-const THIS: PairingSummary = { fp: "fp-local", host: "MacBook", urls: ["http://127.0.0.1:45781"], device_id: "d-local", paired_at: 1_700_000_000, revoked: false, local: true };
+export const LAPTOP: PairingSummary = { fp: "fp-old", host: "Old laptop", urls: ["https://laptop.example"], device_id: "d-old", paired_at: 1_690_000_000, revoked: false };
+export const THIS: PairingSummary = { fp: "fp-local", host: "MacBook", urls: ["http://127.0.0.1:45781"], device_id: "d-local", paired_at: 1_700_000_000, revoked: false, local: true };
 
 const person = (thread_id: string, title: string, extra: Record<string, unknown> = {}) =>
   ({ thread_id, title, available: true, reach: { state: "listening" }, node: "fp-nuc", machine: { host: "NUC", id: "connector-nuc" }, harness: "claude-code", engine: { model: "claude-opus-5-5", effort: "high" }, ...extra });
@@ -104,7 +104,7 @@ const showCursorReadinessInSettings = async (doc: Document) => {
 };
 const REPLY = "I ran the tests: two fail in the settings pane, both about the Save button that no longer exists. Shall I update them?";
 /** A reply longer than a page of the stage's bubble, to see its pages follow the voice. */
-const LONG_REPLY = "I went through the settings pane: every toggle saves again, and the one for automatic updates had lost its listener " +
+export const LONG_REPLY = "I went through the settings pane: every toggle saves again, and the one for automatic updates had lost its listener " +
   "in yesterday's refactor, so I put it back and added a test that flips it and reloads. The whole suite passes. Shall I open the pull request?";
 
 /** A device set up, paired with the NUC, in a call on "sidevoice-web" with two other conversations. */
@@ -116,7 +116,7 @@ export const BASE_FACTS: Record<string, unknown> = {
   harness: {},
   hostAgents: { "fp-nuc": agentsListing(), "fp-local": agentsListing(), "fp-ws": agentsListing() },
   history: [
-    { segment: "h-1", thread: "fp-nuc|t-web", role: "user", text: "Can you run the tests and tell me what fails?", name: "", time: Date.now() - 60_000, session: "s1", seq: 1 },
+    { segment: "h-1", thread: "fp-nuc|t-web", role: "user", text: "Can you run the tests and tell me what fails?", name: "", time: Date.now() - 60_000, session: "s1", seq: 1, delivery: "read" },
     { segment: "h-2", thread: "fp-nuc|t-web", role: "assistant", text: REPLY, name: "sidevoice-web", time: Date.now() - 30_000, session: "s1", seq: 2, audio: "played" },
   ],
   voiceSettings: { ...defaultVoiceSettings(), end_of_turn: "smart-turn" },
@@ -156,7 +156,7 @@ const stopped = { ...running, state: "stopped-by-person", reachable: false, inst
 /** No machine yet, and the pairing dialog open. */
 const PAIRING = { pairings: [], callNode: null, machineLinks: {}, pairingOpen: true };
 /** The catalogues with the model `id` not on this device yet. */
-const absent = (id: string) => ({ voiceCatalogue: { state: "ready", error: "", catalogs: CATALOGS.map((catalog) => ({ ...catalog, models: catalog.models.map((model) => model.id !== id ? model
+export const absent = (id: string) => ({ voiceCatalogue: { state: "ready", error: "", catalogs: CATALOGS.map((catalog) => ({ ...catalog, models: catalog.models.map((model) => model.id !== id ? model
   : { ...model, installed: false, builds: model.builds?.map((entry) => ({ ...entry, installed: false })) }) })) } });
 const never = () => new Promise(() => {});
 /** Transcription from a provider whose key is not kept yet. */
@@ -295,7 +295,7 @@ export const JOURNEYS: Journey[] = [
     { id: "listening", caption: "You speaking: your turn, as it is heard.", facts: { userLive: true, userTurn: { id: "u", segment: "u", thread: "fp-nuc|t-web" }, pendingPhase: "listening" } },
     { id: "transcribing", caption: "Your turn being transcribed: the same five bars blink, no word.", facts: { userLive: false, userTurn: { id: "u", segment: "u", thread: "fp-nuc|t-web" }, pendingPhase: "transcribing" } },
     { id: "transcript", caption: "The transcript open.", after: press("transcript-toggle") },
-    { id: "transcript-listening", caption: "You speaking, in the transcript: the stage's balloon at the column's width, its bars as they are heard.",
+    { id: "transcript-listening", caption: "You speaking, in the transcript: the stage's balloon at the column's width, its bars still (the bar's meter shows the voice).",
       facts: { userLive: true, userTurn: { id: "u", segment: "u", thread: "fp-nuc|t-web" }, pendingPhase: "listening" }, after: press("transcript-toggle") },
     { id: "transcript-transcribing", caption: "Your turn being transcribed, in the transcript: the same pill, its five bars blinking.",
       facts: { userLive: true, userTurn: { id: "u", segment: "u", thread: "fp-nuc|t-web" }, pendingPhase: "transcribing" }, after: press("transcript-toggle") },
@@ -407,7 +407,7 @@ export const JOURNEYS: Journey[] = [
     { id: "cr-failure", caption: "A connector or a core that failed and restarted, told as the app tells a failure: the danger strip, its facts behind Details (code, time, version, how it ended), and a × to put it away. A service that keeps failing is one strip with its count.",
       crashReports: { failures: FAILURES }, after: (doc) => { doc.querySelector<HTMLElement>(".service-failure-notices summary")?.click(); } },
   ] },
-  { id: "updates", title: "Updates and what's new", note: "What wants updating, said over the room without moving it; what a release added, shown once, never the setup again.", shots: [
+  { id: "updates", title: "Updates and what's new", note: "What wants updating, said with the room's notices at the top of its content; what a release added, shown once, never the setup again.", shots: [
     { id: "u-web", caption: "A new version of the page while in a call: Reload loads it at once, in the call or not.", facts: { webUpdate: "b2" } },
     { id: "u-several", caption: "Several at once: the notice says the most pressing, the desktop app's Restart to update; its × shows the next, the page's Reload. This computer's service is Settings › Updates' to say.", facts: { webUpdate: "b2", pairings: [THIS, NUC], localHostStatus: running, localHostAvailable: true },
       updater: { status: { state: "ready", version: "0.5.0" } }, desktop: { ...localBridge(running), version: { bridge: 1, bundled: { version: "0.5.0" }, installed: { version: "0.4.0" }, core_api: 1, update: "available" } } },

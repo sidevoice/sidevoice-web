@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /* The design tokens as the stylesheets declare them, read from the page itself: every `--sv-*` custom property set on
  * the root or on a theme (`:root`, `[data-theme…]`). The catalogue lists what is there, so a token added or removed in
- * theme.css or tokens.css shows here without anyone keeping a second list. */
+ * ui/styles/tokens.css or tokens.css shows here without anyone keeping a second list. */
 export function declaredTokens(): string[] {
   const names = new Set<string>();
   const visit = (rules: CSSRuleList) => {

@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { installHarness } from "./harness.mjs";
 
-/* The desktop app's update. The room says it in a pill hanging under the conversation's title, floating over the stage's tile (decided; a value
- * still stored for the gone update-notice variant changes nothing). Whatever it says — ready, available, a
- * download or an install that failed — in English or Spanish, with a long version, it stays in its place at a laptop's
- * widths, its words cut short, never its action, and the room never moves for it. In Updates, the app's row and its
+/* The desktop app's update. The room says it in an inline info Alert at the top of its content, with its other notices (V1,
+ * decided; a value still stored for the gone variants update-notice and update-notice-look changes nothing). Whatever it
+ * says — ready, available, a download or an install that failed — in English or Spanish, with a long version, it stays
+ * inside the page at a phone's width and a laptop's, its words whole (a long version breaks where it must), its action
+ * whole beside them, its × at its end, and the stage under it. In Updates, the app's row and its
  * action fit a 320px screen in every interface language, whatever its state. The updater is the desktop app's
  * (sidevoice-desktop #56), faked in the page with its status pushed as the app would, in manual mode: one found shows
  * at once. */
@@ -22,11 +23,12 @@ const label = (status) => `${status.state}${status.error ? " " + status.error.co
 async function withUpdater(page, language, first = STATES[0], stored = null) {
   await page.addInitScript(({ language, first, stored }) => {
     localStorage.setItem("sidevoice.settings", JSON.stringify({ ui_language: language }));
-    // A value still stored for the gone update-notice variant, beside the harness's own picks: it changes nothing.
+    // A value still stored for the gone update-notice and update-notice-look variants, beside the harness's own picks: it
+    // changes nothing.
     if (stored) {
       let picked = {};
       try { picked = JSON.parse(localStorage.getItem("sidevoice.variants") || "{}") ?? {}; } catch { /* None picked. */ }
-      localStorage.setItem("sidevoice.variants", JSON.stringify({ ...picked, "update-notice": stored }));
+      localStorage.setItem("sidevoice.variants", JSON.stringify({ ...picked, "update-notice": stored, "update-notice-look": stored }));
     }
     let now = first;
     const listeners = new Set();
@@ -50,6 +52,8 @@ const fits = (pane) => {
   const out = [...pane.querySelectorAll("*")].filter((element) => {
     const box = element.getBoundingClientRect();
     if (box.width === 0) return false;
+    // A progress fill slides along inside its track, which clips it (ui-progress-track overflow: hidden): the track is measured.
+    if (element.parentElement?.closest(".ui-progress-track")) return false;
     const card = element.closest(".updates-settings");
     const inner = card && card !== element ? card.getBoundingClientRect() : null;
     const pad = inner ? parseFloat(getComputedStyle(card).paddingRight) : 0;
@@ -77,7 +81,8 @@ for (const language of ["en", "es", "fr", "it", "de", "ja", "zh-Hans", "pl", "pt
       await page.evaluate((next) => window.__pushUpdate(next), status);
       await expect(row).toHaveAttribute("data-state", status.state);
       if (status.state === "downloading") await expect(row.getByRole("progressbar")).toBeVisible();
-      await expect(row.getByRole("button")).toBeVisible();
+      // Its action (a failure's Alert in the row has its own ×, as every Alert).
+      await expect(row.locator("button:not(.ui-alert-dismiss)")).toBeVisible();
       expect(await pane.evaluate(fits), label(status)).toEqual({ out: [], paneFits: true, pageFits: true });
     }
   });
@@ -93,53 +98,48 @@ const inPage = (element) => {
 };
 
 
-/** Where the room's notice sits: hanging just under the conversation's title and over the tile's top edge (a zero-height anchor, so it
- *  moves nothing), inside the page, its × at its end and inside it, its action whole and its words cut short before it. */
+/** Where the room's notice sits: with the room's notices, inside the page and above the stage, its words whole beside its
+ *  action or above it in a narrow column (a long version broken where it must be, never spilling under the action), its action whole, its × at its end
+ *  and inside it. */
 const noticeFits = (notice) => {
   const width = document.documentElement.clientWidth;
   const box = notice.getBoundingClientRect();
-  const hide = notice.querySelector(".update-notice-hide");
-  const action = notice.querySelector(".update-notice-line > .ui-button");
-  const text = notice.querySelector(".update-notice-text").getBoundingClientRect();
-  const tile = document.querySelector(".stage-tile").getBoundingClientRect();
-  const title = document.querySelector(".stage-title")?.getBoundingClientRect();
+  const hide = notice.querySelector(".ui-alert-dismiss");
+  const action = notice.querySelector(".ui-alert-action > .ui-button");
+  const title = notice.querySelector(".ui-alert-title");
+  const words = document.createRange();
+  words.selectNodeContents(title);
+  const stage = document.querySelector(".call-stage").getBoundingClientRect();
   return {
     inside: box.left >= -0.5 && box.right <= width + 0.5,
-    hideLast: notice.lastElementChild === hide,
+    withNotices: !!notice.closest(".room-notices"),
+    hideLast: notice.querySelector(".ui-alert-end")?.lastElementChild === hide,
     hideInside: hide.getBoundingClientRect().left >= box.left - 0.5 && hide.getBoundingClientRect().right <= box.right + 0.5,
     actionWhole: action.scrollWidth <= action.clientWidth + 1,
-    wordsBeforeAction: text.right <= action.getBoundingClientRect().left + 0.5,
-    hangs: box.top >= (title?.height ? title.bottom : 0) - 0.5 && box.top <= tile.top + 0.5,
+    // Beside its action, or above it where the column is narrow (the Alert puts its action under its words there, × still on the first line).
+    wordsBeforeAction: words.getBoundingClientRect().right <= action.getBoundingClientRect().left + 0.5 || words.getBoundingClientRect().bottom <= action.getBoundingClientRect().top + 0.5,
+    aboveStage: notice.closest(".update-notice-alerts").getBoundingClientRect().bottom <= stage.top + 0.5,
     pageFits: document.documentElement.scrollWidth <= width + 1,
   };
 };
-/** Where the room stands — its stage's tile, its title row — which the notice never moves. */
-const roomBox = () => {
-  const tile = document.querySelector(".stage-tile").getBoundingClientRect();
-  const title = document.querySelector(".stage-title")?.getBoundingClientRect();
-  return { tileTop: tile.top, tileHeight: tile.height, titleHeight: title?.height ?? 0 };
-};
 
 for (const language of ["en", "es"]) {
-  for (const width of [1024, 1280]) {
-    for (const stored of [null, "title", "two-lines"]) {
-      test(`the notice at ${width}px in ${language}${stored ? ` (stored update-notice "${stored}")` : ""}: under the title, its × at its end, its action whole, the room unmoved, whatever it says`, async ({ page }) => {
+  for (const width of [390, 1024, 1280]) {
+    for (const stored of [null, "title", "notification"]) {
+      test(`the notice at ${width}px in ${language}${stored ? ` (stored "${stored}" for the gone variants)` : ""}: with the room's notices, its words whole beside its action, its × at its end, the stage under it, whatever it says`, async ({ page }) => {
         await installHarness(page);
         await withUpdater(page, language, { state: "idle" }, stored);
         await page.setViewportSize({ width, height: 800 });
         await page.goto("/voice/");
         await expect(page.locator(".stage-tile")).toBeVisible();
-        const before = await page.evaluate(roomBox);
         const shown = page.locator(".update-notice:not([data-leaving])");
         for (const status of STATES) {
           await page.evaluate((next) => window.__pushUpdate(next), status);
           // A download's progress is Updates' to show; the room offers its Cancel.
           await expect(shown).toBeVisible();
-          await expect(shown.locator(".update-notice-text")).toHaveAttribute("title", new RegExp(VERSION.replace(/[.+]/g, "\\$&")));
-          expect(await shown.evaluate(noticeFits), label(status)).toEqual({ inside: true, hideLast: true, hideInside: true, actionWhole: true, wordsBeforeAction: true,
-            hangs: true, pageFits: true });
-          // It floats: the room does not move for it, nor as what it says changes.
-          expect(await page.evaluate(roomBox), label(status)).toEqual(before);
+          await expect(shown.locator(".ui-alert-title")).toContainText(VERSION);
+          expect(await shown.evaluate(noticeFits), label(status)).toEqual({ inside: true, withNotices: true, hideLast: true, hideInside: true, actionWhole: true,
+            wordsBeforeAction: true, aboveStage: true, pageFits: true });
         }
       });
     }
@@ -154,7 +154,7 @@ test("the notice's Download acts in place, its download said in Updates only; a 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/voice/");
   const shown = page.locator(".update-notice:not([data-leaving])");
-  await expect(shown.locator(".update-notice-text")).toHaveText(`Version ${VERSION} available`);
+  await expect(shown.locator(".ui-alert-title")).toHaveText(`Version ${VERSION} available`);
   await shown.getByRole("button", { name: "Download" }).click();
   await page.evaluate((version) => window.__pushUpdate({ state: "downloading", version, progress: 0.3 }), VERSION);
   // Downloading: the room offers Cancel, and says nothing of the machine out of date elsewhere.

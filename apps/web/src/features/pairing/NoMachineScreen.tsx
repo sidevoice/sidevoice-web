@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
-import { Button } from "../../components/ui/Button";
-import { AddIcon, BackIcon, MachinesIcon } from "../../components/ui/Icons";
+import { Button } from "@sidevoice/ui/primitives";
+import { AddIcon, BackIcon, InstallIcon, MachinesIcon } from "@sidevoice/ui/icons";
 import { isVisibleLocalHostInstall, localHostInstallController, type LocalHostInstallController, type LocalHostInstallSource } from "../../services/local-host-install";
 import { useRoomStore } from "../../state/room-store";
 import { translator } from "../../i18n/translator";
@@ -55,7 +55,7 @@ export function NoMachineScreen({
           onClick={() => { if (install.phase !== "idle") installController.clear(); setHere(false); }}><BackIcon />{t("wizard.back")}</Button>}
       </>}
       {!twoWays && <div className="no-machine-actions">
-        {!twoWays && installHere && offer.offered && <Button variant="primary" onClick={() => installController.start(source)}>{t("localInstall.cta")}</Button>}
+        {!twoWays && installHere && offer.offered && <Button variant="primary" onClick={() => installController.start(source)}><InstallIcon />{t("localInstall.cta")}</Button>}
         <Button variant={installHere ? "secondary" : "primary"} onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("noMachine.connect")}</Button>
       </div>}
       {!twoWays && installHere && offer.offered && <p className="no-machine-hint">{t("localInstall.description")}</p>}

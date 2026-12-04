@@ -215,9 +215,9 @@ test("card look: while they speak, the icon pill (the microphone, the voice's ba
   expect(pill()!.querySelector("svg")).not.toBeNull();
   expect(pill()!.querySelector(".turn-bars")).not.toBeNull();
   // The microphone: five bars of the voice mark are transcribing's, not listening's.
-  expect(pill()!.querySelector(".ui-pill-lead > svg rect")).not.toBeNull();
+  expect(pill()!.querySelector('.turn-pill-lead [data-shown] > svg[data-icon-key="turnMic"]')).not.toBeNull();
   expect(pill()).not.toHaveTextContent(LONG.slice(0, 10));
-  const cancel = pill()!.querySelector("button.cancel")!;
+  const cancel = pill()!.querySelector("button.turn-cancel")!;
   expect(cancel).toHaveAccessibleName("Cancel sending");
   // Nothing balloon-shaped on the card look.
   expect(document.querySelector(".person-bubble, .balloon-tail")).toBeNull();
@@ -245,15 +245,17 @@ test("card look: transcribing keeps the pill's bars, pulsing and wordless, annou
   expect(pill()!.textContent).toBe(announcer.textContent);
   expect(bars).toHaveAttribute("role", "img");
   expect(bars).toHaveAccessibleName("Transcribing what you said");
-  expect(pill()!.querySelector(".ui-pill-lead > svg")).toBeNull();
-  expect(pill()!.querySelector("button.cancel")).toHaveAccessibleName("Cancel sending");
+  // The microphone has turned into the transcript's lines, in the same place (one glyph, two faces).
+  expect(pill()!.querySelector(".turn-pill-lead [data-shown] > svg")).toHaveAttribute("data-icon-key", "transcriptLines");
+  expect(pill()!.querySelector('.turn-pill-lead svg[data-icon-key="turnMic"]')!.closest("[data-face]")).toHaveAttribute("aria-hidden", "true");
+  expect(pill()!.querySelector("button.turn-cancel")).toHaveAccessibleName("Cancel sending");
 });
 
 test("card look: the × takes the turn back (the room's cancel) and the pill lifts away, gone SENT_LEAVING_MS later", () => {
   const cancelInput = vi.fn(async () => {});
   (window as unknown as { sidevoiceActions: unknown }).sidevoiceActions = { cancelInput };
   const { to } = cardTurn();
-  act(() => { pill()!.querySelector<HTMLButtonElement>("button.cancel")!.click(); });
+  act(() => { pill()!.querySelector<HTMLButtonElement>("button.turn-cancel")!.click(); });
   expect(cancelInput).toHaveBeenCalledOnce();
   expect(pill()).toHaveAttribute("data-leaving");
   // The room drops the turn meanwhile: the pill keeps lifting away for its time.

@@ -1,14 +1,16 @@
 import "../styles/tokens.css";
 import "../styles/call.css";
 import "../styles/bichos.css";
-import "../styles/theme.css";
-import "../components/ui/ui.css";
+import "../styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "../styles/app.css";
 import "../features/settings/model-prepare.css";
 import "./lab.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { TooltipProvider } from "../components/ui/Tooltip";
+// The components' words (@sidevoice/ui), registered before anything draws (i18n/translator.ts).
+import "../i18n/translator";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { createRoomStore, installRoomBridge, RoomStoreContext } from "../state/room-store";
 import { defaultVoiceSettings, editVoiceSettings } from "../services/voice-settings.js";
 import type { SidevoiceActions } from "../state/room-types";

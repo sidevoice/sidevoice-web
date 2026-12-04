@@ -12,7 +12,7 @@ import { BACKDROPS, frameOf } from './backdrops.js';
 // the name line's place; the bounty with the token sign in the bounty's heavy number style; the fine print and the
 // issuer in the footer, as the marine's posters set them. The words are the product's (i18n/locales/en.ts).
 // product: the poster's words are translated and Canvas takes no CSS variable, so the faces the page names for scripts the
-// Latin ones lack (theme.css --sv-font-cjk and --sv-font-indic: Han, Kana, Hangul, Devanagari) follow the Latin ones.
+// Latin ones lack (ui/styles/tokens.css --sv-font-cjk and --sv-font-indic: Han, Kana, Hangul, Devanagari) follow the Latin ones.
 const SCRIPTS = '"PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic", "Microsoft YaHei", "Yu Gothic", "Noto Sans CJK SC", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans KR", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Noto Sans Devanagari", "Mangal"';
 const SERIF = `"Times New Roman", "Bodoni 72", "DejaVu Serif", Georgia, ${SCRIPTS}, serif`, SERIF_C = `"Times New Roman", "DejaVu Serif Condensed", "DejaVu Serif", Georgia, ${SCRIPTS}, serif`;
 export function seedNum(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
