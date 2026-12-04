@@ -4,10 +4,22 @@
  * it) or above its cap, or that gives no reason. Each entry is also a decision for the human (M1 plan §3). */
 const ART = "Product art: the creature, the stage and the balloon are drawn, not icons (a <svg>, injected markup or a canvas the drawing owns).";
 const CARD = "The floating card is its own small OS window: portal tooltips and popovers clip there, so it keeps its own controls, and native titles only on a title cut short (its controls have no tooltips at all: operator 2026-12-03, decided) (decision for the human, V6/M1 §3).";
+const DEVICES = "Its device list opens on hover as well as by a press, and holds while the pointer is over it: it is built on Radix's Popover directly (its trigger the microphone's own caret, its panel in the module's popover look). The module's Popover opens by a press alone, so the list moves there once Popover can open on hover (decision for the human, M1 S5/W3).";
+const CALL_MENU = "The call's ⋮ menu is the runtime's: services/room-session-controller.js and the playground's mock room open and close its <details> by id and class, and lib/use-surface counts it as over the page; it becomes a DropdownMenu once the runtime lets go of it. Its microphone level is a meter for assistive technology only (#mic-level-meter, its aria-valuenow written by the runtime), which no catalogue component draws (decision for the human, M1 S5/W3).";
+const PANEL_DIALOG = "A column (or a sheet) that is a dialog only while it lies over the call (a phone, a compact window) and a region of the page otherwise; lib/use-surface holds its focus, Escape and return. The Dialog primitive is a modal <dialog> of its own, not a panel that turns modal (decision for the human: a sheet primitive, M1 S5/W3).";
+const BARE = "A bare control whose look is its content and whose answer to the pointer is drawn around it, not on it; Pressable would lay the theme's hover and press wash over it, a look it never had (decision for the human: Pressable's wash, or another catalogue component, M1 S5/W3).";
 const LEGACY = "The legacy pre-Storybook page (design-system.html) with hand-made copies of the patterns; decision for the human: delete it (M1 §3, decision 1).";
 
 export const UI_EXCEPTIONS = [
-  { file: "src/features/call/AudioDevices.tsx", rule: "ui/boundary", max: 1, reason: "Its device list opens on Radix's Popover directly; the sweep (M1 S5) moves it onto the module's Popover." },
+  { file: "src/features/call/AudioDevices.tsx", rule: "ui/boundary", max: 1, reason: DEVICES },
+  { file: "src/features/call/AudioDevices.tsx", rule: "ui/no-raw-control", max: 1, reason: DEVICES },
+  { file: "src/features/call/AudioDevices.tsx", rule: "ui/no-ui-class", max: 1, reason: DEVICES },
+  { file: "src/features/call/CallToolbar.tsx", rule: "ui/no-raw-control", max: 5, reason: CALL_MENU },
+  { file: "src/features/room/ConversationSidebar.tsx", rule: "ui/no-raw-control", max: 1, reason: PANEL_DIALOG },
+  { file: "src/features/conversation/TranscriptPanel.tsx", rule: "ui/no-raw-control", max: 1, reason: PANEL_DIALOG },
+  { file: "src/features/room/ConversationRows.tsx", rule: "ui/no-raw-control", max: 1, reason: `${BARE} A conversation's row: one button, the face of the room's card (or of the floating card's row), whose edge, fill, hover and chosen bar are the row's; the ListRow the plan names takes no button form.` },
+  { file: "src/features/conversation/UnheardMark.tsx", rule: "ui/no-raw-control", max: 2, reason: `${BARE} A never-played reply's mark: the whole mark takes the click and its arrow is the toggle (the bubble's hover turns the circle into the arrow).` },
+  { file: "src/features/conversation/FoldedText.tsx", rule: "ui/no-raw-control", max: 1, reason: `${BARE} See more: a text toggle in the transcript's own accent and type (T31), which Button's link look and DisclosureLink draw otherwise.` },
   { file: "src/features/settings/VoicePicker.tsx", rule: "ui/boundary", max: 1, reason: "Built on cmdk directly; the sweep (M1 S5) rebuilds it on the searchable Select." },
   { file: "src/call-controls/CallCard.tsx", rule: "ui/no-raw-control", max: 10, reason: CARD },
   { file: "src/call-controls/CallCard.tsx", rule: "ui/no-native-title", max: 2, reason: CARD },
@@ -17,6 +29,7 @@ export const UI_EXCEPTIONS = [
   { file: "src/features/call/BalloonTail.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/call/CallStage.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/conversation/VoiceBars.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
+  { file: "src/features/conversation/VoiceBars.tsx", rule: "ui/no-raw-text", max: 8, reason: "Product art: the voice's bars are drawn as elements (a bar an <i>, the meter's moving middle a <b>), not words; the bars' sheets and their e2e read them so." },
   { file: "src/features/settings/TryTake.tsx", rule: "ui/no-raw-control", max: 3, reason: "A scrubber over the drawn take (role=slider with its own keys); decision for the human: a Slider with a track slot, or this stays (M1 §3, decision 3)." },
   { file: "src/journeys/main.tsx", rule: "ui/no-raw-control", max: 2, reason: "The dev harness's own index page (journeys.html), not the product." },
   { file: "src/journeys/main.tsx", rule: "ui/no-raw-text", max: 8, reason: "The dev harness's own index page (journeys.html), not the product." },

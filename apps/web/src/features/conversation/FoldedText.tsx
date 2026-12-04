@@ -1,4 +1,5 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Text } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 
 /** Past this many lines a message folds to them, with "See more" (T31; six, then ten, then 25 at the operator's word: See more only when it is really needed, web#520). The one
@@ -53,6 +54,8 @@ export function FoldedText({ text, whole = false, children }: { text: string; wh
   const folds = long && !whole;
   return <>
     <span ref={node} className="chat-text" data-fold={folds ? (open ? "open" : "folded") : undefined} style={{ "--fold-lines": FOLD_LINES } as CSSProperties}>{children}</span>
-    {folds && <button type="button" className="see-more" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? "messages.seeLess" : "messages.seeMore")}</button>}
+    {/* A bare text toggle in the transcript's accent and type (T31): listed in lint/ui-exceptions.mjs until it is drawn by a catalogue
+        component (a decision for the human). */}
+    {folds && <button type="button" className="see-more" aria-expanded={open} onClick={() => setOpen(!open)}><Text as="span">{t(open ? "messages.seeLess" : "messages.seeMore")}</Text></button>}
   </>;
 }

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { Alert, Badge, Button, CopyButton, Group, hasDot, IconButton, Input, Row, Section, Snippet, StatusDot, statusTone, Switch, Tooltip, Truncate } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, CopyButton, Group, hasDot, Heading, IconButton, Input, NavItem, Row, Section, Snippet, StatusDot, statusTone, Switch, Text, Tooltip, Truncate } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { AddIcon, EditIcon, LinkIcon, OtherMachineIcon, RefreshIcon, SaveIcon, StopIcon, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { currentDeviceName } from "../../state/device-name";
@@ -96,28 +96,27 @@ export function MachineNav({ current }: { current: boolean }) {
         const isNew = notice(machine);
         // Its tooltip: its whole name and state (an entry never grows past the column), and This computer for this one.
         const tip = machine.local && name !== t("hosts.thisComputer") ? `${t("hosts.thisComputer")} · ${machineEntryTitle(name, state)}` : machineEntryTitle(name, state);
+        // Its icon — this computer's, or another machine's, as the setup's two choices show them — with the connected dot and
+        // the "new" mark on it; then its name and, where it is said, its state. An entry never grows past the column.
         return (
           <Tooltip key={machine.id} action content={tip}>
-            <button type="button" className="ui-nav-item ui-nav-item--sub machine-entry"
+            <NavItem sub className="machine-entry"
               aria-label={machineEntryName(name, state, isNew, t)}
               data-name={name} data-state={machine.state} data-local={machine.local || undefined}
-              aria-current={current && shown?.id === machine.id ? "page" : undefined}
-              onClick={() => store?.patch({ settingsSection: "machines", machinesView: { machine: machine.id } })}>
-              {/* Its icon — this computer's, or another machine's, as the setup's two choices show them — with the connected
-                  dot and the "new" mark on it; then its name and, where it is said, its state. An entry never grows past
-                  the column. */}
-              <span className="machine-nav-icon">
+              current={current && shown?.id === machine.id}
+              onClick={() => store?.patch({ settingsSection: "machines", machinesView: { machine: machine.id } })}
+              icon={<span className="machine-nav-icon">
                 <NewOnIcon icon={<StateOnIcon icon={machine.local ? <ThisComputerIcon size={18} /> : <OtherMachineIcon size={18} />} status={state} />} isNew={isNew} />
-              </span>
+              </span>}>
               <MachineEntryCopy name={name} status={state} isNew={isNew} />
-            </button>
+            </NavItem>
           </Tooltip>
         );
       })}
       {/* "Add" shows; its whole name is its tooltip. */}
       <Tooltip action content={t(own ? "hosts.addRemote" : "hosts.add")}>
-        <button type="button" className="ui-nav-item ui-nav-item--sub machine-nav-add"
-          aria-label={t(own ? "hosts.addRemote" : "hosts.add")} onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</button>
+        <NavItem sub className="machine-nav-add" icon={<AddIcon />}
+          aria-label={t(own ? "hosts.addRemote" : "hosts.add")} onClick={() => window.sidevoiceActions?.openPairing()}>{t("hosts.addShort")}</NavItem>
       </Tooltip>
     </div>
   );
@@ -177,7 +176,7 @@ export function MachineList() {
 
   // Preparing this computer is offered beside it: as on the no-machine screen, that is the first way and Add the second.
   const installBeside = !own && !hasLocalHost && installOffer.offered;
-  const empty = machines.length === 0 && <div className="machines-empty"><p className="muted">{t(own ? "hosts.noneOther" : "hosts.none")}</p>
+  const empty = machines.length === 0 && <div className="machines-empty"><Text tone="muted">{t(own ? "hosts.noneOther" : "hosts.none")}</Text>
     <Tooltip action content={t(own ? "hosts.addRemote" : "hosts.add")}>
       <Button id="pair-device-open" variant={installBeside ? "secondary" : "primary"} aria-label={t(own ? "hosts.addRemote" : "hosts.add")}
         onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("hosts.addShort")}</Button>
@@ -211,7 +210,7 @@ export function MachineList() {
       <Section id="machines" title={t(own ? "hosts.titleRemote" : "hosts.title")}>
         <div className="settings-sublevels">
           <div className="settings-sublevel" hidden={levels.level !== 2 && !sub} inert={motionOf(sub, 2)?.startsWith("out") || undefined} data-motion={motionOf(sub, 2)} style={held(2)}>
-            <p className="ui-section-description">{t("hosts.description")}</p>
+            <Text size="sm" className="machines-description">{t("hosts.description")}</Text>
             {overview}
           </div>
           <div className="settings-sublevel" hidden={levels.level !== 3 && !sub} inert={motionOf(sub, 3)?.startsWith("out") || undefined} data-motion={motionOf(sub, 3)} style={held(3)}>
@@ -224,13 +223,11 @@ export function MachineList() {
   const shown = shownMachine(machines, picked);
   // A machine's page shows that machine and nothing about the section: no "Remote machines", no description.
   if (shown) return (
-    <section className="ui-section" id="machines">
-      <div className="ui-section-body">
-        {/* Hidden on a desktop, where the machines are under Machines in Settings' own navigation. */}
-        <div className="machines-inline"><MachineNav current /></div>
-        <HostDetail machine={shown} name={machineName(shown, t)} onForget={() => { forgetting.current = { id: shown.id, name: machineName(shown, t) }; }} />
-      </div>
-    </section>
+    <Section id="machines">
+      {/* Hidden on a desktop, where the machines are under Machines in Settings' own navigation. */}
+      <div className="machines-inline"><MachineNav current /></div>
+      <HostDetail machine={shown} name={machineName(shown, t)} onForget={() => { forgetting.current = { id: shown.id, name: machineName(shown, t) }; }} />
+    </Section>
   );
   return (
     <Section id="machines" title={t(own ? "hosts.titleRemote" : "hosts.title")} description={t("hosts.description")}>
@@ -262,8 +259,8 @@ export function ThisComputerSettings() {
     </span>}>
       {local && status.state !== "absent" && !preparing ? <HostDetail machine={local} name={machineName(local, t)} untitled />
         : <div className="this-computer-prepare">
-            {status.state === "absent" && install.phase === "idle" && <p className="this-computer-absent">{t("hosts.status.absent")}</p>}
-            <p>{t("localInstall.description")}</p>
+            {status.state === "absent" && install.phase === "idle" && <Text className="this-computer-absent">{t("hosts.status.absent")}</Text>}
+            <Text>{t("localInstall.description")}</Text>
             <LocalHostInstallEntry showCta={false} source="no-machine" holdSuccess anotherMachine={false} className="local-install-entry--machines" />
             <PrepareThisComputer id="this-computer-prepare" />
           </div>}
@@ -300,17 +297,17 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
                 <Button size="sm" variant="primary" onClick={saveAlias}><SaveIcon />{t("hosts.devices.renameSave")}</Button>
               </span>
             </div>
-            : <h2 className="host-name">{name}
+            : <Heading level={2} size="xl" className="host-name">{name}
               {machine.pairingId && <IconButton size="sm" className="host-rename-open" label={t("hosts.rename", { machine: name })}
                 onClick={() => setNaming(name)}><EditIcon size={14} /></IconButton>}
-            </h2>}
+            </Heading>}
           {/* Renamed here: whose name it really is, and the way back to it. */}
-          {!untitled && machine.alias && naming === null && <p className="host-alias muted">{t("hosts.aliasOf", { name: machine.machineHost ?? "" })}
-            <Button variant="link" onClick={() => window.sidevoiceActions?.renameMachine?.(machine.pairingId || machine.id, null)}>{t("hosts.aliasReset")}</Button></p>}
+          {!untitled && machine.alias && naming === null && <Text tone="muted" className="host-alias">{t("hosts.aliasOf", { name: machine.machineHost ?? "" })}
+            <Button variant="link" onClick={() => window.sidevoiceActions?.renameMachine?.(machine.pairingId || machine.id, null)}>{t("hosts.aliasReset")}</Button></Text>}
           {/* Its state at length, under its name. A remote machine's is said as it changes; this computer's service card
               says its own, so the page has one live state. */}
-          <p className="host-detail-state"><MachineState status={state} form="long" live={!machine.local} /></p>
-          {state.hint && <p className="host-detail-hint muted">{state.hint}</p>}
+          <Text className="host-detail-state"><MachineState status={state} form="long" live={!machine.local} /></Text>
+          {state.hint && <Text size="sm" className="host-detail-hint">{state.hint}</Text>}
           {/* No longer paired (the machine removed this device): pairing it again is a new code from it, in Add a
               machine; forgetting it is at the page's foot. */}
           {state.key === "unpaired" && !machine.local && <Button size="sm" variant="primary" className="host-pair-again"
@@ -347,8 +344,8 @@ function ForgetMachine({ machine, name, onForget }: { machine: MachineView; name
       <ConfirmDialog open={asking} className="host-forget-dialog" title={t("hosts.forgetTitle", { machine: name })}
         confirm={t("hosts.forgetConfirm")} icon={<UnlinkIcon />} onCancel={() => setAsking(false)}
         onConfirm={() => { setAsking(false); onForget?.(); void window.sidevoiceActions?.forgetMachine(machine.pairingId!); }}>
-        <p>{t("hosts.forgetHint", { machine: name })}</p>
-        {machine.state !== "connected" && <p className="muted">{t("hosts.forgetOffline", { machine: name })}</p>}
+        <Text>{t("hosts.forgetHint", { machine: name })}</Text>
+        {machine.state !== "connected" && <Text tone="muted">{t("hosts.forgetOffline", { machine: name })}</Text>}
       </ConfirmDialog>
     </section>
   );
@@ -442,26 +439,27 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
       {/* What the state means where it says more than its word. */}
       {/* Running or stopped, the state's word says it ("Running", "Not started") and Start follows: no sentence repeats it.
           Whether it starts at sign-in is its switch's alone, below. */}
-      {status.state !== "running" && status.state !== "stopped-by-person" && <p className="host-status-summary">{statusMessage}</p>}
+      {status.state !== "running" && status.state !== "stopped-by-person" && <Text className="host-status-summary">{statusMessage}</Text>}
       {/* Incompatible ends on "Update it:": the install command, which updates it, follows — as in the setup. */}
       {status.state === "incompatible" && <InstallCommandHere />}
-      {cause && status.state === "backoff" && <p className="muted">{cause}</p>}
+      {cause && status.state === "backoff" && <Text tone="muted">{cause}</Text>}
       {status.failure && failed && (details.attempts !== undefined || !!failureAt) && (
         <div className="host-failure-details">
-          {details.attempts !== undefined && <p>{details.limit
+          {details.attempts !== undefined && <Text>{details.limit
             ? t("hosts.failureAttemptsLimit", { attempts: details.attempts, limit: details.limit })
-            : t("hosts.failureAttempts", { attempts: details.attempts })}</p>}
-          {failureAt && <p>{t("hosts.failureAt", { time: failureAt })}</p>}
+            : t("hosts.failureAttempts", { attempts: details.attempts })}</Text>}
+          {failureAt && <Text>{t("hosts.failureAt", { time: failureAt })}</Text>}
         </div>
       )}
       {/* Start at sign-in is its own: it changes only whether the service starts at the next sign-in, never whether it
           runs now. Where the app can only set it by installing or removing the service (which starts or stops it too),
-          it is shown, and says why it cannot change here. */}
-      {loginAction && <label className="host-status-login">
-        <span><span className="host-status-login-label">{t("hosts.startAtSignIn")}</span>
-          <span className="muted">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</span></span>
+          it is shown, and says why it cannot change here. The switch is named by its words (aria-label); they are not a label
+          element, so a press on them presses nothing. */}
+      {loginAction && <div className="host-status-login">
+        <span><Text as="span" className="host-status-login-label">{t("hosts.startAtSignIn")}</Text>
+          <Text as="span" tone="muted" className="host-status-login-hint">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</Text></span>
         <Switch checked={installed} disabled={!!busy || !canSetLogin} aria-label={t("hosts.startAtSignIn")} onChange={(next) => void setLogin(next)} />
-      </label>}
+      </div>}
       {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions">
           {buttons.map(({ action, label, variant }) => <Button key={action} size="sm" variant={variant} tone={action === "stop" ? "danger" : undefined} loading={busy === action} disabled={!!busy && busy !== action}
             aria-haspopup={action === "stop" && calls !== 0 ? "dialog" : undefined}
@@ -473,9 +471,9 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
       {/* Stop, while calls may be on (unknown is not none), asks first: they end. Open while it stops; then gone with it. */}
       <ConfirmDialog open={confirmStop} className="host-stop-dialog" title={t("hosts.stopTitle")} confirm={t("hosts.stop")} icon={<StopIcon />}
         busy={busy === "stop"} status={t("hosts.working")} onCancel={() => setConfirmStop(false)} onConfirm={() => void run("stop")}>
-        <p>{t("hosts.stopCallsEnd")}</p>
+        <Text>{t("hosts.stopCallsEnd")}</Text>
       </ConfirmDialog>
-      {note && <p className="muted" role="status">{note}</p>}
+      {note && <Text tone="muted" announce="polite">{note}</Text>}
     </div>
   );
 }
@@ -572,16 +570,16 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
   return (
     <div className="host-devices-panel">
       <div className="host-devices-head">
-        <h4 ref={devicesHeading} tabIndex={-1}>{t("hosts.tab.devices")}</h4>
+        <Heading level={4} ref={devicesHeading} focusTarget>{t("hosts.tab.devices")}</Heading>
         {canPair && <Button variant="secondary" size="sm" aria-haspopup="dialog" disabled={!usable} blockedBy={usable ? undefined : unavailableId}
           onClick={() => setPairing(true)}><AddIcon />{t("hosts.devices.pair")}</Button>}
       </div>
-      {usable && loading && <p className="muted" role="status">{t("hosts.working")}</p>}
+      {usable && loading && <Text tone="muted" announce="polite">{t("hosts.working")}</Text>}
       {/* The list is read once as the page opens; reading it again is offered only when that failed. */}
-      {!usable && <p className="muted" role="alert" id={unavailableId}>{t("hosts.devices.unavailable")}</p>}
+      {!usable && <Text tone="muted" announce="assertive" id={unavailableId}>{t("hosts.devices.unavailable")}</Text>}
       {usable && error && !loading && <Alert tone="danger" live title={t("hosts.devices.loadFailed")} action={retry} remains={retry} />}
-      {usable && deviceNote && <p className="muted" role="status">{deviceNote}</p>}
-      {usable && !loading && !error && visibleDevices.length === 0 && <p className="muted">{t(local ? "hosts.devices.emptyOthers" : "hosts.devices.empty")}</p>}
+      {usable && deviceNote && <Text tone="muted" announce="polite">{deviceNote}</Text>}
+      {usable && !loading && !error && visibleDevices.length === 0 && <Text tone="muted">{t(local ? "hosts.devices.emptyOthers" : "hosts.devices.empty")}</Text>}
       <ul className="host-device-list">
         {visibleDevices.map((device) => (
           <li className="host-device-row" key={device.device_id}>
@@ -589,11 +587,11 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
               {/* The name and, on the same line, whether it is this device: the name gives way (an ellipsis), the tag never. */}
               <span className="host-device-title">
                 {/* This device by the name it has now (General's), however the machine last heard it. */}
-                <Truncate><strong>{shownName(device)}</strong></Truncate>
-                {device.current && <Badge tone="accent">{t("hosts.devices.thisDevice")}</Badge>}
+                <Truncate><Text as="strong">{shownName(device)}</Text></Truncate>
+                {device.current && <Badge tone="accent" className="host-device-badge">{t("hosts.devices.thisDevice")}</Badge>}
               </span>
-              {dateText(device.created_at) && <span className="muted">{t("hosts.devices.created", { date: dateText(device.created_at) })}</span>}
-              {dateText(device.last_seen_at) && <span className="muted">{t("hosts.devices.lastSeen", { date: dateText(device.last_seen_at) })}</span>}
+              {dateText(device.created_at) && <Text as="span" tone="muted" className="host-device-date">{t("hosts.devices.created", { date: dateText(device.created_at) })}</Text>}
+              {dateText(device.last_seen_at) && <Text as="span" tone="muted" className="host-device-date">{t("hosts.devices.lastSeen", { date: dateText(device.last_seen_at) })}</Text>}
             </div>
             {usable && device.kind !== "local" && !device.current && <Button variant="ghost" tone="danger" size="sm" disabled={loading} aria-haspopup="dialog"
               onClick={() => setConfirmId(device.device_id)}><UnlinkIcon />{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>}
@@ -608,7 +606,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
       <ConfirmDialog open={!!asked} className="device-revoke-dialog" title={t("hosts.devices.revokeTitle", { device: askedName })}
         confirm={t("hosts.devices.revoke", { device: askedName })} icon={<UnlinkIcon />} busy={loading} status={t("hosts.working")}
         onCancel={() => setConfirmId(null)} onConfirm={() => { if (asked) void revoke(asked.device_id); }}>
-        <p>{t("hosts.devices.revokeConsequence")}</p>
+        <Text>{t("hosts.devices.revokeConsequence")}</Text>
       </ConfirmDialog>
     </div>
   );

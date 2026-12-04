@@ -1,4 +1,4 @@
-import { Button, Tooltip } from "@sidevoice/ui/primitives";
+import { Button, Heading, Pressable, Text, Tooltip } from "@sidevoice/ui/primitives";
 import { ChevronIcon, ConversationsIcon, SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import { useCallLayout } from "../../state/call-layout";
 import { useRoomStore } from "../../state/room-store";
@@ -27,7 +27,7 @@ export function RoomHeader({ blocked = false }: { blocked?: boolean } = {}) {
   return (
     <>
       <header className="room-header" data-list-down={listDown || undefined}>
-        <h1 className="brand"><SidevoiceMark size={22} /> <span className="brand-name">Sidevoice</span></h1>
+        <Heading level={1} size="lg" className="brand"><SidevoiceMark size={22} /> <Text as="span" className="brand-name">Sidevoice</Text></Heading>
         <HeaderConversations t={t} blocked={blocked} />
         <SettingsButton t={t} />
       </header>
@@ -133,11 +133,11 @@ function HeaderConversations({ t, blocked }: { t: Translate; blocked: boolean })
       {shown.map((row, index) => (
         // While the call switches it stays focusable (`aria-disabled`, not `disabled`), its tooltip with it: its name.
         <Tooltip action key={row.threadId} content={label(row)}>
-          <button type="button" className="header-avatar" data-thread={row.threadId} aria-label={label(row)}
+          <Pressable shape="circle" className="header-avatar" data-thread={row.threadId} aria-label={label(row)}
             aria-pressed={row.threadId === stage.threadId} aria-disabled={row.switching || undefined} onClick={() => pick(row)}
             onFocus={() => { focused.current = { id: row.threadId, index }; }} onBlur={(event) => { if (event.currentTarget.isConnected) focused.current = null; }}>
             <ConversationAvatar row={row} />
-          </button>
+          </Pressable>
         </Tooltip>
       ))}
       {!blocked && <NewConversation header />}

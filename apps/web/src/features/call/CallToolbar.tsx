@@ -50,7 +50,7 @@ export function CallToolbar() {
           <MicControl>
             <span id="mic-level-meter" className="sr-only" role="meter" aria-label={t("toolbar.micLevel")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} />
             <AudioDevices />
-            <span className="mic-meter" aria-hidden="true"><i /></span>
+            <span className="mic-meter" aria-hidden="true"><span className="mic-meter-level" /></span>
             <MuteButton />
           </MicControl>
           <CaptionsButton />

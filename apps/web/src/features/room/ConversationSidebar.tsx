@@ -1,5 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { Badge, ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { Badge, ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, Heading, IconButton, Scrim, Spinner, Text, Tooltip } from "@sidevoice/ui/primitives";
 import { CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
@@ -113,7 +113,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
       <aside id="conversations" ref={panel} className="conversation-sidebar" data-collapsed={rail || undefined} data-open={open || undefined}
         role={modal ? "dialog" : undefined} aria-modal={modal || undefined} aria-label={t("sidebar.title")}>
         {/* The brand at the column's head, where the room has no header (VARIANTS layout "meet"); hidden otherwise. */}
-        <div className="sidebar-brand"><span className="sidebar-brand-mark"><SidevoiceMark size={28} /></span><span className="sidebar-brand-name" translate="no">Sidevoice</span>
+        <div className="sidebar-brand"><span className="sidebar-brand-mark"><SidevoiceMark size={28} /></span><Text as="span" className="sidebar-brand-name" translate="no">Sidevoice</Text>
           {/* The control rides in the logo row, at its end when open, in the logo's slot in the rail. */}
           <ConversationsToggle />
         </div>
@@ -122,11 +122,11 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
               no chip of its own). In the rail the words and the count fade (still the heading's name: "Conversations 5") and
               the count comes back as a badge on the icon's corner, as a notification count (T41, room.css); none at 0. A
               phone has no rail, so no badge. */}
-          <h2 className="sidebar-heading"><ConversationsIcon size={16} /><span className="sidebar-title"><span className="sidebar-title-text">{t("sidebar.title")}</span></span>
+          <Heading level={2} size="sm" className="sidebar-heading"><ConversationsIcon size={16} /><span className="sidebar-title"><Text as="span" className="sidebar-title-text">{t("sidebar.title")}</Text></span>
             {/* A space for assistive tech ("Conversations 5"); a flex row draws none. */}
             {!blocked && <>{" "}<span className="conversations-count">{participants.length}</span></>}
             {!blocked && !narrow && participants.length > 0 && <Badge tone="accent" appearance="solid" size="xs" count={participants.length} max={RAIL_COUNT_MAX} ring
-              className="conversations-badge" aria-hidden="true" />}</h2>
+              className="conversations-badge" aria-hidden="true" />}</Heading>
           <IconButton size="sm" className="sidebar-close" label={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />
           </IconButton>
@@ -142,8 +142,8 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
                 {/* Its tooltip, beside it: the machine's state in words (its mark is only a dot), or in the rail, where its
                   * name is folded away, the name. On hover: the section's name says it all to assistive tech. */}
                 <Tooltip side="right" content={state ? machineEntryTitle(machine, state) : machine} enabled={!!state || rail}>
-                  <h3 className="sidebar-group-label" aria-hidden={rail || undefined}>
-                    <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span className="sidebar-group-name" translate="no">{machine}</span></h3>
+                  <Heading level={3} size="xs" className="sidebar-group-label" aria-hidden={rail || undefined}>
+                    <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span className="sidebar-group-name" translate="no">{machine}</span></Heading>
                 </Tooltip>
                 <ConversationRows
                   className="sidebar-rows"
@@ -152,7 +152,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
                   // While the call moves, every row waits (disabled) in its own colours; the one it is moving to says so by a
                   // spinner on its avatar's corner, where its dot is (shown after 150ms, so a quick switch flashes nothing).
                   lead={(row) => <span className="sidebar-lead"><ConversationAvatar row={row} pop attention={unread(row)} />
-                    {row.switching && row.threadId === onStage && <span className="ui-spinner sidebar-switching" aria-hidden="true" />}</span>}
+                    {row.switching && row.threadId === onStage && <Spinner className="sidebar-switching" />}</span>}
                   tooltip={(row) => [row.title + " · " + stateText(row, inCall, t), harnessLine(row), row.detail, row.activityNote].filter(Boolean).join("\n\n")}
                   label={(row) => [row.title, stateText(row, inCall, t), unread(row) ? t("state.unread") : null].filter(Boolean).join(" · ")}
                   sub={(row) => (
@@ -178,7 +178,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
               </section>
             );
           })}
-          {!blocked && !participants.length && <p className="sidebar-empty">{t("sidebar.empty")}</p>}
+          {!blocked && !participants.length && <Text size="sm" className="sidebar-empty">{t("sidebar.empty")}</Text>}
           {/* A new conversation follows the last one, in either layout. */}
           {!blocked && <div className="sidebar-new"><NewConversation rail={rail && !narrow} /></div>}
         </div>
@@ -188,7 +188,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
           <SidebarSettings rail={rail} onOpen={close} />
         </div>}
       </aside>
-      <div ref={scrim} className="conversations-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
+      <Scrim ref={scrim} className="conversations-scrim" open={open} onDismiss={close} />
     </>
   );
 }
@@ -207,7 +207,7 @@ function SidebarSettings({ rail, onOpen }: { rail: boolean; onOpen: () => void }
     <RailButton rail={rail} tip={label} variant="ghost" tone="neutral" block className="sidebar-settings" aria-label={label}
       aria-haspopup="dialog" aria-controls="language-settings"
       onClick={() => { onOpen(); openSettings({}, store); }}>
-      <SettingsIcon /><span className="sidebar-label">{t("header.settings")}</span><GearNewMark count={news.length} attention={attention} update={update} />
+      <SettingsIcon /><Text as="span" className="sidebar-label">{t("header.settings")}</Text><GearNewMark count={news.length} attention={attention} update={update} />
     </RailButton>
   );
 }

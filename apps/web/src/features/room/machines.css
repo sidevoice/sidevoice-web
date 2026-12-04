@@ -32,13 +32,13 @@
 .host-detail-header--named { align-items: flex-start; }
 .host-detail-header--named > .machine-icon { margin-top: calc((var(--sv-control-sm) - 36px) / 2); }
 .host-detail-copy { display: grid; flex: 1; min-width: 12rem; }
-.host-detail-header h2 { display: flex; align-items: center; margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; }
+/* Its name: a Heading at the scale's xl step (its size, line, weight and tracking). */
+.host-detail-header h2 { display: flex; align-items: center; margin: 0; }
 .host-detail-header p { margin: 0; font-size: var(--sv-font-sm); }
 /* Its state at length under its name, a word in its tone, semibold; what to do about it, when there is something, on
-   the line under. */
+   the line under (a Text at the sm step: its size, line and muted ink). */
 .host-detail-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-height: 1.25rem; }
 .host-detail-state .machine-state { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); }
-.host-detail-hint { color: var(--sv-text-muted); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 /* No longer paired: Pair again under what to do about it, its own width. */
 .host-pair-again { justify-self: start; margin-top: var(--sv-space-2); }
 /* Its sections one under another, each headed, a rule between them: everything a machine has, none behind a tab. */
@@ -59,13 +59,13 @@
 
 /* This computer's devices, and a code to pair another: made on a button, then shown to be selected whole. */
 .host-devices-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
-.host-devices-head h4, .pair-another-device h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
+.pair-another-device h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .host-device-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); }
 .host-device-list:empty { display: none; }
 .host-device-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex-wrap: wrap; min-height: 56px; padding: var(--sv-space-3) var(--sv-space-5); }
 .host-device-row + .host-device-row { border-top: 1px solid var(--sv-hairline); }
 .host-device-copy { display: grid; gap: 2px; min-width: 0; }
-.host-device-copy .muted { font-size: var(--sv-font-sm); }
+.host-device-copy .host-device-date { font-size: var(--sv-font-sm); }
 .pair-another-device { display: grid; justify-items: start; gap: var(--sv-space-3); padding-top: var(--sv-space-4); border-top: 1px solid var(--sv-border); }
 .local-pairing-code { display: grid; justify-items: start; gap: var(--sv-space-2); }
 .issued-pairing-code { display: block; padding: var(--sv-space-3) var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); font: 600 calc(1.375rem * var(--sv-text-scale, 1)) / calc(1.75rem * var(--sv-line-k, 1)) var(--sv-font-mono); letter-spacing: .08em; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; cursor: text; }
@@ -94,14 +94,17 @@
  * their icons stand under Machines' label. A phone lists them on Machines' own page instead, a row each (MachineList,
  * settings.css). */
 .machine-nav { display: grid; gap: 2px; margin: 2px 0 var(--sv-space-2) 28px; }
-.ui-nav-item.machine-entry { height: auto; padding-block: 6px; min-width: 0; max-width: 100%; overflow: hidden; }
-.ui-nav-item.machine-entry:has(.machine-state) { min-height: 46px; }
+.machine-nav .machine-entry { height: auto; padding-block: 6px; min-width: 0; max-width: 100%; overflow: hidden; }
+.machine-nav .machine-entry:has(.machine-state) { min-height: 46px; }
+/* Its words (the NavItem's label) take the rest of the row, so the "new" dot stands at its end. */
+.machine-nav .machine-entry > span:not([class]) { flex: 1 1 auto; }
 .machine-entry .machine-nav-name { font-size: var(--sv-font-sm); line-height: calc(18px * var(--sv-line-k, 1)); }
 .machine-nav-icon { display: inline-grid; place-items: center; flex: none; color: var(--sv-text-muted); }
-.machine-nav-add { color: var(--sv-text-muted); }
 /* Its 16px glyph centred in the machines' 18px icon column, so its label starts where theirs do. */
 .machine-nav-add svg { width: 16px; height: 16px; margin-inline: 1px; }
 .machines-inline { display: none; }
+/* A phone's overview, under its section's title: what the section is for, a Text at the sm step. */
+.machines-description { max-width: 60ch; }
 .machines-add { justify-self: start; }
 .machines-empty { display: grid; justify-items: start; gap: var(--sv-space-3); }
 
@@ -123,14 +126,14 @@
 /* Its dot is a StatusDot (md, 10px) in its state's meaning (ui/primitives/status.ts); connected wears a soft halo of its green. */
 .host-status-card[data-tone="positive"] .host-status-dot { --dot-halo: 0 0 0 3px var(--sv-positive-soft); }
 .host-status-card[data-tone="danger"] .host-status-state, .host-status-card[data-tone="danger"] .host-status-summary { color: var(--sv-danger); }
-.host-status-login { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); cursor: pointer; }
+.host-status-login { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); }
 .host-status-login > span { display: grid; gap: 2px; }
 .host-status-login-label { font-weight: var(--sv-weight-semibold); font-size: var(--sv-font-sm); }
-.host-status-login .muted { font-size: var(--sv-font-xs); }
+.host-status-login .host-status-login-hint { font-size: var(--sv-font-xs); }
 .host-status-actions { padding-top: var(--sv-space-1); }
 .host-device-title { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; max-width: 100%; }
 .host-device-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.host-device-title .ui-badge { flex: none; --badge-max: 60%; }
+.host-device-title .host-device-badge { flex: none; --badge-max: 60%; }
 .host-device-copy { flex: 1 1 12rem; }
 /* Its name's row, read (the name and its pencil) or renamed (the field, Cancel and Save): one height, a small control's,
  * so the icon, the name or the field's text, and the buttons share one centre line in both, and the row stays put as one
