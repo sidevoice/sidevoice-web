@@ -104,6 +104,9 @@ const preview: Preview = {
         { value: "orbit-split", title: "D3 · two arcs (conversations over, controls under)" },
         { value: "orbit-bloom", title: "D4 · compact orbit, ⋯ blooms the rest" },
         { value: "orbit-strip", title: "D5 · conversations strip over, controls arc under" },
+        { value: "orbit-split-faces", title: "D3a · connected faces over, no ⋯" },
+        { value: "orbit-split-card", title: "D3b · list, settings and × over, no ⋯" },
+        { value: "orbit-split-mix", title: "D3c · list, two faces and × over, no ⋯" },
       ] },
     },
     cardMuted: {
@@ -130,6 +133,7 @@ const preview: Preview = {
         { value: "today", title: "Today · grey face, nothing said" },
         { value: "sign", title: "Sign · its state line under it" },
         { value: "dim", title: "Dimmed · a status pill over its feet" },
+        { value: "wanted", title: "WANTED · the stage's poster in its place" },
         { value: "asleep", title: "Asleep · napping, the sign under it" },
         { value: "chip", title: "Chip · dimmed, a status chip" },
       ] },
