@@ -7,7 +7,7 @@ test("a reply cut off is a balloon like a complete one, the rest quiet after the
     host.className = "call-layout";
     host.innerHTML = `<section class="transcript"><div class="message-group" data-role="assistant">
       <div class="chat-bubble" data-role="assistant" data-position="first">Complete</div>
-      <div class="chat-bubble" data-role="assistant" data-position="last" data-interrupted="true"><span class="cut-text"><span class="cut-heard">Interrupted</span><span class="cut-point"></span><span class="cut-rest"> and the rest</span><span class="cut-tag">Interrupted</span></span></div>
+      <div class="chat-bubble" data-role="assistant" data-position="last" data-interrupted="true"><span class="cut-text"><span class="cut-heard">Interrupted</span><span class="cut-point"></span><span class="cut-rest"> and the rest</span><span class="ui-badge cut-tag" data-tone="neutral" data-appearance="soft" data-size="sm"><span class="ui-badge-label">Interrupted</span></span></span></div>
     </div></section>`;
     document.body.append(host);
   });
@@ -19,7 +19,7 @@ test("a reply cut off is a balloon like a complete one, the rest quiet after the
       return { complete: getComputedStyle(complete).boxShadow, interrupted: getComputedStyle(interrupted).boxShadow, fill: tag.backgroundColor, rest: rest.opacity, mark: getComputedStyle(interrupted.querySelector(".cut-point")).opacity };
     }, theme);
     expect(paints.complete, theme).not.toBe("none");
-    // The balloon is the same as a complete one: the cut is its words', the rest quiet, and the tag with its own fill.
+    // The balloon is the same as a complete one: the cut is its words', the rest quiet, and the tag (a Badge, as UnheardReply draws it) with its own fill.
     expect(paints.interrupted, theme).toBe(paints.complete);
     expect(paints.fill, theme).not.toBe("rgba(0, 0, 0, 0)");
     expect(paints.rest, theme).toBe("0.38");

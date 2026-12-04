@@ -58,11 +58,13 @@ test.describe("touch", () => {
     await canvasOnStage(page, true);
     const heading = page.locator(".stage-name .stage-heading");
     const frame = page.locator(".stage-name");
+    // The wash is the state layer (a background image over the frame's fill, as every pressable's): fill and layer together.
+    const wash = (loc) => loc.evaluate((e) => { const style = getComputedStyle(e); return `${style.backgroundColor} ${style.backgroundImage}`; });
     const bg = (loc) => loc.evaluate((e) => getComputedStyle(e).backgroundColor);
-    const closed = await bg(frame);
+    const closed = await wash(frame);
     await heading.tap();
     await expect(heading).toHaveAttribute("aria-expanded", "true");
-    await expect.poll(() => bg(frame)).not.toBe(closed);
+    await expect.poll(() => wash(frame)).not.toBe(closed);
     expect(await bg(heading)).toBe("rgba(0, 0, 0, 0)");
     expect(await heading.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("none");
   });

@@ -15,7 +15,8 @@ for (const hint of ["denied", "unsupported"]) {
     await page.goto("/voice/");
     await page.locator("#settings-open").click();
     await page.locator("#settings-permissions").click();
-    await expect(page.locator("#permissions-mic-action")).toHaveText("Allow microphone");
+    // Its words are a TextSwap (both faces drawn, the hidden one aria-hidden): what it says is its accessible name.
+    await expect(page.locator("#permissions-mic-action")).toHaveAccessibleName("Allow microphone");
     await page.locator("#permissions-mic-action").click();
     await expect(page.locator("#permissions .perm-badge")).toHaveText("Allowed");
     await expect(page.locator("#permissions .wizard-mic-help")).toHaveCount(0);
@@ -104,7 +105,7 @@ test("iPhone Safari: Don't Allow says how to allow it, though Safari's permissio
   if (!(await page.locator("#settings-permissions").isVisible())) await page.getByRole("button", { name: "Back to Settings" }).click();
   await page.locator("#settings-permissions").click();
   await page.locator("#permissions-mic-action").click();
-  await expect(page.locator("#permissions-mic-action")).toHaveText("Check again");
+  await expect(page.locator("#permissions-mic-action")).toHaveAccessibleName("Check again");
   await expect(page.locator("#settings-mic-help")).toContainText("Allow it for this site");
   // Allowed in Safari's website settings: Check again opens it.
   await page.evaluate(() => { window.__iphoneAnswer = "allow"; });
