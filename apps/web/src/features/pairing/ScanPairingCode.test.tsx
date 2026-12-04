@@ -282,7 +282,9 @@ test("the page is hidden while scanning whatever layer is open: any dialog, not 
 
 const connectButton = () => document.querySelector("#device-pairing button[type=submit][form]") as HTMLButtonElement;
 
-test("a place picked with the old switch (VARIANTS pairingScan) is inert: Scan in the label row with a camera, none without", () => {
+test("a place picked with the old switch (VARIANTS pairingScan) is inert, and forgotten at start: Scan in the label row with a camera, none without", async () => {
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync("src/main.tsx", "utf8")).toMatch(/forgetVariant\("pairingScan"\);/);
   localStorage.setItem(VARIANTS_KEY, JSON.stringify({ pairingScan: "scanFirst" }));
   open();
   expect(screen.queryByRole("button", { name: /scan/i })).toBeNull();

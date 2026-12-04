@@ -187,7 +187,7 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "features/pairing/PairMachine.tsx:387", label: "pairing.scanSettings", variant: "secondary", size: "sm" },
     ] },
     { where: "Viewfinder (over the camera)", surface: "dialog", buttons: [
-      { at: "features/pairing/ScanOverlay.tsx:26", label: "pairing.scanCancel", variant: "secondary", also: ["features/pairing/ScanOverlay.tsx:38"], note: "on the viewfinder's berenjena scrim, Grafito tokens; C's in the card's layer" },
+      { at: "features/pairing/ScanOverlay.tsx:16", label: "pairing.scanCancel", variant: "secondary", note: "on the viewfinder's berenjena scrim, Grafito tokens" },
     ] },
     { where: "Footer", surface: "dialog", buttons: [
       { at: "features/pairing/PairingDialog.tsx:47", label: "hosts.cancel", variant: "secondary" },

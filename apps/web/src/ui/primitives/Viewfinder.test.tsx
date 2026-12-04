@@ -97,6 +97,11 @@ test("the corners: a dash centred on each of the four (12 of each quarter's 25, 
   expect(rule('.ui-viewfinder[data-state="error"]')).toMatch(/--ui-viewfinder-ink: var\(--sv-danger\)/);
 });
 
+test("the screen: the title at the top, the window a square of the box's smaller side in the middle, the actions at the foot", () => {
+  expect(rule(".ui-viewfinder")).toMatch(/display: grid; grid-template-rows: auto minmax\(0, 1fr\) auto auto; gap: var\(--sv-space-5\);.*width: 100%; height: 100%;.*overflow: hidden; container-type: size;/);
+  expect(rule(".ui-viewfinder > .ui-viewfinder-window")).toMatch(/align-self: center; width: min\(72vw, 50vh, 288px\); width: min\(72cqw, 50cqh, 288px\); aspect-ratio: 1/);
+});
+
 test("only the frame's HTML layer moves, never inside the SVG, and not at all held still or reduced", () => {
   expect(rule('.ui-viewfinder[data-state="scanning"] .ui-viewfinder-frame')).toMatch(/animation: ui-viewfinder-breathe 2\.4s var\(--sv-ease-in-out\) infinite/);
   expect(css).toMatch(/@keyframes ui-viewfinder-breathe \{ 0%, 100% \{ scale: 1; \} 50% \{ scale: \.96; \} \}/);

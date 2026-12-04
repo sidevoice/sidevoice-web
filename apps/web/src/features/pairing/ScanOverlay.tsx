@@ -12,7 +12,7 @@ import { translator } from "../../i18n/translator";
 export function ScanOverlay({ onCancel }: { onCancel: () => void }) {
   const t = translator();
   return (
-    <ViewfinderDialog className="scan-overlay" title={t("pairing.scanTitle")} hint={t("pairing.scanHint")} onCancel={onCancel}
+    <ViewfinderDialog title={t("pairing.scanTitle")} hint={t("pairing.scanHint")} onCancel={onCancel}
       actions={<Button variant="secondary" autoFocus onClick={onCancel}>{t("pairing.scanCancel")}</Button>} />
   );
 }

@@ -38,6 +38,8 @@ const drawn = (root: ParentNode) => ({
   engine: root.querySelectorAll('.sv-avatar[data-style="bichos"]').length,
 });
 
+// The picture format draws the room's own stage tile (CallStage StageTile), which shows no figure without a conversation: it is
+// not the card's figure, and never drew the mascot.
 for (const format of ["card", "avatar"] as const) {
   test(`the floating card (${format}) with no conversation draws the agent to come; with one, that conversation's creature`, () => {
     localStorage.setItem(FLOATING_CARD_KEY, JSON.stringify({ format, size: "m" }));
@@ -52,15 +54,11 @@ for (const format of ["card", "avatar"] as const) {
   });
 }
 
-test("Settings › Floating card: with no conversation listed, every style's preview draws the agent to come, in its tone", async () => {
+test("Settings › Floating card: with no conversation listed, every style's preview draws the agent to come", async () => {
   installApp({ callControls: { settings: vi.fn(async () => ({ alwaysShown: false })), setAlwaysShown: vi.fn() } });
   render(<RoomProvider store={createRoomStore()}><FloatingCardSettings t={t} /></RoomProvider>);
   await screen.findByRole("radiogroup", { name: "Style" });
   const previews = [...document.querySelectorAll<HTMLElement>(".floating-card-preview")];
   expect(previews.length).toBeGreaterThan(1);
-  for (const preview of previews) {
-    expect(drawn(preview)).toEqual({ creatures: [avatarColor(AGENT_TO_COME)], engine: 0 });
-    // The preview is tinted with the creature's colour (it was the mascot's lila).
-    expect(preview.style.getPropertyValue("--av-color")).toBe(avatarColor(AGENT_TO_COME));
-  }
+  for (const preview of previews) expect(drawn(preview)).toEqual({ creatures: [avatarColor(AGENT_TO_COME)], engine: 0 });
 });

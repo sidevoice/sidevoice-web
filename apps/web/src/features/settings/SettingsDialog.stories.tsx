@@ -150,7 +150,7 @@ export const InTheAppFloatingCard: Story = {
   render: ({ section }) => <AppHost members={app()}><Opened section={section} facts={IN_APP} /></AppHost>,
 };
 /** In the desktop app with no conversation listed: each style's preview draws the agent to come (AGENT_TO_COME, the purple
- *  creature in headphones), as the card itself does, in its colour. */
+ *  creature in headphones), as the card itself does. */
 export const InTheAppFloatingCardNoConversation: Story = {
   name: "In the app · Floating card, no conversation",
   args: { section: "floating-card" },

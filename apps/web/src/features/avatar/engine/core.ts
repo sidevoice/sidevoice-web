@@ -80,18 +80,6 @@ export interface Drawn {
   tone: string;
 }
 
-export interface AvatarStyle {
-  id: string;
-  name: string;
-  /** One line: the style's personality. */
-  blurb: string;
-  draw(seed: string, size: Size): Drawn;
-  /** Fixed rows shown before the lab's own seeds (e.g. the harness mascots). */
-  extraRows?: { label: string; seeds: string[] }[];
-  /** Scoped under `.av[data-style=<id>]`. */
-  css: string;
-}
-
 /** Numbers in markup: two decimals, no trailing noise. */
 export const n = (value: number) => Math.round(value * 100) / 100;
 
