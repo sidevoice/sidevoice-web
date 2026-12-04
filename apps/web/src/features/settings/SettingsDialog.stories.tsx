@@ -149,6 +149,13 @@ export const InTheAppFloatingCard: Story = {
   args: { section: "floating-card" },
   render: ({ section }) => <AppHost members={app()}><Opened section={section} facts={IN_APP} /></AppHost>,
 };
+/** In the desktop app with no conversation listed: each style's preview draws the agent to come (AGENT_TO_COME, the purple
+ *  creature in headphones), as the card itself does, in its colour. */
+export const InTheAppFloatingCardNoConversation: Story = {
+  name: "In the app · Floating card, no conversation",
+  args: { section: "floating-card" },
+  render: ({ section }) => <AppHost members={app()}><Opened section={section} facts={{ ...IN_APP, people: [], roomBinding: null }} /></AppHost>,
+};
 /** In the desktop app: the app's own updates (up to date) and each machine's. */
 export const InTheAppUpdates: Story = {
   name: "In the app · Updates",
