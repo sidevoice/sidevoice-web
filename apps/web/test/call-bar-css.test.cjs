@@ -147,5 +147,5 @@ test("a call control that is on never turns the tonal's ochre (decided, operator
   assert.equal(rules.filter((rule) => /#captions-toggle\[aria-pressed/.test(rule.selector)).length, 0);
   // The floating card's controls near the creature say "on" with IconButton's own look (the accent's soft fill, muted's soft red),
   // never the tonal (call-controls/AvatarControls.tsx).
-  assert.doesNotMatch(raw("src/call-controls/AvatarControls.tsx"), /variant=\{?["'`]?[^}]*tonal/);
+  assert.doesNotMatch(raw("src/call-controls/AvatarControls.tsx"), /["'`]tonal["'`]/);
 });

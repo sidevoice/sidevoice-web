@@ -202,18 +202,34 @@ test("the muted mark sits where the open decision puts it, for the eye only; non
   expect(document.querySelector(".avatar-muted")).toBeNull();
 });
 
+/** D3's variants have no ⋯ (operator, 2026-12-04). */
+const NO_MORE = ["orbit-split-faces", "orbit-split-card", "orbit-split-mix"];
+/** Many conversations, the call on the first: D3a shows its list's button only where some are not on its row. */
+const MANY = Array.from({ length: 8 }, (_, index) => row("t-" + index, { title: "conversation " + index, selected: index === 0 }));
+
 test.each(ORBIT_ITERATIONS)("%s: the conversations' list, the microphone, hang up and × are always on the ring; ⋯ opens the rest", (look) => {
   vi.useFakeTimers();
   setCaptions(false);
   applyCardAvatar(root, look);
-  const host = page("avatar");
+  const host = page("avatar", look === "orbit-split-faces" ? { call: cardSnapshot({ participants: [...ROWS, ...MANY.slice(1)], canSkip: true }) } : {});
   const card = document.querySelector(".floating-card")!;
   const controls = within(screen.getByRole("group", { name: "Call controls" }));
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
   // Always there, whatever the option: the whole list (a dialog), the microphone, hang up, × (hide for this call).
-  const list = controls.getByRole("button", { name: "Conversations (3)" });
+  const list = controls.getByRole("button", { name: /^Conversations \(\d+\)$/ });
   expect(list).toHaveAttribute("aria-haspopup", "dialog");
-  for (const name of ["Mute", "Hang up", "Hide for this call", "More options"]) expect(controls.getByRole("button", { name })).toBeInTheDocument();
+  for (const name of ["Mute", "Hang up", "Hide for this call"]) expect(controls.getByRole("button", { name })).toBeInTheDocument();
+  if (NO_MORE.includes(look)) {
+    // No ⋯: nothing grows a panel but the list; D3b keeps the card's settings over the head.
+    expect(controls.queryByRole("button", { name: "More options" })).toBeNull();
+    if (look === "orbit-split-card") {
+      fireEvent.click(controls.getByRole("button", { name: "Floating card settings" }));
+      expect(host.run).toHaveBeenCalledWith({ command: "open-settings" });
+    }
+    for (const name of [/^(Show|Hide) captions$/, "Skip what is playing"]) expect(controls.getByRole("button", { name })).toBeInTheDocument();
+    return;
+  }
+  expect(controls.getByRole("button", { name: "More options" })).toBeInTheDocument();
   fireEvent.click(controls.getByRole("button", { name: "Hide for this call" }));
   expect(host.run).toHaveBeenCalledWith({ command: "hide" });
   fireEvent.click(list);
@@ -280,10 +296,10 @@ test("a control that is on wears the dock's colours, never the tonal's ochre: a 
   for (const look of [...OPTIONS, ...ORBIT_ITERATIONS]) {
     setCaptions(false);
     applyCardAvatar(root, look);
-    page("avatar", { call: cardSnapshot({ participants: ROWS, canSkip: true, micEnabled: false }) });
+    page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true, micEnabled: false }) });
     act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
     const controls = within(screen.getByRole("group", { name: "Call controls" }));
-    const list = controls.getByRole("button", { name: "Conversations (3)" });
+    const list = controls.getByRole("button", { name: "Conversations (8)" });
     fireEvent.click(list);
     expect(list, look).toHaveClass("ui-icon-button--on");
     const mute = controls.getByRole("button", { name: "Unmute" });
@@ -292,8 +308,10 @@ test("a control that is on wears the dock's colours, never the tonal's ochre: a 
       fireEvent.click(controls.getByRole("button", { name: "Show captions" }));
       expect(controls.getByRole("button", { name: "Hide captions" }), look).not.toHaveClass("ui-icon-button--on");
     }
-    fireEvent.click(controls.getByRole("button", { name: "More options" }));
-    expect(controls.getByRole("button", { name: "More options" }), look).toHaveClass("ui-icon-button--on");
+    if (!NO_MORE.includes(look)) {
+      fireEvent.click(controls.getByRole("button", { name: "More options" }));
+      expect(controls.getByRole("button", { name: "More options" }), look).toHaveClass("ui-icon-button--on");
+    }
     expect(document.querySelector(".avatar-controls .ui-button--tonal"), look).toBeNull();
     cleanup();
   }
@@ -377,13 +395,18 @@ test("can't reach the agent: today's look says nothing on the creature; the othe
       const avatar = document.querySelector(".avatar-card")!;
       expect(avatar, look).toHaveAttribute("data-away", away);
       const sign = document.querySelector(".avatar-away");
-      if (look === "today") expect(sign, look).toBeNull();
+      // Said in a live region that is always there (empty in today's look); the sign itself is for the eye.
+      expect(screen.getByRole("status", { hidden: false }), look).toHaveTextContent(look === "today" ? "" : words);
+      const poster = look === "wanted" && away === "offline";
+      if (look === "today" || poster) expect(sign, look).toBeNull();
       else {
-        expect(sign, look).toHaveAttribute("role", "status");
+        expect(sign, look).toHaveAttribute("aria-hidden", "true");
         expect(sign, look).toHaveTextContent(words);
       }
+      // Unreachable in the wanted look, the stage's poster stands in the creature's place, named as the creature is.
+      expect(!!document.querySelector(".avatar-figure .avatar-wanted[role=img] canvas"), look).toBe(poster);
       // Unreachable in a look of its own, the creature is drawn whole (not today's grey face): its mood is not offline.
-      if (away === "offline") expect(document.querySelector(".avatar-figure .sv-avatar"), look).toHaveAttribute("data-avatar-state", look === "today" ? "offline" : "idle");
+      if (away === "offline" && !poster) expect(document.querySelector(".avatar-figure .sv-avatar"), look).toHaveAttribute("data-avatar-state", look === "today" ? "offline" : "idle");
       if (look === "asleep" && away === "offline") expect(document.querySelector(".avatar-figure .sv-avatar")).toHaveAttribute("data-idle", "nap");
       cleanup();
     }
@@ -393,4 +416,22 @@ test("can't reach the agent: today's look says nothing on the creature; the othe
   page("avatar", { call: reconnecting });
   const controls = within(screen.getByRole("group", { name: "Call controls" }));
   expect(controls.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Conversations (3)", "Mute", "Hang up", "Hide for this call"]);
+});
+
+test("D3a: the connected conversations' creatures over the head, three; past that two and the list's button with the count", () => {
+  vi.useFakeTimers();
+  applyCardAvatar(root, "orbit-split-faces");
+  const host = page("avatar");
+  // Two others, both connected: both on the row, no list's button.
+  const row3 = within(screen.getByRole("group", { name: "Conversations" }));
+  expect(row3.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["brand/web", "docs"]);
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  fireEvent.click(row3.getByRole("button", { name: "docs" }));
+  expect(host.run).toHaveBeenCalledWith({ command: "select-participant", threadId: "t-docs" });
+  cleanup();
+  // One not connected (offline): two connected faces and the list's button for the rest.
+  page("avatar", { call: cardSnapshot({ participants: [...MANY.slice(0, 4), row("t-off", { title: "offline one", available: false, reach: "offline" })] }) });
+  const row5 = within(screen.getByRole("group", { name: "Conversations" }));
+  expect(row5.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["conversation 1", "conversation 2", "Conversations (5)"]);
+  expect(document.querySelector(".avatar-orbit-count")).toHaveTextContent("5");
 });

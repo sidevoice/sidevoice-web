@@ -55,6 +55,19 @@ const RING: Record<OrbitIteration, Partial<Record<RingControl, number>>> = {
   "orbit-split": { mute: 180, captions: 144, skip: 108, more: 72, hangup: 36, close: 0 },
   "orbit-bloom": { conversations: 160, mute: 125, more: 90, hangup: 55, close: 20 },
   "orbit-strip": { mute: 180, captions: 144, skip: 108, more: 72, hangup: 36, close: 0 },
+  // D3's variants: no ⋯. D3a: the controls' arc round the feet, × at its right end (the faces over the head). D3b: the call's four
+  // round the feet, the card's three over the head. D3c: the call's four round the feet, the list's button and × at the ends of the
+  // arc over the head (the faces between them).
+  "orbit-split-faces": { mute: 170, captions: 130, skip: 90, hangup: 50, close: 10 },
+  "orbit-split-card": { conversations: 225, settings: 270, close: 315, mute: 150, captions: 110, skip: 70, hangup: 30 },
+  "orbit-split-mix": { conversations: 210, close: 330, mute: 150, captions: 110, skip: 70, hangup: 30 },
+};
+/** D3a and D3c's faces over the head: a row at the ring's height over the middle, its places this far apart (in the ring's radii),
+ *  centred; how many creatures it shows (D3a: three, or two and the list's button at its end when some are not shown; D3c: two). */
+const FACES_STEP = 0.65;
+const FACES: Partial<Record<OrbitIteration, { shown: number; picker: boolean }>> = {
+  "orbit-split-faces": { shown: 3, picker: true },
+  "orbit-split-mix": { shown: 2, picker: false },
 };
 const BLOOM: Partial<Record<RingControl, number>> = { captions: 200, skip: 235, devices: 270, openApp: 305, settings: 340 };
 /** D5's strip over the head: its slots across (in the ring's radii from the creature's middle: the list's button at the left end,
@@ -91,9 +104,11 @@ export function AvatarControls({ look, size, state, shell, away = false, t }: { 
   // D4: what ⋯ opens is the bloom on the ring (its second ones), not a panel under the creature; a press on one keeps it open.
   const bloom = iteration === "orbit-bloom";
   const bloomOpen = bloom && panel === "more";
+  // D3a and D3c: the connected conversations' creatures over the head, to switch to.
+  const faces = !away && iteration && FACES[iteration] ? facesFor(state, FACES[iteration]!) : null;
   // The conversations' button carries their count where some are not on the ring (D: past its arc; the iterations: every other one
-  // but the strip's and the arc's neighbours).
-  const hidden = away ? count - 1 : iteration === "orbit-split" ? count - (2 * ORBIT_SIDE + 1) : iteration === "orbit-strip" ? count - (STRIP_SHOWN + 1) : count - 1;
+  // but the strip's, the arc's neighbours and the faces).
+  const hidden = away ? count - 1 : faces ? faces.hidden : iteration === "orbit-split" ? count - (2 * ORBIT_SIDE + 1) : iteration === "orbit-strip" ? count - (STRIP_SHOWN + 1) : count - 1;
 
   const controls: Record<RingControl, ReactNode> = {
     conversations: (
@@ -102,7 +117,8 @@ export function AvatarControls({ look, size, state, shell, away = false, t }: { 
         onClick={() => guarded(() => setPanel(panel === "conversations" ? null : "conversations"))}>
         <ConversationsIcon />
         {(iteration || away) && hidden > 0 && <Badge appearance="solid" tone="neutral" size="xs" count={count} max={99} ring tooltip={false} aria-hidden="true" className="avatar-orbit-count" />}
-        {unread > 0 && !((iteration || away) && hidden > 0) && <StatusDot kind="attention" size="xs" className="avatar-control-dot" />}
+        {/* Unread replies: the dot, at the foot corner where the count holds the top one. */}
+        {unread > 0 && <StatusDot kind="attention" size="xs" className="avatar-control-dot" data-corner={(iteration || away) && hidden > 0 ? "foot" : undefined} />}
       </IconButton>
     ),
     // Muted: the dock's muted pair (the danger's soft fill, the muted red), not a red icon on white alone.
@@ -193,6 +209,7 @@ export function AvatarControls({ look, size, state, shell, away = false, t }: { 
       {!away && iteration && <>
         {iteration === "orbit-split" && <TurningArc state={state} shell={shell} size={size} picker={controls.conversations} t={t} />}
         {iteration === "orbit-strip" && <Strip state={state} shell={shell} size={size} picker={controls.conversations} t={t} />}
+        {faces && <Faces faces={faces} shell={shell} size={size} picker={iteration === "orbit-split-faces" && faces.picker ? controls.conversations : null} t={t} />}
         {ring.map(([control, angle], index) => at(control, { "--a": angle + "deg", "--d": delay(index, ring.length) }))}
         {/* D4's bloom: the second ones on the arc over the head, out only while ⋯ is open; a part of what ⋯ opens (a press on one
             keeps it open). Hidden from the keyboard and assistive technology while closed. */}
@@ -279,6 +296,8 @@ function TurningArc({ state, shell, size, picker, t }: { state: CallControlsStat
   const current = callIndex(state);
   return (
     <span className="avatar-orbit" role="group" aria-label={t("card.conversations")}>
+      {/* The list's button first (Tab meets it first, as the eye does); over what waits under it by its z-index (data-top). */}
+      <span key="picker" className="avatar-control" data-control="conversations" data-top="" style={{ "--a": "270deg", "--d": "0ms" } as CSSProperties}>{picker}</span>
       {rows.map((row, index) => {
         const k = orbitOffset(index, current, n);
         if (Math.abs(k) > ORBIT_SIDE + 1) return null;
@@ -290,7 +309,6 @@ function TurningArc({ state, shell, size, picker, t }: { state: CallControlsStat
           </span>
         );
       })}
-      <span key="picker" className="avatar-control" data-control="conversations" data-top="" style={{ "--a": "270deg", "--d": "0ms" } as CSSProperties}>{picker}</span>
     </span>
   );
 }
@@ -313,6 +331,7 @@ function Strip({ state, shell, size, picker, t }: { state: CallControlsState; sh
   const current = callIndex(state);
   return (
     <span className="avatar-strip" role="group" aria-label={t("card.conversations")}>
+      <span key="picker" className="avatar-control" data-control="conversations" data-place="xy" data-top="" style={{ "--x": STRIP_X[0], "--y": -1, "--d": "0ms" } as CSSProperties}>{picker}</span>
       {rows.map((row, index) => {
         const slot = stripSlot(index, current, n);
         if (slot === null) return null;
@@ -325,7 +344,41 @@ function Strip({ state, shell, size, picker, t }: { state: CallControlsState; sh
           </span>
         );
       })}
-      <span key="picker" className="avatar-control" data-control="conversations" data-place="xy" data-top="" style={{ "--x": STRIP_X[0], "--y": -1, "--d": "0ms" } as CSSProperties}>{picker}</span>
+    </span>
+  );
+}
+
+/** D3a and D3c's faces: the conversations after the call's (round the list) whose agents are connected, the first `shown` of them;
+ *  with `picker`, where some conversation is not shown (more connected ones, or one that is not connected), one fewer and the list's
+ *  button at the row's end. The call's own is kept, unseen, at the row's middle: picking a face, it glides there and fades into the
+ *  creature, and the call it leaves comes out of it into the row. */
+export function facesFor(state: CallControlsState, { shown, picker }: { shown: number; picker: boolean }) {
+  const rows = state.call.participants;
+  const n = rows.length;
+  const current = callIndex(state);
+  const others = rows.map((_, step) => rows[(current + 1 + step) % n]).slice(0, Math.max(0, n - 1));
+  const connected = others.filter((row) => row.available && row.reach !== "offline" && !row.switching);
+  const withPicker = picker && (connected.length > shown || others.length > connected.length);
+  const faces = connected.slice(0, withPicker ? shown - 1 : shown);
+  return { call: n ? rows[current] : null, faces, picker: withPicker, hidden: others.length - faces.length };
+}
+
+function Faces({ faces, shell, size, picker, t }: { faces: ReturnType<typeof facesFor>; shell: CardShell; size: CardSize; picker: ReactNode; t: Translate }) {
+  const places = faces.faces.length + (picker ? 1 : 0);
+  const x = (slot: number) => (slot - (places - 1) / 2) * FACES_STEP;
+  return (
+    <span className="avatar-strip" role="group" aria-label={t("card.conversations")}>
+      {faces.faces.map((row, slot) => (
+        <span key={row.threadId} className="avatar-control avatar-strip-item" data-place="xy" style={{ "--x": x(slot), "--y": -1, "--d": slot * 30 + "ms" } as CSSProperties}>
+          <Neighbour row={row} away={false} size={size} shell={shell} />
+        </span>
+      ))}
+      {/* The call's own, at the row's middle, unseen: where a face picked goes, where the call left comes from. */}
+      {faces.call && <span key={faces.call.threadId} className="avatar-control avatar-strip-item" data-place="xy" data-away="" aria-hidden="true"
+        style={{ "--x": 0, "--y": -1, "--d": "0ms" } as CSSProperties}>
+        <Neighbour row={faces.call} away size={size} shell={shell} />
+      </span>}
+      {picker && <span key="picker" className="avatar-control" data-control="conversations" data-place="xy" style={{ "--x": x(places - 1), "--y": -1, "--d": (places - 1) * 30 + "ms" } as CSSProperties}>{picker}</span>}
     </span>
   );
 }

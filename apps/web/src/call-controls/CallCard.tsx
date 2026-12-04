@@ -25,6 +25,7 @@ import { hasUnread, moodText } from "../features/call/conversation-state";
 import { ConversationAvatar } from "../features/call/ConversationAvatar";
 import { useConversationAvatar, useConversationAvatars, useMovingCopy } from "../features/call/conversation-avatars";
 import { CharacterAvatar } from "../features/avatar/CharacterAvatar";
+import { WantedPoster } from "../features/avatar/WantedPoster";
 import { avatarFor, avatarTone, SIDEVOICE_MASCOT, type AvatarSpec } from "../features/avatar/avatar-spec";
 import { avatarColor } from "../features/avatar/bicho-draw";
 import { DockedVoice, StageTile } from "../features/call/CallStage";
@@ -160,7 +161,7 @@ function CardActions({ shell, t, close = true }: { shell: CardShell; t: Translat
 
 /** The agent's creature, as the stage draws it for its conversation, in the same state as every copy of it; moving, as the
  *  stage's does (where the GPU moves it). */
-function CardFigure({ state, size, label, away = null }: { state: CallControlsState; size: "small" | "stage"; label?: string; away?: Exclude<CardOffline, "today"> | null }) {
+function CardFigure({ state, size, label, away = null }: { state: CallControlsState; size: "small" | "stage"; label?: string; away?: Exclude<CardOffline, "today" | "wanted"> | null }) {
   const agent = useCardAgent(state);
   const avatars = useConversationAvatars();
   const avatar = useConversationAvatar(agent.threadId);
@@ -184,16 +185,16 @@ type Away = "offline" | "reconnecting";
 
 /** The sign on an unreachable or reconnecting creature (the offline looks, lib/card-avatar.ts), inside its box: the compact card's
  *  state line — offline's glyph or the idle dot, and its words — on a small card of the card's own ground (sign, asleep: as the
- *  compact card drew it), or a status Badge over its feet (dim; chip, which stays while the short ring is out round it). Said to
- *  assistive technology once, politely, as it comes. */
-function AwaySign({ away, look, size, t }: { away: Away; look: Exclude<CardOffline, "today">; size: CardSize; t: Translate }) {
+ *  compact card drew it), or a status Badge over its feet (dim; chip, which stays while the short ring is out round it). For the
+ *  eye: AvatarCard's live region says it. */
+function AwaySign({ away, look, size, t }: { away: Away; look: Exclude<CardOffline, "today" | "wanted">; size: CardSize; t: Translate }) {
   const words = away === "offline" ? t("state.offline") : t("card.reconnecting");
   const glyph = away === "offline" ? <StateGlyph kind="offline" size={14} /> : <StatusDot kind="idle" size="sm" />;
   if (look === "sign" || look === "asleep") {
-    return <span className="call-card avatar-away" data-look={look} role="status"><span className="card-state">{glyph}{words}</span></span>;
+    return <span className="call-card avatar-away" data-look={look} aria-hidden="true"><span className="card-state">{glyph}{words}</span></span>;
   }
   return (
-    <span className="avatar-away" data-look={look} role="status">
+    <span className="avatar-away" data-look={look} aria-hidden="true">
       <Badge status={away === "offline" ? "disconnected" : "pending"} appearance="soft" size={size === "s" ? "xs" : "sm"} tooltip={false}>{words}</Badge>
     </span>
   );
@@ -393,6 +394,13 @@ function AvatarCard({ state, shell, look, panel, size, t }: { state: CallControl
   const figure = useConversationAvatar(agent.threadId);
   const away: Away | null = state.call.busy && state.call.busyReason !== "switching" ? "reconnecting" : figure.mood === "offline" ? "offline" : null;
   const awayLook = away ? offlineLook : null;
+  // The creature follows the agent alone (unreachable), whatever the sign says (reconnecting goes first there): a link dropping
+  // while it is unreachable never swaps its picture.
+  const creatureAway = figure.mood === "offline" && offlineLook !== "today" ? offlineLook : null;
+  // The wanted look: unreachable, the stage's poster stands in the creature's place (and says it); reconnecting, the sign.
+  const wanted = creatureAway === "wanted";
+  const signLook = awayLook === "wanted" ? (away === "offline" ? null : "sign") : awayLook === "today" ? null : awayLook;
+  const figureLabel = t("stage.agentState", { title: state.call.title, state: moodText(state.call.mood, t) });
   const [voiceUp, setVoiceUp] = useState(false);
   const voice = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -451,21 +459,28 @@ function AvatarCard({ state, shell, look, panel, size, t }: { state: CallControl
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [shell, zone]);
+  }, [shell.panel, shell.expanded, shell.setPanel, zone]);
   return (
     // A grid in one column: the creature, its voice text below it (above where the screen has no room below: open-side.ts), and under both
     // the compact card (call-card.css). The card is in the window's flow only while it shows, so the window holds what shows.
     <div ref={root} className="avatar-card" data-voice={voiceUp || undefined} data-away={away ?? undefined} data-away-look={awayLook ?? undefined} onPointerLeave={(event) => zone.aim((event.relatedTarget as Element | null)?.closest?.(".floating-card") ? zoneAt(event, "none") : "none")}
       onPointerMove={(event) => { if (shell.expanded && event.pointerType === "mouse") zone.aim(zoneAt(event, "none") === "card" ? "card" : (event.target as Element).closest(".avatar-figure") ? "creature" : (event.target as Element).closest(".avatar-compact, .avatar-controls") ? "card" : "none"); }}>
       <div ref={shell.body} className="avatar-figure" onPointerOver={(event) => zone.aim(zoneAt(event, "creature"))}>
-        <CardFigure state={state} size="stage" label={t("stage.agentState", { title: state.call.title, state: moodText(state.call.mood, t) })} away={awayLook && awayLook !== "today" && away === "offline" ? awayLook : null} />
+        {wanted
+          ? <span className="avatar-wanted" role="img" aria-label={figureLabel}>
+            <WantedPoster seed={agent.spec.kind === "bicho" ? agent.spec.seed : agent.threadId ?? ""} language={state.call.language || "en"}
+              words={{ title: t("stage.poster.title"), status: t("stage.poster.status"), fine: [t("stage.poster.fine1"), t("stage.poster.fine2"), t("stage.poster.fine3")] }} />
+          </span>
+          : <CardFigure state={state} size="stage" label={figureLabel} away={creatureAway} />}
         {/* You muted: the creature on nothing has no state line, so a mic crossed out at its feet says it, without dimming the creature
             (operator, 2026-11-08). A mark on the creature, never in the window's flow: the creature does not move for it. The compact
             card's mute button says it to assistive technology; this is for the eye. */}
         {!state.call.micEnabled && <span className="avatar-muted" data-at={mutedAt} aria-hidden="true"
-          style={mutedAt === "tuck" ? avatarTone(avatarColor(agent.spec)) as CSSProperties : undefined}><MicrophoneOffIcon size={14} /></span>}
-        {away && awayLook && awayLook !== "today" && <AwaySign away={away} look={awayLook} size={size} t={t} />}
+          style={mutedAt === "tuck" && agent.threadId ? avatarTone(avatarColor(agent.spec)) as CSSProperties : undefined}><MicrophoneOffIcon size={14} /></span>}
+        {away && signLook && <AwaySign away={away} look={signLook} size={size} t={t} />}
       </div>
+      {/* Said politely as it changes: a live region that is always there (one that arrives already filled is often not read). */}
+      <span className="sr-only" role="status">{away && awayLook && awayLook !== "today" ? (away === "offline" ? t("state.offline") : t("card.reconnecting")) : ""}</span>
       {/* The controls near the creature (lib/card-avatar.ts options): over its box, or (the pill) at its feet; focus in them holds
           the card open as in the compact card. */}
       {onCreature && <div className="avatar-controls-slot" onPointerOver={(event) => { if ((event.target as Element).closest("button, .avatar-pill")) zone.aim("card"); }}

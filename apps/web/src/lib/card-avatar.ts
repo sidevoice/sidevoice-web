@@ -30,6 +30,14 @@ import { rootLook } from "./root-look";
  *                 (captions, skip, the microphone and speaker, open Sidevoice, the card's settings) on the arc over its head.
  *   orbit-strip — D5: the conversations as a strip over its head (the list's button first, the next three in the list after it,
  *                 sliding along as the call moves on); the call's controls on the arc under it, × at the right end.
+ * D3's own variants (operator, 2026-12-04: he likes D3; no ⋯ — a level more, and a panel that grows the card —, hang up and ×
+ * always, opening Sidevoice and the card's settings only where there is room). Under the creature the call's controls: the
+ * microphone, captions, skip, hang up.
+ *   orbit-split-faces — D3a: over its head, in a row, the creatures of the conversations whose agents are connected, to switch to
+ *                       (three; past that two and the list's button with the count); × at the right end of the controls' arc.
+ *   orbit-split-card  — D3b: no creatures; over its head the card's own controls: the conversations' list, the card's settings, ×.
+ *   orbit-split-mix   — D3c: over its head the list's button at the left, × at the right, and between them the creatures of the
+ *                       next two connected conversations.
  * Lists (the conversations, devices, ⋯) open in a panel under the creature (over it where there is no room below), as today's. No
  * tooltips on any of them (operator, 2026-12-03, decided): their names are their accessible names.
  *
@@ -55,13 +63,17 @@ import { rootLook } from "./root-look";
  *   sign   — the creature whole and still, and under its feet the small sign the compact card's state line was: its glyph and its
  *            words (Offline, Reconnecting…) on a little raised card.
  *   dim    — the creature whole and still, dimmed to grey, and a small status pill over its feet.
- *   asleep — the creature whole, napping (eyes shut, its Zzz: the stage's own nap), with the sign's words under it.
+ *   wanted — unreachable, the stage's own wanted poster in the creature's place (its photo the creature, its status and bounty);
+ *            reconnecting, the sign.
+ *   asleep — the creature whole, napping (eyes shut, its Zzz: the stage's own nap), with the sign's words under it (operator,
+ *            2026-12-04: not for now; off the board, kept until he closes).
  *   chip   — the creature whole and still, in its colours; a compact status chip at its feet that stays while the controls are
  *            out, and they are only what still does something then: the conversations, the microphone, hang up and ×. */
 
-export const CARD_AVATARS = ["current", "arc", "pill", "rails", "orbit", "orbit-arc", "orbit-split", "orbit-bloom", "orbit-strip"] as const;
-/** The orbit's iterations (D2–D5), the ones the board puts beside D. */
-export const ORBIT_ITERATIONS = ["orbit-arc", "orbit-split", "orbit-bloom", "orbit-strip"] as const satisfies readonly CardAvatar[];
+export const CARD_AVATARS = ["current", "arc", "pill", "rails", "orbit", "orbit-arc", "orbit-split", "orbit-bloom", "orbit-strip",
+  "orbit-split-faces", "orbit-split-card", "orbit-split-mix"] as const;
+/** The orbit's iterations (D2–D5, and D3's variants), the ones the board puts beside D. */
+export const ORBIT_ITERATIONS = ["orbit-arc", "orbit-split", "orbit-bloom", "orbit-strip", "orbit-split-faces", "orbit-split-card", "orbit-split-mix"] as const satisfies readonly CardAvatar[];
 export type OrbitIteration = (typeof ORBIT_ITERATIONS)[number];
 export type CardAvatar = (typeof CARD_AVATARS)[number];
 
@@ -87,7 +99,7 @@ export const CardMutedScope = muted.Scope;
 /** Where the avatar's muted mark sits: its CardMutedScope's option, else the page's root's. */
 export const useCardMuted: () => CardMuted = muted.useLook;
 
-export const CARD_OFFLINE_LOOKS = ["today", "sign", "dim", "asleep", "chip"] as const;
+export const CARD_OFFLINE_LOOKS = ["today", "sign", "dim", "wanted", "asleep", "chip"] as const;
 export type CardOffline = (typeof CARD_OFFLINE_LOOKS)[number];
 
 const offline = rootLook<CardOffline>("card-offline", "data-sv-card-offline", CARD_OFFLINE_LOOKS);

@@ -412,6 +412,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-dragging] .avatar-control { opacity: 0; pointer-events: none; transition: none; }
 /* A dot on a button's top end corner (an unread conversation, a silent microphone: the dock's amber), on its rim. */
 .avatar-control-dot { position: absolute; top: -1px; inset-inline-end: -1px; pointer-events: none; }
+.avatar-control-dot[data-corner=foot] { top: auto; bottom: -1px; }
 
 /* A — arc: on an arc hugging the creature's lower half, from its left to its right (0° its right, 90° under it), inside its box;
  * they fan out from under its chin, sweeping round to their places. */
@@ -535,12 +536,13 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-size=s] .avatar-muted[data-at=ring-8-small] svg { width: 10px; height: 10px; }
 .floating-card[data-size=l] .avatar-muted[data-at=ring-8-small] { width: 22px; height: 22px; }
 .floating-card[data-size=l] .avatar-muted[data-at=ring-8-small] svg { width: 13px; height: 13px; }
-.avatar-muted[data-at=tuck] { left: 25%; top: 66%; --mark-ring: var(--av-color); --mark-ring-w: 3px; }
-.avatar-muted[data-at=pop] { animation: avatar-muted-pop var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy) both, avatar-muted-shake 320ms var(--sv-ease-in-out) var(--sv-spring-bouncy-dur) both; }
+.avatar-muted[data-at=tuck] { left: 25%; top: 66%; --mark-ring: var(--av-color, rgb(255 255 255 / 92%)); --mark-ring-w: 3px; }
+/* Backwards fill only: once in, the mark's own opacity rules again (it steps aside while the controls are out). */
+.avatar-muted[data-at=pop] { animation: avatar-muted-pop var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy) backwards, avatar-muted-shake var(--sv-dur-slow) var(--sv-ease-in-out) var(--sv-spring-bouncy-dur) backwards; }
 @keyframes avatar-muted-pop { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
 @keyframes avatar-muted-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -14deg; } 60% { rotate: 10deg; } }
-@media (prefers-reduced-motion: reduce) { .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) both; } }
-:root[data-motion="still"] .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) backwards; } }
+:root[data-motion="still"] .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) backwards; }
 @keyframes avatar-muted-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- While the call can't reach the agent (an open decision, lib/card-avatar.ts `card-offline`; AvatarCard) ----------
@@ -550,13 +552,18 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
  * Unreachable it is greyed (sign: as today's grey face; dim: further faded); reconnecting, dim fades it a little. The sign and the
  * pill step aside while the controls drawn on the creature are out, as the muted mark does; the chip stays, the short ring round it
  * (AvatarControls: the conversations, the microphone, hang up, ×). */
-.avatar-away { position: absolute; left: 50%; bottom: 3%; z-index: 1; translate: -50% 0; pointer-events: none; }
-.avatar-away:is([data-look=sign], [data-look=asleep]) { width: auto; padding: 3px 8px 3px 6px; }
-.avatar-away:is([data-look=sign], [data-look=asleep]) .card-state { margin: 0; }
+.avatar-away { position: absolute; left: 50%; bottom: 3%; z-index: 1; display: flex; justify-content: center; width: max-content; max-width: calc(var(--card-w) - 8px);
+  translate: -50% 0; pointer-events: none; }
+/* Never wider than the creature's box: the sign's words wrap under its glyph's line (a long language), a Badge cuts its own short. */
+.avatar-away:is([data-look=sign], [data-look=asleep]) { box-sizing: border-box; padding: 3px 8px 3px 6px; }
+.avatar-away:is([data-look=sign], [data-look=asleep]) .card-state { margin: 0; white-space: normal; text-align: center; }
+.avatar-away > * { min-width: 0; }
 .avatar-card[data-away=offline]:is([data-away-look=sign]) .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .55; }
 .avatar-card[data-away=offline][data-away-look=dim] .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .38; }
 .avatar-card[data-away=reconnecting][data-away-look=dim] .avatar-figure .sv-avatar { opacity: .6; transition: opacity var(--sv-dur-base) var(--sv-ease); }
-.avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease), translate var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
+.avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 .floating-card[data-avatar-look][data-expanded] .avatar-away:not([data-look=chip]) { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease) !important; } }
-:root[data-motion="still"] .avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease) !important; }
+/* Today's compact card (no look on the creature) says the state in its own line while it is out: every sign steps aside then. */
+.floating-card:not([data-avatar-look])[data-expanded] .avatar-away { opacity: 0; }
+/* The wanted look: the stage's poster in the creature's box, its whole height (WantedPoster draws it fitted, at the box's pixels). */
+.avatar-wanted, .avatar-wanted canvas { display: block; width: 100%; height: 100%; }
