@@ -11,6 +11,9 @@ for (const width of [1280, 720]) {
       await page.goto(`${JOURNEYS}?shot=conversations-${state}&theme=light`);
       const toggle = page.locator("[data-conversations-toggle]");
       await expect(toggle).toHaveCount(1);
+      // Measured once the list has settled: the rail fades its words out as it collapses (room.css --sidebar-fade), and a
+      // slow runner could measure and hit-test it mid-way.
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation instanceof CSSTransition).map((animation) => animation.finished.catch(() => {}))));
       const box = await toggle.boundingBox();
       expect(box).not.toBeNull();
       // Whatever stands at the control's centre is the control (nothing, a list or a scrim, covers it), and at least
