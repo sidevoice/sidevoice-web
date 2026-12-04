@@ -23,7 +23,9 @@ import { rootLook } from "./root-look";
  *                       card's settings, ×.
  *   orbit-split-mix   — D3c: over its head the list's button at the left, × at the right, and between them the creatures of the
  *                       next two connected conversations; back to the call at the ring's left.
- * No tooltips on any of them (operator, 2026-12-03, decided): their names are their accessible names.
+ * No tooltips on any of them (operator, 2026-12-03, decided): their names are their accessible names. What they open (the
+ * conversations' list, devices, ⋯) opens beside the card, on its left, on its right where the screen has no room on the left (operator,
+ * 2026-12-04, decided): the card's own panel, only placed there (CallCard sideFor).
  *
  * How the conversations show over the creature's head, `data-sv-card-conversations` (variant `card-conversations`, toolbar "Card
  * conversations"; operator, 2026-12-04: iterations on how they are shown). In every D3 variant:
@@ -38,13 +40,6 @@ import { rootLook } from "./root-look";
  * Picked apart from the variant, the row over the head is the conversations' alone: the variant's own top controls (D3b's settings and
  * ×, D3c's ×) go to the ring's upper flanks and its lower arc.
  *
- * Where the conversations' list (and the devices, ⋯) opens, `data-sv-card-list` (variant `card-list`, toolbar "Card list opens";
- * operator, 2026-12-04):
- *   stack — the default (today's): under the creature, or over it where the screen has no room below (open-side.ts): the creature at
- *           the top of the screen opens it below, at the bottom above.
- *   side  — a minimal panel beside the creature, to its left (always room there, never meeting the captions or the person's pill),
- *           to its right where the screen has no room on the left (the card at the screen's left edge).
- *
  * The muted mark, `data-sv-card-muted` (variant `card-muted`, toolbar "Card muted mark"): where the crossed-out microphone that
  * says you are muted sits on the creature at rest (the controls' microphone says it while they are out).
  *   foot       — today's, the default: centred at the creature's feet.
@@ -56,18 +51,9 @@ import { rootLook } from "./root-look";
  *   ring-8-small            — at eight, a size smaller;
  *   tuck                    — tucked into the creature's silhouette at its lower left, ringed in the creature's own colour;
  *   pop                     — at eight, coming in with a small spring and a shake as you mute (reduced motion: it fades in).
- *
- * How the card looks while its call can't reach the agent, `data-sv-card-offline` (variant `card-offline`, toolbar "Card offline
- * look"): unreachable (the agent offline: the stage shows its wanted poster) and reconnecting (the call getting its link back).
- *   today  — today's, the default: offline, the creature's still face in grey (framed as a face, larger than the creature drawn
- *            whole); reconnecting, nothing on the creature.
- *   sign   — the creature whole and still, and under its feet the small sign the compact card's state line was: its glyph and its
- *            words (Offline, Reconnecting…) on a little raised card.
- *   dim    — the creature whole and still, dimmed to grey, and a small status pill over its feet.
- *   wanted — unreachable, the stage's own wanted poster in the creature's place (its photo the creature, its status and bounty);
- *            reconnecting, the sign.
- *   chip   — the creature whole and still, in its colours; a compact status chip at its feet that stays while the controls are
- *            out, and they are only what still does something then: the conversations, back to the call, the microphone, hang up, ×. */
+ * The mark follows what is drawn: over the wanted poster (the card's disconnected look, decided 2026-12-04) every placement sits
+ * the same way on the poster's paper as on the creature (call-card.css).
+ */
 
 export const CARD_AVATARS = ["current", "orbit-split", "orbit-split-faces", "orbit-split-card", "orbit-split-mix"] as const;
 /** The D3 family: every option drawn on the creature. */
@@ -97,18 +83,6 @@ export const CardMutedScope = muted.Scope;
 /** Where the avatar's muted mark sits: its CardMutedScope's option, else the page's root's. */
 export const useCardMuted: () => CardMuted = muted.useLook;
 
-export const CARD_OFFLINE_LOOKS = ["today", "sign", "dim", "wanted", "chip"] as const;
-export type CardOffline = (typeof CARD_OFFLINE_LOOKS)[number];
-
-const offline = rootLook<CardOffline>("card-offline", "data-sv-card-offline", CARD_OFFLINE_LOOKS);
-
-export const CARD_OFFLINE_ATTRIBUTE = offline.attribute;
-export const applyCardOffline = offline.apply;
-export const startCardOffline = offline.start;
-export const CardOfflineScope = offline.Scope;
-/** How the avatar looks while its call can't reach the agent: its CardOfflineScope's option, else the page's root's. */
-export const useCardOffline: () => CardOffline = offline.useLook;
-
 export const CARD_CONVERSATIONS = ["variant", "faces", "mix", "list", "stack", "expand"] as const;
 export type CardConversations = (typeof CARD_CONVERSATIONS)[number];
 
@@ -120,15 +94,3 @@ export const startCardConversations = conversations.start;
 export const CardConversationsScope = conversations.Scope;
 /** How the conversations show over the creature's head: its CardConversationsScope's option, else the page's root's. */
 export const useCardConversations: () => CardConversations = conversations.useLook;
-
-export const CARD_LIST_OPENS = ["stack", "side"] as const;
-export type CardListOpens = (typeof CARD_LIST_OPENS)[number];
-
-const listOpens = rootLook<CardListOpens>("card-list", "data-sv-card-list", CARD_LIST_OPENS);
-
-export const CARD_LIST_ATTRIBUTE = listOpens.attribute;
-export const applyCardList = listOpens.apply;
-export const startCardList = listOpens.start;
-export const CardListScope = listOpens.Scope;
-/** Where the conversations' list opens: its CardListScope's option, else the page's root's. */
-export const useCardList: () => CardListOpens = listOpens.useLook;

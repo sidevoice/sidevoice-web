@@ -42,7 +42,7 @@ export { CARD_MARGIN, CLICK_GUARD_MS, DRAG_THRESHOLD_PX, HIDE_DELAY_MS, PANEL_CL
 import { CARD_MARGIN } from "./card-shell";
 import { avatarColumn, voiceMax } from "./voice-centre";
 import { openNeed, openSide, type OpenSide } from "./open-side";
-import { useCardAvatar, useCardConversations, useCardList, useCardMuted, useCardOffline, type CardAvatar, type CardOffline, type D3Variant } from "../lib/card-avatar";
+import { useCardAvatar, useCardConversations, useCardMuted, type CardAvatar, type D3Variant } from "../lib/card-avatar";
 import { AvatarControls, MorePanel } from "./AvatarControls";
 import { useDockedCaptionsType } from "../features/call/StageVoice";
 import { keyboardFocus } from "@sidevoice/ui";
@@ -79,10 +79,9 @@ function FloatingCard({ host, state, format, size, t }: { host: CallControlsHost
   const style = { "--card-w": width + "px", ...(custom ? { "--card-h": custom.height - 2 * CARD_MARGIN + "px" } : {}) } as CSSProperties;
   // What opens from the card — captions, the person's pill, a list — opens below it unless the screen has no room there (open-side.ts).
   const open = openSide(state.place, state.room, openNeed(format, onCreature, !!custom));
-  // Where the avatar's list opens (an open decision, lib/card-avatar.ts `card-list`): under or over it as everything else, or in a
-  // panel beside it — on its left, on its right where the screen has no room on the left.
-  const listAt = useCardList();
-  const side = onCreature && listAt === "side" ? sideFor(state.room, size) : null;
+  // What the avatar's ring opens (the conversations, devices, ⋯) opens beside it, the card's own panel only placed there (operator,
+  // 2026-12-04, decided): on its left, on its right where the screen has no room on the left. Today's compact card keeps its own.
+  const side = onCreature ? sideFor(state.room, size) : null;
   const drawnPanel = shell.panel;
   const body = format === "card" ? <TitleCard state={state} shell={shell} t={t} />
     : format === "pip" ? <PictureCard host={host} state={state} shell={shell} place={place} open={open} sized={!!custom} t={t} />
@@ -134,8 +133,8 @@ function PanelCard({ state, shell, t }: { state: CallControlsState; shell: CardS
   );
 }
 
-/** The side panel's width at each of the card's sizes (call-card.css --side-w), and the gap to the creature. */
-export const SIDE_PANEL: Record<CardSize, number> = { s: 184, m: 208, l: 232 };
+/** The panel beside the avatar: as wide as it is under today's compact card at each size (call-card.css --avatar-col), and its gap. */
+export const SIDE_PANEL: Record<CardSize, number> = { s: 264, m: 300, l: 344 };
 const SIDE_GAP = 6;
 /** Which side of the creature the side panel opens on: its left while the screen has room there for it (the host's `room`; none
  *  told, the left), else its right — or the left after all where the right has even less. */
@@ -176,38 +175,18 @@ function CardActions({ shell, t, close = true }: { shell: CardShell; t: Translat
 
 /** The agent's creature, as the stage draws it for its conversation, in the same state as every copy of it; moving, as the
  *  stage's does (where the GPU moves it). */
-function CardFigure({ state, size, label, away = null }: { state: CallControlsState; size: "small" | "stage"; label?: string; away?: Exclude<CardOffline, "today" | "wanted"> | null }) {
+function CardFigure({ state, size, label }: { state: CallControlsState; size: "small" | "stage"; label?: string }) {
   const agent = useCardAgent(state);
   const avatars = useConversationAvatars();
   const avatar = useConversationAvatar(agent.threadId);
   useMovingCopy(agent.threadId);
-  // Unreachable, in an offline look of the avatar's (an open decision, lib/card-avatar.ts): the creature drawn whole and still rather
-  // than its grey face (sign, dim, chip: CSS dims it).
-  const shown = useMemo(() => away === null ? avatar : { ...avatar, mood: "idle" as const, work: undefined, idle: "quiet", unread: false }, [avatar, away]);
   // The avatar's creature stands on nothing: framed whole, so no act it plays is cut at its box's edge. The title card's is a face in its chip,
   // stepped back as far as its acts need (creature/extent.ts): never cut at the chip's edge either.
-  return <CharacterAvatar spec={agent.spec} state={shown} size={size} mouth={away ? "still" : "playback"} label={label} live={away === null} liveFace={size === "stage" ? "whole" : true}
-    mouthLevel={agent.threadId && !away ? avatars.mouth(agent.threadId) : undefined} />;
+  return <CharacterAvatar spec={agent.spec} state={avatar} size={size} mouth="playback" label={label} live liveFace={size === "stage" ? "whole" : true}
+    mouthLevel={agent.threadId ? avatars.mouth(agent.threadId) : undefined} />;
 }
 
 type Away = "offline" | "reconnecting";
-
-/** The sign on an unreachable or reconnecting creature (the offline looks, lib/card-avatar.ts), inside its box: the compact card's
- *  state line — offline's glyph or the idle dot, and its words — on a small card of the card's own ground (sign: as the compact card
- *  drew it), or a status Badge over its feet (dim; chip, which stays while the short ring is out round it). For the eye: AvatarCard's
- *  live region says it. */
-function AwaySign({ away, look, size, t }: { away: Away; look: Exclude<CardOffline, "today" | "wanted">; size: CardSize; t: Translate }) {
-  const words = away === "offline" ? t("state.offline") : t("card.reconnecting");
-  const glyph = away === "offline" ? <StateGlyph kind="offline" size={14} /> : <StatusDot kind="idle" size="sm" />;
-  if (look === "sign") {
-    return <span className="call-card avatar-away" data-look={look} aria-hidden="true"><span className="card-state">{glyph}{words}</span></span>;
-  }
-  return (
-    <span className="avatar-away" data-look={look} aria-hidden="true">
-      <Badge status={away === "offline" ? "disconnected" : "pending"} appearance="soft" size={size === "s" ? "xs" : "sm"} tooltip={false}>{words}</Badge>
-    </span>
-  );
-}
 
 // ---------- A1: the title card ----------
 
@@ -403,19 +382,13 @@ function AvatarCard({ state, shell, look, panel, side, size, t }: { state: CallC
   // `panel`: the one open — under (or over) the creature in the compact card's slot, or beside it (`side`).
   const panelOpen = panel !== null;
   const besidePanel = panelOpen && side !== null;
-  // While the call can't reach the agent (an open decision, lib/card-avatar.ts `card-offline`): unreachable (the agent offline) or
-  // the call reconnecting; how the creature and its sign look then.
-  const offlineLook = useCardOffline();
+  // While the call can't reach the agent: unreachable (the agent offline) or the call reconnecting. Unreachable, the stage's own wanted
+  // poster stands in the creature's place (operator, 2026-12-04, decided), whatever the link does meanwhile (a link dropping while it
+  // is unreachable never swaps the picture back); reconnecting draws nothing on the creature. Both are said politely (below).
   const agent = useCardAgent(state);
   const figure = useConversationAvatar(agent.threadId);
-  const away: Away | null = state.call.busy && state.call.busyReason !== "switching" ? "reconnecting" : figure.mood === "offline" ? "offline" : null;
-  const awayLook = away ? offlineLook : null;
-  // The creature follows the agent alone (unreachable), whatever the sign says (reconnecting goes first there): a link dropping
-  // while it is unreachable never swaps its picture.
-  const creatureAway = figure.mood === "offline" && offlineLook !== "today" ? offlineLook : null;
-  // The wanted look: unreachable, the stage's poster stands in the creature's place (and says it); reconnecting, the sign.
-  const wanted = creatureAway === "wanted";
-  const signLook = awayLook === "wanted" ? (away === "offline" ? null : "sign") : awayLook === "today" ? null : awayLook;
+  const away: "offline" | "reconnecting" | null = state.call.busy && state.call.busyReason !== "switching" ? "reconnecting" : figure.mood === "offline" ? "offline" : null;
+  const wanted = figure.mood === "offline";
   const figureLabel = t("stage.agentState", { title: state.call.title, state: moodText(state.call.mood, t) });
   const [voiceUp, setVoiceUp] = useState(false);
   const voice = useRef<HTMLDivElement>(null);
@@ -447,8 +420,11 @@ function AvatarCard({ state, shell, look, panel, side, size, t }: { state: CallC
       // The compact card counts only while it is in the window's flow (folded, it is clipped inside the creature's box); with the
       // controls on the creature that slot holds only an open panel, and nothing while the panel opens beside the creature.
       if (compact && (onCreature ? flow && panelOpen && !besidePanel : flow)) pieces.push([compact, "--compact-x"]);
-      const column = avatarColumn(widthOf(figure), pieces.map(([piece]) => widthOf(piece)), room);
+      const widths = pieces.map(([piece]) => widthOf(piece)), figureWidth = widthOf(figure);
+      const column = avatarColumn(figureWidth, widths, room);
       card.style.setProperty("--figure-x", column.figure + "px");
+      // And how far the column reaches past the creature on its right: a panel beside it on that side comes in over that much (call-card.css).
+      card.style.setProperty("--figure-end", Math.max(0, Math.max(figureWidth, ...widths) - column.figure - figureWidth) + "px");
       pieces.forEach(([, name], i) => card.style.setProperty(name, column.pieces[i] + "px"));
       for (const name of ["--voice-x", "--compact-x"]) if (!pieces.some(([, piece]) => piece === name)) card.style.removeProperty(name);
       // The creature may have moved across a window that kept its size: the app is told where it is now.
@@ -477,7 +453,7 @@ function AvatarCard({ state, shell, look, panel, side, size, t }: { state: CallC
   return (
     // A grid in one column: the creature, its voice text below it (above where the screen has no room below: open-side.ts), and under both
     // the compact card (call-card.css). The card is in the window's flow only while it shows, so the window holds what shows.
-    <div ref={root} className="avatar-card" data-voice={voiceUp || undefined} data-away={away ?? undefined} data-away-look={awayLook ?? undefined} data-creature-away={creatureAway ?? undefined} onPointerLeave={(event) => zone.aim((event.relatedTarget as Element | null)?.closest?.(".floating-card") ? zoneAt(event, "none") : "none")}
+    <div ref={root} className="avatar-card" data-voice={voiceUp || undefined} data-away={away ?? undefined} data-wanted={wanted || undefined} onPointerLeave={(event) => zone.aim((event.relatedTarget as Element | null)?.closest?.(".floating-card") ? zoneAt(event, "none") : "none")}
       onPointerMove={(event) => { if (shell.expanded && event.pointerType === "mouse") zone.aim(zoneAt(event, "none") === "card" ? "card" : (event.target as Element).closest(".avatar-figure") ? "creature" : (event.target as Element).closest(".avatar-compact, .avatar-controls, .avatar-side") ? "card" : "none"); }}>
       <div ref={shell.body} className="avatar-figure" onPointerOver={(event) => zone.aim(zoneAt(event, "creature"))}>
         {wanted
@@ -485,22 +461,21 @@ function AvatarCard({ state, shell, look, panel, side, size, t }: { state: CallC
             <WantedPoster seed={agent.spec.kind === "bicho" ? agent.spec.seed : agent.threadId ?? ""} language={state.call.language || "en"}
               words={{ title: t("stage.poster.title"), status: t("stage.poster.status"), fine: [t("stage.poster.fine1"), t("stage.poster.fine2"), t("stage.poster.fine3")] }} />
           </span>
-          : <CardFigure state={state} size="stage" label={figureLabel} away={creatureAway} />}
+          : <CardFigure state={state} size="stage" label={figureLabel} />}
         {/* You muted: the creature on nothing has no state line, so a mic crossed out at its feet says it, without dimming the creature
             (operator, 2026-11-08). A mark on the creature, never in the window's flow: the creature does not move for it. The compact
             card's mute button says it to assistive technology; this is for the eye. */}
         {!state.call.micEnabled && <span className="avatar-muted" data-at={mutedAt} aria-hidden="true"
           style={mutedAt === "tuck" && agent.threadId ? avatarTone(avatarColor(agent.spec)) as CSSProperties : undefined}><MicrophoneOffIcon size={14} /></span>}
-        {away && signLook && <AwaySign away={away} look={signLook} size={size} t={t} />}
       </div>
       {/* Said politely as it changes: a live region that is always there (one that arrives already filled is often not read). */}
-      <span className="sr-only" role="status">{away && awayLook && awayLook !== "today" ? (away === "offline" ? t("state.offline") : t("card.reconnecting")) : ""}</span>
+      <span className="sr-only" role="status">{away === "offline" ? t("state.offline") : away === "reconnecting" ? t("card.reconnecting") : ""}</span>
       {/* The controls near the creature (lib/card-avatar.ts options): over its box, or (the pill) at its feet; focus in them holds
           the card open as in the compact card. */}
       {onCreature && <div className="avatar-controls-slot" onPointerOver={(event) => { if ((event.target as Element).closest("button")) zone.aim("card"); }}
         onFocus={(event) => { if (keyboardFocus(event.target as Element)) zone.focusWithin(true); }}
         onBlur={(event) => { if (!(event.relatedTarget as Element | null)?.closest?.(CARD_PARTS)) zone.focusWithin(false); }}>
-        <AvatarControls look={look as D3Variant} display={display} size={size} state={state} shell={shell} away={away !== null && awayLook === "chip"} t={t} />
+        <AvatarControls look={look as D3Variant} display={display} size={size} state={state} shell={shell} t={t} />
       </div>}
       {/* The captions: the room's lower third — its voice layer's own look (stage-voice.css) on the docked column, the room's cards in it. */}
       {captions && <div ref={voice} className="stage-voice docked-voice avatar-voice" data-look="lower-third" style={captionsType} onPointerOver={(event) => zone.aim(zoneAt(event, "none"))}>

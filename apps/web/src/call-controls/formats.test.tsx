@@ -503,6 +503,37 @@ test("just the avatar: near an edge the creature keeps its place and the voice t
   } finally { width.mockRestore(); }
 });
 
+test("just the avatar: the person's pill stays centred under the creature at the left edge, the right edge and the middle; only the wider box slides", () => {
+  // The column is as wide as what it holds (call-card.css: max-content; only the lower third's box takes the column's width): the pill
+  // alone is 120px, the agent's box 300px. The pill fits under a 160px creature anywhere: centred, 20px in. The box does not fit past an
+  // edge with no room there: it slides by what is missing, and the creature keeps its place (operator, 2026-12-04, decided: as production).
+  vi.useFakeTimers();
+  const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get");
+  width.mockImplementation(function (this: HTMLElement) {
+    if (this.classList.contains("avatar-figure")) return 160;
+    if (!this.classList.contains("avatar-voice")) return 0;
+    return this.querySelector(".vcap.agent, .vcap.sent") ? 300 : this.querySelector(".vcap.pill") ? 120 : 0;
+  });
+  try {
+    for (const room of [{ left: 0, right: 600 }, { left: 600, right: 0 }, { left: 600, right: 600 }]) {
+      page("avatar", { room }, speaks);
+      expect(document.querySelector(".avatar-voice > .vcap.pill"), JSON.stringify(room)).not.toBeNull();
+      // The pill's middle on the creature's middle: 20 + 60 = 0 + 80.
+      expect(column(), JSON.stringify(room)).toMatchObject({ figure: "0px", voice: "20px" });
+      cleanup();
+    }
+    // The agent's box: centred with room all round; against an edge, flush with it on that side, the creature where it rests.
+    page("avatar", { room: { left: 600, right: 600 } });
+    expect(column()).toMatchObject({ figure: "70px", voice: "0px" });
+    cleanup();
+    page("avatar", { room: { left: 600, right: 0 } });
+    expect(column()).toMatchObject({ figure: "140px", voice: "0px" });
+    cleanup();
+    page("avatar", { room: { left: 0, right: 600 } });
+    expect(column()).toMatchObject({ figure: "0px", voice: "0px" });
+  } finally { width.mockRestore(); }
+});
+
 test("just the avatar: the compact card coming out against the right edge sits beside the creature, never moving it", () => {
   // The operator's report (2026-11-07): docked right, the call's card came out and the creature moved.
   vi.useFakeTimers();

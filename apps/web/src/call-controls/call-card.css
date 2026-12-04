@@ -492,37 +492,36 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 :root[data-motion="still"] .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) backwards; }
 @keyframes avatar-muted-fade { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---------- While the call can't reach the agent (an open decision, lib/card-avatar.ts `card-offline`; AvatarCard) ----------
- * The creature drawn whole (CardFigure), and the sign of it, all inside the creature's box: the compact card's state line on a
- * small card of the card's ground (sign, asleep: the module-free title card's own classes, .call-card and .card-state), a status
- * Badge over its feet (dim), or a Badge chip at its feet that comes up into the ring's middle while the controls are out (chip).
- * Unreachable it is greyed (sign: as today's grey face; dim: further faded); reconnecting, dim fades it a little. The sign and the
- * pill step aside while the controls drawn on the creature are out, as the muted mark does; the chip stays, the short ring round it
- * (AvatarControls: the conversations, the microphone, hang up, ×). */
-.avatar-away { position: absolute; left: 50%; bottom: 3%; z-index: 1; display: flex; justify-content: center; width: max-content; max-width: calc(var(--card-w) - 8px);
-  translate: -50% 0; pointer-events: none; }
-/* Never wider than the creature's box: the sign's words wrap under its glyph's line (a long language), a Badge cuts its own short. */
-.avatar-away:is([data-look=sign], [data-look=asleep]) { box-sizing: border-box; padding: 3px 8px 3px 6px; }
-.avatar-away:is([data-look=sign], [data-look=asleep]) .card-state { margin: 0; white-space: normal; text-align: center; }
-.avatar-away > * { min-width: 0; }
-.avatar-card[data-creature-away=sign] .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .55; }
-.avatar-card[data-creature-away=dim] .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .38; }
-.avatar-card[data-away=reconnecting][data-away-look=dim] .avatar-figure .sv-avatar { opacity: .6; transition: opacity var(--sv-dur-base) var(--sv-ease); }
-.avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease); }
-.floating-card[data-avatar-look][data-expanded] .avatar-away:not([data-look=chip]) { opacity: 0; }
-/* Today's compact card (no look on the creature) says the state in its own line while it is out: every sign steps aside then. */
-.floating-card:not([data-avatar-look])[data-expanded] .avatar-away { opacity: 0; }
-/* The wanted look: the stage's poster in the creature's box, its whole height (WantedPoster draws it fitted, at the box's pixels). */
-.avatar-wanted, .avatar-wanted canvas { display: block; width: 100%; height: 100%; }
+/* ---------- While the call can't reach the agent (AvatarCard) ---------- */
+/* Unreachable: the stage's poster in the creature's place (decided 2026-12-04), its paper where the creature stands — from the crown
+ * (16.7% of the box) to the feet (88.3%: CharacterAvatar FIGURE), centred across (WantedPoster draws it fitted, at the box's pixels, its
+ * shadow's margin round the paper: the box is that much taller, 13.4% to 91.5%). So the paper is 49.6% of the box wide (25.2%–74.8%). */
+.avatar-wanted { position: absolute; inset: 13.4% 0 8.5%; }
+.avatar-wanted canvas { display: block; width: 100%; height: 100%; }
+/* The muted mark over the poster sits the same way on the paper as on the creature: at its feet (as before, under the paper's foot);
+ * on its flanks; on the ring round it, here an ellipse on the paper (its middle at 52.5%, half-axes 24.8% across and 35.8% down, the
+ * creature's ring of 38% scaled to it), at each placement's own angle and reach. Muted reads the same, reachable or not. */
+.avatar-card[data-wanted] .avatar-muted[data-at=side-left] { left: 27.8%; top: 60%; }
+.avatar-card[data-wanted] .avatar-muted[data-at=side-right] { left: 72.2%; top: 60%; }
+.avatar-card[data-wanted] .avatar-muted[data-at=ring-left] { left: 32.4%; top: 77.9%; }
+.avatar-card[data-wanted] .avatar-muted[data-at=ring-right] { left: 67.6%; top: 77.9%; }
+.avatar-card[data-wanted] .avatar-muted:is([data-at=ring-8], [data-at=ring-8-small], [data-at=pop]) { left: 28.5%; top: 70.4%; }
+.avatar-card[data-wanted] .avatar-muted[data-at=ring-9] { left: 25.2%; top: 52.5%; }
+.avatar-card[data-wanted] .avatar-muted[data-at=ring-10] { left: 28.5%; top: 34.6%; }
+.avatar-card[data-wanted] .avatar-muted[data-at=ring-8-in] { left: 31.9%; top: 67.6%; }
+.avatar-card[data-wanted] .avatar-muted[data-at=ring-8-out] { left: 25.1%; top: 73.2%; }
+.avatar-card[data-wanted] .avatar-muted[data-at=tuck] { left: 33.7%; top: 67.6%; }
 
 /* ---------- The avatar's captions: the room's lower third (operator, 2026-12-04, decided) ----------
  * The docked column is the stage's voice layer in its lower-third look (class stage-voice, data-look="lower-third": stage-voice.css
  * paints the box, its type, its colours, its two lines, the person's lila and their pill, as on the room's stage); here it only stands
- * in the avatar's column instead of over a tile, and its box is the column's width (the room's is the tile's), so its two lines read
- * as subtitles under the creature. The card's own small shadow stays (.docked-voice > .vcap.card, above: a transparent window). */
+ * in the avatar's column instead of over a tile, and its box is the column's widest (the room's is the tile's), so its two lines read
+ * as subtitles under the creature. The column itself stays as wide as what it holds (.avatar-voice, max-content): the person's pill
+ * alone is a column of its own width, centred on the creature and slid in only by what would not fit (voice-centre.ts avatarColumn),
+ * as before; only the box, wider, slides against an edge. The card's own small shadow stays (.docked-voice > .vcap.card, above: a
+ * transparent window). */
 .avatar-voice.stage-voice { position: relative; inset: auto; z-index: auto; pointer-events: auto; }
-.avatar-voice.stage-voice[data-look="lower-third"] { width: min(var(--avatar-col), var(--voice-max, var(--avatar-col))); }
-.avatar-voice.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: 100%; }
+.avatar-voice.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: min(var(--avatar-col), var(--voice-max, var(--avatar-col))); }
 
 /* ---------- How the conversations show over the head (an open decision, lib/card-avatar.ts `card-conversations`) ----------
  * stack: one pill at the row's middle (the module's Button), the list's icon and the connected agents' creatures overlapped beside
@@ -551,19 +550,19 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 }
 :root[data-motion="still"] .floating-card[data-expanded] .avatar-controls[data-ring] .avatar-expand:is(:hover, :focus-within) .avatar-expand-item { transform: translate(calc(var(--fan-x) * var(--r)), calc(var(--y) * var(--r))) !important; }
 
-/* ---------- The list beside the creature (an open decision, lib/card-avatar.ts `card-list`: side) ----------
- * While a panel is open (data-list on the card: left or right, CallCard sideFor), the card is two columns: the panel and the
- * creature's column (the creature, its captions, the compact card's slot, empty). The panel starts level with the creature's top
- * where things open below, and ends level with its foot where they open above, so it never meets the captions or the person's pill;
- * where it is taller than the creature's column, a spare row takes the rest (the creature's rows keep their size). Minimal: the
- * conversations' names and faces, no second line. In the window's flow only while it is open: at rest nothing changes. */
-.floating-card { --side-w: 208px; }
-.floating-card[data-size=s] { --side-w: 184px; }
-.floating-card[data-size=l] { --side-w: 232px; }
-.avatar-side { grid-area: side; box-sizing: border-box; width: var(--side-w); align-self: start; }
+/* ---------- What the ring opens, beside the creature (operator, 2026-12-04, decided; CallCard sideFor) ----------
+ * The card's own panel (PanelCard: the conversations' list as today, its rows, its detail and its scroll; devices; ⋯), as wide as
+ * under today's compact card, only placed beside the creature: while a panel is open (data-list on the card: left or right) the card
+ * is two columns, the panel and the creature's column (the creature, its captions, the compact card's slot, empty). Snug against the
+ * creature's box (operator, 2026-12-04: "pegadito"), 4px from it: it comes in over the creature's column by as much as that column
+ * reaches past the creature on its side (--figure-x on the left, --figure-end on the right: CallCard), over the captions where they are
+ * wider than the creature (fine: decided). It starts level with the creature's top where things open below, and ends level with its
+ * foot where they open above; where it is taller than the creature's column, a spare row takes the rest (the creature's rows keep their
+ * size). In the window's flow only while it is open: at rest nothing changes. */
+.avatar-side { grid-area: side; position: relative; z-index: 3; box-sizing: border-box; width: var(--avatar-col); align-self: start; }
 .floating-card[data-open=up] .avatar-side { align-self: end; }
-.avatar-side[data-at=left] { margin-inline-end: 6px; }
-.avatar-side[data-at=right] { margin-inline-start: 6px; }
+.avatar-side[data-at=left] { margin-inline-end: calc(4px - var(--figure-x, 0px)); }
+.avatar-side[data-at=right] { margin-inline-start: calc(4px - var(--figure-end, 0px)); }
 .floating-card[data-avatar-look][data-list] .avatar-card { grid-template-columns: auto auto; }
 .floating-card[data-avatar-look][data-list=left][data-open=down] .avatar-card { grid-template-areas: "side figure" "side voice" "side compact" "side ."; grid-template-rows: auto auto auto 1fr; }
 .floating-card[data-avatar-look][data-list=left][data-open=up] .avatar-card { grid-template-areas: "side ." "side compact" "side voice" "side figure"; grid-template-rows: 1fr auto auto auto; }
@@ -571,7 +570,3 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-avatar-look][data-list=right][data-open=up] .avatar-card { grid-template-areas: ". side" "compact side" "voice side" "figure side"; grid-template-rows: 1fr auto auto auto; }
 .floating-card[data-avatar-look][data-list] .avatar-compact { position: absolute; inset: 0; width: auto; overflow: clip; margin: 0; opacity: 0; pointer-events: none; translate: none; }
 .avatar-side .card-panel-card { box-sizing: border-box; width: 100%; margin: 0; }
-.avatar-side .card-panel.conversations { max-height: max(var(--card-w), 200px); }
-.avatar-side .person-sub { display: none; }
-.avatar-side .conversation-avatar { width: 26px; height: 26px; }
-.avatar-side .call-card .card-panel .person { padding: 5px 6px; }

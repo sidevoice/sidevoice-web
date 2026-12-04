@@ -56,9 +56,6 @@ function zoned(look: D3Variant): Partial<Record<RingControl, number>> {
   const step = feet.length > 1 ? 160 / (feet.length - 1) : 0;
   return { ...FLANKS, ...Object.fromEntries(feet.map((control, index) => [control, Math.round(170 - index * step)])) };
 }
-/** While the call can't reach the agent in the offline look "chip" (lib/card-avatar.ts), the ring holds only what still does
- *  something — the conversations (go to one that answers), back to the call, the microphone, hang up and × — round the status chip. */
-const AWAY_RING: Partial<Record<RingControl, number>> = { conversations: 205, openApp: 250, mute: 160, hangup: 20, close: -25 };
 
 /** D3's turning arc over the head: the list's button at the top, the call's neighbours either side, this far apart. */
 const ORBIT_SIDE = 1;
@@ -67,8 +64,8 @@ const ORBIT_STEP = 36;
  *  height over the middle; at most three (D3c's own two faces, between its list's button and × on the ring, half a place either side). */
 const ROW_STEP = 0.65;
 
-export function AvatarControls({ look, display: picked = "variant", size, state, shell, away = false, t }: { look: D3Variant; display?: CardConversations; size: CardSize;
-  state: CallControlsState; shell: CardShell; away?: boolean; t: Translate }) {
+export function AvatarControls({ look, display: picked = "variant", size, state, shell, t }: { look: D3Variant; display?: CardConversations; size: CardSize;
+  state: CallControlsState; shell: CardShell; t: Translate }) {
   const call = state.call;
   const captions = useCaptions();
   const muted = !call.micEnabled;
@@ -76,9 +73,8 @@ export function AvatarControls({ look, display: picked = "variant", size, state,
   const { panel, setPanel, run, guarded } = shell;
   const display: Display = picked === "variant" ? OWN_DISPLAY[look] : picked;
   const own = picked === "variant" || picked === OWN_DISPLAY[look];
-  // Away (the chip look): the short ring, whatever the variant. Else the variant's own places, or the row over the head left to the
-  // display picked.
-  const ringTable = away ? AWAY_RING : own ? OWN[look] : zoned(look);
+  // The variant's own places, or the row over the head left to the display picked.
+  const ringTable = own ? OWN[look] : zoned(look);
   const count = call.participants.length;
   const unread = call.participants.filter((row) => hasUnread(row, null)).length;
   const listName = unread ? t("card.conversationsCountUnread", { n: count, unread }) : t("card.conversationsCount", { n: count });
@@ -90,9 +86,9 @@ export function AvatarControls({ look, display: picked = "variant", size, state,
   // The connected conversations to switch to, where the display shows them (D3c's own: two, no list's button among them).
   const shown = display === "faces" ? { shown: 3, picker: true } : display === "mix" ? { shown: 2, picker: false } : display === "expand" ? { shown: 2, picker: false }
     : display === "stack" ? { shown: 3, picker: false } : null;
-  const faces = !away && shown ? facesFor(state, shown) : null;
+  const faces = shown ? facesFor(state, shown) : null;
   // The list's button carries the count where some conversations are not on the ring: past the arc's neighbours, past the faces.
-  const hidden = away ? count - 1 : display === "turning" ? count - (2 * ORBIT_SIDE + 1) : faces && display !== "stack" && display !== "expand" ? faces.hidden : count - 1;
+  const hidden = display === "turning" ? count - (2 * ORBIT_SIDE + 1) : faces && display !== "stack" && display !== "expand" ? faces.hidden : count - 1;
 
   /** The list's button: the whole list, its count where some are not shown, the unread dot at its foot corner then. */
   const picker = (
@@ -162,23 +158,23 @@ export function AvatarControls({ look, display: picked = "variant", size, state,
   );
   // Out from the middle: the controls nearest the creature's middle come first, 30ms apart.
   const delay = (index: number, of: number) => `${Math.round(Math.abs(index - (of - 1) / 2) * 30)}ms`;
-  // (The list's button is on the ring itself only where the table puts it: D3b's and D3c's own, and the short ring.)
+  // (The list's button is on the ring itself only where the table puts it: D3b's and D3c's own.)
   const ring = Object.entries(ringTable) as Array<[RingControl, number]>;
   const place = (entries: Array<[RingControl, number]>) => entries.map(([control, angle], index) => at(control, { "--a": angle + "deg", "--d": delay(index, entries.length) }));
   const listOnRing = ring.filter(([control]) => control === "conversations");
   const rest = ring.filter(([control]) => control !== "conversations");
 
   return (
-    <div className="avatar-controls" data-look={look} data-display={away ? undefined : display} data-ring="" data-away={away || undefined} role="group" aria-label={t("card.controls")}>
+    <div className="avatar-controls" data-look={look} data-display={display} data-ring="" role="group" aria-label={t("card.controls")}>
       {/* The conversations first (Tab meets them first, as the eye does over the head). */}
       {listOnRing.length > 0 && place(listOnRing)}
-      {!away && display === "turning" && <TurningArc state={state} shell={shell} size={size} picker={picker} t={t} />}
-      {!away && display === "list" && !own && <Row items={[{ kind: "picker" }]} shell={shell} size={size} picker={picker} t={t} />}
-      {!away && faces && (display === "faces" || display === "mix") && (
+      {display === "turning" && <TurningArc state={state} shell={shell} size={size} picker={picker} t={t} />}
+      {display === "list" && !own && <Row items={[{ kind: "picker" }]} shell={shell} size={size} picker={picker} t={t} />}
+      {faces && (display === "faces" || display === "mix") && (
         <Row items={rowItems(faces, display, own && look === "orbit-split-mix")} call={faces.call} shell={shell} size={size} picker={picker} t={t} />
       )}
-      {!away && faces && display === "stack" && <Stack faces={faces} label={listName} open={listOpen} unread={unread > 0} count={count} size={size} onToggle={toggleList} t={t} />}
-      {!away && faces && display === "expand" && <Expand faces={faces} shell={shell} size={size} picker={picker} t={t} />}
+      {faces && display === "stack" && <Stack faces={faces} label={listName} open={listOpen} unread={unread > 0} count={count} size={size} onToggle={toggleList} t={t} />}
+      {faces && display === "expand" && <Expand faces={faces} shell={shell} size={size} picker={picker} t={t} />}
       {place(rest)}
     </div>
   );

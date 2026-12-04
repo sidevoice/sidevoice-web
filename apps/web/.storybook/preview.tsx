@@ -15,8 +15,7 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyCardAvatar, applyCardConversations, applyCardList, applyCardMuted, applyCardOffline, type CardAvatar, type CardConversations, type CardListOpens, type CardMuted,
-  type CardOffline } from "../src/lib/card-avatar";
+import { applyCardAvatar, applyCardConversations, applyCardMuted, type CardAvatar, type CardConversations, type CardMuted } from "../src/lib/card-avatar";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -39,9 +38,7 @@ const withRoom: Decorator = (Story, context) => {
   // the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
   const cardAvatar = context.parameters.cardAvatarFrames ? "current" : context.globals.cardAvatar as CardAvatar;
   const cardMuted = context.parameters.cardAvatarFrames ? "foot" : context.globals.cardMuted as CardMuted;
-  const cardOffline = context.parameters.cardAvatarFrames ? "today" : context.globals.cardOffline as CardOffline;
   const cardConversations = context.parameters.cardAvatarFrames ? "variant" : context.globals.cardConversations as CardConversations;
-  const cardList = context.parameters.cardAvatarFrames ? "stack" : context.globals.cardList as CardListOpens;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -54,10 +51,8 @@ const withRoom: Decorator = (Story, context) => {
     // attributes), or an option (data-sv-card-avatar, data-sv-card-muted: lib/card-avatar.ts, the card page's own switches too).
     applyCardAvatar(root, cardAvatar ?? "current");
     applyCardMuted(root, cardMuted ?? "foot");
-    applyCardOffline(root, cardOffline ?? "today");
     applyCardConversations(root, cardConversations ?? "variant");
-    applyCardList(root, cardList ?? "stack");
-  }, [theme, motion, roles, cardAvatar, cardMuted, cardOffline, cardConversations, cardList]);
+  }, [theme, motion, roles, cardAvatar, cardMuted, cardConversations]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -125,16 +120,6 @@ const preview: Preview = {
         { value: "pop", title: "8 o'clock · springs in as you mute" },
       ] },
     },
-    cardOffline: {
-      description: "How the floating card's avatar looks while its call can't reach the agent (open decision)",
-      toolbar: { title: "Card offline look", icon: "alert", dynamicTitle: true, items: [
-        { value: "today", title: "Today · grey face, nothing said" },
-        { value: "sign", title: "Sign · its state line under it" },
-        { value: "dim", title: "Dimmed · a status pill over its feet" },
-        { value: "wanted", title: "WANTED · the stage's poster in its place" },
-        { value: "chip", title: "Chip · dimmed, a status chip" },
-      ] },
-    },
     cardConversations: {
       description: "How the floating card's avatar shows the conversations over its head (open decision)",
       toolbar: { title: "Card conversations", icon: "users", dynamicTitle: true, items: [
@@ -146,13 +131,6 @@ const preview: Preview = {
         { value: "expand", title: "Expand · faces fan out of the list" },
       ] },
     },
-    cardList: {
-      description: "Where the floating card's avatar opens its conversations list (open decision)",
-      toolbar: { title: "Card list opens", icon: "sidebaralt", dynamicTitle: true, items: [
-        { value: "stack", title: "Below or above, by room (today)" },
-        { value: "side", title: "Beside it · left, right at the left edge" },
-      ] },
-    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -161,7 +139,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardAvatar: "current", cardMuted: "foot", cardOffline: "today", cardConversations: "variant", cardList: "stack", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardAvatar: "current", cardMuted: "foot", cardConversations: "variant", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
