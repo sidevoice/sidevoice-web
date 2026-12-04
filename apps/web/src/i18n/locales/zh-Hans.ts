@@ -17,6 +17,7 @@ export const messages: Messages = {
   "ui.copyFailed": "请选中后复制",
   "ui.copyRefused": "无法复制",
   "ui.qrCode": "二维码",
+  "ui.newTab": "（在新标签页中打开）",
   "ui.details": "详细信息",
   "ui.progress.amount": "{done} / {total}",
   "ui.progress.paused": "已暂停",
