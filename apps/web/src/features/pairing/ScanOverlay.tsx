@@ -28,13 +28,13 @@ export function ScanOverlay({ onCancel }: { onCancel: () => void }) {
 }
 
 /** "Scan first" (VARIANTS `pairingScan` = `scanFirst`): the viewfinder inside the card itself. At rest, the berenjena card with
- *  the mascot in its lens and the way to start (`start`); scanning, the camera shows through its window and Cancel ends it, as
- *  Escape does; after a scan, found or error in its window (the words are the field's, under it). Not a modal: the rest of the
- *  card stays where it was. */
-export function ScanInCard({ state, start, onCancel }: { state: ViewfinderState; start: ReactNode; onCancel: () => void }) {
+ *  the mascot in its lens and the way to start (`start`); scanning, the card's window opens on the camera (the module's layer at
+ *  the card's place: the rest of the page out of reach), Cancel ends it as Escape does, and `alternative` (Type the code) beside
+ *  it; after a scan, found or error in its window (the words are the field's, under it). */
+export function ScanInCard({ state, start, alternative, onCancel }: { state: ViewfinderState; start: ReactNode; alternative?: ReactNode; onCancel: () => void }) {
   const t = translator();
   return (
     <Viewfinder surround="card" className="scan-card" state={state} label={t("pairing.scanTitle")} hint={t("pairing.scanHint")} mark={<ScanMascot />}
-      onCancel={onCancel} actions={state === "scanning" ? <Button variant="secondary" autoFocus onClick={onCancel}>{t("pairing.scanCancel")}</Button> : start} />
+      onCancel={onCancel} actions={state === "scanning" ? <><Button variant="secondary" autoFocus onClick={onCancel}>{t("pairing.scanCancel")}</Button>{alternative}</> : start} />
   );
 }

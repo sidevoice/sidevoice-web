@@ -1,27 +1,29 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../lib/cn";
 import { CheckIcon, WarningIcon } from "../icons/Icons";
 import { n } from "./qr-eyes";
 
-/* What goes over a camera that scans a QR code (a machine's pairing code, on a phone). The camera is the host's, drawn behind the
- * page, which shows it through; this draws the rest: a window to aim at, its corners a squircle's (the QR's own eye shape,
- * qr-eyes.ts, opened up for a window: straight-ish sides easing into round corners), the brand's berenjena round it, what to
- * do in a line and its actions (Cancel: secondary, words alone). Its words are the caller's; its palette is its own, Grafito's
- * whatever the page's theme, since a camera is behind it, not the page.
+/* What goes over a camera that scans a QR code. The camera is the host's, drawn behind the page, which shows it through; this
+ * draws the rest: a window to aim at, its corners a squircle's (the QR eyes' family, qr-eyes.ts, opened up for a window:
+ * straight-ish sides easing into round corners), the brand's berenjena round it, what to do in a line and its actions (Cancel:
+ * secondary, words alone). Its words are the caller's; its palette is its own, Grafito's whatever the page's theme, since a
+ * camera is behind it, not the page.
  *
  * Two surrounds:
- *  - `screen`: the whole screen (ViewfinderDialog, a modal): the title and the line at the top, the window, what came of it,
- *    the actions at the foot; the scrim round the window is cut to the squircle, its corners drawn on that edge.
- *  - `card`: a box in its card (the pairing form's "scan first"): at rest the berenjena card with a lens and what waits in it
- *    (`mark`), the line under it and the way to start; scanning, the camera shows through the window and the box paints the
- *    colour it sits on everywhere round itself, so only the window is open (ViewfinderDialog's whole-screen rule, for a box).
+ *  - `screen`: the whole screen (ViewfinderDialog): the title and the line at the top, the window, what came of it, the actions
+ *    at the foot; the scrim round the window is cut to the squircle, its corners drawn on that edge.
+ *  - `card`: a box in its place among other things: at rest the berenjena card with a lens and what waits in it (`mark`), the
+ *    line under it and the way to start. Scanning, the card stays where it is in the page (holding its place, out of sight)
+ *    and the camera is shown in a modal layer of its own at that very place: the window open to the camera, the colour the card
+ *    sat on painted everywhere round it, its actions (Cancel) in the card. Nothing of the page is reachable meanwhile.
  * The states: idle (at rest, still), scanning (the corners breathe), found (they close into the whole frame, in mustard, the
  * one place the voice's colour is spent here, with a check in the middle), error (the danger's ink, a warning in the middle).
  * Nothing loops where motion is held still or reduced.
  *
- * While a viewfinder shows the camera, the page is see-through: `data-see-through` on the root (`screen` or `card`) makes the
- * page and its body transparent and hides every layer but the one it is in (styles/components.css). */
+ * While a viewfinder shows the camera it is a modal dialog (Escape, and the system's back where it is a dialog's cancel, end
+ * the scan, and go no further), the focus in it, and the page see-through: `data-see-through` on the root makes the page and its
+ * body transparent and hides every layer but the viewfinder's (styles/components.css). */
 
 export type ViewfinderState = "idle" | "scanning" | "found" | "error";
 
@@ -30,20 +32,21 @@ export type ViewfinderProps = {
   surround?: "screen" | "card";
   /** What it is, at the top of the screen (a card has none: what it sits in says it). */
   title?: ReactNode;
-  /** What to do, in a line: under the title, or under a card's window (out of sight while a card scans). */
+  /** What to do, in a line: under the title, or under a card's window (for assistive tech only while a card scans). */
   hint?: ReactNode;
   /** What came of it (found, error), under the window; said as it changes. */
   status?: ReactNode;
-  /** What waits by the window (the mascot): perched on its top edge on the screen; in a card's lens at rest. */
+  /** What waits by the window: perched on its top edge on the screen; in a card's lens at rest. */
   mark?: ReactNode;
-  /** Cancel while it scans (secondary, words alone); a card's way to start at rest. */
+  /** Cancel while it scans (secondary, words alone; `autoFocus`, it takes the focus as the camera opens); a card's way to start
+   *  at rest. */
   actions?: ReactNode;
-  /** A card's region name while the camera shows through it. */
+  /** A card's name while it shows the camera (its layer is a dialog). */
   label?: string;
-  /** A card's Escape while it scans (the screen's is its dialog's own cancel). */
+  /** A card's scan ended from its layer: Escape, the system's back (its own Cancel is in `actions`). */
   onCancel?: () => void;
-  /** A picture of it (the catalogue's): nothing is done to the page — never see-through, no Escape taken, nothing painted round
-   *  a card. */
+  /** A picture of it (the catalogue's): nothing is done to the page — no layer, never see-through; a card scanning is painted
+   *  round where it is. */
   picture?: boolean;
   className?: string;
 };
@@ -75,16 +78,42 @@ function Window({ state, surround, mark }: Pick<ViewfinderProps, "mark"> & { sta
   );
 }
 
-/** The colour a box sits on (a dialog's surface, the setup's page): the first of its ancestors that paints one. */
+/** The colour a box sits on (a dialog's surface, the setup's page): the first of its ancestors that paints one; else the page's
+ *  surface. */
 function groundOf(node: HTMLElement) {
   for (let at = node.parentElement; at; at = at.parentElement) {
     const colour = getComputedStyle(at).backgroundColor;
     if (colour && colour !== "transparent" && !/rgba\(.*,\s*0\)$/.test(colour)) return colour;
   }
-  return "";
+  return getComputedStyle(document.documentElement).getPropertyValue("--sv-surface").trim() || "#ffffff";
 }
 
-/** The page see-through while `on`: the root says how (`screen`, `card`), the stylesheet does the rest. */
+type Ids = { title: string; hint: string };
+
+/** The viewfinder's own markup, for either surround: the card's ground and clip layers, the screen's head, the window, the
+ *  line, what came of it, the actions. */
+function Body({ state, surround, title, hint, status, mark, actions, ids }: Omit<ViewfinderProps, "label" | "onCancel" | "picture" | "className"> & {
+  state: ViewfinderState; surround: "screen" | "card"; ids: Ids;
+}) {
+  return <>
+    {surround === "card" && <>
+      <span className="ui-viewfinder-ground" aria-hidden />
+      <span className="ui-viewfinder-clip" aria-hidden><svg className="ui-viewfinder-scrim" viewBox="0 0 100 100" focusable="false"><path d={SCRIM} fillRule="evenodd" /></svg></span>
+    </>}
+    {surround === "screen" && (title || hint) && (
+      <div className="ui-viewfinder-head">
+        {title && <h2 className="ui-viewfinder-title" id={ids.title}>{title}</h2>}
+        {hint && <p className="ui-viewfinder-hint" id={ids.hint}>{hint}</p>}
+      </div>
+    )}
+    <Window state={state} surround={surround} mark={mark} />
+    {surround === "card" && hint && <p className="ui-viewfinder-hint" id={ids.hint}>{hint}</p>}
+    <p className="ui-viewfinder-status" role="status">{status}</p>
+    {actions && <div className="ui-viewfinder-actions">{actions}</div>}
+  </>;
+}
+
+/** The page see-through while `on`: the root says so (`screen`, `card`), the stylesheet does the rest. */
 function useSeeThrough(on: boolean, how: "screen" | "card") {
   useEffect(() => {
     if (!on) return;
@@ -94,88 +123,96 @@ function useSeeThrough(on: boolean, how: "screen" | "card") {
   }, [on, how]);
 }
 
-export function Viewfinder({ state = "scanning", surround = "card", title, hint, status, mark, actions, label, onCancel, picture = false, className, ids }: ViewfinderProps & {
-  /** Its title's and line's ids, given by the dialog that is named and described by them. */
-  ids?: { title: string; hint: string };
+/** The camera's modal layer, on the page's body, open while it is drawn: Escape and the system's back are its cancel, which goes
+ *  no further than it (React would carry the key and the cancel up through the portal to whatever drew it). */
+function CameraLayer({ surround, onCancel, labelledBy, label, describedBy, className, children }: {
+  surround: "screen" | "card"; onCancel?: () => void; labelledBy?: string; label?: string; describedBy?: string; className?: string; children: ReactNode;
 }) {
-  const own = useId();
-  const titleId = ids?.title ?? own + "-title", hintId = ids?.hint ?? own + "-hint";
-  const box = useRef<HTMLDivElement>(null);
-  const cancel = useRef(onCancel);
-  useEffect(() => { cancel.current = onCancel; });
-  // A card scanning: the colour round it read before its ancestors go transparent and painted round it, then (not a picture)
-  // the page see-through and Escape its.
-  const groundedCard = surround === "card" && state === "scanning";
-  const cardScanning = groundedCard && !picture;
-  const [ground, setGround] = useState("");
-  useEffect(() => {
-    const node = box.current;
-    if (groundedCard && node) setGround(groundOf(node) || getComputedStyle(document.documentElement).getPropertyValue("--sv-surface").trim() || "#ffffff");
-  }, [groundedCard]);
-  useEffect(() => {
-    if (!cardScanning) return;
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !cancel.current) return;
-      event.preventDefault(); event.stopPropagation(); cancel.current();
-    };
-    document.addEventListener("keydown", escape, true);
-    return () => document.removeEventListener("keydown", escape, true);
-  }, [cardScanning]);
-  useSeeThrough(cardScanning && ground !== "", "card");
-  return (
-    <div ref={box} className={cn("ui-viewfinder", className)} data-surround={surround} data-state={state} data-theme="dark"
-      data-ground={(groundedCard && ground !== "") || undefined} data-see-through={cardScanning || undefined}
-      role={cardScanning ? "region" : undefined} aria-label={cardScanning ? label : undefined}
-      style={groundedCard && ground ? { "--ui-viewfinder-ground": ground } as CSSProperties : undefined}>
-      {surround === "card" && <>
-        <span className="ui-viewfinder-ground" aria-hidden />
-        <span className="ui-viewfinder-clip" aria-hidden><svg className="ui-viewfinder-scrim" viewBox="0 0 100 100" focusable="false"><path d={SCRIM} fillRule="evenodd" /></svg></span>
-      </>}
-      {surround === "screen" && (title || hint) && (
-        <div className="ui-viewfinder-head">
-          {title && <h2 className="ui-viewfinder-title" id={titleId}>{title}</h2>}
-          {hint && <p className="ui-viewfinder-hint" id={hintId}>{hint}</p>}
-        </div>
-      )}
-      <Window state={state} surround={surround} mark={mark} />
-      {surround === "card" && hint && <p className="ui-viewfinder-hint" id={hintId}>{hint}</p>}
-      <p className="ui-viewfinder-status" role="status">{status}</p>
-      {actions && <div className="ui-viewfinder-actions">{actions}</div>}
-    </div>
-  );
-}
-
-export type ViewfinderDialogProps = Omit<ViewfinderProps, "surround" | "label" | "onCancel" | "picture"> & {
-  /** Ends the scan: its actions' Cancel, Escape, the system's back where it is a dialog's cancel. */
-  onCancel: () => void;
-  /** Its name when it has no title to be named by. */
-  label?: string;
-};
-
-/** The viewfinder over the whole screen: a modal of its own, so Escape ends the scan, the focus stays in it (on its Cancel, which
- *  takes it as it opens: give it `autoFocus`) and the page behind is inert and hidden while the camera shows through. Drawn on
- *  the page's body, open while it is drawn: what opens it draws it, what ends the scan takes it away. */
-export function ViewfinderDialog({ onCancel, label, className, ...viewfinder }: ViewfinderDialogProps) {
   const [node, setNode] = useState<HTMLDialogElement | null>(null);
-  const id = useId();
-  const ids = { title: id + "-title", hint: id + "-hint" };
   useEffect(() => {
     if (!node) return;
     // Where a browser has no modal dialog (an old engine, a test's DOM), it is shown open all the same.
     if (!node.open) typeof node.showModal === "function" ? node.showModal() : node.setAttribute("open", "");
     return () => { if (node.open) typeof node.close === "function" ? node.close() : node.removeAttribute("open"); };
   }, [node]);
-  useSeeThrough(!!node, "screen");
+  useSeeThrough(!!node, surround);
   return createPortal(
-    <dialog ref={setNode} className={cn("ui-viewfinder-dialog", className)} aria-labelledby={viewfinder.title ? ids.title : undefined}
-      aria-label={viewfinder.title ? undefined : label} aria-describedby={viewfinder.hint ? ids.hint : undefined}
-      // Its own: a cancel doesn't bubble, but React carries it up through the portal to whatever drew it (a dialog, the setup).
-      onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onCancel(); }}
-      // Escape is this dialog's (its cancel): React would carry the key up through the portal to the setup, which stops every
-      // Escape at the key, and with it this one's cancel.
+    <dialog ref={setNode} className={cn("ui-viewfinder-dialog", className)} data-surround={surround} aria-labelledby={labelledBy}
+      aria-label={labelledBy ? undefined : label} aria-describedby={describedBy}
+      onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onCancel?.(); }}
       onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }}>
-      <Viewfinder {...viewfinder} surround="screen" ids={ids} />
+      {children}
     </dialog>,
     document.body,
+  );
+}
+
+/** Where a card is on the screen, measured as its scan starts and again as the screen changes (turned, resized). */
+function usePlace(node: HTMLElement | null, on: boolean) {
+  const [place, setPlace] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!on || !node) { setPlace(null); return; }
+    const measure = () => { const { top, left, width, height } = node.getBoundingClientRect(); setPlace({ top, left, width, height }); };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [node, on]);
+  return place;
+}
+
+export function Viewfinder({ state = "scanning", surround = "card", title, hint, status, mark, actions, label, onCancel, picture = false, className, ids }: ViewfinderProps & {
+  /** Its title's and line's ids, given by the dialog that is named and described by them. */
+  ids?: Ids;
+}) {
+  const own = useId();
+  const named = ids ?? { title: own + "-title", hint: own + "-hint" };
+  // The layer's copy of the card has ids of its own: the card in its place is still in the document.
+  const layerIds = { title: own + "-layer-title", hint: own + "-layer-hint" };
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  // A card scanning: painted round where it is (a picture), or shown in its layer at its place, the colour it sits on read
+  // first, before the page goes see-through.
+  const scanningCard = surround === "card" && state === "scanning";
+  const layered = scanningCard && !picture;
+  const [ground, setGround] = useState("");
+  useLayoutEffect(() => { if (scanningCard && node) setGround(groundOf(node)); }, [scanningCard, node]);
+  const place = usePlace(node, layered);
+  const groundStyle = ground ? { "--ui-viewfinder-ground": ground } as CSSProperties : undefined;
+  const body = (inLayer: boolean) => <Body state={state} surround={surround} title={title} hint={hint} status={status} mark={mark} ids={inLayer ? layerIds : named}
+    // In its place while the layer shows the camera, the card keeps its room and nothing else: its actions are the layer's.
+    actions={layered && !inLayer ? <span className="ui-viewfinder-held" /> : actions} />;
+  return <>
+    <div ref={setNode} className={cn("ui-viewfinder", className)} data-surround={surround} data-state={state} data-theme="dark"
+      data-ground={(scanningCard && picture && ground !== "") || undefined} aria-hidden={layered || undefined} style={picture ? groundStyle : undefined}>
+      {body(false)}
+    </div>
+    {layered && place && (
+      <CameraLayer surround="card" label={label} describedBy={hint ? layerIds.hint : undefined} onCancel={onCancel}>
+        <div className={cn("ui-viewfinder", className)} data-surround="card" data-state="scanning" data-theme="dark" data-ground
+          style={{ ...groundStyle, top: place.top, left: place.left, width: place.width, minHeight: place.height }}>
+          {body(true)}
+        </div>
+      </CameraLayer>
+    )}
+  </>;
+}
+
+export type ViewfinderDialogProps = Omit<ViewfinderProps, "surround" | "label" | "onCancel" | "picture"> & {
+  /** Ends the scan: Escape, the system's back where it is a dialog's cancel (its own Cancel is in `actions`). */
+  onCancel: () => void;
+  /** Its name when it has no title to be named by. */
+  label?: string;
+};
+
+/** The viewfinder over the whole screen: a modal of its own, so Escape ends the scan, the focus stays in it (on its Cancel, which
+ *  takes it as it opens: give it `autoFocus`) and the page behind is inert and hidden while the camera shows through. Open while
+ *  it is drawn: what starts the scan draws it, what ends the scan takes it away. */
+export function ViewfinderDialog({ onCancel, label, className, ...viewfinder }: ViewfinderDialogProps) {
+  const id = useId();
+  const ids = { title: id + "-title", hint: id + "-hint" };
+  return (
+    <CameraLayer surround="screen" onCancel={onCancel} labelledBy={viewfinder.title ? ids.title : undefined} label={label}
+      describedBy={viewfinder.hint ? ids.hint : undefined} className={className}>
+      <Viewfinder {...viewfinder} surround="screen" ids={ids} />
+    </CameraLayer>
   );
 }

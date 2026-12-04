@@ -632,8 +632,9 @@ export type CodeScan =
  *  docs/MOBILE.md → "Scanning the pairing code"). The camera is drawn behind the page while a scan lasts, so the page shows it
  *  through and draws the viewfinder and its own Cancel. A browser offers none: the code is typed or pasted there. */
 export interface CodeScannerBridge {
-  /** Whether the camera is allowed: `prompt` when the person has not been asked. */
-  permission(): Promise<"granted" | "prompt" | "denied">;
+  /** Whether the camera is allowed: `prompt` when the person has not been asked. The app offers it; the page does not use it
+   *  (request answers a decided camera as it is) and does not require it. */
+  permission?(): Promise<"granted" | "prompt" | "denied">;
   /** Asks the system for the camera when it has not been decided; a decided answer is returned as it is. */
   request(): Promise<"granted" | "prompt" | "denied">;
   /** One scan at a time; never rejects. Only QR codes are looked for. */

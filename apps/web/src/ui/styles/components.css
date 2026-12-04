@@ -1493,27 +1493,32 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-qr-mark > * { width: 100%; height: 100%; }
 
 /* ----- Viewfinder (Viewfinder.tsx): what goes over a camera that scans a QR code, the camera drawn behind the page. Its own
- * palette in every theme (Grafito's tokens: it is `data-theme="dark"`), since a camera is behind it, not the page: round the
- * window the brand's berenjena ink as a scrim (78%: white words keep 9:1 and the line 6.8:1 over a white scene), the corners
- * the brand's lila, found's the mustard (the voice's colour, spent here only), error's the danger's ink. The window's outline
- * is a squircle (Viewfinder.tsx SQUIRCLE, the QR eyes' family): the screen's scrim is cut to it and its corners drawn on that
- * edge, a dash centred on each corner (pathLength 100: the corners at 12.5 + 25n, the dash 12 of each quarter's 25). Only the
- * frame's HTML layer moves (never inside the SVG): scanning it breathes, found it closes in a hair on the snappy spring and
- * its corners join; held still or reduced, nothing loops and nothing scales. */
-.ui-viewfinder { --ui-viewfinder-scrim: rgb(27 18 40 / 78%); --ui-viewfinder-ink: var(--sv-accent);
-  position: relative; display: grid; justify-items: center; align-content: center; min-width: 0; color: #ffffff; text-align: center; }
+ * palette in every theme (Grafito's tokens: it is `data-theme="dark"`), since a camera is behind it, not the page; its fixed
+ * colours are named once, here: round the window the brand's berenjena ink as a scrim (78%: white words keep 9:1 and the line
+ * 6.8:1 over a white scene), the card's berenjena and its lens of lila, the corners the brand's lila (the accent), found's the
+ * mustard (the voice's colour, spent here only), error's the danger's ink. The window's outline is a squircle (Viewfinder.tsx
+ * SQUIRCLE, the QR eyes' family): the screen's scrim is cut to it and its corners drawn on that edge, a dash centred on each
+ * corner (pathLength 100: the corners at 12.5 + 25n, the dash 12 of each quarter's 25). Only the frame's HTML layer moves (never
+ * inside the SVG): scanning it breathes, found it closes in a hair on the snappy spring and its corners join; held still or
+ * reduced, nothing loops and nothing scales. */
+.ui-viewfinder { --ui-viewfinder-scrim: rgb(27 18 40 / 78%); --ui-viewfinder-body: #2a1a40; --ui-viewfinder-lens: #3a2557;
+  --ui-viewfinder-glow: rgb(201 182 236 / 32%); --ui-viewfinder-words: #ffffff; --ui-viewfinder-line: rgb(255 255 255 / 82%);
+  --ui-viewfinder-lift: rgb(0 0 0 / 35%); --ui-viewfinder-edge: rgb(255 255 255 / 10%); --ui-viewfinder-ink: var(--sv-accent);
+  position: relative; box-sizing: border-box; display: grid; justify-items: center; align-content: center; min-width: 0; color: var(--ui-viewfinder-words); text-align: center; }
 .ui-viewfinder[data-state="found"] { --ui-viewfinder-ink: var(--sv-voice); }
 .ui-viewfinder[data-state="error"] { --ui-viewfinder-ink: var(--sv-danger); }
 /* Above the scrim, which the window (positioned) paints round itself. */
 .ui-viewfinder > :is(.ui-viewfinder-head, .ui-viewfinder-hint, .ui-viewfinder-status, .ui-viewfinder-actions) { position: relative; z-index: 1; }
 .ui-viewfinder-head { display: grid; gap: var(--sv-space-1-5); max-width: 22rem; }
-.ui-viewfinder-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: #ffffff; }
-.ui-viewfinder-hint { max-width: 22rem; margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: rgb(255 255 255 / 82%); }
+.ui-viewfinder-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--ui-viewfinder-words); }
+.ui-viewfinder-hint { max-width: 22rem; margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--ui-viewfinder-line); }
 .ui-viewfinder-status { max-width: 22rem; min-height: calc(1.25rem * var(--sv-line-k, 1)); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); }
 .ui-viewfinder[data-state="found"] .ui-viewfinder-status { color: var(--sv-voice-text); }
 .ui-viewfinder[data-state="error"] .ui-viewfinder-status { color: var(--sv-danger); }
 .ui-viewfinder-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sv-space-2); width: 100%; }
 .ui-viewfinder-actions > .ui-button { min-width: min(100%, 200px); min-height: 44px; }
+/* A card in its place while its layer shows the camera: the room its actions take, and nothing in it. */
+.ui-viewfinder-held { display: block; min-height: 44px; }
 .ui-viewfinder-window { position: relative; z-index: 0; display: block; aspect-ratio: 1; }
 .ui-viewfinder-scrim { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--ui-viewfinder-scrim); pointer-events: none; }
 .ui-viewfinder-frame { position: absolute; inset: 0; display: block; transition: scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
@@ -1522,13 +1527,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-viewfinder[data-state="found"] .ui-viewfinder-frame { scale: .94; }
 .ui-viewfinder[data-state="found"] .ui-viewfinder-frame > svg { stroke-dasharray: none; }
 @keyframes ui-viewfinder-breathe { 0%, 100% { scale: 1; } 50% { scale: .96; } }
-/* What waits by the window (the mascot), perched on its top edge in a glow of the lila; the caller sizes what it puts there. */
+/* What waits by the window, perched on its top edge in a glow of the lila; the caller sizes what it puts there. */
 .ui-viewfinder-mark { position: absolute; top: 0; left: 50%; display: grid; place-items: center; width: 64px; height: 64px; translate: -50% -76%; border-radius: 50%;
-  background: radial-gradient(circle, rgb(201 182 236 / 34%) 0, transparent 70%); pointer-events: none; }
+  background: radial-gradient(circle, var(--ui-viewfinder-glow) 0, transparent 70%); pointer-events: none; }
 .ui-viewfinder-mark > * { max-width: 100%; max-height: 100%; }
 /* Found's check on the mustard, error's warning on the danger's fill, in the middle of the window. */
 .ui-viewfinder-badge { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 56px; height: 56px; translate: -50% -50%; border-radius: 50%;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 35%); animation: ui-viewfinder-badge-in var(--sv-dur-base) var(--sv-ease-out); }
+  box-shadow: 0 6px 18px var(--ui-viewfinder-lift); animation: ui-viewfinder-badge-in var(--sv-dur-base) var(--sv-ease-out); }
 .ui-viewfinder-badge > svg { width: 28px; height: 28px; }
 .ui-viewfinder[data-state="found"] .ui-viewfinder-badge { background: var(--sv-voice); color: var(--sv-on-voice); }
 .ui-viewfinder[data-state="error"] .ui-viewfinder-badge { background: var(--sv-danger-fill); color: var(--sv-on-danger-fill); }
@@ -1543,24 +1548,26 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-viewfinder[data-surround="screen"] { grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--sv-space-5); width: 100%; height: 100%; overflow: hidden; container-type: size;
   padding: calc(var(--sv-space-8) + env(safe-area-inset-top, 0px)) max(var(--sv-space-5), env(safe-area-inset-right, 0px)) calc(var(--sv-space-6) + env(safe-area-inset-bottom, 0px)) max(var(--sv-space-5), env(safe-area-inset-left, 0px)); }
 .ui-viewfinder[data-surround="screen"] > .ui-viewfinder-window { align-self: center; width: min(72vw, 50vh, 288px); width: min(72cqw, 50cqh, 288px); }
-/* Its modal: the whole screen, nothing of its own painted (the viewfinder is all of it); it fades in. */
-.ui-viewfinder-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #ffffff; overflow: hidden; }
+/* The camera's layer (a modal dialog): the whole screen, nothing of its own painted (what it holds is all of it); it fades in. */
+.ui-viewfinder-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--sv-text); overflow: hidden; }
 .ui-viewfinder-dialog[open] { display: block; }
 .ui-viewfinder-dialog::backdrop { background: transparent; }
 .ui-viewfinder-dialog[open] > .ui-viewfinder { animation: ui-appear var(--sv-dur-enter) var(--sv-ease-out); }
+/* A card's layer: the card at the place it holds in the page (Viewfinder.tsx measures it), its actions at its foot. */
+.ui-viewfinder-dialog[data-surround="card"] > .ui-viewfinder { position: fixed; margin: 0; align-content: end; }
 
 /* The card: berenjena, the window (152px) near its top with a lens of lila in it at rest and what waits there, the line, what
  * came of it and the actions under it. The window's place is the same two numbers for the window and for the scrim's hole (its
  * clip layer, which keeps the berenjena inside the card's corners). Scanning, the lens clears to the camera, the line is kept
- * for assistive tech only, and the ground layer (under everything of the layer the card is in: z-index -1, the card makes no
- * stacking context) paints the colour the card sits on everywhere round it, the ancestors gone transparent (below). */
+ * for assistive tech only, and the ground layer (under everything of the card: z-index -1) paints the colour the card sits on
+ * everywhere round it, so only the window is open. */
 .ui-viewfinder[data-surround="card"] { --ui-viewfinder-top: var(--sv-space-6); --ui-viewfinder-size: 152px;
   gap: var(--sv-space-3); padding: calc(var(--ui-viewfinder-top) + var(--ui-viewfinder-size) + var(--sv-space-5)) var(--sv-space-4) var(--sv-space-4); border-radius: var(--sv-radius-2xl); }
 .ui-viewfinder[data-surround="card"] > .ui-viewfinder-window { position: absolute; top: var(--ui-viewfinder-top); left: 50%; width: var(--ui-viewfinder-size); translate: -50% 0; }
 .ui-viewfinder[data-surround="card"] .ui-viewfinder-frame > svg { stroke-width: 2.4; }
 .ui-viewfinder-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(circle at 50% calc(var(--ui-viewfinder-top) + var(--ui-viewfinder-size) / 2), rgb(201 182 236 / 32%) 0, transparent calc(var(--ui-viewfinder-size) * .7)), #3a2557; }
-.ui-viewfinder-clip > .ui-viewfinder-scrim { inset: auto; top: var(--ui-viewfinder-top); left: 50%; width: var(--ui-viewfinder-size); height: var(--ui-viewfinder-size); translate: -50% 0; fill: #2a1a40; }
+  background: radial-gradient(circle at 50% calc(var(--ui-viewfinder-top) + var(--ui-viewfinder-size) / 2), var(--ui-viewfinder-glow) 0, transparent calc(var(--ui-viewfinder-size) * .7)), var(--ui-viewfinder-lens); }
+.ui-viewfinder-clip > .ui-viewfinder-scrim { inset: auto; top: var(--ui-viewfinder-top); left: 50%; width: var(--ui-viewfinder-size); height: var(--ui-viewfinder-size); translate: -50% 0; fill: var(--ui-viewfinder-body); }
 /* At rest what waits sits in the lens; once it scans, the window is the camera's alone. */
 .ui-viewfinder[data-surround="card"] .ui-viewfinder-mark { top: 50%; width: 88px; height: 88px; translate: -50% -50%; }
 .ui-viewfinder[data-surround="card"]:not([data-state="idle"]) .ui-viewfinder-mark { display: none; }
@@ -1569,17 +1576,14 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-viewfinder[data-surround="card"][data-state="scanning"] > .ui-viewfinder-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-viewfinder-ground { display: none; }
 .ui-viewfinder[data-ground] > .ui-viewfinder-ground { display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), 0 0 0 200vmax var(--ui-viewfinder-ground, #ffffff); }
+  box-shadow: 0 0 0 1px var(--ui-viewfinder-edge), 0 0 0 200vmax var(--ui-viewfinder-ground, var(--ui-viewfinder-words)); }
 
-/* The page see-through while a viewfinder shows the camera (Viewfinder.tsx sets `data-see-through` on the root): the page and its
- * body transparent, no dialog's scrim or blur. The screen's: every layer but the viewfinder's hidden (whatever is open — a
- * dialog, the setup, a page: not a list of classes that a new one would miss). A card's: the layer it is in stays, its
- * ancestors transparent and unclipped (the ground layer paints round the card instead), the card whole, everything else hidden. */
+/* The page see-through while a viewfinder's layer shows the camera (Viewfinder.tsx sets `data-see-through` on the root): the page
+ * and its body transparent, no dialog's scrim or blur, every layer but the viewfinder's hidden (whatever is open — a dialog, the
+ * setup, a page: not a list of classes that a new one would miss). Plain selectors only: nothing an older web view drops. */
 :root[data-see-through], :root[data-see-through] body { background: transparent !important; }
 :root[data-see-through] dialog::backdrop { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-:root[data-see-through="screen"] body > :not(.ui-viewfinder-dialog), :root[data-see-through="screen"] dialog:not(.ui-viewfinder-dialog) { visibility: hidden; }
-:root[data-see-through="card"] :has(.ui-viewfinder[data-see-through]) { background: transparent !important; overflow: visible !important; }
-:root[data-see-through="card"] body *:not(:has(.ui-viewfinder[data-see-through]), .ui-viewfinder[data-see-through] *, dialog:has(.ui-viewfinder[data-see-through]) *) { visibility: hidden; }
+:root[data-see-through] body > :not(.ui-viewfinder-dialog), :root[data-see-through] dialog:not(.ui-viewfinder-dialog) { visibility: hidden; }
 
 /* ----- JumpToLatest (JumpToLatest.tsx): the way back to the newest line, over the foot of the box it belongs to (its positioned
  * ancestor). An IconButton md circle secondary elevated (above); it rises in by translate and scale, and only fades under reduced

@@ -133,7 +133,7 @@ test("a QR that is not a Sidevoice code is said under the field, as a pasted one
   expect(code()).toHaveFocus();
 });
 
-test("leaving the screen during a scan lets the camera go; a request that fails is a camera not allowed", async () => {
+test("leaving the screen during a scan lets the camera go; a request that fails is a camera that failed, with no settings", async () => {
   const { bridge } = camera();
   installApp({ codeScanner: bridge });
   open();
@@ -148,7 +148,75 @@ test("leaving the screen during a scan lets the camera go; a request that fails 
   open();
   await tapScan();
   expect(broken.bridge.scan).not.toHaveBeenCalled();
-  expect(screen.getByText(/^Sidevoice can't use the camera\./)).toBeInTheDocument();
+  expect(screen.getByText("The camera couldn't scan. Try again, or type the code instead.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Open system settings" })).toBeNull();
+});
+
+test("leaving the screen while the system asks for the camera starts nothing once it answers: no scan, no viewfinder", async () => {
+  const { bridge } = camera();
+  let answer!: (permission: "granted") => void;
+  bridge.request.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+  installApp({ codeScanner: bridge });
+  open();
+  await tapScan();
+  expect(bridge.request).toHaveBeenCalledTimes(1);
+  cleanup();
+  await act(async () => { answer("granted"); });
+  expect(bridge.scan).not.toHaveBeenCalled();
+  expect(document.documentElement).not.toHaveAttribute("data-see-through");
+});
+
+test("a camera that throws, answers no promise or answers what a scan cannot is a camera that failed: said, and Scan works again", async () => {
+  const thrown = camera();
+  thrown.bridge.scan.mockImplementation(() => { throw new Error("boom"); });
+  installApp({ codeScanner: thrown.bridge });
+  open();
+  await tapScan();
+  expect(viewfinder()).toBeNull();
+  expect(document.documentElement).not.toHaveAttribute("data-see-through");
+  expect(screen.getByText("The camera couldn't scan. Try again, or type the code instead.")).toBeInTheDocument();
+  expect(scanButton()).toBeEnabled();
+  expect(document.activeElement).toBe(scanButton());
+  cleanup();
+  const odd = camera();
+  odd.bridge.scan.mockResolvedValue({ status: "scanned", text: 42 } as never);
+  odd.bridge.cancel.mockImplementation((() => undefined) as never);
+  installApp({ codeScanner: odd.bridge });
+  open();
+  await tapScan();
+  expect(code().value).toBe("");
+  expect(screen.getByText("The camera couldn't scan. Try again, or type the code instead.")).toBeInTheDocument();
+  // A cancel that answers no promise is let go, as one that throws.
+  await act(async () => { fireEvent.click(scanButton()); });
+  odd.bridge.cancel.mockImplementation(() => { throw new Error("gone"); });
+  expect(() => cleanup()).not.toThrow();
+});
+
+test("the viewfinder takes the focus on its Cancel as it opens; Connect waits while the camera is open", async () => {
+  const { bridge } = camera();
+  installApp({ codeScanner: bridge });
+  const pairDevice = vi.fn();
+  open(pairDevice);
+  await tapScan();
+  expect(document.activeElement).toBe(within(viewfinder()!).getByRole("button", { name: "Cancel" }));
+  fireEvent.change(code(), { target: { value: pairingCode() } });
+  await act(async () => { fireEvent.submit(connectButton().form!); });
+  expect(pairDevice).not.toHaveBeenCalled();
+});
+
+test("the pairing dialog put away by the page during a scan ends it: the camera is let go", async () => {
+  const { bridge } = camera();
+  installApp({ codeScanner: bridge });
+  const store = createRoomStore();
+  window.sidevoiceActions = { pairDevice: vi.fn(), closePairing: vi.fn() } as unknown as typeof window.sidevoiceActions;
+  render(<RoomProvider store={store}><PairingDialog /></RoomProvider>);
+  act(() => { store.patch({ pairingOpen: true }); });
+  await tapScan();
+  expect(viewfinder()).toBeInTheDocument();
+  await act(async () => { store.patch({ pairingOpen: false }); });
+  expect(bridge.cancel).toHaveBeenCalled();
+  expect(viewfinder()).toBeNull();
+  expect(document.documentElement).not.toHaveAttribute("data-see-through");
 });
 
 test("Connect is focused only after the viewfinder is gone: while it is open the page is inert and hidden", async () => {
@@ -169,8 +237,8 @@ test("Connect is focused only after the viewfinder is gone: while it is open the
 test("the page is hidden while scanning whatever layer is open: any dialog, not a list of classes (the module's Viewfinder)", async () => {
   const { readFileSync } = await import("node:fs");
   const css = readFileSync("src/ui/styles/components.css", "utf8");
-  expect(css).toMatch(/:root\[data-see-through="screen"\] dialog:not\(\.ui-viewfinder-dialog\)\s*\{\s*visibility: hidden/);
-  expect(css).toMatch(/:root\[data-see-through="screen"\] body > :not\(\.ui-viewfinder-dialog\)/);
+  expect(css).toMatch(/:root\[data-see-through\] dialog:not\(\.ui-viewfinder-dialog\)\s*\{\s*visibility: hidden/);
+  expect(css).toMatch(/:root\[data-see-through\] body > :not\(\.ui-viewfinder-dialog\)/);
   expect(css).not.toMatch(/data-see-through[^{]*dialog\.ui-dialog/);
   // The pairing's own sheet only places things: the viewfinder's look is not there.
   expect(readFileSync("src/features/pairing/pairing.css", "utf8")).not.toMatch(/data-scanning|data-see-through|scan-overlay|scan-corner/);
@@ -212,23 +280,29 @@ test("twoWays and scanFirst: the field comes in with Type the code, and takes th
   }
 });
 
-test("scanFirst: the camera opens inside the card; Escape ends it, and Type the code during it goes to the field", async () => {
+test("scanFirst: the camera opens in the card's layer at its place; its cancel ends it, and Type the code beside Cancel goes to the field", async () => {
   variant("scanFirst");
   const { bridge } = camera();
   installApp({ codeScanner: bridge });
   open();
   const start = () => screen.getByRole("button", { name: "Scan QR code" });
   await act(async () => { fireEvent.click(start()); });
-  expect(viewfinder()).toBeNull();
-  expect(screen.getByRole("region", { name: "Scan the pairing code" })).toBeInTheDocument();
-  await act(async () => { fireEvent.keyDown(document.body, { key: "Escape" }); });
+  // A layer of its own (a modal: the dialog's close and footer out of reach), named, Cancel focused, the card in its place inert.
+  const layer = viewfinder()!;
+  expect(layer).toHaveAttribute("data-surround", "card");
+  expect(layer).toHaveAccessibleDescription("Point the camera at the QR code the machine shows.");
+  expect(document.activeElement).toBe(within(layer).getByRole("button", { name: "Cancel" }));
+  expect(document.querySelector(".scan-card")).toHaveAttribute("aria-hidden", "true");
+  expect(screen.getAllByRole("button", { name: "Type the code" })).toHaveLength(1);
+  await act(async () => { layer.dispatchEvent(new Event("cancel", { cancelable: true })); });
   expect(bridge.cancel).toHaveBeenCalled();
   expect(document.documentElement).not.toHaveAttribute("data-see-through");
   expect(document.activeElement).toBe(start());
   bridge.cancel.mockClear();
   await act(async () => { fireEvent.click(start()); });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Type the code" })); });
+  await act(async () => { fireEvent.click(within(viewfinder()!).getByRole("button", { name: "Type the code" })); });
   expect(bridge.cancel).toHaveBeenCalled();
+  expect(viewfinder()).toBeNull();
   expect(document.documentElement).not.toHaveAttribute("data-see-through");
   expect(code()).toHaveFocus();
 });
@@ -248,16 +322,16 @@ test("a picked look in storage never stands a camera in: in a browser there is n
   expect(code()).toBeVisible();
 });
 
-test("a camera still to be asked offers no Settings, a double tap scans once, and typing clears the notice", async () => {
+test("a camera not allowed yet says to scan again, with no Settings; a double tap scans once, and typing clears the notice", async () => {
   const { bridge } = camera();
   bridge.request.mockResolvedValueOnce("prompt" as never);
   installApp({ codeScanner: bridge });
   open();
   await tapScan();
-  expect(screen.getByText(/can.t use the camera/i)).toBeInTheDocument();
+  expect(screen.getByText("The camera wasn't allowed. Scan again to allow it, or type the code instead.")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /settings/i })).toBeNull();
   fireEvent.change(code(), { target: { value: "x" } });
-  expect(screen.queryByText(/can.t use the camera/i)).toBeNull();
+  expect(screen.queryByText(/wasn.t allowed/i)).toBeNull();
   await act(async () => { fireEvent.click(scanButton()); fireEvent.click(scanButton()); });
   expect(bridge.scan).toHaveBeenCalledTimes(1);
 });

@@ -5,13 +5,13 @@ import { QrCode } from "./QrCode";
 import { Viewfinder, ViewfinderDialog, type ViewfinderState } from "./Viewfinder";
 import { SidevoiceTile, ScanCodeIcon } from "../icons/Icons";
 
-/* What goes over a camera that scans a QR code (a machine's pairing code, on a phone): the camera is the host's, behind the page;
+/* What goes over a camera that scans a QR code: the camera is the host's, behind the page;
  * the viewfinder is the window to aim at — its corners a squircle's, the QR eyes' family — the brand's berenjena round it, what to
  * do in a line and Cancel (secondary, words alone). Its own palette in every theme. States: idle (still), scanning (the corners
  * breathe), found (they join, in mustard, a check in the middle), error (the danger's ink, a warning). On the whole screen
  * (ViewfinderDialog, a modal, the page see-through while it is open) or in a card (the card's window the camera's, the colour it
  * sits on painted round it). Here as pictures over a stand-in scene (a laptop showing a QR), `picture`: nothing done to the page.
- * The words are the story's own; the product's are in Product/Pairing/Scan a code. */
+ * The words are the story's own. */
 
 const CODE = "SV1.eyJ2IjoxLCJob3N0IjoiV29ya3N0YXRpb24iLCJ1cmxzIjpbImh0dHBzOi8vMTkyLjE2OC4xLjIwOjEwODI5Il19";
 const STATES: { state: ViewfinderState; note: string; status?: string }[] = [
@@ -73,7 +73,7 @@ export const Screen: Story = {
   ),
 };
 
-/** In a card (a form's "scan first"): at rest the berenjena card, a lens in its window with what waits there and the way to
+/** In a card: at rest the berenjena card, a lens in its window with what waits there and the way to
  *  start; scanning, the window is the camera's and the colour the card sits on is painted round it; found and error in its
  *  window. */
 export const Card: Story = {
@@ -85,7 +85,7 @@ export const Card: Story = {
           <div style={{ position: "relative", isolation: "isolate", overflow: "hidden", padding: 16, borderRadius: 16, boxShadow: "0 0 0 1px var(--sv-hairline)" }}>
             {state === "scanning" && <Scene size={96} at="50% 32%" />}
             <Viewfinder picture surround="card" state={state} label="Scan the code" hint="Point the camera at the QR code the machine shows." mark={<SidevoiceTile size={48} />}
-              actions={state === "scanning" ? <Button variant="secondary">Cancel</Button> : <Button variant="primary"><ScanCodeIcon />Scan QR code</Button>} />
+              actions={state === "scanning" ? <Button variant="secondary">Cancel</Button> : <Button variant="tonal"><ScanCodeIcon />Scan QR code</Button>} />
           </div>
         </Specimen>
       ))}
@@ -97,7 +97,7 @@ export const Card: Story = {
 export const Playground: Story = {
   render: (args) => args.surround === "card"
     ? <div style={{ width: 340, position: "relative", isolation: "isolate", overflow: "hidden", padding: 16 }}><Scene size={96} at="50% 32%" /><Viewfinder {...args} mark={<SidevoiceTile size={48} />}
-        actions={<Button variant={args.state === "scanning" ? "secondary" : "primary"}>{args.state === "scanning" ? "Cancel" : "Scan QR code"}</Button>} /></div>
+        actions={<Button variant={args.state === "scanning" ? "secondary" : "tonal"}>{args.state === "scanning" ? "Cancel" : "Scan QR code"}</Button>} /></div>
     : <Phone><Scene /><Viewfinder {...args} mark={<SidevoiceTile size={40} />} actions={<Button variant="secondary">Cancel</Button>} /></Phone>,
 };
 

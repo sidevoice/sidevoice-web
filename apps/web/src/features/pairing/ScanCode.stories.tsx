@@ -32,20 +32,25 @@ const VARIANT_NOTES: Record<ScanVariant, string> = {
   current: "Default (least committal): a secondary Scan QR code under the field; the viewfinder on the whole screen.",
   inField: "A · In the field: an IconButton at the field's top end, like a search field's.",
   twoWays: "B · Two ways: Scan and Type the code, two equal secondary buttons; the field comes in with the second, or with a scan.",
-  scanFirst: "C · Scan first (the PR's recommendation): the viewfinder in the card, its Scan the card's own (primary); Type the code under it.",
+  scanFirst: "C · Scan first (the PR's recommendation): the viewfinder in the card, its Scan the card's own (tonal: Connect is the one primary); Type the code under it; scanning, the card's window opens on the camera in a layer of its own at the card's place.",
   labelRow: "D · Label row: a quiet ghost Scan QR code at the end of the field's label.",
 };
 
+/** An app whose camera is the stand-in, told what to come to (one app per story: the page has one host). */
+function WithCamera({ camera = {}, children }: { camera?: StandInOptions; children: ReactNode }) {
+  const [members] = useState(() => ({ codeScanner: previewScanner(camera) }));
+  return <AppHost members={members}>{children}</AppHost>;
+}
+
 /** The pairing screen as its dialog draws it, at a phone's width: Cancel (secondary) and Connect in its footer. */
-function PairSurface({ id, variant, scanner, width = 360 }: { id: string; variant?: ScanVariant; scanner: StandInOptions | null; width?: number }) {
+function PairSurface({ id, variant, width = 360 }: { id: string; variant?: ScanVariant; width?: number }) {
   const t = translator();
   const [actions, setActions] = useState<HTMLElement | null>(null);
-  const [camera] = useState(() => scanner && previewScanner(scanner));
   return (
     <div className="catalogue-dialog-preview" style={{ width, padding: 12 }}>
       <DialogSurface titleId={`${id}-title`} title={t("noMachine.connect")}
         footer={<><Button variant="secondary">{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
-        <PairMachine idPrefix={id} rows={2} submitIn={actions} scanVariant={variant} codeScanner={camera} />
+        <PairMachine idPrefix={id} rows={2} submitIn={actions} scanVariant={variant} />
       </DialogSurface>
     </div>
   );
@@ -82,13 +87,15 @@ type Story = StoryObj<typeof meta>;
 export const WhereScanSits: Story = {
   name: "Entry · where Scan sits (open decision)",
   render: () => (
-    <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 24 }}>
-      {SCAN_VARIANTS.map((variant) => (
-        <Specimen key={variant} name={variant} note={VARIANT_NOTES[variant]}>
-          <PairSurface id={`scan-where-${variant}`} variant={variant} scanner={{}} />
-        </Specimen>
-      ))}
-    </div>
+    <WithCamera>
+      <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 24 }}>
+        {SCAN_VARIANTS.map((variant) => (
+          <Specimen key={variant} name={variant} note={VARIANT_NOTES[variant]}>
+            <PairSurface id={`scan-where-${variant}`} variant={variant} />
+          </Specimen>
+        ))}
+      </div>
+    </WithCamera>
   ),
 };
 
@@ -134,7 +141,7 @@ function ScanCardPicture({ state }: { state: ViewfinderState }) {
   return <div style={{ position: "relative", isolation: "isolate", overflow: "hidden", padding: 16, borderRadius: 16, background: state === "scanning" ? undefined : "var(--sv-surface)", boxShadow: "0 0 0 1px var(--sv-hairline)" }}>
     {state === "scanning" && <div style={{ position: "absolute", inset: 0, zIndex: -2 }}><StandInCamera value={sampleScanCode()} size={92} /></div>}
     <Viewfinder picture surround="card" state={state} label={t("pairing.scanTitle")} hint={t("pairing.scanHint")} mark={<ScanMascot />}
-      actions={state === "scanning" ? <Button variant="secondary">{t("pairing.scanCancel")}</Button> : <Button variant="primary"><ScanCodeIcon />{t("pairing.scan")}</Button>} />
+      actions={state === "scanning" ? <Button variant="secondary">{t("pairing.scanCancel")}</Button> : <Button variant="tonal"><ScanCodeIcon />{t("pairing.scan")}</Button>} />
   </div>;
 }
 
@@ -150,14 +157,16 @@ const pressScan = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
  *  Connect has the focus. */
 export const Found: Story = {
   name: "After a scan · a code",
-  render: () => <PairSurface id="scan-found" scanner={{ after: 300 }} />,
+  tags: ["!autodocs"],
+  render: () => <WithCamera camera={{ after: 300 }}><PairSurface id="scan-found" /></WithCamera>,
   play: pressScan,
 };
 
 /** A scan read some other QR: said under the field at once, as a pasted one would be said on Connect; the field takes the focus. */
 export const NotACode: Story = {
   name: "After a scan · not a Sidevoice code",
-  render: () => <PairSurface id="scan-other" scanner={{ outcome: "other", after: 300 }} />,
+  tags: ["!autodocs"],
+  render: () => <WithCamera camera={{ outcome: "other", after: 300 }}><PairSurface id="scan-other" /></WithCamera>,
   play: pressScan,
 };
 
@@ -165,18 +174,36 @@ export const NotACode: Story = {
  *  settings (secondary, words alone). Typing the code still works. A camera still to be asked offers no settings. */
 export const PermissionDenied: Story = {
   name: "Camera not allowed",
-  render: () => <PairSurface id="scan-denied" scanner={{ permission: "denied" }} />,
+  tags: ["!autodocs"],
+  render: () => <WithCamera camera={{ permission: "denied" }}><PairSurface id="scan-denied" /></WithCamera>,
+  play: pressScan,
+};
+
+/** The camera not allowed yet: the person was asked and did not answer (or the system has not asked). Said with the way on — scan
+ *  again to be asked — and no settings to open. */
+export const NotAllowedYet: Story = {
+  name: "Camera not allowed yet",
+  tags: ["!autodocs"],
+  render: () => <WithCamera camera={{ permission: "prompt" }}><PairSurface id="scan-ask" /></WithCamera>,
+  play: pressScan,
+};
+
+/** A camera that failed (its scan rejected, or answered what a scan cannot): try again, or type the code. */
+export const CameraFailed: Story = {
+  name: "Camera failed",
+  tags: ["!autodocs"],
+  render: () => <WithCamera camera={{ outcome: "failed", after: 300 }}><PairSurface id="scan-failed" /></WithCamera>,
   play: pressScan,
 };
 
 /** No camera to scan with (a phone without one, a simulator): the same Alert's words for it, no settings to open. */
 export const NoCamera: Story = {
   name: "No camera",
-  render: () => <PairSurface id="scan-none" scanner={{ outcome: "unavailable", after: 300 }} />,
+  tags: ["!autodocs"],
+  render: () => <WithCamera camera={{ outcome: "unavailable", after: 300 }}><PairSurface id="scan-none" /></WithCamera>,
   play: pressScan,
 };
 
-const STAND_IN = () => ({ codeScanner: previewScanner() });
 
 /** The real pairing dialog on a phone (the whole screen), in an app with the stand-in camera: Scan QR code under the field,
  *  the viewfinder over the camera, the code in the field. On a page of its own (a modal would cover the docs). */
@@ -185,7 +212,7 @@ export const PhoneDialog: Story = {
   tags: ["!autodocs"],
   globals: { viewport: { value: "mobile2", isRotated: false } },
   parameters: { layout: "fullscreen", catalogue: { width: 0 } },
-  render: () => <AppHost members={STAND_IN()}><SeededRoom facts={{ pairingOpen: true }}><PairingDialog /></SeededRoom></AppHost>,
+  render: () => <WithCamera><SeededRoom facts={{ pairingOpen: true }}><PairingDialog /></SeededRoom></WithCamera>,
 };
 
 /** C, live, in the real pairing dialog on a phone: Scan opens the camera inside the card (the page see-through round it, the
@@ -197,7 +224,7 @@ export const ScanFirstLive: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
   parameters: { layout: "fullscreen", catalogue: { width: 0 } },
   beforeEach: () => { setVariant("pairingScan", "scanFirst"); return () => forgetVariant("pairingScan"); },
-  render: () => <AppHost members={STAND_IN()}><SeededRoom facts={{ pairingOpen: true }}><PairingDialog /></SeededRoom></AppHost>,
+  render: () => <WithCamera><SeededRoom facts={{ pairingOpen: true }}><PairingDialog /></SeededRoom></WithCamera>,
 };
 
 /** The first-run setup's pairing step on a phone, in an app with the stand-in camera. */
@@ -214,9 +241,9 @@ function Setup() {
     const memory = new Map([[ONBOARDING_STORAGE_KEY, JSON.stringify({ ...emptyOnboardingRecord(), basics_done: true, choice: "remote" })]]);
     return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
   });
-  return <AppHost members={STAND_IN()}><SeededRoom facts={{ ...BASE_FACTS, pairings: [], callNode: null, machineLinks: {} }}>
+  return <WithCamera><SeededRoom facts={{ ...BASE_FACTS, pairings: [], callNode: null, machineLinks: {} }}>
     <OnboardingProvider repository={repository} startAt="W2r"><Wizard /></OnboardingProvider>
-  </SeededRoom></AppHost>;
+  </SeededRoom></WithCamera>;
 }
 
 /** A large screen with a camera (a tablet): the same dialog, a card in the middle; the viewfinder's window stays 288px at most in
@@ -227,6 +254,6 @@ export const Desktop: Story = {
   tags: ["!autodocs"],
   globals: { viewport: { value: "desktop", isRotated: false } },
   parameters: { layout: "fullscreen", catalogue: { width: 0 } },
-  render: () => <AppHost members={STAND_IN()}><SeededRoom facts={{ pairingOpen: true }}><PairingDialog /></SeededRoom></AppHost>,
+  render: () => <WithCamera><SeededRoom facts={{ pairingOpen: true }}><PairingDialog /></SeededRoom></WithCamera>,
 };
 

@@ -503,6 +503,8 @@ export const messages: Messages = {
   "pairing.scanDenied": "Sidevoice에서 카메라를 사용할 수 없어요. 시스템 설정에서 허용하거나 코드를 직접 입력하세요.",
   "pairing.scanSettings": "시스템 설정 열기",
   "pairing.scanUnavailable": "이 기기에는 스캔할 카메라가 없어요. 코드를 직접 입력하세요.",
+  "pairing.scanAsk": "카메라가 허용되지 않았어요. 다시 스캔해서 허용하거나 코드를 직접 입력하세요.",
+  "pairing.scanFailed": "카메라로 스캔하지 못했어요. 다시 시도하거나 코드를 직접 입력하세요.",
   "pairing.scanShort": "스캔",
   "pairing.typeCode": "코드 입력",
   "pairing.expired": "이 코드는 만료되었거나 이미 사용되었어요. pair-device를 다시 실행하세요.",

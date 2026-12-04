@@ -530,6 +530,8 @@ export const messages = {
   "pairing.scanDenied": "Sidevoice can't use the camera. Allow it in the system settings, or type the code instead.",
   "pairing.scanSettings": "Open system settings",
   "pairing.scanUnavailable": "This device has no camera to scan with. Type the code instead.",
+  "pairing.scanAsk": "The camera wasn't allowed. Scan again to allow it, or type the code instead.",
+  "pairing.scanFailed": "The camera couldn't scan. Try again, or type the code instead.",
   "pairing.scanShort": "Scan",
   "pairing.typeCode": "Type the code",
   "pairing.expired": "This code expired or was already used. Run pair-device again.",

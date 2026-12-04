@@ -116,7 +116,7 @@ export function nativeHost(): NativeHost {
     screen: member<ScreenBridge>(app, "screen", ["locked"]),
     crashReports: member<CrashReportsBridge>(app, "crashReports", ["get", "set"]),
     appLog: member<AppLogBridge>(app, "appLog", ["read"]),
-    codeScanner: member<CodeScannerBridge>(app, "codeScanner", ["permission", "request", "scan", "cancel", "openSettings"]),
+    codeScanner: member<CodeScannerBridge>(app, "codeScanner", ["request", "scan", "cancel", "openSettings"]),
     updater: updater && typeof updater.status === "function" ? updater : null,
     debug: debug && Array.isArray(debug.available) && typeof debug.set === "function" ? debug as HostDebugBridge : null,
   };

@@ -68,27 +68,36 @@ test("on the screen: its cancel (Escape, the system's) ends the scan, and the ke
   expect(cancel.defaultPrevented).toBe(true);
 });
 
-test("a card: a region only while the camera shows through it, the page see-through then, the colour round it read first; Escape ends it", () => {
+test("a card scanning: a modal layer at the card's place, named and described, the colour round it read first; the card in its place kept, inert", () => {
   const onCancel = vi.fn();
   const { rerender } = render(<div style={{ background: "rgb(1, 2, 3)" }}>
     <Viewfinder surround="card" state="idle" label="Scan the pairing code" hint="Point the camera" onCancel={onCancel} actions={<button type="button">Scan</button>} />
   </div>);
-  expect(screen.queryByRole("region")).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.documentElement).not.toHaveAttribute("data-see-through");
-  fireEvent.keyDown(document.body, { key: "Escape" });
-  expect(onCancel).not.toHaveBeenCalled();
+  const card = document.querySelector(".ui-viewfinder") as HTMLElement;
+  card.getBoundingClientRect = () => ({ top: 120, left: 16, width: 320, height: 300, right: 336, bottom: 420, x: 16, y: 120, toJSON: () => ({}) });
   rerender(<div style={{ background: "rgb(1, 2, 3)" }}>
     <Viewfinder surround="card" state="scanning" label="Scan the pairing code" hint="Point the camera" onCancel={onCancel} actions={<button type="button">Cancel</button>} />
   </div>);
-  const card = screen.getByRole("region", { name: "Scan the pairing code" });
-  expect(card).toHaveAttribute("data-see-through");
-  expect(card.style.getPropertyValue("--ui-viewfinder-ground")).toBe("rgb(1, 2, 3)");
+  const layer = screen.getByRole("dialog", { name: "Scan the pairing code" });
+  expect(layer).toHaveAccessibleDescription("Point the camera");
+  expect(layer.parentElement).toBe(document.body);
+  const shown = layer.querySelector(".ui-viewfinder") as HTMLElement;
+  expect([shown.style.top, shown.style.left, shown.style.width, shown.style.minHeight]).toEqual(["120px", "16px", "320px", "300px"]);
+  expect(shown).toHaveAttribute("data-ground");
+  expect(shown.style.getPropertyValue("--ui-viewfinder-ground")).toBe("rgb(1, 2, 3)");
+  // The card in its place holds its room and nothing else: hidden from assistive tech, its actions only in the layer.
+  expect(card).toHaveAttribute("aria-hidden", "true");
+  expect(screen.getAllByRole("button", { name: "Cancel" })).toHaveLength(1);
+  expect(card.querySelector(".ui-viewfinder-held")).not.toBeNull();
   expect(document.documentElement).toHaveAttribute("data-see-through", "card");
-  fireEvent.keyDown(document.body, { key: "Escape" });
+  const cancel = new Event("cancel", { cancelable: true });
+  act(() => { layer.dispatchEvent(cancel); });
   expect(onCancel).toHaveBeenCalledTimes(1);
   rerender(<div><Viewfinder surround="card" state="found" label="Scan the pairing code" /></div>);
   expect(document.documentElement).not.toHaveAttribute("data-see-through");
-  expect(screen.queryByRole("region")).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("a picture of it (the catalogue's) does nothing to the page: a card scanning is painted round, but never see-through, and takes no Escape", () => {
@@ -96,8 +105,7 @@ test("a picture of it (the catalogue's) does nothing to the page: a card scannin
   render(<div style={{ background: "rgb(1, 2, 3)" }}><Viewfinder surround="card" state="scanning" picture label="Scan" onCancel={onCancel} /></div>);
   const card = document.querySelector(".ui-viewfinder")!;
   expect(card).toHaveAttribute("data-ground");
-  expect(card).not.toHaveAttribute("data-see-through");
-  expect(screen.queryByRole("region")).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.documentElement).not.toHaveAttribute("data-see-through");
   fireEvent.keyDown(document.body, { key: "Escape" });
   expect(onCancel).not.toHaveBeenCalled();
@@ -126,11 +134,11 @@ test("only the frame's HTML layer moves, never inside the SVG, and not at all he
   expect(rule(':root[data-motion="still"] .ui-viewfinder-frame')).toMatch(/animation: none !important; transition: none/);
 });
 
-test("see-through: the page and its body transparent; the screen's hides every other layer, a card's keeps its own", () => {
+test("see-through: the page and its body transparent, every layer but the viewfinder's hidden, in plain selectors (no :has, which older web views drop)", () => {
   expect(rule(":root[data-see-through], :root[data-see-through] body")).toMatch(/background: transparent !important/);
-  expect(rule(':root[data-see-through="screen"] body > :not(.ui-viewfinder-dialog), :root[data-see-through="screen"] dialog:not(.ui-viewfinder-dialog)')).toMatch(/visibility: hidden/);
-  expect(rule(':root[data-see-through="card"] :has(.ui-viewfinder[data-see-through])')).toMatch(/background: transparent !important; overflow: visible !important/);
-  // Outside a dialog too, the card itself stays whole: only what neither holds it nor is in it (nor in its dialog) is hidden.
-  expect(rule(':root[data-see-through="card"] body *:not(:has(.ui-viewfinder[data-see-through]), .ui-viewfinder[data-see-through] *, dialog:has(.ui-viewfinder[data-see-through]) *)')).toMatch(/visibility: hidden/);
-  expect(rule(".ui-viewfinder[data-ground] > .ui-viewfinder-ground")).toMatch(/z-index: -1;.*box-shadow: 0 0 0 1px rgb\(255 255 255 \/ 10%\), 0 0 0 200vmax var\(--ui-viewfinder-ground/);
+  expect(rule(":root[data-see-through] body > :not(.ui-viewfinder-dialog), :root[data-see-through] dialog:not(.ui-viewfinder-dialog)")).toMatch(/visibility: hidden/);
+  expect(css).not.toMatch(/[^{}]*:has\([^)]*ui-viewfinder/);
+  expect(css).not.toMatch(/ui-viewfinder[^{}]*\{[^}]*overflow: visible !important/);
+  expect(rule(".ui-viewfinder[data-ground] > .ui-viewfinder-ground")).toMatch(/z-index: -1;.*box-shadow: 0 0 0 1px var\(--ui-viewfinder-edge\), 0 0 0 200vmax var\(--ui-viewfinder-ground/);
+  expect(rule('.ui-viewfinder-dialog[data-surround="card"] > .ui-viewfinder')).toMatch(/position: fixed/);
 });

@@ -10,9 +10,10 @@ import type { CodeScan, CodeScannerBridge } from "../../host";
  * laptop on a desk showing the very code it will read (StandInCamera) — outside the body, where the viewfinder's see-through
  * page leaves it in sight. A scan "reads" that code after a moment, or comes to what it is told to; Cancel ends it at once. */
 
-/** What a scan comes to: a Sidevoice code (`code`), another QR's text (`other`), the camera taken away, none to scan with, or
- *  nothing until Cancel (`never`: the viewfinder as it waits). */
-export type StandInOutcome = "code" | "other" | "denied" | "unavailable" | "never";
+/** What a scan comes to: a Sidevoice code (`code`), another QR's text (`other`), the camera taken away, none to scan with, a
+ *  camera that fails (its scan rejects, which the contract says it never does), or nothing until Cancel (`never`: the
+ *  viewfinder as it waits). */
+export type StandInOutcome = "code" | "other" | "denied" | "unavailable" | "failed" | "never";
 
 export interface StandInOptions {
   /** What the system says when the camera is asked for: `prompt` and `denied` keep the viewfinder from opening. */
@@ -56,7 +57,8 @@ function showScene(value: string): () => void {
   document.documentElement.appendChild(layer);
   const root: Root = createRoot(layer);
   root.render(<StandInCamera value={value} size={Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.34)} />);
-  return () => { root.unmount(); layer.remove(); };
+  // Taken away after the moment it is asked to: a scan is often cancelled from a component's cleanup, while React renders.
+  return () => { setTimeout(() => { layer.remove(); root.unmount(); }, 0); };
 }
 
 export function previewScanner({ permission = "granted", outcome = "code", after = SCAN_TIME_MS, code = sampleScanCode, scene = true }: StandInOptions = {}): CodeScannerBridge {
@@ -71,11 +73,14 @@ export function previewScanner({ permission = "granted", outcome = "code", after
   return {
     permission: async () => permission,
     request: async () => permission,
-    scan: () => new Promise<CodeScan>((resolve) => {
+    scan: () => new Promise<CodeScan>((resolve, reject) => {
+      // One scan at a time, as the app's: a new one ends the one before, cancelled.
+      finish({ status: "cancelled" });
       end = resolve;
       const text = outcome === "other" ? OTHER_QR : code();
       if (scene && typeof document !== "undefined") hide = showScene(text);
       if (outcome === "never") return;
+      if (outcome === "failed") { timer = setTimeout(() => { hide?.(); hide = null; end = null; reject(new Error("camera failed")); }, after); return; }
       timer = setTimeout(() => finish(outcome === "code" || outcome === "other" ? { status: "scanned", text } : { status: outcome }), after);
     }),
     cancel: async () => finish({ status: "cancelled" }),
