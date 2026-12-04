@@ -230,7 +230,7 @@ function pendingTry(actions: { tryVoiceSettings: ReturnType<typeof vi.fn> }) {
 
 /** What was heard, taller than its two lines where it is drawn (jsdom draws nothing: its drawn height is 0). */
 function overflowing() {
-  Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get(this: HTMLElement) { return this.tagName === "BLOCKQUOTE" ? 96 : 0; } });
+  Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get(this: HTMLElement) { return this.classList.contains("model-try-quote") ? 96 : 0; } });
   return () => { delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight; };
 }
 
