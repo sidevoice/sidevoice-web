@@ -64,7 +64,7 @@
   "paint": 0
  },
  "features/room/room.css": {
-  "uiSelectors": 5,
+  "uiSelectors": 4,
   "paint": 108
  },
  "features/settings/host-agents.css": {
