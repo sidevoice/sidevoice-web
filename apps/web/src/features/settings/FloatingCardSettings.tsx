@@ -108,7 +108,7 @@ function CardPreview({ format, controls }: { format: CardFormat; controls: boole
     {format === "card" && <span className="fcp-card"><span className="fcp-face">{figure}</span><span className="fcp-lines"><i /><i /><i /></span>{controls && <span className="fcp-card-controls"><i /><i /><i /><i /></span>}</span>}
     {format === "pip" && <span className="fcp-pip"><span className="fcp-lines"><i />{controls && <b className="fcp-actions"><i /><i /><i /></b>}</span><span className="fcp-stage">{figure}</span><span className="fcp-bar"><i /><i /><i /><i /></span></span>}
     {format === "avatar" && <span className="fcp-avatar">{figure}</span>}
-    {format === "avatar" && controls && <span className="fcp-ring" data-out>{RING.map((angle) => <i key={angle} style={{ "--a": angle + "deg" } as CSSProperties} />)}</span>}
+    {format === "avatar" && controls && <span className="fcp-ring fcp-card-controls" data-out>{RING.map((angle) => <i key={angle} style={{ "--a": angle + "deg" } as CSSProperties} />)}</span>}
   </span>;
 }
 

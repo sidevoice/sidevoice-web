@@ -62,7 +62,7 @@ test("Always show the call controls sits right under Style, and the previews dra
   expect(rows.findIndex((text) => text.includes("Always show the call controls"))).toBe(rows.findIndex((text) => text.includes("Style")) + 1);
   expect(document.querySelector(".fcp-card-controls")).toBeNull();
   fireEvent.click(await screen.findByRole("switch", { name: "Always show the call controls" }));
-  await waitFor(() => expect(document.querySelectorAll(".fcp-card-controls, .fcp-ring")).toHaveLength(2));
+  await waitFor(() => expect(document.querySelectorAll(".fcp-card-controls")).toHaveLength(2));
   expect(document.querySelectorAll(".fcp-pip .fcp-actions")).toHaveLength(1);
   // Just the avatar: its ring round the creature, eight controls (four over its head, four under it).
   const ring = document.querySelector(".fcp-ring")!;
