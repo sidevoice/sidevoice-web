@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Alert, Popover } from "@sidevoice/ui/primitives";
+import { Alert, Popover, Text } from "@sidevoice/ui/primitives";
 import { pluralKey, translator } from "../../i18n/translator";
 import { useUiLanguage } from "../../i18n/use-ui-language";
 import { languageName, languagePrimary, languageSupported, orderLanguages } from "./model-languages";
@@ -12,7 +12,7 @@ import { languageName, languagePrimary, languageSupported, orderLanguages } from
 /** How many are named on the line before "+N more". */
 const SHOWN = 4;
 
-const name = (tag: string, bold: string) => languagePrimary(tag) === languagePrimary(bold) ? <strong>{languageName(tag)}</strong> : languageName(tag);
+const name = (tag: string, bold: string) => languagePrimary(tag) === languagePrimary(bold) ? <Text as="strong">{languageName(tag)}</Text> : languageName(tag);
 
 /** The languages line: `languages` as the engine lists them, `chosen` the one set in Transcription (none: automatic). */
 export function ModelLanguages({ languages, chosen }: { languages: readonly string[]; chosen: string | null }) {
@@ -26,9 +26,8 @@ export function ModelLanguages({ languages, chosen }: { languages: readonly stri
     {ordered.slice(0, SHOWN).map((tag, index) => <Fragment key={index}>{index > 0 && ", "}{name(tag, inUse)}</Fragment>)}
     {n > 0 && <>{" "}
       {/* A link in the text that opens all of them; its name holds the words it shows (WCAG 2.5.3), and says what they are. */}
-      <Popover side="bottom" align="start" label={title} className="model-languages-popover"
+      <Popover side="bottom" align="start" label={title} title={title} className="model-languages-popover"
         trigger={<button type="button" className="model-languages-more" aria-label={t(pluralKey("voice.languages.moreLabel", n), { n })}>{t(pluralKey("voice.languages.more", n), { n })}</button>}>
-        <p className="ui-popover-title">{title}</p>
         <ul className="model-languages-list">{ordered.map((tag, index) => <li key={index}>{name(tag, inUse)}</li>)}</ul>
       </Popover>
     </>}

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { IconButton } from "./IconButton";
-import { AddIcon, CloseIcon, CopyIcon, ReplayIcon, SendIcon, SettingsIcon, ToLatestArrowIcon, TurnCancelIcon, TurnMicIcon } from "../icons/Icons";
+import { AddIcon, CaptionsIcon, CaptionsOffIcon, CloseIcon, ConversationsIcon, CopyIcon, MicrophoneIcon, MicrophoneOffIcon, MoreIcon, ReplayIcon, SendIcon, SettingsIcon, ToLatestArrowIcon, TurnCancelIcon, TurnMicIcon } from "../icons/Icons";
 
 /* A button that is only an icon: its label is its name and its tooltip (ds-polish/icon-button.md). */
 const meta = {
@@ -33,6 +33,28 @@ export const SizesAndLooks: Story = {
         {SIZES.flatMap((size) => (["square", "circle"] as const).map((shape) =>
           <span key={size + shape}><IconButton variant={variant} size={size} shape={shape} label="Add"><AddIcon /></IconButton></span>))}
       </div>)}
+    </div>
+  ),
+};
+
+/** On (`on`): a toggle that is on, or a control whose panel is open, in the call dock's colours — the accent's soft fill and ink (the
+ *  dock's ⋮ and transcript while open), with tone danger a muted microphone's soft red (the dock's muted pair) — never the tonal's
+ *  ochre (operator, 2026-12-04: a call control that is on never turns mustard). A toggle whose icon says it needs none: captions
+ *  off is struck through, as on the dock. Off, then on, on the floating card's raised circles and as ghosts. */
+export const On: Story = {
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "max-content repeat(4, max-content)", gap: "12px 20px", alignItems: "center" }}>
+      <span />
+      {["Conversations (list)", "Muted", "Captions (icon alone)", "⋯ open"].map((label) => <p key={label} className="catalogue-label" style={{ margin: 0 }}>{label}</p>)}
+      {(["secondary", "ghost"] as const).map((variant) => [false, true].map((on) => (
+        <div key={variant + on} style={{ display: "contents" }}>
+          <p className="catalogue-label" style={{ margin: 0 }}>{variant} · {on ? "on" : "off"}</p>
+          <span><IconButton variant={variant} shape="circle" size="sm" on={on} aria-expanded={on} label="Conversations"><ConversationsIcon /></IconButton></span>
+          <span><IconButton variant={variant} shape="circle" size="sm" tone={on ? "danger" : undefined} on={on} aria-pressed={on} label={on ? "Unmute" : "Mute"}>{on ? <MicrophoneOffIcon /> : <MicrophoneIcon />}</IconButton></span>
+          <span><IconButton variant={variant} shape="circle" size="sm" aria-pressed={on} label={on ? "Hide captions" : "Show captions"}>{on ? <CaptionsIcon /> : <CaptionsOffIcon />}</IconButton></span>
+          <span><IconButton variant={variant} shape="circle" size="sm" on={on} aria-expanded={on} label="More options"><MoreIcon /></IconButton></span>
+        </div>
+      )))}
     </div>
   ),
 };

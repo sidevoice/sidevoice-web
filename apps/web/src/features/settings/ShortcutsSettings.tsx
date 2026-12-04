@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Alert, Button, Group, Row, Section, Select } from "@sidevoice/ui/primitives";
+import { Alert, Button, Group, Keys, Row, Section, Select, Text } from "@sidevoice/ui/primitives";
 import { AllowIcon } from "@sidevoice/ui/icons";
 import { ShortcutField } from "@sidevoice/ui/composites";
 import { useShortcutRecorder, type Captured } from "../shortcuts/use-shortcut-recorder";
@@ -143,13 +143,10 @@ function rich(template: string, slots: Record<string, ReactNode>): ReactNode[] {
   return template.split(/(\{\w+\}|\*\*[^*]+\*\*)/).filter(Boolean).map((piece, index) => {
     const slot = /^\{(\w+)\}$/.exec(piece);
     if (slot && slots[slot[1]] !== undefined) return <Fragment key={index}>{slots[slot[1]]}</Fragment>;
-    return piece.startsWith("**") ? <b key={index}>{piece.slice(2, -2)}</b> : piece;
+    return piece.startsWith("**") ? <Text as="strong" key={index}>{piece.slice(2, -2)}</Text> : piece;
   });
 }
 
-function Caps({ keys }: { keys: string[] }) {
-  return <>{keys.map((key, index) => <kbd key={index} className="shortcut-key">{key}</kbd>)}</>;
-}
 
 /* ----- Anywhere on your computer ----- */
 
@@ -163,8 +160,8 @@ function GlobalGroup({ t, global, set, words }: { t: Translate; global: Global; 
   const rows = ACTIONS.filter((entry) => global.actions.includes(entry.action));
   const value = (action: ShortcutAction) => status?.shortcuts[action] ?? EMPTY_SHORTCUT;
   const tip = rich(t("settings.shortcuts.tip", { combo: "{combo}", single: "{single}" }), {
-    combo: <Caps keys={words.mac ? ["⌃", "⌥", "M"] : ["Ctrl", "Alt", "M"]} />,
-    single: <Caps keys={[words.mac ? "Fn" : "F9"]} />,
+    combo: <Keys combo={words.mac ? "⌃⌥M" : "Ctrl+Alt+M"} />,
+    single: <Keys combo={words.mac ? "Fn" : "F9"} />,
   });
   const reads = (accelerator: string) => { const read = readAccelerator(accelerator, words); return read.combo; };
   const clashOf = (action: ShortcutAction): Clash | null => {
@@ -287,7 +284,7 @@ function GlobalRow({ t, global, set, words, entry, shortcut, clash }: { t: Trans
     </Row>
     {recording && native && words.mac && <Alert tone="accent" className="shortcut-note">{t("settings.shortcuts.recordFnHint")}</Alert>}
     {recording && said && <Alert key={said.n} tone="warning" className="shortcut-note" live>{said.text}</Alert>}
-    {shortcut.managedBySystem && <p className="shortcut-managed">{t("settings.shortcuts.managed")}</p>}
+    {shortcut.managedBySystem && <Text className="shortcut-managed" tone="muted">{t("settings.shortcuts.managed")}</Text>}
     {clash && <Alert tone="warning" className="shortcut-note" action={alternative && <Button size="sm" variant="secondary" onClick={() => void apply(alternative).then(setError)}>{t("settings.shortcuts.use", { keys: readAccelerator(alternative, words).combo })}</Button>}>
       {clash.message}
     </Alert>}
@@ -330,7 +327,7 @@ function HeadsetGroup({ t, global, headset }: { t: Translate; global: Global; he
             aria-describedby={fixed ? `headset-${key}-fixed` : undefined}
             onValueChange={(next) => { if (next !== value) change({ [key]: next as HeadsetPress }); }} />
         </Row>
-        {fixed && <p className="shortcut-managed" id={`headset-${key}-fixed`}>{t("settings.shortcuts.headsetFixed")}</p>}
+        {fixed && <Text className="shortcut-managed" tone="muted" id={`headset-${key}-fixed`}>{t("settings.shortcuts.headsetFixed")}</Text>}
       </div>;
     })}
     {headset.managedBySystem && <Alert tone="accent" className="shortcut-note">{t("settings.shortcuts.headsetSystem")}</Alert>}

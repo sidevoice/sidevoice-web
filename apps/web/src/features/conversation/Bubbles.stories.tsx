@@ -148,7 +148,7 @@ export const ArrivingMessages: Story = { render: () => <Arriving /> };
 
 /** The person's bubble (decided: the accent's soft fill) with its delivery marks, beside the agent's white card: the body ink and
  *  the muted time hold AA on the soft fill (ui/styles/tokens.css --sv-person-bubble-*). The stage's sent card wears it too
- *  (Product/Call/Captions). */
+ *  (Product/Call/Lower third captions). */
 export const PersonBubble: Story = {
   render: () => <Column><Runs runs={[
     run("user", [said(1, "user", "Morning.", 0, { delivery: "delivered" }), said(2, "user", "What did you find about the settings dialog?", 0)]),

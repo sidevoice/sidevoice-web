@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, Section } from "@sidevoice/ui/primitives";
 import { CallStage } from "./CallStage";
 import { CallToolbar } from "./CallToolbar";
@@ -10,6 +10,7 @@ import { RoomStoreContext } from "../../state/room-store";
 import { CallLayoutContext } from "../../state/call-layout";
 import { DEFAULT_CAPTIONS_OPTIONS, setCaptions, setCaptionsOptions } from "../../state/captions";
 import { translator } from "../../i18n/translator";
+import { BEAT_LABEL, captionsFactsAt, useCaptionsLoop, type Moment } from "../../journeys/captions-loop";
 import "./call-view.css";
 
 /* The call's captions as decided (operator 2026-12-03), on the real stage (CallStage) over its call bar, on a room seeded as the
@@ -20,61 +21,13 @@ import "./call-view.css";
  *     creature never moves or shrinks for it.
  *   - chosen in Settings › Call › Captions: on or off, whose words show (both, the agent, you) and their size; the call bar's
  *     captions button only turns them on and off.
- * The desktop app's floating card keeps its own cards (Product/Call/Captions). */
+ * The desktop app's floating card's avatar wears the same lower third under its creature (Product/Call/Floating card · avatar);
+ * its title card and picture keep their own white cards. */
 
 const THREAD = "fp-nuc|t-web";
 const BASE_HISTORY = BASE_FACTS.history as Record<string, unknown>[];
-const T0 = Date.now() - 20_000;
-const EXCHANGES = [
-  { said: "Can you run the tests on the settings pane?",
-    reply: "Done. Two tests fail in the settings pane, both about the Save button that no longer exists. Shall I update them?" },
-  { said: "Yes, update them, then push the branch and open the pull request.",
-    reply: "Both tests are updated and the whole suite passes. The branch is pushed and the pull request is open for review." },
-];
-
-type Beat = "listening" | "transcribing" | "sent" | "speaking" | "after";
-const BEATS: Beat[] = ["listening", "transcribing", "sent", "speaking", "after"];
-/** How long each beat lasts: the agent's words at the stage's speaking pace (speech-chunks.ts PACE, 15 a second). */
-const beatMs = (beat: Beat, round: number) => beat === "listening" ? 2200 : beat === "transcribing" ? 1000 : beat === "sent" ? 2200
-  : beat === "after" ? 2600 : Math.ceil(EXCHANGES[round % EXCHANGES.length].reply.length / 15 * 1000) + 300;
-
-interface Moment { round: number; beat: Beat; playing: boolean; at?: number }
-
-/** The room's facts at a moment of the conversation: the turn before it kept (so what was sent last is not taken for new), the
- *  person's turn open, transcribed or sent, the agent's reply sounding (from `at`, or the start) or done. */
-function factsAt({ round, beat, playing, at }: Moment): Record<string, unknown> {
-  const turn = (r: number) => {
-    const exchange = EXCHANGES[r % EXCHANGES.length];
-    return {
-      user: { segment: `u-${r}`, thread: THREAD, role: "user", text: exchange.said, name: "", time: T0 + r * 2000, session: "s1", seq: 10 + r * 2, delivery: "read" },
-      agent: { segment: `a-${r}`, thread: THREAD, role: "assistant", text: exchange.reply, name: "sidevoice-web", time: T0 + r * 2000 + 1000, session: "s1", seq: 11 + r * 2 },
-    };
-  };
-  const before = round > 0 ? [turn(round - 1).user, { ...turn(round - 1).agent, audio: "played" }] : [];
-  const history = [...BASE_HISTORY, ...before];
-  const { user, agent } = turn(round);
-  const open = { id: user.segment, segment: user.segment, thread: THREAD };
-  switch (beat) {
-    case "listening": return { userLive: true, userTurn: open, pendingPhase: "listening", botLive: false, karaokeState: null, history };
-    case "transcribing": return { userLive: false, userTurn: open, pendingPhase: "transcribing", botLive: false, karaokeState: null, history };
-    case "sent": return { userLive: false, userTurn: null, pendingPhase: "", botLive: false, karaokeState: null, history: [...history, user] };
-    case "speaking": return { userLive: false, userTurn: null, pendingPhase: "", botLive: playing,
-      karaokeState: { segment: agent.segment, from: at ?? 0, to: at ?? agent.text.length }, history: [...history, user, { ...agent, audio: "playing" }] };
-    default: return { userLive: false, userTurn: null, pendingPhase: "", botLive: false, karaokeState: null, history: [...history, user, { ...agent, audio: "played" }] };
-  }
-}
-
-/** The conversation's clock, one for every frame on the page: the beat it is at, moving on while it plays. */
-function useConversation(playing: boolean): Moment {
-  const [at, setAt] = useState({ round: 0, beat: 0 });
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => setAt(({ round, beat }) => beat + 1 < BEATS.length ? { round, beat: beat + 1 } : { round: round + 1, beat: 0 }),
-      beatMs(BEATS[at.beat], at.round));
-    return () => window.clearTimeout(timer);
-  }, [playing, at]);
-  return useMemo(() => ({ round: at.round, beat: BEATS[at.beat], playing }), [at, playing]);
-}
+const factsAt = (moment: Moment) => captionsFactsAt(THREAD, moment, BASE_HISTORY);
+const useConversation = useCaptionsLoop;
 
 /** The stage over its bar on a room of its own, following `moment` (the room's facts patched as it moves on). */
 function LiveColumn({ moment, height, phone = false }: { moment: Moment; height: CSSProperties["height"]; phone?: boolean }) {
@@ -97,7 +50,7 @@ function Caption({ title, note }: { title: string; note?: string }) {
 
 /** Play and pause, and what is happening now. */
 function Controls({ playing, onToggle, moment }: { playing: boolean; onToggle: () => void; moment: Moment }) {
-  const now = { listening: "You speaking", transcribing: "Your turn transcribed", sent: "What you sent", speaking: "The agent speaking", after: "The agent done" }[moment.beat];
+  const now = BEAT_LABEL[moment.beat];
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
       <Button size="sm" variant="secondary" onClick={onToggle}>{playing ? "Pause" : "Play"}</Button>

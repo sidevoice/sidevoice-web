@@ -1,7 +1,7 @@
 # The bichos engine
 
-The drawing and animation code behind the person's avatar and the Sidevoice mascot: the engine draws them as SVG at a
-size. A conversation's agent is no longer a bicho: it is its creature, a 3D rig
+The drawing and animation code behind the person's avatar: the engine draws it as SVG at a size. A conversation's
+agent is no longer a bicho: it is its creature, a 3D rig
 (`../creature/`); the generator that rolled a bicho from a conversation's identity (archetypes, palette, `specFromSeed`)
 and the desk it worked at are gone with it, and the stage's backdrops are the design reference's, drawn on a canvas
 (`../scene/`). It is ordinary source of this app, edited and reviewed here like the rest
@@ -22,8 +22,8 @@ The app talks to the engine only through `features/avatar/` (`bicho-draw.ts`, `C
 | `bichos/rig.ts`, `bichos/render.ts` | a body's anchors and the renderer that lays the parts out as one SVG (`renderSpec`) |
 | `bichos/work.ts`, `bichos/idle.ts` | the working styles and the idle pastimes: their cues, their CSS and which a figure can take |
 | `parts/` | the parts, in batches (`b01-bodies.ts` … `b15-elementals.ts`) and the `core-*.ts` files the batches build on. A part says what it needs and what it excludes; it does not say who wears it |
-| `styles/mascots.ts` | the Sidevoice mascot (its mark and the shade every figure uses) |
-| `styles/bichos.ts` | the mascot frame and the shared CSS (moods, sizes, shared groups) |
+| `styles/shade.ts` | the shade every figure's fills use |
+| `styles/bichos.ts` | the shared CSS (moods, sizes, shared groups) |
 
 ## Changing it
 

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createMicLevelChannel } from "../../state/mic-level";
-import { Alert, Button, IconSwap, Row, TextSwap } from "@sidevoice/ui/primitives";
+import { Alert, Button, IconSwap, Row, Spinner, Text, TextSwap, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { StopIcon, TryIcon } from "@sidevoice/ui/icons";
 import { VoiceBars } from "../conversation/VoiceBars";
 import { useModelState } from "./ModelSetup";
@@ -181,11 +181,11 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
     quiet: t("turnTry.quiet"), done: detected,
   };
   const busy = trial.phase === "starting" || trial.phase === "restarting";
-  const state = busy ? <p className="model-try-state turn-try-busy"><span className="ui-spinner ui-spinner--inline" aria-hidden />{t("try.starting")}</p>
-    : words[trial.phase] ? <p className="turn-try-state">{words[trial.phase]}</p> : null;
+  const state = busy ? <Text className="model-try-state turn-try-busy" tone="muted"><Spinner inline className="model-try-spinner" />{t("try.starting")}</Text>
+    : words[trial.phase] ? <Text className="turn-try-state" tone="default">{words[trial.phase]}</Text> : null;
   const hint = <div className="turn-try-hint">
-    <p className="model-try-hint">{t("turnTry.hint")}</p>
-    {!setup && <p className="model-try-hint">{t("turnTry.draft")}</p>}
+    <Text className="model-try-hint" tone="muted">{t("turnTry.hint")}</Text>
+    {!setup && <Text className="model-try-hint" tone="muted">{t("turnTry.draft")}</Text>}
   </div>;
   const failure = trial.phase === "failed" && trial.error ? <Alert tone="danger" live className="stage-try-error" failure={trial.error} /> : null;
   // Once the try is over, its take takes the level's place on the first row.
@@ -200,8 +200,8 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
     </Button>;
   const said = trial.said ? t(trial.said.key, trial.said.ms != null ? { s: seconds(trial.said.ms) } : undefined) : "";
   // Read out as a whole, and again when the same message comes again (its content then differs by a trailing space).
-  const status = <p className="sr-only turn-try-said" role="status">{said && said + (trial.told % 2 ? "\u00a0" : "")}</p>;
-  const why = reason ? <p className="turn-try-reason" id={reasonId}>{reason}</p> : null;
+  const status = <VisuallyHidden as="p" className="turn-try-said" announce="polite">{said && said + (trial.told % 2 ? "\u00a0" : "")}</VisuallyHidden>;
+  const why = reason ? <Text className="turn-try-reason" tone="muted" id={reasonId}>{reason}</Text> : null;
 
   // Laid out as the other tries: the button and the microphone's level on one row, always; under it an area of a fixed
   // height — where the turn stands while it listens, then when it decided the turn ended and what was heard, in the

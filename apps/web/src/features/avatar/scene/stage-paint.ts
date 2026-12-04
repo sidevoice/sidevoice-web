@@ -48,7 +48,7 @@ export interface PaintInput {
 
 /** What stands in for the portrait where no creature can be drawn: the fallback's outline (creature/fallback.ts). */
 const fallbacks = new Map<string, Portrait>();
-function fallbackPortrait(color: string): Portrait | null {
+export function fallbackPortrait(color: string): Portrait | null {
   const ready = fallbacks.get(color);
   if (ready) return ready;
   const img = document.createElement("canvas"); img.width = img.height = 768;

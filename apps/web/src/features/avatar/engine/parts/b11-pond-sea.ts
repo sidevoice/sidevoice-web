@@ -455,7 +455,7 @@ export default batch({
   ],
 
   css: `
-    /* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+    /* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
     /* the spout bobs while talking and waiting, spurts while working, and settles low asleep */
     &:is([data-mood=speaking], [data-mood=waiting]) .pg-b11-spout { animation: bx-feel 2s ease-in-out infinite }
     &[data-mood=working] .pg-b11-spout { animation: bx-pulse .45s ease-in-out infinite }

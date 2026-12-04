@@ -1,13 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
-import { avatarFor, PERSON_AVATAR, SIDEVOICE_MASCOT } from "./avatar-spec";
+import { avatarFor, PERSON_AVATAR } from "./avatar-spec";
 import { avatarColor, avatarRepertoire, drawAvatar, engineSize, withOwnIds } from "./bicho-draw";
 import { creatureFromSeed } from "./creature/catalogue";
 import type { Spec } from "./engine/bichos/kit";
 import { renderSpec } from "./engine/bichos/render";
 import { normalizeSpec } from "./engine/bichos/spec";
-import { HARNESSES, mascot } from "./engine/styles/mascots";
 
 const ids = (html: string) => [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const refs = (html: string) => [...html.matchAll(/url\(#([^)]+)\)/g)].map((match) => match[1]);
@@ -66,13 +65,15 @@ test("the person is a bicho too, and keeps the old sleep: no working style, no p
   expect(drawing.idles).toEqual([]);
 });
 
-test("only the Sidevoice mascot ships, and only by name: a seed that spells a harness is a conversation's creature", () => {
-  expect([...HARNESSES]).toEqual(["sidevoice"]);
-  expect(() => mascot("claude" as never, "x")).toThrow();
-  const sidevoice = drawAvatar(SIDEVOICE_MASCOT, "stage");
-  expect(sidevoice.html).toContain('data-kind="sidevoice"');
-  expect(sidevoice.html).toContain("data-logo");
-  expect(sidevoice.works).toEqual([]);
+test("no mascot ships (the old one, the mark with a face, is gone): a seed that spells a harness or Sidevoice is a conversation's creature", () => {
+  const engine = resolve(process.cwd(), "src/features/avatar/engine");
+  expect(readdirSync(join(engine, "styles"))).not.toContain("mascots.ts");
+  for (const file of readdirSync(join(engine, "styles"))) expect(readFileSync(join(engine, "styles", file), "utf8"), file).not.toMatch(/renderMascot|SIDEVOICE_24|data-logo|pg-sv/);
+  expect(readFileSync(resolve(process.cwd(), "src/styles/bichos.css"), "utf8")).not.toMatch(/data-logo|\.pg-sv|\.sv-(?:ride|face|brows)\b|@keyframes sv-/);
+  // Nor is it drawn anywhere else in the app (the pairing's viewfinder, the floating card, the card's settings preview).
+  const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? sources(join(dir, entry.name)) : [join(dir, entry.name)]);
+  for (const file of sources(resolve(process.cwd(), "src")).filter((path) => /\.(?:tsx?|css)$/.test(path) && !path.endsWith("bicho-draw.test.ts")))
+    expect(readFileSync(file, "utf8"), file).not.toMatch(/SIDEVOICE_MASCOT|ScanMascot|scan-mascot|kind: "mascot"/);
   for (const seed of ["sidevoice", "claude", "clawd", "openclaw", "codex", "gemini", "copilot", "cursor", "cline", "ollama", "harness:claude", "Claude"])
     expect(avatarFor(seed), seed).toEqual({ kind: "bicho", seed });
 });

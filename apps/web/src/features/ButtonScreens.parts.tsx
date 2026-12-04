@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Button, DialogSurface, Field, IconButton, Input } from "@sidevoice/ui/primitives";
+import { Button, DialogSurface, Field, IconButton, Input, Link, Text } from "@sidevoice/ui/primitives";
 import { ExternalLinkIcon, EyeIcon, ProviderLogo } from "@sidevoice/ui/icons";
 import { translator } from "../i18n/translator";
 import { defaultVoiceSettings } from "../services/voice-settings.js";
@@ -52,15 +52,15 @@ function KeyDialogFrame({ id }: { id: string }) {
     <div className="catalogue-dialog-preview screens-dialog">
       <DialogSurface titleId={`${id}-title`} title={t("keys.connectNamed", { provider: name })} onClose={() => {}}
         leading={<span className="provider-mark" aria-hidden="true"><ProviderLogo provider="elevenlabs" size={18} /></span>}
+        status=""
         footer={<>
-          <p className="ui-dialog-reason" role="status" />
           <Button variant="secondary">{t("hosts.cancel")}</Button>
           <Button variant="primary">{t("keys.connect")}</Button>
         </>}>
         <Field label={t("keys.apiKey")} hint={<span className="provider-key-help">
-          <span className="provider-key-where">{t("keys.where.browser")}</span>
-          <a className="provider-key-link" href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">
-            {t("keys.getKey", { provider: name })}<ExternalLinkIcon size={14} /><span className="sr-only">{t("keys.newTab")}</span></a>
+          <Text as="span" className="provider-key-where">{t("keys.where.browser")}</Text>
+          <Link className="provider-key-link" href="https://elevenlabs.io/app/settings/api-keys" external>
+            {t("keys.getKey", { provider: name })}<ExternalLinkIcon size={14} /></Link>
         </span>}>
           <div className="provider-key-input">
             <Input id={`${id}-key`} type="password" defaultValue="sk_6f1d0c2b9a8e7f6d5c4b3a2918" placeholder={t("keys.placeholder.new")} autoComplete="off" spellCheck={false} />

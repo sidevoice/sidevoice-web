@@ -26,7 +26,7 @@ vi.mock("../avatar/creature/host", () => ({
 
 /* "This device is not paired with any machine. Pair it to join." where the call's space shows the call (the desktop app, this
  * computer's service there, no pairing with it yet): the stage itself is the state (decided, V11 B) — a creature at rest, the
- * room's agent's when it lists a conversation, else the agent to come, never the Sidevoice mascot; the sentence; a primary Pair a
+ * room's agent's when it lists a conversation, else the agent to come (the old mascot is gone); the sentence; a primary Pair a
  * machine that opens the pairing dialog. The join's line says it to screen readers only, and nothing else in the room says it.
  * The creature is drawn only while its figure has a box: the room keeps the stage in the page, hidden, while the call's space
  * waits on something else (layout is stubbed below: the test's DOM lays nothing out). */
@@ -89,7 +89,7 @@ test("the stage is the state: the agent to come at rest, the sentence, a primary
   const stage = stageState()!;
   expect(stage).toBeVisible();
   expect(stage).toHaveTextContent(UNPAIRED);
-  // A creature, drawn as every agent's is (the creature, not the engine's mascot), at rest, in the tile's colour.
+  // A creature, drawn as every agent's is (the creature, not an engine drawing), at rest, in the tile's colour.
   expect(figure()).toHaveAttribute("data-style", "creature");
   expect(figure()).toHaveAttribute("data-avatar-state", "idle");
   expect(figure()).toHaveAttribute("aria-hidden", "true");

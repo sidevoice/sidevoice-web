@@ -175,14 +175,23 @@ export const BUTTON_AUDIT: AuditScreen[] = [
       { at: "ui/primitives/InfoTip.tsx:11", label: "pairing.addressWhenAbout", variant: "ghost", tone: "neutral", icon: "InfoIcon", iconButton: { size: "sm" } },
     ] },
     { where: "Code expired", surface: "alert-danger", buttons: [
-      { at: "features/pairing/PairMachine.tsx:72", label: "pairing.copyCommand", variant: "secondary", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
+      { at: "features/pairing/PairMachine.tsx:97", label: "pairing.copyCommand", variant: "secondary", size: "sm", icon: "CopyIcon", note: "CopyButton labelled (T25): its icon crossfades to ✓ and a Copied note shows over it" },
     ] },
     { where: "Machine answers only without encryption", surface: "alert-warning", buttons: [
-      { at: "features/pairing/PairMachine.tsx:256", label: "pairing.connectInsecure", alt: ["pairing.connectingInsecure"], variant: "secondary" },
+      { at: "features/pairing/PairMachine.tsx:344", label: "pairing.connectInsecure", alt: ["pairing.connectingInsecure"], variant: "secondary" },
+    ] },
+    { where: "Form · scanning the code (the phone app's camera only: host().codeScanner)", surface: "dialog", buttons: [
+      { at: "features/pairing/PairMachine.tsx:382", label: "pairing.scan", variant: "ghost", size: "sm", icon: "ScanCodeIcon", when: "in the code field's label row (decided: D)" },
+    ] },
+    { where: "Camera not allowed (the system said no)", surface: "alert-warning", buttons: [
+      { at: "features/pairing/PairMachine.tsx:387", label: "pairing.scanSettings", variant: "secondary", size: "sm" },
+    ] },
+    { where: "Viewfinder (over the camera)", surface: "dialog", buttons: [
+      { at: "features/pairing/ScanOverlay.tsx:16", label: "pairing.scanCancel", variant: "secondary", note: "on the viewfinder's berenjena scrim, Grafito tokens" },
     ] },
     { where: "Footer", surface: "dialog", buttons: [
-      { at: "features/pairing/PairingDialog.tsx:49", label: "hosts.cancel", variant: "ghost", tone: "neutral" },
-      { at: "features/pairing/PairMachine.tsx:269", label: "pairing.connect", variant: "primary" },
+      { at: "features/pairing/PairingDialog.tsx:47", label: "hosts.cancel", variant: "secondary" },
+      { at: "features/pairing/PairMachine.tsx:359", label: "pairing.connect", variant: "primary", icon: "LinkIcon" },
     ] },
   ] },
   { screen: "Onboarding (setup wizard)", rows: [

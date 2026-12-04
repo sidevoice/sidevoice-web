@@ -62,7 +62,7 @@
  * creatures, the "+" and the gear. The rail is twice that, plus the column's 1px edge, so that column is the rail's
  * middle and nothing that leads a row moves as the list folds into it: only the width changes, and the words go. A thing
  * of size S on that column starts S/2 before it, --sidebar-lead-in (28px) from the column's content edge. */
-.conversation-sidebar, .sidebar-rows {
+.conversation-sidebar, .sidebar-group, .sidebar-rows {
   --sidebar-w: 288px; --sidebar-lead: 40px; --sidebar-pad: var(--sv-space-3);
   --sidebar-rail: calc(2 * var(--sidebar-lead) + 1px);
   --sidebar-lead-in: calc(var(--sidebar-lead) - var(--sidebar-pad));
@@ -157,13 +157,12 @@
 .sidebar-rows .person:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .sidebar-rows .person:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 /* While the call moves, every row waits (disabled) in its own colours, never faded (a faded row reads as gone); the one it
-   moves to has a spinner on its avatar's corner, over its dot, ringed as the dot is (shown after 150ms: a quick switch
-   flashes nothing). */
+   moves to has a spinner on its avatar's corner, over its dot, ringed as the dot is (drawn after 150ms, SwitchingSpinner: a quick
+   switch flashes nothing). */
 .sidebar-rows .person:disabled { cursor: progress; }
 .sidebar-lead { position: relative; display: block; flex: none; }
 .sidebar-lead > .sidebar-switching { inset: auto -3px -3px auto; z-index: 3; width: 14px; height: 14px; margin: 0; color: var(--sv-accent-text);
-  background: var(--dot-ring); box-shadow: 0 0 0 2px var(--dot-ring); animation: ui-spin .7s linear infinite, ui-appear 0s var(--sv-dur-swap) both; }
-@media (prefers-reduced-motion: reduce) { .sidebar-lead > .sidebar-switching { animation-duration: 2s, 0s; } }
+  background: var(--dot-ring); box-shadow: 0 0 0 2px var(--dot-ring); }
 .sidebar-rows .participant-copy { display: grid; flex: 1; min-width: 0; }
 /* The Live Activity cards' type: DM Sans, the title bold and a touch tight at the rows' size (--sv-font-md), the state line
    medium in the secondary grey at the small print's (--sv-font-xs). The state is the dot's colour alone; its words are

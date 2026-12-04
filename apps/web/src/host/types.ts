@@ -620,6 +620,31 @@ export interface AppLogBridge {
   read(options: { after?: string; limit?: number; wait?: number }): Promise<unknown>;
 }
 
+/** What one scan of a pairing QR code came to: the text it holds (the code as the machine printed it, `SV1.…`), the person
+ *  ending it, the camera not allowed, or no camera to scan with. A scan never rejects. */
+export type CodeScan =
+  | { status: "scanned"; text: string }
+  | { status: "cancelled" }
+  | { status: "denied" }
+  | { status: "unavailable" };
+
+/** The app's camera for scanning the pairing code (sidevoice-desktop `host.codeScanner`, the mobile app; docs/BRIDGE.md and
+ *  docs/MOBILE.md → "Scanning the pairing code"). The camera is drawn behind the page while a scan lasts, so the page shows it
+ *  through and draws the viewfinder and its own Cancel. A browser offers none: the code is typed or pasted there. */
+export interface CodeScannerBridge {
+  /** Whether the camera is allowed: `prompt` when the person has not been asked. The app offers it; the page does not use it
+   *  (request answers a decided camera as it is) and does not require it. */
+  permission?(): Promise<"granted" | "prompt" | "denied">;
+  /** Asks the system for the camera when it has not been decided; a decided answer is returned as it is. */
+  request(): Promise<"granted" | "prompt" | "denied">;
+  /** One scan at a time; never rejects. Only QR codes are looked for. */
+  scan(): Promise<CodeScan>;
+  /** Ends the scan in progress: it resolves `cancelled`. */
+  cancel(): Promise<void>;
+  /** The app's page of the system's settings, where a denied camera is allowed again. May reject (the page catches it). */
+  openSettings(): Promise<void>;
+}
+
 export interface Host {
   identity: HostIdentity;
   /** The call's socket to the room: the app's where it holds it, else the browser's own. */
@@ -660,4 +685,6 @@ export interface Host {
   crashReports: CrashReportsBridge | null;
   /** The app's own log, readable in pages; null where the host does not serve it (a browser, an app before it). */
   appLog: AppLogBridge | null;
+  /** The mobile app's camera for the pairing QR code; null elsewhere. */
+  codeScanner: CodeScannerBridge | null;
 }

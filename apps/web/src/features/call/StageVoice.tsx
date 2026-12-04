@@ -25,6 +25,22 @@ export function useStageFrame(): StageFrame {
   return frame;
 }
 
+/** The captions' type on a tile `w` × `h` (the tile's own, voiceType), scaled by the person's size (state/captions.ts), lines on whole
+ *  pixels. */
+export function captionsType(w: number, h: number, scale: number) {
+  const tile = voiceType(w, h);
+  return { ...tile, agent: tile.agent * scale, person: tile.person * scale, agentLine: Math.round(tile.agentLine * scale), personLine: Math.round(tile.personLine * scale) };
+}
+
+/** The desktop floating card's captions, the room's lower third docked under its creature (CallCard AvatarCard): the stage's own type at
+ *  its floor (a card is a tile smaller than any stage: 18px the agent's, 16px the person's), scaled by the person's size as the
+ *  stage's is; the custom properties the cards read. */
+export function useDockedCaptionsType(): CSSProperties {
+  const { size } = useCaptionsOptions();
+  const type = captionsType(0, 0, CAPTIONS_SIZE_SCALE[size]);
+  return { "--fsA": `${type.agent}px`, "--lhA": `${type.agentLine}px`, "--fsP": `${type.person}px`, "--lhP": `${type.personLine}px` } as CSSProperties;
+}
+
 /** Text that measures as three lines of a card at its widest: never shown (visibility hidden), so never read. */
 const FILL = Array.from({ length: 90 }, () => "mmmm").join(" ");
 
@@ -84,9 +100,7 @@ export function StageVoice({ frame, turn, phone, onGround, plain = false, childr
   // The lower third never moves the creature (operator 2026-12-03): no room made for it, no stepping back for a turn, no framing of
   // its own; its box is painted over the stage, over the creature where they meet, while someone speaks.
   const lowerThird = !plain;
-  const tileType = size ? voiceType(size.w, size.h) : null;
-  const type = tileType && { ...tileType, agent: tileType.agent * scale, person: tileType.person * scale,
-    agentLine: Math.round(tileType.agentLine * scale), personLine: Math.round(tileType.personLine * scale) };
+  const type = size ? captionsType(size.w, size.h, scale) : null;
   // A phone's rules are for its portrait tile; turned on its side (a short, wide tile), the desktop's: the phone's room for
   // the name over the creature and for its widest card would leave the creature no room (the reference has no landscape
   // phone: PR "Decisions").

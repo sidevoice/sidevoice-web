@@ -7,7 +7,6 @@
 /* It takes the live level's place as the try ends: it settles in (fades, from a touch smaller), never pops. */
 @keyframes try-take-in { from { opacity: 0; transform: scale(.97); } }
 @keyframes try-take-fade { from { opacity: 0; } }
-.try-take-title { color: var(--sv-text-muted); }
 /* The player (T29): one raised capsule, as a voice note — one object, not three loose parts. A raised neutral surface, as a
    control is (the secondary Button's: a hue hairline, its whisper of depth — a bottom shade in light, a top highlight in
    Grafito — and the control shadow), on the try's subtle ground. Play is the IconButton sm as it is (a circle), 4px in, so
@@ -37,9 +36,9 @@
   opacity: 0; transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 .try-take[data-started] .try-take-head, .try-take-wave:focus-visible > .try-take-head { opacity: 1; }
 /* A fixed width: the clock changing as it plays must not resize the waveform beside it (its bars would be recounted). */
-.try-take-clock { flex: none; min-width: 8ch; text-align: end; color: var(--sv-text-muted); font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.try-take-clock { flex: none; min-width: 8ch; text-align: end; font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* The marks in words (the full take), and TakeKey (the inline take's caption): one quiet line, keys as the marks wear them. */
-:is(.try-take-marks, .try-take-key-line) { display: flex; flex-wrap: wrap; gap: var(--sv-space-1) var(--sv-space-3); margin: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+:is(.try-take-marks, .try-take-key-line) { display: flex; flex-wrap: wrap; gap: var(--sv-space-1) var(--sv-space-3); }
 :is(.try-take-marks, .try-take-key-line) > span { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); }
 .try-take-key { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 .try-take [data-kind="speech"] > .try-take-key { background: var(--sv-positive); }

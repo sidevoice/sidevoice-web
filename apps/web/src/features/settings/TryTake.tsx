@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { IconButton, IconSwap, Tooltip } from "@sidevoice/ui/primitives";
+import { IconButton, IconSwap, Text, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { PauseRecordingIcon, PlayRecordingIcon } from "@sidevoice/ui/icons";
 import type { VoiceTake } from "@sidevoice/voice";
 import { takeMs } from "./take-audio";
@@ -157,8 +157,15 @@ export function TryTake({ take, id, turns = true, inline = false, play = "tonal"
   ]);
   const described = useId();
 
-  return <figure className="try-take" id={id} data-inline={inline || undefined} data-playing={playing || undefined} data-started={started || undefined}>
-    <figcaption className={inline ? "sr-only" : "try-take-title"}>{t("take.title")}</figcaption>
+  // Its title names it (read, never seen, where it sits inline in a try's row); the marks in words describe its slider.
+  const words = <>
+    <Text as="span">{t("take.length", { s: seconds(length) })}</Text>
+    {marks.length ? marks.map((mark, index) => <Text as="span" key={index} data-kind={mark.kind}><span className="try-take-key" aria-hidden />{mark.text}</Text>)
+      : turns && <Text as="span">{t("take.noSpeech")}</Text>}
+  </>;
+  return <figure className="try-take" id={id} aria-labelledby={id + "-title"} data-inline={inline || undefined} data-playing={playing || undefined} data-started={started || undefined}>
+    {inline ? <VisuallyHidden as="div" id={id + "-title"}>{t("take.title")}</VisuallyHidden>
+      : <Text as="div" className="try-take-title" tone="muted" id={id + "-title"}>{t("take.title")}</Text>}
     <div className="try-take-player">
       <IconButton variant={play} tone={play === "ghost" ? "accent" : undefined} size="sm" shape="circle" id={id + "-play"} label={t("take.play")} aria-pressed={playing} onClick={toggle}>
         {/* Both icons in one cell, the one not shown faded, smaller and blurred: Play and Pause turn into each other, never swap. */}
@@ -177,23 +184,20 @@ export function TryTake({ take, id, turns = true, inline = false, play = "tonal"
         </Fragment>)}
         <span ref={head} className="try-take-head" aria-hidden />
       </div>
-      <span className="try-take-clock" aria-hidden><span ref={clock} /> / {seconds(length)} s</span>
+      <Text as="span" className="try-take-clock" tone="muted" aria-hidden><span ref={clock} /> / {seconds(length)} s</Text>
     </div>
     {/* Inline with turns: what the colours mean, as the recording's own caption (TakeKey). */}
     {inline && turns && <TakeKey t={t} />}
-    <p className={inline ? "sr-only" : "try-take-marks"} id={described}>
-      <span>{t("take.length", { s: seconds(length) })}</span>
-      {marks.length ? marks.map((mark, index) => <span key={index} data-kind={mark.kind}><i className="try-take-key" aria-hidden />{mark.text}</span>)
-        : turns && <span>{t("take.noSpeech")}</span>}
-    </p>
+    {inline ? <VisuallyHidden as="p" id={described}>{words}</VisuallyHidden>
+      : <Text className="try-take-marks" size="xs" tone="muted" weight="regular" id={described}>{words}</Text>}
   </figure>;
 }
 
 /** What the take's mark colours mean, in one quiet line: the inline take's caption, under its capsule. */
 function TakeKey({ t }: { t: Translate }) {
-  return <p className="try-take-key-line" aria-hidden>
-    <span data-kind="speech"><i className="try-take-key" />{t("take.keySpeech")}</span>
-    <span data-kind="pause"><i className="try-take-key" />{t("take.keyPause")}</span>
-    <span data-kind="end"><i className="try-take-key" />{t("take.keyEnd")}</span>
-  </p>;
+  return <Text className="try-take-key-line" size="xs" tone="muted" weight="regular" aria-hidden>
+    <Text as="span" data-kind="speech"><span className="try-take-key" />{t("take.keySpeech")}</Text>
+    <Text as="span" data-kind="pause"><span className="try-take-key" />{t("take.keyPause")}</Text>
+    <Text as="span" data-kind="end"><span className="try-take-key" />{t("take.keyEnd")}</Text>
+  </Text>;
 }

@@ -36,12 +36,11 @@ const measured = (value: number | undefined): value is number => typeof value ==
  *   - the title card: its captions column, three lines of the reply's card or the person's pill, and the 8px gap;
  *   - the picture: its captions are inside its stage; what opens under it is the conversations list (260px at most) in its card;
  *     resized by the person, nothing (its list opens inside it, under its header);
- *   - the avatar: today's, the voice text's zone (112px, call-card.css --voice-zone) and the compact card under it; with the
- *     controls drawn on the creature (an option of lib/card-avatar.ts), the voice text's zone alone.
+ *   - the avatar: its captions' zone (its controls are on a ring over the creature, its panels open beside it).
  *  A list opened by hand opens on the same side (one side per card: nothing jumps as it opens); taller than this, the app keeps it
  *  in the work area as before. */
-export function openNeed(format: CardFormat, avatarOnCreature = false, pipResized = false): number {
+export function openNeed(format: CardFormat, pipResized = false): number {
   if (format === "card") return 128;
   if (format === "pip") return pipResized ? 0 : 280;
-  return avatarOnCreature ? 120 : 224;
+  return 120;
 }

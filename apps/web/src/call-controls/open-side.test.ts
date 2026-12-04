@@ -40,9 +40,8 @@ describe("openSide", () => {
     expect(openNeed("card")).toBe(128);
     expect(openNeed("pip")).toBe(280);
     // Resized, the picture opens its list inside it: it needs nothing under it.
-    expect(openNeed("pip", false, true)).toBe(0);
-    expect(openNeed("avatar")).toBe(224);
-    // Controls drawn on the creature: only the voice text's zone opens under it.
-    expect(openNeed("avatar", true)).toBeLessThan(openNeed("avatar"));
+    expect(openNeed("pip", true)).toBe(0);
+    // The avatar: only its captions open under it (its controls are a ring on the creature, its panels open beside it).
+    expect(openNeed("avatar")).toBe(120);
   });
 });

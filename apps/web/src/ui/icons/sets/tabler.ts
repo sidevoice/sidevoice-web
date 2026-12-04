@@ -4,7 +4,7 @@
 import type { IconKey, Drawings } from "./map";
 
 /** sha-256 of this file's table (sets/map.ts tableOf): the test fails a file its table has moved away from. */
-export const TABLE_HASH = "8c9292dbfd52b2e2fd144709a9d64ed74358f8f0bb5c24f1043cfb77e62e8105";
+export const TABLE_HASH = "826b7230a58565f37ecedbcdb399226ffafa5eda3f6fc16436c477acc2e82cf7";
 
 const drawings = [
   /* rotate */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19.95 11a8 8 0 1 0-.5 4m.5 5v-5h-5\"/>",
@@ -70,6 +70,7 @@ const drawings = [
   /* terminal-2 */ "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 9l3 3l-3 3m5 0h3\"/><path d=\"M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></g>",
   /* rotate-clockwise */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5\"/>",
   /* device-desktop-down */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.5 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7.5M7 20h5m-3-4v4m10-4v6m3-3l-3 3l-3-3\"/>",
+  /* qrcode */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm3 12v.01M14 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM7 7v.01M4 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm13-8v.01M14 14h3m3 0v.01M14 14v3m0 3h3m0-3h3m0 0v3\"/>",
   /* plus */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 5v14m-7-7h14\"/>",
   /* info-circle */ "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0m9-3h.01\"/><path d=\"M11 12h1v4h1\"/></g>",
   /* sparkle */ "<path fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21 12c-6.597 0-9 2.403-9 9c0-6.597-2.403-9-9-9c6.597 0 9-2.403 9-9c0 6.597 2.403 9 9 9\"/>",
@@ -166,23 +167,24 @@ const set: Drawings<IconKey> = {
     allow: drawings[55],
     install: drawings[62],
     save: drawings[44],
+    scanCode: drawings[63],
     check: drawings[44],
     warning: drawings[47],
-    add: drawings[63],
-    info: drawings[64],
-    newSparkle: drawings[65],
-    transcriptLines: drawings[66],
+    add: drawings[64],
+    info: drawings[65],
+    newSparkle: drawings[66],
+    transcriptLines: drawings[67],
     transcriptClose: drawings[15],
-    replay: drawings[67],
+    replay: drawings[68],
     readTicks: drawings[45],
     sentTick: drawings[44],
     notPlayed: drawings[35],
     unfold: drawings[29],
-    toLatestArrow: drawings[68],
+    toLatestArrow: drawings[69],
     turnMic: drawings[19],
     turnCancel: drawings[15],
-    apple: drawings[69],
-    windows: drawings[70],
+    apple: drawings[70],
+    windows: drawings[71],
   },
 };
 export default set;

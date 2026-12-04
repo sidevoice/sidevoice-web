@@ -17,6 +17,9 @@ export type IconButtonProps = Omit<ButtonProps, "variant" | "size" | "block" | "
   shape?: "square" | "circle";
   /** Floats over content (a jump to the latest line): a menu's shadow and a hairline. */
   elevated?: boolean;
+  /** On: a toggle that is on, or a control whose panel is open — the call dock's colours, the accent's soft fill (with tone
+   *  danger, a muted microphone's soft red), never the tonal's ochre. Say the state as well (aria-pressed, aria-expanded). */
+  on?: boolean;
   /** Leave the tooltip out where the label already shows beside it. */
   tooltip?: boolean;
   /** Its press is heard by a handler set on it outside React, as its `onclick`: no `onClick` here, and
@@ -25,11 +28,11 @@ export type IconButtonProps = Omit<ButtonProps, "variant" | "size" | "block" | "
 };
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { label, variant = "ghost", tone, size = "md", shape = "square", elevated = false, tooltip = true, boundClick = false, className, children, ...props }, ref) {
+  { label, variant = "ghost", tone, size = "md", shape = "square", elevated = false, on = false, tooltip = true, boundClick = false, className, children, ...props }, ref) {
   const button = (
     <Button ref={ref} variant={variant} tone={tone ?? (variant === "ghost" ? "neutral" : undefined)} size={size === "xs" || size === "sm" ? "icon-sm" : "icon"}
       aria-label={label} className={cn("ui-icon-button", `ui-icon-button--${size}`, shape === "circle" && "ui-icon-button--circle",
-        elevated && "ui-icon-button--elevated", className)} {...props}>
+        elevated && "ui-icon-button--elevated", on && "ui-icon-button--on", className)} {...props}>
       {children}
     </Button>
   );

@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { SPINNER_AFTER_MS } from "@sidevoice/ui/primitives";
 import { App } from "../../app/App";
 import { createRoomStore } from "../../state/room-store";
 import { markSetUp } from "../../test/onboarding";
@@ -90,12 +91,27 @@ test("the conversation on the stage is the current one (aria-current), not a pre
   rows.forEach((row) => expect(row).not.toHaveAttribute("aria-pressed"));
 });
 
-test("while the call moves, the rows wait unfaded and the one it moves to wears a spinner on its avatar", () => {
-  render(<App store={seeded({ switching: true })} />);
-  const rows = [...document.querySelectorAll<HTMLButtonElement>("#participants .person")];
-  rows.forEach((row) => expect(row).toBeDisabled());
-  expect(rows[0].querySelector(".sidebar-lead .sidebar-switching")).not.toBeNull();
-  expect(rows.slice(1).map((row) => row.querySelector(".sidebar-switching"))).toEqual([null, null]);
+test("while the call moves, the rows wait unfaded and the one it moves to wears a spinner on its avatar", async () => {
+  vi.useFakeTimers();
+  try {
+    const store = seeded({ switching: true });
+    render(<App store={store} />);
+    const rows = [...document.querySelectorAll<HTMLButtonElement>("#participants .person")];
+    rows.forEach((row) => expect(row).toBeDisabled());
+    // Not drawn for the first 150ms (SPINNER_AFTER_MS), so a quick switch flashes nothing: not there at all, rather than there
+    // unseen and turning (e2e/motion-guard.spec.mjs, "invisible").
+    expect(document.querySelector(".sidebar-switching")).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(SPINNER_AFTER_MS - 10); });
+    expect(document.querySelector(".sidebar-switching")).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(10); });
+    expect(rows[0].querySelector(".sidebar-lead .sidebar-switching")).not.toBeNull();
+    expect(rows.slice(1).map((row) => row.querySelector(".sidebar-switching"))).toEqual([null, null]);
+    // Gone as the move ends.
+    await act(async () => { store.patch({ switching: false }); });
+    expect(document.querySelector(".sidebar-switching")).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 // T41: in the rail the count is a count Badge on the heading icon's corner, as a notification count; the heading's words

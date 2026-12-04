@@ -168,7 +168,7 @@ export async function openCard(context, { state = "listening", format = "pip", s
   await page.goto("/voice/call-controls.html");
   await page.locator(".floating-card").waitFor();
   // The pointer parked away from the card, in the window's far corner: a browser that finds a pointer over what a card just
-  // drew sends it hover events (Chromium does), and the avatar's compact card then opens and folds under it.
+  // drew sends it hover events (Chromium does), and the avatar's ring then opens and folds under it.
   const { width, height } = page.viewportSize();
   await page.mouse.move(width - 2, height - 2);
   if (level || playback) await page.evaluate(({ level, playback }) => {

@@ -32,7 +32,7 @@
   "paint": 52
  },
  "features/highlights/highlights.css": {
-  "uiSelectors": 3,
+  "uiSelectors": 2,
   "paint": 0
  },
  "features/onboarding/onboarding.css": {
@@ -65,31 +65,31 @@
  },
  "features/settings/host-agents.css": {
   "uiSelectors": 3,
-  "paint": 29
+  "paint": 24
  },
  "features/settings/machine-state.css": {
   "uiSelectors": 0,
   "paint": 6
  },
  "features/settings/model-prepare.css": {
-  "uiSelectors": 10,
-  "paint": 105
+  "uiSelectors": 7,
+  "paint": 82
  },
  "features/settings/service-version.css": {
   "uiSelectors": 4,
   "paint": 10
  },
  "features/settings/settings.css": {
-  "uiSelectors": 42,
-  "paint": 158
+  "uiSelectors": 40,
+  "paint": 119
  },
  "features/settings/try-take.css": {
   "uiSelectors": 0,
-  "paint": 32
+  "paint": 27
  },
  "features/settings/turn-try.css": {
   "uiSelectors": 0,
-  "paint": 8
+  "paint": 6
  },
  "features/settings/updates-settings.css": {
   "uiSelectors": 0,

@@ -31,6 +31,13 @@ export function useVariant<Value extends string>(name: string, values: readonly 
   return useSyncExternalStore(onVariantsChange, () => variantValue(name, values), () => values[0]);
 }
 
+/** Sets the variant `name` to `value` (the playground's own panel, src/playground/DevPanel.tsx), and tells this document's
+ *  readers, as another document's write would (`storage` reaches only the others). */
+export function setVariant(name: string, value: string) {
+  try { globalThis.localStorage?.setItem(VARIANTS_KEY, JSON.stringify({ ...read(), [name]: value })); } catch { return; }
+  window.dispatchEvent(new StorageEvent("storage", { key: VARIANTS_KEY }));
+}
+
 /** Forgets the stored value of a variant that was decided: its choice is inert, and the key would only linger. */
 export function forgetVariant(name: string) {
   try {
