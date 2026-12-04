@@ -349,17 +349,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .card-heading > .card-panel-card { position: absolute; z-index: 2; top: calc(100% + 6px); left: -10px; right: -10px; width: auto; max-height: calc(var(--card-h, 100%) - 70px); overflow: auto; }
 
 
-/* ---------- The avatar's muted mark: where it sits (an open decision, lib/card-avatar.ts `card-muted`) ----------
- * foot (today's, above): centred at the creature's feet. side-left / side-right: on the creature's flank, centred 16% in from its
- * box's edge (the creature is narrower than its box, framed whole for its antics), level with its body's middle (58% down: the box
- * keeps room over its head). ring-left / ring-right: on a ring round the creature (38% of its box from its middle) at 45° below
- * its middle, an avatar's status badge. Out of the window's flow in every place: the creature never moves for it. */
-.avatar-muted:is([data-at=side-left], [data-at=side-right]) { bottom: auto; top: 58%; transform: translate(-50%, -50%); }
-.avatar-muted[data-at=side-left] { left: 16%; }
-.avatar-muted[data-at=side-right] { left: 84%; }
-.avatar-muted:is([data-at=ring-left], [data-at=ring-right]) { bottom: auto; top: 77%; transform: translate(-50%, -50%); }
-.avatar-muted[data-at=ring-left] { left: 23%; }
-.avatar-muted[data-at=ring-right] { left: 77%; }
 /* With the controls drawn near the creature, their microphone says it while they are out: the mark steps aside. */
 .avatar-muted { transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 .floating-card[data-format=avatar][data-expanded] .avatar-muted { opacity: 0; }
@@ -369,8 +358,8 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
  * the card's data-expanded brings them out on the ring, on the motion tokens: out on the snappy spring, staggered from the middle
  * (--d), back at once on --sv-dur-exit (inside the card's FADE_MS, after which a piece in the flow leaves it). Reduced motion, or a
  * page that holds still: nothing travels, they only fade. The buttons are the module's IconButtons, 24 / 32 / 40px for S / M / L
- * (--ac-b), over the creature's box (its size and its place across the column), so the window never grows for them. Their panels
- * (the conversations, the transcript) open beside it (data-list, below). */
+ * (--ac-b), over the creature's box (its size and its place across the column), so the window never grows for them. The list opens
+ * beside it (data-list, below); the transcript in a window of its own (src/transcript-window). */
 .floating-card { --ac-b: 32px; }
 .floating-card[data-size=s] { --ac-b: 24px; }
 .floating-card[data-size=l] { --ac-b: 40px; }
@@ -387,59 +376,25 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-control-dot { position: absolute; top: -1px; inset-inline-end: -1px; pointer-events: none; }
 .avatar-control-dot[data-corner=foot] { top: auto; bottom: -1px; }
 
-/* The list's button carries the whole count when some are not shown (a Badge's count on an icon); a face's creature fills its button. */
-.avatar-orbit-count { position: absolute; top: -5px; inset-inline-end: -7px; pointer-events: none; }
-.avatar-controls .ui-icon-button .conversation-avatar, .avatar-controls .ui-icon-button .conversation-avatar .sv-avatar { width: 100%; height: 100%; }
+/* The rail's count on the list's button: on its own outer corner (over the head, away from the ring's neighbours, toward the box's
+ * edge), 3px past its rim at most, so it never reaches the next button at S, M or L. */
+.avatar-orbit-count { position: absolute; top: -3px; inset-inline-start: -3px; pointer-events: none; }
 
 
 /* ---------- The ring ----------
  * Each control at its angle (--a), blooming out from the creature's middle along it on the snappy spring, staggered from the middle
- * (--d), back at once. The row over the head (faces, the list's button, the stack) places by --x and --y (the ring's radii from the
- * middle) and blooms the same way. A conversation waiting unseen (data-away: past the arc's ends, the call's own at the row's middle)
- * is out of sight and reach; one newly drawn (the arc turning) fades in rather than appearing. All inside the creature's box. */
+ * (--d), back at once. All inside the creature's box. */
 .avatar-controls[data-ring] .avatar-control { transform: rotate(var(--a)) translateX(calc(var(--r) * .4)) rotate(calc(-1 * var(--a))) scale(.4); }
 .floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control,
 .avatar-controls[data-ring]:has(:focus-visible) .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) scale(1); }
-.avatar-controls[data-ring] .avatar-control[data-place=xy] { transform: translate(calc(var(--x) * var(--r) * .4), calc(var(--y) * var(--r) * .4)) scale(.4); }
-.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control[data-place=xy],
-.avatar-controls[data-ring]:has(:focus-visible) .avatar-control[data-place=xy] { transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) scale(1); }
-.avatar-strip { position: absolute; inset: 0; pointer-events: none; }
 .floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control[data-away],
 .avatar-controls[data-ring]:has(:focus-visible) .avatar-control[data-away] { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .avatar-controls[data-ring] .avatar-control { transition: opacity var(--sv-dur-fast) var(--sv-ease-out) !important; }
-  .avatar-controls[data-ring] .avatar-control:not([data-place=xy]) { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
-  .avatar-controls[data-ring] .avatar-control[data-place=xy] { transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) !important; }
+  .avatar-controls[data-ring] .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
 }
 :root[data-motion="still"] .avatar-controls[data-ring] .avatar-control { transition: opacity var(--sv-dur-fast) var(--sv-ease-out) !important; }
-:root[data-motion="still"] .avatar-controls[data-ring] .avatar-control:not([data-place=xy]) { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
-:root[data-motion="still"] .avatar-controls[data-ring] .avatar-control[data-place=xy] { transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) !important; }
-
-/* ---------- The muted mark round ring-left (an open decision, lib/card-avatar.ts; operator, 2026-12-04) ----------
- * On the ring (38% of the box from its middle) at eight, nine and ten o'clock; at eight a little inside it (32%: over the creature's
- * edge) or outside it (44%); at eight a size smaller; tucked into the creature's silhouette at its lower left (its ring the
- * creature's own colour, --av-color, set on the mark: AvatarCard); at eight, springing in as you mute (a small overshoot and a shake
- * on the bouncy spring; reduced motion or a page that holds still: it fades in). Centred on its point, out of the window's flow. */
-.avatar-muted:is([data-at^=ring-8], [data-at=ring-9], [data-at=ring-10], [data-at=tuck], [data-at=pop]) { bottom: auto; transform: translate(-50%, -50%); }
-.avatar-muted:is([data-at=ring-8], [data-at=ring-8-small], [data-at=pop]) { left: 17.1%; top: 69%; }
-.avatar-muted[data-at=ring-9] { left: 12%; top: 50%; }
-.avatar-muted[data-at=ring-10] { left: 17.1%; top: 31%; }
-.avatar-muted[data-at=ring-8-in] { left: 22.3%; top: 66%; }
-.avatar-muted[data-at=ring-8-out] { left: 11.9%; top: 72%; }
-.avatar-muted[data-at=ring-8-small] { width: 18px; height: 18px; }
-.avatar-muted[data-at=ring-8-small] svg { width: 11px; height: 11px; }
-.floating-card[data-size=s] .avatar-muted[data-at=ring-8-small] { width: 16px; height: 16px; }
-.floating-card[data-size=s] .avatar-muted[data-at=ring-8-small] svg { width: 10px; height: 10px; }
-.floating-card[data-size=l] .avatar-muted[data-at=ring-8-small] { width: 22px; height: 22px; }
-.floating-card[data-size=l] .avatar-muted[data-at=ring-8-small] svg { width: 13px; height: 13px; }
-.avatar-muted[data-at=tuck] { left: 25%; top: 66%; --mark-ring: var(--av-color, rgb(255 255 255 / 92%)); --mark-ring-w: 3px; }
-/* Backwards fill only: once in, the mark's own opacity rules again (it steps aside while the controls are out). */
-.avatar-muted[data-at=pop] { animation: avatar-muted-pop var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy) backwards, avatar-muted-shake var(--sv-dur-slow) var(--sv-ease-in-out) var(--sv-spring-bouncy-dur) backwards; }
-@keyframes avatar-muted-pop { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
-@keyframes avatar-muted-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -14deg; } 60% { rotate: 10deg; } }
-@media (prefers-reduced-motion: reduce) { .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) backwards; } }
-:root[data-motion="still"] .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) backwards; }
-@keyframes avatar-muted-fade { from { opacity: 0; } to { opacity: 1; } }
+:root[data-motion="still"] .avatar-controls[data-ring] .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
 
 /* ---------- While the call can't reach the agent (AvatarCard) ---------- */
 /* Unreachable: the stage's poster in the creature's place (decided 2026-12-04), its paper where the creature stands — from the crown
@@ -447,20 +402,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
  * shadow's margin round the paper: the box is that much taller, 13.4% to 91.5%). So the paper is 49.6% of the box wide (25.2%–74.8%). */
 .avatar-wanted { position: absolute; inset: 13.4% 0 8.5%; }
 .avatar-wanted canvas { display: block; width: 100%; height: 100%; }
-/* The muted mark over the poster sits the same way on the paper as on the creature: at its feet (as before, under the paper's foot);
- * on its flanks; on the ring round it, here an ellipse on the paper (its middle at 52.5%, half-axes 24.8% across and 35.8% down, the
- * creature's ring of 38% scaled to it), at each placement's own angle and reach. Muted reads the same, reachable or not. */
-.avatar-card[data-wanted] .avatar-muted[data-at=side-left] { left: 27.8%; top: 60%; }
-.avatar-card[data-wanted] .avatar-muted[data-at=side-right] { left: 72.2%; top: 60%; }
-.avatar-card[data-wanted] .avatar-muted[data-at=ring-left] { left: 32.4%; top: 77.9%; }
-.avatar-card[data-wanted] .avatar-muted[data-at=ring-right] { left: 67.6%; top: 77.9%; }
-.avatar-card[data-wanted] .avatar-muted:is([data-at=ring-8], [data-at=ring-8-small], [data-at=pop]) { left: 28.5%; top: 70.4%; }
-.avatar-card[data-wanted] .avatar-muted[data-at=ring-9] { left: 25.2%; top: 52.5%; }
-.avatar-card[data-wanted] .avatar-muted[data-at=ring-10] { left: 28.5%; top: 34.6%; }
-.avatar-card[data-wanted] .avatar-muted[data-at=ring-8-in] { left: 31.9%; top: 67.6%; }
-.avatar-card[data-wanted] .avatar-muted[data-at=ring-8-out] { left: 25.1%; top: 73.2%; }
-.avatar-card[data-wanted] .avatar-muted[data-at=tuck] { left: 33.7%; top: 67.6%; }
-
 /* ---------- The avatar's captions: the room's lower third (operator, 2026-12-04, decided) ----------
  * The docked column is the stage's voice layer in its lower-third look (class stage-voice, data-look="lower-third": stage-voice.css
  * paints the box, its type, its colours, its two lines, the person's lila and their pill, as on the room's stage); here it only stands
@@ -472,22 +413,8 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-voice.stage-voice { position: relative; inset: auto; z-index: auto; pointer-events: auto; }
 .avatar-voice.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: min(var(--avatar-col), var(--voice-max, var(--avatar-col))); }
 
-/* ---------- How the conversations show over the head (an open decision, lib/card-avatar.ts `card-conversations`) ----------
- * stack: one pill at the row's middle (the module's Button), the list's icon and the connected agents' creatures overlapped beside
- * it, each ringed in the button's own fill so the overlap reads; its count past three. It is the list's button: on while the list is
- * open (the dock's accent soft, as IconButton `on`). */
-.avatar-stack-place { width: auto; margin: calc(var(--ac-b) / -2) 0 0 0; translate: -50% 0; }
-.avatar-controls .avatar-stack { position: relative; height: var(--ac-b); min-height: 0; gap: 4px; padding-inline: calc(var(--ac-b) * .22) calc(var(--ac-b) * .18); border-radius: 999px; }
-.avatar-stack > svg { flex: none; width: calc(var(--ac-b) * .5); height: calc(var(--ac-b) * .5); }
-.avatar-controls .avatar-stack[data-on] { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); }
-.avatar-stack-faces { display: inline-flex; align-items: center; }
-.avatar-stack-face { display: block; width: calc(var(--ac-b) * .72); height: calc(var(--ac-b) * .72); border-radius: 50%; box-shadow: 0 0 0 2px var(--b-bg, var(--sv-surface)); background: var(--b-bg, var(--sv-surface)); }
-.avatar-stack-face + .avatar-stack-face { margin-inline-start: calc(var(--ac-b) * -.26); }
-.avatar-stack-face .conversation-avatar, .avatar-stack-face .conversation-avatar .sv-avatar { width: 100%; height: 100%; }
-.avatar-stack-more { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mu); }
-.floating-card[data-size=s] .avatar-stack-more { font-size: 10px; }
 /* ---------- What the ring opens, beside the creature (operator, 2026-12-04, decided; CallCard sideFor) ----------
- * The card's own panel (PanelCard: the conversations' list as today, its rows, its detail and its scroll; the transcript), as wide as
+ * The card's own panel (PanelCard: the conversations' list as today, its rows, its detail and its scroll), as wide as
  * the avatar's column, only placed beside the creature: while a panel is open (data-list on the card: left or right) the card
  * is two columns, the panel and the creature's column (the creature, its captions). Snug against the
  * creature's box (operator, 2026-12-04: "pegadito"), 4px from it: it comes in over the creature's column by as much as that column
@@ -505,13 +432,3 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-format=avatar][data-list=right][data-open=down] .avatar-card { grid-template-areas: "figure side" "voice side" ". side"; grid-template-rows: auto auto 1fr; }
 .floating-card[data-format=avatar][data-list=right][data-open=up] .avatar-card { grid-template-areas: ". side" "voice side" "figure side"; grid-template-rows: 1fr auto auto; }
 .avatar-side .card-panel-card { box-sizing: border-box; width: 100%; margin: 0; }
-/* The transcript beside the creature (CallCard CardTranscript): the transcript's own head and messages (transcript.css: its colours, its
- * type, its bubbles) on the card's panel, a fixed height its messages scroll in, newest at the foot. */
-.card-panel-card:has(> .card-transcript) { padding: 0; overflow: hidden; }
-.card-transcript { display: flex; flex-direction: column; height: max(320px, calc(var(--card-w) * 2)); background: var(--tr-panel); color: var(--tr-ink); }
-.card-transcript .transcript-head { padding: 8px 8px 7px 12px; }
-
-/* Faces in one pill (AvatarControls FacePill): the next connected agents' creatures and the list's button side by side on one raised
- * pill over the head (the dock's tray: the module's raised surface and hairline), each its own button. */
-.avatar-facepill { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--sv-border); border-radius: 999px; background: var(--sv-surface);
-  box-shadow: 0 2px 8px rgb(42 26 64 / 14%); pointer-events: auto; }

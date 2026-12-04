@@ -27,8 +27,8 @@ export const DRAG_THRESHOLD_PX = 4;
 export const WAVE_SAMPLE_MS = 100;
 const WAVE_BARS = 5;
 
-/** The open panel: the conversations, the devices (the title card), or the transcript (the avatar's ring, lib/card-avatar.ts). */
-export type Panel = "conversations" | "devices" | "transcript" | null;
+/** The open panel: the conversations, or the devices (the title card). */
+export type Panel = "conversations" | "devices" | null;
 /** The class of a control that opens a panel and closes it again: a press on one never closes the panel first (onPointerDown). */
 export const PANEL_TOGGLE = "card-panel-toggle";
 

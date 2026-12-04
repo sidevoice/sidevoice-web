@@ -15,7 +15,6 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyCardConversations, applyCardMuted, applyCardTranscript, type CardConversations, type CardMuted, type CardTranscript } from "../src/lib/card-avatar";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -34,11 +33,6 @@ const withRoom: Decorator = (Story, context) => {
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
   const roles = context.globals.roles === "on";
-  // A story that shows the floating card's avatar options side by side (parameters.cardAvatarFrames) frames each in its own scope:
-  // the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
-  const cardTranscript = context.parameters.cardAvatarFrames ? "over" : context.globals.cardTranscript as CardTranscript;
-  const cardMuted = context.parameters.cardAvatarFrames ? "foot" : context.globals.cardMuted as CardMuted;
-  const cardConversations = context.parameters.cardAvatarFrames ? "list" : context.globals.cardConversations as CardConversations;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -47,12 +41,7 @@ const withRoom: Decorator = (Story, context) => {
     root.setAttribute("data-motion", motion);
     // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
     if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-    // The open decisions on the floating card's avatar format: today's compact card and the mark at the feet (default, no
-    // attributes), or an option (data-sv-card-avatar, data-sv-card-muted: lib/card-avatar.ts, the card page's own switches too).
-    applyCardTranscript(root, cardTranscript ?? "over");
-    applyCardMuted(root, cardMuted ?? "foot");
-    applyCardConversations(root, cardConversations ?? "list");
-  }, [theme, motion, roles, cardTranscript, cardMuted, cardConversations]);
+  }, [theme, motion, roles]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -92,40 +81,6 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
-    cardTranscript: {
-      description: "Where the floating card's ring puts its transcript button (open decision)",
-      toolbar: { title: "Card transcript", icon: "document", dynamicTitle: true, items: [
-        { value: "over", title: "A fifth over the head" },
-        { value: "under", title: "A fifth under it, beside captions" },
-        { value: "gear", title: "In the settings' place (four and four)" },
-      ] },
-    },
-    cardMuted: {
-      description: "Where the floating card's avatar says you are muted, at rest (open decision)",
-      toolbar: { title: "Card muted mark", icon: "mute", dynamicTitle: true, items: [
-        { value: "foot", title: "Today · at its feet" },
-        { value: "side-left", title: "On its side · left" },
-        { value: "side-right", title: "On its side · right" },
-        { value: "ring-left", title: "On a ring · lower left" },
-        { value: "ring-right", title: "On a ring · lower right" },
-        { value: "ring-8", title: "On the ring · 8 o'clock" },
-        { value: "ring-9", title: "On the ring · 9 o'clock" },
-        { value: "ring-10", title: "On the ring · 10 o'clock" },
-        { value: "ring-8-in", title: "8 o'clock · inside the ring" },
-        { value: "ring-8-out", title: "8 o'clock · outside the ring" },
-        { value: "ring-8-small", title: "8 o'clock · smaller" },
-        { value: "tuck", title: "Tucked into its silhouette" },
-        { value: "pop", title: "8 o'clock · springs in as you mute" },
-      ] },
-    },
-    cardConversations: {
-      description: "How the floating card's ring shows the conversations over its head (open decision)",
-      toolbar: { title: "Card conversations", icon: "users", dynamicTitle: true, items: [
-        { value: "list", title: "The list's button" },
-        { value: "stack", title: "Stack · faces overlapped in one pill" },
-        { value: "pill", title: "Faces in one pill, each switching" },
-      ] },
-    },
     roles: {
       description: "Tag every button with its role (variant)",
       toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
@@ -134,7 +89,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardTranscript: "over", cardMuted: "foot", cardConversations: "list", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

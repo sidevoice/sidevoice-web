@@ -60,6 +60,11 @@ export interface CallControlsState {
   /** Counts clicks the person made outside the card (the app sees them; a window never focused does not): any change
    *  closes an open panel. Absent where the app cannot tell. */
   outsideClicks?: number;
+  /** The transcript's own window (operator, 2026-12-04, decided): an overlay window of the app's like the card — moved and resized by
+   *  the person, closed by default, hidden while the room's window is in front, as the card is — that the card's ring opens and
+   *  closes (`toggle-transcript`); its page is `transcript.html` (src/transcript-window/), fed by this same seam. `open`: whether it
+   *  shows now (the ring's button says so). Absent from a host that has no such window: the ring has no transcript button. */
+  transcript?: { open: boolean };
 }
 
 export type CallCommand =
@@ -78,7 +83,10 @@ export type CallCommand =
   /** The card's gear: the room in front, at Settings → Floating card. */
   | { command: "open-settings" }
   /** Taking back the person's turn while it is recorded or transcribed: the room's `sidevoiceActions.cancelInput()`. */
-  | { command: "cancel-input" };
+  | { command: "cancel-input" }
+  /** The ring's transcript button: the transcript's own window shown, or put away (`CallControlsState.transcript`). Only sent to a host
+   *  that offers that window. */
+  | { command: "toggle-transcript" };
 
 /** Where the card's body is inside its window (CSS pixels): what the host places, drags, remembers and keeps still while
  *  the window grows around it (captions opening above it, a list below). */

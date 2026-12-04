@@ -74,6 +74,12 @@ forgetVariant("dock-devices");
 forgetVariant("level-display");
 forgetVariant("captions-look");
 forgetVariant("captions-choice");
+forgetVariant("card-avatar");
+forgetVariant("card-muted");
+forgetVariant("card-offline");
+forgetVariant("card-conversations");
+forgetVariant("card-list");
+forgetVariant("card-transcript");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";

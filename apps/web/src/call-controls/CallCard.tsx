@@ -17,8 +17,8 @@
  * screen's middle (`place`). The room's components draw on the card's own store (card-room.ts); the host's state and the
  * plumbing are card-shell.tsx. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { CaptionsIcon, CaptionsOffIcon, ChevronIcon, CloseIcon, ConversationsIcon, HangupIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, MicrophoneOffIcon, OpenAppIcon, SettingsIcon, SkipIcon, StateGlyph, TranscriptCloseIcon, TranscriptLinesIcon, type StateGlyphKind } from "@sidevoice/ui/icons";
-import { IconButton, StatusDot } from "@sidevoice/ui/primitives";
+import { CaptionsIcon, CaptionsOffIcon, ChevronIcon, CloseIcon, ConversationsIcon, HangupIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, MicrophoneOffIcon, OpenAppIcon, SettingsIcon, SkipIcon, StateGlyph, type StateGlyphKind } from "@sidevoice/ui/icons";
+import { StatusDot } from "@sidevoice/ui/primitives";
 import { VoiceBars } from "../features/conversation/VoiceBars";
 import { ConversationPicker, DevicePicker, useCardShell, useHostState, useWave, type CardShell } from "./card-shell";
 import { hasUnread, moodText } from "../features/call/conversation-state";
@@ -42,11 +42,7 @@ export { CARD_MARGIN, CLICK_GUARD_MS, DRAG_THRESHOLD_PX, HIDE_DELAY_MS, PANEL_CL
 import { CARD_MARGIN } from "./card-shell";
 import { avatarColumn, voiceMax } from "./voice-centre";
 import { openNeed, openSide, type OpenSide } from "./open-side";
-import { useCardConversations, useCardMuted, useCardTranscript } from "../lib/card-avatar";
 import { AvatarControls } from "./AvatarControls";
-import { MessageList } from "../features/conversation/MessageList";
-import { useRoomStore } from "../state/room-store";
-import "../features/conversation/transcript.css";
 import { useDockedCaptionsType } from "../features/call/StageVoice";
 import { keyboardFocus } from "@sidevoice/ui";
 
@@ -123,30 +119,13 @@ function ConversationsButton({ state, shell, t }: { state: CallControlsState; sh
 }
 
 /** The open list or devices panel. It sits against the control that opened it: after the card (A1, the picture at a preset size), under the
- *  header of a resized picture (CardHeading), or beside the avatar (AvatarCard), where the transcript opens too. */
+ *  header of a resized picture (CardHeading), or beside the avatar (AvatarCard). */
 function PanelCard({ state, shell, t }: { state: CallControlsState; shell: CardShell; t: Translate }) {
   return (
     <div className="call-card card-panel-card">
       {shell.panel === "conversations" && <Conversations state={state} shell={shell} t={t} />}
       {shell.panel === "devices" && <DevicePicker call={state.call} run={shell.run} onDone={() => shell.setPanel(null)} t={t} />}
-      {shell.panel === "transcript" && <CardTranscript onClose={() => shell.setPanel(null)} t={t} />}
     </div>
-  );
-}
-
-/** The transcript from the avatar's ring (lib/card-avatar.ts `card-transcript`): the room's own messages (MessageList: its bubbles, its
- *  receipts, its scroll and its jump to the latest) under the transcript's own head, in the transcript's colours and type, beside the
- *  card as the list. No text box: writing goes through the room. A part of the card's panel (a press in it keeps it open). */
-function CardTranscript({ onClose, t }: { onClose(): void; t: Translate }) {
-  const conversation = useRoomStore((state) => state.conversation);
-  return (
-    <section className="card-panel transcript card-transcript" aria-label={t("transcript.title")}>
-      <header className="transcript-head">
-        <h2 className="transcript-heading"><span className="transcript-title"><span className="transcript-icon" aria-hidden="true"><TranscriptLinesIcon /></span>{t("transcript.title")}</span></h2>
-        <IconButton label={t("transcript.close")} tooltip={false} size="sm" shape="circle" onClick={onClose}><TranscriptCloseIcon /></IconButton>
-      </header>
-      <MessageList conversation={conversation} visible inCall />
-    </section>
   );
 }
 
@@ -390,11 +369,7 @@ function AvatarCard({ state, shell, panel, side, size, t }: { state: CallControl
   // The captions are the room's lower third (operator, 2026-12-04, decided): the stage's own cards in its own look, docked under (or
   // over) the creature, at the stage's type scaled by the person's size (StageVoice).
   const captionsType = useDockedCaptionsType();
-  // Open decisions on its ring (lib/card-avatar.ts): where the transcript's button goes, how the conversations show; where the muted
-  // mark sits. `panel`: the one open, beside the creature on `side`.
-  const transcript = useCardTranscript();
-  const display = useCardConversations();
-  const mutedAt = useCardMuted();
+  // `panel`: the one open, beside the creature on `side`.
   // While the call can't reach the agent: unreachable (the agent offline) or the call reconnecting. Unreachable, the stage's own wanted
   // poster stands in the creature's place (operator, 2026-12-04, decided), whatever the link does meanwhile (a link dropping while it
   // is unreachable never swaps the picture back); reconnecting draws nothing on the creature. Both are said politely (below).
@@ -473,8 +448,7 @@ function AvatarCard({ state, shell, panel, side, size, t }: { state: CallControl
         {/* You muted: the creature on nothing has no state line, so a mic crossed out at its feet says it, without dimming the creature
             (operator, 2026-11-08). A mark on the creature (or the poster), never in the window's flow: the creature does not move for it.
             The ring's mute button says it to assistive technology; this is for the eye. */}
-        {!state.call.micEnabled && <span className="avatar-muted" data-at={mutedAt} aria-hidden="true"
-          style={mutedAt === "tuck" && agent.threadId ? avatarTone(avatarColor(agent.spec)) as CSSProperties : undefined}><MicrophoneOffIcon size={14} /></span>}
+        {!state.call.micEnabled && <span className="avatar-muted" aria-hidden="true"><MicrophoneOffIcon size={14} /></span>}
       </div>
       {/* Said politely as it changes: a live region that is always there (one that arrives already filled is often not read). */}
       <span className="sr-only" role="status">{away === "offline" ? t("state.offline") : away === "reconnecting" ? t("card.reconnecting") : ""}</span>
@@ -482,13 +456,13 @@ function AvatarCard({ state, shell, panel, side, size, t }: { state: CallControl
       <div className="avatar-controls-slot" onPointerOver={(event) => { if ((event.target as Element).closest("button")) zone.aim("card"); }}
         onFocus={(event) => { if (keyboardFocus(event.target as Element)) zone.focusWithin(true); }}
         onBlur={(event) => { if (!(event.relatedTarget as Element | null)?.closest?.(CARD_PARTS)) zone.focusWithin(false); }}>
-        <AvatarControls transcript={transcript} display={display} size={size} state={state} shell={shell} t={t} />
+        <AvatarControls size={size} state={state} shell={shell} t={t} />
       </div>
       {/* The captions: the room's lower third — its voice layer's own look (stage-voice.css) on the docked column, the room's cards in it. */}
       {captions && <div ref={voice} className="stage-voice docked-voice avatar-voice" data-look="lower-third" style={captionsType} onPointerOver={(event) => zone.aim(zoneAt(event, "none"))}>
         <DockedVoice look="lower-third" />
       </div>}
-      {/* The list (or the transcript) beside the creature, in the window's flow while it is open (call-card.css "beside the creature"). */}
+      {/* The list beside the creature, in the window's flow while it is open (call-card.css "beside the creature"). */}
       {panel && <div className="avatar-side" data-at={side} onPointerOver={(event) => { if ((event.target as Element).closest(".card-panel-card")) zone.aim("card"); }}
         onFocus={(event) => { if (keyboardFocus(event.target as Element)) zone.focusWithin(true); }}
         onBlur={(event) => { if (!(event.relatedTarget as Element | null)?.closest?.(CARD_PARTS)) zone.focusWithin(false); }}>
