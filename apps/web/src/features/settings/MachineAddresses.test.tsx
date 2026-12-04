@@ -39,6 +39,11 @@ test("add: the address typed goes to the app as written; one that did not prove 
   await waitFor(() => expect(screen.queryByLabelText("Address")).toBeNull());
 });
 
+test("a list full of hidden loopback addresses is full too", () => {
+  render(<MachineAddresses machine={machine({ addressCount: 16 })} name="NUC" />);
+  expect(screen.getByRole("button", { name: "Add address" })).toBeDisabled();
+});
+
 test("edit in place sends the address it replaces; public plain http and a full list say why, in the form's words", async () => {
   const done = actions({ addMachineAddress: vi.fn().mockRejectedValueOnce(pairingError("x", "address-insecure")).mockRejectedValueOnce(pairingError("x", "address-full")) });
   render(<MachineAddresses machine={machine()} name="NUC" />);
