@@ -61,7 +61,7 @@
  * creatures, the "+" and the gear. The rail is twice that, plus the column's 1px edge, so that column is the rail's
  * middle and nothing that leads a row moves as the list folds into it: only the width changes, and the words go. A thing
  * of size S on that column starts S/2 before it, --sidebar-lead-in (28px) from the column's content edge. */
-.conversation-sidebar, .sidebar-rows {
+.conversation-sidebar, .sidebar-group, .sidebar-rows {
   --sidebar-w: 288px; --sidebar-lead: 40px; --sidebar-pad: var(--sv-space-3);
   --sidebar-rail: calc(2 * var(--sidebar-lead) + 1px);
   --sidebar-lead-in: calc(var(--sidebar-lead) - var(--sidebar-pad));

@@ -41,5 +41,6 @@ export * from "./Tabs";
 export * from "./Text";
 export * from "./Tooltip";
 export * from "./Truncate";
+export * from "./Viewfinder";
 export * from "./VisuallyHidden";
 export * from "./status";

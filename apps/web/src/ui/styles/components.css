@@ -171,6 +171,20 @@
 /* Pressed, what floats comes closer — its shadow tightens to the contact one — rather than sinking into the page as a raised
  * secondary does. */
 .ui-button.ui-icon-button--elevated:not(:disabled, [aria-disabled="true"]):active { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-xs); }
+/* On (IconButton `on`): a toggle that is on, or a control whose panel is open, in the call dock's colours (operator, 2026-12-04:
+ * a call control that is on never turns the tonal's ochre) — the accent's soft fill and its ink, as the dock's ⋮ and transcript
+ * while open; with tone danger (a microphone muted), the danger's soft fill and the muted red, as the dock's muted microphone. Flat
+ * (no finish) whatever its role; the hover keeps it, a shade deeper, and the press sinks it. A toggle whose icon already says it (the
+ * dock's captions: struck through when off) needs none. */
+.ui-button.ui-icon-button--on { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); --b-ring: color-mix(in srgb, var(--sv-accent) 24%, transparent);
+  --b-gloss: linear-gradient(transparent, transparent); }
+.ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-state-muted); --b-ring: color-mix(in srgb, var(--sv-state-muted) 28%, transparent); }
+@media (hover: hover) {
+  .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); --b-fg: var(--sv-accent-text); }
+  .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); --b-fg: var(--sv-state-muted); }
+}
+.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); --b-shadow: var(--sv-shadow-sunken); }
+.ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); }
 @media (hover: hover) {
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
   .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }
@@ -370,6 +384,11 @@
 .ui-input-leading svg { width: var(--slot); height: var(--slot); }
 .ui-input-trailing { position: absolute; top: 50%; inset-inline-end: calc(var(--slot-inset) - 6px); display: flex; align-items: center; translate: 0 -50%; }
 .ui-input-trailing > * { animation: ui-appear var(--sv-dur-fast) var(--sv-ease-out); }
+/* A textarea's slot: an action at its top end (an IconButton md, 40px; 44 on touch), 4px in from the box's edges, the text
+ * kept clear of it all the way down (it grows, the action stays at the top). */
+.ui-textarea-box { position: relative; display: block; min-width: 0; }
+.ui-textarea-box > .ui-textarea { width: 100%; padding-inline-end: calc(var(--sv-control-md) + 8px); }
+.ui-textarea-trailing { position: absolute; top: 4px; inset-inline-end: 4px; display: flex; }
 /* 16px is the floor of an input on a touch screen (below it iOS zooms the page on focus), and the body's size where that is
  * more: a phone's 17px, times the text scale. */
 @media (any-pointer: coarse) { .ui-input, .ui-select, .ui-textarea { font-size: max(16px, var(--sv-font-md)); } }
@@ -1492,6 +1511,67 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The mark, filling its square in the white ring the symbol leaves it. */
 .ui-qr-mark { position: absolute; display: grid; aspect-ratio: 1; }
 .ui-qr-mark > * { width: 100%; height: 100%; }
+
+/* ----- Viewfinder (Viewfinder.tsx): what goes over a camera that scans a QR code, the camera drawn behind the page, on the whole
+ * screen. Its own palette in every theme (Grafito's tokens: it is `data-theme="dark"`), since a camera is behind it, not the
+ * page; its fixed colours are named once, here: round the window the brand's berenjena ink as a scrim (78%: white words keep
+ * 9:1 and the line 6.8:1 over a white scene), the corners the brand's lila (the accent), found's the mustard (the voice's colour,
+ * spent here only), error's the danger's ink. The window's outline is a squircle (Viewfinder.tsx SQUIRCLE, the QR eyes'
+ * family): the scrim is cut to it and its corners drawn on that edge, a dash centred on each corner (pathLength 100: the corners
+ * at 12.5 + 25n, the dash 12 of each quarter's 25). Only the frame's HTML layer moves (never inside the SVG): scanning it
+ * breathes, found it closes in a hair on the snappy spring and its corners join; held still or reduced, nothing loops and nothing
+ * scales. Nothing else is drawn by the window.
+ * The screen: the title and its line at the top, the window in the middle (a square of the screen's smaller side, measured on
+ * the box: the catalogue's phone frame is not the window), what came of it and the actions at the foot, clear of the notch and
+ * the home bar. */
+.ui-viewfinder { --ui-viewfinder-scrim: rgb(27 18 40 / 78%); --ui-viewfinder-words: #ffffff; --ui-viewfinder-line: rgb(255 255 255 / 82%);
+  --ui-viewfinder-lift: rgb(0 0 0 / 35%); --ui-viewfinder-ink: var(--sv-accent);
+  position: relative; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--sv-space-5); justify-items: center; align-content: center;
+  width: 100%; height: 100%; min-width: 0; overflow: hidden; container-type: size; color: var(--ui-viewfinder-words); text-align: center;
+  padding: calc(var(--sv-space-8) + env(safe-area-inset-top, 0px)) max(var(--sv-space-5), env(safe-area-inset-right, 0px)) calc(var(--sv-space-6) + env(safe-area-inset-bottom, 0px)) max(var(--sv-space-5), env(safe-area-inset-left, 0px)); }
+.ui-viewfinder[data-state="found"] { --ui-viewfinder-ink: var(--sv-voice); }
+.ui-viewfinder[data-state="error"] { --ui-viewfinder-ink: var(--sv-danger); }
+/* Above the scrim, which the window (positioned) paints round itself. */
+.ui-viewfinder > :is(.ui-viewfinder-head, .ui-viewfinder-status, .ui-viewfinder-actions) { position: relative; z-index: 1; }
+.ui-viewfinder-head { display: grid; gap: var(--sv-space-1-5); max-width: 22rem; }
+.ui-viewfinder-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--ui-viewfinder-words); }
+.ui-viewfinder-hint { max-width: 22rem; margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--ui-viewfinder-line); }
+.ui-viewfinder-status { max-width: 22rem; min-height: calc(1.25rem * var(--sv-line-k, 1)); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); }
+.ui-viewfinder[data-state="found"] .ui-viewfinder-status { color: var(--sv-voice-text); }
+.ui-viewfinder[data-state="error"] .ui-viewfinder-status { color: var(--sv-danger); }
+.ui-viewfinder-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sv-space-2); width: 100%; }
+.ui-viewfinder-actions > .ui-button { min-width: min(100%, 200px); min-height: 44px; }
+.ui-viewfinder > .ui-viewfinder-window { position: relative; z-index: 0; display: block; align-self: center; width: min(72vw, 50vh, 288px); width: min(72cqw, 50cqh, 288px); aspect-ratio: 1; }
+.ui-viewfinder-scrim { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--ui-viewfinder-scrim); pointer-events: none; }
+.ui-viewfinder-frame { position: absolute; inset: 0; display: block; transition: scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
+.ui-viewfinder-frame > svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ui-viewfinder-ink); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 12 13; stroke-dashoffset: 18.5; }
+.ui-viewfinder[data-state="scanning"] .ui-viewfinder-frame { animation: ui-viewfinder-breathe 2.4s var(--sv-ease-in-out) infinite; }
+.ui-viewfinder[data-state="found"] .ui-viewfinder-frame { scale: .94; }
+.ui-viewfinder[data-state="found"] .ui-viewfinder-frame > svg { stroke-dasharray: none; }
+@keyframes ui-viewfinder-breathe { 0%, 100% { scale: 1; } 50% { scale: .96; } }
+/* Found's check on the mustard, error's warning on the danger's fill, in the middle of the window. */
+.ui-viewfinder-badge { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 56px; height: 56px; translate: -50% -50%; border-radius: 50%;
+  box-shadow: 0 6px 18px var(--ui-viewfinder-lift); animation: ui-viewfinder-badge-in var(--sv-dur-base) var(--sv-ease-out); }
+.ui-viewfinder-badge > svg { width: 28px; height: 28px; }
+.ui-viewfinder[data-state="found"] .ui-viewfinder-badge { background: var(--sv-voice); color: var(--sv-on-voice); }
+.ui-viewfinder[data-state="error"] .ui-viewfinder-badge { background: var(--sv-danger-fill); color: var(--sv-on-danger-fill); }
+@keyframes ui-viewfinder-badge-in { from { opacity: 0; scale: .6; } }
+@media (prefers-reduced-motion: reduce) { .ui-viewfinder-frame { animation: none !important; transition: none; } .ui-viewfinder-badge { animation: none; } }
+:root[data-motion="still"] .ui-viewfinder-frame { animation: none !important; transition: none; }
+:root[data-motion="still"] .ui-viewfinder-badge { animation: none; }
+
+/* The camera's layer (a modal dialog): the whole screen, nothing of its own painted (what it holds is all of it); it fades in. */
+.ui-viewfinder-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--sv-text); overflow: hidden; }
+.ui-viewfinder-dialog[open] { display: block; }
+.ui-viewfinder-dialog::backdrop { background: transparent; }
+.ui-viewfinder-dialog[open] > .ui-viewfinder { animation: ui-appear var(--sv-dur-enter) var(--sv-ease-out); }
+
+/* The page see-through while a viewfinder's layer shows the camera (Viewfinder.tsx sets `data-see-through` on the root): the page
+ * and its body transparent, no dialog's scrim or blur, every layer but the viewfinder's hidden (whatever is open — a dialog, the
+ * setup, a page: not a list of classes that a new one would miss). Plain selectors only: nothing an older web view drops. */
+:root[data-see-through], :root[data-see-through] body { background: transparent !important; }
+:root[data-see-through] dialog::backdrop { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root[data-see-through] body > :not(.ui-viewfinder-dialog), :root[data-see-through] dialog:not(.ui-viewfinder-dialog) { visibility: hidden; }
 
 /* ----- JumpToLatest (JumpToLatest.tsx): the way back to the newest line, over the foot of the box it belongs to (its positioned
  * ancestor). An IconButton md circle secondary elevated (above); it rises in by translate and scale, and only fades under reduced

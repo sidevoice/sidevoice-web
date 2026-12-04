@@ -29,10 +29,10 @@ const boxes = (page) => page.evaluate(async () => {
   const rect = (node) => { if (!node) return null; const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }; };
   const card = document.querySelector(".docked-voice .vcap.card:not([data-leaving])");
   return { card: rect(card), column: rect(document.querySelector(".docked-voice")), window: rect(document.querySelector(".floating-card")),
-    title: rect(document.querySelector(".title-card:not(.compact-card)")), figure: rect(document.querySelector(".avatar-figure")), root: rect(document.getElementById("root")) };
+    title: rect(document.querySelector(".title-card")), figure: rect(document.querySelector(".avatar-figure")), root: rect(document.getElementById("root")) };
 });
 
-for (const format of ["card", "avatar"]) {
+for (const format of ["card"]) {
   for (const name of ["light", "dark"]) {
     test(`${format}, ${name}: the reply is the stage's white voice card, not a balloon nor plain lines`, async ({ context }) => {
       const page = await openCard(context, { state: "agent-speaking", format, size: "m" });
@@ -59,6 +59,26 @@ for (const format of ["card", "avatar"]) {
   }
 }
 
+// The avatar wears the room's lower third (decided 2026-12-04): its box, type and colours, as the stage paints them, in either theme.
+for (const name of ["light", "dark"]) {
+  test(`avatar, ${name}: the reply is the room's lower third — the dark box, white words, two lines, no balloon`, async ({ context }) => {
+    const page = await openCard(context, { state: "agent-speaking", format: "avatar", size: "m" });
+    await theme(page, name);
+    const card = page.locator(".avatar-voice.stage-voice[data-look=lower-third] > .vcap.card.agent");
+    await expect(card).toBeVisible();
+    await page.evaluate(() => document.fonts.load('450 18px "DM Sans"'));
+    await expect(page.locator(".speech-bubble, .caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
+    const look = await card.evaluate((node) => {
+      const style = getComputedStyle(node), words = node.querySelector(".lit-base");
+      return { fill: style.backgroundColor, ink: style.color, radius: style.borderTopLeftRadius, weight: style.fontWeight, size: style.fontSize, align: style.textAlign,
+        quiet: getComputedStyle(words).opacity, lines: node.querySelector(".paged-text")?.style.getPropertyValue("--paged-lines"), shadow: style.boxShadow };
+    });
+    expect(look).toMatchObject({ fill: "rgba(22, 16, 32, 0.84)", ink: "rgb(255, 255, 255)", radius: "12px", weight: "450", size: "18px", align: "center", quiet: "0.64", lines: "2" });
+    const [, , offset, blur] = look.shadow.match(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/) ?? [];
+    expect(Number(offset) + Number(blur)).toBeLessThanOrEqual(MARGIN);
+  });
+}
+
 test("title card: the reply's card is as wide as the card, after it toward the screen's middle (under in the upper half, over in the lower)", async ({ context }) => {
   const page = await openCard(context, { state: "agent-speaking", format: "card", size: "m" });
   await expect(page.locator(".docked-voice .vcap.card.agent")).toBeVisible();
@@ -83,7 +103,7 @@ test("avatar: the reply's card hangs under the creature in the upper half, over 
   const down = await boxes(page);
   expect(down.card.top).toBeGreaterThanOrEqual(down.figure.bottom);
   expect(down.card.bottom).toBeLessThanOrEqual(down.window.bottom + 0.5);
-  // As wide as its words, up to the compact card's column (300px at this size), centred on the creature (R13; card-voice-centre.spec.mjs
+  // The lower third's box, the avatar's column wide (300px at this size), centred on the creature (R13; card-voice-centre.spec.mjs
   // covers the screen's edges).
   expect(down.card.width).toBeLessThanOrEqual(300 + 0.5);
   expect(down.card.left + down.card.width / 2).toBeCloseTo(down.figure.left + down.figure.width / 2, 0);

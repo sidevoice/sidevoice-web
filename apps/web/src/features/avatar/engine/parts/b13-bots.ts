@@ -614,7 +614,7 @@ export default batch({
   ],
 
   css: `
-    /* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+    /* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
     /* LED faces: one expression per mood (normal, busy while working, happy while waiting), dimmed when powered down */
     .b13-x-work, .b13-x-wait, .b13-m-wait { display: none }
     &:is([data-mood=working], [data-mood=waiting]) .b13-x-norm { display: none }

@@ -277,7 +277,10 @@ export function StageTile({ card = false }: { card?: boolean }) {
   // Where its feet stand (a share of the scene's height) once the framing settles: the backdrop's ground line is painted there.
   const [ground, setGround] = useState<number | undefined>();
   const onGround = useCallback((share: number | null) => setGround(share ?? undefined), []);
-  if (!stage.threadId) return null;
+  // No conversation: the room's stage draws its tile of the agent to come (UnpairedStage); the desktop card's picture draws that same
+  // tile, with the stage's words for it and none of the room's buttons (operator, 2026-12-04: the picture is the stage in small).
+  const unpaired = useUnpaired();
+  if (!stage.threadId) return card ? <UnpairedStage text={unpaired ?? t("stage.empty")} action={false} /> : null;
   const tone = avatarColor(avatarFor(stage.threadId));
   return (
       /* The tile keeps its form factor's shape, as a slide does: as large as the room allows, centred, the app's own
@@ -308,8 +311,9 @@ export function StageTile({ card = false }: { card?: boolean }) {
 /** The call's conversation's voice text, apart from a tile: the stage's own cards (the agent's reply, the person's pill and
  *  what was sent) docked in a column over or under the desktop card's title card and avatar, as the design reference docks
  *  them (T23), where the stage lays them under a creature by its framing. Nothing is measured or placed here: the caller's
- *  column is their place (call-card.css). */
-export function DockedVoice() {
+ *  column is their place (call-card.css). `look`: what they wear — today's white cards (the title card), or the room's lower third
+ *  (the avatar, operator 2026-12-04, decided: its column is then the stage's voice layer in that look, stage-voice.css). */
+export function DockedVoice({ look = "card" }: { look?: CaptionsLook }) {
   const t = translator();
   const stage = useStageConversation();
   const avatars = useConversationAvatars();
@@ -319,5 +323,5 @@ export function DockedVoice() {
   const reading = useRef<Reading | null>(null);
   useReadingClock(reading, reply, stage.speaking, conversation.messages);
   if (!stage.threadId) return null;
-  return <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} t={t} docked />;
+  return <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} t={t} docked plain={look === "card"} />;
 }

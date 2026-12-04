@@ -36,26 +36,6 @@
 .sv-avatar[data-style=bichos] .pg-claw-r { transform-box: view-box; transform-origin: 94px 53px }
 .sv-avatar[data-style=bichos] .pg-ant-l { transform-box: view-box; transform-origin: 45px 15px; animation: bx-feel 2s ease-in-out infinite }
 .sv-avatar[data-style=bichos] .pg-ant-r { transform-box: view-box; transform-origin: 75px 15px; animation: bx-feel 2s ease-in-out infinite reverse }
-.sv-avatar[data-style=bichos] [data-logo] .eyes { animation-duration: 3s }
-/* the Sidevoice mark: every bar scales from its own foot, so any frame without motion is the mark exactly.
-   --sv-amp/--sv-t: its speaking waveform; --sv-lift/--sv-lag: its turn in the working pulse (travelling 1 → 5). */
-.sv-avatar[data-style=bichos] .pg-sv { transform-box: fill-box; transform-origin: 50% 100% }
-.sv-avatar[data-style=bichos] .pg-sv-1 { --sv-amp: 1.5; --sv-t: .38s; --sv-lift: 1.28; --sv-lag: 0s }
-.sv-avatar[data-style=bichos] .pg-sv-2 { --sv-amp: 1.3; --sv-t: .3s; --sv-lift: 1.22; --sv-lag: -.48s }
-.sv-avatar[data-style=bichos] .pg-sv-3 { --sv-amp: 1.1; --sv-t: .46s; --sv-lift: 1.1; --sv-lag: -.36s }
-.sv-avatar[data-style=bichos] .pg-sv-4 { --sv-amp: 1.45; --sv-t: .26s; --sv-lift: 1.22; --sv-lag: -.24s }
-.sv-avatar[data-style=bichos] .pg-sv-5 { --sv-amp: 1.5; --sv-t: .34s; --sv-lift: 1.28; --sv-lag: -.12s }
-/* Placa (the tile with the mark for a mouth): the same bars, scaled about their middle, a small hop and a deeper hush */
-.sv-avatar[data-style=bichos][data-size=rail] .sv-brows { display: none }
-.sv-avatar[data-style=bichos]:is([data-mood=idle], [data-mood=waiting]) .pg-sv { animation: sv-doze 4s ease-in-out infinite }
-.sv-avatar[data-style=bichos]:is([data-mood=idle], [data-mood=waiting]) .sv-face { animation: sv-face-doze 4s ease-in-out infinite }
-.sv-avatar[data-style=bichos][data-mood=speaking] .pg-sv { animation: sv-eq var(--sv-t) ease-in-out infinite }
-.sv-avatar[data-style=bichos][data-mood=speaking][data-beat=a] .pg-sv-4 { animation: sv-kick-a .34s cubic-bezier(.3,1.5,.5,1) }
-.sv-avatar[data-style=bichos][data-mood=speaking][data-beat=b] .pg-sv-4 { animation: sv-kick-b .34s cubic-bezier(.3,1.5,.5,1) }
-.sv-avatar[data-style=bichos][data-mood=speaking][data-pause] .pg-sv { animation: sv-settle .45s ease-out }
-.sv-avatar[data-style=bichos][data-mood=working] .pg-sv { animation: sv-run .6s cubic-bezier(.4,0,.3,1) infinite var(--sv-lag) }
-/* listening: the agent's bar (and the eye it carries) perks up */
-.sv-avatar[data-style=bichos][data-mood=listening] :is(.pg-sv-4, .sv-ride) { transform: translateY(-3px) }
 /* shared groups added for the catalogue (wing, flick, float, spin): they only reuse the keyframes above */
 .sv-avatar[data-style=bichos][data-mood=speaking] :is(.pg-wing-l, .pg-wing-r) { animation: bx-sway .4s ease-in-out infinite }
 .sv-avatar[data-style=bichos][data-mood=working] .pg-wing-l { animation: bx-claw .25s steps(2) infinite }
@@ -131,7 +111,7 @@
 .sv-avatar[data-style=bichos][data-mood=working] .pg-claw-l { animation: bx-claw .25s steps(2) infinite }
 .sv-avatar[data-style=bichos][data-mood=working] .pg-claw-r { animation: bx-claw-r .25s steps(2) infinite .12s }
 /* working styles (src/bichos/work.ts). The client sets data-work on the root when the bicho starts working and
-   swaps it for another every 20–30 s; a root without it (the mascots) keeps the
+   swaps it for another every 20–30 s; a root without it (the person) keeps the
    crank above, untouched. Each style keys its own keyframes for the shared groups (squash, arms, .look, brows), so
    every part that joins them follows. On every change the body hops (bx-bounce), the old props pop out and the new
    ones pop in; the style's loops start after the hop (.5s). The cog pair keeps turning through every style: it's
@@ -287,7 +267,7 @@
 .sv-avatar[data-style=bichos][data-mood=speaking][data-beat=a] .b03-rattle { animation: bx-brow-a .34s ease-out }
 .sv-avatar[data-style=bichos][data-mood=speaking][data-beat=b] .b03-rattle { animation: bx-brow-b .34s ease-out }
 /* b09-gear-head */
-/* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+/* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
 /* clips: the face of the clip, over the brows */
 .sv-avatar[data-style=bichos] .b09-clip path { stroke: #1b1428; stroke-width: 2.2; stroke-linejoin: round }
 .sv-avatar[data-style=bichos] .b09-clip .b09-fold { fill: none; stroke: color-mix(in oklab, var(--bx-spot), #1b1428 45%); stroke-width: 1.3; stroke-linecap: round }
@@ -371,7 +351,7 @@
 .sv-avatar[data-style=bichos][data-mood=working] .pg-b10-steam path { animation: bx-puff 1.2s ease-out infinite }
 .sv-avatar[data-style=bichos][data-mood=working] .pg-b10-steam path + path { animation-delay: .5s }
 /* b11-pond-sea */
-/* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+/* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
 /* the spout bobs while talking and waiting, spurts while working, and settles low asleep */
 .sv-avatar[data-style=bichos]:is([data-mood=speaking], :not(*)) .pg-b11-spout { animation: bx-feel 2s ease-in-out infinite }
 .sv-avatar[data-style=bichos][data-mood=working] .pg-b11-spout { animation: bx-pulse .45s ease-in-out infinite }
@@ -388,7 +368,7 @@
 .sv-avatar[data-style=bichos][data-mood=working] .b11-bub:nth-child(2) { animation-delay: .5s }
 .sv-avatar[data-style=bichos][data-mood=working] .b11-bub:nth-child(3) { animation-delay: 1s }
 /* b12-bugs-spirits */
-/* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+/* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
 /* the flame flickers from its base: a quick twinkle while talking, a pulse while working, a pop while waiting, and
    it burns low asleep */
 .sv-avatar[data-style=bichos]:is([data-mood=idle], [data-mood=waiting]):is(:not([data-idle]), [data-idle=nap]) .pg-b12-flame { transform: scale(.86,.74) }
@@ -411,7 +391,7 @@
 .sv-avatar[data-style=bichos][data-mood=working] .pg-b12-wisp { animation: bx-feel .7s ease-in-out infinite }
 .sv-avatar[data-style=bichos]:is([data-mood=idle], [data-mood=waiting]):is(:not([data-idle]), [data-idle=nap]) .pg-b12-wisp { transform: rotate(-5deg) scale(.94) }
 /* b13-bots */
-/* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+/* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
 /* LED faces: one expression per mood (normal, busy while working, happy while waiting), dimmed when powered down */
 .sv-avatar[data-style=bichos] .b13-x-work,
 .sv-avatar[data-style=bichos] .b13-x-wait,
@@ -496,7 +476,7 @@
 .sv-avatar[data-style=bichos][data-mood=working] .pg-b13-key { animation: bx-spin 1.2s linear infinite }
 .sv-avatar[data-style=bichos]:not(*) .pg-b13-key { animation: bx-tick 1.3s cubic-bezier(.3,1.6,.5,1) infinite }
 /* b15-elementals */
-/* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+/* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
 /* sheens on ice and crystal faces, translucent; the rime only shows asleep (frosting over) */
 .sv-avatar[data-style=bichos] .pg-b15-sheen { opacity: .38 }
 .sv-avatar[data-style=bichos] .pg-b15-rime { opacity: 0 }
@@ -597,7 +577,7 @@
 .sv-avatar[data-style=bichos][data-mood=working] .b15-twinkles > *:nth-child(2) { animation-delay: .3s }
 .sv-avatar[data-style=bichos][data-mood=working] .b15-gusts > * { animation: bx-puff 1s ease-out infinite }
 /* idle (src/bichos/idle.ts). The client sets data-idle on the root while the bicho is idle: quiet, then now and then
-   one pastime for its own while, then quiet again. A root without it (the mascots)
+   one pastime for its own while, then quiet again. A root without it (the person)
    keeps the old sleep, untouched. On every change the old props pop out and the new ones pop in. Arm angles come
    from the renderer (--idl-*), and the rail gets none, so its arms stay at rest. */
 .sv-avatar[data-style=bichos]:not([data-idle]) .idl-props { display: none }
@@ -696,13 +676,6 @@
 .sv-avatar[data-style=bichos]:is([data-mood=idle], [data-mood=waiting])[data-idle=stretch] .m-rest { animation: idl-yawn-rest 3s ease-in-out 1 both }
 /* nap: the old sleep (base idle: eyes shut, grey, drooping, zz), breathing slowly */
 .sv-avatar[data-style=bichos]:is([data-mood=idle], [data-mood=waiting])[data-idle=nap] .squash { animation: idl-snooze 4.4s ease-in-out infinite }
-@keyframes sv-doze { 0%,100% { transform: scaleY(var(--sv-doze, .7)) } 50% { transform: scaleY(calc(var(--sv-doze, .7) + .05)) } }
-@keyframes sv-face-doze { 0%,100% { transform: translateY(8.8px) } 50% { transform: translateY(7.3px) } }
-@keyframes sv-eq { 0%,100% { transform: scaleY(1) } 40% { transform: scaleY(var(--sv-amp)) } 70% { transform: scaleY(.92) } }
-@keyframes sv-kick-a { 0% { transform: scaleY(1) } 30% { transform: scaleY(1.6) } 100% { transform: scaleY(1) } }
-@keyframes sv-kick-b { 0% { transform: scaleY(1) } 30% { transform: scaleY(1.6) } 100% { transform: scaleY(1) } }
-@keyframes sv-settle { 0% { transform: scaleY(1.08) } 100% { transform: scaleY(1) } }
-@keyframes sv-run { 0%,55%,100% { transform: scaleY(1) } 22% { transform: scaleY(var(--sv-lift)) } 38% { transform: scaleY(.95) } }
 @keyframes bx-word-a { 0% { transform: scale(1.05,.94) } 45% { transform: scale(.97,1.05) translateY(-2.5px) } 100% { transform: scale(1) } }
 @keyframes bx-word-b { 0% { transform: scale(1.05,.94) } 45% { transform: scale(.97,1.05) translateY(-2.5px) } 100% { transform: scale(1) } }
 @keyframes bx-settle { 0% { transform: scale(1.03,.97) } 100% { transform: scale(1) } }

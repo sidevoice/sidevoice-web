@@ -1,5 +1,5 @@
 import { n, rng, uid, type Drawn, type Size } from "../core";
-import { shade } from "../styles/mascots";
+import { shade } from "../styles/shade";
 import { INK, LAYER, flatten, mirrorPath, outlineLoops, type Anchor, type Ctx, type Drawing, type Eye, type Face, type Lod, type Paint, type Piece, type Pt, type Spec } from "./kit";
 import { REF, defaultShine, place, rigOf, type Placement } from "./rig";
 import { BODIES, asMatchable, bodyOf, hides, matches, slotOf, type Entry } from "./registry";
@@ -28,18 +28,18 @@ function cog(cx: number, cy: number, r: number, teeth: number) {
 }
 
 /* ---------- the shared cues, placed beside the figure's real silhouette ----------
- * The mood cues every figure shares (mascots too) sit next to the figure, never on it: the cog pair (working, at every
+ * The mood cues every figure shares (the person too) sit next to the figure, never on it: the cog pair (working, at every
  * size but the rail), the "!" (unread, a badge in the sidebar and the rail), the listening cue (sound waves flowing into
  * the side of the head; a badge at the rail), the zz, and the startle burst over the head (entering listening). Where
  * they go comes from the figure's profile: for every row of the 120 box, the leftmost and rightmost x any piece with an
- * outline reaches, ink included. Big ears, tall tops, wide bodies and the mascots' marks push them out of the way. */
+ * outline reaches, ink included. Big ears, tall tops and wide bodies push them out of the way. */
 
 /** The figure row by row: `L[y + PROFILE_TOP]` and `R[…]` are the leftmost and rightmost x it reaches at row y. */
-export interface Profile { L: Float64Array; R: Float64Array; top: number }
+interface Profile { L: Float64Array; R: Float64Array; top: number }
 const PROFILE_TOP = 30, PROFILE_ROWS = 170;
 
 /** The profile of some shapes: polylines in the 120 box, each with the half width of its ink (a fill's outline or a line). */
-export function profileOf(shapes: { loops: Pt[][]; r: number }[]): Profile {
+function profileOf(shapes: { loops: Pt[][]; r: number }[]): Profile {
   const L = new Float64Array(PROFILE_ROWS).fill(Infinity), R = new Float64Array(PROFILE_ROWS).fill(-Infinity);
   let top = Infinity;
   const mark = (x: number, y: number, r: number) => {
@@ -92,7 +92,7 @@ function spotFor(p: Profile, at: Pt, circles: [number, number, number][], side: 
 }
 
 /** Where the cues go for one figure at one size. */
-export interface Spots {
+interface Spots {
   /** The big cog's centre and the pair's scale; the small cog sits at (12.5, 15.5) from it. */
   cogs: [number, number, number];
   /** The cog pair's shift to the other corner, for while the "!" holds this one (unread over working). */
@@ -111,7 +111,7 @@ const BANG: [number, number, number][] = [[0, -5, 9], [0, 5, 9]];
 
 /** The cues' spots for a figure with profile `p`, its eyes on `eyeY`. Small sizes put the "!" (and the listening badge)
  * in the top-right corner as a badge, overhanging the box a little, wherever the figure is. */
-export function spotsOf(p: Profile, eyeY: number, size: Size): Spots {
+function spotsOf(p: Profile, eyeY: number, size: Size): Spots {
   // The other corner keeps the pair's shape and size (CSS only shifts it): the small cog stays on the big one's right.
   const cogs = spotFor(p, [99, 21], COG_PAIR, 1), left = spotFor(p, [12, 21], COG_PAIR, -1, [cogs[2]], false);
   const alt: [number, number] = [n(left[0] - cogs[0]), n(left[1] - cogs[1])];
@@ -133,7 +133,7 @@ const EAR_BADGE = `<rect x="-9" y="-12" width="18" height="24" rx="6"/><path d="
 
 /** The mood props, placed: the cog pair and the puffs (working), the "!" (unread), the zz (asleep), the listening cue,
  * and the startle burst (entering listening). */
-export function props(s: Spots, size: Size): string {
+function props(s: Spots, size: Size): string {
   const [cx, cy, ck] = s.cogs, [bx, by, bk] = s.bang, [ex, ey, ek, ea] = s.ear, at = (x: number, y: number, k = 1) => `translate(${n(x)} ${n(y)})${k !== 1 ? ` scale(${n(k)})` : ""}`;
   const burst = [-56, -28, 0, 28, 56].map((a) => { const r = (a * Math.PI) / 180, s0 = Math.sin(r), c0 = Math.cos(r); return `M${n(s0 * 15)} ${n(-c0 * 15)}L${n(s0 * 23)} ${n(-c0 * 23)}`; }).join("");
   return `<g class="prop-work cogs keep-small" style="--cogs-alt:${s.alt[0]}px ${s.alt[1]}px"><g transform="${at(cx, cy, ck)}">

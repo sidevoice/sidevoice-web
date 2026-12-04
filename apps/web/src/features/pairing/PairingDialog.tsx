@@ -46,7 +46,7 @@ export function PairingDialog() {
       <DialogSurface titleId="device-pairing-title" title={t("noMachine.connect")} closeId="device-pairing-close" closeLabel={t("noMachine.closePairing")} onClose={close}
         footer={<><Button variant="secondary" onClick={close}>{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
         {prompt.note && <div className="pairing-note" role="status"><Alert tone="warning" title={prompt.note} /></div>}
-        <PairMachine key={opened} autoFocus submitIn={actions} />
+        <PairMachine key={opened} autoFocus submitIn={actions} shown={prompt.open} />
       </DialogSurface>
     </dialog>
   );

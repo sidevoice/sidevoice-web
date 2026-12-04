@@ -7,6 +7,7 @@ import { MOTION_KEY, startMotion } from "../lib/motion";
 import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock, type PlaygroundVoice } from "./mock-room";
 import type { MicrophoneAnswer } from "../journeys/simulated-voice";
+import { standCamera } from "./stand-in-camera";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, and what the mock can make happen (your voice in the call, simulated or
@@ -23,6 +24,8 @@ export interface PlaygroundPrefs {
   open: boolean;
   /** Set once the playground has run here: the light theme is put on only the first time. */
   started: boolean;
+  /** The phone app's camera stood in, for the pairing screen's Scan (Playground.tsx standCamera). */
+  camera: boolean;
 }
 
 const PREFS_KEY = "sidevoice.playground";
@@ -38,6 +41,7 @@ export function readPrefs(): PlaygroundPrefs {
     // Open at first where there is room beside the app; a phone's width starts with its button alone.
     open: typeof stored.open === "boolean" ? stored.open : (globalThis.innerWidth ?? 0) >= 900,
     started: stored.started === true,
+    camera: stored.camera === true,
   };
 }
 
@@ -116,6 +120,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <Segmented<PairingCodeLife> label="This computer's pairing codes" size="sm" value={codeLife} onChange={(value) => { setCodeLife(value); mock.setPairingCodes(value); }}
                 items={[{ value: "ten-minutes", label: "10 minutes" }, { value: "short", label: "40 seconds" }, { value: "fails", label: "Fails" }]} />
             </Row>}
+            <CameraRows camera={prefs.camera} onCamera={(on) => { change({ camera: on }); standCamera(on); }} />
             <Row label="A machine's pairing code" description="Copy it first, then paste it in Pair a machine (this panel waits behind other dialogs): it adds the Workstation." block>
               <CopyButton labelled variant="secondary" size="sm" label="Copy a pairing code" text={() => sampleCode()} />
             </Row>
@@ -174,6 +179,16 @@ function MicSilentRow({ mock }: { mock: PlaygroundMock }) {
   return (
     <Row label="Microphone silent" htmlFor="pg-mic-silent" description={inCall ? "As if another app held the microphone." : "Join the call first."} disabled={!inCall}>
       <Switch id="pg-mic-silent" size="sm" checked={silent} disabled={!inCall} onChange={(on) => mock.setMicSilent(on)} />
+    </Row>
+  );
+}
+
+/** The phone app's camera, stood in: the pairing screen's Scan (in the code's label row), the viewfinder over a stand-in camera
+ *  that reads this playground's code. */
+function CameraRows({ camera, onCamera }: { camera: boolean; onCamera: (on: boolean) => void }) {
+  return (
+    <Row label="Phone app's camera" htmlFor="pg-camera" description="The pairing screen (Settings › Machines › Pair a machine, the setup's Connect to your machine) offers Scan QR code: the page goes see-through to a stand-in camera, which reads this playground's code (it adds the Workstation). Read as that screen opens.">
+      <Switch id="pg-camera" size="sm" checked={camera} onChange={onCamera} />
     </Row>
   );
 }

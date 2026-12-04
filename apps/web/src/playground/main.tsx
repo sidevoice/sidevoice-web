@@ -38,6 +38,6 @@ startInputModality();
 // The browser's own menu stays out, as in the app; Alt with the secondary click still reaches Inspect.
 startNativeMenuGuard(document, { inspect: true });
 
-const { mock } = preparePlayground(kind);
+const { mock } = preparePlayground(kind, prefs.camera);
 applyViewport(document, host().identity.build !== null);
 createRoot(document.getElementById("root")!).render(<Playground mock={mock} setup={params.has("setup")} />);

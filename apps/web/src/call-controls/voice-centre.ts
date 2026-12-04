@@ -1,4 +1,4 @@
-/** Where the avatar's creature and what shows with it (the person's pill, the agent's balloon, the compact card) sit across its column:
+/** Where the avatar's creature and what shows with it (the person's pill, the agent's captions) sit across its column:
  *  centred on the creature, as far as the window's room on each side allows. All lengths are CSS pixels. */
 export interface VoiceRoom { left: number; right: number }
 

@@ -1,5 +1,5 @@
 import type {
-  AppBuild, AppLogBridge, AppUpdater, AppVoice, CallControlsBridge, CallLinkBridge, AudioRouteBridge, CallSurfaceBridge, CrashReportsBridge, CueBridge, Host, HostDebugBridge, HostIdentity, HostPresence, HostStorage, LocalHostBridge,
+  AppBuild, AppLogBridge, AppUpdater, AppVoice, CallControlsBridge, CallLinkBridge, AudioRouteBridge, CallSurfaceBridge, CodeScannerBridge, CrashReportsBridge, CueBridge, Host, HostDebugBridge, HostIdentity, HostPresence, HostStorage, LocalHostBridge,
   MediaDuckBridge, MessageOverlay, MicrophoneBridge, MuteShortcutBridge, PairingsStore, ReachTransport, ResetBridge, ScreenAwake, ScreenBridge, ShortcutsBridge, TextScaleBridge,
 } from "./types";
 
@@ -116,6 +116,7 @@ export function nativeHost(): NativeHost {
     screen: member<ScreenBridge>(app, "screen", ["locked"]),
     crashReports: member<CrashReportsBridge>(app, "crashReports", ["get", "set"]),
     appLog: member<AppLogBridge>(app, "appLog", ["read"]),
+    codeScanner: member<CodeScannerBridge>(app, "codeScanner", ["request", "scan", "cancel", "openSettings"]),
     updater: updater && typeof updater.status === "function" ? updater : null,
     debug: debug && Array.isArray(debug.available) && typeof debug.set === "function" ? debug as HostDebugBridge : null,
   };

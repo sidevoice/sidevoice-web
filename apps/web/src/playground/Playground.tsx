@@ -4,6 +4,7 @@ import { SET_UP } from "../journeys/catalogue-kit";
 import { installApp, removeApp } from "../host/testing";
 import { createOnboardingRepository, emptyOnboardingRecord } from "../services/onboarding-state";
 import { createPlaygroundMock, installPlaygroundLogs, type HostKind, type PlaygroundMock } from "./mock-room";
+import { standCamera } from "./stand-in-camera";
 import { DevPanel } from "./DevPanel";
 
 /* The playground's page: the real app (App, without its runtime) on the mock's room, and the dev panel floating over it.
@@ -11,10 +12,12 @@ import { DevPanel } from "./DevPanel";
  * binds by id are bound while the page is up (mock-room.ts). */
 
 /** The mock for `kind`, made ready before anything draws: the app injected (the desktop app's page) or none (a browser's),
- *  the fixture logs, and the actions. `dispose` takes it all away again (a test's cleanup). */
-export function preparePlayground(kind: HostKind): { mock: PlaygroundMock; dispose(): void } {
+ *  the stand-in camera with it where the panel has it on, the fixture logs, and the actions. `dispose` takes it all away
+ *  again (a test's cleanup). */
+export function preparePlayground(kind: HostKind, withCamera = false): { mock: PlaygroundMock; dispose(): void } {
   const mock = createPlaygroundMock(kind);
   if (mock.members) installApp(mock.members); else removeApp();
+  if (withCamera) standCamera(true);
   const removeLogs = installPlaygroundLogs();
   window.sidevoiceActions = mock.actions;
   return {

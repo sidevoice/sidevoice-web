@@ -11,6 +11,11 @@
 }
 .connector-steps > li > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 
+/* ----- scanning the pairing code (the mobile app's camera: PairMachine's Scan, ScanOverlay). Placement only: the viewfinder is
+ * the module's (ViewfinderDialog), Scan a ghost Button in the code field's label row (decided: D), a camera not to be used an
+ * Alert. The ghost Scan keeps the label row its height. */
+.pairing-scan-link { margin-block: calc(-1 * var(--sv-space-2)); }
+
 /* ----- the install command to run on this computer, where the app does not install Sidevoice itself */
 .install-here { display: grid; gap: var(--sv-space-2); min-width: 0; }
 .install-here > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text); }

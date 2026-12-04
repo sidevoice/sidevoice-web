@@ -19,7 +19,6 @@ import { startMotion } from "../lib/motion";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../lib/native-menu";
 import { cardLanguage } from "./i18n";
-import { startCardAvatar, startCardMuted } from "../lib/card-avatar";
 
 const host = callControlsHost();
 if (host) {
@@ -36,9 +35,6 @@ if (host) {
   // As the room: focus rings for the keyboard only, and never the webview's own context menu (Reload, Inspect).
   startInputModality();
   startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
-  // The avatar's controls and its muted mark, two open decisions (lib/card-avatar.ts), followed live from this device's variants.
-  startCardAvatar();
-  startCardMuted();
   const render = () => {
     const language = cardLanguage();
     setUiLanguage(language);

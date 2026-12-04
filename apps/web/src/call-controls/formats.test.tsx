@@ -63,14 +63,20 @@ test("the picture is the room's own stage tile and call bar, on the facts the ro
   expect(host.run).toHaveBeenCalledWith({ command: "skip-reply" });
 });
 
-test("just the avatar: its voice text is the stage's white card, docked under it in the screen's upper half, over it in the lower half", () => {
+test("just the avatar: its voice text is the room's lower third, docked under it in the screen's upper half, over it in the lower half", () => {
   vi.useFakeTimers();
   page("avatar");
   expect(document.querySelector(".floating-card")).toHaveAttribute("data-open", "down");
-  const card = document.querySelector(".avatar-card > .avatar-voice.docked-voice > .vcap.card.agent")!;
+  // The room's stage voice layer in its lower-third look (stage-voice.css paints it): two lines a page, the stage's type at its floor.
+  const column = document.querySelector<HTMLElement>(".avatar-card > .avatar-voice.docked-voice")!;
+  expect(column).toHaveClass("stage-voice");
+  expect(column).toHaveAttribute("data-look", "lower-third");
+  expect(column.style.getPropertyValue("--fsA")).toBe("18px");
+  expect(column.style.getPropertyValue("--fsP")).toBe("16px");
+  const card = column.querySelector(":scope > .vcap.card.agent")!;
   expect(card).not.toBeNull();
+  expect(card.querySelector<HTMLElement>(".paged-text")!.style.getPropertyValue("--paged-lines")).toBe("2");
   expect(litPart(card as HTMLElement).played).toBe("Okay. I'll start with");
-  expect(document.querySelector(".avatar-card")).toHaveAttribute("data-voice");
   // No balloon: no bubble, no tail, no gloss.
   expect(document.querySelector(".speech-bubble, .balloon-tail, .balloon-shine")).toBeNull();
   // Its controls come out of a handle, shown by the pointer on the creature only.
@@ -104,7 +110,6 @@ test("with captions off, neither the title card nor the avatar docks any voice t
     cleanup();
     page("avatar");
     expect(document.querySelector(".docked-voice")).toBeNull();
-    expect(document.querySelector(".avatar-card")).not.toHaveAttribute("data-voice");
   } finally { localStorage.removeItem("sidevoice.captions"); }
 });
 
@@ -115,7 +120,6 @@ test("nothing said, nothing docked: the column is empty (and out of the flow) be
   cleanup();
   page("avatar", {}, { botLive: false, karaokeState: null, history: [] });
   expect(document.querySelector(".avatar-voice")).toBeEmptyDOMElement();
-  expect(document.querySelector(".avatar-card")).not.toHaveAttribute("data-voice");
 });
 
 /** The person's turn, as the room's facts say it at each step (stage-phone-balloon's states). */
@@ -287,18 +291,12 @@ test("the picture has no working badge over the creature: the stage's working li
 
 const expanded = () => document.querySelector(".floating-card")!.hasAttribute("data-expanded");
 
-test("just the avatar: no handle; the compact card is there for Tab, with A1's first row, its state line and its controls row only", () => {
+test("just the avatar: no handle, no compact card; its ring is there for Tab, over the head and under it", () => {
   page("avatar");
-  expect(document.querySelector(".avatar-handle, .avatar-dock")).toBeNull();
-  const card = document.querySelector(".avatar-compact .call-card.title-card.compact-card")!;
-  expect(card).not.toBeNull();
+  expect(document.querySelector(".avatar-handle, .avatar-dock, .compact-card, .avatar-compact")).toBeNull();
   expect(expanded()).toBe(false);
-  expect(card.querySelector(".card-face, .card-sub, .your-wave")).toBeNull();
-  expect(card.querySelector(".card-who > .card-state")).not.toBeNull();
-  expect(card.querySelector(".card-row > .card-who > .card-title > .card-title-text")).not.toBeNull();
-  expect(card.querySelector(".card-conversations-button")).not.toBeNull();
-  expect([...card.querySelectorAll(".card-actions button")].map((button) => button.getAttribute("aria-label"))).toEqual(["Open Sidevoice", "Floating card settings", "Hide for this call"]);
-  expect([...card.querySelectorAll(".card-controls > *")].map((node) => node.className)).toEqual(["card-mic", "card-captions", "card-skip", "card-hangup"]);
+  const ring = [...document.querySelectorAll(".avatar-controls > .avatar-control")].map((node) => node.getAttribute("data-control"));
+  expect(ring).toEqual(["conversations", "openApp", "settings", "close", "mute", "captions", "skip", "hangup"]);
 });
 
 test("just the avatar: the pointer on the creature opens the card after 120ms, away it folds after 500ms; its voice text is not the creature", () => {
@@ -312,7 +310,6 @@ test("just the avatar: the pointer on the creature opens the card after 120ms, a
   expect(expanded()).toBe(false);
   act(() => { vi.advanceTimersByTime(20); });
   expect(expanded()).toBe(true);
-  expect(document.querySelector(".floating-card")).toHaveAttribute("data-flow");
   // Away: it folds after the usual delay and, once faded, its box leaves the window's flow.
   fireEvent.pointerLeave(document.querySelector(".avatar-card")!);
   act(() => { vi.advanceTimersByTime(480); });
@@ -320,7 +317,6 @@ test("just the avatar: the pointer on the creature opens the card after 120ms, a
   act(() => { vi.advanceTimersByTime(40); });
   expect(expanded()).toBe(false);
   act(() => { vi.advanceTimersByTime(300); });
-  expect(document.querySelector(".floating-card")).not.toHaveAttribute("data-flow");
 });
 
 test("just the avatar: a control clicked with the pointer holds nothing; the keyboard's focus does, and Tab opens, Escape folds", () => {
@@ -328,7 +324,7 @@ test("just the avatar: a control clicked with the pointer holds nothing; the key
   page("avatar");
   fireEvent.pointerOver(document.querySelector(".avatar-figure")!);
   act(() => { vi.advanceTimersByTime(130); });
-  const captions = document.querySelector<HTMLElement>(".avatar-compact .card-captions")!;
+  const captions = document.querySelector<HTMLElement>(".avatar-controls [data-control=captions] button")!;
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
   // Focus from the mouse is not :focus-visible.
   const matches = Element.prototype.matches;
@@ -340,7 +336,7 @@ test("just the avatar: a control clicked with the pointer holds nothing; the key
   visible.mockRestore();
   // Tab: focus-visible inside the folded card opens it at once.
   vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector: string) { return selector === ":focus-visible" ? true : matches.call(this, selector); });
-  act(() => document.querySelector<HTMLElement>(".avatar-compact .card-mute")!.focus());
+  act(() => document.querySelector<HTMLElement>(".avatar-controls [data-control=mute] button")!.focus());
   expect(expanded()).toBe(true);
   // It holds as long as that focus stays, whatever the pointer does.
   act(() => { vi.advanceTimersByTime(900); });
@@ -367,7 +363,6 @@ test("just the avatar: dragging puts the card away at once and keeps its box unt
   fireEvent.pointerOver(figure);
   act(() => { vi.advanceTimersByTime(700); });
   expect(expanded()).toBe(false);
-  expect(document.querySelector(".floating-card")).toHaveAttribute("data-flow");
   // Dropped on the creature (jsdom has no layout: the creature is what is under the point).
   document.elementFromPoint = vi.fn().mockReturnValue(figure);
   const under = vi.mocked(document.elementFromPoint);
@@ -383,7 +378,6 @@ test("just the avatar: dragging puts the card away at once and keeps its box unt
   fireEvent.pointerUp(figure, { pointerId: 2, screenX: 140, screenY: 110 });
   act(() => { vi.advanceTimersByTime(300); });
   expect(expanded()).toBe(false);
-  expect(document.querySelector(".floating-card")).not.toHaveAttribute("data-flow");
   vi.restoreAllMocks();
   delete (document as { elementFromPoint?: unknown }).elementFromPoint;
 });
@@ -401,7 +395,7 @@ test("just the avatar: with the controls always shown the card is out, and comes
   expect(expanded()).toBe(true);
 });
 
-test("just the avatar: once open, the card holds while the pointer is within 16px of the creature and the card, and folds after leaving that", () => {
+test("just the avatar: once open, the ring holds while the pointer is within 16px of the creature, and folds after leaving that", () => {
   vi.useFakeTimers();
   page("avatar");
   fireEvent.pointerOver(document.querySelector(".avatar-figure")!);
@@ -409,14 +403,14 @@ test("just the avatar: once open, the card holds while the pointer is within 16p
   expect(expanded()).toBe(true);
   const rect = (left: number, right: number, top: number, bottom: number) => ({ left, right, top, bottom, width: right - left, height: bottom - top }) as DOMRect;
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-    return this.classList.contains("compact-card") ? rect(100, 400, 150, 230) : this.classList.contains("avatar-figure") ? rect(180, 320, 0, 140) : rect(0, 0, 0, 0);
+    return this.classList.contains("avatar-figure") ? rect(180, 320, 0, 140) : rect(0, 0, 0, 0);
   });
-  // Between them, and within the hull's 16px of the card: still on the card, so it holds.
-  overAt(document.querySelector(".avatar-voice")!, 90, 200);
+  // Under the creature, within the hull's 16px of it: still on the card, so it holds.
+  overAt(document.querySelector(".avatar-voice")!, 250, 150);
   act(() => { vi.advanceTimersByTime(700); });
   expect(expanded()).toBe(true);
   // Beyond it: it folds after the usual delay.
-  overAt(document.querySelector(".avatar-voice")!, 60, 200);
+  overAt(document.querySelector(".avatar-voice")!, 250, 200);
   act(() => { vi.advanceTimersByTime(520); });
   expect(expanded()).toBe(false);
   vi.restoreAllMocks();
@@ -435,17 +429,26 @@ function overAt(node: Element, clientX: number, clientY: number) {
 const OFFLINE = { botLive: false, karaokeState: null, history: [],
   people: [{ thread_id: "t-login", title: "Fix the slow login", available: false, node: "fp-1", reach: { state: "offline" } }] };
 
-test.each(["avatar", "pip", "card"])("%s: an offline agent shows its creature, in its offline look, and says it is offline", (format) => {
+test.each(["pip", "card"])("%s: an offline agent shows its creature, in its offline look, and says it is offline", (format) => {
   vi.useFakeTimers();
   page(format, {}, OFFLINE);
   const creature = document.querySelector(".floating-card .sv-avatar")!;
   expect(creature).toHaveAttribute("data-offline");
   expect(creature).toHaveAttribute("data-avatar-state", "offline");
-  // The state line, with its icon, where the format has it (the avatar's is on its compact card).
+  // The state line, with its icon, where the format has it.
   const line = document.querySelector(".floating-card .card-state")!;
   expect(line).toHaveAttribute("data-mood", "offline");
   expect(line).toHaveTextContent(translator("en")("state.offline"));
   expect(line.querySelector("svg")).not.toBeNull();
+});
+
+test("just the avatar: an offline agent is the stage's WANTED poster in the creature's place, said politely", () => {
+  vi.useFakeTimers();
+  page("avatar", {}, OFFLINE);
+  expect(document.querySelector(".avatar-card")).toHaveAttribute("data-wanted");
+  expect(document.querySelector(".avatar-figure .avatar-wanted[role=img] canvas")).not.toBeNull();
+  expect(document.querySelector(".avatar-figure .sv-avatar")).toBeNull();
+  expect(screen.getByRole("status")).toHaveTextContent(translator("en")("state.offline"));
 });
 
 test("the other formats' state line is the same for a listening agent", () => {
@@ -456,7 +459,7 @@ test("the other formats' state line is the same for a listening agent", () => {
 
 // ---------- the avatar's column: its voice text centred on the creature (R13), the creature where it rests ----------
 
-/** The card's layout in jsdom has no boxes: the creature, the voice text and the compact card get the widths the test says. */
+/** The card's layout in jsdom has no boxes: the creature and the voice text get the widths the test says. */
 function boxes(figure: number, voice: number, compact = 300) {
   const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get");
   width.mockImplementation(function (this: HTMLElement) {
@@ -496,18 +499,34 @@ test("just the avatar: near an edge the creature keeps its place and the voice t
   } finally { width.mockRestore(); }
 });
 
-test("just the avatar: the compact card coming out against the right edge sits beside the creature, never moving it", () => {
-  // The operator's report (2026-11-07): docked right, the call's card came out and the creature moved.
+test("just the avatar: the person's pill stays centred under the creature at the left edge, the right edge and the middle; only the wider box slides", () => {
+  // The column is as wide as what it holds (call-card.css: max-content; only the lower third's box takes the column's width): the pill
+  // alone is 120px, the agent's box 300px. The pill fits under a 160px creature anywhere: centred, 20px in. The box does not fit past an
+  // edge with no room there: it slides by what is missing, and the creature keeps its place (operator, 2026-12-04, decided: as production).
   vi.useFakeTimers();
-  const width = boxes(160, 100);
+  const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get");
+  width.mockImplementation(function (this: HTMLElement) {
+    if (this.classList.contains("avatar-figure")) return 160;
+    if (!this.classList.contains("avatar-voice")) return 0;
+    return this.querySelector(".vcap.agent, .vcap.sent") ? 300 : this.querySelector(".vcap.pill") ? 120 : 0;
+  });
   try {
-    page("avatar", { room: { left: 600, right: 0 }, alwaysExpanded: true });
-    expect(expanded()).toBe(true);
-    // The voice text (100px here) centred on the creature, the 300px card flush with its right side: the window grows only to the left.
-    expect(column()).toEqual({ figure: "140px", voice: "170px", compact: "0px" });
+    for (const room of [{ left: 0, right: 600 }, { left: 600, right: 0 }, { left: 600, right: 600 }]) {
+      page("avatar", { room }, speaks);
+      expect(document.querySelector(".avatar-voice > .vcap.pill"), JSON.stringify(room)).not.toBeNull();
+      // The pill's middle on the creature's middle: 20 + 60 = 0 + 80.
+      expect(column(), JSON.stringify(room)).toMatchObject({ figure: "0px", voice: "20px" });
+      cleanup();
+    }
+    // The agent's box: centred with room all round; against an edge, flush with it on that side, the creature where it rests.
+    page("avatar", { room: { left: 600, right: 600 } });
+    expect(column()).toMatchObject({ figure: "70px", voice: "0px" });
     cleanup();
-    page("avatar", { room: { left: 600, right: 600 }, alwaysExpanded: true });
-    expect(column()).toMatchObject({ figure: "70px", compact: "0px" });
+    page("avatar", { room: { left: 600, right: 0 } });
+    expect(column()).toMatchObject({ figure: "140px", voice: "0px" });
+    cleanup();
+    page("avatar", { room: { left: 0, right: 600 } });
+    expect(column()).toMatchObject({ figure: "0px", voice: "0px" });
   } finally { width.mockRestore(); }
 });
 
