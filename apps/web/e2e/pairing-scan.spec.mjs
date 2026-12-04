@@ -4,7 +4,9 @@ import { expect, test } from "@playwright/test";
  * the see-through page hides). Against the built catalogue (`npm run catalogue:build`, served statically; CATALOGUE names where),
  * whose stories stand the phone app's camera in (features/pairing/preview-scanner.tsx): the real pairing dialog and the setup's
  * pairing step, Scan in the code's label row. Run with a scratch config that serves storybook-static; not in the Rules' checks. */
-const CATALOGUE = process.env.CATALOGUE || "http://127.0.0.1:5586";
+const CATALOGUE = process.env.CATALOGUE;
+// The suite's own servers draw no catalogue: without one named, these are skipped rather than failed.
+test.skip(!CATALOGUE, "needs a served catalogue: set CATALOGUE (e.g. http://127.0.0.1:5586)");
 const story = (id) => `${CATALOGUE}/iframe.html?id=product-pairing-scan-a-code--${id}&viewMode=story&globals=theme:light;viewport:mobile2`;
 test.use({ viewport: { width: 390, height: 844 } });
 
