@@ -108,6 +108,7 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/room/conversations-toggle": { holder: "features/room/ConversationSidebar", story: "Product/Room/ConversationSidebar/Expanded" },
   // Its list (the floating card's avatar draws the same beside it).
   "features/room/ConversationList": { holder: "features/room/ConversationSidebar", story: "Product/Room/ConversationSidebar/Expanded" },
+  "features/room/SwitchingSpinner": { holder: "features/room/ConversationSidebar", story: "Product/Room/ConversationSidebar/Switching" },
   // Settings (Product/Settings/SettingsDialog), a story per section.
   "features/settings/settings-levels": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/PhonePage" },
   "features/settings/SettingsMenu": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/PhoneMenu" },

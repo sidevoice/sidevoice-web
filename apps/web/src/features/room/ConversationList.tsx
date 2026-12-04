@@ -9,6 +9,7 @@ import { ConversationAvatar } from "../call/ConversationAvatar";
 import { conversationState, hasUnread, isHolding, machineGroups, stateText } from "../call/conversation-state";
 import { selectInCall, useStageConversation } from "../call/stage-view";
 import { ConversationRows } from "./ConversationRows";
+import { SwitchingSpinner } from "./SwitchingSpinner";
 import "./room.css";
 
 /** How a conversation's harness is reached, when that matters; the harness itself is its mark, never its name. */
@@ -57,7 +58,7 @@ export function ConversationList({ rows, onSelect, disabled, rail = false, toolt
               // While the call moves, every row waits (disabled) in its own colours; the one it is moving to says so by a
               // spinner on its avatar's corner, where its dot is (shown after 150ms, so a quick switch flashes nothing).
               lead={(row) => <span className="sidebar-lead"><ConversationAvatar row={row} pop attention={unread(row)} />
-                {row.switching && row.threadId === onStage && <span className="ui-spinner sidebar-switching" aria-hidden="true" />}</span>}
+                {row.switching && row.threadId === onStage && <SwitchingSpinner />}</span>}
               tooltip={tooltips ? (row) => [row.title + " · " + stateText(row, inCall, t), harnessLine(row), row.detail, row.activityNote].filter(Boolean).join("\n\n") : undefined}
               label={(row) => [row.title, stateText(row, inCall, t), unread(row) ? t("state.unread") : null].filter(Boolean).join(" · ")}
               sub={(row) => (
