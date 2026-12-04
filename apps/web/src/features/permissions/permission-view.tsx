@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, useSyncExternalStore, type Ref } from "react";
-import { Alert, Badge, Button, type Status } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Spinner, Text, type Status } from "@sidevoice/ui/primitives";
 import { CheckIcon } from "@sidevoice/ui/icons";
 import { host, type MicrophoneHelp } from "../../host";
 import { createMicrophoneAccess, type MicrophoneAccess, type MicrophoneSnapshot } from "../../services/microphone-access";
@@ -62,7 +62,7 @@ export function announcement(microphone: MicrophoneSnapshot, t: Translate) {
 export function MicrophoneBadge({ view, t, focusRef }: { view: MicrophoneView; t: Translate; focusRef?: Ref<HTMLSpanElement> }) {
   const status: Status | null = view.state === "granted" ? "connected" : view.state === "denied" || view.state === "missing" ? "attention"
     : view.state === "checking" || view.state === "requesting" ? "pending" : view.state === "none" ? null : "disconnected";
-  const icon = view.busy ? <span className="ui-spinner ui-spinner--inline" aria-hidden /> : view.state === "granted" ? <CheckIcon size={12} /> : undefined;
+  const icon = view.busy ? <Spinner inline /> : view.state === "granted" ? <CheckIcon size={12} /> : undefined;
   const props = { icon, className: focusRef ? "perm-badge perm-badge-focus" : "perm-badge", ref: focusRef, tabIndex: focusRef ? -1 : undefined };
   return status ? <Badge status={status} {...props}>{t(view.label)}</Badge> : <Badge {...props}>{t(view.label)}</Badge>;
 }
@@ -77,7 +77,7 @@ export function MicrophoneHowTo({ view, openSettings, t, id = MIC_HELP_ID }: { v
       action={openSettings && settingsLabel ? <Button type="button" variant="secondary" size="sm" id="wizard-mic-settings" onClick={() => void openSettings()}>{settingsLabel}</Button> : undefined}>
       {missing ? t("wizard.mic.missing") : steps[0]}
     </Alert>
-    {!missing && steps[1] && <p className="wizard-mic-also perm-also">{steps[1]}</p>}
+    {!missing && steps[1] && <Text size="sm" className="wizard-mic-also perm-also">{steps[1]}</Text>}
   </>;
 }
 

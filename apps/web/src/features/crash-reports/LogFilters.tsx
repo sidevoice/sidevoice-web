@@ -1,5 +1,5 @@
-import { useId, useMemo, type KeyboardEvent } from "react";
-import { Badge, Button, Chip, ChoiceCard, IconButton, Input, Popover } from "@sidevoice/ui/primitives";
+import { useId, useMemo } from "react";
+import { Badge, Button, Chip, ChoiceCard, IconButton, Input, Popover, RadioGroup, Text } from "@sidevoice/ui/primitives";
 import { CloseIcon, FiltersIcon, SearchIcon } from "@sidevoice/ui/icons";
 import { pluralKey, translator, type MessageKey } from "../../i18n/translator";
 import { LEVEL_FILTERS, LOG_PIECES, activeFilterCount, facets, type LevelFilter, type LogEvent, type LogFilters, type LogPiece, NO_FILTERS } from "./log-model";
@@ -63,34 +63,25 @@ export function FiltersPanel({ filters, onChange, events, shown, pieces }: Props
   const counts = useMemo(() => facets(events, filters, pieceName), [events, filters.query, filters.level, filters.pieces]); // eslint-disable-line react-hooks/exhaustive-deps
   const count = activeFilterCount(filters);
   const total = events.length;
-  // Arrows move the choice among the cards and take it as they go, as a radio group does.
-  const arrows = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    event.preventDefault();
-    const group = event.currentTarget;
-    const next = LEVEL_FILTERS[(LEVEL_FILTERS.indexOf(filters.level) + step + LEVEL_FILTERS.length) % LEVEL_FILTERS.length];
-    onChange({ ...filters, level: next });
-    requestAnimationFrame(() => group.querySelector<HTMLElement>(`[data-level="${next}"]`)?.focus());
-  };
   const toggle = (piece: LogPiece) => onChange({ ...filters, pieces: filters.pieces.includes(piece) ? filters.pieces.filter((other) => other !== piece) : [...filters.pieces, piece] });
   return <>
     <div className="logs-pop-head">
-      <span className="logs-pop-title">{t("logs.filters")}</span>
+      <Text as="span" weight="semibold" tone="default" className="logs-pop-title">{t("logs.filters")}</Text>
       <Button variant="ghost" size="sm" disabled={!count} onClick={() => onChange({ ...filters, level: "all", pieces: [] })}>{t("logs.filters.reset")}</Button>
     </div>
-    <div className="logs-pop-group" role="radiogroup" aria-labelledby={levelLabel} onKeyDown={arrows}>
-      <span className="logs-pop-label" id={levelLabel}>{t("logs.level")}</span>
-      {LEVEL_FILTERS.map((value) => <ChoiceCard key={value} compact className="logs-level-card" selected={filters.level === value} count={counts.level[value]}
-        tabIndex={filters.level === value ? 0 : -1} data-level={value} onSelect={() => onChange({ ...filters, level: value })}>{t(LEVEL_KEY[value])}</ChoiceCard>)}
-    </div>
+    {/* Arrows move the choice among the cards and take it as they go (RadioGroup). */}
+    <RadioGroup className="logs-pop-group" aria-labelledby={levelLabel} value={filters.level} onValueChange={(level) => onChange({ ...filters, level })}>
+      <Text as="span" weight="semibold" tone="muted" className="logs-pop-label" id={levelLabel}>{t("logs.level")}</Text>
+      {LEVEL_FILTERS.map((value) => <ChoiceCard key={value} compact className="logs-level-card" value={value} count={counts.level[value]}
+        data-level={value}>{t(LEVEL_KEY[value])}</ChoiceCard>)}
+    </RadioGroup>
     {pieces.length > 1 && <div className="logs-pop-group" role="group" aria-labelledby={piecesLabel}>
-      <span className="logs-pop-label" id={piecesLabel}>{t("logs.pieces")}</span>
+      <Text as="span" weight="semibold" tone="muted" className="logs-pop-label" id={piecesLabel}>{t("logs.pieces")}</Text>
       <div className="logs-pop-chips">
         {pieces.map((piece) => <Chip key={piece} size="sm" className="logs-chip" pressed={filters.pieces.includes(piece)} count={counts.piece[piece]} onClick={() => toggle(piece)}>{pieceName(piece)}</Chip>)}
       </div>
-      <p className="logs-pop-hint">{t("logs.pieces.hint")}</p>
+      <Text tone="muted" className="logs-pop-hint">{t("logs.pieces.hint")}</Text>
     </div>}
-    <p className="logs-pop-foot" aria-live="polite">{t(pluralKey("logs.showing", total), { shown, n: total })}</p>
+    <Text tone="muted" className="logs-pop-foot" aria-live="polite">{t(pluralKey("logs.showing", total), { shown, n: total })}</Text>
   </>;
 }

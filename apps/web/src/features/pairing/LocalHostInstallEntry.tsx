@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Alert, Button, CopyButton, ProgressBar } from "@sidevoice/ui/primitives";
+import { Alert, Button, CopyButton, Heading, ProgressBar, Text } from "@sidevoice/ui/primitives";
 import { AddIcon, InstallIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { cn } from "@sidevoice/ui";
 import { host, type LocalHostInstallProgress } from "../../host";
@@ -84,30 +84,30 @@ export function LocalHostInstallEntry({
       {showCta && !attemptActive && (
         <div className="local-install-cta">
           <Button variant="primary" onClick={start}><InstallIcon />{t("localInstall.cta")}</Button>
-          <p className="muted">{t("localInstall.description")}</p>
+          <Text size="sm">{t("localInstall.description")}</Text>
         </div>
       )}
       {showingAttempt && (
         <section className="local-install-panel" aria-labelledby="local-install-title" aria-live="polite" data-phase={snapshot.phase}>
           <div className="local-install-head">
-            <h4 id="local-install-title">{t("localInstall.panelTitle")}</h4>
+            <Heading level={4} id="local-install-title">{t("localInstall.panelTitle")}</Heading>
           </div>
           {snapshot.phase === "installing" && <>
-            <p className="local-install-status" role="status">{t("localInstall.preparing")}</p>
+            <Text tone="default" announce="polite" className="local-install-status">{t("localInstall.preparing")}</Text>
             {/* Its steps, one bar through them (ProgressBar), moving from the press on: the step its label, the download
                 in bytes of its size, any other step a segment that moves. Before the first step, the track alone, named by
                 the line above. */}
             <ProgressBar className="local-install-progress" label={t(mappedStep ?? "localInstall.preparing")} hideLabel={!mappedStep} units="bytes"
               value={byteProgress ? progress!.done! : null} max={byteProgress ? Math.max(1, progress!.total!) : 1} announce="enclosing" />
-            {snapshot.cancelling && <p className="muted" role="status">{t("localInstall.cancelling")}</p>}
-            {snapshot.cancelState === "too-late" && <p className="muted" role="status">{t("localInstall.cancelTooLate")}</p>}
-            {snapshot.cancelState === "failed" && <p className="muted" role="status">{t("localInstall.cancelFailed")}</p>}
+            {snapshot.cancelling && <Text tone="muted" announce="polite">{t("localInstall.cancelling")}</Text>}
+            {snapshot.cancelState === "too-late" && <Text tone="muted" announce="polite">{t("localInstall.cancelTooLate")}</Text>}
+            {snapshot.cancelState === "failed" && <Text tone="muted" announce="polite">{t("localInstall.cancelFailed")}</Text>}
           </>}
           {snapshot.phase === "failed" && <Alert tone="danger" live className="local-install-error" title={errorMessage?.text} details={errorMessage?.details}>
             {mappedStep ? t("hosts.failureStep", { step: t(mappedStep) }) : undefined}
           </Alert>}
-          {snapshot.phase === "cancelled" && <p className="local-install-status" role="status">{t("localInstall.cancelled")}</p>}
-          {snapshot.phase === "succeeded" && <p className="local-install-status" role="status">{t("localInstall.selecting")}</p>}
+          {snapshot.phase === "cancelled" && <Text tone="default" announce="polite" className="local-install-status">{t("localInstall.cancelled")}</Text>}
+          {snapshot.phase === "succeeded" && <Text tone="default" announce="polite" className="local-install-status">{t("localInstall.selecting")}</Text>}
           <div className="local-install-actions">
             {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="secondary" size="sm" disabled={snapshot.cancelling}
               onClick={() => void controller.cancel()}>{t("localInstall.cancel")}</Button>}

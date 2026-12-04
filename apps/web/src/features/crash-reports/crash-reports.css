@@ -16,7 +16,7 @@
 /* ----- what a report holds */
 .crash-report { display: grid; gap: var(--sv-space-3); min-width: 0; margin: 0; padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); color: var(--sv-text); }
 .crash-report p { margin: 0; }
-.crash-report-example { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
+.crash-report-example { font-size: var(--sv-font-sm); }
 .crash-report-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0; font-size: var(--sv-font-md); }
 .crash-report-rows dt { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
 .crash-report-rows dt:first-child { margin-top: 0; }
@@ -24,8 +24,6 @@
 .crash-report-id { font-family: var(--sv-font-mono); }
 .crash-report pre { max-width: 100%; margin: var(--sv-space-1) 0 0; padding: var(--sv-space-2) var(--sv-space-3); overflow-x: auto; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken);
   color: var(--sv-text); font: var(--sv-font-xs) / 1.6 var(--sv-font-mono); white-space: pre; }
-.crash-report-scope, .crash-report-never { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.crash-report-never b { color: var(--sv-text); }
 
 /* ----- the logs: the places in a row, the controls, a tall log, its foot */
 .logs-viewer, .logs-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
@@ -41,21 +39,18 @@
 .ui-popover.logs-pop { gap: var(--sv-space-4); width: min(22rem, calc(100vw - 24px)); }
 .logs-pop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); margin-top: calc(-1 * var(--sv-space-1)); }
 .logs-pop-head .ui-button { margin-inline-end: calc(-1 * var(--sv-space-2)); }
-.logs-pop-title { font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); color: var(--sv-text); }
+.logs-pop-title { font-size: var(--sv-font-md); }
 .logs-pop-group { display: grid; gap: var(--sv-space-2); min-width: 0; }
-.logs-pop-label { font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
 .logs-pop-chips { display: flex; flex-wrap: wrap; gap: var(--sv-space-1-5); }
-.ui-popover .logs-pop-hint, .ui-popover .logs-pop-foot { margin: 0; color: var(--sv-text-muted); }
 .logs-pop-foot { padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); font-variant-numeric: tabular-nums; }
 /* The log: the way back to the latest floats over it (JumpToLatest, ui/styles/components.css), its new-lines dot ringed in the log's own ground. */
 .logs-wrap { position: relative; }
 .logs-wrap > .ui-jump-latest { --dot-ring: var(--sv-bg-subtle); }
 .logview, .logs-status-box { height: 540px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
 .logview { overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-2) 0; font: var(--sv-font-sm) / 1.55 var(--sv-font-mono); }
-.logview:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.logs-status-box { display: grid; place-content: center; justify-items: center; gap: var(--sv-space-3); margin: 0; padding: var(--sv-space-4); color: var(--sv-text-muted); font-size: var(--sv-font-md); text-align: center; }
+.logs-status-box { display: grid; place-content: center; justify-items: center; gap: var(--sv-space-3); margin: 0; padding: var(--sv-space-4); font-size: var(--sv-font-md); text-align: center; }
 .logs-status-box p { margin: 0; }
-.logs-empty { display: grid; justify-items: center; gap: var(--sv-space-3); margin: 0; padding: var(--sv-space-12) var(--sv-space-4); color: var(--sv-text-muted); font: var(--sv-weight-regular) var(--sv-font-md) / 1.5 var(--sv-font-sans); text-align: center; white-space: normal; }
+.logs-empty { display: grid; justify-items: center; gap: var(--sv-space-3); margin: 0; padding: var(--sv-space-12) var(--sv-space-4); font: var(--sv-weight-regular) var(--sv-font-md) / 1.5 var(--sv-font-sans); text-align: center; white-space: normal; }
 .logs-empty p { margin: 0; }
 
 /* A line is the event as the file has it, in monospace: its first line, then its backtrace; only the piece sits outside it. */
@@ -99,4 +94,4 @@
 
 /* ----- the room's notices (inline Alerts); the link inside a notice's sentence is a Button link (ui/styles/components.css). */
 .service-failure-notices { display: grid; }
-.crash-count { margin-inline-start: var(--sv-space-1); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.crash-count { margin-inline-start: var(--sv-space-1); font-variant-numeric: tabular-nums; white-space: nowrap; }

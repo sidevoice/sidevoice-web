@@ -101,7 +101,7 @@ const installedLine = () => pane("updates").querySelector<HTMLElement>(".app-upd
 const installed = () => {
   const line = installedLine()!;
   const words = document.createElement("span");
-  words.textContent = [line.querySelector(".ui-row-description")?.textContent, line.querySelector(".ui-badge")?.textContent].filter(Boolean).join(" · ")
+  words.textContent = [line.querySelector(".app-update-installed-description")?.textContent, line.querySelector(".ui-badge")?.textContent].filter(Boolean).join(" · ")
     + (line.querySelector("[role=status]")?.textContent ?? "");
   return words;
 };
@@ -139,7 +139,7 @@ test("Updates is a section of its own, before Advanced: the app's row — its ic
   // The app's row: its icon, its name, its version said once — never the service's — with Check for updates; never
   // checked here, nothing claims Up to date yet.
   expect(installedLine()!.querySelector("img.svc-app-icon")).not.toBeNull();
-  expect(installedLine()!.querySelector(".ui-row-label")).toHaveTextContent(/^Sidevoice app$/);
+  expect(installedLine()!.querySelector(".app-update-installed-label")).toHaveTextContent(/^Sidevoice app$/);
   expect(installed()).toHaveTextContent(/^Version 0\.9\.0$/);
   expect(installedLine()).toContainElement(check);
   expect(pane("updates")).not.toHaveTextContent(/Not checked yet|Last checked|Up to date/);
@@ -347,7 +347,7 @@ test("in Spanish: Actualizaciones, the app's row, the machines' rows with their 
   expect(pane("updates").querySelectorAll("[data-machine-row] .ui-list-row-title > .ui-badge")).toHaveLength(1);
   expect(pane("updates").querySelector("[data-machine-row=local] .ui-list-row-title > .ui-badge")).toHaveTextContent(/^Este dispositivo$/);
   expect(updates().getByText("Sidevoice en este dispositivo y en tus máquinas: sus versiones y en qué punto está cada una.")).toBeInTheDocument();
-  expect(installedLine()!.querySelector(".ui-row-label")).toHaveTextContent(/^App de Sidevoice$/);
+  expect(installedLine()!.querySelector(".app-update-installed-label")).toHaveTextContent(/^App de Sidevoice$/);
   await waitFor(() => expect(installed()).toHaveTextContent(/^Versión 0\.9\.0 · Al día$/));
   expect(updates().getByRole("button", { name: "Buscar actualizaciones" })).toBeInTheDocument();
   await waitFor(() => expect(machineRows()).toEqual([[expect.any(String), "Versión 0.9.0", "Tras la llamada"], ["Lab box", "Versión 0.20.2", "Desactualizada"], ["NUC", "Versión 0.22.0", "Más nueva"]]));
@@ -393,7 +393,7 @@ test("the versions in Updates (the app's row, its version with no updater, a mac
   const kept = developerKept();
   open({ build: NIGHTLY, section: "updates", updater: {} });
   await settle();
-  clickTimes(installedLine()!.querySelector(".ui-row-description")!, 10);
+  clickTimes(installedLine()!.querySelector(".app-update-installed-description")!, 10);
   expect(navOrder().at(-1)).toBe("advanced");
   expect(within(installedLine()!).queryByRole("status")).toBeNull();
   cleanup();

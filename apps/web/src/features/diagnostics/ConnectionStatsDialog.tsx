@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Button, CopyButton, DialogSurface } from "@sidevoice/ui/primitives";
+import { Button, CopyButton, DialogSurface, Heading, ScrollArea, Text } from "@sidevoice/ui/primitives";
 import { RefreshIcon } from "@sidevoice/ui/icons";
 import { useDialogFocusReturn } from "@sidevoice/ui";
 import { translator } from "../../i18n/translator";
@@ -21,26 +21,26 @@ export function ConnectionStatsDialog() {
     <dialog ref={dialog} id="connection-stats" className="ui-dialog stats-dialog" data-layout="dialog" aria-labelledby="stats-title">
       <DialogSurface titleId="stats-title" eyebrow={t("stats.eyebrow")} title={t("stats.title")} closeId="stats-close" closeable closeLabel={t("stats.close")}
         footer={<>
-          <p className="ui-dialog-reason stats-updated"><span>{t("stats.updated")}</span> <span id="stats-updated" /></p>
+          <Text size="sm" className="stats-updated"><Text as="span">{t("stats.updated")}</Text> <span id="stats-updated" /></Text>
           <Button variant="secondary" id="stats-refresh"><RefreshIcon />{t("stats.refresh")}</Button>
         </>}>
-        <p id="stats-status" className="stats-status" role="status">{t("stats.collecting")}</p>
+        <Text size="sm" id="stats-status" className="stats-status" announce="polite">{t("stats.collecting")}</Text>
         <div className="stats-metrics">
-          <div className="stats-metric"><span>{t("stats.recognition")}</span><strong id="stats-recognition">—</strong><small>{t("stats.recognitionNote")}</small></div>
-          <div className="stats-metric"><span>{t("stats.response")}</span><strong id="stats-response">—</strong><small>{t("stats.responseNote")}</small></div>
+          <div className="stats-metric"><Text as="span" tone="muted">{t("stats.recognition")}</Text><Text as="strong" size="2xl" weight="bold" tone="default" id="stats-recognition">—</Text><Text as="small">{t("stats.recognitionNote")}</Text></div>
+          <div className="stats-metric"><Text as="span" tone="muted">{t("stats.response")}</Text><Text as="strong" size="2xl" weight="bold" tone="default" id="stats-response">—</Text><Text as="small">{t("stats.responseNote")}</Text></div>
         </div>
         <section className="stats-section" aria-labelledby="stats-connection-title">
-          <h3 id="stats-connection-title">{t("stats.connection")}</h3>
+          <Heading level={3} size="md" id="stats-connection-title">{t("stats.connection")}</Heading>
           <dl className="stats-facts" id="stats-connection" />
         </section>
         <section className="stats-section" aria-labelledby="stats-stages-title">
-          <h3 id="stats-stages-title">{t("stats.stages")}</h3>
-          <p className="stats-note" id="stats-stages-note">{t("stats.stagesNote")}</p>
+          <Heading level={3} size="md" id="stats-stages-title">{t("stats.stages")}</Heading>
+          <Text size="sm" className="stats-note" id="stats-stages-note">{t("stats.stagesNote")}</Text>
           <ol id="stats-stages" className="stats-stages" aria-label={t("stats.stages")} />
         </section>
         <section className="stats-section" aria-labelledby="stats-aggregates-title">
-          <h3 id="stats-aggregates-title">{t("stats.aggregates")}</h3>
-          <p className="stats-note" id="stats-aggregates-note">{t("stats.aggregatesNote")}</p>
+          <Heading level={3} size="md" id="stats-aggregates-title">{t("stats.aggregates")}</Heading>
+          <Text size="sm" className="stats-note" id="stats-aggregates-note">{t("stats.aggregatesNote")}</Text>
           <div id="stats-aggregates" className="stats-aggregates" ref={aggregates} />
           <div className="stats-aggregates-actions">
             <CopyButton labelled variant="secondary" size="sm" id="stats-aggregates-copy" label={t("stats.copyAggregates")} target={aggregates}
@@ -48,20 +48,20 @@ export function ConnectionStatsDialog() {
           </div>
         </section>
         <section className="stats-section" aria-labelledby="stats-turns-title">
-          <h3 id="stats-turns-title">{t("stats.turns")}</h3>
-          <p className="stats-note">{t("stats.turnsNote")}</p>
-          <div className="stats-table-wrap" role="region" tabIndex={0} aria-label={t("stats.turnsTable")}>
+          <Heading level={3} size="md" id="stats-turns-title">{t("stats.turns")}</Heading>
+          <Text size="sm" className="stats-note">{t("stats.turnsNote")}</Text>
+          <ScrollArea className="stats-table-wrap" label={t("stats.turnsTable")}>
             <table className="stats-table">
               <thead><tr>
-                <th scope="col">{t("stats.column.turn")}</th><th scope="col">{t("stats.column.silence")}</th><th scope="col">{t("stats.column.recognition")}</th>
-                <th scope="col">{t("stats.column.agent")}</th><th scope="col">{t("stats.column.dispatch")}</th><th scope="col">{t("stats.column.state")}</th>
+                <th scope="col"><Text as="span">{t("stats.column.turn")}</Text></th><th scope="col"><Text as="span">{t("stats.column.silence")}</Text></th><th scope="col"><Text as="span">{t("stats.column.recognition")}</Text></th>
+                <th scope="col"><Text as="span">{t("stats.column.agent")}</Text></th><th scope="col"><Text as="span">{t("stats.column.dispatch")}</Text></th><th scope="col"><Text as="span">{t("stats.column.state")}</Text></th>
               </tr></thead>
               <tbody id="stats-rows" />
             </table>
-          </div>
-          <p id="stats-empty" className="stats-note" />
+          </ScrollArea>
+          <Text size="sm" id="stats-empty" className="stats-note" />
         </section>
-        <p className="stats-limitations">{t("stats.limitations")}</p>
+        <Text className="stats-limitations">{t("stats.limitations")}</Text>
       </DialogSurface>
     </dialog>
   );
