@@ -444,7 +444,7 @@ test("the conversations list opens beside the avatar, the card's own panel; in a
   const host = fakeHost({ alwaysExpanded: true });
   const { unmount } = render(<Card host={host} />);
   fireEvent.click(screen.getByRole("button", { name: "Conversations (3), 1 with unread replies" }));
-  expect(document.querySelector(".avatar-side > .card-panel-card .card-panel.conversations")).not.toBeNull();
+  expect(document.querySelector(".avatar-side > .card-panel-card .card-panel.card-list")).not.toBeNull();
   unmount();
   localStorage.setItem(FLOATING_CARD_KEY, JSON.stringify({ format: "pip", size: "m" }));
   const sized = fakeHost({ size: { width: 700, height: 600 } });

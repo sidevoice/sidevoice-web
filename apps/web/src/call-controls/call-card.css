@@ -105,22 +105,22 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .card-panel.conversations { max-height: 260px; overflow: auto; }
 .card-conversations { display: flex; flex-direction: column; }
 .card-note { margin: 6px 8px 2px; font-size: 11.5px; color: var(--mu); }
-.card-panel .person:disabled { opacity: .5; }
+.card-panel.conversations .person:disabled { opacity: .5; }
 /* Each row's ground (--row-ground): the card's, or a chosen row's; its avatar's dot is ringed in it (below). */
-.card-panel .participant-row { display: flex; align-items: center; border: 1px solid transparent; border-radius: 12px; margin: 2px 0; --row-ground: var(--card-ground); }
-.card-panel .participant-row[data-selected] { border-color: var(--sv-selected-border); --row-ground: var(--sv-selected); background: var(--row-ground); }
-.call-card .card-panel .person { display: flex; gap: 8px; align-items: center; justify-content: flex-start; width: 100%; padding: 7px 8px; border-radius: 12px; text-align: left; }
-@media (hover: hover) { .call-card .card-panel .person:hover { background: var(--btn); } }
-.card-panel .participant-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.card-panel .person-name { font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-panel .person-sub { font-size: 11px; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-panel .person-reach > svg { display: inline-block; margin-inline-end: 3px; vertical-align: -2px; }
-.card-panel .person-machine, .card-panel .person-harness { display: inline-flex; align-items: center; gap: 3px; vertical-align: -1px; }
-.card-panel .person-harness { margin-inline-start: 4px; }
+.card-panel.conversations .participant-row { display: flex; align-items: center; border: 1px solid transparent; border-radius: 12px; margin: 2px 0; --row-ground: var(--card-ground); }
+.card-panel.conversations .participant-row[data-selected] { border-color: var(--sv-selected-border); --row-ground: var(--sv-selected); background: var(--row-ground); }
+.call-card .card-panel.conversations .person { display: flex; gap: 8px; align-items: center; justify-content: flex-start; width: 100%; padding: 7px 8px; border-radius: 12px; text-align: left; }
+@media (hover: hover) { .call-card .card-panel.conversations .person:hover { background: var(--btn); } }
+.card-panel.conversations .participant-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.card-panel.conversations .person-name { font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-panel.conversations .person-sub { font-size: 11px; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-panel.conversations .person-reach > svg { display: inline-block; margin-inline-end: 3px; vertical-align: -2px; }
+.card-panel.conversations .person-machine, .card-panel.conversations .person-harness { display: inline-flex; align-items: center; gap: 3px; vertical-align: -1px; }
+.card-panel.conversations .person-harness { margin-inline-start: 4px; }
 :root[data-theme=light] {
-  .card-panel .participant-row[data-selected] { border-color: #8c7eab; --row-ground: #f3eefa; }
+  .card-panel.conversations .participant-row[data-selected] { border-color: #8c7eab; --row-ground: #f3eefa; }
 }
-@media (hover: hover) { :root[data-theme=light] .call-card .card-panel .person:hover { --dot-ring: color-mix(in srgb, var(--fg) 7%, var(--row-ground)); } }
+@media (hover: hover) { :root[data-theme=light] .call-card .card-panel.conversations .person:hover { --dot-ring: color-mix(in srgb, var(--fg) 7%, var(--row-ground)); } }
 
 .call-card .device-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 9px; font-size: 12.5px; text-align: left; }
 @media (hover: hover) { .call-card .device-row:hover { background: var(--btn); } }
@@ -175,14 +175,14 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card .card-action:focus-visible, .floating-card .card-conversations-button:focus-visible { outline: 2px solid var(--sv-focus, var(--accent)); outline-offset: 1px; }
 .card-panel-card { width: 320px; padding: 6px 8px; }
 .card-panel-card .card-panel { margin: 0; padding: 0; border: 0; }
-.card-panel .conversation-avatar { position: relative; flex: none; width: 30px; height: 30px; }
-.card-panel .conversation-avatar .sv-avatar { width: 100%; height: 100%; }
+.card-panel.conversations .conversation-avatar { position: relative; flex: none; width: 30px; height: 30px; }
+.card-panel.conversations .conversation-avatar .sv-avatar { width: 100%; height: 100%; }
 /* The picker's avatar wears its state dot as everywhere else (operator, 2026-12-01, T33): ConversationAvatar's own StatusDot sm,
    ringed, placed by its own conversation-avatar.css, which this page loads with the component. At 30px its 8px dot (12px with the
    ring) sits on the circle's edge at the foot-right, as on the header's 34px. Its ring is the ground of the row behind it: the
    card's own (--card-ground, as translucent as the card), a chosen row's, a pointed row's (the button's hover over either;
    light: the theme's block above). */
-.card-panel .participant-row { --dot-ring: var(--row-ground); }
+.card-panel.conversations .participant-row { --dot-ring: var(--row-ground); }
 @media (hover: hover) { .call-card .card-panel .person:hover { --dot-ring: color-mix(in srgb, var(--fg) 9%, var(--row-ground)); } }
 
 /* ---------- A1: the title card ---------- */
@@ -432,3 +432,9 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-format=avatar][data-list=right][data-open=down] .avatar-card { grid-template-areas: "figure side" "voice side" ". side"; grid-template-rows: auto auto 1fr; }
 .floating-card[data-format=avatar][data-list=right][data-open=up] .avatar-card { grid-template-areas: ". side" "voice side" "figure side"; grid-template-rows: 1fr auto auto; }
 .avatar-side .card-panel-card { box-sizing: border-box; width: 100%; margin: 0; }
+/* The room's list in it (ConversationList, room.css: its machines' names over their row cards), scrolling past its height. */
+.card-list { display: grid; gap: var(--sv-space-3); max-height: max(260px, var(--card-w)); overflow: auto; padding: 4px 2px; }
+/* Until the app has grown the window toward the panel (it keeps the creature where it rests, moving the window's edge on the panel's
+ * side), the card stands against the window's far side, so what does not fit yet spills toward the panel, never pushing the creature:
+ * no frame shows it out of its place (it flickered there, operator 2026-12-04). A list on the right spills right as the page does. */
+#root:has(> .floating-card[data-list=left]) { display: flex; justify-content: flex-end; }

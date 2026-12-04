@@ -278,7 +278,7 @@ test("what the ring opens opens beside it: on its left while the screen has room
     act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
     fireEvent.click(screen.getByRole("button", { name: "Conversations (3)" }));
     expect(card).toHaveAttribute("data-list", side);
-    expect(document.querySelector(`.avatar-side[data-at=${side}] .card-panel.conversations`)).not.toBeNull();
+    expect(document.querySelector(`.avatar-side[data-at=${side}] .card-panel.card-list .sidebar-rows`)).not.toBeNull();
     // A press in it is in the card: the list stays until a row is picked.
     fireEvent.pointerDown(screen.getByText("docs"));
     expect(card).toHaveAttribute("data-panel", "conversations");

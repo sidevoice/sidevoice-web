@@ -43,6 +43,7 @@ import { CARD_MARGIN } from "./card-shell";
 import { avatarColumn, voiceMax } from "./voice-centre";
 import { openNeed, openSide, type OpenSide } from "./open-side";
 import { AvatarControls } from "./AvatarControls";
+import { ConversationList } from "../features/room/ConversationList";
 import { useDockedCaptionsType } from "../features/call/StageVoice";
 import { keyboardFocus } from "@sidevoice/ui";
 
@@ -466,7 +467,13 @@ function AvatarCard({ state, shell, panel, side, size, t }: { state: CallControl
       {panel && <div className="avatar-side" data-at={side} onPointerOver={(event) => { if ((event.target as Element).closest(".card-panel-card")) zone.aim("card"); }}
         onFocus={(event) => { if (keyboardFocus(event.target as Element)) zone.focusWithin(true); }}
         onBlur={(event) => { if (!(event.relatedTarget as Element | null)?.closest?.(CARD_PARTS)) zone.focusWithin(false); }}>
-        <PanelCard state={state} shell={shell} t={t} />
+        {/* The room's own conversations list (its sidebar's), on the card's store; the call goes only to one that can take it. */}
+        <div className="call-card card-panel-card">
+          <div className="card-panel card-list" role="group" aria-label={t("card.conversations")}>
+            <ConversationList rows={state.call.participants} tooltips={false} manage={false} disabled={(row) => row.switching || !row.available || row.reach === "offline"}
+              onSelect={(threadId) => { shell.setPanel(null); shell.run({ command: "select-participant", threadId }); }} />
+          </div>
+        </div>
       </div>}
     </div>
   );

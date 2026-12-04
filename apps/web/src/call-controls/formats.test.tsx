@@ -299,7 +299,7 @@ test("just the avatar: no handle, no compact card; its ring is there for Tab, ov
   expect(document.querySelector(".avatar-handle, .avatar-dock, .compact-card, .avatar-compact")).toBeNull();
   expect(expanded()).toBe(false);
   const ring = [...document.querySelectorAll(".avatar-controls > .avatar-control")].map((node) => node.getAttribute("data-control"));
-  expect(ring).toEqual(["conversations", "openApp", "transcript", "settings", "close", "mute", "captions", "skip", "hangup"]);
+  expect(ring).toEqual(["conversations", "openApp", "settings", "close", "mute", "captions", "skip", "hangup"]);
 });
 
 test("just the avatar: the pointer on the creature opens the card after 120ms, away it folds after 500ms; its voice text is not the creature", () => {
