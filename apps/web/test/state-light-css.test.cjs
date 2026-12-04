@@ -106,9 +106,10 @@ test("the floating card's conversation picker wears the same dot, placed by the 
   assert.deepEqual(own.map((rule) => rule.selector), []);
   // Every rule for a selector, the theme's nested ones too.
   const bodies = (selector) => rules(sheet).filter((rule) => rule.selector === selector).map((rule) => rule.body).join(" ");
-  assert.match(bodies(".card-panel .conversation-avatar"), /position: relative; flex: none; width: 30px; height: 30px;/);
-  assert.match(bodies(".card-panel .participant-row"), /--row-ground: var\(--card-ground\);.*--dot-ring: var\(--row-ground\)/);
-  assert.match(bodies(".card-panel .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\); background: var\(--row-ground\)/);
+  // (The title card's and the picture's picker, .card-panel.conversations: the avatar's list beside it is the room's own, room.css.)
+  assert.match(bodies(".card-panel.conversations .conversation-avatar"), /position: relative; flex: none; width: 30px; height: 30px;/);
+  assert.match(bodies(".card-panel.conversations .participant-row"), /--row-ground: var\(--card-ground\);.*--dot-ring: var\(--row-ground\)/);
+  assert.match(bodies(".card-panel.conversations .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\); background: var\(--row-ground\)/);
   assert.match(bodies(".call-card"), /--card-ground: rgb\(22 25 31 \/ 92%\);.*background: var\(--card-ground\)/);
 });
 
