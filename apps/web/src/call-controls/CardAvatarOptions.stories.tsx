@@ -370,6 +370,9 @@ const TASKBAR = 44;
 const SNAP_GAP = 16;
 const SNAPS = [["tl", "Top left"], ["t", "Top"], ["tr", "Top right"], ["l", "Left"], ["c", "Centre"], ["r", "Right"], ["bl", "Bottom left"], ["b", "Bottom"], ["br", "Bottom right"]] as const;
 type Snap = (typeof SNAPS)[number][0];
+/** The creature's resting place kept inside a W × H work area with its window's shadow margin round it. */
+const keepOn = (W: number, H: number, body: number, x: number, y: number) =>
+  ({ x: Math.min(Math.max(CARD_MARGIN, x), W - body - CARD_MARGIN), y: Math.min(Math.max(CARD_MARGIN, y), H - body - CARD_MARGIN) });
 
 /** The card on a simulated desktop (operator, 2026-12-04): a screen with a wallpaper and a taskbar, the real card in its window as
  *  the app places it — its creature resting where it was dropped or snapped, its window grown round it and moved in only where it
@@ -400,7 +403,9 @@ function Desktop() {
     setRest({ x: Math.round(x), y: Math.round(y) });
   };
   // A new screen or size keeps the creature inside the work area.
-  useEffect(() => { setRest((now) => ({ x: Math.min(Math.max(0, now.x), W - body), y: Math.min(Math.max(0, now.y), workH - body) })); }, [W, workH, body]);
+  // (The creature keeps its window's shadow margin from the edges, as the app's window does: the window never has to move it in.)
+  const keep = (x: number, y: number) => keepOn(W, workH, body, x, y);
+  useEffect(() => { setRest((now) => keepOn(W, workH, body, now.x, now.y)); }, [W, workH, body]);
   // The window round the creature, moved in where it would reach past the work area (as the app moves it).
   const card = win?.card ?? { x: CARD_MARGIN, y: CARD_MARGIN };
   const width = win?.width ?? body + 2 * CARD_MARGIN, height = win?.height ?? body + 2 * CARD_MARGIN;
@@ -431,7 +436,7 @@ function Desktop() {
       if (phase === "start") dragFrom.current = { ...pointer.current, rx: restNow.current.x, ry: restNow.current.y };
       else if (phase === "move" && dragFrom.current) {
         const from = dragFrom.current;
-        setRest({ x: Math.min(Math.max(0, from.rx + pointer.current.x - from.x), W - body), y: Math.min(Math.max(0, from.ry + pointer.current.y - from.y), workH - body) });
+        setRest(keep(from.rx + pointer.current.x - from.x, from.ry + pointer.current.y - from.y));
       } else dragFrom.current = null;
     },
   };

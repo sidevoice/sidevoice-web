@@ -435,3 +435,59 @@ test("D3a: the connected conversations' creatures over the head, three; past tha
   expect(row5.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["conversation 1", "conversation 2", "Conversations (5)"]);
   expect(document.querySelector(".avatar-orbit-count")).toHaveTextContent("5");
 });
+
+test("D3a and D3c keep their faces while a switch is on (every row says switching): disabled, never leaving the row", () => {
+  vi.useFakeTimers();
+  const switching = [...ROWS, ...MANY.slice(1, 3)].map((one) => ({ ...one, switching: true }));
+  for (const look of ["orbit-split-faces", "orbit-split-mix"] as const) {
+    applyCardAvatar(root, look);
+    page("avatar", { call: cardSnapshot({ participants: switching, busy: true, busyReason: "switching" }) });
+    const faces = within(screen.getByRole("group", { name: "Conversations" })).getAllByRole("button").filter((button) => !/^Conversations/.test(button.getAttribute("aria-label") ?? ""));
+    expect(faces.length, look).toBe(2);
+    for (const face of faces) expect(face, look).toBeDisabled();
+    cleanup();
+  }
+});
+
+test("D3a: a face picked is the same element gliding into the call's place, the call it leaves the same element coming out", () => {
+  vi.useFakeTimers();
+  applyCardAvatar(root, "orbit-split-faces");
+  localStorage.setItem(FLOATING_CARD_KEY, JSON.stringify({ format: "avatar", size: "m" }));
+  const listeners: Array<(state: CallControlsState) => void> = [];
+  let state: CallControlsState = { call: cardSnapshot({ participants: ROWS }), level: 0, pointerInside: null, alwaysExpanded: true, muteShortcut: "" };
+  const host: CallControlsHost = { subscribe: (listener) => { listeners.push(listener); listener(state); return () => undefined; }, run: vi.fn(), layout: vi.fn(), drag: vi.fn() };
+  const room = createCardRoom((command) => host.run(command));
+  render(<RoomProvider store={room.store} runtime={false}><CallCard host={{ ...host, subscribe: (listener) => host.subscribe((next) => { room.apply(next); listener(next); }) }} t={translator("en")} /></RoomProvider>);
+  const item = (title: string) => document.querySelector<HTMLElement>(`.avatar-strip-item:has(button[aria-label="${title}"])`)!;
+  const brand = item("brand/web"), web = item("sidevoice-web");
+  expect(web).toHaveAttribute("data-away");
+  state = { ...state, call: { ...state.call, conversation: "t-brand", participants: ROWS.map((one) => ({ ...one, selected: one.threadId === "t-brand" })) } };
+  act(() => { for (const listener of listeners) listener(state); });
+  expect(item("brand/web")).toBe(brand);
+  expect(brand).toHaveAttribute("data-away");
+  expect(brand.style.getPropertyValue("--x")).toBe("0");
+  expect(item("sidevoice-web")).toBe(web);
+  expect(web).not.toHaveAttribute("data-away");
+});
+
+test("D3c: Tab meets the list's button, then the faces, then ×, as the eye does over the head", () => {
+  applyCardAvatar(root, "orbit-split-mix");
+  page("avatar", { call: cardSnapshot({ participants: MANY }) });
+  const names = within(screen.getByRole("group", { name: "Call controls" })).getAllByRole("button").map((button) => button.getAttribute("aria-label"));
+  expect(names.slice(0, 4)).toEqual(["Conversations (8)", "conversation 1", "conversation 2", "Hide for this call"]);
+});
+
+test("unreachable and then reconnecting: the creature keeps its offline picture (grey, whole), the sign says reconnecting", () => {
+  const room = createRoomStore();
+  room.patch({ ws: {}, sessionId: "s1", callNode: "fp-1", roomBinding: { thread_id: "t-web", title: "sidevoice-web", binding_id: "b1" },
+    people: [{ thread_id: "t-web", title: "sidevoice-web", available: false, node: "fp-1", reach: { state: "offline" } }],
+    machineLinks: { "fp-1": { reach: "ok", via: "node" } }, pairings: [{ fp: "fp-1", host: "Laptop", urls: [], device_id: "d", paired_at: 1, revoked: false }] } as never);
+  applyCardAvatar(root, "orbit-split");
+  applyCardOffline(root, "sign");
+  page("avatar", { call: { ...room.getState().callCard, version: 2, since: 1, busy: true, busyReason: "reconnecting" } });
+  const avatar = document.querySelector(".avatar-card")!;
+  expect(avatar).toHaveAttribute("data-away", "reconnecting");
+  expect(avatar).toHaveAttribute("data-creature-away", "sign");
+  expect(document.querySelector(".avatar-figure .sv-avatar")).toHaveAttribute("data-avatar-state", "idle");
+  expect(document.querySelector(".avatar-away")).toHaveTextContent("Reconnecting…");
+});

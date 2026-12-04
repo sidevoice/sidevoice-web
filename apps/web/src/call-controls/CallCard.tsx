@@ -463,7 +463,7 @@ function AvatarCard({ state, shell, look, panel, size, t }: { state: CallControl
   return (
     // A grid in one column: the creature, its voice text below it (above where the screen has no room below: open-side.ts), and under both
     // the compact card (call-card.css). The card is in the window's flow only while it shows, so the window holds what shows.
-    <div ref={root} className="avatar-card" data-voice={voiceUp || undefined} data-away={away ?? undefined} data-away-look={awayLook ?? undefined} onPointerLeave={(event) => zone.aim((event.relatedTarget as Element | null)?.closest?.(".floating-card") ? zoneAt(event, "none") : "none")}
+    <div ref={root} className="avatar-card" data-voice={voiceUp || undefined} data-away={away ?? undefined} data-away-look={awayLook ?? undefined} data-creature-away={creatureAway ?? undefined} onPointerLeave={(event) => zone.aim((event.relatedTarget as Element | null)?.closest?.(".floating-card") ? zoneAt(event, "none") : "none")}
       onPointerMove={(event) => { if (shell.expanded && event.pointerType === "mouse") zone.aim(zoneAt(event, "none") === "card" ? "card" : (event.target as Element).closest(".avatar-figure") ? "creature" : (event.target as Element).closest(".avatar-compact, .avatar-controls") ? "card" : "none"); }}>
       <div ref={shell.body} className="avatar-figure" onPointerOver={(event) => zone.aim(zoneAt(event, "creature"))}>
         {wanted

@@ -209,8 +209,10 @@ export function AvatarControls({ look, size, state, shell, away = false, t }: { 
       {!away && iteration && <>
         {iteration === "orbit-split" && <TurningArc state={state} shell={shell} size={size} picker={controls.conversations} t={t} />}
         {iteration === "orbit-strip" && <Strip state={state} shell={shell} size={size} picker={controls.conversations} t={t} />}
+        {/* The ring's own list's button first (D3c: at the left end of the arc over the head, before the faces, as the eye meets it). */}
+        {ring.map(([control, angle], index) => control === "conversations" && at(control, { "--a": angle + "deg", "--d": delay(index, ring.length) }))}
         {faces && <Faces faces={faces} shell={shell} size={size} picker={iteration === "orbit-split-faces" && faces.picker ? controls.conversations : null} t={t} />}
-        {ring.map(([control, angle], index) => at(control, { "--a": angle + "deg", "--d": delay(index, ring.length) }))}
+        {ring.map(([control, angle], index) => control !== "conversations" && at(control, { "--a": angle + "deg", "--d": delay(index, ring.length) }))}
         {/* D4's bloom: the second ones on the arc over the head, out only while ⋯ is open; a part of what ⋯ opens (a press on one
             keeps it open). Hidden from the keyboard and assistive technology while closed. */}
         {bloom && <span className={"avatar-bloom " + PANEL_PART} role="group" aria-label={t("header.menu")} aria-hidden={!bloomOpen || undefined}>
@@ -357,7 +359,8 @@ export function facesFor(state: CallControlsState, { shown, picker }: { shown: n
   const n = rows.length;
   const current = callIndex(state);
   const others = rows.map((_, step) => rows[(current + 1 + step) % n]).slice(0, Math.max(0, n - 1));
-  const connected = others.filter((row) => row.available && row.reach !== "offline" && !row.switching);
+  // Connected: listed available and reachable. (A switch on the way marks every row: they stay, disabled, rather than leave the row.)
+  const connected = others.filter((row) => row.available && row.reach !== "offline");
   const withPicker = picker && (connected.length > shown || others.length > connected.length);
   const faces = connected.slice(0, withPicker ? shown - 1 : shown);
   return { call: n ? rows[current] : null, faces, picker: withPicker, hidden: others.length - faces.length };
@@ -365,19 +368,19 @@ export function facesFor(state: CallControlsState, { shown, picker }: { shown: n
 
 function Faces({ faces, shell, size, picker, t }: { faces: ReturnType<typeof facesFor>; shell: CardShell; size: CardSize; picker: ReactNode; t: Translate }) {
   const places = faces.faces.length + (picker ? 1 : 0);
+  if (!places) return null;
   const x = (slot: number) => (slot - (places - 1) / 2) * FACES_STEP;
+  // One keyed list, the faces and the call's own (at the row's middle, unseen): a face picked glides there and fades into the
+  // creature, the call it leaves comes out of it into the row — the same element each, so it moves rather than appears.
+  const items = [...faces.faces.map((row, slot) => ({ row, slot, away: false })), ...(faces.call ? [{ row: faces.call, slot: -1, away: true }] : [])];
   return (
     <span className="avatar-strip" role="group" aria-label={t("card.conversations")}>
-      {faces.faces.map((row, slot) => (
-        <span key={row.threadId} className="avatar-control avatar-strip-item" data-place="xy" style={{ "--x": x(slot), "--y": -1, "--d": slot * 30 + "ms" } as CSSProperties}>
-          <Neighbour row={row} away={false} size={size} shell={shell} />
+      {items.map(({ row, slot, away }) => (
+        <span key={row.threadId} className="avatar-control avatar-strip-item" data-place="xy" data-away={away || undefined} aria-hidden={away || undefined}
+          style={{ "--x": away ? 0 : x(slot), "--y": -1, "--d": Math.max(0, slot) * 30 + "ms" } as CSSProperties}>
+          <Neighbour row={row} away={away} size={size} shell={shell} />
         </span>
       ))}
-      {/* The call's own, at the row's middle, unseen: where a face picked goes, where the call left comes from. */}
-      {faces.call && <span key={faces.call.threadId} className="avatar-control avatar-strip-item" data-place="xy" data-away="" aria-hidden="true"
-        style={{ "--x": 0, "--y": -1, "--d": "0ms" } as CSSProperties}>
-        <Neighbour row={faces.call} away size={size} shell={shell} />
-      </span>}
       {picker && <span key="picker" className="avatar-control" data-control="conversations" data-place="xy" style={{ "--x": x(places - 1), "--y": -1, "--d": (places - 1) * 30 + "ms" } as CSSProperties}>{picker}</span>}
     </span>
   );

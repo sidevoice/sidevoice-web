@@ -558,8 +558,8 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-away:is([data-look=sign], [data-look=asleep]) { box-sizing: border-box; padding: 3px 8px 3px 6px; }
 .avatar-away:is([data-look=sign], [data-look=asleep]) .card-state { margin: 0; white-space: normal; text-align: center; }
 .avatar-away > * { min-width: 0; }
-.avatar-card[data-away=offline]:is([data-away-look=sign]) .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .55; }
-.avatar-card[data-away=offline][data-away-look=dim] .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .38; }
+.avatar-card[data-creature-away=sign] .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .55; }
+.avatar-card[data-creature-away=dim] .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .38; }
 .avatar-card[data-away=reconnecting][data-away-look=dim] .avatar-figure .sv-avatar { opacity: .6; transition: opacity var(--sv-dur-base) var(--sv-ease); }
 .avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 .floating-card[data-avatar-look][data-expanded] .avatar-away:not([data-look=chip]) { opacity: 0; }
