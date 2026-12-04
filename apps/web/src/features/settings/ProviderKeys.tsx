@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { Alert, Badge, Button, IconButton, Input, Section, type Status, statusTone } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Card, Heading, IconButton, Input, Section, type Status, statusTone, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { CloseIcon, LinkIcon, ProviderLogo, RefreshIcon, ReplaceKeyIcon, SearchIcon, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { remoteProviders } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
@@ -97,7 +97,7 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-row-copy">
         {/* Connected or not is all the row says (operator, 2026-11-30): what it is used for and what uses it now are not shown. */}
-        <span className="provider-row-title"><strong>{name}</strong>{pill}</span>
+        <span className="provider-row-title"><Text as="strong">{name}</Text>{pill}</span>
       </div>
       <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
         onClick={(event) => show("disconnect", event.currentTarget)}><UnlinkIcon />{t("keys.disconnect")}</Button>
@@ -106,13 +106,13 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
         action={REPLACE_FOR.has(state)
           ? <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={(event) => show("replace", event.currentTarget)}><ReplaceKeyIcon />{t("keys.replace")}</Button>
           : <Button variant="secondary" size="sm" loading={testing} aria-label={t("keys.testNamed", { provider: name })} onClick={() => void test()}><RefreshIcon />{t("keys.testAgain")}</Button>}>
-        <p className="provider-row-why">{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
-          {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</p>
+        <Text className="provider-row-why">{t(("keys.why." + state) as MessageKey, { provider: name, last4: last4 ?? "" })}
+          {said ? <span className="provider-key-detail" translate="no"> {said}</span> : null}</Text>
       </Alert>}
       {open === "replace" && <KeyDialog provider={provider} name={name} replacing={last4 ?? "····"}
         onDone={() => { setNote(t("keys.replaced", { provider: name })); setOpen(null); row.current?.focus(); }} onCancel={close} />}
       {open === "disconnect" && <DisconnectDialog provider={provider} name={name} last4={last4} inUse={inUse} onDone={() => { setOpen(null); onDisconnected(); }} onCancel={close} />}
-      <p className="sr-only" role="status">{note}</p>
+      <VisuallyHidden as="p" announce="polite">{note}</VisuallyHidden>
     </div>
   );
 }
@@ -127,8 +127,8 @@ function AvailableCard({ provider, name, catalog, onConnected }: ProviderProps &
     <div className="provider-card" role="group" aria-label={name} data-provider={provider}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-card-copy">
-        <strong>{name}</strong>
-        <span className="provider-card-purpose">{usedFor(provider, catalog, t)}</span>
+        <Text as="strong">{name}</Text>
+        <Text as="span" className="provider-card-purpose" size="sm">{usedFor(provider, catalog, t)}</Text>
       </div>
       <Button ref={connect} id={`provider-connect-${provider}`} className="provider-card-action" variant="tonal" size="sm"
         aria-label={t("keys.connectNamed", { provider: name })} aria-haspopup="dialog" onClick={() => setOpen(true)}><LinkIcon />{t("keys.connect")}</Button>
@@ -158,7 +158,7 @@ function ProviderSearch({ query, onQuery, matches, t }: { query: string; onQuery
       leading={<SearchIcon />}
       trailing={query ? <IconButton className="provider-search-clear" size="xs" shape="circle" label={t("keys.search.clear")}
         onClick={() => { onQuery(""); field.current?.focus(); }}><CloseIcon size={14} /></IconButton> : null} />
-    <p className="sr-only" role="status">{said}</p>
+    <VisuallyHidden as="p" announce="polite">{said}</VisuallyHidden>
   </div>;
 }
 
@@ -201,35 +201,35 @@ export function ProviderKeys() {
     <Section id="providers" title={t("keys.title")}>
       <div ref={pane} className="providers">
         {/* Where the keys are kept, in a line: the keychain in the app; this browser, unencrypted, on the web. */}
-        <p id="provider-keys-where" className="provider-keys-where" role="note" data-where={inApp ? "app" : "browser"}>
+        <Text id="provider-keys-where" className="provider-keys-where" size="sm" role="note" data-where={inApp ? "app" : "browser"}>
           {!inApp && <WarningIcon size={14} />}{inApp ? t("keys.inApp") : t("keys.browserShort")}
-        </p>
+        </Text>
         {/* The providers are the engine's remote catalogues: while they load, or when they could not be read, it says so
             rather than listing none. */}
-        {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <p className="muted" role="status" id="provider-keys-loading">{t("keys.loading")}</p> : null}
+        {!catalogueShown(catalogue) && (catalogue.state === "loading" || catalogue.state === "idle") ? <Text tone="muted" announce="polite" id="provider-keys-loading">{t("keys.loading")}</Text> : null}
         {catalogue.state === "failed" ? (
           <div id="provider-keys-failed" role="alert"><Alert tone="danger" title={catalogue.error} details={catalogue.details} action={catalogueRetry} remains={catalogueRetry} /></div>
         ) : null}
-        {catalogueShown(catalogue) && !providers.length ? <p className="muted" id="provider-keys-none">{t("keys.none")}</p> : null}
-        {catalogueShown(catalogue) && providers.length > 0 && <section className="ui-card providers-card" aria-labelledby="providers-yours">
-          <header className="providers-card-head"><h3 id="providers-yours">{t("keys.section.yours")}</h3></header>
+        {catalogueShown(catalogue) && !providers.length ? <Text tone="muted" id="provider-keys-none">{t("keys.none")}</Text> : null}
+        {catalogueShown(catalogue) && providers.length > 0 && <Card padded={false} className="providers-card" role="region" aria-labelledby="providers-yours">
+          <header className="providers-card-head"><Heading level={3} size="md" id="providers-yours">{t("keys.section.yours")}</Heading></header>
           {yours.length ? <div className="provider-rows">
             {yours.map((provider) => <ConnectedRow key={provider.id} provider={provider.id} name={provider.name} catalog={provider.catalog} inUse={uses(provider.id)} onDisconnected={() => disconnected(provider)} />)}
-          </div> : <p className="muted" id="providers-yours-none">{t("keys.section.yoursNone")}</p>}
-        </section>}
-        {catalogueShown(catalogue) && providers.length > 0 && <section className="ui-card providers-card" aria-labelledby="providers-add">
+          </div> : <Text className="providers-card-note" tone="muted" id="providers-yours-none">{t("keys.section.yoursNone")}</Text>}
+        </Card>}
+        {catalogueShown(catalogue) && providers.length > 0 && <Card padded={false} className="providers-card" role="region" aria-labelledby="providers-add">
           <header className="providers-card-head">
-            <h3 id="providers-add">{t("keys.section.add")}</h3>
+            <Heading level={3} size="md" id="providers-add">{t("keys.section.add")}</Heading>
             {searchable && <ProviderSearch query={query} onQuery={setQuery} matches={shown.length} t={t} />}
           </header>
-          {!rest.length ? <p className="muted">{t("keys.section.allConnected")}</p>
-            : !shown.length ? <p className="muted">{connectedMatch ? t("keys.search.connected", { provider: connectedMatch.name }) : t("keys.search.none", { query: query.trim() })}</p>
+          {!rest.length ? <Text className="providers-card-note" tone="muted">{t("keys.section.allConnected")}</Text>
+            : !shown.length ? <Text className="providers-card-note" tone="muted">{connectedMatch ? t("keys.search.connected", { provider: connectedMatch.name }) : t("keys.search.none", { query: query.trim() })}</Text>
             : <div className="provider-grid">
                 {shown.map((provider) => <AvailableCard key={provider.id} provider={provider.id} name={provider.name} catalog={provider.catalog}
                   onConnected={() => setMoved({ provider: provider.id, to: "row", said: t("keys.connected", { provider: provider.name }) })} />)}
               </div>}
-        </section>}
-        <p className="sr-only" role="status">{moved?.said ?? ""}</p>
+        </Card>}
+        <VisuallyHidden as="p" announce="polite">{moved?.said ?? ""}</VisuallyHidden>
       </div>
     </Section>
   );

@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Group, Row, Section, Switch } from "@sidevoice/ui/primitives";
+import { Group, Row, Section, Switch, Text } from "@sidevoice/ui/primitives";
 import type { MessageKey } from "../../i18n/locales/en";
 import type { Translate } from "../../i18n/translator";
 import { host, type DebugSwitch, type HostDebugBridge } from "../../host";
@@ -19,8 +19,8 @@ export const DEVELOPER_OPTIONS_TITLE = "Developer options";
  *  of them its platform has (`available`); the others are not drawn. */
 const DEBUG_SWITCHES: { name: DebugSwitch; label: string | MessageKey; description: ReactNode | MessageKey; group: "Rendering" | "Calls"; translated?: true }[] = [
   { name: "inspectable", label: "Web Inspector", group: "Rendering", description: <>
-    <span className="developer-howto">Safari → Settings → Advanced → “Show features for web developers”, then Develop → this Mac → Sidevoice → the room or the card.</span>
-    <span className="developer-howto">In the inspector, Layers → compositing borders / paint flashing shows the CPU repaints.</span>
+    <Text as="span" className="developer-howto">Safari → Settings → Advanced → “Show features for web developers”, then Develop → this Mac → Sidevoice → the room or the card.</Text>
+    <Text as="span" className="developer-howto">In the inspector, Layers → compositing borders / paint flashing shows the CPU repaints.</Text>
   </> },
   { name: "compositingBorders", label: "Compositing borders", group: "Rendering", description: "Outlines each layer the GPU composites." },
   { name: "repaintCounters", label: "Repaint counters", group: "Rendering", description: "Counts on each layer how often the CPU repainted it." },
@@ -45,7 +45,7 @@ function DebugSwitchRow({ debug, name, label, description }: { debug: HostDebugB
   }
   return <Row label={label} description={<>
     {description}
-    {failed && <span className="developer-howto host-status-error" role="alert">The app could not change it.</span>}
+    {failed && <Text as="span" className="developer-howto host-status-error" tone="danger" announce="assertive">The app could not change it.</Text>}
   </>}>
     <Switch checked={on} onChange={(next) => void change(next)} aria-label={label} />
   </Row>;

@@ -1157,7 +1157,6 @@ export const messages: Messages = {
   "keys.showKey": "显示密钥",
   "keys.hideKey": "隐藏密钥",
   "keys.getKey": "在 {provider} 获取密钥",
-  "keys.newTab": "（在新标签页中打开）",
   "keys.cost": "{provider} 会向拥有此密钥的账户收费。请在那里设置每月预算。",
   "keys.cost.elevenlabs": "ElevenLabs 会向拥有此密钥的账户收费。请为密钥设置额度上限，并只授予 Sidevoice 所需的权限。",
   "keys.replacing": "将替换尾号为 {last4} 的密钥。",

@@ -230,7 +230,7 @@ function pendingTry(actions: { tryVoiceSettings: ReturnType<typeof vi.fn> }) {
 
 /** What was heard, taller than its two lines where it is drawn (jsdom draws nothing: its drawn height is 0). */
 function overflowing() {
-  Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get(this: HTMLElement) { return this.tagName === "BLOCKQUOTE" ? 96 : 0; } });
+  Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get(this: HTMLElement) { return this.classList.contains("model-try-quote") ? 96 : 0; } });
   return () => { delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight; };
 }
 
@@ -254,7 +254,7 @@ test("a try is all in its block — getting ready, listening with the level, wha
   await act(async () => { running.finish({ text: long, timings: { ready_ms: 900, recognition_ms: 420 } }); });
   restore();
   expect(block.querySelector(".model-try-take")).toBeNull();
-  expect(block.querySelector("blockquote#stt-heard")).toHaveTextContent(long);
+  expect(block.querySelector("#stt-heard")).toHaveTextContent(long);
   // One line, its own time only: a model already there (under 1 s to be ready) is not said.
   expect(block.querySelector("#stt-timing")).toHaveTextContent(/^Transcribed in 0\.4 s$/);
   expect(document.getElementById("stt-try")).toHaveTextContent("Speak again");

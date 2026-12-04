@@ -1150,7 +1150,6 @@ export const messages: Messages = {
   "keys.showKey": "कुंजी दिखाएँ",
   "keys.hideKey": "कुंजी छिपाएँ",
   "keys.getKey": "{provider} से कुंजी लें",
-  "keys.newTab": "(नए टैब में खुलता है)",
   "keys.cost": "{provider} उस खाते से बिल लेता है जिसकी वह कुंजी है। वहाँ मासिक बजट तय करें।",
   "keys.cost.elevenlabs": "ElevenLabs उस खाते से बिल लेता है जिसकी वह कुंजी है। कुंजी को क्रेडिट सीमा दें, और सिर्फ़ उतनी पहुँच जितनी Sidevoice को चाहिए।",
   "keys.replacing": "{last4} पर खत्म होने वाली कुंजी को बदलता है।",

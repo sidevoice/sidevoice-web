@@ -15,6 +15,8 @@ interface PopoverProps {
   /** Instead of a trigger: what it is drawn beside; it opens by `open`. */
   anchor?: ReactElement;
   label: string;
+  /** Its heading, first in it: a line in the text's ink, over the rest in the muted one. */
+  title?: ReactNode;
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
   open?: boolean;
@@ -23,7 +25,7 @@ interface PopoverProps {
   children: ReactNode;
 }
 
-export function Popover({ trigger, anchor, label, side = "top", align = "start", open: held, onOpenChange, className, children }: PopoverProps) {
+export function Popover({ trigger, anchor, label, title, side = "top", align = "start", open: held, onOpenChange, className, children }: PopoverProps) {
   const provided = useOverlayPortal();
   // Its own open state unless the caller holds it, so it renders as it opens and finds where it is drawn
   // (overlayContainer) from what it is beside.
@@ -38,6 +40,7 @@ export function Popover({ trigger, anchor, label, side = "top", align = "start",
         : <PopoverPrimitive.Trigger asChild ref={beside as RefObject<HTMLButtonElement>}>{trigger}</PopoverPrimitive.Trigger>}
       <PopoverPrimitive.Portal container={overlayContainer(provided, beside.current)}>
         <PopoverPrimitive.Content className={cn("ui-popover", className)} side={side} align={align} sideOffset={8} collisionPadding={collisionPadding()} aria-label={label}>
+          {title && <p className="ui-popover-title">{title}</p>}
           {children}
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>

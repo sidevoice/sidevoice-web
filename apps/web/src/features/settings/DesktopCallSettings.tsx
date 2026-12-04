@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Row, Switch } from "@sidevoice/ui/primitives";
+import { Row, Switch, Text } from "@sidevoice/ui/primitives";
 import { host } from "../../host";
 import type { Translate } from "../../i18n/translator";
 
@@ -30,6 +30,6 @@ function AlwaysShownRow({ t, disabled, onChange }: { t: Translate; disabled: boo
   };
   return <Row label={t("settings.desktop.alwaysShown")} description={failed ? undefined : t("settings.desktop.alwaysShownHint")}>
     <Switch checked={on} disabled={disabled} aria-label={t("settings.desktop.alwaysShown")} onChange={change} />
-    {failed && <span className="desktop-shortcut-error" role="alert">{t("settings.desktop.changeFailed")}</span>}
+    {failed && <Text as="span" className="desktop-shortcut-error" tone="danger" announce="assertive">{t("settings.desktop.changeFailed")}</Text>}
   </Row>;
 }

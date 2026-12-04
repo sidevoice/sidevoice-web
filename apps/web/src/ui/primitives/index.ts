@@ -44,5 +44,3 @@ export * from "./Truncate";
 export * from "./Viewfinder";
 export * from "./VisuallyHidden";
 export * from "./status";
-// Settings' hand-made nav, until it is drawn with Nav (sweep W2): then these go, and indicator.ts is Nav's, Tabs' and Segmented's alone.
-export { currentEntry, useIndicator } from "./indicator";

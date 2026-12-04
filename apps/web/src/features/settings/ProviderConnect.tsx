@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Alert, Badge, Button, Dialog, Field, IconButton, IconSwap, Input, type InputProps, Row } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Dialog, Field, IconButton, IconSwap, Input, type InputProps, Link, Row, Text } from "@sidevoice/ui/primitives";
 import { createPortal } from "react-dom";
 import { useRoomStore } from "../../state/room-store";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
@@ -69,9 +69,8 @@ function KeyHelp({ provider, name, t }: { provider: string; name: string; t: Tra
   const inApp = useRoomStore((state) => state.facts.inApp);
   const page = KEY_PAGES[provider];
   return <span className="provider-key-help">
-    <span className="provider-key-where">{t(inApp ? "keys.where.app" : "keys.where.browser")}</span>
-    {page && <a className="provider-key-link" href={page} target="_blank" rel="noreferrer">{t("keys.getKey", { provider: name })}<ExternalLinkIcon size={14} />
-      <span className="sr-only">{t("keys.newTab")}</span></a>}
+    <Text as="span" className="provider-key-where">{t(inApp ? "keys.where.app" : "keys.where.browser")}</Text>
+    {page && <Link className="provider-key-link" href={page} external>{t("keys.getKey", { provider: name })}<ExternalLinkIcon size={14} /></Link>}
   </span>;
 }
 
@@ -137,13 +136,12 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
     <Dialog open size="sm" className="provider-key-dialog" titleId={titleId} initialFocus={field}
       title={replacing ? t("keys.replaceTitle", { provider: name }) : t("keys.connectNamed", { provider: name })}
       leading={<span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={18} /></span>}
-      onClose={testing ? undefined : onCancel}
+      onClose={testing ? undefined : onCancel} status={testing ? t("keys.testingWith", { provider: name }) : ""}
       footer={<>
-        <p className="ui-dialog-reason" role="status">{testing ? t("keys.testingWith", { provider: name }) : ""}</p>
         <Button variant="secondary" disabled={testing} onClick={onCancel}>{t("hosts.cancel")}</Button>
         <Button variant="primary" disabled={!value.trim()} loading={testing} onClick={() => void submit()}>{replacing ? <ReplaceKeyIcon /> : <LinkIcon />}{t(replacing ? "keys.replace" : "keys.connect")}</Button>
       </>}>
-      {replacing && <p className="provider-key-replacing">{t("keys.replacing", { last4: replacing })}</p>}
+      {replacing && <Text className="provider-key-replacing" size="sm">{t("keys.replacing", { last4: replacing })}</Text>}
       <Field label={t("keys.apiKey")} error={error ? <>{error.text}{error.said && <span className="provider-key-detail" translate="no"> {error.said}</span>}</> : undefined} errorDetails={error?.details}
         hint={<KeyHelp provider={provider} name={name} t={t} />}>
         <KeyInput ref={field} shown={shown} onReveal={() => setShown(!shown)} t={t} value={value} readOnly={testing} placeholder={t("keys.placeholder.new")}
@@ -180,10 +178,10 @@ export function DisconnectDialog({ provider, name, last4, inUse, onDone, onCance
   return (
     <ConfirmDialog open className="provider-disconnect-dialog" title={t("keys.disconnectTitle", { provider: name })} confirm={t("keys.disconnect")}
       icon={<UnlinkIcon />} busy={busy} status={t("keys.disconnecting")} onCancel={onCancel} onConfirm={() => void disconnect()}>
-      {inUse.length > 0 && <p className="provider-disconnect-in-use"><WarningIcon size={16} />
-        {t(inUse.length > 1 ? "keys.disconnectInUse.many" : "keys.disconnectInUse.one", { uses, provider: name })}</p>}
-      <p>{last4 ? t("keys.disconnectForget", { last4, provider: name }) : t("keys.disconnectForgetPlain", { provider: name })}</p>
-      <p className="muted">{t("keys.disconnectRevoke", { provider: name })}</p>
+      {inUse.length > 0 && <Text className="provider-disconnect-in-use"><WarningIcon size={16} />
+        {t(inUse.length > 1 ? "keys.disconnectInUse.many" : "keys.disconnectInUse.one", { uses, provider: name })}</Text>}
+      <Text>{last4 ? t("keys.disconnectForget", { last4, provider: name }) : t("keys.disconnectForgetPlain", { provider: name })}</Text>
+      <Text tone="muted">{t("keys.disconnectRevoke", { provider: name })}</Text>
       {error && <Alert tone="danger" live className="provider-key-error" failure={error} />}
     </ConfirmDialog>
   );

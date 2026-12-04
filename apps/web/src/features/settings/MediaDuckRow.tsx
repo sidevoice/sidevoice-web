@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Button, Group, Row, Segmented } from "@sidevoice/ui/primitives";
+import { Alert, Button, Group, Row, Segmented, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { RefreshIcon } from "@sidevoice/ui/icons";
 import type { MediaDuckLevel, MediaDuckMode, MediaDuckStatus } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
@@ -56,7 +56,7 @@ export function MediaDuckRow({ t, openPermissions }: { t: Translate; openPermiss
     <Segmented size="sm" label={t("settings.call.media.level")} value={level} onChange={chooseLevel}
       items={LEVELS.map((value) => ({ value, label: t(`settings.call.media.level.${value}`) }))} />
   </Row>}
-  <p className="sr-only" role="status" aria-live="polite">{said}</p>
+  <VisuallyHidden as="p" announce="polite" aria-live="polite">{said}</VisuallyHidden>
   </Group>;
 }
 
@@ -78,6 +78,6 @@ function MediaNeed({ t, needed, capture, inCall, asking, restarting, refused, on
   // first line.
   return <Alert tone={waiting ? "accent" : "warning"} icon={waiting ? <RefreshIcon /> : undefined} className="media-need" data-kind={waiting ? "restart" : "missing"}
     action={action}>
-    <span className="media-need-text">{t(text)}{!action && <> <Button type="button" variant="link" onClick={openPermissions}>{t("settings.call.openPermissionsLink")}</Button></>}</span>
+    <Text as="span" className="media-need-text">{t(text)}{!action && <> <Button type="button" variant="link" onClick={openPermissions}>{t("settings.call.openPermissionsLink")}</Button></>}</Text>
   </Alert>;
 }

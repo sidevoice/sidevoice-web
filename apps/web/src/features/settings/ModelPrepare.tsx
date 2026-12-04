@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Alert, Badge, Button, ProgressBar } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, ProgressBar, Text } from "@sidevoice/ui/primitives";
 import { DownloadsIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import type { ModelBuild } from "@sidevoice/engine";
@@ -120,15 +120,15 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
   return (
     <div className="model-prepare" id={id} data-status={status}>
       {pickers && <div className="model-prepare-pickers" aria-describedby={locked ? hintId : undefined}>{pickers(locked)}</div>}
-      {locked && pickers && <p className="model-prepare-meta" id={hintId}>{t("voice.prepare.lockedHint")}</p>}
+      {locked && pickers && <Text className="model-prepare-meta" size="sm" id={hintId}>{t("voice.prepare.lockedHint")}</Text>}
       {sheet ? <>
         {runtime}
         {/* The note and the sheet stay while a download runs: the pickers' hint is a line of its own. A note is not a
             language: it is a line of its own, above the sheet. */}
-        {meta && <p className="model-prepare-meta">{meta}</p>}
+        {meta && <Text className="model-prepare-meta" size="sm">{meta}</Text>}
         {status && <ModelSheet build={build!} languages={languages} notice={notice} installed={status === "ready"} state={sheetState} footer={sheetFooter} t={t} />}
       </> : <>
-        {!locked && (meta || languages) && <p className="model-prepare-meta">{meta}{meta && languages && " · "}{languages}</p>}
+        {!locked && (meta || languages) && <Text className="model-prepare-meta" size="sm">{meta}{meta && languages && " · "}{languages}</Text>}
         {!locked && notice}
         {runtime}
       </>}
@@ -149,7 +149,7 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
         {status === "failed" && failed}
       </div>}
       {status === "ready" && readyPanel}
-      {pending && status !== "ready" && <p className="model-prepare-pending" role="status">{pending}</p>}
+      {pending && status !== "ready" && <Text className="model-prepare-pending" size="sm" announce="polite">{pending}</Text>}
     </div>
   );
 }

@@ -15,7 +15,7 @@
 .new-on-icon[data-dot="label"] { margin-inline-end: 10px; }
 .new-on-icon[data-dot="label"] .new-on-icon-dot { top: 50%; inset-inline-end: -14px; transform: translateY(-50%); }
 .new-end-dot { margin-inline-start: auto; }
-.ui-nav-item > .ui-nav-badge + .new-end-dot { margin-inline-start: var(--sv-space-2); }
+.ui-nav-item > .settings-attention + .new-end-dot { margin-inline-start: var(--sv-space-2); }
 
 /* On the Settings gear (GearNewMark): how many (a solid count Badge) on its top-right corner, or a StatusDot, each ringed
    by its own `ring` in the ground behind the gear: the --dot-ring the gear's place names (the header's, the conversations'

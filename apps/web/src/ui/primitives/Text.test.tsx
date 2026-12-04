@@ -28,7 +28,7 @@ test("a size is its step of the scale; tone and weight are said as attributes th
 });
 
 test("each element it may be", () => {
-  for (const as of ["p", "span", "div", "strong", "em", "small"] as const) {
+  for (const as of ["p", "span", "div", "strong", "em", "small", "code"] as const) {
     const { container, unmount } = render(<Text as={as}>words</Text>);
     expect(container.firstElementChild!.tagName.toLowerCase()).toBe(as);
     unmount();

@@ -10,10 +10,10 @@ const meta = {
   component: Popover,
   args: {
     label: "Connect your agent",
+    title: "Connect your agent to talk to it",
     side: "bottom",
     trigger: <Button variant="secondary">Open popover</Button>,
     children: <>
-      <p className="ui-popover-title">Connect your agent to talk to it</p>
       <p>Ask it to connect to Sidevoice.</p>
       <div style={{ display: "flex", justifyContent: "flex-end" }}><PopoverClose asChild><Button variant="primary" size="sm">Got it</Button></PopoverClose></div>
     </>,

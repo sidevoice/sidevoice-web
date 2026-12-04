@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, IconButton, InfoTip, Snippet, type Status, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, Heading, IconButton, InfoTip, Snippet, type Status, Text, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { cn } from "@sidevoice/ui";
 import { ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
@@ -84,15 +84,15 @@ function Instructions({ agent, fp, kind, onClose }: { agent: DetectedAgent; fp: 
   }, [fp, agent.id, steps.length, status]);
   return (
     <div className="host-agent-howto">
-      {!steps.length ? <p className="muted">{t("agents.manual.none")}</p> : <>
+      {!steps.length ? <Text size="sm">{t("agents.manual.none")}</Text> : <>
         {/* The connector's steps, in order, each one to copy: commands one after another are one step, one per line,
             copied at once; anything else (a file to edit, a snippet to paste) is a step of its own. */}
-        {remoteName && <p className="host-agent-where">{t("agents.manual.runOn", { machine: remoteName })}</p>}
+        {remoteName && <Text className="host-agent-where" size="sm" tone="default">{t("agents.manual.runOn", { machine: remoteName })}</Text>}
         <ol className="host-agent-steps">{groupedSteps(steps).map((step, index) => <li key={index}>
-          {step.command?.trim() && <><p className="host-agent-howto-label">{t(step.command.includes("\n") ? "agents.manual.commands" : "agents.manual.command")}</p><Snippet text={step.command} /></>}
-          {step.snippet?.trim() && <><p className="host-agent-howto-label">{step.file ? t("agents.manual.file", { file: step.file }) : t("agents.manual.snippet")}</p><Snippet text={step.snippet} /></>}
+          {step.command?.trim() && <><Text className="host-agent-howto-label" size="sm">{t(step.command.includes("\n") ? "agents.manual.commands" : "agents.manual.command")}</Text><Snippet text={step.command} /></>}
+          {step.snippet?.trim() && <><Text className="host-agent-howto-label" size="sm">{step.file ? t("agents.manual.file", { file: step.file }) : t("agents.manual.snippet")}</Text><Snippet text={step.snippet} /></>}
         </li>)}</ol>
-        <p className="muted" role="status">{t(kind === "disconnect" ? "agents.manual.removeWaiting" : kind === "replace" || kind === "update" ? "agents.manual.foreignWaiting" : "agents.manual.waiting")}</p>
+        <Text size="sm" announce="polite">{t(kind === "disconnect" ? "agents.manual.removeWaiting" : kind === "replace" || kind === "update" ? "agents.manual.foreignWaiting" : "agents.manual.waiting")}</Text>
         <Button variant="ghost" tone="neutral" size="sm" onClick={onClose}>{t("agents.close")}</Button>
       </>}
     </div>
@@ -184,7 +184,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             lines, each with one job (host-agents.css). */}
         <span className="host-agent-copy">
           <span className="host-agent-title">
-            <span className="host-agent-name"><strong>{agent.label}</strong>{agent.version && <span className="muted"> {agent.version}</span>}</span>
+            <span className="host-agent-name"><Text as="strong">{agent.label}</Text>{agent.version && <span className="muted"> {agent.version}</span>}</span>
             <Badge appearance="outline" size="sm" className="host-agent-state" status={state.status} role="status">{state.text}</Badge>
             <NewMark id={`agent:${fp}:${agent.id}`} />
           </span>
@@ -226,7 +226,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
       <ConfirmDialog open={confirming && connected && !busy} className="host-agent-dialog" title={t("agents.disconnectTitle", { agent: agent.label })}
         confirm={t("agents.disconnectYes", { agent: agent.label })} icon={<UnlinkIcon />} onCancel={() => setConfirming(false)}
         onConfirm={() => { setConfirming(false); run("disconnect"); requestAnimationFrame(() => action.current?.focus()); }}>
-        <p>{t("agents.disconnectConfirm", { agent: agent.label })}</p>
+        <Text>{t("agents.disconnectConfirm", { agent: agent.label })}</Text>
       </ConfirmDialog>
       <DisclosurePanel id={panelId} className="host-agent-panel" open={open && recognized && agent.registration !== "unknown"}>
         <Instructions agent={agent} fp={fp} kind={kind} onClose={() => setOpen(false)} />
@@ -258,7 +258,7 @@ function OtherAgentSection({ custom }: { custom: HostAgentsListing["custom"] }) 
       <DisclosureLink className="host-agent-other-link" {...buttonProps}>{t("agents.other.link")}</DisclosureLink>
       <DisclosurePanel {...panelProps}>
         <div className="host-agent-howto">
-          <p className="muted">{t("agents.other.detail")}</p>
+          <Text size="sm">{t("agents.other.detail")}</Text>
           <Snippet text={sidevoiceEntry(custom.snippet)} label={t("agents.other.copy")} />
         </div>
       </DisclosurePanel>
@@ -288,12 +288,12 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
   const searchAgain = <Button size="sm" variant="secondary" onClick={() => void window.sidevoiceActions?.loadHostAgents?.(fp, { rescan: true })}><RefreshIcon />{t("agents.refresh")}</Button>;
   if (listing?.status === "failed" && !value) return (
     <section className="host-agents" aria-labelledby="host-agents-title">
-      <div className="host-agents-heading"><h4 id="host-agents-title" tabIndex={-1}>{t("agents.heading")}</h4></div>
+      <div className="host-agents-heading"><Heading level={4} id="host-agents-title" focusTarget>{t("agents.heading")}</Heading></div>
       {/* Why, with its Details, and Search again: a standing failure, not read out (it is what the panel opened on). */}
       <Alert tone="danger" className="host-agent-problem-quiet" failure={scanError(t, listing.error?.key ?? "unknown", listing.error?.params)} action={searchAgain} remains={searchAgain} />
     </section>
   );
-  if (!value && (listing?.status === "loading" || !listing || listing.status === "idle")) return <p className="muted" role="status">{t("agents.scanning")}</p>;
+  if (!value && (listing?.status === "loading" || !listing || listing.status === "idle")) return <Text tone="muted" announce="polite">{t("agents.scanning")}</Text>;
 
   // Only the agents installed on the machine; any other is connected by hand (OtherAgentSection, always below).
   const rows = (value?.agents ?? []).filter((agent) => agent.present);
@@ -304,7 +304,7 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
     <section className="host-agents" aria-labelledby="host-agents-title">
       {/* The heading, when the list was searched (in words, as time passes), and searching again as an icon. */}
       <div className="host-agents-heading">
-        <h4 id="host-agents-title" tabIndex={-1}>{t("agents.heading")}</h4>
+        <Heading level={4} id="host-agents-title" focusTarget>{t("agents.heading")}</Heading>
         {/* Not a live region: it changes every minute, and with each rescan while connecting by hand. */}
         <span className="host-agents-scanned" data-failed={failed || undefined}>{scanning ? t("agents.searching") : failed ? t("agents.searchFailed") : searchedAgo ? t("agents.searchedAgo", { time: searchedAgo }) : ""}</span>
         <IconButton size="sm" label={t("agents.searchAgain")} loading={scanning}
@@ -313,8 +313,8 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
         </IconButton>
       </div>
       {/* The first search failed (the connector sends no agents): nothing was ever found, so no "last scan" to show. */}
-      {scanFailed(value) && <p className="muted host-agents-stale" role="status">{t(firstScanFailed ? "agents.scanFailedFirst" : "agents.staleScan")}</p>}
-      {rows.length === 0 ? (firstScanFailed ? null : <p className="muted">{t("agents.none")}</p>) : <ul className="host-agent-rows">
+      {scanFailed(value) && <Text className="host-agents-stale" tone="muted" announce="polite">{t(firstScanFailed ? "agents.scanFailedFirst" : "agents.staleScan")}</Text>}
+      {rows.length === 0 ? (firstScanFailed ? null : <Text tone="muted">{t("agents.none")}</Text>) : <ul className="host-agent-rows">
         {rows.map((agent) => <HostAgentRow key={agent.id} fp={fp} agent={agent} />)}
       </ul>}
       <OtherAgentSection custom={value?.custom} />
