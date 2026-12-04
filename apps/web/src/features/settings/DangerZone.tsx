@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button, Group, Row } from "@sidevoice/ui/primitives";
+import { Button, Group, Row, Text } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { DeleteIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
@@ -47,9 +47,9 @@ export function ResetReportNotice() {
   if (!data || dismissed || (!report && !error)) return null;
   const notice = <div className="data-reset-result" role={report?.state === "partial" || error ? "alert" : "status"}>
     <Button variant="ghost" tone="neutral" size="sm" className="data-reset-dismiss" onClick={() => setDismissed(true)}>{t("data.dismiss")}</Button>
-    <p>{error ? t("data.reportFailed") : t(report?.state === "partial" ? "data.partial" : "data.complete")}</p>
+    <Text>{error ? t("data.reportFailed") : t(report?.state === "partial" ? "data.partial" : "data.complete")}</Text>
     {report && <FailedItems failed={report.failed} />}
-    {report?.state === "partial" && <p>{t("data.retryAfterSetup")}</p>}
+    {report?.state === "partial" && <Text>{t("data.retryAfterSetup")}</Text>}
   </div>;
   return wizard ? createPortal(notice, wizard) : notice;
 }
@@ -104,18 +104,18 @@ function DangerAction({ action, run, inCall }: { action: keyof typeof COPY; run:
       <Button id={copy.id} variant="secondary" tone="danger" size="sm" aria-haspopup="dialog" disabled={inCall || busy || quitting}
         onClick={() => { setError(null); setOpen(true); }}><DeleteIcon />{t(copy.action)}</Button>
     </Row>
-    {quitting && <p className="data-reset-note" role="status">{t(copy.quitting)}</p>}
-    {report && <div className="data-reset-note" role={report.state === "partial" ? "alert" : "status"}>
-      <p>{t(report.state === "partial" ? "data.partial" : "data.complete")}</p>
+    {quitting && <Text className="data-reset-note" tone="muted" announce="polite">{t(copy.quitting)}</Text>}
+    {report && <Text as="div" className="data-reset-note" tone={report.state === "partial" ? "danger" : "muted"} announce={report.state === "partial" ? "assertive" : "polite"}>
+      <Text>{t(report.state === "partial" ? "data.partial" : "data.complete")}</Text>
       <FailedItems failed={report.failed} />
-    </div>}
-    {error && !open && <p className="data-reset-note" role="alert">{t(error)}</p>}
+    </Text>}
+    {error && !open && <Text className="data-reset-note" tone="danger" announce="assertive">{t(error)}</Text>}
     <ConfirmDialog open={open} className="data-reset-dialog" title={t(copy.confirmTitle)} confirm={t(copy.action)} icon={<DeleteIcon />}
       busy={busy} confirmDisabled={inCall} cancelLabel={t("data.cancel")} onCancel={() => setOpen(false)} onConfirm={() => void confirm()}>
-      <p>{t(copy.confirmWhat)}</p>
+      <Text>{t(copy.confirmWhat)}</Text>
       {/* What it does not touch, in one line (operator, 2026-10-16): only Sidevoice's own data here. */}
-      <p className="muted">{t("data.confirmLimits")}</p>
-      {error && <p role="alert">{t(error)}</p>}
+      <Text tone="muted">{t("data.confirmLimits")}</Text>
+      {error && <Text announce="assertive">{t(error)}</Text>}
     </ConfirmDialog>
   </>;
 }
@@ -135,6 +135,6 @@ export function DangerZone() {
       <DangerAction action="deleteAll" run={() => data.deleteAll()} inCall={inCall} />
       {uninstall && <DangerAction action="uninstall" run={() => uninstall.uninstall!()} inCall={inCall} />}
     </Group>
-    {inCall && <p className="data-reset-note" role="status">{t("data.endCall")}</p>}
+    {inCall && <Text className="data-reset-note" tone="muted" announce="polite">{t("data.endCall")}</Text>}
   </div>;
 }

@@ -1177,7 +1177,6 @@ export const messages = {
   "keys.showKey": "Show key",
   "keys.hideKey": "Hide key",
   "keys.getKey": "Get a key at {provider}",
-  "keys.newTab": "(opens in a new tab)",
   "keys.cost": "{provider} bills the account that owns the key. Set a monthly budget there.",
   "keys.cost.elevenlabs": "ElevenLabs bills the account that owns the key. Give the key a credit limit and only the access Sidevoice needs.",
   "keys.replacing": "Replaces the key ending in {last4}.",

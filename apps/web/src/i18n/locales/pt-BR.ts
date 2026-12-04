@@ -1141,7 +1141,6 @@ export const messages: Messages = {
   "keys.showKey": "Mostrar chave",
   "keys.hideKey": "Ocultar chave",
   "keys.getKey": "Obter uma chave em {provider}",
-  "keys.newTab": "(abre em uma nova aba)",
   "keys.cost": "{provider} cobra da conta à qual a chave pertence. Defina um orçamento mensal lá.",
   "keys.cost.elevenlabs": "A ElevenLabs cobra da conta à qual a chave pertence. Dê à chave um limite de crédito e apenas o acesso de que o Sidevoice precisa.",
   "keys.replacing": "Substitui a chave que termina em {last4}.",

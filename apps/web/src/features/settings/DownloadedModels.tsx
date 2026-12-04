@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useRoomStore } from "../../state/room-store";
-import { Alert, Badge, Button, IconButton, InfoTip, Row, Select } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, IconButton, InfoTip, Row, Select, Text } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { DeleteIcon, EndOfTurnIcon, TranscriptionIcon, VoiceDetectionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { LOCAL_CATALOG } from "../../services/model-catalogs.js";
@@ -105,22 +105,22 @@ function DownloadedModel({ model, inUse, removable, chip = true, t }: { model: D
     <div className="downloaded-model" data-model={model.id}>
       <div className="downloaded-model-main">
         <span className="downloaded-model-copy">
-          <span className="downloaded-model-title"><code className="downloaded-model-name">{model.id}</code>
+          <span className="downloaded-model-title"><Text as="code" className="downloaded-model-name">{model.id}</Text>
             {/* The voice detector: every call needs it, so it is never offered for deletion — said why, right by its name. */}
             {inUse && model.purpose === "every-call" && <InfoTip label={t("settings.advanced.vadInfoLabel")}>{t("settings.advanced.vadInfo")}</InfoTip>}
             {chip && <PurposeChip purpose={model.purpose} t={t} />}
             {inUse && <Badge status="connected" size="sm" data-animate>{t("settings.advanced.inUse")}</Badge>}
-            {!inUse && model.lastUsedAt ? <span className="downloaded-model-used">{ago(model.lastUsedAt, t)}</span> : null}</span>
+            {!inUse && model.lastUsedAt ? <Text as="span" className="downloaded-model-used" tone="muted">{ago(model.lastUsedAt, t)}</Text> : null}</span>
           {/* Its size, then Delete as a quiet × at the far end, in a column kept for every row (empty where it cannot go):
               both always in the same place, whatever the row carries. */}
-          <span className="downloaded-model-size">{size}</span>
+          <Text as="span" className="downloaded-model-size" tone="muted">{size}</Text>
           <span className="downloaded-model-action">{removable && !inUse && <IconButton size="sm" label={t("settings.advanced.deleteNamed", { model: model.id })} aria-haspopup="dialog" onClick={() => setAsking(true)}><DeleteIcon /></IconButton>}</span>
         </span>
       </div>
       <ConfirmDialog open={asking} className="downloaded-model-dialog" title={t("settings.advanced.deleteConfirm", { model: model.id, size })}
         confirm={t("settings.advanced.delete")} icon={<DeleteIcon />} busy={busy} status={t("ui.loading")}
         onCancel={() => setAsking(false)} onConfirm={() => void remove()}>
-        <p>{t("settings.advanced.deleteAgain")}</p>
+        <Text>{t("settings.advanced.deleteAgain")}</Text>
       </ConfirmDialog>
       {error && <Alert tone={error.tone} live className="downloaded-model-error" failure={error.failure} onDismiss={() => setError(null)} />}
     </div>
@@ -164,7 +164,7 @@ export function DownloadedModels() {
     <ConfirmDialog open={askingAll} className="downloaded-remove-all-dialog" title={t("settings.advanced.deleteAllTitle", asked)}
       confirm={t("settings.advanced.deleteAllYes", { count: asked.count })} icon={<DeleteIcon />} busy={busyAll} status={t("ui.loading")}
       onCancel={() => setAskingAll(false)} onConfirm={() => void removeAll()}>
-      <p>{t("settings.advanced.deleteAllAgain")}</p>
+      <Text>{t("settings.advanced.deleteAllAgain")}</Text>
     </ConfirmDialog>
     {allNote && <Alert tone={allNote.tone} role="status" className="downloaded-model-error" failure={allNote.failure} onDismiss={() => setAllNote(null)} />}
   </div>;
@@ -209,7 +209,7 @@ export function DeleteUnusedChoice() {
     <ConfirmDialog open={!!pending} className="downloaded-unused-dialog" title={t("settings.advanced.deleteUnusedTitle")}
       confirm={t("settings.advanced.deleteUnusedYes")} icon={<DeleteIcon />} onCancel={() => { setPending(null); backToChoice(); }}
       onConfirm={() => { if (pending) void window.sidevoiceActions?.setDeleteUnusedModels?.(pending.days); setPending(null); backToChoice(); }}>
-      <p>{pending && (pending.ids.length === 1 ? t("settings.advanced.deleteUnusedNowOne", { size }) : t("settings.advanced.deleteUnusedNow", { count: pending.ids.length, size }))}</p>
+      <Text>{pending && (pending.ids.length === 1 ? t("settings.advanced.deleteUnusedNowOne", { size }) : t("settings.advanced.deleteUnusedNow", { count: pending.ids.length, size }))}</Text>
     </ConfirmDialog>
   </>);
 }

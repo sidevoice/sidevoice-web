@@ -10,8 +10,9 @@ export type TextWeight = "regular" | "medium" | "semibold" | "bold";
 
 export type TextProps = HTMLAttributes<HTMLElement> & {
   /** The element: a paragraph (default), a span inside a line or a control, a div around more than words; strong, em and small
-   *  where the words mean it (importance, stress, a side remark), never only for their look. */
-  as?: "p" | "span" | "div" | "strong" | "em" | "small";
+   *  where the words mean it (importance, stress, a side remark), never only for their look; code for a name a machine reads
+   *  inside a line (a build, a file, a setting's key), in the monospace face — a command to copy is a Snippet. */
+  as?: "p" | "span" | "div" | "strong" | "em" | "small" | "code";
   /** A step of the type scale, its size and line together. Without it, the size and line of where it sits. sm is muted and xs
    *  subtle and semibold by the scale itself, unless a tone or weight says otherwise. */
   size?: TextSize;

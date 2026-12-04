@@ -223,7 +223,7 @@ test('an exception keeps a file quiet up to its cap, and lets every one out past
 });
 
 // Adding an entry is a decision: this number goes up in the same change, with the entry and its reason.
-const MAX_ENTRIES=24;
+const MAX_ENTRIES=29;
 test('every exception gives its reason, names a file that exists, keeps at least one and no more than its cap, once',async()=>{
  const {Linter,uiRulesWith,UI_EXCEPTIONS}=await load();
  assert.ok(UI_EXCEPTIONS.length<=MAX_ENTRIES,`${UI_EXCEPTIONS.length} exceptions, the list holds ${MAX_ENTRIES}: fix the code instead, or raise the cap on purpose`);

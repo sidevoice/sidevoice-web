@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { FloatingCardSettings } from "./FloatingCardSettings";
 import { RoomProvider } from "../../app/RoomProvider";
 import { createRoomStore } from "../../state/room-store";
@@ -67,8 +67,8 @@ test("Always show the call controls sits right under Style, and the previews dra
   // Just the avatar: the compact card right under the creature, one title line over the four controls.
   const compact = document.querySelector(".fcp-compact")!;
   expect(compact.previousElementSibling).toHaveClass("fcp-avatar");
-  expect(compact.querySelectorAll(".fcp-lines i")).toHaveLength(1);
-  expect(compact.querySelectorAll(".fcp-bar i")).toHaveLength(4);
+  expect(compact.querySelectorAll(".fcp-lines .fcp-line")).toHaveLength(1);
+  expect(compact.querySelectorAll(".fcp-bar .fcp-dot")).toHaveLength(4);
   // Off again: the card stays up as a preview first (it would otherwise leave the screen), then shows its new state.
   fireEvent.click(screen.getByRole("switch", { name: "Always show the call controls" }));
   await waitFor(() => expect(bridge.setAlwaysShown).toHaveBeenLastCalledWith(false));
@@ -83,4 +83,34 @@ test("Reset size and position is always there to press, and leaving Settings end
   expect(screen.getByRole("button", { name: "Reset size and position" })).toBeEnabled();
   view.unmount();
   expect(bridge.endPreview).toHaveBeenCalledTimes(1);
+});
+
+/* The styles and the corners are radio groups (RadioGroup): one Tab stop each, on the chosen one; an arrow moves to the next
+ * and chooses it, through the same press a click is (a style shows the card, a corner is the app's to set); pressing the
+ * chosen style again still shows the card. */
+test("the styles and the corners are radio groups: one Tab stop each, the arrows choose the next, the chosen style pressed again shows the card", async () => {
+  const bridge = { ...base(), settings: vi.fn(async () => ({ alwaysShown: false, corner: "tr" })), setCorner: vi.fn(async (corner: string) => ({ corner })), preview: vi.fn() };
+  inApp(bridge);
+  render(<RoomProvider store={createRoomStore()}><FloatingCardSettings t={translator("en")} /></RoomProvider>);
+  const styles = within(screen.getByRole("radiogroup", { name: "Style" })).getAllByRole("radio");
+  const pip = screen.getByRole("radio", { name: /Picture in picture/ });
+  expect(pip).toHaveAttribute("aria-checked", "true");
+  expect(styles.filter((style) => style.tabIndex === 0)).toEqual([pip]);
+  fireEvent.click(pip);
+  expect(bridge.preview).toHaveBeenCalledTimes(1);
+  pip.focus();
+  fireEvent.keyDown(pip, { key: "ArrowRight" });
+  const avatar = styles[2];
+  expect(avatar).toHaveFocus();
+  await waitFor(() => expect(avatar).toHaveAttribute("aria-checked", "true"));
+  expect(bridge.preview).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(localStorage.getItem("sidevoice.floatingCard")!).format).toBe("avatar");
+  const topRight = await screen.findByRole("radio", { name: "Top right" });
+  await waitFor(() => expect(topRight).toHaveAttribute("aria-checked", "true"));
+  const corners = within(screen.getByRole("radiogroup", { name: "Preferred position" })).getAllByRole("radio");
+  expect(corners.filter((corner) => corner.tabIndex === 0)).toEqual([topRight]);
+  topRight.focus();
+  fireEvent.keyDown(topRight, { key: "ArrowRight" });
+  expect(corners[2]).toHaveFocus();
+  expect(bridge.setCorner).toHaveBeenCalledWith("bl");
 });

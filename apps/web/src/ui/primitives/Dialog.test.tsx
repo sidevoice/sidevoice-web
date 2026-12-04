@@ -101,3 +101,50 @@ test("a line of description is first in its body and read out with the title, un
   expect(dialog).not.toHaveAttribute("aria-describedby");
   expect(document.getElementById("pair-title-description")).toBeNull();
 });
+
+/* Opened and closed outside React (`open="external"`: a page a script opens by its id): always drawn, its
+ * openness never touched here, Escape left to the browser (a cancel that is not held back), and focus back on what opened it
+ * once it closes. */
+test("an external dialog is drawn closed, opened and closed by whoever holds it, and gives focus back as it closes", async () => {
+  const ref = { current: null as HTMLDialogElement | null };
+  render(<main>
+    <button type="button" id="opener">Settings</button>
+    <Dialog ref={ref} open="external" id="settings" layout="page" titleId="settings-title" title="Settings" label="Settings menu"><input aria-label="Name" /></Dialog>
+  </main>);
+  const dialog = document.getElementById("settings") as HTMLDialogElement;
+  expect(ref.current).toBe(dialog);
+  expect(dialog.open).toBe(false);
+  expect(dialog).toHaveAttribute("data-layout", "page");
+  // Its name is the label given, in place of its title.
+  expect(dialog).toHaveAttribute("aria-label", "Settings menu");
+  expect(dialog).not.toHaveAttribute("aria-labelledby");
+  expect(dialog).not.toHaveAttribute("inert");
+  // Drawn while closed: what is in it is there before the runtime opens it.
+  expect(dialog.querySelector("input")).not.toBeNull();
+  const opener = document.getElementById("opener") as HTMLButtonElement;
+  await act(async () => { press(opener); dialog.setAttribute("open", ""); });
+  await act(async () => { (dialog.querySelector("input") as HTMLInputElement).focus(); });
+  // A close request is the browser's: nothing here holds it back.
+  const cancel = new Event("cancel", { cancelable: true });
+  dialog.dispatchEvent(cancel);
+  expect(cancel.defaultPrevented).toBe(false);
+  await act(async () => { dialog.removeAttribute("open"); });
+  await waitFor(() => expect(opener).toHaveFocus());
+});
+
+test("without a label an external dialog is named by its title", () => {
+  render(<Dialog open="external" titleId="settings-title" title="Settings">body</Dialog>);
+  expect(document.querySelector("dialog")).toHaveAttribute("aria-labelledby", "settings-title");
+});
+
+test("a footer's status line is first in it, a polite live region there from the start, empty while there is nothing to say", () => {
+  const { rerender } = render(<Dialog open titleId="key-title" title="Connect" status="" footer={<button type="button">Cancel</button>} onClose={() => {}}>body</Dialog>);
+  const footer = document.querySelector(".ui-dialog-foot")!;
+  const status = screen.getByRole("status");
+  expect(footer.firstElementChild).toBe(status);
+  expect(status).toBeEmptyDOMElement();
+  rerender(<Dialog open titleId="key-title" title="Connect" status="Testing the key…" footer={<button type="button">Cancel</button>} onClose={() => {}}>body</Dialog>);
+  expect(screen.getByRole("status")).toHaveTextContent("Testing the key…");
+  rerender(<Dialog open titleId="key-title" title="Connect" footer={<button type="button">Cancel</button>} onClose={() => {}}>body</Dialog>);
+  expect(screen.queryByRole("status")).toBeNull();
+});

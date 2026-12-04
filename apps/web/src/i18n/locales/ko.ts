@@ -1141,7 +1141,6 @@ export const messages: Messages = {
   "keys.showKey": "키 표시",
   "keys.hideKey": "키 숨기기",
   "keys.getKey": "{provider}에서 키 받기",
-  "keys.newTab": "(새 탭에서 열림)",
   "keys.cost": "{provider}은(는) 키를 소유한 계정에 요금을 청구해요. 그곳에서 월 예산을 설정하세요.",
   "keys.cost.elevenlabs": "ElevenLabs는 키를 소유한 계정에 요금을 청구해요. 키에 크레딧 한도를 설정하고 Sidevoice에 필요한 권한만 부여하세요.",
   "keys.replacing": "{last4}로 끝나는 키를 교체해요.",

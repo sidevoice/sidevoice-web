@@ -3,7 +3,6 @@
 .host-agents { display: grid; gap: var(--sv-space-3); min-width: 0; }
 .host-agents-heading, .host-agent-main { display: flex; align-items: center; gap: var(--sv-space-3); min-width: 0; }
 .host-agents-heading { gap: var(--sv-space-2); }
-.host-agents-heading h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .host-agents-scanned { flex: 1; min-width: 0; overflow: hidden; font-size: var(--sv-font-xs); color: var(--sv-text-subtle); white-space: nowrap; text-overflow: ellipsis; }
 .host-agent-rows { --host-agent-mark: 36px; display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-sm); overflow: hidden; }
 .host-agent-row { min-width: 0; }
@@ -30,8 +29,7 @@
  * the space above it — with the row's space after it (inside the panel, so it grows and shuts with it). */
 .host-agent-panel { margin-inline: var(--sv-space-5); --disclosure-before: 0px; --disclosure-after: var(--sv-space-4); }
 .host-agent-howto { display: grid; gap: var(--sv-space-2); min-width: 0; }
-.host-agent-howto p { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.host-agent-howto-label { font-weight: 600; color: var(--sv-text-muted); }
+.host-agent-howto-label { font-weight: 600; }
 /* The way to an agent the list does not show: the quiet link under it (DisclosureLink: help, it changes nothing), its
  * instructions opening below in the disclosure's panel (which brings its own space above it: the section's gap is taken back). */
 .host-agent-other { display: grid; gap: var(--sv-space-2); min-width: 0; }
@@ -47,7 +45,7 @@
 .host-agent-steps > li { display: grid; gap: var(--sv-space-1); min-width: 0; }
 
 /* Where a remote machine's steps are run, above them. */
-.host-agent-where { margin: 0 0 var(--sv-space-2); font-weight: 600; }
+.host-agent-where { font-weight: 600; }
 
 /* Readiness speaks only when something needs doing: a chip in the status line, its reasons below when opened. */
 .host-agent-readiness-toggle { flex: none; height: auto; padding: 0; }

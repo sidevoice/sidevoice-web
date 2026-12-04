@@ -4,6 +4,7 @@
  * it) or above its cap, or that gives no reason. Each entry is also a decision for the human (M1 plan §3). */
 const ART = "Product art: the creature, the stage and the balloon are drawn, not icons (a <svg>, injected markup or a canvas the drawing owns).";
 const CARD = "The floating card is its own small OS window: portal tooltips and popovers clip there, so it keeps its own controls, and native titles only on a title cut short (its controls have no tooltips at all: operator 2026-12-03, decided) (decision for the human, V6/M1 §3).";
+const LANGUAGES_MORE = "\"+N more\" opens every language from inside a line of words, drawn as that line's own link (its weight, always underlined); Button variant=\"link\" draws a heavier link, underlined only in running text. Decision for the human: the Button link's look here, or this one (sweep W2).";
 const LEGACY = "The legacy pre-Storybook page (design-system.html) with hand-made copies of the patterns; decision for the human: delete it (M1 §3, decision 1).";
 
 export const UI_EXCEPTIONS = [
@@ -17,6 +18,12 @@ export const UI_EXCEPTIONS = [
   { file: "src/features/call/BalloonTail.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/call/CallStage.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/conversation/VoiceBars.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
+  { file: "src/features/settings/ModelLanguages.tsx", rule: "ui/no-raw-control", max: 1, reason: LANGUAGES_MORE },
+  { file: "src/features/settings/ModelLanguages.tsx", rule: "ui/no-raw-text", max: 1, reason: LANGUAGES_MORE },
+  { file: "src/features/settings/ModelRuntime.tsx", rule: "ui/no-raw-control", max: 1, reason: "A model's build is chosen in an option card of its own around the system's radio (in the accent); RadioGroup's Radio rows and ChoiceCards draw another radio and another card. Decision for the human: which of them, or these (sweep W2)." },
+  { file: "src/features/settings/ModelRuntime.tsx", rule: "ui/no-raw-text", max: 2, reason: "Its option cards' label and its group's legend: the native radio's own (see its no-raw-control entry, same decision)." },
+  { file: "src/features/settings/model-facts.tsx", rule: "ui/no-raw-text", max: 8, reason: "The model's spec sheet: a description list that puts each label over its value on a narrow phone or with larger text, where DescriptionList keeps its two columns at every width. Decision for the human: a DescriptionList that stacks when narrow, or this one (sweep W2)." },
+  { file: "src/features/settings/service-version.tsx", rule: "ui/no-raw-text", max: 4, reason: "The service's facts side by side, each under its name (the version at the start, the port at the card's end), a layout DescriptionList has not (terms beside their values, or one column). Decision for the human: such a layout in DescriptionList, or this one (sweep W2)." },
   { file: "src/features/settings/TryTake.tsx", rule: "ui/no-raw-control", max: 3, reason: "A scrubber over the drawn take (role=slider with its own keys); decision for the human: a Slider with a track slot, or this stays (M1 §3, decision 3)." },
   { file: "src/journeys/main.tsx", rule: "ui/no-raw-control", max: 2, reason: "The dev harness's own index page (journeys.html), not the product." },
   { file: "src/journeys/main.tsx", rule: "ui/no-raw-text", max: 8, reason: "The dev harness's own index page (journeys.html), not the product." },

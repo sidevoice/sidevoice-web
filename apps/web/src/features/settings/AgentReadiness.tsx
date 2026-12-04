@@ -1,4 +1,4 @@
-import { Badge, DisclosureButton } from "@sidevoice/ui/primitives";
+import { Badge, DisclosureButton, Text } from "@sidevoice/ui/primitives";
 import { translator, uiLanguage } from "../../i18n/translator";
 import type { AgentReadinessStatus } from "../../state/room-types";
 import { keyFor } from "./error-message";
@@ -35,6 +35,6 @@ export function AgentReadinessDetails({ readiness }: { readiness: AgentReadiness
     return key ? t(key) : reason.message?.trim() || t("agents.readiness.unknown_reason");
   };
   return <div className="host-agent-readiness" data-state={state} role="group" aria-label={t(labelKey(state))}>
-    {reasons.map((reason, index) => <p key={`${reason.code}-${index}`}>{reasonText(reason)}</p>)}
+    {reasons.map((reason, index) => <Text key={`${reason.code}-${index}`}>{reasonText(reason)}</Text>)}
   </div>;
 }

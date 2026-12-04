@@ -1,4 +1,4 @@
-import { Button, Group, Row } from "@sidevoice/ui/primitives";
+import { Button, Group, Input, Row, Slider, Text } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { TURN_BOUNDS, TURN_TUNING, type TurnTuning } from "../../services/voice-settings.js";
 
@@ -71,11 +71,11 @@ export function TurnTuningDev() {
       return <Row key={control.id} label={control.label} htmlFor={"turn-" + control.id}
         description={`${control.unit}, ${bound.above ? ">" : ""}${bound.min} to ${bound.max}. Default ${fallback}${value === fallback ? "" : " (changed)"}. Active ${inUse}.`}>
         <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <input type="range" aria-label={control.label + " slider"} min={min} max={bound.max} step={control.step} value={value} onChange={(event) => set(Number(event.target.value))} />
-          <input id={"turn-" + control.id} type="number" min={min} max={bound.max} step={control.step} value={value} style={{ width: 80 }} onChange={(event) => set(event.target.valueAsNumber)} />
+          <Slider aria-label={control.label + " slider"} min={min} max={bound.max} step={control.step} value={value} hideValue onValueChange={set} />
+          <Input id={"turn-" + control.id} type="number" size="sm" min={min} max={bound.max} step={control.step} value={value} style={{ width: 80 }} onChange={(event) => set(event.target.valueAsNumber)} />
         </span>
       </Row>;
     })}
-    <Row label="Active turn settings" block><code id="turn-tuning-active" style={{ whiteSpace: "pre-wrap" }}>{JSON.stringify((active ?? draft).turn)}</code></Row>
+    <Row label="Active turn settings" block><Text as="code" id="turn-tuning-active" style={{ whiteSpace: "pre-wrap" }}>{JSON.stringify((active ?? draft).turn)}</Text></Row>
   </Group>;
 }

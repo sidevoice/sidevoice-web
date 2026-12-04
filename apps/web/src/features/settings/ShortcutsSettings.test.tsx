@@ -136,7 +136,7 @@ test("in the app: global shortcuts first, with the tip, then In Sidevoice; Windo
   await screen.findByRole("button", { name: "Mute or unmute: Ctrl+Alt+Shift+M" });
   expect(groups()).toEqual(["Anywhere on your computer", "In Sidevoice"]);
   expect(document.querySelector(".shortcut-tip-note")).toHaveTextContent("A combination like CtrlAltM, or a single key like F9: tap it once or twice.");
-  expect(document.querySelector(".shortcut-tip-note b")).toHaveTextContent("tap it once or twice");
+  expect(document.querySelector(".shortcut-tip-note strong")).toHaveTextContent("tap it once or twice");
   expect(screen.getAllByRole("button", { name: /^Hold to talk:/ })).toHaveLength(2);
   expect(defaultGlobalMute(true)).toBe("Ctrl+Alt+M");
   expect(defaultGlobalMute(false)).toBe("Ctrl+Alt+Shift+M");
