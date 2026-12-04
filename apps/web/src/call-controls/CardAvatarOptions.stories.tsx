@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, Segmented, Select, Switch } from "@sidevoice/ui/primitives";
-import { CallCard } from "./CallCard";
+import { CallCard, SIDE_PANEL, sideFor } from "./CallCard";
 import { CardWindow } from "./CallCard.stories";
 import type { CallCommand, CallControlsHost, CallControlsState } from "./host";
 import { cardSnapshot, row } from "../test/call-card";
@@ -11,43 +11,31 @@ import { CARD_WIDTHS, FLOATING_CARD_KEY, setFloatingCard, type CardSize } from "
 import { CARD_MARGIN } from "./card-shell";
 import { openNeed, openSide } from "./open-side";
 import { setCaptions } from "../state/captions";
-import { CARD_MUTED_MARKS, CARD_OFFLINE_LOOKS, CardAvatarScope, CardMutedScope, CardOfflineScope, ORBIT_ITERATIONS, type CardAvatar, type CardMuted,
-  type CardOffline } from "../lib/card-avatar";
+import { CARD_CONVERSATIONS, CARD_LIST_OPENS, CARD_MUTED_MARKS, CARD_OFFLINE_LOOKS, CardAvatarScope, CardConversationsScope, CardListScope, CardMutedScope,
+  CardOfflineScope, D3_FAMILY, type CardAvatar, type CardConversations, type CardListOpens, type CardMuted, type CardOffline } from "../lib/card-avatar";
+import { BEAT_LABEL, captionsFactsAt, useCaptionsLoop, type Moment } from "../journeys/captions-loop";
 import { translator } from "../i18n/translator";
 
-/* The floating card's avatar format, its controls redrawn (an open decision, operator 2026-12-03: today's compact card under the
- * creature takes too much room and breaks the card, captions included). Each frame is the real card (CallCard) in its window, on a
- * host that plays the call back: Mute mutes, the conversations switch, captions turn on for every frame (one setting, as in the
- * app). At rest each option is the creature alone (and its captions, and the muted mark); point at the creature, Tab into a
- * frame, or tap it, and the controls come out near it; leave, press Escape, or click or tap anywhere outside it, and they go. No
- * tooltips on the card (decided): every control is named for assistive technology alone. A control that is on wears the dock's
- * colours (the accent's soft fill while its list or ⋯ is open, the muted red while muted), never the tonal's ochre (decided).
+/* The floating card's avatar format, its controls on a ring round the creature (open decisions, operator 2026-12-03/04). Each frame
+ * is the real card (CallCard) in its window, on a host that plays the call back: Mute mutes, the conversations switch, back to the
+ * call and the rest act on nothing here. At rest the creature alone (and its captions, and the muted mark); point at the creature,
+ * Tab into a frame, or tap it, and the controls come out; leave, press Escape, or click or tap anywhere outside, and they go. No
+ * tooltips on the card (decided); a control that is on wears the dock's colours (decided).
  *
- * The board (operator, 2026-12-04): the orbit's iterations side by side, D kept as the reference, and at its top the three open
- * choices — the orbit's iteration, the muted mark, and how the card looks while its call can't reach the agent.
- *   D orbit — the conversations on an open arc over the creature, the call's at the top (it opens the whole list, its count on it
- *     when there are more than the arc shows); picking a neighbour turns the ring until it reaches the top. The call's controls
- *     on the lower half's arc.
- *   D2 one open arc — round its sides and feet, open over its head: the conversations' button (the whole list) at its start, ×
- *     (hide for this call) at its end, the microphone, captions, skip, ⋯ and hang up between.
- *   D3 two arcs — over its head the conversations: the list's button at the top, the call's neighbours either side, turning as D's;
- *     under it the call's controls, × fixed at the right end.
- *   D4 compact orbit + bloom — five on the lower half, roomy (the conversations, the microphone, ⋯, hang up, ×); ⋯ blooms the
- *     second ones over the head (captions, skip, microphone and speaker, open Sidevoice, the card's settings).
- *   D5 strip + arc — the conversations as a strip over its head (the list's button, then the next three, sliding on as the call
- *     moves), the call's controls on the arc under it, × at the right end.
- * The muted mark (the crossed-out microphone at rest): at its feet (today's), on its sides, on a ring at its lower left (ring-left)
- * or right, and round ring-left: at eight, nine and ten o'clock, at eight a little inside or outside the ring or a size smaller,
- * tucked into its silhouette, or springing in as you mute. Choosing one turns Muted on.
- * Disconnected: unreachable (the agent offline) or reconnecting, in today's look (the grey face; nothing said) or one of four:
- * sign (the compact card's state line under it, as it was), dim (greyed, a status pill), asleep (napping, the sign), chip (a status
- * chip at its feet that stays while the controls are out, and they are only what still does something: the conversations, the
- * microphone, hang up, ×). Choosing a look while connected shows it unreachable.
- * "Hold open" shows every frame's controls out (the app's "Show the call controls always"); "No room below" puts the card low on
- * the screen, where its captions and lists open above it (decided: below unless there is no room); "Slow motion ×5" plays every
- * transition five times slower. Every frame keeps its place whatever its card shows (the card's window grows around the creature
- * in the app; here it may spill over the frame). The card's size is the page's preference (Settings › Floating card), one for the
- * whole board. The toolbar's Motion switch (still) and the browser's reduced motion show what each keeps: a fade. */
+ * Decided and shown everywhere: the captions are the room's lower third (its box, type, colours, two lines, no names, the pill's
+ * microphone turning into lines while transcribed), docked under the creature (over it where there is no room below); a conversation
+ * plays on a loop so they show (Pause holds it). Every D3 variant has "back to the call" (open Sidevoice on the call).
+ *
+ * The open choices, as pickers at the top of the board and of the desktop:
+ *   D3 variant — D3 (turning arc over the head, ⋯), D3a (connected faces over the head), D3b (list, back, settings, × over the head),
+ *     D3c (list, two faces, × over the head); today's compact card for reference on the desktop.
+ *   Conversations — how they show over the head: as the variant draws them, faces, mix, list, stack (faces overlapped in one pill that
+ *     opens the list), expand (the list's button alone; the pointer on it fans two faces out of it).
+ *   List opens — under or over the creature by the room (today's), or a minimal panel beside it (its left; its right at the screen's
+ *     left edge: try "No room on the left", or snap the desktop's card to the left).
+ *   Muted mark — where the crossed-out microphone sits at rest. Choosing one turns Muted on.
+ *   Disconnected look — unreachable or reconnecting: today's, sign, dim, wanted, chip. Choosing one while connected shows it
+ *     unreachable. */
 
 const NODE = "fp-nuc";
 const key = (thread: string) => `${NODE}|${thread}`;
@@ -61,39 +49,38 @@ const conversations = (n: number) => TITLES.slice(0, n).map((title, index) =>
 const person = (thread: string, title: string, offline = false) =>
   ({ thread_id: thread, title, available: !offline, reach: { state: offline ? "offline" : "listening" }, node: NODE, machine: { host: "NUC", id: "connector-nuc" }, harness: "claude-code" });
 const people = (offline: boolean) => TITLES.slice(0, 5).map((title, index) => person("t-" + index, title, offline && index === 0));
-/** The room behind every frame: the call on the first conversation, the person speaking (their turn's pill is what captions show). */
+/** The room behind every frame: the call on the first conversation; the conversation on it plays on a loop (captionsAt). */
 const FACTS = {
   machinesReady: true, callNode: NODE, machineLinks: { [NODE]: { reach: "ok", via: "node" } },
   pairings: [{ fp: NODE, host: "NUC", urls: [], device_id: "d-nuc", paired_at: 1_700_000_000, revoked: false }],
   roomBinding: { thread_id: "t-0", title: TITLES[0], binding_id: "b1" }, ws: {}, sessionId: "s1",
-  people: people(false),
-  userTurn: { thread: key("t-0"), segment: "turn-1" }, pendingPhase: "listening", now: 10_000,
+  people: people(false), now: 10_000,
 };
+/** The call's conversation at a moment of the loop. */
+const captionsAt = (moment: Moment) => captionsFactsAt(key("t-0"), moment, [], TITLES[0]);
+/** A moment held still: the agent's words up (what the still sheets show). */
+const STILL: Moment = { round: 0, beat: "after", playing: false };
 
 const LABEL: Record<CardAvatar, string> = {
-  current: "Today · compact card", arc: "A · arc", pill: "B · pill", rails: "C · rails", orbit: "D · orbit (reference)",
-  "orbit-arc": "D2 · one open arc", "orbit-split": "D3 · two arcs", "orbit-bloom": "D4 · compact + ⋯ bloom", "orbit-strip": "D5 · strip + arc",
-  "orbit-split-faces": "D3a · connected faces over, no ⋯", "orbit-split-card": "D3b · card controls over, no ⋯", "orbit-split-mix": "D3c · list, faces, × over, no ⋯",
+  current: "Today · compact card", "orbit-split": "D3 · two arcs, ⋯", "orbit-split-faces": "D3a · connected faces over",
+  "orbit-split-card": "D3b · list, back, settings, × over", "orbit-split-mix": "D3c · list, two faces, × over",
 };
-const SHORT: Record<CardAvatar, string> = { current: "Today", arc: "A", pill: "B", rails: "C", orbit: "D", "orbit-arc": "D2", "orbit-split": "D3", "orbit-bloom": "D4", "orbit-strip": "D5",
-  "orbit-split-faces": "D3a", "orbit-split-card": "D3b", "orbit-split-mix": "D3c" };
+const SHORT: Record<CardAvatar, string> = { current: "Today", "orbit-split": "D3", "orbit-split-faces": "D3a", "orbit-split-card": "D3b", "orbit-split-mix": "D3c" };
+const DISPLAY_LABEL: Record<CardConversations, string> = { variant: "As the variant", faces: "Faces in a row", mix: "List + two faces", list: "List button only",
+  stack: "Stack · faces in one pill", expand: "Expand · faces fan out of the list" };
+const LIST_LABEL: Record<CardListOpens, string> = { stack: "Below / above by room", side: "Beside it (left, or right)" };
 const MARK_LABEL: Record<CardMuted, string> = {
   foot: "At its feet (today)", "side-left": "Side · left", "side-right": "Side · right", "ring-left": "Ring · left (7:30)", "ring-right": "Ring · right",
   "ring-8": "Ring · 8 o'clock", "ring-9": "Ring · 9 o'clock", "ring-10": "Ring · 10 o'clock", "ring-8-in": "8 o'clock · inside the ring",
   "ring-8-out": "8 o'clock · outside the ring", "ring-8-small": "8 o'clock · smaller", tuck: "Tucked into its silhouette", pop: "8 o'clock · springs in",
 };
-const OFFLINE_LABEL: Record<CardOffline, string> = { today: "Today", sign: "Sign", dim: "Dimmed + pill", wanted: "WANTED poster", asleep: "Asleep + sign", chip: "Chip" };
-/** The offline looks on the board: asleep is off it (operator, 2026-12-04: not for now; its code kept until he closes). */
-const OFFLINE_SHOWN = CARD_OFFLINE_LOOKS.filter((look) => look !== "asleep");
+const OFFLINE_LABEL: Record<CardOffline, string> = { today: "Today", sign: "Sign", dim: "Dimmed + pill", wanted: "WANTED poster", chip: "Chip" };
 type Away = "none" | "offline" | "reconnecting";
 const AWAY_LABEL: Record<Away, string> = { none: "Connected", offline: "Unreachable", reconnecting: "Reconnecting" };
-/** The orbit and its iterations: the board's subject; D3 and its variants first (operator, 2026-12-04: he likes D3 most). */
-const ORBITS = ["orbit", ...ORBIT_ITERATIONS] as const satisfies readonly CardAvatar[];
-const D3_FAMILY = ["orbit-split", "orbit-split-faces", "orbit-split-card", "orbit-split-mix"] as const satisfies readonly CardAvatar[];
 const COUNTS = [2, 5, 12, 30] as const;
 type Count = (typeof COUNTS)[number];
 /** Each frame's place on the board at each size: room for the creature, its captions and its controls out (a list may spill over). */
-const FRAME: Record<CardSize, { width: number; height: number }> = { s: { width: 230, height: 250 }, m: { width: 270, height: 300 }, l: { width: 330, height: 370 } };
+const FRAME: Record<CardSize, { width: number; height: number }> = { s: { width: 280, height: 290 }, m: { width: 320, height: 340 }, l: { width: 370, height: 410 } };
 
 /** What the call does for a command, as the app would answer it: mute, switch conversation; the rest acts on nothing here. */
 function answer(state: CallControlsState, command: CallCommand): CallControlsState {
@@ -106,7 +93,7 @@ function answer(state: CallControlsState, command: CallCommand): CallControlsSta
   return state;
 }
 
-interface Setup { muted: boolean; open: boolean; silent: boolean; low: boolean; count: Count; away: Away }
+interface Setup { muted: boolean; open: boolean; silent: boolean; low: boolean; noLeft: boolean; count: Count; away: Away }
 /** The simulated desktop's own say (OnADesktop): the room and the half the card is in, measured on its screen, and what the card
  *  asks of its window (its size, a drag). */
 interface DesktopSay {
@@ -119,24 +106,28 @@ interface DesktopSay {
 /** The call's own fields while it can't reach the agent: unreachable says it in its mood, reconnecting in busy. */
 const awayCall = (away: Away) => ({ mood: away === "offline" ? "offline" as const : "idle" as const, busy: away === "reconnecting", busyReason: away === "reconnecting" ? "reconnecting" as const : null });
 
+/** The room the board's switches say: low on the screen (no room below: what opens goes above), at its left edge (no room on the
+ *  left: the side panel goes right); neither, none told (the host's old rule). */
+const boardRoom = (low: boolean, noLeft: boolean) => low || noLeft ? { left: noLeft ? 0 : 400, right: 400, below: low ? 0 : 800, above: low ? 800 : 0 } : undefined;
+
 /** A host that plays the call back to the card: it starts as the board says, follows the board's switches, and answers the card's
  *  buttons. */
-function useCallHost({ muted, open, silent, low, count, away }: Setup, desktop?: DesktopSay): CallControlsHost {
+function useCallHost({ muted, open, silent, low, noLeft, count, away }: Setup, desktop?: DesktopSay): CallControlsHost {
   const listeners = useRef(new Set<(state: CallControlsState) => void>());
   const current = useRef<CallControlsState>({
     call: cardSnapshot({ micEnabled: !muted, micSilent: silent, canSkip: true, participants: conversations(count), ...awayCall(away) }),
-    level: 0, pointerInside: null, alwaysExpanded: open, muteShortcut: "⌃⌥M",
+    level: 0, pointerInside: null, alwaysExpanded: open, muteShortcut: "⌃⌥M", room: desktop ? undefined : boardRoom(low, noLeft),
   });
   const publish = (next: CallControlsState) => { current.current = next; for (const listener of listeners.current) listener(next); };
   useEffect(() => { publish({ ...current.current, call: { ...current.current.call, micEnabled: !muted, micSilent: silent } }); }, [muted, silent]);
   useEffect(() => { publish({ ...current.current, alwaysExpanded: open }); }, [open]);
   useEffect(() => { publish({ ...current.current, call: { ...current.current.call, ...awayCall(away) } }); }, [away]);
-  // Low on the screen: the host measures no room below, so what opens goes above (open-side.ts). On the simulated desktop, its own.
+  // The room: the board's switches, or on the simulated desktop its own, measured.
   const room = desktop ? JSON.stringify([desktop.room, desktop.place]) : null;
   useEffect(() => {
     if (room) { const [measured, place] = JSON.parse(room); publish({ ...current.current, room: measured, place }); return; }
-    publish({ ...current.current, room: low ? { left: 400, right: 400, below: 0, above: 800 } : undefined });
-  }, [low, room]);
+    publish({ ...current.current, room: boardRoom(low, noLeft) });
+  }, [low, noLeft, room]);
   const says = useRef(desktop);
   says.current = desktop;
   useEffect(() => {
@@ -156,10 +147,31 @@ function LiveCard({ desktop, ...setup }: Setup & { desktop?: DesktopSay }) {
   return <CallCard host={host} t={translator()} />;
 }
 
-/** One frame: the card in its window, in one option, one muted mark and one offline look, on a room of its own; its window at the
- *  top of a box of fixed size, centred, so the board never moves as a card opens, grows or switches. Mounted once it is near the
- *  screen (a sheet holds many creatures). */
-function Frame({ look, mark, offline = "today", size, label, ...setup }: Setup & { look: CardAvatar; mark: CardMuted; offline?: CardOffline; size: CardSize; label: string }) {
+/** The open choices a frame draws (each a Scope over the card, whatever the page's root says). */
+interface Choices { look: CardAvatar; display: CardConversations; list: CardListOpens; mark: CardMuted; offline: CardOffline }
+
+function Scoped({ look, display, list, mark, offline, children }: Choices & { children: ReactNode }) {
+  return (
+    <CardAvatarScope look={look}><CardConversationsScope look={display}><CardListScope look={list}><CardMutedScope look={mark}><CardOfflineScope look={offline}>
+      {children}
+    </CardOfflineScope></CardMutedScope></CardListScope></CardConversationsScope></CardAvatarScope>
+  );
+}
+
+/** A room of a frame's own, following the loop's `moment` and whether the call's conversation is unreachable. */
+function useFrameRoom(moment: Moment, away: Away) {
+  const [store] = useState(() => { const store = createRoomStore(); store.patch({ ...FACTS, ...captionsAt(moment) } as never); return store; });
+  useLayoutEffect(() => { store.patch(captionsAt(moment) as never); }, [store, moment]);
+  // Unreachable: the room lists the call's conversation offline (its creature's mood follows).
+  useEffect(() => { store.patch({ people: people(away === "offline") } as never); }, [store, away]);
+  const [layout] = useState(() => createCallLayoutStore(null));
+  return { store, layout };
+}
+
+/** One frame: the card in its window, in one set of choices, on a room of its own; its window at the top of a box of fixed size,
+ *  centred, so the board never moves as a card opens, grows or switches. Mounted once it is near the screen (a sheet holds many
+ *  creatures). */
+function Frame({ choices, size, label, moment, ...setup }: Setup & { choices: Choices; size: CardSize; label: string; moment: Moment }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(typeof IntersectionObserver === "undefined");
   useEffect(() => {
@@ -169,20 +181,19 @@ function Frame({ look, mark, offline = "today", size, label, ...setup }: Setup &
     observer.observe(node);
     return () => observer.disconnect();
   }, [near]);
-  const [store] = useState(() => { const store = createRoomStore(); store.patch(FACTS as never); return store; });
-  // Unreachable: the room lists the call's conversation offline (its creature's mood follows).
-  useEffect(() => { store.patch({ people: people(setup.away === "offline") } as never); }, [store, setup.away]);
-  const [layout] = useState(() => createCallLayoutStore(null));
+  const { store, layout } = useFrameRoom(moment, setup.away);
+  // Beside the creature, the frame keeps room for the panel on the side it opens.
+  const side = choices.list === "side" && choices.look !== "current" ? sideFor(boardRoom(setup.low, setup.noLeft), size) : null;
+  const width = FRAME[size].width + (side ? SIDE_PANEL[size] + 6 : 0);
   return (
     <div>
       <p className="catalogue-label">{label}</p>
-      <div ref={box} style={{ position: "relative", ...FRAME[size] } as CSSProperties}>
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, display: "flex", justifyContent: "center", zIndex: 1 }}>
+      <div ref={box} style={{ position: "relative", width, height: FRAME[size].height } as CSSProperties}>
+        {/* Beside the creature the window grows toward the panel's side, as the app grows it: the creature's column keeps its edge. */}
+        <div style={{ position: "absolute", top: 0, left: 0, right: 0, display: "flex", justifyContent: side === "left" ? "flex-end" : side === "right" ? "flex-start" : "center", zIndex: 1 }}>
           {near && <RoomStoreContext.Provider value={store}>
             <CallLayoutContext.Provider value={layout}>
-              <CardAvatarScope look={look}><CardMutedScope look={mark}><CardOfflineScope look={offline}>
-                <CardWindow><LiveCard {...setup} /></CardWindow>
-              </CardOfflineScope></CardMutedScope></CardAvatarScope>
+              <Scoped {...choices}><CardWindow><LiveCard {...setup} /></CardWindow></Scoped>
             </CallLayoutContext.Provider>
           </RoomStoreContext.Provider>}
         </div>
@@ -235,48 +246,84 @@ function useCaptionsWhile(on: boolean) {
   useEffect(() => () => setCaptions(false), []);
 }
 
-type Focus = "d3" | "all" | (typeof ORBITS)[number];
+/** The conversation's loop and its Play / Pause, what is happening said beside it. */
+function Playback({ playing, onToggle, moment }: { playing: boolean; onToggle(): void; moment: Moment }) {
+  return (
+    <div className="catalogue-row" style={{ gap: 8, alignItems: "center" }}>
+      <Button size="sm" variant="secondary" onClick={onToggle}>{playing ? "Pause captions" : "Play captions"}</Button>
+      <span className="catalogue-label" style={{ margin: 0 }} aria-live="polite">{BEAT_LABEL[moment.beat]}</span>
+    </div>
+  );
+}
 
-/** The board: the orbit and its iterations side by side (or the one picked, alone), live, the three open choices at its top. */
-function Board({ looks = ORBITS, pickers = true, initialCount = 5 }: { looks?: readonly CardAvatar[]; pickers?: boolean; initialCount?: Count }) {
-  const [focus, setFocus] = useState<Focus>(pickers ? "d3" : "all");
+type VariantPick = "all" | (typeof D3_FAMILY)[number];
+
+/** The five open choices, as pickers (the board's top row and the desktop's). */
+function ChoicePickers({ variant, choices, set, away, setAway, withToday = false }: { variant: VariantPick | CardAvatar; choices: Omit<Choices, "look">;
+  set(next: Partial<Omit<Choices, "look">> & { variant?: VariantPick | CardAvatar }): void; away: Away; setAway(next: Away): void; withToday?: boolean }) {
+  return (
+    <div className="catalogue-row" style={{ flexWrap: "wrap", gap: 20, alignItems: "flex-end" }}>
+      <Picker label="D3 variant">
+        {withToday
+          ? <Select aria-label="D3 variant" size="sm" value={variant} onValueChange={(next) => set({ variant: next as CardAvatar })} style={{ minWidth: 240 }}
+            options={(["current", ...D3_FAMILY] as const).map((value) => ({ value, label: LABEL[value] }))} />
+          : <Segmented<VariantPick> label="D3 variant" value={variant as VariantPick} onChange={(next) => set({ variant: next })}
+            items={[{ value: "all", label: "All four" }, ...D3_FAMILY.map((look) => ({ value: look, label: SHORT[look] }))]} />}
+      </Picker>
+      <Picker label="Conversations display">
+        <Select aria-label="Conversations display" size="sm" value={choices.display} onValueChange={(next) => set({ display: next as CardConversations })} style={{ minWidth: 220 }}
+          options={CARD_CONVERSATIONS.map((value) => ({ value, label: DISPLAY_LABEL[value] }))} />
+      </Picker>
+      <Picker label="List opens">
+        <Segmented<CardListOpens> label="List opens" value={choices.list} onChange={(next) => set({ list: next })}
+          items={CARD_LIST_OPENS.map((value) => ({ value, label: LIST_LABEL[value] }))} />
+      </Picker>
+      <Picker label="Muted mark">
+        <Select aria-label="Muted mark" size="sm" value={choices.mark} onValueChange={(next) => set({ mark: next as CardMuted })} style={{ minWidth: 200 }}
+          options={CARD_MUTED_MARKS.map((value) => ({ value, label: MARK_LABEL[value] }))} />
+      </Picker>
+      <Picker label="Disconnected look">
+        <Segmented<CardOffline> label="Disconnected look" value={choices.offline} onChange={(next) => { set({ offline: next }); if (away === "none" && next !== "today") setAway("offline"); }}
+          items={CARD_OFFLINE_LOOKS.map((value) => ({ value, label: OFFLINE_LABEL[value] }))} />
+      </Picker>
+      <Picker label="Connection">
+        <Segmented<Away> label="Connection" value={away} onChange={setAway} items={(["none", "offline", "reconnecting"] as const).map((value) => ({ value, label: AWAY_LABEL[value] }))} />
+      </Picker>
+    </div>
+  );
+}
+
+/** The board: the D3 family side by side (or the one picked, alone), live, the open choices at its top, captions on and playing. */
+function Board() {
+  const [variant, setVariant] = useState<VariantPick>("all");
+  const [choices, setChoices] = useState<Omit<Choices, "look">>({ display: "variant", list: "stack", mark: "foot", offline: "today" });
   const [size, setSize] = useState<CardSize>("m");
-  const [count, setCount] = useState<Count>(initialCount);
+  const [count, setCount] = useState<Count>(5);
   const [muted, setMuted] = useState(false);
-  const [captions, setCaptionsOn] = useState(false);
+  const [captions, setCaptionsOn] = useState(true);
+  const [playing, setPlaying] = useState(true);
   const [open, setOpen] = useState(false);
   const [silent, setSilent] = useState(false);
   const [low, setLow] = useState(false);
+  const [noLeft, setNoLeft] = useState(false);
   const [slow, setSlow] = useState(false);
-  const [mark, setMark] = useState<CardMuted>("foot");
-  const [offline, setOffline] = useState<CardOffline>("today");
   const [away, setAway] = useState<Away>("none");
   usePlaybackRate(slow ? 1 / 5 : 1);
   useCaptionsWhile(captions);
-  const frames: readonly CardAvatar[] = focus === "all" ? looks : focus === "d3" ? D3_FAMILY : [focus];
+  const moment = useCaptionsLoop(playing);
+  const set = (next: Partial<Omit<Choices, "look">> & { variant?: VariantPick | CardAvatar }) => {
+    if (next.variant) setVariant(next.variant as VariantPick);
+    if (next.mark) setMuted(true);
+    setChoices((was) => ({ ...was, ...Object.fromEntries(Object.entries(next).filter(([name]) => name !== "variant")) }));
+  };
+  const frames: readonly CardAvatar[] = variant === "all" ? D3_FAMILY : [variant];
   return (
     <div className="catalogue-stack" style={{ gap: 20, maxWidth: "none" }}>
-      {pickers && <div className="catalogue-row" style={{ flexWrap: "wrap", gap: 24, alignItems: "flex-end" }}>
-        <Picker label="Orbit iteration">
-          <Segmented<Focus> label="Orbit iteration" value={focus} onChange={setFocus}
-            items={[{ value: "d3", label: "D3 + variants" }, { value: "all", label: "All" }, ...ORBITS.map((look) => ({ value: look, label: SHORT[look] }))]} />
-        </Picker>
-        <Picker label="Muted mark">
-          <Select aria-label="Muted mark" size="sm" value={mark} onValueChange={(next) => { setMark(next as CardMuted); setMuted(true); }}
-            options={CARD_MUTED_MARKS.map((value) => ({ value, label: MARK_LABEL[value] }))} style={{ minWidth: 220 }} />
-        </Picker>
-        <Picker label="Disconnected look">
-          <Segmented<CardOffline> label="Disconnected look" value={offline} onChange={(next) => { setOffline(next); if (away === "none" && next !== "today") setAway("offline"); }}
-            items={OFFLINE_SHOWN.map((value) => ({ value, label: OFFLINE_LABEL[value] }))} />
-        </Picker>
-        <Picker label="Connection">
-          <Segmented<Away> label="Connection" value={away} onChange={setAway} items={(["none", "offline", "reconnecting"] as const).map((value) => ({ value, label: AWAY_LABEL[value] }))} />
-        </Picker>
-      </div>}
+      <ChoicePickers variant={variant} choices={choices} set={set} away={away} setAway={setAway} />
       <div className="catalogue-row" style={{ flexWrap: "wrap", gap: 16, alignItems: "center" }}>
         <Segmented<CardSize> label="Size" value={size} onChange={setSize} items={[{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }]} />
         <Segmented<string> label="Conversations" value={String(count)} onChange={(next) => setCount(Number(next) as Count)} items={COUNTS.map((n) => ({ value: String(n), label: n + " conv." }))} />
-        {!pickers && <Segmented<CardMuted> label="Muted mark" value={mark} onChange={setMark} items={CARD_MUTED_MARKS.slice(0, 5).map((value) => ({ value, label: MARK_LABEL[value] }))} />}
+        <Playback playing={playing} onToggle={() => setPlaying((was) => !was)} moment={moment} />
       </div>
       <div className="catalogue-row" style={{ flexWrap: "wrap", gap: 20, alignItems: "center" }}>
         <Toggle label="Muted" checked={muted} onChange={setMuted} />
@@ -284,30 +331,32 @@ function Board({ looks = ORBITS, pickers = true, initialCount = 5 }: { looks?: r
         <Toggle label="Captions" checked={captions} onChange={setCaptionsOn} />
         <Toggle label="Hold open" checked={open} onChange={setOpen} />
         <Toggle label="No room below" checked={low} onChange={setLow} />
+        <Toggle label="No room on the left" checked={noLeft} onChange={setNoLeft} />
         <Toggle label="Slow motion ×5" checked={slow} onChange={setSlow} />
       </div>
       <Sized size={size}>
         <div key={size} className="catalogue-row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 24 }}>
-          {frames.map((look) => <Frame key={look} label={LABEL[look]} look={look} mark={mark} offline={offline} size={size} muted={muted} open={open} silent={silent}
-            low={low} count={count} away={away} />)}
+          {frames.map((look) => <Frame key={look} label={LABEL[look]} choices={{ look, ...choices }} size={size} moment={moment} muted={muted} open={open} silent={silent}
+            low={low} noLeft={noLeft} count={count} away={away} />)}
         </div>
       </Sized>
     </div>
   );
 }
 
-/** Today's card and the orbit with its iterations, at rest and open, mic on and muted, at one size: a still sheet to compare (the board
- *  above is live). */
-function Sheet({ size, looks = ["current", ...ORBITS] }: { size: CardSize; looks?: readonly CardAvatar[] }) {
+const STILL_CHOICES = { display: "variant", list: "stack", mark: "foot", offline: "today" } as const satisfies Omit<Choices, "look">;
+
+/** The D3 family at rest and open, mic on and muted, at one size, captions on (the agent's words up): a still sheet to compare. */
+function Sheet({ size }: { size: CardSize }) {
   useCaptionsWhile(true);
   return (
     <Sized size={size}>
       <div className="catalogue-stack" style={{ gap: 16, maxWidth: "none" }}>
-        {looks.map((look) => (
+        {D3_FAMILY.map((look) => (
           <div key={look} className="catalogue-row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
             {([[false, false], [true, false], [false, true], [true, true]] as const).map(([muted, open]) => (
-              <Frame key={String(muted) + open} label={`${LABEL[look]} · ${open ? "open" : "at rest"}${muted ? " · muted" : ""}`} look={look} mark="foot" size={size}
-                muted={muted} open={open} silent={false} low={false} count={5} away="none" />
+              <Frame key={String(muted) + open} label={`${LABEL[look]} · ${open ? "open" : "at rest"}${muted ? " · muted" : ""}`} choices={{ look, ...STILL_CHOICES }} size={size}
+                moment={STILL} muted={muted} open={open} silent={false} low={false} noLeft={false} count={5} away="none" />
             ))}
           </div>
         ))}
@@ -316,16 +365,16 @@ function Sheet({ size, looks = ["current", ...ORBITS] }: { size: CardSize; looks
   );
 }
 
-/** The orbit and each iteration with 2, 5, 12 and 30 conversations, their controls out: the list's button carries the count where
- *  some are not on the ring. Press a neighbour to turn the ring (D, D3) or slide the strip (D5). */
-function OrbitCounts({ size }: { size: CardSize }) {
+/** Every conversations display in every D3 variant, the controls out (5 conversations; point at expand's list button to fan it). */
+function Displays({ size }: { size: CardSize }) {
+  useCaptionsWhile(false);
   return (
     <Sized size={size}>
       <div className="catalogue-stack" style={{ gap: 16, maxWidth: "none" }}>
-        {ORBITS.map((look) => (
-          <div key={look} className="catalogue-row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 24 }}>
-            {COUNTS.map((count) => <Frame key={count} label={`${SHORT[look]} · ${count} conversations`} look={look} mark="foot" size={size} muted={false} open silent={false} low={false}
-              count={count} away="none" />)}
+        {CARD_CONVERSATIONS.map((display) => (
+          <div key={display} className="catalogue-row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
+            {D3_FAMILY.map((look) => <Frame key={look} label={`${DISPLAY_LABEL[display]} · ${SHORT[look]}`} choices={{ look, ...STILL_CHOICES, display }} size={size} moment={STILL}
+              muted={false} open silent={false} low={false} noLeft={false} count={5} away="none" />)}
           </div>
         ))}
       </div>
@@ -333,27 +382,48 @@ function OrbitCounts({ size }: { size: CardSize }) {
   );
 }
 
-/** The muted mark's places, at rest, muted (at rest every option is the creature alone: the place is the same in all). */
-function Marks({ size }: { size: CardSize }) {
+/** The D3 family with 2, 5, 12 and 30 conversations, their controls out: the list's button carries the count where some are not on
+ *  the ring. Press a neighbour to turn D3's arc, or a face to switch. */
+function Counts({ size }: { size: CardSize }) {
+  useCaptionsWhile(false);
   return (
     <Sized size={size}>
-      <div className="catalogue-row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
-        {CARD_MUTED_MARKS.map((mark) => <Frame key={mark} label={MARK_LABEL[mark]} look="orbit-arc" mark={mark} size={size} muted open={false} silent={false} low={false} count={5} away="none" />)}
+      <div className="catalogue-stack" style={{ gap: 16, maxWidth: "none" }}>
+        {D3_FAMILY.map((look) => (
+          <div key={look} className="catalogue-row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 24 }}>
+            {COUNTS.map((count) => <Frame key={count} label={`${SHORT[look]} · ${count} conversations`} choices={{ look, ...STILL_CHOICES }} size={size} moment={STILL} muted={false} open
+              silent={false} low={false} noLeft={false} count={count} away="none" />)}
+          </div>
+        ))}
       </div>
     </Sized>
   );
 }
 
-/** Every offline look on the board, unreachable and reconnecting, at rest and with the controls out (D3's ring). */
-function OfflineLooks({ size, look = "orbit-split" }: { size: CardSize; look?: CardAvatar }) {
+/** The muted mark's places, at rest, muted (at rest every variant is the creature alone: the place is the same in all). */
+function Marks({ size }: { size: CardSize }) {
+  useCaptionsWhile(false);
+  return (
+    <Sized size={size}>
+      <div className="catalogue-row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
+        {CARD_MUTED_MARKS.map((mark) => <Frame key={mark} label={MARK_LABEL[mark]} choices={{ look: "orbit-split", ...STILL_CHOICES, mark }} size={size} moment={STILL} muted open={false}
+          silent={false} low={false} noLeft={false} count={5} away="none" />)}
+      </div>
+    </Sized>
+  );
+}
+
+/** Every offline look, unreachable and reconnecting, at rest and with the controls out (D3's ring). */
+function OfflineLooks({ size }: { size: CardSize }) {
+  useCaptionsWhile(false);
   return (
     <Sized size={size}>
       <div className="catalogue-stack" style={{ gap: 16, maxWidth: "none" }}>
-        {OFFLINE_SHOWN.map((offline) => (
+        {CARD_OFFLINE_LOOKS.map((offline) => (
           <div key={offline} className="catalogue-row" style={{ flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
             {([["offline", false], ["offline", true], ["reconnecting", false], ["reconnecting", true]] as const).map(([away, open]) => (
-              <Frame key={away + open} label={`${OFFLINE_LABEL[offline]} · ${AWAY_LABEL[away].toLowerCase()} · ${open ? "open" : "at rest"}`} look={look} mark="foot" offline={offline}
-                size={size} muted={false} open={open} silent={false} low={false} count={5} away={away} />
+              <Frame key={away + open} label={`${OFFLINE_LABEL[offline]} · ${AWAY_LABEL[away].toLowerCase()} · ${open ? "open" : "at rest"}`} choices={{ look: "orbit-split", ...STILL_CHOICES, offline }}
+                size={size} moment={STILL} muted={false} open={open} silent={false} low={false} noLeft={false} count={5} away={away} />
             ))}
           </div>
         ))}
@@ -377,16 +447,18 @@ const keepOn = (W: number, H: number, body: number, x: number, y: number) =>
 /** The card on a simulated desktop (operator, 2026-12-04): a screen with a wallpaper and a taskbar, the real card in its window as
  *  the app places it — its creature resting where it was dropped or snapped, its window grown round it and moved in only where it
  *  would reach past the work area (the creature with it), the room above, below and to each side measured on this screen and told
- *  to the card (what opens goes below unless there is no room: open-side.ts). Drag the creature to move it; snap it to a corner, an
- *  edge or the centre; the screen clips what would fall off it, as a real one does. */
+ *  to the card (its captions go below unless there is no room: open-side.ts; the list too, or beside it on the side with room: the
+ *  "List opens" picker). Drag the creature to move it; snap it to a corner, an edge or the centre; the screen clips what would
+ *  fall off it, as a real one does. Captions on, a conversation playing. */
 function Desktop() {
   const [screen, setScreen] = useState<Screen>("1440x900");
   const [W, H] = SCREENS[screen];
   const workH = H - TASKBAR;
   const [look, setLook] = useState<CardAvatar>("orbit-split");
-  const [mark, setMark] = useState<CardMuted>("foot");
-  const [offline, setOffline] = useState<CardOffline>("today");
+  const [choices, setChoices] = useState<Omit<Choices, "look">>({ display: "variant", list: "stack", mark: "foot", offline: "today" });
   const [away, setAway] = useState<Away>("none");
+  const [playing, setPlaying] = useState(true);
+  const moment = useCaptionsLoop(playing);
   const [size, setSize] = useState<CardSize>("m");
   const [count, setCount] = useState<Count>(5);
   const [muted, setMuted] = useState(false);
@@ -440,30 +512,18 @@ function Desktop() {
       } else dragFrom.current = null;
     },
   };
-  const [store] = useState(() => { const store = createRoomStore(); store.patch(FACTS as never); return store; });
-  useEffect(() => { store.patch({ people: people(away === "offline") } as never); }, [store, away]);
-  const [layout] = useState(() => createCallLayoutStore(null));
-  // What the card works out from the same room (open-side.ts), said under the snaps.
+  const { store, layout } = useFrameRoom(moment, away);
+  // What the card works out from the same room (open-side.ts, CallCard sideFor), said under the snaps.
   const opens = openSide(place, room, openNeed("avatar", look !== "current", false)) === "down" ? "below" : "above";
+  const listOpens = choices.list === "side" && look !== "current" ? "beside it, on its " + sideFor(room, size) : opens;
+  const set = (next: Partial<Omit<Choices, "look">> & { variant?: VariantPick | CardAvatar }) => {
+    if (next.variant) setLook(next.variant as CardAvatar);
+    if (next.mark) setMuted(true);
+    setChoices((was) => ({ ...was, ...Object.fromEntries(Object.entries(next).filter(([name]) => name !== "variant")) }));
+  };
   return (
     <div className="catalogue-stack" style={{ gap: 14, maxWidth: "none" }}>
-      <div className="catalogue-row" style={{ flexWrap: "wrap", gap: 20, alignItems: "flex-end" }}>
-        <Picker label="Orbit iteration">
-          <Select aria-label="Orbit iteration" size="sm" value={look} onValueChange={(next) => setLook(next as CardAvatar)} style={{ minWidth: 240 }}
-            options={(["current", ...ORBITS] as const).map((value) => ({ value, label: LABEL[value] }))} />
-        </Picker>
-        <Picker label="Muted mark">
-          <Select aria-label="Muted mark" size="sm" value={mark} onValueChange={(next) => { setMark(next as CardMuted); setMuted(true); }} style={{ minWidth: 220 }}
-            options={CARD_MUTED_MARKS.map((value) => ({ value, label: MARK_LABEL[value] }))} />
-        </Picker>
-        <Picker label="Disconnected look">
-          <Segmented<CardOffline> label="Disconnected look" value={offline} onChange={(next) => { setOffline(next); if (away === "none" && next !== "today") setAway("offline"); }}
-            items={OFFLINE_SHOWN.map((value) => ({ value, label: OFFLINE_LABEL[value] }))} />
-        </Picker>
-        <Picker label="Connection">
-          <Segmented<Away> label="Connection" value={away} onChange={setAway} items={(["none", "offline", "reconnecting"] as const).map((value) => ({ value, label: AWAY_LABEL[value] }))} />
-        </Picker>
-      </div>
+      <ChoicePickers variant={look} choices={choices} set={set} away={away} setAway={setAway} withToday />
       <div className="catalogue-row" style={{ flexWrap: "wrap", gap: 16, alignItems: "center" }}>
         <Segmented<Screen> label="Screen" value={screen} onChange={setScreen} items={(Object.keys(SCREENS) as Screen[]).map((value) => ({ value, label: value.replace("x", " × ") }))} />
         <Segmented<CardSize> label="Size" value={size} onChange={setSize} items={[{ value: "s", label: "S" }, { value: "m", label: "M" }, { value: "l", label: "L" }]} />
@@ -471,12 +531,13 @@ function Desktop() {
         <Toggle label="Muted" checked={muted} onChange={setMuted} />
         <Toggle label="Captions" checked={captions} onChange={setCaptionsOn} />
         <Toggle label="Hold open" checked={open} onChange={setOpen} />
+        <Playback playing={playing} onToggle={() => setPlaying((was) => !was)} moment={moment} />
       </div>
       <div className="catalogue-row" style={{ flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <span className="catalogue-label" style={{ margin: 0 }}>Snap to</span>
         {SNAPS.map(([to, name]) => <Button key={to} variant="secondary" size="sm" onClick={() => snap(to)}>{name}</Button>)}
         <span className="catalogue-label" style={{ margin: 0 }}>
-          room ← {Math.round(room.left)} → {Math.round(room.right)} ↑ {Math.round(room.above)} ↓ {Math.round(room.below)} · captions and lists open {opens}
+          room ← {Math.round(room.left)} → {Math.round(room.right)} ↑ {Math.round(room.above)} ↓ {Math.round(room.below)} · captions open {opens} · the list opens {listOpens}
         </span>
       </div>
       <Sized size={size}>
@@ -490,9 +551,9 @@ function Desktop() {
           <div style={{ position: "absolute", left: wx, top: wy, width, height }}>
             <RoomStoreContext.Provider value={store}>
               <CallLayoutContext.Provider value={layout}>
-                <CardAvatarScope look={look}><CardMutedScope look={mark}><CardOfflineScope look={offline}>
-                  <CardWindow><LiveCard key={look} desktop={desktop} muted={muted} open={open} silent={false} low={false} count={count} away={away} /></CardWindow>
-                </CardOfflineScope></CardMutedScope></CardAvatarScope>
+                <Scoped look={look} {...choices}>
+                  <CardWindow><LiveCard key={look} desktop={desktop} muted={muted} open={open} silent={false} low={false} noLeft={false} count={count} away={away} /></CardWindow>
+                </Scoped>
               </CallLayoutContext.Provider>
             </RoomStoreContext.Provider>
           </div>
@@ -505,7 +566,7 @@ function Desktop() {
 const meta = {
   title: "Product/Call/Floating card · avatar options",
   tags: ["!autodocs"],
-  // Every frame holds its own option (a Scope): the page's root keeps today's.
+  // Every frame holds its own choices (Scopes): the page's root keeps today's.
   parameters: { layout: "padded", cardAvatarFrames: true },
   beforeEach: () => {
     const before = localStorage.getItem(FLOATING_CARD_KEY);
@@ -516,24 +577,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Live, side by side: the orbit and its iterations, the three open choices at the top (orbit iteration, muted mark, disconnected
- *  look). Point at a creature (or Tab into a frame, or tap it) to bring its controls out; press them; click outside to put them away. */
-export const SideBySide: Story = { name: "Orbit iterations · live", render: () => <Board /> };
+/** Live, side by side: the D3 family, the open choices at the top (D3 variant, conversations display, list opens, muted mark,
+ *  disconnected look), captions on and a conversation playing. Point at a creature (or Tab into a frame, or tap it) to bring its
+ *  controls out; press them; click outside to put them away. */
+export const SideBySide: Story = { name: "D3 family · live", render: () => <Board /> };
 /** The card on a simulated desktop: drag it, snap it to each corner and edge, and see where its controls, captions and lists open. */
 export const OnADesktop: Story = { name: "On a desktop · drag and snap", parameters: { layout: "fullscreen" }, render: () => <div style={{ padding: 16 }}><Desktop /></div> };
-/** The earlier options (today, A arc, B pill, C rails, D orbit) as the operator first saw them: kept until he closes. */
-export const EarlierOptions: Story = { name: "Earlier options · A, B, C, D", render: () => <Board looks={["current", "arc", "pill", "rails", "orbit"]} pickers={false} /> };
-/** The orbit alone, live, with the board's switches (start at 12 conversations). */
-export const OrbitLive: Story = { name: "D · orbit · live", render: () => <Board looks={["orbit"]} initialCount={12} /> };
-/** The orbit and its iterations with 2, 5, 12 and 30 conversations, at M, S and L. */
-export const OrbitConversations: Story = { name: "Orbit iterations · 2, 5, 12, 30 conversations", render: () => <OrbitCounts size="m" /> };
-export const OrbitConversationsSmall: Story = { name: "Orbit iterations · conversations · small", render: () => <OrbitCounts size="s" /> };
-export const OrbitConversationsLarge: Story = { name: "Orbit iterations · conversations · large", render: () => <OrbitCounts size="l" /> };
+/** Every conversations display in every D3 variant, the controls out. */
+export const ConversationsDisplays: Story = { name: "Conversations display · every variant", render: () => <Displays size="m" /> };
+/** The D3 family with 2, 5, 12 and 30 conversations, at M, S and L. */
+export const Conversations: Story = { name: "D3 family · 2, 5, 12, 30 conversations", render: () => <Counts size="m" /> };
+export const ConversationsSmall: Story = { name: "D3 family · conversations · small", render: () => <Counts size="s" /> };
+export const ConversationsLarge: Story = { name: "D3 family · conversations · large", render: () => <Counts size="l" /> };
 /** The smallest creature (120px; 24px buttons). */
 export const Small: Story = { name: "Small · at rest and open", render: () => <Sheet size="s" /> };
 /** The largest creature (220px; 40px buttons). */
 export const Large: Story = { name: "Large · at rest and open", render: () => <Sheet size="l" /> };
-/** Where the muted mark sits at rest: today's and the earlier four, and round ring-left; small, medium and large. */
+/** Where the muted mark sits at rest; small, medium and large. */
 export const MutedMarkSmall: Story = { name: "Muted mark · small", render: () => <Marks size="s" /> };
 export const MutedMarkMedium: Story = { name: "Muted mark · medium", render: () => <Marks size="m" /> };
 export const MutedMarkLarge: Story = { name: "Muted mark · large", render: () => <Marks size="l" /> };

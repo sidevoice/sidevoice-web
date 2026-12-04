@@ -96,9 +96,6 @@ export interface CharacterAvatarProps {
   pop?: boolean;
   /** The stage's framing (creature/stage-frame.ts): the creature on the scene stands where the stage's voice text needs it. */
   frame?: StageFrame;
-  /** Held still, it keeps its pastime's own key pose rather than resting quiet: for a pastime whose still pose says it (the nap: eyes
-   *  shut), never one that would look frozen mid-way. The floating card's offline look "asleep" (lib/card-avatar.ts) alone. */
-  holdPastime?: boolean;
   /** Said for the avatar; without one it is decoration. */
   label?: string;
   className?: string;
@@ -126,7 +123,7 @@ export function CharacterAvatar(props: CharacterAvatarProps) {
 const FIGURE = { feet: 106 / 120, crown: 20 / 120 };
 
 /** A conversation's creature (creature/host.ts): live on the stage's scene, a still face elsewhere. */
-function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, hearLevel, live, liveFace = false, scene, frame, immediate = false, pop = false, holdPastime = false, label, className, ref }: CharacterAvatarProps & { seed: string }) {
+function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, hearLevel, live, liveFace = false, scene, frame, immediate = false, pop = false, label, className, ref }: CharacterAvatarProps & { seed: string }) {
   const root = useRef<HTMLSpanElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const creature = useRef<LiveCreature | null>(null);
@@ -166,7 +163,7 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
   // What it has on the go (its working style or pastime: creature/host.ts plays it as the rig's base act). A copy that holds
   // still shows it at rest, quiet, never a pastime frozen mid-way; a working style it shows in its key pose (the creator
   // under reduced motion).
-  const idle = moving || holdPastime || state.idle === undefined ? state.idle : "quiet";
+  const idle = moving || state.idle === undefined ? state.idle : "quiet";
   const step = useMemo<CreatureStep>(() => ({ work: state.work, idle, since: state.since, until: state.until, entered: state.enteredAt }), [state.work, idle, state.since, state.until, state.enteredAt]);
   // A face asked for at once (immediate): painted yet? Until it is, its fallback stands in, so it is never an empty box.
   const [painted, setPainted] = useState(false);

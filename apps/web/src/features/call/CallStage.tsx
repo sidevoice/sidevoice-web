@@ -308,8 +308,9 @@ export function StageTile({ card = false }: { card?: boolean }) {
 /** The call's conversation's voice text, apart from a tile: the stage's own cards (the agent's reply, the person's pill and
  *  what was sent) docked in a column over or under the desktop card's title card and avatar, as the design reference docks
  *  them (T23), where the stage lays them under a creature by its framing. Nothing is measured or placed here: the caller's
- *  column is their place (call-card.css). */
-export function DockedVoice() {
+ *  column is their place (call-card.css). `look`: what they wear — today's white cards (the title card), or the room's lower third
+ *  (the avatar, operator 2026-12-04, decided: its column is then the stage's voice layer in that look, stage-voice.css). */
+export function DockedVoice({ look = "card" }: { look?: CaptionsLook }) {
   const t = translator();
   const stage = useStageConversation();
   const avatars = useConversationAvatars();
@@ -319,5 +320,5 @@ export function DockedVoice() {
   const reading = useRef<Reading | null>(null);
   useReadingClock(reading, reply, stage.speaking, conversation.messages);
   if (!stage.threadId) return null;
-  return <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} t={t} docked />;
+  return <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} t={t} docked plain={look === "card"} />;
 }

@@ -15,7 +15,8 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyCardAvatar, applyCardMuted, applyCardOffline, type CardAvatar, type CardMuted, type CardOffline } from "../src/lib/card-avatar";
+import { applyCardAvatar, applyCardConversations, applyCardList, applyCardMuted, applyCardOffline, type CardAvatar, type CardConversations, type CardListOpens, type CardMuted,
+  type CardOffline } from "../src/lib/card-avatar";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -39,6 +40,8 @@ const withRoom: Decorator = (Story, context) => {
   const cardAvatar = context.parameters.cardAvatarFrames ? "current" : context.globals.cardAvatar as CardAvatar;
   const cardMuted = context.parameters.cardAvatarFrames ? "foot" : context.globals.cardMuted as CardMuted;
   const cardOffline = context.parameters.cardAvatarFrames ? "today" : context.globals.cardOffline as CardOffline;
+  const cardConversations = context.parameters.cardAvatarFrames ? "variant" : context.globals.cardConversations as CardConversations;
+  const cardList = context.parameters.cardAvatarFrames ? "stack" : context.globals.cardList as CardListOpens;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -52,7 +55,9 @@ const withRoom: Decorator = (Story, context) => {
     applyCardAvatar(root, cardAvatar ?? "current");
     applyCardMuted(root, cardMuted ?? "foot");
     applyCardOffline(root, cardOffline ?? "today");
-  }, [theme, motion, roles, cardAvatar, cardMuted, cardOffline]);
+    applyCardConversations(root, cardConversations ?? "variant");
+    applyCardList(root, cardList ?? "stack");
+  }, [theme, motion, roles, cardAvatar, cardMuted, cardOffline, cardConversations, cardList]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -96,16 +101,9 @@ const preview: Preview = {
       description: "The floating card's avatar format: where its controls come out (open decision)",
       toolbar: { title: "Card avatar", icon: "user", dynamicTitle: true, items: [
         { value: "current", title: "Today · compact card under the creature" },
-        { value: "arc", title: "A · arc round the creature's lower half" },
-        { value: "pill", title: "B · pill out from under its feet" },
-        { value: "rails", title: "C · rails at its flanks" },
-        { value: "orbit", title: "D · orbit (conversations on an arc over it)" },
-        { value: "orbit-arc", title: "D2 · one open arc (conversations … ×)" },
         { value: "orbit-split", title: "D3 · two arcs (conversations over, controls under)" },
-        { value: "orbit-bloom", title: "D4 · compact orbit, ⋯ blooms the rest" },
-        { value: "orbit-strip", title: "D5 · conversations strip over, controls arc under" },
         { value: "orbit-split-faces", title: "D3a · connected faces over, no ⋯" },
-        { value: "orbit-split-card", title: "D3b · list, settings and × over, no ⋯" },
+        { value: "orbit-split-card", title: "D3b · list, back, settings and × over, no ⋯" },
         { value: "orbit-split-mix", title: "D3c · list, two faces and × over, no ⋯" },
       ] },
     },
@@ -134,8 +132,25 @@ const preview: Preview = {
         { value: "sign", title: "Sign · its state line under it" },
         { value: "dim", title: "Dimmed · a status pill over its feet" },
         { value: "wanted", title: "WANTED · the stage's poster in its place" },
-        { value: "asleep", title: "Asleep · napping, the sign under it" },
         { value: "chip", title: "Chip · dimmed, a status chip" },
+      ] },
+    },
+    cardConversations: {
+      description: "How the floating card's avatar shows the conversations over its head (open decision)",
+      toolbar: { title: "Card conversations", icon: "users", dynamicTitle: true, items: [
+        { value: "variant", title: "As the D3 variant draws them" },
+        { value: "faces", title: "Faces · connected creatures in a row" },
+        { value: "mix", title: "Mix · list, then two faces" },
+        { value: "list", title: "List · its button alone" },
+        { value: "stack", title: "Stack · faces overlapped in one pill" },
+        { value: "expand", title: "Expand · faces fan out of the list" },
+      ] },
+    },
+    cardList: {
+      description: "Where the floating card's avatar opens its conversations list (open decision)",
+      toolbar: { title: "Card list opens", icon: "sidebaralt", dynamicTitle: true, items: [
+        { value: "stack", title: "Below or above, by room (today)" },
+        { value: "side", title: "Beside it · left, right at the left edge" },
       ] },
     },
     roles: {
@@ -146,7 +161,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardAvatar: "current", cardMuted: "foot", cardOffline: "today", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardAvatar: "current", cardMuted: "foot", cardOffline: "today", cardConversations: "variant", cardList: "stack", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

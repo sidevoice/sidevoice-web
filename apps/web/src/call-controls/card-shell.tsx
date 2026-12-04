@@ -31,9 +31,6 @@ const WAVE_BARS = 5;
 export type Panel = "conversations" | "devices" | "more" | null;
 /** The class of a control that opens a panel and closes it again: a press on one never closes the panel first (onPointerDown). */
 export const PANEL_TOGGLE = "card-panel-toggle";
-/** The class of what an open panel shows outside the panel's own box (the avatar's ring blooming ⋯'s second ones, AvatarControls):
- *  a press on it is a press in the panel, which it does not close. */
-export const PANEL_PART = "card-panel-part";
 
 /** The latest state the app sent, null until the first. */
 export function useHostState(host: CallControlsHost): CallControlsState | null {
@@ -177,7 +174,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     fold: useCallback(() => {
       setEscaped(true); setFocusIn(false); setTapped(false); setAim("none"); setOpened(false);
       const active = document.activeElement as HTMLElement | null;
-      if (active?.closest(".avatar-compact, .avatar-controls")) active.blur();
+      if (active?.closest(".avatar-compact, .avatar-controls, .avatar-side")) active.blur();
     }, []),
     focusWithin: useCallback((within: boolean) => { setFocusIn(within); if (within) setEscaped(false); }, []),
     tap: useCallback(() => { setEscaped(false); setTapped((now) => !now); }, []),
@@ -290,7 +287,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       dragged.current = false;
       const target = event.target as Element;
       // A press anywhere in the card but in an open panel or on what opens it closes the panel.
-      if (panel && !target.closest(`.card-panel, .card-title, .card-devices, .card-conversations-button, .${PANEL_TOGGLE}, .${PANEL_PART}`)) setPanel(null);
+      if (panel && !target.closest(`.card-panel, .card-title, .card-devices, .card-conversations-button, .${PANEL_TOGGLE}`)) setPanel(null);
       // Dragging from anywhere but a button (the title counts as card): past the threshold it moves the window.
       // The avatar's voice text is inert, as the room's are: a press on it moves nothing (its button acts).
       if (event.button > 0 || target.closest("button:not(.card-title), .card-panel, .card-grip, .ui-popover, .avatar-voice")) return;

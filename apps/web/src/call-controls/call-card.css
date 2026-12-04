@@ -389,15 +389,14 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-muted { transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 .floating-card[data-avatar-look][data-expanded] .avatar-muted { opacity: 0; }
 
-/* ---------- The avatar's controls near the creature (an open decision, lib/card-avatar.ts; AvatarControls.tsx) ----------
+/* ---------- The avatar's controls on a ring round the creature (an open decision, lib/card-avatar.ts: the D3 family; AvatarControls.tsx) ----------
  * At rest the creature alone: the controls are in the page (Tab reaches them, which opens the card) but unseen and untouchable;
- * the card's data-expanded brings them out near it, each option its own way, on the motion tokens: out on the snappy spring,
- * staggered from the middle (--d), back at once on --sv-dur-exit (inside the card's FADE_MS, after which a piece in the flow
- * leaves it). Reduced motion, or a page that holds still: nothing travels, they only fade. The buttons are the module's
- * IconButtons, 24 / 32 / 40px for S / M / L (--ac-b). arc, rails and orbit lie over the creature's box (its size and its
- * place across the column), so the window never grows for them; the pill lies over its feet and may be wider than it (a piece of
- * the column while it is out, centred on the creature as the compact card is). Their panels (conversations, devices, ⋯) open
- * in the compact card's slot under the creature, which is in the window's flow only while one is open. */
+ * the card's data-expanded brings them out on the ring, on the motion tokens: out on the snappy spring, staggered from the middle
+ * (--d), back at once on --sv-dur-exit (inside the card's FADE_MS, after which a piece in the flow leaves it). Reduced motion, or a
+ * page that holds still: nothing travels, they only fade. The buttons are the module's IconButtons, 24 / 32 / 40px for S / M / L
+ * (--ac-b), over the creature's box (its size and its place across the column), so the window never grows for them. Their panels
+ * (conversations, devices, ⋯) open in the compact card's slot under the creature, in the window's flow only while one is open, or
+ * beside it (data-list, below). */
 .floating-card { --ac-b: 32px; }
 .floating-card[data-size=s] { --ac-b: 24px; }
 .floating-card[data-size=l] { --ac-b: 40px; }
@@ -414,58 +413,14 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-control-dot { position: absolute; top: -1px; inset-inline-end: -1px; pointer-events: none; }
 .avatar-control-dot[data-corner=foot] { top: auto; bottom: -1px; }
 
-/* A — arc: on an arc hugging the creature's lower half, from its left to its right (0° its right, 90° under it), inside its box;
- * they fan out from under its chin, sweeping round to their places. */
-.avatar-controls[data-look=arc] .avatar-control { transform: rotate(90deg) translateX(calc(var(--r) * .45)) rotate(-90deg) scale(.4); }
-.floating-card[data-expanded] .avatar-controls[data-look=arc] .avatar-control,
-.avatar-controls[data-look=arc]:has(:focus-visible) .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) scale(1); }
-
-/* B — pill: a small raised pill, the dock's look (one raised surface with a hairline edge — the module's Card, its 18px corners a
- * pill at these heights —, flat buttons 4px apart, the call and ⋯ a step further apart), over the creature's feet; it grows out
- * from under them, its buttons rising in after it. */
-.avatar-controls[data-look=pill] { width: max-content; height: auto; align-self: end; margin-left: var(--controls-x, auto); margin-bottom: calc(var(--card-w) * .02); }
-.floating-card:not([data-flow]) .avatar-controls[data-look=pill] { position: absolute; inset: 0; width: auto; height: auto; margin: 0; overflow: clip; }
-.avatar-pill { display: flex; align-items: center; gap: 4px; padding: 4px; transform-origin: 50% 0; transform: translateY(-8px) scale(.4, .5); opacity: 0;
-  transition: transform var(--sv-dur-exit) var(--sv-ease-in), opacity var(--sv-dur-exit) var(--sv-ease-in); }
-.floating-card[data-expanded] .avatar-pill, .avatar-controls:has(:focus-visible) .avatar-pill { transform: none; opacity: 1; pointer-events: auto;
-  transition: transform var(--sv-spring-snappy-dur) var(--sv-spring-snappy), opacity var(--sv-dur-fast) var(--sv-ease-out); }
-.avatar-pill .avatar-control { position: relative; left: auto; top: auto; margin: 0; transform: translateY(4px) scale(.8); }
-.floating-card[data-expanded] .avatar-pill .avatar-control, .avatar-controls:has(:focus-visible) .avatar-pill .avatar-control { transform: none; transition-delay: calc(var(--d) + 40ms); }
-.avatar-pill .avatar-control:is([data-control=hangup], [data-control=more]) { margin-inline-start: 6px; }
-
-/* C — rails: two short columns at the creature's flanks, inside its box, a little below its middle: the conversations, captions and
- * the microphone at the start; ⋯, skip and hang up at the end (the microphone and hang up at the two feet). They slide out from
- * behind the creature, a row after the other. */
-.avatar-rail { position: absolute; top: 55%; display: flex; flex-direction: column; gap: 6px; transform: translateY(-50%); }
-.avatar-rail[data-side=start] { inset-inline-start: 2px; --in: calc(var(--card-w) * .22); }
-.avatar-rail[data-side=end] { inset-inline-end: 2px; --in: calc(var(--card-w) * -.22); }
-.avatar-rail .avatar-control { position: relative; left: auto; top: auto; margin: 0; transform: translateX(var(--in)) scale(.6); }
-.floating-card[data-expanded] .avatar-rail .avatar-control, .avatar-controls:has(:focus-visible) .avatar-rail .avatar-control { transform: none; }
-
-/* D — orbit: the conversations on an open arc over the creature (the call's at the top, one either side, 40° apart), the call's
- * controls on its lower half's arc (40° apart), the ring open between the two groups; they bloom out from the creature's middle along
- * their own angle. Picking a conversation turns the ring: each glides along it to its new place (its angle changes); the one leaving
- * fades past the arc's end as the next comes in at the other (drawn there, unseen, beforehand). The call's own, at the top, carries
- * the whole count when some are past the arc (a Badge's count on an icon). */
+/* D3's turning arc over the head: picking a conversation turns the ring — each glides along it to its new place (its angle changes);
+ * the one leaving fades past the arc's end as the next comes in at the other (drawn there, unseen, beforehand). The list's button
+ * carries the whole count when some are past the arc (a Badge's count on an icon). */
 .avatar-orbit { position: absolute; inset: 0; pointer-events: none; }
-.avatar-controls[data-look=orbit] .avatar-control { transform: rotate(var(--a)) translateX(calc(var(--r) * .4)) rotate(calc(-1 * var(--a))) scale(.4); }
-.floating-card[data-expanded] .avatar-controls[data-look=orbit] .avatar-control,
-.avatar-controls[data-look=orbit]:has(:focus-visible) .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) scale(1); }
-.floating-card[data-expanded] .avatar-orbit-item[data-away], .avatar-controls:has(:focus-visible) .avatar-orbit-item[data-away] { opacity: 0; pointer-events: none; }
 .avatar-orbit-item .conversation-avatar { width: 100%; height: 100%; }
 .avatar-orbit-count { position: absolute; top: -5px; inset-inline-end: -7px; pointer-events: none; }
 .avatar-orbit-item .conversation-avatar .sv-avatar { width: 100%; height: 100%; }
 
-/* Reduced motion, or a page that holds still: in place from the start, only fading, in and out alike (--sv-dur-fast, no stagger).
- * The whole transition is set, not its property alone: the spring's duration, 0 under reduced motion, would be the fade's. */
-@media (prefers-reduced-motion: reduce) {
-  .avatar-controls[data-look] .avatar-control, .avatar-pill { transition: opacity var(--sv-dur-fast) var(--sv-ease-out) !important; }
-  .avatar-controls:is([data-look=arc], [data-look=orbit]) .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
-  .avatar-controls:is([data-look=pill], [data-look=rails]) .avatar-control, .avatar-pill { transform: none !important; }
-}
-:root[data-motion="still"] :is(.avatar-controls[data-look] .avatar-control, .avatar-pill) { transition: opacity var(--sv-dur-fast) var(--sv-ease-out) !important; }
-:root[data-motion="still"] .avatar-controls:is([data-look=arc], [data-look=orbit]) .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
-:root[data-motion="still"] :is(.avatar-controls:is([data-look=pill], [data-look=rails]) .avatar-control, .avatar-pill) { transform: none !important; }
 
 /* Their panels: the compact card's slot holds only the open panel, in the window's flow only while one is open (no room kept for
  * the voice text otherwise), as wide as today's compact card: under the voice text where things open below, over it where they
@@ -483,12 +438,11 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-avatar-look] .avatar-more { display: flex; flex-direction: column; align-items: stretch; }
 .floating-card[data-avatar-look] .avatar-more > * { justify-content: flex-start; }
 
-/* ---------- The orbit's iterations (an open decision, lib/card-avatar.ts D2–D5; AvatarControls.tsx) ----------
- * As D's: each control on the ring round the creature at its angle (--a), blooming out from the creature's middle along it on the
- * snappy spring, staggered from the middle (--d), back at once. D5's strip places by --x and --y (the ring's radii from the middle)
- * and blooms the same way. A conversation waiting unseen (data-away: past the arc's ends, under the list's button, past the strip's
- * end) is out of sight and reach; one newly drawn (the strip and the arc moving on) fades in rather than appearing. D4's bloom (⋯'s
- * second ones, over the head) is out only while ⋯ is open (data-bloom). All inside the creature's box. */
+/* ---------- The ring ----------
+ * Each control at its angle (--a), blooming out from the creature's middle along it on the snappy spring, staggered from the middle
+ * (--d), back at once. The row over the head (faces, the list's button, the stack) places by --x and --y (the ring's radii from the
+ * middle) and blooms the same way. A conversation waiting unseen (data-away: past the arc's ends, the call's own at the row's middle)
+ * is out of sight and reach; one newly drawn (the arc turning) fades in rather than appearing. All inside the creature's box. */
 .avatar-controls[data-ring] .avatar-control { transform: rotate(var(--a)) translateX(calc(var(--r) * .4)) rotate(calc(-1 * var(--a))) scale(.4); }
 .floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control,
 .avatar-controls[data-ring]:has(:focus-visible) .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) scale(1); }
@@ -498,18 +452,11 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-strip { position: absolute; inset: 0; pointer-events: none; }
 .floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control[data-away],
 .avatar-controls[data-ring]:has(:focus-visible) .avatar-control[data-away] { opacity: 0; pointer-events: none; }
-/* Waiting at the strip's right end, it is small there: it grows in as the strip slides on. */
-.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-strip-item[data-away] { transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) scale(.5); }
 /* The list's button over what waits under it. */
 .avatar-controls[data-ring] .avatar-control[data-top] { z-index: 1; }
 @starting-style {
   .floating-card[data-expanded] .avatar-controls[data-ring] :is(.avatar-orbit-item, .avatar-strip-item) { opacity: 0; }
 }
-.avatar-bloom { position: absolute; inset: 0; pointer-events: none; }
-.floating-card[data-expanded] .avatar-controls[data-ring]:not([data-bloom]) .avatar-control[data-bloom-item],
-.avatar-controls[data-ring]:not([data-bloom]) .avatar-control[data-bloom-item] { opacity: 0; pointer-events: none;
-  transform: rotate(var(--a)) translateX(calc(var(--r) * .4)) rotate(calc(-1 * var(--a))) scale(.4);
-  transition: transform var(--sv-dur-exit) var(--sv-ease-in), opacity var(--sv-dur-exit) var(--sv-ease-in); }
 @media (prefers-reduced-motion: reduce) {
   .avatar-controls[data-ring] .avatar-control { transition: opacity var(--sv-dur-fast) var(--sv-ease-out) !important; }
   .avatar-controls[data-ring] .avatar-control:not([data-place=xy]) { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
@@ -567,3 +514,64 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card:not([data-avatar-look])[data-expanded] .avatar-away { opacity: 0; }
 /* The wanted look: the stage's poster in the creature's box, its whole height (WantedPoster draws it fitted, at the box's pixels). */
 .avatar-wanted, .avatar-wanted canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- The avatar's captions: the room's lower third (operator, 2026-12-04, decided) ----------
+ * The docked column is the stage's voice layer in its lower-third look (class stage-voice, data-look="lower-third": stage-voice.css
+ * paints the box, its type, its colours, its two lines, the person's lila and their pill, as on the room's stage); here it only stands
+ * in the avatar's column instead of over a tile, and its box is the column's width (the room's is the tile's), so its two lines read
+ * as subtitles under the creature. The card's own small shadow stays (.docked-voice > .vcap.card, above: a transparent window). */
+.avatar-voice.stage-voice { position: relative; inset: auto; z-index: auto; pointer-events: auto; }
+.avatar-voice.stage-voice[data-look="lower-third"] { width: min(var(--avatar-col), var(--voice-max, var(--avatar-col))); }
+.avatar-voice.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: 100%; }
+
+/* ---------- How the conversations show over the head (an open decision, lib/card-avatar.ts `card-conversations`) ----------
+ * stack: one pill at the row's middle (the module's Button), the list's icon and the connected agents' creatures overlapped beside
+ * it, each ringed in the button's own fill so the overlap reads; its count past three. It is the list's button: on while the list is
+ * open (the dock's accent soft, as IconButton `on`). */
+.avatar-stack-place { width: auto; margin: calc(var(--ac-b) / -2) 0 0 0; translate: -50% 0; }
+.avatar-controls .avatar-stack { position: relative; height: var(--ac-b); min-height: 0; gap: 4px; padding-inline: calc(var(--ac-b) * .22) calc(var(--ac-b) * .18); border-radius: 999px; }
+.avatar-stack > svg { flex: none; width: calc(var(--ac-b) * .5); height: calc(var(--ac-b) * .5); }
+.avatar-controls .avatar-stack[data-on] { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); }
+.avatar-stack-faces { display: inline-flex; align-items: center; }
+.avatar-stack-face { display: block; width: calc(var(--ac-b) * .72); height: calc(var(--ac-b) * .72); border-radius: 50%; box-shadow: 0 0 0 2px var(--b-bg, var(--sv-surface)); background: var(--b-bg, var(--sv-surface)); }
+.avatar-stack-face + .avatar-stack-face { margin-inline-start: calc(var(--ac-b) * -.26); }
+.avatar-stack-face .conversation-avatar, .avatar-stack-face .conversation-avatar .sv-avatar { width: 100%; height: 100%; }
+.avatar-stack-more { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--mu); }
+.floating-card[data-size=s] .avatar-stack-more { font-size: 10px; }
+/* expand: the list's button alone at rest; the pointer on the row (or the keyboard's focus in it) fans the faces out of it either
+ * side, folding back as it leaves. Folded they wait under the button, unseen and out of reach. */
+.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-expand-item { opacity: 0; pointer-events: none; }
+.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-expand:is(:hover, :focus-within) .avatar-expand-item {
+  opacity: 1; pointer-events: auto; transform: translate(calc(var(--fan-x) * var(--r)), calc(var(--y) * var(--r))) scale(1); }
+/* (the hover reaches the faces' places while they are out: the row's own box is the button's, so the fanned faces keep it) */
+.avatar-expand { pointer-events: none; }
+.avatar-expand:is(:hover, :focus-within) { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .floating-card[data-expanded] .avatar-controls[data-ring] .avatar-expand:is(:hover, :focus-within) .avatar-expand-item { transform: translate(calc(var(--fan-x) * var(--r)), calc(var(--y) * var(--r))) !important; }
+}
+:root[data-motion="still"] .floating-card[data-expanded] .avatar-controls[data-ring] .avatar-expand:is(:hover, :focus-within) .avatar-expand-item { transform: translate(calc(var(--fan-x) * var(--r)), calc(var(--y) * var(--r))) !important; }
+
+/* ---------- The list beside the creature (an open decision, lib/card-avatar.ts `card-list`: side) ----------
+ * While a panel is open (data-list on the card: left or right, CallCard sideFor), the card is two columns: the panel and the
+ * creature's column (the creature, its captions, the compact card's slot, empty). The panel starts level with the creature's top
+ * where things open below, and ends level with its foot where they open above, so it never meets the captions or the person's pill;
+ * where it is taller than the creature's column, a spare row takes the rest (the creature's rows keep their size). Minimal: the
+ * conversations' names and faces, no second line. In the window's flow only while it is open: at rest nothing changes. */
+.floating-card { --side-w: 208px; }
+.floating-card[data-size=s] { --side-w: 184px; }
+.floating-card[data-size=l] { --side-w: 232px; }
+.avatar-side { grid-area: side; box-sizing: border-box; width: var(--side-w); align-self: start; }
+.floating-card[data-open=up] .avatar-side { align-self: end; }
+.avatar-side[data-at=left] { margin-inline-end: 6px; }
+.avatar-side[data-at=right] { margin-inline-start: 6px; }
+.floating-card[data-avatar-look][data-list] .avatar-card { grid-template-columns: auto auto; }
+.floating-card[data-avatar-look][data-list=left][data-open=down] .avatar-card { grid-template-areas: "side figure" "side voice" "side compact" "side ."; grid-template-rows: auto auto auto 1fr; }
+.floating-card[data-avatar-look][data-list=left][data-open=up] .avatar-card { grid-template-areas: "side ." "side compact" "side voice" "side figure"; grid-template-rows: 1fr auto auto auto; }
+.floating-card[data-avatar-look][data-list=right][data-open=down] .avatar-card { grid-template-areas: "figure side" "voice side" "compact side" ". side"; grid-template-rows: auto auto auto 1fr; }
+.floating-card[data-avatar-look][data-list=right][data-open=up] .avatar-card { grid-template-areas: ". side" "compact side" "voice side" "figure side"; grid-template-rows: 1fr auto auto auto; }
+.floating-card[data-avatar-look][data-list] .avatar-compact { position: absolute; inset: 0; width: auto; overflow: clip; margin: 0; opacity: 0; pointer-events: none; translate: none; }
+.avatar-side .card-panel-card { box-sizing: border-box; width: 100%; margin: 0; }
+.avatar-side .card-panel.conversations { max-height: max(var(--card-w), 200px); }
+.avatar-side .person-sub { display: none; }
+.avatar-side .conversation-avatar { width: 26px; height: 26px; }
+.avatar-side .call-card .card-panel .person { padding: 5px 6px; }

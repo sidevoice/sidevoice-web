@@ -63,12 +63,19 @@ test("the picture is the room's own stage tile and call bar, on the facts the ro
   expect(host.run).toHaveBeenCalledWith({ command: "skip-reply" });
 });
 
-test("just the avatar: its voice text is the stage's white card, docked under it in the screen's upper half, over it in the lower half", () => {
+test("just the avatar: its voice text is the room's lower third, docked under it in the screen's upper half, over it in the lower half", () => {
   vi.useFakeTimers();
   page("avatar");
   expect(document.querySelector(".floating-card")).toHaveAttribute("data-open", "down");
-  const card = document.querySelector(".avatar-card > .avatar-voice.docked-voice > .vcap.card.agent")!;
+  // The room's stage voice layer in its lower-third look (stage-voice.css paints it): two lines a page, the stage's type at its floor.
+  const column = document.querySelector<HTMLElement>(".avatar-card > .avatar-voice.docked-voice")!;
+  expect(column).toHaveClass("stage-voice");
+  expect(column).toHaveAttribute("data-look", "lower-third");
+  expect(column.style.getPropertyValue("--fsA")).toBe("18px");
+  expect(column.style.getPropertyValue("--fsP")).toBe("16px");
+  const card = column.querySelector(":scope > .vcap.card.agent")!;
   expect(card).not.toBeNull();
+  expect(card.querySelector<HTMLElement>(".paged-text")!.style.getPropertyValue("--paged-lines")).toBe("2");
   expect(litPart(card as HTMLElement).played).toBe("Okay. I'll start with");
   expect(document.querySelector(".avatar-card")).toHaveAttribute("data-voice");
   // No balloon: no bubble, no tail, no gloss.
