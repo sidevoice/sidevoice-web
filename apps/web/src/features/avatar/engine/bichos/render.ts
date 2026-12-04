@@ -1,5 +1,5 @@
 import { n, rng, uid, type Drawn, type Size } from "../core";
-import { shade } from "../styles/mascots";
+import { shade } from "../styles/shade";
 import { INK, LAYER, flatten, mirrorPath, outlineLoops, type Anchor, type Ctx, type Drawing, type Eye, type Face, type Lod, type Paint, type Piece, type Pt, type Spec } from "./kit";
 import { REF, defaultShine, place, rigOf, type Placement } from "./rig";
 import { BODIES, asMatchable, bodyOf, hides, matches, slotOf, type Entry } from "./registry";
@@ -28,11 +28,11 @@ function cog(cx: number, cy: number, r: number, teeth: number) {
 }
 
 /* ---------- the shared cues, placed beside the figure's real silhouette ----------
- * The mood cues every figure shares (mascots too) sit next to the figure, never on it: the cog pair (working, at every
+ * The mood cues every figure shares (the person too) sit next to the figure, never on it: the cog pair (working, at every
  * size but the rail), the "!" (unread, a badge in the sidebar and the rail), the listening cue (sound waves flowing into
  * the side of the head; a badge at the rail), the zz, and the startle burst over the head (entering listening). Where
  * they go comes from the figure's profile: for every row of the 120 box, the leftmost and rightmost x any piece with an
- * outline reaches, ink included. Big ears, tall tops, wide bodies and the mascots' marks push them out of the way. */
+ * outline reaches, ink included. Big ears, tall tops and wide bodies push them out of the way. */
 
 /** The figure row by row: `L[y + PROFILE_TOP]` and `R[…]` are the leftmost and rightmost x it reaches at row y. */
 export interface Profile { L: Float64Array; R: Float64Array; top: number }

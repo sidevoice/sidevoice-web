@@ -522,8 +522,6 @@ export const messages: Messages = {
   "pairing.scanUnavailable": "Questo dispositivo non ha una fotocamera per scansionare. Scrivi il codice.",
   "pairing.scanAsk": "La fotocamera non è stata autorizzata. Scansiona di nuovo per consentirla oppure scrivi il codice.",
   "pairing.scanFailed": "La fotocamera non è riuscita a scansionare. Riprova oppure scrivi il codice.",
-  "pairing.scanShort": "Scansiona",
-  "pairing.typeCode": "Scrivi il codice",
   "pairing.expired": "Questo codice è scaduto o è già stato usato. Esegui di nuovo pair-device.",
   "pairing.copyCommand": "Copia comando",
   "pairing.unreachable": "Impossibile raggiungere {host}. Verifica che sia in esecuzione e nella tua rete, oppure scrivi il suo indirizzo.",

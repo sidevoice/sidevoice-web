@@ -26,7 +26,7 @@ import { ConversationAvatar } from "../features/call/ConversationAvatar";
 import { useConversationAvatar, useConversationAvatars, useMovingCopy } from "../features/call/conversation-avatars";
 import { CharacterAvatar } from "../features/avatar/CharacterAvatar";
 import { WantedPoster } from "../features/avatar/WantedPoster";
-import { avatarFor, avatarTone, SIDEVOICE_MASCOT, type AvatarSpec } from "../features/avatar/avatar-spec";
+import { AGENT_TO_COME, avatarFor, avatarTone, type AvatarSpec } from "../features/avatar/avatar-spec";
 import { avatarColor } from "../features/avatar/bicho-draw";
 import { DockedVoice, StageTile } from "../features/call/CallStage";
 import { TurnFollowsCall } from "../features/conversation/TurnPill";
@@ -59,10 +59,11 @@ export function CallCard({ host, t }: { host: CallControlsHost; t: Translate }) 
   return <TurnFollowsCall.Provider value><FloatingCard key={(state.call.since ?? "call") + prefs.format} host={host} state={state} format={prefs.format} size={prefs.size} t={t} /></TurnFollowsCall.Provider>;
 }
 
-/** Who the card shows: the call's conversation; else the first in the list; else Sidevoice's own mascot. */
+/** Who the card shows: the call's conversation's agent; else the first listed; else the agent to come (AGENT_TO_COME), as the unpaired
+ *  stage and the New conversation panel draw it. */
 function useCardAgent(state: CallControlsState): { threadId: string | null; spec: AvatarSpec } {
   const threadId = state.call.conversation ?? state.call.participants[0]?.threadId ?? null;
-  return { threadId, spec: threadId ? avatarFor(threadId) : SIDEVOICE_MASCOT };
+  return { threadId, spec: threadId ? avatarFor(threadId) : AGENT_TO_COME };
 }
 
 function FloatingCard({ host, state, format, size, t }: { host: CallControlsHost; state: CallControlsState; format: CardFormat; size: CardSize; t: Translate }) {

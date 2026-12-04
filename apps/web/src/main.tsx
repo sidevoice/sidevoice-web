@@ -74,6 +74,7 @@ forgetVariant("dock-devices");
 forgetVariant("level-display");
 forgetVariant("captions-look");
 forgetVariant("captions-choice");
+forgetVariant("pairingScan");
 
 declare const __BUILD_ID__: string;
 const buildId = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";

@@ -3,19 +3,18 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "./Button";
 import { QrCode } from "./QrCode";
 import { Viewfinder, ViewfinderDialog, type ViewfinderState } from "./Viewfinder";
-import { SidevoiceTile, ScanCodeIcon } from "../icons/Icons";
+import { ScanCodeIcon } from "../icons/Icons";
 
 /* What goes over a camera that scans a QR code: the camera is the host's, behind the page;
  * the viewfinder is the window to aim at — its corners a squircle's, the QR eyes' family — the brand's berenjena round it, what to
  * do in a line and Cancel (secondary, words alone). Its own palette in every theme. States: idle (still), scanning (the corners
  * breathe), found (they join, in mustard, a check in the middle), error (the danger's ink, a warning). On the whole screen
- * (ViewfinderDialog, a modal, the page see-through while it is open) or in a card (the card's window the camera's, the colour it
- * sits on painted round it). Here as pictures over a stand-in scene (a laptop showing a QR), `picture`: nothing done to the page.
- * The words are the story's own. */
+ * (ViewfinderDialog, a modal, the page see-through while it is open); nothing else is drawn by the window. Here as pictures over a
+ * stand-in scene (a laptop showing a QR): the picture alone does nothing to the page. The words are the story's own. */
 
 const CODE = "SV1.eyJ2IjoxLCJob3N0IjoiV29ya3N0YXRpb24iLCJ1cmxzIjpbImh0dHBzOi8vMTkyLjE2OC4xLjIwOjEwODI5Il19";
 const STATES: { state: ViewfinderState; note: string; status?: string }[] = [
-  { state: "idle", note: "Idle: at rest, the corners still (a card before its Scan)." },
+  { state: "idle", note: "Idle: at rest, the corners still." },
   { state: "scanning", note: "Scanning: the corners breathe (held still or reduced, they don't)." },
   { state: "found", note: "Found: the corners join, in mustard, a check in the middle.", status: "Code for “Workstation”" },
   { state: "error", note: "Error: the danger's ink, a warning in the middle.", status: "That's not a code this app reads." },
@@ -48,15 +47,14 @@ function Specimen({ name, note, children }: { name: string; note: string; childr
 const meta = {
   title: "Primitives/Viewfinder",
   component: Viewfinder,
-  args: { surround: "screen", state: "scanning", title: "Scan the code", hint: "Point the camera at the QR code.", picture: true },
-  argTypes: { state: { control: "inline-radio", options: ["idle", "scanning", "found", "error"] }, surround: { control: "inline-radio", options: ["screen", "card"] } },
+  args: { state: "scanning", title: "Scan the code", hint: "Point the camera at the QR code." },
+  argTypes: { state: { control: "inline-radio", options: ["idle", "scanning", "found", "error"] } },
   parameters: { catalogue: { width: 1300 } },
 } satisfies Meta<typeof Viewfinder>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** On the whole screen: the title and its line at the top, the window with what waits by it (here the brand's tile), what came
- *  of it, Cancel at the foot. */
+/** On the whole screen: the title and its line at the top, the window, what came of it, Cancel at the foot. */
 export const Screen: Story = {
   name: "Screen · states",
   render: () => (
@@ -64,8 +62,8 @@ export const Screen: Story = {
       {STATES.map(({ state, note, status }) => (
         <Specimen key={state} name={state} note={note}>
           <Phone><Scene />
-            <Viewfinder picture surround="screen" state={state} title="Scan the code" hint="Point the camera at the QR code the machine shows." status={status}
-              mark={<SidevoiceTile size={40} />} actions={<Button variant="secondary">Cancel</Button>} />
+            <Viewfinder state={state} title="Scan the code" hint="Point the camera at the QR code the machine shows." status={status}
+              actions={<Button variant="secondary">Cancel</Button>} />
           </Phone>
         </Specimen>
       ))}
@@ -73,32 +71,9 @@ export const Screen: Story = {
   ),
 };
 
-/** In a card: at rest the berenjena card, a lens in its window with what waits there and the way to
- *  start; scanning, the window is the camera's and the colour the card sits on is painted round it; found and error in its
- *  window. */
-export const Card: Story = {
-  name: "Card · states",
-  render: () => (
-    <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 24 }}>
-      {STATES.map(({ state, note }) => (
-        <Specimen key={state} name={state} note={note}>
-          <div style={{ position: "relative", isolation: "isolate", overflow: "hidden", padding: 16, borderRadius: 16, boxShadow: "0 0 0 1px var(--sv-hairline)" }}>
-            {state === "scanning" && <Scene size={96} at="50% 32%" />}
-            <Viewfinder picture surround="card" state={state} label="Scan the code" hint="Point the camera at the QR code the machine shows." mark={<SidevoiceTile size={48} />}
-              actions={state === "scanning" ? <Button variant="secondary">Cancel</Button> : <Button variant="tonal"><ScanCodeIcon />Scan QR code</Button>} />
-          </div>
-        </Specimen>
-      ))}
-    </div>
-  ),
-};
-
-/** One picture, its state and surround from the controls. */
+/** One picture, its state from the controls. */
 export const Playground: Story = {
-  render: (args) => args.surround === "card"
-    ? <div style={{ width: 340, position: "relative", isolation: "isolate", overflow: "hidden", padding: 16 }}><Scene size={96} at="50% 32%" /><Viewfinder {...args} mark={<SidevoiceTile size={48} />}
-        actions={<Button variant={args.state === "scanning" ? "secondary" : "tonal"}>{args.state === "scanning" ? "Cancel" : "Scan QR code"}</Button>} /></div>
-    : <Phone><Scene /><Viewfinder {...args} mark={<SidevoiceTile size={40} />} actions={<Button variant="secondary">Cancel</Button>} /></Phone>,
+  render: (args) => <Phone><Scene /><Viewfinder {...args} actions={<Button variant="secondary">Cancel</Button>} /></Phone>,
 };
 
 /** The real modal: Open it, and the page goes see-through (in a browser there is no camera behind it: the page's own ground
@@ -113,7 +88,7 @@ function OpenDialog() {
   const [open, setOpen] = useState(false);
   return <div style={{ padding: 16 }}>
     <Button variant="secondary" onClick={() => setOpen(true)}><ScanCodeIcon />Scan QR code</Button>
-    {open && <ViewfinderDialog title="Scan the code" hint="Point the camera at the QR code the machine shows." mark={<SidevoiceTile size={40} />} onCancel={() => setOpen(false)}
+    {open && <ViewfinderDialog title="Scan the code" hint="Point the camera at the QR code the machine shows." onCancel={() => setOpen(false)}
       actions={<Button variant="secondary" autoFocus onClick={() => setOpen(false)}>Cancel</Button>} />}
   </div>;
 }

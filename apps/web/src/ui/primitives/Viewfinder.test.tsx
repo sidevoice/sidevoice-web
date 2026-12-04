@@ -4,15 +4,15 @@ import { readFileSync } from "node:fs";
 import { Viewfinder, ViewfinderDialog } from "./Viewfinder";
 
 /* The viewfinder over a camera drawn behind the page (Viewfinder.tsx): its window's squircle, its states, its own palette, and
- * the page see-through while the camera shows — on the whole screen (ViewfinderDialog, a modal) or through a card. */
+ * the page see-through while the camera shows, on the whole screen (ViewfinderDialog, a modal); nothing else by the window. */
 
 afterEach(() => { cleanup(); document.documentElement.removeAttribute("data-see-through"); });
 
 const frame = () => document.querySelector(".ui-viewfinder-frame path")!;
 const scrim = () => document.querySelector(".ui-viewfinder-scrim path");
 
-test("the window is a squircle, its scrim cut to it on the screen, its corners drawn on that edge (pathLength 100)", () => {
-  render(<Viewfinder surround="screen" title="Scan" hint="Point the camera" />);
+test("the window is a squircle, its scrim cut to it, its corners drawn on that edge (pathLength 100)", () => {
+  render(<Viewfinder title="Scan" hint="Point the camera" />);
   const outline = frame().getAttribute("d")!;
   expect(frame()).toHaveAttribute("pathLength", "100");
   // The scrim is everything round the window and the window itself, filled even-odd: the same outline, after the outer box.
@@ -32,12 +32,12 @@ test("its palette is its own in every theme: a camera is behind it, not the page
 });
 
 test("found draws a check, error a warning, in the window; idle and scanning none; what came of it is said as it changes", () => {
-  const { rerender } = render(<Viewfinder surround="screen" state="scanning" />);
+  const { rerender } = render(<Viewfinder state="scanning" />);
   expect(document.querySelector(".ui-viewfinder-badge")).toBeNull();
-  rerender(<Viewfinder surround="screen" state="found" status="Code for “nuc”" />);
+  rerender(<Viewfinder state="found" status="Code for “nuc”" />);
   expect(document.querySelector('.ui-viewfinder-badge [data-icon-key="check"]')).not.toBeNull();
   expect(screen.getByRole("status")).toHaveTextContent("Code for “nuc”");
-  rerender(<Viewfinder surround="screen" state="error" status="That's not a Sidevoice code." />);
+  rerender(<Viewfinder state="error" status="That's not a Sidevoice code." />);
   expect(document.querySelector('.ui-viewfinder-badge [data-icon-key="warning"]')).not.toBeNull();
   expect(document.querySelector(".ui-viewfinder")).toHaveAttribute("data-state", "error");
 });
@@ -68,47 +68,18 @@ test("on the screen: its cancel (Escape, the system's) ends the scan, and the ke
   expect(cancel.defaultPrevented).toBe(true);
 });
 
-test("a card scanning: a modal layer at the card's place, named and described, the colour round it read first; the card in its place kept, inert", () => {
-  const onCancel = vi.fn();
-  const { rerender } = render(<div style={{ background: "rgb(1, 2, 3)" }}>
-    <Viewfinder surround="card" state="idle" label="Scan the pairing code" hint="Point the camera" onCancel={onCancel} actions={<button type="button">Scan</button>} />
-  </div>);
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(document.documentElement).not.toHaveAttribute("data-see-through");
-  const card = document.querySelector(".ui-viewfinder") as HTMLElement;
-  card.getBoundingClientRect = () => ({ top: 120, left: 16, width: 320, height: 300, right: 336, bottom: 420, x: 16, y: 120, toJSON: () => ({}) });
-  rerender(<div style={{ background: "rgb(1, 2, 3)" }}>
-    <Viewfinder surround="card" state="scanning" label="Scan the pairing code" hint="Point the camera" onCancel={onCancel} actions={<button type="button">Cancel</button>} />
-  </div>);
-  const layer = screen.getByRole("dialog", { name: "Scan the pairing code" });
-  expect(layer).toHaveAccessibleDescription("Point the camera");
-  expect(layer.parentElement).toBe(document.body);
-  const shown = layer.querySelector(".ui-viewfinder") as HTMLElement;
-  expect([shown.style.top, shown.style.left, shown.style.width, shown.style.minHeight]).toEqual(["120px", "16px", "320px", "300px"]);
-  expect(shown).toHaveAttribute("data-ground");
-  expect(shown.style.getPropertyValue("--ui-viewfinder-ground")).toBe("rgb(1, 2, 3)");
-  // The card in its place holds its room and nothing else: hidden from assistive tech, its actions only in the layer.
-  expect(card).toHaveAttribute("aria-hidden", "true");
-  expect(screen.getAllByRole("button", { name: "Cancel" })).toHaveLength(1);
-  expect(card.querySelector(".ui-viewfinder-held")).not.toBeNull();
-  expect(document.documentElement).toHaveAttribute("data-see-through", "card");
-  const cancel = new Event("cancel", { cancelable: true });
-  act(() => { layer.dispatchEvent(cancel); });
-  expect(onCancel).toHaveBeenCalledTimes(1);
-  rerender(<div><Viewfinder surround="card" state="found" label="Scan the pairing code" /></div>);
-  expect(document.documentElement).not.toHaveAttribute("data-see-through");
-  expect(screen.queryByRole("dialog")).toBeNull();
+test("nothing else is drawn by the window: the title, its line, the window with its corners, what came of it, the actions", () => {
+  render(<Viewfinder title="Scan" hint="Point the camera" actions={<button type="button">Cancel</button>} />);
+  const window = document.querySelector(".ui-viewfinder-window")!;
+  expect([...window.children].map((child) => child.getAttribute("class"))).toEqual(["ui-viewfinder-scrim", "ui-viewfinder-frame"]);
+  expect([...document.querySelector(".ui-viewfinder")!.children].map((child) => child.getAttribute("class")))
+    .toEqual(["ui-viewfinder-head", "ui-viewfinder-window", "ui-viewfinder-status", "ui-viewfinder-actions"]);
 });
 
-test("a picture of it (the catalogue's) does nothing to the page: a card scanning is painted round, but never see-through, and takes no Escape", () => {
-  const onCancel = vi.fn();
-  render(<div style={{ background: "rgb(1, 2, 3)" }}><Viewfinder surround="card" state="scanning" picture label="Scan" onCancel={onCancel} /></div>);
-  const card = document.querySelector(".ui-viewfinder")!;
-  expect(card).toHaveAttribute("data-ground");
+test("the picture alone (the catalogue's) does nothing to the page: no layer, never see-through", () => {
+  render(<Viewfinder state="scanning" title="Scan" />);
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.documentElement).not.toHaveAttribute("data-see-through");
-  fireEvent.keyDown(document.body, { key: "Escape" });
-  expect(onCancel).not.toHaveBeenCalled();
 });
 
 /* The stylesheet's half: what the states change, and that nothing loops or scales where motion is held still or reduced. */
@@ -139,6 +110,6 @@ test("see-through: the page and its body transparent, every layer but the viewfi
   expect(rule(":root[data-see-through] body > :not(.ui-viewfinder-dialog), :root[data-see-through] dialog:not(.ui-viewfinder-dialog)")).toMatch(/visibility: hidden/);
   expect(css).not.toMatch(/[^{}]*:has\([^)]*ui-viewfinder/);
   expect(css).not.toMatch(/ui-viewfinder[^{}]*\{[^}]*overflow: visible !important/);
-  expect(rule(".ui-viewfinder[data-ground] > .ui-viewfinder-ground")).toMatch(/z-index: -1;.*box-shadow: 0 0 0 1px var\(--ui-viewfinder-edge\), 0 0 0 200vmax var\(--ui-viewfinder-ground/);
-  expect(rule('.ui-viewfinder-dialog[data-surround="card"] > .ui-viewfinder')).toMatch(/position: fixed/);
+  // The screen alone: no card, no lens, nothing perched by the window.
+  expect(css).not.toMatch(/data-surround|ui-viewfinder-(?:mark|ground|clip|held)/);
 });

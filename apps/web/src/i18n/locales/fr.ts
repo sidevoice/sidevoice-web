@@ -512,8 +512,6 @@ export const messages: Messages = {
   "pairing.scanUnavailable": "Cet appareil n’a pas d’appareil photo pour scanner. Saisissez le code à la place.",
   "pairing.scanAsk": "L’appareil photo n’a pas été autorisé. Scannez à nouveau pour l’autoriser, ou saisissez le code à la place.",
   "pairing.scanFailed": "L’appareil photo n’a pas pu scanner. Réessayez ou saisissez le code à la place.",
-  "pairing.scanShort": "Scanner",
-  "pairing.typeCode": "Saisir le code",
   "pairing.expired": "Ce code a expiré ou a déjà été utilisé. Relancez pair-device.",
   "pairing.copyCommand": "Copier la commande",
   "pairing.unreachable": "Impossible de joindre {host}. Vérifiez qu’elle est en marche et sur votre réseau, ou saisissez son adresse.",

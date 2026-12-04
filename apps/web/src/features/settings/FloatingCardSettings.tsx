@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Button, ChoiceCard, Group, Row, Section, Segmented, Switch, Tooltip } from "@sidevoice/ui/primitives";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { stillAvatar } from "../avatar/avatar-state";
-import { avatarFor, avatarTone, SIDEVOICE_MASCOT } from "../avatar/avatar-spec";
+import { AGENT_TO_COME, avatarFor, avatarTone } from "../avatar/avatar-spec";
 import { avatarColor } from "../avatar/bicho-draw";
 import { host, type CallControlsBridge } from "../../host";
 import { useRoomStore } from "../../state/room-store";
@@ -94,13 +94,14 @@ function CornerRow({ bridge, corner, onChange, t, disabled }: { bridge: CallCont
 }
 
 /** A still, simplified picture of a format where it first sits, on a corner of a screen in the page's theme: shapes for
- *  its words and controls, and the creature it would show (the call's conversation's; else the first; else Sidevoice's
- *  own), still. `controls`: "Always show the call controls" is on, so each format is drawn with its controls out, as they will
- *  appear: the title card's row of buttons, the picture's header actions, the avatar's compact card right under the creature. */
+ *  its words and controls, and the creature it would show (the call's conversation's; else the first; else the agent to
+ *  come, AGENT_TO_COME, as the card draws it), still, its tone the creature's. `controls`: "Always show the call controls" is
+ *  on, so each format is drawn with its controls out, as they will appear: the title card's row of buttons, the picture's
+ *  header actions, the avatar's compact card right under the creature. */
 function CardPreview({ format, controls }: { format: CardFormat; controls: boolean }) {
   const threadId = useRoomStore((state) => state.session.selected ?? state.participants[0]?.threadId ?? null);
-  const spec = threadId ? avatarFor(threadId) : SIDEVOICE_MASCOT;
-  const tone = avatarTone(threadId ? avatarColor(spec) : "#c9b6ec") as CSSProperties;
+  const spec = threadId ? avatarFor(threadId) : AGENT_TO_COME;
+  const tone = avatarTone(avatarColor(spec)) as CSSProperties;
   const figure = <CharacterAvatar spec={spec} state={STILL} size={format === "avatar" ? "stage" : "small"} />;
   return <span className="floating-card-preview" data-format={format} aria-hidden="true" style={tone}>
     {format === "card" && <span className="fcp-card"><span className="fcp-face">{figure}</span><span className="fcp-lines"><i /><i /><i /></span>{controls && <span className="fcp-card-controls"><i /><i /><i /><i /></span>}</span>}

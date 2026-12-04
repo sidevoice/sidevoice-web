@@ -14,8 +14,8 @@ import "../call/call-view.css";
  * Product/Room/RoomShell/NoMachine). The stage itself is the state: a creature at rest, the sentence under it, and a primary
  * Pair a machine (the pairing dialog; the runtime that opens it is not here). The join's line says it to assistive tech only.
  *
- * The creature is drawn exactly as every agent's is (features/avatar, a still face drawn sharp in its square), never the old
- * Sidevoice mascot:
+ * The creature is drawn exactly as every agent's is (features/avatar, a still face drawn sharp in its square); the old mascot
+ * is gone:
  *   the room's agent — when the room still lists a conversation (the one the stage would show, else the call's, else the first),
  *     that conversation's creature, and the tile takes its colour;
  *   the agent to come — when it lists none (an unpaired device usually lists none), the purple creature in headphones the New
