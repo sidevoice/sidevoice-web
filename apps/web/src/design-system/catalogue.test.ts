@@ -73,7 +73,7 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/settings/StorageBlockedBanner": { holder: "app/App", story: "Product/Room/RoomShell/WithANotice" },
   "features/settings/LocalHostBanner": { holder: "app/App", story: "Product/Room/RoomShell/ThisComputerStopped" },
   "features/call/MicrophoneNotices": { holder: "app/App", story: "Product/Room/RoomShell/ListenOnly" },
-  // The stage (Product/Call/CallStage); its creature framed (Product/Call/Stage creature) and its captions (Product/Call/Captions).
+  // The stage (Product/Call/CallStage); its creature framed (Product/Call/Stage creature) and its captions (Product/Call/Lower third captions).
   "features/avatar/StageScene": { holder: "features/call/StageFigure", story: "Product/Call/Stage creature/Unreachable" },
   // A room shortcut's keys (the module's Keys, from the shortcuts table): in the call's buttons' tooltips.
   "features/shortcuts/ShortcutKeys": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
@@ -81,10 +81,15 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   // The floating card's avatar: its ring round the creature, and unreachable the stage's WANTED poster in its place.
   "call-controls/AvatarControls": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
   "features/avatar/WantedPoster": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
+  // A conversation's creature, whole (the card's avatar, the stage's figure) or as a face (the rows).
+  "features/avatar/CharacterAvatar": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
   "features/call/StageVoice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/AgentSpeaking" },
-  "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/LongPaging" },
-  "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/LongPaging" },
-  "features/call/BalloonTail": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/SpeakingShort" },
+  // The stage's captions (StageCaptions): the room's lower third, and the desktop card's title card and picture (their white cards, the
+  // picture's with its tail), all drawn by the stage (CallStage).
+  "features/call/StageCaptions": { holder: "features/call/CallStage", story: "Product/Call/Lower third captions/Desktop" },
+  "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Lower third captions/Desktop" },
+  "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Lower third captions/Desktop" },
+  "features/call/BalloonTail": { holder: "features/call/StageCaptions", story: "Product/Call/CallCard/AvatarFormat" },
   "features/call/TurnAnnouncer": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Transcribing" },
   "features/call/TranscriptEntry": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Phone" },
   // The call bar (Product/Call/CallToolbar).
@@ -138,6 +143,7 @@ const NOT_DRAWN: Record<string, string> = {
   "features/call/PresenceSound": "the sound while the agent works: App mounts it (Product/Room/RoomShell), and it draws nothing",
   "features/settings/DeveloperOptions": "Settings' Developer options: a nightly with developer mode on, English only and outside the catalogues",
   "features/settings/TurnTuningDev": "the turn's tuning in Developer options: a nightly with developer mode on, as DeveloperOptions",
+  "features/call/LiveVoiceBalloon": "the person's balloon look (PersonTurn look \"balloon\"): no surface draws it since the stage's captions became the lower third (2026-12-03); its removal is a follow-up of the stage's",
 };
 
 const appModule = (path: string) => path.replace(/^(\.\.\/)+/, "").replace(/\.(tsx?|js)$/, "");
@@ -243,8 +249,6 @@ test("what is listed as drawn inside or not drawn still exists, and a piece with
  * creature on the stage and the chat bubbles; T22: the first-run setup, every step), not only inside the screen that holds them:
  * each module is drawn by the story file of the title given (it imports a component of it by name). */
 const OWN_STORY: Record<string, string> = {
-  "features/call/StageCaptions": "Product/Call/Captions",
-  "features/call/LiveVoiceBalloon": "Product/Call/Captions",
   "features/call/StageFigure": "Product/Call/Stage creature",
   "features/conversation/MessageGroup": "Product/Conversation/Bubbles",
   "features/conversation/MessageBubble": "Product/Conversation/Bubbles",

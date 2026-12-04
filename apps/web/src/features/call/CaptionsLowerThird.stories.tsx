@@ -22,7 +22,7 @@ import "./call-view.css";
  *   - chosen in Settings › Call › Captions: on or off, whose words show (both, the agent, you) and their size; the call bar's
  *     captions button only turns them on and off.
  * The desktop app's floating card's avatar wears the same lower third under its creature (Product/Call/Floating card · avatar options);
- * its title card and picture keep their own cards (Product/Call/Captions). */
+ * its title card and picture keep their own white cards. */
 
 const THREAD = "fp-nuc|t-web";
 const BASE_HISTORY = BASE_FACTS.history as Record<string, unknown>[];

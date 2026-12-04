@@ -5,7 +5,6 @@ import { createCardRoom } from "./card-room";
 import type { CallControlsHost, CallControlsState } from "./host";
 import { RoomProvider } from "../app/RoomProvider";
 import { FLOATING_CARD_KEY, type CardFormat } from "../state/floating-card";
-import { applyCardConversations, applyCardMuted, applyCardTranscript, CARD_CONVERSATIONS, CARD_MUTED_MARKS, CARD_TRANSCRIPT } from "../lib/card-avatar";
 import { setCaptions } from "../state/captions";
 import { cardSnapshot, row } from "../test/call-card";
 import { createRoomStore } from "../state/room-store";
@@ -13,10 +12,10 @@ import { translator } from "../i18n/translator";
 
 vi.mock("../services/room-session-controller.js", () => ({}));
 
-/* The floating card's avatar format: its controls on a ring round the creature (decided: D3b's four over its head and four under it;
- * open, lib/card-avatar.ts: where the transcript's button goes and how the conversations show), what it opens beside it, unreachable
- * the WANTED poster; and where what opens from any format goes (open-side.ts, decided). The card drawn as its page draws it, on a host
- * that records commands. */
+/* The floating card's avatar format, as decided (2026-12-04): its controls on a ring round the creature (D3b's four over its head and
+ * four under it, the transcript window's button after skip where the app offers that window), the list beside it, the rail's count on
+ * the list's button, the mark at its feet, unreachable the WANTED poster; and where what opens from any format goes (open-side.ts,
+ * decided). The card drawn as its page draws it, on a host that records commands. */
 
 const ROWS = [row("t-web", { title: "sidevoice-web", selected: true }), row("t-brand", { title: "brand/web" }), row("t-docs", { title: "docs" })];
 /** Many conversations, the call on the first. */
@@ -32,13 +31,9 @@ function page(format: CardFormat, extra: Partial<CallControlsState> = {}) {
   return host;
 }
 
-const root = document.documentElement;
 afterEach(() => {
   cleanup();
   localStorage.removeItem(FLOATING_CARD_KEY);
-  applyCardTranscript(root, "over");
-  applyCardMuted(root, "foot");
-  applyCardConversations(root, "list");
   setCaptions(true);
   vi.useRealTimers();
 });
@@ -65,75 +60,70 @@ test("every format opens below while the host says the room below holds it, in e
   expect(opens()).toBe("down");
 });
 
-test.each(CARD_TRANSCRIPT)("transcript %s: the ring's four over the head and four under it, and the transcript's button where it goes; they act", (transcript) => {
+test("the ring: four over the head and four under it, named; they act; the list opens beside the creature", () => {
   vi.useFakeTimers();
-  applyCardTranscript(root, transcript);
   const host = page("avatar");
   const card = document.querySelector(".floating-card")!;
   const group = screen.getByRole("group", { name: "Call controls" });
-  expect(group).toHaveAttribute("data-transcript", transcript);
-  const over = ring().filter((item) => { const a = parseFloat(item.style.getPropertyValue("--a")); return a > 180; }).map((item) => item.dataset.control);
+  const over = ring().filter((item) => parseFloat(item.style.getPropertyValue("--a")) > 180).map((item) => item.dataset.control);
   const under = ring().filter((item) => parseFloat(item.style.getPropertyValue("--a")) < 180).map((item) => item.dataset.control);
-  expect(over).toEqual({ over: ["conversations", "openApp", "transcript", "settings", "close"], under: ["conversations", "openApp", "settings", "close"],
-    gear: ["conversations", "openApp", "transcript", "close"] }[transcript]);
-  expect(under).toEqual(transcript === "under" ? ["mute", "captions", "transcript", "skip", "hangup"] : ["mute", "captions", "skip", "hangup"]);
+  expect(over).toEqual(["conversations", "openApp", "settings", "close"]);
+  // No transcript button where the host offers no transcript window.
+  expect(under).toEqual(["mute", "captions", "skip", "hangup"]);
   const controls = within(group);
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
-  fireEvent.click(controls.getByRole("button", { name: "Mute" }));
-  expect(host.run).toHaveBeenCalledWith({ command: "toggle-mute" });
-  fireEvent.click(controls.getByRole("button", { name: "Hang up" }));
-  expect(host.run).toHaveBeenCalledWith({ command: "hang-up" });
-  fireEvent.click(controls.getByRole("button", { name: "Hide for this call" }));
-  expect(host.run).toHaveBeenCalledWith({ command: "hide" });
-  if (transcript !== "gear") {
-    fireEvent.click(controls.getByRole("button", { name: "Floating card settings" }));
-    expect(host.run).toHaveBeenCalledWith({ command: "open-settings" });
-  } else expect(controls.queryByRole("button", { name: "Floating card settings" })).toBeNull();
-  // The list opens beside the creature; picking one switches the call.
+  for (const [name, command] of [["Mute", "toggle-mute"], ["Hang up", "hang-up"], ["Hide for this call", "hide"], ["Floating card settings", "open-settings"], ["Skip what is playing", "skip-reply"]] as const) {
+    fireEvent.click(controls.getByRole("button", { name }));
+    expect(host.run, name).toHaveBeenCalledWith({ command });
+  }
   fireEvent.click(controls.getByRole("button", { name: "Conversations (3)" }));
   expect(card).toHaveAttribute("data-panel", "conversations");
   fireEvent.click(within(document.querySelector(".avatar-side .card-panel")! as HTMLElement).getByText("brand/web"));
   expect(host.run).toHaveBeenCalledWith({ command: "select-participant", threadId: "t-brand" });
   // Back to the call: Sidevoice's window on the call, whatever was open on the card closing.
-  fireEvent.click(controls.getByRole("button", { name: "Show transcript" }));
-  expect(card).toHaveAttribute("data-panel", "transcript");
+  fireEvent.click(controls.getByRole("button", { name: "Conversations (3)" }));
   fireEvent.click(controls.getByRole("button", { name: "Open Sidevoice" }));
   expect(host.run).toHaveBeenCalledWith({ command: "open-app" });
   expect(card).not.toHaveAttribute("data-panel");
 });
 
-test("the ring's places: neighbours 31° apart or more (no two buttons touch at any size), with every transcript place and conversations display", () => {
-  for (const transcript of CARD_TRANSCRIPT) for (const display of CARD_CONVERSATIONS) {
-    applyCardTranscript(root, transcript);
-    applyCardConversations(root, display);
-    page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true }) });
+test("where the app offers the transcript's own window, its button under the ring right after skip opens and closes it, on while it shows", () => {
+  vi.useFakeTimers();
+  const host = page("avatar", { transcript: { open: false } });
+  expect(ring().filter((item) => parseFloat(item.style.getPropertyValue("--a")) < 180).map((item) => item.dataset.control)).toEqual(["mute", "captions", "skip", "transcript", "hangup"]);
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  const button = screen.getByRole("button", { name: "Show transcript" });
+  expect(button).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(button);
+  expect(host.run).toHaveBeenCalledWith({ command: "toggle-transcript" });
+  // No panel of the card's: the window is the app's.
+  expect(document.querySelector(".floating-card")).not.toHaveAttribute("data-panel");
+  cleanup();
+  page("avatar", { transcript: { open: true } });
+  expect(screen.getByRole("button", { name: "Hide transcript" })).toHaveClass("ui-icon-button--on");
+  expect(screen.getByRole("button", { name: "Hide transcript" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the ring's places: neighbours 31° apart or more (no two buttons touch at any size), with the transcript's button and without", () => {
+  for (const transcript of [undefined, { open: false }]) {
+    page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true }), transcript });
     const angles = ring().map((item) => (parseFloat(item.style.getPropertyValue("--a")) + 360) % 360).sort((x, y) => x - y);
     const gaps = angles.map((value, index) => ((angles[(index + 1) % angles.length] - value) + 360) % 360);
-    expect(Math.min(...gaps), transcript + " " + display).toBeGreaterThanOrEqual(31);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(31);
     cleanup();
   }
 });
 
-test("the transcript opens beside the card: the room's own messages under the transcript's head; its button and its × close it, a press in it does not", () => {
-  vi.useFakeTimers();
-  page("avatar");
-  const card = document.querySelector(".floating-card")!;
-  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
-  const button = screen.getByRole("button", { name: "Show transcript" });
-  expect(button).toHaveAttribute("aria-expanded", "false");
-  fireEvent.click(button);
-  expect(card).toHaveAttribute("data-panel", "transcript");
-  const panel = document.querySelector<HTMLElement>(".avatar-side .card-panel-card .card-transcript")!;
-  expect(panel).toHaveAttribute("aria-label", "Transcript");
-  expect(panel.querySelector("#messages[role=log]")).not.toBeNull();
-  expect(screen.getByRole("button", { name: "Hide transcript" })).toHaveClass("ui-icon-button--on");
-  fireEvent.pointerDown(panel.querySelector("#messages")!);
-  expect(card).toHaveAttribute("data-panel", "transcript");
-  fireEvent.click(within(panel).getByRole("button", { name: "Close transcript" }));
-  expect(card).not.toHaveAttribute("data-panel");
-  fireEvent.click(screen.getByRole("button", { name: "Show transcript" }));
-  fireEvent.click(screen.getByRole("button", { name: "Hide transcript" }));
-  expect(card).not.toHaveAttribute("data-panel");
+test("the list's button wears the rail's count: the accent's solid Badge, xs, ringed, on the button's own corner; none with the call's alone", () => {
+  page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true }) });
+  const badge = document.querySelector<HTMLElement>(".avatar-controls [data-control=conversations] .ui-icon-button .avatar-orbit-count")!;
+  expect(badge).toHaveTextContent("8");
+  expect(badge).toHaveAttribute("data-tone", "accent");
+  expect(badge).toHaveAttribute("data-appearance", "solid");
+  expect(badge).toHaveAttribute("data-size", "xs");
+  cleanup();
+  page("avatar", { call: cardSnapshot({ participants: ROWS.slice(0, 1), canSkip: true }) });
+  expect(document.querySelector(".avatar-orbit-count")).toBeNull();
 });
 
 test("Tab into the folded ring brings it out; Escape closes an open panel first, then puts it away; a press on an open panel's toggle does not close it first", () => {
@@ -211,8 +201,8 @@ test("a click or tap outside the card puts the ring away and closes what is open
   render(<RoomProvider store={room.store} runtime={false}><CallCard host={{ ...host, subscribe: (listener) => host.subscribe((next) => { room.apply(next); listener(next); }) }} t={translator("en")} /></RoomProvider>);
   const always = document.querySelector(".floating-card")!;
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
-  fireEvent.click(screen.getByRole("button", { name: "Show transcript" }));
-  expect(always).toHaveAttribute("data-panel", "transcript");
+  fireEvent.click(screen.getByRole("button", { name: "Conversations (3)" }));
+  expect(always).toHaveAttribute("data-panel", "conversations");
   state = { ...state, outsideClicks: 1 };
   act(() => { for (const listener of listeners) listener(state); });
   expect(always).not.toHaveAttribute("data-panel");
@@ -235,21 +225,17 @@ test("a control that is on wears the dock's colours, never the tonal's ochre: a 
   expect(document.querySelector(".avatar-controls .ui-button--tonal")).toBeNull();
 });
 
-test("the muted mark sits where the open decision puts it, for the eye only, on the creature and on the WANTED poster alike; none while the microphone is on", () => {
+test("muted, a crossed-out microphone at the creature's feet, for the eye only, on the WANTED poster too; none while the microphone is on", () => {
   const room = createRoomStore();
   room.patch({ ws: {}, sessionId: "s1", callNode: "fp-1", roomBinding: { thread_id: "t-web", title: "sidevoice-web", binding_id: "b1" },
     people: [{ thread_id: "t-web", title: "sidevoice-web", available: false, node: "fp-1", reach: { state: "offline" } }],
     machineLinks: { "fp-1": { reach: "ok", via: "node" } }, pairings: [{ fp: "fp-1", host: "Laptop", urls: [], device_id: "d", paired_at: 1, revoked: false }] } as never);
   const offline = { ...room.getState().callCard, version: 2, since: 1, micEnabled: false };
-  for (const at of CARD_MUTED_MARKS) {
-    applyCardMuted(root, at);
-    for (const call of [cardSnapshot({ participants: ROWS, micEnabled: false }), offline]) {
-      page("avatar", { call });
-      const mark = document.querySelector(".avatar-figure .avatar-muted")!;
-      expect(mark, at).toHaveAttribute("data-at", at);
-      expect(mark, at).toHaveAttribute("aria-hidden", "true");
-      cleanup();
-    }
+  for (const call of [cardSnapshot({ participants: ROWS, micEnabled: false }), offline]) {
+    page("avatar", { call });
+    const mark = document.querySelector(".avatar-figure > .avatar-muted")!;
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    cleanup();
   }
   page("avatar");
   expect(document.querySelector(".avatar-muted")).toBeNull();
@@ -276,42 +262,6 @@ test("can't reach the agent: the WANTED poster in the creature's place (reconnec
   expect(document.querySelector(".avatar-card")).not.toHaveAttribute("data-wanted");
   expect(document.querySelector(".avatar-figure .sv-avatar")).not.toBeNull();
   expect(screen.getByRole("status")).toHaveTextContent("Reconnecting…");
-});
-
-test("a pill over the head has the middle to itself: back to the call and × on the upper flanks, the rest round the feet", () => {
-  applyCardConversations(root, "stack");
-  page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true }) });
-  expect([angle("openApp"), angle("close")]).toEqual(["205deg", "335deg"]);
-  expect(angle("conversations")).toBeUndefined();
-  expect(ring().filter((item) => parseFloat(item.style.getPropertyValue("--a")) < 180).map((item) => item.dataset.control))
-    .toEqual(["mute", "captions", "transcript", "skip", "hangup", "settings"]);
-});
-
-test("stack: one pill over the head, the connected creatures in it, their count past three; the whole pill opens the list", () => {
-  vi.useFakeTimers();
-  applyCardConversations(root, "stack");
-  page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true }) });
-  const pill = within(screen.getByRole("group", { name: "Conversations" })).getByRole("button", { name: "Conversations (8)" });
-  expect(pill).toHaveAttribute("aria-haspopup", "dialog");
-  expect(pill.querySelectorAll(".avatar-stack-face")).toHaveLength(3);
-  expect(pill.querySelector(".avatar-stack-more")).toHaveTextContent("+4");
-  expect(within(screen.getByRole("group", { name: "Conversations" })).getAllByRole("button")).toHaveLength(1);
-  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
-  fireEvent.click(pill);
-  expect(document.querySelector(".floating-card")).toHaveAttribute("data-panel", "conversations");
-  expect(pill).toHaveAttribute("aria-expanded", "true");
-});
-
-test("faces in one pill: the next two connected creatures, each switching the call, and the list's button at its end with the count", () => {
-  vi.useFakeTimers();
-  applyCardConversations(root, "pill");
-  const host = page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true }) });
-  const pill = within(screen.getByRole("group", { name: "Conversations" }));
-  expect(pill.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["conversation 1", "conversation 2", "Conversations (8)"]);
-  expect(document.querySelector(".avatar-facepill .avatar-orbit-count")).toHaveTextContent("8");
-  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
-  fireEvent.click(pill.getByRole("button", { name: "conversation 2" }));
-  expect(host.run).toHaveBeenCalledWith({ command: "select-participant", threadId: "t-2" });
 });
 
 test("what the ring opens opens beside it: on its left while the screen has room there, on its right at the left edge; at rest nothing changes", () => {
