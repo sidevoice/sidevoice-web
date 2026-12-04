@@ -10,7 +10,7 @@ const PORTRAIT_RETRY_MS = 1000, PORTRAIT_TRIES = 5;
 
 /* The wanted poster alone, fitted in a box: the stage's own poster (scene/poster.js posterArt: its paper, its WANTED, the creature's
  * photo laughing — creature/host.ts posterPortrait —, its status and bounty, in the interface's words), still, for where the
- * creature stands on nothing (the floating card's offline look "wanted", lib/card-avatar.ts). Drawn at the box's device pixels, again
+ * creature stands on nothing (the floating card's avatar while its agent is unreachable, decided 2026-12-04). Drawn at the box's device pixels, again
  * when the box, the creature or the words change; while the creature host loads, nothing; where it cannot draw, the photo is the
  * fallback's outline (as the stage's). Decoration: whoever shows it says the state in words. */
 export function WantedPoster({ seed, words, language, className }: { seed: string; words: PosterWords; language: string; className?: string }) {

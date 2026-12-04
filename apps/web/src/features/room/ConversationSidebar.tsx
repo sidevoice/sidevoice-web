@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { Badge, ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, IconButton, Tooltip } from "@sidevoice/ui/primitives";
-import { CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
+import { Badge, IconButton } from "@sidevoice/ui/primitives";
+import { CloseUpIcon, ConversationsIcon, SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
 import { isNarrow, useCallLayout } from "../../state/call-layout";
@@ -8,13 +8,7 @@ import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { GearNewMark, useHighlights } from "../highlights/highlights";
 import { useSettingsAttention } from "../settings/settings-attention";
 import { useUpdateMark } from "../updates/update-mark";
-import { machineStatus } from "../settings/machine-status";
-import { StateOnIcon, machineEntryName, machineEntryTitle } from "../settings/MachineState";
-import type { ParticipantView } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
-import { ConversationAvatar } from "../call/ConversationAvatar";
-import { conversationState, hasUnread, isHolding, machineGroups, stateText } from "../call/conversation-state";
-import { selectInCall, useStageConversation } from "../call/stage-view";
 import { ConversationList } from "./ConversationList";
 import { ConversationsToggle, RailButton, useConversationsRail } from "./conversations-toggle";
 import { NewConversation } from "./NewConversation";
@@ -41,13 +35,8 @@ const RAIL_COUNT_MAX = 99;
 /** `blocked`: nothing set up to talk to yet (the setup put off, or no machine): no conversations and no New
  *  conversation, only the brand and Settings (operator, 2026-10-16). */
 export function ConversationSidebar({ blocked = false }: { blocked?: boolean } = {}) {
-  // The conversation on the stage is the one marked in the list, whether or not the call has moved to it yet.
-  const onStage = useStageConversation().threadId;
   const t = translator();
   const participants = useRoomStore((state) => state.participants);
-  const machines = useRoomStore((state) => state.machines);
-  const localStatus = useRoomStore((state) => state.facts.localHostStatus);
-  const inCall = useRoomStore(selectInCall);
   const openConversations = useCallLayout((state) => state.openConversations);
   const close = useCallLayout((state) => state.closeConversations);
   const { rail, narrow, compact, open } = useConversationsRail();
@@ -101,7 +90,6 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
     if (modal) chosen.current = threadId;
     close();
   };
-  const unread = (row: ParticipantView) => hasUnread(row, onStage);
 
   return (
     <>

@@ -1,5 +1,5 @@
-/* The avatar format's controls on a ring round the creature (decided, operator 2026-12-04: D3b's, lib/card-avatar.ts), in place of
- * the compact card it had: four over its head — the conversations' list, back to the call (open Sidevoice's window on the call),
+/* The avatar format's controls on a ring round the creature (decided, operator 2026-12-04: D3b's), in place of the compact card it
+ * had: four over its head — the conversations' list, back to the call (open Sidevoice's window on the call),
  * the card's settings, × (hide for this call) — and four under it — the microphone, captions, skip, hang up —, on the module's
  * IconButtons; and under it, right after skip, where the app offers the transcript's own window, the transcript's button (decided
  * 2026-12-04: it opens and closes that window, host.ts `transcript`). The conversations are the list's button alone, the rail's
@@ -26,6 +26,8 @@ type RingControl = "conversations" | "openApp" | "settings" | "close" | "transcr
 
 /** The buttons' size at each of the card's sizes: 24px on the smallest creature (the project's least target), 32px, 40px. */
 const BUTTON: Record<CardSize, IconButtonSize> = { s: "xs", m: "sm", l: "md" };
+/** The list beside the creature, which the list's button controls (CallCard.tsx). */
+export const CARD_LIST_ID = "card-conversations-list";
 
 /** Each control's angle on the ring round the creature (degrees, 0 at its right, 90 under it, 270 over its head), with the list's
  *  button: D3b's four and four, 40° apart; with the transcript's button, five under, 34° apart. Neighbours never closer than 31°: their
@@ -56,7 +58,7 @@ export function AvatarControls({ size, state, shell, t }: { size: CardSize; stat
   /** The list's button: the whole list, its count where some are not shown, the unread dot at its foot corner then. */
   const picker = (
     <IconButton key="conversations" label={listName} tooltip={false} size={button} shape="circle" variant="secondary" on={listOpen}
-      className={PANEL_TOGGLE} aria-expanded={listOpen} aria-haspopup="dialog" onClick={toggleList}>
+      className={PANEL_TOGGLE} aria-expanded={listOpen} aria-haspopup="dialog" aria-controls={listOpen ? CARD_LIST_ID : undefined} onClick={toggleList}>
       <ConversationsIcon />
       {/* The rail's count (ConversationSidebar: the accent's solid Badge, xs, ringed), on the button's own corner. */}
       {hidden > 0 && <Badge tone="accent" appearance="solid" size="xs" count={count} max={99} ring tooltip={false} aria-hidden="true" className="avatar-orbit-count" />}
@@ -83,7 +85,7 @@ export function AvatarControls({ size, state, shell, t }: { size: CardSize; stat
     ),
     // The transcript's own window, shown or put away by the app (host.ts `transcript`); on while it shows.
     transcript: (
-      <IconButton key="transcript" label={t(transcriptOpen ? "transcript.hide" : "transcript.show")} tooltip={false} size={button} shape="circle" variant="secondary"
+      <IconButton key="transcript" label={t("transcript.title")} tooltip={false} size={button} shape="circle" variant="secondary"
         on={transcriptOpen} aria-pressed={transcriptOpen} onClick={() => run({ command: "toggle-transcript" })}>
         <TranscriptLinesIcon />
       </IconButton>

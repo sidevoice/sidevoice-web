@@ -77,7 +77,6 @@ test("just the avatar: its voice text is the room's lower third, docked under it
   expect(card).not.toBeNull();
   expect(card.querySelector<HTMLElement>(".paged-text")!.style.getPropertyValue("--paged-lines")).toBe("2");
   expect(litPart(card as HTMLElement).played).toBe("Okay. I'll start with");
-  expect(document.querySelector(".avatar-card")).toHaveAttribute("data-voice");
   // No balloon: no bubble, no tail, no gloss.
   expect(document.querySelector(".speech-bubble, .balloon-tail, .balloon-shine")).toBeNull();
   // Its controls come out of a handle, shown by the pointer on the creature only.
@@ -111,7 +110,6 @@ test("with captions off, neither the title card nor the avatar docks any voice t
     cleanup();
     page("avatar");
     expect(document.querySelector(".docked-voice")).toBeNull();
-    expect(document.querySelector(".avatar-card")).not.toHaveAttribute("data-voice");
   } finally { localStorage.removeItem("sidevoice.captions"); }
 });
 
@@ -122,7 +120,6 @@ test("nothing said, nothing docked: the column is empty (and out of the flow) be
   cleanup();
   page("avatar", {}, { botLive: false, karaokeState: null, history: [] });
   expect(document.querySelector(".avatar-voice")).toBeEmptyDOMElement();
-  expect(document.querySelector(".avatar-card")).not.toHaveAttribute("data-voice");
 });
 
 /** The person's turn, as the room's facts say it at each step (stage-phone-balloon's states). */
@@ -313,7 +310,6 @@ test("just the avatar: the pointer on the creature opens the card after 120ms, a
   expect(expanded()).toBe(false);
   act(() => { vi.advanceTimersByTime(20); });
   expect(expanded()).toBe(true);
-  expect(document.querySelector(".floating-card")).toHaveAttribute("data-flow");
   // Away: it folds after the usual delay and, once faded, its box leaves the window's flow.
   fireEvent.pointerLeave(document.querySelector(".avatar-card")!);
   act(() => { vi.advanceTimersByTime(480); });
@@ -321,7 +317,6 @@ test("just the avatar: the pointer on the creature opens the card after 120ms, a
   act(() => { vi.advanceTimersByTime(40); });
   expect(expanded()).toBe(false);
   act(() => { vi.advanceTimersByTime(300); });
-  expect(document.querySelector(".floating-card")).not.toHaveAttribute("data-flow");
 });
 
 test("just the avatar: a control clicked with the pointer holds nothing; the keyboard's focus does, and Tab opens, Escape folds", () => {
@@ -368,7 +363,6 @@ test("just the avatar: dragging puts the card away at once and keeps its box unt
   fireEvent.pointerOver(figure);
   act(() => { vi.advanceTimersByTime(700); });
   expect(expanded()).toBe(false);
-  expect(document.querySelector(".floating-card")).toHaveAttribute("data-flow");
   // Dropped on the creature (jsdom has no layout: the creature is what is under the point).
   document.elementFromPoint = vi.fn().mockReturnValue(figure);
   const under = vi.mocked(document.elementFromPoint);
@@ -384,7 +378,6 @@ test("just the avatar: dragging puts the card away at once and keeps its box unt
   fireEvent.pointerUp(figure, { pointerId: 2, screenX: 140, screenY: 110 });
   act(() => { vi.advanceTimersByTime(300); });
   expect(expanded()).toBe(false);
-  expect(document.querySelector(".floating-card")).not.toHaveAttribute("data-flow");
   vi.restoreAllMocks();
   delete (document as { elementFromPoint?: unknown }).elementFromPoint;
 });
@@ -466,7 +459,7 @@ test("the other formats' state line is the same for a listening agent", () => {
 
 // ---------- the avatar's column: its voice text centred on the creature (R13), the creature where it rests ----------
 
-/** The card's layout in jsdom has no boxes: the creature, the voice text and the compact card get the widths the test says. */
+/** The card's layout in jsdom has no boxes: the creature and the voice text get the widths the test says. */
 function boxes(figure: number, voice: number, compact = 300) {
   const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get");
   width.mockImplementation(function (this: HTMLElement) {

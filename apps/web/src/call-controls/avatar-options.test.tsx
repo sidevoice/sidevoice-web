@@ -92,7 +92,7 @@ test("where the app offers the transcript's own window, its button under the rin
   const host = page("avatar", { transcript: { open: false } });
   expect(ring().filter((item) => parseFloat(item.style.getPropertyValue("--a")) < 180).map((item) => item.dataset.control)).toEqual(["mute", "captions", "skip", "transcript", "hangup"]);
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
-  const button = screen.getByRole("button", { name: "Show transcript" });
+  const button = screen.getByRole("button", { name: "Transcript" });
   expect(button).toHaveAttribute("aria-pressed", "false");
   fireEvent.click(button);
   expect(host.run).toHaveBeenCalledWith({ command: "toggle-transcript" });
@@ -100,8 +100,8 @@ test("where the app offers the transcript's own window, its button under the rin
   expect(document.querySelector(".floating-card")).not.toHaveAttribute("data-panel");
   cleanup();
   page("avatar", { transcript: { open: true } });
-  expect(screen.getByRole("button", { name: "Hide transcript" })).toHaveClass("ui-icon-button--on");
-  expect(screen.getByRole("button", { name: "Hide transcript" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Transcript" })).toHaveClass("ui-icon-button--on");
+  expect(screen.getByRole("button", { name: "Transcript" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the ring's places: neighbours 31° apart or more (no two buttons touch at any size), with the transcript's button and without", () => {

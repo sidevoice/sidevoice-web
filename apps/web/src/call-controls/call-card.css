@@ -377,8 +377,8 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-control-dot[data-corner=foot] { top: auto; bottom: -1px; }
 
 /* The rail's count on the list's button: on its own outer corner (over the head, away from the ring's neighbours, toward the box's
- * edge), 3px past its rim at most, so it never reaches the next button at S, M or L. */
-.avatar-orbit-count { position: absolute; top: -3px; inset-inline-start: -3px; pointer-events: none; }
+ * edge): its end stays 13px into the button, so a longer count (99+) grows outward, never toward the next button at S, M or L. */
+.avatar-orbit-count { position: absolute; top: -3px; inset-inline-end: calc(100% - 13px); pointer-events: none; }
 
 
 /* ---------- The ring ----------
@@ -387,8 +387,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-controls[data-ring] .avatar-control { transform: rotate(var(--a)) translateX(calc(var(--r) * .4)) rotate(calc(-1 * var(--a))) scale(.4); }
 .floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control,
 .avatar-controls[data-ring]:has(:focus-visible) .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) scale(1); }
-.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control[data-away],
-.avatar-controls[data-ring]:has(:focus-visible) .avatar-control[data-away] { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .avatar-controls[data-ring] .avatar-control { transition: opacity var(--sv-dur-fast) var(--sv-ease-out) !important; }
   .avatar-controls[data-ring] .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
@@ -436,5 +434,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .card-list { display: grid; gap: var(--sv-space-3); max-height: max(260px, var(--card-w)); overflow: auto; padding: 4px 2px; }
 /* Until the app has grown the window toward the panel (it keeps the creature where it rests, moving the window's edge on the panel's
  * side), the card stands against the window's far side, so what does not fit yet spills toward the panel, never pushing the creature:
- * no frame shows it out of its place (it flickered there, operator 2026-12-04). A list on the right spills right as the page does. */
-#root:has(> .floating-card[data-list=left]) { display: flex; justify-content: flex-end; }
+ * no frame shows it out of its place (it flickered there, operator 2026-12-04); held a moment past the panel's closing, while the app
+ * shrinks the window back (data-anchor, CallCard). A list on the right spills right as the page does. */
+#root:has(> .floating-card[data-anchor=right]) { display: flex; justify-content: flex-end; }
