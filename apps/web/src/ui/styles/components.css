@@ -401,7 +401,8 @@
 .ui-card[data-selected][data-check="float"] .ui-card-check { opacity: 1; scale: 1; translate: 0 0;
   transition: opacity var(--sv-dur-fast) var(--sv-ease-out), scale var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy), translate var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy); }
 :root[data-motion="still"] .ui-card-check { transition: none !important; }
-/* Compact: a 40px radio row in a popover's list — a 16px ring with an 8px dot, the label, a count at the end. Flat. */
+/* Compact: a 40px radio row in a popover's list — a 16px ring with an 8px dot, the label, a count at the end. Flat. The ring and
+ * its dot are a Radio's too (RadioGroup.tsx). */
 .ui-choice--compact { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 var(--sv-space-3); border-radius: var(--sv-radius-md); box-shadow: none;
   font: var(--sv-weight-medium) var(--sv-font-md) / 1.2 var(--sv-font-sans); }
 .ui-choice--compact::after { display: none; }
@@ -409,8 +410,8 @@
 @media (hover: hover) { .ui-choice--compact:not([data-selected]):hover { background: var(--sv-hover); } }
 .ui-choice-radio { position: relative; flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sv-border-strong); transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .ui-choice-radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--sv-accent); scale: 0; transition: scale var(--sv-dur-exit) var(--sv-ease-in); }
-.ui-choice--compact[data-selected] .ui-choice-radio { box-shadow: inset 0 0 0 1.5px var(--sv-accent); }
-.ui-choice--compact[data-selected] .ui-choice-radio::after { scale: 1; transition: scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
+:is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio { box-shadow: inset 0 0 0 1.5px var(--sv-accent); }
+:is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio::after { scale: 1; transition: scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 .ui-choice-label { flex: 1; min-width: 0; text-align: start; }
 .ui-choice-count { flex: none; font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
 .ui-choice--compact[data-selected] .ui-choice-count { color: var(--sv-accent-text); font-weight: 650; }
@@ -1618,3 +1619,88 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-shortcut-clear::after, .ui-shortcut-restore::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; }
 @media (pointer: coarse) { .ui-shortcut-clear::after, .ui-shortcut-restore::after { inset: -12px -2px; border-radius: 0; } }
 .ui-shortcut-error { max-width: 240px; text-align: start; }
+
+/* ----- Text and Heading (Text.tsx, Heading.tsx): the type scale of base.css (.sv-text-*) as components. A size is its
+ * .sv-text-* rule; without one, the size and line of where it sits. Its box keeps no margin of its own (a <p>'s is the
+ * browser's). A tone or a weight, said, wins over the scale's own (sm is muted, xs subtle and 600): an attribute selector
+ * on the class outranks the scale's single class. A heading is semibold unless its size says more (lg, xl and 2xl carry
+ * their own weight), in the theme's text unless its size says otherwise (sm muted, xs subtle): both at no specificity. */
+.ui-text { margin: 0; }
+.ui-text[data-tone="default"] { color: var(--sv-text); }
+.ui-text[data-tone="muted"] { color: var(--sv-text-muted); }
+.ui-text[data-tone="positive"] { color: var(--sv-positive); }
+.ui-text[data-tone="warning"] { color: var(--sv-warning); }
+.ui-text[data-tone="danger"] { color: var(--sv-danger); }
+.ui-text[data-weight="regular"] { font-weight: var(--sv-weight-regular); }
+.ui-text[data-weight="medium"] { font-weight: var(--sv-weight-medium); }
+.ui-text[data-weight="semibold"] { font-weight: var(--sv-weight-semibold); }
+.ui-text[data-weight="bold"] { font-weight: var(--sv-weight-bold); }
+/* One line, cut with an ellipsis (its whole words in a Tooltip while cut: Truncate). Blocked, so a span cuts too. */
+.ui-text[data-truncate] { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where(.ui-heading) { margin: 0; font-weight: var(--sv-weight-semibold); color: var(--sv-text); }
+/* A heading focus is moved to (a step's title, a section's first line) is read out, not pressed: no ring of its own. */
+.ui-heading[tabindex="-1"]:focus { outline: none; }
+
+/* ----- Link (Link.tsx): a real link, the Button link role's look — the accent's text in the button's weight, underlined in a
+ * hairline on hover and always inside a sentence; an icon beside its words (an external link's arrow) sits on their line. */
+.ui-link { border-radius: var(--sv-radius-xs); color: var(--sv-accent-text); font-weight: var(--sv-weight-medium); text-decoration-line: none;
+  text-underline-offset: .2em; text-decoration-thickness: 1px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(p, li, span, .ui-text) > .ui-link { text-decoration-line: underline; }
+@media (hover: hover) { .ui-link:hover { text-decoration-line: underline; } }
+.ui-link:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
+.ui-link:has(> svg) { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
+.ui-link > svg { flex: none; }
+
+/* ----- Pressable (Pressable.tsx): a bare button whose look is its content — an avatar, a heading that opens something, a tile
+ * drawn as a picture. Nothing of a button's own (no fill, edge, padding or type); it wears `ui-state` (above): the hover and
+ * press washes over whatever it is, and the keyboard's ring. */
+.ui-pressable { appearance: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ui-pressable:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+
+/* ----- Scrim (Scrim.tsx): the dimmed page behind a sheet, which a press closes. Over the whole window; its place in the stack
+ * (z-index) and when it is drawn at all (display) are its page's. Open, it fades in on the base time and takes presses;
+ * closed, it fades out and lets them through. */
+.ui-scrim { position: fixed; inset: 0; background: var(--sv-scrim); opacity: 0; pointer-events: none; transition: opacity var(--sv-dur-base) var(--sv-ease); }
+.ui-scrim[data-open] { opacity: 1; pointer-events: auto; }
+
+/* ----- ScrollArea (ScrollArea.tsx): a region that scrolls, reached by the keyboard so its arrows scroll it; its own scroll
+ * stays in it (no chaining into the page). */
+.ui-scroll-area { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.ui-scroll-area:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
+
+/* ----- RadioGroup (RadioGroup.tsx): one of a few, all in sight. Its Radios are rows: the compact choice's ring and dot (above)
+ * on the first line, the label, a line about it under the label; the pointer's wash, the pressed one, the keyboard's ring
+ * inside the row. Its items may be ChoiceCards instead (their own look). */
+.ui-radio-group { display: grid; align-content: start; gap: var(--sv-space-0-5); }
+.ui-radio { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: var(--sv-control-md); padding: var(--sv-space-2) var(--sv-space-3); margin: 0;
+  border: 0; border-radius: var(--sv-radius-md); background: transparent; color: var(--sv-text); font: inherit; text-align: start; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
+/* The ring sits on the label's first line (its 1.375rem line, centred). */
+.ui-radio > .ui-choice-radio { margin-block: calc((1.375rem * var(--sv-line-k, 1) - 16px) / 2); }
+.ui-radio-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.ui-radio-label { font-size: var(--sv-font-md); font-weight: var(--sv-weight-medium); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
+.ui-radio-description { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+@media (hover: hover) { .ui-radio:not(:disabled):hover { background-color: var(--sv-hover); } }
+.ui-radio:not(:disabled):active { background-color: var(--sv-pressed); }
+.ui-radio:focus-visible { outline: var(--sv-focus-ring); outline-offset: -2px; }
+.ui-radio:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
+.ui-radio:disabled .ui-radio-description { color: var(--sv-disabled-text); }
+.ui-radio:disabled .ui-choice-radio { box-shadow: inset 0 0 0 1.5px var(--sv-border); }
+.ui-radio:disabled .ui-choice-radio::after { background: var(--sv-disabled-text); }
+@media (prefers-reduced-motion: reduce) { .ui-radio { transition: none; } }
+
+/* ----- DescriptionList (DescriptionList.tsx): terms and their values. In columns, each term beside its value (the term's
+ * column as wide as its longest), in the small size; stacked, each term over its value, a small heading in the muted ink.
+ * An item's box is no box: its term and its value lie in the list's grid. A long value wraps anywhere rather than overflow. */
+.ui-dl { display: grid; margin: 0; }
+.ui-dl-item { display: contents; }
+.ui-dl-value { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--sv-text); }
+.ui-dl[data-layout="columns"] { grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--sv-space-1) var(--sv-space-3);
+  font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
+.ui-dl[data-layout="columns"] .ui-dl-term { color: var(--sv-text-muted); }
+.ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
+.ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
+  line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.ui-dl[data-layout="stacked"] > .ui-dl-item:first-child > .ui-dl-term { margin-top: 0; }
+.ui-dl[data-layout="stacked"] .ui-dl-value { line-height: calc(1.375rem * var(--sv-line-k, 1)); }

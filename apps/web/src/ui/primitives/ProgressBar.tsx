@@ -3,6 +3,7 @@ import { cn } from "../lib/cn";
 import { formatBytes } from "../lib/bytes";
 import { uiFormatLocale, uiText } from "../text";
 import { CheckIcon, PauseIcon, WarningIcon } from "../icons/Icons";
+import { VisuallyHidden } from "./VisuallyHidden";
 
 /** Where the work stands, in the status colours (ui/primitives/status.ts): `active` it moves (the accent; its words grey,
  *  on its way), `paused` it holds — paused, or nothing arrives — (amber: something may need doing), `done` (green, the
@@ -122,7 +123,7 @@ export function ProgressBar({ label, value, max = 1, units = "percent", valueTex
     <div className={cn("ui-progress", className)} id={id} data-size={size} data-state={state}
       data-indeterminate={fraction == null || undefined} data-compact={compact || undefined}>
       {/* The head keeps its line while nothing is in it yet (a hidden label, no figure): nothing below moves when one comes. */}
-      {compact ? <span className="sr-only" id={nameId}>{label}</span>
+      {compact ? <VisuallyHidden id={nameId}>{label}</VisuallyHidden>
         : <div className="ui-progress-head">
           <span className={cn("ui-progress-label", hideLabel && "sr-only")} id={nameId}>{label}</span>
           {text && <span className="ui-progress-value" aria-hidden>
@@ -140,8 +141,8 @@ export function ProgressBar({ label, value, max = 1, units = "percent", valueTex
           : <span key="fill" className="ui-progress-fill" data-back={back || undefined} data-empty={shown === 0 || undefined}
             style={{ "--p": shown } as CSSProperties} />}
       </div>
-      {own && <span className="sr-only" aria-live="polite" aria-atomic="true">{said}</span>}
-      {enclosed && <span className="sr-only">{said}</span>}
+      {own && <VisuallyHidden aria-live="polite" aria-atomic="true">{said}</VisuallyHidden>}
+      {enclosed && <VisuallyHidden>{said}</VisuallyHidden>}
     </div>
   );
 }

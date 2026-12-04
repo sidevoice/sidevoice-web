@@ -1,6 +1,7 @@
 import { Children, forwardRef, isValidElement, useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/cn";
+import { Spinner } from "./Spinner";
 
 /* The one button (styles/components.css), its content — a label, an icon, both — always centred. There is no default look: every call
  * site names its role, so a main action can't end up white by omission.
@@ -128,7 +129,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-icon-end={iconAfterWords(children) || undefined}
       onClick={onClick || unavailable ? click : undefined}>
       {/* In from the press, unseen until it shows (data-loading): an in-flow spinner (a caller's) takes its room once, at the start. */}
-      {(loading || spinning) && <span className="ui-spinner" aria-hidden />}
+      {(loading || spinning) && <Spinner />}
       <span className="ui-button-content">{children}</span>
     </button>
   );
