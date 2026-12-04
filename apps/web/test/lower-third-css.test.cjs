@@ -1,7 +1,8 @@
 const fs = require("node:fs"), test = require("node:test"), assert = require("node:assert/strict");
 
 /* The room's stage's captions, the lower third (decided 2026-12-03; stage-voice.css "The room's stage: the lower third"): its rules
- * are the stage's voice layer's alone (the desktop card's docked cards and its picture of the stage keep today's cards), no other
+ * are the stage's voice layer's alone — the desktop card's avatar wears them by being that layer (its docked column carries the
+ * layer's class and look: decided 2026-12-04), the title card and the picture keep today's white cards —, no other
  * look is left, nobody is named, the person's words keep apart by their lila, and words and marks are AA over the brightest scene
  * (the box is painted over the stage, the creature included). The dock's captions button stands alone (no caret beside it). */
 
@@ -38,7 +39,7 @@ test("the lower third is the only look left, and every rule of it is the stage's
   for (const rule of lower) for (const part of rule.selector.split(/,(?![^(]*\))/)) {
     assert.ok(part.trim().startsWith(LT) || part.trim().startsWith(`.stage-tile:has(> .transcript-entry) > ${LT}`), `${part}: not the lower third on the stage's voice layer`);
   }
-  assert.ok(!/docked-voice[^{]*data-look/.test(css), "the lower third reaches the desktop card's docked cards");
+  assert.ok(!/docked-voice[^{]*data-look/.test(css), "the lower third's paint is the stage layer's, not a copy for the docked cards");
   for (const gone of ["split", "karaoke", "minimal", "bubble"]) assert.ok(!css.includes(`[data-look="${gone}"]`), `${gone} is left`);
   for (const gone of ["vcap-speaker", "data-sv-captions", "lit-above"]) assert.ok(!css.includes(gone), `${gone} is left`);
 });
@@ -94,4 +95,15 @@ test("marks are 3:1 on the box: the pill's bars, every delivery state", () => {
   const mark = (state) => `${LT} .vcap-receipt${state}`;
   for (const state of ['[data-state="read"]', ':is([data-state="uncertain"], [data-state="not_sent"])']) assert.ok(ratio(hex(declared(mark(state), "color")), boxOnWhite) >= 3, state);
   for (const state of ["", '[data-state="unconfirmed"]']) { const c = rgba(declared(mark(state), "color")); assert.ok(ratio(over(c.rgb, c.alpha, boxOnWhite), boxOnWhite) >= 3, state || "base"); }
+});
+
+test("the desktop card's avatar wears the room's lower third as it is: its column is the stage's layer, sized to what it holds", () => {
+  const card = fs.readFileSync(__dirname + "/../src/call-controls/call-card.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+  // Nothing of the lower third's paint is repeated on the card (one source: stage-voice.css).
+  for (const own of ["--vcap-fill", "--vcap-ink", "--vcap-edge", "-webkit-line-clamp"]) assert.ok(!card.includes(own), own + " repainted on the card");
+  // The column keeps its content's width (the person's pill alone is centred on the creature wherever it fits); only the box takes the
+  // column's widest.
+  assert.match(card, /\.avatar-voice \{[^}]*width: max-content/);
+  assert.ok(!/\.avatar-voice\.stage-voice\[data-look="lower-third"\] \{[^}]*width:/.test(card), "the lower third's column has a width of its own");
+  assert.match(card, /\.avatar-voice\.stage-voice\[data-look="lower-third"\] > \.vcap\.card:not\(\.pill\) \{ width: min\(var\(--avatar-col\)/);
 });

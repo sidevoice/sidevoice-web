@@ -1,4 +1,4 @@
-import { Badge, DisclosureButton, DisclosurePanel, useDisclosure } from "@sidevoice/ui/primitives";
+import { Badge, DisclosureButton, DisclosurePanel, Text, useDisclosure } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import type { ModelBuild } from "@sidevoice/engine";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -23,7 +23,7 @@ function DeviceLine({ t }: { t: Translate }) {
   const parts = [globalThis.navigator?.gpu ? t("runtime.device.gpu") : t("runtime.device.noGpu"),
     globalThis.navigator?.deviceMemory ? t("runtime.device.memory", { gb: globalThis.navigator.deviceMemory }) : "",
     globalThis.navigator?.hardwareConcurrency ? t("runtime.device.cores", { n: globalThis.navigator.hardwareConcurrency }) : ""].filter(Boolean);
-  return <p className="model-runtime-device">{t("runtime.device", { what: parts.join(" · ") })}</p>;
+  return <Text className="model-runtime-device" size="sm">{t("runtime.device", { what: parts.join(" · ") })}</Text>;
 }
 
 export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; state: ModelState; locked: boolean }) {
@@ -64,7 +64,7 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
       </div>
       <DisclosurePanel {...panelProps}><div className="model-runtime-panel">
         {/* What this is, and that most people can leave it. */}
-        {hasBuilds && <p className="model-runtime-info">{t("runtime.info")}</p>}
+        {hasBuilds && <Text className="model-runtime-info" size="sm">{t("runtime.info")}</Text>}
         <DeviceLine t={t} />
         {hasBuilds && <fieldset className="model-runtime-options">
           <legend className="sr-only">{t("runtime.title")}</legend>
@@ -74,7 +74,7 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
             ...(build.installed ? [{ text: t("runtime.onDisk"), ready: true }] : []),
           ], build.available, reasons(build) || (stopsInBackground(build) ? t("runtime.stopsInBackground") : "")))}
         </fieldset>}
-        {locked && <p className="model-runtime-device">{t("voice.prepare.lockedHint")}</p>}
+        {locked && <Text className="model-runtime-device" size="sm">{t("voice.prepare.lockedHint")}</Text>}
       </div></DisclosurePanel>
     </div>
   );

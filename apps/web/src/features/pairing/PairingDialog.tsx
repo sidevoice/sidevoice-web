@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { Alert, Button, DialogSurface } from "@sidevoice/ui/primitives";
-import { useDialogFocusReturn } from "@sidevoice/ui";
+import { useEffect, useState } from "react";
+import { Alert, Button, Dialog } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { translator } from "../../i18n/translator";
 import { PairMachine } from "./PairMachine";
@@ -17,9 +16,6 @@ export function PairingDialog() {
   const [opened, setOpened] = useState(0);
   // Where the form's Connect goes: the dialog's footer, beside Cancel.
   const [actions, setActions] = useState<HTMLElement | null>(null);
-  // Closed, focus goes back to what opened it; opened by the page itself, to the room's main region (focus-return.ts).
-  const dialog = useRef<HTMLDialogElement>(null);
-  useDialogFocusReturn(dialog);
 
   // The store says whether it is open; the element follows. Escape, or the close button, tell the store.
   useEffect(() => {
@@ -42,12 +38,13 @@ export function PairingDialog() {
   const close = () => window.sidevoiceActions?.closePairing();
 
   return (
-    <dialog ref={dialog} id="device-pairing" className="ui-dialog pair-dialog" data-layout="dialog" aria-labelledby="device-pairing-title">
-      <DialogSurface titleId="device-pairing-title" title={t("noMachine.connect")} closeId="device-pairing-close" closeLabel={t("noMachine.closePairing")} onClose={close}
-        footer={<><Button variant="secondary" onClick={close}>{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
-        {prompt.note && <div className="pairing-note" role="status"><Alert tone="warning" title={prompt.note} /></div>}
-        <PairMachine key={opened} autoFocus submitIn={actions} />
-      </DialogSurface>
-    </dialog>
+    // Opened and closed by the effects above (`open="external"`); closed, focus goes back to what opened it, and opened by the
+    // page itself, to the room's main region (the Dialog's, focus-return.ts).
+    <Dialog open="external" id="device-pairing" className="pair-dialog" titleId="device-pairing-title" title={t("noMachine.connect")} closeId="device-pairing-close"
+      closeLabel={t("noMachine.closePairing")} onClose={close}
+      footer={<><Button variant="secondary" onClick={close}>{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
+      {prompt.note && <div className="pairing-note" role="status"><Alert tone="warning" title={prompt.note} /></div>}
+      <PairMachine key={opened} autoFocus submitIn={actions} shown={prompt.open} />
+    </Dialog>
   );
 }

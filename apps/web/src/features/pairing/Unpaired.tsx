@@ -53,8 +53,9 @@ function useHasBox(element: { current: HTMLElement | null }): boolean {
  *  sharp at its box's size): the room's agent's when it lists a conversation (useRoomAgent), else the agent to come
  *  (AGENT_TO_COME, the same one the New conversation panel waits with); the tile takes its colour, as the stage takes its
  *  agent's; drawn only while it is shown (useHasBox). `ref`: the room's stage, for the desktop's floating card to stay away
- *  while it shows. `children`: what else the room lays on its tile (a phone's transcript button, in its corner). */
-export function UnpairedStage({ text, ref, children }: { text: string; ref?: Ref<HTMLDivElement>; children?: ReactNode }) {
+ *  while it shows. `children`: what else the room lays on its tile (a phone's transcript button, in its corner). `action`: its Pair
+ *  button (none on the desktop floating card's picture of the stage, which draws this tile with no conversation: pairing is the room's). */
+export function UnpairedStage({ text, ref, action = true, children }: { text: string; ref?: Ref<HTMLDivElement>; action?: boolean; children?: ReactNode }) {
   const t = translator();
   const agent = useRoomAgent();
   const spec = agent ? avatarFor(agent) : AGENT_TO_COME;
@@ -65,7 +66,7 @@ export function UnpairedStage({ text, ref, children }: { text: string; ref?: Ref
       {shown && <CharacterAvatar spec={spec} state={RESTING} size="small" mouth="still" liveFace />}
     </span>
     <div className="stage-unpaired-words">{text}</div>
-    <Button variant="primary" onClick={pair}><LinkIcon />{t("call.pairMachine")}</Button>
+    {action && <Button variant="primary" onClick={pair}><LinkIcon />{t("call.pairMachine")}</Button>}
     {children}
   </div>;
 }

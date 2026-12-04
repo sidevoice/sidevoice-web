@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PropsWithChildren, type ReactNode, type RefObject } from "react";
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ForwardedRef, type PropsWithChildren, type ReactNode, type RefObject } from "react";
 import { IconButton } from "./IconButton";
 import { cn } from "../lib/cn";
 import { useDialogFocusReturn } from "../lib/focus-return";
@@ -20,6 +20,9 @@ interface SurfaceProps extends PropsWithChildren {
   /** Something before the title: the brand's mark, a back button. */
   leading?: ReactNode;
   footer?: ReactNode;
+  /** What the footer says at its start, before its buttons (a key being tested): a polite live region in the small muted size,
+   *  there (empty) from the start so that a change is read out, and taking no room while it is empty. */
+  status?: ReactNode;
   closeId?: string;
   /** No close button when absent (a step that must be finished), unless `closeable`: a close whose click the runtime
    *  binds itself, by `closeId`. */
@@ -36,7 +39,7 @@ interface SurfaceProps extends PropsWithChildren {
 /** The id of a dialog's line of description (`description`). */
 const descriptionOf = (titleId: string) => titleId + "-description";
 
-export function DialogSurface({ titleId, title, eyebrow, description, leading, footer, closeId, onClose, closeable = false, flush = false, closeLabel, titleFocusable = false, children }: SurfaceProps) {
+export function DialogSurface({ titleId, title, eyebrow, description, leading, footer, status, closeId, onClose, closeable = false, flush = false, closeLabel, titleFocusable = false, children }: SurfaceProps) {
   const t = uiText;
   return (
     <div className="ui-dialog-surface">
@@ -54,37 +57,80 @@ export function DialogSurface({ titleId, title, eyebrow, description, leading, f
         {description && <p className="ui-dialog-description" id={descriptionOf(titleId)}>{description}</p>}
         {children}
       </div>
-      {footer && <footer className="ui-dialog-foot">{footer}</footer>}
+      {(footer || status !== undefined) && <footer className="ui-dialog-foot">
+        {status !== undefined && <p className="ui-dialog-reason ui-dialog-status" role="status">{status}</p>}
+        {footer}
+      </footer>}
     </div>
   );
 }
 
-interface DialogProps extends SurfaceProps {
+interface DialogBase extends SurfaceProps {
   id?: string;
-  open: boolean;
+  /** Its name when its title is not (a page whose title says the level it shows rather than the page): read in place of the
+   *  title. */
+  label?: string;
   /** `dialog`: a card over the page; `page`: the whole screen. Below 640px both are the whole screen. */
   layout?: "dialog" | "page";
   size?: "sm" | "md" | "lg";
   className?: string;
-  /** What takes the focus as it opens (the field to type in, a question's Cancel) rather than the first thing in it. */
-  initialFocus?: RefObject<HTMLElement | null>;
   /** `alertdialog`: a question that interrupts what the person was doing (a destructive action's confirmation), read out
    *  with what it says (`descriptionId`). */
   role?: "dialog" | "alertdialog";
   /** The id of what it says besides its title (a question's consequence): read out with the title as it opens. */
   descriptionId?: string;
+}
+
+/** Shown or not, as React says. */
+type Controlled = {
+  open: boolean;
+  /** What takes the focus as it opens (the field to type in, a question's Cancel) rather than the first thing in it. */
+  initialFocus?: RefObject<HTMLElement | null>;
   /** A press on the scrim around it closes it as its close would: for a question that a press outside only calls off.
    *  Never where it has no close. */
   closeOnScrim?: boolean;
-}
+};
+/** `open="external"`: a script outside React opens and closes it, by its `id` (`showModal()`, `close()`), and Escape is the
+ *  browser's own close request: it is always drawn, closed or not, and nothing here opens it, closes it or holds its close
+ *  requests back. What it gets focus on, and whether a press around it closes it, are that script's. */
+type External = { open: "external"; initialFocus?: never; closeOnScrim?: never };
+
+type DialogProps = DialogBase & (Controlled | External);
 
 /** The longest of a computed transition list ("0.15s, 150ms"), in ms. */
 function longest(durations: string) {
   return Math.max(0, ...durations.split(",").map((value) => parseFloat(value) * (/ms\s*$/.test(value) ? 1 : 1000)).filter(Number.isFinite));
 }
 
-export function Dialog({ id, open, layout = "dialog", size = "md", className, onClose, initialFocus, role, descriptionId, closeOnScrim = false, ...surface }: DialogProps) {
+/** The dialog element, to the caller's ref as well as this one's. */
+function useBothRefs(ref: ForwardedRef<HTMLDialogElement>) {
   const [node, setNode] = useState<HTMLDialogElement | null>(null);
+  const set = useCallback((element: HTMLDialogElement | null) => {
+    setNode(element);
+    if (typeof ref === "function") ref(element); else if (ref) ref.current = element;
+  }, [ref]);
+  return [node, set] as const;
+}
+
+export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog(props, ref) {
+  return props.open === "external" ? <ExternalDialog {...props} ref={ref} /> : <ControlledDialog {...props} ref={ref} />;
+});
+
+/** Opened and closed outside React (`open="external"`): its frame always drawn, the browser's own close requests left alone. */
+const ExternalDialog = forwardRef<HTMLDialogElement, DialogBase & External>(function ExternalDialog({ open: _external, initialFocus: _focus, closeOnScrim: _scrim, id, layout = "dialog", size = "md", className, label, onClose, role, descriptionId, ...surface }, ref) {
+  const [node, setNode] = useBothRefs(ref);
+  // Closed, or gone while open: focus back on what opened it (focus-return.ts).
+  useDialogFocusReturn(node);
+  return (
+    <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-size={size} aria-labelledby={label ? undefined : surface.titleId} aria-label={label}
+      role={role === "alertdialog" ? role : undefined} aria-describedby={descriptionId ?? (surface.description ? descriptionOf(surface.titleId) : undefined)}>
+      <OverlayPortalProvider container={node}><DialogSurface {...surface} onClose={onClose} /></OverlayPortalProvider>
+    </dialog>
+  );
+});
+
+const ControlledDialog = forwardRef<HTMLDialogElement, DialogBase & Controlled>(function ControlledDialog({ id, open, layout = "dialog", size = "md", className, label, onClose, initialFocus, role, descriptionId, closeOnScrim = false, ...surface }, ref) {
+  const [node, setNode] = useBothRefs(ref);
   // Drawn while open, and as it closes for as long as its way out lasts (styles/components.css: the card fades and shrinks as the scrim
   // fades), with what it said last: what it was about may be gone already (the device revoked). Where nothing moves (no
   // transition: reduced to none, a test's DOM) it goes with the close.
@@ -118,7 +164,7 @@ export function Dialog({ id, open, layout = "dialog", size = "md", className, on
     }
   }, [node, open]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-size={size} aria-labelledby={surface.titleId}
+    <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-size={size} aria-labelledby={label ? undefined : surface.titleId} aria-label={label}
       role={role === "alertdialog" ? role : undefined} aria-describedby={descriptionId ?? (surface.description ? descriptionOf(surface.titleId) : undefined)}
       // Closing, it is drawn a moment more but no longer pressed: its footer is the one it had, a second press on it a
       // second confirm.
@@ -145,4 +191,4 @@ export function Dialog({ id, open, layout = "dialog", size = "md", className, on
       </OverlayPortalProvider>
     </dialog>
   );
-}
+});

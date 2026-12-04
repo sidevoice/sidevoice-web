@@ -135,6 +135,7 @@ test.describe("Settings over a call, on a phone", () => {
   });
 
   test("Back shows the list at once, whenever the history answers, and the history follows", async ({ page }) => {
+    test.setTimeout(60_000);
     await transcription(page);
     // The history answering a second late, as a phone's webview did.
     await page.evaluate(() => {
@@ -143,20 +144,30 @@ test.describe("Settings over a call, on a phone", () => {
       history.back = () => setTimeout(back, 1000);
     });
     const levels = () => page.evaluate(() => history.state?.sidevoiceSettings?.stack ?? null);
-    const shown = await page.evaluate(() => new Promise((resolve) => {
-      let start = null;
-      addEventListener("click", () => { start ??= performance.now(); }, { capture: true, once: true });
-      const frame = () => {
-        if (start !== null && document.getElementById("settings-title")?.textContent === "Settings") return resolve(performance.now() - start);
-        requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
-      document.querySelector("button.settings-back:not([hidden]):not(#settings-close)").dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    }));
-    console.log(`TAP Back: the list in ${shown.toFixed(0)} ms`);
-    expect(shown).toBeLessThan(BOUND_MS);
-    // Its entry still there until the history answers; a section opened meanwhile takes its own entry after it.
-    expect(await levels()).toEqual(["list", "transcription"]);
+    const back = page.locator("button.settings-back:not([hidden]):not(#settings-close)");
+    // Five Backs from the page, the median measured, from the tap to the first frame with the list laid out, as for the
+    // controls above: one slow frame on a busy runner is not a regression (in a CI runner's WebKit a fresh page's first tap
+    // took up to 230 ms, the controls' first of five and this Back when it was measured once, where the next ones took
+    // 35-75), while a Back that waits for the history (a second here) or for a heavy render is slow every time.
+    const samples = [];
+    for (let i = 0; i < 5; i++) {
+      if (i > 0) {
+        // The history caught up with the last Back, then the page again, its slide over (a Back mid-slide is not taken).
+        await expect.poll(levels, { timeout: 3000 }).toEqual(["list"]);
+        await page.locator("#settings-transcription").tap();
+        await expect(page.locator("#stt-model")).toBeVisible();
+        await expect(page.locator(".settings-menu")).toBeHidden();
+        await page.waitForTimeout(300);
+      }
+      samples.push((await tapToVisible(page, back, ".settings-menu")).shown);
+      await expect(page.locator("#settings-title")).toHaveText("Settings");
+      // Its entry still there until the history answers.
+      expect(await levels()).toEqual(["list", "transcription"]);
+    }
+    const median = [...samples].sort((a, b) => a - b)[2];
+    console.log(`TAP Back: the list in ${samples.map((s) => s.toFixed(0)).join(" ")} ms (median ${median.toFixed(0)})`);
+    expect(median).toBeLessThan(BOUND_MS);
+    // A section opened before the history answers takes its own entry after it.
     await page.waitForTimeout(500);
     await page.locator("#settings-voice").tap();
     await expect(page.locator("#settings-title")).toHaveText("Voice");

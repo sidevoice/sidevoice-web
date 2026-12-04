@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
-import { Alert, Button, type ButtonVariant, IconButton } from "@sidevoice/ui/primitives";
+import { Alert, Button, type ButtonVariant, Card, IconButton, Tooltip } from "@sidevoice/ui/primitives";
 import * as Icons from "@sidevoice/ui/icons";
 import { translator, type MessageKey, type Translate } from "../i18n/translator";
 import { cn } from "@sidevoice/ui";
@@ -60,8 +60,7 @@ function Specimen({ button, side, t }: { button: RoleButton; side: "current" | "
   const proposal = side === "proposed" ? button.proposal : undefined;
   const file = spec.at.split("/").pop();
   return (
-    <figure className={cn("roles-specimen", spec.block && "roles-specimen--block")} data-changed={proposal ? "" : undefined}
-      title={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}>
+    <Tooltip lazy content={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}><figure className={cn("roles-specimen", spec.block && "roles-specimen--block")} data-changed={proposal ? "" : undefined}>
       <InSentence sentence={button.sentence} t={t}><Drawn spec={spec} t={t} /></InSentence>
       <figcaption>
         <b>{roleOf(spec)}</b>{spec.when ? ` (${spec.when})` : ""}
@@ -72,7 +71,7 @@ function Specimen({ button, side, t }: { button: RoleButton; side: "current" | "
           <span className="roles-reason">{proposal.reason}</span>
         </>}
       </figcaption>
-    </figure>
+    </figure></Tooltip>
   );
 }
 
@@ -80,7 +79,7 @@ function Specimen({ button, side, t }: { button: RoleButton; side: "current" | "
 function Surface({ surface, children }: { surface: AuditSurface; children: ReactNode }) {
   if (surface === "dialog") return <div className="catalogue-dialog-preview roles-dialog"><div className="ui-dialog-surface">{children}</div></div>;
   if (surface.startsWith("alert-")) return <Alert tone={surface.slice("alert-".length) as "danger" | "warning" | "accent"} action={children} />;
-  if (surface === "card") return <div className="ui-group-card roles-surface">{children}</div>;
+  if (surface === "card") return <Card padded={false} className="roles-surface">{children}</Card>;
   return <div className={cn("roles-surface", surface === "call" && "call-bar-end")} data-surface={surface}>{children}</div>;
 }
 

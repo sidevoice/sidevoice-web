@@ -16,9 +16,9 @@
    the avatar's box (on the stage, the figure box), standing where the creature stands. */
 .sv-avatar[data-style=creature][data-fallback] > canvas { display:none }
 .creature-fallback path { fill:var(--av-color) }
-/* The engine's theme inks are the design tokens' (ui/styles/tokens.css): the Sidevoice mascot's accent and the ink on it, in
-   the light theme and the dark one alike. */
-.sv-avatar[data-style=bichos] { --bx-sv:var(--sv-accent);--bx-sv-face:var(--sv-on-accent);--fg-dim:var(--sv-text-muted) }
+/* The engine's theme ink is the design tokens' (ui/styles/tokens.css): the sleep's z's in the muted text, in the light theme
+   and the dark one alike. */
+.sv-avatar[data-style=bichos] { --fg-dim:var(--sv-text-muted) }
 /* Props only in their mood (and through the entrance out of it, data-enter, so they can drop away), and on a small
    avatar only the big cue of each (.keep-small: the cogs, the listening waves) or a badge (listening's). "waiting" is
    the engine's older name for idle. */

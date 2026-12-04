@@ -14,7 +14,8 @@
  * tier, and none uses the lab.
  *
  * Page contract: the CSS reads `data-theme` and `data-motion` on any ancestor (the page sets them), and the input modality
- * (`data-input` on the root, `data-takes-keys`) that `startInputModality` keeps. */
+ * (`data-input` on the root, `data-takes-keys`) that `startInputModality` keeps. The module sets one thing on the root itself:
+ * `data-see-through` while a Viewfinder shows a camera drawn behind the page (the page transparent, its other layers hidden). */
 export * from "./text";
 export * from "./lib/bytes";
 export * from "./lib/cn";

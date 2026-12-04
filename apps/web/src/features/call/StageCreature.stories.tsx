@@ -14,7 +14,7 @@ import "./call-view.css";
  * pool of it on the ground: speaking's blue, listening's green, working's violet, the creature's own colour at rest; offline the
  * wanted poster hangs in its place and there is none). The creature itself — its drawing, its parts, what it acts out — is its own
  * (features/avatar/creature/); these are the states the stage already gives it, drawn by the stage's own StageFigure in a 16:9 tile,
- * without the name, the badge or the captions (Product/Call/CallStage has the whole stage; Product/Call/Captions the captions).
+ * without the name, the badge or the captions (Product/Call/CallStage has the whole stage; Product/Call/Lower third captions the captions).
  * The creature moves where the GPU moves it (the Motion switch holds it still), and is drawn where WebGL is available; elsewhere
  * its fallback stands in. */
 

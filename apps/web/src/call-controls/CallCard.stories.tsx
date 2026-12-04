@@ -12,10 +12,10 @@ import { CallLayoutContext, createCallLayoutStore } from "../state/call-layout";
 import { FLOATING_CARD_KEY, setFloatingCard, type CardSize } from "../state/floating-card";
 import { translator } from "../i18n/translator";
 
-/* The desktop app's floating call card in its avatar format: the agent's creature on nothing, the compact card coming out
- * under it only when pointed at. While you are muted, a mic crossed out sits centred at the creature's feet (white on the
+/* The desktop app's floating call card in its avatar format: the agent's creature on nothing, its ring of controls coming out
+ * round it only when pointed at. While you are muted, a mic crossed out sits centred at the creature's feet (white on the
  * solid muted colour, a white ring; 20 / 24 / 28 px for S / M / L), over the creature and out of the window's flow, the
- * creature not dimmed; for the eye only (the compact card's mute button says it). It is the real card (CallCard) on a
+ * creature not dimmed; for the eye only (the ring's mute button says it). It is the real card (CallCard) on a
  * host that relays a call and carries nothing back. The card is its own page: its stylesheet (call-card.css) holds that
  * page's root, body and window rules, so it is applied here inside each specimen alone (a CSS scope), the page's rules
  * on the specimen's box, which wears its column's theme; the catalogue does not load it otherwise. The format and size
@@ -31,7 +31,7 @@ const CARD_WINDOW = (cardSheet.match(KEYFRAMES) ?? []).join("\n") + `\n@scope (.
   .replace(/(^|[\s,}])body(?=\s*[{,])/g, "$1:scope")}\n}`;
 
 /** The card's window: the card page's sheet applies inside it, its root wearing the theme of the column it is in. Shared with the
- *  avatar options' board (CardAvatarOptions.stories.tsx); not a story (excludeStories). */
+ *  avatar's stories (CardAvatar.stories.tsx); not a story (excludeStories). */
 export function CardWindow({ children }: { children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<string | null>(null);

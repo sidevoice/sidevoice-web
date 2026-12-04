@@ -192,9 +192,9 @@ test("the floating card's offline creature (liveFace) is its still grey face: dr
   frames.mockRestore();
 });
 
-test("the person and the mascot are still the engine's drawings", async () => {
-  const { PERSON_AVATAR, SIDEVOICE_MASCOT } = await import("./avatar-spec");
-  for (const figure of [PERSON_AVATAR, SIDEVOICE_MASCOT]) {
+test("the person is still the engine's drawing", async () => {
+  const { PERSON_AVATAR } = await import("./avatar-spec");
+  for (const figure of [PERSON_AVATAR, { ...PERSON_AVATAR, hold: "microphone" as const }]) {
     const avatar = render(<CharacterAvatar spec={figure} state={stillAvatar("present")} size="pip" />).container.firstElementChild!;
     await settle();
     expect(avatar).toHaveAttribute("data-style", "bichos");

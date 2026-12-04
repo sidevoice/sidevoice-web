@@ -13,7 +13,7 @@ const motion = (how: "gpu" | "still") => { localStorage.setItem(MOTION_KEY, how)
 beforeEach(() => { states = createAvatarStates(); motion("gpu"); });
 afterEach(() => { motion("still"); localStorage.clear(); states.clear(); playbackLevel.clear(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
-// The engine's drawings (the person, the mascot) move their mouths in CSS; a conversation's creature is drawn by its rig
+// The engine's drawing (the person) moves its mouth in CSS; a conversation's creature is drawn by its rig
 // (CreatureAvatar.test.tsx).
 const spec = PERSON_AVATAR;
 const speaker = (mood: AvatarMood, voice = "fp|one") => act(() => states.set("one", { spec, mood, voice }));

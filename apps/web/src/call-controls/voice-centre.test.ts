@@ -14,7 +14,7 @@ test("with room all round everything is centred on the creature, and the window 
   expect(avatarColumn(160, [300], null)).toEqual({ figure: 70, pieces: [0] });
   // Narrower than the creature: centred on it, nothing grows.
   expect(avatarColumn(160, [100])).toEqual({ figure: 0, pieces: [30] });
-  // The voice text and the compact card at once: both centred on the creature, in a column as wide as the wider.
+  // Two pieces at once (the voice text and a wider one): both centred on the creature, in a column as wide as the wider.
   expect(avatarColumn(160, [230, 300], { left: 500, right: 500 })).toEqual({ figure: 70, pieces: [35, 0] });
 });
 
@@ -57,6 +57,6 @@ test("odd widths: the creature's place is whole pixels and never leaves the wind
 });
 
 test("a work area narrower than the column keeps the creature's left edge in it", () => {
-  // 300 of compact card over a creature of 160 and 50 of room in all: it cannot fit; the left side is kept.
+  // 300 of voice text over a creature of 160 and 50 of room in all: it cannot fit; the left side is kept.
   expect(avatarColumn(160, [300], { left: 20, right: 30 }).figure).toBe(20);
 });

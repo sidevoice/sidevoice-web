@@ -4,10 +4,9 @@ import { renderSpec } from "./engine/bichos/render";
 import { normalizeSpec } from "./engine/bichos/spec";
 import { creatureFromSeed } from "./creature/catalogue";
 import { PASTIMES, WORKS } from "./creature/schedule";
-import { renderMascot } from "./engine/styles/bichos";
 import { avatarKey, type AvatarSpec } from "./avatar-spec";
 
-/* The one door to the bichos engine, which draws the person and the Sidevoice mascot; a conversation's agent is its
+/* The one door to the bichos engine, which draws the person; a conversation's agent is its
  * creature (creature/, CharacterAvatar), and only its tone and repertoire are answered here. A drawing is SVG markup the engine builds from a spec and a size; React puts it
  * in once and CSS animates it (src/styles/bichos.css), keyed on the root's data-* attributes. Drawings are cached by
  * figure and size — the sidebar, the header and the transcript draw the same conversation many times — and every
@@ -25,9 +24,9 @@ export interface Drawing {
   html: string;
   /** The figure's main colour. */
   tone: string;
-  /** The working styles it can take: none for the person or the mascot, which keeps the classic crank. */
+  /** The working styles it can take: none for the person, who keeps the classic crank. */
   works: readonly string[];
-  /** The idle steps it can take: none for the person or the mascot, who keep the old sleep. */
+  /** The idle steps it can take: none for the person, who keeps the old sleep. */
   idles: readonly string[];
 }
 
@@ -53,14 +52,10 @@ export function personSpec(hold?: "microphone"): Spec {
 const CACHE_LIMIT = 400;
 const drawings = new Map<string, Drawing>();
 
-/** The drawings the engine makes: the person's and the mascot's. */
+/** The drawing the engine makes: the person's. */
 export type DrawnSpec = Exclude<AvatarSpec, { kind: "bicho" }>;
 
 function drawFresh(spec: DrawnSpec, size: AvatarSize): Drawing {
-  if (spec.kind === "mascot") {
-    const drawn = renderMascot(spec.mascot, engineSize(size));
-    return { html: drawn.html, tone: drawn.tone, works: [], idles: [] };
-  }
   const drawn = renderSpec(personSpec(spec.hold), engineSize(size));
   return { html: drawn.html, tone: drawn.tone, works: [], idles: [] };
 }
@@ -80,7 +75,7 @@ function cached(spec: DrawnSpec, size: AvatarSize): Drawing {
 export const avatarColor = (spec: AvatarSpec): string => (spec.kind === "bicho" ? creatureFromSeed(spec.seed).color : cached(spec, "small").tone);
 
 /** The working styles and idle steps `spec`'s figure can take (the same at every size). A creature takes every one of the
- *  design reference's (creature/schedule.ts: every act works on every body); the person and the mascot none. */
+ *  design reference's (creature/schedule.ts: every act works on every body); the person none. */
 export function avatarRepertoire(spec: AvatarSpec): Pick<Drawing, "works" | "idles"> {
   if (spec.kind === "bicho") return { works: WORKS, idles: PASTIMES };
   const { works, idles } = cached(spec, "small");
@@ -94,7 +89,7 @@ export function withOwnIds(html: string): string {
   return html.replace(/(\bid="|url\(#|href="#)/g, `$1${salt}`);
 }
 
-/** A copy of the drawing of `spec` (the person or the mascot) at `size`, with ids of its own. */
+/** A copy of the drawing of `spec` (the person) at `size`, with ids of its own. */
 export function drawAvatar(spec: DrawnSpec, size: AvatarSize): Drawing {
   const drawing = cached(spec, size);
   return { ...drawing, html: withOwnIds(drawing.html) };

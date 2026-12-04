@@ -1,6 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { Badge, ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, IconButton, Tooltip } from "@sidevoice/ui/primitives";
-import { CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
+import { Badge, IconButton } from "@sidevoice/ui/primitives";
+import { CloseUpIcon, ConversationsIcon, SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
 import { isNarrow, useCallLayout } from "../../state/call-layout";
@@ -8,23 +8,12 @@ import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { GearNewMark, useHighlights } from "../highlights/highlights";
 import { useSettingsAttention } from "../settings/settings-attention";
 import { useUpdateMark } from "../updates/update-mark";
-import { machineStatus } from "../settings/machine-status";
-import { StateOnIcon, machineEntryName, machineEntryTitle } from "../settings/MachineState";
-import type { ParticipantView } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
-import { ConversationAvatar } from "../call/ConversationAvatar";
-import { conversationState, hasUnread, isHolding, machineGroups, stateText } from "../call/conversation-state";
-import { selectInCall, useStageConversation } from "../call/stage-view";
-import { ConversationRows } from "./ConversationRows";
+import { ConversationList } from "./ConversationList";
 import { ConversationsToggle, RailButton, useConversationsRail } from "./conversations-toggle";
 import { NewConversation } from "./NewConversation";
 import { openSettings } from "../settings/open-settings";
 import "./room.css";
-
-/** How a conversation's harness is reached, when that matters; the harness itself is its mark, never its name. */
-function harnessLine(row: ParticipantView) {
-  return [row.model, row.effort].filter(Boolean).join(" · ") + (row.route ? (row.model ? " · " : "") + row.route : "") || null;
-}
 
 /** Asked for by the runtime when a call finds no conversation to land on. */
 export const OPEN_CONVERSATIONS = "sidevoice-conversations-open";
@@ -46,13 +35,8 @@ const RAIL_COUNT_MAX = 99;
 /** `blocked`: nothing set up to talk to yet (the setup put off, or no machine): no conversations and no New
  *  conversation, only the brand and Settings (operator, 2026-10-16). */
 export function ConversationSidebar({ blocked = false }: { blocked?: boolean } = {}) {
-  // The conversation on the stage is the one marked in the list, whether or not the call has moved to it yet.
-  const onStage = useStageConversation().threadId;
   const t = translator();
   const participants = useRoomStore((state) => state.participants);
-  const machines = useRoomStore((state) => state.machines);
-  const localStatus = useRoomStore((state) => state.facts.localHostStatus);
-  const inCall = useRoomStore(selectInCall);
   const openConversations = useCallLayout((state) => state.openConversations);
   const close = useCallLayout((state) => state.closeConversations);
   const { rail, narrow, compact, open } = useConversationsRail();
@@ -106,7 +90,6 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
     if (modal) chosen.current = threadId;
     close();
   };
-  const unread = (row: ParticipantView) => hasUnread(row, onStage);
 
   return (
     <>
@@ -132,52 +115,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
           </IconButton>
         </div>
         <div id="participants" className="sidebar-body">
-          {!blocked && machineGroups(participants).map((group) => {
-            const machine = group.machine || t("sidebar.unknownMachine");
-            // The machine's connected mark is the one Machines wears (StateOnIcon), from the same reach.
-            const view = machines.find((entry) => entry.pairingId === group.rows[0]?.machineId) ?? null;
-            const state = view ? machineStatus(view, localStatus, false, t) : null;
-            return (
-              <section className="sidebar-group" key={group.key} aria-label={state ? machineEntryName(machine, state, false, t) : machine}>
-                {/* Its tooltip, beside it: the machine's state in words (its mark is only a dot), or in the rail, where its
-                  * name is folded away, the name. On hover: the section's name says it all to assistive tech. */}
-                <Tooltip side="right" content={state ? machineEntryTitle(machine, state) : machine} enabled={!!state || rail}>
-                  <h3 className="sidebar-group-label" aria-hidden={rail || undefined}>
-                    <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span className="sidebar-group-name" translate="no">{machine}</span></h3>
-                </Tooltip>
-                <ConversationRows
-                  className="sidebar-rows"
-                  rows={group.rows.map((row) => row.threadId === onStage && !row.selected ? { ...row, selected: true } : row)}
-                  onSelect={select}
-                  // While the call moves, every row waits (disabled) in its own colours; the one it is moving to says so by a
-                  // spinner on its avatar's corner, where its dot is (shown after 150ms, so a quick switch flashes nothing).
-                  lead={(row) => <span className="sidebar-lead"><ConversationAvatar row={row} pop attention={unread(row)} />
-                    {row.switching && row.threadId === onStage && <span className="ui-spinner sidebar-switching" aria-hidden="true" />}</span>}
-                  tooltip={(row) => [row.title + " · " + stateText(row, inCall, t), harnessLine(row), row.detail, row.activityNote].filter(Boolean).join("\n\n")}
-                  label={(row) => [row.title, stateText(row, inCall, t), unread(row) ? t("state.unread") : null].filter(Boolean).join(" · ")}
-                  sub={(row) => (
-                    <span className="sidebar-state" data-state={conversationState(row, inCall)}>
-                      {row.harness && <HarnessIcon harness={row.harness} size={12} />}
-                      {isHolding(row) && <StateGlyph kind="holding" size={14} />}
-                      <span className="sidebar-state-text">{stateText(row, inCall, t)}</span>
-                    </span>
-                  )}
-                  // The same options on the secondary click anywhere on the row (operator, 2026-10-16): Remove from this device, for now.
-                  // Unlink, not Delete: it takes the conversation off this device and deletes nothing. Other devices keep it; once
-                  // none shows it the room ends its voice link (texts not sent yet are not sent); it comes back for every device
-                  // when its agent connects voice again.
-                  wrap={(row, node) => <ContextMenu label={t("sidebar.options", { title: row.title })}
-                    items={<ContextMenuItem danger icon={<UnlinkIcon />} onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}>{t("sidebar.removeConversation")}</ContextMenuItem>}>{node}</ContextMenu>}
-                  aside={(row) => (
-                    // End-aligned under the ⋯ at the row's end, so the menu stays over the list.
-                    <DropdownMenu align="end" label={t("sidebar.options", { title: row.title })} trigger={<IconButton size="sm" className="participant-more" label={t("sidebar.options", { title: row.title })}><MoreIcon /></IconButton>}>
-                      <DropdownMenuItem danger icon={<UnlinkIcon />} onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}>{t("sidebar.removeConversation")}</DropdownMenuItem>
-                    </DropdownMenu>
-                  )}
-                />
-              </section>
-            );
-          })}
+          {!blocked && <ConversationList onSelect={select} rail={rail} />}
           {!blocked && !participants.length && <p className="sidebar-empty">{t("sidebar.empty")}</p>}
           {/* A new conversation follows the last one, in either layout. */}
           {!blocked && <div className="sidebar-new"><NewConversation rail={rail && !narrow} /></div>}

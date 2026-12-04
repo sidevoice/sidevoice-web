@@ -546,7 +546,7 @@ export default batch({
   ],
 
   css: `
-    /* asleep = idle without a pastime (the mascots', the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
+    /* asleep = idle without a pastime (the person's, the frozen figures') or the nap: the quiet pose and the pastimes stay awake */
     /* the flame flickers from its base: a quick twinkle while talking, a pulse while working, a pop while waiting, and
        it burns low asleep */
     &[data-mood=idle]:is(:not([data-idle]), [data-idle=nap]) .pg-b12-flame { transform: scale(.86,.74) }

@@ -57,8 +57,9 @@ test("a hover style never sticks after a tap: every :hover is under @media (hove
 
 test("hover is subtle: no hover rule lays the accent's fill on a control that is not already wearing it",()=>{
  // The accent as a fill on hover is a control's own fill stepping (tonal, a chosen row, a pressed chip, a switch on, an open menu's
- // ⋮, the current page) or a menu's highlight (Menu, T12); anything else hovered gets the neutral wash or a firmer edge.
- const OWN=/tonal|\[data-selected\]|\[aria-pressed="?true"?\]|\[aria-checked="?true"?\]|\[aria-current|\[aria-expanded="?true"?\]|\[open\]|menu-item|#stats-open/;
+ // ⋮, the current page, an IconButton that is on: `ui-icon-button--on`) or a menu's highlight (Menu, T12); anything else hovered gets
+ // the neutral wash or a firmer edge.
+ const OWN=/tonal|icon-button--on|\[data-selected\]|\[aria-pressed="?true"?\]|\[aria-checked="?true"?\]|\[aria-current|\[aria-expanded="?true"?\]|\[open\]|menu-item|#stats-open/;
  const ACCENT_FILL=/(^|;)\s*(background(-color|-image)?|--b-bg|--chip-bg)\s*:[^;]*var\(--sv-accent(-soft)?(-hover|-active)?\)/;
  const offenders=cssFiles(src).flatMap(hoverRules).filter(rule=>ACCENT_FILL.test(rule.body)&&!rule.selector.split(/,(?![^()]*\))/).every(part=>!/:hover/.test(part)||OWN.test(part)))
   .map(rule=>`${rule.where} ${rule.selector}`);

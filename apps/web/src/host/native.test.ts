@@ -446,3 +446,18 @@ describe("the call link", () => {
     expect(host().callLink.runs).toBe("page");
   });
 });
+
+describe("the camera for the pairing code", () => {
+  test("is the app's when it has what the page calls (its permission() is not), and nothing in a browser", () => {
+    withHost(undefined);
+    expect(host().codeScanner).toBeNull();
+    const codeScanner = { permission: async () => "granted", request: async () => "granted", scan: async () => ({ status: "cancelled" }), cancel: async () => {}, openSettings: async () => {} };
+    withHost({ codeScanner });
+    expect(host().codeScanner).toBe(codeScanner);
+    withHost({ codeScanner: { scan: codeScanner.scan } });
+    expect(host().codeScanner).toBeNull();
+    const { permission: _unused, ...withoutPermission } = codeScanner;
+    withHost({ codeScanner: withoutPermission });
+    expect(host().codeScanner).toBe(withoutPermission);
+  });
+});
