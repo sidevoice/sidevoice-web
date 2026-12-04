@@ -1,44 +1,33 @@
 import { rootLook } from "./root-look";
 
-/* The open decisions on the desktop floating card's avatar format (operator 2026-12-03: the avatar's controls, today a compact card
- * under the creature, take too much room and break the card). Each draws differently, so each is a root look (lib/root-look.ts): the
- * card's page root carries the option, the card page follows its variant under `sidevoice.variants` live (call-controls/main.tsx), the
- * catalogue's toolbar sets the same, and a Scope draws a frame in an option of its own (the catalogue's side-by-side comparisons). The
- * first value of each is today's (or the least committal), and takes the attribute away. Deleted with whichever options lose.
+/* The open decisions left on the desktop floating card's avatar format. Each draws differently, so each is a root look
+ * (lib/root-look.ts): the card's page root carries the option, the card page follows its variant under `sidevoice.variants` live
+ * (call-controls/main.tsx), the catalogue's toolbar sets the same, and a Scope draws a frame in an option of its own (the catalogue's
+ * side-by-side comparisons). The first value of each is the least committal, and takes the attribute away. Deleted with whichever
+ * options lose.
  *
- * The controls, `data-sv-card-avatar` (variant `card-avatar`, toolbar "Card avatar"). At rest the creature alone (and its captions,
- * when on, and the muted mark); the pointer on it, the keyboard's focus in it, or a tap brings the controls out on a ring round it,
- * and they go once it leaves (the card's own delays) or on a press outside. Only the D3 family is left (operator, 2026-12-04: the
- * earlier A arc, B pill, C rails, D orbit and D2, D4, D5 dropped). Every one has the conversations' list, the microphone, captions, skip,
- * hang up, × (hide for this call) and "back to the call" (open Sidevoice's window on the call: operator, 2026-12-04, important), on
- * the module's IconButtons:
- *   current           — today's, the default: the compact card (the title card's first row and its controls row) under the creature.
- *   orbit-split       — D3: two arcs: over its head the conversations (the list's button at the top, the call's neighbours either side,
- *                       the ring turning as one is picked); under it the call's controls and ⋯ (devices, the card's settings), × at
- *                       the right end, back to the call at the left end.
- *   orbit-split-faces — D3a: over its head, in a row, the creatures of the next two conversations whose agents are connected, to
- *                       switch to, and the list's button at the row's end, always (its count where some are not shown); back to the
- *                       call at its left, × at the right end of the controls' arc.
- *   orbit-split-card  — D3b: no creatures; over its head the card's own controls: the conversations' list, back to the call, the
- *                       card's settings, ×.
- *   orbit-split-mix   — D3c: over its head the list's button at the left, × at the right, and between them the creatures of the
- *                       next two connected conversations; back to the call at the ring's left.
- * No tooltips on any of them (operator, 2026-12-03, decided): their names are their accessible names. What they open (the
- * conversations' list, devices, ⋯) opens beside the card, on its left, on its right where the screen has no room on the left (operator,
- * 2026-12-04, decided): the card's own panel, only placed there (CallCard sideFor).
+ * Decided (operator, 2026-12-03/04): the avatar's controls are a ring round the creature, D3b's — four over its head (the
+ * conversations' list, back to the call, the card's settings, ×) and four under it (the microphone, captions, skip, hang up), on the
+ * module's IconButtons, no tooltips (their names are their accessible names), out on the pointer, the keyboard's focus or a tap and
+ * away on leaving, Escape or a press outside (AvatarControls.tsx); what they open opens beside the card, on its left, on its right where
+ * the screen has no room on the left: the card's own panels, only placed there (CallCard sideFor); the captions are the room's lower
+ * third; unreachable, the stage's WANTED poster stands in the creature's place.
  *
- * How the conversations show over the creature's head, `data-sv-card-conversations` (variant `card-conversations`, toolbar "Card
- * conversations"; operator, 2026-12-04: iterations on how they are shown). In every D3 variant:
- *   variant — the default: as the variant draws them (D3 the turning arc, D3a the faces, D3b the list's button, D3c the list and two faces).
- *   faces   — D3a's row: two connected creatures and the list's button at its end.
- *   mix     — D3c's: the list's button, then the next two connected creatures.
- *   list    — the list's button alone (its count and unread dot on it).
- *   stack   — one pill: the connected agents' creatures overlapped as a stack beside the list's icon (their count past three); the
- *             whole pill opens the list. Says who is there without a button each.
- *   expand  — the list's button alone at rest; the pointer on it (or the keyboard's focus) fans the connected creatures out of it
- *             along the row, each switching the call, folding back as the pointer leaves.
- * Picked apart from the variant, the row over the head is the conversations' alone: the variant's own top controls (D3b's settings and
- * ×, D3c's ×) go to the ring's upper flanks and its lower arc.
+ * Where the transcript's button goes, `data-sv-card-transcript` (variant `card-transcript`, toolbar "Card transcript"; operator,
+ * 2026-12-04: a button that opens the transcript right from the card, beside it as the list, keeping the clean four and four):
+ *   over  — the default (nothing leaves the ring): a fifth over the head, between back to the call and the card's settings.
+ *   under — a fifth under it, between captions and skip (the words said, beside the words shown).
+ *   gear  — in the card's settings' place over the head: four and four kept; the card's settings stay in Sidevoice's Settings.
+ *
+ * How the conversations show over the head, `data-sv-card-conversations` (variant `card-conversations`, toolbar "Card
+ * conversations"; operator, 2026-12-04: the list's button alone, D3b's, decided as the ring's; stack and faces in one pill kept to
+ * compare):
+ *   list  — the default: the list's button alone (its count and unread dot on it).
+ *   stack — one pill: the connected agents' creatures overlapped beside the list's icon (their count past three); the whole pill opens
+ *           the list. Says who is there without a button each.
+ *   pill  — faces in one pill: the next two connected agents' creatures side by side in one pill, each switching the call, the list's
+ *           button at its end.
+ * A pill takes the middle over the head: back to the call and × go to the ring's upper flanks, the rest round the feet.
  *
  * The muted mark, `data-sv-card-muted` (variant `card-muted`, toolbar "Card muted mark"): where the crossed-out microphone that
  * says you are muted sits on the creature at rest (the controls' microphone says it while they are out).
@@ -55,20 +44,17 @@ import { rootLook } from "./root-look";
  * the same way on the poster's paper as on the creature (call-card.css).
  */
 
-export const CARD_AVATARS = ["current", "orbit-split", "orbit-split-faces", "orbit-split-card", "orbit-split-mix"] as const;
-/** The D3 family: every option drawn on the creature. */
-export const D3_FAMILY = ["orbit-split", "orbit-split-faces", "orbit-split-card", "orbit-split-mix"] as const satisfies readonly CardAvatar[];
-export type D3Variant = (typeof D3_FAMILY)[number];
-export type CardAvatar = (typeof CARD_AVATARS)[number];
+export const CARD_TRANSCRIPT = ["over", "under", "gear"] as const;
+export type CardTranscript = (typeof CARD_TRANSCRIPT)[number];
 
-const look = rootLook<CardAvatar>("card-avatar", "data-sv-card-avatar", CARD_AVATARS);
+const transcript = rootLook<CardTranscript>("card-transcript", "data-sv-card-transcript", CARD_TRANSCRIPT);
 
-export const CARD_AVATAR_ATTRIBUTE = look.attribute;
-export const applyCardAvatar = look.apply;
-export const startCardAvatar = look.start;
-export const CardAvatarScope = look.Scope;
-/** The avatar's controls the card draws: its CardAvatarScope's option, else the page's root's. */
-export const useCardAvatar: () => CardAvatar = look.useLook;
+export const CARD_TRANSCRIPT_ATTRIBUTE = transcript.attribute;
+export const applyCardTranscript = transcript.apply;
+export const startCardTranscript = transcript.start;
+export const CardTranscriptScope = transcript.Scope;
+/** Where the transcript's button goes on the ring: its CardTranscriptScope's option, else the page's root's. */
+export const useCardTranscript: () => CardTranscript = transcript.useLook;
 
 export const CARD_MUTED_MARKS = ["foot", "side-left", "side-right", "ring-left", "ring-right", "ring-8", "ring-9", "ring-10", "ring-8-in", "ring-8-out",
   "ring-8-small", "tuck", "pop"] as const;
@@ -83,7 +69,7 @@ export const CardMutedScope = muted.Scope;
 /** Where the avatar's muted mark sits: its CardMutedScope's option, else the page's root's. */
 export const useCardMuted: () => CardMuted = muted.useLook;
 
-export const CARD_CONVERSATIONS = ["variant", "faces", "mix", "list", "stack", "expand"] as const;
+export const CARD_CONVERSATIONS = ["list", "stack", "pill"] as const;
 export type CardConversations = (typeof CARD_CONVERSATIONS)[number];
 
 const conversations = rootLook<CardConversations>("card-conversations", "data-sv-card-conversations", CARD_CONVERSATIONS);

@@ -27,8 +27,8 @@ export const DRAG_THRESHOLD_PX = 4;
 export const WAVE_SAMPLE_MS = 100;
 const WAVE_BARS = 5;
 
-/** The open panel: the conversations, the devices, or (the avatar's controls near the creature, lib/card-avatar.ts) ⋯'s. */
-export type Panel = "conversations" | "devices" | "more" | null;
+/** The open panel: the conversations, the devices (the title card), or the transcript (the avatar's ring, lib/card-avatar.ts). */
+export type Panel = "conversations" | "devices" | "transcript" | null;
 /** The class of a control that opens a panel and closes it again: a press on one never closes the panel first (onPointerDown). */
 export const PANEL_TOGGLE = "card-panel-toggle";
 
@@ -174,7 +174,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     fold: useCallback(() => {
       setEscaped(true); setFocusIn(false); setTapped(false); setAim("none"); setOpened(false);
       const active = document.activeElement as HTMLElement | null;
-      if (active?.closest(".avatar-compact, .avatar-controls, .avatar-side")) active.blur();
+      if (active?.closest(".avatar-controls, .avatar-side")) active.blur();
     }, []),
     focusWithin: useCallback((within: boolean) => { setFocusIn(within); if (within) setEscaped(false); }, []),
     tap: useCallback(() => { setEscaped(false); setTapped((now) => !now); }, []),
