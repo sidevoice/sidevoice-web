@@ -228,7 +228,6 @@ export const messages = {
   "transcript.close": "Close transcript",
   "transcript.message": "Written message",
   "transcript.placeholder": "Send a message",
-  "transcript.placeholderWaits": "Messages are kept until the agent is back",
   "transcript.send": "Send",
   "transcript.sendLabel": "Send message",
 
@@ -254,7 +253,6 @@ export const messages = {
   "wave.listeningTitle": "Listening…",
   "wave.transcribing": "Transcribing what you said",
   "wave.transcribingTitle": "Transcribing…",
-  "transcript.joinToWrite": "Join the call to write",
   // The call diagnostics dialog.
   "stats.eyebrow": "Call diagnostics",
   "stats.title": "Connection and latency",

@@ -606,8 +606,8 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
         (doc.getElementById("text-composer") as HTMLFormElement | null)?.requestSubmit?.();
       }
     };
-    // The text box and Send: the runtime's, enabled in a call, and what the box says (join to write; kept until an agent
-    // that is away is back). React draws them disabled once and leaves them alone.
+    // The text box and Send: the runtime's, enabled in a call, and what the box says, which never changes, as the
+    // runtime's (#653). React draws them disabled once and leaves them alone.
     const syncComposer = () => {
       const live = inCall();
       for (const id of ["text-message", "text-send"]) {
@@ -616,10 +616,7 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       }
       const box = doc.getElementById("text-message");
       if (!box) return;
-      const to = conversationOf(focusedThread(facts()));
-      const away = (facts().people as { node: string; thread_id: string; reach?: { state?: string } }[])
-        .find((row) => row.node === to?.node && row.thread_id === to?.thread)?.reach?.state === "holding";
-      const words = translator()(!live ? "transcript.joinToWrite" : away ? "transcript.placeholderWaits" : "transcript.placeholder");
+      const words = translator()("transcript.placeholder");
       if (box.getAttribute("placeholder") !== words) box.setAttribute("placeholder", words);
     };
     // The held key, on the window and before anything else hears it (capture), as the runtime's: never in a text field, a menu or

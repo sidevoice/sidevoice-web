@@ -1569,7 +1569,7 @@ test('A call starts with its machine away: it says so, what is written meanwhile
  assert.deepEqual(plain(s.run("roomStore.getState().participants.map(p=>[p.threadId,p.reach])")),[['fp-mac|t-1','offline']],'and its conversation is offline, which the stage shows as the wanted poster');
  const box=s.elements.get('text-message');
  assert.equal(box.disabled,false,'the text box is not held back by it');
- assert.equal(box.placeholder,'Messages are kept until the agent is back');
+ assert.equal(box.placeholder,'Send a message');
  await write('Hola');
  assert.equal(box.value,'','the box is free for the next one');
  assert.deepEqual(plain(s.run("roomStore.getState().conversation.messages.map(m=>[m.text,m.delivery])")),[['Hola','pending']],'its bubble is there, pending');
@@ -5730,4 +5730,21 @@ test('The app aborting a rejoin (the person hung up meanwhile) ends the join and
  assert.equal(next.run('pendingCarried'),null,'nothing carried is said');
  // With no rejoin under way it does nothing.
  next.run('window.sidevoiceActions.abortRejoin()');
+});
+test('The text box keeps its normal placeholder while a spoken message is being transcribed',()=>{
+ const s=setup();
+ s.run("outboxReady=true;ws={};roomBinding.binding_id='binding-a';updateComposer()");
+ const box=s.elements.get('text-message');
+ assert.equal(box.placeholder,'Send a message');
+ s.run("keepMessage('user-turn','voice-user-turn',{type:'voice-user-turn',data:{phase:'started',turn_id:'t1',revision:1,thread_id:'a',session_id:'s'}});updateComposer()");
+ assert.equal(s.run("outbox.list().some(entry=>entry.kind==='user-turn')"),true,'the spoken turn is held');
+ assert.equal(s.run("takesTextNow(composerFor())"),false,'typed text still queues behind it');
+ assert.equal(box.placeholder,'Send a message','but the placeholder is the same');
+ s.run("queueText(composerFor(),'hola');updateComposer()");
+ assert.equal(box.placeholder,'Send a message','typed text queued: same placeholder');
+ s.run("roomStore.patch({participants:[{threadId:composerFor(),reach:'offline'}]});updateComposer()");
+ assert.equal(box.placeholder,'Send a message','offline: same placeholder');
+ s.run("ws=null;reconnecting=false;updateComposer()");
+ assert.equal(box.disabled,true);
+ assert.equal(box.placeholder,'Send a message','disabled: same placeholder');
 });

@@ -35,7 +35,11 @@ async function checkInfoTips(page, phone) {
     } else {
       await tip.hover();
       expect(await tooltipOnTop(page)).toBe(true);
-      await page.mouse.move(2, 2);
+      // Its content can be hovered (WCAG 1.4.13): Radix keeps it open while the pointer is on its way from the trigger to the
+      // bubble, so the pointer leaves as a hand does, through the moves between, not in one jump that lands inside that way;
+      // and to the page's empty lower right, crossing no other control with a tooltip of its own (Back, top left).
+      const { width, height } = page.viewportSize();
+      await page.mouse.move(width - 4, height - 4, { steps: 12 });
       await expect(page.locator(".ui-tooltip")).toHaveCount(0);
       // By the keyboard (Tab away and back onto it): focus the browser shows, which is what opens it.
       await tip.focus();

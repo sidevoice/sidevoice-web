@@ -52,6 +52,8 @@ const fits = (pane) => {
   const out = [...pane.querySelectorAll("*")].filter((element) => {
     const box = element.getBoundingClientRect();
     if (box.width === 0) return false;
+    // A progress fill slides along inside its track, which clips it (ui-progress-track overflow: hidden): the track is measured.
+    if (element.parentElement?.closest(".ui-progress-track")) return false;
     const card = element.closest(".updates-settings");
     const inner = card && card !== element ? card.getBoundingClientRect() : null;
     const pad = inner ? parseFloat(getComputedStyle(card).paddingRight) : 0;
@@ -79,7 +81,8 @@ for (const language of ["en", "es", "fr", "it", "de", "ja", "zh-Hans", "pl", "pt
       await page.evaluate((next) => window.__pushUpdate(next), status);
       await expect(row).toHaveAttribute("data-state", status.state);
       if (status.state === "downloading") await expect(row.getByRole("progressbar")).toBeVisible();
-      await expect(row.getByRole("button")).toBeVisible();
+      // Its action (a failure's Alert in the row has its own ×, as every Alert).
+      await expect(row.locator("button:not(.ui-alert-dismiss)")).toBeVisible();
       expect(await pane.evaluate(fits), label(status)).toEqual({ out: [], paneFits: true, pageFits: true });
     }
   });
@@ -96,7 +99,7 @@ const inPage = (element) => {
 
 
 /** Where the room's notice sits: with the room's notices, inside the page and above the stage, its words whole beside its
- *  action (a long version broken where it must be, never spilling under the action), its action whole, its × at its end
+ *  action or above it in a narrow column (a long version broken where it must be, never spilling under the action), its action whole, its × at its end
  *  and inside it. */
 const noticeFits = (notice) => {
   const width = document.documentElement.clientWidth;
@@ -113,7 +116,8 @@ const noticeFits = (notice) => {
     hideLast: notice.querySelector(".ui-alert-end")?.lastElementChild === hide,
     hideInside: hide.getBoundingClientRect().left >= box.left - 0.5 && hide.getBoundingClientRect().right <= box.right + 0.5,
     actionWhole: action.scrollWidth <= action.clientWidth + 1,
-    wordsBeforeAction: words.getBoundingClientRect().right <= action.getBoundingClientRect().left + 0.5,
+    // Beside its action, or above it where the column is narrow (the Alert puts its action under its words there, × still on the first line).
+    wordsBeforeAction: words.getBoundingClientRect().right <= action.getBoundingClientRect().left + 0.5 || words.getBoundingClientRect().bottom <= action.getBoundingClientRect().top + 0.5,
     aboveStage: notice.closest(".update-notice-alerts").getBoundingClientRect().bottom <= stage.top + 0.5,
     pageFits: document.documentElement.scrollWidth <= width + 1,
   };

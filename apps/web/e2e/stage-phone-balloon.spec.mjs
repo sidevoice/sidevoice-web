@@ -214,7 +214,8 @@ for (const [name, viewport] of [["440x956", { width: 440, height: 956 }], ["390x
         let opened = 0;
         for (let step = 0; step < 40; step++) {
           await page.keyboard.press("Tab");
-          const tip = page.locator(".ui-tooltip").first();
+          // The one opening: the one before it may still be fading out (data-state="closed" until its exit animation ends).
+          const tip = page.locator(".ui-tooltip:not([data-state=closed])").first();
           if (!await tip.isVisible()) continue;
           const tipBox = await tip.boundingBox();
           const triggerBox = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });

@@ -16,7 +16,9 @@
 .app-update-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-3); }
 .app-update-setting-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 12rem; }
 .app-update-setting-copy.muted, .app-update-setting-copy .muted { font-size: var(--sv-font-xs); }
-/* Automatic | Manual fits a 320px card in Spanish too: narrower padding in its segments. */
+/* Automatic | Manual fits a 320px card in Spanish too: narrower padding in its segments; where its words are still wider than
+ * the card (Spanish, Portuguese at 320px) it is held to it (max-width) and its labels end in an ellipsis, as any Segmented: the
+ * card's column (updates-settings.css) is the card's width, never its content's. */
 .app-update-setting .ui-segment { padding-inline: 10px; }
 /* Where the room says an update waits (UpdateNotice): an inline info Alert at the top of the room's content, with the
  * room's other notices (app.css .room-notices lays them out); what failed under it. Its region is in the page while nothing

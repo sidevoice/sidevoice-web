@@ -1318,7 +1318,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-popover .ui-popover-title { color: var(--sv-text); }
 /* A specimen drawn in the page (PopoverSurface): where it is put rather than over it, and already open. */
 .ui-popover--still { position: relative; z-index: auto; animation: none; }
-@keyframes ui-pop-in { from { opacity: 0; scale: var(--pop-scale, .96); translate: 0 var(--pop-from, -4px); } }
+/* Opaque from its first frame, growing and sliding out of its trigger: a tap's answer is readable at once
+ * (e2e/tap-latency.spec.mjs: opaque within 100ms of the tap). A fade would wait on the main thread: a surface whose content
+ * takes a long first render (the title's details) stayed transparent until it was done. */
+@keyframes ui-pop-in { from { scale: var(--pop-scale, .96); translate: 0 var(--pop-from, -4px); } }
 @keyframes ui-fade-out { to { opacity: 0; } }
 :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="top"] { --pop-from: 4px; }
 :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="left"], :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="right"] { --pop-from: 0px; }

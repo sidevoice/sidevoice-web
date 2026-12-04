@@ -41,6 +41,8 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
   const content = useRef<HTMLDivElement>(null);
   const atFoot = useRef(true);
   const pinnedUntil = useRef(0);
+  // Where the list was last seen scrolled to: a scroll event that finds it there moved nothing, so nobody scrolled.
+  const seenTop = useRef(0);
   // Where the jump's smooth scroll is set exactly at the foot: one at a time, and none outliving the list or a close.
   const settling = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const unpin = () => { clearTimeout(settling.current); settling.current = undefined; pinnedUntil.current = 0; };
@@ -63,11 +65,20 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
   const following = () => atFoot.current || performance.now() < pinnedUntil.current;
   const toFoot = (behavior: ScrollBehavior = "instant") => {
     const node = viewport.current;
-    if (node) node.scrollTo({ top: node.scrollHeight, behavior });
+    if (!node) return;
+    node.scrollTo({ top: node.scrollHeight, behavior });
+    if (behavior === "instant") seenTop.current = node.scrollTop;
   };
   const readScroll = () => {
     const node = viewport.current;
     if (!node) return;
+    // The event of our own scroll arrives a frame late. If the height changed meanwhile (the text box growing, an image
+    // loading) the list is further from its foot than we left it though nobody scrolled: at the foot, it is put back.
+    const moved = node.scrollTop !== seenTop.current;
+    seenTop.current = node.scrollTop;
+    // Nobody scrolled and it is following (at the foot, or pinned after the jump): it is at the foot, whatever the last
+    // scroll event of the smooth jump saw before the live turn grew.
+    if (!moved && following()) { toFoot(); atFoot.current = true; setAway(false); return; }
     const foot = node.scrollHeight - node.scrollTop - node.clientHeight < FOOT_PX;
     atFoot.current = foot;
     setAway(!foot);
