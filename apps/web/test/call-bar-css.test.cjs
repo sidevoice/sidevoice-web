@@ -134,3 +134,18 @@ test("the dot's pop: opacity and scale only, at once under reduced motion and on
   assert.equal(one(".mic-silent-mark", "(prefers-reduced-motion: reduce)").body, "animation: none;");
   assert.equal(one(':root[data-motion="still"] .mic-silent-mark').body, "animation: none;");
 });
+
+test("a call control that is on never turns the tonal's ochre (decided, operator 2026-12-04): pressed, open or held, the dock's colours", () => {
+  // The dock's states: captions on keeps the bar's colours (its icon says it), muted the danger's soft pair, ⋮ and the transcript open
+  // the accent's soft fill, held to talk listening's green. None reads the tonal's or the voice's mustard, nor needs-you's amber (the
+  // silent microphone's dot is a mark on the rim, not a state of the button).
+  const MUSTARD = /--sv-button-tonal|--sv-voice|--sv-button-primary|ui-button--tonal/;
+  const toggled = rules.filter((rule) => /aria-pressed|aria-expanded|\[open\]|\.holding|data-muted/.test(rule.selector));
+  assert.ok(toggled.length >= 5, "the dock's toggled states are found");
+  for (const rule of toggled) assert.doesNotMatch(rule.body, MUSTARD, rule.selector);
+  // Captions on has no colour of its own on the dock.
+  assert.equal(rules.filter((rule) => /#captions-toggle\[aria-pressed/.test(rule.selector)).length, 0);
+  // The floating card's controls near the creature say "on" with IconButton's own look (the accent's soft fill, muted's soft red),
+  // never the tonal (call-controls/AvatarControls.tsx).
+  assert.doesNotMatch(raw("src/call-controls/AvatarControls.tsx"), /variant=\{?["'`]?[^}]*tonal/);
+});

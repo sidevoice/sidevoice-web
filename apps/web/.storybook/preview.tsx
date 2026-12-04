@@ -15,7 +15,7 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { startInputModality } from "@sidevoice/ui";
 import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
-import { applyCardAvatar, applyCardMuted, type CardAvatar, type CardMuted } from "../src/lib/card-avatar";
+import { applyCardAvatar, applyCardMuted, applyCardOffline, type CardAvatar, type CardMuted, type CardOffline } from "../src/lib/card-avatar";
 
 // As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
 // the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
@@ -38,6 +38,7 @@ const withRoom: Decorator = (Story, context) => {
   // the page's root keeps today's there, so no frame wears the toolbar's option over its own (a Scope).
   const cardAvatar = context.parameters.cardAvatarFrames ? "current" : context.globals.cardAvatar as CardAvatar;
   const cardMuted = context.parameters.cardAvatarFrames ? "foot" : context.globals.cardMuted as CardMuted;
+  const cardOffline = context.parameters.cardAvatarFrames ? "today" : context.globals.cardOffline as CardOffline;
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
@@ -50,7 +51,8 @@ const withRoom: Decorator = (Story, context) => {
     // attributes), or an option (data-sv-card-avatar, data-sv-card-muted: lib/card-avatar.ts, the card page's own switches too).
     applyCardAvatar(root, cardAvatar ?? "current");
     applyCardMuted(root, cardMuted ?? "foot");
-  }, [theme, motion, roles, cardAvatar, cardMuted]);
+    applyCardOffline(root, cardOffline ?? "today");
+  }, [theme, motion, roles, cardAvatar, cardMuted, cardOffline]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -98,6 +100,10 @@ const preview: Preview = {
         { value: "pill", title: "B · pill out from under its feet" },
         { value: "rails", title: "C · rails at its flanks" },
         { value: "orbit", title: "D · orbit (conversations on an arc over it)" },
+        { value: "orbit-arc", title: "D2 · one open arc (conversations … ×)" },
+        { value: "orbit-split", title: "D3 · two arcs (conversations over, controls under)" },
+        { value: "orbit-bloom", title: "D4 · compact orbit, ⋯ blooms the rest" },
+        { value: "orbit-strip", title: "D5 · conversations strip over, controls arc under" },
       ] },
     },
     cardMuted: {
@@ -108,6 +114,24 @@ const preview: Preview = {
         { value: "side-right", title: "On its side · right" },
         { value: "ring-left", title: "On a ring · lower left" },
         { value: "ring-right", title: "On a ring · lower right" },
+        { value: "ring-8", title: "On the ring · 8 o'clock" },
+        { value: "ring-9", title: "On the ring · 9 o'clock" },
+        { value: "ring-10", title: "On the ring · 10 o'clock" },
+        { value: "ring-8-in", title: "8 o'clock · inside the ring" },
+        { value: "ring-8-out", title: "8 o'clock · outside the ring" },
+        { value: "ring-8-small", title: "8 o'clock · smaller" },
+        { value: "tuck", title: "Tucked into its silhouette" },
+        { value: "pop", title: "8 o'clock · springs in as you mute" },
+      ] },
+    },
+    cardOffline: {
+      description: "How the floating card's avatar looks while its call can't reach the agent (open decision)",
+      toolbar: { title: "Card offline look", icon: "alert", dynamicTitle: true, items: [
+        { value: "today", title: "Today · grey face, nothing said" },
+        { value: "sign", title: "Sign · its state line under it" },
+        { value: "dim", title: "Dimmed · a status pill over its feet" },
+        { value: "asleep", title: "Asleep · napping, the sign under it" },
+        { value: "chip", title: "Chip · dimmed, a status chip" },
       ] },
     },
     roles: {
@@ -118,7 +142,7 @@ const preview: Preview = {
       ] },
     },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardAvatar: "current", cardMuted: "foot", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu", cardAvatar: "current", cardMuted: "foot", cardOffline: "today", roles: "off" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

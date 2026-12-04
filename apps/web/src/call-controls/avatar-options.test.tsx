@@ -5,8 +5,11 @@ import { createCardRoom } from "./card-room";
 import type { CallControlsHost, CallControlsState } from "./host";
 import { RoomProvider } from "../app/RoomProvider";
 import { FLOATING_CARD_KEY, type CardFormat } from "../state/floating-card";
-import { applyCardAvatar, applyCardMuted, CARD_AVATARS, CARD_MUTED_MARKS, type CardAvatar } from "../lib/card-avatar";
+import { applyCardAvatar, applyCardMuted, applyCardOffline, CARD_MUTED_MARKS, CARD_OFFLINE_LOOKS, ORBIT_ITERATIONS } from "../lib/card-avatar";
+import { stripSlot } from "./AvatarControls";
+import { setCaptions } from "../state/captions";
 import { cardSnapshot, row } from "../test/call-card";
+import { createRoomStore } from "../state/room-store";
 import { translator } from "../i18n/translator";
 
 vi.mock("../services/room-session-controller.js", () => ({}));
@@ -32,6 +35,8 @@ afterEach(() => {
   localStorage.removeItem(FLOATING_CARD_KEY);
   applyCardAvatar(root, "current");
   applyCardMuted(root, "foot");
+  applyCardOffline(root, "today");
+  setCaptions(true);
   vi.useRealTimers();
 });
 const opens = () => document.querySelector(".floating-card")!.getAttribute("data-open");
@@ -59,7 +64,8 @@ test("every format opens below while the host says the room below holds it, in e
   expect(opens()).toBe("down");
 });
 
-const OPTIONS = CARD_AVATARS.filter((look): look is Exclude<CardAvatar, "current"> => look !== "current");
+/** The first four options (A, B, C, D); the orbit's iterations (D2–D5) have tests of their own below. */
+const OPTIONS = ["arc", "pill", "rails", "orbit"] as const;
 
 test.each(OPTIONS)("%s: the controls near the creature, named, in place of the compact card; they act", (look) => {
   vi.useFakeTimers();
@@ -194,4 +200,197 @@ test("the muted mark sits where the open decision puts it, for the eye only; non
   }
   page("avatar");
   expect(document.querySelector(".avatar-muted")).toBeNull();
+});
+
+test.each(ORBIT_ITERATIONS)("%s: the conversations' list, the microphone, hang up and × are always on the ring; ⋯ opens the rest", (look) => {
+  vi.useFakeTimers();
+  setCaptions(false);
+  applyCardAvatar(root, look);
+  const host = page("avatar");
+  const card = document.querySelector(".floating-card")!;
+  const controls = within(screen.getByRole("group", { name: "Call controls" }));
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  // Always there, whatever the option: the whole list (a dialog), the microphone, hang up, × (hide for this call).
+  const list = controls.getByRole("button", { name: "Conversations (3)" });
+  expect(list).toHaveAttribute("aria-haspopup", "dialog");
+  for (const name of ["Mute", "Hang up", "Hide for this call", "More options"]) expect(controls.getByRole("button", { name })).toBeInTheDocument();
+  fireEvent.click(controls.getByRole("button", { name: "Hide for this call" }));
+  expect(host.run).toHaveBeenCalledWith({ command: "hide" });
+  fireEvent.click(list);
+  expect(card).toHaveAttribute("data-panel", "conversations");
+  fireEvent.click(within(document.querySelector(".avatar-compact .card-panel")! as HTMLElement).getByText("docs"));
+  expect(host.run).toHaveBeenCalledWith({ command: "select-participant", threadId: "t-docs" });
+  if (look === "orbit-bloom") {
+    // D4: captions and skip are ⋯'s, blooming on the ring (out of reach and unheard until then), not a panel under the creature.
+    expect(controls.queryByRole("button", { name: "Show captions" })).toBeNull();
+    fireEvent.click(controls.getByRole("button", { name: "More options" }));
+    expect(card).not.toHaveAttribute("data-panel");
+    const bloom = within(screen.getByRole("group", { name: "More options" }));
+    // A press in the bloom does not close it: captions turn on and it stays.
+    const captions = bloom.getByRole("button", { name: "Show captions" });
+    fireEvent.pointerDown(captions);
+    fireEvent.click(captions);
+    expect(bloom.getByRole("button", { name: "Hide captions" })).toBeInTheDocument();
+    fireEvent.click(bloom.getByRole("button", { name: "Open Sidevoice" }));
+    expect(host.run).toHaveBeenCalledWith({ command: "open-app" });
+    expect(screen.queryByRole("group", { name: "More options" })).toBeNull();
+    return;
+  }
+  for (const name of [/^(Show|Hide) captions$/, "Skip what is playing"]) expect(controls.getByRole("button", { name })).toBeInTheDocument();
+  // ⋯'s panel leaves hide out: × is on the ring.
+  fireEvent.click(controls.getByRole("button", { name: "More options" }));
+  expect(card).toHaveAttribute("data-panel", "more");
+  const more = within(screen.getByRole("group", { name: "More options" }));
+  expect(more.getByRole("button", { name: "Open Sidevoice" })).toBeInTheDocument();
+  expect(more.queryByRole("button", { name: "Hide for this call" })).toBeNull();
+});
+
+test("D3: the list's button at the top of the arc over the head, the call's neighbours either side, each switching the call", () => {
+  vi.useFakeTimers();
+  applyCardAvatar(root, "orbit-split");
+  const host = page("avatar");
+  const ring = within(screen.getByRole("group", { name: "Conversations" }));
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  const angle = (name: string | RegExp) => (ring.getByRole("button", { name }).closest(".avatar-control") as HTMLElement).style.getPropertyValue("--a");
+  expect([angle("Conversations (3)"), angle("brand/web"), angle("docs")]).toEqual(["270deg", "310deg", "230deg"]);
+  // The call's own waits under the list's button, unseen and out of reach.
+  expect(ring.queryByRole("button", { name: "sidevoice-web" })).toBeNull();
+  fireEvent.click(ring.getByRole("button", { name: "brand/web" }));
+  expect(host.run).toHaveBeenCalledWith({ command: "select-participant", threadId: "t-brand" });
+});
+
+test("D5: the strip over the head — the list's button, then the next three; the ones before wait under the button, the next ones at its end", () => {
+  // 12 conversations, the call on the sixth: the next three on the strip, three more waiting at its end, three before it under the button.
+  expect(Array.from({ length: 12 }, (_, index) => stripSlot(index, 5, 12))).toEqual([null, null, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]);
+  // Few: the ones after the call come first.
+  expect([0, 1, 2].map((index) => stripSlot(index, 0, 3))).toEqual([0, 1, 2]);
+  const many = Array.from({ length: 12 }, (_, index) => row("t-" + index, { title: "conversation " + index, selected: index === 5 }));
+  applyCardAvatar(root, "orbit-strip");
+  page("avatar", { call: cardSnapshot({ participants: many, conversation: "t-5" }) });
+  const strip = within(screen.getByRole("group", { name: "Conversations" }));
+  expect(["conversation 6", "conversation 7", "conversation 8"].map((name) => strip.getByRole("button", { name }).closest(".avatar-control")!.getAttribute("style")))
+    .toEqual(["--x: -0.3333333333333333; --y: -1; --d: 30ms;", "--x: 0.3333333333333333; --y: -1; --d: 60ms;", "--x: 1; --y: -1; --d: 90ms;"]);
+  expect(strip.queryByRole("button", { name: "conversation 9" })).toBeNull();
+  expect(strip.getByRole("button", { name: "Conversations (12)" })).toBeInTheDocument();
+  expect(document.querySelector(".avatar-orbit-count")).toHaveTextContent("12");
+});
+
+test("a control that is on wears the dock's colours, never the tonal's ochre: a list or ⋯ open in the accent, muted in the danger's soft fill; captions by their icon", () => {
+  vi.useFakeTimers();
+  for (const look of [...OPTIONS, ...ORBIT_ITERATIONS]) {
+    setCaptions(false);
+    applyCardAvatar(root, look);
+    page("avatar", { call: cardSnapshot({ participants: ROWS, canSkip: true, micEnabled: false }) });
+    act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+    const controls = within(screen.getByRole("group", { name: "Call controls" }));
+    const list = controls.getByRole("button", { name: "Conversations (3)" });
+    fireEvent.click(list);
+    expect(list, look).toHaveClass("ui-icon-button--on");
+    const mute = controls.getByRole("button", { name: "Unmute" });
+    expect(mute, look).toHaveClass("ui-icon-button--on", "ui-button--danger-text");
+    if (look !== "orbit-bloom") {
+      fireEvent.click(controls.getByRole("button", { name: "Show captions" }));
+      expect(controls.getByRole("button", { name: "Hide captions" }), look).not.toHaveClass("ui-icon-button--on");
+    }
+    fireEvent.click(controls.getByRole("button", { name: "More options" }));
+    expect(controls.getByRole("button", { name: "More options" }), look).toHaveClass("ui-icon-button--on");
+    expect(document.querySelector(".avatar-controls .ui-button--tonal"), look).toBeNull();
+    cleanup();
+  }
+});
+
+test("a click or tap outside the card puts the controls away and closes what is open; the app's \"always\" keeps them out", () => {
+  vi.useFakeTimers();
+  applyCardAvatar(root, "orbit-arc");
+  page("avatar");
+  const card = document.querySelector(".floating-card")!;
+  const figure = document.querySelector(".avatar-figure")!;
+  const touch = (kind: "pointerDown" | "pointerUp") => {
+    const event = createEvent[kind](figure, { button: 0, screenX: 10, screenY: 10 });
+    Object.defineProperties(event, { pointerType: { value: "touch" }, pointerId: { value: 1 } });
+    fireEvent(figure, event);
+  };
+  // A tap holds them out; a press anywhere outside puts them away at once.
+  touch("pointerDown"); touch("pointerUp");
+  expect(card).toHaveAttribute("data-expanded");
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  fireEvent.click(screen.getByRole("button", { name: "Conversations (3)" }));
+  expect(card).toHaveAttribute("data-panel", "conversations");
+  fireEvent.pointerDown(document.body);
+  expect(card).not.toHaveAttribute("data-panel");
+  expect(card).not.toHaveAttribute("data-expanded");
+  // A press inside the card is not outside.
+  touch("pointerDown"); touch("pointerUp");
+  fireEvent.pointerDown(screen.getByRole("button", { name: "Mute" }));
+  expect(card).toHaveAttribute("data-expanded");
+  cleanup();
+  // The app's count of clicks elsewhere does the same; with "always" the controls stay out, the panel closes.
+  const listeners: Array<(state: CallControlsState) => void> = [];
+  localStorage.setItem(FLOATING_CARD_KEY, JSON.stringify({ format: "avatar", size: "m" }));
+  let state: CallControlsState = { call: cardSnapshot({ participants: ROWS }), level: 0, pointerInside: null, alwaysExpanded: true, muteShortcut: "", outsideClicks: 0 };
+  const host: CallControlsHost = { subscribe: (listener) => { listeners.push(listener); listener(state); return () => undefined; }, run: vi.fn(), layout: vi.fn(), drag: vi.fn() };
+  const room = createCardRoom((command) => host.run(command));
+  render(<RoomProvider store={room.store} runtime={false}><CallCard host={{ ...host, subscribe: (listener) => host.subscribe((next) => { room.apply(next); listener(next); }) }} t={translator("en")} /></RoomProvider>);
+  const always = document.querySelector(".floating-card")!;
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  fireEvent.click(screen.getByRole("button", { name: "More options" }));
+  expect(always).toHaveAttribute("data-panel", "more");
+  state = { ...state, outsideClicks: 1 };
+  act(() => { for (const listener of listeners) listener(state); });
+  expect(always).not.toHaveAttribute("data-panel");
+  act(() => { vi.advanceTimersByTime(600); });
+  expect(always).toHaveAttribute("data-expanded");
+});
+
+test("Escape closes an open panel first, the controls staying out; the next Escape puts them away", () => {
+  vi.useFakeTimers();
+  applyCardAvatar(root, "orbit-split");
+  page("avatar");
+  const card = document.querySelector(".floating-card")!;
+  const mute = screen.getByRole("button", { name: "Mute" });
+  fireEvent.keyDown(document, { key: "Tab" });
+  act(() => { mute.focus(); });
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  fireEvent.click(screen.getByRole("button", { name: "More options" }));
+  expect(card).toHaveAttribute("data-panel", "more");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(card).not.toHaveAttribute("data-panel");
+  expect(card).toHaveAttribute("data-expanded");
+  fireEvent.keyDown(document, { key: "Escape" });
+  act(() => { vi.advanceTimersByTime(600); });
+  expect(card).not.toHaveAttribute("data-expanded");
+});
+
+test("can't reach the agent: today's look says nothing on the creature; the others say it, politely, unreachable or reconnecting", () => {
+  // Unreachable as the room projects it (the room's own store, its card view relayed as the app relays it): the call's agent offline.
+  const room = createRoomStore();
+  room.patch({ ws: {}, sessionId: "s1", callNode: "fp-1", roomBinding: { thread_id: "t-web", title: "sidevoice-web", binding_id: "b1" },
+    people: [{ thread_id: "t-web", title: "sidevoice-web", available: false, node: "fp-1", reach: { state: "offline" } }],
+    machineLinks: { "fp-1": { reach: "ok", via: "node" } }, pairings: [{ fp: "fp-1", host: "Laptop", urls: [], device_id: "d", paired_at: 1, revoked: false }] } as never);
+  const offline = { ...room.getState().callCard, version: 2, since: 1 };
+  const reconnecting = cardSnapshot({ participants: ROWS, busy: true, busyReason: "reconnecting" });
+  applyCardAvatar(root, "orbit-arc");
+  for (const look of CARD_OFFLINE_LOOKS) {
+    applyCardOffline(root, look);
+    for (const [call, words, away] of [[offline, "Offline", "offline"], [reconnecting, "Reconnecting…", "reconnecting"]] as const) {
+      page("avatar", { call });
+      const avatar = document.querySelector(".avatar-card")!;
+      expect(avatar, look).toHaveAttribute("data-away", away);
+      const sign = document.querySelector(".avatar-away");
+      if (look === "today") expect(sign, look).toBeNull();
+      else {
+        expect(sign, look).toHaveAttribute("role", "status");
+        expect(sign, look).toHaveTextContent(words);
+      }
+      // Unreachable in a look of its own, the creature is drawn whole (not today's grey face): its mood is not offline.
+      if (away === "offline") expect(document.querySelector(".avatar-figure .sv-avatar"), look).toHaveAttribute("data-avatar-state", look === "today" ? "offline" : "idle");
+      if (look === "asleep" && away === "offline") expect(document.querySelector(".avatar-figure .sv-avatar")).toHaveAttribute("data-idle", "nap");
+      cleanup();
+    }
+  }
+  // The chip: while away the ring holds only the conversations, the microphone, hang up and ×.
+  applyCardOffline(root, "chip");
+  page("avatar", { call: reconnecting });
+  const controls = within(screen.getByRole("group", { name: "Call controls" }));
+  expect(controls.getAllByRole("button").map((button) => button.getAttribute("aria-label"))).toEqual(["Conversations (3)", "Mute", "Hang up", "Hide for this call"]);
 });

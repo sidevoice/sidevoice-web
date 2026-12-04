@@ -171,6 +171,20 @@
 /* Pressed, what floats comes closer — its shadow tightens to the contact one — rather than sinking into the page as a raised
  * secondary does. */
 .ui-button.ui-icon-button--elevated:not(:disabled, [aria-disabled="true"]):active { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-xs); }
+/* On (IconButton `on`): a toggle that is on, or a control whose panel is open, in the call dock's colours (operator, 2026-12-04:
+ * a call control that is on never turns the tonal's ochre) — the accent's soft fill and its ink, as the dock's ⋮ and transcript
+ * while open; with tone danger (a microphone muted), the danger's soft fill and the muted red, as the dock's muted microphone. Flat
+ * (no finish) whatever its role; the hover keeps it, a shade deeper, and the press sinks it. A toggle whose icon already says it (the
+ * dock's captions: struck through when off) needs none. */
+.ui-button.ui-icon-button--on { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); --b-ring: color-mix(in srgb, var(--sv-accent) 24%, transparent);
+  --b-gloss: linear-gradient(transparent, transparent); }
+.ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-state-muted); --b-ring: color-mix(in srgb, var(--sv-state-muted) 28%, transparent); }
+@media (hover: hover) {
+  .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); --b-fg: var(--sv-accent-text); }
+  .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); --b-fg: var(--sv-state-muted); }
+}
+.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); --b-shadow: var(--sv-shadow-sunken); }
+.ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); }
 @media (hover: hover) {
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
   .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }

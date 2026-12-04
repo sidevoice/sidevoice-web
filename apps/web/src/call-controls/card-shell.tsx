@@ -31,6 +31,9 @@ const WAVE_BARS = 5;
 export type Panel = "conversations" | "devices" | "more" | null;
 /** The class of a control that opens a panel and closes it again: a press on one never closes the panel first (onPointerDown). */
 export const PANEL_TOGGLE = "card-panel-toggle";
+/** The class of what an open panel shows outside the panel's own box (the avatar's ring blooming ⋯'s second ones, AvatarControls):
+ *  a press on it is a press in the panel, which it does not close. */
+export const PANEL_PART = "card-panel-part";
 
 /** The latest state the app sent, null until the first. */
 export function useHostState(host: CallControlsHost): CallControlsState | null {
@@ -189,11 +192,35 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     const timer = setTimeout(() => setPanel(null), PANEL_CLOSE_MS);
     return () => clearTimeout(timer);
   }, [panel, inside]);
+  // A press outside the card (the app's count of clicks elsewhere, or a press in the page outside it: the catalogue, a browser) closes
+  // what is open and puts the controls away at once: the panel, a tap's hold, the pointer's opening and the keyboard's focus
+  // (operator, 2026-12-04). The app's "always" keeps them out (it holds them by itself); the next time the pointer comes onto the
+  // creature, a tap or Tab brings them back.
+  const always = state.alwaysExpanded;
+  const pressedOutside = useCallback(() => {
+    setPanel(null); setTapped(false); setAim("none"); setOpened(false); setFocusIn(false);
+    if (zones && !always) setEscaped(true);
+    const active = document.activeElement as HTMLElement | null;
+    if (active && card.current?.contains(active)) active.blur();
+  }, [zones, always]);
   const outside = state.outsideClicks ?? 0;
-  const firstOutside = useRef(outside);
+  const seenOutside = useRef(outside);
   useEffect(() => {
-    if (outside !== firstOutside.current) { setPanel(null); setTapped(false); }
-  }, [outside]);
+    if (outside === seenOutside.current) return;
+    seenOutside.current = outside;
+    pressedOutside();
+  }, [outside, pressedOutside]);
+  const showing = zones ? open : panel !== null;
+  useEffect(() => {
+    if (!showing) return;
+    const onPress = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target || !card.current || card.current.contains(target)) return;
+      pressedOutside();
+    };
+    document.addEventListener("pointerdown", onPress, true);
+    return () => document.removeEventListener("pointerdown", onPress, true);
+  }, [showing, pressedOutside]);
 
   // The window is the card's size, margin included: the app sizes (and may move) it to what is shown, so every change
   // of size re-arms the click guard.
@@ -263,7 +290,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       dragged.current = false;
       const target = event.target as Element;
       // A press anywhere in the card but in an open panel or on what opens it closes the panel.
-      if (panel && !target.closest(`.card-panel, .card-title, .card-devices, .card-conversations-button, .${PANEL_TOGGLE}`)) setPanel(null);
+      if (panel && !target.closest(`.card-panel, .card-title, .card-devices, .card-conversations-button, .${PANEL_TOGGLE}, .${PANEL_PART}`)) setPanel(null);
       // Dragging from anywhere but a button (the title counts as card): past the threshold it moves the window.
       // The avatar's voice text is inert, as the room's are: a press on it moves nothing (its button acts).
       if (event.button > 0 || target.closest("button:not(.card-title), .card-panel, .card-grip, .ui-popover, .avatar-voice")) return;

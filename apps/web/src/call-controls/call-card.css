@@ -288,7 +288,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
    over it and out of the flow. */
 .avatar-figure { position: relative; }
 .avatar-muted { position: absolute; left: 50%; bottom: 6%; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--sv-state-muted-solid); color: #fff; box-shadow: 0 0 0 2px rgb(255 255 255 / 92%), 0 2px 8px rgb(0 0 0 / 35%); transform: translateX(-50%); pointer-events: none; }
+  background: var(--sv-state-muted-solid); color: #fff; box-shadow: 0 0 0 var(--mark-ring-w, 2px) var(--mark-ring, rgb(255 255 255 / 92%)), 0 2px 8px rgb(0 0 0 / 35%); transform: translateX(-50%); pointer-events: none; }
 .avatar-muted svg { width: 14px; height: 14px; }
 .floating-card[data-size=s] .avatar-muted { width: 20px; height: 20px; }
 .floating-card[data-size=s] .avatar-muted svg { width: 12px; height: 12px; }
@@ -481,3 +481,82 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-avatar-look] .avatar-compact .card-panel-card { margin-top: 0; }
 .floating-card[data-avatar-look] .avatar-more { display: flex; flex-direction: column; align-items: stretch; }
 .floating-card[data-avatar-look] .avatar-more > * { justify-content: flex-start; }
+
+/* ---------- The orbit's iterations (an open decision, lib/card-avatar.ts D2–D5; AvatarControls.tsx) ----------
+ * As D's: each control on the ring round the creature at its angle (--a), blooming out from the creature's middle along it on the
+ * snappy spring, staggered from the middle (--d), back at once. D5's strip places by --x and --y (the ring's radii from the middle)
+ * and blooms the same way. A conversation waiting unseen (data-away: past the arc's ends, under the list's button, past the strip's
+ * end) is out of sight and reach; one newly drawn (the strip and the arc moving on) fades in rather than appearing. D4's bloom (⋯'s
+ * second ones, over the head) is out only while ⋯ is open (data-bloom). All inside the creature's box. */
+.avatar-controls[data-ring] .avatar-control { transform: rotate(var(--a)) translateX(calc(var(--r) * .4)) rotate(calc(-1 * var(--a))) scale(.4); }
+.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control,
+.avatar-controls[data-ring]:has(:focus-visible) .avatar-control { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) scale(1); }
+.avatar-controls[data-ring] .avatar-control[data-place=xy] { transform: translate(calc(var(--x) * var(--r) * .4), calc(var(--y) * var(--r) * .4)) scale(.4); }
+.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control[data-place=xy],
+.avatar-controls[data-ring]:has(:focus-visible) .avatar-control[data-place=xy] { transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) scale(1); }
+.avatar-strip { position: absolute; inset: 0; pointer-events: none; }
+.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-control[data-away],
+.avatar-controls[data-ring]:has(:focus-visible) .avatar-control[data-away] { opacity: 0; pointer-events: none; }
+/* Waiting at the strip's right end, it is small there: it grows in as the strip slides on. */
+.floating-card[data-expanded] .avatar-controls[data-ring] .avatar-strip-item[data-away] { transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) scale(.5); }
+/* The list's button over what waits under it. */
+.avatar-controls[data-ring] .avatar-control[data-top] { z-index: 1; }
+@starting-style {
+  .floating-card[data-expanded] .avatar-controls[data-ring] :is(.avatar-orbit-item, .avatar-strip-item) { opacity: 0; }
+}
+.avatar-bloom { position: absolute; inset: 0; pointer-events: none; }
+.floating-card[data-expanded] .avatar-controls[data-ring]:not([data-bloom]) .avatar-control[data-bloom-item],
+.avatar-controls[data-ring]:not([data-bloom]) .avatar-control[data-bloom-item] { opacity: 0; pointer-events: none;
+  transform: rotate(var(--a)) translateX(calc(var(--r) * .4)) rotate(calc(-1 * var(--a))) scale(.4);
+  transition: transform var(--sv-dur-exit) var(--sv-ease-in), opacity var(--sv-dur-exit) var(--sv-ease-in); }
+@media (prefers-reduced-motion: reduce) {
+  .avatar-controls[data-ring] .avatar-control { transition: opacity var(--sv-dur-fast) var(--sv-ease-out) !important; }
+  .avatar-controls[data-ring] .avatar-control:not([data-place=xy]) { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
+  .avatar-controls[data-ring] .avatar-control[data-place=xy] { transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) !important; }
+}
+:root[data-motion="still"] .avatar-controls[data-ring] .avatar-control { transition: opacity var(--sv-dur-fast) var(--sv-ease-out) !important; }
+:root[data-motion="still"] .avatar-controls[data-ring] .avatar-control:not([data-place=xy]) { transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))) !important; }
+:root[data-motion="still"] .avatar-controls[data-ring] .avatar-control[data-place=xy] { transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) !important; }
+
+/* ---------- The muted mark round ring-left (an open decision, lib/card-avatar.ts; operator, 2026-12-04) ----------
+ * On the ring (38% of the box from its middle) at eight, nine and ten o'clock; at eight a little inside it (32%: over the creature's
+ * edge) or outside it (44%); at eight a size smaller; tucked into the creature's silhouette at its lower left (its ring the
+ * creature's own colour, --av-color, set on the mark: AvatarCard); at eight, springing in as you mute (a small overshoot and a shake
+ * on the bouncy spring; reduced motion or a page that holds still: it fades in). Centred on its point, out of the window's flow. */
+.avatar-muted:is([data-at^=ring-8], [data-at=ring-9], [data-at=ring-10], [data-at=tuck], [data-at=pop]) { bottom: auto; transform: translate(-50%, -50%); }
+.avatar-muted:is([data-at=ring-8], [data-at=ring-8-small], [data-at=pop]) { left: 17.1%; top: 69%; }
+.avatar-muted[data-at=ring-9] { left: 12%; top: 50%; }
+.avatar-muted[data-at=ring-10] { left: 17.1%; top: 31%; }
+.avatar-muted[data-at=ring-8-in] { left: 22.3%; top: 66%; }
+.avatar-muted[data-at=ring-8-out] { left: 11.9%; top: 72%; }
+.avatar-muted[data-at=ring-8-small] { width: 18px; height: 18px; }
+.avatar-muted[data-at=ring-8-small] svg { width: 11px; height: 11px; }
+.floating-card[data-size=s] .avatar-muted[data-at=ring-8-small] { width: 16px; height: 16px; }
+.floating-card[data-size=s] .avatar-muted[data-at=ring-8-small] svg { width: 10px; height: 10px; }
+.floating-card[data-size=l] .avatar-muted[data-at=ring-8-small] { width: 22px; height: 22px; }
+.floating-card[data-size=l] .avatar-muted[data-at=ring-8-small] svg { width: 13px; height: 13px; }
+.avatar-muted[data-at=tuck] { left: 25%; top: 66%; --mark-ring: var(--av-color); --mark-ring-w: 3px; }
+.avatar-muted[data-at=pop] { animation: avatar-muted-pop var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy) both, avatar-muted-shake 320ms var(--sv-ease-in-out) var(--sv-spring-bouncy-dur) both; }
+@keyframes avatar-muted-pop { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+@keyframes avatar-muted-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -14deg; } 60% { rotate: 10deg; } }
+@media (prefers-reduced-motion: reduce) { .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) both; } }
+:root[data-motion="still"] .avatar-muted[data-at=pop] { animation: avatar-muted-fade var(--sv-dur-fast) var(--sv-ease-out) both; }
+@keyframes avatar-muted-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- While the call can't reach the agent (an open decision, lib/card-avatar.ts `card-offline`; AvatarCard) ----------
+ * The creature drawn whole (CardFigure), and the sign of it, all inside the creature's box: the compact card's state line on a
+ * small card of the card's ground (sign, asleep: the module-free title card's own classes, .call-card and .card-state), a status
+ * Badge over its feet (dim), or a Badge chip at its feet that comes up into the ring's middle while the controls are out (chip).
+ * Unreachable it is greyed (sign: as today's grey face; dim: further faded); reconnecting, dim fades it a little. The sign and the
+ * pill step aside while the controls drawn on the creature are out, as the muted mark does; the chip stays, the short ring round it
+ * (AvatarControls: the conversations, the microphone, hang up, ×). */
+.avatar-away { position: absolute; left: 50%; bottom: 3%; z-index: 1; translate: -50% 0; pointer-events: none; }
+.avatar-away:is([data-look=sign], [data-look=asleep]) { width: auto; padding: 3px 8px 3px 6px; }
+.avatar-away:is([data-look=sign], [data-look=asleep]) .card-state { margin: 0; }
+.avatar-card[data-away=offline]:is([data-away-look=sign]) .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .55; }
+.avatar-card[data-away=offline][data-away-look=dim] .avatar-figure .sv-avatar canvas { filter: grayscale(1); opacity: .38; }
+.avatar-card[data-away=reconnecting][data-away-look=dim] .avatar-figure .sv-avatar { opacity: .6; transition: opacity var(--sv-dur-base) var(--sv-ease); }
+.avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease), translate var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
+.floating-card[data-avatar-look][data-expanded] .avatar-away:not([data-look=chip]) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease) !important; } }
+:root[data-motion="still"] .avatar-away { transition: opacity var(--sv-dur-fast) var(--sv-ease) !important; }
