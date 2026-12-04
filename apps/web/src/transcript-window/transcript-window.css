@@ -1,5 +1,7 @@
 /* The transcript's own window (TranscriptWindow): the window is the panel, its whole size; the transcript's colours and type
  * (transcript.css), its messages scrolling under its head. The app draws the window's frame and shadow; the page fills it. */
-.transcript-window { box-sizing: border-box; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden;
+.transcript-window { box-sizing: border-box; display: flex; flex: 1; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden;
   background: var(--tr-panel); color: var(--tr-ink); }
 .transcript-window .transcript-head { padding: 8px 8px 7px 14px; }
+/* Its messages: the room's scroller, bounded by the window under the head (the newest kept at the foot, the jump to the latest). */
+.transcript-window .message-viewport-wrap { flex: 1; min-height: 0; }

@@ -76,14 +76,14 @@ const reach = (page) => page.evaluate(() => {
 
 for (const [state, name] of [["transcribing", "the person's pill"], ["agent-speaking", "the agent's balloon"]]) {
   for (const expanded of [false, true]) {
-    test.describe(`${name}${expanded ? ", with the compact card out" : ""}: the creature stays where it rests`, () => {
+    test.describe(`${name}${expanded ? ", with its ring out" : ""}: the creature stays where it rests`, () => {
       for (const room of [{ left: 600, right: 0 }, { left: 0, right: 600 }, { left: 600, right: 30 }]) {
         test(`room ${room.left} left, ${room.right} right: the window reaches no further past the creature than that`, async ({ context }) => {
           const page = await openCard(context, { state, format: "avatar", size: "m", expanded });
           if (state === "agent-speaking") await holdReply(page);
           await told(page, room);
           await page.locator(".avatar-voice .vcap.card").waitFor();
-          if (expanded) await page.locator(".avatar-compact .compact-card").waitFor();
+          if (expanded) await page.locator(".floating-card[data-expanded] .avatar-controls .avatar-control").first().waitFor();
           await boxes(page);
           await expect.poll(() => reach(page)).not.toBeNull();
           await expect.poll(async () => (await reach(page)).right).toBeLessThanOrEqual(room.right);

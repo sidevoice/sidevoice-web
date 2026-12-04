@@ -5,7 +5,7 @@ import { openCard } from "./motion-states.mjs";
 test.describe.configure({ timeout: 120_000 });
 
 /* The creature never moves on the screen when what shows with it comes or goes: the agent's balloon, the person's pill, the
- * captions, the compact card. Here the card is laid out in a real browser, and its window placed as the app places it, from what the
+ * captions, the ring round the avatar. Here the card is laid out in a real browser, and its window placed as the app places it, from what the
  * card asks for (its size, and its body's box in it): the body (with the window's shadow margin) kept where it rests against its
  * corner, the window round it, moved in only by what does not fit the work area. That rule is the app's (sidevoice-desktop
  * desktop/core/src/call_controls.rs `anchor`, `Spot::at`, `window_at`, `fit`, `room`), restated here so that the card's half of the
@@ -76,12 +76,12 @@ const replying = (page, call) => page.evaluate((call) => {
   window.__cardListener(window.__cardState);
 }, call);
 
-const FORMATS = [["avatar", ".avatar-figure"], ["card", ".title-card:not(.compact-card) .card-face"], ["pip", ".picture-stage"]];
+const FORMATS = [["avatar", ".avatar-figure"], ["card", ".title-card .card-face"], ["pip", ".picture-stage"]];
 
 for (const [format, creature] of FORMATS) {
   for (const expanded of format === "avatar" ? [false, true] : [false]) {
     for (const [name, spot] of Object.entries(SPOTS)) {
-      test(`${format}${expanded ? " with its compact card out" : ""}, ${name}: the creature keeps its pixel when the balloon comes and goes`, async ({ context }) => {
+      test(`${format}${expanded ? " with its ring out" : ""}, ${name}: the creature keeps its pixel when the balloon comes and goes`, async ({ context }) => {
         const page = await openCard(context, { state: "agent-speaking", format, size: "m", expanded });
         const call = await page.evaluate(() => window.__cardState.call);
         await quiet(page);
