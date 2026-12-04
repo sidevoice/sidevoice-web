@@ -14,3 +14,8 @@ export function useRadioItem(value: string | undefined) {
   if (value === undefined || !group) return null;
   return { checked: group.value === value, select: () => group.select(value), disabled: group.disabled };
 }
+
+/** Whether the group this item is in is disabled as a whole: every item, a ChoiceCard that keeps its own `selected` too. */
+export function useRadioGroupDisabled() {
+  return useContext(RadioGroupContext)?.disabled ?? false;
+}

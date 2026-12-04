@@ -91,6 +91,28 @@ test("without an indicator, nothing slides: no shape, no place (the current entr
   expect(screen.getByRole("button", { name: "General" })).toHaveAttribute("aria-current", "page");
 });
 
+test("without a key of the caller's, a new current entry drawn still glides the indicator to it", async () => {
+  function Keyless() {
+    const [current, setCurrent] = useState("a");
+    return <Nav label="Sections" data-positioned>
+      <NavItem current={current === "a"} onClick={() => setCurrent("a")} data-x={12} data-y={12} data-w={216} data-h={40}>A</NavItem>
+      <NavItem current={current === "b"} onClick={() => setCurrent("b")} data-x={12} data-y={54} data-w={216} data-h={40}>B</NavItem>
+    </Nav>;
+  }
+  render(<Keyless />);
+  const nav = screen.getByRole("navigation");
+  await waitFor(() => expect(nav).toHaveAttribute("data-indicator-ready"));
+  fireEvent.click(screen.getByRole("button", { name: "B" }));
+  expect(box(nav)).toEqual(["12px", "54px", "216px", "40px"]);
+  expect(nav).toHaveAttribute("data-indicator-ready");
+});
+
+test("not current, an entry keeps an aria-current of its caller's", () => {
+  render(<Nav label="Steps"><NavItem aria-current="step">Pair</NavItem><NavItem aria-current="step" current>Ready</NavItem></Nav>);
+  expect(screen.getByRole("button", { name: "Pair" })).toHaveAttribute("aria-current", "step");
+  expect(screen.getByRole("button", { name: "Ready" })).toHaveAttribute("aria-current", "page");
+});
+
 test("an entry's press is its caller's", () => {
   const pressed = vi.fn();
   render(<Nav label="Sections"><NavItem onClick={pressed}>Voice</NavItem></Nav>);

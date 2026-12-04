@@ -251,7 +251,9 @@
 :root[data-motion="still"] :is(.ui-disclosure-panel, .ui-disclosure-panel-content, .ui-disclosure-chevron) { transition: none !important; }
 .ui-button--block { display: flex; width: 100%; }
 .ui-spinner { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ui-spin .7s linear infinite; }
-.ui-spinner--inline { position: static; flex: none; margin: 0; }
+/* Inline: in the line beside its words — its own box even outside a flex row (an inline span would drop its size), sat on the
+ * words' middle. */
+.ui-spinner--inline { position: static; display: inline-block; flex: none; margin: 0; vertical-align: -.2em; }
 /* In a button the spinner is there from the press but shows only once the wait has lasted 150ms (data-loading), so a quick
  * action never flashes one, and stays at least 400ms once shown, so it never blinks (Button.tsx); it fades in over the fading
  * words. 18px in a large button. */
@@ -1657,6 +1659,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-pressable { appearance: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit;
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .ui-pressable:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+/* Its content's shape, so the washes and the ring follow it: a rounded box (a tile, a heading), or a circle (an avatar). */
+.ui-pressable[data-shape="rounded"] { border-radius: var(--sv-radius-md); }
+.ui-pressable[data-shape="circle"] { border-radius: 50%; }
 
 /* ----- Scrim (Scrim.tsx): the dimmed page behind a sheet, which a press closes. Over the whole window; its place in the stack
  * (z-index) and when it is drawn at all (display) are its page's. Open, it fades in on the base time and takes presses;
@@ -1673,7 +1678,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * on the first line, the label, a line about it under the label; the pointer's wash, the pressed one, the keyboard's ring
  * inside the row. Its items may be ChoiceCards instead (their own look). */
 .ui-radio-group { display: grid; align-content: start; gap: var(--sv-space-0-5); }
-.ui-radio { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: var(--sv-control-md); padding: var(--sv-space-2) var(--sv-space-3); margin: 0;
+/* Its padding centres one line in the control's height (40, 44 on touch); a second line (its description) grows it. */
+.ui-radio { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: var(--sv-control-md); margin: 0;
+  padding: max(var(--sv-space-2), calc((var(--sv-control-md) - 1.375rem * var(--sv-line-k, 1)) / 2)) var(--sv-space-3);
   border: 0; border-radius: var(--sv-radius-md); background: transparent; color: var(--sv-text); font: inherit; text-align: start; cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
 /* The ring sits on the label's first line (its 1.375rem line, centred). */

@@ -14,19 +14,18 @@ export function DescriptionList({ layout = "columns", className, ...props }: Des
   return <dl {...props} className={cn("ui-dl", className)} data-layout={layout} />;
 }
 
-export type DescriptionItemProps = {
+export type DescriptionItemProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "translate"> & {
   term: ReactNode;
   /** The value. */
   children: ReactNode;
   /** "no" for a value that is a name or a code, never to be translated by the browser (a model, an address). */
   translate?: "yes" | "no";
-  className?: string;
 };
 
 /* One term and its value. Its box lays out nothing (the list's grid places both): it only groups the pair. */
-export function DescriptionItem({ term, children, translate, className }: DescriptionItemProps) {
+export function DescriptionItem({ term, children, translate, className, ...props }: DescriptionItemProps) {
   return (
-    <div className={cn("ui-dl-item", className)}>
+    <div {...props} className={cn("ui-dl-item", className)}>
       <dt className="ui-dl-term">{term}</dt>
       <dd className="ui-dl-value" translate={translate}>{children}</dd>
     </div>

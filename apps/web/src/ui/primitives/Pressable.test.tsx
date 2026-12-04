@@ -26,6 +26,13 @@ test("named by aria-label where its content is a picture; disabled takes no pres
   expect(pressed).not.toHaveBeenCalled();
 });
 
+test("its content's shape, for the washes and the ring; none said, none drawn", () => {
+  render(<><Pressable shape="circle" aria-label="Avatar" /><Pressable shape="rounded">Title</Pressable><Pressable>Plain</Pressable></>);
+  expect(screen.getByRole("button", { name: "Avatar" })).toHaveAttribute("data-shape", "circle");
+  expect(screen.getByRole("button", { name: "Title" })).toHaveAttribute("data-shape", "rounded");
+  expect(screen.getByRole("button", { name: "Plain" })).not.toHaveAttribute("data-shape");
+});
+
 test("a radio drawn as a picture takes its role and state from its caller", () => {
   render(<div role="radiogroup" aria-label="Corner"><Pressable role="radio" aria-checked aria-label="Top right" /></div>);
   expect(screen.getByRole("radio", { name: "Top right" })).toBeChecked();

@@ -25,7 +25,7 @@ export const InASentence: Story = {
 export const WithAnArrow: Story = {
   render: (args) => <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
     <Link {...args}>Get an ElevenLabs key<ExternalLinkIcon size={14} /></Link>
-    <span style={{ fontSize: "var(--sv-font-sm)" }}><Link {...args}>Get an OpenAI key<ExternalLinkIcon size={14} /></Link></span>
+    <div style={{ fontSize: "var(--sv-font-sm)" }}><Link {...args}>Get an OpenAI key<ExternalLinkIcon size={14} /></Link></div>
   </div>,
 };
 

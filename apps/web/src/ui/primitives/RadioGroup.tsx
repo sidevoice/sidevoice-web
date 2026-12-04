@@ -23,7 +23,8 @@ export type RadioGroupProps<Value extends string> = Omit<HTMLAttributes<HTMLDivE
  * End to the first and the last, skipping what is disabled. An item chooses through its own press, so a key does exactly
  * what a click does: items with a `value` choose through the group (`onValueChange`), a ChoiceCard with its own `selected`
  * and `onSelect` through those. Items are found as they are drawn, wherever they sit inside it (a row's control, a grid's
- * cell), but not in a group inside it. Look: styles/components.css. */
+ * cell), but not in a group inside it; the keys are theirs only (a modified arrow, or one typed in a field inside it, is left
+ * alone). Look: styles/components.css. */
 export function RadioGroup<Value extends string>({ value, onValueChange, disabled = false, label, className, onKeyDown, children, ...props }: RadioGroupProps<Value>) {
   const node = useRef<HTMLDivElement>(null);
   const change = useRef(onValueChange);
@@ -50,7 +51,9 @@ export function RadioGroup<Value extends string>({ value, onValueChange, disable
   }, []);
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    // A modified arrow is the browser's or the system's (Alt+Left goes back), and keys typed in anything but an item (a field
+    // inside the group) are that thing's.
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || !(event.target as HTMLElement).closest?.(RADIO)) return;
     const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
     const edge = event.key === "Home" ? "first" : event.key === "End" ? "last" : null;
     if (!step && !edge) return;

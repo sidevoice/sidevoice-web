@@ -96,6 +96,25 @@ test("the whole group disabled: every item, none a stop for Tab", () => {
   render(<Levels initial="warn" groupDisabled />);
   expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-disabled", "true");
   for (const item of screen.getAllByRole("radio")) expect(item).toBeDisabled();
+  expect(tabStops()).toEqual([]);
+});
+
+test("a modified arrow is left to the browser (Alt+Left goes back), and so are keys typed in a field inside the group", () => {
+  render(<RadioGroup label="Voice" value="a" onValueChange={() => {}}>
+    <Radio value="a">A</Radio>
+    <Radio value="b">B</Radio>
+    <input aria-label="Other" />
+  </RadioGroup>);
+  radio("A").focus();
+  for (const modifier of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) {
+    expect(fireEvent.keyDown(radio("A"), { key: "ArrowDown", ...modifier })).toBe(true);
+    expect(radio("A")).toHaveFocus();
+  }
+  const field = screen.getByRole("textbox", { name: "Other" });
+  field.focus();
+  expect(fireEvent.keyDown(field, { key: "ArrowLeft" })).toBe(true);
+  expect(field).toHaveFocus();
+  expect(radio("A")).toBeChecked();
 });
 
 test("named by what names it", () => {
@@ -126,6 +145,11 @@ test("ChoiceCards given a value take their choice from the group, its keys and i
   unmount();
   render(<Style disabled />);
   for (const item of screen.getAllByRole("radio")) expect(item).toBeDisabled();
+});
+
+test("a disabled group disables ChoiceCards that keep their own choice too", () => {
+  render(<RadioGroup label="Corner" disabled><ChoiceCard selected onSelect={() => {}}>Top right</ChoiceCard></RadioGroup>);
+  expect(radio("Top right")).toBeDisabled();
 });
 
 test("ChoiceCards that keep their own selected and onSelect: the group gives them its keys and its Tab stop", () => {

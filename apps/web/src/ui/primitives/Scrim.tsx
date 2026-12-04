@@ -14,5 +14,5 @@ export type ScrimProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onCl
  * window; when it is drawn at all, and its place in the stack, are its page's. It keeps its element while closed, so its
  * fade runs both ways and a drag can dim it by hand (`ref`). Look and motion: styles/components.css. */
 export const Scrim = forwardRef<HTMLDivElement, ScrimProps>(function Scrim({ open, onDismiss, className, ...props }, ref) {
-  return <div ref={ref} {...props} className={cn("ui-scrim", className)} data-open={open || undefined} aria-hidden="true" onClick={onDismiss} />;
+  return <div ref={ref} {...props} className={cn("ui-scrim", className)} data-open={open || undefined} aria-hidden="true" onClick={() => onDismiss()} />;
 });

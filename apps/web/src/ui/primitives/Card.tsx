@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { CheckIcon, OpenPageIcon } from "../icons/Icons";
-import { useRadioItem } from "./radio-item";
+import { useRadioGroupDisabled, useRadioItem } from "./radio-item";
 
 /* A surface that groups things (ds-polish/card-dialog.md): a hue hairline ring and the lightest shadow; in Grafito a lighter
  * surface, a white hairline and a top highlight instead of a shadow. */
@@ -12,17 +12,19 @@ export function Card({ className, padded = true, ...props }: HTMLAttributes<HTML
 /* A whole card that is one choice of a few (inside a RadioGroup, or a `role="radiogroup"`): selected, a 1.5px accent ring on the
  * accent's tint and a check badge that scales in at its corner, so the choice never rests on colour alone. `compact`: a 40px
  * radio row for a popover's list (a radio dot at its start, a `count` at its end). It is chosen by its own `selected` and
- * `onSelect`, or, given a `value` instead, by the RadioGroup it is in (its `value` and `onValueChange`, its `disabled`). */
+ * `onSelect`, or, given a `value` instead, by the RadioGroup it is in (its `value` and `onValueChange`; a `value` outside a group
+ * chooses nothing). A disabled group disables it either way. */
 /** `check`: where the selected mark sits — "float" (default) overhangs the corner, raised on its own shadow like the creature
  *  beside a transcript bubble; "inset" is the earlier mark inside the corner (kept as an option, operator 2026-11-30). */
 type Chosen = { selected: boolean; onSelect: () => void; value?: never } | { value: string; selected?: never; onSelect?: never };
 export type ChoiceCardProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onSelect" | "value"> & Chosen & { compact?: boolean; count?: number; check?: "float" | "inset" };
 export function ChoiceCard({ selected, onSelect, value, compact = false, count, check = "float", disabled, className, children, ...props }: ChoiceCardProps) {
   const item = useRadioItem(value);
+  const groupDisabled = useRadioGroupDisabled();
   const chosen = item ? item.checked : !!selected;
   return (
     <button type="button" role="radio" aria-checked={chosen} className={cn("ui-card ui-card--interactive ui-choice", compact ? "ui-choice--compact" : "ui-card--padded", className)} data-selected={chosen || undefined} data-check={compact ? undefined : check}
-      disabled={disabled || item?.disabled} onClick={item ? () => { if (!item.checked) item.select(); } : onSelect} {...props}>
+      disabled={disabled || groupDisabled || undefined} onClick={item ? () => { if (!item.checked) item.select(); } : onSelect} {...props}>
       {compact ? <span className="ui-choice-radio" aria-hidden /> : <span className="ui-card-check" aria-hidden><CheckIcon /></span>}
       {compact ? <span className="ui-choice-label">{children}</span> : children}
       {compact && count !== undefined && <span className="ui-choice-count">{count}</span>}

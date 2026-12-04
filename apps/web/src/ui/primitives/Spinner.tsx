@@ -5,7 +5,8 @@ export type SpinnerProps = {
    *  the box it is in (which must be positioned): a busy Button's. */
   inline?: boolean;
   /** Its name, where it stands alone with no words beside it to say what is waited for. Without it the spinner is hidden from
-   *  assistive technology: the words beside it say the wait (a Text with `announce` says it as it starts). */
+   *  assistive technology: the words beside it say the wait (and a live region already in the page, a Text with `announce`,
+   *  says them as they change). */
   label?: string;
   className?: string;
 };

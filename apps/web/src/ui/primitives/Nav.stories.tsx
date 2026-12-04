@@ -28,11 +28,11 @@ const SECTIONS: { id: Section; label: string; icon: ReactNode }[] = [
 ];
 const MACHINES = ["rubens-macbook-pro.local", "nuc"];
 
-function Settings({ indicator = true, initial = "general" as Section }) {
+function Settings({ label = "Settings sections", indicator = true, initial = "general" as Section }) {
   const [current, setCurrent] = useState<Section>(initial);
   const [machine, setMachine] = useState<string | null>(null);
   return <div style={{ width: 240 }}>
-    <Nav label="Settings sections" indicator={indicator} currentKey={`${current}/${machine}`}>
+    <Nav label={label} indicator={indicator} currentKey={`${current}/${machine}`}>
       {SECTIONS.map((section) => <div key={section.id} style={{ display: "contents" }}>
         <NavItem icon={section.icon} current={section.id === current ? (section.id === "machines" && machine ? "parent" : true) : false}
           onClick={() => { setCurrent(section.id); setMachine(null); }}
@@ -48,7 +48,7 @@ function Settings({ indicator = true, initial = "general" as Section }) {
 }
 
 /** Press the entries, and the machines under Machines: the indicator glides, into the indented sub-entries too. */
-export const WithIndicator: Story = { render: () => <Settings /> };
+export const WithIndicator: Story = { render: (args) => <Settings label={args.label} indicator={args.indicator} /> };
 
 /** Without the indicator: the current entry fills itself. */
-export const WithoutIndicator: Story = { render: () => <Settings indicator={false} initial="voice" /> };
+export const WithoutIndicator: Story = { args: { indicator: false }, render: (args) => <Settings label={args.label} indicator={args.indicator} initial="voice" /> };

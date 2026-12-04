@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { currentEntry, useIndicator } from "./indicator";
 
@@ -10,7 +10,7 @@ export type NavProps = Omit<HTMLAttributes<HTMLElement>, "aria-label"> & {
   indicator?: boolean;
   /** What is current now, as any value that changes with it (a section's id, with the machine shown under it): a change
    *  glides the indicator to the new current entry. A place it takes for any other reason (the first, a layout change) it
-   *  takes at once. */
+   *  takes at once. Without it, the Nav watches which entry says it is current as it draws, and glides when that changes. */
   currentKey?: unknown;
 };
 
@@ -22,7 +22,16 @@ export type NavProps = Omit<HTMLAttributes<HTMLElement>, "aria-label"> & {
 export const Nav = forwardRef<HTMLElement, NavProps>(function Nav({ label, indicator = true, currentKey, className, children, ...props }, ref) {
   const nav = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => nav.current as HTMLElement, []);
-  useIndicator(nav, () => (indicator ? currentEntry(nav.current) : null), currentKey, ".ui-nav-item");
+  // Without a key of the caller's, a new current entry drawn is the key: counted, as the entry is found after each draw.
+  const [moves, setMoves] = useState(0);
+  const shown = useRef<HTMLElement | null | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (currentKey !== undefined) return;
+    const entry = currentEntry(nav.current);
+    if (shown.current !== undefined && entry !== shown.current) setMoves((count) => count + 1);
+    shown.current = entry;
+  });
+  useIndicator(nav, () => (indicator ? currentEntry(nav.current) : null), currentKey ?? moves, ".ui-nav-item");
   return (
     <nav ref={nav} aria-label={label} {...props} className={cn("ui-nav", className)}>
       {indicator && <span className="ui-nav-indicator" aria-hidden />}
@@ -45,11 +54,11 @@ export type NavItemProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 /* One entry of a Nav: its icon, its label, its marks; a button that shows its section (the caller's `onClick`). An entry never
- * grows past its column. */
+ * grows past its column. Not current, an `aria-current` of the caller's stays (a step, a location). */
 export const NavItem = forwardRef<HTMLButtonElement, NavItemProps>(function NavItem({ icon, current = false, sub = false, end, type = "button", className, children, ...props }, ref) {
   return (
     <button ref={ref} type={type} {...props} className={cn("ui-nav-item", sub && "ui-nav-item--sub", className)}
-      aria-current={current === "parent" ? "true" : current ? "page" : undefined}>
+      aria-current={current === "parent" ? "true" : current ? "page" : props["aria-current"]}>
       {icon}<span>{children}</span>{end}
     </button>
   );
