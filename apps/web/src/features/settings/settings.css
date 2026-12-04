@@ -63,8 +63,8 @@
  * weight and underlined only under the pointer, as it was drawn before it was one (decision for the human: the Link's own
  * weight, and its underline in a line of words). */
 .provider-key-link { justify-self: start; font-size: var(--sv-font-sm); font-weight: 600; }
-.provider-key-help > .provider-key-link { text-decoration-line: none; }
-@media (hover: hover) { .provider-key-help > .provider-key-link:hover { text-decoration-line: underline; } }
+.provider-key-help > .provider-key-link { text-decoration: none; }
+@media (hover: hover) { .provider-key-help > .provider-key-link:hover { text-decoration: underline; } }
 /* The eye sits inside the box at its end; the box leaves it room. */
 .provider-key-input { position: relative; display: flex; align-items: center; }
 .provider-key-input .ui-input { flex: 1; padding-inline-end: 40px; }

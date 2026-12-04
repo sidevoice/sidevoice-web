@@ -65,12 +65,8 @@ export function DialogSurface({ titleId, title, eyebrow, description, leading, f
   );
 }
 
-interface DialogProps extends SurfaceProps {
+interface DialogBase extends SurfaceProps {
   id?: string;
-  /** Shown or not, as React says. `"external"`: something outside React opens and closes it, by its `id` (`showModal()`,
-   *  `close()`), and Escape is the browser's own close request: it is always drawn, closed or not, and nothing here opens it,
-   *  closes it or holds its close requests back (Settings, which the page's runtime opens). */
-  open: boolean | "external";
   /** Its name when its title is not (a page whose title says the level it shows rather than the page): read in place of the
    *  title. */
   label?: string;
@@ -78,17 +74,28 @@ interface DialogProps extends SurfaceProps {
   layout?: "dialog" | "page";
   size?: "sm" | "md" | "lg";
   className?: string;
-  /** What takes the focus as it opens (the field to type in, a question's Cancel) rather than the first thing in it. */
-  initialFocus?: RefObject<HTMLElement | null>;
   /** `alertdialog`: a question that interrupts what the person was doing (a destructive action's confirmation), read out
    *  with what it says (`descriptionId`). */
   role?: "dialog" | "alertdialog";
   /** The id of what it says besides its title (a question's consequence): read out with the title as it opens. */
   descriptionId?: string;
+}
+
+/** Shown or not, as React says. */
+type Controlled = {
+  open: boolean;
+  /** What takes the focus as it opens (the field to type in, a question's Cancel) rather than the first thing in it. */
+  initialFocus?: RefObject<HTMLElement | null>;
   /** A press on the scrim around it closes it as its close would: for a question that a press outside only calls off.
    *  Never where it has no close. */
   closeOnScrim?: boolean;
-}
+};
+/** `open="external"`: a script outside React opens and closes it, by its `id` (`showModal()`, `close()`), and Escape is the
+ *  browser's own close request: it is always drawn, closed or not, and nothing here opens it, closes it or holds its close
+ *  requests back. What it gets focus on, and whether a press around it closes it, are that script's. */
+type External = { open: "external"; initialFocus?: never; closeOnScrim?: never };
+
+type DialogProps = DialogBase & (Controlled | External);
 
 /** The longest of a computed transition list ("0.15s, 150ms"), in ms. */
 function longest(durations: string) {
@@ -105,12 +112,12 @@ function useBothRefs(ref: ForwardedRef<HTMLDialogElement>) {
   return [node, set] as const;
 }
 
-export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog({ open, ...props }, ref) {
-  return open === "external" ? <ExternalDialog {...props} ref={ref} /> : <ControlledDialog {...props} open={open} ref={ref} />;
+export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog(props, ref) {
+  return props.open === "external" ? <ExternalDialog {...props} ref={ref} /> : <ControlledDialog {...props} ref={ref} />;
 });
 
 /** Opened and closed outside React (`open="external"`): its frame always drawn, the browser's own close requests left alone. */
-const ExternalDialog = forwardRef<HTMLDialogElement, Omit<DialogProps, "open">>(function ExternalDialog({ id, layout = "dialog", size = "md", className, label, onClose, role, descriptionId, ...surface }, ref) {
+const ExternalDialog = forwardRef<HTMLDialogElement, DialogBase & External>(function ExternalDialog({ open: _external, initialFocus: _focus, closeOnScrim: _scrim, id, layout = "dialog", size = "md", className, label, onClose, role, descriptionId, ...surface }, ref) {
   const [node, setNode] = useBothRefs(ref);
   // Closed, or gone while open: focus back on what opened it (focus-return.ts).
   useDialogFocusReturn(node);
@@ -122,7 +129,7 @@ const ExternalDialog = forwardRef<HTMLDialogElement, Omit<DialogProps, "open">>(
   );
 });
 
-const ControlledDialog = forwardRef<HTMLDialogElement, DialogProps & { open: boolean }>(function ControlledDialog({ id, open, layout = "dialog", size = "md", className, label, onClose, initialFocus, role, descriptionId, closeOnScrim = false, ...surface }, ref) {
+const ControlledDialog = forwardRef<HTMLDialogElement, DialogBase & Controlled>(function ControlledDialog({ id, open, layout = "dialog", size = "md", className, label, onClose, initialFocus, role, descriptionId, closeOnScrim = false, ...surface }, ref) {
   const [node, setNode] = useBothRefs(ref);
   // Drawn while open, and as it closes for as long as its way out lasts (styles/components.css: the card fades and shrinks as the scrim
   // fades), with what it said last: what it was about may be gone already (the device revoked). Where nothing moves (no

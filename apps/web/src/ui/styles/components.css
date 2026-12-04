@@ -1628,6 +1628,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * on the class outranks the scale's single class. A heading is semibold unless its size says more (lg, xl and 2xl carry
  * their own weight), in the theme's text unless its size says otherwise (sm muted, xs subtle): both at no specificity. */
 .ui-text { margin: 0; }
+/* A name a machine reads, inside a line (Text as="code"): the monospace face. */
+.ui-text:where(code) { font-family: var(--sv-font-mono); }
 .ui-text[data-tone="default"] { color: var(--sv-text); }
 .ui-text[data-tone="muted"] { color: var(--sv-text-muted); }
 .ui-text[data-tone="positive"] { color: var(--sv-positive); }

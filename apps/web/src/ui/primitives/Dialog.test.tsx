@@ -102,7 +102,7 @@ test("a line of description is first in its body and read out with the title, un
   expect(document.getElementById("pair-title-description")).toBeNull();
 });
 
-/* Opened and closed outside React (`open="external"`: Settings, which the page's runtime opens by its id): always drawn, its
+/* Opened and closed outside React (`open="external"`: a page a script opens by its id): always drawn, its
  * openness never touched here, Escape left to the browser (a cancel that is not held back), and focus back on what opened it
  * once it closes. */
 test("an external dialog is drawn closed, opened and closed by whoever holds it, and gives focus back as it closes", async () => {
