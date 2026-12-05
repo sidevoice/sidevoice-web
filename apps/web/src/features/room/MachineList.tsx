@@ -157,7 +157,7 @@ export function MachineList() {
     if (forgetting.current?.id === picked) levels.say(t("settings.machineForgotten", { machine: forgetting.current.name }));
     forgetting.current = null;
     levels.back({ instantly: true });
-  }, [gone]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gone]);
   // The same on a desktop, where the pane goes back to the overview: the machine whose page it showed is gone. Its control
   // went with the focus that was on it (the document has it now): the overview's first row takes it, else Add a machine;
   // focus that was elsewhere stays there. Said, forgotten here, as a phone's is.
@@ -172,7 +172,7 @@ export function MachineList() {
     store?.patch({ machinesView: { machine: null } });
     if (document.activeElement && document.activeElement !== document.body) return;
     requestAnimationFrame(() => (document.querySelector<HTMLElement>("#machines [data-machine-row]") ?? document.querySelector<HTMLElement>("#machines .machines-add button, #pair-device-open"))?.focus());
-  }, [picked, machines, levels.phone]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [picked, machines, levels.phone]);
 
   // Preparing this computer is offered beside it: as on the no-machine screen, that is the first way and Add the second.
   const installBeside = !own && !hasLocalHost && installOffer.offered;

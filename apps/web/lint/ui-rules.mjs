@@ -3,7 +3,7 @@
  * files would replace the host rules' options (lint/host-rules.mjs) rather than add to them, and switch those off without a
  * word. `test/ui-lint.test.cjs` holds a fixture for each pattern, and checks the host rules still fire beside these.
  *
- *  - ui/boundary (error): outside src/ui, the module is reached only through its doors (`@sidevoice/ui`, `/primitives`,
+ *  - ui/boundary: outside src/ui, the module is reached only through its doors (`@sidevoice/ui`, `/primitives`,
  *    `/composites`, `/icons`, `/styles.css`, and `/lab` — the catalogue's tools — only from src/design-system, a story or a
  *    test, so the app's bundle never holds them): no relative path into src/ui, no deep `@sidevoice/ui/...`, nothing of the old
  *    components/ui, and no UI library the module wraps (Radix, cmdk, cva, uqr; tests may). Inside, the module names
@@ -16,8 +16,7 @@
  *  - ui/no-ui-class: a module class (`ui-…`) written outside it, in a className.
  *  - ui/no-raw-text: words drawn in raw markup outside src/ui (text, a string or t(…) straight in an element, or a text
  *    element: p, h1–h6, label…). Stories are exempt: their words are captions.
- * The last four are warnings until the sweep (M1 S4–S6) makes them errors (S7); `npm run lint:ui` lists them (`npm run lint`
- * is quiet about warnings).
+ * All five are errors (M1 S7, once the sweep left none outside the exceptions): `npm run lint`, and CI, fail on any of them.
  *
  * No comment switches any of them off (`noInlineConfig`). A file that must keep some is listed in lint/ui-exceptions.mjs,
  * with its reason and how many it keeps: up to that many the rule says nothing there; one more and it reports every one, so
@@ -88,7 +87,7 @@ function specifiers(listener) {
 /* What a hand-made piece becomes. */
 const CONTROLS = {
   button: "Button or IconButton (Pressable for a button whose look is its content)",
-  input: "Input, Switch, or the Slider and RadioGroup to come",
+  input: "Input, Switch, Slider or RadioGroup",
   select: "Select",
   textarea: "Textarea",
   option: "Select's options",
@@ -98,7 +97,7 @@ const CONTROLS = {
   summary: "DisclosureButton, or DropdownMenu's trigger",
   progress: "ProgressBar",
   meter: "ProgressBar",
-  a: "the Link primitive (to come), or Button variant=\"link\"",
+  a: "Link, or Button variant=\"link\"",
   kbd: "Keys",
   hr: "a menu's or a list's own separator",
   svg: "an icon from @sidevoice/ui/icons",
@@ -220,9 +219,9 @@ const noRawControl = capped("no-raw-control", {
   type: "suggestion",
   messages: {
     element: "A hand-made <{{tag}}>: use {{use}} from @sidevoice/ui/primitives.",
-    role: "role=\"{{role}}\" on markup is a hand-made control: use the component that is one (Button, Tabs, Select, Switch, Dialog, Tooltip, ProgressBar, the RadioGroup and Slider to come).",
-    tab: "A tab stop on <{{tag}}>: a control is focusable by itself; a scrolling region is the ScrollArea to come (tabIndex -1, a place focus is sent to, stays).",
-    click: "{{event}} on <{{tag}}> is a hand-made button: use Button, IconButton, or Pressable for a button whose look is its content (a scrim is the Scrim to come).",
+    role: "role=\"{{role}}\" on markup is a hand-made control: use the component that is one (Button, Tabs, Select, Switch, Dialog, Tooltip, ProgressBar, RadioGroup, Slider).",
+    tab: "A tab stop on <{{tag}}>: a control is focusable by itself; a scrolling region is ScrollArea (tabIndex -1, a place focus is sent to, stays).",
+    click: "{{event}} on <{{tag}}> is a hand-made button: use Button, IconButton, or Pressable for a button whose look is its content (a scrim is Scrim).",
     html: "Injected HTML (dangerouslySetInnerHTML) draws what no component draws: render it, or use an icon from @sidevoice/ui/icons.",
     create: "document.createElement(\"{{tag}}\") makes a control by hand: use {{use}}.",
   },
@@ -280,7 +279,7 @@ const noUiClass = capped("no-ui-class", {
 const noRawText = capped("no-raw-text", {
   type: "suggestion",
   messages: {
-    tag: "<{{tag}}> draws text by hand: use Text, Heading, the DescriptionList to come, or Snippet for code.",
+    tag: "<{{tag}}> draws text by hand: use Text, Heading, DescriptionList, or Snippet for code.",
     text: "Words straight in <{{tag}}>: give them to a component (Text, Heading, a prop).",
   },
 }, (context, report) => {
@@ -324,9 +323,9 @@ export function uiRulesWith(exceptions) {
       ...scope,
       files: [`src/**/*.${SOURCE}`],
       ignores: ["src/ui/**", ...TESTS],
-      rules: { "ui/no-raw-control": ["warn", ...options], "ui/no-native-title": ["warn", ...options], "ui/no-ui-class": ["warn", ...options] },
+      rules: { "ui/no-raw-control": ["error", ...options], "ui/no-native-title": ["error", ...options], "ui/no-ui-class": ["error", ...options] },
     },
-    { ...scope, files: [`src/**/*.${SOURCE}`], ignores: ["src/ui/**", ...TESTS, `**/*.stories.${SOURCE}`], rules: { "ui/no-raw-text": ["warn", ...options] } },
+    { ...scope, files: [`src/**/*.${SOURCE}`], ignores: ["src/ui/**", ...TESTS, `**/*.stories.${SOURCE}`], rules: { "ui/no-raw-text": ["error", ...options] } },
   ];
 }
 

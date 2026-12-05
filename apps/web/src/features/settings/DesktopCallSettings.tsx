@@ -19,7 +19,7 @@ function AlwaysShownRow({ t, disabled, onChange }: { t: Translate; disabled: boo
     let gone = false;
     void bridge.settings().then((value) => { if (!gone) setOn(value.alwaysShown); }).catch(() => { if (!gone) setOn(false); });
     return () => { gone = true; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   if (on === null) return null;
   const change = (next: boolean) => {
     setOn(next); setFailed(false); onChange?.(next);

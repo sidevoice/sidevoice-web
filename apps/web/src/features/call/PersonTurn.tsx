@@ -32,7 +32,7 @@ function SentBubble({ turn, delivery, cut, away, onDone, captions }: { turn: Sen
     if (!leaving) return;
     const next = window.setTimeout(() => onDone(turn.key), SENT_LEAVING_MS);
     return () => window.clearTimeout(next);
-  }, [leaving]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [leaving]);
   if (away) return null;
   // Sent can no longer be taken back: what it shows instead is that it got there, as the transcript's checks say.
   return <SentCaption text={turn.text} delivery={delivery} leaving={leaving} look={captions} />;

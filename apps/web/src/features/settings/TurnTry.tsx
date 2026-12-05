@@ -133,12 +133,12 @@ export function useTurnTry({ active, smartBlocked }: { active: boolean; smartBlo
       level.publish(0);
     }
   }
-  useEffect(() => { if (!active) stop(); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!active) stop(); }, [active]);
   useEffect(() => {
     const dialog = root.current?.closest("dialog");
     dialog?.addEventListener("close", stop);
     return () => { dialog?.removeEventListener("close", stop); stop(); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   // A notice stays a moment, then the try says it listens — unless something else came meanwhile.
   useEffect(() => {
     if (trial.phase !== "notice") return;

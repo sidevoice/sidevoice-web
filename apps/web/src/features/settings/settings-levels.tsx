@@ -282,7 +282,7 @@ export function useSettingsLevelsOf(dialog: HTMLDialogElement | null, { nav, con
     observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
     seen();
     return () => observer.disconnect();
-  }, [dialog]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dialog]);
 
   // The history moved: up a level (or more), out of Settings from its list, or a layer over it closed first.
   useEffect(() => {
@@ -308,7 +308,7 @@ export function useSettingsLevelsOf(dialog: HTMLDialogElement | null, { nav, con
     };
     window.addEventListener("popstate", popped);
     return () => window.removeEventListener("popstate", popped);
-  }, [dialog]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dialog]);
 
   // Escape, and Android's back: up a level from a page; from the list (or when the browser no longer lets it be put
   // off) Settings closes.
@@ -338,7 +338,7 @@ export function useSettingsLevelsOf(dialog: HTMLDialogElement | null, { nav, con
       live.current.after = () => { if (!dialog?.contains(document.activeElement)) focusTitle(); };
       rendered();
     } else if (now.entries.length) { const steps = now.entries.length; now.entries = []; unwind(steps); }
-  }, [phone]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phone]);
 
   // What Settings shows changed from outside its levels — an agent's request, a jump inside Settings, a page asked for
   // while open: the entries rebuilt to it, with no slide.
@@ -351,7 +351,7 @@ export function useSettingsLevelsOf(dialog: HTMLDialogElement | null, { nav, con
     const from = now.entries;
     rebuild(target);
     land(from, target, false);
-  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shown]);
 
   useLayoutEffect(() => {
     const after = live.current.after;

@@ -46,7 +46,7 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 .tooltip-ground--nav { background: var(--sv-bg-subtle); }
 .tooltip-ground--tall { padding-top: 132px; }
 
-/* Primitives/Popover › In the product: the product's popovers side by side on their own surfaces, each keeping its own width (New
+/* Product/Popovers › In the product: the product's popovers side by side on their own surfaces, each keeping its own width (New
  * conversation's 30rem is the widest). */
 .popover-product { display: grid; grid-template-columns: repeat(2, minmax(31rem, 1fr)); gap: 24px 16px; padding: 16px; }
 .popover-product-specimen { display: grid; align-content: start; justify-items: start; gap: 8px; }
