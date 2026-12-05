@@ -97,7 +97,10 @@ export const Pairing: Story = {
 
 /** Preparing this computer, where the app installs Sidevoice itself: Prepare, then "I'll do it myself" open — the command
  *  and the wait. The app here also offers the install (`localHost.install`), over the catalogue's desktop app. */
-const idle: LocalHostInstallController = { getSnapshot: () => ({ phase: "idle" }), subscribe: () => () => undefined, start: () => false, cancel: async () => false, clear: () => undefined };
+// One snapshot, the same object at every read: useSyncExternalStore takes a new one for a change, and a fresh object at each
+// read re-renders for ever (React's "Maximum update depth exceeded", #185).
+const IDLE = { phase: "idle" } as const;
+const idle: LocalHostInstallController = { getSnapshot: () => IDLE, subscribe: () => () => undefined, start: () => false, cancel: async () => false, clear: () => undefined };
 function installingApp() {
   const app = desktopApp();
   return { ...app, localHost: { ...(app.localHost as Record<string, unknown>), install: async () => undefined } };

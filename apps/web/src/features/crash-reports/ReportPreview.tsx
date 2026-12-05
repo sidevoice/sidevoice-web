@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Text } from "@sidevoice/ui/primitives";
 import { host, type AppBuild } from "../../host";
 import { translator, type Translate } from "../../i18n/translator";
 
@@ -65,22 +66,22 @@ export function ReportPreview({ t = translator(), mode = null }: { t?: Translate
   const installId = useInstallId(mode);
   return (
     <div className="crash-report">
-      <p className="crash-report-example">{t("crashReports.report.example")}</p>
+      <Text tone="muted" className="crash-report-example">{t("crashReports.report.example")}</Text>
       <dl className="crash-report-rows">
         <dt>{t("crashReports.report.version")}</dt><dd translate="no">{versionOf(host().identity.build)}</dd>
         <dt>{t("crashReports.report.system")}</dt><dd>macOS · arm64</dd>
         <dt>{t("crashReports.report.code")}</dt><dd translate="no">{EXAMPLE_ERROR}</dd>
         <dt>{t("crashReports.report.message")}</dt><dd translate="no">{EXAMPLE_MESSAGE}</dd>
         <dt>{t("crashReports.report.installId")}</dt><dd>{installId === "pending" ? null
-          : installId === null ? <span className="crash-report-example">{t("crashReports.report.installIdNone")}</span>
-          : installId === "unknown" ? <><span translate="no">{EXAMPLE_INSTALL_ID}</span> <span className="crash-report-example">{t("crashReports.report.installIdNote")}</span></>
+          : installId === null ? <Text as="span" tone="muted" className="crash-report-example">{t("crashReports.report.installIdNone")}</Text>
+          : installId === "unknown" ? <><span translate="no">{EXAMPLE_INSTALL_ID}</span> <Text as="span" tone="muted" className="crash-report-example">{t("crashReports.report.installIdNote")}</Text></>
           : <span translate="no" className="crash-report-id">{installId}</span>}</dd>
         <dt>{t("crashReports.report.trace")}</dt><dd><Block text={EXAMPLE_TRACE} /></dd>
         <dt>{t("crashReports.report.modules")}</dt><dd translate="no">{EXAMPLE_MODULES}</dd>
-        <dt>{t("crashReports.report.logs")}</dt><dd><Block text={EXAMPLE_LOGS} /><span className="crash-report-example">{t("crashReports.report.logsNote")}</span></dd>
+        <dt>{t("crashReports.report.logs")}</dt><dd><Block text={EXAMPLE_LOGS} /><Text as="span" tone="muted" className="crash-report-example">{t("crashReports.report.logsNote")}</Text></dd>
       </dl>
-      <p className="crash-report-scope">{t("crashReports.report.scope")}</p>
-      <p className="crash-report-never"><b>{t("crashReports.report.neverLead")}</b> {t("crashReports.report.neverBody")}</p>
+      <Text size="sm" className="crash-report-scope">{t("crashReports.report.scope")}</Text>
+      <Text size="sm" className="crash-report-never"><Text as="strong" tone="default">{t("crashReports.report.neverLead")}</Text> {t("crashReports.report.neverBody")}</Text>
     </div>
   );
 }

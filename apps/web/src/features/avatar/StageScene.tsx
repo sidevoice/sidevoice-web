@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { Text } from "@sidevoice/ui/primitives";
 import { useMotion } from "../../lib/motion";
 import { usePageTheme } from "../../lib/theme";
 import { creatureFromSeed } from "./creature/catalogue";
@@ -150,7 +151,7 @@ export function StageBackdrop({ seed, tone, live, feet = SCENE_GROUND, poster }:
   return <div ref={ref} className="stage-backdrop" data-backdrop={id} data-hang={hangOf(id)} data-poster={poster ? "" : undefined} aria-hidden="true">
     <canvas ref={canvas}>{poster && <span className="wanted">
       <span>{poster.words.title}</span> <span className="w-name">{poster.words.status}</span> <span className="w-bounty">{bounty}</span>
-      {poster.words.fine.map((line) => <span key={line}> {line}</span>)} <span>SIDEVOICE</span>
+      {poster.words.fine.map((line) => <span key={line}> {line}</span>)} <Text as="span">SIDEVOICE</Text>
     </span>}</canvas>
   </div>;
 }

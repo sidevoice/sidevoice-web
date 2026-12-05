@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Badge, Button, Row } from "@sidevoice/ui/primitives";
+import { Badge, Button, Row, Text } from "@sidevoice/ui/primitives";
 import { AllowIcon, CheckIcon, PauseIcon, RestartIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { host, type MediaDuckAccess, type MediaDuckPermission, type MediaDuckStatus } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
@@ -144,7 +144,7 @@ function MediaPermissionRow({ permission, access, asking, inCall, restarting, re
     onSay(t(access === "granted" ? `perm.${permission}.allowedNow` : access === "restart" ? "perm.capture.restart" : why));
   }, [access]); // eslint-disable-line react-hooks/exhaustive-deps
   const shownWhy = refused === "perm.capture.restartFailed" ? refused : why;
-  return <Row className="perm-settings-row perm-step-row" label={<span className="perm-label"><span className="perm-plain-icon" aria-hidden><Icon size={18} /></span>{t(`perm.${permission}.label`)}</span>}
+  return <Row className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><span className="perm-plain-icon" aria-hidden><Icon size={18} /></span>{t(`perm.${permission}.label`)}</Text>}
     description={t(shownWhy)}>
     <span ref={control} tabIndex={-1} className="perm-settings-control">
       {access === "granted"

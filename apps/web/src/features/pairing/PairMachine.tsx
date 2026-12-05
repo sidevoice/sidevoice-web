@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Alert, Button, CopyButton, DisclosureButton, DisclosureLink, DisclosurePanel, Field, InfoTip, Input, Textarea } from "@sidevoice/ui/primitives";
+import { Alert, Button, CopyButton, DisclosureButton, DisclosureLink, DisclosurePanel, Field, InfoTip, Input, Text, Textarea, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { CheckIcon, LinkIcon, ScanCodeIcon } from "@sidevoice/ui/icons";
 import { host as hostOfPage } from "../../host";
 import { currentDeviceName } from "../../state/device-name";
@@ -340,7 +340,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       case "expired": return <Alert tone="danger" live title={t("pairing.expired")} action={<CopyCommand />} />;
       case "unreachable": return <Alert tone="danger" live title={alert.address ? t("pairing.unreachableTyped", { address: alert.address }) : t("pairing.unreachable", { host: alert.host })} />;
       // Not an alert that interrupts: the focus is brought to it.
-      case "httpPrivate": return <Alert tone="warning" className="pairing-consent" title={<span ref={warningTitle} tabIndex={-1}>{t("pairing.httpPrivate")}</span>}>
+      case "httpPrivate": return <Alert tone="warning" className="pairing-consent" title={<Text as="span" ref={warningTitle} tabIndex={-1}>{t("pairing.httpPrivate")}</Text>}>
         <Button variant="secondary" className="pairing-insecure" loading={busy === "insecure"} onClick={agree}>
           {t(busy === "insecure" ? "pairing.connectingInsecure" : "pairing.connectInsecure")}
         </Button>
@@ -377,16 +377,16 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   );
   const form = (
     <form id={formId} className="pairing-form" onSubmit={submit} aria-busy={!!busy} noValidate>
-      <p className="pairing-intro">{t("pairing.intro")}</p>
+      <Text tone="default" className="pairing-intro">{t("pairing.intro")}</Text>
       <Field label={t("pairing.code")} error={fieldError?.field === "code" ? t(fieldError.key) : undefined}
         aside={scanner ? <Button ref={scanButton} variant="ghost" size="sm" className="pairing-scan-link" disabled={scanBusy} onClick={() => void scan()}><ScanCodeIcon />{t("pairing.scan")}</Button> : undefined}
-        hint={preview ? <span className="pairing-recognised"><CheckIcon size={14} />{t("pairing.recognised", { host: named(preview.host, t), minutes: minutesLeft(preview, now) })}</span> : undefined}>
+        hint={preview ? <Text as="span" tone="positive" className="pairing-recognised"><CheckIcon size={14} />{t("pairing.recognised", { host: named(preview.host, t), minutes: minutesLeft(preview, now) })}</Text> : undefined}>
         {codeInput}
       </Field>
       {scanNote && <Alert tone="warning" live title={t(SCAN_NOTES[scanNote])}
         action={scanNote === "denied" && scanner ? <Button variant="secondary" size="sm" onClick={() => tell(() => scanner.openSettings())}>{t("pairing.scanSettings")}</Button> : undefined} />}
       {scanning && scanner && <ScanOverlay onCancel={cancelScan} />}
-      <p className="sr-only" role="status">{heard}</p>
+      <VisuallyHidden as="p" announce="polite">{heard}</VisuallyHidden>
       {/* The address, a disclosure under the code that opens its field (in the disclosure's panel) and closes it again: a
           DisclosureButton, as what it opens changes where the pairing goes (decided 2026-12-03: secondary options that change
           something); open by itself, and needed, where the code carries no usable address or its addresses did not reach the
@@ -399,7 +399,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
         <InfoTip label={t("pairing.addressWhenAbout")}>{t("pairing.addressWhen")}</InfoTip>
       </span>
       <DisclosurePanel id={addressBodyId} className="pairing-address-body" open={addressOpen} keepMounted>{addressInput}</DisclosurePanel>
-      <p className="pairing-status" role="status" data-connected={(!busy && !!connected) || undefined}>{!busy && connected && <CheckIcon size={16} />}{status}</p>
+      <Text size="sm" tone={!busy && connected ? "positive" : undefined} announce="polite" className="pairing-status" data-connected={(!busy && !!connected) || undefined}>{!busy && connected && <CheckIcon size={16} />}{status}</Text>
       <div ref={alertBox} className="pairing-alert"><Fragment key={alert?.n}>{alertView()}</Fragment></div>
       {/* How to get a code, last: the quiet link (help, it changes nothing), the commands in its panel. */}
       <div className="pairing-how">

@@ -12,20 +12,18 @@
 .wizard-dialog::backdrop { background: var(--sv-bg-subtle); }
 
 .wizard-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex: none; min-height: 32px; padding: var(--sv-space-5) var(--sv-space-6) 0; }
-.wizard-brand { display: inline-flex; align-items: center; gap: var(--sv-space-2); font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
+.wizard-brand { display: inline-flex; align-items: center; gap: var(--sv-space-2); font-size: var(--sv-font-sm); }
 .wizard-brand svg { color: var(--sv-accent-text); }
 /* Feature styles load before ui/styles/components.css: a rule that moves a shared button says where it is, to outweigh the button's own. */
 
 .wizard-stepper { display: grid; gap: var(--sv-space-2); flex: none; padding: var(--sv-space-4) var(--sv-space-6) 0; }
-.wizard-stepper-label { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .wizard-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sv-space-1); margin: 0; padding: 0; list-style: none; }
 .wizard-steps li { height: 4px; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); }
 [data-theme="dark"] .wizard-steps li { background: var(--sv-border); }
 .wizard-steps li[data-state="done"], .wizard-steps li[data-state="current"] { background: var(--sv-accent); }
 
 /* The space under the title is the title's, not the body's: scrolled content then stops short of it. */
-.wizard-title { flex: none; margin: 0; padding: var(--sv-space-4) var(--sv-space-6) var(--sv-space-3); font-size: var(--sv-font-2xl); line-height: calc(2rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-heavy); letter-spacing: -.02em; color: var(--sv-text); }
-.wizard-title:focus { outline: none; }
+.wizard-title { flex: none; margin: 0; padding: var(--sv-space-4) var(--sv-space-6) var(--sv-space-3); }
 
 .wizard-body { display: grid; align-content: start; gap: var(--sv-space-4); flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sv-space-1) var(--sv-space-6) var(--sv-space-6); }
 /* A new step slides in from the side it came from (Continue: the right; Back: the left), once, in 200 ms; under reduced
@@ -38,7 +36,7 @@
 .wizard-body[data-scrolled] { mask-image: linear-gradient(to bottom, transparent 0, #000 var(--sv-space-4)); }
 .wizard-body > section { display: grid; align-content: start; gap: var(--sv-space-4); min-width: 0; }
 .wizard-body > section > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.wizard-loading { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
+.wizard-loading { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); }
 /* Prepare this computer, installed but not running: what it says of itself, then its one action under it. */
 .wizard-prepare-recover { display: grid; justify-items: start; gap: var(--sv-space-3); min-width: 0; }
 .wizard-prepare-recover > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
@@ -53,7 +51,7 @@
 .wizard-actions .wizard-back { gap: var(--sv-space-1); }
 .wizard-actions[data-model-step] { flex-wrap: nowrap; }
 .wizard-actions[data-model-step] > .ui-button { flex: none; }
-.wizard-actions .wizard-reason { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: end; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
+.wizard-actions .wizard-reason { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: end; font-size: var(--sv-font-sm); }
 /* The pairing form's Connect lands here, laid out as one of the footer's own buttons. */
 .wizard-slot { display: contents; }
 
@@ -96,7 +94,6 @@
 .wizard-recap-row dt { grid-area: label; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 /* One line, whatever the model's name: what does not fit ends in an ellipsis (the whole name on hover). */
 .wizard-recap-row dd { grid-area: value; margin: 0; font-weight: var(--sv-weight-semibold); line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wizard-recap-detail { font-weight: var(--sv-weight-regular, 400); color: var(--sv-text-muted); }
 .wizard-recap-check { grid-area: check; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--sv-positive-soft); color: var(--sv-positive); animation: wizard-ready-pop 220ms var(--sv-ease) both; }
 .wizard-recap-row:nth-child(1) .wizard-recap-check { animation-delay: 420ms; }
 .wizard-recap-row:nth-child(2) .wizard-recap-check { animation-delay: 470ms; }
@@ -105,7 +102,7 @@
 .wizard-recap-row:nth-child(5) .wizard-recap-check { animation-delay: 620ms; }
 .wizard-recap-row:nth-child(6) .wizard-recap-check { animation-delay: 670ms; }
 .wizard-recap-check svg { width: 12px; height: 12px; }
-.wizard-recap-note { margin: 0; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
+.wizard-recap-note { margin: 0; font-size: var(--sv-font-sm); }
 .wizard-ready-connect { min-width: 0; }
 .wizard-ready-error { scroll-margin: var(--sv-space-4); }
 .wizard-actions .wizard-enter svg { transition: transform var(--sv-dur-fast) var(--sv-ease); }
@@ -184,5 +181,5 @@
 :root[data-text-large] .wizard-actions .ui-button { max-width: 100%; white-space: normal; line-height: 1.25; padding-block: var(--sv-space-2); }
 :root[data-text-large] .wizard-actions > .ui-button:not(.wizard-back) { flex: 1 1 auto; }
 /* Ready, read live: a row not there yet wears a neutral dash, never red; one downloading, nothing. */
-.wizard-recap-dash { grid-area: check; display: grid; place-items: center; width: 16px; height: 16px; color: var(--sv-text-muted); font-weight: var(--sv-weight-semibold); }
+.wizard-recap-dash { grid-area: check; display: grid; place-items: center; width: 16px; height: 16px; }
 .wizard-recap-row[data-state="missing"] dd { color: var(--sv-text-muted); }

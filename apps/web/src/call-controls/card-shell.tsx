@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { ChevronIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { ConversationRows } from "../features/room/ConversationRows";
-import { StatusDot } from "@sidevoice/ui/primitives";
+import { StatusDot, Text } from "@sidevoice/ui/primitives";
 import { hasUnread } from "../features/call/conversation-state";
 import type { ParticipantView } from "../state/room-types";
 import type { AudioDeviceOption, CallCommand, CallControlsHost, CallControlsState, CallSnapshot } from "./host";
@@ -379,8 +379,8 @@ export function DevicePicker({ call, run, onDone, t }: { call: CallSnapshot; run
           </div>
         );
       })}
-      {!devices.available && <p className="card-note">{t("card.devicesInSystem")}</p>}
-      {failed && <p className="card-note" role="status">{t("card.deviceFailed")}</p>}
+      {!devices.available && <Text className="card-note">{t("card.devicesInSystem")}</Text>}
+      {failed && <Text className="card-note" announce="polite">{t("card.deviceFailed")}</Text>}
     </div>
   );
 }
@@ -393,7 +393,7 @@ function conversationSub(row: ParticipantView, t: Translate) {
     <>
       {row.machine && <span className="person-machine"><MachinesIcon size={11} /> {row.machine}</span>}
       {(row.harness || row.model) && <span className="person-harness">{row.harness && <HarnessIcon harness={row.harness} size={11} />} {[row.model, row.effort].filter(Boolean).join(" · ")}</span>}
-      {reach && <span className="person-reach"> · {row.reach === "holding" && <StateGlyph kind="holding" size={12} />}{reach}</span>}
+      {reach && <Text as="span" className="person-reach"> · {row.reach === "holding" && <StateGlyph kind="holding" size={12} />}{reach}</Text>}
     </>
   );
 }
