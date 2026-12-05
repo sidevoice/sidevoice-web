@@ -16,7 +16,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 
 .call-card {
   --fg: var(--sv-text); --mu: var(--sv-muted); --btn: rgb(255 255 255 / 9%); --btn-hover: rgb(255 255 255 / 16%);
-  --line: rgb(255 255 255 / 9%); --accent: var(--sv-primary); --accent-bg: var(--sv-primary-muted);
+  --line: rgb(255 255 255 / 9%); --accent: var(--sv-primary);
   --avatar: #4a2f6b; --end: #dc362e; --end-hover: #ef443b;
   --card-ground: rgb(22 25 31 / 92%);
   box-sizing: border-box; width: 320px; padding: 10px 12px; border-radius: 16px; color: var(--fg);
@@ -26,7 +26,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 :root[data-theme=light] {
   .call-card {
     --fg: #1b1d24; --mu: #5d6470; --btn: rgb(27 29 36 / 7%); --btn-hover: rgb(27 29 36 / 13%); --line: rgb(42 26 64 / 12%);
-    --accent: #4a2f6b; --accent-bg: #f3eefa; --card-ground: rgb(255 255 255 / 92%);
+    --accent: #4a2f6b; --card-ground: rgb(255 255 255 / 92%);
     box-shadow: 0 2px 8px rgb(42 26 64 / 28%);
   }
 }
@@ -39,41 +39,18 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 /* At rest: the agent, who and where, your wave. */
 .card-row { display: flex; align-items: center; gap: 10px; }
 .card-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--avatar); display: grid; place-items: center; flex: none; }
-.agent-mark { width: 18px; height: 18px; overflow: visible; }
-.agent-mark rect { transform-box: fill-box; transform-origin: center; fill: #c9b6ec; }
-.agent-mark rect.b4 { fill: var(--sv-voice); }
-.agent-mark[data-state=working] rect { animation: card-think 1.4s ease-in-out infinite; }
-.agent-mark[data-state=working] .b2 { animation-delay: .15s } .agent-mark[data-state=working] .b3 { animation-delay: .3s }
-.agent-mark[data-state=working] .b4 { animation-delay: .45s } .agent-mark[data-state=working] .b5 { animation-delay: .6s }
-.agent-mark[data-state=speaking] rect:not(.b4) { opacity: .55; }
-.agent-mark[data-state=speaking] .b4 { animation: card-voice .7s ease-in-out infinite; }
-.agent-mark[data-state=reconnecting] rect { animation: card-fade 1.6s ease-in-out infinite; }
-@keyframes card-think { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
-@keyframes card-voice { 0%, 100% { transform: scaleY(.5) } 50% { transform: scaleY(1.35) } }
-@keyframes card-fade { 0%, 100% { opacity: .25 } 50% { opacity: .7 } }
-@media (prefers-reduced-motion: reduce) { .agent-mark rect { animation: none !important; } }
 
 .card-who { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .call-card .card-title { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 0 4px 0 0; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: inherit; }
 @media (hover: hover) { .call-card .card-title:hover { background: var(--btn); } }
 .card-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The chevron and "open Sidevoice" keep their space at rest and only appear near the pointer: nothing moves. */
-.card-title-chevron { width: 14px; flex: none; visibility: hidden; opacity: 0; color: var(--mu); transition: opacity .15s; }
-.call-card[data-expanded] .card-title-chevron { visibility: visible; opacity: 1; }
 /* Unread: a StatusDot xs in the mustard of "needs you", named (it is the only thing that says it); its place here. */
 .card-unread { margin-left: 2px; }
-.card-title[aria-expanded=true] .card-title-chevron svg { transform: rotate(180deg); }
 .card-sub { font-size: 11px; color: var(--mu); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; max-width: 100%; }
 .card-sub.reconnecting { color: var(--fg); opacity: .8; }
 /* When room is short (the controls near the pointer), the machine and the harness give way; the clock never does. */
 .card-machine, .card-harness { display: inline-flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; }
 .card-machine svg, .card-harness svg { flex: none; }
-.card-clock { font-variant-numeric: tabular-nums; flex: none; }
-
-/* "Open Sidevoice" appears in free space left of your wave, so nothing moves. */
-.call-card .card-open { width: 26px; height: 26px; visibility: hidden; opacity: 0; color: var(--mu); border-radius: 7px; flex: none; transition: opacity .15s; }
-.call-card[data-expanded] .card-open { visibility: visible; opacity: 1; }
-@media (hover: hover) { .call-card .card-open:hover { background: var(--btn); color: var(--fg); } }
 
 /* Your microphone: a VoiceBars meter (voice-bars.css), 3px to 16px, in the card's accent; a sample's step eased over 70ms (ten a
    second); dimmer while reconnecting, grey and crossed out while muted. */
@@ -142,8 +119,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-open=up] { flex-direction: column-reverse; }
 .floating-card[data-side=right] { align-items: flex-end; }
 .floating-card[data-side=left] { align-items: flex-start; }
-.floating-card { --card-bg: rgb(22 25 31 / 92%); }
-:root[data-theme=light] .floating-card { --card-bg: rgb(255 255 255 / 92%); }
 
 /* What every format has: the conversations control after the title, ×, and near the pointer the gear and "open". */
 .floating-card .card-conversations-button { position: relative; display: inline-flex; align-items: center; gap: 3px; flex: none; height: 20px; padding: 0 6px;
@@ -235,7 +210,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 /* ---------- B1: the picture-in-picture ---------- */
 /* One box, as the room's screen: the room's title block, its stage tile at 16:9, its call bar. */
 .picture-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 8px; width: var(--card-w); padding: 10px 10px 0;
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl, 20px); background: var(--sv-bg); color: var(--sv-text); --card-bg: var(--sv-bg);
+  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl, 20px); background: var(--sv-bg); color: var(--sv-text);
   font-family: var(--sv-font-sans); box-shadow: 0 2px 8px rgb(0 0 0 / 50%); container: picture / inline-size; }
 :root[data-theme=light] .picture-card { box-shadow: 0 2px 8px rgb(42 26 64 / 28%); }
 .picture-card[data-sized] { height: var(--card-h); grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -307,7 +282,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 /* Cursors (operator, 2026-10-20): buttons show the hand, "Cancel sending" too; C1's creature is what you drag:
  * the open hand over it, the closed hand while it is pressed or dragged. A1 and B1 keep the plain pointer (their whole card
  * drags); the voice text stays plain (a press on it moves nothing). */
-.cancel-input:not(:disabled) { cursor: pointer; }
 .avatar-figure, .avatar-figure * { cursor: grab; }
 .avatar-figure:active, .avatar-figure:active * { cursor: grabbing; }
 
@@ -348,7 +322,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .card-heading { position: relative; }
 .card-heading > .card-panel-card { position: absolute; z-index: 2; top: calc(100% + 6px); left: -10px; right: -10px; width: auto; max-height: calc(var(--card-h, 100%) - 70px); overflow: auto; }
 
-
 /* With the controls drawn near the creature, their microphone says it while they are out: the mark steps aside. */
 .avatar-muted { transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 .floating-card[data-format=avatar][data-expanded] .avatar-muted { opacity: 0; }
@@ -379,7 +352,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 /* The rail's count on the list's button: on its own outer corner (over the head, away from the ring's neighbours, toward the box's
  * edge): its end stays 13px into the button, so a longer count (99+) grows outward, never toward the next button at S, M or L. */
 .avatar-orbit-count { position: absolute; top: -3px; inset-inline-end: calc(100% - 13px); pointer-events: none; }
-
 
 /* ---------- The ring ----------
  * Each control at its angle (--a), blooming out from the creature's middle along it on the snappy spring, staggered from the middle

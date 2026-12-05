@@ -210,7 +210,6 @@ const NOT_DRAWN: Record<string, string> = {
   "features/call/PresenceSound": "the sound while the agent works: App mounts it (Product/Room/RoomShell), and it draws nothing",
   "features/settings/DeveloperOptions": "Settings' Developer options: a nightly with developer mode on, English only and outside the catalogues",
   "features/settings/TurnTuningDev": "the turn's tuning in Developer options: a nightly with developer mode on, as DeveloperOptions",
-  "features/call/LiveVoiceBalloon": "the person's balloon look (PersonTurn look \"balloon\"): no surface draws it since the stage's captions became the lower third (2026-12-03); its removal is a follow-up of the stage's",
 };
 
 const appModule = (path: string) => path.replace(/^(\.\.\/)+/, "").replace(/\.(tsx?|js)$/, "");

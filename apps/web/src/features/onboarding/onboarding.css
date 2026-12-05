@@ -55,14 +55,11 @@
 /* The pairing form's Connect lands here, laid out as one of the footer's own buttons. */
 .wizard-slot { display: contents; }
 
-.wizard-chips { display: flex; flex-wrap: wrap; gap: var(--sv-space-2); margin: 0; padding: 0; list-style: none; }
-
 /* ----- transcription and voice: the choices (Settings' own), the try in the model's block; the sentence to hear is
    edited there too, or beside it while the try has its own dialog */
 .wizard-stage-step { display: grid; align-content: start; gap: var(--sv-space-4); min-width: 0; }
 .wizard-stage-step > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .wizard-stage { min-width: 0; }
-
 
 /* ----- Ready (ReadyStep): the mark arriving, the title, what was set up, what to tell an agent; Enter in the footer —
    in the setup's frame, its last bar mustard. Only transform and opacity move; nothing arrives later than half a second;
@@ -104,7 +101,6 @@
 .wizard-recap-check svg { width: 12px; height: 12px; }
 .wizard-recap-note { margin: 0; font-size: var(--sv-font-sm); }
 .wizard-ready-connect { min-width: 0; }
-.wizard-ready-error { scroll-margin: var(--sv-space-4); }
 .wizard-actions .wizard-enter svg { transition: transform var(--sv-dur-fast) var(--sv-ease); }
 @media (hover: hover) { .wizard-actions .wizard-enter:hover svg { transform: translateX(2px); } }
 

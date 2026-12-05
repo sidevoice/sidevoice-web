@@ -2,7 +2,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, render } from "@testing-library/react";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { VARIANTS_KEY } from "../../lib/variants";
-import { translator } from "../../i18n/translator";
 import { PersonTurn } from "./PersonTurn";
 import { PAGE_MS } from "./PagedText";
 import { SENT_LEAVING_MS } from "./speech-reading";
@@ -17,45 +16,51 @@ const listening = (messages: ChatMessage[] = []): ConversationView =>
   ({ messages, pendingText: "", pendingCancellable: true, pendingPhase: "listening" });
 const settled = (messages: ChatMessage[]): ConversationView => ({ messages, pendingText: "", pendingCancellable: false, pendingPhase: "" });
 
-/** The person's turn on the stage, taken from speaking to sent: what PersonTurn shows at each step. */
-function turn(text = LONG) {
-  const t = translator();
-  const view = render(<PersonTurn conversation={listening()} t={t} />);
-  const to = (conversation: ConversationView) => view.rerender(<PersonTurn conversation={conversation} t={t} />);
-  to(settled([said("u-1", text)]));
-  return { to, first: [said("u-1", text)], unmount: view.unmount };
+/* The person's turn on the stage (the design reference's T36 without streamed words, T27): the icon pill where the words will
+ * come, "Transcribing" in it while it is, the × to take the turn back on it; then what was sent pops out of it, a card cut to its
+ * lines, for PAGE_MS, and lifts away. */
+function cardTurn(text = LONG, view: ConversationView = listening()) {
+  const shown = render(<PersonTurn conversation={view} />);
+  const to = (conversation: ConversationView, cut = false) => shown.rerender(<PersonTurn conversation={conversation} cut={cut} />);
+  return { to, sent: () => to(settled([said("u-1", text)])), unmount: shown.unmount, container: shown.container };
 }
-const bubbles = () => [...document.querySelectorAll<HTMLElement>(".person-turns > .person-bubble")];
-const sentBubble = () => document.querySelector<HTMLElement>(".person-bubble[data-sent]");
-const sentBubbles = () => [...document.querySelectorAll<HTMLElement>(".person-bubble[data-sent]")];
-/** The sent bubble showing `text`. */
-const saying = (text: string) => sentBubbles().find((bubble) => bubble.querySelector(".person-said")!.textContent === text) ?? null;
-const words = () => document.querySelector<HTMLElement>(".person-said")!;
+/** The person's turn taken from speaking to sent. */
+function turn(text = LONG) {
+  const shown = cardTurn(text);
+  shown.sent();
+  return { ...shown, first: [said("u-1", text)] };
+}
+const pill = () => document.querySelector<HTMLElement>(".vcap.card.person.pill");
+const sentCard = () => document.querySelector<HTMLElement>(".vcap.card.person.sent");
+const sentCards = () => [...document.querySelectorAll<HTMLElement>(".vcap.card.person.sent")];
+/** The sent card showing `text`. */
+const saying = (text: string) => sentCards().find((card) => card.querySelector(".vcap-said")!.textContent === text) ?? null;
+const words = () => document.querySelector<HTMLElement>(".vcap-said")!;
 const tick = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 
 /** It stays `shown` — not a moment less, not a moment more — then leaves, and is gone SENT_LEAVING_MS later. */
-function staysThenGoes(shown: number, bubble: () => HTMLElement | null = sentBubble) {
+function staysThenGoes(shown: number, card: () => HTMLElement | null = sentCard) {
   tick(shown - 1);
-  expect(bubble()).not.toBeNull();
-  expect(bubble()).not.toHaveAttribute("data-leaving");
+  expect(card()).not.toBeNull();
+  expect(card()).not.toHaveAttribute("data-leaving");
   tick(1);
-  expect(bubble()).toHaveAttribute("data-leaving");
+  expect(card()).toHaveAttribute("data-leaving");
   tick(SENT_LEAVING_MS - 1);
-  expect(bubble()).not.toBeNull();
+  expect(card()).not.toBeNull();
   tick(1);
-  expect(bubble()).toBeNull();
+  expect(card()).toBeNull();
 }
 
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); });
 afterEach(() => { localStorage.clear(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
-test("what was sent shows its words in one clamped box: no paging, no check, cut or smaller type", () => {
+test("what was sent shows its words in one clamped box: no paging, no drawing, cut or smaller type", () => {
   turn();
   expect(words().textContent).toBe(LONG);
-  expect(sentBubble()!.querySelector(".paged-text, .paged-text-run")).toBeNull();
+  expect(sentCard()!.querySelector(".paged-text, .paged-text-run")).toBeNull();
   for (const decided of ["data-lines", "data-small", "data-faded", "data-more"]) expect(words()).not.toHaveAttribute(decided);
-  // Its balloon's tail is the only drawing on it.
-  expect(sentBubble()!.querySelector(".person-sent-check, svg:not(.balloon-tail)")).toBeNull();
+  // No delivery known: nothing drawn on it but its words.
+  expect(sentCard()!.querySelector("svg")).toBeNull();
 });
 
 test("a choice the preview's panel stored for sent-text or sent-repeat changes nothing", () => {
@@ -65,30 +70,27 @@ test("a choice the preview's panel stored for sent-text or sent-repeat changes n
     const { to, first, unmount } = turn();
     expect(words().textContent).toBe(LONG);
     expect(words()).not.toHaveAttribute("data-lines");
-    // Speaking again, it lifts away at once, under the bars.
+    // Speaking again, it lifts away at once, the pill back in.
     to(listening(first));
-    expect(sentBubble()).toHaveAttribute("data-leaving");
-    expect(sentBubble()).toHaveAttribute("data-under");
-    expect(bubbles()).toHaveLength(2);
+    expect(sentCard()).toHaveAttribute("data-leaving");
+    expect(pill()).not.toBeNull();
     unmount();
   }
 });
 
-/* How long it stays: a page's time per page, uncapped. */
+/* How long it stays: PAGE_MS, whatever its length; no paging. */
 
 test("a short sent turn stays a page's time, then lifts away and is gone", () => {
-  turn(SHORT);
+  const { container } = turn(SHORT);
   staysThenGoes(PAGE_MS);
-  expect(document.querySelector(".person-turns")).toBeNull();
+  expect(container).toBeEmptyDOMElement();
 });
-
-/* However long, it stays PAGE_MS: no paging, no length in it. */
 
 test("a long one stays PAGE_MS too, whatever its length, and never turns a page", () => {
   turn();
   tick(PAGE_MS - 1);
   expect(words().textContent).toBe(LONG);
-  expect(sentBubble()!.querySelector(".paged-text-run")).toBeNull();
+  expect(sentCard()!.querySelector(".paged-text-run")).toBeNull();
   staysThenGoes(1);
 });
 
@@ -109,80 +111,54 @@ test("every clock stops with the turn: nothing left running once it is gone, nor
   turn();
   tick(PAGE_MS);
   tick(SENT_LEAVING_MS);
-  expect(sentBubble()).toBeNull();
+  expect(sentCard()).toBeNull();
   expect(running.size).toBe(0);
 });
 
-/* Its delivery mark: the transcript's, when the message's delivery is known. */
+/* Speaking again during its moment: it lifts away at once as the pill comes back in. */
 
-const withDelivery = (delivery?: string): ChatMessage => ({ ...said("u-1", LONG), delivery } as unknown as ChatMessage);
-const receipt = () => sentBubble()!.querySelector<HTMLElement>(".person-receipt");
-function sentWith(delivery?: string) {
-  const t = translator();
-  const view = render(<PersonTurn conversation={listening()} t={t} />);
-  view.rerender(<PersonTurn conversation={settled([withDelivery(delivery)])} t={t} />);
-}
-
-test.each(["delivered", "read", "not_sent"])("a %s message shows its delivery mark, labelled as the transcript's", (state) => {
-  sentWith(state);
-  expect(receipt()).not.toBeNull();
-  expect(receipt()).toHaveAttribute("role", "status");
-  expect(receipt()).toHaveAttribute("data-state", state);
-  expect(receipt()!.getAttribute("aria-label")).toBeTruthy();
-});
-
-test("no known delivery, no mark", () => {
-  sentWith(undefined);
-  expect(sentBubble()).not.toBeNull();
-  expect(receipt()).toBeNull();
-});
-
-/* Speaking again during its moment: it lifts away at once from where the bars come in. */
-
-test("speaking again, the sent turn lifts away at once from where the bars come in, and is gone when it has", () => {
-  const { to, first } = turn();
+test("speaking again, the sent turn lifts away at once as the pill comes in, and is gone when it has", () => {
+  const { to, first, container } = turn();
   tick(300);
   to(listening(first));
-  expect(sentBubble()).toHaveAttribute("data-leaving");
-  expect(sentBubble()).toHaveAttribute("data-under");
-  expect(bubbles()).toHaveLength(2);
-  expect(bubbles()[1]).not.toHaveAttribute("data-sent");
-  expect(bubbles()[1].querySelector(".voice-wave")).not.toBeNull();
+  expect(sentCard()).toHaveAttribute("data-leaving");
+  expect(pill()).not.toBeNull();
+  expect(pill()).not.toHaveAttribute("data-leaving");
   tick(SENT_LEAVING_MS - 1);
-  expect(sentBubble()).not.toBeNull();
+  expect(sentCard()).not.toBeNull();
   tick(1);
-  expect(sentBubble()).toBeNull();
-  expect(bubbles()).toHaveLength(1);
+  expect(sentCard()).toBeNull();
+  expect(pill()).not.toBeNull();
   // The new turn cancelled: the one before does not come back.
   to(settled(first));
-  expect(document.querySelector(".person-turns")).toBeNull();
+  expect(container).toBeEmptyDOMElement();
   tick(3 * PAGE_MS);
-  expect(document.querySelector(".person-turns")).toBeNull();
+  expect(container).toBeEmptyDOMElement();
 });
 
 test("cut late in its time, it lifts away at once all the same", () => {
   const { to, first } = turn();
   tick(PAGE_MS - 100);
   to(listening(first));
-  expect(sentBubble()).toHaveAttribute("data-leaving");
+  expect(sentCard()).toHaveAttribute("data-leaving");
   tick(SENT_LEAVING_MS);
-  expect(sentBubble()).toBeNull();
+  expect(sentCard()).toBeNull();
 });
 
 test("the next one sent shows alone, from the start of its own moment, on its own clock", () => {
-  const { to, first } = turn();
+  const { to, first, container } = turn();
   tick(PAGE_MS - 200);
   to(listening(first));
   tick(SENT_LEAVING_MS);
-  expect(sentBubble()).toBeNull();
+  expect(sentCard()).toBeNull();
   to(settled([...first, said("u-2", SHORT)]));
-  expect(sentBubbles()).toHaveLength(1);
+  expect(sentCards()).toHaveLength(1);
   expect(saying(SHORT)).not.toBeNull();
   expect(saying(SHORT)).not.toHaveAttribute("data-leaving");
   staysThenGoes(PAGE_MS, () => saying(SHORT));
   // The first one's time would have run until now and past: it never comes back.
   tick(3 * PAGE_MS);
-  expect(document.querySelector(".person-turns")).toBeNull();
+  expect(container).toBeEmptyDOMElement();
 });
 
 test("sent while the one before still leaves: the new one shows at once on its own clock, the other goes on leaving", () => {
@@ -197,19 +173,9 @@ test("sent while the one before still leaves: the new one shows at once on its o
   staysThenGoes(PAGE_MS - (SENT_LEAVING_MS - 200), () => saying(SHORT));
 });
 
-/* The stage's look (look="card", the design reference's T36 without streamed words, T27): the icon pill where the words
- * will come, "Transcribing" in it while it is, the × to take the turn back on it; then what was sent pops out of it, a
- * white card cut to three lines, for PAGE_MS, and lifts away. The same clocks as the balloon's. */
-function cardTurn(text = LONG, view: ConversationView = listening()) {
-  const t = translator();
-  const shown = render(<PersonTurn conversation={view} t={t} look="card" />);
-  const to = (conversation: ConversationView, cut = false) => shown.rerender(<PersonTurn conversation={conversation} t={t} look="card" cut={cut} />);
-  return { to, sent: () => to(settled([said("u-1", text)])), unmount: shown.unmount };
-}
-const pill = () => document.querySelector<HTMLElement>(".vcap.card.person.pill");
-const sentCard = () => document.querySelector<HTMLElement>(".vcap.card.person.sent");
+/* The pill. */
 
-test("card look: while they speak, the icon pill (the microphone, the voice's bars) and the × to take it back", () => {
+test("while they speak, the icon pill (the microphone, the voice's bars) and the × to take it back", () => {
   cardTurn();
   expect(pill()).toHaveAttribute("data-phase", "listening");
   expect(pill()!.querySelector("svg")).not.toBeNull();
@@ -219,11 +185,11 @@ test("card look: while they speak, the icon pill (the microphone, the voice's ba
   expect(pill()).not.toHaveTextContent(LONG.slice(0, 10));
   const cancel = pill()!.querySelector("button.turn-cancel")!;
   expect(cancel).toHaveAccessibleName("Cancel sending");
-  // Nothing balloon-shaped on the card look.
-  expect(document.querySelector(".person-bubble, .balloon-tail")).toBeNull();
+  // No tail on the person's turn: only the agent's reply card has one.
+  expect(document.querySelector(".balloon-tail")).toBeNull();
 });
 
-test("card look: transcribing keeps the pill's bars, pulsing and wordless, announced once, the × still on it", () => {
+test("transcribing keeps the pill's bars, pulsing and wordless, announced once, the × still on it", () => {
   const { to } = cardTurn();
   to(listening());
   const bars = pill()!.querySelector(".turn-bars")!;
@@ -251,7 +217,7 @@ test("card look: transcribing keeps the pill's bars, pulsing and wordless, annou
   expect(pill()!.querySelector("button.turn-cancel")).toHaveAccessibleName("Cancel sending");
 });
 
-test("card look: the × takes the turn back (the room's cancel) and the pill lifts away, gone SENT_LEAVING_MS later", () => {
+test("the × takes the turn back (the room's cancel) and the pill lifts away, gone SENT_LEAVING_MS later", () => {
   const cancelInput = vi.fn(async () => {});
   (window as unknown as { sidevoiceActions: unknown }).sidevoiceActions = { cancelInput };
   const { to } = cardTurn();
@@ -267,7 +233,9 @@ test("card look: the × takes the turn back (the room's cancel) and the pill lif
   delete (window as unknown as { sidevoiceActions?: unknown }).sidevoiceActions;
 });
 
-test("card look: what was sent pops out where the pill was, cut to three lines, PAGE_MS, then lifts away and is gone", () => {
+/* What was sent. */
+
+test("what was sent pops out where the pill was, cut to three lines, PAGE_MS, then lifts away and is gone", () => {
   const { sent } = cardTurn();
   sent();
   expect(pill()).toBeNull();
@@ -278,7 +246,7 @@ test("card look: what was sent pops out where the pill was, cut to three lines, 
   staysThenGoes(PAGE_MS, sentCard);
 });
 
-test("card look: speaking again, or the agent's reply taking the place under the creature, sends what was sent away at once", () => {
+test("speaking again, or the agent's reply taking the place under the creature, sends what was sent away at once", () => {
   const first = cardTurn();
   first.sent();
   first.to(listening([said("u-1", LONG)]));
@@ -292,10 +260,12 @@ test("card look: speaking again, or the agent's reply taking the place under the
   expect(sentCard()).toHaveAttribute("data-leaving");
 });
 
-test.each(["delivered", "read", "not_sent"])("card look: a %s message wears the transcript's delivery mark (operator, 2026-11-05)", (state) => {
+const withDelivery = (delivery?: string): ChatMessage => ({ ...said("u-1", LONG), delivery } as unknown as ChatMessage);
+
+test.each(["delivered", "read", "not_sent"])("a %s message wears the transcript's delivery mark (operator, 2026-11-05)", (state) => {
   const { to } = cardTurn();
   to(settled([withDelivery(state)]));
-  const mark = sentCard()!.querySelector<HTMLElement>(".vcap-receipt")
+  const mark = sentCard()!.querySelector<HTMLElement>(".vcap-receipt");
   expect(mark).not.toBeNull();
   expect(mark).toHaveAttribute("data-state", state);
   expect(mark!.getAttribute("aria-label")).toBeTruthy();

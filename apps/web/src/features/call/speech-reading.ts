@@ -13,13 +13,8 @@ function readOnward(reading: RefObject<Reading | null>, reply: ChatMessage | nul
   reading.current = readOn(kept, reply?.segment ?? null, sounding, reply?.karaoke ?? null, Date.now());
 }
 
-/** How far into `reply` the voice is, drawn again five times a second while the words go on. */
-export function useSpokenTo(reply: ChatMessage | null, sounding: boolean, messages: ChatMessage[]): number | null {
-  return useSpokenFrom(useRef<Reading | null>(null), reply, sounding, messages);
-}
-
-/** The same, with the reading kept by the caller: a caller that is not drawn again as the words go on keeps the reading
- *  (`useReadingClock`) and hands it to whatever shows them, which is the one that ticks. */
+/** How far into `reply` the voice is, drawn again five times a second while the words go on. A caller that is not drawn again
+ *  as the words go on keeps the reading (`useReadingClock`) and hands it to whatever shows them, which is the one that ticks. */
 export function useSpokenFrom(reading: RefObject<Reading | null>, reply: ChatMessage | null, sounding: boolean, messages: ChatMessage[]): number | null {
   readOnward(reading, reply, sounding, messages);
   const ticking = !!reply && !!reading.current && readingMoves(reading.current);

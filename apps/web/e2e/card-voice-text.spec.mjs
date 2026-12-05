@@ -41,7 +41,7 @@ for (const format of ["card"]) {
       await expect(card).toBeVisible();
       await page.evaluate(() => document.fonts.load('450 18px "DM Sans"'));
       // No old voice text left on the card.
-      await expect(page.locator(".speech-bubble, .caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
+      await expect(page.locator(".caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
       const look = await card.evaluate((node) => {
         const style = getComputedStyle(node), words = node.querySelector(".lit-base");
         return { fill: style.backgroundColor, ink: style.color, border: style.borderTopColor, width: style.borderTopWidth, radius: style.borderTopLeftRadius,
@@ -67,7 +67,7 @@ for (const name of ["light", "dark"]) {
     const card = page.locator(".avatar-voice.stage-voice[data-look=lower-third] > .vcap.card.agent");
     await expect(card).toBeVisible();
     await page.evaluate(() => document.fonts.load('450 18px "DM Sans"'));
-    await expect(page.locator(".speech-bubble, .caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
+    await expect(page.locator(".caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
     const look = await card.evaluate((node) => {
       const style = getComputedStyle(node), words = node.querySelector(".lit-base");
       return { fill: style.backgroundColor, ink: style.color, radius: style.borderTopLeftRadius, weight: style.fontWeight, size: style.fontSize, align: style.textAlign,

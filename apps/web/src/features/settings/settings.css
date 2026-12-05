@@ -25,7 +25,6 @@
 @keyframes settings-pane-out { to { opacity: 0; } }
 @keyframes settings-pane-fade-in { from { opacity: 0; } }
 @keyframes settings-pane-slide-in { from { translate: 0 calc(8px * var(--pane-way, 1)); } }
-.settings-note { margin-top: var(--sv-space-4); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .settings-build { font-size: var(--sv-font-sm); }
 /* The build of a nightly is a Pressable (the way into Developer options): it looks as the text did, with no pointer of a
  * button's. */
@@ -36,7 +35,6 @@
 #reset-settings-note:empty { display: none; }
 
 /* A provider: its mark beside its name; its key's field, and what saving said, before its actions. */
-.provider-name { display: inline-flex; align-items: center; gap: var(--sv-space-3); }
 .provider-mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-sm); background: var(--sv-surface); color: var(--sv-text); }
 .provider-mark:empty { display: none; }
 /* A voice slot's provider without its key (ProviderConnect.tsx): the badge, then Connect. */
@@ -165,7 +163,6 @@
 .ui-row.settings-highlight { border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); box-shadow: 0 0 0 2px var(--sv-accent); transition: background-color var(--sv-dur-slow) var(--sv-ease); }
 @media (prefers-reduced-motion: reduce) { .ui-row.settings-highlight { transition: none; } }
 
-
 /* ----- a phone: Settings as a menu of levels (settings-levels.tsx). One level shows at a time, in one place under the
  * header and the error line; the one left is hidden once its slide ends (never only covered or transparent: what is new
  * on it would be taken as seen). Every edge keeps clear of the screen's own (viewport-fit=cover). */
@@ -231,16 +228,7 @@
 /* No slide under reduced motion: the levels swap at once (settings-levels.tsx never starts one; this is its guard). */
 @media (prefers-reduced-motion: reduce) { .settings-page [data-motion] { animation: none; } }
 
-/* Shortcuts. The desktop app's mute shortcut: the keys as they read, Change (recording the next combination) and Clear;
-   a shortcut another app has, with others to pick; a clash with VoiceOver said under it. The keys the room answers
-   (`shortcut-keys`) wear the same key cap, with nothing to change. */
-.desktop-shortcut { display: grid; gap: var(--sv-space-2); min-width: 0; }
-.desktop-shortcut p { margin: 0; font-size: var(--sv-font-sm); }
-.desktop-shortcut-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }
-
-.desktop-shortcut-refused { display: grid; gap: var(--sv-space-2); color: var(--sv-text); }
-.desktop-shortcut-alternatives { display: flex; flex-wrap: wrap; gap: var(--sv-space-2); }
-.desktop-shortcut-note { color: var(--sv-text-muted); }
+/* The desktop app's settings: what a change it refused says. */
 .desktop-shortcut-error { font-size: var(--sv-font-sm); }
 /* Leaving Settings: the back arrow before the title, at every width (a phone's sizes it above). */
 .settings-page .ui-dialog-head > .settings-back { flex: none; margin-inline-start: calc(-1 * var(--sv-space-2)); }

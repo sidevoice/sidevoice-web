@@ -750,7 +750,6 @@
   border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); pointer-events: none; }
 .ui-nav-indicator::before { content: ""; position: absolute; inset-inline-start: 4px; top: 50%; width: 3px; height: 70%; translate: 0 -50%;
   border-radius: var(--sv-radius-pill); background: var(--sv-accent); }
-.ui-nav-dirty { margin-inline-start: auto; }
 
 /* ----- Badge (ds-polish/badge.md): a word or a count that says a status; the word carries the meaning, the colour repeats
  * it. One label for what were a dozen hand-made ones. Soft (a tinted fill), outline (a hairline in its own colour), solid
@@ -1235,13 +1234,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dialog[data-size="lg"] { --ui-dialog-width: 640px; }
 .ui-dialog-surface { display: flex; flex-direction: column; width: 100%; min-height: 0; overflow: hidden; background: var(--sv-surface); color: var(--sv-text); }
 [data-theme="dark"] .ui-dialog-surface { background: var(--sv-surface-raised); }
-[data-theme="dark"] .ui-dialog[data-layout="dialog"] .ui-dialog-surface, [data-theme="dark"] .ui-dialog-surface--card { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-lg); }
+[data-theme="dark"] .ui-dialog[data-layout="dialog"] .ui-dialog-surface { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-lg); }
 /* The card is as tall as what it holds, up to its cap, which it carries itself: never a percentage of the dialog
  * around it. A dialog's own height is the browser's fit-content, and WebKit up to Safari 26 (the macOS app's
  * WKWebView) resolves a child's `max-height: 100%` against it as 0: the card drew as a 2px line. It stays
  * the card's first rule, and the phone layout below the file's first phone block: test/dialog-css.test.cjs reads them so. */
 .ui-dialog[data-layout="dialog"] .ui-dialog-surface { max-height: min(85dvh, 760px); }
-.ui-dialog[data-layout="dialog"] .ui-dialog-surface, .ui-dialog-surface--card { border: 0; border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
+.ui-dialog[data-layout="dialog"] .ui-dialog-surface { border: 0; border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
 .ui-dialog[data-layout="page"] { position: fixed; inset: 0; width: auto; max-width: none; height: 100dvh; margin: 0; }
 .ui-dialog[data-layout="page"] .ui-dialog-surface { height: 100%; background: var(--sv-bg); }
 .ui-dialog[data-layout="page"] .ui-dialog-head { min-height: var(--sv-header-height); padding-block: var(--sv-space-3); border-bottom: 1px solid var(--sv-border); }
@@ -1300,7 +1299,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @media (prefers-reduced-motion: reduce) {
   .ui-dialog[data-layout] .ui-dialog-surface { scale: none !important; translate: none !important; transition-duration: var(--sv-dur-fast) !important; }
 }
-
 
 /* ----- Popover (level 2, ds-polish/tooltip-popover.md): radius 14, padding 16, the raised surface, a hairline ring and the
  * menu's shadow; it scales in from its trigger's side (150ms) and fades out (100ms). Its branding (decided 2026-12-01, V5 C): a

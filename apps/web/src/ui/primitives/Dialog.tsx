@@ -8,7 +8,7 @@ import { uiText } from "../text";
 
 /* A dialog, and the full-screen page that is the same thing on a bigger stage (Settings, the first-run setup): a head
  * with its title and close, a body that alone scrolls, and a footer that stays in sight. `DialogSurface` is that
- * frame without the modal around it — what the design system page shows, and what both kinds wear. */
+ * frame without the modal around it — what the catalogue shows, and what both kinds wear. */
 
 interface SurfaceProps extends PropsWithChildren {
   titleId: string;

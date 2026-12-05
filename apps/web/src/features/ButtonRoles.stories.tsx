@@ -1,158 +1,27 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ComponentType, CSSProperties, ReactNode } from "react";
-import { Alert, Button, type ButtonVariant, Card, IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import type { ComponentType } from "react";
+import { Button, type ButtonVariant } from "@sidevoice/ui/primitives";
 import * as Icons from "@sidevoice/ui/icons";
-import { translator, type MessageKey, type Translate } from "../i18n/translator";
-import { cn } from "@sidevoice/ui";
-import type { AuditButton, AuditIcon, AuditSurface } from "./ButtonAudit.inventory";
-import { ASKS, BUTTON_ROLES, UNMATCHED, tally, type RoleButton, type RoleRow, type RoleScreen, type Sentence } from "./ButtonRoles.proposal";
+import { translator, type MessageKey } from "../i18n/translator";
 import "./ButtonRoles.css";
 
-/* The button roles proposal (briefs/design-system-handover-2026-11-30/button-roles-proposal.md), for the operator to
- * approve screen by screen. For every row the product draws, the buttons as they are now and as proposed, side by side.
- * They are drawn with the real Button and IconButton, on the surface they sit on. A changed button is lightly highlighted
- * with its reason under it. Light theme, in the decided colours (the mustard primary): the decision here is which role each
- * button has, not its colour. The data is ButtonRoles.proposal.ts over the inventory (ButtonAudit.inventory.ts). The board's captions are
- * the catalogue's, not the product's: they are not in the message catalogues. */
+/* The buttons' roles, as decided (the button roles proposal, briefs/design-system-handover-2026-11-30/button-roles-proposal.md,
+ * applied 2026-12-01): each role once with its rule, drawn with the real Button, and which buttons carry an icon. Light theme, in
+ * the decided colours. The rules' captions are the catalogue's, not the product's: they are not in the message catalogues. */
+
+/** An icon of the set, by its name in @sidevoice/ui/icons. */
+type AuditIcon = Extract<keyof typeof Icons, `${string}Icon`>;
 
 const icon = (name: AuditIcon | undefined) => (name ? Icons[name] as ComponentType<{ size?: number }> : null);
-
-/* The call button is painted in place (call-view.css #connect), green to join; the board paints it with the same tokens. */
-const CONNECT: CSSProperties = { width: 64, background: "var(--sv-positive)", color: "var(--sv-positive-soft)" };
-
-/** A button's role in the proposal's words. */
-function roleOf(spec: AuditButton): string {
-  if (spec.callButton) return "call bar";
-  const tone = spec.tone ?? (spec.iconButton && spec.variant === "ghost" ? "neutral" : undefined);
-  switch (spec.variant) {
-    case "secondary": return tone === "danger" ? "danger entry · secondary" : "secondary";
-    case "ghost": return tone === "danger" ? "danger entry" : tone === "neutral" ? "ghost · neutral" : "ghost · accent";
-    case "danger": return "danger confirm";
-    default: return spec.variant;
-  }
-}
-
-/** The button itself, as the call site draws it. */
-function Drawn({ spec, t }: { spec: AuditButton; t: Translate }) {
-  const Lead = icon(spec.icon);
-  const End = icon(spec.iconEnd);
-  const words = spec.text ?? t(spec.label as MessageKey, spec.params);
-  if (spec.iconButton) {
-    return <IconButton label={words} variant={spec.variant} tone={spec.tone} size={spec.iconButton.size} shape={spec.iconButton.shape} elevated={spec.iconButton.elevated}>
-      {Lead && <Lead />}
-    </IconButton>;
-  }
-  return <Button variant={spec.variant} tone={spec.tone} size={spec.size} block={spec.block} loading={spec.state === "loading"} disabled={spec.state === "waiting"}
-    className={cn(spec.callButton && "call-button", spec.state === "waiting" && "wizard-continue-waiting")} style={spec.callButton === "connect" ? CONNECT : undefined}
-    aria-label={spec.iconOnly ? words : undefined}>
-    {Lead && <Lead />}{!spec.iconOnly && words}{End && <End />}
-  </Button>;
-}
-
-/** A link's sentence around it, the same in both columns, so the link reads as the sentence's end. */
-function InSentence({ sentence, t, children }: { sentence?: Sentence; t: Translate; children: ReactNode }) {
-  return sentence ? <p className="roles-sentence">{t(sentence.key, sentence.params)} {children}</p> : <>{children}</>;
-}
-
-/** One button in one column, its caption under it: its role, and in the proposed column what changes and why. */
-function Specimen({ button, side, t }: { button: RoleButton; side: "current" | "proposed"; t: Translate }) {
-  const spec = side === "current" ? button.current : button.proposed;
-  const proposal = side === "proposed" ? button.proposal : undefined;
-  const file = spec.at.split("/").pop();
-  return (
-    <figure className={cn("roles-specimen", spec.block && "roles-specimen--block")} data-changed={proposal ? "" : undefined}>
-      <InSentence sentence={button.sentence} t={t}><Drawn spec={spec} t={t} /></InSentence>
-      {/* Where it is, on its caption: the specimen's own button keeps its state (a lazy tooltip draws what it is on anew). */}
-      <Tooltip lazy content={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}><figcaption>
-        <b>{roleOf(spec)}</b>{spec.when ? ` (${spec.when})` : ""}
-        {side === "current" && <span className="roles-file">{file}</span>}
-        {proposal && <>
-          <span className="roles-tags">{proposal.change.map((change) => <span key={change} className="roles-tag" data-change={change}>{change}</span>)}
-            {proposal.ask && <span className="roles-tag" data-change="ask">ask {proposal.ask}</span>}</span>
-          <span className="roles-reason">{proposal.reason}</span>
-        </>}
-      </figcaption></Tooltip>
-    </figure>
-  );
-}
-
-/** A row's buttons on the surface they sit on: a page, a card, a dialog's footer, a popover, an alert, the call bar. */
-function Surface({ surface, children }: { surface: AuditSurface; children: ReactNode }) {
-  if (surface === "dialog") return <div className="catalogue-dialog-preview roles-dialog"><div className="ui-dialog-surface">{children}</div></div>;
-  if (surface.startsWith("alert-")) return <Alert tone={surface.slice("alert-".length) as "danger" | "warning" | "accent"} action={children} />;
-  if (surface === "card") return <Card padded={false} className="roles-surface">{children}</Card>;
-  return <div className={cn("roles-surface", surface === "call" && "call-bar-end")} data-surface={surface}>{children}</div>;
-}
-
-function Row({ row, t }: { row: RoleRow; t: Translate }) {
-  const side = (which: "current" | "proposed") => (
-    <Surface surface={row.surface}>
-      <div className="roles-buttons">
-        {(which === "current" ? row.buttons : row.proposedOrder).map((button, index) => <Specimen key={button.current.at + index} button={button} side={which} t={t} />)}
-      </div>
-    </Surface>
-  );
-  return (
-    <div className="roles-row" data-changed={row.changed ? "" : undefined}>
-      <p className="roles-where">{row.where}{row.changed ? <span className="roles-count">{row.changed} changed</span> : null}</p>
-      <div className="roles-col">{side("current")}</div>
-      <div className="roles-col">{side("proposed")}</div>
-    </div>
-  );
-}
-
-function Screen({ screen, only, t }: { screen: RoleScreen; only: boolean; t: Translate }) {
-  const rows = only ? screen.rows.filter((row) => row.changed) : screen.rows;
-  if (!rows.length) return null;
-  return (
-    <section className="roles-screen">
-      <h2>{screen.screen}<span className="roles-count">{screen.changed ? `${screen.changed} changed` : "no change"}</span></h2>
-      {rows.map((row, index) => <Row key={index} row={row} t={t} />)}
-    </section>
-  );
-}
-
-/** The board's head: what is counted, the open questions and their recommended option (drawn), then the columns' names. */
-function Head() {
-  const counts = tally();
-  return <>
-    <header className="roles-intro">
-      <h1>Button roles: current and proposed</h1>
-      <p>Light theme. {counts.role} buttons change role, {counts.icon} gain or swap a destructive icon, {counts.order} move
-        in their row, {counts.token} take a token fix. A changed button is highlighted with its reason; “ask” marks a judgement call, drawn
-        with its recommended option.</p>
-      {UNMATCHED.length > 0 && <p className="roles-unmatched" role="alert">Not found in the inventory: {UNMATCHED.map((each) => `${each.at} ${each.label ?? ""}`).join(", ")}</p>}
-      <dl className="roles-asks">
-        {ASKS.map(({ id, question, recommended, other }) => (
-          <div key={id}><dt>ask {id} · {question}</dt><dd><b>1 (drawn)</b> {recommended}</dd><dd><b>2</b> {other}</dd></div>
-        ))}
-      </dl>
-    </header>
-    <div className="roles-row roles-head"><span /><strong>Current</strong><strong>Proposed</strong></div>
-  </>;
-}
-
-function Board({ only }: { only: boolean }) {
-  const t = translator();
-  return <div className="roles"><Head />{BUTTON_ROLES.map((screen) => <Screen key={screen.screen} screen={screen} only={only} t={t} />)}</div>;
-}
 
 const meta = {
   title: "Product/Button roles",
   tags: ["!autodocs"],
   // Light: the roles are under review here, not the colour.
   globals: { theme: "light" },
-  // Two columns of a settings pane's width beside the rows' names: the frame scrolls rather than squeezing them.
-  parameters: { catalogue: { width: 1440 } },
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-/** Every row the product draws, screen by screen: the buttons now, and as proposed. */
-export const ByScreen: Story = { name: "By screen", render: () => <Board only={false} /> };
-
-/** Only the rows where something changes. */
-export const ChangesOnly: Story = { name: "Changes only", render: () => <Board only /> };
 
 /* ----- the rules, each role once. */
 

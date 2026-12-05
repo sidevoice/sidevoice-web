@@ -37,7 +37,6 @@ test.each([...locales.keys()])("the %s catalogue: exactly English's keys, the sa
     expect(placeholders(text), key).toEqual(placeholders(english[key]));
   }
 });
-test("unknown hearing copy names the sound and measured extent", () => {
-  expect(translator("fr")("messages.audio.unknown")).toBe("Audio interrompu · Partie écoutée inconnue");
+test("the not-played mark says so in its language", () => {
   expect(translator("fr")("messages.audio.notPlayed")).toBe("Audio non lu");
 });

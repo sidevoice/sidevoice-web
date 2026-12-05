@@ -116,7 +116,7 @@ test("a second copy before the first has gone shows its own result for the whole
   expect(button).not.toHaveAttribute("data-state");
 });
 
-test("the design-system page can keep one in a state", () => {
+test("a story can keep one in a state", () => {
   render(<><Snippet text="a" label="Copied one" feedback="copied" /><Snippet text="b" label="Failed one" feedback="failed" /></>);
   expect(screen.getByRole("button", { name: "Copied one" })).toHaveAttribute("data-state", "copied");
   expect(screen.getByRole("button", { name: "Failed one" })).toHaveAttribute("data-state", "failed");

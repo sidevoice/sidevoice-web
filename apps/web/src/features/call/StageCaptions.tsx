@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from "react";
+import type { CSSProperties } from "react";
 import { receiptView } from "../../state/room-session-state.js";
 import { TranscriptReceipt } from "../conversation/MessageBubble";
 import { BalloonTail } from "./BalloonTail";
@@ -41,11 +41,11 @@ export function AgentCaption({ text, spoken, leaving = false, tail = true, look 
 
 /** What the person sent: its first lines (three, two in the lower third), an ellipsis where it is cut, and the delivery mark the
  *  transcript draws (a status this version has no words for draws none). `leaving`: it lifts away. */
-export function SentCaption({ text, delivery, leaving = false, boxRef, look = "card" }: { text: string; delivery?: string; leaving?: boolean; boxRef?: Ref<HTMLDivElement>;
+export function SentCaption({ text, delivery, leaving = false, look = "card" }: { text: string; delivery?: string; leaving?: boolean;
   look?: CaptionsLook }) {
   const receipt = delivery && receiptView(delivery).label ? delivery : null;
   return (
-    <div ref={boxRef} className="vcap card person sent" data-leaving={leaving || undefined} translate="no"
+    <div className="vcap card person sent" data-leaving={leaving || undefined} translate="no"
       style={look === "card" ? undefined : { "--vcap-lines": replyLines(look) } as CSSProperties}>
       <span className="vcap-said"><span>{text}</span></span>
       {receipt && <TranscriptReceipt state={receipt} className="chat-receipt vcap-receipt" />}

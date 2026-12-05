@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { IconSwap, TextSwap } from "./Swap";
 import { Button } from "./Button";
-import { PlayIcon, StopIcon } from "../icons/Icons";
+import { PlayRecordingIcon, StopIcon } from "../icons/Icons";
 
 /* IconSwap and TextSwap: every face drawn in one cell, the shown one marked (the stylesheet crossfades them) and the only
  * one heard. */
@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 test("every face is drawn, in its order; the one shown is marked and heard, the others hidden from assistive technology", () => {
   render(<Button variant="tonal" size="sm">
-    <IconSwap show="stop" faces={{ play: <PlayIcon />, stop: <StopIcon /> }} />
+    <IconSwap show="stop" faces={{ play: <PlayRecordingIcon />, stop: <StopIcon /> }} />
     <TextSwap show="stop" faces={{ start: "Try", stop: "Stop" }} />
   </Button>);
   const button = screen.getByRole("button");
@@ -35,7 +35,7 @@ test("another face shown: the same cells, only the mark moves (a crossfade, neve
 });
 
 test("rotate: a face before the one shown has turned past, one after it is still to come; the swap winds against the turn to come", () => {
-  const faces = { play: <PlayIcon />, stop: <StopIcon /> };
+  const faces = { play: <PlayRecordingIcon />, stop: <StopIcon /> };
   const { rerender } = render(<IconSwap motion="rotate" show="play" faces={faces} />);
   const swap = document.querySelector(".ui-swap")!;
   const side = (face: string) => swap.querySelector(`[data-face="${face}"]`)!.getAttribute("data-side");
@@ -49,8 +49,8 @@ test("rotate: a face before the one shown has turned past, one after it is still
 
 test("fade and the default scale: no sides and no wind; fade says so in its class, the default in none", () => {
   render(<>
-    <IconSwap motion="fade" show="a" faces={{ a: <PlayIcon />, b: <StopIcon /> }} />
-    <IconSwap show="a" faces={{ a: <PlayIcon />, b: <StopIcon /> }} />
+    <IconSwap motion="fade" show="a" faces={{ a: <PlayRecordingIcon />, b: <StopIcon /> }} />
+    <IconSwap show="a" faces={{ a: <PlayRecordingIcon />, b: <StopIcon /> }} />
   </>);
   const [fade, scale] = [...document.querySelectorAll(".ui-swap")];
   expect(fade).toHaveClass("ui-swap--fade");

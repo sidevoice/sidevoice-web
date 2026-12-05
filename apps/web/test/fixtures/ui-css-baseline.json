@@ -1,27 +1,19 @@
 {
  "call-controls/call-card.css": {
   "uiSelectors": 1,
-  "paint": 129
+  "paint": 122
  },
  "features/AlertsPlacement.css": {
   "uiSelectors": 0,
   "paint": 35
  },
- "features/ButtonAudit.css": {
-  "uiSelectors": 1,
-  "paint": 16
- },
  "features/ButtonRoles.css": {
-  "uiSelectors": 1,
-  "paint": 64
- },
- "features/ButtonScreens.css": {
-  "uiSelectors": 1,
-  "paint": 15
+  "uiSelectors": 0,
+  "paint": 21
  },
  "features/conversation/transcript.css": {
   "uiSelectors": 8,
-  "paint": 105
+  "paint": 103
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 5,
@@ -56,8 +48,8 @@
   "paint": 1
  },
  "features/room/machines.css": {
-  "uiSelectors": 5,
-  "paint": 89
+  "uiSelectors": 0,
+  "paint": 53
  },
  "features/room/room.css": {
   "uiSelectors": 2,
@@ -73,7 +65,7 @@
  },
  "features/settings/model-prepare.css": {
   "uiSelectors": 7,
-  "paint": 82
+  "paint": 79
  },
  "features/settings/service-version.css": {
   "uiSelectors": 4,
@@ -81,7 +73,7 @@
  },
  "features/settings/settings.css": {
   "uiSelectors": 39,
-  "paint": 119
+  "paint": 114
  },
  "features/settings/try-take.css": {
   "uiSelectors": 0,
@@ -105,6 +97,6 @@
  },
  "styles/app.css": {
   "uiSelectors": 10,
-  "paint": 9
+  "paint": 8
  }
 }

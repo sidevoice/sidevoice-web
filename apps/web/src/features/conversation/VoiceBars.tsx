@@ -7,7 +7,7 @@ import "./voice-bars.css";
 /* The voice drawn as bars: one component, four ways of drawing it (T20: there were five copies, each with its own sizes and
  * constants). Each variant keeps the render path its place needs; what they share (the column pitch, the brand mark's shape,
  * the fully rounded bar, reduced motion, the labels) is here, once.
- *   wave   the voice so far, scrolling right to left as it is spoken: the person's balloon, a settings try (was VoiceWaveform).
+ *   wave   the voice so far, scrolling right to left as it is spoken: a settings try (was VoiceWaveform).
  *   mark   five bars in the brand mark's shape that follow a voice where they are live, blinking while it is transcribed: the
  *          person's pill (TurnPill), on the stage and in the transcript (still there: the call bar's meter shows the voice) and on
  *          the floating card (live) (was TurnPill's own bars).
@@ -34,10 +34,9 @@ const SILENCE = 0.04;
 export const VOICE_PITCH = { cell: 5, bar: 3, floor: 2 } as const;
 const CELL: number = VOICE_PITCH.cell, BAR: number = VOICE_PITCH.bar, FLOOR: number = VOICE_PITCH.floor;
 
-/** The person's balloon draws long rows of bars, as a voice note (2026-10-15); a settings try the fine ones its row is sized for.
+/** A wave in the call's layout draws the soft cards' wider bars; a settings try the fine ones its row is sized for.
  *  (The person's pill, wherever it shows, is the mark's five bars.) */
 export function waveformBrush(node: HTMLElement): { pitch: number; width: number } {
-  if (node.closest(".person-turns")) return { pitch: 6, width: 3 };
   return node.closest(".call-layout") ? { pitch: 8, width: 5 } : { pitch: CELL, width: BAR };
 }
 
