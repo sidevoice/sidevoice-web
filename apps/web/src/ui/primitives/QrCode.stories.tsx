@@ -8,8 +8,8 @@ import { Card } from "./Card";
  * squircle frame (a pill until 2026-12-03) round a sound pupil, all of it berenjena on a white tile in every theme; the
  * brand's tile in the centre as large as Q affords, in a smooth white ring two modules wide nested round its corners; six
  * modules of quiet zone, the tile's corners nested round what sits in each. Every other way to draw it is the catalogue's
- * Editor, and the eyes' shapes side by side in Eye shapes (Lab/QrCode, src/design-system/QrCodeEditor.stories.tsx); none of
- * it is in the app. The words in the in-context cards are the story's own. */
+ * Editor, and the eyes' shapes side by side in Eye shapes (src/design-system/QrCodeEditor.stories.tsx); none of it is in the
+ * app. The words in the in-context cards are the story's own. */
 
 /** A pairing code as `npx sidevoice pair-device` prints it: `SV1.` and the payload, base64url. Its length follows the
  *  addresses the machine gives: one makes some 250 characters, three some 320, four with a tailnet name some 390. */

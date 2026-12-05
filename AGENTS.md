@@ -62,8 +62,8 @@ down. A second surface that needs a piece that exists reuses that component, nev
 need no component meets becomes a new component (or a prop of one) in `src/ui`, behind its door, with a story:
 `src/design-system/catalogue.test.ts` fails a component no story imports, and a story whose title's section is not its
 folder's (`Primitives/` only in `ui/primitives`, `Composites/` only in `ui/composites`, `Product/` only for the app's
-pieces). As the host lint, this is a convention guard, not a sandbox: a name or a path put together at run time is not
-followed.
+pieces; a file kept elsewhere is named in the test, with its reason). As the host lint, this is a convention guard, not
+a sandbox: a name or a path put together at run time is not followed.
 
 ## Public product information
 

@@ -8,7 +8,7 @@ import { contrastOnWhite, inTurn, sampleCode, tileSvg } from "./qr-editor";
 
 afterEach(cleanup);
 
-/* The QR editor's helpers (Lab/QrCode › Editor). The product's look read by a real decoder: qr-final.test.ts. */
+/* The QR editor's helpers (Primitives/QrCode › Editor). The product's look read by a real decoder: qr-final.test.ts. */
 
 /** A pairing code as `npx sidevoice pair-device` prints it (322 characters: 81 modules at Q). */
 const PAIRING = "SV1.eyJ2IjoxLCJmcCI6IlEydjduVzF4WWs4cFJ6M3NUYjZ1SGMwZExmNWdKbTlhRW80aVhxMnlWd04iLCJob3N0IjoiV29ya3N0YXRpb24iLCJ1cmxzIjpbImh0dHBzOi8vMTkyLjE2OC4xLjIwOjEwODI5IiwiaHR0cHM6Ly8xMDAuNjQuMC45OjEwODI5IiwiaHR0cDovLzEyNy4wLjAuMToxMDgyOSJdLCJzZWNyZXQiOiJjMlZqY21WMExXOXVaUzEwYVcxbExYQmhhWEpwYm1jdGMyVmpjbVYwIiwiZXhwIjoxNzY0NTkwMDAwfQ";
