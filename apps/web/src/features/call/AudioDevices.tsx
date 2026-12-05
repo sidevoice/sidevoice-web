@@ -191,7 +191,7 @@ export function AudioDeviceRows() {
 
 /** What the panel holds: the microphone and the speaker to choose, a lost device said once, and why a choice failed. A lost
  *  device's Got it is the panel's one button, the next step once it is read: primary, small (Popover's rule; operator,
- *  2026-12-01). Exported for the catalogue, which draws it in the popover's surface (Primitives/Popover › In the product). */
+ *  2026-12-01). Exported for the catalogue, which draws it in the popover's surface (Product/Popovers › In the product). */
 export function DeviceChoices() {
   // Drawn only while the panel is open: opened, it reads the list again.
   const { t, devices, busy, error, setError, choose, inputs, outputs } = useDeviceChoices();

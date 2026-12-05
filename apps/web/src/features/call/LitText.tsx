@@ -79,7 +79,7 @@ export function LitText({ text, spoken }: { text: string; spoken: number }) {
     if (mark.dataset.line !== said) mark.dataset.line = said;
   };
   // Where the lit end is, whenever it moves or the text is set again (a new window size is the observer's).
-  useLayoutEffect(place, [text, end]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(place, [text, end]);
   const latest = useRef(place);
   latest.current = place;
   useLayoutEffect(() => {

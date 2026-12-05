@@ -6,7 +6,7 @@ import { MARK_MIN_SIDE, QrTile, badge, cornersOf, drawSymbol, encoded, levelOf, 
 import { cn } from "../lib/cn";
 import { uiText } from "../text";
 
-/* The catalogue's QR editor (T48, T49; Primitives/QrCode › Editor and › Eye shapes): the same symbol as QrCode draws, drawn
+/* The catalogue's QR editor (T48, T49; Lab/QrCode › Editor and › Eye shapes): the same symbol as QrCode draws, drawn
  * any other way, to try — the modules square, rounded or dots; fifteen frames and fifteen pupils for the eyes (qr-eye-shapes.ts),
  * the ring's width, colours for each part and each eye, a gradient; the mark's size, corners, white ring and its edge; the
  * quiet zone and the tile's corners; any level; the nested radii drawn over it. The operator closed the product's look with it

@@ -53,7 +53,7 @@ function SentBubble({ turn, delivery, cut, under, away, from, onDone, look, capt
     const scale = (was: number, now: number) => Math.min(0.96, was / now);
     node.animate([{ transform: `scale(${scale(from.width, width)}, ${scale(from.height, height)})` }, { transform: "none" }],
       { duration: 280, easing: "cubic-bezier(.3,1.4,.5,1)" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (leaving) return;
     const next = window.setTimeout(() => setLeaving(true), PAGE_MS);
@@ -64,7 +64,7 @@ function SentBubble({ turn, delivery, cut, under, away, from, onDone, look, capt
     if (!leaving) return;
     const next = window.setTimeout(() => onDone(turn.key), SENT_LEAVING_MS);
     return () => window.clearTimeout(next);
-  }, [leaving]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [leaving]);
   if (away) return null;
   if (look === "card") return <SentCaption boxRef={box} text={turn.text} delivery={receipt ?? undefined} leaving={leaving} look={captions} />;
   return (

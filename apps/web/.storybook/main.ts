@@ -47,7 +47,7 @@ const config: StorybookConfig = {
     const hmr = hosts.length ? { ...(typeof config.server?.hmr === "object" ? config.server.hmr : {}), clientPort: 443, protocol: "wss" } : undefined;
     // The app's own dependencies optimised up front: found one by one as stories open, each would reload the page.
     const include = ["@radix-ui/react-context-menu", "@radix-ui/react-dropdown-menu", "@radix-ui/react-popover", "@radix-ui/react-select", "@radix-ui/react-tooltip", "class-variance-authority", "clsx", "cmdk", "zustand",
-      // The QR editor's decoder (Primitives/QrCode › Editor).
+      // The QR editor's decoder (Lab/QrCode › Editor).
       "qr/decode.js"];
     return { ...config, base: "/", server: { ...config.server, ...(hmr ? { hmr } : {}) }, optimizeDeps: { ...config.optimizeDeps, include: [...(config.optimizeDeps?.include ?? []), ...include] } };
   },

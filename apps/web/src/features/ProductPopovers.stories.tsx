@@ -21,7 +21,7 @@ import "./call/call-view.css";
  * the message catalogues. */
 
 const meta = {
-  title: "Primitives/Popover",
+  title: "Product/Popovers",
   tags: ["!autodocs"],
   parameters: { layout: "fullscreen", catalogue: { width: 1120 } },
 } satisfies Meta;
