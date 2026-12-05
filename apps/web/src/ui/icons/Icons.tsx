@@ -210,7 +210,7 @@ export const AllowIcon = icon("allow", 18);
 export const InstallIcon = icon("install", 18);
 /** Keeping what was typed: a name. */
 export const SaveIcon = icon("save", 18);
-/** Scanning a QR code with the camera: the pairing code a machine shows, on a phone (its typed way is KeyboardIcon). */
+/** Scanning a QR code with the camera: the pairing code a machine shows, on a phone. */
 export const ScanCodeIcon = icon("scanCode", 18);
 
 // ----- a state, said beside its words

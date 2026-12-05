@@ -500,8 +500,7 @@ test("holding stands in idle's place: the notice is in the title block, the crea
   // Led by the slashed tray in the state's mustard (never the old pause); the words stay in the ink.
   expect(notice.querySelector('.stage-holding-line svg.state-glyph-holding[data-icon-key="cantReceive"]')).not.toBeNull();
   expect(notice.querySelector(".stage-holding-line")!.textContent).toBe("Can't receive");
-  // Neither over the balloons nor the title: it is in the title block, not in the stage's top cell.
-  expect(notice.closest(".stage-top")).toBeNull();
+  // In the title block.
   expect(notice.closest(".stage-name, .stage-title")).not.toBeNull();
   expect(stageAgent()).toHaveAccessibleName("Fix the slow login · Can't receive");
 });

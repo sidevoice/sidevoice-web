@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { IconButton } from "./IconButton";
-import { CaptionsIcon, CopyIcon, EditIcon, PlayRecordingIcon, MoreIcon, TranscriptLinesIcon, UnlinkIcon } from "../icons/Icons";
+import { CaptionsIcon, CopyIcon, EditIcon, MoreIcon, ReplayIcon, TranscriptLinesIcon, UnlinkIcon } from "../icons/Icons";
 import { DropdownMenu, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub } from "./DropdownMenu";
 import { ContextMenu, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuSub } from "./ContextMenu";
 import { Tooltip } from "./Tooltip";
@@ -57,7 +57,7 @@ export const GroupLabels: Story = {
       <DropdownMenuItem icon={<CopyIcon />}>Copy title</DropdownMenuItem>
     </DropdownMenuGroup>
     <DropdownMenuGroup label="Voice">
-      <DropdownMenuItem icon={<PlayRecordingIcon />}>Listen again</DropdownMenuItem>
+      <DropdownMenuItem icon={<ReplayIcon />}>Listen again</DropdownMenuItem>
       <DropdownMenuItem icon={<CaptionsIcon />}>Show captions</DropdownMenuItem>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />

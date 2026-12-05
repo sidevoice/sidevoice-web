@@ -119,8 +119,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .floating-card[data-open=up] { flex-direction: column-reverse; }
 .floating-card[data-side=right] { align-items: flex-end; }
 .floating-card[data-side=left] { align-items: flex-start; }
-.floating-card { }
-:root[data-theme=light] .floating-card { }
 
 /* What every format has: the conversations control after the title, ×, and near the pointer the gear and "open". */
 .floating-card .card-conversations-button { position: relative; display: inline-flex; align-items: center; gap: 3px; flex: none; height: 20px; padding: 0 6px;

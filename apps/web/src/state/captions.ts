@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/* Captions: what is said, shown on the call's stage (the balloons) and on the desktop app's floating card. On unless the
+/* Captions: what is said, shown on the call's stage (its lower third) and on the desktop app's floating card. On unless the
  * person turns them off, from the call's bar or the card (sidevoice-web#239); one choice for both, kept on this device.
  * The room and the card are pages of one origin, so the card hears a change through the storage event.
  *

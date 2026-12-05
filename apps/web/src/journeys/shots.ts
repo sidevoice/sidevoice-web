@@ -295,7 +295,7 @@ export const JOURNEYS: Journey[] = [
     { id: "listening", caption: "You speaking: your turn, as it is heard.", facts: { userLive: true, userTurn: { id: "u", segment: "u", thread: "fp-nuc|t-web" }, pendingPhase: "listening" } },
     { id: "transcribing", caption: "Your turn being transcribed: the same five bars blink, no word.", facts: { userLive: false, userTurn: { id: "u", segment: "u", thread: "fp-nuc|t-web" }, pendingPhase: "transcribing" } },
     { id: "transcript", caption: "The transcript open.", after: press("transcript-toggle") },
-    { id: "transcript-listening", caption: "You speaking, in the transcript: the stage's balloon at the column's width, its bars still (the bar's meter shows the voice).",
+    { id: "transcript-listening", caption: "You speaking, in the transcript: your turn's pill, its bars still (the bar's meter shows the voice).",
       facts: { userLive: true, userTurn: { id: "u", segment: "u", thread: "fp-nuc|t-web" }, pendingPhase: "listening" }, after: press("transcript-toggle") },
     { id: "transcript-transcribing", caption: "Your turn being transcribed, in the transcript: the same pill, its five bars blinking.",
       facts: { userLive: true, userTurn: { id: "u", segment: "u", thread: "fp-nuc|t-web" }, pendingPhase: "transcribing" }, after: press("transcript-toggle") },
