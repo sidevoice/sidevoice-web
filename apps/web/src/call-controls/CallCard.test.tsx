@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { CallCard, CLICK_GUARD_MS, duration, PANEL_CLOSE_MS, SHOW_DELAY_MS, WAVE_SAMPLE_MS } from "./CallCard";
+import { CallCard, CLICK_GUARD_MS, PANEL_CLOSE_MS, SHOW_DELAY_MS, WAVE_SAMPLE_MS } from "./CallCard";
 import type { CallControlsHost, CallControlsState, CallSnapshot } from "./host";
 import { translator } from "../i18n/translator";
 import { cardLanguage } from "./i18n";
@@ -431,12 +431,6 @@ test("just the avatar: muted puts a crossed-out mic at the creature's feet, with
   expect(document.querySelector(".avatar-figure .sv-avatar")?.getAttribute("style") ?? "").not.toMatch(/filter|opacity/);
   host.push({ call: snapshot({ micEnabled: true }) });
   expect(mark()).toBeNull();
-});
-
-test("the call's duration reads like a clock", () => {
-  expect(duration(1_000, 1_000 + 65_000)).toBe("1:05");
-  expect(duration(0, 5_000)).toBe("");
-  expect(duration(1_000, 1_000 + 3_725_000)).toBe("1:02:05");
 });
 
 test("the conversations list opens beside the avatar, the card's own panel; in a resized picture under its header", () => {

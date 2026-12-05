@@ -19,7 +19,7 @@ const sheets = [...readdirSync(src, { recursive: true, encoding: "utf8" }).filte
   [".storybook/catalogue.css", readFileSync(catalogue, "utf8")] as const];
 
 /** The boxes that are text fields (or a text field's own box, around its input), whose ring shows whenever they have focus. */
-const TEXT_FIELDS = [".ui-input", ".ui-textarea", ".composer-field", ".pt-composer-field", ".voice-picker-search"];
+const TEXT_FIELDS = [".ui-input", ".ui-textarea", ".composer-field", ".voice-picker-search"];
 /** What draws a ring. */
 const RING = /^(outline(-color|-style|-width)?|box-shadow|border(-color)?)$/;
 const NONE = /^(none|0|0px|transparent)$/;

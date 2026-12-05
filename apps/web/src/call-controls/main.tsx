@@ -1,5 +1,5 @@
 /* The page of the desktop app's floating call card (call-controls.html). Built with the room so the card draws the call
- * with the room's own components (sidevoice-web#229): the stage, the avatars, the balloons, the call bar, the
+ * with the room's own components (sidevoice-web#229): the stage, the avatars, the captions, the call bar, the
  * conversation rows, on a room store of its own (card-room.ts); the desktop app vendors both pages and opens this one in
  * its floating card window. Outside the app it shows nothing. */
 import "../styles/tokens.css";

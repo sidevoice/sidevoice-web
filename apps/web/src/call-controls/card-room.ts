@@ -1,5 +1,5 @@
 /* The room inside the floating card (sidevoice-web#229): the card draws the call with the room's own components — the
- * stage, the avatars, the balloons, the call bar, the conversation rows — on a room store of its own, patched with the
+ * stage, the avatars, the captions, the call bar, the conversation rows — on a room store of its own, patched with the
  * facts the room relays for it (CallCardView.facts, through its host). What those components ask the room to do
  * (`window.sidevoiceActions`) is carried to the room as the card's commands; the microphone's level and the voice's
  * output level are fed where the components read them. Nothing here works out anything about the call. */

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { ParticipantView } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
-import { avatarMood, callState, conversationState, isHolding, machineGroups, moodText, personMood, stageMood, hasUnread, stateKind, stateText } from "./conversation-state";
+import { avatarMood, callState, conversationState, isHolding, machineGroups, moodText, stageMood, hasUnread, stateKind, stateText } from "./conversation-state";
 
 const row = (threadId: string, extra: Partial<ParticipantView> = {}): ParticipantView => ({
   threadId, title: threadId, selected: false, available: true, switching: false, unread: 0, reach: "listening",
@@ -78,10 +78,7 @@ test("it listens only while the person talks to it and it can take it: hearing t
   expect(stageMood({ ...call, personSpeaking: false })).toBe("idle");
 });
 
-test("the person in the picture-in-picture keeps their own moves; the stage says its agent's in words", () => {
-  expect(personMood({ inCall: true, speaking: true })).toBe("speaking");
-  expect(personMood({ inCall: true, speaking: false })).toBe("present");
-  expect(personMood({ inCall: false, speaking: true })).toBe("idle");
+test("the stage says its agent's moves in words", () => {
   expect(["offline", "speaking", "listening", "working", "idle"].map((mood) => moodText(mood as never, en)))
     .toEqual(["Offline", "Speaking", "Listening to you", "Working", "Resting"]);
 });

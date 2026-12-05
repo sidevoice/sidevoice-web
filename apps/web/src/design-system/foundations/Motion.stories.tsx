@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode,
 import { Badge, Button, ChoiceCard, Chip, CopyButton, DisclosureButton, DisclosurePanel, Field, IconButton, IconSwap, ProgressBar, Segmented, Select,
   Slider, Switch, Tabs, TextSwap, useDisclosure } from "@sidevoice/ui/primitives";
 import { JumpToLatest } from "@sidevoice/ui/composites";
-import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, PauseIcon, PlayIcon, SidebarCollapseIcon, SidebarExpandIcon, StopIcon } from "@sidevoice/ui/icons";
+import { CheckIcon, CopyIcon, EyeIcon, EyeOffIcon, PauseIcon, PlayRecordingIcon, SidebarCollapseIcon, SidebarExpandIcon, StopIcon } from "@sidevoice/ui/icons";
 import "./foundations.css";
 
 /* The motion vocabulary as the components wear it (T39): every component that moves, live, each with the tokens it moves on
@@ -79,10 +79,10 @@ function SwapRotate() {
   const [on, flip] = useToggle();
   return <div className="catalogue-row">
     <IconButton variant="tonal" size="sm" shape="circle" label={on ? "Pause" : "Play"} aria-pressed={on} onClick={flip}>
-      <IconSwap motion="rotate" show={on ? "pause" : "play"} faces={{ play: <PlayIcon />, pause: <PauseIcon /> }} />
+      <IconSwap motion="rotate" show={on ? "pause" : "play"} faces={{ play: <PlayRecordingIcon />, pause: <PauseIcon /> }} />
     </IconButton>
     <Button variant="tonal" size="sm" onClick={flip}>
-      <IconSwap motion="rotate" show={on ? "stop" : "play"} faces={{ play: <PlayIcon />, stop: <StopIcon /> }} />
+      <IconSwap motion="rotate" show={on ? "stop" : "play"} faces={{ play: <PlayRecordingIcon />, stop: <StopIcon /> }} />
       <TextSwap show={on ? "stop" : "try"} faces={{ try: "Try", stop: "Stop" }} />
     </Button>
   </div>;

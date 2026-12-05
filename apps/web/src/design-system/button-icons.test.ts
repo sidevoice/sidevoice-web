@@ -115,9 +115,9 @@ const CANCEL = /^([\w.]+\.cancel(Download|Turn)?|wizard\.skip\.goBack)$/;
 
 test("every Cancel is secondary, its words alone: a ghost Cancel does not read as a button (operator, 2026-12-03)", () => {
   const cancels = all.filter((button) => keysOf(button).some((key) => CANCEL.test(key)));
-  // Eight today (2026-12-03): PairingDialog, ProviderConnect, MachineList's rename, the skip confirm, LocalHostInstallEntry,
-  // ModelPrepare, Settings › Updates, the person's turn. A reading that lost them would pass below.
-  expect(cancels.length).toBeGreaterThanOrEqual(8);
+  // Seven today (2026-12-05): PairingDialog, ProviderConnect, MachineList's rename, the skip confirm, LocalHostInstallEntry,
+  // ModelPrepare, Settings › Updates. A reading that lost them would pass below.
+  expect(cancels.length).toBeGreaterThanOrEqual(7);
   const wrong = cancels.filter((button) => roleOf(button.open) !== '"secondary"' || toneOf(button.open) !== "" || hasIcon(button)).map((button) => button.at);
   expect(wrong, "Cancel buttons that are not secondary, or that carry a tone or an icon").toEqual([]);
   // The update notice draws its Cancel download from its ACTIONS table (no key inside the <Button>, so not seen above): its entry

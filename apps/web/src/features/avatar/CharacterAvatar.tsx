@@ -117,9 +117,8 @@ export function CharacterAvatar(props: CharacterAvatarProps) {
   return props.spec.kind === "bicho" ? <CreatureAvatar {...props} seed={props.spec.seed} /> : <DrawnAvatar {...props} spec={props.spec} />;
 }
 
-/** The stage's figure box (styles/call.css .stage-agent, call-view.css --stage-head-y): its feet at 106 and the top of
- *  its head at 20 of its 120. The creature stands in it, so what is laid out round the figure (the balloons, the
- *  person's lift on a phone) stays where it was. */
+/** The stage's figure box (styles/call.css .stage-agent): its feet at 106 and the top of its head at 20 of its 120. The
+ *  creature stands in it, so what is laid out round the figure (the person's lift on a phone) stays where it was. */
 const FIGURE = { feet: 106 / 120, crown: 20 / 120 };
 
 /** A conversation's creature (creature/host.ts): live on the stage's scene, a still face elsewhere. */

@@ -94,7 +94,7 @@ test("a touch input is 16px at least (a rem is 15px) and the body's size where t
  assert.match(components,/@media \(any-pointer: coarse\) \{ \.ui-input, \.ui-select, \.ui-textarea \{ font-size: /);
  assert.match(fs.readFileSync(path.join(src,"ui/primitives/Select.tsx"),"utf8"),/<input [^>]*className="ui-select-input"[^>]*role="combobox"/,"the searchable Select's field is its box's");
  assert.match(components,/\n\.ui-select-input \{[^}]*font: inherit;/,"and takes the box's size");
- assert.ok(floors.length>=5,"the touch overrides: "+floors.length);
+ assert.ok(floors.length>=4,"the touch overrides: "+floors.length);
  for(const [file,value] of floors)assert.match(value,/^max\(16px, var\(--sv-font-md\)\)$/,file);
  assert.doesNotMatch(fs.readFileSync(path.join(src,"features/conversation/transcript.css"),"utf8"),/max\(1rem/);
 });
@@ -103,11 +103,6 @@ test(".sv-text-* line heights grow with the scale, like the tokens",()=>{
  const rules=[...base.matchAll(/\n\.sv-text-(\w+) \{([^}]*)\}/g)];
  assert.equal(rules.length,6);
  for(const [,size,body] of rules)assert.match(body,/line-height: calc\([\d.]+rem \* var\(--sv-line-k, 1\)\)/,size);
-});
-
-test("the stage's Cancel follows the stage's capped scale",()=>{
- const view=fs.readFileSync(path.join(src,"features/call/call-view.css"),"utf8");
- assert.match(view,/\.cancel-input \{[^}]*font-size: calc\(clamp\(13px, calc\(15 \* var\(--u\)\), 18px\) \* var\(--sv-stage-text-scale, 1\)\)/);
 });
 
 test("a badge's box grows with its text, never shrinks; a count on an icon follows it only a little",()=>{

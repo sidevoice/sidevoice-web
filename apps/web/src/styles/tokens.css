@@ -6,11 +6,6 @@
   /* The brand accent (from the Sidevoice brand kit): lila on dark, noche on lila, and mustard for the
      mark's fourth bar. The rest are the same hue, stepped for text, fills and selection. */
   --sv-primary: #c9b6ec;
-  --sv-on-primary: #2a1a40;
-  --sv-primary-soft: #e4dbf6;
-  --sv-primary-dim: #b7a6d6;
-  --sv-primary-muted: #3a2f52;
   --sv-selected: #2a2438;
   --sv-selected-border: #8a76b3;
-  --sv-shadow-dialog: 0 24px 80px rgb(0 0 0 / 55%);
 }

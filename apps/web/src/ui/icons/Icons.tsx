@@ -5,7 +5,7 @@
  * drawing each thing in Sidevoice wears; swapping one is a line of the table.
  *
  * The exceptions are below, drawn here: the attention burst (an illustration in colours of its own), Sidevoice's own mark and tile,
- * the logos of other people's products (unaltered from their brand kits), and Linux's, for which the set has no mark. And one
+ * and the logos of other people's products (unaltered from their brand kits). And one
  * off face the set has no drawing for, struck through here (struck: captions off, the CC badge with a slash).
  */
 import { useId } from "react";
@@ -102,8 +102,7 @@ export const UnlinkIcon = icon("unlink", 16);
 /** Showing what a secret field holds, and hiding it again. */
 export const EyeIcon = icon("eye", 16);
 export const EyeOffIcon = icon("eyeOff", 16);
-/** Playing something to hear, and stopping it (StopIcon also stops a try, and this computer's service). */
-export const PlayIcon = icon("play", 16);
+/** Stopping what plays (a try, and this computer's service). */
 export const StopIcon = icon("stop", 14);
 /** Back a step. */
 export const BackIcon = icon("back", 16);
@@ -147,12 +146,10 @@ export const CallIcon = icon("call", 22);
 export const HangupIcon = icon("hangup", 22);
 export const SkipIcon = icon("skip", 22);
 export const DownloadsIcon = icon("downloads", 18);
-export const ListenAgainIcon = icon("listenAgain", 14);
 export const PauseIcon = icon("pause", 16);
 /** A try's recording, played and paused (TryTake). */
 export const PlayRecordingIcon = icon("playRecording", 16);
 export const PauseRecordingIcon = icon("pauseRecording", 16);
-export const KeyboardIcon = icon("keyboard", 20);
 /** What is said, shown on the stage as it is said: on (the CC badge), or turned off (the badge struck through: the set has no off
  *  face for it). */
 export const CaptionsIcon = icon("captions", 22);
@@ -161,17 +158,11 @@ export const CaptionsOffIcon = struck("captionsOff", 22);
 export const SendIcon = icon("send", 18);
 
 // ----- a message's delivery, drawn like the play mark beside it so both sit on the time's line at one size
-export const SentIcon = icon("sent", 12);
-export const ReadIcon = icon("read", 12);
 export const PendingIcon = icon("pending", 12);
 export const UncertainIcon = icon("uncertain", 12);
 
-// ----- what answers, when a row names it
-// One object each, in one stroke: what you say going in is the microphone, the voice coming out its waveform, a model a
-// box you download — the same drawing wherever the meaning shows.
+// ----- what answers, when a row names it: a model, a box you download.
 export const ModelsIcon = icon("models", 16);
-export const ListensIcon = icon("listens", 12);
-export const SpeaksIcon = icon("speaks", 12);
 
 // ----- the settings, one mark per section
 export const GeneralIcon = icon("general", 16);
@@ -219,7 +210,7 @@ export const AllowIcon = icon("allow", 18);
 export const InstallIcon = icon("install", 18);
 /** Keeping what was typed: a name. */
 export const SaveIcon = icon("save", 18);
-/** Scanning a QR code with the camera: the pairing code a machine shows, on a phone (its typed way is KeyboardIcon). */
+/** Scanning a QR code with the camera: the pairing code a machine shows, on a phone. */
 export const ScanCodeIcon = icon("scanCode", 18);
 
 // ----- a state, said beside its words
@@ -227,9 +218,6 @@ export const CheckIcon = icon("check", 18);
 export const WarningIcon = icon("warning", 18);
 export const AddIcon = icon("add", 18);
 export const InfoIcon = icon("info", 18);
-/** Something new under it (VARIANTS `new-mark` A): a filled sparkle, as a star is never a state anywhere in the room.
- *  The outline in the ground behind it is the stylesheet's. */
-export const NewSparkleIcon = icon("newSparkle", 12);
 
 /* The transcript's own marks (features/conversation): its head's, a message's delivery ticks, a reply's replay and fold, the jump
  * to the latest, the person's open turn. */
@@ -261,16 +249,6 @@ export function AttentionBurstIcon({ className, size = 30 }: IconProps) {
     <circle cx="15" cy="20.4" r="1.9" fill="#2a1a40" />
   </svg>;
 }
-
-/* A platform's mark: the set's where it has one (Apple's, Windows'), and Linux's drawn here as a line drawing with the set's
- * round caps and joins, for Tabler has none. */
-export const AppleIcon = icon("apple", 12);
-
-export function LinuxIcon({ className, size = 12 }: IconProps) {
-  return <svg className={className} viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3c-2.5 0-4 2-4 4.5 0 1.5-.5 2.5-1.5 4S5 14.5 5 16.5c0 2.5 2 3.5 3.5 3.5S11 19 12 19s2 1 3.5 1S19 19 19 16.5c0-2-.5-3-1.5-5S16 9 16 7.5C16 5 14.5 3 12 3Z" /><path d="M10 8.5h.01M14 8.5h.01M11 11h2l-1 1.5-1-1.5Z" /></svg>;
-}
-
-export const WindowsIcon = icon("windows", 12);
 
 /** Another product's mark as its brand kit draws it, unaltered: in the text's colour where the kit allows one colour,
  *  in its own where it does not (Claude's). Hidden from assistive tech: its name is always said beside it. */
@@ -326,16 +304,6 @@ function tileBars() {
     .map(([, x, y, width, height, rx, fill]) => ({ x: Number(x), y: Number(y), width: Number(width), height: Number(height), rx: Number(rx), fill }));
 }
 export const SIDEVOICE_TILE_BARS = /* @__PURE__ */ tileBars();
-
-/** The logo for what a machine said it runs, from the first word of its platform line; a machine we
- *  cannot place gets the plain machine. */
-export function PlatformIcon({ platform, size = 12 }: { platform: string; size?: number }) {
-  const name = platform.toLowerCase();
-  if (name.startsWith("macos") || name.startsWith("darwin") || name.startsWith("ios")) return <AppleIcon size={size} />;
-  if (name.startsWith("windows") || name.startsWith("win32")) return <WindowsIcon size={size} />;
-  if (name.startsWith("linux")) return <LinuxIcon size={size} />;
-  return <MachinesIcon size={size} />;
-}
 
 /** A harness as its own mark, never its name in words: the ones we recognise by theirs, any other by MCP's. The
  *  harness says who it is as it likes ("claude", "claude-code"); what follows the product's name does not matter. */

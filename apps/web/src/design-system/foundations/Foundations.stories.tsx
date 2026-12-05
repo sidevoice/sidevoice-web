@@ -42,9 +42,8 @@ const COLOUR_GROUPS: [string, RegExp][] = [
   ["Voice", /^--sv-voice/],
   ["Status", /^--sv-(positive|warning|danger)/],
   ["Conversation states", /^--sv-state-/],
-  ["Chat", /^--sv-chat-/],
   ["Controls", /^--sv-(button|hover|pressed)/],
-  ["Overlays", /^--sv-(tooltip|toast)/],
+  ["Overlays", /^--sv-tooltip/],
 ];
 
 function ColourGroups() {

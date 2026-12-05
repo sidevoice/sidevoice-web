@@ -9,8 +9,6 @@ const CALL_MENU = "The call's ⋮ menu is the runtime's: services/room-session-c
 const PANEL_DIALOG = "A column (or a sheet) that is a dialog only while it lies over the call (a phone, a compact window) and a region of the page otherwise; lib/use-surface holds its focus, Escape and return. The Dialog primitive is a modal <dialog> of its own, not a panel that turns modal (decision for the human: a sheet primitive, M1 S5/W3).";
 const BARE = "A bare control whose look is its content and whose answer to the pointer is drawn around it, not on it; Pressable would lay the theme's hover and press wash over it, a look it never had (decision for the human: Pressable's wash, or another catalogue component, M1 S5/W3).";
 const LANGUAGES_MORE = "\"+N more\" opens every language from inside a line of words, drawn as that line's own link (its weight, always underlined); Button variant=\"link\" draws a heavier link, underlined only in running text. Decision for the human: the Button link's look here, or this one (sweep W2).";
-const BOARD = "A button review board (the operator's, still open) shows a dialog's buttons on a bare dialog surface (ui-dialog-surface) with no head or title, which no component draws (DialogSurface always has its title); decision for the human: close the board, or draw that row in a whole DialogSurface.";
-const LEGACY = "The legacy pre-Storybook page (design-system.html) with hand-made copies of the patterns; decision for the human: delete it (M1 §3, decision 1).";
 
 export const UI_EXCEPTIONS = [
   { file: "src/features/call/AudioDevices.tsx", rule: "ui/boundary", max: 1, reason: DEVICES },
@@ -32,7 +30,6 @@ export const UI_EXCEPTIONS = [
   { file: "src/features/avatar/CharacterAvatar.tsx", rule: "ui/no-raw-control", max: 2, reason: ART },
   { file: "src/features/avatar/MicrophoneHero.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/call/BalloonTail.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
-  { file: "src/features/call/CallStage.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/conversation/VoiceBars.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/conversation/VoiceBars.tsx", rule: "ui/no-raw-text", max: 8, reason: "Product art: the voice's bars are drawn as elements (a bar an <i>, the meter's moving middle a <b>), not words; the bars' sheets and their e2e read them so." },
   { file: "src/features/settings/ModelLanguages.tsx", rule: "ui/no-raw-control", max: 1, reason: LANGUAGES_MORE },
@@ -42,8 +39,6 @@ export const UI_EXCEPTIONS = [
   { file: "src/features/settings/model-facts.tsx", rule: "ui/no-raw-text", max: 8, reason: "The model's spec sheet: a description list that puts each label over its value on a narrow phone or with larger text, where DescriptionList keeps its two columns at every width. Decision for the human: a DescriptionList that stacks when narrow, or this one (sweep W2)." },
   { file: "src/features/settings/service-version.tsx", rule: "ui/no-raw-text", max: 4, reason: "The service's facts side by side, each under its name (the version at the start, the port at the card's end), a layout DescriptionList has not (terms beside their values, or one column). Decision for the human: such a layout in DescriptionList, or this one (sweep W2)." },
   { file: "src/features/settings/TryTake.tsx", rule: "ui/no-raw-control", max: 3, reason: "A scrubber over the drawn take (role=slider with its own keys); decision for the human: a Slider with a track slot, or this stays (M1 §3, decision 3)." },
-  { file: "src/features/ButtonAudit.stories.tsx", rule: "ui/no-ui-class", max: 1, reason: BOARD },
-  { file: "src/features/ButtonRoles.stories.tsx", rule: "ui/no-ui-class", max: 1, reason: BOARD },
   { file: "src/features/onboarding/Wizard.tsx", rule: "ui/no-raw-control", max: 1, reason: "The first-run setup's own frame, a fixed-height modal <dialog>: its brand, the stepper over the title, a body that slides in per step and a footer the pairing form sends its Connect into. Dialog's surface (a head with its title and close, a body, a footer) has no place for the stepper nor the step's travel; decision for the human: Dialog grows a setup layout, or this stays." },
   { file: "src/features/onboarding/ReadyStep.tsx", rule: "ui/no-raw-text", max: 2, reason: "The recap's rows are tiles (an icon, the term over its value, a check) laid out by the row itself; DescriptionItem draws only a term and a value in the list's own grid (its box is none). Decision for the human: DescriptionItem gets a leading and a trailing slot, or the recap keeps its own <dt>/<dd>." },
   { file: "src/features/pairing/MachineChoices.tsx", rule: "ui/no-raw-control", max: 1, reason: "Where the agents run, as cards that act at once (the no machine screen: no choice to confirm). No component is a whole card that is a plain button (ChoiceCard is a radio, Pressable has no card look); decision for the human: a Card that is a button, or this stays." },
@@ -53,13 +48,6 @@ export const UI_EXCEPTIONS = [
   { file: "src/design-system/Overview.stories.tsx", rule: "ui/no-raw-control", max: 1, reason: "The catalogue's overview links each specimen to its story in the catalogue's own window (target=_top, out of the story's frame), which Link does not open (in place or in a new tab only)." },
   { file: "src/journeys/main.tsx", rule: "ui/no-raw-control", max: 2, reason: "The dev harness's own index page (journeys.html), not the product." },
   { file: "src/journeys/main.tsx", rule: "ui/no-raw-text", max: 8, reason: "The dev harness's own index page (journeys.html), not the product." },
-  { file: "src/design-system/AppPatterns.tsx", rule: "ui/no-raw-control", max: 19, reason: LEGACY },
-  { file: "src/design-system/AppPatterns.tsx", rule: "ui/no-native-title", max: 1, reason: LEGACY },
-  { file: "src/design-system/AppPatterns.tsx", rule: "ui/no-ui-class", max: 27, reason: LEGACY },
-  { file: "src/design-system/AppPatterns.tsx", rule: "ui/no-raw-text", max: 104, reason: LEGACY },
-  { file: "src/design-system/DesignSystemPage.tsx", rule: "ui/no-raw-control", max: 3, reason: LEGACY },
-  { file: "src/design-system/DesignSystemPage.tsx", rule: "ui/no-ui-class", max: 4, reason: LEGACY },
-  { file: "src/design-system/DesignSystemPage.tsx", rule: "ui/no-raw-text", max: 24, reason: LEGACY },
   { file: "src/design-system/foundations/Foundations.stories.tsx", rule: "ui/no-native-title", max: 2, reason: "Foundations draws the tokens themselves: a swatch names its token in a title." },
   { file: "src/design-system/foundations/InteractionStates.stories.tsx", rule: "ui/no-raw-control", max: 2, reason: "Draws raw boxes in the module's ui-state classes on purpose, to show each pseudo-state at rest." },
   { file: "src/design-system/foundations/InteractionStates.stories.tsx", rule: "ui/no-ui-class", max: 2, reason: "Draws raw boxes in the module's ui-state classes on purpose, to show each pseudo-state at rest." },

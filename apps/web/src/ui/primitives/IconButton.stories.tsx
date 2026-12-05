@@ -86,7 +86,7 @@ export const OnATurn: Story = {
   name: "On a turn",
   render: () => (
     <div className="catalogue-row" style={{ gap: 20 }}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 6px 6px 14px", borderRadius: 999, background: "var(--sv-chat-person-bg, var(--sv-accent-soft))", color: "var(--sv-chat-person-fg, var(--sv-text))" }}>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 9, padding: "6px 6px 6px 14px", borderRadius: 999, background: "var(--sv-person-bubble-bg)", color: "var(--sv-person-bubble-fg)" }}>
         <TurnMicIcon size={16} />
         <IconButton size="xs" shape="circle" variant="secondary" label="Cancel sending"><TurnCancelIcon /></IconButton>
       </span>

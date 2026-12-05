@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Button, Switch } from "@sidevoice/ui/primitives";
-import { PlayIcon } from "@sidevoice/ui/icons";
+import { PlayRecordingIcon } from "@sidevoice/ui/icons";
 import { CallToolbar } from "./CallToolbar";
 import { App } from "../../app/App";
 import { BASE_FACTS } from "../../journeys/shots";
@@ -121,7 +121,7 @@ function Pressable() {
       <div className="catalogue-row" style={{ marginBottom: 20 }}>
         <Switch checked={slow} onChange={setSlow} aria-labelledby="callbar-slow" />
         <span id="callbar-slow" className="catalogue-label" style={{ margin: 0 }}>Slow motion ×5</span>
-        <Button variant="tonal" size="sm" onClick={replyStarts}><PlayIcon />A reply starts</Button>
+        <Button variant="tonal" size="sm" onClick={replyStarts}><PlayRecordingIcon />A reply starts</Button>
       </div>
       <div className={slow ? "callbar-slow" : undefined} style={{ maxWidth: 760 }}>
         <RoomStoreContext.Provider value={store}>

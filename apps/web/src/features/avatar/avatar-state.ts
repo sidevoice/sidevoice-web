@@ -1,4 +1,3 @@
-import { useId, useLayoutEffect, useSyncExternalStore } from "react";
 import { playbackLevel, type PlaybackLevelSample } from "../../state/playback-level";
 import { avatarKey, type AvatarMood, type AvatarSpec } from "./avatar-spec";
 import { avatarRepertoire } from "./bicho-draw";
@@ -328,15 +327,4 @@ export function createAvatarStates(): AvatarStates {
       return () => { listeners.delete(listener); };
     },
   };
-}
-
-const figures = createAvatarStates();
-/** A figure drawn in one place with nothing behind it to share it (the design system's pictures): its own entry, on the
- *  same clock as every other. */
-export function useAvatarState(spec: AvatarSpec, mood: AvatarMood): AvatarState {
-  const id = useId();
-  const key = avatarKey(spec);
-  useLayoutEffect(() => { figures.set(id, { spec, mood }); }, [id, key, mood]);
-  useLayoutEffect(() => () => figures.drop(id), [id]);
-  return useSyncExternalStore(figures.subscribe, () => figures.get(id) ?? stillAvatar(mood), () => stillAvatar(mood));
 }
