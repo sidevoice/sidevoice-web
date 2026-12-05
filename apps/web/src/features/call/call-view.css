@@ -1,6 +1,5 @@
 /* The call (CallStage, CallToolbar): the stage the conversation's agent fills, and the call bar under it (the dock), on the
- * design system's tokens alone; the legacy design-system page's "Call · stage" and "Call · bar" patterns
- * (design-system/app-patterns.css) are static mockups of the same.
+ * design system's tokens alone.
  * The shared components' CSS (ui/styles/components.css) is loaded after this file, so whatever restyles a component here
  * goes through an id of the call's rather than through the order of the files. A phone is a touch screen under 900px or
  * any window under 560px (state/call-layout.ts NARROW_QUERY); a desktop window between is a compact desktop
@@ -23,25 +22,17 @@
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg);
   transition: border-color var(--sv-dur-base) var(--sv-ease), box-shadow var(--sv-dur-base) var(--sv-ease); }
 
-/* A slide (2026-10-15): what is laid on the tile — the name, the voice models, the badge, the balloons, the transcript's
+/* A slide (2026-10-15): what is laid on the tile — the name, the voice models, the badge, the transcript's
  * button, the pill — is drawn once for a tile --stage-ref px tall (one per form factor, beside its --stage-ratio below)
  * and scales with the tile: --u is one of those px on screen (the tile's height over --stage-ref; --k, the scene's, is
- * its height over 440). So at any size the composition is the same, only larger or smaller: the balloon always at the
- * same height over the agent, the chips in the same share of the corner. No breakpoint inside the tile changes a size.
- * Text follows the tile within bounds (best practice: never under a readable body size, never shouting on a big
- * screen): the agent's balloon 18–34px, the person's 16–28px, the stage's name 14–26px, the chips and the badge
- * 11–15px; a chrome item's box is in its own text's em, so it grows with its words. A control is never under 24px
- * (WCAG 2.5.8). The phone's nominal sizes, a little smaller than a desktop's, are the phone form factor's, never a
- * window width's. */
+ * its height over 440). So at any size the composition is the same, only larger or smaller: the chips in the same share
+ * of the corner. No breakpoint inside the tile changes a size. Text follows the tile within bounds (best practice: never
+ * under a readable body size, never shouting on a big screen): the stage's name 14–26px, the chips and the badge 11–15px;
+ * a chrome item's box is in its own text's em, so it grows with its words. A control is never under 24px (WCAG 2.5.8).
+ * The phone's nominal sizes, a little smaller than a desktop's, are the phone form factor's, never a window width's. */
 .stage-tile { --stage-ref: 600; --u: calc(var(--k, 1) * 440px / var(--stage-ref));
   --stage-inset: calc(16 * var(--u)); --entry: clamp(36px, calc(44 * var(--u)), 56px);
-  --chip-fs: calc(clamp(11px, calc(12 * var(--u)), 15px) * var(--sv-stage-text-scale, 1)); --name-fs: calc(clamp(14px, calc(20 * var(--u)), 26px) * var(--sv-stage-text-scale, 1));
-  --bubble-fs: calc(clamp(18px, calc(25.6 * var(--u)), 34px) * var(--sv-stage-text-scale, 1)); --bubble-lh: 1.375; --bubble-pad: 24; --peek: 20; --tail-w: calc(72 * var(--u)); --tail-h: calc(40 * var(--u));
-  --person-fs: calc(clamp(16px, calc(22.4 * var(--u)), 28px) * var(--sv-stage-text-scale, 1)); --person-lh: 1.4286; --person-pad-b: 12; --person-pad-i: 20; --person-live-w: 272;
-  --fig-px: min(calc(var(--stage-avatar-share, .56) * 440px * var(--k, 1)), var(--stage-avatar-max, 420px)); }
-/* The person's balloon's height: three of its whole-pixel lines, its margins and padding. Where the balloons are laid (the
- * tile), from that place's own sizes. */
-.stage-tile { --person-live-h: calc(3 * round(nearest, calc(var(--person-fs) * var(--person-lh)), 1px) + 16 * var(--u) + 2 * var(--person-pad-b) * var(--u)); }
+  --chip-fs: calc(clamp(11px, calc(12 * var(--u)), 15px) * var(--sv-stage-text-scale, 1)); --name-fs: calc(clamp(14px, calc(20 * var(--u)), 26px) * var(--sv-stage-text-scale, 1)); }
 /* No conversation: the tile fills the stage rather than keeping a shape; its words keep the interface's size. */
 .stage-tile.stage-empty { --u: 1px; }
 /* The canvas the agent is drawn on keeps one shape per form factor (--stage-ratio, width over height), never whatever
@@ -59,10 +50,8 @@
    * room: a square left the creature a few dozen px tall under a card); its chrome keeps the sizes the square gave it,
    * from the tile's width (--kw, its width over 440). */
   .stage-tile[data-mood] { --stage-ratio: fill; --stage-ref: 360; --u: calc(var(--kw, var(--k, 1)) * 440px / var(--stage-ref)); }
-  /* The phone's slide: a tighter inset, smaller balloons and a smaller tail. */
-  .stage-tile { --stage-inset: calc(12 * var(--u));
-    --bubble-fs: calc(clamp(18px, calc(22.4 * var(--u)), 34px) * var(--sv-stage-text-scale, 1)); --bubble-lh: 1.4286; --bubble-pad: 20; --peek: 16; --tail-w: calc(58 * var(--u)); --tail-h: calc(32 * var(--u));
-    --person-fs: calc(clamp(16px, calc(19.2 * var(--u)), 28px) * var(--sv-stage-text-scale, 1)); --person-lh: 1.5; --person-pad-b: 8; --person-pad-i: 16; --person-live-w: 240; }
+  /* The phone's slide: a tighter inset. */
+  .stage-tile { --stage-inset: calc(12 * var(--u)); }
 }
 .stage-canvas { position: absolute; inset: 0; overflow: hidden;
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--av-color, var(--sv-accent)) 18%, transparent), transparent 60%), var(--sv-stage-bg); }
@@ -100,148 +89,12 @@
 .stage-name { position: absolute; z-index: 2; top: var(--stage-inset); left: calc(var(--stage-inset) + 4 * var(--u)); display: grid; max-width: min(60%, calc(100% - 2 * var(--stage-inset)));
   font-size: var(--name-fs); }
 
-/* Under the name, the agent's bubble; between turns its activity is said there to assistive tech only (the sidebar
- * shows it). */
-/* The balloon stands just above the agent's head, whatever the tile's size, and never leaves the tile (2026-10-15).
- * The scene is drawn 440 tall, scaled to the tile (--k) and standing on its foot (styles/call.css): the agent's feet
- * at 357 of it (83 above the tile's foot), its figure --fig tall with its feet at 106 of its 120 box, and the head's top
- * near 20 of it (--stage-head-y: a reference, not every bicho's exact bound); idle, it grows 1.1 from 93.5. The
- * balloon's foot, its tail below it besides, sits there; from the tile's top inset down, it is laid at the bottom of
- * that room, and a balloon taller than the room starts at the top instead of leaving the tile (safe end). */
-.stage-top {
-  position: absolute; z-index: 2; top: var(--stage-inset); left: var(--stage-inset); right: var(--stage-inset);
-  bottom: calc(83px * var(--k, 1) + var(--fig-px) * (106 - var(--stage-head-y, 20)) / 120 + var(--tail-h) + 8 * var(--u));
-  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); justify-items: center; pointer-events: none; }
-.stage-top > * { grid-area: 1 / 1; align-self: safe end; }
-/* What is said on the stage, the agent's and the person's alike: big and clear, read at a glance (2026-10-14): 22.4/32 on the
- * slide, 19.2/28.8 on a phone's, within 16–28px (the tile's --person-fs). The brand's DM Sans as everywhere, bundled and variable, so its optical size
- * follows the size; a touch heavier and tighter than body text, as display text is; no line left ending on a lone word.
- * Three lines a page (PagedText), the end of the page before fading in the strip above them (--paged-peek, the
- * bubble's top padding). Its line height is kept on whole pixels, so the pages turn by an exact line at any size. */
-.speech-bubble { --paged-peek: calc(var(--peek) * var(--u)); --fs: var(--person-fs); --lh: var(--person-lh);
-  font-size: var(--fs); line-height: calc(var(--fs) * var(--lh)); line-height: round(nearest, calc(var(--fs) * var(--lh)), 1px);
-  font-weight: 450; letter-spacing: -.01em; text-wrap: pretty; }
-/* One width whatever the chunk, so the balloon does not jump as the voice moves from one chunk to the next. A speech
- * balloon drawn as the bichos are (operator, 2026-10-15): their ink (#1b1428), as heavy as a prop's on the figure at
- * this scale (--k, the scene's), round joins, a soft shadow under it as their ground's; uneven corners and a slight
- * lean, as drawn by hand. Its skin — fill, ink and shadow — is a layer under the words (::before), so it can lean while
- * the words stay square to the page and their lines are measured true; its tail (BalloonTail) leaves the bottom edge
- * off the middle and curves down to the agent; it pops out of that tail as it comes. Bigger words than the person's
- * (2026-10-15): 25.6/35.2 on the slide, 22.4/32 on a phone's, within 18–34px (--bubble-fs). The words said are the
- * balloon's ink, the rest a quieter one (4.5:1 and more on its fill). Made of the agent's own skin, in either theme as
- * the bichos are (decided 2026-10-15): its colour, pale, lit from the top left as their bodies (engine shade()), their
- * even ink all round and their gloss (.balloon-shine); the words not yet said a mix of the ink and the fill, 4.5:1 on
- * the palest and the deepest coat alike. */
-.stage-bubble { --balloon-line: clamp(3px, calc(var(--k, 1) * 3.6px), 5px);
-  --balloon-lines: var(--balloon-line); --balloon-ink: #1b1428; --balloon-said: #1b1428;
-  --balloon-fill: color-mix(in srgb, var(--av-color, #b48cff) 22%, #fff); --balloon-unsaid: color-mix(in srgb, #1b1428 68%, var(--balloon-fill));
-  --balloon-sheen: radial-gradient(90% 130% at 24% 14%, rgb(255 255 255 / 80%), transparent 58%);
-  --balloon-radius: calc(36 * var(--u)) calc(42 * var(--u)) calc(40 * var(--u)) calc(34 * var(--u)) / calc(38 * var(--u)) calc(34 * var(--u)) calc(42 * var(--u)) calc(40 * var(--u));
-  --balloon-tilt: .5deg; --balloon-shadow: 0 calc(14 * var(--u)) calc(24 * var(--u)) calc(-14 * var(--u)) rgb(27 20 40 / 55%);
-  --fs: var(--bubble-fs); --lh: var(--bubble-lh); --tail-at: calc(24 * var(--u));
-  position: relative; isolation: isolate; display: grid; width: 100%; max-width: calc(544 * var(--u)); min-width: 0; padding: var(--paged-peek) calc(var(--bubble-pad) * var(--u));
-  color: var(--balloon-unsaid); overflow-wrap: anywhere;
-  transform-origin: calc(var(--tail-at) + var(--tail-w) / 2) calc(100% + var(--tail-h)); animation: stage-balloon-in 460ms cubic-bezier(.3, 1.5, .5, 1) both; }
-@keyframes stage-balloon-in { from { opacity: 0; transform: translateY(calc(10 * var(--u))) scale(.6); } }
-/* Where it sits: pushed left of the agent, its right end over it, its tail out of the bottom-right corner and turned
- * toward it; it pops out of that tail. */
-.stage-bubble { justify-self: end; margin-inline-end: clamp(0px, calc(50% - 112 * var(--u)), calc(100% - min(100%, 544 * var(--u)))); transform-origin: calc(100% - var(--tail-at) - var(--tail-w) / 2) calc(100% + var(--tail-h)); }
-.stage-bubble .balloon-tail { left: auto; right: var(--tail-at); transform: scaleX(-1); }
-/* A reply leaving (its time over, or a new one over it): it lifts away and fades where the next comes in. */
-.stage-bubble[data-leaving] { animation: stage-bubble-out 500ms var(--sv-ease) forwards; pointer-events: none; }
-@keyframes stage-bubble-out { to { opacity: 0; transform: translateY(calc(-28 * var(--u))) scale(.94); } }
-@media (prefers-reduced-motion: reduce) { .stage-bubble[data-leaving] { animation: person-sent-fade 500ms linear forwards !important; } }
-.stage-bubble .lit-words { color: var(--balloon-said); }
-
-/* A balloon's skin, the agent's and the person's: under its words, leaning and cornered as its --balloon-* say. Its
- * tail and the bichos' gloss sit on it, under the words too (BalloonTail: the tail's ink as heavy as the edge's, on
- * screen whatever the box's scale). */
-:is(.stage-bubble, .person-turns .person-bubble)::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  border: solid var(--balloon-ink); border-width: var(--balloon-lines, var(--balloon-line)); border-radius: var(--balloon-radius);
-  background: var(--balloon-sheen), var(--balloon-fill); box-shadow: var(--balloon-shadow); transform: rotate(var(--balloon-tilt)); }
-.balloon-tail { position: absolute; z-index: -1; top: calc(100% - var(--balloon-line) - 1px); left: calc(50% - var(--tail-w) / 2); width: var(--tail-w); height: var(--tail-h);
-  overflow: visible; pointer-events: none; }
-.balloon-tail .tail-fill { fill: var(--balloon-fill); }
-.balloon-tail .tail-ink { fill: none; stroke: var(--balloon-ink); stroke-width: var(--balloon-line); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.balloon-shine { position: absolute; z-index: -1; left: calc(14 * var(--u)); top: calc(8 * var(--u)); width: calc(40 * var(--u)); height: calc(20 * var(--u)); overflow: visible; pointer-events: none; }
-.balloon-shine path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: .75; }
-
-/* The harness and model, at the tile's foot; they step aside while the person's bubble is up. */
+/* The harness and model, at the tile's foot; they step aside while a card is up (stage-voice.css). */
 .stage-tags { position: absolute; z-index: 2; left: 50%; bottom: var(--stage-inset); display: flex; justify-content: center; gap: .5em; max-width: calc(100% - 2 * var(--stage-inset)); transform: translateX(-50%);
   font-size: var(--chip-fs); }
 /* A Badge, size stage (em-based) and glass; it gives way to its words' ellipsis. */
 .stage-tag { flex: 0 1 auto; min-width: 0; }
 .stage-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.stage-tile:has(.person-bubble) .stage-tags { display: none; }
-
-/* What the person is saying, at the tile's foot on their side while they say it, with a way to take it back: a balloon
- * drawn as the agent's (the bichos' ink, uneven corners, a lean the other way), in the person's own fill and text as in
- * the transcript (transcript.css: one rule for both), its tail out of the tile's corner toward the speaker, off the
- * picture (BalloonTail). Speaking again during what was just sent's moment, the sent one lifts away under the new bars
- * (PersonTurn). */
-/* One size for the person's balloon from the bars to what is sent (operator, 2026-10-15): three lines of what was said,
- * with their margins and the balloon's padding; it never grows or shrinks as its words move on, only with the tile
- * (its width in the slide's units, its height three of its whole-pixel lines). */
-.person-turns { --live-w: min(calc(var(--person-live-w) * var(--u)), 75cqi);
-  --live-h: var(--person-live-h);
-  position: absolute; z-index: 3; right: var(--stage-inset); bottom: var(--stage-inset); display: flex; flex-direction: column; align-items: flex-end; gap: calc(8 * var(--u)); }
-/* The same balloon in the transcript's message list (MessageList): capped like the final chat bubble at 86% or 34rem,
- * drawn as the stage's for a tile of about 590px (--u); no corner to sit in, so it flows, its tail hung below it. */
-.person-turns[data-inline] { --u: .75px; --peek: 20; --tail-w: calc(72 * var(--u)); --tail-h: calc(40 * var(--u));
-  --person-fs: calc(clamp(16px, calc(22.4 * var(--u)), 28px) * var(--sv-stage-text-scale, 1)); --person-lh: 1.4286; --person-pad-b: 12; --person-pad-i: 20;
-  --live-w: min(86%, 34rem); --live-h: auto; position: relative; inset: auto; align-items: flex-end; width: 100%; margin-bottom: var(--tail-h); }
-.person-turns[data-inline] .person-bubble { max-width: min(86%, 34rem); }
-.person-bubble { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: calc(4 * var(--u)) calc(8 * var(--u));
-  width: max-content; max-width: min(75cqi, calc(448 * var(--u))); padding: calc(var(--person-pad-b) * var(--u)) calc(var(--person-pad-i) * var(--u)); overflow-wrap: anywhere; }
-.person-turns .person-bubble { --balloon-line: clamp(3px, calc(var(--k, 1) * 3.6px), 5px); --balloon-ink: #1b1428; --balloon-fill: var(--sv-chat-person-bg);
-  --balloon-sheen: none; --balloon-radius: calc(28 * var(--u)) calc(34 * var(--u)) calc(26 * var(--u)) calc(32 * var(--u)) / calc(32 * var(--u)) calc(26 * var(--u)) calc(34 * var(--u)) calc(28 * var(--u)); --balloon-tilt: .6deg; --balloon-shadow: 0 calc(14 * var(--u)) calc(24 * var(--u)) calc(-14 * var(--u)) rgb(27 20 40 / 55%);
-  isolation: isolate; border: 0; background: none; box-shadow: none; }
-.person-turns .balloon-tail { left: auto; right: calc(6 * var(--u)); }
-/* Taking the turn back, said as clearly as the bars over it: on the slide too, never under 24px to touch. */
-.person-bubble .ui-button.cancel-input { flex: none; height: max(28px, 2.1333em); padding: 0 .6em; gap: .4em; font-size: calc(clamp(13px, calc(15 * var(--u)), 18px) * var(--sv-stage-text-scale, 1)); }
-.person-bubble .ui-button.cancel-input svg { width: 1.0667em; height: 1.0667em; }
-/* Speaking again: the sent one lifts away from the very place the bars come in, under them. */
-.person-turns > .person-bubble[data-under] { position: absolute; right: 0; bottom: 0; }
-
-/* While they speak and while it is transcribed, one size whatever happens in it (2026-10-15): the voice's bars on one
- * row, long and fine as a voice note, on the balloon itself (no pill of their own), in the person's light ink; under
- * them, at the end, the way to take the turn back, its row kept even while it is not offered. Transcribing, the bars
- * hold their last frame and blink (still, reduced). */
-.person-turns .person-bubble[data-live] { transform-origin: 100% calc(100% + var(--tail-h)); animation: stage-balloon-in 460ms cubic-bezier(.3, 1.5, .5, 1) both; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(4 * var(--u));
-  width: var(--live-w); height: var(--live-h); padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); }
-.person-turns .person-bubble[data-live] :is(.voice-wave, .voice-bars) { width: 100%; height: calc(44 * var(--u)); padding: 0; border-radius: 0; background: none; color: var(--sv-chat-person-fg); }
-.person-turns .person-bubble[data-live] .voice-bars { display: flex; justify-content: flex-end; }
-.person-turns .person-bubble[data-live] .voice-bars i { height: calc(20 * var(--u)); }
-.person-turns .person-bubble[data-live] .voice-bars i:nth-child(even) { height: calc(10 * var(--u)); }
-/* Transcribing, the bars stay exactly as the turn closed on them, and only blink there (operator, 2026-10-15). */
-.person-turns .person-bubble[data-live] .voice-wave[data-phase="transcribing"] .voice-wave-bars { animation: person-wave-blink 1s ease-in-out infinite; }
-@keyframes person-wave-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-.person-live-actions { display: flex; justify-content: flex-end; min-height: max(28px, calc(32 * var(--u))); }
-
-/* What was sent: its space above and below is margin, so a page is cut at its last line and not a sliver below it;
- * with the bubble's padding, the strip where the page before fades. It is never smaller than the bars' balloon it pops
- * out of (PersonTurn), and keeps its size: a longer turn pages inside it. */
-.person-said { flex: 1 1 calc(128 * var(--u)); min-width: 0; margin-block: calc(8 * var(--u)); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-/* Whether it got there: the transcript's checks, at the balloon's end, in the person's light ink. */
-.person-receipt { position: absolute; right: calc(var(--person-pad-i) * var(--u) + 6 * var(--u)); bottom: calc(var(--person-pad-b) * var(--u)); display: inline-flex; color: var(--sv-chat-person-fg); opacity: .85; }
-/* Its words keep clear of the checks. */
-.person-bubble[data-sent]:has(.person-receipt) .person-said { padding-inline-end: 1.25em; }
-.person-receipt[data-state="read"] { opacity: 1; }
-.person-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-danger); opacity: 1; }
-.person-turns .person-bubble[data-sent] { width: var(--live-w); height: var(--live-h); align-content: center; transform-origin: 100% 100%; }
-/* What was sent: a moment on the stage, then it leaves as the agent's balloon does (stage-bubble-out; a plain fade, reduced). */
-.person-bubble[data-leaving] { animation: stage-bubble-out 500ms var(--sv-ease) forwards; transform-origin: 100% 100%; }
-@media (prefers-reduced-motion: reduce) {
-  /* Its own duration: app.css cuts every animation short under reduced motion, and this fade is the reduced one. */
-  .person-bubble[data-leaving] { animation: person-sent-fade 500ms linear forwards !important; }
-  @keyframes person-sent-fade { to { opacity: 0; } }
-}
-/* The waveform elsewhere (transcript.css, shared with the transcript's open turn) is sized here. */
-.person-bubble .voice-wave { display: block; flex: none; width: calc(160 * var(--u)); height: calc(28 * var(--u)); color: var(--sv-state-listening); }
-/* The bars stand in for the waveform where the device asks for less motion: still, at rest heights. */
-.person-bubble .voice-bars { display: inline-flex; flex: none; align-items: center; gap: calc(3 * var(--u)); height: calc(20 * var(--u)); }
-.person-bubble .voice-bars i { display: block; width: calc(3 * var(--u)); height: calc(12 * var(--u)); border-radius: calc(2 * var(--u)); background: currentColor; }
-.person-bubble .voice-bars i:nth-child(even) { height: calc(6 * var(--u)); }
 
 /* No conversation on the stage. Its button only does something where the conversations are not already beside it. */
 .stage-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sv-space-3); padding: var(--sv-space-6);
@@ -365,9 +218,9 @@
   .call-bar .join-status { justify-self: stretch; contain: inline-size; }
 }
 
-/* Nothing here moves for a device that asks for less motion: the call and the waveform hold still (the join's dot is a StatusDot, still by itself). */
+/* Nothing here moves for a device that asks for less motion: the call holds still (the join's dot is a StatusDot, still by itself). */
 @media (prefers-reduced-motion: reduce) {
-  #call-controls #connect.reconnecting, .person-bubble .voice-wave-bars { animation: none; }
+  #call-controls #connect.reconnecting { animation: none; }
 }
 
 /* ---------- the room's call bar: the dock (decided, operator 2026-12-02: V7's dock, the only bar) ----------
@@ -422,13 +275,11 @@
 }
 
 /* The way into the transcript, in the tile's corner (TranscriptEntry): round, opaque for contrast over the tile's glow,
- * 44px to touch on the phone's slide (--entry: with the tile, never under 36px). The person's bubble and the agent's
- * badge keep clear of it. */
+ * 44px to touch on the phone's slide (--entry: with the tile, never under 36px). The agent's badge keeps clear of it. */
 .transcript-entry { position: absolute; z-index: 3; right: var(--stage-inset); bottom: var(--stage-inset); width: 44px; height: 44px; padding: 0; border-radius: 50%; box-shadow: var(--sv-shadow-xs); }
 .stage-tile > #transcript-toggle.transcript-entry { width: var(--entry); height: var(--entry); }
 .stage-tile > #transcript-toggle.transcript-entry svg { width: calc(var(--entry) * .4545); height: calc(var(--entry) * .4545); }
 .transcript-entry[aria-expanded="true"] { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
-.stage-tile:has(.transcript-entry) .person-turns { right: calc(var(--stage-inset) + var(--entry) + calc(8 * var(--u))); }
 .stage-tile:has(.transcript-entry) .stage-tags { max-width: calc(100% - 2 * (var(--stage-inset) + var(--entry) + calc(8 * var(--u)))); }
 
 .stage-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }

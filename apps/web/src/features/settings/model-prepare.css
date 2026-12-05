@@ -68,11 +68,6 @@
 .model-try-quote[data-clamped] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .model-try-heard .model-try-all { margin-inline-start: calc(-1 * var(--sv-space-2)); }
 .model-try-full { max-height: 14rem; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-/* With the try in its dialog, the block keeps one line on how the last one went. */
-.model-try-summary { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--sv-text-muted); }
-.model-try-summary q { color: var(--sv-text); }
-.model-try-summary[data-failed] { color: var(--sv-danger); }
-
 /* How a model runs (ModelRuntime): folded under its block, a disclosure (its text lined up with the block's, its own
  * padding pulled back) opening its panel; this device's capabilities, then each build to choose, each on the surface. */
 .model-runtime { margin-top: var(--sv-space-2); }
@@ -95,7 +90,6 @@
 .model-runtime-why { color: var(--sv-warning); }
 
 /* The model in use stays until this one is ready (there is no Save: it switches by itself). */
-
 
 /* The voice's sentence in its try (TtsTry): editable in place, its pencil beside it. */
 .voice-try-text { flex: 1; min-width: 0; }

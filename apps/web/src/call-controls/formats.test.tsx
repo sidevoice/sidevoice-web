@@ -77,8 +77,8 @@ test("just the avatar: its voice text is the room's lower third, docked under it
   expect(card).not.toBeNull();
   expect(card.querySelector<HTMLElement>(".paged-text")!.style.getPropertyValue("--paged-lines")).toBe("2");
   expect(litPart(card as HTMLElement).played).toBe("Okay. I'll start with");
-  // No balloon: no bubble, no tail, no gloss.
-  expect(document.querySelector(".speech-bubble, .balloon-tail, .balloon-shine")).toBeNull();
+  // The lower third has no tail.
+  expect(document.querySelector(".balloon-tail")).toBeNull();
   // Its controls come out of a handle, shown by the pointer on the creature only.
   expect(document.querySelector(".avatar-dock")).toBeNull();
   cleanup();
@@ -97,7 +97,7 @@ test("the title card: its captions are the stage's voice text, docked after it: 
   expect(litPart(card).played).toBe("Okay. I'll start with");
   // The stage's reading: three lines a page, the words said in the ink and the rest quiet.
   expect(card.querySelector(".paged-text[data-turn=page] .lit-text")).not.toBeNull();
-  expect(document.querySelector(".caption-line, .card-captions-lines, .speech-bubble")).toBeNull();
+  expect(document.querySelector(".caption-line, .card-captions-lines")).toBeNull();
   // It is the card's own look, in the window's margin: the stage's own would be cut by the window's edge (card-shadow.test.ts).
   expect(card).toHaveAttribute("translate", "no");
 });

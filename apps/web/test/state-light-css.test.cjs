@@ -155,13 +155,12 @@ test("the gear's marks are ringed in the ground behind the gear: nothing on them
   assert.ok(highlights.length >= 3, "the gear's marks' rules");
   for (const rule of highlights) assert.doesNotMatch(rule.body, /--dot-ring|--new-ground/, rule.selector);
   for (const rule of outside.filter((rule) => rule.selector.includes(".settings-notice"))) assert.doesNotMatch(rule.body, /--dot-ring/, rule.selector);
-  // Where a gear stands, its ground is named: the phone's header, the conversations' column (the catalogue's gear too).
+  // Where a gear stands, its ground is named: the phone's header, the conversations' column.
   // (Each the ground it paints: the phone's header and the column, both sunk below the room's canvas.)
   assert.match(find(outside, ".room-header").body, /--dot-ring: var\(--sv-bg-sunken\);/);
   assert.match(find(outside, ".room-header").body, /background: var\(--sv-bg-sunken\);/);
   assert.match(find(outside, ".conversation-sidebar").body, /--dot-ring: var\(--side-bg\);/);
   assert.match(find(outside, ".conversation-sidebar").body, /background: var\(--side-bg\);/);
-  assert.match(read("design-system/design-system.css"), /\.ds-gear \{ --dot-ring: var\(--sv-bg\);/);
   // Every mark is the primitive's ringed one; the attention dot is not the Settings nav's (.settings-attention rings in
   // the surface, settings.css), which would take its ring from the dialog's sheet once that is loaded.
   const gear = fs.readFileSync(__dirname + "/../src/features/highlights/highlights.tsx", "utf8");

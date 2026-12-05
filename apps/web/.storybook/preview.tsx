@@ -32,16 +32,13 @@ const withRoom: Decorator = (Story, context) => {
   const theme = context.globals.theme as Theme;
   const language = context.globals.locale as string;
   const motion = context.globals.motion as Motion;
-  const roles = context.globals.roles === "on";
   // Before the story renders: every component reads its words as it draws.
   setUiLanguage(language);
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
     root.setAttribute("data-motion", motion);
-    // Roles: tags every button with its variant (catalogue.css), to review which role each action has.
-    if (roles) root.setAttribute("data-sv-roles", ""); else root.removeAttribute("data-sv-roles");
-  }, [theme, motion, roles]);
+  }, [theme, motion]);
   const column = (which: "light" | "dark", node: ReactNode) => (
     <div className="catalogue-column" data-theme={which} key={which}>{node}</div>
   );
@@ -81,15 +78,8 @@ const preview: Preview = {
         { value: "still", title: "Still (reduced motion)" },
       ] },
     },
-    roles: {
-      description: "Tag every button with its role (variant)",
-      toolbar: { title: "Roles", icon: "tag", dynamicTitle: true, items: [
-        { value: "off", title: "Roles hidden" },
-        { value: "on", title: "Roles shown" },
-      ] },
-    },
   },
-  initialGlobals: { theme: "light", locale: "en", motion: "gpu", roles: "off" },
+  initialGlobals: { theme: "light", locale: "en", motion: "gpu" },
   parameters: {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },

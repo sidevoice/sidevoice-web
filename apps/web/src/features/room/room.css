@@ -1,6 +1,5 @@
-/* The room's header and its conversations (RoomHeader, ConversationSidebar, ConversationRows, ConversationAvatar), as
- * the app patterns "Room · header" and "Room · conversations" draw them (design-system/app-patterns.css), on the tokens
- * alone. On a phone (state/call-layout.ts NARROW_QUERY) the conversations have no column: a few sit in the header and
+/* The room's header and its conversations (RoomHeader, ConversationSidebar, ConversationRows, ConversationAvatar), on the
+ * tokens alone. On a phone (state/call-layout.ts NARROW_QUERY) the conversations have no column: a few sit in the header and
  * the whole list drops from it as a panel over the dimmed call; a compact desktop window (COMPACT_QUERY) keeps their
  * rail, and opens the whole list over the stage. This file loads before the shared components' CSS, so
  * what it changes on a Button is said under a parent of its own. */

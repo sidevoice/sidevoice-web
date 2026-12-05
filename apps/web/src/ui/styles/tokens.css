@@ -58,7 +58,6 @@
   --sv-space-8: 32px;
   --sv-space-10: 40px;
   --sv-space-12: 48px;
-  --sv-space-16: 64px;
 
   /* Shape: an inner radius is the outer one less its inset, and a control's is a quarter of its height (32 → 8, 40 → 10,
    * 48 → 12: the proportion Radix Themes steps its buttons by). 14 stays for menus, popovers and alerts. */
@@ -102,7 +101,7 @@
   --sv-ease: cubic-bezier(.2, 0, 0, 1);                 /* M3 standard */
   --sv-ease-out: cubic-bezier(.22, 1, .36, 1);          /* easeOutQuint: what enters, hover-in, a press's release */
   --sv-ease-in: cubic-bezier(.3, 0, .8, .15);           /* M3 emphasized-accelerate: what leaves */
-  --sv-ease-decelerate: cubic-bezier(.05, .7, .1, 1);   /* M3 emphasized-decelerate: dialogs, toasts in */
+  --sv-ease-decelerate: cubic-bezier(.05, .7, .1, 1);   /* M3 emphasized-decelerate: dialogs in */
   --sv-ease-in-out: cubic-bezier(.45, 0, .55, 1);       /* easeInOutSine: a loop's breath (a blink, a pulse), there and back alike */
   /* Springs as linear(), sampled from a damped spring (mass 1), for spatial movement only (position, size, a turn); colour
    * and opacity take a plain curve. Each token is its cubic fallback first and the spring only where the engine draws
@@ -189,9 +188,6 @@
   /* 3:1 on the disabled fill, as the dark theme's: what a disabled control draws still reads as a shape. */
   --sv-disabled-text: #85818f;
   --sv-scrim: rgb(27 18 40 / 45%);
-  /* The toast: a dark card. */
-  --sv-toast-bg: #2a1a40;
-  --sv-toast-text: #ffffff;
   /* The brand's wash (decided 2026-12-01, V5 C; the tooltip's too, 2026-12-03): the accent's soft partner at 60% at the top of a
    * floating surface, fading out by its foot — the popover's and the tooltip's (ui/styles/components.css), laid over their own
    * fill. Re-declared in Grafito, so it is mixed from the soft partner of the theme it is drawn in. */
@@ -204,20 +200,13 @@
   --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #1b1d24; --sv-tooltip-border: rgb(74 47 107 / 32%);
   --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 10%), 0 16px 34px rgb(42 26 64 / 14%);
   --sv-tooltip-key-bg: #f7f4fb; --sv-tooltip-key-text: #1b1d24; --sv-tooltip-key-edge: rgb(74 47 107 / 24%);
-  /* The chat's bubbles: a fill, its text and its quieter text (the time, the marks, what is not said yet), 4.5:1 and more on
-   * the fill (16.8 and 5.3; 11.0 and 7.4). The agent a white card; the person's balloon on the stage (transcript.css
-   * .person-bubble) the brand's lila itself, with white text and its own inks for what sits on it: white marks, a failure in
-   * pink (6.5), an unconfirmed mark a quieter lila (4.3). The person's messages in the transcript and their sent card on the
-   * stage wear the person's bubble instead (--sv-person-bubble-*, below).
-   * Soft cards (decided 2026-10-14), on the stage and in the transcript alike: an edge in a touch of the brand's lila,
-   * and a low, wide shadow that lifts them off any scene. */
-  --sv-bubble-edge: #c5b9d5; --sv-bubble-shadow: 0 3px 8px rgb(42 26 64 / 10%), 0 16px 36px -18px rgb(74 47 107 / 45%);
+  /* The chat's bubbles: the agent's a white card (the transcript's own), the person's messages and their sent card on the
+   * stage the person's bubble (--sv-person-bubble-*, below). Soft cards (decided 2026-10-14), on the stage and in the
+   * transcript alike: an edge in a touch of the brand's lila. */
+  --sv-bubble-edge: #c5b9d5;
   /* A phrase to say to an agent, on one line (the landing's message for the agent, its How it works step 3): an edge in
    * the brand's lila, a soft lila ring round it and a low violet shadow, as a command palette's line sits. */
   --sv-quote-edge: #c9b6ec; --sv-quote-ring: #f1ebf9; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(74 47 107 / 45%);
-  --sv-chat-agent-bg: #ffffff; --sv-chat-agent-fg: #1b1d24; --sv-chat-agent-subtle: #686b7a;
-  --sv-chat-person-bg: #4a2f6b; --sv-chat-person-fg: #ffffff; --sv-chat-person-subtle: #d9cfe8;
-  --sv-chat-person-mark: #ffffff; --sv-chat-person-quiet: #ab9bc8; --sv-chat-person-danger: #ffb4ab; --sv-chat-person-wash: rgb(255 255 255 / 14%); --sv-chat-person-wash-hover: rgb(255 255 255 / 20%); --sv-chat-person-wash-pressed: rgb(255 255 255 / 30%);
   --sv-stage-bg: radial-gradient(ellipse at 12% 0%, #eee4fa 0, transparent 50%), linear-gradient(145deg, #faf8fd, #f7f2e9);
   /* Hairlines: semi-transparent in the brand's hue, so they read on any ground; drawn as a ring (box-shadow 0 0 0 1px) where
    * they stack with elevation. A boundary that identifies a control keeps 3:1 (--sv-border-strong) instead. */
@@ -248,7 +237,6 @@
   --sv-button-tonal-gloss: linear-gradient(180deg, rgb(255 255 255 / 60%) 0%, rgb(255 255 255 / 0%) 55%, rgb(107 70 0 / 0%) 55%, rgb(107 70 0 / 5%) 100%);
   --sv-button-secondary-gloss: linear-gradient(180deg, rgb(255 255 255 / 0%) 0%, rgb(255 255 255 / 0%) 55%, rgb(74 47 107 / 0%) 55%, rgb(74 47 107 / 4%) 100%);
   --sv-button-danger-gloss: linear-gradient(180deg, rgb(255 255 255 / 10%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
-  --sv-button-raise: 0 1px 2px rgb(42 26 64 / 10%);
   --sv-button-primary-bg: var(--sv-voice); --sv-button-primary-fg: var(--sv-text); --sv-button-primary-hover: #d69d1f;
   --sv-button-primary-active: #c99216; --sv-button-primary-edge: #b5841b; --sv-button-primary-raise: 0 1px 2px rgb(120 80 0 / 22%);
   --sv-button-tonal-bg: #faefd3; --sv-button-tonal-fg: #6b4600; --sv-button-tonal-hover: #f5e4bb; --sv-button-tonal-active: #eed79f;
@@ -278,19 +266,16 @@
   --sv-danger: #ffb4ab; --sv-danger-soft: #3a1a18; --sv-danger-fill: #d0382d; --sv-danger-fill-hover: #b52e25; --sv-on-danger-fill: #ffffff;
   --sv-voice: #e0a82e; --sv-on-voice: #2a1a40; --sv-voice-soft: #2d2412; --sv-voice-text: #ecbe5c;
   --sv-disabled-bg: #26262b; --sv-disabled-text: #73737c;
-  --sv-scrim: rgb(0 0 0 / 70%); --sv-toast-bg: #fafafa; --sv-toast-text: #18181b;
+  --sv-scrim: rgb(0 0 0 / 70%);
   --sv-brand-wash: linear-gradient(color-mix(in srgb, var(--sv-accent-soft) 60%, transparent), transparent);
   /* The tooltip on the raised grey, under the wash: 14.3:1 at its top (#292536), 15.4:1 at its foot (keycaps 12.1); its ring
    * 22%, 1.9–2.0:1 on any ground, the lila ones included (the wash's top is theirs: 1.0–1.1:1). */
   --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 22%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
   --sv-tooltip-key-bg: rgb(255 255 255 / 8%); --sv-tooltip-key-text: #fafafa; --sv-tooltip-key-edge: rgb(255 255 255 / 20%);
   /* 15.4 and 5.3 on the agent's fill; 10.5 and 7.0 on the person's (a failure 6.2, an unconfirmed mark 4.6). */
-  --sv-bubble-edge: #4b4756; --sv-bubble-shadow: 0 12px 32px rgb(0 0 0 / 60%);
+  --sv-bubble-edge: #4b4756;
   /* The phrase's line on Grafito: the lila edge and ring dimmed to sit on the raised surface, the shadow a dark one. */
   --sv-quote-edge: #5f4f82; --sv-quote-ring: #2a2436; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(0 0 0 / 70%);
-  --sv-chat-agent-bg: #212125; --sv-chat-agent-fg: #fafafa; --sv-chat-agent-subtle: #93939c;
-  --sv-chat-person-bg: #46366a; --sv-chat-person-fg: #ffffff; --sv-chat-person-subtle: #d9cfe8;
-  --sv-chat-person-mark: #ffffff; --sv-chat-person-quiet: #b3a4ce; --sv-chat-person-danger: #ffb4ab; --sv-chat-person-wash: rgb(255 255 255 / 14%); --sv-chat-person-wash-hover: rgb(255 255 255 / 20%); --sv-chat-person-wash-pressed: rgb(255 255 255 / 30%);
   --sv-stage-bg: radial-gradient(ellipse at 12% 0%, rgb(201 182 236 / 14%) 0, transparent 50%), linear-gradient(145deg, #161518, #111113);
   /* Grafito lifts with lighter surfaces, a white hairline and a 1px top highlight; shadows only for what floats. */
   --sv-hairline: rgb(255 255 255 / 10%); --sv-hairline-strong: rgb(255 255 255 / 16%);
@@ -307,7 +292,6 @@
   --sv-button-tonal-gloss: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 10%) 100%);
   --sv-button-secondary-gloss: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
   --sv-button-danger-gloss: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
-  --sv-button-raise: 0 1px 2px rgb(0 0 0 / 45%);
   /* Re-declared, not inherited: a var() resolves where it is declared, so the light block's alias would carry the light accent in. */
   --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
   --sv-button-primary-active: var(--sv-accent-active);

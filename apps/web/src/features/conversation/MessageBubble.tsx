@@ -1,5 +1,5 @@
 import { IconButton, IconSwap, Tooltip } from "@sidevoice/ui/primitives";
-import { PendingIcon, ReadIcon, ReadTicksIcon, SentIcon, SentTickIcon, TurnCancelIcon, UncertainIcon } from "@sidevoice/ui/icons";
+import { PendingIcon, ReadTicksIcon, SentTickIcon, TurnCancelIcon, UncertainIcon } from "@sidevoice/ui/icons";
 import type { ChatMessage } from "../../state/room-types";
 import { receiptView } from "../../state/room-session-state.js";
 import { translator } from "../../i18n/translator";
@@ -17,16 +17,6 @@ export type BubblePosition = "only" | "first" | "middle" | "last";
 function receiptMark(state: string) {
   return state === "read" ? "read" : state === "delivered" || state === "unconfirmed" ? "sent"
     : state === "pending" || state === "sending" ? "pending" : state === "uncertain" || state === "not_sent" ? "doubt" : null;
-}
-
-/** The delivery mark as a drawing, not a glyph: a text check sat below the time's line and at its own size. The
- *  warning only for a message that failed or is in doubt: a status this version does not know has no mark at all.
- *  The stage's; the transcript draws its own ticks (TranscriptReceipt). One mark turns into the next as the message goes
- *  (IconSwap fade), never a swap. */
-export function DeliveryMark({ state }: { state: string }) {
-  const mark = receiptMark(state);
-  if (!mark) return null;
-  return <IconSwap motion="fade" show={mark} faces={{ pending: <PendingIcon size={12} />, sent: <SentIcon size={14} />, read: <ReadIcon size={14} />, doubt: <UncertainIcon size={12} /> }} />;
 }
 
 /** The transcript's delivery mark (T42): read, the two ticks in the accent; delivered, one in the time's grey; on its

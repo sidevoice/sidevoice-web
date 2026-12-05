@@ -90,7 +90,6 @@ main[tabindex="-1"]:focus { outline: none; }
 /* In the room's row (the conversations' or the transcript's place) it is a flex item sized by nothing but what it holds, which an
  * Alert with an action never gives (it is its own query container, components.css): the transcript's width instead. */
 main.call-layout > .panel-error { width: min(20rem, calc(100% - 2 * var(--sv-space-3))); }
-.setup-main { flex: 1; display: grid; place-items: center; min-height: 0; padding: var(--sv-space-4); overflow: auto; background: var(--sv-bg-subtle); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }

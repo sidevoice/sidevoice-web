@@ -6,7 +6,6 @@ import type { LiveRow, RunView } from "./transcript-blocks";
 import { PersonTurn } from "../call/PersonTurn";
 import { voiceType } from "../avatar/creature/stage-frame";
 import type { ConversationView } from "../../state/room-types";
-import { translator } from "../../i18n/translator";
 import { CancelTurn } from "./MessageBubble";
 
 /* The person's open turn, one component (TurnPill) at every place that shows it. The stage's copy is drawn by PersonTurn
@@ -32,12 +31,12 @@ function Label({ children }: { children: ReactNode }) {
   return <p className="catalogue-label">{children}</p>;
 }
 
-/** The stage's pill (PersonTurn, look "card"), in the floating card's docked column so it lays in the flow instead of
+/** The stage's pill (PersonTurn), in the floating card's docked column so it lays in the flow instead of
  *  under a creature. `person` is the stage's person type in px (StageVoice sets it from the tile, voiceType). */
 function Stage({ phase, cancellable = true, person }: { phase: "listening" | "transcribing"; cancellable?: boolean; person?: number }) {
   const conversation: ConversationView = { thread: THREAD, messages: [], pendingText: "", pendingCancellable: cancellable, pendingPhase: phase };
   const style = person ? ({ "--fsP": `${person}px`, "--lhP": `${Math.round(person * 1.4286)}px` } as CSSProperties) : undefined;
-  return <div className="docked-voice" style={{ ...style, justifyItems: "start" }}><PersonTurn conversation={conversation} t={translator()} look="card" /></div>;
+  return <div className="docked-voice" style={{ ...style, justifyItems: "start" }}><PersonTurn conversation={conversation} /></div>;
 }
 
 /** The transcript's pill: a run of the person's with the open turn at its foot (MessageGroup), in the transcript's colours. */

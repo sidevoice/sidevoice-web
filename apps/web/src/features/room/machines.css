@@ -1,30 +1,11 @@
 /* Settings → Machines (MachineList): the machines, with adding one in sight, and a machine's page — its state, its
- * tabs, this computer's service and devices. Its two layouts are the preview's VARIANTS `machines` A/B. */
+ * sections, this computer's service and devices. */
 
-/* A: the picker, with "Add a machine" beside it; the chosen machine's page below. */
-.machine-picker { display: flex; align-items: flex-end; gap: var(--sv-space-3); }
-.machine-picker .ui-field { flex: 1; max-width: 26rem; }
-.machine-row.machine-row--shown { display: block; padding: var(--sv-space-5); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-sm); }
-
-/* B: the list. A row opens its machine; Use switches to it. */
-.machine-row { display: flex; align-items: center; gap: var(--sv-space-3); padding: 0 var(--sv-space-4) 0 0; }
-@media (hover: hover) { .machine-row:not(.machine-row--shown):hover { background: var(--sv-hover); } }
-.ui-group-card > .machine-row:first-child { border-radius: var(--sv-radius-xl) var(--sv-radius-xl) 0 0; }
-.ui-group-card > .machine-row:last-child { border-radius: 0 0 var(--sv-radius-xl) var(--sv-radius-xl); }
-.ui-group-card > .machine-row:only-child { border-radius: var(--sv-radius-xl); }
-.machine-open { display: flex; align-items: center; gap: var(--sv-space-3); flex: 1; min-width: 0; min-height: 64px; padding: var(--sv-space-3) 0 var(--sv-space-3) var(--sv-space-5); border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.machine-open:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
+/* A machine's icon, in its page's header. */
 .machine-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
-.machine-copy { display: grid; gap: 2px; min-width: 0; }
-.machine-name { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.machine-brief { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.machine-actions { display: flex; align-items: center; gap: var(--sv-space-3); flex: none; }
-.machine-chevron { color: var(--sv-text-subtle); transform: rotate(-90deg); }
 
 /* A machine's page. */
 .host-detail { display: grid; gap: var(--sv-space-5); min-width: 0; }
-.host-back { justify-self: start; margin-inline-start: calc(-1 * var(--sv-space-3)); }
-.host-back-icon { transform: rotate(90deg); }
 .host-detail-header { display: flex; align-items: center; gap: var(--sv-space-3); flex-wrap: wrap; }
 /* A machine's own page (named): the icon stands level with the name's row (below), not centred on everything under it, so
  * it stays where it is whether the row is read or renamed, the alias line shown or not, Cancel and Save beside the field or
@@ -44,31 +25,23 @@
 /* Its sections one under another, each headed, a rule between them: everything a machine has, none behind a tab. */
 .host-section { display: grid; gap: var(--sv-space-3); min-width: 0; padding-top: var(--sv-space-5); border-top: 1px solid var(--sv-border); scroll-margin-top: var(--sv-space-4); }
 .host-section > h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
-.host-forget-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex-wrap: wrap; }
-.host-forget-row p { flex: 1 1 18rem; margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.pair-device-command { padding: var(--sv-space-2) var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); font-size: var(--sv-font-sm); user-select: all; -webkit-user-select: all; }
 
 /* This computer's service: what it says, its figures, and its actions; stopping asks first (in its question, a dialog). */
-.host-status-panel, .host-devices-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
-.host-status-panel p, .host-devices-panel p { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
+.host-devices-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
+.host-devices-panel p { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .host-status-summary { font-size: var(--sv-font-md) !important; font-weight: 600; }
-.host-status-panel[data-state="failed"] .host-status-summary, .host-status-panel[data-state="service-failed"] .host-status-summary { color: var(--sv-danger); }
 .host-failure-details { padding: var(--sv-space-3) 14px; border-radius: var(--sv-radius-md); background: var(--sv-danger-soft); }
 .host-action-list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); }
 .host-update-guidance { color: var(--sv-text-muted); }
 
 /* This computer's devices, and a code to pair another: made on a button, then shown to be selected whole. */
 .host-devices-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
-.pair-another-device h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .host-device-list { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); }
 .host-device-list:empty { display: none; }
 .host-device-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); flex-wrap: wrap; min-height: 56px; padding: var(--sv-space-3) var(--sv-space-5); }
 .host-device-row + .host-device-row { border-top: 1px solid var(--sv-hairline); }
 .host-device-copy { display: grid; gap: 2px; min-width: 0; }
 .host-device-copy .host-device-date { font-size: var(--sv-font-sm); }
-.pair-another-device { display: grid; justify-items: start; gap: var(--sv-space-3); padding-top: var(--sv-space-4); border-top: 1px solid var(--sv-border); }
-.local-pairing-code { display: grid; justify-items: start; gap: var(--sv-space-2); }
-.issued-pairing-code { display: block; padding: var(--sv-space-3) var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); font: 600 calc(1.375rem * var(--sv-text-scale, 1)) / calc(1.75rem * var(--sv-line-k, 1)) var(--sv-font-mono); letter-spacing: .08em; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; cursor: text; }
 .local-install-entry--machines { margin-top: var(--sv-space-2); }
 /* This device not prepared yet: what preparing it does, then the install's panel (while it shows one) and the two ways. */
 .this-computer-prepare { display: grid; gap: var(--sv-space-4); min-width: 0; }
@@ -76,12 +49,6 @@
 .this-computer-prepare > .this-computer-absent { color: var(--sv-text); font-weight: var(--sv-weight-semibold); }
 .this-computer-prepare > .local-install-entry--machines { margin-top: 0; }
 
-@media (max-width: 640px) {
-  .machine-picker { flex-direction: column; align-items: stretch; }
-  .machine-picker .ui-field { max-width: none; }
-  .machine-row { flex-wrap: wrap; padding: 0 0 var(--sv-space-3); }
-  .machine-actions { padding-inline-start: 68px; }
-}
 @media (max-width: 480px) {
   /* A narrow page keeps the state under the name, beside the icon's column: a grid, not a wrapping row. */
   .host-detail-header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sv-space-3); row-gap: var(--sv-space-2); }
@@ -107,12 +74,6 @@
 .machines-description { max-width: 60ch; }
 .machines-add { justify-self: start; }
 .machines-empty { display: grid; justify-items: start; gap: var(--sv-space-3); }
-
-/* Pairing another device, in its own small dialog: the code large and selectable, its time left under it. */
-.pair-device-dialog { display: grid; justify-items: start; gap: var(--sv-space-3); }
-.pair-device-dialog p { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.pair-device-expiry { font-variant-numeric: tabular-nums; }
-/* This computer's own machine, marked in the list. */
 
 /* This computer's service as a status card (LocalHostStatusPanel): its title and state (a dot and a word) first, its
    facts compact, Start at sign-in as a switch, its actions at the foot. Another machine's card has its title and its

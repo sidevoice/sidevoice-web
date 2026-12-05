@@ -48,23 +48,6 @@ export function useDelayed(value: boolean, onDelay: number, offDelay: number): b
   return shown;
 }
 
-export function useNow(every: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), every);
-    return () => clearInterval(timer);
-  }, [every]);
-  return now;
-}
-
-export function duration(since: number | null, now: number): string {
-  if (!since) return "";
-  const seconds = Math.max(0, Math.floor((now - since) / 1000));
-  const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
-  const two = (n: number) => String(n).padStart(2, "0");
-  return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
-}
-
 /** The level's last samples, taken every WAVE_SAMPLE_MS whatever arrives (the room sends a level only when it
  *  changes), so silence drains the wave instead of freezing old peaks. Muted, it is flat and starts over. */
 export function useWave(level: number, muted: boolean): number[] {
@@ -312,7 +295,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       keyboardClick.current = event.detail === 0;
       // After "Cancel sending" (its pill goes with it) nothing of the card keeps focus, which would hold the controls out; from the
       // keyboard, focus goes to the microphone, the call's nearest control.
-      if ((event.target as Element).closest(".cancel-input, .vcap .turn-cancel")) {
+      if ((event.target as Element).closest(".vcap .turn-cancel")) {
         const keyboard = event.detail === 0;
         setTimeout(() => { if (keyboard) card.current?.querySelector<HTMLElement>(".card-mute")?.focus(); else (document.activeElement as HTMLElement | null)?.blur(); });
       }

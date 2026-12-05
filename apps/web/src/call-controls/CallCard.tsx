@@ -38,7 +38,7 @@ import type { ParticipantView } from "../state/room-types";
 import type { CallControlsHost, CallControlsState } from "./host";
 import type { Translate } from "../i18n/translator";
 
-export { CARD_MARGIN, CLICK_GUARD_MS, DRAG_THRESHOLD_PX, HIDE_DELAY_MS, PANEL_CLOSE_MS, SHOW_DELAY_MS, WAVE_SAMPLE_MS, duration } from "./card-shell";
+export { CARD_MARGIN, CLICK_GUARD_MS, DRAG_THRESHOLD_PX, HIDE_DELAY_MS, PANEL_CLOSE_MS, SHOW_DELAY_MS, WAVE_SAMPLE_MS } from "./card-shell";
 import { CARD_MARGIN } from "./card-shell";
 import { avatarColumn, voiceMax } from "./voice-centre";
 import { openNeed, openSide, type OpenSide } from "./open-side";

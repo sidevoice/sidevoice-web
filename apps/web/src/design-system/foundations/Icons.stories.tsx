@@ -59,8 +59,7 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
 const STATE_KINDS = ["listening", "transcribing", "speaking", "working", "muted", "holding", "offline"] as const;
 const PROVIDERS = ["openai", "elevenlabs"];
 const HARNESSES = ["claude-code", "codex", "cursor"];
-const PLATFORMS = ["macos", "windows", "linux"];
-const NEEDS_PROPS = new Set(["StateGlyph", "ProviderLogo", "HarnessIcon", "PlatformIcon"]);
+const NEEDS_PROPS = new Set(["StateGlyph", "ProviderLogo", "HarnessIcon"]);
 const SET_COMPONENTS = new Set(ICON_KEYS.map((key) => `${key[0].toUpperCase() + key.slice(1)}Icon`));
 
 /** What is not a meaning of the set: drawn by hand or taken from a brand kit, and what picks among the set's icons. */
@@ -77,11 +76,10 @@ export const Marks: Story = {
         <section className="fd-group"><h3>{"StateGlyph"}</h3>
           <div className="fd-icons">{STATE_KINDS.map((kind) => <Cell key={kind} name={`kind="${kind}"`}><Icons.StateGlyph kind={kind} size={20} /></Cell>)}</div>
         </section>
-        <section className="fd-group"><h3>{"ProviderLogo, HarnessIcon, PlatformIcon"}</h3>
+        <section className="fd-group"><h3>{"ProviderLogo, HarnessIcon"}</h3>
           <div className="fd-icons">
             {PROVIDERS.map((provider) => <Cell key={provider} name={`ProviderLogo ${provider}`}><Icons.ProviderLogo provider={provider} size={24} /></Cell>)}
             {HARNESSES.map((harness) => <Cell key={harness} name={`HarnessIcon ${harness}`}><Icons.HarnessIcon harness={harness} size={24} /></Cell>)}
-            {PLATFORMS.map((platform) => <Cell key={platform} name={`PlatformIcon ${platform}`}><Icons.PlatformIcon platform={platform} size={20} /></Cell>)}
           </div>
         </section>
       </>

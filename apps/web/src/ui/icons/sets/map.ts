@@ -6,7 +6,7 @@
  * Plain TypeScript with nothing but erasable types: node runs the generator on it as it is. */
 
 /** Every meaning an icon in Icons.tsx stands for, named after its component (`RestoreIcon` → `restore`). The marks the set has no
- *  drawing for (Sidevoice's own, other products' logos from their brand kits, Linux's) and the attention burst are drawn in
+ *  drawing for (Sidevoice's own, other products' logos from their brand kits) and the attention burst are drawn in
  *  Icons.tsx and are not here. */
 export const ICON_KEYS = [
   // the room
@@ -14,29 +14,27 @@ export const ICON_KEYS = [
   "chevron", "closeUp", "moreAbove", "moreBelow", "sidebarCollapse", "sidebarExpand", "more", "moreVertical", "close", "copy",
   "refresh", "settings",
   // the call
-  "microphone", "microphoneOff", "openApp", "externalLink", "link", "unlink", "eye", "eyeOff", "play", "stop", "back",
+  "microphone", "microphoneOff", "openApp", "externalLink", "link", "unlink", "eye", "eyeOff", "stop", "back",
   "openPage", "search", "language", "speaker", "working", "cantReceive", "voiceBars", "offline", "call", "hangup", "skip",
-  "downloads", "listenAgain", "pause", "playRecording", "pauseRecording", "keyboard", "captions", "captionsOff", "send",
+  "downloads", "pause", "playRecording", "pauseRecording", "captions", "captionsOff", "send",
   // a message's delivery
-  "sent", "read", "pending", "uncertain",
+  "pending", "uncertain",
   // what answers
-  "models", "listens", "speaks",
+  "models",
   // the settings
   "general", "voices", "transcription", "endOfTurn", "arrowRight", "arrowLeft", "update", "callSettings", "floatingCard",
   "shortcuts", "permissions", "integrations", "replaceKey", "advanced", "crashReports", "filters", "folder", "developer",
   // what a button does
   "try", "start", "restart", "allow", "install", "save", "scanCode",
   // a state, said beside its words
-  "check", "warning", "add", "info", "newSparkle",
+  "check", "warning", "add", "info",
   // the transcript's own
   "transcriptLines", "transcriptClose", "replay", "readTicks", "sentTick", "notPlayed", "unfold", "toLatestArrow", "turnMic",
   "turnCancel",
-  // a platform's mark, where the set has one
-  "apple", "windows",
 ] as const;
 export type IconKey = (typeof ICON_KEYS)[number];
 
-/** A drawing of the set by its Iconify name; `fill` fills a line drawing (the sparkle, the replay mark). */
+/** A drawing of the set by its Iconify name; `fill` fills a line drawing (the replay mark). */
 export type Choice = string | { name: string; fill?: true };
 
 /** The set: its Iconify JSON package and the exact version the drawings are taken from; who drew it and under what licence; the
@@ -83,7 +81,6 @@ export const ICONS: Record<IconKey, Choice> = {
   unlink: "unlink",
   eye: "eye",
   eyeOff: "eye-off",
-  play: "player-play",
   stop: "player-stop",
   back: "chevron-left",
   openPage: "chevron-right",
@@ -98,23 +95,17 @@ export const ICONS: Record<IconKey, Choice> = {
   hangup: "phone-end",
   skip: "player-skip-forward",
   downloads: "download",
-  listenAgain: "player-play",
   pause: "player-pause",
   playRecording: "player-play",
   pauseRecording: "player-pause",
-  keyboard: "keyboard",
   // The CC badge (operator, 2026-12-03: B of the candidates, over Tabler's subtitles). Tabler has no off face for it: the off
   // face is the same drawing, struck through by Icons.tsx (CaptionsOffIcon).
   captions: "badge-cc",
   captionsOff: "badge-cc",
   send: "send",
-  sent: "check",
-  read: "checks",
   pending: "clock",
   uncertain: "alert-circle",
   models: "box",
-  listens: "microphone",
-  speaks: "waveform",
   general: "adjustments-horizontal",
   voices: "waveform",
   transcription: "microphone",
@@ -145,7 +136,6 @@ export const ICONS: Record<IconKey, Choice> = {
   warning: "alert-circle",
   add: "plus",
   info: "info-circle",
-  newSparkle: { name: "sparkle", fill: true },
   transcriptLines: "align-left",
   transcriptClose: "x",
   replay: { name: "player-play", fill: true },
@@ -156,8 +146,6 @@ export const ICONS: Record<IconKey, Choice> = {
   toLatestArrow: "arrow-down",
   turnMic: "microphone",
   turnCancel: "x",
-  apple: "brand-apple",
-  windows: "brand-windows",
 };
 
 /** A file's drawings as the generator writes them: the set's line, and each name's drawing (the inside of a `grid`-square svg). */

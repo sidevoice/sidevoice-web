@@ -8,11 +8,11 @@
  *
  *   node apps/web/perf/animation-audit.mjs
  *   AUDIT_BASE=http://127.0.0.1:4391        where the site is served (default 4173, the e2e server); it must serve voice/ with
- *                                           index, call-controls.html, journeys.html and design-system.html (the last two are
- *                                           pages of the dev server: `vite build` them with their own input to audit them)
+ *                                           index, call-controls.html and journeys.html (the last is a page of the dev
+ *                                           server: `vite build` it with its own input to audit it)
  *   AUDIT_WEBKIT=/tmp/wk/bin/webkit-headless  another WebKit executable (a rootless wrapper)
  *   AUDIT_ENGINES=webkit,chromium           the engines to run (default webkit)
- *   AUDIT_GROUPS=live,card,journeys,design  the groups to run (default all)
+ *   AUDIT_GROUPS=live,card,journeys         the groups to run (default all)
  *   AUDIT_ONLY=<text>                       only the states whose id contains it
  *   AUDIT_MODES=still,gpu                   how the drawings move (lib/motion.ts), for the live and card groups
  *   AUDIT_WINDOW=3                          seconds counted per state (default 3), AUDIT_SETTLE=1800 ms waited before
@@ -24,7 +24,7 @@
  * The states: `live` the room (conversations of every state, in a call listening, working, with the person speaking,
  * transcribing, the agent speaking, reconnecting, joining, muted, Settings over it), `card` the desktop app's floating call
  * card (call-controls.html) in each of its formats and each of the call's states, `journeys` every screen of the storyboard
- * (journeys.html: setup, pairing, Settings, updates), `design` the design system page. Each on a desktop window and a phone. */
+ * (journeys.html: setup, pairing, Settings, updates). Each on a desktop window and a phone. */
 
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -40,7 +40,7 @@ const BASE = process.env.AUDIT_BASE || "http://127.0.0.1:4173";
 const WINDOW = Number(process.env.AUDIT_WINDOW || 3);
 const OUT = process.env.AUDIT_OUT || "/tmp/animation-audit.jsonl";
 const ENGINES = (process.env.AUDIT_ENGINES || "webkit").split(",");
-const GROUPS = new Set((process.env.AUDIT_GROUPS || "live,card,journeys,design").split(","));
+const GROUPS = new Set((process.env.AUDIT_GROUPS || "live,card,journeys").split(","));
 const MODES = (process.env.AUDIT_MODES || "still,gpu").split(",");
 const SETTLE_MS = Number(process.env.AUDIT_SETTLE || 1800);
 /** `AUDIT_SLICE=i/n`: only every n-th state of each group, from the i-th, so n runs split the audit between them. */
@@ -107,7 +107,7 @@ async function card(browser, spec, view, mode) {
   } finally { await context.close(); }
 }
 
-// ---------- the storyboard and the design system ----------
+// ---------- the storyboard ----------
 
 async function shots(browser) {
   const context = await browser.newContext({ viewport: VIEWS.desktop, baseURL: BASE });
@@ -125,17 +125,6 @@ async function journey(browser, shot) {
   await page.addInitScript(probe);
   try {
     await page.goto(`/voice/journeys.html?shot=${shot.id}&theme=light`);
-    await page.locator("#root > *").first().waitFor({ state: "attached" });
-    return await measure(page);
-  } finally { await context.close(); }
-}
-
-async function design(browser) {
-  const context = await browser.newContext({ viewport: VIEWS.desktop, baseURL: BASE });
-  const page = await context.newPage();
-  await page.addInitScript(probe);
-  try {
-    await page.goto("/voice/design-system.html");
     await page.locator("#root > *").first().waitFor({ state: "attached" });
     return await measure(page);
   } finally { await context.close(); }
@@ -232,9 +221,6 @@ for (const engine of ENGINES) {
       const id = `${shot.id} (${shot.caption.replace(/ \((phone|desktop)\)$/, "").slice(0, 70)})`;
       if (!wanted(id)) continue;
       try { await record("journeys", id, shot.view, "still", engine, await journey(browser, shot)); } catch (error) { console.log(`journeys | ${id} | ${shot.view} | FAILED ${String(error).split("\n")[0]}`); }
-    }
-    if (GROUPS.has("design") && wanted("design system")) {
-      try { await record("design", "design system page", "desktop", "still", engine, await design(browser)); } catch (error) { console.log(`design | FAILED ${String(error).split("\n")[0]}`); }
     }
   } finally { await browser.close(); }
 }
