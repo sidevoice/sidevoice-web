@@ -44,7 +44,7 @@ test("the room's group: the caret, the meter, the microphone, in that order; two
   expect(trigger()).toHaveAccessibleName("Microphone and speaker");
   expect(trigger()).toHaveAttribute("aria-expanded", "false");
   expect(meter()).toHaveAttribute("aria-hidden", "true");
-  expect(meter()!.querySelectorAll(":scope > i")).toHaveLength(1);
+  expect(meter()!.querySelectorAll(":scope > .mic-meter-level")).toHaveLength(1);
   expect(meter()!.querySelector("button, [tabindex]")).toBeNull();
   expect(screen.getAllByRole("meter", { name: "Microphone level" })).toHaveLength(1);
   // No switch is left on the pill: nothing for the CSS to read but its states.

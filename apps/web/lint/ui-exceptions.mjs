@@ -18,6 +18,7 @@ export const UI_EXCEPTIONS = [
   { file: "src/features/call/CallToolbar.tsx", rule: "ui/no-raw-control", max: 5, reason: CALL_MENU },
   { file: "src/features/room/ConversationSidebar.tsx", rule: "ui/no-raw-control", max: 1, reason: PANEL_DIALOG },
   { file: "src/features/conversation/TranscriptPanel.tsx", rule: "ui/no-raw-control", max: 1, reason: PANEL_DIALOG },
+  { file: "src/features/room/AgentMessage.tsx", rule: "ui/no-raw-text", max: 1, reason: "The phrase to say is a quotation, quoted as it is to be said (a <blockquote> holding the mark and the phrase's Text); Text draws no quotation (its `as` is p, span, div, strong, em or small). Decision for the human: Text as a quotation, or a plain box that drops the quotation (M1 S6/W3)." },
   { file: "src/features/room/ConversationRows.tsx", rule: "ui/no-raw-control", max: 1, reason: `${BARE} A conversation's row: one button, the face of the room's card (or of the floating card's row), whose edge, fill, hover and chosen bar are the row's; the ListRow the plan names takes no button form.` },
   { file: "src/features/conversation/UnheardMark.tsx", rule: "ui/no-raw-control", max: 2, reason: `${BARE} A never-played reply's mark: the whole mark takes the click and its arrow is the toggle (the bubble's hover turns the circle into the arrow).` },
   { file: "src/features/conversation/FoldedText.tsx", rule: "ui/no-raw-control", max: 1, reason: `${BARE} See more: a text toggle in the transcript's own accent and type (T31), which Button's link look and DisclosureLink draw otherwise.` },

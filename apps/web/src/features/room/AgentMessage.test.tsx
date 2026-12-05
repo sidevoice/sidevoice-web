@@ -51,6 +51,8 @@ test("it shows the Sidevoice mark at its start, then the phrase, quoted as it is
   expect(mark).toHaveAttribute("aria-hidden", "true");
   expect([...mark.querySelectorAll("rect")].some((bar) => bar.getAttribute("style")?.includes("--sv-voice"))).toBe(true);
   expect(box.querySelector(".agent-message-text")).toHaveTextContent(PHRASE);
+  // In the text's ink wherever it sits (a popover's paragraphs are muted): a Text in the default tone.
+  expect(box.querySelector(".agent-message-text")).toHaveAttribute("data-tone", "default");
   // The mark says nothing: the box's text is the phrase alone.
   expect(box.textContent).toBe(PHRASE);
 });
@@ -119,5 +121,5 @@ test("quiet until pointed at: no fill, its icon in a muted token that still read
 
 test("its look is the design system's tokens: no colour of its own", () => {
   expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
-  for (const token of ["--sv-quote-edge", "--sv-quote-shadow", "--sv-surface-raised", "--sv-accent", "--sv-text"]) expect(css).toContain("var(" + token + ")");
+  for (const token of ["--sv-quote-edge", "--sv-quote-shadow", "--sv-surface-raised", "--sv-accent"]) expect(css).toContain("var(" + token + ")");
 });

@@ -14,10 +14,10 @@ export function AgentMessage({ text, label, feedback }: { text: string; label: s
   const phrase = useRef<HTMLParagraphElement>(null);
   return (
     <div className="agent-message">
-      <div className="agent-message-box">
+      <blockquote className="agent-message-box">
         <SidevoiceMark className="agent-message-mark" size={20} />
         <Text size="lg" weight="medium" tone="default" className="agent-message-text" ref={phrase}>{text}</Text>
-      </div>
+      </blockquote>
       <CopyButton text={text} label={label} feedback={feedback} target={phrase} />
     </div>
   );

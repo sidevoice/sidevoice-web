@@ -36,7 +36,8 @@ test("the button opens a panel: its title, a creature waiting, where to say it, 
   expect(panel).toHaveAttribute("role", "dialog");
   // Wider than a popover, so the phrase has room (new-conversation.css).
   expect(panel).toHaveClass("connect-popover");
-  const order = [...panel.querySelector(".connect-agent")!.children].map((child) => child.className);
+  // Each part by its own class (a Text also wears the components module's).
+  const order = [...panel.querySelector(".connect-agent")!.children].map((child) => child.className.split(" ").filter((name) => !/^(ui-|sv-text-)/.test(name)).join(" "));
   expect(order).toEqual(["connect-agent-title", "connect-waiting-creature", "connect-agent-body", "agent-message", "connect-agent-note"]);
   expect(panel.querySelector(".connect-agent-title")).toHaveTextContent("Connect your agent to talk to it");
   // The creature is a picture for the eye only.
