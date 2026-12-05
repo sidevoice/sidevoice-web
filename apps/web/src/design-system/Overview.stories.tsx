@@ -15,7 +15,7 @@ const modules = import.meta.glob<Module>("../**/*.stories.tsx", { eager: true })
 const SHOWCASE = ["Variants", "Tones", "SideBySide", "States", "StageAndTranscript", "Sizes", "Line", "Expanded", "InCall", "Builds", "Interactive", "Default"];
 
 /** The sections in the sidebar's order (.storybook/preview.tsx storySort): the tiers from generic to the product's own. */
-const SECTIONS = ["Primitives", "Composites", "Lab", "Product"];
+const SECTIONS = ["Primitives", "Composites", "Product"];
 const rank = (group: string) => SECTIONS.includes(group) ? SECTIONS.indexOf(group) : SECTIONS.length;
 
 interface Specimen { title: string; group: string; name: string; id: string; width?: number; Story: ComponentType }

@@ -1,7 +1,7 @@
 import { SIDEVOICE_TILE_BARS } from "../icons/Icons";
 import { SOUND, SQUIRCLE, bars, containingRadius, n, polygon, quarterOf, rect, roundRect, superellipse, type Corner, type FrameShape, type PupilShape } from "../primitives/qr-eyes";
 
-/* The catalogue's eye shapes (T49), for its QR editor alone (QrCodeLab: Lab/QrCode › Editor and › Eye shapes): every
+/* The catalogue's eye shapes (T49), for its QR editor alone (QrCodeLab: Primitives/QrCode › Editor and › Eye shapes): every
  * frame and pupil there is to try, the product's own (qr-eyes.ts: squircle round sound) among them. Behind the lab's door, as the
  * editor is: none of it is in the app's bundle.
  *   frames — rounded (eyeRing: the old looks'); square; circle; squircle (|x|⁴ + |y|⁴, the product's); round-out (round outside, square
@@ -16,7 +16,7 @@ import { SOUND, SQUIRCLE, bars, containingRadius, n, polygon, quarterOf, rect, r
  *            product's: three level bars); wave (five, tallest in the middle); logo (the brand tile's five bars, read from
  *            its file, the fourth in the accent).
  * Where a shape's light is thin (bars, double, dots) it is thinner than a pixel as the app draws a QR: wider, readers lose
- * the run (T49's decoder runs). Some shapes a reader finds less well or not at all: Lab/QrCode › Eye shapes reads
+ * the run (T49's decoder runs). Some shapes a reader finds less well or not at all: Primitives/QrCode › Eye shapes reads
  * each back. A frame's outer corner radius (the corners nested round it) is its circle's quarter where it has one (rounded,
  * circle, tile, drop, shield, round-out, double, sound; a dot's for the dotted ring; 0 where the corner is sharp: square,
  * leaf), else the largest that holds its outline (containingRadius: squircle, pill, cut, notched). */
