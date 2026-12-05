@@ -8,17 +8,18 @@ import { expect, test } from "vitest";
  * whole module (`import * as Icons from "@sidevoice/ui/icons"`, the foundations' icon set). The few left out say why. */
 
 const moduleFiles = import.meta.glob<string>(["../ui/**/*.{ts,tsx}", "!../ui/**/*.{test,stories,test-util}.{ts,tsx}"], { query: "?raw", import: "default", eager: true });
-const stories = import.meta.glob<string>("../**/*.stories.tsx", { query: "?raw", import: "default", eager: true });
+const stories = import.meta.glob<string>("../**/*.stories.{ts,tsx}", { query: "?raw", import: "default", eager: true });
+const tsconfig = import.meta.glob<string>("../../tsconfig.app.json", { query: "?raw", import: "default", eager: true });
 
-/** The doors' files: the module's index (`@sidevoice/ui`) and each tier's (`@sidevoice/ui/primitives`, …), as vite.config.ts
- *  maps them. */
-const DOORS = Object.keys(moduleFiles).filter((path) => /^\.\.\/ui\/([^/]+\/)?index\.ts$/.test(path));
+/** The doors' files, as tsconfig.app.json's `paths` map them (test/ui-doors.test.cjs holds vite.config.ts and the lint to the
+ *  same): the module's index (`@sidevoice/ui`) and each tier's (`@sidevoice/ui/primitives`, …); not the stylesheet. */
+const DOORS = Object.entries((JSON.parse(Object.values(tsconfig)[0]) as { compilerOptions: { paths: Record<string, string[]> } }).compilerOptions.paths)
+  .filter(([spec, [file]]) => spec.startsWith("@sidevoice/ui") && /\.tsx?$/.test(file)).map(([, [file]]) => file.replace(/^\.\/src\//, "../"));
 /** The tiers' own files: a component each, or a piece of one. */
 const TIER_FILES = Object.keys(moduleFiles).filter((path) => /^\.\.\/ui\/(primitives|composites|icons|lab)\/[^/]+\.tsx$/.test(path));
 
 const NOT_IN_THE_CATALOGUE: Record<string, string> = {
   TooltipProvider: "a context: the catalogue's preview wraps every story in it",
-  OverlayPortalProvider: "a context for where overlays draw, used by Dialog itself",
   MenuItemBody: "the inside of every menu item (DropdownMenuItem, ContextMenuItem, the submenus' items): drawn by every Menus story",
   QrTile: "the tile a QR symbol is drawn on, inside QrCode and the editor's QrCodeLab: drawn by every Primitives/QrCode and Lab/QrCode story",
   AlertFrame: "the Alert's look inside the module (alert-frame.tsx): drawn by every Primitives/Alert story, and by Field's error with Details (Primitives/Field)",
@@ -55,12 +56,14 @@ function exportsOf(file: string, seen = new Set<string>()): Map<string, string> 
   if (seen.has(file)) return out;
   seen.add(file);
   const source = moduleFiles[file];
-  for (const [, name] of source.matchAll(/^export (?:const|function|class) (\w+)/gm)) out.set(name, file);
-  for (const [, list, spec] of source.matchAll(/^export \{([^}]*)\}(?:\s*from\s*"([^"]+)")?/gm)) {
+  for (const [, name] of source.matchAll(/^export (?:async )?(?:const|let|function\*?|class|enum) (\w+)/gm)) out.set(name, file);
+  for (const [, list, spec] of source.matchAll(/^export \{([^}]*)\}(?:\s*from\s*["']([^"']+)["'])?/gm)) {
     const from = spec ? moduleFile(file, spec) : file;
     for (const part of list.split(",").map((name) => name.trim()).filter((name) => name && !name.startsWith("type "))) out.set(part.split(/\s+as\s+/).pop()!, from);
   }
-  for (const [, spec] of source.matchAll(/^export \* from "([^"]+)"/gm)) for (const [name, at] of exportsOf(moduleFile(file, spec), seen)) out.set(name, at);
+  for (const [, spec] of source.matchAll(/^export \* from ["']([^"']+)["']/gm)) for (const [name, at] of exportsOf(moduleFile(file, spec), seen)) out.set(name, at);
+  // A namespace re-export (`export * as icons from`) is a whole module under one name: not read as components.
+  if (/^export \* as /m.test(source)) throw new Error(`${file} re-exports a namespace: teach exportsOf to read it`);
   return out;
 }
 
@@ -90,7 +93,8 @@ function imported() {
 }
 
 test("the doors are read through: each door's exports, followed into the files it re-exports", () => {
-  expect(DOORS).toEqual(expect.arrayContaining(["../ui/index.ts", "../ui/primitives/index.ts", "../ui/composites/index.ts"]));
+  expect(DOORS).toEqual(expect.arrayContaining(["../ui/index.ts", "../ui/primitives/index.ts", "../ui/composites/index.ts", "../ui/icons/index.ts", "../ui/lab/index.ts"]));
+  for (const door of DOORS) expect(moduleFiles, door).toHaveProperty([door]);
   expect(exportsOf("../ui/primitives/index.ts").get("Button")).toBe("../ui/primitives/Button.tsx");
   // A door export defined in a .ts file, and one re-exported by name under another.
   expect(exportsOf("../ui/index.ts").get("configureUi")).toBe("../ui/text.ts");
@@ -104,9 +108,11 @@ test("every component of the module has a story in the catalogue: each a door ex
   expect(missing, "components of src/ui (a door's export, or a tier file's) that no story renders: add a story, or list why not").toEqual([]);
 });
 
-test("what is left out of the catalogue still exists", () => {
+test("what is left out of the catalogue still exists, and no story draws it now", () => {
   const all = moduleComponents();
-  expect(Object.keys(NOT_IN_THE_CATALOGUE).filter((name) => !all.has(name))).toEqual([]);
+  const { names } = imported();
+  expect(Object.keys(NOT_IN_THE_CATALOGUE).filter((name) => !all.has(name)), "listed components that are gone").toEqual([]);
+  expect(Object.keys(NOT_IN_THE_CATALOGUE).filter((name) => names.has(name)), "listed components a story imports now: take them off the list").toEqual([]);
 });
 
 /* Every piece the app draws has a story too (operator, 2026-12-01: "every piece must exist in the catalogue, to review them

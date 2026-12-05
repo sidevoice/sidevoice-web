@@ -136,8 +136,8 @@ const rules = (allowed) => ({
 });
 
 const scope = {
-  // No inline switch-offs: there is no allowlist for the boundary (the call controls card included), and the
-  // `eslint-disable` comments the code carries for a rule this repository does not run have nothing to say here.
+  // No inline switch-offs: there is no allowlist for the boundary (the call controls card included). A disable comment
+  // does nothing, and ESLint says so (a warning).
   linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "off" },
   languageOptions: { parser: tseslint.parser },
   plugins: { host: { rules: { navigator: navigatorRule } } },
