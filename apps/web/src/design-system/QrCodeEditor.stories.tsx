@@ -10,7 +10,7 @@ import { BRAND_COLOURS, EYE_PRESETS, OPERATOR_BASE, SCAN_WAYS, STROKE_SAMPLES, c
   tileColours, type ScanWay, type TileColours } from "./qr-editor";
 import { EYE_PRESET_READS, EYE_READS, EYE_READS_OUT_OF, EYE_STROKE_READS, EYE_SUMMARY, type EyeDecoders } from "./qr-eye-reads";
 
-/* Primitives/QrCode › Editor (T48, the operator's): every part of the QR drawn as he sets it, to find the one he wants and
+/* Lab/QrCode › Editor (T48, the operator's): every part of the QR drawn as he sets it, to find the one he wants and
  * send it back. The same symbol as QrCode, with the brand's tile in its centre, drawn by QrCodeLab with its parts set (the
  * catalogue's alone: none of it is in the app). He closed the product's look with it (T54: QR_FINAL, what QrCode draws and
  * nothing else); it starts from that. Set in the Controls panel or in the panel beside the
@@ -23,7 +23,7 @@ import { EYE_PRESET_READS, EYE_READS, EYE_READS_OUT_OF, EYE_STROKE_READS, EYE_SU
  * T49 (the operator's): his base then (OPERATOR_BASE), a button away. The finder patterns' frame and pupil, each of fifteen
  * shapes, the ring's width, their colours and each eye's own (one pupil in mustard), the logo pupil's accent, the presets
  * in mustard; the tile's corners nested round what sits in them and the mark's white ring round the mark (nestedRadius: the
- * inner radius + the gap + any border), with a guide to see them; all of it in Copy settings. Primitives/QrCode › Eye
+ * inner radius + the gap + any border), with a guide to see them; all of it in Copy settings. Lab/QrCode › Eye
  * shapes, below, reads every frame with every pupil back. */
 
 /** One eye's own colours, as the editor's args ("" for the eyes'). */
@@ -111,7 +111,7 @@ const NOCHE = BRAND_COLOURS.find(({ name }) => name === "Noche")!.hex;
 const colour = (description: string) => ({ control: { type: "color" as const, presetColors: [...PRESETS] }, description: `${description}; the brand's palette, or any colour` });
 
 const meta = {
-  title: "Primitives/QrCode",
+  title: "Lab/QrCode",
   tags: ["!autodocs"],
   parameters: { catalogue: { width: 1100 } },
 } satisfies Meta;
@@ -451,7 +451,7 @@ function EyeSummary() {
   </div>;
 }
 
-/** Primitives/QrCode › Eye shapes (T49, the operator's): every shape over his base (OPERATOR_BASE) — every frame with the base's
+/** Lab/QrCode › Eye shapes (T49, the operator's): every shape over his base (OPERATOR_BASE) — every frame with the base's
  *  rounded pupil, every pupil in the base's rounded frame, each with an eye enlarged; then every frame × every pupil as a
  *  matrix of eyes alone; then the presets with mustard and rings thinner and heavier than a module. Each read back here by
  *  paulmillr's qr as the editor reads it — sharp at four pixels a module, small at three, softened — and flagged where a way

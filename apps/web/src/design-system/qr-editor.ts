@@ -1,7 +1,7 @@
 import decodeQR from "qr/decode.js";
 import type { QrTuning } from "@sidevoice/ui/lab";
 
-/* The catalogue's QR editor (QrCodeEditor.stories.tsx, Primitives/QrCode › Editor and › Eye shapes): what it needs beside
+/* The catalogue's QR editor (QrCodeEditor.stories.tsx, Lab/QrCode › Editor and › Eye shapes): what it needs beside
  * QrCodeLab itself. A sample pairing code of any length; the brand's colours for its pickers, and the eye presets in mustard;
  * the tile as drawn, back to one standalone SVG; and whether that SVG scans — rasterized in the page and read by paulmillr's
  * qr (one of the three decoders T43 and T48 checked the QR with, and the most lenient of them), sharp, small and softened. */

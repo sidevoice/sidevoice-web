@@ -41,7 +41,7 @@ export function useMediaDuck() {
     window.addEventListener("focus", read);
     document.addEventListener("visibilitychange", visible);
     return () => { gone = true; window.removeEventListener("focus", read); document.removeEventListener("visibilitychange", visible); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   /** Sends `request` in `lane`; its answer is shown if no later request was made in that lane, `failed` (if given) when it
    *  fails. */
   const run = (request: () => Promise<MediaDuckStatus>, failed?: MediaDuckStatus, lane = "status") => {
@@ -142,7 +142,7 @@ function MediaPermissionRow({ permission, access, asking, inCall, restarting, re
     const target = control.current?.querySelector<HTMLElement>("button, [tabindex]") ?? control.current;
     target?.focus();
     onSay(t(access === "granted" ? `perm.${permission}.allowedNow` : access === "restart" ? "perm.capture.restart" : why));
-  }, [access]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [access]);
   const shownWhy = refused === "perm.capture.restartFailed" ? refused : why;
   return <Row className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><span className="perm-plain-icon" aria-hidden><Icon size={18} /></span>{t(`perm.${permission}.label`)}</Text>}
     description={t(shownWhy)}>

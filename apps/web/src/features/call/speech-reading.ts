@@ -62,7 +62,7 @@ export function useSentTurns(conversation: ConversationView): { turns: SentTurn[
     if (!own.current.spoke || !lastUser?.text.trim()) return;
     own.current.spoke = false;
     setTurns((now) => [...now, { text: lastUser.text, key: lastKey!, thread: conversation.thread }]);
-  }, [lastKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lastKey]);
   const done = useCallback((key: string) => setTurns((now) => now.filter((turn) => turn.key !== key)), []);
   return { turns, done };
 }
@@ -114,7 +114,7 @@ export function useAgentTurns(reply: ChatMessage | null, spokenTo: number | null
       setLinger(null);
     }
     last.current = current ? { key: current.key, text: current.text } : null;
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]);
   // The same reply, grown: what it leaves with is all of it. A new one is the effect's to take over.
   if (current && last.current?.key === current.key) last.current = { key: current.key, text: current.text };
   useEffect(() => {

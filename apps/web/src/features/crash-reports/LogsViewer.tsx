@@ -44,7 +44,7 @@ function usePlaces(t: Translate): Place[] {
     { key: "device", place: { kind: "device" } as LogPlace, name: thisDevice, reach: "here" as Reach, machine: machines.find((machine) => machine.local) ?? null },
     ...machines.filter((machine) => !machine.local).map((machine) => ({ key: placeKey({ kind: "machine", id: machine.id }), place: { kind: "machine", id: machine.id } as LogPlace,
       name: machineName(machine, t), reach: reachOf(machine), machine })),
-  ], [machines, thisDevice]); // eslint-disable-line react-hooks/exhaustive-deps
+  ], [machines, thisDevice]);
 }
 
 export function LogsViewer() {
@@ -74,7 +74,7 @@ function PlaceLogs({ place, name, reach }: { place: LogPlace; name: string; reac
   const t = translator();
   const version = useSyncExternalStore(onLogSources, logSourcesVersion);
   const key = placeKey(place);
-  const source = useMemo(() => reach === "offline" || reach === "checking" ? null : logSourceFor(place), [key, reach, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const source = useMemo(() => reach === "offline" || reach === "checking" ? null : logSourceFor(place), [key, reach, version]);
   if (reach === "offline") return <Note><Text as="span"><Text as="strong">{t("logs.offline.title", { name })}</Text> {t("logs.offline.body")}</Text></Note>;
   if (reach === "checking") return <Text className="logs-status-box" tone="muted" announce="polite">{t("logs.loading")}</Text>;
   if (!source) return <Note><Text as="span">{t("logs.unavailable")}</Text></Note>;
@@ -166,9 +166,9 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
   const pieceLabel = (piece: LogPiece) => t(PIECE_KEY[piece]);
   // Typing is never held up by filtering the lines: the search is applied a beat behind what is typed.
   const query = useDeferredValue(filters.query);
-  const applied = useMemo(() => ({ ...filters, query }), [filters.level, filters.pieces, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const applied = useMemo(() => ({ ...filters, query }), [filters.level, filters.pieces, query]);
   const windowed = useMemo(() => read.events.slice(-lines), [read.events, lines]);
-  const rows = useMemo(() => filterEvents(windowed, applied, pieceLabel), [windowed, applied]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = useMemo(() => filterEvents(windowed, applied, pieceLabel), [windowed, applied]);
   const [status, setStatus] = useState("");
   // What a refused copy selects for the person to copy by hand: the lines in view.
   const view = useRef<HTMLDivElement>(null);

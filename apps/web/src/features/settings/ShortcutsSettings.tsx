@@ -89,7 +89,7 @@ function useGlobal(): Global | null {
       const stop = legacy.subscribe?.((value) => { heard = true; setStatus(only(value)); });
       return () => { gone = true; stop?.(); };
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   const merge = useCallback((action: ShortcutAction, value: GlobalShortcut) => setStatus((now) => now && { ...now, shortcuts: { ...now.shortcuts, [action]: value } }), []);
   if (!bridge && !legacy) return null;
   if (bridge) {

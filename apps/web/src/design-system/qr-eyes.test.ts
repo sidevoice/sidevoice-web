@@ -10,7 +10,7 @@ import { EYE_PRESET_READS, EYE_READS, EYE_READS_OUT_OF, EYE_STROKE_READS } from 
 
 afterEach(cleanup);
 
-/* The eye shapes (Primitives/QrCode › Eye shapes), read back by paulmillr's qr as the editor reads them — sharp at four
+/* The eye shapes (Lab/QrCode › Eye shapes), read back by paulmillr's qr as the editor reads them — sharp at four
  * pixels a module, small at three, softened — on the editor's sample (a pairing code of 300 characters at Q, the brand's tile
  * as large as Q affords), over the operator's base (OPERATOR_BASE: eight modules of quiet zone, three of white round the
  * mark, its edge smooth), drawn by QrCodeLab. jsdom draws nothing, so the tile is painted here (src/test/svg-raster's

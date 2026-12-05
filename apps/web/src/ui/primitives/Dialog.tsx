@@ -162,7 +162,7 @@ const ControlledDialog = forwardRef<HTMLDialogElement, DialogBase & Controlled>(
       const timer = window.setTimeout(() => setDrawn(false), leaving);
       return () => window.clearTimeout(timer);
     }
-  }, [node, open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [node, open]);
   return (
     <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-size={size} aria-labelledby={label ? undefined : surface.titleId} aria-label={label}
       role={role === "alertdialog" ? role : undefined} aria-describedby={descriptionId ?? (surface.description ? descriptionOf(surface.titleId) : undefined)}

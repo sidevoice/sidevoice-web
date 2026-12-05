@@ -193,7 +193,7 @@ export function NewMark({ id }: { id: string }) {
     }, { threshold: 0.5 });
     observer.observe(element);
     return () => { observer.disconnect(); window.clearTimeout(timer); };
-  }, [isNew, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isNew, id]);
   if (!showing) return null;
   return <span className="new-mark" ref={ref} data-highlight={id}>
     <NewBadge />

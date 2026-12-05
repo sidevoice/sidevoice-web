@@ -327,7 +327,7 @@ export function SettingsDialog() {
     const was = scrolled.current;
     box.scrollTo?.({ top: 0 });
     return from !== null && settled.current ? switchPane(box, from, current, was, flight.current) : undefined;
-  }, [current, machine]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, machine]);
   const waits = useVoiceReadiness();
   const news = useHighlights();
   const updateMark = useUpdateMark();
@@ -376,11 +376,11 @@ export function SettingsDialog() {
     };
     let timer = window.setTimeout(find, 0);
     return () => window.clearTimeout(timer);
-  }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focus]);
   // This device's page shown on a phone when this device stops having it (no longer able to host): the list, its title.
   useEffect(() => {
     if (phone && level === 2 && current === "this-computer" && !ownComputer) levels.back({ instantly: true, focus: "title" });
-  }, [phone, level, current, ownComputer]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phone, level, current, ownComputer]);
   const show = (section: string) => store?.patch({ settingsSection: section });
   // Updates: in the desktop app, or wherever a machine is behind.
   const updatesShown = useUpdatesSection();
@@ -408,13 +408,13 @@ export function SettingsDialog() {
   // goes (a tablet's keyboard taken off): General.
   useEffect(() => {
     if ((current === "updates" && !updatesShown) || (current === "shortcuts" && !shortcutsShown) || (current === "crash-reports" && !crashReportsShown) || (current === "permissions" && !permissionsShown && mediaKnown)) show("general");
-  }, [current, updatesShown, shortcutsShown, crashReportsShown, permissionsShown, mediaKnown]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, updatesShown, shortcutsShown, crashReportsShown, permissionsShown, mediaKnown]);
   // Developer mode turned off from its own page: General, with the focus on its entry rather than lost with the page.
   useEffect(() => {
     if (current !== "developer" || developerShown) return;
     show("general");
     document.getElementById("settings-general")?.focus?.();
-  }, [current, developerShown]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, developerShown]);
   const label = (id: string) => {
     const section = SECTIONS.find((entry) => entry.id === id);
     return ownComputer && id === "machines" ? t("settings.section.remoteMachines") : section && "text" in section ? section.text : t(section && "label" in section ? section.label : "settings.title");
