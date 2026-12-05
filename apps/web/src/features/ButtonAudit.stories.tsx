@@ -39,10 +39,13 @@ function Specimen({ spec, t }: { spec: AuditButton; t: Translate }) {
         {Lead && <Lead />}{!spec.iconOnly && words}{End && <End />}
       </Button>;
   return (
-    <Tooltip lazy content={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}><figure className={cn("audit-specimen", spec.block && "audit-specimen--block")}>
+    <figure className={cn("audit-specimen", spec.block && "audit-specimen--block")}>
       {button}
-      <figcaption><b>{caption(spec)}</b>{spec.when ? ` (${spec.when})` : ""}<br />{file}{spec.note ? " *" : ""}</figcaption>
-    </figure></Tooltip>
+      {/* Where it is, on its caption: the specimen's own button keeps its state (a lazy tooltip draws what it is on anew). */}
+      <Tooltip lazy content={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}>
+        <figcaption><b>{caption(spec)}</b>{spec.when ? ` (${spec.when})` : ""}<br />{file}{spec.note ? " *" : ""}</figcaption>
+      </Tooltip>
+    </figure>
   );
 }
 

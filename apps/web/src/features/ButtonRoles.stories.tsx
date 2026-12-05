@@ -60,9 +60,10 @@ function Specimen({ button, side, t }: { button: RoleButton; side: "current" | "
   const proposal = side === "proposed" ? button.proposal : undefined;
   const file = spec.at.split("/").pop();
   return (
-    <Tooltip lazy content={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}><figure className={cn("roles-specimen", spec.block && "roles-specimen--block")} data-changed={proposal ? "" : undefined}>
+    <figure className={cn("roles-specimen", spec.block && "roles-specimen--block")} data-changed={proposal ? "" : undefined}>
       <InSentence sentence={button.sentence} t={t}><Drawn spec={spec} t={t} /></InSentence>
-      <figcaption>
+      {/* Where it is, on its caption: the specimen's own button keeps its state (a lazy tooltip draws what it is on anew). */}
+      <Tooltip lazy content={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}><figcaption>
         <b>{roleOf(spec)}</b>{spec.when ? ` (${spec.when})` : ""}
         {side === "current" && <span className="roles-file">{file}</span>}
         {proposal && <>
@@ -70,8 +71,8 @@ function Specimen({ button, side, t }: { button: RoleButton; side: "current" | "
             {proposal.ask && <span className="roles-tag" data-change="ask">ask {proposal.ask}</span>}</span>
           <span className="roles-reason">{proposal.reason}</span>
         </>}
-      </figcaption>
-    </figure></Tooltip>
+      </figcaption></Tooltip>
+    </figure>
   );
 }
 
