@@ -194,7 +194,7 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
   const phone = useMedia(SETTINGS_PHONE_QUERY);
   const shown = useSectionShown(task === "stt" ? "transcription" : "voice");
   const away = phone && !shown;
-  useEffect(() => { if (!setup && away && own.trial.phase === "running") own.cancel(); }, [away]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!setup && away && own.trial.phase === "running") own.cancel(); }, [away]);
   // A provider that only lacks its key can be chosen, and asks for it below.
   const sources = slot.sources.map((source) => keyless(source.note) ? { ...source, disabled: false } : source);
   const sourceNote = slot.sources.find((source) => source.id === draft[task].catalog)?.note;

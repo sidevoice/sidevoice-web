@@ -132,13 +132,13 @@ test('the web is the same wherever ESLint starts: from the repository\'s root, a
  assert.deepEqual(verify('import * as P from "@radix-ui/react-popover";',FEATURE,[{file:FEATURE,rule:'ui/boundary',max:1,reason:'a fixture'}]),[]);
 });
 
-// The markup rules: warnings until the sweep, reported outside src/ui, stories included, tests not.
+// The markup rules: errors (M1 S7), reported outside src/ui, stories included, tests not.
 const jsx=(body)=>`export const X = () => ${body};`;
 const controls=['button','input','select','textarea','option','optgroup','dialog','details','summary','progress','meter','a','kbd','hr','svg'];
 for(const tag of controls)test(`no-raw-control: <${tag}>`,async()=>{
  const found=await lint(jsx(`<${tag} />`),FEATURE);
  assert.deepEqual(found.map(m=>m.rule),['ui/no-raw-control']);
- assert.equal(found[0].severity,1,'a warning, until the sweep');
+ assert.equal(found[0].severity,2,'an error');
 });
 const ROLES=['button','link','switch','checkbox','radio','radiogroup','tab','tablist','tabpanel','menu','menuitem','option','listbox','combobox','slider','dialog','alertdialog','tooltip','progressbar','meter','separator'];
 for(const role of ROLES)test(`no-raw-control: role="${role}" on markup`,async()=>assert.deepEqual(await rules(jsx(`<div role="${role}" />`),FEATURE),['ui/no-raw-control']));
@@ -257,6 +257,20 @@ test('the combined config (eslint.config.mjs) still runs every host rule, and th
  // And in the module itself, which the host rules cover as well.
  const inUi=new Linter({configType:'flat',cwd:web}).verify('const agent = navigator.userAgent;\nimport { host } from "../../host";',config,{filename:'src/ui/primitives/X.tsx'}).map(m=>m.ruleId);
  assert.ok(inUi.includes('host/navigator')&&inUi.includes('ui/boundary'),inUi.join(', '));
+});
+
+test('every ui rule is an error in the config npm run lint runs (M1 S7): CI fails on any of them, --quiet or not',async()=>{
+ const {Linter,config}=await load();
+ for(const [code,rule] of [
+  ['import { Button } from "../ui/primitives/Button";','ui/boundary'],
+  ['export const X = () => <button />;','ui/no-raw-control'],
+  ['export const X = () => <span title="x" />;','ui/no-native-title'],
+  ['export const X = () => <div className="ui-card" />;','ui/no-ui-class'],
+  ['export const X = () => <p>{name}</p>;','ui/no-raw-text'],
+ ]){
+  const found=new Linter({configType:'flat',cwd:web}).verify(code,config,{filename:'src/features/x.tsx'}).filter(m=>m.ruleId===rule);
+  assert.deepEqual(found.map(m=>m.severity),[2],rule);
+ }
 });
 
 test('no comment switches a ui rule off',async()=>{

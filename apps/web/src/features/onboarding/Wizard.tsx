@@ -96,7 +96,7 @@ function BasicsStep({ t }: { t: Translate }) {
 function TurnStep({ turnTry, t }: { turnTry: TurnTryHandle; t: Translate }) {
   const draft = useRoomStore((state) => state.facts.voiceDraft ?? state.facts.voiceSettings);
   const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
-  useEffect(() => { if (catalogue.state === "idle") void window.sidevoiceActions?.loadVoiceCatalogue(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (catalogue.state === "idle") void window.sidevoiceActions?.loadVoiceCatalogue(); }, []);
   return <section className="wizard-turn">
     <Text>{t("wizard.turnIntro")}</Text>
     {catalogue.state === "failed" ? <Alert tone="danger" live className="voice-catalogue-error" title={catalogue.error} details={catalogue.details} />
@@ -175,7 +175,7 @@ function StageStep({ task, stage, t }: { task: "stt" | "tts"; stage: StageTry; t
   useEffect(() => {
     if (catalogue.state === "idle") void window.sidevoiceActions?.loadVoiceCatalogue();
     window.sidevoiceActions?.editVoice({});
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   // The voice's sentence is the try's own, shown and editable in it (TtsTry).
   const trial: SetupTry = stage;
   return <section className="wizard-stage-step">
@@ -292,7 +292,7 @@ export function Wizard() {
     const arrived = readyOnArrival.current;
     if (step === "W2" && onboarding.localReady && !arrived.local) onboarding.openWizard();
     if (step === "W2r" && onboarding.remoteReady && !arrived.remote) onboarding.openWizard();
-  }, [onboarding.open, step, onboarding.localReady, onboarding.remoteReady, onboarding.record.agents_done]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [onboarding.open, step, onboarding.localReady, onboarding.remoteReady, onboarding.record.agents_done]);
   // The permissions step comes after the basics whenever there is a microphone to ask for, allowed already or not: it
   // always shows, saying where each stands, and waits for Continue (operator, 2026-10-16). After it, where the agents are.
   // The microphone is needed to speak, not to call (operator, 2026-10-28): skipped, the call joins to listen. Transcription always follows the machine.

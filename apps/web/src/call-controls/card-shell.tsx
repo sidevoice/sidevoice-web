@@ -246,7 +246,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     observer.observe(element);
     if (body.current && body.current !== element) observer.observe(body.current);
     return () => { observer.disconnect(); relayout.current = () => {}; };
-  }, [host, resizeRule]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [host, resizeRule]);
   // Appearing is a change too (the pointer may have just come onto the card).
   useEffect(() => { if (expanded) guardUntil.current = Math.max(guardUntil.current, Date.now() + CLICK_GUARD_MS); }, [expanded]);
 

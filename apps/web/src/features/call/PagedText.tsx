@@ -53,7 +53,7 @@ export function PagedText({ children, measure, onPages, follow, lines = 3, turn 
     if (!next) return;
     setLayout(next);
     if (!follow) { setTop(0); onPages?.(Math.ceil(next.total / lines)); }
-  }, [measure, lines, turn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [measure, lines, turn]);
   // A reflow while the turn stays mounted (the face arriving after a fallback, a resize, a turned phone) can change the
   // lines: follow it, keeping the window where it was inside the new run. The sent turn's original page count owns its
   // display lifetime.

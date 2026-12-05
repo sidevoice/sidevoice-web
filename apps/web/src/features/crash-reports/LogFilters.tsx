@@ -60,7 +60,7 @@ export function FiltersPanel({ filters, onChange, events, shown, pieces }: Props
   const levelLabel = useId();
   const piecesLabel = useId();
   const pieceName = (piece: LogPiece) => t(PIECE_KEY[piece]);
-  const counts = useMemo(() => facets(events, filters, pieceName), [events, filters.query, filters.level, filters.pieces]); // eslint-disable-line react-hooks/exhaustive-deps
+  const counts = useMemo(() => facets(events, filters, pieceName), [events, filters.query, filters.level, filters.pieces]);
   const count = activeFilterCount(filters);
   const total = events.length;
   const toggle = (piece: LogPiece) => onChange({ ...filters, pieces: filters.pieces.includes(piece) ? filters.pieces.filter((other) => other !== piece) : [...filters.pieces, piece] });

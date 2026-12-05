@@ -114,7 +114,7 @@ export function TryTake({ take, id, turns = true, inline = false, play = "tonal"
     const tick = () => { show(player.position()); frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, player]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [playing, player]);
 
   const toggle = () => { if (player.playing) player.pause(); else void player.play().catch(() => {}); };
   const seekBy = (ms: number) => player.seek(player.position() + ms);
