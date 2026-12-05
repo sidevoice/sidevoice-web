@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.36.0](https://github.com/sidevoice/sidevoice-web/compare/v0.35.0...v0.36.0) (2026-12-05)
+
+
+### Features
+
+* **conversations:** collapse/expand control in the logo row, larger brand, rail mirrors the list ([#645](https://github.com/sidevoice/sidevoice-web/issues/645)) ([ab2cef5](https://github.com/sidevoice/sidevoice-web/commit/ab2cef564a19e773b28ccf31980029a48b8b3c41))
+* **design-system:** the floating card's ring, the transcript window, scanning the pairing code, and no more old mascot ([#661](https://github.com/sidevoice/sidevoice-web/issues/661)) ([e4326d9](https://github.com/sidevoice/sidevoice-web/commit/e4326d9d71a4b41ed69b5fbe52abd4f4bc27c487))
+* **design-system:** the new design system — palette, components module, room, call bar, captions, QR, pairing ([#658](https://github.com/sidevoice/sidevoice-web/issues/658)) ([39a2b6e](https://github.com/sidevoice/sidevoice-web/commit/39a2b6e54ae5ba1a43cc9f72cf047c61293891aa))
+* **logs:** each tab merges its pieces, connector log included ([#648](https://github.com/sidevoice/sidevoice-web/issues/648)) ([21f9c81](https://github.com/sidevoice/sidevoice-web/commit/21f9c813b32a8652d6176120e48c74da47d56e29))
+* **ui:** add the components sweep's new primitives (M1 S4) ([#659](https://github.com/sidevoice/sidevoice-web/issues/659)) ([27a61e8](https://github.com/sidevoice/sidevoice-web/commit/27a61e846c8c39d0c4436adcc90f351e77296236))
+
+
+### Bug Fixes
+
+* **composer:** the message placeholder never changes ([#653](https://github.com/sidevoice/sidevoice-web/issues/653)) ([c6de00b](https://github.com/sidevoice/sidevoice-web/commit/c6de00b9873f813efdd2e4759b4ad5fc446ee7b9))
+* **pairing:** try every address of a machine, keep the typed scheme, leave the address empty on paste ([#651](https://github.com/sidevoice/sidevoice-web/issues/651)) ([a53c6b0](https://github.com/sidevoice/sidevoice-web/commit/a53c6b07216e91c6885cac57caa3552c3038a501))
+* **room:** no switching spinner turning unseen; Settings Back timed as the median of five ([#662](https://github.com/sidevoice/sidevoice-web/issues/662)) ([cb662c1](https://github.com/sidevoice/sidevoice-web/commit/cb662c12c3e89c0a074c8157e8a29e3c4fcbcc8f))
+* **transcript:** a late scroll event no longer unpins a list that only got shorter ([#654](https://github.com/sidevoice/sidevoice-web/issues/654)) ([ce376c5](https://github.com/sidevoice/sidevoice-web/commit/ce376c51112eafdec6749e3338fbe65136915df4))
+
 ## [0.35.0](https://github.com/sidevoice/sidevoice-web/compare/v0.34.1...v0.35.0) (2026-11-29)
 
 
