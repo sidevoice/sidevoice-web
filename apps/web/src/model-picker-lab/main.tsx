@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 // The components' words (@sidevoice/ui), registered before anything draws (i18n/translator.ts).
 import "../i18n/translator";
-import { TooltipProvider } from "@sidevoice/ui/primitives";
+import { Heading, Segmented, Text, TooltipProvider } from "@sidevoice/ui/primitives";
 import { createRoomStore, installRoomBridge, RoomStoreContext } from "../state/room-store";
 import { defaultVoiceSettings, editVoiceSettings } from "../services/voice-settings.js";
 import type { SidevoiceActions } from "../state/room-types";
@@ -62,8 +62,8 @@ function Lab() {
   }, [view, env]);
 
   const choices = <Value extends string>(name: string, current: Value, values: readonly { id: Value; label: string }[], set: (value: Value) => void) =>
-    <fieldset className="lab-group"><legend>{name}</legend>{values.map((value) =>
-      <button key={value.id} type="button" aria-pressed={current === value.id} onClick={() => set(value.id)}>{value.label}</button>)}</fieldset>;
+    <div className="lab-group"><Text as="span" size="xs" className="lab-group-name">{name}</Text>
+      <Segmented<Value> size="sm" label={name} value={current} onChange={set} items={values.map((value) => ({ value: value.id, label: value.label }))} /></div>;
 
   return <RoomStoreContext.Provider value={store}><TooltipProvider>
     <header className="lab-panel">
@@ -71,9 +71,9 @@ function Lab() {
       {choices("View", view, [{ id: "main", label: "Main" }, { id: "advanced", label: "Advanced" }], setView)}
     </header>
     <main className="lab-body" ref={body} key={env}>
-      <h2>Transcription</h2>
+      <Heading level={2}>Transcription</Heading>
       <SlotPane task="stt" />
-      <h2>Voice</h2>
+      <Heading level={2}>Voice</Heading>
       <SlotPane task="tts" />
     </main>
   </TooltipProvider></RoomStoreContext.Provider>;

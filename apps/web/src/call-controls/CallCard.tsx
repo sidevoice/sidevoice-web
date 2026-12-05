@@ -18,7 +18,7 @@
  * plumbing are card-shell.tsx. */
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { CaptionsIcon, CaptionsOffIcon, ChevronIcon, CloseIcon, ConversationsIcon, HangupIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, MicrophoneOffIcon, OpenAppIcon, SettingsIcon, SkipIcon, StateGlyph, type StateGlyphKind } from "@sidevoice/ui/icons";
-import { StatusDot } from "@sidevoice/ui/primitives";
+import { StatusDot, Text } from "@sidevoice/ui/primitives";
 import { VoiceBars } from "../features/conversation/VoiceBars";
 import { CLICK_GUARD_MS, ConversationPicker, DevicePicker, useCardShell, useDelayed, useHostState, useWave, type CardShell } from "./card-shell";
 import { hasUnread, moodText } from "../features/call/conversation-state";
@@ -245,7 +245,7 @@ function TitleCard({ state, shell, t }: { state: CallControlsState; shell: CardS
           <span className="card-sub">{[
             selected?.machine && <span key="machine" className="card-machine"><MachinesIcon size={11} /> <span>{selected.machine}</span></span>,
             (selected?.harness || selected?.model) && <span key="harness" className="card-harness">{selected?.harness && <HarnessIcon harness={selected.harness} size={11} />} <span>{[selected?.model, selected?.effort].filter(Boolean).join(" · ")}</span></span>,
-          ].filter(Boolean).flatMap((part, i) => (i ? [<span key={"dot" + i} aria-hidden="true">·</span>, part] : [part]))}</span>
+          ].filter(Boolean).flatMap((part, i) => (i ? [<Text as="span" key={"dot" + i} aria-hidden="true">·</Text>, part] : [part]))}</span>
           <StateLine state={state} t={t} />
         </div>
         <YourWave level={state.level} muted={muted} still={reconnecting} t={t} />

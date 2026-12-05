@@ -1,6 +1,6 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { JumpToLatest } from "@sidevoice/ui/composites";
-import { Alert, Badge, Button, CopyButton, Select, Tabs } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, CopyButton, ScrollArea, Select, TabPanel, Tabs, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { FolderIcon, OtherMachineIcon, RefreshIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import { uiLocale } from "../../i18n/locale";
 import { pluralKey, translator, type Translate } from "../../i18n/translator";
@@ -60,11 +60,11 @@ export function LogsViewer() {
         items={places.map((place) => {
           const status = place.key === "device" ? (place.machine ? machineStatus(place.machine, localStatus, true, t) : null) : place.machine ? machineStatus(place.machine, localStatus, false, t) : null;
           return { value: place.key, icon: <StateOnIcon icon={place.key === "device" ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={status} />,
-            label: <>{place.name}{place.reach === "offline" && <span className="sr-only"> ({t("hosts.machineState.unreachable")})</span>}</> };
+            label: <>{place.name}{place.reach === "offline" && <VisuallyHidden> ({t("hosts.machineState.unreachable")})</VisuallyHidden>}</> };
         })} />
-      <div role="tabpanel" id={`logs-panel-${current.key}`} aria-labelledby={`logs-tab-${current.key}`} className="logs-panel">
+      <TabPanel idPrefix="logs" value={current.key} className="logs-panel">
         <PlaceLogs key={current.key} place={current.place} name={current.name} reach={current.reach} />
-      </div>
+      </TabPanel>
     </div>
   );
 }
@@ -75,9 +75,9 @@ function PlaceLogs({ place, name, reach }: { place: LogPlace; name: string; reac
   const version = useSyncExternalStore(onLogSources, logSourcesVersion);
   const key = placeKey(place);
   const source = useMemo(() => reach === "offline" || reach === "checking" ? null : logSourceFor(place), [key, reach, version]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (reach === "offline") return <Note><span><strong>{t("logs.offline.title", { name })}</strong> {t("logs.offline.body")}</span></Note>;
-  if (reach === "checking") return <p className="logs-status-box" role="status">{t("logs.loading")}</p>;
-  if (!source) return <Note><span>{t("logs.unavailable")}</span></Note>;
+  if (reach === "offline") return <Note><Text as="span"><Text as="strong">{t("logs.offline.title", { name })}</Text> {t("logs.offline.body")}</Text></Note>;
+  if (reach === "checking") return <Text className="logs-status-box" tone="muted" announce="polite">{t("logs.loading")}</Text>;
+  if (!source) return <Note><Text as="span">{t("logs.unavailable")}</Text></Note>;
   return <LogReader source={source} place={place} name={name} />;
 }
 
@@ -185,8 +185,8 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
     <>
       {ready && <LogControls filters={filters} onChange={setFilters} events={windowed} shown={rows.length} />}
       <div className="logs-wrap" ref={view}>
-        {read.status === "loading" ? <p className="logs-status-box" role="status">{t("logs.loading")}</p>
-          : read.status === "failed" ? <div className="logs-status-box" role="alert"><p>{t("logs.failed")}</p><Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button></div>
+        {read.status === "loading" ? <Text className="logs-status-box" tone="muted" announce="polite">{t("logs.loading")}</Text>
+          : read.status === "failed" ? <div className="logs-status-box" role="alert"><Text tone="muted">{t("logs.failed")}</Text><Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button></div>
           : <LogView rows={rows} query={query} name={name} arrived={read.arrived} none={read.events.length === 0} onClear={() => setFilters(NO_FILTERS)} />}
       </div>
       {ready && <div className="logs-foot">
@@ -207,7 +207,7 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
       </div>}
       <span className="logs-status" role="status" aria-live="polite">{status}</span>
       {ready && read.failed.map((piece) => <Alert key={piece} placement="quiet" className="logs-note logs-stalled" role="status"
-        action={readAgain} remains={readAgain}><strong>{pieceLabel(piece)}</strong> {t("logs.failed")}</Alert>)}
+        action={readAgain} remains={readAgain}><Text as="strong">{pieceLabel(piece)}</Text> {t("logs.failed")}</Alert>)}
       {ready && read.stalled && <Alert placement="quiet" className="logs-note logs-stalled" role="status" action={readAgain} remains={readAgain}>{t("logs.failed")}</Alert>}
       {ready && <Alert placement="quiet" className="logs-note">{t("logs.redacted")}</Alert>}
     </>
@@ -275,13 +275,13 @@ export function LogView({ rows, query, name, arrived, none, onClear }: { rows: L
 
   const label = (piece: LogPiece) => t(PIECE_KEY[piece]);
   return <>
-    <div className="logview" ref={view} tabIndex={0} role="region" aria-label={t("logs.region", { name })} onScroll={readScroll}>
+    <ScrollArea className="logview" ref={view} label={t("logs.region", { name })} onScroll={readScroll}>
       <div ref={lines}>
-        {none ? <p className="logs-empty">{t("logs.noLines")}</p>
-          : rows.length === 0 ? <div className="logs-empty"><p>{t("logs.empty")}</p><Button variant="secondary" size="sm" onClick={onClear}>{t("logs.filters.clear")}</Button></div>
+        {none ? <Text className="logs-empty" tone="muted">{t("logs.noLines")}</Text>
+          : rows.length === 0 ? <div className="logs-empty"><Text tone="muted">{t("logs.empty")}</Text><Button variant="secondary" size="sm" onClick={onClear}>{t("logs.filters.clear")}</Button></div>
             : rows.map((row) => <LogRow key={row.id} event={row} query={query} label={label(row.piece)} />)}
       </div>
-    </div>
+    </ScrollArea>
     <JumpToLatest shown={away} fresh={fresh} label={t("logs.toEnd")} onJump={jump} />
   </>;
 }

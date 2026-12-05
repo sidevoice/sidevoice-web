@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Button, DisclosureButton, DisclosurePanel } from "@sidevoice/ui/primitives";
+import { Button, DisclosureButton, DisclosurePanel, Spinner, Text } from "@sidevoice/ui/primitives";
 import { InstallIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import { host } from "../../host";
@@ -33,7 +33,7 @@ export function PrepareThisComputer({ id, controller = localHostInstallControlle
   const manualId = `${id}-manual`;
   const steps = <>
     <InstallCommandHere />
-    <p className="prepare-here-wait" role="status"><span className="ui-spinner ui-spinner--inline" aria-hidden />{t("wizard.prepareWaiting")}</p>
+    <Text className="prepare-here-wait" tone="muted" announce="polite"><Spinner inline />{t("wizard.prepareWaiting")}</Text>
   </>;
   if (!installs) return <div className="prepare-here"><div className="prepare-here-manual" id={manualId}>{steps}</div></div>;
   if (snapshot.phase === "installing" || snapshot.phase === "succeeded") return null;

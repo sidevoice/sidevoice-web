@@ -24,12 +24,12 @@
   "paint": 105
  },
  "features/crash-reports/crash-reports.css": {
-  "uiSelectors": 7,
-  "paint": 62
+  "uiSelectors": 5,
+  "paint": 48
  },
  "features/diagnostics/diagnostics.css": {
   "uiSelectors": 4,
-  "paint": 52
+  "paint": 35
  },
  "features/highlights/highlights.css": {
   "uiSelectors": 2,
@@ -37,15 +37,15 @@
  },
  "features/onboarding/onboarding.css": {
   "uiSelectors": 16,
-  "paint": 80
+  "paint": 62
  },
  "features/pairing/pairing.css": {
-  "uiSelectors": 17,
-  "paint": 60
+  "uiSelectors": 14,
+  "paint": 31
  },
  "features/permissions/permissions.css": {
   "uiSelectors": 4,
-  "paint": 8
+  "paint": 5
  },
  "features/room/agent-message.css": {
   "uiSelectors": 2,

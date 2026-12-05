@@ -1,4 +1,4 @@
-import { Alert } from "@sidevoice/ui/primitives";
+import { Alert, Text } from "@sidevoice/ui/primitives";
 import { uiLocale } from "../../i18n/locale";
 import { translator, type MessageKey, type Translate } from "../../i18n/translator";
 import { useRoomStore } from "../../state/room-store";
@@ -42,7 +42,7 @@ export function ServiceFailureNotices() {
       const machine = failure.machine === null ? null : machines.find((entry) => entry.id === failure.machine) ?? null;
       const sentence = machine ? t(SENTENCE[failure.piece].machine, { name: machineName(machine, t) }) : t(SENTENCE[failure.piece].here);
       return <Alert key={ids[ids.length - 1]} tone="danger" live className="crash-notice" details={failureDetails(failure, t)}
-        title={count > 1 ? <>{sentence} <span className="crash-count">{t("serviceFailure.repeat", { n: count })}</span></> : sentence}
+        title={count > 1 ? <>{sentence} <Text as="span" weight="semibold" className="crash-count">{t("serviceFailure.repeat", { n: count })}</Text></> : sentence}
         onDismiss={() => ids.forEach(dismissServiceFailure)} />;
     })}
   </div>;

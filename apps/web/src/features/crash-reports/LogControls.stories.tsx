@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { PopoverSurface } from "@sidevoice/ui/primitives";
 import { FiltersPanel, LogControls, PIECE_KEY, piecesOf } from "./LogFilters";
 import { NO_FILTERS, filterEvents, type LogFilters } from "./log-model";
 import { drawn } from "../../journeys/catalogue-kit";
@@ -29,9 +30,9 @@ function Controls({ initial }: { initial: LogFilters }) {
 function Panel({ initial }: { initial: LogFilters }) {
   const [filters, setFilters] = useState(initial);
   const shown = filterEvents(EVENTS, filters, label).length;
-  return <div className="ui-popover logs-pop" style={{ position: "static" }}>
+  return <PopoverSurface label={translator()("logs.filters.label")} className="logs-pop">
     <FiltersPanel filters={filters} onChange={setFilters} events={EVENTS} shown={shown} pieces={piecesOf(EVENTS, filters.pieces)} />
-  </div>;
+  </PopoverSurface>;
 }
 
 const meta = {

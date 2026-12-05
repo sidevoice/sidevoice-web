@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentType, CSSProperties } from "react";
-import { Alert, Button, type ButtonVariant, IconButton } from "@sidevoice/ui/primitives";
+import { Alert, Button, type ButtonVariant, Card, IconButton, Tooltip } from "@sidevoice/ui/primitives";
 import * as Icons from "@sidevoice/ui/icons";
 import { translator, type MessageKey, type Translate } from "../i18n/translator";
 import { cn } from "@sidevoice/ui";
@@ -39,9 +39,12 @@ function Specimen({ spec, t }: { spec: AuditButton; t: Translate }) {
         {Lead && <Lead />}{!spec.iconOnly && words}{End && <End />}
       </Button>;
   return (
-    <figure className={cn("audit-specimen", spec.block && "audit-specimen--block")} title={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}>
+    <figure className={cn("audit-specimen", spec.block && "audit-specimen--block")}>
       {button}
-      <figcaption><b>{caption(spec)}</b>{spec.when ? ` (${spec.when})` : ""}<br />{file}{spec.note ? " *" : ""}</figcaption>
+      {/* Where it is, on its caption: the specimen's own button keeps its state (a lazy tooltip draws what it is on anew). */}
+      <Tooltip lazy content={[spec.at, spec.when, spec.note].filter(Boolean).join(" — ")}>
+        <figcaption><b>{caption(spec)}</b>{spec.when ? ` (${spec.when})` : ""}<br />{file}{spec.note ? " *" : ""}</figcaption>
+      </Tooltip>
     </figure>
   );
 }
@@ -57,7 +60,7 @@ function Surface({ row, t }: { row: AuditRow; t: Translate }) {
     const tone = row.surface.slice("alert-".length) as "danger" | "warning" | "accent";
     return <div>{where}<Alert tone={tone} action={buttons} /></div>;
   }
-  if (row.surface === "card") return <div>{where}<div className="ui-group-card audit-surface">{buttons}</div></div>;
+  if (row.surface === "card") return <div>{where}<Card padded={false} className="audit-surface">{buttons}</Card></div>;
   return <div>{where}<div className={cn("audit-surface", row.surface === "call" && "call-bar-end")} data-surface={row.surface}>{buttons}</div></div>;
 }
 
@@ -103,7 +106,7 @@ export const Hierarchy: Story = {
   render: () => {
     const t = translator();
     return (
-      <div className="ui-group-card audit-surface">
+      <Card padded={false} className="audit-surface">
         <div className="audit-buttons">
           {LADDER.map(({ variant, tone, label, icon: name }) => {
             const Lead = icon(name);
@@ -113,7 +116,7 @@ export const Hierarchy: Story = {
             </figure>;
           })}
         </div>
-      </div>
+      </Card>
     );
   },
 };

@@ -5,10 +5,11 @@ import "../styles/fonts.css";
 import "@sidevoice/ui/styles.css";
 import "../styles/app.css";
 import "./transcript-lab.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 // The components' words (@sidevoice/ui), registered before anything draws (i18n/translator.ts).
 import "../i18n/translator";
+import { Button, Heading, Radio, RadioGroup, Text } from "@sidevoice/ui/primitives";
 import { MessageList } from "../features/conversation/MessageList";
 import { VARIANTS_KEY } from "../lib/variants";
 import type { ChatMessage, ConversationView } from "../state/room-types";
@@ -90,6 +91,9 @@ for (const name of ["transcript-unheard-mark", "transcript-cut-marker"]) {
   } catch { localStorage.removeItem(VARIANTS_KEY); }
 }
 
+/** One of the panel's switches: its name over its choices. */
+const field = (name: string, children: ReactNode) => <section className="lab-field"><Heading level={2} size="sm" className="lab-field-name">{name}</Heading>{children}</section>;
+
 function Lab() {
   const [state, setState] = useState<StateId>((params.get("state") as StateId) || "several");
   const [theme, setTheme] = useState(params.get("theme") === "dark" ? "dark" : "light");
@@ -123,22 +127,20 @@ function Lab() {
   const conversation: ConversationView = { thread: "lab", messages: scenario(state, at, settled), pendingText: "", pendingCancellable: false };
   return <div className="lab">
     <aside className="lab-panel">
-      <h1>Transcript lab</h1>
-      <p>Replies that did not play whole (#182). Changes show live.</p>
-      <fieldset><legend>State</legend>
-        {STATES.map(([id, label]) => <label key={id}><input type="radio" name="state" checked={state === id} onChange={() => setState(id)} /> {label}</label>)}
+      <Heading level={1} size="lg">Transcript lab</Heading>
+      <Text tone="muted">Replies that did not play whole (#182). Changes show live.</Text>
+      {field("State", <>
+        <RadioGroup<StateId> label="State" value={state} onValueChange={setState}>{STATES.map(([id, label]) => <Radio key={id} value={id}>{label}</Radio>)}</RadioGroup>
         {state === "playing" && <div className="lab-row">
-          <button type="button" onClick={() => setRun(run + 1)}>Restart</button>
-          <button type="button" disabled={settled !== "playing"} onClick={() => setSettled("cut")}>Cut now</button>
-          <span>{settled === "playing" ? "playing…" : settled === "heard" ? "settled: heard" : "settled: cut"}</span>
+          <Button variant="secondary" size="sm" onClick={() => setRun(run + 1)}>Restart</Button>
+          <Button variant="secondary" size="sm" disabled={settled !== "playing"} onClick={() => setSettled("cut")}>Cut now</Button>
+          <Text as="span" tone="muted">{settled === "playing" ? "playing…" : settled === "heard" ? "settled: heard" : "settled: cut"}</Text>
         </div>}
-      </fieldset>
-      <fieldset><legend>Theme</legend>
-        {(["light", "dark"] as const).map((value) => <label key={value}><input type="radio" name="theme" checked={theme === value} onChange={() => setTheme(value)} /> {value}</label>)}
-      </fieldset>
-      <fieldset><legend>Width</legend>
-        {WIDTHS.map(([label, px]) => <label key={label}><input type="radio" name="width" checked={width === px} onChange={() => setWidth(px)} /> {label} · {px}px</label>)}
-      </fieldset>
+      </>)}
+      {field("Theme", <RadioGroup label="Theme" value={theme} onValueChange={setTheme}>{(["light", "dark"] as const).map((value) => <Radio key={value} value={value}>{value}</Radio>)}</RadioGroup>)}
+      {field("Width", <RadioGroup label="Width" value={String(width)} onValueChange={(value) => setWidth(Number(value))}>
+        {WIDTHS.map(([label, px]) => <Radio key={label} value={String(px)}>{label} · {px}px</Radio>)}
+      </RadioGroup>)}
     </aside>
     <main className="lab-stage"><section className="lab-transcript transcript" style={{ width }}><MessageList conversation={conversation} /></section></main>
   </div>;

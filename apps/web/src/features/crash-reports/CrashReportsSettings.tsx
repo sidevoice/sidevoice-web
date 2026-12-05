@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useState, type ReactNode } from "react";
-import { Alert, DisclosureLink, DisclosurePanel, Group, Section, Segmented } from "@sidevoice/ui/primitives";
+import { Alert, DisclosureLink, DisclosurePanel, Group, Row, Section, Segmented, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { CheckIcon } from "@sidevoice/ui/icons";
 import type { CrashReportsMode } from "../../host";
 import { chooseCrashReports, useCrashReports, useCrashReportsOffered } from "../../services/crash-reports";
@@ -30,16 +30,11 @@ function DisclosureRow({ label, description, note, toggle, open, onToggle, panel
 }) {
   const panelId = useId();
   return (
-    <div className={block ? "ui-row ui-row--block crash-row" : "ui-row crash-row"}>
-      <div className="ui-row-text">
-        <span className="ui-row-label">{label}</span>
-        <p className="ui-row-description">{description}</p>
-        {note}
-        <DisclosureLink className="crash-disclosure" open={open} controls={panelId} onClick={onToggle}>{toggle}</DisclosureLink>
-      </div>
-      {control && <div className="ui-row-control">{control}</div>}
-      <DisclosurePanel id={panelId} className="crash-row-panel" open={open}>{panel}</DisclosurePanel>
-    </div>
+    <Row className="crash-row" block={block} label={label} description={description}
+      more={<>{note}<DisclosureLink className="crash-disclosure" open={open} controls={panelId} onClick={onToggle}>{toggle}</DisclosureLink></>}
+      panel={<DisclosurePanel id={panelId} className="crash-row-panel" open={open}>{panel}</DisclosurePanel>}>
+      {control}
+    </Row>
   );
 }
 
@@ -63,7 +58,7 @@ export function CrashReportsSettings({ t }: { t: Translate }) {
   };
   return (
     <Section id="crash-reports" title={t("settings.section.crashReports")} description={t("crashReports.description")}
-      actions={<span className="settings-saved" role="status">{saved && <><CheckIcon size={14} />{t("settings.saved")}<span className="sr-only">. {t(`crashReports.saved.${saved}`)}</span></>}</span>}>
+      actions={<span className="settings-saved" role="status">{saved && <><CheckIcon size={14} />{t("settings.saved")}<VisuallyHidden>. {t(`crashReports.saved.${saved}`)}</VisuallyHidden></>}</span>}>
       <Group>
         <DisclosureRow label={t("crashReports.label")} description={mode ? t(`crashReports.mode.${mode}.hint`) : ""}
           toggle={t("crashReports.report.toggle")} open={open.report} onToggle={() => setOpen((value) => ({ ...value, report: !value.report }))}

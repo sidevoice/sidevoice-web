@@ -95,7 +95,7 @@ const installedLine = () => checkButton().closest<HTMLElement>(".app-update-inst
 const installed = () => {
   const line = installedLine();
   const words = document.createElement("span");
-  words.textContent = [line.querySelector(".ui-row-description")?.textContent, line.querySelector(".ui-badge")?.textContent].filter(Boolean).join(" · ")
+  words.textContent = [line.querySelector(".app-update-installed-description")?.textContent, line.querySelector(".ui-badge")?.textContent].filter(Boolean).join(" · ")
     + (line.querySelector("[role=status]")?.textContent ?? "");
   return words;
 };

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useState } from "react";
-import { Alert, Button, ProgressBar, Segmented } from "@sidevoice/ui/primitives";
+import { Alert, Button, ProgressBar, Segmented, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { DownloadsIcon, RefreshIcon, RestartIcon } from "@sidevoice/ui/icons";
 import { host } from "../../host";
 import { RoomStoreContext } from "../../state/room-store";
@@ -80,9 +80,9 @@ export function AppUpdateSettings() {
   const installed = host().identity.build?.version || null;
   return <>
     {can.mode && mode && <div className="app-update-setting">
-      <span className="app-update-setting-copy"><span className="host-status-login-label">{t("updates.mode")}</span>
-        <span className="muted">{t(mode === "manual" ? "updates.mode.manualHint" : "updates.mode.automaticHint")}</span>
-        {modeFailed && <span className="host-status-error" role="alert">{t("updates.modeFailed")}</span>}</span>
+      <span className="app-update-setting-copy"><Text as="span" className="host-status-login-label">{t("updates.mode")}</Text>
+        <Text as="span" tone="muted" className="app-update-mode-hint">{t(mode === "manual" ? "updates.mode.manualHint" : "updates.mode.automaticHint")}</Text>
+        {modeFailed && <Text as="span" tone="danger" announce="assertive" className="host-status-error">{t("updates.modeFailed")}</Text>}</span>
       <Segmented size="sm" label={t("updates.mode")} value={mode} onChange={change}
         items={[{ value: "automatic", label: t("updates.mode.automatic") }, { value: "manual", label: t("updates.mode.manual") }]} />
     </div>}
@@ -91,10 +91,10 @@ export function AppUpdateSettings() {
       <div id={found ? undefined : UPDATE_PLACE.app} className="app-update-setting app-update-installed" data-settings-row="">
         <AppIcon />
         <span className="app-update-installed-text">
-          <span className="ui-row-label">{t("settings.updates.one")}</span>
-          {(installed || checking) && <span className="ui-row-description">{[installed && t("settings.updates.version", { version: installed }), checking && t("updates.checking")].filter(Boolean).join(" · ")}</span>}
+          <Text as="span" size="md" tone="default" className="app-update-installed-label">{t("settings.updates.one")}</Text>
+          {(installed || checking) && <Text as="span" size="sm" className="app-update-installed-description">{[installed && t("settings.updates.version", { version: installed }), checking && t("updates.checking")].filter(Boolean).join(" · ")}</Text>}
           {/* Only while nothing was found since: one the app found by itself later is not up to date. */}
-          {upToDate && status?.state === "idle" && <span role="status" className="sr-only">{t("updates.upToDate")}</span>}
+          {upToDate && status?.state === "idle" && <VisuallyHidden announce="polite">{t("updates.upToDate")}</VisuallyHidden>}
         </span>
         {!checking && upToDateNow && <ServiceBadge kind="current" t={t} />}
         {can.check && <Button size="sm" variant="ghost" loading={checking} onClick={() => void act("check")}>{t("updates.check")}</Button>}
@@ -142,7 +142,7 @@ function AppUpdateRow({ status, can, busy, error, act, t }: { status: UpdaterSta
     <div id={UPDATE_PLACE.app} className="update-action-row" data-settings-row="" data-state={status.state}>
       <div className="update-action">
         {moving ? <ProgressBar className="app-update-progress" labelId={copyId} label={copy} value={progress} />
-          : <span id={copyId} className="update-action-copy">{copy}</span>}
+          : <Text as="span" weight="medium" id={copyId} className="update-action-copy">{copy}</Text>}
         {button}
       </div>
       {!!error && <Alert tone="danger" live className="app-update-error" failure={updaterFailure(error, { t })} />}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button, Tooltip } from "@sidevoice/ui/primitives";
+import { Button, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { ArrowRightIcon } from "@sidevoice/ui/icons";
 import { PermissionsList } from "../permissions/PermissionsList";
 import { microphoneAction } from "../permissions/permission-view";
@@ -42,6 +42,6 @@ export function MicrophoneContinue({ microphone, onContinue, skip, t }: { microp
       <Button type="button" variant="primary" id="wizard-mic-continue" className={done ? undefined : "wizard-continue-waiting"}
         disabled={!done} blockedBy={done ? undefined : "wizard-mic-continue-why"} onClick={onContinue}>{t("wizard.continue")}<ArrowRightIcon /></Button>
     </Tooltip>
-    {!done && <span id="wizard-mic-continue-why" className="sr-only">{t("wizard.mic.continueWaiting")}</span>}
+    {!done && <VisuallyHidden id="wizard-mic-continue-why">{t("wizard.mic.continueWaiting")}</VisuallyHidden>}
   </>;
 }

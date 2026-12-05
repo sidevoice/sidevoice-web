@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
+import { Text } from "@sidevoice/ui/primitives";
 import "./AlertsPlacement.css";
 
 /* A mock room for the catalogue's placement boards (Product/Alerts placement, Product/Updates/UpdateNotice): painted with
@@ -21,7 +22,7 @@ const PhoneHeader = () => <header className="ap-header">
 
 /** A desktop's conversations' column: the brand at its head, then the conversations (ConversationSidebar). */
 const Sidebar = () => <aside className="ap-sidebar">
-  <div className="ap-brand"><SidevoiceMark size={22} /> <span>Sidevoice</span></div>
+  <div className="ap-brand"><SidevoiceMark size={22} /> <Text as="span">Sidevoice</Text></div>
   <div className="ap-list">
     {[0, 1, 2, 3].map((n) => <div key={n} className="ap-conv" data-selected={n === 0 || undefined}><span className="ap-avatar" /><span className="ap-lines"><Line /><Line /></span></div>)}
   </div>
