@@ -32,6 +32,37 @@ the browser's own answers live in `src/host` and an app's in the app, so a new p
 (`Reflect.get(window, "navigator")`, `window["navi" + "gator"]`, `eval`) is not caught, and neither is a `require` of a path
 built at run time.
 
+## Components
+
+The web draws through the components module (`apps/web/src/ui`), the single source of truth for every control, every piece
+of text drawn as such and every look the web has: a feature puts its components together, it never draws one of its own.
+From outside `src/ui` the module is reached only through its doors: `@sidevoice/ui/primitives`,
+`@sidevoice/ui/composites`, `@sidevoice/ui/icons`, `@sidevoice/ui` (setup and shared helpers) and
+`@sidevoice/ui/styles.css`, and `@sidevoice/ui/lab` (the catalogue's tools), which only `src/design-system`, stories and
+tests import, so the app's bundle holds none of it; never a path into `src/ui`, a deep `@sidevoice/ui/...`, or a library
+the module wraps (Radix, cmdk, cva, uqr). The module is a leaf: it names nothing above itself (no relative path out of
+`src/ui`, no package but React, Radix, clsx, cva, cmdk and uqr), and each tier uses only its own and the ones below (lib
+and text, then icons, primitives, composites, the lab). Its words are the page's: it has no catalogue and imports no
+translator. Every word a component says by itself is a `ui.*` key in the web's catalogues, read through the source the
+page registers once with `configureUi` (`src/i18n/translator.ts`, which every entry imports), and every other word it
+shows is a prop the feature fills from `t(…)`.
+
+Outside `src/ui`, a feature draws only catalogue components: no hand-made control (an intrinsic `<button>`, `<input>`,
+`<a>`, `<dialog>`, `<svg>`…, an interactive `role`, a tab stop or a click on markup, injected HTML, a control made with
+`createElement`), no words in raw markup (text straight in an element, or `p`, `h1`–`h6`, `label`, `code`…: `Text`,
+`Heading`, `DescriptionList`, `Snippet`), no module class (`ui-…`) in a `className`, and no native `title=` tooltip
+(`Tooltip`, `Truncate`). Its CSS places things and does not paint or restyle them: `test/ui-css-boundary.test.cjs` counts
+what each file still paints, and a count only goes down. `npm run lint` rejects all of it as errors (`lint/ui-rules.mjs`,
+the `ui/*` rules), in CI too, and no comment switches it off. A file that must keep some of it is listed in
+`lint/ui-exceptions.mjs` with its reason and how many it keeps: one more and the rule reports every one;
+`test/ui-lint.test.cjs` fails an entry whose file is gone, whose count fell or rose, or that gives no reason, and caps how
+many entries there are. Each entry is a decision for a person, not a way round the rule. A second surface that needs a
+piece that exists reuses that component, never a copy of its markup or its look. A need no component meets becomes a new
+component (or a prop of one) in `src/ui`, behind its door, with a story: `src/design-system/catalogue.test.ts` fails a
+component no story draws, and a story whose title's section is not its folder's (`Primitives/` only in `ui/primitives`,
+`Composites/` only in `ui/composites`, `Product/` only for the app's pieces). As the host lint, this is a convention
+guard, not a sandbox: a name or a path put together at run time is not followed.
+
 ## Public product information
 
 For changes to user-visible behavior, supported platforms/models, setup, security/privacy practices, availability, limitations, or release/download details, follow the shared [public-information process](https://github.com/sidevoice/landing/blob/main/AGENTS.md#keep-public-product-information-current). Record the landing change/PR or a linked `sidevoice/landing` issue in the PR checklist. Landing issues are the follow-up triage queue.
