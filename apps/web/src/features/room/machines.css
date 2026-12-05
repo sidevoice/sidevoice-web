@@ -126,7 +126,7 @@
 /* Its dot is a StatusDot (md, 10px) in its state's meaning (ui/primitives/status.ts); connected wears a soft halo of its green. */
 .host-status-card[data-tone="positive"] .host-status-dot { --dot-halo: 0 0 0 3px var(--sv-positive-soft); }
 .host-status-card[data-tone="danger"] .host-status-state, .host-status-card[data-tone="danger"] .host-status-summary { color: var(--sv-danger); }
-.host-status-login { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); }
+.host-status-login { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); cursor: pointer; }
 .host-status-login > span { display: grid; gap: 2px; }
 .host-status-login-label { font-weight: var(--sv-weight-semibold); font-size: var(--sv-font-sm); }
 .host-status-login .host-status-login-hint { font-size: var(--sv-font-xs); }

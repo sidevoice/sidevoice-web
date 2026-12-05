@@ -453,13 +453,12 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
       )}
       {/* Start at sign-in is its own: it changes only whether the service starts at the next sign-in, never whether it
           runs now. Where the app can only set it by installing or removing the service (which starts or stops it too),
-          it is shown, and says why it cannot change here. The switch is named by its words (aria-label); they are not a label
-          element, so a press on them presses nothing. */}
-      {loginAction && <div className="host-status-login">
+          it is shown, and says why it cannot change here. The row is the switch's label: a press on its words toggles it. */}
+      {loginAction && <label className="host-status-login">
         <span><Text as="span" className="host-status-login-label">{t("hosts.startAtSignIn")}</Text>
           <Text as="span" tone="muted" className="host-status-login-hint">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</Text></span>
         <Switch checked={installed} disabled={!!busy || !canSetLogin} aria-label={t("hosts.startAtSignIn")} onChange={(next) => void setLogin(next)} />
-      </div>}
+      </label>}
       {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions">
           {buttons.map(({ action, label, variant }) => <Button key={action} size="sm" variant={variant} tone={action === "stop" ? "danger" : undefined} loading={busy === action} disabled={!!busy && busy !== action}
             aria-haspopup={action === "stop" && calls !== 0 ? "dialog" : undefined}

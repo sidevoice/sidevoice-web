@@ -21,7 +21,7 @@
  },
  "features/conversation/transcript.css": {
   "uiSelectors": 8,
-  "paint": 104
+  "paint": 105
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 7,
@@ -61,7 +61,7 @@
  },
  "features/room/room.css": {
   "uiSelectors": 2,
-  "paint": 81
+  "paint": 82
  },
  "features/settings/host-agents.css": {
   "uiSelectors": 3,
@@ -80,7 +80,7 @@
   "paint": 10
  },
  "features/settings/settings.css": {
-  "uiSelectors": 40,
+  "uiSelectors": 39,
   "paint": 119
  },
  "features/settings/try-take.css": {

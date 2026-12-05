@@ -264,6 +264,8 @@
   /* The one on the stage, marked where it is: the accent's soft circle behind it, as the column's chosen row, and a short
      bar under it — a shape, not a colour alone. Neither is the focus ring, nor touches the state's dot. */
   .header-avatar[aria-pressed="true"] { --dot-ring: var(--sv-accent-soft); background: var(--sv-accent-soft); }
+  /* The one on the stage takes no hover wash: a tap on it does nothing. */
+  @media (hover: hover) { .header-avatar[aria-pressed="true"]:hover { background-image: none; } }
   .header-avatar[aria-pressed="true"]::after { content: ""; position: absolute; top: calc(100% + 3px); left: 50%; width: 16px; height: 3px; margin-left: -8px; border-radius: var(--sv-radius-pill); background: var(--sv-accent); }
   /* A new conversation: a slot of its own, an empty avatar's dashed circle — never read as the chevron's "+3". Solid in
      the accent while its panel is open. */

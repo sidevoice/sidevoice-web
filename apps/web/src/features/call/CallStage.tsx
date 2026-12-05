@@ -292,8 +292,7 @@ export function StageTile({ card = false }: { card?: boolean }) {
           mouthLevel={avatars.mouth(stage.threadId)} hearLevel={hearLevel} label={t("stage.agentState", { title: stage.title, state: moodText(stage.mood, t) })} />
         {!card && <StageName stage={stage} className="stage-name" tone={tone} voice={voice} />}
         {/* Working is said only to assistive tech here: the sidebar shows it. Not in the floating card (FLOATING-CARD-SPEC, "What
-            the card leaves out"): its page has no .sr-only rule, so it would show over the creature; its figure label and state
-            line carry it. */}
+            the card leaves out"): its figure label and state line carry it. */}
         {!card && stage.mood === "working" && <VisuallyHidden as="p" announce="polite">{t("stage.working")}</VisuallyHidden>}
         {/* The agent's harness, model and effort, at the tile's foot (it gives the stage its touch: operator, 2026-10-15). */}
         <div className="stage-tags"><AgentBadge stage={stage} /></div>

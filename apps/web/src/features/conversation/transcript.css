@@ -86,9 +86,10 @@
 .transcript-heading { display: grid; flex: 1; min-width: 0; margin: 0; font-size: inherit; font-weight: inherit; line-height: 1.2; letter-spacing: inherit; color: inherit; }
 .transcript-title { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font-size: calc(16px * var(--sv-text-scale, 1)); font-weight: 650; }
 .transcript-icon { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--tr-icon-bg); color: var(--tr-icon-ink); }
-/* A Pressable in a circle (the press's wash, the keyboard's ring); its hover in the transcript's own tint, over the theme's. */
+/* A Pressable in a circle (the keyboard's ring); its hover in the transcript's own tint over the theme's, and no press wash. */
 .transcript-close { position: relative; display: grid; flex: none; place-items: center; width: 30px; height: 30px; }
 @media (hover: hover) { .transcript .transcript-close:hover { background: var(--tr-hover); } }
+.transcript .transcript-close:active { background-image: none; }
 /* Small to the eye, not to a finger: its tap area is 44px. */
 .transcript-close::after { content: ""; position: absolute; inset: -7px; }
 
