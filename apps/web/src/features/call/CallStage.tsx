@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { Alert, Badge, Button, Tooltip } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Text, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { ConversationsIcon, HarnessIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
@@ -175,8 +175,8 @@ function VoiceCards({ stage, conversation, reply, reading, onUp, t, docked = fal
  *  carries the reason and its remedy). Not the resting look: the slashed tray in the state's mustard, with the words in the
  *  ink's colour, laid in the title block under the name and machine (StageName), so it never covers the name nor the balloons. */
 function StageHolding({ stage, t }: { stage: StageConversation; t: Translate }) {
-  return <p className="stage-holding" role="status"><span className="stage-holding-line"><StateGlyph kind="holding" size={14} />{t("state.holding")}</span>
-    {stage.row?.detail && <span className="stage-holding-why" translate="no">{stage.row.detail}</span>}</p>;
+  return <Text className="stage-holding" announce="polite"><Text as="span" className="stage-holding-line"><StateGlyph kind="holding" size={14} />{t("state.holding")}</Text>
+    {stage.row?.detail && <span className="stage-holding-why" translate="no">{stage.row.detail}</span>}</Text>;
 }
 
 /** The room's errors (#error is the runtime's id), as people read them: what was raw about one is behind its Details.
@@ -225,7 +225,7 @@ export function CallStage() {
       <section className="call-stage" aria-label={t("stage.label")}>
         <BootError />
         <div ref={emptyRef} className="stage-tile stage-empty">
-          <p>{t("stage.empty")}</p>
+          <Text>{t("stage.empty")}</Text>
           <Button variant="primary" className="stage-choose" onClick={showConversations}><ConversationsIcon />{t("stage.chooseConversation")}</Button>
           {narrow && <TranscriptEntry />}
         </div>
@@ -292,9 +292,8 @@ export function StageTile({ card = false }: { card?: boolean }) {
           mouthLevel={avatars.mouth(stage.threadId)} hearLevel={hearLevel} label={t("stage.agentState", { title: stage.title, state: moodText(stage.mood, t) })} />
         {!card && <StageName stage={stage} className="stage-name" tone={tone} voice={voice} />}
         {/* Working is said only to assistive tech here: the sidebar shows it. Not in the floating card (FLOATING-CARD-SPEC, "What
-            the card leaves out"): its page has no .sr-only rule, so it would show over the creature; its figure label and state
-            line carry it. */}
-        {!card && stage.mood === "working" && <p className="sr-only" role="status">{t("stage.working")}</p>}
+            the card leaves out"): its figure label and state line carry it. */}
+        {!card && stage.mood === "working" && <VisuallyHidden as="p" announce="polite">{t("stage.working")}</VisuallyHidden>}
         {/* The agent's harness, model and effort, at the tile's foot (it gives the stage its touch: operator, 2026-10-15). */}
         <div className="stage-tags"><AgentBadge stage={stage} /></div>
         {/* What is said (the lower third at the stage's foot; the desktop card's under the creature): one turn's card at a time, the newer sending the older away. Its own

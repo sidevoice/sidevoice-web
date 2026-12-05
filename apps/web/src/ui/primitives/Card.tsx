@@ -32,18 +32,19 @@ export function ChoiceCard({ selected, onSelect, value, compact = false, count, 
   );
 }
 
-/* A settings section: its title and what it is for, then its groups. */
-export function Section({ title, description, actions, id, className, children }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; id?: string; className?: string; children: ReactNode }) {
-  const headingId = id ? id + "-title" : undefined;
+/* A settings section: its title and what it is for, then its groups. Without a title it has no heading (a page whose own
+ * content names it: a machine's page, headed by the machine's name), and with nothing for its head no head at all. */
+export function Section({ title, description, actions, id, className, children }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; id?: string; className?: string; children: ReactNode }) {
+  const headingId = id && title ? id + "-title" : undefined;
   return (
     <section className={cn("ui-section", className)} id={id} aria-labelledby={headingId}>
-      <header className="ui-section-head">
+      {(title || description || actions) && <header className="ui-section-head">
         <div>
-          <h2 className="ui-section-title" id={headingId}>{title}</h2>
+          {title && <h2 className="ui-section-title" id={headingId}>{title}</h2>}
           {description && <p className="ui-section-description">{description}</p>}
         </div>
         {actions && <div className="ui-section-actions">{actions}</div>}
-      </header>
+      </header>}
       <div className="ui-section-body">{children}</div>
     </section>
   );

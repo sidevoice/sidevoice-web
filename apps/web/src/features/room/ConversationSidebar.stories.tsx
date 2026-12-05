@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Switch } from "@sidevoice/ui/primitives";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { RoomHeader } from "./RoomHeader";
 import { createRoomStore, RoomStoreContext } from "../../state/room-store";
@@ -157,9 +158,9 @@ function TransitionDemo({ children }: { children: ReactNode }) {
     <RoomStoreContext.Provider value={store}><CallLayoutContext.Provider value={layout}>
       <div style={{ display: "grid", gap: 12 }}>
         <div className="catalogue-row" style={{ gap: 16 }}>
-          <label><input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} /> Fold by itself</label>
-          <label><input type="checkbox" checked={slow} onChange={(event) => setSlow(event.target.checked)} /> Slow motion (×5)</label>
-          <label><input type="checkbox" checked={guides} onChange={(event) => setGuides(event.target.checked)} /> Guides</label>
+          <label className="catalogue-row" style={{ gap: 8 }}><Switch size="sm" checked={auto} onChange={setAuto} aria-label="Fold by itself" /> Fold by itself</label>
+          <label className="catalogue-row" style={{ gap: 8 }}><Switch size="sm" checked={slow} onChange={setSlow} aria-label="Slow motion (×5)" /> Slow motion (×5)</label>
+          <label className="catalogue-row" style={{ gap: 8 }}><Switch size="sm" checked={guides} onChange={setGuides} aria-label="Guides" /> Guides</label>
         </div>
         <div ref={frame} style={{ position: "relative", width: "max-content", ...pace }}>
           <div className="room-shell" style={{ display: "flex", height: 560, width: 320, border: "1px solid var(--sv-border)" }}>{children}</div>

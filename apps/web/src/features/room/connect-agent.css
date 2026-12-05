@@ -1,10 +1,10 @@
 /* What to tell an agent so it joins (ConnectYourAgent): centred, its title a step up, a creature waiting, the line that says
  * where to say it, the phrase to copy (AgentMessage), and, quietly and last, that the page cannot start one. */
 .connect-agent { display: grid; justify-items: center; gap: var(--sv-space-3); min-width: 0; text-align: center; }
-/* The title in the text colour and the note in the subtle grey, over a popover's muted paragraphs (ui/styles/components.css .ui-popover p). */
-.connect-agent .connect-agent-title { margin: 0; font-size: var(--sv-font-lg); font-weight: var(--sv-weight-bold); line-height: calc(1.5rem * var(--sv-line-k, 1)); letter-spacing: -.01em; color: var(--sv-text); }
-.connect-agent-body { margin: 0; color: var(--sv-text-muted); }
-.connect-agent .connect-agent-note { margin: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-subtle); text-wrap: balance; }
+/* The title, the line and the note are Texts (a Heading for the title in the setup): the lg step in the text's ink, the muted
+ * body, the xs step at the body's weight. The note keeps the subtle grey over a popover's muted paragraphs
+ * (ui/styles/components.css .ui-popover p), which Text's tones do not name. */
+.connect-agent .connect-agent-note { color: var(--sv-text-subtle); text-wrap: balance; }
 /* The phrase's ring reaches 5px out of its box: room for it on every side. */
 .connect-agent .agent-message { margin-block: var(--sv-space-1-5); }
 

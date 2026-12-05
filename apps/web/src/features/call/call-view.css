@@ -492,15 +492,16 @@
  * action under its words. In a popover under the title. */
 .call-details { display: grid; gap: var(--sv-space-4); min-width: 0; }
 .call-details-group { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
-.call-details-group h3 { margin: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
+/* Each group's heading a Heading at the scale's xs step (its size and line), at a heading's semibold in the muted ink. */
+.call-details-group h3 { font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
 .call-details-machine { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; margin: 0; font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1));
   font-weight: var(--sv-weight-semibold); color: var(--sv-text); overflow-wrap: anywhere; }
-.call-details-agent { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sv-space-1) var(--sv-space-3); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.call-details-agent > div { display: contents; }
-.call-details-agent dt { color: var(--sv-text-muted); }
-.call-details-agent dd { display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; margin: 0; font-weight: var(--sv-weight-semibold); color: var(--sv-text); overflow-wrap: anywhere; }
+/* The agent's facts: a DescriptionList in columns (the small size, the terms muted, the values in the text's ink), each row's
+ * term and value at its top rather than on one baseline (a harness's value leads with its icon). */
+.call-details .call-details-agent { grid-template-columns: auto minmax(0, 1fr); align-items: normal; }
+.call-details-agent dd { display: flex; align-items: center; gap: var(--sv-space-1-5); font-weight: var(--sv-weight-semibold); }
 :is(.call-details-machine, .call-details-agent) svg { flex: none; color: var(--sv-text-muted); }
-.call-details-none { margin: 0; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
+.call-details-none { font-size: var(--sv-font-sm); }
 .voice-models { display: grid; gap: var(--sv-space-1-5); margin: 0; padding: 0; list-style: none; }
 .voice-model { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sv-space-2) var(--sv-space-3); padding: var(--sv-space-2) var(--sv-space-3);
   border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
@@ -598,12 +599,12 @@
 /* The meter. */
 .call-bar:not(.card-call-bar) #mic-control .mic-meter { display: block; position: absolute; z-index: 1; top: calc(50% - 10px); inset-inline-start: calc(var(--dock-caret) + var(--dock-meter-at));
   width: 4px; height: 20px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--sv-accent) 18%, transparent); pointer-events: none; }
-.call-bar:not(.card-call-bar) #mic-control .mic-meter i { display: block; height: 100%; border-radius: 2px; background: var(--sv-accent);
+.call-bar:not(.card-call-bar) #mic-control .mic-meter-level { display: block; height: 100%; border-radius: 2px; background: var(--sv-accent);
   transform: translateY(calc((1 - var(--mic-level, 0)) * 100%)); will-change: transform; }
-.call-bar:not(.card-call-bar) #mic-control:is([data-muted="true"], [data-silent]) .mic-meter i { display: none; }
+.call-bar:not(.card-call-bar) #mic-control:is([data-muted="true"], [data-silent]) .mic-meter-level { display: none; }
 .call-bar:not(.card-call-bar) #mic-control[data-muted="true"] .mic-meter { background: color-mix(in srgb, var(--sv-state-muted) 22%, transparent); }
-@media (prefers-reduced-motion: reduce) { .call-bar:not(.card-call-bar) #mic-control .mic-meter i { transform: none; opacity: var(--mic-level, 0); } }
-:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control .mic-meter i { transform: none; opacity: var(--mic-level, 0); }
+@media (prefers-reduced-motion: reduce) { .call-bar:not(.card-call-bar) #mic-control .mic-meter-level { transform: none; opacity: var(--mic-level, 0); } }
+:root[data-motion="still"] .call-bar:not(.card-call-bar) #mic-control .mic-meter-level { transform: none; opacity: var(--mic-level, 0); }
 
 /* What is said on the stage, a few lines at a time (PagedText): a window --paged-lines tall (three unless it says), as
  * tall as the lines it shows and never an empty one — the last page, shorter, eases to its own height as it turns; the
@@ -622,8 +623,9 @@
   border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl); background: var(--sv-stage-bg); text-align: center;
 }
 .voice-setup-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--sv-radius-xl); background: var(--sv-accent-soft); color: var(--sv-accent-text); }
-.voice-setup-card h1 { margin: var(--sv-space-2) 0 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; color: var(--sv-text); }
-.voice-setup-card > p { max-width: 42ch; margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+/* Its title a Heading at the scale's xl step; what it waits for a muted Text. */
+.voice-setup-card h1 { margin: var(--sv-space-2) 0 0; }
+.voice-setup-card > p { max-width: 42ch; margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); }
 .voice-setup-card > .voice-models { justify-self: stretch; margin-top: var(--sv-space-3); text-align: start; }
 .voice-model-progress { grid-column: 1 / -1; }
 

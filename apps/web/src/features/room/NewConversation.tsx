@@ -1,6 +1,6 @@
 import { forwardRef, useContext, useState, type ButtonHTMLAttributes } from "react";
 import { AddIcon, CloseIcon } from "@sidevoice/ui/icons";
-import { Button, IconButton, Popover, Tooltip } from "@sidevoice/ui/primitives";
+import { Button, IconButton, Popover, Pressable, Text, Tooltip } from "@sidevoice/ui/primitives";
 import { CallLayoutContext } from "../../state/call-layout";
 import { translator } from "../../i18n/translator";
 import { ConnectYourAgent } from "./ConnectYourAgent";
@@ -22,7 +22,7 @@ export function NewConversation({ rail = false, header = false }: { rail?: boole
   const trigger = header
     ? <HeaderNew label={t("sidebar.new")} onClick={() => layout?.getState().closeConversations()} />
     : <RailButton rail={rail} tip={t("sidebar.new")} variant="secondary" block className="new-conversation" aria-label={t("sidebar.new")}>
-      <AddIcon /><span className="sidebar-label">{t("sidebar.new")}</span>
+      <AddIcon /><Text as="span" className="sidebar-label">{t("sidebar.new")}</Text>
     </RailButton>;
   return (
     <Popover trigger={trigger} label={t("sidebar.new")} open={open} onOpenChange={setOpen} side={header ? "bottom" : rail ? "right" : "top"} align={rail ? "end" : "start"} className="connect-popover">
@@ -48,6 +48,6 @@ export function NewConversationPanel({ onClose }: { onClose(): void }) {
  *  its ref) reaches the button itself. */
 const HeaderNew = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { label: string }>(function HeaderNew({ label, ...props }, ref) {
   return <Tooltip action content={label}>
-    <button ref={ref} type="button" className="header-new" aria-label={label} {...props}><AddIcon size={18} /></button>
+    <Pressable ref={ref} shape="circle" className="header-new" aria-label={label} {...props}><AddIcon size={18} /></Pressable>
   </Tooltip>;
 });

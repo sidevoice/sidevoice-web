@@ -212,7 +212,6 @@
   /* Machines' list and a machine's page, in the one place of the page they share. */
   .settings-sublevels { display: grid; min-width: 0; }
   .settings-sublevel { display: grid; align-content: start; gap: var(--sv-space-4); grid-area: 1 / 1; min-width: 0; background: var(--sv-bg); }
-  .settings-sublevel > .ui-section-description { margin: 0; }
 
   /* The slide: the next level in from the inline end, the one left a quarter of the way out; back is its mirror. The one
      left by a slide inside a page stays where it was scrolled (--level-shift). */

@@ -3,7 +3,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
 import { host, onHostMember } from "../../host";
 import type { AudioRouteBridge } from "../../host/types";
-import { Alert, Button, Group, overlayContainer, Row, Select, useOverlayPortal } from "@sidevoice/ui/primitives";
+import { Alert, Button, Group, overlayContainer, Row, Select, Text, useOverlayPortal } from "@sidevoice/ui/primitives";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
 import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
@@ -201,7 +201,7 @@ export function DeviceChoices() {
   const store = useContext(RoomStoreContext);
   const dismissLost = () => store?.patch({ audioLost: null });
   return <>
-    {!devices ? <p className="audio-devices-note" role="status">{t("devices.loading")}</p> : <>
+    {!devices ? <Text className="audio-devices-note" announce="polite">{t("devices.loading")}</Text> : <>
       {/* Each box says what it holds by its icon, before the device chosen; its name is for screen readers. */}
       <div className="audio-devices-choice">
         <Select id="audio-input" aria-label={t("devices.mic")} leading={<MicrophoneIcon />} value={devices.input ?? ""} disabled={busy} onValueChange={(input) => void choose({ input: input || null })}
@@ -211,14 +211,14 @@ export function DeviceChoices() {
         {pickable ? <OutputRouteButton route={route} onError={setError} /> : <>
         <Select id="audio-output" aria-label={t("devices.speaker")} aria-describedby={devices.outputSelectable ? undefined : "audio-output-hint"} leading={<SpeakerIcon />} value={devices.outputSelectable ? devices.output ?? "" : ""} disabled={busy || !devices.outputSelectable} onValueChange={(output) => void choose({ output: output || null })}
           options={outputs} />
-        {!devices.outputSelectable && <p className="ui-field-hint" id="audio-output-hint">{t("devices.speakerFixed")}</p>}
+        {!devices.outputSelectable && <Text size="sm" id="audio-output-hint">{t("devices.speakerFixed")}</Text>}
         </>}
       </div>
     </>}
-    {(lost?.input || lost?.output) && <p className="audio-devices-lost" role="status">
+    {(lost?.input || lost?.output) && <Text className="audio-devices-lost" announce="polite">
       {t(lost.input && lost.output ? "devices.lostBoth" : lost.input ? "devices.lostInput" : "devices.lostOutput")}
       <Button variant="primary" size="sm" onClick={dismissLost}>{t("devices.gotIt")}</Button>
-    </p>}
+    </Text>}
     {error && <Alert tone="danger" live failure={error} onDismiss={() => setError(null)} />}
   </>;
 }

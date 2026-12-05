@@ -21,7 +21,7 @@
  },
  "features/conversation/transcript.css": {
   "uiSelectors": 8,
-  "paint": 108
+  "paint": 105
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 5,
@@ -49,23 +49,19 @@
  },
  "features/room/agent-message.css": {
   "uiSelectors": 2,
-  "paint": 13
+  "paint": 9
  },
  "features/room/connect-agent.css": {
   "uiSelectors": 0,
-  "paint": 9
+  "paint": 1
  },
  "features/room/machines.css": {
-  "uiSelectors": 8,
-  "paint": 96
- },
- "features/room/new-conversation.css": {
-  "uiSelectors": 2,
-  "paint": 0
+  "uiSelectors": 5,
+  "paint": 89
  },
  "features/room/room.css": {
-  "uiSelectors": 4,
-  "paint": 108
+  "uiSelectors": 2,
+  "paint": 82
  },
  "features/settings/host-agents.css": {
   "uiSelectors": 3,
@@ -84,7 +80,7 @@
   "paint": 10
  },
  "features/settings/settings.css": {
-  "uiSelectors": 40,
+  "uiSelectors": 39,
   "paint": 119
  },
  "features/settings/try-take.css": {

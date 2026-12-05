@@ -1,5 +1,5 @@
 import { TurnPill } from "./TurnPill";
-import { StatusDot } from "@sidevoice/ui/primitives";
+import { StatusDot, Text } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { CancelTurn, type BubblePosition } from "./MessageBubble";
 
@@ -10,7 +10,7 @@ export function WorkingRow({ position }: { position: BubblePosition }) {
   const t = translator();
   return <div className="chat-bubble working" data-role="assistant" data-position={position} role="status" aria-label={t("messages.thinking")}>
     <span className="working-label" aria-hidden="true">
-      <StatusDot className="state-dot" kind="working" size="sm" live="blink" /><span>{t("messages.working")}…</span>
+      <StatusDot className="state-dot" kind="working" size="sm" live="blink" /><Text as="span">{t("messages.working")}…</Text>
     </span>
   </div>;
 }

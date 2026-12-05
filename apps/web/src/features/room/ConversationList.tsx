@@ -1,4 +1,4 @@
-import { ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, Heading, IconButton, Tooltip } from "@sidevoice/ui/primitives";
 import { HarnessIcon, MoreIcon, OtherMachineIcon, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { machineStatus } from "../settings/machine-status";
@@ -47,8 +47,8 @@ export function ConversationList({ rows, onSelect, disabled, rail = false, toolt
             {/* Its tooltip, beside it: the machine's state in words (its mark is only a dot), or in the rail, where its
               * name is folded away, the name. On hover: the section's name says it all to assistive tech. */}
             <Tooltip side="right" content={state ? machineEntryTitle(machine, state) : machine} enabled={tooltips && (!!state || rail)}>
-              <h3 className="sidebar-group-label" aria-hidden={rail || undefined}>
-                <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span className="sidebar-group-name" translate="no">{machine}</span></h3>
+              <Heading level={3} size="xs" className="sidebar-group-label" aria-hidden={rail || undefined}>
+                <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span className="sidebar-group-name" translate="no">{machine}</span></Heading>
             </Tooltip>
             <ConversationRows
               className="sidebar-rows"

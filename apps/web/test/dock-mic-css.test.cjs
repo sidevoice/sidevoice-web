@@ -65,15 +65,15 @@ test("the meter: a 4px track 20px tall on the microphone's start, under no point
   assert.match(meter, /position: absolute; z-index: 1; top: calc\(50% - 10px\); inset-inline-start: calc\(var\(--dock-caret\) \+ var\(--dock-meter-at\)\);/);
   assert.match(meter, /width: 4px; height: 20px; border-radius: 2px; overflow: hidden;/);
   assert.match(meter, /pointer-events: none;/);
-  const fill = one(`${PILL} .mic-meter i`).body;
+  const fill = one(`${PILL} .mic-meter-level`).body;
   assert.match(fill, /background: var\(--sv-accent\);/);
   assert.match(fill, /transform: translateY\(calc\(\(1 - var\(--mic-level, 0\)\) \* 100%\)\);/);
   for (const rule of rules.filter((each) => /mic-meter/.test(each.selector))) assert.doesNotMatch(rule.body, /transition|animation/, rule.selector);
-  assert.equal(one(`${PILL}:is([data-muted="true"], [data-silent]) .mic-meter i`).body, "display: none;");
+  assert.equal(one(`${PILL}:is([data-muted="true"], [data-silent]) .mic-meter-level`).body, "display: none;");
   assert.match(one(`${PILL}[data-muted="true"] .mic-meter`).body, /var\(--sv-state-muted\)/);
   const still = "transform: none; opacity: var(--mic-level, 0);";
-  assert.equal(one(`${PILL} .mic-meter i`, "(prefers-reduced-motion: reduce)").body, still);
-  assert.equal(one(`:root[data-motion="still"] ${PILL} .mic-meter i`).body, still);
+  assert.equal(one(`${PILL} .mic-meter-level`, "(prefers-reduced-motion: reduce)").body, still);
+  assert.equal(one(`:root[data-motion="still"] ${PILL} .mic-meter-level`).body, still);
 });
 
 test("no rule of the group keyed on a state (hover, focus, open, held, muted, silent) touches a box: the group keeps one width", () => {
@@ -82,7 +82,7 @@ test("no rule of the group keyed on a state (hover, focus, open, held, muted, si
   const group = rules.filter((rule) => /#mic-control|\.mic-control|\.audio-devices-toggle|#mute/.test(rule.selector) && STATE.test(rule.selector));
   assert.ok(group.length >= 8, "the group's state rules");
   // The room's own state rules are among them (the muted meter, the silent icon): the guard reads them, not only the shared ones.
-  for (const selector of [`${PILL}[data-muted="true"] .mic-meter`, `${PILL}:is([data-muted="true"], [data-silent]) .mic-meter i`]) assert.ok(group.some((rule) => rule.selector === selector), selector);
+  for (const selector of [`${PILL}[data-muted="true"] .mic-meter`, `${PILL}:is([data-muted="true"], [data-silent]) .mic-meter-level`]) assert.ok(group.some((rule) => rule.selector === selector), selector);
   for (const rule of group) {
     // The silent dot is drawn over the pill (absolute) and placed once, from the pill it makes the containing block of; the card's
     // rules (the floating card's bar) are the card's.
@@ -91,7 +91,7 @@ test("no rule of the group keyed on a state (hover, focus, open, held, muted, si
     assert.doesNotMatch(rule.body, BOX, rule.selector);
   }
   // The fill gone (muted, silent) is inside a track of fixed size; the meter itself is never hidden by a state.
-  for (const rule of rules.filter((each) => /\.mic-meter\b(?! i)/.test(each.selector) && STATE.test(each.selector))) assert.doesNotMatch(rule.body, /display/, rule.selector);
+  for (const rule of rules.filter((each) => /\.mic-meter(?![\w-])/.test(each.selector) && STATE.test(each.selector))) assert.doesNotMatch(rule.body, /display/, rule.selector);
 });
 
 test("hover only where something hovers; the floating card keeps today's 44px button, its bars at rest", () => {

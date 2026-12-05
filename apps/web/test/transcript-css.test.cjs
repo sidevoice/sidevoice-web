@@ -34,7 +34,8 @@ test("on a phone the transcript is a sheet over a scrim; on a desktop a docked c
   assert.match(rule(".call-layout > .transcript"), /border: 1px solid var\(--tr-edge\); border-radius: 22px; background: var\(--tr-panel\); color: var\(--tr-ink\); box-shadow: var\(--tr-panel-shadow\);/);
   assert.match(css, /\.call-layout > \.transcript:not\(\[data-open\]\) \{ display: none; \}/);
   const phone = css.slice(css.indexOf("@media (max-width: 559px), (max-width: 899px) and (pointer: coarse)"));
-  assert.match(phone, /\.transcript-scrim\[data-open\] \{ opacity: 1; pointer-events: auto; \}/);
+  // The scrim is the Scrim primitive (ui/styles/components.css .ui-scrim: its fade, and its presses while open); a phone shows it.
+  assert.match(phone, /\.transcript-scrim \{ display: block; z-index: 30; \}/);
   assert.match(phone, /\.call-layout > \.transcript, \.call-layout > \.transcript:not\(\[data-open\]\) \{ display: flex; position: fixed;/);
   assert.match(phone, /\.transcript-grab \{ display: block;/);
   assert.match(phone, /height: 76dvh; margin: 0; border-width: 1px 0 0; border-radius: 26px 26px 0 0;/);

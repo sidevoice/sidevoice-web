@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { NewConversation, NewConversationPanel } from "./NewConversation";
-import { OverlayPortalProvider } from "@sidevoice/ui/primitives";
+import { OverlayPortalProvider, PopoverSurface } from "@sidevoice/ui/primitives";
+import { translator } from "../../i18n/translator";
 import "./new-conversation.css";
 
 /* A new conversation, from the foot of the conversations: the sidebar's button, its "+" on the avatars' column and its
@@ -33,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 /** The panel, open: the popover's frame (raised surface, its border and shadow, 30rem) around what to tell the agent, Got it
  *  under it and the × at its top corner (here they close nothing: the panel is drawn in the page). */
 export const Panel: Story = {
-  render: () => <div className="ui-popover connect-popover" style={{ position: "relative", zIndex: "auto" }}><NewConversationPanel onClose={() => {}} /></div>,
+  render: () => <PopoverSurface label={translator()("sidebar.new")} className="connect-popover"><NewConversationPanel onClose={() => {}} /></PopoverSurface>,
 };
 
 /** The sidebar's button (secondary, the column's width): it opens the panel above it (in the rail, to the right of its

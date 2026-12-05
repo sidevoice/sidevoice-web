@@ -1,8 +1,8 @@
 /* The New conversation panel (NewConversation.tsx): wider than a popover's 20rem, so the phrase to say has room (on a desktop
  * a short one stays on one line, a long one balances over two); a phone's, the screen's width less its margins. 30rem: a bit
  * narrower than the 34rem first tried, picked live among 34, 30, 28 and 26 (operator, 2026-11-08). */
-.ui-popover.connect-popover { position: relative; width: min(30rem, calc(100vw - 24px)); padding: var(--sv-space-5); }
-@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .ui-popover.connect-popover { padding: var(--sv-space-4); } }
+.connect-popover { position: relative; width: min(30rem, calc(100vw - 24px)); padding: var(--sv-space-5); }
+@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .connect-popover { padding: var(--sv-space-4); } }
 /* Its two ways to close (NewConversationPanel): Got it under the note (primary, sm), centred as the panel is; and a × (an
  * IconButton sm, 32px, 36 on touch) over the padding's top corner, out of the flow, the title kept clear of it on both sides
  * so it stays centred (the × reaches 40px in from the edge, 44 on touch; the padding gives back 20, 16 on a phone). The panel is

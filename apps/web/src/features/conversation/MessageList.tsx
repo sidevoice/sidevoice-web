@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Badge } from "@sidevoice/ui/primitives";
+import { Badge, Text } from "@sidevoice/ui/primitives";
 import { JumpToLatest } from "@sidevoice/ui/composites";
 import { TranscriptLinesIcon } from "@sidevoice/ui/icons";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
@@ -146,9 +146,9 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
         <TranscriptShown.Provider value={arrival}>
         <TextLayoutContext.Provider value={width ? width + fonts / 1000 : 0}>
           <div className="messages-content" ref={content}>
-            {empty && <div className="messages-empty"><TranscriptLinesIcon size={28} /><p>{t("messages.empty")}</p></div>}
+            {empty && <div className="messages-empty"><TranscriptLinesIcon size={28} /><Text>{t("messages.empty")}</Text></div>}
             {blocks.map((block) => block.kind === "day"
-              ? <p className="message-day" key={block.key}><Badge appearance="outline" size="sm">{block.label}</Badge></p>
+              ? <div className="message-day" key={block.key}><Badge appearance="outline" size="sm">{block.label}</Badge></div>
               : <MessageGroup key={block.key} run={block.run} sig={block.sig} />)}
           </div>
         </TextLayoutContext.Provider>
