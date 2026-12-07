@@ -933,7 +933,7 @@ export const messages: Messages = {
   "settings.call.media.lower": "音量を下げる",
   "settings.call.media.pause": "一時停止",
   "settings.call.media.off": "何もしない",
-  "settings.call.media.level": "音量を下げる",
+  "settings.call.media.level": "音量の下げ幅",
   "settings.call.media.levelHint": "ほかのアプリの音量をどれだけ下げるかを選びます（Windows と同じ方式）。消音にすると無音になります。",
   "settings.call.media.level.mute": "消音",
   "settings.call.media.level.reduce80": "80%",

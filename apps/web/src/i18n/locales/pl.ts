@@ -947,7 +947,7 @@ export const messages: Messages = {
   "settings.call.media.pause": "Wstrzymaj",
   "settings.call.media.off": "Nie rób nic",
   "settings.call.media.level": "Zmniejsz głośność",
-  "settings.call.media.levelHint": "O ile zmniejsza się głośność innych aplikacji, jak w Windows. Wycisz całkowicie je wycisza.",
+  "settings.call.media.levelHint": "O ile zmniejsza się głośność innych aplikacji, jak w systemie Windows. Wycisz wycisza je całkowicie.",
   "settings.call.media.level.mute": "Wycisz",
   "settings.call.media.level.reduce80": "80%",
   "settings.call.media.level.reduce50": "50%",

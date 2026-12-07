@@ -926,7 +926,7 @@ export const messages: Messages = {
   "settings.call.media.pause": "रोकें",
   "settings.call.media.off": "कुछ न करें",
   "settings.call.media.level": "आवाज़ घटाएँ",
-  "settings.call.media.levelHint": "दूसरे ऐप्स की आवाज़ कितनी घटाई जाए, जैसे Windows में। म्यूट उन्हें पूरी तरह बंद कर देता है।",
+  "settings.call.media.levelHint": "दूसरे ऐप्स की आवाज़ कितनी घटाई जाए, जैसे Windows में। म्यूट से उनकी आवाज़ पूरी तरह बंद हो जाती है।",
   "settings.call.media.level.mute": "म्यूट",
   "settings.call.media.level.reduce80": "80%",
   "settings.call.media.level.reduce50": "50%",
