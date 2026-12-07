@@ -395,7 +395,7 @@ function setLocalPairing(value){
  for(const pairing of duplicates)void revokePairingCopy(pairing);
 }
 async function revokePairingCopy(pairing){
- try{const place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch});
+ try{const place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin});
   if(place)await fetch(place.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token))}catch{}
 }
 function setLocalHostStatus(status){
@@ -541,7 +541,7 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
  }
  const link=linkOf(fp),recent=base=>base!=null&&Date.now()-(verified.get(base)||0)<VERIFIED_FOR_MS;
  if(!fresh&&link.reach==='ok'&&recent(link.base)&&link.doubted!==link.base)return;
- const asked=++link.asked,deps={get:fetch},started=new Map(),aborts=new Map();
+ const asked=++link.asked,deps={get:fetch,origin:location.origin},started=new Map(),aborts=new Map();
  let found=null,reach='away',searchFailed=false;
  const outcomes=[];
  try{
@@ -1611,7 +1611,7 @@ async function keepPendingRevoke(pairing){
 async function revokeOn(pairing,knownBase=null){
  try{
   // The page's own origin is the base '', which is known all the same.
-  const place=knownBase!=null?{base:knownBase}:await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch});
+  const place=knownBase!=null?{base:knownBase}:await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin});
   if(!place)return false;
   const response=await fetch(place.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token));
   // Gone there already (401/404) is as good as told.
@@ -1649,7 +1649,7 @@ async function hostPlace(fp){
   if(pairing.local)base=pairing.urls[0];
   else{
    let place=null;
-   try{place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch})}catch{}
+   try{place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin})}catch{}
    if(!place)throw Object.assign(Error('unreachable'),{key:'unreachable'});
    base=place.base;verified.set(base,Date.now());hostAgentBases.set(fp,base);
    // A machine found here is found for its conversations too — one watched, still paired as it was asked, and not

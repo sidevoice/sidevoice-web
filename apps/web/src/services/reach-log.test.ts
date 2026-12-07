@@ -27,6 +27,20 @@ test("an outcome keeps the host of the address and nothing else of it", () => {
   expect(reachOutcome({ base: "http://a" }, { ok: false, reason: "unreachable", why: "free text from nowhere" })).toMatchObject({ why: "unknown" });
   expect(reachOutcome({ base: "http://a" }, { ok: false, reason: "error" })).toMatchObject({ why: "error" });
   expect(REACH_WHY).toContain("fingerprint_mismatch");
+  // A machine that answered under another name than the address used: its own reason, and never the name itself.
+  const misnamed = reachOutcome({ base: "https://core.example.com" }, { ok: false, reason: "host-mismatch", why: "host_mismatch", signedHost: "internal.lan" });
+  expect(misnamed).toEqual({ host: "core.example.com", why: "host_mismatch" });
+});
+
+test("a machine that answers under another name is told in the log by its reason, and a failed pairing by its code", () => {
+  const warn = vi.fn();
+  const log = createReachLog(warn);
+  log.located("fp1", [reachOutcome({ base: "https://core.example.com" }, { ok: false, reason: "host-mismatch", why: "host_mismatch", signedHost: "internal.lan" })]);
+  expect(warn).toHaveBeenCalledWith("A machine could not be located.", { code: "app.reach.locate_failed" }, "core.example.com", { code: "app.reach.host_mismatch" });
+  log.pairing([{ host: "core.example.com", why: "host_mismatch" }], Object.assign(new Error("The machine answered, but under the name \"internal.lan\"."), { code: "host-mismatch" }));
+  expect(warn).toHaveBeenLastCalledWith("A pairing attempt failed.", { code: "app.pairing.failed.host_mismatch" }, "core.example.com", { code: "app.reach.host_mismatch" });
+  // Neither carries the name the machine signed.
+  expect(JSON.stringify(warn.mock.calls)).not.toContain("internal.lan");
 });
 
 test("a machine that cannot be located is told once per change, and again after it answered", () => {

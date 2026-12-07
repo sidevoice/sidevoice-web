@@ -3,7 +3,8 @@
  * A node accepts this page only with a device token it minted when the person paired it: the node issues a
  * one-time code, the person pastes it here, the page redeems it and keeps the token. Before a token goes
  * anywhere the address has to prove it is the node that was paired — a signature with the key pinned at
- * pairing — so that an address which is not the node, and cannot reach it, never gets the token.
+ * pairing, and, from a node that says which name it was asked under, over that name, which must be the address's own —
+ * so that an address which is not the node, and cannot reach it, never gets the token.
  *
  * A secret or a token goes only over https, loopback http, or private-network http after the person's explicit consent.
  *
@@ -14,6 +15,10 @@ import { clampDeviceName } from './device-name-rules.js';
 import { host, reachOfOrigin } from '../host/index.ts';
 export const PAIRING_CODE_PREFIX = 'SV1.';
 export const IDENTITY_PREFIX = 'sidevoice-node-identity:';
+/** What a node signs to bind its answer to the name it was asked under: this, the `signed_host` it saw, a newline, the nonce. */
+export const IDENTITY_V2_PREFIX = 'sidevoice-node-identity-v2\n';
+/** The most of a node's `signed_host` kept for saying it (a DNS name is at most 253 characters). */
+const SIGNED_HOST_DISPLAY_MAX = 253;
 /** How long an address that proved itself is trusted without asking again. */
 export const VERIFIED_FOR_MS = 5 * 60 * 1000;
 /** How long one address may take to prove itself before the next one is preferred. */
@@ -252,19 +257,42 @@ export async function fingerprintOf(spki, subtle) {
 export function newNonce(random = bytes => globalThis.crypto.getRandomValues(bytes)) {
     return bytesToBase64url(random(new Uint8Array(32)));
 }
-/** Whether `signature` (P1363, base64url) is `publicKey`'s (SPKI, base64) over "sidevoice-node-identity:" + nonce.
+/** Whether `signature` (P1363, base64url) is `publicKey`'s (SPKI, base64) over `text`.
  *  Anything malformed is simply not a proof; a browser without WebCrypto is an error, because nothing can be. */
-export async function verifyIdentitySignature({ publicKey, nonce, signature }, subtle) {
+async function verifySignatureOver(text, { publicKey, signature }, subtle) {
     const crypto = webCrypto(subtle);
     try {
         const key = await crypto.importKey('spki', base64ToBytes(publicKey), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-        return await crypto.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, base64ToBytes(signature), utf8(IDENTITY_PREFIX + nonce));
+        return await crypto.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, base64ToBytes(signature), utf8(text));
     } catch { return false; }
+}
+/** Whether `signature` is the node's over "sidevoice-node-identity:" + nonce: the legacy proof, which says nothing of the
+ *  name the node was asked under. */
+export async function verifyIdentitySignature({ publicKey, nonce, signature }, subtle) {
+    return await verifySignatureOver(IDENTITY_PREFIX + nonce, { publicKey, signature }, subtle);
+}
+/** Whether `signature` is the node's over the name it saw (`signedHost`, exactly as it sent it) and the nonce: the proof bound to the name. */
+export async function verifyHostBoundSignature({ publicKey, nonce, signedHost, signature }, subtle) {
+    return await verifySignatureOver(IDENTITY_V2_PREFIX + signedHost + '\n' + nonce, { publicKey, signature }, subtle);
+}
+/** A host name as two of them are compared: lowercase, without the brackets of an IPv6 literal or one trailing dot. The port is no part of it. */
+function normalizedHost(hostname) {
+    return String(hostname ?? '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+}
+/** The host name `base` is asked under: a relative base (the page's own origin) is resolved against `origin`. Null when it cannot be. */
+function requestedHost(base, origin) {
+    try { return new URL(base + '/api/device/identity', origin || undefined).hostname; } catch { return null; }
 }
 /** Ask `base` to prove it is the node `expected` names. A pairing pins its `public_key`; a code only knows the
  *  fingerprint, so the key the answer offers must hash to it first. `{ok, publicKey}` or `{ok: false, reason}`:
- *  `unreachable` (no answer, or not one of ours) or `impostor` (it answered, and is not that node). */
-export async function proveIdentity(base, expected, { get = globalThis.fetch, subtle, nonce = newNonce(), timeoutMs = IDENTITY_TIMEOUT_MS, signal } = {}) {
+ *  `unreachable` (no answer, or not one of ours), `impostor` (it answered, and is not that node) or `host-mismatch` (it is
+ *  that node, but it signed another name than the one it was asked under: a proxy in between, or an address that relays it).
+ *
+ *  A node that says which name it saw (`signed_host`) proves itself by its signature over that name (`host_signature`), and by
+ *  nothing else: its legacy `signature`, valid or not, is never looked at then. The name it signed must be the one this
+ *  request went to (`origin` resolves a relative `base`; the page's own by default), else it is `host-mismatch`, checked
+ *  only once the signature holds. A node that does not say (an older one) proves itself by the legacy `signature`. */
+export async function proveIdentity(base, expected, { get = globalThis.fetch, subtle, nonce = newNonce(), timeoutMs = IDENTITY_TIMEOUT_MS, signal, origin = globalThis.location?.origin } = {}) {
     const crypto = webCrypto(subtle);
     let answer;
     // `why` says what went wrong, for the log alone (reach-log.js): nothing decides on it, and none of it carries a secret.
@@ -273,15 +301,23 @@ export async function proveIdentity(base, expected, { get = globalThis.fetch, su
         if (!response.ok) return { ok: false, reason: 'unreachable', why: 'http_status', status: response.status };
         try { answer = await response.json(); } catch { return { ok: false, reason: 'unreachable', why: 'bad_json' }; }
     } catch (error) { return { ok: false, reason: 'unreachable', ...(error?.message === 'timeout' ? { why: 'timeout' } : { why: 'fetch_failed', errorName: typeof error?.name === 'string' ? error.name : 'Error' }) }; }
-    if (!answer || typeof answer.public_key !== 'string' || typeof answer.signature !== 'string') return { ok: false, reason: 'unreachable', why: 'missing_fields' };
+    // An answer that says the name it saw is a newer node's: only its signature over that name counts.
+    const signedHost = typeof answer?.signed_host === 'string' ? answer.signed_host : null;
+    if (!answer || typeof answer.public_key !== 'string' || typeof (signedHost === null ? answer.signature : answer.host_signature) !== 'string') return { ok: false, reason: 'unreachable', why: 'missing_fields' };
     let publicKey = expected.public_key || null;
     if (!publicKey) {
         try { if (await fingerprintOf(base64ToBytes(answer.public_key), crypto) === expected.fp) publicKey = answer.public_key; }
         catch { /* not a key */ }
         if (!publicKey) return { ok: false, reason: 'impostor', why: 'fingerprint_mismatch' };
     }
-    return await verifyIdentitySignature({ publicKey, nonce, signature: answer.signature }, crypto)
-        ? { ok: true, publicKey } : { ok: false, reason: 'impostor', why: 'bad_signature' };
+    if (signedHost === null)
+        return await verifyIdentitySignature({ publicKey, nonce, signature: answer.signature }, crypto)
+            ? { ok: true, publicKey } : { ok: false, reason: 'impostor', why: 'bad_signature' };
+    if (!await verifyHostBoundSignature({ publicKey, nonce, signedHost, signature: answer.host_signature }, crypto)) return { ok: false, reason: 'impostor', why: 'bad_signature' };
+    // The node is who it says; whether it was asked under the name this request used is the last thing, and unknown is no.
+    const asked = normalizedHost(requestedHost(base, origin));
+    if (asked && normalizedHost(signedHost) === asked) return { ok: true, publicKey };
+    return { ok: false, reason: 'host-mismatch', why: 'host_mismatch', signedHost: signedHost.slice(0, SIGNED_HOST_DISPLAY_MAX) };
 }
 /** Where a pairing (or a code) can be reached, in the contract's order: the target this page was pointed at when
  *  it is that node, the address that worked last (`last_url`), then each of its addresses. Each says how: `direct`. The page's own
@@ -395,8 +431,25 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     const plainOk = insecure && !plainHttpBlocked(origin, reach);
     const payload = { ...decoded, urls: [...new Set(lists)].slice(0, MAX_PAIRING_URLS), insecure: plainOk };
     const crypto = webCrypto(subtle);
-    const place = await firstProven(candidateBases(payload, { target, about, origin }), { fp: payload.fp }, { get, subtle: crypto, observe });
+    // Besides the caller's own `observe`, each address that proved the node but under another name than the one asked is kept,
+    // to be said by itself when no address proved (`host-mismatch`).
+    const mismatched = new Map();
+    const watch = (candidate, proof) => {
+        if (proof.reason === 'host-mismatch') mismatched.set(candidate.base, proof.signedHost);
+        observe?.(candidate, proof);
+    };
+    const candidates = candidateBases(payload, { target, about, origin });
+    const place = await firstProven(candidates, { fp: payload.fp }, { get, subtle: crypto, observe: watch, origin });
     const called = payload.host ? '"' + payload.host + '"' : 'the machine';
+    // A correctly signed answer under the wrong name is the most specific diagnosis there is: it is said before asking whether
+    // plain http would answer, and whatever the other addresses did.
+    const mismatch = place ? null : candidates.find(candidate => mismatched.has(candidate.base));
+    if (mismatch) {
+        const signedHost = mismatched.get(mismatch.base);
+        const usedHost = normalizedHost(requestedHost(mismatch.base, origin)) || mismatch.base;
+        throw Object.assign(pairingError('The machine answered, but under the name "' + signedHost + '" and not the one this address asked for ("' + usedHost +
+            '"): a reverse proxy in front of it probably does not pass on the original Host header.', 'host-mismatch'), { signedHost, usedHost });
+    }
     if (!place && !plainOk) {
         // Nothing answered over a way that needs no agreement. Private addresses that might answer without encryption are
         // asked about (nothing is sent there), and the person is told what would work from here, or that it is theirs to agree to.

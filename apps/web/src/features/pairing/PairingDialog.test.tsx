@@ -5,6 +5,7 @@ import { PairingDialog } from "./PairingDialog";
 import { RoomProvider } from "../../app/RoomProvider";
 import { createRoomStore } from "../../state/room-store";
 import { PAIRING_HTTP_BLOCKED, PAIRING_HTTP_ONLY, PAIRING_HTTP_PRIVATE, pairingError } from "../../services/device-pairing.js";
+import { messages as english } from "../../i18n/locales/en";
 import { VARIANTS_KEY } from "../../lib/variants";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
@@ -173,6 +174,41 @@ test("a machine that refuses the pairing says so in words, its own sentence only
   await connect();
   expect(screen.getByRole("alert").querySelector(".ui-alert-title")).toHaveTextContent("Something went wrong with the pairing.");
   expect(screen.getByRole("alert").querySelector(".ui-failure-details pre")).toHaveTextContent("TypeError format model is not a function");
+});
+
+test("a machine that answered under another name says both names, the nginx line to copy as it is, and where it is explained", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const previousClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  try {
+    const mismatch = Object.assign(pairingError("The machine answered, but under another name.", "host-mismatch"), { signedHost: "internal.lan", usedHost: "core.example.com" });
+    const { element } = dialog(vi.fn().mockRejectedValue(mismatch));
+    const pasted = pairingCode();
+    paste(pasted);
+    await connect();
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveAttribute("data-tone", "danger");
+    expect(alert.querySelector(".ui-alert-title")).toHaveTextContent("The machine answered, but for a different name: internal.lan, not core.example.com. Most likely a reverse proxy that doesn't pass on the original Host.");
+    expect(alert).toHaveTextContent("In nginx, add the line below to the location that proxies to the machine. Caddy, Traefik and Nginx Proxy Manager already do it.");
+    // The line is code, not copy: no catalogue holds it, so no translation can change it.
+    expect(alert.querySelector("pre code")).toHaveTextContent(/^proxy_set_header Host \$host;$/);
+    expect(Object.values(english).some((text) => text.includes("proxy_set_header") || text.includes("#behind-a-reverse-proxy"))).toBe(false);
+    await act(async () => { within(alert).getByRole("button", { name: "Copy nginx line" }).click(); });
+    expect(writeText).toHaveBeenCalledWith("proxy_set_header Host $host;");
+    const link = within(alert).getByRole("link", { name: /^Behind a reverse proxy/ });
+    expect(link).toHaveAttribute("href", "https://github.com/sidevoice/sidevoice-core#behind-a-reverse-proxy");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
+    // Nothing offers to go on with that address, and the address is not asked for: the machine answered.
+    expect(within(alert).queryByRole("button", { name: /anyway|without encryption/i })).toBeNull();
+    expect(code().value).toBe(pasted);
+    expect(submit().disabled).toBe(false);
+    expect(element().open).toBe(true);
+    noAddress();
+  } finally {
+    if (previousClipboard) Object.defineProperty(navigator, "clipboard", previousClipboard);
+    else delete (navigator as { clipboard?: unknown }).clipboard;
+  }
 });
 
 test("a machine its code's addresses don't reach is asked for by its address, which opens, takes the focus and is needed for that code", async () => {
