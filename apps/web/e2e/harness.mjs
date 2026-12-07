@@ -69,8 +69,10 @@ export async function installHarness(page, { onboarding = { version: 1, choice: 
     if (pathname === "/api/device/identity") {
       const nonce = url.searchParams.get("nonce") || "";
       const key = machine === "second" ? second.privateKey : privateKey;
-      const signature = sign("sha256", Buffer.from(`sidevoice-node-identity:${nonce}`), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
-      return respond(route, { public_key: machine === "second" ? secondPairing.public_key : pairing.public_key, signature });
+      // As the core answers: the name it was asked under (the request's host, without port or brackets), signed with the nonce.
+      const signedHost = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "");
+      const host_signature = sign("sha256", Buffer.from(`sidevoice-node-identity-v2\n${signedHost}\n${nonce}`), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
+      return respond(route, { public_key: machine === "second" ? secondPairing.public_key : pairing.public_key, signed_host: signedHost, host_signature });
     }
     if (pathname.startsWith("/api/presentation")) fake.presentation.push({ machine, pathname, authorization: request.headers().authorization || "" });
     if (pathname === "/api/presentation") return respond(route, { binding: null, call: null, room: { web_build: null } });

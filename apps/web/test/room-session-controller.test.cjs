@@ -1073,11 +1073,13 @@ async function fakeNode(host='macbook'){
  const keys=await subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
  const spki=Buffer.from(await subtle.exportKey('spki',keys.publicKey));
  return {host,public_key:spki.toString('base64'),fp:Buffer.from(await subtle.digest('SHA-256',spki)).toString('base64url'),tokens:new Set(),
-  sign:async nonce=>Buffer.from(await subtle.sign({name:'ECDSA',hash:'SHA-256'},keys.privateKey,Buffer.from('sidevoice-node-identity:'+nonce))).toString('base64url')};
+  // What a node signs to prove itself: the name it saw for the request, and the nonce.
+  signHost:async(signedHost,nonce)=>Buffer.from(await subtle.sign({name:'ECDSA',hash:'SHA-256'},keys.privateKey,Buffer.from('sidevoice-node-identity-v2\n'+signedHost+'\n'+nonce))).toString('base64url')};
 }
 const pairingOf=(node,extra={})=>({fp:node.fp,public_key:node.public_key,host:node.host,urls:['http://127.0.0.1:8768'],device_id:'dev-1',token:'tok-1',paired_at:1,...extra});
-/** The network the page sees: which machine answers at which address, what the target and the room say, and every request. */
-function network({at={},target=null,refuse=false}={}){
+/** The network the page sees: which machine answers at which address, what the target and the room say, and every request.
+ *  A machine says the name it was asked under, as the core does: the host of the request's URL (a relative one is the page's, `page`). */
+function network({at={},target=null,refuse=false,page='https://room.example'}={}){
  const asked=[];
  const reply=(status,body)=>({ok:status>=200&&status<300,status,json:async()=>body});
  const get=async(url,init={})=>{
@@ -1086,7 +1088,10 @@ function network({at={},target=null,refuse=false}={}){
   const base=Object.keys(at).find(prefix=>url.startsWith(prefix+'/api/'));
   if(base==null)throw new TypeError('Failed to fetch');
   const node=at[base],path=url.slice(base.length);
-  if(path.startsWith('/api/device/identity?nonce='))return reply(200,{fingerprint:node.fp,public_key:node.public_key,host:node.host,signature:await node.sign(decodeURIComponent(path.split('nonce=')[1]))});
+  if(path.startsWith('/api/device/identity?nonce=')){
+   const nonce=decodeURIComponent(path.split('nonce=')[1]),seen=new URL(url,page).hostname.replace(/^\[|\]$/g,'').replace(/\.$/,'');
+   return reply(200,{fingerprint:node.fp,public_key:node.public_key,host:node.host,signed_host:seen,host_signature:await node.signHost(seen,nonce)});
+  }
   if(path==='/api/device/pair'){const body=JSON.parse(init.body);if(body.secret!=='fresh')return reply(403,{detail:'Unknown, used or expired pairing code.'});node.tokens.add('tok-new');return reply(200,{device_id:'dev-9',token:'tok-new',node:{fingerprint:node.fp,public_key:node.public_key,host:node.host}})}
   if(refuse||!node.tokens.has(String(auth).replace('Bearer ','')))return reply(401,{detail:'Device not paired with this machine.'});
   return reply(200,{binding:null,participants:node.people||[],closed_threads:node.closed_threads||[],messages:node.messages||[],room:{revision:0},clients:[],call:null});
@@ -3431,7 +3436,7 @@ test('A server of a kind this page does not know yet is used for what it says: i
  const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:[]})]}});s.context.__fp=node.fp;
  const replaced=[];Object.assign(s.context.location,{origin:'http://127.0.0.1:8768',pathname:'/voice/',search:'',replace:url=>replaced.push(url)});
  s.context.window.sidevoiceBuildId='page-old';
- const net=network({at:{'':node},target:{kind:'node+room',fingerprint:node.fp,web_build:'page-new',nodes:[]}});s.context.fetch=net.get;
+ const net=network({at:{'':node},page:'http://127.0.0.1:8768',target:{kind:'node+room',fingerprint:node.fp,web_build:'page-new',nodes:[]}});s.context.fetch=net.get;
  s.run('callNode=__fp');
  await s.run('locate(__fp,{move:true,fresh:true})');
  assert.equal(s.run('linkBase(__fp)'),'','the page\'s own server, proved to be the paired machine');
@@ -3440,7 +3445,7 @@ test('A server of a kind this page does not know yet is used for what it says: i
 
 test('the Agents API accepts and reuses a proved same-origin empty base',async()=>{
  const node=await fakeNode(),pairing=pairingOf(node);node.tokens.add(pairing.token);
- const s=setup({stored:{pairings:[pairing]}}),net=network({at:{'':node,'http://127.0.0.1:8768':node},target:{kind:'node',fingerprint:node.fp}}),agentRequests=[];
+ const s=setup({stored:{pairings:[pairing]}}),net=network({at:{'':node,'http://127.0.0.1:8768':node},page:'http://127.0.0.1:8768',target:{kind:'node',fingerprint:node.fp}}),agentRequests=[];
  s.context.location.origin='http://127.0.0.1:8768';
  s.context.fetch=async(url,init={})=>{
   if(String(url).startsWith('/api/host/agents')){

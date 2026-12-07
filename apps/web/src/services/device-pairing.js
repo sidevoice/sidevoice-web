@@ -2,9 +2,9 @@
  *
  * A node accepts this page only with a device token it minted when the person paired it: the node issues a
  * one-time code, the person pastes it here, the page redeems it and keeps the token. Before a token goes
- * anywhere the address has to prove it is the node that was paired — a signature with the key pinned at
- * pairing, and, from a node that says which name it was asked under, over that name, which must be the address's own —
- * so that an address which is not the node, and cannot reach it, never gets the token.
+ * anywhere the address has to prove it is the node that was paired — a signature with the key pinned at pairing over the
+ * name the node was asked under, which must be the address's own — so that an address which is not the node, and cannot
+ * reach it or only relays it, never gets the token.
  *
  * A secret or a token goes only over https, loopback http, or private-network http after the person's explicit consent.
  *
@@ -14,8 +14,7 @@ import { patiently } from './rendezvous.js';
 import { clampDeviceName } from './device-name-rules.js';
 import { host, reachOfOrigin } from '../host/index.ts';
 export const PAIRING_CODE_PREFIX = 'SV1.';
-export const IDENTITY_PREFIX = 'sidevoice-node-identity:';
-/** What a node signs to bind its answer to the name it was asked under: this, the `signed_host` it saw, a newline, the nonce. */
+/** What a node signs to prove itself, bound to the name it was asked under: this, the `signed_host` it saw, a newline, the nonce. */
 export const IDENTITY_V2_PREFIX = 'sidevoice-node-identity-v2\n';
 /** The most of a node's `signed_host` kept for saying it (a DNS name is at most 253 characters). */
 const SIGNED_HOST_DISPLAY_MAX = 253;
@@ -257,23 +256,15 @@ export async function fingerprintOf(spki, subtle) {
 export function newNonce(random = bytes => globalThis.crypto.getRandomValues(bytes)) {
     return bytesToBase64url(random(new Uint8Array(32)));
 }
-/** Whether `signature` (P1363, base64url) is `publicKey`'s (SPKI, base64) over `text`.
- *  Anything malformed is simply not a proof; a browser without WebCrypto is an error, because nothing can be. */
-async function verifySignatureOver(text, { publicKey, signature }, subtle) {
+/** Whether `signature` (P1363, base64url) is `publicKey`'s (SPKI, base64) over the name the node saw (`signedHost`, exactly as it
+ *  sent it) and the nonce. Anything malformed is simply not a proof; a browser without WebCrypto is an error, because
+ *  nothing can be. */
+export async function verifyHostBoundSignature({ publicKey, nonce, signedHost, signature }, subtle) {
     const crypto = webCrypto(subtle);
     try {
         const key = await crypto.importKey('spki', base64ToBytes(publicKey), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-        return await crypto.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, base64ToBytes(signature), utf8(text));
+        return await crypto.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, base64ToBytes(signature), utf8(IDENTITY_V2_PREFIX + signedHost + '\n' + nonce));
     } catch { return false; }
-}
-/** Whether `signature` is the node's over "sidevoice-node-identity:" + nonce: the legacy proof, which says nothing of the
- *  name the node was asked under. */
-export async function verifyIdentitySignature({ publicKey, nonce, signature }, subtle) {
-    return await verifySignatureOver(IDENTITY_PREFIX + nonce, { publicKey, signature }, subtle);
-}
-/** Whether `signature` is the node's over the name it saw (`signedHost`, exactly as it sent it) and the nonce: the proof bound to the name. */
-export async function verifyHostBoundSignature({ publicKey, nonce, signedHost, signature }, subtle) {
-    return await verifySignatureOver(IDENTITY_V2_PREFIX + signedHost + '\n' + nonce, { publicKey, signature }, subtle);
 }
 /** A host name as two of them are compared: lowercase, without the brackets of an IPv6 literal or one trailing dot. The port is no part of it. */
 function normalizedHost(hostname) {
@@ -288,10 +279,10 @@ function requestedHost(base, origin) {
  *  `unreachable` (no answer, or not one of ours), `impostor` (it answered, and is not that node) or `host-mismatch` (it is
  *  that node, but it signed another name than the one it was asked under: a proxy in between, or an address that relays it).
  *
- *  A node that says which name it saw (`signed_host`) proves itself by its signature over that name (`host_signature`), and by
- *  nothing else: its legacy `signature`, valid or not, is never looked at then. The name it signed must be the one this
- *  request went to (`origin` resolves a relative `base`; the page's own by default), else it is `host-mismatch`, checked
- *  only once the signature holds. A node that does not say (an older one) proves itself by the legacy `signature`. */
+ *  A node proves itself by its signature (`host_signature`) over the name it saw (`signed_host`) and the nonce, and by nothing
+ *  else: an answer without both is not one of ours, whatever else it carries and at whatever address. The name it signed must
+ *  be the one this request went to (`origin` resolves a relative `base`; the page's own by default), else it is
+ *  `host-mismatch`, checked only once the signature holds. */
 export async function proveIdentity(base, expected, { get = globalThis.fetch, subtle, nonce = newNonce(), timeoutMs = IDENTITY_TIMEOUT_MS, signal, origin = globalThis.location?.origin } = {}) {
     const crypto = webCrypto(subtle);
     let answer;
@@ -301,18 +292,14 @@ export async function proveIdentity(base, expected, { get = globalThis.fetch, su
         if (!response.ok) return { ok: false, reason: 'unreachable', why: 'http_status', status: response.status };
         try { answer = await response.json(); } catch { return { ok: false, reason: 'unreachable', why: 'bad_json' }; }
     } catch (error) { return { ok: false, reason: 'unreachable', ...(error?.message === 'timeout' ? { why: 'timeout' } : { why: 'fetch_failed', errorName: typeof error?.name === 'string' ? error.name : 'Error' }) }; }
-    // An answer that says the name it saw is a newer node's: only its signature over that name counts.
-    const signedHost = typeof answer?.signed_host === 'string' ? answer.signed_host : null;
-    if (!answer || typeof answer.public_key !== 'string' || typeof (signedHost === null ? answer.signature : answer.host_signature) !== 'string') return { ok: false, reason: 'unreachable', why: 'missing_fields' };
+    if (!answer || typeof answer.public_key !== 'string' || typeof answer.signed_host !== 'string' || typeof answer.host_signature !== 'string') return { ok: false, reason: 'unreachable', why: 'missing_fields' };
+    const signedHost = answer.signed_host;
     let publicKey = expected.public_key || null;
     if (!publicKey) {
         try { if (await fingerprintOf(base64ToBytes(answer.public_key), crypto) === expected.fp) publicKey = answer.public_key; }
         catch { /* not a key */ }
         if (!publicKey) return { ok: false, reason: 'impostor', why: 'fingerprint_mismatch' };
     }
-    if (signedHost === null)
-        return await verifyIdentitySignature({ publicKey, nonce, signature: answer.signature }, crypto)
-            ? { ok: true, publicKey } : { ok: false, reason: 'impostor', why: 'bad_signature' };
     if (!await verifyHostBoundSignature({ publicKey, nonce, signedHost, signature: answer.host_signature }, crypto)) return { ok: false, reason: 'impostor', why: 'bad_signature' };
     // The node is who it says; whether it was asked under the name this request used is the last thing, and unknown is no.
     const asked = normalizedHost(requestedHost(base, origin));

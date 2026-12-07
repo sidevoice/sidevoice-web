@@ -72,7 +72,6 @@ export type IdentityProof = { ok: true; publicKey: string }
   | { ok: false; reason: "host-mismatch"; why: "host_mismatch"; signedHost: string };
 
 export const PAIRING_CODE_PREFIX: string;
-export const IDENTITY_PREFIX: string;
 export const IDENTITY_V2_PREFIX: string;
 export const VERIFIED_FOR_MS: number;
 export const IDENTITY_TIMEOUT_MS: number;
@@ -115,7 +114,6 @@ export interface PairingCodePreview {
 export function previewPairingCode(code: string, now?: number): PairingCodePreview;
 export function fingerprintOf(spki: Uint8Array | ArrayBuffer, subtle?: SubtleCrypto): Promise<string>;
 export function newNonce(random?: (bytes: Uint8Array) => Uint8Array): string;
-export function verifyIdentitySignature(proof: { publicKey: string; nonce: string; signature: string }, subtle?: SubtleCrypto): Promise<boolean>;
 /** Whether `signature` is the node's over "sidevoice-node-identity-v2\n" + signedHost + "\n" + nonce (`signedHost` exactly as the node sent it). */
 export function verifyHostBoundSignature(proof: { publicKey: string; nonce: string; signedHost: string; signature: string }, subtle?: SubtleCrypto): Promise<boolean>;
 export function proveIdentity(base: string, expected: { fp: string; public_key?: string | null }, deps?: IdentityDeps):

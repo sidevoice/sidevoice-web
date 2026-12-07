@@ -14,8 +14,10 @@ test("a failed identity question says why, as a closed reason", async () => {
   expect(await why(answering(() => json({}, 503)))).toMatchObject({ why: "http_status", status: 503 });
   expect(await why(answering(() => new Response("<html>", { status: 200 })))).toMatchObject({ why: "bad_json" });
   expect(await why(answering(() => json({ public_key: "k" })))).toMatchObject({ why: "missing_fields" });
-  expect(await why(answering(() => json({ public_key: "k", signature: "s" })))).toMatchObject({ why: "bad_signature" });
-  const unpinned = await proveIdentity("https://m.example", { fp: "f" }, { get: answering(() => json({ public_key: "AAAA", signature: "s" })), subtle });
+  // The bare-nonce signature alone is an answer that is not one of ours; the name's signature is the one that can be bad.
+  expect(await why(answering(() => json({ public_key: "k", signature: "s" })))).toMatchObject({ why: "missing_fields" });
+  expect(await why(answering(() => json({ public_key: "k", signed_host: "m.example", host_signature: "s" })))).toMatchObject({ why: "bad_signature" });
+  const unpinned = await proveIdentity("https://m.example", { fp: "f" }, { get: answering(() => json({ public_key: "AAAA", signed_host: "m.example", host_signature: "s" })), subtle });
   expect(unpinned).toMatchObject({ ok: false, reason: "impostor", why: "fingerprint_mismatch" });
 });
 
