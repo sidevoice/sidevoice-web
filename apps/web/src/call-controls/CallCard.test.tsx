@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { CallCard, CLICK_GUARD_MS, duration, PANEL_CLOSE_MS, SHOW_DELAY_MS, WAVE_SAMPLE_MS } from "./CallCard";
+import { CallCard, CLICK_GUARD_MS, PANEL_CLOSE_MS, SHOW_DELAY_MS, WAVE_SAMPLE_MS } from "./CallCard";
 import type { CallControlsHost, CallControlsState, CallSnapshot } from "./host";
 import { translator } from "../i18n/translator";
 import { cardLanguage } from "./i18n";
@@ -76,7 +76,9 @@ test("at rest: the agent, the conversation, where it runs, what is happening, an
   expect(screen.getByRole("button", { name: "Conversations (3), 1 with unread replies" })).toHaveAttribute("aria-expanded", "false");
   // The unread cue is the list's "!", decorative; its meaning is in the control's name (and tooltip).
   expect(document.querySelector(".card-conversations-button .card-unread-bang")).toHaveAttribute("aria-hidden", "true");
-  expect(document.querySelector(".card-conversations-button")).toHaveAttribute("title", "Conversations (3), 1 with unread replies");
+  expect(document.querySelector(".card-conversations-button")).toHaveAttribute("aria-label", "Conversations (3), 1 with unread replies");
+  // No tooltips on the card (operator, 2026-12-03, decided): names alone.
+  expect(document.querySelector(".floating-card [title]:is(button, [role=button])")).toBeNull();
   expect(document.querySelector(".card-conversations-button .card-unread")).toBeNull();
   expect(screen.getByText("daimon")).toBeInTheDocument();
   // The harness is its mark, never its name in words.
@@ -128,12 +130,12 @@ test("the state line leads with the state's icon, in the state's colour; its wor
   for (const [change, kind] of cases) {
     host.push({ call: snapshot(change) });
     if (kind) expect(glyph(), JSON.stringify(change)).toHaveClass("state-glyph-" + kind);
-    else { expect(glyph(), JSON.stringify(change)).toBeNull(); expect(line().querySelector("i")).not.toBeNull(); }
+    else { expect(glyph(), JSON.stringify(change)).toBeNull(); expect(line().querySelector(".ui-dot[data-kind=idle]")).not.toBeNull(); }
   }
-  // Can't receive is the slashed tray with its words beside it, in the one ink: the icon is the only thing coloured.
+  // Can't receive is the struck tray with its words beside it, in the one ink: the icon is the only thing coloured.
   host.push({ call: snapshot({ mood: "holding" }) });
   expect(line()).toHaveTextContent("Can't receive");
-  expect(glyph()!.querySelector("mask")).not.toBeNull();
+  expect(glyph()).toHaveAttribute("data-icon-key", "cantReceive");
 });
 
 test("a mood this version does not know reads as resting, never a raw key (core#112)", () => {
@@ -229,7 +231,8 @@ test("near the pointer the call controls appear; they carry the room's commands 
   fireEvent.click(screen.getByRole("button", { name: "Hang up" }));
   fireEvent.click(screen.getByRole("button", { name: "Open Sidevoice" }));
   expect(vi.mocked(host.run).mock.calls.map(([c]) => c.command)).toEqual(["toggle-mute", "skip-reply", "hang-up", "open-app"]);
-  expect(screen.getByRole("button", { name: "Mute" })).toHaveAttribute("title", "Mute (⌃⌥M)");
+  expect(screen.getByRole("button", { name: "Mute" })).toHaveAttribute("aria-description", "Mute (⌃⌥M)");
+  expect(screen.getByRole("button", { name: "Mute" })).not.toHaveAttribute("title");
 });
 
 test("the app's own view of the pointer wins over the card's hover events", () => {
@@ -279,6 +282,14 @@ test("the conversations control opens them below the controls, in the card's wor
   expect(document.querySelector(".card-conversations .card-unread")).toHaveAccessibleName("Unread message");
   expect(screen.getByText(/offline/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /landing/ })).toBeDisabled();
+  // Each conversation's avatar wears its state dot, as everywhere else (T33): ConversationAvatar's StatusDot, for the eye only
+  // (the row's words say the state); the one whose agent works blinks in the working colour.
+  const dots = [...panel.querySelectorAll(".participant-row")].map((row) => row.querySelectorAll(".conversation-avatar > .ui-dot.state-dot"));
+  expect(dots.map((found) => found.length)).toEqual([1, 1, 1]);
+  dots.forEach(([dot]) => expect(dot).toHaveAttribute("aria-hidden", "true"));
+  expect(dots[1][0]).toHaveAttribute("data-kind", "working");
+  expect(dots[1][0]).toHaveAttribute("data-live", "blink");
+  expect(dots[1][0]).toHaveAttribute("data-ring");
   fireEvent.click(screen.getByRole("button", { name: /brand\/web/ }));
   expect(host.run).toHaveBeenCalledWith({ command: "select-participant", threadId: "b" });
   expect(screen.queryByText("brand/web")).not.toBeInTheDocument();
@@ -422,18 +433,12 @@ test("just the avatar: muted puts a crossed-out mic at the creature's feet, with
   expect(mark()).toBeNull();
 });
 
-test("the call's duration reads like a clock", () => {
-  expect(duration(1_000, 1_000 + 65_000)).toBe("1:05");
-  expect(duration(0, 5_000)).toBe("");
-  expect(duration(1_000, 1_000 + 3_725_000)).toBe("1:02:05");
-});
-
-test("the conversations list is inside the avatar's compact card, against its control, and in a resized picture under its header", () => {
+test("the conversations list opens beside the avatar, the card's own panel; in a resized picture under its header", () => {
   localStorage.setItem(FLOATING_CARD_KEY, JSON.stringify({ format: "avatar", size: "m" }));
   const host = fakeHost({ alwaysExpanded: true });
   const { unmount } = render(<Card host={host} />);
   fireEvent.click(screen.getByRole("button", { name: "Conversations (3), 1 with unread replies" }));
-  expect(document.querySelector(".avatar-compact > .card-panel-card .card-panel.conversations")).not.toBeNull();
+  expect(document.querySelector(".avatar-side > .card-panel-card .card-panel.card-list")).not.toBeNull();
   unmount();
   localStorage.setItem(FLOATING_CARD_KEY, JSON.stringify({ format: "pip", size: "m" }));
   const sized = fakeHost({ size: { width: 700, height: 600 } });

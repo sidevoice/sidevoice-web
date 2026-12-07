@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Group, Section } from "../../components/ui/Card";
+import { Group, Link, Section, Text } from "@sidevoice/ui/primitives";
 import { DESKTOP_NIGHTLY_URL } from "../../services/desktop-host";
 import { host, type AppBuild } from "../../host";
 import { currentDeviceName } from "../../state/device-name";
@@ -32,11 +32,11 @@ export function useUpdatesSection() {
 /** A nightly or development app, under its version: what it is, and — a nightly with no updater of its own — that it is
  *  updated by hand, from its page. One with an updater (desktop #56 gives nightlies one, for now) updates as a release. */
 export function DesktopBuildNote({ build, updater, t }: { build: AppBuild | null; updater: boolean; t: Translate }) {
-  if (build?.channel === "nightly") return <div className="host-status-build">
+  if (build?.channel === "nightly") return <Text as="div" className="host-status-build" tone="muted">
     {[t("hosts.build.nightly"), build.commit?.slice(0, 7), build.date?.slice(0, 10)].filter(Boolean).join(" · ")}
-    {!updater && <>{" — "}<a href={DESKTOP_NIGHTLY_URL} target="_blank" rel="noreferrer">{t("hosts.build.byHand")}<span className="sr-only"> {t("keys.newTab")}</span></a></>}
-  </div>;
-  return build?.channel === "dev" ? <div className="host-status-build">{t("hosts.build.dev")}</div> : null;
+    {!updater && <>{" — "}<Link href={DESKTOP_NIGHTLY_URL} external>{t("hosts.build.byHand")}</Link></>}
+  </Text>;
+  return build?.channel === "dev" ? <Text as="div" className="host-status-build" tone="muted">{t("hosts.build.dev")}</Text> : null;
 }
 
 /** Updates: the app, then the machines. */

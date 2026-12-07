@@ -1,9 +1,7 @@
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Button } from "../../components/ui/Button";
-import { CheckIcon, CopyIcon, FolderIcon, InfoIcon, OtherMachineIcon, ThisComputerIcon, ToLatestArrowIcon } from "../../components/ui/Icons";
-import { Select } from "../../components/ui/Select";
-import { COPY_FEEDBACK_MS } from "../../components/ui/Snippet";
-import { Tabs } from "../../components/ui/Tabs";
+import { JumpToLatest } from "@sidevoice/ui/composites";
+import { Alert, Badge, Button, CopyButton, ScrollArea, Select, TabPanel, Tabs, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { FolderIcon, OtherMachineIcon, RefreshIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import { uiLocale } from "../../i18n/locale";
 import { pluralKey, translator, type Translate } from "../../i18n/translator";
 import type { MachineView } from "../../state/room-types";
@@ -46,7 +44,7 @@ function usePlaces(t: Translate): Place[] {
     { key: "device", place: { kind: "device" } as LogPlace, name: thisDevice, reach: "here" as Reach, machine: machines.find((machine) => machine.local) ?? null },
     ...machines.filter((machine) => !machine.local).map((machine) => ({ key: placeKey({ kind: "machine", id: machine.id }), place: { kind: "machine", id: machine.id } as LogPlace,
       name: machineName(machine, t), reach: reachOf(machine), machine })),
-  ], [machines, thisDevice]); // eslint-disable-line react-hooks/exhaustive-deps
+  ], [machines, thisDevice]);
 }
 
 export function LogsViewer() {
@@ -62,11 +60,11 @@ export function LogsViewer() {
         items={places.map((place) => {
           const status = place.key === "device" ? (place.machine ? machineStatus(place.machine, localStatus, true, t) : null) : place.machine ? machineStatus(place.machine, localStatus, false, t) : null;
           return { value: place.key, icon: <StateOnIcon icon={place.key === "device" ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={status} />,
-            label: <>{place.name}{place.reach === "offline" && <span className="sr-only"> ({t("hosts.machineState.unreachable")})</span>}</> };
+            label: <>{place.name}{place.reach === "offline" && <VisuallyHidden> ({t("hosts.machineState.unreachable")})</VisuallyHidden>}</> };
         })} />
-      <div role="tabpanel" id={`logs-panel-${current.key}`} aria-labelledby={`logs-tab-${current.key}`} className="logs-panel">
+      <TabPanel idPrefix="logs" value={current.key} className="logs-panel">
         <PlaceLogs key={current.key} place={current.place} name={current.name} reach={current.reach} />
-      </div>
+      </TabPanel>
     </div>
   );
 }
@@ -76,16 +74,16 @@ function PlaceLogs({ place, name, reach }: { place: LogPlace; name: string; reac
   const t = translator();
   const version = useSyncExternalStore(onLogSources, logSourcesVersion);
   const key = placeKey(place);
-  const source = useMemo(() => reach === "offline" || reach === "checking" ? null : logSourceFor(place), [key, reach, version]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (reach === "offline") return <Note><span><strong>{t("logs.offline.title", { name })}</strong> {t("logs.offline.body")}</span></Note>;
-  if (reach === "checking") return <p className="logs-status-box" role="status">{t("logs.loading")}</p>;
-  if (!source) return <Note><span>{t("logs.unavailable")}</span></Note>;
+  const source = useMemo(() => reach === "offline" || reach === "checking" ? null : logSourceFor(place), [key, reach, version]);
+  if (reach === "offline") return <Note><Text as="span"><Text as="strong">{t("logs.offline.title", { name })}</Text> {t("logs.offline.body")}</Text></Note>;
+  if (reach === "checking") return <Text className="logs-status-box" tone="muted" announce="polite">{t("logs.loading")}</Text>;
+  if (!source) return <Note><Text as="span">{t("logs.unavailable")}</Text></Note>;
   return <LogReader source={source} place={place} name={name} />;
 }
 
-/** A line of its own, an icon and a quiet sentence, asking for nothing. */
+/** In the log's place, why there is none: a neutral Alert, asking for nothing (it was a quiet one boxed by hand, T20). */
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="logs-note logs-offline"><InfoIcon size={16} />{children}</p>;
+  return <Alert tone="neutral" className="logs-note logs-offline">{children}</Alert>;
 }
 
 type Read = { status: "loading" | "ready" | "failed"; events: LogEvent[]; arrived: number; stalled: boolean; failed: readonly LogPiece[] };
@@ -161,29 +159,19 @@ function useLogEvents(source: LogSource) {
 function LogReader({ source, place, name }: { source: LogSource; place: LogPlace; name: string }) {
   const t = translator();
   const { read, retry } = useLogEvents(source);
+  // Reading a piece again: a failed read's only way back, left in its place when the note's × puts it away.
+  const readAgain = <Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button>;
   const [filters, setFilters] = useState<LogFilters>(NO_FILTERS);
   const [lines, setLines] = useState(DEFAULT_LINES);
   const pieceLabel = (piece: LogPiece) => t(PIECE_KEY[piece]);
   // Typing is never held up by filtering the lines: the search is applied a beat behind what is typed.
   const query = useDeferredValue(filters.query);
-  const applied = useMemo(() => ({ ...filters, query }), [filters.level, filters.pieces, query]); // eslint-disable-line react-hooks/exhaustive-deps
+  const applied = useMemo(() => ({ ...filters, query }), [filters.level, filters.pieces, query]);
   const windowed = useMemo(() => read.events.slice(-lines), [read.events, lines]);
-  const rows = useMemo(() => filterEvents(windowed, applied, pieceLabel), [windowed, applied]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = useMemo(() => filterEvents(windowed, applied, pieceLabel), [windowed, applied]);
   const [status, setStatus] = useState("");
-  const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  async function copyLines() {
-    if (!rows.length) { setStatus(t("logs.copy.none")); return; }
-    let ok = true;
-    // Each line led by its piece, as the viewer shows it beside the line: pasted into a chat, a merged log stays attributable.
-    try { await navigator.clipboard.writeText(copyText(rows, (piece) => pieceLabel(piece).toLocaleLowerCase(uiLocale()))); } catch { ok = false; }
-    setCopy(ok ? "copied" : "failed");
-    setStatus(ok ? t(pluralKey("logs.copy.done", rows.length), { n: rows.length }) : t("logs.copy.failedStatus"));
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopy("idle"), COPY_FEEDBACK_MS);
-  }
+  // What a refused copy selects for the person to copy by hand: the lines in view.
+  const view = useRef<HTMLDivElement>(null);
   const reveal = place.kind === "device" && canRunLocalHostAction("revealLog");
   async function openFolder() {
     try { await runLocalHostAction("revealLog"); setStatus(""); } catch { setStatus(t("logs.folder.failed")); }
@@ -196,9 +184,9 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
   return (
     <>
       {ready && <LogControls filters={filters} onChange={setFilters} events={windowed} shown={rows.length} />}
-      <div className="logs-wrap">
-        {read.status === "loading" ? <p className="logs-status-box" role="status">{t("logs.loading")}</p>
-          : read.status === "failed" ? <div className="logs-status-box" role="alert"><p>{t("logs.failed")}</p><Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button></div>
+      <div className="logs-wrap" ref={view}>
+        {read.status === "loading" ? <Text className="logs-status-box" tone="muted" announce="polite">{t("logs.loading")}</Text>
+          : read.status === "failed" ? <div className="logs-status-box" role="alert"><Text tone="muted">{t("logs.failed")}</Text><Button variant="secondary" size="sm" onClick={retry}><RefreshIcon />{t("hosts.retry")}</Button></div>
           : <LogView rows={rows} query={query} name={name} arrived={read.arrived} none={read.events.length === 0} onClear={() => setFilters(NO_FILTERS)} />}
       </div>
       {ready && <div className="logs-foot">
@@ -208,18 +196,20 @@ function LogReader({ source, place, name }: { source: LogSource; place: LogPlace
             <Select size="sm" value={String(lines)} aria-label={t("logs.howMany")} onValueChange={(value) => setLines(Number(value))}
               options={LINE_CHOICES.map((n) => ({ value: String(n), label: t("logs.last", { n }) }))} />
           </span>
-          <Button variant="ghost" tone="neutral" size="sm" onClick={() => void copyLines()}>
-            {copy === "copied" ? <><CheckIcon size={16} />{t("ui.copied")}</> : copy === "failed" ? t("logs.copy.failed") : <><CopyIcon size={16} />{t("ui.copy")}</>}
-          </Button>
+          {/* The one copy action (CopyButton): the lines in view, each led by its piece, as the viewer shows it beside the
+              line — pasted into a chat, a merged log stays attributable. Written out at the press; copied, it says how many.
+              Nothing in view, nothing to copy. */}
+          <CopyButton labelled variant="ghost" tone="neutral" size="sm" disabled={!rows.length} target={view}
+            copied={t(pluralKey("logs.copy.done", rows.length), { n: rows.length })}
+            text={() => copyText(rows, (piece) => pieceLabel(piece).toLocaleLowerCase(uiLocale()))} />
           {reveal && <Button variant="ghost" tone="neutral" size="sm" onClick={() => void openFolder()}><FolderIcon size={16} />{t("logs.folder")}</Button>}
         </span>
       </div>}
       <span className="logs-status" role="status" aria-live="polite">{status}</span>
-      {ready && read.failed.map((piece) => <p key={piece} className="logs-note logs-stalled" role="status"><InfoIcon size={16} /><span><strong>{pieceLabel(piece)}</strong> {t("logs.failed")}</span>
-        <Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button></p>)}
-      {ready && read.stalled && <p className="logs-note logs-stalled" role="status"><InfoIcon size={16} /><span>{t("logs.failed")}</span>
-        <Button variant="secondary" size="sm" onClick={retry}>{t("hosts.retry")}</Button></p>}
-      {ready && <p className="logs-note"><InfoIcon size={16} /><span>{t("logs.redacted")}</span></p>}
+      {ready && read.failed.map((piece) => <Alert key={piece} placement="quiet" className="logs-note logs-stalled" role="status"
+        action={readAgain} remains={readAgain}><Text as="strong">{pieceLabel(piece)}</Text> {t("logs.failed")}</Alert>)}
+      {ready && read.stalled && <Alert placement="quiet" className="logs-note logs-stalled" role="status" action={readAgain} remains={readAgain}>{t("logs.failed")}</Alert>}
+      {ready && <Alert placement="quiet" className="logs-note">{t("logs.redacted")}</Alert>}
     </>
   );
 }
@@ -230,7 +220,8 @@ export const LogRow = memo(function LogRow({ event, query, label }: { event: Log
   const level = /^\s*\S+\s+(WARN|ERROR)\s/.exec(event.text)?.[1];
   return (
     <div className="logs-line" data-level={level}>
-      <span className="logs-piece">{label}</span>
+      {/* A piece's name is one of a few short words, in a column as wide as the longest: up to a thousand rows measure nothing. */}
+      <Badge appearance="outline" size="xs" minWidth="5.7em" className="logs-piece" tooltip={false}>{label}</Badge>
       <div className="logs-line-text">{tokens(event.text, query).map((token, index) => {
         const tone = token.tone ? `logs-tone-${token.tone}` : undefined;
         return token.kind === "hit" ? <mark key={index} className={tone}>{token.text}</mark>
@@ -284,14 +275,13 @@ export function LogView({ rows, query, name, arrived, none, onClear }: { rows: L
 
   const label = (piece: LogPiece) => t(PIECE_KEY[piece]);
   return <>
-    <div className="logview" ref={view} tabIndex={0} role="region" aria-label={t("logs.region", { name })} onScroll={readScroll}>
+    <ScrollArea className="logview" ref={view} label={t("logs.region", { name })} onScroll={readScroll}>
       <div ref={lines}>
-        {none ? <p className="logs-empty">{t("logs.noLines")}</p>
-          : rows.length === 0 ? <div className="logs-empty"><p>{t("logs.empty")}</p><Button variant="secondary" size="sm" onClick={onClear}>{t("logs.filters.clear")}</Button></div>
+        {none ? <Text className="logs-empty" tone="muted">{t("logs.noLines")}</Text>
+          : rows.length === 0 ? <div className="logs-empty"><Text tone="muted">{t("logs.empty")}</Text><Button variant="secondary" size="sm" onClick={onClear}>{t("logs.filters.clear")}</Button></div>
             : rows.map((row) => <LogRow key={row.id} event={row} query={query} label={label(row.piece)} />)}
       </div>
-    </div>
-    <button type="button" className="latest-jump" data-show={away || undefined} data-new={away && fresh || undefined} aria-hidden={!away || undefined}
-      tabIndex={away ? undefined : -1} aria-label={t("logs.toEnd")} title={t("logs.toEnd")} onClick={jump}><ToLatestArrowIcon /></button>
+    </ScrollArea>
+    <JumpToLatest shown={away} fresh={fresh} label={t("logs.toEnd")} onJump={jump} />
   </>;
 }

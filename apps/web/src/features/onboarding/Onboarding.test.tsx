@@ -95,7 +95,7 @@ test("the basics come first: appearance and the interface's language, Automatic 
   expect(title()).toHaveTextContent("The basics");
   expect(screen.getByRole("radio", { name: "System" })).toHaveAttribute("aria-checked", "true");
   expect(selectedValue("wizard-ui-language")).toBe("");
-  expect(document.getElementById("wizard-ui-language")).toHaveTextContent("Automatic");
+  expect(document.getElementById("wizard-ui-language")).toHaveValue("Automatic");
   expect(document.getElementById("wizard-speech-language")).toBeNull();
   fireEvent.click(document.getElementById("wizard-ui-language")!);
   fireEvent.click(screen.getByRole("option", { name: "Español" }));
@@ -119,7 +119,7 @@ test("transcription and voice are this device's: trying them is recommended, and
   // One steady layout: the microphone's level on the first row from the start, the hint in the area under it.
   expect(tryBlock("stt").querySelector(".stt-try-head .voice-wave")).toBeInTheDocument();
   expect(tryBlock("stt").querySelector(".stt-try-area .model-try-hint")).toBeInTheDocument();
-  expect(tryBlock("stt").querySelector(".stt-try-head #wizard-card-try")).toHaveTextContent(/^Try it: speak$/);
+  expect(tryBlock("stt").querySelector(".stt-try-head #wizard-card-try")).toHaveAccessibleName("Try it: speak");
   await act(async () => { fireEvent.click(tryButton()); });
   expect(actions.tryVoiceSettings).toHaveBeenCalledWith("stt", expect.objectContaining({ keep: true }));
   expect(tryBlock("stt").querySelector("#stt-heard")).toHaveTextContent("hola, ¿me oyes?");
@@ -240,17 +240,17 @@ test("the voice's try is all in its block — its sentence shown and editable be
   expect(actions.tryVoiceSettings).toHaveBeenCalledWith("tts", expect.objectContaining({ text: "¡Hola! Así leerá Sidevoice las respuestas de tu agente.", language: "es", keep: true }));
   expect(tryBlock("tts")).toHaveTextContent("Getting ready…");
   // Getting ready already: Stop, as soon as it is pressed.
-  expect(tryBlock("tts").querySelector("#wizard-card-try")).toHaveTextContent(/^Stop$/);
+  expect(tryBlock("tts").querySelector("#wizard-card-try")).toHaveAccessibleName("Stop");
   // Playing: the sentence lit as heard, not editable; the block's button and the footer's both say Stop.
   act(() => { running.told.onProgress!({ from: 0, to: 0 }); running.told.onProgress!({ from: 3, to: 3 }); });
   expect(tryBlock("tts").querySelector(".model-try-said")).toHaveTextContent(/^¡Hola!$/);
   expect(tryBlock("tts").querySelector("#tts-sentence, button.tts-try-said")).toBeNull();
   expect(tryBlock("tts").querySelector("#wizard-card-try")).not.toHaveAttribute("aria-busy");
-  expect(tryBlock("tts").querySelector("#wizard-card-try")).toHaveTextContent(/^Stop$/);
-  expect(document.getElementById("wizard-try")).toHaveTextContent(/^Stop$/);
+  expect(tryBlock("tts").querySelector("#wizard-card-try")).toHaveAccessibleName("Stop");
+  expect(document.getElementById("wizard-try")).toHaveAccessibleName("Stop");
   await act(async () => { running.finish({ timings: { ready_ms: 600, first_sound_ms: 320 } }); });
   expect(tryBlock("tts").querySelector(".tts-try-area #tts-timing")).toHaveTextContent(/^First sound in 0\.3 s$/);
-  expect(tryBlock("tts").querySelector(".stt-try-head #wizard-card-try")).toHaveTextContent(/^Play again$/);
+  expect(tryBlock("tts").querySelector(".stt-try-head #wizard-card-try")).toHaveAccessibleName("Play again");
   expect(stageAction()).toHaveTextContent(/^Continue$/);
   // The sentence edited there (its pencil: the one played stays lit) is what Play again says next.
   fireEvent.click(within(tryBlock("tts") as HTMLElement).getByRole("button", { name: "Edit the sentence" }));
@@ -284,7 +284,9 @@ test("a model not on this device is downloaded first, in its block as in Setting
   fireEvent.click(document.getElementById("stt-model-download")!);
   expect(actions.installVoiceModel).toHaveBeenCalledWith("stt");
   act(() => store.patch({ voiceInstall: { task: "stt", model: "whisper-base", state: "running", fraction: 0.5, error: "" } }));
-  expect(document.getElementById("stt-model-card")).toHaveTextContent("Downloading… 50%");
+  // How far, as its progress bar says it: Downloading…, half of it.
+  expect(within(document.getElementById("stt-model-card")!).getByRole("progressbar", { hidden: true, name: "Downloading…" })).toHaveAttribute("aria-valuenow", "50");
+  expect(document.querySelector("#stt-model-card .ui-progress-value")).toHaveTextContent(/^74 MB of 148 MB$/);
   fireEvent.click(document.getElementById("stt-model-cancel")!);
   expect(actions.cancelVoiceInstall).toHaveBeenCalled();
   act(() => store.patch({ voiceInstall: null, voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
@@ -589,7 +591,7 @@ for (const step of MODEL_STEPS) {
     expect(skip()).toBeNull();
     // Downloading (the room reports an end-of-turn download under its own task, wider than the fact's declared type).
     act(() => store.patch({ voiceInstall: { task: step.task as "stt" | "tts", model: step.model, state: "running", fraction: 0.5, error: "" } }));
-    expect(wizard().getByText("Downloading… 50%")).toBeInTheDocument();
+    expect(wizard().getByRole("progressbar", { name: "Downloading…" })).toHaveAttribute("aria-valuenow", "50");
     expect(skip()).toBeNull();
     // Ready.
     act(() => store.patch({ voiceInstall: null, voiceCatalogue: { state: "ready", catalogs: withTurn(() => true), error: "" } }));

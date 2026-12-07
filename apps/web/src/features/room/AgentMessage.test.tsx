@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AgentMessage } from "./AgentMessage";
-import { COPY_FEEDBACK_MS } from "../../components/ui/Snippet";
+import { COPY_FEEDBACK_MS } from "@sidevoice/ui/primitives";
 
 /* The phrase to say to an agent (the landing's message for the agent): the mark, the phrase, its copy button. */
 
@@ -51,6 +51,8 @@ test("it shows the Sidevoice mark at its start, then the phrase, quoted as it is
   expect(mark).toHaveAttribute("aria-hidden", "true");
   expect([...mark.querySelectorAll("rect")].some((bar) => bar.getAttribute("style")?.includes("--sv-voice"))).toBe(true);
   expect(box.querySelector(".agent-message-text")).toHaveTextContent(PHRASE);
+  // In the text's ink wherever it sits (a popover's paragraphs are muted): a Text in the default tone.
+  expect(box.querySelector(".agent-message-text")).toHaveAttribute("data-tone", "default");
   // The mark says nothing: the box's text is the phrase alone.
   expect(box.textContent).toBe(PHRASE);
 });
@@ -85,8 +87,8 @@ test("the button is always there, named and in the tab order: pointing at the li
   expect(button).toHaveFocus();
 });
 
-/** A theme's value of `token` in theme.css: the light one (the root block) or the dark one. */
-const theme = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../styles/theme.css"), "utf8");
+/** A theme's value of `token` in ui/styles/tokens.css: the light one (the root block) or the dark one. */
+const theme = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../ui/styles/tokens.css"), "utf8");
 function tokenOf(token: string, scheme: "light" | "dark") {
   const start = scheme === "light" ? theme.indexOf(':root, [data-theme="light"] {') : theme.indexOf('[data-theme="dark"] {\n  color-scheme: dark;');
   const value = theme.slice(start, theme.indexOf("\n}", start)).match(new RegExp(token + ": (#[0-9a-f]{6})"));
@@ -119,5 +121,5 @@ test("quiet until pointed at: no fill, its icon in a muted token that still read
 
 test("its look is the design system's tokens: no colour of its own", () => {
   expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
-  for (const token of ["--sv-quote-edge", "--sv-quote-shadow", "--sv-surface-raised", "--sv-accent", "--sv-text"]) expect(css).toContain("var(" + token + ")");
+  for (const token of ["--sv-quote-edge", "--sv-quote-shadow", "--sv-surface-raised", "--sv-accent"]) expect(css).toContain("var(" + token + ")");
 });

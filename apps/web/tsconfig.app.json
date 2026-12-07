@@ -15,7 +15,15 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "paths": {
+      "@sidevoice/ui": ["./src/ui/index.ts"],
+      "@sidevoice/ui/primitives": ["./src/ui/primitives/index.ts"],
+      "@sidevoice/ui/composites": ["./src/ui/composites/index.ts"],
+      "@sidevoice/ui/icons": ["./src/ui/icons/index.ts"],
+      "@sidevoice/ui/lab": ["./src/ui/lab/index.ts"],
+      "@sidevoice/ui/styles.css": ["./src/ui/styles/index.css"]
+    }
   },
   "include": ["src"]
 }

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Alert } from "../../components/ui/Alert";
+import { Alert } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 
 /* A call the page lost (a reload, or the phone's web view ending) is joined again by the app itself, with the turns the person

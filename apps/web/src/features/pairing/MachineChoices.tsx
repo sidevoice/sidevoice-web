@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { ChoiceCard } from "../../components/ui/Card";
-import { OtherMachineIcon, ThisComputerIcon } from "../../components/ui/Icons";
+import { ChoiceCard, RadioGroup, Text } from "@sidevoice/ui/primitives";
+import { OtherMachineIcon, ThisComputerIcon } from "@sidevoice/ui/icons";
 import type { Translate } from "../../i18n/translator";
 
 export type MachineChoice = "agents" | "remote";
@@ -16,12 +16,12 @@ export function MachineChoices({ local, label, chosen, onChoose, t }: {
     ...(local ? [{ choice: "agents" as const, icon: <ThisComputerIcon size={20} />, title: t("wizard.choice.local"), note: t("wizard.choice.localNote") }] : []),
     { choice: "remote", icon: <OtherMachineIcon size={20} />, title: t("wizard.choice.remote"), note: t("wizard.choice.remoteNote") },
   ];
-  const body = (card: (typeof cards)[number]) => <>{card.icon}<strong>{card.title}</strong><span className="machine-choice-note">{card.note}</span></>;
+  const body = (card: (typeof cards)[number]) => <>{card.icon}<Text as="strong" weight="semibold" className="machine-choice-title">{card.title}</Text><Text as="span" size="sm" className="machine-choice-note">{card.note}</Text></>;
   if (chosen === undefined) return <div className="machine-choices" role="group" aria-label={label}>
-    {cards.map((card) => <button key={card.choice} type="button" id={`machine-choice-${card.choice}`} className="ui-card ui-card--padded ui-card--interactive"
+    {cards.map((card) => <button key={card.choice} type="button" id={`machine-choice-${card.choice}`} className="ui-card ui-card--padded ui-card--interactive machine-choice"
       onClick={() => onChoose(card.choice)}>{body(card)}</button>)}
   </div>;
-  return <div className="machine-choices" role="radiogroup" aria-label={label}>
-    {cards.map((card) => <ChoiceCard key={card.choice} selected={chosen === card.choice} onSelect={() => onChoose(card.choice)}>{body(card)}</ChoiceCard>)}
-  </div>;
+  return <RadioGroup className="machine-choices" label={label} value={chosen ?? undefined} onValueChange={onChoose}>
+    {cards.map((card) => <ChoiceCard key={card.choice} value={card.choice} className="machine-choice">{body(card)}</ChoiceCard>)}
+  </RadioGroup>;
 }

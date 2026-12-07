@@ -95,16 +95,23 @@ const installedLine = () => checkButton().closest<HTMLElement>(".app-update-inst
 const installed = () => {
   const line = installedLine();
   const words = document.createElement("span");
-  words.textContent = [line.querySelector(".ui-row-description")?.textContent, line.querySelector(".ui-badge")?.textContent].filter(Boolean).join(" · ")
+  words.textContent = [line.querySelector(".app-update-installed-description")?.textContent, line.querySelector(".ui-badge")?.textContent].filter(Boolean).join(" · ")
     + (line.querySelector("[role=status]")?.textContent ?? "");
   return words;
 };
 const press = () => act(async () => { fireEvent.click(checkButton()); });
 const percentOf = () => within(appRow()!).getByRole("progressbar", { hidden: true }).getAttribute("aria-valuenow");
+/** What `element` shows: its text without what its progress bar says to a screen reader alone, at 25, 50 and 75%
+ *  (ProgressBar's polite region). */
+const shown = (element: Element | null) => {
+  const copy = element?.cloneNode(true) as HTMLElement | undefined;
+  copy?.querySelectorAll("[aria-live]").forEach((region) => region.remove());
+  return copy ?? null;
+};
 /** The room's notice in words — what it says · its action — or null. */
 const notice = () => {
   const shown = document.querySelector<HTMLElement>(".update-notice:not([data-leaving])");
-  return shown ? `${shown.querySelector(".update-notice-text")?.textContent} · ${within(shown).getAllByRole("button", { hidden: true })[0].textContent}` : null;
+  return shown ? `${shown.querySelector(".ui-alert-title")?.textContent} · ${within(shown).getAllByRole("button", { hidden: true })[0].textContent}` : null;
 };
 /** Every button's name, as a person hears it. */
 const buttons = () => [...document.querySelectorAll("button")].map((button) => button.getAttribute("aria-label") || button.textContent || "");
@@ -139,7 +146,7 @@ test("automatic, the person's check: Sidevoice 0.3.0 · Checking…, then Sidevo
   for (const percent of ["30", "60", "90"]) {
     await wait(STEP_MS);
     expect(percentOf()).toBe(percent);
-    expect(appRow()).toHaveTextContent(new RegExp(`^Sidevoice 0\\.4\\.0 · Downloading…\\s?${percent}\\s?%(Cancel download|Cancelar la descarga)$`));
+    expect(shown(appRow())).toHaveTextContent(new RegExp(`^Sidevoice 0\\.4\\.0 · Downloading…\\s?${percent}\\s?%(Cancel download|Cancelar la descarga)$`));
     expect(notice()).toBe("Sidevoice 0.4.0 · Downloading… · Cancel download");
     noRestart();
   }

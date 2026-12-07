@@ -15,8 +15,8 @@ function setup({readThrows=null,strictDOM=false,paired=true,stored=paired?{pairi
  if(outboxScope)context.sessionStorage={getItem:key=>key==='sidevoice.outbox-scope'?outboxScope:null,setItem(){}};
  // Each module the controller imports becomes one object in the context, and its import line a destructuring of it;
  // a JSON import is its content. A TypeScript module is transpiled here.
- const modules={'./host-path.ts':'HostPath','./call-surface.js':'CallSurface','../services/failure-code.js':'FailureCode','./call-end.js':'CallEnd','./carried-turns.js':'CarriedTurns','./reach-log.js':'ReachLog','../services/model-catalogs.js':'ModelCatalogs','../services/voice-source.ts':'VoiceSource','../services/audio-diagnostics.ts':'AudioDiagnostics','./browser-voice.js':'HostVoice','./browser-storage':'HostStorage','./browser-keyboard':'HostKeyboard','./browser-reach':'HostReach','./browser-presence':'HostPresence','./browser-call-link':'HostCallLink','./browser-microphone':'HostMicrophone','../services/system-language.js':'SystemLanguage','./locales/en':'LocaleEn','./locales/es':'LocaleEs','./locales/fr':'LocaleFr','./locales/it':'LocaleIt','./locales/de':'LocaleDe','./locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./identity':'HostIdentity','./viewport':'HostViewport','./browser-microphone-help':'HostMicrophoneHelp','./native':'HostNative','../host':'Host','../host/index.ts':'Host','./audio-diagnostics.ts':'AudioDiagnostics','./audio-choice.ts':'AudioChoice','./device-name-rules.js':'DeviceNameRules','../services/device-name-rules.js':'DeviceNameRules','./refusals.js':'Refusals','../state/room-session-state.js':'SessionState','./rendezvous.js':'Rendezvous','./device-pairing.js':'DevicePairing','../services/device-pairing.js':'DevicePairing','./desktop-host.ts':'DesktopHost','./desktop-host':'DesktopHost','./microphone-access':'MicrophoneAccess','./microphone-access.ts':'MicrophoneAccess','./audio-device-refresh.ts':'AudioDeviceRefresh','../services/desktop-host':'DesktopHost','./system-language.js':'SystemLanguage','../services/system-language.js':'SystemLanguage','../../services/system-language.js':'SystemLanguage','../state/device-name.ts':'DeviceName','./locales/en':'LocaleEn','../../i18n/locales/en':'LocaleEn','./locales/es':'LocaleEs','../../i18n/locales/es':'LocaleEs','./locales/fr':'LocaleFr','../../i18n/locales/fr':'LocaleFr','./locales/it':'LocaleIt','../../i18n/locales/it':'LocaleIt','./locales/de':'LocaleDe','../../i18n/locales/de':'LocaleDe','./locales/ja':'LocaleJa','../../i18n/locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','../../i18n/locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../../i18n/locales/pl':'LocalePl','../../i18n/locales/pt-BR':'LocalePtBR','../../i18n/locales/ko':'LocaleKo','../../i18n/locales/hi':'LocaleHi','../../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./outbox.js':'Outbox','./host-agents.ts':'HostAgents','./failure-code.js':'FailureCode','./site-storage.js':'SiteStorage','./model-catalogs.js':'ModelCatalogs','./voice-source.ts':'VoiceSource','./turn-relay.js':'TurnRelay','./voice-room.js':'VoiceRoom','./reply-eligibility.js':'ReplyEligibility','./reply-hearing-policy.js':'HearingPolicy','./voice-settings.js':'VoiceSettings','./voice-trial.js':'VoiceTrial','./thinking-sounds':'ThinkingSounds','./call-preferences.ts':'CallPreferences','./thinking-sound.ts':'ThinkingSound','./model-housekeeping.js':'ModelHousekeeping','../features/settings/error-message.ts':'ErrorMessage','../../services/failure-code.js':'FailureCode','./working-clock.ts':'WorkingClock','../state/shortcuts.ts':'Shortcuts','./service-version.ts':'ServiceVersion'};
- const files={HostPath:sourceRoot+'/services/host-path.ts',CallSurface:sourceRoot+'/state/call-surface.js',HostVoice:sourceRoot+'/host/browser-voice.js',HostStorage:sourceRoot+'/host/browser-storage.ts',HostKeyboard:sourceRoot+'/host/browser-keyboard.ts',HostReach:sourceRoot+'/host/browser-reach.ts',HostPresence:sourceRoot+'/host/browser-presence.ts',HostCallLink:sourceRoot+'/host/browser-call-link.ts',HostMicrophone:sourceRoot+'/host/browser-microphone.ts',HostIdentity:sourceRoot+'/host/identity.ts',HostViewport:sourceRoot+'/host/viewport.ts',HostMicrophoneHelp:sourceRoot+'/host/browser-microphone-help.ts',HostNative:sourceRoot+'/host/native.ts',Host:sourceRoot+'/host/index.ts',AudioDiagnostics:sourceRoot+'/services/audio-diagnostics.ts',AudioChoice:sourceRoot+'/services/audio-choice.ts',MicrophoneAccess:sourceRoot+'/services/microphone-access.ts',AudioDeviceRefresh:sourceRoot+'/services/audio-device-refresh.ts',Refusals:sourceRoot+'/services/refusals.js',SessionState:sourceRoot+'/state/room-session-state.js',Rendezvous:sourceRoot+'/services/rendezvous.js',DevicePairing:sourceRoot+'/services/device-pairing.js',DesktopHost:sourceRoot+'/services/desktop-host.ts',SystemLanguage:sourceRoot+'/services/system-language.js',Outbox:sourceRoot+'/services/outbox.js',HostAgents:sourceRoot+'/services/host-agents.ts',DeviceName:sourceRoot+'/state/device-name.ts',LocaleEn:sourceRoot+'/i18n/locales/en.ts',LocaleEs:sourceRoot+'/i18n/locales/es.ts',LocaleFr:sourceRoot+'/i18n/locales/fr.ts',LocaleIt:sourceRoot+'/i18n/locales/it.ts',LocaleDe:sourceRoot+'/i18n/locales/de.ts',LocaleJa:sourceRoot+'/i18n/locales/ja.ts',LocaleZhHans:sourceRoot+'/i18n/locales/zh-Hans.ts',LocalePl:sourceRoot+'/i18n/locales/pl.ts',LocalePtBR:sourceRoot+'/i18n/locales/pt-BR.ts',LocaleKo:sourceRoot+'/i18n/locales/ko.ts',LocaleHi:sourceRoot+'/i18n/locales/hi.ts',Translator:sourceRoot+'/i18n/translator.ts',FailureCode:sourceRoot+'/services/failure-code.js',CallEnd:sourceRoot+'/services/call-end.js',CarriedTurns:sourceRoot+'/services/carried-turns.js',ReachLog:sourceRoot+'/services/reach-log.js',SiteStorage:sourceRoot+'/services/site-storage.js',VoiceTrial:sourceRoot+'/services/voice-trial.js',ModelCatalogs:sourceRoot+'/services/model-catalogs.js',VoiceSource:sourceRoot+'/services/voice-source.ts',TurnRelay:sourceRoot+'/services/turn-relay.js',VoiceRoom:sourceRoot+'/services/voice-room.js',ReplyEligibility:sourceRoot+'/services/reply-eligibility.js',HearingPolicy:sourceRoot+'/services/reply-hearing-policy.js',VoiceSettings:sourceRoot+'/services/voice-settings.js',ThinkingSounds:sourceRoot+'/services/thinking-sounds.ts',CallPreferences:sourceRoot+'/services/call-preferences.ts',ThinkingSound:sourceRoot+'/services/thinking-sound.ts',ModelHousekeeping:sourceRoot+'/services/model-housekeeping.js',DeviceNameRules:sourceRoot+'/services/device-name-rules.js',ErrorMessage:sourceRoot+'/features/settings/error-message.ts',WorkingClock:sourceRoot+'/services/working-clock.ts',Shortcuts:sourceRoot+'/state/shortcuts.ts',ServiceVersion:sourceRoot+'/services/service-version.ts'};
+ const modules={'./host-path.ts':'HostPath','./call-surface.js':'CallSurface','../services/failure-code.js':'FailureCode','./call-end.js':'CallEnd','./carried-turns.js':'CarriedTurns','./reach-log.js':'ReachLog','../services/model-catalogs.js':'ModelCatalogs','../services/voice-source.ts':'VoiceSource','../services/audio-diagnostics.ts':'AudioDiagnostics','./browser-voice.js':'HostVoice','./browser-storage':'HostStorage','./browser-keyboard':'HostKeyboard','./browser-reach':'HostReach','./browser-presence':'HostPresence','./browser-call-link':'HostCallLink','./browser-microphone':'HostMicrophone','../services/system-language.js':'SystemLanguage','@sidevoice/ui':'UiText','./locale':'UiLocale','./locales/en':'LocaleEn','./locales/es':'LocaleEs','./locales/fr':'LocaleFr','./locales/it':'LocaleIt','./locales/de':'LocaleDe','./locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./identity':'HostIdentity','./viewport':'HostViewport','./browser-microphone-help':'HostMicrophoneHelp','./native':'HostNative','../host':'Host','../host/index.ts':'Host','./audio-diagnostics.ts':'AudioDiagnostics','./audio-choice.ts':'AudioChoice','./device-name-rules.js':'DeviceNameRules','../services/device-name-rules.js':'DeviceNameRules','./refusals.js':'Refusals','../state/room-session-state.js':'SessionState','./rendezvous.js':'Rendezvous','./device-pairing.js':'DevicePairing','../services/device-pairing.js':'DevicePairing','./desktop-host.ts':'DesktopHost','./desktop-host':'DesktopHost','./microphone-access':'MicrophoneAccess','./microphone-access.ts':'MicrophoneAccess','./audio-device-refresh.ts':'AudioDeviceRefresh','../services/desktop-host':'DesktopHost','./system-language.js':'SystemLanguage','../services/system-language.js':'SystemLanguage','../../services/system-language.js':'SystemLanguage','../state/device-name.ts':'DeviceName','./locales/en':'LocaleEn','../../i18n/locales/en':'LocaleEn','./locales/es':'LocaleEs','../../i18n/locales/es':'LocaleEs','./locales/fr':'LocaleFr','../../i18n/locales/fr':'LocaleFr','./locales/it':'LocaleIt','../../i18n/locales/it':'LocaleIt','./locales/de':'LocaleDe','../../i18n/locales/de':'LocaleDe','./locales/ja':'LocaleJa','../../i18n/locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','../../i18n/locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../../i18n/locales/pl':'LocalePl','../../i18n/locales/pt-BR':'LocalePtBR','../../i18n/locales/ko':'LocaleKo','../../i18n/locales/hi':'LocaleHi','../../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./outbox.js':'Outbox','./host-agents.ts':'HostAgents','./failure-code.js':'FailureCode','./site-storage.js':'SiteStorage','./model-catalogs.js':'ModelCatalogs','./voice-source.ts':'VoiceSource','./turn-relay.js':'TurnRelay','./voice-room.js':'VoiceRoom','./reply-eligibility.js':'ReplyEligibility','./reply-hearing-policy.js':'HearingPolicy','./voice-settings.js':'VoiceSettings','./voice-trial.js':'VoiceTrial','./thinking-sounds':'ThinkingSounds','./call-preferences.ts':'CallPreferences','./thinking-sound.ts':'ThinkingSound','./model-housekeeping.js':'ModelHousekeeping','../features/settings/error-message.ts':'ErrorMessage','../../services/failure-code.js':'FailureCode','./working-clock.ts':'WorkingClock','../state/shortcuts.ts':'Shortcuts','./service-version.ts':'ServiceVersion'};
+ const files={HostPath:sourceRoot+'/services/host-path.ts',CallSurface:sourceRoot+'/state/call-surface.js',HostVoice:sourceRoot+'/host/browser-voice.js',HostStorage:sourceRoot+'/host/browser-storage.ts',HostKeyboard:sourceRoot+'/host/browser-keyboard.ts',HostReach:sourceRoot+'/host/browser-reach.ts',HostPresence:sourceRoot+'/host/browser-presence.ts',HostCallLink:sourceRoot+'/host/browser-call-link.ts',HostMicrophone:sourceRoot+'/host/browser-microphone.ts',HostIdentity:sourceRoot+'/host/identity.ts',HostViewport:sourceRoot+'/host/viewport.ts',HostMicrophoneHelp:sourceRoot+'/host/browser-microphone-help.ts',HostNative:sourceRoot+'/host/native.ts',Host:sourceRoot+'/host/index.ts',AudioDiagnostics:sourceRoot+'/services/audio-diagnostics.ts',AudioChoice:sourceRoot+'/services/audio-choice.ts',MicrophoneAccess:sourceRoot+'/services/microphone-access.ts',AudioDeviceRefresh:sourceRoot+'/services/audio-device-refresh.ts',Refusals:sourceRoot+'/services/refusals.js',SessionState:sourceRoot+'/state/room-session-state.js',Rendezvous:sourceRoot+'/services/rendezvous.js',DevicePairing:sourceRoot+'/services/device-pairing.js',DesktopHost:sourceRoot+'/services/desktop-host.ts',SystemLanguage:sourceRoot+'/services/system-language.js',Outbox:sourceRoot+'/services/outbox.js',HostAgents:sourceRoot+'/services/host-agents.ts',DeviceName:sourceRoot+'/state/device-name.ts',LocaleEn:sourceRoot+'/i18n/locales/en.ts',LocaleEs:sourceRoot+'/i18n/locales/es.ts',LocaleFr:sourceRoot+'/i18n/locales/fr.ts',LocaleIt:sourceRoot+'/i18n/locales/it.ts',LocaleDe:sourceRoot+'/i18n/locales/de.ts',LocaleJa:sourceRoot+'/i18n/locales/ja.ts',LocaleZhHans:sourceRoot+'/i18n/locales/zh-Hans.ts',LocalePl:sourceRoot+'/i18n/locales/pl.ts',LocalePtBR:sourceRoot+'/i18n/locales/pt-BR.ts',LocaleKo:sourceRoot+'/i18n/locales/ko.ts',LocaleHi:sourceRoot+'/i18n/locales/hi.ts',Translator:sourceRoot+'/i18n/translator.ts',UiText:sourceRoot+'/ui/text.ts',UiLocale:sourceRoot+'/i18n/locale.ts',FailureCode:sourceRoot+'/services/failure-code.js',CallEnd:sourceRoot+'/services/call-end.js',CarriedTurns:sourceRoot+'/services/carried-turns.js',ReachLog:sourceRoot+'/services/reach-log.js',SiteStorage:sourceRoot+'/services/site-storage.js',VoiceTrial:sourceRoot+'/services/voice-trial.js',ModelCatalogs:sourceRoot+'/services/model-catalogs.js',VoiceSource:sourceRoot+'/services/voice-source.ts',TurnRelay:sourceRoot+'/services/turn-relay.js',VoiceRoom:sourceRoot+'/services/voice-room.js',ReplyEligibility:sourceRoot+'/services/reply-eligibility.js',HearingPolicy:sourceRoot+'/services/reply-hearing-policy.js',VoiceSettings:sourceRoot+'/services/voice-settings.js',ThinkingSounds:sourceRoot+'/services/thinking-sounds.ts',CallPreferences:sourceRoot+'/services/call-preferences.ts',ThinkingSound:sourceRoot+'/services/thinking-sound.ts',ModelHousekeeping:sourceRoot+'/services/model-housekeeping.js',DeviceNameRules:sourceRoot+'/services/device-name-rules.js',ErrorMessage:sourceRoot+'/features/settings/error-message.ts',WorkingClock:sourceRoot+'/services/working-clock.ts',Shortcuts:sourceRoot+'/state/shortcuts.ts',ServiceVersion:sourceRoot+'/services/service-version.ts'};
  const imports=(source,dir)=>source.replace(/^import (\w+) from ['"](.*\.json)['"][^;]*;\n/gm,(_,name,from)=>'const '+name+'='+fs.readFileSync(require('node:path').resolve(dir,from),'utf8')+';\n')
   .replace(/^import \{(.*)\} from ['"](.*)['"];\n/gm,(_,names,from)=>'const {'+names.replace(/ as /g,':')+'}='+modules[from]+';\n');
  // In dependency order: a module may import one listed before it.
@@ -26,6 +26,8 @@ function setup({readThrows=null,strictDOM=false,paired=true,stored=paired?{pairi
   // The catalogues the translator finds by file (Vite's import.meta.glob): each one already loaded, by its path.
   text=text.replace(/import\.meta\.glob<\w+>\("\.\/locales\/\*\.ts", \{ eager: true \}\)/,()=>'({'+fs.readdirSync(sourceRoot+'/i18n/locales').map(file=>JSON.stringify('./locales/'+file)+':Locale'+file.slice(0,-3).split('-').map(part=>part[0].toUpperCase()+part.slice(1)).join('')).join(',')+'})');
   if(files[name].endsWith('.ts'))text=require('typescript').transpileModule(text,{compilerOptions:{target:99,module:99}}).outputText;
+  // Vite's build flags (import.meta.env): a script run here is no module, and has none.
+  text=text.replace(/import\.meta\.env/g,'({})');
   const dependency=imports(text,require('node:path').dirname(files[name]));
   const exports=[...dependency.matchAll(/^export (?:async function|function|const|class) (\w+)/gm)].map(m=>m[1]);
   vm.runInContext('const '+name+'=(()=>{'+dependency.replace(/^export /gm,'')+';return {'+exports.join(',')+'}})();',context);
@@ -460,6 +462,11 @@ test('Lock screen: the tile is the call\'s, set while it is up and gone when it 
  s.run('applyLockScreen(true)');
  assert.deepEqual(['play','pause','togglemicrophone'].map(action=>typeof handlers[action]),['function','function','function']);
  assert.equal(session.metadata.title,'Sidevoice');
+ // No conversation to name: the call, in the language spoken (the catalogue's, not a hard-coded word).
+ assert.equal(session.metadata.artist,'Call');
+ s.run('applyLockScreen(false)');
+ s.run("Translator.setUiLanguage('es')");s.run('applyLockScreen(true)');
+ assert.equal(session.metadata.artist,'Llamada');
  s.run('applyLockScreen(false)');
  assert.deepEqual(['play','pause','togglemicrophone'].map(action=>handlers[action]),[null,null,null]);
  assert.equal(session.metadata,null);
@@ -743,6 +750,65 @@ test('Stats handle old servers, network failures and other call sessions without
   s.run("$('connection-stats').close()");
  }
 });
+test('Stats say they are collecting in the language spoken, from the catalogue (it was hard-coded Spanish)',()=>{
+ for(const [language,words] of [['en','Collecting measurements…'],['es','Recogiendo mediciones…'],['ja',null]]){
+  const s=setup({strictDOM:true});s.context.setTimeout=()=>1;s.context.clearTimeout=()=>{};
+  s.run(`Translator.setUiLanguage('${language}')`);
+  // The measurements never answer: what the dialog says while it waits for them.
+  s.run('openConnectionStats()');
+  const said=s.run("$('stats-status').textContent");
+  assert.equal(said,s.run("Translator.translator()('stats.collecting')"),language);
+  if(words)assert.equal(said,words,language);
+  else assert.notEqual(said,'Collecting measurements…',language);
+  s.run("$('connection-stats').close()");
+ }
+});
+/** What a source file's string literals say, read as a syntax tree (comments and regular expressions are not strings):
+ *  `foreign`, a letter outside English; `written`, words set straight into the page; `worded`, a capitalised word or phrase
+ *  alone, which reads as words for people. */
+function literalFindings(file){
+ const ts=require('typescript');
+ const tree=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,file.endsWith('.ts')?ts.ScriptKind.TS:ts.ScriptKind.JS);
+ const foreign=[],written=[],worded=[];
+ // What reads as a word for people (capitalised, letters and spaces, maybe a closing mark) but is not: the keys the page
+ // answers to (KeyboardEvent.key) and the brand, the lock screen's title.
+ const NOT_WORDS=new Set(['Enter','Escape','Sidevoice']);
+ const at=node=>tree.getLineAndCharacterOfPosition(node.getStart()).line+1;
+ const literal=node=>ts.isStringLiteral(node)||ts.isNoSubstitutionTemplateLiteral(node);
+ (function visit(node){
+  // A letter outside ASCII (an accent, another script) is no English word; the separators and dashes the tables use pass.
+  if((literal(node)||ts.isTemplateHead(node)||ts.isTemplateMiddle(node)||ts.isTemplateTail(node))&&/[^\x00-\x7F—·→…]/u.test(node.text))foreign.push(at(node)+': '+node.text);
+  // A capitalised word or phrase alone is words for people, in whatever language: catalogue words instead.
+  if(literal(node)&&/^\p{Lu}\p{Ll}+([ ,'’]+\p{L}+)*[.…!?:]?$/u.test(node.text)&&!NOT_WORDS.has(node.text))worded.push(at(node)+': '+node.text);
+  // Words set straight into the page skip the catalogues whatever their language.
+  if(ts.isBinaryExpression(node)&&node.operatorToken.kind===ts.SyntaxKind.EqualsToken&&ts.isPropertyAccessExpression(node.left)
+   &&/^(textContent|innerText|innerHTML|placeholder|title)$/.test(node.left.name.text)&&literal(node.right)&&/\p{L}{2}/u.test(node.right.text))written.push(at(node)+': '+node.getText());
+  if(ts.isCallExpression(node)&&ts.isPropertyAccessExpression(node.expression)&&node.expression.name.text==='setAttribute'&&node.arguments.length===2
+   &&literal(node.arguments[0])&&/^(aria-label|aria-description|title|placeholder|alt)$/.test(node.arguments[0].text)&&literal(node.arguments[1]))written.push(at(node)+': '+node.getText());
+  ts.forEachChild(node,visit);
+ })(tree);
+ return {foreign,written,worded};
+}
+test('The runtime says no words of its own: no literal reads as a word for people, none set as text, none outside English letters',()=>{
+ // Its words come from the catalogues (translator()); a literal word or sentence in any language would skip them
+ // ('Recogiendo mediciones…' set as the stats' status, 'Llamada' as the lock screen's fallback title). The audio log's
+ // heading in the copied report is technical and English on purpose (statsAggregatesText), and is not a capitalised word
+ // or phrase alone.
+ const {foreign,written,worded}=literalFindings(__dirname+'/../src/services/room-session-controller.js');
+ assert.deepEqual(foreign,[],'literals with letters outside English');
+ assert.deepEqual(written,[],'literal words written into the page');
+ assert.deepEqual(worded,[],'literal words for people: a catalogue key, or (a key name, the brand) NOT_WORDS');
+});
+test('No service says words of its own in another language, nor sets any into the page',()=>{
+ // A service's own sentences are for the log, Details or the agent, and English (device-pairing.js's pairing errors were
+ // Spanish: the screen says them by their code, from the catalogues). A capitalised line alone may be one of those here
+ // ('The call ended.'): only the runtime above, which draws the page, is held to having none.
+ const dir=__dirname+'/../src/services';
+ const files=fs.readdirSync(dir).filter(name=>/\.(js|ts)$/.test(name)&&!/\.(test|d)\.[jt]s$/.test(name)&&name!=='room-session-controller.js');
+ assert.ok(files.includes('device-pairing.js')&&files.includes('desktop-host.ts'),'the services are read, .js and .ts');
+ const found=files.flatMap(name=>{const {foreign,written}=literalFindings(dir+'/'+name);return [...foreign,...written].map(line=>name+':'+line);});
+ assert.deepEqual(found,[],'literals with letters outside English, or words written into the page');
+});
 /* A pipeline change (who transcribes, in what language, how the turn ends) used to hang up. Now the
  * page opens a second socket while the first one is still carrying the call. */
 test('Every room query names the browser asking, so the answer is never another device\'s',async()=>{
@@ -838,16 +904,17 @@ test('Aggregates keep one row per stage, named as the last-turn view names them'
  assert.deepEqual(plain(s.run('LATENCY_STAGES.map(stage=>stage[1])')),['endpoint_silence','recognition','transcript_to_delivery','delivery_to_read','read_to_reply','input_queued_to_reply','reply_to_dispatch'],'only what the room still measures');
  assert.equal(s.run("statsAggregate([]).every(row=>row.count===0&&row.max===null)"),true);
 });
-test('Copying the aggregates puts a plain-text table on the clipboard and says so',async()=>{
- const s=setup();const copied=[];
- s.context.navigator={clipboard:{writeText:async text=>{copied.push(text)}}};
+test('The aggregates\' copy text is a plain-text table, written out when the copy button asks; nothing measured, nothing',()=>{
+ // The dialog's copy button is the one copy action (CopyButton): it writes to the clipboard and says how that went; the
+ // runtime only says what to copy, through sidevoiceActions, and disables the button while nothing is measured.
+ const s=setup({strictDOM:true});const copied=[];
  s.run("people=[{node:'fp-mac',thread_id:'a',title:'Claude'},{node:'fp-mac',thread_id:'b',title:'Astra'}]");
  s.run(`renderLatencyStats({replies:[
  {thread_id:'a',reply_revision:1,input_ms:{endpoint_silence_ms:600},server_ms:{input_queued_to_reply_received_ms:3000}},
  {thread_id:'b',reply_revision:2,server_ms:{input_queued_to_reply_received_ms:21000}}
  ]},'a')`);
- await s.run('copyLatencyAggregates()');
- assert.equal(copied.length,1);
+ copied.push(s.run('window.sidevoiceActions.statsAggregatesText()'));
+ assert.equal(s.run("$('stats-aggregates-copy').disabled"),false);
  const lines=copied[0].split('\n');
  assert.match(lines[0],/do not add them up/);
  assert.match(lines[3],/^Stage +n +Mean +p50 +p90 +Max$/);
@@ -857,15 +924,9 @@ test('Copying the aggregates puts a plain-text table on the clipboard and says s
  assert.match(copied[0],/Whole session · 2 measured replies/);
  assert.match(copied[0],/Claude · 1 measured reply/);
  assert.match(copied[0],/Astra · 1 measured reply/);
- assert.equal(s.run("$('stats-aggregates-copied').textContent"),'Copied as text.');
- // A browser that refuses the clipboard says so instead of pretending it copied.
- s.context.navigator={};
- await s.run('copyLatencyAggregates()');
- assert.match(s.run("$('stats-aggregates-copied').textContent"),/Could not copy/);
  s.run('renderLatencyStats(null,null)');
- await s.run('copyLatencyAggregates()');
- assert.equal(copied.length,1,'nothing measured, nothing copied');
- assert.match(s.run("$('stats-aggregates-copied').textContent"),/Nothing to copy/);
+ assert.equal(s.run('window.sidevoiceActions.statsAggregatesText()'),'','nothing measured, nothing to copy');
+ assert.equal(s.run("$('stats-aggregates-copy').disabled"),true,'and its button is disabled');
 });
 
 test('Selecting a conversation is this tab\'s own choice: it names the session, is remembered per tab and comes back on reconnect',async()=>{
@@ -1026,8 +1087,8 @@ function network({at={},target=null,refuse=false}={}){
   if(base==null)throw new TypeError('Failed to fetch');
   const node=at[base],path=url.slice(base.length);
   if(path.startsWith('/api/device/identity?nonce='))return reply(200,{fingerprint:node.fp,public_key:node.public_key,host:node.host,signature:await node.sign(decodeURIComponent(path.split('nonce=')[1]))});
-  if(path==='/api/device/pair'){const body=JSON.parse(init.body);if(body.secret!=='fresh')return reply(403,{detail:'Código de emparejamiento desconocido, usado o caducado.'});node.tokens.add('tok-new');return reply(200,{device_id:'dev-9',token:'tok-new',node:{fingerprint:node.fp,public_key:node.public_key,host:node.host}})}
-  if(refuse||!node.tokens.has(String(auth).replace('Bearer ','')))return reply(401,{detail:'Dispositivo no emparejado con esta máquina.'});
+  if(path==='/api/device/pair'){const body=JSON.parse(init.body);if(body.secret!=='fresh')return reply(403,{detail:'Unknown, used or expired pairing code.'});node.tokens.add('tok-new');return reply(200,{device_id:'dev-9',token:'tok-new',node:{fingerprint:node.fp,public_key:node.public_key,host:node.host}})}
+  if(refuse||!node.tokens.has(String(auth).replace('Bearer ','')))return reply(401,{detail:'Device not paired with this machine.'});
   return reply(200,{binding:null,participants:node.people||[],closed_threads:node.closed_threads||[],messages:node.messages||[],room:{revision:0},clients:[],call:null});
  };
  return {get,asked};
@@ -1213,8 +1274,8 @@ test('A code is redeemed where its machine proves itself, and the page starts ta
  const s=setup({paired:false});const net=network({at:{'http://127.0.0.1:8768':node}});s.context.fetch=net.get;
  s.context.location={protocol:'https:',host:'room.example',origin:'https://room.example'};
  // A code that cannot be used says why, and keeps nothing.
- await assert.rejects(s.run('window.sidevoiceActions.pairDevice')(codeFor(node,{exp:1}),'Mi portátil'),/caducó/);
- await assert.rejects(s.run('window.sidevoiceActions.pairDevice')(codeFor(node,{secret:'used'}),'Mi portátil'),/desconocido, usado o caducado/);
+ await assert.rejects(s.run('window.sidevoiceActions.pairDevice')(codeFor(node,{exp:1}),'Mi portátil'),/has expired/);
+ await assert.rejects(s.run('window.sidevoiceActions.pairDevice')(codeFor(node,{secret:'used'}),'Mi portátil'),/Unknown, used or expired pairing code/);
  assert.equal(stored(s),null);
  s.run("openPairing()");
  const answer=await s.run('window.sidevoiceActions.pairDevice')(codeFor(node),'Mi portátil');

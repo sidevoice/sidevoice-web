@@ -1,7 +1,6 @@
-import { Button } from "../../components/ui/Button";
-import { TranscriptLinesIcon } from "../../components/ui/Icons";
+import { Button, Tooltip } from "@sidevoice/ui/primitives";
+import { TranscriptLinesIcon } from "@sidevoice/ui/icons";
 import { useCallLayout } from "../../state/call-layout";
-import { Tooltip } from "../../components/ui/Tooltip";
 import { translator } from "../../i18n/translator";
 
 /* The one way into the whole transcript (TranscriptPanel): in the stage tile's corner on a phone, at the call bar's right

@@ -1,0 +1,364 @@
+/* Sidevoice's design tokens (the components module, src/ui): the landing's brand (sidevoice/landing, public/assets/site.css)
+ * at an app's density. Light is the default; `data-theme="dark"` on any element turns it and everything in it dark, and
+ * `data-theme="light"` back. Which one the page wears is the page's (the app's lib/theme.ts: the person's choice, else the
+ * system's). Components use these tokens only — never a raw colour, radius or spacing of their own. Contrast measured for
+ * WCAG AA in both themes. The brand's typeface is the page's to load (the app's styles/fonts.css): it is served from the
+ * app's own base. */
+
+:root {
+  /* Type: DM Sans, as the landing; a 15px body on a desktop (17px on a phone, below), a tool's density. 12px is the floor on a desktop. */
+  --sv-font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, var(--sv-font-cjk), var(--sv-font-indic), sans-serif;
+  /* DM Sans has no Chinese, Japanese, Korean or Hindi: the system's own faces, never a webfont, in the page language's order
+   * (below) so Han characters take that language's forms; after the Latin ones, which keep Latin text in them. Hangul has
+   * its faces in the same list, and Devanagari (Hindi) its own. */
+  --sv-font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Noto Sans CJK JP", "Microsoft YaHei", "Yu Gothic", "Meiryo", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR";
+  --sv-font-indic: "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Noto Sans Devanagari", "Mangal";
+  --sv-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace, var(--sv-font-cjk);
+  /* Each is its base size times the phone's own text scale (--sv-text-scale, lib/text-scale.ts: 1 on a desktop, and wherever
+   * the person has not changed it). Only type scales: spacing, icons and the stage keep their size. The bases are in rem,
+   * and the root's font-size is fixed at 15px (below), so a rem is 15px everywhere: the px in the comments are what is
+   * drawn (a desktop's, which is not the 15/13/12 the names once promised). A phone's bases are the next block's. */
+  /* Text that names no size inherits the body's: 15px, and a phone's 17px, as it always was. */
+  --sv-font-body-base: 15px;
+  --sv-font-body: calc(var(--sv-font-body-base) * var(--sv-text-scale, 1));
+  --sv-font-xs-base: .75rem;     /* 11.25 — badges, timestamps */
+  --sv-font-sm-base: .8125rem;   /* 12.2 — hints, descriptions, labels */
+  --sv-font-md-base: .9375rem;   /* 14.1 — body, controls, rows */
+  --sv-font-lg-base: 1.0625rem;  /* 15.9 — card and dialog titles */
+  --sv-font-xl-base: 1.25rem;    /* 18.8 — page and section titles */
+  --sv-font-2xl-base: 1.625rem;  /* 24.4 — onboarding headline, empty states */
+  --sv-font-xs: calc(var(--sv-font-xs-base) * var(--sv-text-scale, 1));
+  --sv-font-sm: calc(var(--sv-font-sm-base) * var(--sv-text-scale, 1));
+  --sv-font-md: calc(var(--sv-font-md-base) * var(--sv-text-scale, 1));
+  --sv-font-lg: calc(var(--sv-font-lg-base) * var(--sv-text-scale, 1));
+  --sv-font-xl: calc(var(--sv-font-xl-base) * var(--sv-text-scale, 1));
+  --sv-font-2xl: calc(var(--sv-font-2xl-base) * var(--sv-text-scale, 1));
+  /* Line heights go with the sizes: a fixed one (in rem or px, beside a token) is its length times --sv-line-k, which is the
+   * text scale and the phone's step (1 on a desktop, ~1.12 on a phone), so a row's lines grow with its text. */
+  --sv-line-step: 1;
+  /* The stage's own text (the captions, the name and chips over the creature) lives in a frame that
+   * is sized in stage units and holds three lines a page: it follows the text size only a little, 0.9-1.25, so it fits. */
+  --sv-stage-text-scale: clamp(.9, var(--sv-text-scale, 1), 1.25);
+  --sv-line-k: calc(var(--sv-text-scale, 1) * var(--sv-line-step));
+  --sv-weight-regular: 400;
+  --sv-weight-medium: 550;
+  --sv-weight-semibold: 650;
+  --sv-weight-bold: 700;
+  --sv-weight-heavy: 750;
+
+  /* Space: these and no other. */
+  --sv-space-0-5: 2px;
+  --sv-space-1: 4px;
+  --sv-space-1-5: 6px;
+  --sv-space-2: 8px;
+  --sv-space-3: 12px;
+  --sv-space-4: 16px;
+  --sv-space-5: 20px;
+  --sv-space-6: 24px;
+  --sv-space-8: 32px;
+  --sv-space-10: 40px;
+  --sv-space-12: 48px;
+
+  /* Shape: an inner radius is the outer one less its inset, and a control's is a quarter of its height (32 → 8, 40 → 10,
+   * 48 → 12: the proportion Radix Themes steps its buttons by). 14 stays for menus, popovers and alerts. */
+  --sv-radius-xs: 6px;
+  --sv-radius-sm: 8px;
+  --sv-radius-md: 10px;
+  --sv-radius-lg: 14px;
+  --sv-radius-control-lg: 12px;
+  --sv-radius-xl: 18px;
+  --sv-radius-2xl: 24px;
+  --sv-radius-pill: 999px;
+
+  /* Sizes. */
+  --sv-control-sm: 32px;
+  --sv-control-md: 40px;
+  --sv-control-lg: 48px;
+  --sv-call-button: 48px;
+  --sv-header-height: 64px;
+
+  /* Layers: what floats over the page, in the order it stacks (per-component §0, R1 §4.6). A popover, a menu and a
+   * select's list share a level (the one opened last is drawn last, so on top); a notice raised over the page (the data
+   * reset's result, Settings) is above them; a tooltip is above everything, so the one on a menu's item or on what a
+   * popover holds is never drawn under it. An open modal
+   * dialog is in the browser's top layer, above all of these, and what opens from inside it is drawn inside it
+   * (overlayContainer, Tooltip.tsx), in this same order. */
+  --sv-z-popover: 60;
+  --sv-z-notification: 70;
+  --sv-z-tooltip: 80;
+
+  /* Motion. Closing takes 70% of opening; UI motion stays under 300ms. Transitions, not keyframes, wherever a state can flip
+   * mid-flight (a transition retargets, a keyframe restarts). transform and opacity only. Every component takes its times
+   * and curves from here, never a number of its own (test/motion-tokens-css.test.cjs; the catalogue's Foundations/Motion ›
+   * In components shows each, slowed down): one scale, so the whole system speeds up or slows down together. */
+  --sv-dur-press: 60ms;                                 /* into :active; the release uses --sv-dur-fast */
+  --sv-dur-exit: 90ms;                                  /* what goes at once: a menu, a list, a tooltip, a popover closing; a check leaving */
+  --sv-dur-fast: 120ms;                                 /* hover, focus, a colour; a small thing in */
+  --sv-dur-swap: 150ms;                                 /* one face turning into another (IconSwap, TextSwap, a check); a surface out of its trigger */
+  --sv-dur-base: 180ms;
+  --sv-dur-enter: 220ms;                                /* a dialog and its scrim coming in (out: 70% of it) */
+  --sv-dur-slow: 260ms;
+  --sv-ease: cubic-bezier(.2, 0, 0, 1);                 /* M3 standard */
+  --sv-ease-out: cubic-bezier(.22, 1, .36, 1);          /* easeOutQuint: what enters, hover-in, a press's release */
+  --sv-ease-in: cubic-bezier(.3, 0, .8, .15);           /* M3 emphasized-accelerate: what leaves */
+  --sv-ease-decelerate: cubic-bezier(.05, .7, .1, 1);   /* M3 emphasized-decelerate: dialogs in */
+  --sv-ease-in-out: cubic-bezier(.45, 0, .55, 1);       /* easeInOutSine: a loop's breath (a blink, a pulse), there and back alike */
+  /* Springs as linear(), sampled from a damped spring (mass 1), for spatial movement only (position, size, a turn); colour
+   * and opacity take a plain curve. Each token is its cubic fallback first and the spring only where the engine draws
+   * linear() (the @supports below): a var() never fails to parse, so a transition naming a spring the engine cannot draw
+   * would be dropped whole at computed time — a hard swap — rather than fall back. Here, once, every use is safe. */
+  /* snappy: damping .75, stiffness 900 → 260ms, 2.8% overshoot (switch thumb, sliding indicators, a chevron's turn). */
+  --sv-spring-snappy: cubic-bezier(.3, 1.15, .55, 1);
+  --sv-spring-snappy-dur: 260ms;
+  /* bouncy: damping .6, stiffness 800 (M3 Expressive fast spatial) → 350ms, 9.4% overshoot. Playful variants only. */
+  --sv-spring-bouncy: cubic-bezier(.34, 1.4, .64, 1);
+  --sv-spring-bouncy-dur: 350ms;
+  /* standard: damping .9, stiffness 1400 (M3 standard fast spatial) → 160ms, no overshoot. */
+  --sv-spring-standard: var(--sv-ease);
+  --sv-spring-standard-dur: 160ms;
+
+  /* Focus: one ring for every control, 2px at a 2px offset (inside a field, -1px: over its border). 6.5:1 on white, 9.6:1 on Grafito. */
+  --sv-focus-ring: 2px solid var(--sv-focus);
+  --sv-focus-offset: 2px;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --sv-spring-snappy: linear(0, 0.026, 0.093, 0.184, 0.287, 0.394, 0.499, 0.596, 0.683, 0.76, 0.825, 0.878, 0.922, 0.955, 0.981, 1, 1.013, 1.021, 1.026, 1.028, 1.028, 1.027, 1.024, 1.022, 1.019, 1.016, 1.013, 1.01, 1.008, 1.006, 1.004, 1.003, 1);
+    --sv-spring-bouncy: linear(0, 0.042, 0.147, 0.287, 0.44, 0.59, 0.726, 0.842, 0.934, 1.003, 1.05, 1.079, 1.092, 1.094, 1.088, 1.077, 1.063, 1.049, 1.035, 1.022, 1.012, 1.004, 0.998, 0.994, 0.992, 0.991, 0.991, 0.992, 0.993, 0.994, 0.996, 0.997, 1);
+    --sv-spring-standard: linear(0, 0.016, 0.056, 0.113, 0.18, 0.252, 0.325, 0.398, 0.467, 0.533, 0.594, 0.649, 0.699, 0.743, 0.783, 0.817, 0.848, 0.874, 0.896, 0.915, 0.931, 0.945, 0.956, 0.965, 0.973, 0.979, 0.984, 0.989, 0.992, 0.994, 0.996, 0.998, 1);
+  }
+}
+:root:lang(ja) { --sv-font-cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei"; }
+:root:lang(zh) { --sv-font-cjk: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", "Meiryo"; }
+:root:lang(ko) { --sv-font-cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei"; }
+@media (pointer: coarse) { :root { --sv-control-sm: 36px; --sv-control-md: 44px; --sv-call-button: 56px; } }
+@media (max-width: 767px) { :root { --sv-header-height: 56px; } }
+/* A phone (a touch screen that is narrow, or short in landscape) reads at arm's length: the body is iOS's own 17px, the
+ * hints 15px and the small print 13px, in px as drawn (a rem is 15px, so these are 17/15, 15/15 and 13/15 of it). The
+ * root font-size stays at 15px: rem spacing would grow with it. */
+@media (pointer: coarse) and (max-width: 767px), (pointer: coarse) and (max-height: 500px) and (max-width: 950px) {
+  :root { --sv-font-xs-base: 13px; --sv-font-sm-base: 15px; --sv-font-md-base: 17px; --sv-font-body-base: 17px; --sv-line-step: 1.12; }
+}
+/* Reduced motion: positions jump (springs and presses at 0), colours and opacity still fade, at 120ms or less. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --sv-dur-swap: var(--sv-dur-fast); --sv-dur-base: var(--sv-dur-fast); --sv-dur-enter: var(--sv-dur-fast); --sv-dur-slow: var(--sv-dur-fast); --sv-dur-press: 0ms;
+    --sv-spring-snappy-dur: 0ms; --sv-spring-bouncy-dur: 0ms; --sv-spring-standard-dur: 0ms; }
+}
+
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --sv-bg: #ffffff;
+  --sv-bg-subtle: #f7f4fb;
+  --sv-bg-sunken: #f3eefa;
+  --sv-surface: #ffffff;
+  --sv-surface-raised: #ffffff;
+  --sv-input-bg: #ffffff;
+  --sv-hover: rgb(74 47 107 / 6%);
+  --sv-pressed: rgb(74 47 107 / 10%);
+  --sv-border: #e4dcef;
+  --sv-border-strong: #8c7fa3;
+  --sv-text: #1b1d24;
+  --sv-text-muted: #545766;
+  --sv-text-subtle: #686b7a;
+  --sv-accent: #4a2f6b;
+  --sv-on-accent: #ffffff;
+  --sv-accent-hover: #3b2456;
+  --sv-accent-active: #2f1c46;
+  --sv-accent-soft: #ece4f7;
+  --sv-accent-soft-hover: #e2d6f2;
+  --sv-accent-text: #4a2f6b;
+  --sv-focus: #6d4f96;
+  /* Re-declared in each theme (the root's is resolved at the root): a light block inside a dark page draws its own ring. */
+  --sv-focus-ring: 2px solid var(--sv-focus);
+  --sv-positive: #1d6b45;
+  --sv-positive-soft: #e2f3e9;
+  --sv-warning: #9a4a00;
+  --sv-warning-soft: #fdeedd;
+  --sv-danger: #b3261e;
+  --sv-danger-soft: #fbe8e6;
+  --sv-danger-fill: #b3261e;
+  --sv-danger-fill-hover: #8f1d17;
+  --sv-on-danger-fill: #ffffff;
+  /* The other voice: fills only, never text on white. */
+  --sv-voice: #e0a82e;
+  --sv-on-voice: #2a1a40;
+  --sv-voice-soft: #fbf0d4;
+  --sv-voice-text: #7d5300;
+  --sv-disabled-bg: #efebf4;
+  /* 3:1 on the disabled fill, as the dark theme's: what a disabled control draws still reads as a shape. */
+  --sv-disabled-text: #85818f;
+  --sv-scrim: rgb(27 18 40 / 45%);
+  /* The brand's wash (decided 2026-12-01, V5 C; the tooltip's too, 2026-12-03): the accent's soft partner at 60% at the top of a
+   * floating surface, fading out by its foot — the popover's and the tooltip's (ui/styles/components.css), laid over their own
+   * fill. Re-declared in Grafito, so it is mixed from the soft partner of the theme it is drawn in. */
+  --sv-brand-wash: linear-gradient(color-mix(in srgb, var(--sv-accent-soft) 60%, transparent), transparent);
+  /* The tooltip (decided 2026-12-01, V6 C; its wash 2026-12-03): the Popover's family — the raised white under the brand's wash, a
+   * ring and the menu's shadow, the body's text; and the keycaps a tooltip shows. 14.9:1 at the wash's top (#f4effa), 16.8:1 at
+   * its foot (keycaps 15.5 on their own cap); the shortcut hint's 80% text 7:1 and more. Its ring is the secondary's hovered one
+   * (32%, 1.8:1 on any ground): over the lila grounds (the room's column, a selected row, an accent Alert, Settings' nav) the
+   * wash's top is the ground's own colour (1.0–1.1:1), so the ring and the shadow are what draw its edge. */
+  --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #1b1d24; --sv-tooltip-border: rgb(74 47 107 / 32%);
+  --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 10%), 0 16px 34px rgb(42 26 64 / 14%);
+  --sv-tooltip-key-bg: #f7f4fb; --sv-tooltip-key-text: #1b1d24; --sv-tooltip-key-edge: rgb(74 47 107 / 24%);
+  /* The chat's bubbles: the agent's a white card (the transcript's own), the person's messages and their sent card on the
+   * stage the person's bubble (--sv-person-bubble-*, below). Soft cards (decided 2026-10-14), on the stage and in the
+   * transcript alike: an edge in a touch of the brand's lila. */
+  --sv-bubble-edge: #c5b9d5;
+  /* A phrase to say to an agent, on one line (the landing's message for the agent, its How it works step 3): an edge in
+   * the brand's lila, a soft lila ring round it and a low violet shadow, as a command palette's line sits. */
+  --sv-quote-edge: #c9b6ec; --sv-quote-ring: #f1ebf9; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(74 47 107 / 45%);
+  --sv-stage-bg: radial-gradient(ellipse at 12% 0%, #eee4fa 0, transparent 50%), linear-gradient(145deg, #faf8fd, #f7f2e9);
+  /* Hairlines: semi-transparent in the brand's hue, so they read on any ground; drawn as a ring (box-shadow 0 0 0 1px) where
+   * they stack with elevation. A boundary that identifies a control keeps 3:1 (--sv-border-strong) instead. */
+  --sv-hairline: rgb(74 47 107 / 14%); --sv-hairline-strong: rgb(74 47 107 / 24%);
+  /* Elevation: layered shadows whose offsets roughly double, one light from above, tinted in the berenjena hue, never black. */
+  --sv-shadow-sunken: inset 0 1px 2px rgb(42 26 64 / 6%);
+  --sv-shadow-control: 0 1px 1px rgb(42 26 64 / 6%), 0 2px 4px -1px rgb(42 26 64 / 10%);
+  --sv-highlight-top: inset 0 0 0 0 transparent;
+  --sv-shadow-xs: 0 1px 2px rgb(42 26 64 / 8%);
+  --sv-shadow-sm: 0 1px 2px rgb(42 26 64 / 5%), 0 8px 20px -14px rgb(42 26 64 / 22%);
+  --sv-shadow-md: 0 2px 6px rgb(42 26 64 / 6%), 0 16px 34px rgb(42 26 64 / 14%);
+  --sv-shadow-lg: 0 8px 24px rgb(42 26 64 / 10%), 0 30px 70px -30px rgb(42 26 64 / 50%);
+  /* Buttons (styles/components.css). The primary is the brand's mustard (--sv-voice; decided 2026-12-01: the palette changes its
+   * primary only, every other brand token stays berenjena) — a 1px inner highlight and bottom shade, a 1px edge and one tight
+   * shadow, no coloured glow — with the body's ink on it: 7.9:1 (hover 7.0, pressed 6.1). Its edge, a darker ochre, is
+   * 3.3:1 on white, so the shape holds on a white page where the fill alone (2.1:1) would not. Its tonal: deep ochre on cream,
+   * 7.3:1 (hover 6.7, pressed 5.9), with an edge in its own ink — a hairline of the deep ochre at 28% (36% hovered), 1.6:1 on
+   * white, the secondary's ring's weight (1.55) in the tonal's hue (operator, 2026-12-01: "the tonal lacks an edge") — and the
+   * secondary's resting depth: a top bevel and a bottom shade of its own, over the control shadow. Mustard is also the agent's
+   * voice: the two share a colour. Light only: Grafito keeps the lila primary and the accent's tonal (below). The secondary: its
+   * surface, ring and depth. Ratios held by styles/palette.test.ts. */
+  /* The finish (decided 2026-12-03: the top-lit gradient): each raised role's own, over its fill at rest and hovered, gone when
+   * pressed — white at the top, clear by 55%, a shade of the role's hue at the foot. The text holds 4.5:1 against every stop
+   * (ui/primitives/button-finish.ts), at rest and hovered: primary 6.5 at worst, tonal 6.2, secondary 14.5 (its danger
+   * words 5.2), danger 5.5. */
+  --sv-button-highlight: rgb(255 255 255 / 28%); --sv-button-shade: rgb(110 70 0 / 16%);
+  --sv-button-primary-gloss: linear-gradient(180deg, rgb(255 255 255 / 18%) 0%, rgb(255 255 255 / 0%) 55%, rgb(110 70 0 / 0%) 55%, rgb(110 70 0 / 6%) 100%);
+  --sv-button-tonal-gloss: linear-gradient(180deg, rgb(255 255 255 / 60%) 0%, rgb(255 255 255 / 0%) 55%, rgb(107 70 0 / 0%) 55%, rgb(107 70 0 / 5%) 100%);
+  --sv-button-secondary-gloss: linear-gradient(180deg, rgb(255 255 255 / 0%) 0%, rgb(255 255 255 / 0%) 55%, rgb(74 47 107 / 0%) 55%, rgb(74 47 107 / 4%) 100%);
+  --sv-button-danger-gloss: linear-gradient(180deg, rgb(255 255 255 / 10%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
+  --sv-button-primary-bg: var(--sv-voice); --sv-button-primary-fg: var(--sv-text); --sv-button-primary-hover: #d69d1f;
+  --sv-button-primary-active: #c99216; --sv-button-primary-edge: #b5841b; --sv-button-primary-raise: 0 1px 2px rgb(120 80 0 / 22%);
+  --sv-button-tonal-bg: #faefd3; --sv-button-tonal-fg: #6b4600; --sv-button-tonal-hover: #f5e4bb; --sv-button-tonal-active: #eed79f;
+  --sv-button-tonal-edge: rgb(107 70 0 / 28%); --sv-button-tonal-edge-hover: rgb(107 70 0 / 36%);
+  --sv-button-tonal-depth: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 -1px 0 rgb(107 70 0 / 6%);
+  --sv-button-secondary-bg: #ffffff; --sv-button-secondary-hover: #f7f4fb; --sv-button-secondary-active: #efe9f6;
+  --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: rgb(74 47 107 / 32%);
+  --sv-button-secondary-depth: inset 0 -1px 0 rgb(42 26 64 / 5%);
+  /* Switch (styles/components.css): a sunken track, a white thumb with a hairline and a layered shadow. */
+  --sv-switch-track-off: var(--sv-bg-sunken); --sv-switch-track-off-depth: inset 0 1px 2px rgb(42 26 64 / 10%);
+  --sv-switch-track-on-edge: color-mix(in srgb, var(--sv-accent) 80%, black); --sv-switch-track-on-depth: inset 0 1px 2px rgb(0 0 0 / 18%);
+  --sv-switch-thumb-off: #6f6a7d; --sv-switch-thumb-on: #ffffff;
+  --sv-switch-thumb-shadow: 0 0 0 .5px rgb(42 26 64 / 18%), 0 1px 2px rgb(42 26 64 / 22%), 0 2px 4px -1px rgb(42 26 64 / 14%);
+  --sv-switch-thumb-on-shadow: var(--sv-switch-thumb-shadow);
+}
+
+/* Dark (Grafito): untinted greys and near-white text, so the brand's lila and mostaza are the only colours on screen.
+ * Elevation is lighter surfaces and borders; shadows only lift what floats. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --sv-bg: #0f0f11; --sv-bg-subtle: #141416; --sv-bg-sunken: #0a0a0b; --sv-surface: #18181b; --sv-surface-raised: #212125; --sv-input-bg: #131315;
+  --sv-hover: rgb(255 255 255 / 6%); --sv-pressed: rgb(255 255 255 / 10%); --sv-border: #2b2b30; --sv-border-strong: #77777f;
+  --sv-text: #fafafa; --sv-text-muted: #b8b8c0; --sv-text-subtle: #93939c;
+  --sv-accent: #c9b6ec; --sv-on-accent: #2a1a40; --sv-accent-hover: #d7c8f3; --sv-accent-active: #e3d9f7;
+  --sv-accent-soft: #2f2741; --sv-accent-soft-hover: #3a3050; --sv-accent-text: #cdbbf0; --sv-focus: #c9b6ec; --sv-focus-ring: 2px solid var(--sv-focus);
+  --sv-positive: #74d3a6; --sv-positive-soft: #14271e; --sv-warning: #f5a35c; --sv-warning-soft: #2e1f10;
+  --sv-danger: #ffb4ab; --sv-danger-soft: #3a1a18; --sv-danger-fill: #d0382d; --sv-danger-fill-hover: #b52e25; --sv-on-danger-fill: #ffffff;
+  --sv-voice: #e0a82e; --sv-on-voice: #2a1a40; --sv-voice-soft: #2d2412; --sv-voice-text: #ecbe5c;
+  --sv-disabled-bg: #26262b; --sv-disabled-text: #73737c;
+  --sv-scrim: rgb(0 0 0 / 70%);
+  --sv-brand-wash: linear-gradient(color-mix(in srgb, var(--sv-accent-soft) 60%, transparent), transparent);
+  /* The tooltip on the raised grey, under the wash: 14.3:1 at its top (#292536), 15.4:1 at its foot (keycaps 12.1); its ring
+   * 22%, 1.9–2.0:1 on any ground, the lila ones included (the wash's top is theirs: 1.0–1.1:1). */
+  --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 22%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
+  --sv-tooltip-key-bg: rgb(255 255 255 / 8%); --sv-tooltip-key-text: #fafafa; --sv-tooltip-key-edge: rgb(255 255 255 / 20%);
+  /* 15.4 and 5.3 on the agent's fill; 10.5 and 7.0 on the person's (a failure 6.2, an unconfirmed mark 4.6). */
+  --sv-bubble-edge: #4b4756;
+  /* The phrase's line on Grafito: the lila edge and ring dimmed to sit on the raised surface, the shadow a dark one. */
+  --sv-quote-edge: #5f4f82; --sv-quote-ring: #2a2436; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(0 0 0 / 70%);
+  --sv-stage-bg: radial-gradient(ellipse at 12% 0%, rgb(201 182 236 / 14%) 0, transparent 50%), linear-gradient(145deg, #161518, #111113);
+  /* Grafito lifts with lighter surfaces, a white hairline and a 1px top highlight; shadows only for what floats. */
+  --sv-hairline: rgb(255 255 255 / 10%); --sv-hairline-strong: rgb(255 255 255 / 16%);
+  --sv-shadow-sunken: inset 0 1px 2px rgb(0 0 0 / 40%); --sv-shadow-control: 0 1px 2px rgb(0 0 0 / 50%);
+  --sv-highlight-top: inset 0 1px 0 rgb(255 255 255 / 6%);
+  --sv-shadow-xs: 0 1px 2px rgb(0 0 0 / 60%); --sv-shadow-sm: none; --sv-shadow-md: 0 16px 34px rgb(0 0 0 / 55%); --sv-shadow-lg: 0 30px 80px rgb(0 0 0 / 70%);
+  /* Buttons: the primary is the lila accent here, not the light theme's mustard; its fill takes a strong highlight (it is light),
+   * a dark edge and a black raise. The tonal is the accent's own: unset, so styles/components.css's fallbacks resolve
+   * the accent where the button is. */
+  /* Its finish: lighter at the top, a black shade at the foot; at worst primary 7.3:1, tonal 5.8, secondary 10.6 (its danger
+   * words 7.4), danger 4.6 — white on Grafito's red is 4.9:1 flat, so its top lightens it only 5% and the foot does the work. */
+  --sv-button-highlight: rgb(255 255 255 / 45%); --sv-button-shade: rgb(42 26 64 / 18%);
+  --sv-button-primary-gloss: linear-gradient(180deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 8%) 100%);
+  --sv-button-tonal-gloss: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 10%) 100%);
+  --sv-button-secondary-gloss: linear-gradient(180deg, rgb(255 255 255 / 6%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
+  --sv-button-danger-gloss: linear-gradient(180deg, rgb(255 255 255 / 5%) 0%, rgb(255 255 255 / 0%) 55%, rgb(0 0 0 / 0%) 55%, rgb(0 0 0 / 12%) 100%);
+  /* Re-declared, not inherited: a var() resolves where it is declared, so the light block's alias would carry the light accent in. */
+  --sv-button-primary-bg: var(--sv-accent); --sv-button-primary-fg: var(--sv-on-accent); --sv-button-primary-hover: var(--sv-accent-hover);
+  --sv-button-primary-active: var(--sv-accent-active);
+  --sv-button-primary-edge: rgb(0 0 0 / 35%); --sv-button-primary-raise: 0 1px 2px rgb(0 0 0 / 50%);
+  --sv-button-tonal-bg: initial; --sv-button-tonal-fg: initial; --sv-button-tonal-hover: initial; --sv-button-tonal-active: initial;
+  /* Its edge the accent's hue at 24% (32% hovered; styles/components.css), its depth the secondary's top highlight. */
+  --sv-button-tonal-edge: initial; --sv-button-tonal-edge-hover: initial; --sv-button-tonal-depth: inset 0 1px 0 rgb(255 255 255 / 6%);
+  --sv-button-secondary-bg: rgb(255 255 255 / 6%); --sv-button-secondary-hover: rgb(255 255 255 / 10%);
+  --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: rgb(255 255 255 / 12%); --sv-button-border-hover: rgb(255 255 255 / 18%);
+  --sv-button-secondary-depth: inset 0 1px 0 rgb(255 255 255 / 6%);
+  --sv-switch-track-off: rgb(255 255 255 / 8%); --sv-switch-track-off-depth: inset 0 1px 2px rgb(0 0 0 / 40%);
+  --sv-switch-track-on-edge: rgb(0 0 0 / 25%); --sv-switch-track-on-depth: inset 0 1px 2px rgb(0 0 0 / 18%);
+  --sv-switch-thumb-off: #b8b8c0; --sv-switch-thumb-on: #2a1a40;
+  --sv-switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 60%); --sv-switch-thumb-on-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+}
+
+/* An agent's state, one colour each (StatusDot, the state glyph). */
+:root {
+  /* The colour of an agent's state (the same wherever the app shows it as a colour: a conversation's dot and its light, the
+     floating card's), scheme E: green while it listens (and transcribes), blue while it speaks, violet while it works. The
+     operator chose it over the others (decided 2026-11-05; the alternatives were Sidevoice's violet for the voice, iOS system
+     colours and the call apps'). Swapping is these seven lines. A working conversation's dot blinks in its working colour (operator, final). Muted is the microphone's switch over any state, not a state.
+     The dark theme lightens the chromatic ones about 40% toward white (below), the greys as they are: they already read there. */
+  --sv-state-listening: #2fb67c;
+  --sv-state-speaking: #3d8bfd;
+  --sv-state-working: #6b4fd8;
+  --sv-state-attention: #e0a82e;
+  --sv-state-muted: #e5484d;
+  /* Muted as a filled mark with a white glyph on it (the floating card's avatar format): the light theme's muted in both themes,
+     white on it 3.9:1; the dark theme's lighter muted would give white only 2.3:1. Not lightened below. */
+  --sv-state-muted-solid: #e5484d;
+  --sv-state-idle: #b9b3c4;
+  --sv-state-offline: #8a8594;
+}
+[data-theme="dark"] {
+  --sv-state-listening: #82d3b0;
+  --sv-state-speaking: #8bb9fe;
+  --sv-state-working: #a695e8;
+  --sv-state-attention: #eccb82;
+  --sv-state-muted: #ef9194;
+}
+
+/* What a live state means, one colour each (operator, 2026-11-30; primitives/status.ts): grey not connected, green
+ * connected or ready, amber the person has something to do (mostaza, with an edge in the warning's ink for 3:1), red an
+ * error. Here, beside the state colours two of them draw on; the green and the red are the theme's (above).
+ * Every dot that says a live state reads these. Declared again wherever a theme is set, so a light block inside a dark
+ * page (or the other way) resolves its own. */
+:root, [data-theme] {
+  --sv-status-connected: var(--sv-positive);
+  --sv-status-disconnected: var(--sv-state-offline);
+  --sv-status-attention: var(--sv-state-attention);
+  --sv-status-attention-edge: var(--sv-warning);
+  --sv-status-error: var(--sv-danger);
+}
+
+/* The person's bubble — their messages in the transcript and their sent card on the stage (decided 2026-12-01, T40 B): the
+ * accent's soft fill with the body's ink, an edge a quarter of the way to the accent, a top-lit inner edge; its time and marks
+ * in the muted text, a read mark in the accent's text, an unconfirmed one quieter, a failure in the danger's ink. transcript.css
+ * and stage-voice.css read these. Ratios on the soft fill: the body ink 13.6:1, the muted text 5.8, a read mark 8.9, a failure 5.3,
+ * an unconfirmed mark 3.1 (dark 13.5, 7.2, 8.0, 8.3, 3.0). Declared again wherever a theme is set, so a light block inside a
+ * dark page (or the other way) resolves its own. */
+:root, [data-theme] {
+  --sv-person-bubble-bg: var(--sv-accent-soft); --sv-person-bubble-fg: var(--sv-text);
+  --sv-person-bubble-edge: color-mix(in srgb, var(--sv-accent) 26%, var(--sv-accent-soft));
+  --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 -1px 0 rgb(42 26 64 / 5%);
+  --sv-person-bubble-subtle: var(--sv-text-muted); --sv-person-bubble-mark: var(--sv-accent-text); --sv-person-bubble-quiet: var(--sv-disabled-text);
+  --sv-person-bubble-danger: var(--sv-danger);
+}
+/* On Grafito the soft fill is dark: its top-lit edge is the faint one dark surfaces have. */
+[data-theme="dark"] { --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 6%); }

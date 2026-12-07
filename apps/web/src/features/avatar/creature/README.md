@@ -20,8 +20,8 @@ eyes (Void, MIT: see `THIRD_PARTY_NOTICES.md`).
 | `mic-hero.ts`, `mic-hero-spec.ts` | the microphone permission hero (T23): the same mostaza creature with headphones on every permissions screen, a square stage of its own while one is shown, acting out the microphone's state with the `mic` act (in `acts.js`, after the export) and its transitions (excited, sad, confused) |
 
 `CharacterAvatar` (`../CharacterAvatar.tsx`) draws a conversation's creature (the `bicho` kind) through `host.ts`, which
-it loads the first time a creature is drawn (`../creature-loader.ts`; the room does not wait for three.js). The person and
-the Sidevoice mascot are still the bichos engine's drawings (`../engine/`).
+it loads the first time a creature is drawn (`../creature-loader.ts`; the room does not wait for three.js). The person is
+still the bichos engine's drawing (`../engine/`).
 
 ## Where it cannot be drawn
 

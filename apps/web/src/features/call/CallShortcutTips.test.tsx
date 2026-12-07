@@ -3,7 +3,7 @@ import { act, render } from "@testing-library/react";
 import { RoomProvider } from "../../app/RoomProvider";
 import { createRoomStore } from "../../state/room-store";
 import { MuteButton, SkipButton } from "./CallIndicators";
-import { shortcutTip } from "../../components/ui/Keycaps";
+import { shortcutTip } from "../shortcuts/ShortcutKeys";
 import { resetBinding, setBinding } from "../../state/shortcuts";
 
 /* The keys the person set show wherever the app names a key: the tooltip's caps and aria-keyshortcuts, at once. */

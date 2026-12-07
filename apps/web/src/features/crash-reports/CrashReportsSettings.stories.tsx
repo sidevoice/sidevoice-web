@@ -3,7 +3,6 @@ import { CrashReportsSettings } from "./CrashReportsSettings";
 import { AppHost, LogSourcesHost, LogsRoom, desktopApp, drawn } from "../../journeys/catalogue-kit";
 import { translator } from "../../i18n/translator";
 import "../settings/settings.css";
-import "../conversation/transcript.css";
 import "./crash-reports.css";
 
 /* Settings › Crash reports, whole: one card of two rows, each with a disclosure under its words (the agents' "I'll do it myself"

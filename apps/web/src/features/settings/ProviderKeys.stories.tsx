@@ -44,9 +44,9 @@ const ROW_ONLY = ".catalogue-provider-row :is(.ui-section-head, .provider-keys-w
 interface Specimen { name: string; note: string; provider: Provider; code?: string; detail?: string; inUse?: boolean; test?: boolean }
 
 const SPECIMENS: Specimen[] = [
-  { name: "Connected", note: "no reason: Badge tag positive, no dot", provider: "openai" },
-  { name: "Connected · in use", note: "+ Badge tag accent: what uses it", provider: "openai", inUse: true },
-  { name: "Checking…", note: "Test again pressed: Badge tag neutral, no dot; the test loading", provider: "openai", code: "provider-unreachable", test: true },
+  { name: "Connected", note: "no reason: Badge outline positive, no dot", provider: "openai" },
+  { name: "Connected · in use", note: "+ Badge outline accent: what uses it", provider: "openai", inUse: true },
+  { name: "Checking…", note: "Test again pressed: Badge outline neutral, no dot; the test loading", provider: "openai", code: "provider-unreachable", test: true },
   { name: "Key rejected", note: "credential-rejected · danger + dot · Replace key; the provider's words after", provider: "openai", code: "credential-rejected", detail: "Incorrect API key provided." },
   { name: "Missing permission", note: "listing-not-permitted · warning + dot · Replace key", provider: "openai", code: "listing-not-permitted" },
   { name: "No credit", note: "provider-quota · warning + dot · Test again", provider: "elevenlabs", code: "provider-quota" },

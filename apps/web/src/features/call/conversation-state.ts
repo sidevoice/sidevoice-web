@@ -56,12 +56,6 @@ export function stateKind(state: ConversationState, mood: AvatarMood, holding = 
   return mood === "listening" || mood === "speaking" || mood === "working" || mood === "offline" ? mood : "idle";
 }
 
-/** The person in the picture-in-picture. */
-export function personMood({ inCall, speaking }: { inCall: boolean; speaking: boolean }): AvatarMood {
-  if (!inCall) return "idle";
-  return speaking ? "speaking" : "present";
-}
-
 /** The one quiet unread mark: the agent said something after the person left this conversation (the room's seen mark
  *  follows the conversation they view, so what arrived while they were in it never counts) and they are not in it now:
  *  not the focused one (`focused`, the stage's) nor the call's own. No count, anywhere. */

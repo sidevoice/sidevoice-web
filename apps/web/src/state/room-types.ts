@@ -186,6 +186,9 @@ export interface JoinStatusView {
   failed: boolean;
   /** A standing note rather than a step (no machine to talk to): no progress dot, and no alert. */
   note?: boolean;
+  /** The note is that this device is paired with no machine at all (session.reach.unpaired): the stage says it instead
+   *  (features/pairing/Unpaired.tsx), and the line only to assistive tech. */
+  unpaired?: boolean;
   /** A failure's raw text, for its Details (error-message.ts). */
   details?: string;
 }
@@ -216,6 +219,9 @@ export interface SidevoiceActions {
   setAudioDevices?(choice: { input?: string | null; output?: string | null }): Promise<unknown>;
   refreshAudioDevices?(): Promise<void>;
   setInterfaceLanguage?(value: string): void;
+  /** Every setting of this device back to its default (Settings › Advanced, once its question is answered): the interface's
+   *  language to Automatic and the voice settings to the defaults; said under it as done. */
+  resetSettings?(): void;
   /** Asks a provider again about its key, and reads the catalogues with what it said. */
   testProviderKey?(provider: string): Promise<void>;
   /** Reads the engine's catalogues, and which providers have a key, again. */
@@ -254,6 +260,9 @@ export interface SidevoiceActions {
   removeMachineAddress?(fp: string, url: string): Promise<void>;
   /** Asks the machine at one of its addresses to prove who it is (nothing secret is sent). */
   checkMachineAddress?(fp: string, url: string): Promise<"reachable" | "impostor" | "unreachable" | "blocked">;
+  /** The call's latency aggregates as a plain-text table (and the audio log they are read beside), for the diagnostics'
+   *  copy button; empty while nothing is measured. Written out when asked: what the dialog shows at that moment. */
+  statsAggregatesText?(): string;
   /** Tries the voice settings being edited, outside any call: the words heard (`stt`), or `text` said (`tts`). Settings
    *  that work become this device's (`keep`). Resolves with the words heard and how long each phase took (voice-trial.js's
    *  TrialTimings); rejects with a sentence and the failure's `code`. What it tells while it runs: TrialProgress. */

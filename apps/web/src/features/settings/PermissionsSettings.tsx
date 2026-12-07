@@ -1,4 +1,4 @@
-import { Section } from "../../components/ui/Card";
+import { Section } from "@sidevoice/ui/primitives";
 import type { MicrophoneAccess, MicrophoneSnapshot } from "../../services/microphone-access";
 import { PermissionsList } from "../permissions/PermissionsList";
 import type { Translate } from "../../i18n/translator";

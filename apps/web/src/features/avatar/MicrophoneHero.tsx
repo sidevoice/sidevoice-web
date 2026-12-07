@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { cn } from "../../lib/cn";
+import { cn } from "@sidevoice/ui";
 import { useMotion } from "../../lib/motion";
 import { creatureHostNow, loadCreatureHost, watchCreatureHost } from "./creature-loader";
 import { FALLBACK_PATH } from "./creature/fallback";

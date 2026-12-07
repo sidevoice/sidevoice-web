@@ -1,11 +1,5 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Badge, type BadgeTone } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { CloseIcon } from "../../components/ui/Icons";
-import { Group } from "../../components/ui/Card";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { Snippet } from "../../components/ui/Snippet";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Alert, Badge, Group, Heading, ProgressBar, Row, Snippet, type Status, StatusDot, Text } from "@sidevoice/ui/primitives";
 import { host } from "../../host";
 import type { Translate } from "../../i18n/translator";
 import { listeningPort } from "../../services/device-pairing.js";
@@ -62,7 +56,9 @@ export function useRemoteService(machine: MachineView): ServiceInfo & { port: nu
   };
 }
 
-const TONE: Record<ServiceKind, BadgeTone> = { current: "positive", updating: "accent", waiting: "neutral", behind: "warning", newer: "warning", unknown: "neutral" };
+/** What each kind means (ui/primitives/status.ts): up to date is ready (green); updating, or waiting for the call to end
+ *  to, is on its way (grey, no dot); out of date or newer than supported needs the person (amber). */
+const STATUS: Record<Exclude<ServiceKind, "unknown">, Status> = { current: "connected", updating: "pending", waiting: "pending", behind: "attention", newer: "attention" };
 const BADGE = {
   current: "settings.updates.upToDate", updating: "service.badge.updating", waiting: "service.badge.waiting", behind: "service.badge.behind", newer: "service.badge.newer",
 } as const;
@@ -86,23 +82,27 @@ function useDismissal(who: string, info: ServiceInfo) {
   return { closable, dismissed: closable && isDismissed(raw, who, info.version), dismiss: () => dismissNotice(who, info.version) };
 }
 
-/** The notice, in the permissions notice's own Alert, the command that updates it inside to copy. Out of date cannot be
- *  closed; newer than supported can (×, named for the notice it closes), and stays closed for that version of that machine.
+/** The notice, in the permissions notice's own Alert, the command that updates it inside to copy, and its × (every Alert has
+ *  one), named for the notice it closes. Newer than supported stays closed for that version of that machine; out of date,
+ *  while it is on the page (it comes back as Settings is opened again, or as the version changes: it still needs doing).
  *  `who`: whose service it is, for that. `onClosed`: told as it is closed, while focus is still on its ×: where focus goes
  *  rather than being lost with it. */
 export function ServiceNotice({ who, info, machine, command, onClosed, t }: { who: string; info: ServiceInfo; machine?: string; command?: string; onClosed?: () => void; t: Translate }) {
   const notice = noticeOf(info, machine, command, t);
   const close = useDismissal(who, info);
-  if (!notice || close.dismissed) return null;
-  const closeNotice = () => { onClosed?.(); close.dismiss(); };
+  // The out-of-date notice put away here: whose and for which version.
+  const [put, setPut] = useState<string | null>(null);
+  const which = `${who}\u0000${info.version ?? ""}`;
+  if (!notice || close.dismissed || put === which) return null;
+  const closeNotice = () => { onClosed?.(); if (close.closable) close.dismiss(); else setPut(which); };
   return <Alert tone="warning" title={notice.title}
-    action={close.closable ? <Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("ui.closeNamed", { name: notice.title })} title={t("ui.close")} onClick={closeNotice}><CloseIcon size={14} /></Button> : undefined}
+    onDismiss={closeNotice} dismissLabel={t("ui.closeNamed", { name: notice.title })}
     footer={notice.command ? <Snippet text={notice.command} label={t("settings.updates.copyCommand", { machine: notice.machine })} /> : undefined}>{notice.body}</Alert>;
 }
 
 /** Where a service stands, as the badge that follows its version wherever it is said. */
 export function ServiceBadge({ kind, t }: { kind: Exclude<ServiceKind, "unknown">; t: Translate }) {
-  return <Badge tone={TONE[kind]} dot className="svc-badge">{t(BADGE[kind])}</Badge>;
+  return <Badge status={STATUS[kind]} className="svc-badge">{t(BADGE[kind])}</Badge>;
 }
 
 /** The top of the service card, shared by This device's and a remote machine's: its title (focusable: where focus lands when a
@@ -117,15 +117,18 @@ export function ServiceCardTop({ who, titleId, info, progress = null, port, end,
   const version = info.version;
   return <>
     <div className="host-status-head">
-      <h4 id={titleId} tabIndex={-1}>{t("hosts.section.service")}</h4>
+      <Heading level={4} id={titleId} focusTarget>{t("hosts.section.service")}</Heading>
       {end}
     </div>
     {(version || port) && <dl className="svc-strip">
       {version && <div><dt>{t("service.field.version")}</dt><dd><span className="svc-number">{version}</span>{kind && <ServiceBadge kind={kind} t={t} />}</dd></div>}
       {port && <div data-fact="port"><dt>{t("service.field.port")}</dt><dd><span className="svc-number">{port}</span></dd></div>}
     </dl>}
-    {kind === "updating" && <ProgressBar value={progress} label={t(BADGE.updating)} className="svc-bar" />}
-    {guidance && <p className="host-update-guidance" role="status">{guidance}</p>}
+    {/* Its badge says Updating…: the bar names itself so for assistive technology only, and shows how far — a percentage, as
+        the bridge reports a fraction alone (LocalHostVersion.progress). It updates by itself: nobody waits on it, so it says nothing
+        on its own. */}
+    {kind === "updating" && <ProgressBar value={progress} label={t(BADGE.updating)} hideLabel announce={false} className="svc-bar" />}
+    {guidance && <Text className="host-update-guidance" tone="muted" announce="polite">{guidance}</Text>}
     {/* Closing a notice leaves focus on the card's title. */}
     {kind && <ServiceNotice who={who} info={info} machine={machine} command={command} onClosed={() => document.getElementById(titleId)?.focus()} t={t} />}
   </>;
@@ -134,12 +137,12 @@ export function ServiceCardTop({ who, titleId, info, progress = null, port, end,
 /** The card's state at its right: a remote machine's service running, with its dot. Not a live region: the page's header
  *  says the machine's state as it changes, once (MachineState). */
 export function RunningState({ t }: { t: Translate }) {
-  return <span className="host-status-state"><span className="host-status-dot" aria-hidden="true" />{t("hosts.machineState.running")}</span>;
+  return <Text as="span" className="host-status-state"><StatusDot kind="connected" size="md" className="host-status-dot" />{t("hosts.machineState.running")}</Text>;
 }
 
 /** A remote machine that does not answer: its state at the card's right. */
 export function OfflineState({ t }: { t: Translate }) {
-  return <span className="host-status-state"><span className="host-status-dot" aria-hidden="true" />{t("hosts.machineState.unreachable")}</span>;
+  return <Text as="span" className="host-status-state"><StatusDot kind="disconnected" size="md" className="host-status-dot" />{t("hosts.machineState.unreachable")}</Text>;
 }
 
 /** The app's icon, the one the app has. */
@@ -151,13 +154,5 @@ export function AppIcon({ size = 40 }: { size?: number }) {
 export function AppRow({ t }: { t: Translate }) {
   const version = host().identity.build?.version;
   if (!version) return null;
-  return <Group>
-    <div className="ui-row svc-app-row">
-      <AppIcon />
-      <div className="ui-row-text">
-        <span className="ui-row-label">{t("settings.updates.one")}</span>
-        <p className="ui-row-description">{t("settings.updates.version", { version })}</p>
-      </div>
-    </div>
-  </Group>;
+  return <Group><Row className="svc-app-row" lead={<AppIcon />} label={t("settings.updates.one")} description={t("settings.updates.version", { version })} /></Group>;
 }

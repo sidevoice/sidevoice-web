@@ -15,3 +15,60 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 .catalogue-dialog-preview .ui-dialog-surface { border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-lg); }
 /* The logs' box is 540px tall in the app; a story that shows several states of it shortens it. */
 .catalogue-log-short .logview, .catalogue-log-short .logs-status-box { height: 400px; }
+
+/* A screen (catalogue-kit Screen): the story's viewport tall by default, and the containing block of what the page fixes to the
+ * screen (Settings' full page, a phone's sheet, a dimmed call), so each theme's column and each card of the overview board
+ * keeps its own. The column's padding goes: the screen is the page. The app's root is laid out as the page's (app.css), at
+ * the box's size rather than the window's. */
+.catalogue-column:has(> .catalogue-screen, > div > .catalogue-screen) { padding: 0; }
+.catalogue-screen { position: relative; height: 100vh; overflow: hidden; transform: translateZ(0); }
+.catalogue-screen > #root { height: 100%; max-height: none; }
+.catalogue-screen .ui-dialog[data-layout="page"] { height: 100%; }
+/* "Light + dark" stacks two screens rather than halving them: a screen is laid out for the whole viewport's width (the media
+ * queries read the window, not the column). */
+.catalogue-columns:has(.catalogue-screen) { grid-template-columns: minmax(0, 1fr); }
+
+/* Primitives/Tooltip › Brand wash, on its grounds: its own portal, so its open tooltips are drawn in the theme column around
+ * them; each ground a strip of the colour it stands for, with room above its specimen for the bubble. The lila grounds are the
+ * ones the wash's top melts into: the conversations column (--sv-bg-sunken), a selected row (--sv-accent-soft), an accent Alert
+ * (as ui/styles/components.css .ui-alert mixes it) and Settings' nav (--sv-bg-subtle). */
+.tooltip-board-wrap { display: grid; gap: 16px; padding: 16px; }
+.tooltip-board { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); }
+.tooltip-board-ratio { margin: 0; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
+.tooltip-ground { position: relative; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 76px 12px 12px; border-radius: var(--sv-radius-md); }
+.tooltip-ground-name { position: absolute; top: 8px; inset-inline-end: 12px; font-size: var(--sv-font-xs); color: var(--sv-text-muted); }
+.tooltip-ground--page { background: var(--sv-bg); }
+.tooltip-ground--card { background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline); }
+.tooltip-ground--stage { background: var(--sv-stage-bg); }
+.tooltip-ground--column { background: var(--sv-bg-sunken); padding-top: 24px; padding-bottom: 24px; }
+.tooltip-ground--selected { background: var(--sv-accent-soft); }
+.tooltip-ground--alert { background: color-mix(in srgb, var(--sv-accent-soft) 88%, var(--sv-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 22%, transparent); padding: 12px 12px 64px; }
+.tooltip-ground--nav { background: var(--sv-bg-subtle); }
+.tooltip-ground--tall { padding-top: 132px; }
+
+/* Product/Popovers › In the product: the product's popovers side by side on their own surfaces, each keeping its own width (New
+ * conversation's 30rem is the widest). */
+.popover-product { display: grid; grid-template-columns: repeat(2, minmax(31rem, 1fr)); gap: 24px 16px; padding: 16px; }
+.popover-product-specimen { display: grid; align-content: start; justify-items: start; gap: 8px; }
+.popover-product-title { font-size: var(--sv-font-md); font-weight: 650; }
+.popover-product-actions { display: flex; justify-content: flex-end; }
+
+
+/* Composites/ConfirmDialog › Phone · a compact card (option, open; R2 §19). Under 600px a dialog is the whole screen (ui/styles
+   components.css); the option draws the question as the card it is on a larger screen instead: centred, 16px in from each side
+   (and the notch's inset), as tall as what it says, its corner, ring and shadow; its footer keeps the phone's two buttons side by
+   side. Catalogue only. */
+@media (max-width: 599px) {
+  .ui-dialog.confirm-option-card[data-layout="dialog"] { position: fixed; inset: 0; width: auto; height: fit-content; max-width: none; margin: auto max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left)); }
+  .ui-dialog.confirm-option-card[data-layout="dialog"] .ui-dialog-surface { height: auto; max-height: calc(100dvh - 32px); border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
+  .ui-dialog.confirm-option-card .ui-dialog-head { min-height: 56px; padding: var(--sv-space-4) var(--sv-space-4) var(--sv-space-2); }
+  .ui-dialog.confirm-option-card .ui-dialog-body { padding: 0 var(--sv-space-4) var(--sv-space-4); }
+  .ui-dialog.confirm-option-card .ui-dialog-foot { padding: var(--sv-space-3) var(--sv-space-4); }
+  .ui-dialog.confirm-option-card[data-layout="dialog"]:not([open]) .ui-dialog-surface { scale: .98; translate: 0 0; }
+}
+@media (max-width: 599px) { @starting-style { .ui-dialog.confirm-option-card[data-layout="dialog"][open] .ui-dialog-surface { scale: .96; translate: 0 8px; } } }
+
+/* Product/Disclosures › Triggers: the rule — every place a disclosure is, its trigger and why, as a plain table. */
+.catalogue-table { width: 100%; border-collapse: collapse; font: var(--sv-font-sm) / 1.4 var(--sv-font-sans); color: var(--sv-text); }
+.catalogue-table th, .catalogue-table td { padding: 8px 10px; border-bottom: 1px solid var(--sv-hairline); text-align: start; vertical-align: top; }
+.catalogue-table th { font-weight: 650; color: var(--sv-text-muted); }

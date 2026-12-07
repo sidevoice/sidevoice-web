@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
-import { Switch } from "../../components/ui/Switch";
-import { CloseIcon } from "../../components/ui/Icons";
+import { Switch } from "@sidevoice/ui/primitives";
+import { CloseIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 
-/* One hover, one press, one focus for every control (ui.css, "States"). Button steps its fills to its own tokens (Primitives
+/* One hover, one press, one focus for every control (ui/styles/components.css, "States"). Button steps its fills to its own tokens (Primitives
  * › Button › Hover, press, focus); every other control wears `ui-state`, which lays the theme's wash over whatever fill it
  * has: --sv-hover on hover (only where there is a pointer), --sv-pressed on press, the 2px --sv-focus ring from the
  * keyboard. Under reduced motion the colours change at once. The states are forced by storybook-addon-pseudo-states. */

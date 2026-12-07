@@ -162,3 +162,61 @@ test("its columns are the live waveform's loudness, the loudest moment each cove
   expect(wav.type).toBe("audio/wav");
   expect(wav.size).toBe(44 + 8);
 });
+
+test("Play is the standard IconButton (a tonal circle, not restyled), its Play and Pause icons trading places in one cell; the take says it plays, and once it has been played or moved in", async () => {
+  render(<TryTake take={takeOf(4000)} id="stt-take" inline turns={false} t={t} />);
+  const figure = document.getElementById("stt-take")!;
+  const button = play();
+  expect(button).toHaveClass("ui-button--tonal", "ui-icon-button--sm", "ui-icon-button--circle");
+  expect(button.className).not.toMatch(/try-take/);
+  // Both icons are there, one shown (IconSwap, turning); neither is read (the button's name says what it does, aria-pressed
+  // whether it plays).
+  const icons = button.querySelector(".ui-swap--rotate")!;
+  expect(icons.querySelectorAll(".ui-swap-face svg")).toHaveLength(2);
+  expect(button).toHaveAccessibleName("Play your recording");
+  expect(icons).toHaveAttribute("data-show", "play");
+  expect(figure).not.toHaveAttribute("data-playing");
+  expect(figure).not.toHaveAttribute("data-started");
+  await act(async () => { fireEvent.click(button); });
+  expect(icons).toHaveAttribute("data-show", "pause");
+  expect(figure).toHaveAttribute("data-playing");
+  expect(figure).toHaveAttribute("data-started");
+  await act(async () => { fireEvent.click(button); });
+  expect(icons).toHaveAttribute("data-show", "play");
+  expect(figure).not.toHaveAttribute("data-playing");
+  // Back at its start (jsdom's audio does not advance), it is at rest again; moved in, it has started.
+  expect(figure).not.toHaveAttribute("data-started");
+  fireEvent.keyDown(slider(), { key: "ArrowRight" });
+  expect(figure).toHaveAttribute("data-started");
+  expect(figure).not.toHaveAttribute("data-playing");
+  // Let go of its copy while the media mocks still stand (jsdom has no load()).
+  cleanup();
+});
+
+test("Play's role is the catalogue's option: tonal by default, primary, or ghost in the accent (never the neutral ghost)", () => {
+  render(<TryTake take={takeOf(1000)} id="stt-take" play="primary" inline t={t} />);
+  expect(play()).toHaveClass("ui-button--primary", "ui-icon-button--circle");
+  cleanup();
+  render(<TryTake take={takeOf(1000)} id="stt-take" play="ghost" inline t={t} />);
+  expect(play()).toHaveClass("ui-button--ghost", "ui-icon-button--circle");
+  expect(play()).not.toHaveClass("ui-button--neutral");
+});
+
+test("at rest again, the playhead fades where it stood and goes back to the start once faded; with the slider focused it goes at once", async () => {
+  render(<TryTake take={takeOf(4000)} id="stt-take" inline turns={false} t={t} />);
+  const wave = slider();
+  const head = () => (document.querySelector(".try-take-head") as HTMLElement).style.left;
+  fireEvent.keyDown(wave, { key: "End" });
+  expect(head()).toBe("100%");
+  // Back at its start without the slider in focus (as when a take plays to its end): it stays while it fades.
+  fireEvent.keyDown(wave, { key: "Home" });
+  expect(wave).toHaveAttribute("aria-valuenow", "0");
+  expect(head()).toBe("100%");
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 160)); });
+  expect(head()).toBe("0%");
+  // Focused, the playhead is in sight: it follows at once.
+  act(() => { wave.focus(); });
+  fireEvent.keyDown(wave, { key: "End" });
+  fireEvent.keyDown(wave, { key: "Home" });
+  expect(head()).toBe("0%");
+});

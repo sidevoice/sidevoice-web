@@ -44,9 +44,11 @@ test("a pressed control shows it at once, and a small icon button takes a finger
   const add = page.locator(".room-header .header-new");
   const box = await add.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  const before = await add.evaluate((node) => getComputedStyle(node).backgroundColor);
+  // Its fill and the wash laid over it (a Pressable's press is a background image: components.css `ui-state`).
+  const wash = () => add.evaluate((node) => { const style = getComputedStyle(node); return `${style.backgroundColor} ${style.backgroundImage}`; });
+  const before = await wash();
   await page.mouse.down();
-  const pressed = await add.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const pressed = await wash();
   await page.mouse.up();
   await page.keyboard.press("Escape");
   expect(pressed).not.toBe(before);

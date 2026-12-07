@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { avatarFor, avatarKey, avatarTone, PERSON_AVATAR, SIDEVOICE_MASCOT } from "./avatar-spec";
+import { AGENT_TO_COME, avatarFor, avatarKey, avatarTone, PERSON_AVATAR } from "./avatar-spec";
 import { avatarColor, personSpec } from "./bicho-draw";
 import { creatureFromSeed } from "./creature/catalogue";
 
@@ -33,8 +33,8 @@ test("the person keeps one bicho of their own, pinned, not rolled", () => {
 test("each figure has one key, and a tone the stage and the small avatars are tinted with", () => {
   expect(avatarKey(avatarFor("a"))).toBe("bicho:a");
   expect(avatarKey(PERSON_AVATAR)).toBe("person");
-  expect(avatarKey(SIDEVOICE_MASCOT)).toBe("mascot:sidevoice");
-  // A seed that spells a mascot's name is still a conversation's creature.
+  // The agent to come is a creature like any other; a seed that spells the product's name is a conversation's creature too.
+  expect(avatarKey(AGENT_TO_COME)).toBe("bicho:new");
   expect(avatarKey(avatarFor("sidevoice"))).toBe("bicho:sidevoice");
   expect(avatarTone("#d97757")).toEqual({ "--av-color": "#d97757", "--av-bg": "color-mix(in srgb, #d97757 22%, var(--sv-surface))" });
 });

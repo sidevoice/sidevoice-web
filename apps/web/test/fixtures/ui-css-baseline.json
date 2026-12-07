@@ -1,0 +1,102 @@
+{
+ "call-controls/call-card.css": {
+  "uiSelectors": 1,
+  "paint": 122
+ },
+ "features/AlertsPlacement.css": {
+  "uiSelectors": 0,
+  "paint": 35
+ },
+ "features/ButtonRoles.css": {
+  "uiSelectors": 0,
+  "paint": 21
+ },
+ "features/conversation/transcript.css": {
+  "uiSelectors": 8,
+  "paint": 103
+ },
+ "features/crash-reports/crash-reports.css": {
+  "uiSelectors": 5,
+  "paint": 48
+ },
+ "features/diagnostics/diagnostics.css": {
+  "uiSelectors": 4,
+  "paint": 35
+ },
+ "features/highlights/highlights.css": {
+  "uiSelectors": 2,
+  "paint": 0
+ },
+ "features/onboarding/onboarding.css": {
+  "uiSelectors": 16,
+  "paint": 62
+ },
+ "features/pairing/pairing.css": {
+  "uiSelectors": 14,
+  "paint": 31
+ },
+ "features/permissions/permissions.css": {
+  "uiSelectors": 4,
+  "paint": 5
+ },
+ "features/room/agent-message.css": {
+  "uiSelectors": 2,
+  "paint": 9
+ },
+ "features/room/connect-agent.css": {
+  "uiSelectors": 0,
+  "paint": 1
+ },
+ "features/room/machines.css": {
+  "uiSelectors": 0,
+  "paint": 53
+ },
+ "features/room/room.css": {
+  "uiSelectors": 2,
+  "paint": 82
+ },
+ "features/settings/host-agents.css": {
+  "uiSelectors": 3,
+  "paint": 24
+ },
+ "features/settings/machine-state.css": {
+  "uiSelectors": 0,
+  "paint": 6
+ },
+ "features/settings/model-prepare.css": {
+  "uiSelectors": 7,
+  "paint": 79
+ },
+ "features/settings/service-version.css": {
+  "uiSelectors": 4,
+  "paint": 10
+ },
+ "features/settings/settings.css": {
+  "uiSelectors": 39,
+  "paint": 114
+ },
+ "features/settings/try-take.css": {
+  "uiSelectors": 0,
+  "paint": 27
+ },
+ "features/settings/turn-try.css": {
+  "uiSelectors": 0,
+  "paint": 6
+ },
+ "features/settings/updates-settings.css": {
+  "uiSelectors": 0,
+  "paint": 3
+ },
+ "features/settings/voice-picker.css": {
+  "uiSelectors": 1,
+  "paint": 24
+ },
+ "features/updates/updates.css": {
+  "uiSelectors": 1,
+  "paint": 9
+ },
+ "styles/app.css": {
+  "uiSelectors": 10,
+  "paint": 8
+ }
+}

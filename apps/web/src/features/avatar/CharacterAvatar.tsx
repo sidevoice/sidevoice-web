@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type Ref } from "react";
-import { cn } from "../../lib/cn";
+import { cn } from "@sidevoice/ui";
 import { useMotion } from "../../lib/motion";
 import { avatarKey, avatarTone, type AvatarSpec } from "./avatar-spec";
 import { ENGINE_MOOD, toTimeline, type AvatarState, type MouthLevel } from "./avatar-state";
@@ -33,7 +33,7 @@ function useDrawable(host: CreatureHost | null, framing: Slot): boolean {
  * page's creature stages: on the stage's scene, live (moving where the GPU moves the drawings, else in its state's key
  * pose); everywhere else, a still face in its state's expression. Where no creature can be drawn (no WebGL, its context
  * lost and not given back, its code not loaded), its fallback stands in (creature/fallback.ts), so the agent is never an
- * empty box. The person and the Sidevoice mascot are still the bichos engine's drawings (the rest of this comment).
+ * empty box. The person is still the bichos engine's drawing (the rest of this comment).
  *
  * An avatar is a drawing and a state. The drawing is the bichos engine's SVG, made once per figure and size; the state
  * (avatar-state.ts) is a handful of attributes on its root that CSS keys on (src/styles/bichos.css, the engine's;
@@ -117,9 +117,8 @@ export function CharacterAvatar(props: CharacterAvatarProps) {
   return props.spec.kind === "bicho" ? <CreatureAvatar {...props} seed={props.spec.seed} /> : <DrawnAvatar {...props} spec={props.spec} />;
 }
 
-/** The stage's figure box (styles/call.css .stage-agent, call-view.css --stage-head-y): its feet at 106 and the top of
- *  its head at 20 of its 120. The creature stands in it, so what is laid out round the figure (the balloons, the
- *  person's lift on a phone) stays where it was. */
+/** The stage's figure box (styles/call.css .stage-agent): its feet at 106 and the top of its head at 20 of its 120. The
+ *  creature stands in it, so what is laid out round the figure (the person's lift on a phone) stays where it was. */
 const FIGURE = { feet: 106 / 120, crown: 20 / 120 };
 
 /** A conversation's creature (creature/host.ts): live on the stage's scene, a still face elsewhere. */
@@ -221,7 +220,7 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
   );
 }
 
-/** The person, the mascot: the bichos engine's drawing. */
+/** The person: the bichos engine's drawing. */
 function DrawnAvatar({ spec, state, size, mouth: asked = "voice", mouthKey, mouthLevel, desk, live, label, className, ref }: CharacterAvatarProps & { spec: DrawnSpec }) {
   const avatar = useRef<HTMLSpanElement | null>(null);
   const motion = useMotion();

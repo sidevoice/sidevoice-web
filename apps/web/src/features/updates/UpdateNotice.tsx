@@ -1,41 +1,44 @@
-import { useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type RefObject } from "react";
-import { Button } from "../../components/ui/Button";
-import { ErrorText } from "../../components/ui/ErrorText";
-import { CloseIcon, UpdateIcon } from "../../components/ui/Icons";
-import { returnFocus } from "../../lib/focus-return";
-import { NARROW_QUERY, useMedia } from "../../state/call-layout";
+import { useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type ComponentType, type RefObject } from "react";
+import { returnFocus } from "@sidevoice/ui";
+import { Alert, Button } from "@sidevoice/ui/primitives";
+import { DownloadsIcon, RefreshIcon, RestartIcon, SettingsIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext } from "../../state/room-store";
 import { updaterFailure } from "../settings/error-message";
-import { translator, type Translate } from "../../i18n/translator";
+import { translator, type MessageKey, type Translate } from "../../i18n/translator";
 import { openSettings } from "../settings/open-settings";
 import { UPDATE_PLACE, useUpdates } from "./useUpdates";
 import type { UpdaterStatus } from "../../host";
 import "./updates.css";
 
-/* Where the room says an update waits, on a desktop (a phone has none: its page picks up a new version when next
- * opened): a slim bar hanging from the window's top, over nothing of the stage (decided: the update-notice variant is gone, and a
- * value still stored for it changes nothing). It says this
- * computer's most pressing update and its action, then × — the desktop app's (manual: Version 0.4.0 available · Download once a check found one;
- * either mode, while it downloads: Sidevoice 0.4.0 · Downloading… · Cancel; automatic: nothing otherwise, it downloads by itself; once downloaded: Sidevoice 0.4.0 is ready · Restart to
- * update; nothing while the person's own check runs: appUpdateShown), the page's (Reload). Only this computer's: a
- * machine elsewhere that is out of date has its page's notice in Settings, never the room's. This computer's service is
- * updated by the app itself, in the background: it has no notice of its own. Restarting is only ever the
- * person's press. × hides it until a newer version, until the app says none waits, or until the app restarts. Never the
- * voice's colour, which is the agents' waiting. */
+/* Where the room says an update waits: an inline info Alert at the top of the room's content, with the room's other notices
+ * (App.tsx .room-notices), which pushes the stage down as they do (V1's B, decided by the operator 2026-12-01: T28). At
+ * every width, as the other notices in that stack are: a phone's page has the page's Reload to say while a call holds a
+ * new build back (it reloads by itself out of a call), and a desktop window made narrow keeps its update in view.
+ * It says this computer's most pressing update and its action, then × — the desktop app's (manual: Version 0.4.0
+ * available · Download once a check found one; either mode, while it downloads: Sidevoice 0.4.0 · Downloading… · Cancel
+ * download; automatic: nothing otherwise, it downloads by itself; once downloaded: Sidevoice 0.4.0 is ready · Restart to
+ * update; nothing while the person's own check runs: appUpdateShown), the page's (Reload). Only this computer's: a machine
+ * elsewhere that is out of date has its page's notice in Settings, never the room's. This computer's service is updated by
+ * the app itself, in the background: it has no notice of its own. Restarting is only ever the person's press. × hides it
+ * until a newer version, until the app says none waits, or until the app restarts. Never the voice's colour, which is the
+ * agents' waiting.
+ *
+ * While it downloads, it says so in its words and holds no progress bar (V9: A, closed by the operator 2026-12-03): the
+ * download's progress is Settings › Updates' to show. (The variants `update-notice` and `update-notice-look` were earlier
+ * decisions: a value still stored for either changes nothing.) */
 
-type Notice =
+export type Notice =
   | { key: string; kind: "app"; status: UpdaterStatus }
   | { key: string; kind: "web" };
 
 /** This computer's updates waiting, most pressing first, with what acting on each takes: the app's, then the page's.
  *  A remote machine's is not one of them: Settings › Updates says it, in its row. */
 function useNotices() {
-  const t = translator();
   const { items, app, appUpdate } = useUpdates();
   const notices: Notice[] = [];
   if (app) notices.push({ key: `app:${app.state}:${app.version ?? ""}`, kind: "app", status: app });
   if (items.some((item) => item.kind === "web")) notices.push({ key: "web", kind: "web" });
-  return { notices, appUpdate, t };
+  return { notices, appUpdate };
 }
 type Notices = ReturnType<typeof useNotices>;
 
@@ -53,109 +56,135 @@ function noticeText(notice: Notice, t: Translate) {
 /** A download or an install that failed, as the app says it; a failed check is Updates' to say. */
 const appFailure = (status: UpdaterStatus) => status.error && status.error.code !== "update-check-failed" ? status.error : null;
 
-/** An update's action: its words, what it does, and where it lands instead when it is done in Settings › Updates
- *  (`land`). */
-type Action = { label: string; run: () => Promise<unknown> | void; land?: string; aria?: string };
+/** What acting on an update takes where it is said: the app's Download (manual, or a download the person cancelled) or
+ *  Retry download (one that failed), Cancel download while it downloads, Restart to update once it is ready; the page's
+ *  Reload; else See updates, landing on the app's row in Settings › Updates. */
+export type NoticeActionKind = "download" | "retry" | "cancel" | "restart" | "reload" | "see";
 
-/** What acting on `notice` takes where it is said: the app's Restart to update (ready) or Download (manual, or a
- *  download that failed, as Retry download), the page's Reload; else See updates, landing on the app's row. */
-function noticeAction(notice: Notice, data: Notices, store: Parameters<typeof openSettings>[1]): Action {
-  const { appUpdate, t } = data;
-  if (notice.kind === "app") {
-    const { state, error } = notice.status;
-    if (state === "downloading") return { label: t("updates.action.cancelDownload"), run: () => appUpdate.cancel() };
-    const downloadFailed = error?.code === "update-download-failed";
-    if (state === "ready" && appUpdate.can.restart) return { label: t("updates.notice.restart"), run: () => appUpdate.restart() };
-    if (state === "available" && appUpdate.can.download && (appUpdate.mode === "manual" || downloadFailed || appUpdate.cancelled)) return {
-      label: t(downloadFailed ? "updates.action.retryDownload" : "updates.action.download"), run: () => appUpdate.download() };
-  } else if (notice.kind === "web") return { label: t("updates.reload"), aria: t("updates.reloadNamed"), run: () => window.sidevoiceActions?.reloadToUpdate?.() };
-  const place = UPDATE_PLACE.app;
-  return { label: t("settings.updates.see"), run: () => openSettings({ section: "updates", focus: place }, store), land: place };
+/** Each action's words and icon. Every one is secondary — a notice never outranks the screen under it, and a button standing
+ *  alone in it needs its edge to read as one (Button.tsx) — and carries its action's icon (Restart, Reload and Retry the
+ *  Retry-type one), but Cancel download: a back-out, its words alone (no square that reads as a checkbox).
+ *  `aria`: a fuller name where its words lean on the notice's. */
+const ACTIONS: Record<NoticeActionKind, { label: MessageKey; aria?: MessageKey; Icon?: ComponentType<{ size?: number }> }> = {
+  download: { label: "updates.action.download", Icon: DownloadsIcon },
+  retry: { label: "updates.action.retryDownload", Icon: RefreshIcon },
+  cancel: { label: "updates.action.cancelDownload" },
+  restart: { label: "updates.notice.restart", Icon: RestartIcon },
+  reload: { label: "updates.reload", aria: "updates.reloadNamed", Icon: RefreshIcon },
+  see: { label: "settings.updates.see", Icon: SettingsIcon },
+};
+
+/** What acting on `notice` takes where it is said, as the app can do it. */
+function actionKind(notice: Notice, appUpdate: Notices["appUpdate"]): NoticeActionKind {
+  if (notice.kind === "web") return "reload";
+  const { state, error } = notice.status;
+  if (state === "downloading") return "cancel";
+  const downloadFailed = error?.code === "update-download-failed";
+  if (state === "ready" && appUpdate.can.restart) return "restart";
+  if (state === "available" && appUpdate.can.download && (appUpdate.mode === "manual" || downloadFailed || appUpdate.cancelled)) return downloadFailed ? "retry" : "download";
+  return "see";
 }
 
 /** A notice's action, run where it is said: busy while it runs, what failed (its own call's, or the app's download or
- *  install), cleared as the app moves on. */
-function useNoticeAct(notice: Notice, data: Notices) {
+ *  install), cleared as the app moves on or another update is said. See updates lands in Settings, busy with nothing.
+ *  Busy is the action under way, by name: only its own button turns busy, so a Cancel download the app offers while a
+ *  Download it was asked for has not answered yet (an app may answer once it is done) can be pressed, and the page's Reload,
+ *  shown once × hid the app's update, is never left busy with the app's call. What failed is the update's it was said of
+ *  (its key: its kind, state and version). */
+function useNoticeAct(notice: Notice | null, kind: NoticeActionKind | null, data: Notices) {
   const store = useContext(RoomStoreContext);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<unknown>(null);
-  const action = noticeAction(notice, data, store);
+  const [busy, setBusy] = useState<NoticeActionKind | null>(null);
+  const [failure, setFailure] = useState<{ of: string; reason: unknown } | null>(null);
   // What the app says next replaces what this said of its last call.
-  const state = notice.kind === "app" ? notice.status.state : null;
-  useEffect(() => { setFailure(null); }, [state]);
+  const key = notice?.key ?? null;
+  useEffect(() => { setFailure(null); }, [key]);
+  const { appUpdate } = data;
   async function act() {
-    if (busy) return;
+    if (!kind || !notice || busy === kind) return;
+    const own = kind, of = notice.key;
     setFailure(null);
-    if (action.land) { action.run(); return; }
-    setBusy(true);
-    try { await action.run(); } catch (reason) { setFailure(reason); } finally { setBusy(false); }
+    if (own === "see") { openSettings({ section: "updates", focus: UPDATE_PLACE.app }, store); return; }
+    setBusy(own);
+    try {
+      if (own === "cancel") await appUpdate.cancel();
+      else if (own === "restart") await appUpdate.restart();
+      else if (own === "reload") window.sidevoiceActions?.reloadToUpdate?.();
+      else await appUpdate.download();
+    } catch (reason) { setFailure({ of, reason }); } finally { setBusy((now) => (now === own ? null : now)); }
   }
-  return { action, busy, error: failure ?? (notice.kind === "app" ? appFailure(notice.status) : null), act };
+  const said = failure && failure.of === key ? failure.reason : null;
+  return { busy: busy !== null && busy === kind, error: said ?? (notice?.kind === "app" ? appFailure(notice.status) : null), act };
 }
 
-/** One update, said on one line, its words cut short before its action, which reads them as its description; what
- *  failed under it, over the room too. */
-function NoticeLine({ notice, data }: { notice: Notice; data: Notices }) {
-  const { t } = data;
-  const { action, busy, error, act } = useNoticeAct(notice, data);
+/** What the room draws of one update (`notice`; null while none is said, its region kept): an inline info Alert in a polite
+ *  region of its own, what failed under it, as the room's other notices. Its one action (`action`), and × (`onHide`).
+ *  While it downloads, its words alone: no progress bar (V9). `leaving`: the
+ *  moment it takes to move focus on as it goes, out of reach. `box`: the place it is drawn in, what failed included.
+ *  UpdateNotice draws it with this computer's updates; the catalogue's board with each state. */
+export function UpdateNoticeView({ notice, action, busy = false, error = null, leaving = false, box, onAct, onHide }: {
+  notice: Notice | null; action: NoticeActionKind | null; busy?: boolean; error?: unknown; leaving?: boolean;
+  box?: RefObject<HTMLDivElement | null>; onAct?: () => void; onHide?: () => void }) {
+  const t = translator();
   const textId = useId();
-  const text = noticeText(notice, t);
-  return <div className="update-notice-line" data-kind={notice.kind}>
-    <p id={textId} className="update-notice-text" title={text}>{text}</p>
-    <Button size="sm" variant={action.land ? "secondary" : "primary"} loading={busy} aria-label={action.aria} aria-describedby={action.aria ? undefined : textId}
-      onClick={() => void act()}>{action.label}</Button>
-    {!!error && <ErrorText className="update-notice-error" role="alert" message={updaterFailure(error, { t })} />}
-  </div>;
+  const words = notice ? noticeText(notice, t) : "";
+  const spec = action ? ACTIONS[action] : null;
+  // Its action reads the notice's words as its description, unless its own name already says them (Reload Sidevoice).
+  const button = spec && <Button size="sm" variant="secondary" loading={busy}
+    aria-label={spec.aria && t(spec.aria)} aria-describedby={spec.aria ? undefined : textId} onClick={onAct}>{spec.Icon && <spec.Icon />}{t(spec.label)}</Button>;
+  // What failed of it: a danger Alert, read out at once, outside the polite region (one region, one way of being read);
+  // going with the notice, out of reach as it does.
+  const failure = notice && !!error && <Alert tone="danger" live className="update-notice-error" failure={updaterFailure(error, { t })}
+    data-leaving={leaving || undefined} inert={leaving || undefined} />;
+  // The polite region is in the page a commit before what it says: one that arrives with its words is not reliably read out.
+  // Only what is added or changed in it is read (not atomic): the notice as it arrives, then the words it changes to —
+  // not the whole of it again as its action turns busy.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return (
+    <div ref={box} className="update-notice-alerts">
+      <div role="status" aria-atomic="false" className="update-notice-live">
+        {ready && notice && <Alert tone="accent" className="update-notice" data-kind={notice.kind} data-leaving={leaving || undefined} inert={leaving || undefined}
+          icon={<UpdateIcon />} title={<span id={textId} className="update-notice-words">{words}</span>} action={button}
+          onDismiss={onHide} dismissLabel={t("updates.notice.hide")} />}
+      </div>
+      {failure}
+    </div>
+  );
 }
 
-/** The notice, hanging under the conversation's title over the tile's top edge (operator, 2026-10-19: of the title,
- *  the canvas's top and the conversations' foot, the title); a desktop's only. It floats: it never moves the stage. Never
- *  on the floating card. */
+/** The room's update notice, with the room's notices at the top of its content (App.tsx). Never on the floating card. The
+ *  most pressing update that × did not hide (hidden, the next one waiting shows). It goes at once; going while focus is in
+ *  it or in what failed of it — hidden, or acted on — focus goes to the room's main region. */
 export function UpdateNotice() {
-  const narrow = useMedia(NARROW_QUERY);
-  if (narrow) return null;
-  return <div className="update-anchor"><NoticeShown /></div>;
-}
-
-/** The most pressing update that × did not hide (hidden, the next one waiting shows): its icon, its line, then ×. It comes and goes softly (none under reduced
- *  motion); going while focus is in it — hidden, or acted on — focus goes to the room's main region. Not a live region: a
- *  standing notice. */
-function NoticeShown() {
   const data = useNotices();
-  const { t } = data;
   const [hidden, hideNotice, forget] = useHidden();
   // The app saying none waits (idle: installed, or gone) spends what × hid of its update: what it finds next shows.
   const appIdle = data.appUpdate.status?.state === "idle";
-  useEffect(() => { if (appIdle) forget("app"); }, [appIdle]); // eslint-disable-line react-hooks/exhaustive-deps
-  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (appIdle) forget("app"); }, [appIdle]);
+  const box = useRef<HTMLDivElement>(null);
   const lead = data.notices.find((each) => !hidden.includes(hideKey(each))) ?? null;
-  const { notice, leaving } = useLeaving(lead, box);
-  if (!notice) return null;
-  return <aside ref={box} className="update-notice" data-kind={notice.kind} data-leaving={leaving || undefined} inert={leaving} aria-label={t("updates.title")}>
-    <UpdateIcon size={16} className="update-notice-icon" />
-    <NoticeLine key={notice.kind} notice={notice} data={data} />
-    <Button variant="ghost" tone="neutral" size="icon-sm" className="update-notice-hide" aria-label={t("updates.notice.hide")} title={t("updates.notice.hide")}
-      onClick={() => hideNotice(notice)}><CloseIcon size={16} /></Button>
-  </aside>;
+  const { item: notice, leaving } = useLeaving(lead, box);
+  const action = notice ? actionKind(notice, data.appUpdate) : null;
+  const { busy, error, act } = useNoticeAct(notice, action, data);
+  return <UpdateNoticeView notice={notice} action={action} busy={busy} error={error} leaving={leaving} box={box}
+    onAct={() => void act()} onHide={() => { if (notice) hideNotice(notice); }} />;
 }
 
-/** How long a notice takes to go. */
-const LEAVE_MS = 200;
-const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-
-/** `shown`, or the one just gone while it leaves (`leaving`, LEAVE_MS; at once under reduced motion). */
-function useLeaving(shown: Notice | null, box: RefObject<HTMLElement | null>) {
-  const last = useRef<Notice | null>(null);
+/** `item` while it is shown, or the one just gone (`leaving`) for the moment it takes to move focus on: focus that was in
+ *  `box` as it goes moves on to the page's main region (returnFocus), never to nothing (its × alone would put it there;
+ *  an action that ends it, or the app moving on, would not). Another arriving while one leaves is shown at once. */
+function useLeaving<Item>(item: Item | null, box: RefObject<HTMLElement | null>) {
+  const last = useRef<Item | null>(null);
   const [, gone] = useReducer((n: number) => n + 1, 0);
-  if (shown) last.current = shown;
-  const leaving = !shown && last.current !== null;
+  if (item !== null) last.current = item;
+  const leaving = item === null && last.current !== null;
   useLayoutEffect(() => {
     if (!leaving) return;
     if (box.current?.contains(document.activeElement)) returnFocus();
-    const timer = setTimeout(() => { last.current = null; gone(); }, reducedMotion() ? 0 : LEAVE_MS);
+    const timer = setTimeout(() => { last.current = null; gone(); }, 0);
     return () => clearTimeout(timer);
   }, [leaving, box]);
-  return { notice: shown ?? last.current, leaving };
+  return { item: item ?? last.current, leaving };
 }
 
 /** The updates hidden by the notice's ×, this window's — an app restarted starts over — each until a newer version of

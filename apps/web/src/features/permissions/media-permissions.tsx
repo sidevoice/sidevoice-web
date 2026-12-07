@@ -1,8 +1,6 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { Row } from "../../components/ui/Card";
-import { CheckIcon, PauseIcon, SpeakerIcon } from "../../components/ui/Icons";
+import { Badge, Button, Row, Text } from "@sidevoice/ui/primitives";
+import { AllowIcon, CheckIcon, PauseIcon, RestartIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { host, type MediaDuckAccess, type MediaDuckPermission, type MediaDuckStatus } from "../../host";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { RoomStoreContext } from "../../state/room-store";
@@ -43,7 +41,7 @@ export function useMediaDuck() {
     window.addEventListener("focus", read);
     document.addEventListener("visibilitychange", visible);
     return () => { gone = true; window.removeEventListener("focus", read); document.removeEventListener("visibilitychange", visible); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   /** Sends `request` in `lane`; its answer is shown if no later request was made in that lane, `failed` (if given) when it
    *  fails. */
   const run = (request: () => Promise<MediaDuckStatus>, failed?: MediaDuckStatus, lane = "status") => {
@@ -114,14 +112,14 @@ export function useMediaActions(bridge: MediaBridge | null, run: ReturnType<type
   return { inCall, asking, allow, restart, restarting, refused };
 }
 
-/** The Allow of a permission, the same wherever it is. */
+/** The Allow of a permission, the same wherever it is: tonal, one per row (the step's Continue stays its only primary). */
 export function AllowButton({ asking, onClick, t }: { asking: boolean; onClick(): void; t: Translate }) {
-  return <Button size="sm" variant="primary" loading={asking} onClick={onClick}>{t("perm.allow")}</Button>;
+  return <Button size="sm" variant="tonal" loading={asking} onClick={onClick}><AllowIcon />{t("perm.allow")}</Button>;
 }
 
 /** Restart now, the same wherever it is: waits (disabled) while a call is joined. */
 export function RestartButton({ restarting, inCall, onClick, t }: { restarting: boolean; inCall: boolean; onClick(): void; t: Translate }) {
-  return <Button size="sm" variant="primary" loading={restarting} disabled={inCall} onClick={onClick}>{t("perm.capture.restartNow")}</Button>;
+  return <Button size="sm" variant="tonal" loading={restarting} disabled={inCall} onClick={onClick}><RestartIcon />{t("perm.capture.restartNow")}</Button>;
 }
 
 const ICON: Record<MediaDuckPermission, typeof SpeakerIcon> = { capture: SpeakerIcon, automation: PauseIcon };
@@ -144,13 +142,13 @@ function MediaPermissionRow({ permission, access, asking, inCall, restarting, re
     const target = control.current?.querySelector<HTMLElement>("button, [tabindex]") ?? control.current;
     target?.focus();
     onSay(t(access === "granted" ? `perm.${permission}.allowedNow` : access === "restart" ? "perm.capture.restart" : why));
-  }, [access]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [access]);
   const shownWhy = refused === "perm.capture.restartFailed" ? refused : why;
-  return <Row className="perm-settings-row perm-step-row" label={<span className="perm-label"><span className="perm-plain-icon" aria-hidden><Icon size={18} /></span>{t(`perm.${permission}.label`)}</span>}
+  return <Row className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><span className="perm-plain-icon" aria-hidden><Icon size={18} /></span>{t(`perm.${permission}.label`)}</Text>}
     description={t(shownWhy)}>
     <span ref={control} tabIndex={-1} className="perm-settings-control">
       {access === "granted"
-        ? <span tabIndex={-1} className="perm-badge-focus"><Badge tone="positive" className="perm-badge"><CheckIcon size={12} />{t("wizard.mic.state.granted")}</Badge></span>
+        ? <Badge tabIndex={-1} status="connected" icon={<CheckIcon size={12} />} className="perm-badge perm-badge-focus">{t("wizard.mic.state.granted")}</Badge>
         : access === "restart"
           // Allowed, and only a new process sees it: Restart now (a call is never dropped for it: the button waits, and says
           // so). An app that cannot restart itself: its own page, where the person can see the permission, and the line.

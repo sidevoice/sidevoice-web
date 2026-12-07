@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "../../components/ui/Button";
-import { Dialog } from "../../components/ui/Dialog";
-import { Group, Row } from "../../components/ui/Card";
+import { Button, Group, Row, Text } from "@sidevoice/ui/primitives";
+import { ConfirmDialog } from "@sidevoice/ui/composites";
+import { DeleteIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { host, type ResetBridge } from "../../host";
 import { translator, type MessageKey } from "../../i18n/translator";
@@ -46,10 +46,10 @@ export function ResetReportNotice() {
   }, [data]);
   if (!data || dismissed || (!report && !error)) return null;
   const notice = <div className="data-reset-result" role={report?.state === "partial" || error ? "alert" : "status"}>
-    <Button variant="ghost" size="sm" className="data-reset-dismiss" onClick={() => setDismissed(true)}>{t("data.dismiss")}</Button>
-    <p>{error ? t("data.reportFailed") : t(report?.state === "partial" ? "data.partial" : "data.complete")}</p>
+    <Button variant="ghost" tone="neutral" size="sm" className="data-reset-dismiss" onClick={() => setDismissed(true)}>{t("data.dismiss")}</Button>
+    <Text>{error ? t("data.reportFailed") : t(report?.state === "partial" ? "data.partial" : "data.complete")}</Text>
     {report && <FailedItems failed={report.failed} />}
-    {report?.state === "partial" && <p>{t("data.retryAfterSetup")}</p>}
+    {report?.state === "partial" && <Text>{t("data.retryAfterSetup")}</Text>}
   </div>;
   return wizard ? createPortal(notice, wizard) : notice;
 }
@@ -67,8 +67,8 @@ const COPY: Record<"deleteAll" | "uninstall", ActionCopy> = {
   },
 };
 
-/** One destructive row: its red button opens a short confirmation (what happens in one sentence, what stays behind a
- *  disclosure); the app then asks once more natively and quits to finish. */
+/** One destructive row: its red button opens its question (ConfirmDialog: what happens in one sentence, what it leaves
+ *  alone in another); the app then asks once more natively and quits to finish. */
 type Started = Pick<Awaited<ReturnType<ResetBridge["deleteAll"]>>, "pending" | "failed" | "agents">;
 
 function DangerAction({ action, run, inCall }: { action: keyof typeof COPY; run: () => Promise<Started>; inCall: boolean }) {
@@ -79,8 +79,6 @@ function DangerAction({ action, run, inCall }: { action: keyof typeof COPY; run:
   const [error, setError] = useState<MessageKey | null>(null);
   const [report, setReport] = useState<Report>(null);
   const [quitting, setQuitting] = useState(false);
-  const cancel = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
 
   async function confirm() {
     if (!open || busy || inCall) return;
@@ -103,26 +101,22 @@ function DangerAction({ action, run, inCall }: { action: keyof typeof COPY; run:
 
   return <>
     <Row label={t(copy.title)} description={t(copy.hint)}>
-      <Button id={copy.id} variant="danger" size="sm" disabled={inCall || busy || quitting}
-        onClick={() => { setError(null); setOpen(true); }}>{t(copy.action)}</Button>
+      <Button id={copy.id} variant="secondary" tone="danger" size="sm" aria-haspopup="dialog" disabled={inCall || busy || quitting}
+        onClick={() => { setError(null); setOpen(true); }}><DeleteIcon />{t(copy.action)}</Button>
     </Row>
-    {quitting && <p className="data-reset-note" role="status">{t(copy.quitting)}</p>}
-    {report && <div className="data-reset-note" role={report.state === "partial" ? "alert" : "status"}>
-      <p>{t(report.state === "partial" ? "data.partial" : "data.complete")}</p>
+    {quitting && <Text className="data-reset-note" tone="muted" announce="polite">{t(copy.quitting)}</Text>}
+    {report && <Text as="div" className="data-reset-note" tone={report.state === "partial" ? "danger" : "muted"} announce={report.state === "partial" ? "assertive" : "polite"}>
+      <Text>{t(report.state === "partial" ? "data.partial" : "data.complete")}</Text>
       <FailedItems failed={report.failed} />
-    </div>}
-    {error && !open && <p className="data-reset-note" role="alert">{t(error)}</p>}
-    {open && createPortal(<Dialog open size="sm" titleId={titleId} title={t(copy.confirmTitle)}
-      initialFocus={cancel} onClose={busy ? undefined : () => setOpen(false)}
-      footer={<>
-        <Button ref={cancel} variant="ghost" tone="neutral" disabled={busy} onClick={() => setOpen(false)}>{t("data.cancel")}</Button>
-        <Button variant="danger" loading={busy} disabled={inCall} onClick={() => void confirm()}>{t(copy.action)}</Button>
-      </>}>
-      <p>{t(copy.confirmWhat)}</p>
+    </Text>}
+    {error && !open && <Text className="data-reset-note" tone="danger" announce="assertive">{t(error)}</Text>}
+    <ConfirmDialog open={open} className="data-reset-dialog" title={t(copy.confirmTitle)} confirm={t(copy.action)} icon={<DeleteIcon />}
+      busy={busy} confirmDisabled={inCall} cancelLabel={t("data.cancel")} onCancel={() => setOpen(false)} onConfirm={() => void confirm()}>
+      <Text>{t(copy.confirmWhat)}</Text>
       {/* What it does not touch, in one line (operator, 2026-10-16): only Sidevoice's own data here. */}
-      <p className="muted">{t("data.confirmLimits")}</p>
-      {error && <p role="alert">{t(error)}</p>}
-    </Dialog>, document.body)}
+      <Text tone="muted">{t("data.confirmLimits")}</Text>
+      {error && <Text announce="assertive">{t(error)}</Text>}
+    </ConfirmDialog>
   </>;
 }
 
@@ -141,6 +135,6 @@ export function DangerZone() {
       <DangerAction action="deleteAll" run={() => data.deleteAll()} inCall={inCall} />
       {uninstall && <DangerAction action="uninstall" run={() => uninstall.uninstall!()} inCall={inCall} />}
     </Group>
-    {inCall && <p className="data-reset-note" role="status">{t("data.endCall")}</p>}
+    {inCall && <Text className="data-reset-note" tone="muted" announce="polite">{t("data.endCall")}</Text>}
   </div>;
 }

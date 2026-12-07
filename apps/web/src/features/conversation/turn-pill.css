@@ -1,21 +1,38 @@
-/* TurnPill (TurnPill.tsx): the person's open turn, the same at every place that shows it. Sized in `em` of the pill's `--pill-fs`
- * (components/ui/pill.css), so the stage's and the transcript's differ by a size step and nothing else. */
-.turn-pill .ui-pill-lead { gap: .5em; }
-/* The microphone wears the pill's own text colour (the card's ink, the bubble's), light and dark: no state colour, nothing to draw the eye. */
-.turn-pill .turn-mic { width: 1.3em; height: 1.3em; flex: none; color: inherit; }
-/* The bars: the brand mark's shape, each a share of the tallest (`--s`), drawn by a transform alone. */
-.turn-bars { display: inline-flex; align-items: center; gap: .13em; height: 1.2em; color: var(--sv-accent); }
-.turn-bars i { display: block; width: .22em; height: 100%; border-radius: .11em; background: currentColor; transform: scaleY(var(--s)); }
-/* Listening: TurnPill writes each bar's transform at the level (no transition: one restarted on every reading is what the motion guard forbids).
- * Transcribing: they blink, a wave from the first bar to the last: down to under a third of their height and to .4 of their strength,
- * and back. Transform and opacity only. */
-.turn-bars[data-phase="transcribing"] i { animation: turn-bar-blink 1.1s ease-in-out infinite; animation-delay: calc(var(--k) * -.14s); }
-@keyframes turn-bar-blink {
-  0%, 100% { transform: scaleY(var(--s)); opacity: 1; }
-  50% { transform: scaleY(calc(var(--s) * .3)); opacity: .4; }
+/* TurnPill (TurnPill.tsx): the person's open turn, the same at every place that shows it. Sized in `em` of --pill-fs (the
+ * transcript's 13px, or a share of the stage's person type), which the place holding it sets as its type, so the stage's and
+ * the transcript's differ by a size step and nothing else. Laid out here; painted by the place that holds it (the
+ * transcript's bubble, transcript.css; the stage's card, stage-voice.css) from the --turn-* properties below, which say how
+ * it looks in each phase (T8b):
+ *  - the person's colour, as what it becomes once sent (their bubble's soft fill, ink and inner light: tokens.css
+ *    --sv-person-bubble-*), never the agent's white;
+ *  - listening: a live edge, the accent at 55% (3:1 and more on white and on the stage), and the microphone in the accent's
+ *    ink (8.9:1 on the fill), as its bars are;
+ *  - transcribing: the bubble's own calmer edge, the transcript's lines in the muted ink (5.8:1);
+ *  - the change crossfades: the glyph (IconSwap), the edge and the ink over --sv-dur-swap.
+ * Its ink is the glyph's alone (the bars and the × draw in their own colours). */
+.turn-pill[data-size] {
+  --pill-fs: calc(13px * var(--sv-text-scale, 1));
+  --pill-pad: .45em .95em;
+  --turn-fill: var(--sv-person-bubble-bg); --turn-inner: var(--sv-person-bubble-inner);
+  --turn-edge: var(--sv-person-bubble-edge); --turn-ink: var(--sv-text-muted);
+  display: inline-flex; align-items: center; gap: .5em; box-sizing: border-box; max-width: 100%; padding: var(--pill-pad); white-space: nowrap;
+  transition: border-color var(--sv-dur-swap) var(--sv-ease), color var(--sv-dur-swap) var(--sv-ease);
 }
-/* A device that asks for less motion: still, at the shape, dimmer. */
-.turn-bars[data-still] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
-@media (prefers-reduced-motion: reduce) {
-  .turn-bars[data-phase] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
-}
+.turn-pill[data-size="stage"] { --pill-fs: calc(var(--fs, 16px) * .78); }
+.turn-pill[data-action] { --pill-pad: .45em .4em .45em .95em; }
+.turn-pill[data-phase="listening"] { --turn-edge: color-mix(in srgb, var(--sv-accent) 55%, var(--sv-accent-soft)); --turn-ink: var(--sv-accent-text); }
+.turn-pill-lead { display: inline-flex; align-items: center; gap: .5em; }
+/* The glyph's two faces, one place (IconSwap: the larger face's size, so the pill keeps its width). */
+.turn-pill .turn-mic { width: 1.3em; height: 1.3em; flex: none; }
+/* The lines a little smaller: a wide drawing beside a narrow one, so the two read the same weight. */
+.turn-pill .turn-lines { width: 1.2em; height: 1.2em; flex: none; }
+/* The comparison (Product/Conversation/TurnPill › Looks): data-sv-turn-pill="before" on an ancestor draws it as it was, the
+ * place's own white card and ink, the microphone simply gone while transcribing. The scope goes once the look is decided. */
+[data-sv-turn-pill="before"] .turn-pill[data-size] { --turn-fill: initial; --turn-edge: initial; --turn-inner: initial; --turn-ink: initial; }
+[data-sv-turn-pill="before"] .turn-pill[data-phase="transcribing"] .turn-glyph { display: none; }
+/* The × that takes the turn back (CancelTurn, an IconButton xs circle secondary), at the pill's end on every place the pill shows, and on
+ * a draft (transcript.css floats it there): 9px from what it follows, reaching 36px for a pointer. A copy that is only measured keeps
+ * its room with an empty box of its size. */
+.turn-cancel { margin-left: 9px; }
+.turn-cancel::after { content: ""; position: absolute; inset: -6px; }
+.turn-cancel-space { display: inline-block; flex: none; width: 24px; height: 24px; margin-left: 9px; }

@@ -1,10 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { Dialog } from "../../components/ui/Dialog";
-import { Field } from "../../components/ui/Field";
-import { Input } from "../../components/ui/Input";
+import { Alert, Badge, Button, Dialog, Field, Heading, Input, Pressable, Text, type Status as Status_ } from "@sidevoice/ui/primitives";
 import { useVariant } from "../../lib/variants";
 import { translator, type Translate } from "../../i18n/translator";
 import type { MessageKey } from "../../i18n/locales/en";
@@ -35,6 +30,7 @@ function problemOf(error: unknown): Problem {
   return { kind: "field", key: FIELD_ERRORS[code] ?? "addresses.failed" };
 }
 
+const STATUS_OF: Record<Status, Status_> = { reachable: "connected", unreachable: "disconnected", impostor: "error", blocked: "attention", checking: "pending" };
 const STATUS_WORDS: Record<Exclude<Status, "checking">, MessageKey> = {
   reachable: "addresses.reachable", unreachable: "addresses.unreachable", impostor: "addresses.impostor", blocked: "addresses.blocked",
 };
@@ -70,15 +66,15 @@ type Addresses = ReturnType<typeof useAddresses>;
 function StatusBadge({ url, list, t }: { url: string; list: Addresses; t: Translate }) {
   const status = list.status[url];
   return <>
-    {list.last === url && <Badge tone="accent" tag>{t("addresses.answeredLast")}</Badge>}
-    {list.unproven.includes(url) && <Badge tone="warning" tag title={t("addresses.unverifiedHint")}>{t("addresses.unverified")}</Badge>}
-    {status ? <Badge tone={status === "reachable" ? "positive" : status === "checking" ? "neutral" : "danger"} dot role="status">{status === "checking" ? t("addresses.checking") : t(STATUS_WORDS[status])}</Badge> : null}
+    {list.last === url && <Badge tone="accent">{t("addresses.answeredLast")}</Badge>}
+    {list.unproven.includes(url) && <Badge status="attention" title={t("addresses.unverifiedHint")}>{t("addresses.unverified")}</Badge>}
+    {status ? <Badge status={STATUS_OF[status]} role="status">{status === "checking" ? t("addresses.checking") : t(STATUS_WORDS[status])}</Badge> : null}
   </>;
 }
 
 /** What went wrong with a Remove or a Check, said where the person is looking (in a dialog, inside it). */
 function Note({ list, t }: { list: Addresses; t: Translate }) {
-  return list.note ? <p className="address-note" role="alert">{t(list.note)}</p> : null;
+  return list.note ? <Text size="sm" tone="danger" role="alert" className="address-note">{t(list.note)}</Text> : null;
 }
 
 /** The address as the person wrote it, tried before it is kept. A failure is said under the field; one that is the person's to decide
@@ -89,7 +85,7 @@ function AddressEditor({ list, initial = "", replacing = null, onDone, onCancel 
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const prompt = useRef<HTMLSpanElement>(null);
+  const prompt = useRef<HTMLElement>(null);
   useEffect(() => { input.current?.focus(); }, []);
   useEffect(() => { if (problem && problem.kind !== "field") prompt.current?.focus(); }, [problem]);
   const run = async (options: { insecure?: boolean; saveUnproven?: boolean } = {}) => {
@@ -100,17 +96,19 @@ function AddressEditor({ list, initial = "", replacing = null, onDone, onCancel 
     finally { setBusy(false); }
   };
   const submit = (event: FormEvent) => { event.preventDefault(); void run(); };
-  return <div className="address-editor" role="group" aria-label={t(replacing ? "addresses.edit" : "addresses.add")}
-    onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onCancel(); } }}>
+  return <div className="address-editor" role="group" aria-label={t(replacing ? "addresses.edit" : "addresses.add")}>
     {/* Not a form: Settings is one, and a form inside it would submit the page. */}
     <Field label={t("addresses.field")} hint={t("addresses.fieldHint")} error={problem?.kind === "field" ? t(problem.key) : undefined}>
       <Input ref={input} value={text} placeholder={t("addresses.placeholder")} inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false}
         onChange={(event) => { setText(event.target.value); setProblem(null); }}
-        onKeyDown={(event) => { if (event.key === "Enter") submit(event); }} />
+        onKeyDown={(event) => {
+          if (event.key === "Enter") submit(event);
+          else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onCancel(); }
+        }} />
     </Field>
-    {problem?.kind === "httpPrivate" && <Alert tone="warning" title={<span ref={prompt} tabIndex={-1}>{t("addresses.httpPrivate")}</span>}>
+    {problem?.kind === "httpPrivate" && <Alert tone="warning" title={<Text as="span" ref={prompt} tabIndex={-1}>{t("addresses.httpPrivate")}</Text>}>
       <Button size="sm" variant="secondary" loading={busy} onClick={() => void run({ insecure: true })}>{t("addresses.agree")}</Button></Alert>}
-    {problem?.kind === "unproven" && <Alert tone="warning" title={<span ref={prompt} tabIndex={-1}>{t("addresses.unprovenAsk")}</span>}>
+    {problem?.kind === "unproven" && <Alert tone="warning" title={<Text as="span" ref={prompt} tabIndex={-1}>{t("addresses.unprovenAsk")}</Text>}>
       <Button size="sm" variant="secondary" loading={busy} onClick={() => void run({ saveUnproven: true })}>{t("addresses.saveAnyway")}</Button></Alert>}
     <div className="address-editor-actions">
       <Button size="sm" variant="ghost" tone="neutral" onClick={onCancel}>{t("hosts.cancel")}</Button>
@@ -170,9 +168,9 @@ function CompactList({ list, name }: { list: Addresses; name: string }) {
   return <>
     <div className="address-list address-list--compact" role="list" aria-label={t("addresses.title")}>
       {list.urls.map((url, index) => <div key={url} role="listitem" className="address-row" data-address={url}>
-        <button type="button" className="address-open" aria-label={t("addresses.editNamed", { address: url })} aria-describedby={prefix + "-" + index} onClick={() => setOpen(url)}>
+        <Pressable className="address-open" aria-label={t("addresses.editNamed", { address: url })} aria-describedby={prefix + "-" + index} onClick={() => setOpen(url)}>
           <span className="address-url">{url}</span><span className="address-state" id={prefix + "-" + index}><StatusBadge url={url} list={list} t={t} /></span>
-        </button>
+        </Pressable>
       </div>)}
     </div>
     <div><Button size="sm" variant="secondary" disabled={list.full} onClick={() => setOpen("new")}>{t("addresses.add")}</Button></div>
@@ -200,8 +198,8 @@ export function MachineAddresses({ machine, name }: { machine: MachineView; name
   const list = useAddresses(machine);
   if (!machine.pairingId || machine.local || machine.revoked) return null;
   return <section className="host-section host-addresses" aria-labelledby={"host-addresses-" + machine.id}>
-    <h4 id={"host-addresses-" + machine.id}>{t("addresses.title")}</h4>
-    <p className="muted host-addresses-hint">{t("addresses.hint", { machine: name })}</p>
+    <Heading level={4} id={"host-addresses-" + machine.id}>{t("addresses.title")}</Heading>
+    <Text size="sm" tone="muted" className="host-addresses-hint">{t("addresses.hint", { machine: name })}</Text>
     {variant === "rows" ? <RowsList list={list} name={name} /> : variant === "dialog" ? <CompactList list={list} name={name} /> : <ChipList list={list} name={name} />}
     {variant === "rows" && <Note list={list} t={t} />}
   </section>;

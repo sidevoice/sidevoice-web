@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
-import { CheckIcon, EndOfTurnIcon, MachinesIcon, MicrophoneIcon, OtherMachineIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "../../components/ui/Icons";
+import { Heading, Text, Truncate } from "@sidevoice/ui/primitives";
+import { CheckIcon, EndOfTurnIcon, MachinesIcon, MicrophoneIcon, OtherMachineIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { currentDeviceName } from "../../state/device-name";
 import { ConnectYourAgent } from "../room/ConnectYourAgent";
@@ -20,10 +21,10 @@ function RecapRow({ icon, label, value, detail, state = "done" }: { icon: ReactN
   return <div className="wizard-recap-row" data-state={state}>
     <span className="wizard-recap-icon" aria-hidden>{icon}</span>
     <dt>{label}</dt>
-    {/* One line always: a long model name ends in an ellipsis, said whole on hover. */}
-    <dd title={detail ? `${value} · ${detail}` : value}>{value}{detail && <span className="wizard-recap-detail"> · {detail}</span>}</dd>
+    {/* One line always: a long model name ends in an ellipsis, said whole in a tooltip while it is cut. */}
+    <Truncate text={detail ? `${value} · ${detail}` : value}><dd>{value}{detail && <Text as="span" className="wizard-recap-detail" weight="regular" tone="muted"> · {detail}</Text>}</dd></Truncate>
     {state === "done" && <span className="wizard-recap-check" aria-hidden><CheckIcon size={12} /></span>}
-    {state === "missing" && <span className="wizard-recap-dash" aria-hidden>–</span>}
+    {state === "missing" && <Text as="span" className="wizard-recap-dash" weight="semibold" tone="muted" aria-hidden>–</Text>}
   </div>;
 }
 
@@ -63,12 +64,12 @@ export function ReadyStep({ path, machineName, title, t, live, microphoneNone = 
   return <section className="wizard-ready">
     <div className="wizard-ready-hero">
       <span className="wizard-ready-mark" aria-hidden><SidevoiceMark size={64} /></span>
-      <h2 id="wizard-title" className="wizard-title wizard-ready-title" ref={title} tabIndex={-1}>
+      <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title wizard-ready-title" ref={title}>
         {t(partial ? "wizard.title.readyPartial" : "wizard.title.ready")}
-      </h2>
+      </Heading>
     </div>
     <div className="wizard-recap">
-      <h3 className="sr-only">{t("wizard.recap.title")}</h3>
+      <Heading level={3} className="sr-only">{t("wizard.recap.title")}</Heading>
       <dl className="wizard-recap-list">
         {/* A row per step of the setup, as its stepper has them — this device (the basics), the microphone, the machine,
             transcription, the voice, the end of turn: six, two by three (operator, 2026-10-16). */}
@@ -81,7 +82,7 @@ export function ReadyStep({ path, machineName, title, t, live, microphoneNone = 
           // The model by its name when one ends turns, Silence otherwise: one word or one name, as the other rows.
           value={draft?.end_of_turn === "smart-turn" && turn.model ? turn.model.id : t("voice.endOfTurn.silence")} />
       </dl>
-      <p className="wizard-recap-note">{t("wizard.recap.note")}</p>
+      <Text tone="muted" className="wizard-recap-note">{t("wizard.recap.note")}</Text>
     </div>
     <div className="wizard-ready-connect"><ConnectYourAgent titleAs="h3" compact /></div>
   </section>;

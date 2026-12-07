@@ -1,8 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { Button } from "../../components/ui/Button";
-import { DropdownMenu, DropdownMenuItem } from "../../components/ui/DropdownMenu";
-import { ContextMenu, ContextMenuItem } from "../../components/ui/ContextMenu";
-import { CloseIcon, CloseUpIcon, ConversationsIcon, HarnessIcon, MoreIcon, OtherMachineIcon, SettingsIcon, SidevoiceMark, StateGlyph, ThisComputerIcon } from "../../components/ui/Icons";
+import { Badge, Heading, IconButton, Scrim, Text } from "@sidevoice/ui/primitives";
+import { CloseUpIcon, ConversationsIcon, SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
 import { isNarrow, useCallLayout } from "../../state/call-layout";
@@ -10,26 +8,20 @@ import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { GearNewMark, useHighlights } from "../highlights/highlights";
 import { useSettingsAttention } from "../settings/settings-attention";
 import { useUpdateMark } from "../updates/update-mark";
-import { machineStatus } from "../settings/machine-status";
-import { StateOnIcon, machineEntryName, machineEntryTitle } from "../settings/MachineState";
-import type { ParticipantView } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
-import { ConversationAvatar } from "../call/ConversationAvatar";
-import { conversationState, hasUnread, isHolding, machineGroups, stateText } from "../call/conversation-state";
-import { selectInCall, useStageConversation } from "../call/stage-view";
-import { ConversationRows } from "./ConversationRows";
-import { ConversationsToggle, useConversationsRail } from "./conversations-toggle";
+import { ConversationList } from "./ConversationList";
+import { ConversationsToggle, RailButton, useConversationsRail } from "./conversations-toggle";
 import { NewConversation } from "./NewConversation";
 import { openSettings } from "../settings/open-settings";
 import "./room.css";
 
-/** How a conversation's harness is reached, when that matters; the harness itself is its mark, never its name. */
-function harnessLine(row: ParticipantView) {
-  return [row.model, row.effort].filter(Boolean).join(" · ") + (row.route ? (row.model ? " · " : "") + row.route : "") || null;
-}
-
 /** Asked for by the runtime when a call finds no conversation to land on. */
 export const OPEN_CONVERSATIONS = "sidevoice-conversations-open";
+
+/* The rail's count badge on the heading's icon (T41): the count recipe's solid in the accent (decided 2026-12-03, "B"), as the
+ * gear's count is. */
+/** Past this the rail's badge says "99+" (the heading's words, and its name, say the whole count). */
+const RAIL_COUNT_MAX = 99;
 
 /* What is talking in this room, grouped by the machine each conversation runs on, each with its agent's avatar and
  * the dot of its state. On a desktop it is a column that collapses into a rail of the same avatars, and stays as it
@@ -43,13 +35,8 @@ export const OPEN_CONVERSATIONS = "sidevoice-conversations-open";
 /** `blocked`: nothing set up to talk to yet (the setup put off, or no machine): no conversations and no New
  *  conversation, only the brand and Settings (operator, 2026-10-16). */
 export function ConversationSidebar({ blocked = false }: { blocked?: boolean } = {}) {
-  // The conversation on the stage is the one marked in the list, whether or not the call has moved to it yet.
-  const onStage = useStageConversation().threadId;
   const t = translator();
   const participants = useRoomStore((state) => state.participants);
-  const machines = useRoomStore((state) => state.machines);
-  const localStatus = useRoomStore((state) => state.facts.localHostStatus);
-  const inCall = useRoomStore(selectInCall);
   const openConversations = useCallLayout((state) => state.openConversations);
   const close = useCallLayout((state) => state.closeConversations);
   const { rail, narrow, compact, open } = useConversationsRail();
@@ -70,8 +57,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
     window.addEventListener(OPEN_CONVERSATIONS, show);
     return () => window.removeEventListener(OPEN_CONVERSATIONS, show);
   }, [openConversations]);
-  // The panel hangs from the header's lower edge, wherever a banner above the room has put it: measured once per
-  // opening, before it paints.
+  // The panel hangs from the header's lower edge, wherever it is: measured once per opening, before it paints.
   useLayoutEffect(() => {
     if (!modal || !narrow) return;
     const header = document.querySelector(".room-header");
@@ -104,64 +90,33 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
     if (modal) chosen.current = threadId;
     close();
   };
-  const unread = (row: ParticipantView) => hasUnread(row, onStage);
-  // The conversations' icon with their number: the list's heading wears it, open and in the rail.
-  const chip = <span className="conversations-chip" aria-hidden="true"><ConversationsIcon size={14} /><span className="conversations-count">{participants.length}</span></span>;
 
   return (
     <>
       <aside id="conversations" ref={panel} className="conversation-sidebar" data-collapsed={rail || undefined} data-open={open || undefined}
         role={modal ? "dialog" : undefined} aria-modal={modal || undefined} aria-label={t("sidebar.title")}>
         {/* The brand at the column's head, where the room has no header (VARIANTS layout "meet"); hidden otherwise. */}
-        <div className="sidebar-brand"><span className="sidebar-brand-mark"><SidevoiceMark size={28} /></span><span translate="no">Sidevoice</span>
+        <div className="sidebar-brand"><span className="sidebar-brand-mark"><SidevoiceMark size={28} /></span><Text as="span" className="sidebar-brand-name" translate="no">Sidevoice</Text>
           {/* The control rides in the logo row, at its end when open, in the logo's slot in the rail. */}
           <ConversationsToggle />
         </div>
         <div className="sidebar-head">
-          {/* Icon and count are one face, as the call card's switcher wears them (call-card.css .card-conversations-button);
-              no chevron: the list is already open here. */}
-          <h2>{blocked ? <ConversationsIcon /> : chip}<span className="sidebar-title-text">{t("sidebar.title")}</span></h2>
-          <Button variant="ghost" tone="neutral" size="icon-sm" className="sidebar-close" aria-label={t("sidebar.close")} title={t("sidebar.close")} onClick={close}>
+          {/* The list's heading: its icon on the avatars' column, its title, and how many there are as part of the title (T9:
+              no chip of its own). In the rail the words and the count fade (still the heading's name: "Conversations 5") and
+              the count comes back as a badge on the icon's corner, as a notification count (T41, room.css); none at 0. A
+              phone has no rail, so no badge. */}
+          <Heading level={2} size="sm" className="sidebar-heading"><ConversationsIcon size={16} /><span className="sidebar-title"><Text as="span" className="sidebar-title-text">{t("sidebar.title")}</Text></span>
+            {/* A space for assistive tech ("Conversations 5"); a flex row draws none. */}
+            {!blocked && <>{" "}<span className="conversations-count">{participants.length}</span></>}
+            {!blocked && !narrow && participants.length > 0 && <Badge tone="accent" appearance="solid" size="xs" count={participants.length} max={RAIL_COUNT_MAX} ring
+              className="conversations-badge" aria-hidden="true" />}</Heading>
+          <IconButton size="sm" className="sidebar-close" label={t("sidebar.close")} onClick={close}>
             <CloseUpIcon />
-          </Button>
+          </IconButton>
         </div>
         <div id="participants" className="sidebar-body">
-          {!blocked && machineGroups(participants).map((group) => {
-            const machine = group.machine || t("sidebar.unknownMachine");
-            // The machine's connected mark is the one Machines wears (StateOnIcon), from the same reach.
-            const view = machines.find((entry) => entry.pairingId === group.rows[0]?.machineId) ?? null;
-            const state = view ? machineStatus(view, localStatus, false, t) : null;
-            return (
-              <section className="sidebar-group" key={group.key} aria-label={state ? machineEntryName(machine, state, false, t) : machine}>
-                <h3 className="sidebar-group-label" aria-hidden={rail || undefined} title={state ? machineEntryTitle(machine, state) : undefined}>
-                  <StateOnIcon icon={view?.local ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} status={state} /><span translate="no">{machine}</span></h3>
-                <ConversationRows
-                  className="sidebar-rows"
-                  rows={group.rows.map((row) => row.threadId === onStage && !row.selected ? { ...row, selected: true } : row)}
-                  onSelect={select}
-                  lead={(row) => <ConversationAvatar row={row} pop attention={unread(row)} />}
-                  tooltip={(row) => [row.title + " · " + stateText(row, inCall, t), harnessLine(row), row.detail, row.activityNote].filter(Boolean).join("\n\n")}
-                  label={(row) => [row.title, stateText(row, inCall, t), unread(row) ? t("state.unread") : null].filter(Boolean).join(" · ")}
-                  sub={(row) => (
-                    <span className="sidebar-state" data-state={conversationState(row, inCall)}>
-                      {row.harness && <HarnessIcon harness={row.harness} size={12} />}
-                      {isHolding(row) && <StateGlyph kind="holding" size={14} />}
-                      <span className="sidebar-state-text">{stateText(row, inCall, t)}</span>
-                    </span>
-                  )}
-                  // The same options on the secondary click anywhere on the row (operator, 2026-10-16): Remove from this device, for now.
-                  wrap={(row, node) => <ContextMenu label={t("sidebar.options", { title: row.title })}
-                    items={<ContextMenuItem danger onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}><CloseIcon />{t("sidebar.removeConversation")}</ContextMenuItem>}>{node}</ContextMenu>}
-                  aside={(row) => (
-                    <DropdownMenu label={t("sidebar.options", { title: row.title })} trigger={<Button variant="ghost" tone="neutral" size="icon-sm" className="participant-more" aria-label={t("sidebar.options", { title: row.title })}><MoreIcon /></Button>}>
-                      <DropdownMenuItem danger onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}><CloseIcon />{t("sidebar.removeConversation")}</DropdownMenuItem>
-                    </DropdownMenu>
-                  )}
-                />
-              </section>
-            );
-          })}
-          {!blocked && !participants.length && <p className="sidebar-empty">{t("sidebar.empty")}</p>}
+          {!blocked && <ConversationList onSelect={select} rail={rail} />}
+          {!blocked && !participants.length && <Text size="sm" className="sidebar-empty">{t("sidebar.empty")}</Text>}
           {/* A new conversation follows the last one, in either layout. */}
           {!blocked && <div className="sidebar-new"><NewConversation rail={rail && !narrow} /></div>}
         </div>
@@ -171,13 +126,13 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
           <SidebarSettings rail={rail} onOpen={close} />
         </div>}
       </aside>
-      <div ref={scrim} className="conversations-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
+      <Scrim ref={scrim} className="conversations-scrim" open={open} onDismiss={close} />
     </>
   );
 }
 
-/** Settings at the conversations' foot: named beside the list, a gear in the rail, named by its label and its tooltip
- *  there; its mark when something is new. */
+/** Settings at the conversations' foot: its gear on the avatars' column and its name after it; in the rail the name goes
+ *  (the same button, narrowed), and its label is its tooltip there; its mark when something is new. */
 function SidebarSettings({ rail, onOpen }: { rail: boolean; onOpen: () => void }) {
   const t = translator();
   const store = useContext(RoomStoreContext);
@@ -187,10 +142,10 @@ function SidebarSettings({ rail, onOpen }: { rail: boolean; onOpen: () => void }
   const label = attention ? t("settings.attention") : news.length ? t("highlights.gear", { n: news.length }) : update ? t("settings.updateAvailable") : t("header.settings");
   return (
     // Settings' own trigger (aria-controls): closed, Settings gives focus back here when what opened it has gone.
-    <Button variant="ghost" tone="neutral" size={rail ? "icon" : "md"} block={!rail} className="sidebar-settings" aria-label={label} title={label}
+    <RailButton rail={rail} tip={label} variant="ghost" tone="neutral" block className="sidebar-settings" aria-label={label}
       aria-haspopup="dialog" aria-controls="language-settings"
       onClick={() => { onOpen(); openSettings({}, store); }}>
-      <SettingsIcon size={20} />{!rail && <span>{t("header.settings")}</span>}<GearNewMark count={news.length} attention={attention} update={update} />
-    </Button>
+      <SettingsIcon /><Text as="span" className="sidebar-label">{t("header.settings")}</Text><GearNewMark count={news.length} attention={attention} update={update} />
+    </RailButton>
   );
 }

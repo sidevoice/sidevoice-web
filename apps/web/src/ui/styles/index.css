@@ -1,0 +1,8 @@
+/* The components' stylesheet (`@sidevoice/ui/styles.css`): the tokens, the page's base, then every component, in that
+ * order. A page loads it once, where its own styles expect the design tokens (after anything they must win over).
+ *
+ * Page contract: these rules read `data-theme` and `data-motion` on any ancestor (the page sets them), and the root's
+ * `data-input` and an element's `data-takes-keys` (set by `startInputModality`, the module's). */
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";

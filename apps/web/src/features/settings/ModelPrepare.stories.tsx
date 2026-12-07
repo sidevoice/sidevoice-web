@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { fn } from "storybook/test";
 import type { ModelBuild } from "@sidevoice/engine";
 import { ModelPrepare, type PrepareStatus } from "./ModelPrepare";
 import { voiceFailure } from "./error-message";
-import { Button } from "../../components/ui/Button";
-import { Field } from "../../components/ui/Field";
-import { Select } from "../../components/ui/Select";
+import { Button, Field, Select } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 
 /* A chosen model made ready on this device, one block wherever a model is chosen (the first-run setup, Settings): the
@@ -36,11 +34,11 @@ function stateProps(status: PrepareStatus) {
   return {
     status, fraction: status === "downloading" ? 0.42 : null,
     error: status === "failed" ? failure.text : undefined, errorDetails: status === "failed" ? failure.details : undefined,
-    readyAction: <Button size="sm">{t("try.tryIt")}</Button>,
+    readyAction: <Button variant="tonal" size="sm">{t("try.tryIt")}</Button>,
   };
 }
 
-function Specimen({ status, children }: { status: PrepareStatus; children: ReactNode }) {
+function Specimen({ status, children }: { status: string; children: ReactNode }) {
   return <div><p className="catalogue-label">{status}</p>{children}</div>;
 }
 
@@ -61,7 +59,7 @@ type Story = StoryObj<typeof meta>;
 
 /** With the pickers (they lock while it downloads) and the try once ready. */
 export const Playground: Story = {
-  render: (args) => <ModelPrepare {...args} pickers={(locked) => <Pickers locked={locked} />} readyAction={<Button size="sm">{translator()("try.tryIt")}</Button>} />,
+  render: (args) => <ModelPrepare {...args} pickers={(locked) => <Pickers locked={locked} />} readyAction={<Button variant="tonal" size="sm">{translator()("try.tryIt")}</Button>} />,
 };
 
 /** The status row (no build that runs here), in every status. */
@@ -86,3 +84,36 @@ export const Pending: Story = {
       pickers={(locked) => <Pickers locked={locked} />} {...stateProps("downloading")} />;
   },
 };
+
+/** A model downloading, as Settings and the first-run setup show it (ModelPrepare composes the bar, through its steps):
+ *  its status row beside Cancel, or its spec sheet's Status row; then its check, the same bar with no figure. Press Run
+ *  to watch one go from the first byte to ready. */
+export const InContext: Story = {
+  name: "In context (model download row)",
+  render: () => <div className="catalogue-stack" style={{ maxWidth: 520 }}>
+    <Specimen status="live"><LiveDownload /></Specimen>
+    <Specimen status="status row: downloading"><ModelPrepare status="downloading" model="whisper-small" size={466e6} fraction={0.42} /></Specimen>
+    <Specimen status="spec sheet: downloading"><ModelPrepare status="downloading" model="whisper-small" size={466e6} fraction={0.42} build={BUILD} /></Specimen>
+    <Specimen status="spec sheet: checking"><ModelPrepare status="verifying" model="whisper-small" size={466e6} build={BUILD} /></Specimen>
+    <Specimen status="a provider's model, its size unknown: a percentage"><ModelPrepare status="downloading" model="kokoro" fraction={0.64} /></Specimen>
+  </div>,
+};
+
+/** A download that runs by itself: bytes in uneven steps, then checked and loaded, then ready. */
+function LiveDownload() {
+  const [run, setRun] = useState(0);
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    setAt(0);
+    let step = 0;
+    const timer = setInterval(() => { step += 1; setAt(step); if (step >= 16) clearInterval(timer); }, 450);
+    return () => clearInterval(timer);
+  }, [run]);
+  const fraction = Math.min(1, at / 11);
+  const status: PrepareStatus = !run ? "absent" : at <= 11 ? "downloading" : at <= 13 ? "verifying" : at <= 15 ? "loading" : "ready";
+  return <div className="catalogue-stack" style={{ gap: 8 }}>
+    <ModelPrepare status={status} model="whisper-small" size={466e6} fraction={fraction} build={BUILD} onDownload={() => setRun((n) => n + 1)}
+      onCancel={() => setRun(0)} readyAction={<Button variant="tonal" size="sm" onClick={() => setRun((n) => n + 1)}>Run again</Button>} />
+  </div>;
+}

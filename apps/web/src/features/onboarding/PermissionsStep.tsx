@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Button } from "../../components/ui/Button";
-import { Tooltip } from "../../components/ui/Tooltip";
+import { Button, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { ArrowRightIcon } from "@sidevoice/ui/icons";
 import { PermissionsList } from "../permissions/PermissionsList";
 import { microphoneAction } from "../permissions/permission-view";
 import type { MicrophoneSnapshot } from "../../services/microphone-access";
@@ -40,8 +40,8 @@ export function MicrophoneContinue({ microphone, onContinue, skip, t }: { microp
     {/* Waiting, it says why on hover and focus: aria-disabled (blockedBy), so it stays focusable and its tooltip shows. */}
     <Tooltip content={done ? null : t("wizard.mic.continueWaiting")}>
       <Button type="button" variant="primary" id="wizard-mic-continue" className={done ? undefined : "wizard-continue-waiting"}
-        disabled={!done} blockedBy={done ? undefined : "wizard-mic-continue-why"} onClick={onContinue}>{t("wizard.continue")}</Button>
+        disabled={!done} blockedBy={done ? undefined : "wizard-mic-continue-why"} onClick={onContinue}>{t("wizard.continue")}<ArrowRightIcon /></Button>
     </Tooltip>
-    {!done && <span id="wizard-mic-continue-why" className="sr-only">{t("wizard.mic.continueWaiting")}</span>}
+    {!done && <VisuallyHidden id="wizard-mic-continue-why">{t("wizard.mic.continueWaiting")}</VisuallyHidden>}
   </>;
 }

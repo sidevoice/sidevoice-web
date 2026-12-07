@@ -15,14 +15,15 @@ for (const hint of ["denied", "unsupported"]) {
     await page.goto("/voice/");
     await page.locator("#settings-open").click();
     await page.locator("#settings-permissions").click();
-    await expect(page.locator("#permissions-mic-action")).toHaveText("Allow microphone");
+    // Its words are a TextSwap (both faces drawn, the hidden one aria-hidden): what it says is its accessible name.
+    await expect(page.locator("#permissions-mic-action")).toHaveAccessibleName("Allow microphone");
     await page.locator("#permissions-mic-action").click();
     await expect(page.locator("#permissions .perm-badge")).toHaveText("Allowed");
     await expect(page.locator("#permissions .wizard-mic-help")).toHaveCount(0);
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(page.locator("#permissions .perm-badge")).toHaveText("Allowed");
     await page.reload();
-    await expect(page.locator(".call-listen-note")).not.toContainText("can’t use the microphone");
+    await expect(page.locator(".listen-only-notice")).not.toContainText("can’t use the microphone");
     await page.locator("#settings-open").click();
     if (!(await page.locator("#settings-permissions").isVisible())) await page.getByRole("button", { name: "Back to Settings" }).click();
     await page.locator("#settings-permissions").click();
@@ -69,13 +70,14 @@ test("iPhone Safari: the microphone allowed in Settings › Permissions lets the
   await installHarness(page, { microphone: "prompt" });
   await page.addInitScript(iphoneSafari);
   await page.goto("/voice/");
-  const held = page.locator(".call-listen-note");
-  await expect(held).toHaveText("The agents can’t hear you without the microphone. Allow it in Settings › Permissions.");
-  // The call is not held back: it can be joined to listen. The tap that asks is in Settings › Permissions.
+  // Said in the room's notices (a warning Alert), its words the call button's description.
+  const held = page.locator(".listen-only-notice");
+  await expect(held.locator("#connect-why")).toHaveText("The agents can’t hear you without the microphone.");
+  await expect(page.locator("#connect")).toHaveAttribute("aria-describedby", "connect-why");
+  // The call is not held back: it can be joined to listen. The tap that asks is in Settings › Permissions, which the
+  // notice's Allow microphone opens.
   await expect(page.locator("#connect")).not.toHaveAttribute("aria-disabled", "true");
-  await page.locator("#settings-open").click();
-  if (!(await page.locator("#settings-permissions").isVisible())) await page.getByRole("button", { name: "Back to Settings" }).click();
-  await page.locator("#settings-permissions").click();
+  await held.getByRole("button", { name: "Allow microphone" }).click();
   await page.locator("#permissions-mic-action").click();
   const badge = page.locator("#permissions .perm-badge");
   await expect(badge).toHaveText("Allowed");
@@ -103,12 +105,12 @@ test("iPhone Safari: Don't Allow says how to allow it, though Safari's permissio
   if (!(await page.locator("#settings-permissions").isVisible())) await page.getByRole("button", { name: "Back to Settings" }).click();
   await page.locator("#settings-permissions").click();
   await page.locator("#permissions-mic-action").click();
-  await expect(page.locator("#permissions-mic-action")).toHaveText("Check again");
+  await expect(page.locator("#permissions-mic-action")).toHaveAccessibleName("Check again");
   await expect(page.locator("#settings-mic-help")).toContainText("Allow it for this site");
   // Allowed in Safari's website settings: Check again opens it.
   await page.evaluate(() => { window.__iphoneAnswer = "allow"; });
   await page.locator("#permissions-mic-action").click();
   await expect(page.locator("#permissions .perm-badge")).toHaveText("Allowed");
   await leaveSettings(page);
-  await expect(page.locator(".call-listen-note")).toHaveCount(0);
+  await expect(page.locator(".listen-only-notice")).toHaveCount(0);
 });

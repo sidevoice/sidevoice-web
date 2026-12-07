@@ -1,14 +1,9 @@
 import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Alert, Badge, Button, Dialog, Field, IconButton, IconSwap, Input, type InputProps, Link, Row, Text } from "@sidevoice/ui/primitives";
 import { createPortal } from "react-dom";
 import { useRoomStore } from "../../state/room-store";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { Dialog } from "../../components/ui/Dialog";
-import { Field } from "../../components/ui/Field";
-import { Input, type InputProps } from "../../components/ui/Input";
-import { Row } from "../../components/ui/Card";
-import { ExternalLinkIcon, EyeIcon, EyeOffIcon, ProviderLogo, WarningIcon } from "../../components/ui/Icons";
-import { ErrorDetails } from "../../components/ui/ErrorText";
+import { ConfirmDialog } from "@sidevoice/ui/composites";
+import { ExternalLinkIcon, EyeIcon, EyeOffIcon, LinkIcon, ProviderLogo, ReplaceKeyIcon, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { errorMessage, type ErrorMessage } from "./error-message";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
@@ -74,19 +69,19 @@ function KeyHelp({ provider, name, t }: { provider: string; name: string; t: Tra
   const inApp = useRoomStore((state) => state.facts.inApp);
   const page = KEY_PAGES[provider];
   return <span className="provider-key-help">
-    <span className="provider-key-where">{t(inApp ? "keys.where.app" : "keys.where.browser")}</span>
-    {page && <a className="provider-key-link" href={page} target="_blank" rel="noreferrer">{t("keys.getKey", { provider: name })}<ExternalLinkIcon size={14} />
-      <span className="sr-only">{t("keys.newTab")}</span></a>}
+    <Text as="span" className="provider-key-where">{t(inApp ? "keys.where.app" : "keys.where.browser")}</Text>
+    {page && <Link className="provider-key-link" href={page} external>{t("keys.getKey", { provider: name })}<ExternalLinkIcon size={14} /></Link>}
   </span>;
 }
 
-/** The key's box with an eye at its end that shows or hides it, as password fields have. Field gives the box its id and
- *  what describes it; they go to the input. */
+/** The key's box with an eye at its end that shows or hides it, as password fields have: the eye and the struck eye are
+ *  one drawing, so only the slash comes and goes (IconSwap fade). Field gives the box its id and what describes it; they
+ *  go to the input. */
 const KeyInput = forwardRef<HTMLInputElement, InputProps & { shown: boolean; onReveal: () => void; t: Translate }>(function KeyInput({ shown, onReveal, t, ...input }, ref) {
   return <div className="provider-key-input">
     <Input ref={ref} {...input} type={shown ? "text" : "password"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-    <Button variant="ghost" tone="neutral" size="icon-sm" className="provider-key-reveal" aria-label={t(shown ? "keys.hideKey" : "keys.showKey")}
-      title={t(shown ? "keys.hideKey" : "keys.showKey")} aria-pressed={shown} onClick={onReveal}>{shown ? <EyeOffIcon /> : <EyeIcon />}</Button>
+    <IconButton size="sm" className="provider-key-reveal" label={t(shown ? "keys.hideKey" : "keys.showKey")}
+      aria-pressed={shown} onClick={onReveal}><IconSwap motion="fade" show={shown ? "hide" : "show"} faces={{ show: <EyeIcon />, hide: <EyeOffIcon /> }} /></IconButton>
   </div>;
 });
 
@@ -141,14 +136,13 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
     <Dialog open size="sm" className="provider-key-dialog" titleId={titleId} initialFocus={field}
       title={replacing ? t("keys.replaceTitle", { provider: name }) : t("keys.connectNamed", { provider: name })}
       leading={<span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={18} /></span>}
-      onClose={testing ? undefined : onCancel}
+      onClose={testing ? undefined : onCancel} status={testing ? t("keys.testingWith", { provider: name }) : ""}
       footer={<>
-        <p className="ui-dialog-reason" role="status">{testing ? t("keys.testingWith", { provider: name }) : ""}</p>
-        <Button variant="ghost" tone="neutral" disabled={testing} onClick={onCancel}>{t("hosts.cancel")}</Button>
-        <Button variant="primary" disabled={!value.trim()} loading={testing} onClick={() => void submit()}>{t(replacing ? "keys.replace" : "keys.connect")}</Button>
+        <Button variant="secondary" disabled={testing} onClick={onCancel}>{t("hosts.cancel")}</Button>
+        <Button variant="primary" disabled={!value.trim()} loading={testing} onClick={() => void submit()}>{replacing ? <ReplaceKeyIcon /> : <LinkIcon />}{t(replacing ? "keys.replace" : "keys.connect")}</Button>
       </>}>
-      {replacing && <p className="provider-key-replacing">{t("keys.replacing", { last4: replacing })}</p>}
-      <Field label={t("keys.apiKey")} error={error ? <div>{error.text}{error.said && <span className="provider-key-detail" translate="no"> {error.said}</span>}<ErrorDetails details={error.details} /></div> : undefined}
+      {replacing && <Text className="provider-key-replacing" size="sm">{t("keys.replacing", { last4: replacing })}</Text>}
+      <Field label={t("keys.apiKey")} error={error ? <>{error.text}{error.said && <span className="provider-key-detail" translate="no"> {error.said}</span>}</> : undefined} errorDetails={error?.details}
         hint={<KeyHelp provider={provider} name={name} t={t} />}>
         <KeyInput ref={field} shown={shown} onReveal={() => setShown(!shown)} t={t} value={value} readOnly={testing} placeholder={t("keys.placeholder.new")}
           onChange={(event) => { setValue(event.target.value); setError(null); }} onKeyDown={enter} />
@@ -156,17 +150,15 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
     </Dialog>, document.body);
 }
 
-/** Disconnecting, asked first in a small dialog with Cancel focused: what stops working (where the provider is in use),
- *  that the key is forgotten here, and that it still works at the provider. The host forgets it, and the page its last
- *  four. A failure says so and stays. */
+/** Disconnecting, asked first in its question (ConfirmDialog, Cancel focused): what stops working (where the provider is
+ *  in use), that the key is forgotten here, and that it still works at the provider. The host forgets it, and the page
+ *  its last four. A failure says so and stays. */
 export function DisconnectDialog({ provider, name, last4, inUse, onDone, onCancel }: {
   provider: string; name: string; last4: string | null; inUse: string[]; onDone: () => void; onCancel: () => void;
 }) {
   const t = translator();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorMessage | null>(null);
-  const cancel = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
   async function disconnect() {
     if (busy) return;
     setBusy(true); setError(null);
@@ -183,20 +175,16 @@ export function DisconnectDialog({ provider, name, last4, inUse, onDone, onCance
     onDone();
   }
   const uses = listed(inUse);
-  return createPortal(
-    <Dialog open size="sm" className="provider-disconnect-dialog" titleId={titleId} title={t("keys.disconnectTitle", { provider: name })} initialFocus={cancel}
-      onClose={busy ? undefined : onCancel}
-      footer={<>
-        <p className="ui-dialog-reason" role="status">{busy ? t("keys.disconnecting") : ""}</p>
-        <Button ref={cancel} variant="ghost" tone="neutral" disabled={busy} onClick={onCancel}>{t("hosts.cancel")}</Button>
-        <Button variant="danger" loading={busy} onClick={() => void disconnect()}>{t("keys.disconnect")}</Button>
-      </>}>
-      {inUse.length > 0 && <p className="provider-disconnect-in-use"><WarningIcon size={16} />
-        {t(inUse.length > 1 ? "keys.disconnectInUse.many" : "keys.disconnectInUse.one", { uses, provider: name })}</p>}
-      <p>{last4 ? t("keys.disconnectForget", { last4, provider: name }) : t("keys.disconnectForgetPlain", { provider: name })}</p>
-      <p className="muted">{t("keys.disconnectRevoke", { provider: name })}</p>
-      {error && <div className="provider-key-error" role="alert"><WarningIcon size={16} /><div>{error.text}<ErrorDetails details={error.details} /></div></div>}
-    </Dialog>, document.body);
+  return (
+    <ConfirmDialog open className="provider-disconnect-dialog" title={t("keys.disconnectTitle", { provider: name })} confirm={t("keys.disconnect")}
+      icon={<UnlinkIcon />} busy={busy} status={t("keys.disconnecting")} onCancel={onCancel} onConfirm={() => void disconnect()}>
+      {inUse.length > 0 && <Text className="provider-disconnect-in-use"><WarningIcon size={16} />
+        {t(inUse.length > 1 ? "keys.disconnectInUse.many" : "keys.disconnectInUse.one", { uses, provider: name })}</Text>}
+      <Text>{last4 ? t("keys.disconnectForget", { last4, provider: name }) : t("keys.disconnectForgetPlain", { provider: name })}</Text>
+      <Text tone="muted">{t("keys.disconnectRevoke", { provider: name })}</Text>
+      {error && <Alert tone="danger" live className="provider-key-error" failure={error} />}
+    </ConfirmDialog>
+  );
 }
 
 /** Section names as one phrase ("Transcription and Voice"), in the page's language. */
@@ -215,9 +203,9 @@ export function ProviderKeyNeeded({ provider, name, needed, onDone }: { provider
   const focusBack = useFocusBack(() => connect.current);
   if (!needed && !open) return null;
   return <Row label={t("keys.label", { provider: name })} className="provider-key-needed">
-    <Badge tone="warning" dot>{t("voice.prepare.badge.needsKey")}</Badge>
+    <Badge status="attention">{t("voice.prepare.badge.needsKey")}</Badge>
     <Button ref={connect} variant="primary" size="sm" aria-label={t("keys.connectNamed", { provider: name })} aria-haspopup="dialog"
-      onClick={() => setOpen(true)}>{t("keys.connect")}</Button>
+      onClick={() => setOpen(true)}><LinkIcon />{t("keys.connect")}</Button>
     {open && <KeyDialog provider={provider} name={name} replacing={null} onDone={() => { setOpen(false); onDone(); }} onCancel={() => { setOpen(false); focusBack(); }} />}
   </Row>;
 }

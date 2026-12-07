@@ -2,8 +2,9 @@
  * nearness, the click guard, the drag, the window's size, and the two panels — the conversation picker and the
  * devices. */
 import { useCallback, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { ChevronIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "../components/ui/Icons";
+import { ChevronIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { ConversationRows } from "../features/room/ConversationRows";
+import { StatusDot, Text } from "@sidevoice/ui/primitives";
 import { hasUnread } from "../features/call/conversation-state";
 import type { ParticipantView } from "../state/room-types";
 import type { AudioDeviceOption, CallCommand, CallControlsHost, CallControlsState, CallSnapshot } from "./host";
@@ -14,8 +15,6 @@ export const CARD_MARGIN = 12;
 /** Before the controls show on hover, and before they hide once the pointer leaves. */
 export const SHOW_DELAY_MS = 120;
 export const HIDE_DELAY_MS = 500;
-/** The avatar's compact card fades out this long before it leaves the window's flow (call-card.css). */
-export const FADE_MS = 160;
 /** A panel left open closes this long after the pointer leaves. */
 export const PANEL_CLOSE_MS = 2500;
 /** Right after the card changes size (the app may move its window under the pointer), its buttons ignore clicks. */
@@ -26,7 +25,10 @@ export const DRAG_THRESHOLD_PX = 4;
 export const WAVE_SAMPLE_MS = 100;
 const WAVE_BARS = 5;
 
+/** The open panel: the conversations, or the devices (the title card). */
 export type Panel = "conversations" | "devices" | null;
+/** The class of a control that opens a panel and closes it again: a press on one never closes the panel first (onPointerDown). */
+export const PANEL_TOGGLE = "card-panel-toggle";
 
 /** The latest state the app sent, null until the first. */
 export function useHostState(host: CallControlsHost): CallControlsState | null {
@@ -44,23 +46,6 @@ export function useDelayed(value: boolean, onDelay: number, offDelay: number): b
     return () => clearTimeout(timer);
   }, [value, shown, onDelay, offDelay]);
   return shown;
-}
-
-export function useNow(every: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), every);
-    return () => clearInterval(timer);
-  }, [every]);
-  return now;
-}
-
-export function duration(since: number | null, now: number): string {
-  if (!since) return "";
-  const seconds = Math.max(0, Math.floor((now - since) / 1000));
-  const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60), s = seconds % 60;
-  const two = (n: number) => String(n).padStart(2, "0");
-  return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
 /** The level's last samples, taken every WAVE_SAMPLE_MS whatever arrives (the room sends a level only when it
@@ -97,15 +82,15 @@ export interface CardShell {
   setPanel(panel: Panel): void;
   /** The controls that wait for the pointer are shown. */
   expanded: boolean;
-  /** The avatar's compact card (zones): its box is in the window's flow (shown, fading out, or kept while the creature is
-   *  dragged), and the creature is being dragged (the card is put away, whatever else holds it out). */
-  flow: boolean;
+  /** The creature is being dragged (the avatar's ring is put away, whatever else holds it out). */
   dragging: boolean;
   /** What the pointer is on (the card opens after SHOW_DELAY_MS on the creature or the card, folds after HIDE_DELAY_MS off
    *  both), the keyboard's focus in the card, and Escape. */
-  zone: { aim(zone: "none" | "creature" | "card"): void; fold(): void; focusWithin(within: boolean): void };
+  zone: { aim(zone: "none" | "creature" | "card"): void; fold(): void; focusWithin(within: boolean): void; tap(): void };
   /** Runs a command unless the click guard holds it. */
   run(command: CallCommand): void;
+  /** Does what the card does by itself (captions, a panel) unless the click guard holds it, as `run` does for commands. */
+  guarded(action: () => void): void;
   /** Tells the app again what the card shows, if that changed: for a body that moved inside a window that kept its size (the avatar's
    *  creature, placed across its column), which no size observer sees. */
   relayout(): void;
@@ -130,17 +115,17 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
 
   const inside = state.pointerInside ?? domInside;
   const hovered = useDelayed(inside, SHOW_DELAY_MS, HIDE_DELAY_MS);
-  // The avatar's compact card comes out by what the pointer is on, never by the pointer nearing the window: the creature or
-  // the card opens it after SHOW_DELAY_MS, leaving both folds it after HIDE_DELAY_MS. Held out by a panel open, the app's
-  // "always" and the keyboard's focus in the card (:focus-visible, never a control clicked with the pointer); those fold
-  // HIDE_DELAY_MS after they let go. Escape folds at once. A drag puts it away (its box stays in the window's flow until the
-  // drop: a size report mid-drag makes the app place the window).
+  // The avatar's ring (zones) comes out by what the pointer is on, never by the pointer nearing the window: the creature or the
+  // ring opens it after SHOW_DELAY_MS, leaving both folds it after HIDE_DELAY_MS. Held out by a panel open, the app's "always" and
+  // the keyboard's focus in the card (:focus-visible, never a control clicked with the pointer); those fold HIDE_DELAY_MS after they
+  // let go. Escape folds at once. A drag puts it away. A tap on the creature (a touch has no hover) brings it out too.
   const [aim, setAim] = useState<"none" | "creature" | "card">("none");
   const [opened, setOpened] = useState(false);
   const [focusIn, setFocusIn] = useState(false);
+  // A tap on the creature (a touch, which has no hover) holds the card open until the next tap, Escape, a drag or a click outside.
+  const [tapped, setTapped] = useState(false);
   const [escaped, setEscaped] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [dragBox, setDragBox] = useState(false);
   const draggingNow = useRef(false);
   const wantOpen = aim !== "none";
   useEffect(() => {
@@ -149,14 +134,8 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     return () => clearTimeout(timer);
   }, [zones, dragging, wantOpen, opened]);
   const held = useDelayed(zones && (state.alwaysExpanded || panel !== null), 0, HIDE_DELAY_MS);
-  const open = zones && !dragging && !escaped && (held || opened || focusIn);
+  const open = zones && !dragging && !escaped && (held || opened || focusIn || tapped);
   const expanded = zones ? open : state.alwaysExpanded || hovered || panel !== null;
-  const lingering = useDelayed(open, 0, FADE_MS);
-  const flow = zones && (open || lingering || dragBox);
-  // Dropped: the box leaves the flow once the card is back out, or at once if it is not coming back.
-  useEffect(() => {
-    if (!dragging && dragBox && (open || aim === "none")) setDragBox(false);
-  }, [dragging, dragBox, open, aim]);
   const zone = {
     aim: useCallback((next: "none" | "creature" | "card") => {
       if (draggingNow.current) return;
@@ -164,11 +143,12 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       setAim(next);
     }, []),
     fold: useCallback(() => {
-      setEscaped(true); setFocusIn(false); setAim("none"); setOpened(false);
+      setEscaped(true); setFocusIn(false); setTapped(false); setAim("none"); setOpened(false);
       const active = document.activeElement as HTMLElement | null;
-      if (active?.closest(".avatar-compact")) active.blur();
+      if (active?.closest(".avatar-controls, .avatar-side")) active.blur();
     }, []),
     focusWithin: useCallback((within: boolean) => { setFocusIn(within); if (within) setEscaped(false); }, []),
+    tap: useCallback(() => { setEscaped(false); setTapped((now) => !now); }, []),
   };
   // The app says the pointer is not in the window: nothing is on the creature or the card.
   useEffect(() => { if (zones && state.pointerInside === false) setAim("none"); }, [zones, state.pointerInside]);
@@ -180,11 +160,35 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     const timer = setTimeout(() => setPanel(null), PANEL_CLOSE_MS);
     return () => clearTimeout(timer);
   }, [panel, inside]);
+  // A press outside the card (the app's count of clicks elsewhere, or a press in the page outside it: the catalogue, a browser) closes
+  // what is open and puts the controls away at once: the panel, a tap's hold, the pointer's opening and the keyboard's focus
+  // (operator, 2026-12-04). The app's "always" keeps them out (it holds them by itself); the next time the pointer comes onto the
+  // creature, a tap or Tab brings them back.
+  const always = state.alwaysExpanded;
+  const pressedOutside = useCallback(() => {
+    setPanel(null); setTapped(false); setAim("none"); setOpened(false); setFocusIn(false);
+    if (zones && !always) setEscaped(true);
+    const active = document.activeElement as HTMLElement | null;
+    if (active && card.current?.contains(active)) active.blur();
+  }, [zones, always]);
   const outside = state.outsideClicks ?? 0;
-  const firstOutside = useRef(outside);
+  const seenOutside = useRef(outside);
   useEffect(() => {
-    if (outside !== firstOutside.current) setPanel(null);
-  }, [outside]);
+    if (outside === seenOutside.current) return;
+    seenOutside.current = outside;
+    pressedOutside();
+  }, [outside, pressedOutside]);
+  const showing = zones ? open : panel !== null;
+  useEffect(() => {
+    if (!showing) return;
+    const onPress = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target || !card.current || card.current.contains(target)) return;
+      pressedOutside();
+    };
+    document.addEventListener("pointerdown", onPress, true);
+    return () => document.removeEventListener("pointerdown", onPress, true);
+  }, [showing, pressedOutside]);
 
   // The window is the card's size, margin included: the app sizes (and may move) it to what is shown, so every change
   // of size re-arms the click guard.
@@ -225,13 +229,15 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     observer.observe(element);
     if (body.current && body.current !== element) observer.observe(body.current);
     return () => { observer.disconnect(); relayout.current = () => {}; };
-  }, [host, resizeRule]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [host, resizeRule]);
   // Appearing is a change too (the pointer may have just come onto the card).
   useEffect(() => { if (expanded) guardUntil.current = Math.max(guardUntil.current, Date.now() + CLICK_GUARD_MS); }, [expanded]);
 
   // The click guard is for a pointer landing on controls that just appeared; a key press is never that (spec §2.4).
   const keyboardClick = useRef(false);
-  const run = (command: CallCommand) => { if (keyboardClick.current || Date.now() >= guardUntil.current) host.run(command); };
+  const free = () => keyboardClick.current || Date.now() >= guardUntil.current;
+  const run = (command: CallCommand) => { if (free()) host.run(command); };
+  const guarded = (action: () => void) => { if (free()) action(); };
 
   // Dropped: the card comes back (after SHOW_DELAY_MS) if the pointer is on the creature, or at once if it is always shown.
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -252,10 +258,10 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       dragged.current = false;
       const target = event.target as Element;
       // A press anywhere in the card but in an open panel or on what opens it closes the panel.
-      if (panel && !target.closest(".card-panel, .card-title, .card-devices, .card-conversations-button")) setPanel(null);
+      if (panel && !target.closest(`.card-panel, .card-panel-card, .card-title, .card-devices, .card-conversations-button, .${PANEL_TOGGLE}`)) setPanel(null);
       // Dragging from anywhere but a button (the title counts as card): past the threshold it moves the window.
       // The avatar's voice text is inert, as the room's are: a press on it moves nothing (its button acts).
-      if (event.button > 0 || target.closest("button:not(.card-title), .card-panel, .card-grip, .ui-popover, .avatar-voice")) return;
+      if (event.button > 0 || target.closest("button:not(.card-title), .card-panel, .card-panel-card, .card-grip, .ui-popover, .avatar-voice")) return;
       drag.current = { x: event.screenX, y: event.screenY, moving: false, id: event.pointerId };
     },
     onPointerMove(event) {
@@ -268,20 +274,28 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
         setPanel(null);
         if (zones) {
           draggingNow.current = true;
-          setDragBox(open); setDragging(true); setAim("none"); setOpened(false); setFocusIn(false);
+          setDragging(true); setAim("none"); setOpened(false); setFocusIn(false); setTapped(false);
         }
         event.currentTarget.setPointerCapture?.(event.pointerId);
         host.drag("start");
       }
       host.drag("move");
     },
-    onPointerUp: (event) => endDrag(event),
+    onPointerUp: (event) => {
+      // A touch or a pen that pressed the creature and let go without dragging: a tap, which holds the controls out or puts them
+      // away (the avatar's ring). A mouse has hover for that.
+      const d = drag.current;
+      if (zones && d && !d.moving && d.id === event.pointerId && (event.pointerType === "touch" || event.pointerType === "pen") && (event.target as Element).closest?.(".avatar-figure")) {
+        setEscaped(false); setTapped((now) => !now);
+      }
+      endDrag(event);
+    },
     onPointerCancel: (event) => endDrag(event),
     onClickCapture(event) {
       keyboardClick.current = event.detail === 0;
       // After "Cancel sending" (its pill goes with it) nothing of the card keeps focus, which would hold the controls out; from the
       // keyboard, focus goes to the microphone, the call's nearest control.
-      if ((event.target as Element).closest(".cancel-input, .vcap .cancel")) {
+      if ((event.target as Element).closest(".vcap .turn-cancel")) {
         const keyboard = event.detail === 0;
         setTimeout(() => { if (keyboard) card.current?.querySelector<HTMLElement>(".card-mute")?.focus(); else (document.activeElement as HTMLElement | null)?.blur(); });
       }
@@ -290,7 +304,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     },
   };
   const relayoutNow = useCallback(() => relayout.current(), []);
-  return { card, body, panel, setPanel, expanded, flow, dragging, zone, run, relayout: relayoutNow, handlers };
+  return { card, body, panel, setPanel, expanded, dragging, zone, run, guarded, relayout: relayoutNow, handlers };
 }
 
 /** A device as the card words it: a real device keeps its own name; the system's choice, an unnamed device and a
@@ -327,7 +341,6 @@ export function DevicePicker({ call, run, onDone, t }: { call: CallSnapshot; run
         return (
           <div key={row.kind}>
             <button type="button" className="device-row" aria-expanded={open === row.kind} disabled={devices.busy || !row.usable}
-              title={row.usable ? undefined : t("card.devicesInSystem")}
               onClick={() => setOpen(open === row.kind ? null : row.kind)}>
               <row.Icon size={15} /><span className="device-kind">{row.label}</span>
               <span className="device-current">{current ? deviceName(current, row.kind, t) : t("card.systemDefault")}</span><ChevronIcon size={14} />
@@ -349,8 +362,8 @@ export function DevicePicker({ call, run, onDone, t }: { call: CallSnapshot; run
           </div>
         );
       })}
-      {!devices.available && <p className="card-note">{t("card.devicesInSystem")}</p>}
-      {failed && <p className="card-note" role="status">{t("card.deviceFailed")}</p>}
+      {!devices.available && <Text className="card-note">{t("card.devicesInSystem")}</Text>}
+      {failed && <Text className="card-note" announce="polite">{t("card.deviceFailed")}</Text>}
     </div>
   );
 }
@@ -363,7 +376,7 @@ function conversationSub(row: ParticipantView, t: Translate) {
     <>
       {row.machine && <span className="person-machine"><MachinesIcon size={11} /> {row.machine}</span>}
       {(row.harness || row.model) && <span className="person-harness">{row.harness && <HarnessIcon harness={row.harness} size={11} />} {[row.model, row.effort].filter(Boolean).join(" · ")}</span>}
-      {reach && <span className="person-reach"> · {row.reach === "holding" && <StateGlyph kind="holding" size={12} />}{reach}</span>}
+      {reach && <Text as="span" className="person-reach"> · {row.reach === "holding" && <StateGlyph kind="holding" size={12} />}{reach}</Text>}
     </>
   );
 }
@@ -380,7 +393,7 @@ export function ConversationPicker({ call, disabled, onSelect, lead, t }: { call
         onSelect={onSelect}
         sub={(row) => conversationSub(row, t)}
         lead={lead}
-        aside={(row) => (hasUnread(row, null) ? <span className="card-unread" role="img" aria-label={t("state.unread")} /> : null)}
+        aside={(row) => (hasUnread(row, null) ? <StatusDot kind="attention" size="xs" className="card-unread" label={t("state.unread")} /> : null)}
       />
     </div>
   );

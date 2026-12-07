@@ -1,9 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Alert } from "../../components/ui/Alert";
-import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
-import { ProgressBar } from "../../components/ui/ProgressBar";
-import { DownloadsIcon } from "../../components/ui/Icons";
+import { Alert, Badge, Button, ProgressBar, Text } from "@sidevoice/ui/primitives";
+import { DownloadsIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import type { ModelBuild } from "@sidevoice/engine";
 import { sizeText } from "./ModelSetup";
@@ -13,8 +10,9 @@ import "./model-prepare.css";
 /* A chosen model made ready on this device, the same block wherever a model is chosen (the first-run setup, Settings):
  * the pickers on top, a line about the choice, then where it stands — to download (its size, said before anything is
  * fetched), downloading (how far, and cancel), being checked and loaded, ready (and its try, all of it in the block),
- * failed (why, and retry). The status area keeps its height across states, so
- * nothing below it jumps.
+ * failed (why, and retry). The work in between is one ProgressBar through its steps: the download's bytes of the size
+ * (paused once nothing arrives), then the check and the load, each its label over a segment that moves. The status area
+ * keeps its height across states, so nothing below it jumps.
  *
  * It only draws a state; what moves it on is the caller's. In Settings a model chosen before it is ready waits, the one in
  * use staying (`pending` says so) and switching once it is; the first-run setup's Continue waits for it. */
@@ -86,7 +84,6 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
   const sized = size ? sizeText(size) : "";
   const locked = status === "downloading";
   const stalled = useStalled(locked, fraction);
-  const percent = fraction == null ? null : Math.round(fraction * 100);
   // A model of this device that runs here has a spec sheet (sidevoice-web#340): Advanced under the pickers, then one
   // card with its languages, hardware, sizes and state, and at its foot what to do about it. Any other keeps the line
   // about the choice, and a status row with its size beside the state.
@@ -94,57 +91,57 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
   const note = (ready: boolean): ReactNode => ready
     ? <span className="model-prepare-note">{sized ? t("voice.prepare.onDevice", { size: sized }) : t("voice.prepare.noDownload")}</span>
     : sized && <span className="model-prepare-note">{sized}</span>;
-  // The pieces both layouts show: what to do, how far a download is, the work after it, and a failure.
-  const download = <Button size="sm" id={actionId("download")} onClick={onDownload}><DownloadsIcon />{t("voice.prepare.download")}</Button>;
-  const cancel = <Button size="sm" variant="ghost" tone="neutral" id={actionId("cancel")} onClick={onCancel}>{t("voice.prepare.cancel")}</Button>;
-  const downloading = percent == null ? t("voice.prepare.downloading") : t("voice.prepare.downloadingAt", { percent });
-  const progress = stalled ? <span className="model-prepare-note model-prepare-stalled">{t("voice.prepare.stalled")}</span>
-    : size && fraction != null && <span className="model-prepare-note">{t("voice.prepare.progress", { done: sizeText(size * fraction), size: sized })}</span>;
-  const bar = <ProgressBar value={fraction} label={t("voice.prepare.downloading")} />;
-  const working = <><span className="ui-spinner ui-spinner--inline" aria-hidden />
-    <span className="model-prepare-working">{t(status === "verifying" ? "voice.prepare.verifying" : "voice.prepare.loading")}</span></>;
+  // The pieces both layouts show: what to do, how far the work is, and a failure.
+  const download = <Button variant="primary" size="sm" id={actionId("download")} onClick={onDownload}><DownloadsIcon />{t("voice.prepare.download")}</Button>;
+  const cancel = <Button size="sm" variant="secondary" id={actionId("cancel")} onClick={onCancel}>{t("voice.prepare.cancel")}</Button>;
+  // The download, then its check and its load: one bar through the steps. Its bytes of the size where the size is known,
+  // else how much of it; nothing that arrives for a while holds it (paused, in the attention colour, saying so).
+  const working = locked || status === "verifying" || status === "loading";
+  const bar = working && <ProgressBar className="model-prepare-bar"
+    label={t(locked ? "voice.prepare.downloading" : status === "verifying" ? "voice.prepare.verifying" : "voice.prepare.loading")}
+    value={locked && fraction != null ? (size ? fraction * size : fraction) : null} max={locked && size ? size : 1} units={size ? "bytes" : "percent"}
+    state={locked && stalled ? "paused" : "active"} stateText={locked && stalled ? t("voice.prepare.stalled") : undefined}
+    // Inside the status row's live region (or the sheet's Status row), which says each step: the bar adds its quarters
+    // and its stall there, one region speaking.
+    announce="enclosing" />;
+  // Its Retry is the only way to download it again: put away by its ×, the alert leaves it in its place.
+  const retry = <Button variant="secondary" size="sm" id={actionId("retry")} onClick={onRetry}><RefreshIcon />{t("voice.prepare.retry")}</Button>;
   const failed = <Alert tone="danger" live className="model-prepare-alert" title={t("voice.prepare.failed", { model })} details={errorDetails}
-    action={<Button size="sm" id={actionId("retry")} onClick={onRetry}>{t("voice.prepare.retry")}</Button>}>{error}</Alert>;
-  // In the sheet: its state — a failed download is still not downloaded — and what to do about it, at its foot.
-  const sheetState = status === "ready" ? <Badge tone="positive" dot>{t("voice.prepare.badge.ready")}</Badge>
-    : status === "downloading" ? <strong>{downloading}</strong>
-    : status === "verifying" || status === "loading" ? working
-    : <Badge>{t("voice.prepare.badge.absent")}</Badge>;
+    action={retry} remains={retry}>{error}</Alert>;
+  // In the sheet: its state — the bar while it works; a failed download is still not downloaded — and what to do about
+  // it, at its foot.
+  const sheetState = status === "ready" ? <Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>
+    : working ? bar
+    : <Badge status="disconnected">{t("voice.prepare.badge.absent")}</Badge>;
   const sheetFooter = status === "absent" ? download
-    : status === "downloading" ? <><div className="model-prepare-progress">{progress && <div className="model-prepare-progress-line">{progress}</div>}{bar}</div>{cancel}</>
+    : status === "downloading" ? cancel
     : status === "failed" ? failed
     : status === "ready" ? readyAction : null;
   return (
     <div className="model-prepare" id={id} data-status={status}>
       {pickers && <div className="model-prepare-pickers" aria-describedby={locked ? hintId : undefined}>{pickers(locked)}</div>}
-      {locked && pickers && <p className="model-prepare-meta" id={hintId}>{t("voice.prepare.lockedHint")}</p>}
+      {locked && pickers && <Text className="model-prepare-meta" size="sm" id={hintId}>{t("voice.prepare.lockedHint")}</Text>}
       {sheet ? <>
         {runtime}
         {/* The note and the sheet stay while a download runs: the pickers' hint is a line of its own. A note is not a
             language: it is a line of its own, above the sheet. */}
-        {meta && <p className="model-prepare-meta">{meta}</p>}
+        {meta && <Text className="model-prepare-meta" size="sm">{meta}</Text>}
         {status && <ModelSheet build={build!} languages={languages} notice={notice} installed={status === "ready"} state={sheetState} footer={sheetFooter} t={t} />}
       </> : <>
-        {!locked && (meta || languages) && <p className="model-prepare-meta">{meta}{meta && languages && " · "}{languages}</p>}
+        {!locked && (meta || languages) && <Text className="model-prepare-meta" size="sm">{meta}{meta && languages && " · "}{languages}</Text>}
         {!locked && notice}
         {runtime}
       </>}
       {!sheet && status && <div className="model-prepare-status" role={status === "failed" ? undefined : "status"} aria-live="polite">
         {status === "absent" && <>
-          <div className="model-prepare-state"><Badge>{t("voice.prepare.badge.absent")}</Badge>{note(false)}</div>
+          <div className="model-prepare-state"><Badge status="disconnected">{t("voice.prepare.badge.absent")}</Badge>{note(false)}</div>
           {download}
         </>}
-        {status === "downloading" && <>
-          <div className="model-prepare-progress">
-            <div className="model-prepare-progress-line"><strong>{downloading}</strong>{progress}</div>
-            {bar}
-          </div>
-          {cancel}
-        </>}
-        {(status === "verifying" || status === "loading") && <div className="model-prepare-state">{working}</div>}
+        {bar}
+        {locked && cancel}
         {status === "ready" && <>
           <div className="model-prepare-state">
-            <Badge tone="positive" dot>{t("voice.prepare.badge.ready")}</Badge>
+            <Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>
             {note(true)}
           </div>
           {readyAction}
@@ -152,7 +149,7 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
         {status === "failed" && failed}
       </div>}
       {status === "ready" && readyPanel}
-      {pending && status !== "ready" && <p className="model-prepare-pending" role="status">{pending}</p>}
+      {pending && status !== "ready" && <Text className="model-prepare-pending" size="sm" announce="polite">{pending}</Text>}
     </div>
   );
 }

@@ -21,8 +21,16 @@ used.
 
 The web shows other products' marks to identify their integrations (OpenAI, ElevenLabs,
 Claude, Codex, Cursor, and the Model Context Protocol for any other agent): each is its owner's trademark, taken unaltered from its brand kit
-(`apps/web/src/assets/logos/`, with each source and its usage rules), and implies no
+(`apps/web/src/ui/icons/logos/`, with each source and its usage rules), and implies no
 endorsement.
+
+The web's icons are Tabler Icons (MIT, notice below): only the drawings it uses
+(`apps/web/src/ui/icons/sets/`), copied from its Iconify package (`@iconify-json/tabler` 1.2.48)
+by `apps/web/scripts/icon-sets.mjs`, each file naming its source.
+
+The web's QR codes (`QrCode`, `apps/web/src/ui/primitives/`) are encoded with uqr (MIT, notice below), UnJS's
+TypeScript port of Project Nayuki's QR Code generator; the connector draws its terminal QR with the same generator's
+Rust crate (`qrcodegen`).
 
 In particular, eSpeak NG has GPL license obligations when redistributing its
 generated WASM/bundles. Review upstream licenses and model cards before
@@ -42,7 +50,9 @@ not replace those terms.
 - https://github.com/miguelgrinberg/python-socketio
 - https://github.com/modelcontextprotocol/typescript-sdk
 - https://github.com/mrdoob/three.js
+- https://github.com/unjs/uqr
 - https://github.com/PLAYER99-void/void
+- https://github.com/tabler/tabler-icons
 
 ## three.js
 
@@ -70,4 +80,62 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+## uqr
+
+Bundled into the web app (`uqr`, `apps/web`) — https://github.com/unjs/uqr
+
+```text
+MIT License
+
+Copyright (c) Project Nayuki
+Copyright (c) 2023 Anthony Fu <https://github.com/antfu>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Tabler Icons
+
+The web's icon set, its drawings copied into the web (`apps/web/src/ui/icons/sets/`) — https://github.com/tabler/tabler-icons
+(license: https://github.com/tabler/tabler-icons/blob/master/LICENSE)
+
+```text
+The MIT License
+
+Copyright (c) Paweł Kuna
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

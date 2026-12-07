@@ -1,5 +1,4 @@
-import { memo } from "react";
-import { Avatar } from "../../components/ui/Avatar";
+import { createContext, memo, useContext, useEffect, useState, type ReactNode } from "react";
 import { avatarFor } from "../avatar/avatar-spec";
 import { stillAvatar } from "../avatar/avatar-state";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
@@ -14,12 +13,31 @@ import type { LiveRow, RunView } from "./transcript-blocks";
 /** The agent's face in the transcript ('overflow', T37, T41): its whole creature, 44px, no frame, a soft drop shadow,
  *  floating over the foot left corner of its run's last message and taking no room. Drawn from its own render (the rig's
  *  still face, creature/host.ts drawFace), never cropped from the stage, and never blank (T40): asked for at once, its
- *  outline standing in until it is painted (CharacterAvatar immediate). A run from no known conversation keeps its
- *  initials. */
-function RunFace({ name, thread }: { name: string; thread: string | null }) {
+ *  outline standing in until it is painted (CharacterAvatar immediate). A run from no known conversation has no face:
+ *  the face takes no room, so its messages keep the same edge as every other run of the agent. */
+function RunFace({ thread }: { thread: string }) {
   return <span className="chat-face" aria-hidden="true">
-    {thread ? <CharacterAvatar spec={avatarFor(thread)} state={stillAvatar("present")} size="small" immediate /> : <Avatar name={name} decorative />}
+    <CharacterAvatar spec={avatarFor(thread)} state={stillAvatar("present")} size="small" immediate />
   </span>;
+}
+
+/** Whether a row drawn now has just arrived, as MessageList says for each drawing: it rises into its place (transcript.css
+ *  data-arrived). A ref, read as a row mounts, so it draws nothing when it changes. */
+export const TranscriptShown = createContext<{ readonly current: boolean }>({ current: false });
+
+/** How long a row that arrived keeps saying so: past its rise (transcript.css tr-arrive, 220ms). */
+export const ARRIVED_MS = 400;
+
+/** One message's row in the run: marked as arrived for its rise when it came while the transcript was shown. */
+function MessageRow({ children }: { children: ReactNode }) {
+  const shown = useContext(TranscriptShown);
+  const [arrived, setArrived] = useState(() => shown.current);
+  useEffect(() => {
+    if (!arrived) return;
+    const timer = setTimeout(() => setArrived(false), ARRIVED_MS);
+    return () => clearTimeout(timer);
+  }, [arrived]);
+  return <div className="chat-message-row" data-arrived={arrived || undefined}>{children}</div>;
 }
 
 function LiveRowView({ row, position }: { row: LiveRow; position: BubblePosition }) {
@@ -40,14 +58,14 @@ export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; 
   return (
     <section className="message-group" data-role={run.role} aria-label={t("messages.group", { name: speakerName(run, t) })}>
       {run.messages.map((message, index) => (
-        <div className="chat-message-row" key={message.segment || `${message.time}-${index}`}>
+        <MessageRow key={message.segment || `${message.time}-${index}`}>
           {hearingOf(message).kind === "never" ? <UnheardMark message={message} position={position(index)} /> : <MessageBubble message={message} position={position(index)} />}
-        </div>
+        </MessageRow>
       ))}
       {run.live.map((row, index) => (
-        <div className="chat-message-row" key={"live-" + row.kind}><LiveRowView row={row} position={position(run.messages.length + index)} /></div>
+        <MessageRow key={"live-" + row.kind}><LiveRowView row={row} position={position(run.messages.length + index)} /></MessageRow>
       ))}
-      {run.role === "assistant" && <RunFace name={speakerName(run, t)} thread={run.thread} />}
+      {run.role === "assistant" && run.thread && <RunFace thread={run.thread} />}
     </section>
   );
 }, (before, after) => before.sig === after.sig);

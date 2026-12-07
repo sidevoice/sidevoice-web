@@ -1,12 +1,12 @@
 /* The page of the desktop app's floating call card (call-controls.html). Built with the room so the card draws the call
- * with the room's own components (sidevoice-web#229): the stage, the avatars, the balloons, the call bar, the
+ * with the room's own components (sidevoice-web#229): the stage, the avatars, the captions, the call bar, the
  * conversation rows, on a room store of its own (card-room.ts); the desktop app vendors both pages and opens this one in
  * its floating card window. Outside the app it shows nothing. */
 import "../styles/tokens.css";
 import "../styles/call.css";
 import "../styles/bichos.css";
-import "../styles/theme.css";
-import "../components/ui/ui.css";
+import "../styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "./call-card.css";
 import { createRoot } from "react-dom/client";
 import { CallCard } from "./CallCard";
@@ -16,6 +16,8 @@ import { RoomProvider } from "../app/RoomProvider";
 import { SETTINGS_STORAGE_KEY, setUiLanguage, translator } from "../i18n/translator";
 import { applyTheme, readThemePreference, THEME_KEY } from "../lib/theme";
 import { startMotion } from "../lib/motion";
+import { startInputModality } from "@sidevoice/ui";
+import { startNativeMenuGuard } from "../lib/native-menu";
 import { cardLanguage } from "./i18n";
 
 const host = callControlsHost();
@@ -30,6 +32,9 @@ if (host) {
   let stopTheme = applyTheme(readThemePreference());
   // Whether its creature moves: only where the GPU moves it (lib/motion.ts).
   startMotion();
+  // As the room: focus rings for the keyboard only, and never the webview's own context menu (Reload, Inspect).
+  startInputModality();
+  startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
   const render = () => {
     const language = cardLanguage();
     setUiLanguage(language);

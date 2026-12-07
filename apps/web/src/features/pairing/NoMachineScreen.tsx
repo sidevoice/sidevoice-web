@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
-import { Button } from "../../components/ui/Button";
-import { AddIcon, BackIcon, MachinesIcon } from "../../components/ui/Icons";
+import { Button, Heading, Text } from "@sidevoice/ui/primitives";
+import { AddIcon, BackIcon, InstallIcon, MachinesIcon } from "@sidevoice/ui/icons";
 import { isVisibleLocalHostInstall, localHostInstallController, type LocalHostInstallController, type LocalHostInstallSource } from "../../services/local-host-install";
 import { useRoomStore } from "../../state/room-store";
 import { translator } from "../../i18n/translator";
@@ -42,23 +42,23 @@ export function NoMachineScreen({
     <section className="no-machine-screen" aria-labelledby={noMachines ? "no-machine-title" : "local-install-title"}>
       {noMachines && <>
         <span className="no-machine-icon"><MachinesIcon size={28} /></span>
-        <h1 id="no-machine-title">{t("noMachine.title")}</h1>
-        <p>{t("noMachine.body")}</p>
+        <Heading level={1} size="xl" id="no-machine-title">{t("noMachine.title")}</Heading>
+        <Text tone="muted">{t("noMachine.body")}</Text>
       </>}
       {twoWays && !preparing && <MachineChoices local label={t("noMachine.title")} t={t}
         onChoose={(choice) => { if (choice === "agents") setHere(true); else window.sidevoiceActions?.openPairing(); }} />}
       {preparing && <>
-        <p className="no-machine-hint">{t("localInstall.description")}</p>
+        <Text tone="muted" className="no-machine-hint">{t("localInstall.description")}</Text>
         <LocalHostInstallEntry showCta={false} controller={installController} source={source} holdSuccess />
         <PrepareThisComputer id="no-machine-prepare" controller={installController} />
         {canGoBack && <Button variant="ghost" tone="neutral" size="sm" className="no-machine-back"
           onClick={() => { if (install.phase !== "idle") installController.clear(); setHere(false); }}><BackIcon />{t("wizard.back")}</Button>}
       </>}
       {!twoWays && <div className="no-machine-actions">
-        {!twoWays && installHere && offer.offered && <Button variant="primary" onClick={() => installController.start(source)}>{t("localInstall.cta")}</Button>}
+        {!twoWays && installHere && offer.offered && <Button variant="primary" onClick={() => installController.start(source)}><InstallIcon />{t("localInstall.cta")}</Button>}
         <Button variant={installHere ? "secondary" : "primary"} onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("noMachine.connect")}</Button>
       </div>}
-      {!twoWays && installHere && offer.offered && <p className="no-machine-hint">{t("localInstall.description")}</p>}
+      {!twoWays && installHere && offer.offered && <Text tone="muted" className="no-machine-hint">{t("localInstall.description")}</Text>}
       {!twoWays && <LocalHostInstallEntry showCta={false} controller={installController} source={source} holdSuccess />}
       {/* Back into the setup where it stands, where the flow offers it: a quiet link, never the main action. */}
     </section>

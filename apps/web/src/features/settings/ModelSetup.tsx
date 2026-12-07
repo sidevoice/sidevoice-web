@@ -1,22 +1,20 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { Alert, Button, IconButton, IconSwap, Popover, Pressable, Spinner, Text, Textarea, TextSwap } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { createMicLevelChannel } from "../../state/mic-level";
-import { Button } from "../../components/ui/Button";
-import { Popover } from "../../components/ui/Popover";
 import { endOfTurnModel, runs, type DeviceVoiceSettings as Settings } from "../../services/voice-settings.js";
 import type { Translate, MessageKey } from "../../i18n/translator";
 import type { PrepareStatus } from "./ModelPrepare";
 import { MAX_TAKE_MS } from "../../services/voice-trial.js";
-import { Textarea } from "../../components/ui/Input";
-import { CheckIcon, EditIcon } from "../../components/ui/Icons";
-import { VoiceWaveform } from "../conversation/VoiceWaveform";
+import { CheckIcon, EditIcon, StopIcon, TryIcon } from "@sidevoice/ui/icons";
+import { VoiceBars } from "../conversation/VoiceBars";
 import { wordEnd } from "../conversation/KaraokeText";
 import { readingMoves, readingPosition, readOn, type Reading } from "../call/speech-chunks";
 import type { KaraokeRange, TrialTimings } from "../../state/room-types";
 import type { VoiceTake } from "@sidevoice/voice";
 import { seconds } from "./try-time";
 import { TryTake } from "./TryTake";
-import { ErrorText } from "../../components/ui/ErrorText";
+import { formatBytes } from "@sidevoice/ui";
 import { voiceFailure, type ErrorMessage } from "./error-message";
 
 /* A voice slot's chosen model made ready, the same in Settings and in the first-run setup: one of this device's
@@ -91,11 +89,9 @@ export function catalogueShown(catalogue: { state: string; catalogs: unknown[] }
   return catalogue.state === "ready" || (catalogue.state === "loading" && catalogue.catalogs.length > 0);
 }
 
-/** Bytes as people read them: MB below a gigabyte, else GB. */
-export function sizeText(bytes: number | null, language = document.documentElement.lang || "en") {
-  if (!bytes) return "";
-  const format = (value: number, unit: string) => value.toLocaleString(language, { maximumFractionDigits: value < 10 ? 1 : 0 }) + " " + unit;
-  return bytes >= 1e9 ? format(bytes / 1e9, "GB") : format(Math.max(1, bytes / 1e6), "MB");
+/** Bytes as people read them (lib/bytes.ts): MB below a gigabyte, else GB; nothing for a size not known. */
+export function sizeText(bytes: number | null, language?: string) {
+  return bytes ? formatBytes(bytes, language) : "";
 }
 
 /** The download of the slot's model: started, cancelled. */
@@ -209,10 +205,10 @@ export function TryTiming({ task, timings, t }: { task: Task; timings: TrialTimi
   // What this try's step chooses, and nothing else: transcribing (Transcription), the first sound (Voice); the model's
   // load only when it was loaded for this try (a cold start), not a few ms of a model already there.
   const cold = timings.ready_ms != null && timings.ready_ms >= COLD_LOAD_MS ? timings.ready_ms : null;
-  return <p className="voice-try-timing" data-slow={slow || undefined} id={task + "-timing"}>
-    <span>{timingText(task, key, t)}{cold != null && " " + t("try.loadedIn", { s: seconds(cold) })}</span>
-    {slow && <span className="voice-try-slow">{t("try.slow")}</span>}
-  </p>;
+  return <Text className="voice-try-timing" tone="muted" data-slow={slow || undefined} id={task + "-timing"}>
+    <Text as="span" tone="default" weight="semibold">{timingText(task, key, t)}{cold != null && " " + t("try.loadedIn", { s: seconds(cold) })}</Text>
+    {slow && <Text as="span" className="voice-try-slow" tone="warning">{t("try.slow")}</Text>}
+  </Text>;
 }
 
 const FIRST = { stt: "voice.try.speak", tts: "voice.try.listen" } as const;
@@ -228,8 +224,9 @@ export function TryButton({ task, handle, id, again = false, reason = "", reason
   const running = handle.trial.phase === "running";
   const label = t(again || handle.trial.phase !== "idle" ? AGAIN[task] : FIRST[task]);
   const blocked = !running && !!reason;
-  return <Button size="sm" id={id} disabled={blocked} blockedBy={blocked ? reasonId : undefined} onClick={running ? handle.finish : handle.start}>
-    {running ? t("try.stop") : label}
+  return <Button variant="tonal" size="sm" id={id} disabled={blocked} blockedBy={blocked ? reasonId : undefined} onClick={running ? handle.finish : handle.start}>
+    <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
+    <TextSwap show={running ? "stop" : "try"} faces={{ try: label, stop: t("try.stop") }} />
   </Button>;
 }
 
@@ -252,15 +249,15 @@ function useHeardTo(range: KaraokeRange | null, sounding: boolean) {
 function TrySentence({ text, range, sounding, done }: { text: string; range: KaraokeRange | null; sounding: boolean; done: boolean }) {
   const heard = useHeardTo(range, sounding);
   const end = done ? text.length : wordEnd(text, Math.min(text.length, heard));
-  return <p className="model-try-sentence" data-done={done || undefined} translate="no">
+  return <Text className="model-try-sentence" tone="default" data-done={done || undefined} translate="no">
     <span className="model-try-said">{text.slice(0, end)}</span><span className="model-try-unsaid">{text.slice(end)}</span>
-  </p>;
+  </Text>;
 }
 
 /** What was heard, quoted: two lines at most in the block, the rest a "See all" away; in full in the dialog (`roomy`).
  *  `id` is the quote's, and `<id>-all` its See all. */
 export function TryHeard({ text, roomy, t, id = "stt-heard" }: { text: string; roomy: boolean; t: Translate; id?: string }) {
-  const quote = useRef<HTMLQuoteElement>(null);
+  const quote = useRef<HTMLElement>(null);
   const [cut, setCut] = useState(false);
   useLayoutEffect(() => {
     const node = quote.current;
@@ -272,11 +269,12 @@ export function TryHeard({ text, roomy, t, id = "stt-heard" }: { text: string; r
     observer.observe(node);
     return () => observer.disconnect();
   }, [text, roomy]);
-  return <figure className="model-try-heard">
-    <figcaption>{t("wizard.transcript")}</figcaption>
-    <blockquote ref={quote} id={id} data-clamped={!roomy || undefined}>{text}</blockquote>
+  // Its caption names the figure; the quote is what was heard.
+  return <figure className="model-try-heard" aria-labelledby={id + "-caption"}>
+    <Text as="div" className="model-try-caption" tone="muted" id={id + "-caption"}>{t("wizard.transcript")}</Text>
+    <Text as="div" ref={quote} className="model-try-quote" tone="default" id={id} data-clamped={!roomy || undefined}>{text}</Text>
     {cut && <Popover label={t("wizard.transcript")} trigger={<Button variant="ghost" size="sm" className="model-try-all" id={id + "-all"}>{t("try.seeAll")}</Button>}>
-      <p className="model-try-full">{text}</p>
+      <Text className="model-try-full" tone="default">{text}</Text>
     </Popover>}
   </figure>;
 }
@@ -294,17 +292,17 @@ function TryBody({ task, handle, roomy = false, sample, quote = true, t }: { tas
     {task === "tts" && !running && sample}
     {sentence && <TrySentence key={trial.attempt} text={trial.said} range={trial.range} sounding={running && trial.live} done={!running} />}
     <div className="model-try-live" aria-live="polite">
-      {running && !trial.live && <p className="model-try-state"><span className="ui-spinner ui-spinner--inline" aria-hidden />{t("try.starting")}</p>}
+      {running && !trial.live && <Text className="model-try-state" tone="muted"><Spinner inline className="model-try-spinner" />{t("try.starting")}</Text>}
       {running && trial.live && task === "stt" && <div className="model-try-listening">
-        <span className="model-try-wave" aria-hidden><VoiceWaveform phase="listening" level={() => handle.level.current() / 100} /></span>
-        <p className="model-try-state">{t("try.listening")}</p>
+        <span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={() => handle.level.current() / 100} /></span>
+        <Text className="model-try-state" tone="muted">{t("try.listening")}</Text>
         {/* The take's length, filling to its longest (MAX_TAKE_MS), from when it listens. */}
         <span className="model-try-take" key={trial.attempt} style={{ animationDuration: MAX_TAKE_MS + "ms" }} role="img" aria-label={t("try.takeMax", { s: MAX_TAKE_MS / 1000 })} />
       </div>}
-      {running && trial.live && task === "tts" && <p className="model-try-state">{t("wizard.playing")}</p>}
+      {running && trial.live && task === "tts" && <Text className="model-try-state" tone="muted">{t("wizard.playing")}</Text>}
       {trial.phase === "done" && task === "stt" && <TryHeard text={trial.text} roomy={roomy} t={t} />}
       {trial.phase === "done" && trial.timings && <TryTiming task={task} timings={trial.timings} t={t} />}
-      {trial.phase === "failed" && trial.error && <ErrorText className="stage-try-error" role="alert" message={trial.error} />}
+      {trial.phase === "failed" && trial.error && <Alert tone="danger" live className="stage-try-error" failure={trial.error} />}
     </div>
   </>;
 }
@@ -325,15 +323,15 @@ function SttTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
       {/* Once the try is over, its take takes the level's place: Play and the recording's waveform, on the same row. */}
       {!running && trial.take
         ? <TryTake key={trial.attempt} take={trial.take} id="stt-take" turns={false} inline t={t} />
-        : <span className="model-try-wave" aria-hidden><VoiceWaveform phase="listening" level={() => listening ? handle.level.current() / 100 : 0} /></span>}
+        : <span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={() => listening ? handle.level.current() / 100 : 0} /></span>}
     </div>
     <div className="stt-try-area" aria-live="polite">
-      {trial.phase === "idle" && hint && <p className="model-try-hint">{hint}</p>}
-      {running && !trial.live && <p className="model-try-state"><span className="ui-spinner ui-spinner--inline" aria-hidden />{t("try.starting")}</p>}
+      {trial.phase === "idle" && hint && <Text className="model-try-hint" tone="muted">{hint}</Text>}
+      {running && !trial.live && <Text className="model-try-state" tone="muted"><Spinner inline className="model-try-spinner" />{t("try.starting")}</Text>}
       {taking && <>
         {trial.transcribing
-          ? <p className="model-try-state"><span className="ui-spinner ui-spinner--inline" aria-hidden />{t("try.transcribing")}</p>
-          : <p className="model-try-state">{t("try.listening")}</p>}
+          ? <Text className="model-try-state" tone="muted"><Spinner inline className="model-try-spinner" />{t("try.transcribing")}</Text>
+          : <Text className="model-try-state" tone="muted">{t("try.listening")}</Text>}
         {/* The take's length, filling to its longest (MAX_TAKE_MS), from when it listens; stopped once it has ended. */}
         <span className="model-try-take" key={trial.attempt} data-ended={trial.transcribing || undefined} style={{ animationDuration: MAX_TAKE_MS + "ms" }} role="img" aria-label={t("try.takeMax", { s: MAX_TAKE_MS / 1000 })} />
       </>}
@@ -341,7 +339,7 @@ function SttTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
         <TryHeard text={trial.text} roomy={false} t={t} />
         {trial.timings && <TryTiming task="stt" timings={trial.timings} t={t} />}
       </>}
-      {trial.phase === "failed" && trial.error && <ErrorText className="stage-try-error" role="alert" message={trial.error} />}
+      {trial.phase === "failed" && trial.error && <Alert tone="danger" live className="stage-try-error" failure={trial.error} />}
     </div>
   </div>;
 }
@@ -369,20 +367,20 @@ function TtsTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
               // Enter (without Shift) or Escape ends the edit, as the check beside it does.
               onKeyDown={(event) => { if ((event.key === "Enter" && !event.shiftKey) || event.key === "Escape") { event.preventDefault(); setEditing(false); } }} />
           : lit ? <TrySentence key={trial.attempt} text={trial.said || text} range={trial.range} sounding={sounding} done={!running} />
-          : <button type="button" className="tts-try-said" aria-label={t("voiceTry.edit")} onClick={() => setEditing(true)}>{text}</button>}
-        {!running && !editing && <Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("voiceTry.edit")} title={t("voiceTry.edit")}
-          onClick={() => setEditing(true)}><EditIcon /></Button>}
+          : <Pressable className="tts-try-said" aria-label={t("voiceTry.edit")} onClick={() => setEditing(true)}>{text}</Pressable>}
+        {!running && !editing && <IconButton size="sm" label={t("voiceTry.edit")}
+          onClick={() => setEditing(true)}><EditIcon /></IconButton>}
         {/* Editing: a check to say it is done (pressed before the box loses focus, so the press is not lost). */}
-        {editing && !running && <Button variant="ghost" tone="neutral" size="icon-sm" aria-label={t("voiceTry.done")} title={t("voiceTry.done")}
-          onMouseDown={(event) => event.preventDefault()} onClick={() => setEditing(false)}><CheckIcon /></Button>}
+        {editing && !running && <IconButton size="sm" label={t("voiceTry.done")}
+          onMouseDown={(event) => event.preventDefault()} onClick={() => setEditing(false)}><CheckIcon /></IconButton>}
       </div>
     </div>
     <div className="stt-try-area tts-try-area">
       <div className="model-try-live" aria-live="polite">
-        {trial.phase === "idle" && hint && <p className="model-try-hint">{hint}</p>}
-        {running && !trial.live && <p className="model-try-state"><span className="ui-spinner ui-spinner--inline" aria-hidden />{t("try.starting")}</p>}
+        {trial.phase === "idle" && hint && <Text className="model-try-hint" tone="muted">{hint}</Text>}
+        {running && !trial.live && <Text className="model-try-state" tone="muted"><Spinner inline className="model-try-spinner" />{t("try.starting")}</Text>}
         {trial.phase === "done" && trial.timings && <TryTiming task="tts" timings={trial.timings} t={t} />}
-        {trial.phase === "failed" && trial.error && <ErrorText className="stage-try-error" role="alert" message={trial.error} />}
+        {trial.phase === "failed" && trial.error && <Alert tone="danger" live className="stage-try-error" failure={trial.error} />}
       </div>
     </div>
   </div>;
@@ -396,7 +394,7 @@ export function TryPanel({ task, handle, model, hint, sample, button, t }: { tas
   if (task === "stt") return <SttTry handle={handle} hint={hint} button={button} t={t} />;
   if (handle.setSentence) return <TtsTry handle={handle} hint={hint} button={button} t={t} />;
   return <div className="model-try" id={task + "-try-panel"} data-phase={trial.phase} data-empty={(idle && !hint && !sample) || undefined}>
-    {idle && hint && <p className="model-try-hint">{hint}</p>}
+    {idle && hint && <Text className="model-try-hint" tone="muted">{hint}</Text>}
     <TryBody task={task} handle={handle} sample={sample} t={t} />
   </div>;
 }

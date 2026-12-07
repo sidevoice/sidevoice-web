@@ -1,4 +1,4 @@
-import { TooltipProvider } from "../../components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { SlotPane, TurnChoices } from "./VoiceSettings";
@@ -138,8 +138,11 @@ test("while it downloads the card shows how far it has got, and the download can
   const { actions } = renderPane({ voiceSettings: withVoiceModel("piper-es"),
     voiceInstall: { task: "tts", model: "piper-es", state: "running", fraction: 0.4, error: "" } });
   const card = document.getElementById("tts-model-card")!;
-  expect(card).toHaveTextContent("Downloading… 40%");
-  expect(card.querySelector("[role=progressbar]")).toHaveAttribute("aria-valuenow", "40");
+  // Its progress bar: Downloading…, the bytes so far of its size.
+  const bar = within(card).getByRole("progressbar", { name: "Downloading…" });
+  expect(bar).toHaveAttribute("aria-valuenow", "40");
+  expect(bar).toHaveAttribute("aria-valuetext", expect.stringMatching(/^\d+ MB of 63 MB$/));
+  expect(card.querySelector(".ui-progress-value")).toHaveTextContent(/^\d+ MB of 63 MB$/);
   // While it downloads, the model cannot be changed under it.
   expect(document.getElementById("tts-model")).toBeDisabled();
   fireEvent.click(document.getElementById("tts-model-cancel")!);
@@ -150,7 +153,7 @@ test("while it downloads the card shows how far it has got, and the download can
   const alert = screen.getByRole("alert");
   expect(alert.querySelector(".ui-alert-body")).toHaveTextContent(/^The model could not be downloaded\. Check the connection and try again\.$/);
   // What the engine said is behind Details, closed.
-  expect(alert.querySelector("details:not([open]) > pre")).toHaveTextContent("download-failed");
+  expect(alert.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")).toHaveTextContent("download-failed");
 });
 
 test("once it is here its voices appear, and it can be tried without saving; a provider's model needs no download", async () => {
@@ -227,7 +230,7 @@ function pendingTry(actions: { tryVoiceSettings: ReturnType<typeof vi.fn> }) {
 
 /** What was heard, taller than its two lines where it is drawn (jsdom draws nothing: its drawn height is 0). */
 function overflowing() {
-  Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get(this: HTMLElement) { return this.tagName === "BLOCKQUOTE" ? 96 : 0; } });
+  Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get(this: HTMLElement) { return this.classList.contains("model-try-quote") ? 96 : 0; } });
   return () => { delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight; };
 }
 
@@ -251,7 +254,7 @@ test("a try is all in its block — getting ready, listening with the level, wha
   await act(async () => { running.finish({ text: long, timings: { ready_ms: 900, recognition_ms: 420 } }); });
   restore();
   expect(block.querySelector(".model-try-take")).toBeNull();
-  expect(block.querySelector("blockquote#stt-heard")).toHaveTextContent(long);
+  expect(block.querySelector("#stt-heard")).toHaveTextContent(long);
   // One line, its own time only: a model already there (under 1 s to be ready) is not said.
   expect(block.querySelector("#stt-timing")).toHaveTextContent(/^Transcribed in 0\.4 s$/);
   expect(document.getElementById("stt-try")).toHaveTextContent("Speak again");
@@ -325,8 +328,8 @@ test("the transcription try is one steady layout: the button and the level first
   actions.tryVoiceSettings.mockRejectedValueOnce(Object.assign(new Error("format model whisper-q5 unsupported"), { code: "wasm-trap" }));
   await act(async () => { fireEvent.click(document.getElementById("stt-try")!); });
   const failed = within(document.getElementById("stt-try-block")!).getByRole("alert");
-  expect(failed.querySelector("p")).toHaveTextContent(/^Something went wrong with the try\.$/);
-  expect(failed.querySelector("details > pre")!.textContent).toBe("wasm-trap\nformat model whisper-q5 unsupported");
+  expect(failed.querySelector(".ui-alert-body")).toHaveTextContent(/^Something went wrong with the try\.$/);
+  expect(failed.querySelector(".ui-failure-details pre")!.textContent).toBe("wasm-trap\nformat model whisper-q5 unsupported");
 });
 
 test("the model's load is said after the try's time only when it had to load (from 1 s), on its line", async () => {
@@ -394,7 +397,7 @@ test("the voice's try: Play says the sentence edited, lit while it speaks; then 
   expect(head().querySelector(".tts-try-sentence")).toHaveTextContent(/^Otra frase\.$/);
   expect(area().querySelector("#tts-timing")).toHaveTextContent(/^First sound in 0\.3 s$/);
   expect(head()).toContainElement(document.getElementById("tts-try"));
-  expect(document.getElementById("tts-try")).toHaveTextContent(/^Play again$/);
+  expect(document.getElementById("tts-try")).toHaveAccessibleName("Play again");
   // Stop, while it speaks, stops it.
   pendingTry(actions);
   await act(async () => { fireEvent.click(document.getElementById("tts-try")!); });
@@ -421,7 +424,7 @@ test("a try belongs to the model and provider it was made for: another one start
   const failure = () => Object.assign(new Error("trial-not-heard"), { code: "trial-not-heard", detail: "barge-in" });
   const clean = () => {
     expect(within(block()).queryByRole("alert")).toBeNull();
-    expect(document.getElementById("tts-try")).toHaveTextContent(/^Try it: listen$/);
+    expect(document.getElementById("tts-try")).toHaveAccessibleName("Try it: listen");
   };
   // OpenAI's voice fails; the person tries another of its models, and then this device's: each starts clean.
   actions.tryVoiceSettings.mockRejectedValueOnce(failure());
@@ -493,7 +496,8 @@ test("how a model runs folds under it: each build with what it runs on and its s
   expect(document.querySelector(".model-runtime-info")).toBeNull();
   fireEvent.click(toggle);
   // Its first line, muted: what this is, and that most people can leave it.
-  const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  // In the disclosure's panel (DisclosurePanel), whose content is the runtime's own.
+  const panel = document.getElementById(toggle.getAttribute("aria-controls")!)!.querySelector(".model-runtime-panel")!;
   expect(panel.firstElementChild).toHaveClass("model-runtime-info");
   expect(panel.firstElementChild).toHaveTextContent(/^Which engine and format run this model on your device/);
   const options = [...document.querySelectorAll(".model-runtime-option")].slice(0, 2);

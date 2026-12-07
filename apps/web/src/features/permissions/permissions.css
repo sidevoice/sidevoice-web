@@ -2,21 +2,20 @@
  * state — the accent's until answered, positive once allowed, the warning's blocked or none found — and only ever
  * repeat what the words say. */
 
-.perm-badge { flex: none; gap: var(--sv-space-1); white-space: nowrap; }
-.perm-badge svg { width: 12px; height: 12px; }
 .perm-help { margin-top: var(--sv-space-1); }
-.wizard-body > section > p.perm-also, .perm-also { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 
 /* The microphone hero (features/avatar/MicrophoneHero.tsx), 112px as the design reference's: the lean, the hop and the
  * droop are the creature's own pose; blocked or none found, the page greys it a little (the reference's .desat). */
 .perm-hero-figure { position: relative; display: block; width: 112px; height: 112px; margin-bottom: var(--sv-space-2); line-height: 0; }
-.perm-hero-figure > canvas { display: block; width: 100%; height: 100%; transition: filter .3s; }
+.perm-hero-figure > canvas { display: block; width: 100%; height: 100%; transition: filter var(--sv-dur-slow) var(--sv-ease); }
 .perm-hero-figure[data-greyed] > :is(canvas, .creature-fallback) { filter: saturate(.55); }
 .perm-hero-figure[data-fallback] > canvas { display: none; }
 .perm-hero-figure > .creature-fallback { display: block; width: 100%; height: 100%; }
 
-/* The list's row: the name with its icon, and the action (or badge) at its end. */
-.perm-label { display: inline-flex; align-items: center; gap: var(--sv-space-2-5, 10px); }
+/* The list's row: the name with its icon, and the action (or badge) at its end. The icon sits on the name's first line (a box the
+   row label's line high, the icon centred in it), so a name that wraps keeps it level with its first words (T20). */
+.perm-label { display: inline-flex; align-items: flex-start; gap: var(--sv-space-2-5, 10px); }
+.perm-label > .perm-plain-icon { height: calc(1.375rem * var(--sv-line-k, 1)); }
 .perm-settings-control { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-2); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -26,8 +25,6 @@
 /* The setup's step: the microphone hero centred on top, the list of permissions under it (rows as in Settings). */
 .wizard-perm { display: grid; gap: var(--sv-space-3); }
 .wizard-perm > .perm-hero-figure { justify-self: center; }
-.perm-badge-focus { display: inline-flex; border-radius: var(--sv-radius-pill); }
-.perm-badge-focus:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 
 /* The step's row: the permission's plain icon (its state is the badge's to say). Laid out by the row's own width (no jump
  * between the window's breakpoints): one line at every size — the action, and once allowed the badge, always at the right;
@@ -37,4 +34,4 @@
 .wizard-perm .ui-row.perm-step-row .ui-row-control { width: auto; justify-content: flex-end; }
 
 /* The setup's Continue while the microphone is not allowed yet: the primary's own colour, faded — waiting, not broken. */
-.ui-button.wizard-continue-waiting:is(:disabled, [aria-disabled="true"]):not([data-loading]) { background: var(--sv-accent); border-color: var(--sv-accent); color: var(--sv-on-accent); opacity: .45; }
+.ui-button.wizard-continue-waiting:is(:disabled, [aria-disabled="true"]):not([data-loading]) { background: var(--sv-button-primary-bg); border-color: var(--sv-button-primary-bg); color: var(--sv-button-primary-fg); opacity: .45; }

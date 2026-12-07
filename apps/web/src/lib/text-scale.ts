@@ -2,7 +2,7 @@ import { host } from "../host";
 import type { TextScaleBridge } from "../host";
 
 /* How much bigger or smaller than its default the person has set the text on this phone (iOS Dynamic Type, Android font
- * scale). The type tokens (styles/theme.css) are `base × var(--sv-text-scale, 1)`: text only follows it, and spacing,
+ * scale). The type tokens (ui/styles/tokens.css) are `base × var(--sv-text-scale, 1)`: text only follows it, and spacing,
  * icons, the creature and the stage frame do not, as in a native app.
  *
  * Where the number comes from, in this order:

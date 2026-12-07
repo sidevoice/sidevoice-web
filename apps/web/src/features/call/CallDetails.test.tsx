@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { RoomProvider } from "../../app/RoomProvider";
 import { createRoomStore } from "../../state/room-store";
-import { TooltipProvider } from "../../components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import type { ParticipantView } from "../../state/room-types";
 import type { StageConversation } from "./stage-view";
 import type { VoiceModelRow } from "./VoiceModels";

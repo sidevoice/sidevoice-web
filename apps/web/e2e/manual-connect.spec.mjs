@@ -21,6 +21,8 @@ test("connecting an agent by hand: add Sidevoice to its MCP servers, with Sidevo
   await page.locator("#language-settings").getByRole("button", { name: /E2E Host/ }).first().click();
   await page.getByRole("button", { name: "Don’t see yours? Connect it by hand" }).click();
   const howto = page.locator("#host-agent-other-howto");
+  // Its panel (DisclosurePanel) grown and brought into sight before anything in it is measured or dragged across.
+  await expect(howto).toHaveAttribute("data-settled", "true");
   await expect(howto).toContainText("Add Sidevoice to your agent’s list of MCP servers");
   await expect(howto.locator(".ui-snippet")).toHaveCount(1);
   const code = howto.locator(".ui-snippet-text");

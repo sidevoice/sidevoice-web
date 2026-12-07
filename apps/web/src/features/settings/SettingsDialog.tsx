@@ -1,12 +1,7 @@
-import { Fragment, memo, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { DialogSurface } from "../../components/ui/Dialog";
-import { OverlayPortalProvider, Tooltip } from "../../components/ui/Tooltip";
-import { AdvancedIcon, ArrowLeftIcon, BackIcon, CallSettingsIcon, CheckIcon, CrashReportsIcon, DeveloperIcon, FloatingCardIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, ShortcutsIcon, PermissionsIcon, TranscriptionIcon, VoicesIcon, ThisComputerIcon, OtherMachineIcon, UpdateIcon, WarningIcon } from "../../components/ui/Icons";
-import { Button } from "../../components/ui/Button";
-import { Select } from "../../components/ui/Select";
-import { LanguagePicker } from "../../components/ui/LanguagePicker";
-import { Group, Row, Section } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Tabs";
+import { Fragment, memo, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Alert, Button, Dialog, Group, Nav, NavItem, Pressable, Row, Section, Segmented, Select, StatusDot, Switch, Text, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { AdvancedIcon, ArrowLeftIcon, BackIcon, CallSettingsIcon, CheckIcon, CrashReportsIcon, DeveloperIcon, FloatingCardIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, OtherMachineIcon, PermissionsIcon, RestoreIcon, ShortcutsIcon, ThisComputerIcon, TranscriptionIcon, UpdateIcon, VoicesIcon, WarningIcon } from "@sidevoice/ui/icons";
+import { ConfirmDialog, LanguagePicker } from "@sidevoice/ui/composites";
 import { MediaDuckRow } from "./MediaDuckRow";
 import { ThinkingSoundRows } from "./ThinkingSoundRows";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
@@ -19,6 +14,7 @@ import { catalogueShown } from "./ModelSetup";
 import { DeleteUnusedChoice, DownloadedModels } from "./DownloadedModels";
 import { DangerZone } from "./DangerZone";
 import { AudioDeviceRows } from "../call/AudioDevices";
+import { CaptionsSettings } from "../call/CaptionsSettings";
 import { DeviceNameField } from "./DeviceNameField";
 import { FloatingCardSettings, useFloatingCardSection } from "./FloatingCardSettings";
 import { host } from "../../host";
@@ -31,14 +27,10 @@ import { NewAtEnd, NewOnIcon, useHighlights } from "../highlights/highlights";
 import { useSeeUpdates, useUpdateMark } from "../updates/update-mark";
 import { machineStatus, type MachineStatus } from "./machine-status";
 import { MachineEntryCopy, MachineEntryState, StateOnIcon, machineEntryName } from "./MachineState";
-import { Alert } from "../../components/ui/Alert";
-import { ErrorText } from "../../components/ui/ErrorText";
-import { Switch } from "../../components/ui/Switch";
 import { readCallPreferences, subscribeCallPreferences, writeCallPreferences, SPEAKING_STYLE_OPTIONS, type CallPreferences, type PresenceSound } from "../../services/call-preferences";
 import { languageName, translator, uiLanguage, UI_LANGUAGES, type MessageKey, type Translate } from "../../i18n/translator";
 import { ErrorBoundary } from "../../app/ErrorBoundary";
 import { remoteProviders } from "../../services/voice-settings.js";
-import { useDialogFocusReturn } from "../../lib/focus-return";
 import { motionOf, SettingsLevelsProvider, useSectionShown, useSettingsLevelsOf } from "./settings-levels";
 import { MenuRow } from "./SettingsMenu";
 import { turnTuningDevEnabled } from "./TurnTuningDev";
@@ -97,8 +89,8 @@ function GeneralSettings({ t }: { t: Translate }) {
       <Row label={t("settings.appearance")} description={t("settings.appearance.hint")}><Appearance t={t} /></Row>
       <Row label={t("settings.deviceName")} description={t("settings.deviceName.hint")} htmlFor="device-name"><DeviceNameField id="device-name" /></Row>
       <Row label={t("settings.general.languageLabel")} description={t("settings.general.languageHint")} htmlFor="ui-language">
-        <LanguagePicker id="ui-language" value={language} label={t("settings.general.languageLabel")} onValueChange={(next) => window.sidevoiceActions?.setInterfaceLanguage?.(next)}
-          options={[{ value: "", label: t("settings.general.languageAuto") }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value) }))]} />
+        <LanguagePicker id="ui-language" value={language} onValueChange={(next) => window.sidevoiceActions?.setInterfaceLanguage?.(next)}
+          options={[{ value: "", label: t("settings.general.languageAuto") }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value), lang: value }))]} />
       </Row>
     </Group>
   </Section>;
@@ -134,7 +126,7 @@ function CallSettings({ t, microphone }: { t: Translate; microphone: MicrophoneS
       <Alert tone="warning" title={t("settings.call.micNotAllowed")} action={<Button type="button" variant="secondary" size="sm" onClick={() => store?.patch({ settingsSection: "permissions", settingsLevel: "page" })}>{t("settings.call.openPermissions")}</Button>} />}
     {/* The microphone and the speaker, as the call's own panel chooses them. */}
     <AudioDeviceRows />
-    {ready && draft ? <TurnChoices draft={draft} active={shown} /> : <p className="muted" role="status">{t("voice.loading")}</p>}
+    {ready && draft ? <TurnChoices draft={draft} active={shown} /> : <Text tone="muted" announce="polite">{t("voice.loading")}</Text>}
     <Group title={t("settings.call.working")}>
       <Row label={t("settings.call.presence")} description={t(prefs.presence === "off" ? "settings.call.presence.offHint" : prefs.presence === "hidden" ? "settings.call.presence.hiddenHint" : "settings.call.presence.alwaysHint")}>
         <Segmented size="sm" label={t("settings.call.presence")} value={prefs.presence} onChange={(value) => set({ presence: value })}
@@ -143,6 +135,7 @@ function CallSettings({ t, microphone }: { t: Translate; microphone: MicrophoneS
       <ThinkingSoundRows t={t} sound={prefs.sound} gainDb={prefs.soundGainDb} intervalScale={prefs.soundIntervalScale} disabled={prefs.presence === "off"} active={shown} onChange={set} />
     </Group>
     <MediaDuckRow t={t} openPermissions={() => store?.patch({ settingsSection: "permissions", settingsLevel: "page" })} />
+    <CaptionsSettings t={t} />
     {/* Only where it can hold: a browser with a Screen Wake Lock, or a phone's app; not the desktop app, nor a browser without one. */}
     <Group title={t("settings.call.device")}>
       <Row label={t("settings.call.speaking")} description={t(SPEAKING_STYLE_OPTIONS.find((option) => option.value === prefs.speakingStyle)!.description)}>
@@ -172,19 +165,31 @@ function AdvancedSettings({ t }: { t: Translate }) {
   return <Section id="advanced" title={t("settings.section.advanced")} description={t("settings.advanced.description")}>
     {draft && <Group title={t("settings.advanced.models")}><IdleUnloadChoice draft={draft} /><DeleteUnusedChoice /><DownloadedModels /></Group>}
     <Group title={t("settings.general.device")}>
-      <Row label={t("settings.general.reset")} description={<>{t("settings.general.deviceHint")} <span id="reset-settings-note" role="status" /></>}>
-        <Button id="reset-settings" variant="ghost" tone="danger" size="sm" aria-label={t("settings.general.reset")}>{t("settings.general.resetShort")}</Button>
-      </Row>
+      <ResetSettingsRow t={t} />
       <Row label={t("settings.general.build")}>
         {isNightlyBuild()
-          ? <button type="button" className="settings-build settings-build-gesture" {...developer.props}><code id="build-id">{build}</code></button>
-          : <code id="build-id" className="settings-build">{build}</code>}
-        {developer.note && <><span className="settings-build-note settings-build" aria-hidden>{developer.note}</span><span role="status" className="sr-only">{developer.note}</span></>}
+          ? <Pressable className="settings-build-gesture" {...developer.props}><Text as="code" id="build-id" className="settings-build" tone="muted">{build}</Text></Pressable>
+          : <Text as="code" id="build-id" className="settings-build" tone="muted">{build}</Text>}
+        {developer.note && <><Text as="span" className="settings-build-note settings-build" tone="muted" aria-hidden>{developer.note}</Text><VisuallyHidden announce="polite">{developer.note}</VisuallyHidden></>}
       </Row>
     </Group>
     {/* Last, in red: deleting Sidevoice's data or Sidevoice itself. */}
     <DangerZone />
   </Section>;
+}
+
+/** Every setting of this device back to its default: asked first, in its question (operator, ask C option 1), then
+ *  done by the runtime, which says so in the row's note. */
+function ResetSettingsRow({ t }: { t: Translate }) {
+  const [asking, setAsking] = useState(false);
+  return <Row label={t("settings.general.reset")} description={<>{t("settings.general.deviceHint")} <span id="reset-settings-note" role="status" /></>}>
+    <Button id="reset-settings" variant="secondary" tone="danger" size="sm" aria-label={t("settings.general.reset")} aria-haspopup="dialog"
+      onClick={() => setAsking(true)}><RestoreIcon />{t("settings.general.resetShort")}</Button>
+    <ConfirmDialog open={asking} className="reset-settings-dialog" title={t("settings.general.resetTitle")} confirm={t("settings.general.resetShort")}
+      icon={<RestoreIcon />} onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); window.sidevoiceActions?.resetSettings?.(); }}>
+      <Text>{t("settings.general.resetConsequence")}</Text>
+    </ConfirmDialog>
+  </Row>;
 }
 
 /** "Saved", for a moment after a setting is kept: settings apply as they change, with no Save to press. */
@@ -197,6 +202,37 @@ function SavedNote({ at, t }: { at: number; t: Translate }) {
     return () => window.clearTimeout(timer);
   }, [at]);
   return <span className="settings-saved" role="status">{shown ? <><CheckIcon size={14} />{t("settings.saved")}</> : null}</span>;
+}
+
+/** A section's page shown for another (a desktop's): the one left fades out where it stood (`scrolled`: how far it was
+ *  scrolled; the content now starts at its top), and the new one fades in sliding 8px from the way the nav moved (down the
+ *  list: from below). Both in one grid cell, so nothing jumps. Only attributes here, and the one left keeps its `hidden`:
+ *  settings.css draws the switch only where motion is allowed and not on a phone (whose levels slide), and elsewhere the
+ *  page swaps at once, as it always has. A machine shown under Machines is the same page: it only fades in. Undone by the
+ *  next switch; a page left while it was still coming in (`flight.entering`) goes at once rather than fading from full. */
+function switchPane(box: HTMLElement, from: string, to: string, scrolled: number, flight: { entering: string | null }) {
+  const order = (id: string) => SECTIONS.findIndex((section) => section.id === id);
+  const out = from === to || flight.entering === from ? null : box.querySelector<HTMLElement>("#pane-" + from);
+  const into = box.querySelector<HTMLElement>("#pane-" + to);
+  if (!into) return;
+  flight.entering = to;
+  into.dataset.pane = "in";
+  into.dataset.way = from === to || order(to) >= order(from) ? "forward" : "back";
+  if (out) {
+    out.dataset.pane = "out";
+    out.style.setProperty("--pane-shift", -scrolled + "px");
+    out.setAttribute("inert", "");
+  }
+  const done = () => {
+    delete into.dataset.pane;
+    delete into.dataset.way;
+    if (!out) return;
+    delete out.dataset.pane;
+    out.style.removeProperty("--pane-shift");
+    out.removeAttribute("inert");
+  };
+  const timer = window.setTimeout(() => { flight.entering = null; done(); }, 260);
+  return () => { window.clearTimeout(timer); done(); };
 }
 
 function Pane({ id, current, children }: { id: string; current: string; children: ReactNode }) {
@@ -250,10 +286,14 @@ function useSummaries(t: Translate, thisDevice: MachineStatus | null): Record<st
   };
 }
 
-/** What failed while Settings was open (the store's `settingsError`): its sentence, what was raw about it behind Details. */
+/** What failed while Settings was open (the store's `settingsError`): an Alert, its sentence, what was raw about it behind
+ *  Details, and a × that puts it away. The live region stays in the page, so what appears in it is read out at once. */
 function SettingsError() {
   const error = useRoomStore((state) => state.facts.settingsError);
-  return <div id="settings-error" className="settings-error" role="alert">{error && <ErrorText message={error} />}</div>;
+  const store = useContext(RoomStoreContext);
+  return <div id="settings-error" className="settings-error" role="alert">
+    {error && <Alert tone="danger" failure={error} onDismiss={() => store?.patch({ settingsError: null })} />}
+  </div>;
 }
 
 export function SettingsDialog() {
@@ -264,28 +304,49 @@ export function SettingsDialog() {
   const ownComputer = useThisComputerSection();
   const content = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
+  // The runtime opens and closes it (#settings-close, Escape): Dialog's `open="external"`, which also gives focus back on what
+  // opened it, else on a Settings button (aria-controls), never on whatever follows (focus-return.ts).
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
-  // The runtime closes it (#settings-close, Escape): focus back on what opened it, else on a Settings button
-  // (aria-controls), never on whatever follows (focus-return.ts).
-  useDialogFocusReturn(dialog);
   const { levels, said } = useSettingsLevelsOf(dialog, { nav, content });
   const { phone, level, motion } = levels;
   const machine = useRoomStore((state) => state.facts.machinesView?.machine ?? null);
-  // A section changed (or a machine within Machines) starts at its top, not where the last one was scrolled to. A
-  // phone's levels keep and restore their own.
-  useEffect(() => { if (!phone) content.current?.scrollTo?.({ top: 0 }); }, [current, machine]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A section changed (or a machine within Machines) starts at its top, not where the last one was scrolled to, and the
+  // page switches with a short crossfade (switchPane), only once Settings is up: not as it opens (the place asked for is
+  // set just after it is shown), nor while it is closed. Before it is painted. How far the page was scrolled is the last
+  // scroll seen: by now the new page has been laid out, and a shorter one has already clamped it. A phone's levels keep and
+  // restore their own scroll, and slide.
+  const shownPane = useRef<string | null>(null);
+  const settled = useRef(false);
+  const scrolled = useRef(0);
+  const flight = useRef<{ entering: string | null }>({ entering: null });
+  useLayoutEffect(() => {
+    const from = shownPane.current;
+    shownPane.current = current;
+    const box = content.current;
+    if (phone || !box) return;
+    const was = scrolled.current;
+    box.scrollTo?.({ top: 0 });
+    return from !== null && settled.current ? switchPane(box, from, current, was, flight.current) : undefined;
+  }, [current, machine]);
   const waits = useVoiceReadiness();
   const news = useHighlights();
   const updateMark = useUpdateMark();
   // The Updates section in view marks the app's update seen: open (not closed behind), and its page shown on a phone.
   const [opened, setOpened] = useState(false);
+  // Settings is up a frame after it opened (a page switched before then is the place it opened at: no crossfade).
   useEffect(() => {
     if (!dialog) return;
-    const read = () => setOpened(dialog.open);
+    let frame = 0;
+    const read = () => {
+      setOpened(dialog.open);
+      cancelAnimationFrame(frame);
+      settled.current = false;
+      if (dialog.open) frame = requestAnimationFrame(() => { settled.current = true; });
+    };
     read();
     const observer = new MutationObserver(read);
     observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [dialog]);
   useSeeUpdates(opened && current === "updates" && (!phone || level > 1));
   // This device's state, as its section's entry says it (only shown where the app reads its service).
@@ -315,11 +376,11 @@ export function SettingsDialog() {
     };
     let timer = window.setTimeout(find, 0);
     return () => window.clearTimeout(timer);
-  }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focus]);
   // This device's page shown on a phone when this device stops having it (no longer able to host): the list, its title.
   useEffect(() => {
     if (phone && level === 2 && current === "this-computer" && !ownComputer) levels.back({ instantly: true, focus: "title" });
-  }, [phone, level, current, ownComputer]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phone, level, current, ownComputer]);
   const show = (section: string) => store?.patch({ settingsSection: section });
   // Updates: in the desktop app, or wherever a machine is behind.
   const updatesShown = useUpdatesSection();
@@ -347,13 +408,13 @@ export function SettingsDialog() {
   // goes (a tablet's keyboard taken off): General.
   useEffect(() => {
     if ((current === "updates" && !updatesShown) || (current === "shortcuts" && !shortcutsShown) || (current === "crash-reports" && !crashReportsShown) || (current === "permissions" && !permissionsShown && mediaKnown)) show("general");
-  }, [current, updatesShown, shortcutsShown, crashReportsShown, permissionsShown, mediaKnown]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, updatesShown, shortcutsShown, crashReportsShown, permissionsShown, mediaKnown]);
   // Developer mode turned off from its own page: General, with the focus on its entry rather than lost with the page.
   useEffect(() => {
     if (current !== "developer" || developerShown) return;
     show("general");
     document.getElementById("settings-general")?.focus?.();
-  }, [current, developerShown]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, developerShown]);
   const label = (id: string) => {
     const section = SECTIONS.find((entry) => entry.id === id);
     return ownComputer && id === "machines" ? t("settings.section.remoteMachines") : section && "text" in section ? section.text : t(section && "label" in section ? section.label : "settings.title");
@@ -374,7 +435,7 @@ export function SettingsDialog() {
   const attention = (id: string): MessageKey | null => (id === "transcription" && waits.stt) || (id === "voice" && waits.tts) || (id === "call" && waits.turn)
     ? "settings.section.waiting" : id === "permissions" && micBlocked ? "settings.call.micNotAllowed"
       : id === "permissions" && mediaBlocked ? (media.status?.capture === "restart" ? "settings.call.mediaRestartPending" : "settings.call.mediaPermissionMissing") : null;
-  const badge = (id: string) => { const why = attention(id); return why && <Tooltip content={t(why)}><span className="ui-nav-badge settings-attention" role="img" aria-label={t(why)} /></Tooltip>; };
+  const badge = (id: string) => { const why = attention(id); return why && <Tooltip content={t(why)}><StatusDot kind="attention" size="sm" ring className="settings-attention" label={t(why)} /></Tooltip>; };
   // A phone's header says where the person is: Settings on the list, the section on its page, the machine on its own.
   const shownMachine = useRoomStore((state) => state.machines.find((entry) => entry.id === machine) ?? null);
   const title = !phone || level === 1 ? t("settings.title") : level === 3 && shownMachine ? machineName(shownMachine, t) : label(current);
@@ -384,62 +445,68 @@ export function SettingsDialog() {
   const navShown = !phone || level === 1 || !!across;
   const pageShown = !phone || level > 1 || !!across;
   return (
-    <dialog ref={setDialog} id="language-settings" className="ui-dialog settings-page" data-layout="page" data-phone={phone || undefined}
+    <Dialog ref={setDialog} open="external" id="language-settings" className="settings-page" layout="page"
       // Named Settings at every level (a deep link to Call is not "Call, dialog"); the title says the level.
-      aria-labelledby={phone ? undefined : "settings-title"} aria-label={phone ? t("settings.title") : undefined}>
-      <OverlayPortalProvider container={dialog}>
-        <SettingsLevelsProvider value={levels}>
-        <DialogSurface titleId="settings-title" flush title={title} titleFocusable={phone}
-          // Leaving Settings is a back arrow before the title (the runtime binds #settings-close; Esc closes too). A
-          // phone's page goes back to its list there instead: the arrow that leaves stays in the page, hidden.
-          leading={<>
-            {phone && level > 1 && <Button variant="ghost" tone="neutral" size="icon" className="settings-back" aria-label={t("settings.backTo", { page: parent })} title={t("settings.back")}
-              onClick={() => levels.back()}><BackIcon size={20} /></Button>}
-            <Button id="settings-close" variant="ghost" tone="neutral" size="icon" className="settings-back" hidden={phone && level > 1}
-              aria-label={t("settings.leave")} title={t("settings.close")}><ArrowLeftIcon /></Button>
-          </>}>
-          {/* No Save: every setting applies as it changes. */}
-          <form id="language-form" className="settings-layout">
-            {/* What fails says so here, under the header, whichever level shows. */}
-            <SettingsError />
-            <nav ref={nav} className="ui-nav settings-nav" aria-label={t("settings.sections")} hidden={!navShown}
-              inert={motionOf(across, 1)?.startsWith("out") || undefined} data-motion={motionOf(across, 1)}>
-              {phone ? <ul className="settings-menu">
-                  {sections.map((section) => <li key={section.id}>
-                    <MenuRow id={"settings-" + section.id} aria-controls={"pane-" + section.id} icon={<NewOnIcon icon={icon(section.id, 20)} isNew={isNew(section.id) || updated(section.id)} />}
-                      // This device is a machine's entry too, named as one: its name, its service's state, new.
-                      aria-label={section.id === "this-computer" ? machineEntryName(label(section.id), thisDevice, isNew(section.id), t) : undefined}
-                      label={label(section.id)} summary={summaries[section.id]} badge={badge(section.id)} end={<><NewAtEnd isNew={isNew(section.id)} spoken={t("highlights.navNew")} />{updated(section.id) && <span className="sr-only">{t("updates.navAvailable")}</span>}</>}
-                      onClick={() => levels.open(section.id)} />
-                  </li>)}
-                </ul>
-                : sections.map((section) => {
-                  // This device is a machine's entry too: its name, and its service's state under it, said in its name.
-                  const device = section.id === "this-computer";
-                  return <Fragment key={section.id}><button type="button" id={"settings-" + section.id} className={device ? "ui-nav-item this-device-entry" : "ui-nav-item"} aria-controls={"pane-" + section.id}
-                    aria-current={section.id === current ? section.id === "machines" && machine ? "true" : "page" : undefined} aria-label={device ? machineEntryName(label(section.id), thisDevice, isNew(section.id), t) : undefined}
-                    onClick={() => section.id === "machines" ? store?.patch({ settingsSection: "machines", machinesView: { machine: null } }) : show(section.id)}>
-                    <NewOnIcon icon={icon(section.id)} isNew={isNew(section.id) || updated(section.id)} />
-                    {device ? <MachineEntryCopy name={label(section.id)} status={thisDevice} isNew={isNew(section.id)} /> : <span>{label(section.id)}</span>}
-                    {updated(section.id) && <span className="sr-only">{t("updates.navAvailable")}</span>}
+      label={phone ? t("settings.title") : undefined} titleId="settings-title" flush title={title} titleFocusable={phone}
+      // Leaving Settings is a back arrow before the title (the runtime binds #settings-close; Esc closes too). A
+      // phone's page goes back to its list there instead: the arrow that leaves stays in the page, hidden.
+      leading={<>
+        {/* Each arrow's tooltip: where it goes (the page's Back: its name; the arrow that leaves: what leaving does). The
+          * leaving arrow's press is the runtime's own handler: its tooltip gives React none (Tooltip `boundClick`). */}
+        {phone && level > 1 && <Tooltip action content={t("settings.backTo", { page: parent })}>
+          <Button variant="ghost" tone="neutral" size="icon" className="settings-back" aria-label={t("settings.backTo", { page: parent })}
+            onClick={() => levels.back()}><BackIcon size={20} /></Button>
+        </Tooltip>}
+        <Tooltip action boundClick content={t("settings.close")}>
+          <Button id="settings-close" variant="ghost" tone="neutral" size="icon" className="settings-back" hidden={phone && level > 1}
+            aria-label={t("settings.leave")}><ArrowLeftIcon /></Button>
+        </Tooltip>
+      </>}>
+      <SettingsLevelsProvider value={levels}>
+        {/* No Save: every setting applies as it changes. */}
+        <form id="language-form" className="settings-layout">
+          {/* What fails says so here, under the header, whichever level shows. */}
+          <SettingsError />
+          {/* One shape behind the current entry, sliding to the section or machine shown (a desktop's; a phone's menu has no
+            * current row). */}
+          <Nav ref={nav} className="settings-nav" label={t("settings.sections")} indicator={!phone} currentKey={`${current}/${machine}/${phone}`} hidden={!navShown}
+            inert={motionOf(across, 1)?.startsWith("out") || undefined} data-motion={motionOf(across, 1)}>
+            {phone ? <ul className="settings-menu">
+                {sections.map((section) => <li key={section.id}>
+                  <MenuRow id={"settings-" + section.id} aria-controls={"pane-" + section.id} icon={<NewOnIcon icon={icon(section.id, 20)} isNew={isNew(section.id) || updated(section.id)} />}
+                    // This device is a machine's entry too, named as one: its name, its service's state, new.
+                    aria-label={section.id === "this-computer" ? machineEntryName(label(section.id), thisDevice, isNew(section.id), t) : undefined}
+                    label={label(section.id)} summary={summaries[section.id]} badge={badge(section.id)} end={<><NewAtEnd isNew={isNew(section.id)} spoken={t("highlights.navNew")} />{updated(section.id) && <VisuallyHidden>{t("updates.navAvailable")}</VisuallyHidden>}</>}
+                    onClick={() => levels.open(section.id)} />
+                </li>)}
+              </ul>
+              : sections.map((section) => {
+                // This device is a machine's entry too: its name, and its service's state under it, said in its name.
+                const device = section.id === "this-computer";
+                return <Fragment key={section.id}><NavItem id={"settings-" + section.id} className={device ? "this-device-entry" : undefined} aria-controls={"pane-" + section.id}
+                  current={section.id === current && (section.id === "machines" && machine ? "parent" : true)} aria-label={device ? machineEntryName(label(section.id), thisDevice, isNew(section.id), t) : undefined}
+                  onClick={() => section.id === "machines" ? store?.patch({ settingsSection: "machines", machinesView: { machine: null } }) : show(section.id)}
+                  icon={<NewOnIcon icon={icon(section.id)} isNew={isNew(section.id) || updated(section.id)} />}
+                  end={<>
+                    {updated(section.id) && <VisuallyHidden>{t("updates.navAvailable")}</VisuallyHidden>}
                     {badge(section.id)}
                     {!device && <NewAtEnd isNew={isNew(section.id)} spoken={t("highlights.navNew")} />}
-                  </button>
-                  {/* Each machine under Machines, and Add a machine after them. */}
-                  {section.id === "machines" && <MachineNav current={current === "machines"} />}
-                  </Fragment>;
-                })}
-            </nav>
-            <div className="settings-content" ref={content} hidden={!pageShown} inert={motionOf(across, 2)?.startsWith("out") || undefined} data-motion={motionOf(across, 2)}>
-              <SettingsPanes current={current} language={uiLanguage()} microphone={mic.microphone} access={mic.access} floatingCardShown={floatingCardShown}
-                permissionsShown={permissionsShown} shortcutsShown={shortcutsShown} ownComputer={ownComputer} updatesShown={updatesShown} crashReportsShown={crashReportsShown} developerShown={developerShown} />
-            </div>
-            {/* Settings' own polite region (a machine forgotten), never the call's. */}
-            <p className="sr-only" role="status">{said}</p>
-          </form>
-        </DialogSurface>
-        </SettingsLevelsProvider>
-      </OverlayPortalProvider>
-    </dialog>
+                  </>}>
+                  {device ? <MachineEntryCopy name={label(section.id)} status={thisDevice} isNew={isNew(section.id)} /> : label(section.id)}
+                </NavItem>
+                {/* Each machine under Machines, and Add a machine after them. */}
+                {section.id === "machines" && <MachineNav current={current === "machines"} />}
+                </Fragment>;
+              })}
+          </Nav>
+          <div className="settings-content" ref={content} hidden={!pageShown} onScroll={(event) => { scrolled.current = event.currentTarget.scrollTop; }} inert={motionOf(across, 2)?.startsWith("out") || undefined} data-motion={motionOf(across, 2)}>
+            <SettingsPanes current={current} language={uiLanguage()} microphone={mic.microphone} access={mic.access} floatingCardShown={floatingCardShown}
+              permissionsShown={permissionsShown} shortcutsShown={shortcutsShown} ownComputer={ownComputer} updatesShown={updatesShown} crashReportsShown={crashReportsShown} developerShown={developerShown} />
+          </div>
+          {/* Settings' own polite region (a machine forgotten), never the call's. */}
+          <VisuallyHidden as="p" announce="polite">{said}</VisuallyHidden>
+        </form>
+      </SettingsLevelsProvider>
+    </Dialog>
   );
 }

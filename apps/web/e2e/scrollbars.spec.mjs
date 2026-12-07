@@ -136,5 +136,5 @@ test("the overflowing rail keeps its avatars visible and the list scrolls from t
   await expect(last).toBeInViewport();
   await expect.poll(() => page.locator("#participants").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await page.keyboard.press("Enter");
-  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await expect(last).toHaveAttribute("aria-current", "true");
 });

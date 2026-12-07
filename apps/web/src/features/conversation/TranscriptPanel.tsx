@@ -1,9 +1,10 @@
 import { useRef } from "react";
+import { Heading, Pressable, Scrim, Text, Tooltip } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { COMPACT_QUERY, NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
-import { TranscriptCloseIcon, TranscriptLinesIcon } from "../../components/ui/Icons";
+import { TranscriptCloseIcon, TranscriptLinesIcon } from "@sidevoice/ui/icons";
 import { Composer } from "./Composer";
 import { translator } from "../../i18n/translator";
 import { MessageList } from "./MessageList";
@@ -40,13 +41,15 @@ export function TranscriptPanel() {
         role={modal ? "dialog" : undefined} aria-modal={modal || undefined} aria-label={t("transcript.title")}>
         <div className="transcript-grab" aria-hidden="true" />
         <header className="transcript-head">
-          <h2 className="transcript-heading"><span className="transcript-title"><span className="transcript-icon" aria-hidden="true"><TranscriptLinesIcon /></span>{t("transcript.title")}</span></h2>
-          <button type="button" className="transcript-close" aria-label={t("transcript.close")} title={t("transcript.close")} onClick={close}><TranscriptCloseIcon /></button>
+          <Heading level={2} className="transcript-heading"><Text as="span" className="transcript-title"><span className="transcript-icon" aria-hidden="true"><TranscriptLinesIcon /></span>{t("transcript.title")}</Text></Heading>
+          <Tooltip action content={t("transcript.close")}>
+            <Pressable shape="circle" className="transcript-close" aria-label={t("transcript.close")} onClick={close}><TranscriptCloseIcon /></Pressable>
+          </Tooltip>
         </header>
         <MessageList conversation={conversation} visible={open} inCall={inCall} />
         <Composer narrow={narrow} />
       </section>
-      <div ref={scrim} className="transcript-scrim" data-open={open || undefined} aria-hidden="true" onClick={close} />
+      <Scrim ref={scrim} className="transcript-scrim" open={open} onDismiss={close} />
     </>
   );
 }

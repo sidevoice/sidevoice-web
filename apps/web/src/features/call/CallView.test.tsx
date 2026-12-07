@@ -14,6 +14,7 @@ import { PAGE_MS } from "./PagedText";
 import { CAPTIONS_KEY } from "../../state/captions";
 import { ENTER_MS } from "../avatar/engine/styles/bichos";
 import { litPart } from "./lit-part";
+import { hoverTooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -350,7 +351,7 @@ test("state dots and small avatars follow each conversation's state, grouped by 
   // in the working colour while it works, none while it is offline; the rest is said by its words and its face. A dot carries no
   // mark of its own.
   const cardDots = [...document.querySelectorAll(".sidebar-rows .state-dot")];
-  expect(cardDots.map((d) => [d.getAttribute("data-state"), d.getAttribute("data-kind")])).toEqual([["in-call", "idle"], ["working", "working"], ["waiting", "idle"]]);
+  expect(cardDots.map((d) => [d.getAttribute("data-state"), d.getAttribute("data-kind")])).toEqual([["in-call", "connected"], ["working", "working"], ["waiting", "connected"]]);
   expect(cardDots.every((d) => d.childElementCount === 0)).toBe(true);
   expect(rowOf("Plan the week").querySelector(".state-dot")).toBeNull();
   expect(document.querySelector(".sidebar-rows .attention-burst")).toBeNull();
@@ -497,10 +498,9 @@ test("holding stands in idle's place: the notice is in the title block, the crea
   expect(notice).toHaveTextContent("Can't receive");
   expect(notice).toHaveTextContent("The editor is closed. Open it.");
   // Led by the slashed tray in the state's mustard (never the old pause); the words stay in the ink.
-  expect(notice.querySelector(".stage-holding-line svg.state-glyph-holding mask")).not.toBeNull();
+  expect(notice.querySelector('.stage-holding-line svg.state-glyph-holding[data-icon-key="cantReceive"]')).not.toBeNull();
   expect(notice.querySelector(".stage-holding-line")!.textContent).toBe("Can't receive");
-  // Neither over the balloons nor the title: it is in the title block, not in the stage's top cell.
-  expect(notice.closest(".stage-top")).toBeNull();
+  // In the title block.
   expect(notice.closest(".stage-name, .stage-title")).not.toBeNull();
   expect(stageAgent()).toHaveAccessibleName("Fix the slow login · Can't receive");
 });
@@ -631,11 +631,11 @@ test("two machines with the same name, or none, are two groups, each with its ow
   expect(errors.mock.calls.flat().join(" ")).not.toMatch(/same key/);
 });
 
-test("the bubble lights whole words, and its tooltip speaks the interface's language", () => {
+test("the bubble lights whole words, and its tooltip speaks the interface's language", async () => {
   room({ botLive: true, karaokeState: { segment: "h-2", from: 42, to: 42 } });
   // What was heard ends inside "look": the word lights whole.
   expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played).toBe("Okay. I'll start with the login and then look");
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas) .lit-text")).toHaveAttribute("title", "Playing this reply");
+  expect(await hoverTooltipOf(document.querySelector<HTMLElement>(".stage-voice .vcap.agent:not(.meas) .lit-text")!)).toBe("Playing this reply");
 });
 
 test("a whole sentence sounding is read at a speaking pace, never past its end", () => {

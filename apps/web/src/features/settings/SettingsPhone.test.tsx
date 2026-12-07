@@ -13,6 +13,7 @@ import type { HostAgentsState } from "../../state/room-types";
 import { SETTINGS_PHONE_QUERY, useSectionShown } from "./settings-levels";
 import { openSettings } from "./open-settings";
 import { DEVELOPER_MODE_KEY } from "./developer-mode";
+import { tooltipOf } from "../../test/tooltip";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -142,6 +143,14 @@ test("the lines say what is not known yet as nothing, no model chosen, no provid
   expect(summary("machines")).toBe("3 machines · 2 connected");
 });
 
+test("a phone's menu has no sliding indicator, and a section's page does not crossfade (the levels slide)", async () => {
+  room();
+  await open();
+  expect(nav().querySelector(".ui-nav-indicator")).toBeNull();
+  await tap(row("call"));
+  expect(document.getElementById("pane-call")).not.toHaveAttribute("data-pane");
+});
+
 test("a row opens its section's page under the list; Back, Escape and the system's back go up, and from the list close Settings", async () => {
   room();
   await open();
@@ -149,7 +158,7 @@ test("a row opens its section's page under the list; Back, Escape and the system
   expect(title()).toHaveTextContent(/^Transcription$/);
   expect(document.activeElement).toBe(title());
   expect(back()).toHaveAccessibleName("Back to Settings");
-  expect(back()).toHaveAttribute("title", "Back");
+  expect(tooltipOf(back())).toBe("Back to Settings");
   // Only the page's Back shows: the arrow that leaves Settings is still there, hidden.
   expect(shownBacks()).toEqual([back()]);
   expect(leave()).toBeInTheDocument();
@@ -234,11 +243,11 @@ test("Machines is a list, each machine's state on its row; a machine is a page o
   expect(list.querySelector('[data-machine="fp-nuc"] .state-on-icon-dot')).not.toBeNull();
   expect(list.querySelector('[data-machine="fp-lab"] .state-on-icon-dot')).toBeNull();
   // Paired without encryption: nothing after its name, and its name as any machine's.
-  expect(list.querySelector('[data-machine="fp-lab"] svg.lucide-lock-open')).toBeNull();
+  expect(list.querySelector('[data-machine="fp-lab"] svg[data-icon-key^="lock"]')).toBeNull();
   expect(list.querySelector('[data-machine="fp-lab"]')).toHaveAccessibleName(/^Lab box ?Offline$/);
   expect(list.querySelector('[data-machine="fp-nuc"]')).toHaveAccessibleName(/^NUC ?, Online$/);
   // Each row opens a page, so each has its chevron; and no chips at the page's head.
-  expect(list.querySelector('[data-machine="fp-lab"] .svc-chevron')).not.toBeNull();
+  expect(list.querySelector('[data-machine="fp-lab"] .ui-list-row-chevron')).not.toBeNull();
   expect(document.querySelector(".machines-inline")).toBeNull();
   // Add a machine opens a dialog, not a page.
   await tap(within(list).getByRole("button", { name: "Add a machine" }));

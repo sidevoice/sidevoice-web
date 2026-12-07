@@ -1,6 +1,6 @@
 import { useContext } from "react";
-import { Button } from "../../components/ui/Button";
-import { VoicesIcon } from "../../components/ui/Icons";
+import { Button, Heading, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { SettingsIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext } from "../../state/room-store";
 import { openSettings } from "../settings/open-settings";
 import { translator } from "../../i18n/translator";
@@ -20,10 +20,10 @@ export function VoiceSetupCard({ rows }: { rows: VoiceModelRow[] }) {
     : slot.status === "absent" ? states.absent : slot.state}`).join(". ");
   return <section className="voice-setup-card" aria-labelledby="voice-setup-title">
     <span className="voice-setup-mark"><VoicesIcon size={28} /></span>
-    <h1 id="voice-setup-title">{t("voiceSetup.title")}</h1>
-    <p>{t("voiceSetup.body")}</p>
+    <Heading level={1} size="xl" id="voice-setup-title">{t("voiceSetup.title")}</Heading>
+    <Text tone="muted">{t("voiceSetup.body")}</Text>
     {rows.length > 0 ? <VoiceModels rows={rows} states={states} />
-      : <Button variant="primary" onClick={() => openSettings({ section: "voice" }, store)}>{t("voiceModels.openSettings")}</Button>}
-    <p className="sr-only" role="status" aria-live="polite">{said}</p>
+      : <Button variant="primary" onClick={() => openSettings({ section: "voice" }, store)}><SettingsIcon />{t("voiceModels.openSettings")}</Button>}
+    <VisuallyHidden as="p" announce="polite" aria-live="polite">{said}</VisuallyHidden>
   </section>;
 }

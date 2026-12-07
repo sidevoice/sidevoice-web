@@ -13,13 +13,8 @@ function readOnward(reading: RefObject<Reading | null>, reply: ChatMessage | nul
   reading.current = readOn(kept, reply?.segment ?? null, sounding, reply?.karaoke ?? null, Date.now());
 }
 
-/** How far into `reply` the voice is, drawn again five times a second while the words go on. */
-export function useSpokenTo(reply: ChatMessage | null, sounding: boolean, messages: ChatMessage[]): number | null {
-  return useSpokenFrom(useRef<Reading | null>(null), reply, sounding, messages);
-}
-
-/** The same, with the reading kept by the caller: a caller that is not drawn again as the words go on keeps the reading
- *  (`useReadingClock`) and hands it to whatever shows them, which is the one that ticks. */
+/** How far into `reply` the voice is, drawn again five times a second while the words go on. A caller that is not drawn again
+ *  as the words go on keeps the reading (`useReadingClock`) and hands it to whatever shows them, which is the one that ticks. */
 export function useSpokenFrom(reading: RefObject<Reading | null>, reply: ChatMessage | null, sounding: boolean, messages: ChatMessage[]): number | null {
   readOnward(reading, reply, sounding, messages);
   const ticking = !!reply && !!reading.current && readingMoves(reading.current);
@@ -62,7 +57,7 @@ export function useSentTurns(conversation: ConversationView): { turns: SentTurn[
     if (!own.current.spoke || !lastUser?.text.trim()) return;
     own.current.spoke = false;
     setTurns((now) => [...now, { text: lastUser.text, key: lastKey!, thread: conversation.thread }]);
-  }, [lastKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lastKey]);
   const done = useCallback((key: string) => setTurns((now) => now.filter((turn) => turn.key !== key)), []);
   return { turns, done };
 }
@@ -114,7 +109,7 @@ export function useAgentTurns(reply: ChatMessage | null, spokenTo: number | null
       setLinger(null);
     }
     last.current = current ? { key: current.key, text: current.text } : null;
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]);
   // The same reply, grown: what it leaves with is all of it. A new one is the effect's to take over.
   if (current && last.current?.key === current.key) last.current = { key: current.key, text: current.text };
   useEffect(() => {

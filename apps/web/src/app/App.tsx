@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { RoomProvider } from "./RoomProvider";
 import type { RoomStore } from "../state/room-store";
+import type { CallLayoutStore } from "../state/call-layout";
 import { localHostInstallController } from "../services/local-host-install";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { RoomHeader } from "../features/room/RoomHeader";
@@ -13,16 +14,18 @@ import { ConnectionStatsDialog } from "../features/diagnostics/ConnectionStatsDi
 import { SettingsDialog } from "../features/settings/SettingsDialog";
 import { ResetReportNotice } from "../features/settings/DangerZone";
 import { PairingDialog } from "../features/pairing/PairingDialog";
-import { TooltipProvider } from "../components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
 import { NoMachineScreen } from "../features/pairing/NoMachineScreen";
 import { LocalHostBanner } from "../features/settings/LocalHostBanner";
 import { CrashReportsNotice } from "../features/crash-reports/CrashReportsNotice";
 import { ServiceFailureNotices } from "../features/crash-reports/ServiceFailureNotices";
 import { StorageBlockedBanner } from "../features/settings/StorageBlockedBanner";
+import { UpdateNotice } from "../features/updates/UpdateNotice";
 import { OnboardingProvider, useOnboarding } from "../features/onboarding/onboarding-context";
 import { Wizard } from "../features/onboarding/Wizard";
 import { callArea } from "../features/onboarding/onboarding-flow";
 import { VoiceSetupCard } from "../features/call/VoiceSetupCard";
+import { MicrophoneNotices } from "../features/call/MicrophoneNotices";
 import { useRoomStore } from "../state/room-store";
 import type { OnboardingRepository, OnboardingStep } from "../services/onboarding-state";
 import { useUiLanguage } from "../i18n/use-ui-language";
@@ -79,29 +82,39 @@ function RoomContent() {
 
   return (
     <>
-      <StorageBlockedBanner />
       <ResetReportNotice />
       <div className="room-shell" hidden={roomHidden} aria-hidden={roomHidden || undefined}>
         <RoomHeader blocked={blocked} />
-        <LocalHostBanner />
-        <ServiceFailureNotices />
-        <CrashReportsNotice />
         {/* The call: the conversations, the stage over its bar, and the transcript when it is open (2026-10-10). One layout
             whatever is set up (operator, 2026-10-16): the conversations' column and Settings always; only the call's own
             space says what is missing — what is missing — one at a time. */}
         <main className="call-layout">
           <ErrorBoundary area="participants"><ConversationSidebar blocked={blocked} /></ErrorBoundary>
-          {callBlocked && <div className="call-column call-column--waiting" data-waiting={waiting}>
-            {waiting === "machine" ? <NoMachineScreen source="no-machine" />
-              : waiting === "voice" ? <VoiceSetupCard rows={onboarding.voice.rows} />
-              : null}
-          </div>}
-          {/* The stage and its call bar share a column, so the bar centres under the stage and the conversations and
-              the transcript run the screen's whole height beside them. Kept in the page while the call's space waits (only
-              hidden): the runtime binds their controls as it starts. */}
-          <div className="call-column" hidden={callBlocked}>
-            <ErrorBoundary area="stage"><CallStage /></ErrorBoundary>
-            <ErrorBoundary area="toolbar"><CallToolbar /></ErrorBoundary>
+          <div className="call-main">
+            {/* The room's notices, inline Alerts stacked at the top of the content (operator, 2026-11-30: no banners):
+                over the stage or what the call's space waits on, beside the conversations, never over them. What keeps the
+                agents from hearing the person (the microphone not allowed, or silent) only while the call's own space shows
+                the call, as the call bar it speaks of. The update notice last (an inline info Alert: V1, decided). */}
+            <div className="room-notices">
+              <StorageBlockedBanner />
+              <LocalHostBanner />
+              <ServiceFailureNotices />
+              <MicrophoneNotices paused={callBlocked} />
+              <CrashReportsNotice />
+              <UpdateNotice />
+            </div>
+            {callBlocked && <div className="call-column call-column--waiting" data-waiting={waiting}>
+              {waiting === "machine" ? <NoMachineScreen source="no-machine" />
+                : waiting === "voice" ? <VoiceSetupCard rows={onboarding.voice.rows} />
+                : null}
+            </div>}
+            {/* The stage and its call bar share a column, so the bar centres under the stage and the conversations and
+                the transcript run the screen's whole height beside them. Kept in the page while the call's space waits (only
+                hidden): the runtime binds their controls as it starts. */}
+            <div className="call-column" hidden={callBlocked}>
+              <ErrorBoundary area="stage"><CallStage /></ErrorBoundary>
+              <ErrorBoundary area="toolbar"><CallToolbar /></ErrorBoundary>
+            </div>
           </div>
           <ErrorBoundary area="transcript"><TranscriptPanel /></ErrorBoundary>
         </main>
@@ -115,12 +128,13 @@ function RoomContent() {
   );
 }
 
-/** `onboarding`: where the setup keeps its record, and a step to open at — the journeys' storyboard shows each step. */
-export function App({ store, onboarding, runtime }: { store?: RoomStore; onboarding?: { repository?: OnboardingRepository; startAt?: OnboardingStep }; runtime?: boolean } = {}) {
+/** `onboarding`: where the setup keeps its record, and a step to open at — the journeys' storyboard shows each step.
+ *  `layout`: how the call is laid out, where the catalogue holds its own (the transcript open, say). */
+export function App({ store, layout, onboarding, runtime }: { store?: RoomStore; layout?: CallLayoutStore; onboarding?: { repository?: OnboardingRepository; startAt?: OnboardingStep }; runtime?: boolean } = {}) {
   // Every word on the page is drawn in the interface's language: a switch draws the page again.
   useUiLanguage();
   return (
-    <RoomProvider store={store} runtime={runtime}>
+    <RoomProvider store={store} layout={layout} runtime={runtime}>
       <OnboardingProvider repository={onboarding?.repository} startAt={onboarding?.startAt}>
         <TooltipProvider>
           <RoomContent />

@@ -242,7 +242,7 @@ describe("following the end", () => {
     Object.defineProperty(node, "scrollHeight", { configurable: true, value: scrollHeight });
     Object.defineProperty(node, "clientHeight", { configurable: true, value: clientHeight });
   }
-  const jump = () => document.querySelector<HTMLElement>(".latest-jump")!;
+  const jump = () => document.querySelector<HTMLElement>(".ui-jump-latest")!;
   const scrollTo = async (node: HTMLElement, top: number) => { node.scrollTop = top; await act(async () => { fireEvent.scroll(node); }); };
 
   test("opens at the end, with no way back showing", async () => {
@@ -422,7 +422,7 @@ describe("from the read to the follow", () => {
 });
 
 describe("copying and the folder", () => {
-  test("Copy puts the lines in view on the clipboard as the file has them, each led by its piece, and says how many", async () => {
+  test("Copy puts the lines in view on the clipboard as the file has them, each led by its piece, and says how many (CopyButton)", async () => {
     await open();
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
@@ -432,7 +432,10 @@ describe("copying and the folder", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
     await settle();
     expect(writeText).toHaveBeenCalledWith("[app] " + WARN.text);
-    expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
+    // The one copy action: its name stays, its icon turns into a ✓, and it says how many, over it and to a screen reader.
+    const button = screen.getByRole("button", { name: "Copy" });
+    expect(button).toHaveAttribute("data-state", "copied");
+    expect(document.querySelector(".ui-tooltip[data-note]")).toHaveTextContent(/^Copied 1 line\./);
     expect(screen.getAllByRole("status").some((status) => status.textContent === "Copied 1 line.")).toBe(true);
   });
 
@@ -451,13 +454,12 @@ describe("copying and the folder", () => {
     expect(copied.endsWith("at ./rust/room/mixer.rs:97:13")).toBe(true);
   });
 
-  test("with nothing in view there is nothing to copy, and it says so", async () => {
+  test("with nothing in view there is nothing to copy: Copy is disabled", async () => {
     await open();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeEnabled();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "no such text" } });
     await settle();
-    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
-    await settle();
-    expect(screen.getAllByRole("status").some((status) => status.textContent === "There are no lines to copy.")).toBe(true);
+    expect(screen.getByRole("button", { name: "Copy" })).toBeDisabled();
   });
 
   test("a clipboard that refuses says so in words and asks to copy by hand", async () => {
@@ -466,8 +468,11 @@ describe("copying and the folder", () => {
     onTestFinished(() => { delete (navigator as { clipboard?: unknown }).clipboard; });
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
     await settle();
-    expect(screen.getByRole("button", { name: "Could not copy" })).toBeInTheDocument();
-    expect(screen.getAllByRole("status").some((status) => status.textContent === "Could not copy. Select the lines and copy them by hand.")).toBe(true);
+    // Its name stays; a warning takes the icon's place, "Select and copy" by it and to a screen reader, the lines selected.
+    expect(screen.getByRole("button", { name: "Copy" })).toHaveAttribute("data-state", "failed");
+    expect(screen.getAllByRole("status").some((status) => status.textContent === "Select and copy")).toBe(true);
+    expect(window.getSelection()?.toString()).toContain(WARN.text);
+    window.getSelection()?.removeAllRanges();
   });
 
   test("Open folder is there only on this device, and only where the app can show the log", async () => {

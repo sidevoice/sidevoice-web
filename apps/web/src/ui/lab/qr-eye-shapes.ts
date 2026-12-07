@@ -1,0 +1,225 @@
+import { SIDEVOICE_TILE_BARS } from "../icons/Icons";
+import { SOUND, SQUIRCLE, bars, containingRadius, n, polygon, quarterOf, rect, roundRect, superellipse, type Corner, type FrameShape, type PupilShape } from "../primitives/qr-eyes";
+
+/* The catalogue's eye shapes (T49), for its QR editor alone (QrCodeLab: Primitives/QrCode › Editor and › Eye shapes): every
+ * frame and pupil there is to try, the product's own (qr-eyes.ts: squircle round sound) among them. Behind the lab's door, as the
+ * editor is: none of it is in the app's bundle.
+ *   frames — rounded (eyeRing: the old looks'); square; circle; squircle (|x|⁴ + |y|⁴, the product's); round-out (round outside, square
+ *            inside); tile (the mark's corners, markCorner of its side); leaf (sharp at the eye's outer corner and at the
+ *            one facing the symbol's centre — it points at the centre and away —, round at the other two); drop (round but
+ *            at the corner facing the centre: a drop pointing at it); shield (a flat side out, its point toward the centre:
+ *            down for the top eyes, up for the bottom one); pill (T54's); cut (chamfered corners); notched (corners
+ *            cut in, round); double (two thin rings for one); dotted (a dot a ring module); sound (the circle broken at the
+ *            diagonals into round-ended arcs, like waves going out);
+ *   pupils — rounded (eyeCentre: the old looks'); square; circle; squircle; leaf and drop (as the frames'); diamond (sides
+ *            bowed out a little); cut; notched; cross; dots (one a module); bars (three, full height); sound (the
+ *            product's: three level bars); wave (five, tallest in the middle); logo (the brand tile's five bars, read from
+ *            its file, the fourth in the accent).
+ * Where a shape's light is thin (bars, double, dots) it is thinner than a pixel as the app draws a QR: wider, readers lose
+ * the run (T49's decoder runs). Some shapes a reader finds less well or not at all: Primitives/QrCode › Eye shapes reads
+ * each back. A frame's outer corner radius (the corners nested round it) is its circle's quarter where it has one (rounded,
+ * circle, tile, drop, shield, round-out, double, sound; a dot's for the dotted ring; 0 where the corner is sharp: square,
+ * leaf), else the largest that holds its outline (containingRadius: squircle, pill, cut, notched). */
+
+/** A circle round (cx, cy), as two half circles. */
+const circle = (cx: number, cy: number, r: number) => `M${n(cx - r)} ${n(cy)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0z`;
+
+export const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
+
+/** The pill's corner: a quarter of an ellipse, across the eye's half and down most of it. */
+const PILL_CORNER = [3.5, 2.25] as const;
+
+/** T54's frame (the product's until 2026-12-03, T55): a pill, straight sides, its top and bottom half ellipses; the inside the ring's width in
+ *  and concentric with it. */
+export const PILL: FrameShape = {
+  draw: (_, x, y, __, w) => {
+    const [rx, ry] = PILL_CORNER;
+    const every = (corner: Corner) => [corner, corner, corner, corner];
+    return rect(x, y, 7, 7, every([rx, ry])) + rect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, every([rx - w, ry - w]));
+  },
+  corner: () => containingRadius(quarterOf((t) => [PILL_CORNER[0] * (1 - Math.cos(t)), PILL_CORNER[1] * (1 - Math.sin(t))])),
+};
+
+/** The finder patterns' frames (see above). */
+export const QR_EYE_FRAMES = ["rounded", "square", "circle", "squircle", "round-out", "tile", "leaf", "drop", "shield", "pill", "cut", "notched", "double", "dotted", "sound"] as const;
+export type QrEyeFrame = (typeof QR_EYE_FRAMES)[number];
+
+/** The finder patterns' pupils (see above). */
+export const QR_EYE_PUPILS = ["rounded", "square", "circle", "squircle", "leaf", "drop", "diamond", "cut", "notched", "cross", "dots", "bars", "sound", "wave", "logo"] as const;
+export type QrEyePupil = (typeof QR_EYE_PUPILS)[number];
+
+/** The three finder patterns, in the order they are drawn. */
+export const QR_EYES = ["top-left", "top-right", "bottom-left"] as const;
+export type QrEye = (typeof QR_EYES)[number];
+
+/** The ring's width, in modules: a module, the standard's (the product's), unless the editor asks thinner or heavier. */
+export const QR_EYE_STROKE = { min: 0.6, max: 1.4, standard: 1 } as const;
+
+/** An eye's corners (QR_EYES' order) in the order a rectangle's go round — top-left, top-right, bottom-right, bottom-left —:
+ *  which is its outer corner (the symbol's), and which faces the symbol's centre (the opposite one). */
+const outerOf = (eye: number) => [0, 1, 3][eye];
+const facingOf = (eye: number) => (outerOf(eye) + 2) % 4;
+
+/** Four corners, each round (radius r) unless `sharp` says it is sharp. */
+const corners = (r: number, sharp: (corner: number) => boolean): Corner[] => [0, 1, 2, 3].map((i) => (sharp(i) ? [0, 0] : [r, r]) as Corner);
+
+/** The light between two of the sound frame's arcs, in modules (where they come nearest, end to end). */
+const SOUND_GAP = 0.7;
+
+/** A ring of two rounded squares, the outside's radius `r`, the inside `w` in and concentric with it. */
+const ring = (x: number, y: number, r: number, w: number) => roundRect(x, y, 7, 7, r) + roundRect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, Math.max(r - w, 0));
+
+/** The shield, pointing down in its own 7 units (its flat side up), flipped for the bottom eye so it points up, toward the
+ *  centre: top corners round (radius 1), straight sides to the middle row, two arcs to the point; the inside `w` in. */
+function shield(x: number, y: number, flip: boolean, w: number) {
+  const Y = (v: number) => y + (flip ? 7 - v : v), s = (sweep: number) => (flip ? 1 - sweep : sweep);
+  const outline = (inset: number, r: number, arc: number) => {
+    const left = inset, right = 7 - inset, top = inset, tip = 7 - inset;
+    return `M${n(x + left + r)} ${n(Y(top))}H${n(x + right - r)}A${n(r)} ${n(r)} 0 0 ${s(1)} ${n(x + right)} ${n(Y(top + r))}V${n(Y(3.5))}`
+      + `A${n(arc)} ${n(arc)} 0 0 ${s(1)} ${n(x + 3.5)} ${n(Y(tip))}A${n(arc)} ${n(arc)} 0 0 ${s(1)} ${n(x + left)} ${n(Y(3.5))}V${n(Y(top + r))}`
+      + `A${n(r)} ${n(r)} 0 0 ${s(1)} ${n(x + left + r)} ${n(Y(top))}z`;
+  };
+  return outline(0, 1, 4.5) + outline(w, Math.max(1 - w, 0), 4.5 - w);
+}
+
+/** A chamfered square, `size` wide at (x, y), its corners cut `c` along each side. */
+const chamfered = (x: number, y: number, size: number, c: number) =>
+  polygon([[x + c, y], [x + size - c, y], [x + size, y + c], [x + size, y + size - c], [x + size - c, y + size], [x + c, y + size], [x, y + size - c], [x, y + c]]);
+
+/** A square `size` wide at (x, y) whose corners are cut in by circles of radius `k`, each centred `inset` out from a corner
+ *  along its diagonal (0: on the corner; a ring's inside: on its outside's corner, so its notches are concentric). */
+function notchedSquare(x: number, y: number, size: number, k: number, inset = 0) {
+  // Where each notch's circle crosses this square's sides, from its corner along them.
+  const a = Math.max(Math.sqrt(Math.max(k * k - inset * inset, 0)) - inset, 0), x1 = x + size, y1 = y + size;
+  const arc = (toX: number, toY: number) => `A${n(k)} ${n(k)} 0 0 0 ${n(toX)} ${n(toY)}`;
+  return `M${n(x + a)} ${n(y)}H${n(x1 - a)}${arc(x1, y + a)}V${n(y1 - a)}${arc(x1 - a, y1)}H${n(x + a)}${arc(x, y1 - a)}V${n(y + a)}${arc(x + a, y)}z`;
+}
+
+/** Each frame (see the top of this file). */
+export const QR_FRAME_SHAPES: Record<QrEyeFrame, FrameShape> = {
+  rounded: { draw: (_, x, y, { eyeRing }, w) => ring(x, y, clamp(eyeRing, 0, 3.5), w), corner: (_, { eyeRing }) => clamp(eyeRing, 0, 3.5) },
+  square: { draw: (_, x, y, __, w) => ring(x, y, 0, w), corner: () => 0 },
+  circle: { draw: (_, x, y, __, w) => ring(x, y, 3.5, w), corner: () => 3.5 },
+  squircle: SQUIRCLE,
+  "round-out": {
+    // Square inside, unless a thin ring would put the inside's corner past the outside's round one (an even-odd sliver outside the
+    // frame): then round just enough for it to stay within ((2.5 − w)√2 − r(√2 − 1) ≤ 2.5).
+    draw: (_, x, y, __, w) => roundRect(x, y, 7, 7, 2.5) + roundRect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, Math.max(((2.5 - w) * Math.SQRT2 - 2.5) / (Math.SQRT2 - 1), 0)),
+    corner: () => 2.5,
+  },
+  tile: { draw: (_, x, y, { markCorner }, w) => ring(x, y, 7 * clamp(markCorner, 0, 0.5), w), corner: (_, { markCorner }) => 7 * clamp(markCorner, 0, 0.5) },
+  leaf: {
+    draw: (eye, x, y, __, w) => {
+      const sharp = (i: number) => i === outerOf(eye) || i === facingOf(eye);
+      return rect(x, y, 7, 7, corners(3.5, sharp)) + rect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, corners(3.5 - w, sharp));
+    },
+    corner: () => 0,
+  },
+  drop: {
+    draw: (eye, x, y, __, w) => {
+      const sharp = (i: number) => i === facingOf(eye);
+      return rect(x, y, 7, 7, corners(3.5, sharp)) + rect(x + w, y + w, 7 - 2 * w, 7 - 2 * w, corners(3.5 - w, sharp));
+    },
+    corner: () => 3.5,
+  },
+  shield: { draw: (eye, x, y, __, w) => shield(x, y, eye === 2, w), corner: () => 1 },
+  pill: PILL,
+  cut: {
+    // The inside's chamfer: the outside's moved in w square to it.
+    draw: (_, x, y, __, w) => chamfered(x, y, 7, 1.6) + chamfered(x + w, y + w, 7 - 2 * w, Math.max(1.6 - w * (2 - Math.SQRT2), 0)),
+    corner: () => containingRadius([[1.6, 0], [0, 1.6]]),
+  },
+  notched: {
+    // The inside's notches round the same corners, w wider: the ring keeps its width round them.
+    draw: (_, x, y, __, w) => notchedSquare(x, y, 7, 1.4) + notchedSquare(x + w, y + w, 7 - 2 * w, 1.4 + w, w),
+    // The notch's circle bulges into the eye, away from the corner: its two ends are what the corner's quarter must hold.
+    corner: () => containingRadius([[1.4, 0], [0, 1.4]]),
+  },
+  double: {
+    // The ring as two, each two fifths of it, a fifth of light between.
+    draw: (_, x, y, { eyeRing }, w) => {
+      const r = clamp(eyeRing, 0, 3.5), at = (inset: number) => roundRect(x + inset, y + inset, 7 - 2 * inset, 7 - 2 * inset, Math.max(r - inset, 0));
+      return at(0) + at(0.4 * w) + at(0.6 * w) + at(w);
+    },
+    corner: (_, { eyeRing }) => clamp(eyeRing, 0, 3.5),
+  },
+  dotted: {
+    // A dot as wide as the ring on each of its modules, centred on the ring's middle line: six to a side.
+    draw: (_, x, y, __, w) => {
+      const step = (7 - w) / 6, at = (i: number) => w / 2 + i * step;
+      const dots: string[] = [];
+      for (let i = 0; i < 6; i++) dots.push(circle(x + at(i), y + at(0), w / 2), circle(x + at(6), y + at(i), w / 2), circle(x + at(6 - i), y + at(6), w / 2), circle(x + at(0), y + at(6 - i), w / 2));
+      return dots.join("");
+    },
+    corner: (_, __, w) => w / 2,
+    rule: "nonzero",
+  },
+  sound: {
+    draw: (_, x, y, __, w) => {
+      const cx = x + 3.5, cy = y + 3.5, outer = 3.5, inner = 3.5 - w, middle = 3.5 - w / 2, cap = w / 2;
+      // Each arc's half, to its ends' centres: two neighbours' end centres are SOUND_GAP and a whole cap apart.
+      const half = Math.PI / 4 - Math.asin((SOUND_GAP + 2 * cap) / (2 * middle));
+      const at = (r: number, t: number) => `${n(cx + r * Math.cos(t))} ${n(cy + r * Math.sin(t))}`;
+      return [0, 1, 2, 3].map((side) => {
+        const from = (side * Math.PI) / 2 - half, to = (side * Math.PI) / 2 + half;
+        return `M${at(outer, from)}A${n(outer)} ${n(outer)} 0 0 1 ${at(outer, to)}A${n(cap)} ${n(cap)} 0 0 1 ${at(inner, to)}`
+          + `A${n(inner)} ${n(inner)} 0 0 0 ${at(inner, from)}A${n(cap)} ${n(cap)} 0 0 1 ${at(outer, from)}z`;
+      }).join("");
+    },
+    corner: () => 3.5,
+  },
+};
+
+/** The diamond pupil's exponent (superellipse): a square on its point, its sides bowed out a little. One with straight sides
+ *  (1) half fills the 3×3, and paulmillr's qr read it on 5 of 11 real-length codes sharp and on none softened (T49). */
+const DIAMOND = 1.3;
+
+/** The logo pupil: the brand tile's bars (SIDEVOICE_TILE_BARS, its file's own) as they stand, scaled together into the 3×3
+ *  (their span, the tallest as tall as it), and the odd one out, the one whose fill no other bar has: the fourth, mustard. */
+function logoOf() {
+  const all = SIDEVOICE_TILE_BARS;
+  const left = Math.min(...all.map((bar) => bar.x)), top = Math.min(...all.map((bar) => bar.y));
+  const wide = Math.max(...all.map((bar) => bar.x + bar.width)) - left, tall = Math.max(...all.map((bar) => bar.y + bar.height)) - top;
+  const k = 3 / Math.max(wide, tall);
+  const fills = all.map((bar) => bar.fill);
+  const odd = fills.findIndex((fill) => fills.indexOf(fill) === fills.lastIndexOf(fill));
+  return {
+    bars: all.map((bar) => ({ x: (bar.x - left) * k + (3 - wide * k) / 2, y: (bar.y - top) * k + (3 - tall * k) / 2, w: bar.width * k, h: bar.height * k, r: bar.rx * k })),
+    odd, accent: fills[odd],
+  };
+}
+const LOGO = logoOf();
+
+/** The accent's colour unless set (QrTuning's `accent`): the brand tile's own odd bar's, read from its file (mustard). */
+export const QR_ACCENT = LOGO.accent;
+
+/** Each pupil (see the top of this file). */
+export const QR_PUPIL_SHAPES: Record<QrEyePupil, PupilShape> = {
+  rounded: (_, x, y, { eyeCentre }) => ({ own: roundRect(x, y, 3, 3, clamp(eyeCentre, 0, 1.5)) }),
+  square: (_, x, y) => ({ own: roundRect(x, y, 3, 3, 0) }),
+  circle: (_, x, y) => ({ own: roundRect(x, y, 3, 3, 1.5) }),
+  squircle: (_, x, y) => ({ own: superellipse(x + 1.5, y + 1.5, 1.5, 4) }),
+  leaf: (eye, x, y) => ({ own: rect(x, y, 3, 3, corners(1.5, (i) => i === outerOf(eye) || i === facingOf(eye))) }),
+  drop: (eye, x, y) => ({ own: rect(x, y, 3, 3, corners(1.5, (i) => i === facingOf(eye))) }),
+  diamond: (_, x, y) => ({ own: superellipse(x + 1.5, y + 1.5, 1.5, DIAMOND) }),
+  cut: (_, x, y) => ({ own: chamfered(x, y, 3, 0.8) }),
+  notched: (_, x, y) => ({ own: notchedSquare(x, y, 3, 0.7) }),
+  // Its arms 1.4 wide: the middle row and column dark across, the corners light.
+  cross: (_, x, y) => ({ own: polygon([[x + 0.8, y], [x + 2.2, y], [x + 2.2, y + 0.8], [x + 3, y + 0.8], [x + 3, y + 2.2], [x + 2.2, y + 2.2], [x + 2.2, y + 3], [x + 0.8, y + 3], [x + 0.8, y + 2.2], [x, y + 2.2], [x, y + 0.8], [x + 0.8, y + 0.8]]) }),
+  dots: (_, x, y) => ({ own: [0, 1, 2].flatMap((j) => [0, 1, 2].map((i) => circle(x + i + 0.5, y + j + 0.5, 0.5))).join("") }),
+  bars: (_, x, y) => ({ own: bars(x, y, [3, 3, 3], 0.15) }),
+  sound: SOUND,
+  wave: (_, x, y) => ({ own: bars(x, y, [1.8, 2.4, 3, 2.4, 1.8], 0.12) }),
+  logo: (_, x, y) => {
+    const drawn = LOGO.bars.map((bar) => roundRect(x + bar.x, y + bar.y, bar.w, bar.h, bar.r));
+    return { own: drawn.filter((_, i) => i !== LOGO.odd).join(""), accent: drawn[LOGO.odd] ?? "" };
+  },
+};
+
+/** The ring's width the editor asked for, within what a reader still takes for a module's. */
+export const strokeOf = (eyeStroke: number) => clamp(eyeStroke, QR_EYE_STROKE.min, QR_EYE_STROKE.max);
+
+/** A frame and a pupil by name (the rounded ones where a name is none of theirs). */
+export const frameShape = (name: QrEyeFrame) => QR_FRAME_SHAPES[name] ?? QR_FRAME_SHAPES.rounded;
+export const pupilShape = (name: QrEyePupil) => QR_PUPIL_SHAPES[name] ?? QR_PUPIL_SHAPES.rounded;
+

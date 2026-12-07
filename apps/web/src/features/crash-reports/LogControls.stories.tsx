@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { PopoverSurface } from "@sidevoice/ui/primitives";
 import { FiltersPanel, LogControls, PIECE_KEY, piecesOf } from "./LogFilters";
 import { NO_FILTERS, filterEvents, type LogFilters } from "./log-model";
 import { drawn } from "../../journeys/catalogue-kit";
@@ -29,9 +30,9 @@ function Controls({ initial }: { initial: LogFilters }) {
 function Panel({ initial }: { initial: LogFilters }) {
   const [filters, setFilters] = useState(initial);
   const shown = filterEvents(EVENTS, filters, label).length;
-  return <div className="ui-popover logs-pop" style={{ position: "static" }}>
+  return <PopoverSurface label={translator()("logs.filters.label")} className="logs-pop">
     <FiltersPanel filters={filters} onChange={setFilters} events={EVENTS} shown={shown} pieces={piecesOf(EVENTS, filters.pieces)} />
-  </div>;
+  </PopoverSurface>;
 }
 
 const meta = {
@@ -64,3 +65,16 @@ export const FiltersPanelAtRest: Story = { name: "Filters panel", render: () => 
 /** Warnings and errors with the Connector chosen: the card with a check and its count in the accent, the chip pressed with a check, the
  *  other counts re-made under the choice, Reset enabled. */
 export const FiltersPanelChosen: Story = { name: "Filters panel, chosen", render: () => <Panel initial={{ query: "", level: "warn", pieces: ["connector"] }} /> };
+
+/** The chips in the viewer (Primitives/Chip, T30): under the bar, the filters on as tokens that come off (each × with its own
+ *  hover); in the popover, the pieces as toggle chips with their counts, the chosen one flat in the accent with its check.
+ *  Press a piece to see the check pop in, or a × to take a filter off. */
+export const ChipsInTheViewer: Story = {
+  name: "Chips, in the viewer",
+  render: () => (
+    <div className="catalogue-stack">
+      <Controls initial={{ query: "", level: "error", pieces: ["connector", "core"] }} />
+      <Panel initial={{ query: "", level: "all", pieces: ["connector"] }} />
+    </div>
+  ),
+};

@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { Group, Row } from "../../components/ui/Card";
-import { Segmented } from "../../components/ui/Tabs";
-import { Switch } from "../../components/ui/Switch";
+import { Group, Row, Segmented, Switch } from "@sidevoice/ui/primitives";
 import { SPEAKING_STYLE_OPTIONS, DEFAULT_CALL_PREFERENCES, type SpeakingStyle } from "../../services/call-preferences";
 import { translator } from "../../i18n/translator";
 import "./settings.css";

@@ -1,6 +1,6 @@
 import { useContext, type ReactNode, useEffect } from "react";
-import { EndOfTurnIcon, TranscriptionIcon, VoicesIcon } from "../../components/ui/Icons";
-import { Button } from "../../components/ui/Button";
+import { DownloadsIcon, EndOfTurnIcon, LinkIcon, RefreshIcon, SettingsIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
+import { Button, ProgressBar } from "@sidevoice/ui/primitives";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { voiceSettingsHere } from "../../services/voice-settings.js";
 import { catalogueShown, useModelState } from "../settings/ModelSetup";
@@ -65,10 +65,10 @@ function SlotAction({ slot, t }: { slot: Slot; t: Translate }) {
   const store = useContext(RoomStoreContext);
   const settings = (where: string) => openSettings({ section: where }, store);
   if (slot.status === "downloading" || slot.status === "verifying" || slot.status === "loading") return null;
-  if (slot.status === "needsKey") return <Button size="sm" onClick={() => settings("providers")}>{t("voiceModels.addKey")}</Button>;
-  if (slot.status === "absent" || slot.status === "failed") return <Button size="sm" onClick={() => void window.sidevoiceActions?.installVoiceModel?.(slot.task as never)}>
-    {t(slot.status === "failed" ? "voiceModels.retry" : "voiceModels.download")}</Button>;
-  return <Button size="sm" variant="secondary" onClick={() => settings(section)}>{t("voiceModels.openSettings")}</Button>;
+  if (slot.status === "needsKey") return <Button variant="tonal" size="sm" onClick={() => settings("providers")}><LinkIcon />{t("voiceModels.addKey")}</Button>;
+  if (slot.status === "absent" || slot.status === "failed") return <Button variant="tonal" size="sm" onClick={() => void window.sidevoiceActions?.installVoiceModel?.(slot.task as never)}>
+    {slot.status === "failed" ? <RefreshIcon /> : <DownloadsIcon />}{t(slot.status === "failed" ? "voiceModels.retry" : "voiceModels.download")}</Button>;
+  return <Button size="sm" variant="secondary" onClick={() => settings(section)}><SettingsIcon />{t("voiceModels.openSettings")}</Button>;
 }
 
 export interface VoiceModelRow { slot: Slot; label: string; icon: ReactNode }
@@ -116,7 +116,8 @@ export function VoiceModels({ rows, states }: { rows: VoiceModelRow[]; states?: 
             <span className="voice-model-id" translate="no">{slot.id}</span>
             <span className="voice-model-where">{slot.where}{slot.status !== "unknown" && <span className="voice-model-state">{states?.[slot.status] ?? slot.state}</span>}</span>
           </span>
-          {states && slot.fraction != null && <progress className="voice-model-progress" value={slot.fraction} max={1} aria-hidden="true" />}
+          {/* Its download, the track alone across the row: the row says Downloading…, the card's live region how far. */}
+          {states && slot.fraction != null && <ProgressBar className="voice-model-progress" compact size="sm" announce={false} label={label} value={slot.fraction} />}
           {slot.attention && <span className="voice-model-action"><SlotAction slot={slot} t={t} /></span>}
         </li>
       ))}

@@ -6,18 +6,25 @@ import { useEffect, type ReactNode } from "react";
 import "../src/styles/tokens.css";
 import "../src/styles/call.css";
 import "../src/styles/bichos.css";
-import "../src/styles/theme.css";
-import "../src/components/ui/ui.css";
+import "../src/styles/fonts.css";
+import "@sidevoice/ui/styles.css";
 import "../src/styles/app.css";
 import "./catalogue.css";
 
-import { TooltipProvider } from "../src/components/ui/Tooltip";
+import { TooltipProvider } from "@sidevoice/ui/primitives";
+import { startInputModality } from "@sidevoice/ui";
+import { startNativeMenuGuard } from "../src/lib/native-menu";
 import { UI_LANGUAGES, languageName, setUiLanguage } from "../src/i18n/translator";
+
+// As the app starts them (src/main.tsx): focus rings for the keyboard only, and never the browser's own context menu where
+// the app has none (`storybook dev` lets Alt with the secondary click through, to Inspect).
+startInputModality();
+startNativeMenuGuard(document, { inspect: import.meta.env.DEV });
 
 type Theme = "light" | "dark" | "both";
 type Motion = "gpu" | "still";
 
-/* The toolbar's three switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
+/* The toolbar's switches. Theme: the tokens read `data-theme` on any element, so "both" renders the story twice,
  * side by side. Language: the interface's (`setUiLanguage`), every catalogue the app ships. Motion: the page's own
  * decision (`data-motion`, lib/motion.ts) — "still" is what reduced motion and a machine without a GPU get. The media
  * query `prefers-reduced-motion` itself is the browser's: emulate it in the devtools (Rendering) to see those rules. */
@@ -80,7 +87,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     a11y: { test: "todo" },
     options: {
-      storySort: { order: ["Overview", "Foundations", ["Colour", "Type", "Spacing", "Radii", "Icons", "Motion"], "Primitives", "Product"] },
+      storySort: { order: ["Overview", "Foundations", ["Colour", "Type", "Spacing", "Radii", "Icons", "Motion"], "Primitives", "Composites", "Product"] },
     },
   },
   tags: ["autodocs"],
