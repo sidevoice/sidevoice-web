@@ -137,7 +137,7 @@ const rules = (allowed) => ({
 
 const scope = {
   // No inline switch-offs: there is no allowlist for the boundary (the call controls card included). A disable comment
-  // does nothing, and ESLint says so (a warning).
+  // does nothing, and ESLint says so (a warning, which fails `npm run lint`: --max-warnings 0).
   linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "off" },
   languageOptions: { parser: tseslint.parser },
   plugins: { host: { rules: { navigator: navigatorRule } } },

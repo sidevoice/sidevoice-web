@@ -1,4 +1,4 @@
-/* What three decoders read of each eye shape (Lab/QrCode › Eye shapes and Editor), measured apart from the catalogue:
+/* What three decoders read of each eye shape (Primitives/QrCode › Eye shapes and Editor), measured apart from the catalogue:
  * T49, 2026-12-02, paulmillr's qr 0.7.2 (the web's), jsQR 1.4.0 and @zxing/library 0.21.3 (QRCodeReader, TRY_HARDER; neither a
  * dependency of the web, so not in its tests). On 7 real-length pairing codes (the editor's sample codes of 215, 248 … 413
  * characters) at Q with the brand's tile as large as Q affords, over the operator's base (OPERATOR_BASE): the tile as QrCode

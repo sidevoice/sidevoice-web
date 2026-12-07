@@ -259,7 +259,13 @@ test('the combined config (eslint.config.mjs) still runs every host rule, and th
  assert.ok(inUi.includes('host/navigator')&&inUi.includes('ui/boundary'),inUi.join(', '));
 });
 
-test('every ui rule is an error in the config npm run lint runs (M1 S7): CI fails on any of them, --quiet or not',async()=>{
+test('npm run lint fails on a warning too: --max-warnings 0, and no --quiet (which hides warnings, so none would count)',()=>{
+ const {lint}=JSON.parse(fs.readFileSync(path.join(web,'package.json'),'utf8')).scripts;
+ assert.match(lint,/^eslint\b.*--max-warnings[ =]0\b/,lint);
+ assert.doesNotMatch(lint,/--quiet\b/,lint);
+});
+
+test('every ui rule is an error in the config npm run lint runs (M1 S7): CI fails on any of them',async()=>{
  const {Linter,config}=await load();
  for(const [code,rule] of [
   ['import { Button } from "../ui/primitives/Button";','ui/boundary'],

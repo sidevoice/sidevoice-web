@@ -21,7 +21,7 @@ const TIER_FILES = Object.keys(moduleFiles).filter((path) => /^\.\.\/ui\/(primit
 const NOT_IN_THE_CATALOGUE: Record<string, string> = {
   TooltipProvider: "a context: the catalogue's preview wraps every story in it",
   MenuItemBody: "the inside of every menu item (DropdownMenuItem, ContextMenuItem, the submenus' items): drawn by every Menus story",
-  QrTile: "the tile a QR symbol is drawn on, inside QrCode and the editor's QrCodeLab: drawn by every Primitives/QrCode and Lab/QrCode story",
+  QrTile: "the tile a QR symbol is drawn on, inside QrCode and the editor's QrCodeLab: drawn by every Primitives/QrCode story",
   AlertFrame: "the Alert's look inside the module (alert-frame.tsx): drawn by every Primitives/Alert story, and by Field's error with Details (Primitives/Field)",
 };
 
@@ -298,32 +298,57 @@ function storyIds() {
 
 /* The catalogue's sections say what a story shows, and so does where its file is (M1 S7): Primitives and Composites are the
  * module's two tiers, each from its own folder; Product is the app's pieces, from the app's folders (features, app,
- * call-controls, transcript-window); Overview, Foundations and Lab (the lab door's tools: the QR editor, whose decoder the
- * module may not import) are the catalogue's own, from src/design-system (Lab from src/ui/lab as well). A story's section is
- * the first part of its title; one in a folder its section does not name fails, and so does one with a section not listed. */
+ * call-controls, transcript-window); Overview and Foundations are the catalogue's own, from src/design-system. A story's
+ * section is the first part of its title; one in a folder its section does not name fails, and so does one with a section
+ * not listed, unless OUT_OF_ITS_FOLDER names its file for that section. */
 const SECTIONS: Record<string, RegExp> = {
   Overview: /^design-system\//,
   Foundations: /^design-system\//,
   Primitives: /^ui\/primitives\//,
   Composites: /^ui\/composites\//,
-  Lab: /^(ui\/lab|design-system)\//,
   Product: /^(features|app|call-controls|transcript-window)\//,
 };
+
+/** A story kept out of its section's folder: one file each, named, in the one section it may use, and why (not a pattern:
+ *  another file there with that section still fails). */
+const OUT_OF_ITS_FOLDER: Record<string, { section: string; reason: string }> = {
+  "design-system/QrCodeEditor.stories.tsx": { section: "Primitives", reason: "QrCode's editor: its decoder, qr/decode.js, keeps it out of src/ui" },
+};
+
+/** Whether a story file is where its title's section says: in the section's folder, or named for that section above. */
+function inItsSection(file: string, title: string | undefined) {
+  const section = title?.split("/")[0] ?? "";
+  if (!Object.hasOwn(SECTIONS, section)) return false;
+  return SECTIONS[section].test(file) || (Object.hasOwn(OUT_OF_ITS_FOLDER, file) && OUT_OF_ITS_FOLDER[file].section === section);
+}
 
 test("a story's section matches its folder: Primitives only in ui/primitives, Composites only in ui/composites, Product only in the app's folders", () => {
   const wrong = Object.entries(stories).flatMap(([key, source]) => {
     const file = fromSrc(key);
     const title = storyTitle(source);
-    const section = title?.split("/")[0] ?? "";
-    return Object.hasOwn(SECTIONS, section) && SECTIONS[section].test(file) ? [] : [`${file}: ${title ?? "(no title)"}`];
+    return inItsSection(file, title) ? [] : [`${file}: ${title ?? "(no title)"}`];
   });
-  expect(wrong, "stories whose title's section is not their folder's (SECTIONS): move the file, or retitle it").toEqual([]);
+  expect(wrong, "stories whose title's section is not their folder's (SECTIONS, OUT_OF_ITS_FOLDER): move the file, or retitle it").toEqual([]);
 });
 
 test("the sections' test sees what it looks for: a story of each folder, read from where it is", () => {
   const files = Object.keys(stories).map(fromSrc);
   for (const file of ["ui/primitives/Button.stories.tsx", "ui/composites/ConfirmDialog.stories.tsx", "features/settings/SettingsDialog.stories.tsx", "design-system/Overview.stories.tsx"]) expect(files).toContain(file);
   expect(storyTitle(stories["../ui/primitives/Swap.stories.tsx"])).toBe("Primitives/Swap");
+  // The allowance is that file in that section: another src/design-system story titled Primitives/ fails, and so does the
+  // editor under another section.
+  expect(inItsSection("design-system/QrCodeEditor.stories.tsx", "Primitives/QrCode")).toBe(true);
+  expect(inItsSection("design-system/QrCodeBoard.stories.tsx", "Primitives/QrCode")).toBe(false);
+  expect(inItsSection("design-system/QrCodeEditor.stories.tsx", "Composites/QrCode")).toBe(false);
+});
+
+test("a story kept out of its folder still exists, still has that section, needs the allowance, and says why", () => {
+  const byFile = new Map(Object.entries(stories).map(([key, source]) => [fromSrc(key), source]));
+  const stale = Object.entries(OUT_OF_ITS_FOLDER).filter(([file, { section, reason }]) => {
+    const source = byFile.get(file);
+    return !source || !Object.hasOwn(SECTIONS, section) || storyTitle(source)?.split("/")[0] !== section || SECTIONS[section].test(file) || !reason.trim();
+  }).map(([file]) => file);
+  expect(stale, "OUT_OF_ITS_FOLDER entries whose story is gone, is titled under another section, is in that section's folder already, or gives no reason").toEqual([]);
 });
 
 test("a piece drawn inside another names a story that exists", () => {
