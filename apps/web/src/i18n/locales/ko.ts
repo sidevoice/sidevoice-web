@@ -357,7 +357,7 @@ export const messages: Messages = {
   "addresses.full": "한 컴퓨터에 주소를 최대 16개까지 저장할 수 있어요. 하나를 삭제한 뒤 추가하세요.",
   "addresses.lastOne": "마지막 주소예요. 삭제하기 전에 다른 주소를 추가하세요.",
   "addresses.failed": "주소를 저장하지 못했어요.",
-  "addresses.loopback": "이 주소는 컴퓨터 자신에서만 쓸 수 있어요. 이 기기가 접속할 수 있는 주소를 입력해 주세요.",
+  "addresses.loopback": "이 주소는 해당 컴퓨터 안에서만 쓸 수 있어요. 이 기기에서 접속할 수 있는 주소를 입력하세요.",
   "addresses.tooLong": "주소가 너무 길어요. 최대 2048자까지 쓸 수 있어요.",
   "addresses.httpPrivate": "이 컴퓨터는 이 주소에서 암호화 없이 응답해요. 같은 네트워크에 있는 누구나 이 기기의 액세스 토큰을 읽을 수 있어요.",
   "addresses.agree": "암호화 없이 사용",

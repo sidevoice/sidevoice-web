@@ -374,7 +374,7 @@ export const messages: Messages = {
   "addresses.full": "Maszyna może mieć do 16 adresów. Usuń jeden, aby dodać inny.",
   "addresses.lastOne": "To ostatni adres. Dodaj inny, zanim go usuniesz.",
   "addresses.failed": "Nie udało się zapisać adresu.",
-  "addresses.loopback": "Ten adres działa tylko na samej maszynie. Wpisz taki, pod którym to urządzenie może ją osiągnąć.",
+  "addresses.loopback": "Ten adres działa tylko na samej maszynie. Wpisz taki, przez który to urządzenie może się z nią połączyć.",
   "addresses.tooLong": "Ten adres jest za długi (maksymalnie 2048 znaków).",
   "addresses.httpPrivate": "Ta maszyna odpowiada pod tym adresem bez szyfrowania. Każdy w tej sieci mógłby odczytać token dostępu tego urządzenia.",
   "addresses.agree": "Użyj bez szyfrowania",

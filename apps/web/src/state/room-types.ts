@@ -105,6 +105,8 @@ export interface MachineView {
   addresses?: string[];
   lastUrl?: string | null;
   unprovenUrls?: string[];
+  /** How many addresses are stored, hidden loopback ones included: what the cap counts. */
+  addressCount?: number;
 }
 
 /** A host's view of one supported coding agent. Instructions always come from that host's connector. */

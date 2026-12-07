@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,displayTitle,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,withLastUrl,proveNewAddress,checkAddress,withAddressList,withoutAddress,withProvenAddress,isPrivatePlain,ADDRESS_UNPROVEN,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,withLastUrl,proveNewAddress,checkAddress,withAddressList,withoutAddress,usableAddresses,ADDRESS_LAST,withProvenAddress,isPrivatePlain,ADDRESS_UNPROVEN,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -1598,6 +1598,8 @@ async function addMachineAddress(fp,text,{replacing=null,insecure=false,saveUnpr
   // In place when it takes the place of one, else at the end.
   const had=(latest.urls||[]).indexOf(replacing);
   if(found.proven)had>=0?urls.splice(had,0,found.url):urls.push(found.url);else unproven.push(found.url);
+  // An address given up for one that is not (yet) a usable address would leave the machine unreachable: the last one stays.
+  if(had>=0&&!usableAddresses({...latest,urls,insecure:latest.insecure===true||plain&&insecure}).length)throw pairingError(ADDRESS_LAST);
   return withAddressList(current,fp,{urls,unproven,insecure:plain&&insecure});
  });
  // Revoked or paired again while it was being tried: nothing was kept, and the person is told.

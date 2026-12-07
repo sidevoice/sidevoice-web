@@ -357,7 +357,7 @@ export const messages: Messages = {
   "addresses.full": "Uma máquina pode guardar até 16 endereços. Remova um para adicionar outro.",
   "addresses.lastOne": "Este é o último endereço. Adicione outro antes de removê-lo.",
   "addresses.failed": "Não foi possível salvar o endereço.",
-  "addresses.loopback": "Esse endereço só vale na própria máquina. Digite um pelo qual este dispositivo consiga chegar a ela.",
+  "addresses.loopback": "Esse endereço só vale na própria máquina. Digite um pelo qual este dispositivo consiga acessá-la.",
   "addresses.tooLong": "Esse endereço é longo demais (no máximo 2048 caracteres).",
   "addresses.httpPrivate": "Esta máquina responde neste endereço sem criptografia. Qualquer pessoa nesta rede poderia ler o token de acesso deste dispositivo.",
   "addresses.agree": "Usar sem criptografia",

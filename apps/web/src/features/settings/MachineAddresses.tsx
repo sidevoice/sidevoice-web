@@ -59,7 +59,7 @@ function useAddresses(machine: MachineView) {
     setNote(null);
     return actions?.addMachineAddress?.(fp, text, options) ?? Promise.reject(new Error("unavailable"));
   };
-  return { urls, last: machine.lastUrl ?? null, unproven: machine.unprovenUrls ?? [], status, check, remove, save, note, full: urls.length >= MAX_PAIRING_URLS };
+  return { urls, last: machine.lastUrl ?? null, unproven: machine.unprovenUrls ?? [], status, check, remove, save, note, full: Math.max(urls.length, machine.addressCount ?? 0) >= MAX_PAIRING_URLS };
 }
 type Addresses = ReturnType<typeof useAddresses>;
 

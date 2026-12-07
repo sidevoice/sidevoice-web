@@ -366,7 +366,7 @@ export const messages: Messages = {
   "addresses.lastOne": "これが最後のアドレスです。削除する前に別のアドレスを追加してください。",
   "addresses.failed": "アドレスを保存できませんでした。",
   "addresses.loopback": "このアドレスはマシン自身でしか使えません。このデバイスから接続できるアドレスを入力してください。",
-  "addresses.tooLong": "アドレスが長すぎます(最大2048文字)。",
+  "addresses.tooLong": "アドレスが長すぎます（最大2048文字）。",
   "addresses.httpPrivate": "このマシンはこのアドレスで暗号化なしで応答します。同じネットワーク上の誰でも、このデバイスのアクセストークンを読み取れる可能性があります。",
   "addresses.agree": "暗号化なしで使う",
   "hosts.pageBack": "マシン一覧に戻る",
