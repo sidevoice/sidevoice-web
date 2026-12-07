@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Alert, Button, CopyButton, DisclosureButton, DisclosureLink, DisclosurePanel, Field, InfoTip, Input, Link, Snippet, Text, Textarea, VisuallyHidden } from "@sidevoice/ui/primitives";
-import { CheckIcon, ExternalLinkIcon, LinkIcon, ScanCodeIcon } from "@sidevoice/ui/icons";
+import { Alert, Button, CopyButton, DisclosureButton, DisclosureLink, DisclosurePanel, Field, InfoTip, Input, Text, Textarea, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { CheckIcon, LinkIcon, ScanCodeIcon } from "@sidevoice/ui/icons";
 import { host as hostOfPage } from "../../host";
 import { currentDeviceName } from "../../state/device-name";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -14,7 +14,7 @@ import { ConnectorSteps } from "./ConnectorSteps";
 import { ScanOverlay } from "./ScanOverlay";
 import type { CodeScan, CodeScannerBridge } from "../../host";
 import { CONNECTOR_PAIR_DEVICE } from "./connector-commands";
-import { NGINX_HOST_DIRECTIVE, REVERSE_PROXY_DOCS_URL } from "./reverse-proxy";
+import { HostMismatchHelp } from "./HostMismatchHelp";
 import "./pairing.css";
 
 /* "Connect to your machine": the one-time code from the machine where the agents run (`npx sidevoice pair-device`, or the
@@ -360,10 +360,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       case "httpBlocked": return <Alert tone="warning" live title={t("pairing.httpBlocked")} />;
       // No way to go on without fixing the proxy: nothing here offers to use the address anyway.
       case "hostMismatch": return <Alert tone="danger" live title={t("pairing.hostMismatch", { host: alert.mismatch?.host ?? "", address: alert.mismatch?.address ?? "" })}
-        footer={<>
-          <Snippet text={NGINX_HOST_DIRECTIVE} label={t("pairing.hostMismatchCopy")} />
-          <Link href={REVERSE_PROXY_DOCS_URL} external>{t("pairing.hostMismatchDocs")}<ExternalLinkIcon size={14} /></Link>
-        </>}>{t("pairing.hostMismatchFix")}</Alert>;
+        footer={<HostMismatchHelp />} />;
       case "said": return <Alert tone="danger" live title={t(alert.key ?? "pairing.unreachable")} />;
       case "failed": return <Alert tone="danger" live title={alert.why?.text ?? t("pairing.failed")} details={alert.why?.details} />;
     }

@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import {
   base64ToBytes, bytesToBase64url, machineAddress, candidateBases, decodePairingCode, fingerprintOf, firstProven,
-  pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyHostBoundSignature,
+  pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyHostBoundSignature, hostMismatchOf, type IdentityProof,
   withPairing, withoutPairing, withLastUrl, typedAddress, NO_WEBCRYPTO, type Pairing,
   listeningPort, privateHost, previewPairingCode, PAIRING_HTTP_PRIVATE, PAIRING_HTTP_ONLY, PAIRING_HTTP_BLOCKED,
 } from "./device-pairing.js";
@@ -417,6 +417,25 @@ test("the page's origin reaches the proof through the race: the page's own base 
   node.sees = () => "internal.lan";
   expect(await firstProven(candidates, node, { get, subtle, origin: "https://core.example.com", observe: (candidate, proof) => { told.push([candidate.base, proof]); } })).toBeNull();
   expect(told).toEqual([["", { ok: false, reason: "host-mismatch", why: "host_mismatch", signedHost: "internal.lan" }]]);
+});
+
+test("a race that proved no address names the first one in the candidates' order that answered under another name, as the page compares names", () => {
+  const candidates = [{ base: "https://dead.example.com", via: "direct" as const }, { base: "https://Core.Example.COM:8443/nodes/c-1", via: "direct" as const },
+    { base: "http://[::1]:8768", via: "direct" as const }, { base: "", via: "direct" as const, own: true as const }];
+  const mismatch = (signedHost: string): IdentityProof => ({ ok: false, reason: "host-mismatch", why: "host_mismatch", signedHost });
+  const proofs = new Map<string, IdentityProof>([
+    ["https://dead.example.com", { ok: false, reason: "unreachable", why: "fetch_failed" }],
+    ["http://[::1]:8768", mismatch("internal.lan")], ["https://Core.Example.COM:8443/nodes/c-1", mismatch("proxy.lan")], ["", mismatch("page.lan")]]);
+  // The order of the candidates decides, not the order the answers came in; the host asked is written as it was compared.
+  expect(hostMismatchOf(candidates, proofs, "https://page.example")).toEqual({ signedHost: "proxy.lan", usedHost: "core.example.com" });
+  expect(hostMismatchOf(candidates.slice(2), proofs, "https://page.example")).toEqual({ signedHost: "internal.lan", usedHost: "::1" });
+  // A relative base is the page's own name.
+  expect(hostMismatchOf(candidates.slice(3), proofs, "https://Page.example:8443")).toEqual({ signedHost: "page.lan", usedHost: "page.example" });
+  // Nothing misnamed, nothing said.
+  expect(hostMismatchOf(candidates.slice(0, 1), proofs)).toBeNull();
+  expect(hostMismatchOf(candidates, new Map(), "https://page.example")).toBeNull();
+  expect(hostMismatchOf([], proofs)).toBeNull();
+  expect(hostMismatchOf(candidates, new Map([["https://dead.example.com", { ok: false, reason: "impostor", why: "bad_signature" }]]), "https://page.example")).toBeNull();
 });
 
 // ----- where a pairing is reached -----

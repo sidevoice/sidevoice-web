@@ -118,6 +118,9 @@ export function newNonce(random?: (bytes: Uint8Array) => Uint8Array): string;
 export function verifyHostBoundSignature(proof: { publicKey: string; nonce: string; signedHost: string; signature: string }, subtle?: SubtleCrypto): Promise<boolean>;
 export function proveIdentity(base: string, expected: { fp: string; public_key?: string | null }, deps?: IdentityDeps):
   Promise<IdentityProof>;
+/** The names of the first address (in `candidates`' order) whose proof was `host-mismatch`: what the node signed and the host name of the
+ *  address asked; null when none was. `proofs` maps each candidate's base to its proof (as `observe` hears them). */
+export function hostMismatchOf(candidates: CandidateBase[], proofs: Map<string, IdentityProof>, origin?: string): { signedHost: string; usedHost: string } | null;
 export function candidateBases(pairing: { fp: string; urls: string[]; last_url?: string; insecure?: boolean },
   context?: { target?: string; about?: TargetAbout | null; origin?: string }): CandidateBase[];
 export function firstProven(candidates: CandidateBase[], expected: { fp: string; public_key?: string | null }, deps?: IdentityDeps,

@@ -1089,7 +1089,8 @@ function network({at={},target=null,refuse=false,page='https://room.example'}={}
   if(base==null)throw new TypeError('Failed to fetch');
   const node=at[base],path=url.slice(base.length);
   if(path.startsWith('/api/device/identity?nonce=')){
-   const nonce=decodeURIComponent(path.split('nonce=')[1]),seen=new URL(url,page).hostname.replace(/^\[|\]$/g,'').replace(/\.$/,'');
+   // `node.sees`: the name it says it saw where it is not the honest one (a proxy that rewrites the Host).
+   const nonce=decodeURIComponent(path.split('nonce=')[1]),seen=node.sees?node.sees(url):new URL(url,page).hostname.replace(/^\[|\]$/g,'').replace(/\.$/,'');
    return reply(200,{fingerprint:node.fp,public_key:node.public_key,host:node.host,signed_host:seen,host_signature:await node.signHost(seen,nonce)});
   }
   if(path==='/api/device/pair'){const body=JSON.parse(init.body);if(body.secret!=='fresh')return reply(403,{detail:'Unknown, used or expired pairing code.'});node.tokens.add('tok-new');return reply(200,{device_id:'dev-9',token:'tok-new',node:{fingerprint:node.fp,public_key:node.public_key,host:node.host}})}
@@ -1108,6 +1109,45 @@ function socketsOf(s){
  return sockets;
 }
 const stored=s=>JSON.parse(s.saved['sidevoice.pairings']||'null');
+
+test('A paired machine whose addresses answer under another name is told apart from one that cannot be reached, until an address proves it',async()=>{
+ const node=await fakeNode();node.tokens.add('tok-1');
+ const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://dead.example.com','https://core.example.com']})]}});s.context.__fp=node.fp;s.run('callNode=__fp');
+ const link=()=>JSON.parse(JSON.stringify(s.run('state.machineLinks[__fp]')));
+ const locate=async net=>{s.context.fetch=net.get;await s.run('locate(__fp,{move:true,fresh:true})')};
+ // A proxy that does not pass the Host on: the machine answers, correctly signed, as the name it saw. No address proves.
+ node.sees=()=>'internal.lan';
+ const net0=network({at:{'https://core.example.com':node}});await locate(net0);
+ assert.deepEqual(link(),{reach:'mismatch',via:'',mismatch:{signedHost:'internal.lan',usedHost:'core.example.com'}},'with a dead address beside it, the mismatch is what is said');
+ assert.equal(s.run('linkBase(__fp)'),null,'and nothing is used: no address proved');
+ assert.equal(s.run("roomStore.getState().machines[0].state"),'offline');
+ const join=JSON.parse(JSON.stringify(s.run('roomStore.getState().join')));
+ assert.equal(join.mismatch,true);assert.match(join.text,/internal\.lan, not core\.example\.com/);assert.doesNotMatch(join.text,/cannot be reached/);
+ assert.equal(net0.asked.filter(r=>r.auth).length,0,'no token went anywhere meanwhile');
+ // Not an address that is not the machine either: the mismatch is still the most specific thing known.
+ const squatter=await fakeNode('squatter');
+ await locate(network({at:{'https://dead.example.com':squatter,'https://core.example.com':node}}));
+ assert.equal(link().reach,'mismatch');
+ // Nothing answered at all: away, and nothing of the mismatch is kept.
+ await locate(network({at:{}}));
+ assert.deepEqual(link(),{reach:'away',via:''});
+ assert.equal(s.run('roomStore.getState().join.mismatch'),undefined);
+ // Again, then an address that proves wins over it: ok, and the mismatch clears with it.
+ await locate(network({at:{'https://core.example.com':node}}));
+ assert.equal(link().reach,'mismatch');
+ node.sees=null;
+ const net=network({at:{'https://core.example.com':node}});await locate(net);
+ assert.deepEqual(link(),{reach:'ok',via:'node'});
+ assert.equal(s.run('linkBase(__fp)'),'https://core.example.com');
+ assert.equal(s.run('roomStore.getState().join'),null,'no note, no fix');
+ // One address misnamed and another that proves: the one that proves is the machine reached.
+ const behind=await fakeNode();Object.assign(behind,{public_key:node.public_key,fp:node.fp,signHost:node.signHost,tokens:node.tokens,sees:()=>'internal.lan'});
+ await locate(network({at:{'https://dead.example.com':behind,'https://core.example.com':node}}));
+ assert.deepEqual(link(),{reach:'ok',via:'node'});
+ // A revoked pairing is revoked, whatever the last look found.
+ s.run("linkOf(__fp).reach='mismatch';linkOf(__fp).mismatch={signedHost:'internal.lan',usedHost:'core.example.com'};pairings.list[0].revoked=true;publishLinks()");
+ assert.equal(link().reach,'revoked');assert.equal('mismatch' in link(),false);
+});
 
 test('A machine is reached at the first of its addresses that proves it is that machine, and the token goes nowhere else',async()=>{
  const node=await fakeNode(),squatter=await fakeNode('squatter');node.tokens.add('tok-1');

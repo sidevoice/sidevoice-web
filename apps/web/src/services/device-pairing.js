@@ -306,6 +306,15 @@ export async function proveIdentity(base, expected, { get = globalThis.fetch, su
     if (asked && normalizedHost(signedHost) === asked) return { ok: true, publicKey };
     return { ok: false, reason: 'host-mismatch', why: 'host_mismatch', signedHost: signedHost.slice(0, SIGNED_HOST_DISPLAY_MAX) };
 }
+/** Which name a race that proved no address found its node under: the first of `candidates` (in their order) whose proof is
+ *  `host-mismatch` — a correctly signed answer under another name than the one asked, the most specific diagnosis there is —
+ *  as `{signedHost, usedHost}` (what the node signed, and the host of the address asked, as `proveIdentity` compares them), else
+ *  null. `proofs` maps each candidate's base to its proof, as `firstProven`'s `observe` hears them. */
+export function hostMismatchOf(candidates, proofs, origin) {
+    const candidate = candidates.find(each => proofs.get(each.base)?.reason === 'host-mismatch');
+    if (!candidate) return null;
+    return { signedHost: proofs.get(candidate.base).signedHost, usedHost: normalizedHost(requestedHost(candidate.base, origin)) || candidate.base };
+}
 /** Where a pairing (or a code) can be reached, in the contract's order: the target this page was pointed at when
  *  it is that node, the address that worked last (`last_url`), then each of its addresses. Each says how: `direct`. The page's own
  *  origin (a relative target) is marked `own` and the last good address `last`: `firstProven` prefers them over any other. `about` is the target's own `/api/rendezvous` answer, `null` if it gave none.
@@ -418,11 +427,11 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     const plainOk = insecure && !plainHttpBlocked(origin, reach);
     const payload = { ...decoded, urls: [...new Set(lists)].slice(0, MAX_PAIRING_URLS), insecure: plainOk };
     const crypto = webCrypto(subtle);
-    // Besides the caller's own `observe`, each address that proved the node but under another name than the one asked is kept,
-    // to be said by itself when no address proved (`host-mismatch`).
-    const mismatched = new Map();
+    // Besides the caller's own `observe`, each address's proof is kept, to say by itself when no address proved that the node
+    // answered under another name (`host-mismatch`).
+    const proofs = new Map();
     const watch = (candidate, proof) => {
-        if (proof.reason === 'host-mismatch') mismatched.set(candidate.base, proof.signedHost);
+        proofs.set(candidate.base, proof);
         observe?.(candidate, proof);
     };
     const candidates = candidateBases(payload, { target, about, origin });
@@ -430,10 +439,9 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     const called = payload.host ? '"' + payload.host + '"' : 'the machine';
     // A correctly signed answer under the wrong name is the most specific diagnosis there is: it is said before asking whether
     // plain http would answer, and whatever the other addresses did.
-    const mismatch = place ? null : candidates.find(candidate => mismatched.has(candidate.base));
+    const mismatch = place ? null : hostMismatchOf(candidates, proofs, origin);
     if (mismatch) {
-        const signedHost = mismatched.get(mismatch.base);
-        const usedHost = normalizedHost(requestedHost(mismatch.base, origin)) || mismatch.base;
+        const { signedHost, usedHost } = mismatch;
         throw Object.assign(pairingError('The machine answered, but under the name "' + signedHost + '" and not the one this address asked for ("' + usedHost +
             '"): a reverse proxy in front of it probably does not pass on the original Host header.', 'host-mismatch'), { signedHost, usedHost });
     }
