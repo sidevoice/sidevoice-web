@@ -154,11 +154,16 @@
   padding-block: var(--sv-space-2); padding-inline: calc(var(--sidebar-lead-in) - 1px - 17px) calc(var(--sv-control-sm) + 2 * var(--sv-space-1));
   border: 0; border-radius: inherit; background: none; color: var(--sv-text); text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sidebar-rows .person:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
-.sidebar-rows .person:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+.sidebar-rows .person:not(:disabled, [data-editing]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 /* While the call moves, every row waits (disabled) in its own colours, never faded (a faded row reads as gone); the one it
    moves to has a spinner on its avatar's corner, over its dot, ringed as the dot is (drawn after 150ms, SwitchingSpinner: a quick
    switch flashes nothing). */
 .sidebar-rows .person:disabled { cursor: progress; }
+/* Its name being edited in place (ConversationRename): the row keeps its lead, and the field (an Input, drawn by the system) takes
+   the title's and the state line's place, with its refusal, if any, under it. The row is no button then: nothing to press. */
+.sidebar-rows .person[data-editing] { cursor: auto; }
+.conversation-rename { display: grid; gap: var(--sv-space-1); min-width: 0; }
+.conversation-rename-error { overflow-wrap: anywhere; }
 .sidebar-lead { position: relative; display: block; flex: none; }
 .sidebar-lead > .sidebar-switching { inset: auto -3px -3px auto; z-index: 3; width: 14px; height: 14px; margin: 0; color: var(--sv-accent-text);
   background: var(--dot-ring); box-shadow: 0 0 0 2px var(--dot-ring); }

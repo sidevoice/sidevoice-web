@@ -84,41 +84,39 @@ test('Each conversation waits on its own start; out of the call only the harness
  assert.equal(api.busy(out),false,'out of the call receipts never count');
  assert.deepEqual(api.busySince(out,9_000),{});
 });
-test('A conversation\'s title is built one way: one line, unquoted, without naming its harness or its model',async()=>{
+test('A conversation\'s title is shown as the room sends it: nothing added, nothing taken away (sidevoice-web#158)',async()=>{
  const api=await moduleReady;
  const codex={harness:'codex',engine:{model:'gpt-6-luna'}},claude={harness:'claude-code',engine:{model:'claude-opus-5-5'}};
- // What its agent gave, kept as it is when there is nothing to take away.
- assert.equal(api.displayTitle('Sidevoice: supervisión',claude),'Sidevoice: supervisión');
- assert.equal(api.displayTitle('infra · terraform',{harness:'cursor'}),'infra · terraform');
- assert.equal(api.displayTitle('Codex session',codex),'Codex session','a name inside the words stays');
- assert.equal(api.displayTitle('10:30 standup',codex),'10:30 standup');
- // One line, and no quotes around the whole.
- assert.equal(api.displayTitle('  Revisión\nde   la PR #109 ',null),'Revisión de la PR #109');
- assert.equal(api.displayTitle('"Engine #9: backends.json"',claude),'Engine #9: backends.json');
- assert.equal(api.displayTitle('\u201cnotes\u201d',null),'notes');
- assert.equal(api.displayTitle('"Fix" the "bug"',null),'"Fix" the "bug"','quotes inside are its own');
- // A part that only names its harness (its icon says it) or its model (the stage's badge says it) goes.
- assert.equal(api.displayTitle('Codex — sidevoice-desktop (gpt-6-luna)',codex),'sidevoice-desktop');
- assert.equal(api.displayTitle('sidevoice-web (Claude Code)',claude),'sidevoice-web');
- assert.equal(api.displayTitle('Claude Code: review the PR',claude),'review the PR');
- assert.equal(api.displayTitle('Cursor | landing copy | cursor',{harness:'cursor'}),'landing copy');
- assert.equal(api.displayTitle('release - Codex - GPT-6-Luna',codex),'release');
- // Another harness's name is not this one's, and a title that is only the name keeps it.
- assert.equal(api.displayTitle('Codex: port',claude),'Codex: port');
- assert.equal(api.displayTitle('Claude Code',claude),'Claude Code');
- assert.equal(api.displayTitle(undefined,null),'');
+ const shown=(title,extra)=>api.participantsView(facts(api,{people:[{node:'m',thread_id:'a',title,available:true,...extra}]}))[0].title;
+ // The room cleans a title once, where it takes it; a name a person typed is theirs: the harness's or the model's name in it, quotes
+ // around it, a colon or a dash stay exactly as typed.
+ assert.equal(shown('Claude: release notes',claude),'Claude: release notes');
+ assert.equal(shown('Claude Code: review the PR',claude),'Claude Code: review the PR');
+ assert.equal(shown('Codex — sidevoice-desktop (gpt-6-luna)',codex),'Codex — sidevoice-desktop (gpt-6-luna)');
+ assert.equal(shown('release - Codex - GPT-6-Luna',codex),'release - Codex - GPT-6-Luna');
+ assert.equal(shown('"Engine #9: backends.json"',claude),'"Engine #9: backends.json"');
+ assert.equal(shown('\u201cnotes\u201d',null),'\u201cnotes\u201d');
+ assert.equal(shown('Sidevoice: supervisión',claude),'Sidevoice: supervisión');
+ assert.equal(shown('Revisión de la PR #109',null),'Revisión de la PR #109');
+ // A row with no title shows none, never the word "undefined".
+ assert.equal(shown(undefined,claude),'');
 });
 test('Every surface shows the same title: the rows, the transcript\'s, the desktop card\'s',async()=>{
  const api=await moduleReady;
  const s=facts(api,{roomBinding:{thread_id:'a',title:'Codex: Pagos (gpt-6-luna)'},
   people:[{node:'m',thread_id:'a',title:'Codex: Pagos (gpt-6-luna)',available:true,harness:'codex',engine:{model:'gpt-6-luna'}}]});
- assert.equal(api.participantsView(s)[0].title,'Pagos');
- assert.equal(api.viewedTitle(s),'Pagos');
- assert.equal(api.callCardView(s).title,'Pagos');
- // Before the room lists it, the binding's title, one line.
- const bound=facts(api,{roomBinding:{thread_id:'a',title:' Pagos\n'}});
+ assert.equal(api.participantsView(s)[0].title,'Codex: Pagos (gpt-6-luna)');
+ assert.equal(api.viewedTitle(s),'Codex: Pagos (gpt-6-luna)');
+ assert.equal(api.callCardView(s).title,'Codex: Pagos (gpt-6-luna)');
+ // Before the room lists it, the binding's title, as the room sent it.
+ const bound=facts(api,{roomBinding:{thread_id:'a',title:'Pagos'}});
  assert.equal(api.participantsView(bound)[0].title,'Pagos');
  assert.equal(api.viewedTitle(bound),'Pagos');
+ // A rename is the same title everywhere at once: the row, the transcript's and the card's.
+ const renamed=facts(api,{roomBinding:{thread_id:'a',title:'Pagos'},people:[{node:'m',thread_id:'a',title:'Pagos nuevos',available:true}]});
+ assert.equal(api.participantsView(renamed)[0].title,'Pagos nuevos');
+ assert.equal(api.viewedTitle(renamed),'Pagos nuevos');
+ assert.equal(api.callCardView(renamed).title,'Pagos nuevos');
 });
 test('The person and room speaking are independent of harness work and tab transcription',async()=>{
  const api=await moduleReady;

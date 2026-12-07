@@ -1,4 +1,4 @@
-import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,displayTitle,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
+import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
 import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,withLastUrl,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
@@ -20,6 +20,7 @@ import {createOutbox,resendDelay} from './outbox.js';
 import {readCallPreferences,withSpeakingStyle,subscribeCallPreferences} from './call-preferences.ts';
 import {primeThinkingSound} from './thinking-sound.ts';
 import {clampDeviceName,deviceNameProblem} from './device-name-rules.js';
+import {normalizeConversationTitle,conversationTitleProblem} from './conversation-title.js';
 import {readDeleteUnused,writeDeleteUnused,staleModels} from './model-housekeeping.js';
 import {readVoiceSettings,writeVoiceSettings,editVoiceSettings,recommendationLanguages,recommendedPatch,keepsVoiceSettings,defaultVoiceSettings,remoteProviders,voiceSettingsHere,voiceSettingsToLoad,endOfTurnModel,readyVoiceSettings,modelReady,voiceHalves,voiceInput,voiceOutput} from './voice-settings.js';
 import {createTurnRelay} from './turn-relay.js';
@@ -63,8 +64,8 @@ function failJoin(message){roomStore.patch({joinStep:null,joinFailure:message?er
 // never sets it.
 function callEndedBy(reason,detail){roomStore.patch({callEnded:{reason,detail:detail||''}})}
 // What this tab already calls the conversation it is going back to; the room is not asked again for a title.
-// As every surface shows it (displayTitle).
-function conversationTitle(id){const p=state.people.find(p=>personKey(p)===id);return displayTitle(p?.title,p)||displayTitle(state.history.find(r=>r.thread===id)?.name)}
+// As every surface shows it: as the room sends it.
+function conversationTitle(id){const p=state.people.find(p=>personKey(p)===id);return p?.title||state.history.find(r=>r.thread===id)?.name||''}
 /* What failed in the voice, its models or the room, as the person reads it (error-message.ts): a known code in the
  * words the bundles give it, any other one a generic line about what failed — never the engine's, the browser's or a
  * machine's own text, which goes behind Details with the code. A provider's own words, when it is the one refusing,
@@ -304,6 +305,39 @@ async function queueRemoval(to){
  if(outcome==='stored')return 'queued';
  setRoomError(bundled(outcome==='refused'?'room.failure.removalsFull':'room.failure.removalNotKept').text);
  return null;
+}
+/* A conversation renamed from this device (sidevoice-web#158): the name is the room's, one for every device, so it is asked
+ * of the machine (`/api/presentation/rename`) and the machine's answer is the name. Until it answers the row shows the new
+ * name at once (`link.renaming` keeps it over any answer of the participants asked before the room had it); refused, or never
+ * answered, the row goes back to what it said and the reason is said. Either way the machine is asked for its conversations
+ * again at once, so what every device shows is what the room says. */
+const RENAME_SEND_MS=8000;
+function showTitle(fp,thread,title){
+ const link=links.get(fp);if(!link)return;
+ link.people=link.people.map(person=>person.thread_id===thread?{...person,title}:person);
+ rememberCards(fp,link.people);mergePeople();
+}
+async function renameParticipant(key,title){
+ const to=conversationOf(key),link=to&&links.get(to.node);
+ const text=normalizeConversationTitle(title),before=link?.people.find(person=>person.thread_id===to.thread);
+ // The interface says why a name is not taken before it gets here; nothing invalid is ever sent.
+ if(!link||!before||conversationTitleProblem(text)||removing(to.node,to.thread))return;
+ if(linkBase(to.node)==null){setRoomError(bundled('room.failure.machineAway').text);return}
+ const renaming=link.renaming||(link.renaming=new Map()),attempt={title:text};
+ renaming.set(to.thread,attempt);
+ showTitle(to.node,to.thread,text);
+ // A later rename of the same conversation owns the row: this one's answer, or its failure, changes nothing on it.
+ const current=()=>renaming.get(to.thread)===attempt;
+ // Not waited for for ever: a machine that does not answer leaves the row as it was, and what it did is read back below.
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),RENAME_SEND_MS);
+ try{
+  const answer=await post('/api/presentation/rename',{thread_id:to.thread,title:text},to.node,abort.signal);
+  if(current()){renaming.delete(to.thread);showTitle(to.node,to.thread,typeof answer?.title==='string'&&answer.title?answer.title:text)}
+ }catch(error){
+  if(current()){renaming.delete(to.thread);showTitle(to.node,to.thread,before.title)}
+  setRoomError(roomError(error,'room',translator()('sidebar.renameFailed')));
+ }finally{clearTimeout(timer)}
+ await refreshPeople(to.node);
 }
 // The machines this device keeps: the app's, read and written asynchronously, or this browser's own storage, read at
 // once and written as well as it can be (host/browser-storage.ts).
@@ -1490,6 +1524,8 @@ async function refreshPeople(fp=state.callNode){
    if(answered.get(person.thread_id)?.available&&!person.available)continue;
    answered.set(person.thread_id,person);merged.set(person.thread_id,{...person,node:fp});
   }
+  // A rename still on its way keeps its new name over whatever this answer says: it may have been asked before the room had it.
+  for(const [thread,attempt] of link.renaming||[]){const row=merged.get(thread);if(row)merged.set(thread,{...row,title:attempt.title})}
   link.people=[...merged.values()];rememberCards(fp,link.people);
   void flushRemovals(fp);
   // The pick's agent coming back is the room getting a binding for it: a pick the room said yes to without the call
@@ -1825,7 +1861,7 @@ function statsAggregate(replies,stages=LATENCY_STAGES){
 }
 const aggregateColumns=()=>{const t=translator();return [t('stats.column.stage'),'n',t('stats.column.mean'),'p50','p90',t('stats.column.max')]};
 function statsThreads(replies){return [...new Set(replies.map(reply=>reply.thread_id).filter(Boolean))]}
-function statsConversationName(threadId){const p=state.people.find(person=>person.node===state.callNode&&person.thread_id===threadId);return displayTitle(p?.title,p)||threadId}
+function statsConversationName(threadId){const p=state.people.find(person=>person.node===state.callNode&&person.thread_id===threadId);return p?.title||threadId}
 function statsAggregateCaption(count){return translator()(count===1?'stats.measured.one':'stats.measured.other',{n:count})}
 function statsAggregateTable(caption,rows){
  const wrap=document.createElement('div');wrap.className='stats-table-wrap';
@@ -3298,6 +3334,7 @@ window.sidevoiceActions={
   await flushRemovals(to.node);
   if(linkBase(to.node)!=null){if(to.node===state.callNode)await refresh();await refreshPeople(to.node);await refreshHistory(to.node)}
  },
+ renameParticipant,
  tryVoiceSettings,
  tryTurnSettings,
  cancelVoiceTry,finishVoiceTry,

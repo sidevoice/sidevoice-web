@@ -3,6 +3,7 @@ import { fixtureLogSources } from "../journeys/log-fixtures";
 import { installLogSources } from "../features/crash-reports/log-sources";
 import { createRoomStore, type RoomStore } from "../state/room-store";
 import { conversationKey, conversationOf, focusedThread, selectedThread } from "../state/room-session-state.js";
+import { conversationTitleProblem, normalizeConversationTitle } from "../services/conversation-title.js";
 import { defaultVoiceSettings, editVoiceSettings } from "../services/voice-settings.js";
 import { setUiLanguage, translator } from "../i18n/translator";
 import { followWorking } from "../services/working-clock";
@@ -385,6 +386,15 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       patch({ people, ...(facts().viewedThread === key ? { viewedThread: null } : {}) } as never);
       if (wasCall && people[0]) select(conversationKey(people[0].node, people[0].thread_id)!);
       else if (wasCall) patch({ roomBinding: null });
+    },
+    // The room's own answer is the name (trimmed and collapsed as the room does); the real runtime shows it at once, here after the wait.
+    renameParticipant: async (key, title) => {
+      const name = normalizeConversationTitle(title);
+      if (conversationTitleProblem(name)) return;
+      await later(400);
+      const to = conversationOf(key);
+      const people = (facts().people as { node: string; thread_id: string }[]).map((row) => row.node === to?.node && row.thread_id === to?.thread ? { ...row, title: name } : row);
+      patch({ people } as never);
     },
     forgetMachine: async (fp) => {
       // This computer's pairing is the app's: it is never forgotten here (the real runtime refuses too).
