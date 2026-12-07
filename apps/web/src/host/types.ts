@@ -376,8 +376,8 @@ export interface ShortcutsBridge {
  *  one), `some-apps` (only named apps: Music and Spotify on a Mac without System Audio Recording) or `none`; `pause`:
  *  `media-controls`, `some-apps` or `none`. The app restores only what it took. */
 export type MediaDuckMode = "lower" | "pause" | "off";
-/** How far Lower goes: `half` (50 % of the app's volume), `quarter` (25 %, the default) or `mute` (silent). */
-export type MediaDuckLevel = "half" | "quarter" | "mute";
+/** How far Lower goes, as the percentage the app's volume is reduced by: `mute` (silent), `reduce80` (the default), `reduce50` or `reduce25`. */
+export type MediaDuckLevel = "mute" | "reduce80" | "reduce50" | "reduce25";
 /** The permissions the status reports, as the page asks for one: `capture` (macOS System Audio Recording, lowering any
  *  app) and `automation` (macOS Automation, controlling Music and Spotify). */
 export type MediaDuckPermission = "capture" | "automation";

@@ -159,33 +159,36 @@ test("a late answer does not overwrite a newer choice; coming back to the window
   expect(media.get).toHaveBeenCalledTimes(reads + 1);
 });
 
-test("how far to lower is a row for Lower only, sent to the app, and the default is A lot", async () => {
-  const media = { ...bridge(status({ level: "quarter" })), setLevel: vi.fn(async (level: MediaDuckLevel) => status({ level })) };
+test("how far to lower is a row for Lower only, sent to the app, and the default is 80%", async () => {
+  const media = { ...bridge(status({ level: "reduce80" })), setLevel: vi.fn(async (level: MediaDuckLevel) => status({ level })) };
   inApp({ mediaDuck: media });
   render(<MediaDuckRow t={en} openPermissions={() => undefined} />);
-  expect(await screen.findByText("How much to lower")).toBeInTheDocument();
-  expect(screen.getByText("Leaves other apps at 50% of their volume (A little), at 25% (A lot) or silent (Mute).")).toBeInTheDocument();
-  expect(screen.getByRole("radio", { name: "A lot" })).toHaveAttribute("aria-checked", "true");
+  expect(await screen.findByText("Reduce the volume")).toBeInTheDocument();
+  expect(screen.getByText("How much other apps’ volume is reduced, as in Windows. Mute silences them.")).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: "80%" })).toHaveAttribute("aria-checked", "true");
+  expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label") ?? radio.textContent).slice(-4)).toEqual(["Mute", "80%", "50%", "25%"]);
+  fireEvent.click(screen.getByRole("radio", { name: "25%" }));
+  expect(media.setLevel).toHaveBeenCalledWith("reduce25");
   fireEvent.click(screen.getByRole("radio", { name: "Mute" }));
   expect(media.setLevel).toHaveBeenCalledWith("mute");
   expect(await screen.findByRole("radio", { name: "Mute" })).toHaveAttribute("aria-checked", "true");
   fireEvent.click(screen.getByRole("radio", { name: "Pause" }));
   expect(await screen.findByRole("radio", { name: "Pause" })).toHaveAttribute("aria-checked", "true");
-  expect(screen.queryByText("How much to lower")).toBeNull();
+  expect(screen.queryByText("Reduce the volume")).toBeNull();
 });
 
 test("a level the app refuses goes back; no level row where the app has none to choose or cannot lower", async () => {
-  const media = { ...bridge(status({ level: "half" })), setLevel: vi.fn(async (): Promise<MediaDuckStatus> => { throw new Error("nope"); }) };
+  const media = { ...bridge(status({ level: "reduce50" })), setLevel: vi.fn(async (): Promise<MediaDuckStatus> => { throw new Error("nope"); }) };
   inApp({ mediaDuck: media });
   const view = render(<MediaDuckRow t={en} openPermissions={() => undefined} />);
   fireEvent.click(await screen.findByRole("radio", { name: "Mute" }));
-  expect(await screen.findByRole("radio", { name: "A little" })).toHaveAttribute("aria-checked", "true");
+  expect(await screen.findByRole("radio", { name: "50%" })).toHaveAttribute("aria-checked", "true");
   view.unmount();
-  for (const [now, setLevel] of [[status({ level: "quarter" }), false], [status(), true], [status({ level: "quarter", lower: "none" }), true]] as const) {
+  for (const [now, setLevel] of [[status({ level: "reduce80" }), false], [status(), true], [status({ level: "reduce80", lower: "none" }), true]] as const) {
     inApp({ mediaDuck: { ...bridge(now), ...(setLevel ? { setLevel: vi.fn() } : {}) } });
     const other = render(<MediaDuckRow t={en} openPermissions={() => undefined} />);
     await screen.findAllByRole("radio");
-    expect(screen.queryByText("How much to lower")).toBeNull();
+    expect(screen.queryByText("Reduce the volume")).toBeNull();
     other.unmount();
   }
 });

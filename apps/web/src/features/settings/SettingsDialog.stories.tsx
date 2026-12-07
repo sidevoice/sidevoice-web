@@ -42,7 +42,7 @@ const app = ({ update = "idle" }: { update?: "idle" | "available" } = {}) => ({ 
     setCorner: async (corner: string) => ({ corner }), resetPlace: later, preview: noop },
   updater: { status: async () => updaterStatus(update), settings: async () => ({ mode: update === "available" ? "manual" : "automatic" }), setMode: async (mode: string) => ({ mode }), subscribe: () => noop,
     check: async () => updaterStatus(update), download: async () => updaterStatus(update), cancel: later, restart: later } });
-const MEDIA_DUCK = { mode: "lower", level: "half", lower: "per-app", pause: "media-controls", access: "granted", capture: "undetermined" };
+const MEDIA_DUCK = { mode: "lower", level: "reduce50", lower: "per-app", pause: "media-controls", access: "granted", capture: "undetermined" };
 const updaterStatus = (update: "idle" | "available") => update === "available" ? { state: "available", version: "0.36.0" } : { state: "idle" };
 
 
