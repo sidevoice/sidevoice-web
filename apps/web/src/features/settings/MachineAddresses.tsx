@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Alert, Badge, Button, Dialog, Field, Heading, Input, Pressable, Text, type Status as Status_ } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Dialog, Field, Group, Heading, Input, ListRow, Text, type Status as Status_ } from "@sidevoice/ui/primitives";
 import { useVariant } from "../../lib/variants";
 import { translator, type Translate } from "../../i18n/translator";
 import type { MessageKey } from "../../i18n/locales/en";
@@ -123,23 +123,21 @@ function RowsList({ list, name }: { list: Addresses; name: string }) {
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const add = useRef<HTMLButtonElement>(null);
   const done = () => { setEditing(null); requestAnimationFrame(() => add.current?.focus()); };
-  return <div className="address-list" role="list" aria-label={t("addresses.title")}>
+  return <Group className="address-list">
     {list.urls.map((url) => editing === url
-      ? <div key={url} role="listitem" className="address-row"><AddressEditor list={list} initial={url} replacing={url} onDone={done} onCancel={done} /></div>
-      : <div key={url} role="listitem" className="address-row" data-address={url}>
-        <span className="address-url">{url}</span>
-        <span className="address-state"><StatusBadge url={url} list={list} t={t} /></span>
-        <span className="address-actions">
+      ? <div key={url} className="address-row"><AddressEditor list={list} initial={url} replacing={url} onDone={done} onCancel={done} /></div>
+      : <ListRow key={url} data-address={url} title={<Text as="code" size="sm">{url}</Text>} className="address-row"
+        trail={<>
+          <StatusBadge url={url} list={list} t={t} />
           <Button size="sm" variant="ghost" tone="neutral" aria-label={t("addresses.checkNamed", { address: url })} onClick={() => void list.check(url)}>{t("addresses.check")}</Button>
           <Button size="sm" variant="ghost" tone="neutral" aria-label={t("addresses.editNamed", { address: url })} onClick={() => setEditing(url)}>{t("addresses.edit")}</Button>
           <Button size="sm" variant="ghost" aria-label={t("addresses.removeNamed", { address: url })} onClick={() => void list.remove(url)}>{t("addresses.remove")}</Button>
-        </span>
-      </div>)}
-    <div role="listitem" className="address-row address-row--add" data-machine-name={name}>
+        </>} />)}
+    <div className="address-row address-row--add" data-machine-name={name}>
       {editing === "new" ? <AddressEditor list={list} onDone={done} onCancel={done} />
         : <Button ref={add} size="sm" variant="secondary" disabled={list.full} onClick={() => setEditing("new")}>{t("addresses.add")}</Button>}
     </div>
-  </div>;
+  </Group>;
 }
 
 /** The dialog both B and C edit in: `open` is an address (edit it, with Check and Remove), "new", or the whole list (C). */
@@ -166,13 +164,11 @@ function CompactList({ list, name }: { list: Addresses; name: string }) {
   const [open, setOpen] = useState<string | "new" | null>(null);
   const prefix = useId();
   return <>
-    <div className="address-list address-list--compact" role="list" aria-label={t("addresses.title")}>
-      {list.urls.map((url, index) => <div key={url} role="listitem" className="address-row" data-address={url}>
-        <Pressable className="address-open" aria-label={t("addresses.editNamed", { address: url })} aria-describedby={prefix + "-" + index} onClick={() => setOpen(url)}>
-          <span className="address-url">{url}</span><span className="address-state" id={prefix + "-" + index}><StatusBadge url={url} list={list} t={t} /></span>
-        </Pressable>
-      </div>)}
-    </div>
+    <Group className="address-list">
+      {list.urls.map((url, index) => <ListRow key={url} as="button" data-address={url} chevron className="address-row" title={<Text as="code" size="sm">{url}</Text>}
+        aria-label={t("addresses.editNamed", { address: url })} aria-describedby={prefix + "-" + index} onClick={() => setOpen(url)}
+        trail={<span id={prefix + "-" + index}><StatusBadge url={url} list={list} t={t} /></span>} />)}
+    </Group>
     <div><Button size="sm" variant="secondary" disabled={list.full} onClick={() => setOpen("new")}>{t("addresses.add")}</Button></div>
     {open && <AddressDialog list={list} name={name} open={open} onClose={() => setOpen(null)} />}
   </>;
@@ -184,7 +180,7 @@ function ChipList({ list, name }: { list: Addresses; name: string }) {
   const [open, setOpen] = useState(false);
   return <>
     <ul className="address-chips" aria-label={t("addresses.title")}>
-      {list.urls.map((url) => <li key={url} className="address-chip" data-address={url}><span className="address-url">{url}</span><StatusBadge url={url} list={list} t={t} /></li>)}
+      {list.urls.map((url) => <li key={url} className="address-chip" data-address={url}><Badge appearance="outline" tone="neutral">{url}</Badge><StatusBadge url={url} list={list} t={t} /></li>)}
     </ul>
     <div><Button size="sm" variant="secondary" onClick={() => setOpen(true)}>{t("addresses.editAll")}</Button></div>
     {open && <AddressDialog list={list} name={name} open="all" onClose={() => setOpen(false)} />}
