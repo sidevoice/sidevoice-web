@@ -18,6 +18,7 @@ import { translator, type Translate, type MessageKey } from "../../i18n/translat
 import { LocalMachineRow, RemoteMachineRow } from "../settings/MachineRows";
 import { AppRow, OfflineState, RunningState, ServiceCardTop, useLocalService, useRemoteService } from "../settings/service-version";
 import { HostAgentsPanel } from "../settings/HostAgentsPanel";
+import { MachineAddresses } from "../settings/MachineAddresses";
 import { NewOnIcon, useHighlights } from "../highlights/highlights";
 import { motionOf, useSettingsLevels } from "../settings/settings-levels";
 import { machineStatus } from "../settings/machine-status";
@@ -321,6 +322,7 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
         {machine.local ? <LocalHostStatusPanel machine={machine} status={status} titleId={"host-status-" + machine.id} />
           : <RemoteHostCard machine={machine} name={name} titleId={"host-status-" + machine.id} />}
       </section>
+      <MachineAddresses machine={machine} />
       <section className="host-section" ref={agents}>
         <HostAgentsPanel fp={machine.pairingId ?? null} />
       </section>

@@ -30,7 +30,11 @@ export interface Pairing {
 /** A pairing as the interface may see it: no token. */
 export type PairingSummary = Omit<Pairing, "token" | "public_key" | "paired_at" | "revoked" | "insecure"> & { paired_at: number | null; revoked: boolean; local?: boolean; insecure?: boolean;
   /** Renamed on this device: `host` is the person's name for it, `machine_host` the machine's own. */
-  alias?: boolean; machine_host?: string | null };
+  alias?: boolean; machine_host?: string | null;
+  /** A remote machine's addresses as the person edits them (no loopback) and the one that answered last. */
+  addresses?: string[]; last_url?: string;
+  /** How many addresses are stored (loopback included): what the cap counts. */
+  address_count?: number };
 export interface Pairings {
   list: Pairing[];
 }
@@ -133,3 +137,20 @@ export function withoutPairing(pairings: Pairings, fp: string): Pairings;
 export function withLastUrl(pairings: Pairings, fp: string, url: string): Pairings;
 export function revokedPairing(pairings: Pairings, fp: string): Pairings;
 export function pairingSummary(pairing: Pairing): PairingSummary;
+export const ADDRESS_DUPLICATE: string;
+export const ADDRESS_FULL: string;
+export const ADDRESS_LAST: string;
+export const ADDRESS_NOT_THIS_MACHINE: string;
+export const ADDRESS_LOOPBACK: string;
+export const ADDRESS_TOO_LONG: string;
+export const MAX_URL_LENGTH: number;
+export function editableAddresses(urls: string[] | undefined): string[];
+/** The address that proved itself: the one to keep. Rejects with a pairing error when none did (`host-mismatch`, a HostMismatchError, or ADDRESS_NOT_THIS_MACHINE). */
+export function proveNewAddress(pairing: Pairing, text: string, options?: { origin?: string; reach?: { plainHttpPrivate: boolean }; insecure?: boolean; replacing?: string | null;
+  get?: typeof fetch; subtle?: SubtleCrypto }): Promise<{ url: string }>;
+export function withAddressList(pairings: Pairings, fp: string, change: { urls: string[]; insecure?: boolean }): Pairings;
+export function withoutAddress(pairings: Pairings, fp: string, url: string): Pairings;
+/** An address put back as a removal left it (`index` in the stored list; `last`: it answered last). */
+export function withRestoredAddress(pairings: Pairings, fp: string, entry: { url: string; index?: number; last?: boolean }): Pairings;
+export function usableAddresses(pairing: { urls?: string[]; insecure?: boolean; local?: boolean }): string[];
+export function isPrivatePlain(url: string): boolean;
