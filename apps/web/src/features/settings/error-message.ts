@@ -102,6 +102,10 @@ const ROOM_FAILURES: Record<string, MessageKey> = {
   "room.replay_unavailable": "room.failure.replayUnavailable",
   "room.input_backlog_full": "room.failure.inputBacklogFull",
   "room.browser_absent": "room.failure.deviceAbsent",
+  // A rename the room refused (sidevoice-core `/api/presentation/rename`, sidevoice-web#158).
+  "room.title_invalid": "sidebar.renameInvalid",
+  "room.thread_unknown": "room.failure.threadUnknown",
+  "room.state_save_failed": "room.failure.stateNotSaved",
 };
 
 /** A failure of the room or a machine (a refusal, a request that never got an answer) as a person reads it. */

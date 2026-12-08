@@ -147,3 +147,21 @@ test("the room's absent-device refusal is said in this page's words, in every la
   }
   expect(en("room.failure.deviceAbsentRejoining")).toBe("This device is no longer in the call. Joining again…");
 });
+
+test("a rename the room refuses is said in this page's words, in every language, its own sentence only behind Details", () => {
+  const refusals = [
+    { key: "room.title_invalid", message: "A conversation name needs 1 to 80 characters and no control characters.", words: "sidebar.renameInvalid" },
+    { key: "room.thread_unknown", message: "That conversation was not found.", words: "room.failure.threadUnknown" },
+    { key: "room.state_save_failed", message: "The state could not be saved.", words: "room.failure.stateNotSaved" },
+  ] as const;
+  for (const language of UI_LANGUAGES) {
+    const t = translator(language);
+    for (const { key, message, words } of refusals) {
+      const said = roomFailure({ key, message }, { t, generic: t("sidebar.renameFailed") });
+      expect(said.text, language + " " + key).toBe(t(words));
+      expect(said.details, language + " " + key).toBe(message);
+    }
+  }
+  // A failure that is none of those (the machine unreachable, an older room with no such route) is the rename's own line.
+  expect(roomFailure(new TypeError("Failed to fetch"), { t: en, generic: en("sidebar.renameFailed") }).text).toBe("Could not rename the conversation.");
+});

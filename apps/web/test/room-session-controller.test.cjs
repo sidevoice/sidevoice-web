@@ -15,8 +15,8 @@ function setup({readThrows=null,strictDOM=false,paired=true,stored=paired?{pairi
  if(outboxScope)context.sessionStorage={getItem:key=>key==='sidevoice.outbox-scope'?outboxScope:null,setItem(){}};
  // Each module the controller imports becomes one object in the context, and its import line a destructuring of it;
  // a JSON import is its content. A TypeScript module is transpiled here.
- const modules={'./host-path.ts':'HostPath','./call-surface.js':'CallSurface','../services/failure-code.js':'FailureCode','./call-end.js':'CallEnd','./carried-turns.js':'CarriedTurns','./reach-log.js':'ReachLog','../services/model-catalogs.js':'ModelCatalogs','../services/voice-source.ts':'VoiceSource','../services/audio-diagnostics.ts':'AudioDiagnostics','./browser-voice.js':'HostVoice','./browser-storage':'HostStorage','./browser-keyboard':'HostKeyboard','./browser-reach':'HostReach','./browser-presence':'HostPresence','./browser-call-link':'HostCallLink','./browser-microphone':'HostMicrophone','../services/system-language.js':'SystemLanguage','@sidevoice/ui':'UiText','./locale':'UiLocale','./locales/en':'LocaleEn','./locales/es':'LocaleEs','./locales/fr':'LocaleFr','./locales/it':'LocaleIt','./locales/de':'LocaleDe','./locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./identity':'HostIdentity','./viewport':'HostViewport','./browser-microphone-help':'HostMicrophoneHelp','./native':'HostNative','../host':'Host','../host/index.ts':'Host','./audio-diagnostics.ts':'AudioDiagnostics','./audio-choice.ts':'AudioChoice','./device-name-rules.js':'DeviceNameRules','../services/device-name-rules.js':'DeviceNameRules','./refusals.js':'Refusals','../state/room-session-state.js':'SessionState','./rendezvous.js':'Rendezvous','./device-pairing.js':'DevicePairing','../services/device-pairing.js':'DevicePairing','./desktop-host.ts':'DesktopHost','./desktop-host':'DesktopHost','./microphone-access':'MicrophoneAccess','./microphone-access.ts':'MicrophoneAccess','./audio-device-refresh.ts':'AudioDeviceRefresh','../services/desktop-host':'DesktopHost','./system-language.js':'SystemLanguage','../services/system-language.js':'SystemLanguage','../../services/system-language.js':'SystemLanguage','../state/device-name.ts':'DeviceName','./locales/en':'LocaleEn','../../i18n/locales/en':'LocaleEn','./locales/es':'LocaleEs','../../i18n/locales/es':'LocaleEs','./locales/fr':'LocaleFr','../../i18n/locales/fr':'LocaleFr','./locales/it':'LocaleIt','../../i18n/locales/it':'LocaleIt','./locales/de':'LocaleDe','../../i18n/locales/de':'LocaleDe','./locales/ja':'LocaleJa','../../i18n/locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','../../i18n/locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../../i18n/locales/pl':'LocalePl','../../i18n/locales/pt-BR':'LocalePtBR','../../i18n/locales/ko':'LocaleKo','../../i18n/locales/hi':'LocaleHi','../../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./outbox.js':'Outbox','./host-agents.ts':'HostAgents','./failure-code.js':'FailureCode','./site-storage.js':'SiteStorage','./model-catalogs.js':'ModelCatalogs','./voice-source.ts':'VoiceSource','./turn-relay.js':'TurnRelay','./voice-room.js':'VoiceRoom','./reply-eligibility.js':'ReplyEligibility','./reply-hearing-policy.js':'HearingPolicy','./voice-settings.js':'VoiceSettings','./voice-trial.js':'VoiceTrial','./thinking-sounds':'ThinkingSounds','./call-preferences.ts':'CallPreferences','./thinking-sound.ts':'ThinkingSound','./model-housekeeping.js':'ModelHousekeeping','../features/settings/error-message.ts':'ErrorMessage','../../services/failure-code.js':'FailureCode','./working-clock.ts':'WorkingClock','../state/shortcuts.ts':'Shortcuts','./service-version.ts':'ServiceVersion'};
- const files={HostPath:sourceRoot+'/services/host-path.ts',CallSurface:sourceRoot+'/state/call-surface.js',HostVoice:sourceRoot+'/host/browser-voice.js',HostStorage:sourceRoot+'/host/browser-storage.ts',HostKeyboard:sourceRoot+'/host/browser-keyboard.ts',HostReach:sourceRoot+'/host/browser-reach.ts',HostPresence:sourceRoot+'/host/browser-presence.ts',HostCallLink:sourceRoot+'/host/browser-call-link.ts',HostMicrophone:sourceRoot+'/host/browser-microphone.ts',HostIdentity:sourceRoot+'/host/identity.ts',HostViewport:sourceRoot+'/host/viewport.ts',HostMicrophoneHelp:sourceRoot+'/host/browser-microphone-help.ts',HostNative:sourceRoot+'/host/native.ts',Host:sourceRoot+'/host/index.ts',AudioDiagnostics:sourceRoot+'/services/audio-diagnostics.ts',AudioChoice:sourceRoot+'/services/audio-choice.ts',MicrophoneAccess:sourceRoot+'/services/microphone-access.ts',AudioDeviceRefresh:sourceRoot+'/services/audio-device-refresh.ts',Refusals:sourceRoot+'/services/refusals.js',SessionState:sourceRoot+'/state/room-session-state.js',Rendezvous:sourceRoot+'/services/rendezvous.js',DevicePairing:sourceRoot+'/services/device-pairing.js',DesktopHost:sourceRoot+'/services/desktop-host.ts',SystemLanguage:sourceRoot+'/services/system-language.js',Outbox:sourceRoot+'/services/outbox.js',HostAgents:sourceRoot+'/services/host-agents.ts',DeviceName:sourceRoot+'/state/device-name.ts',LocaleEn:sourceRoot+'/i18n/locales/en.ts',LocaleEs:sourceRoot+'/i18n/locales/es.ts',LocaleFr:sourceRoot+'/i18n/locales/fr.ts',LocaleIt:sourceRoot+'/i18n/locales/it.ts',LocaleDe:sourceRoot+'/i18n/locales/de.ts',LocaleJa:sourceRoot+'/i18n/locales/ja.ts',LocaleZhHans:sourceRoot+'/i18n/locales/zh-Hans.ts',LocalePl:sourceRoot+'/i18n/locales/pl.ts',LocalePtBR:sourceRoot+'/i18n/locales/pt-BR.ts',LocaleKo:sourceRoot+'/i18n/locales/ko.ts',LocaleHi:sourceRoot+'/i18n/locales/hi.ts',Translator:sourceRoot+'/i18n/translator.ts',UiText:sourceRoot+'/ui/text.ts',UiLocale:sourceRoot+'/i18n/locale.ts',FailureCode:sourceRoot+'/services/failure-code.js',CallEnd:sourceRoot+'/services/call-end.js',CarriedTurns:sourceRoot+'/services/carried-turns.js',ReachLog:sourceRoot+'/services/reach-log.js',SiteStorage:sourceRoot+'/services/site-storage.js',VoiceTrial:sourceRoot+'/services/voice-trial.js',ModelCatalogs:sourceRoot+'/services/model-catalogs.js',VoiceSource:sourceRoot+'/services/voice-source.ts',TurnRelay:sourceRoot+'/services/turn-relay.js',VoiceRoom:sourceRoot+'/services/voice-room.js',ReplyEligibility:sourceRoot+'/services/reply-eligibility.js',HearingPolicy:sourceRoot+'/services/reply-hearing-policy.js',VoiceSettings:sourceRoot+'/services/voice-settings.js',ThinkingSounds:sourceRoot+'/services/thinking-sounds.ts',CallPreferences:sourceRoot+'/services/call-preferences.ts',ThinkingSound:sourceRoot+'/services/thinking-sound.ts',ModelHousekeeping:sourceRoot+'/services/model-housekeeping.js',DeviceNameRules:sourceRoot+'/services/device-name-rules.js',ErrorMessage:sourceRoot+'/features/settings/error-message.ts',WorkingClock:sourceRoot+'/services/working-clock.ts',Shortcuts:sourceRoot+'/state/shortcuts.ts',ServiceVersion:sourceRoot+'/services/service-version.ts'};
+ const modules={'./host-path.ts':'HostPath','./call-surface.js':'CallSurface','../services/failure-code.js':'FailureCode','./call-end.js':'CallEnd','./carried-turns.js':'CarriedTurns','./reach-log.js':'ReachLog','../services/model-catalogs.js':'ModelCatalogs','../services/voice-source.ts':'VoiceSource','../services/audio-diagnostics.ts':'AudioDiagnostics','./browser-voice.js':'HostVoice','./browser-storage':'HostStorage','./browser-keyboard':'HostKeyboard','./browser-reach':'HostReach','./browser-presence':'HostPresence','./browser-call-link':'HostCallLink','./browser-microphone':'HostMicrophone','../services/system-language.js':'SystemLanguage','@sidevoice/ui':'UiText','./locale':'UiLocale','./locales/en':'LocaleEn','./locales/es':'LocaleEs','./locales/fr':'LocaleFr','./locales/it':'LocaleIt','./locales/de':'LocaleDe','./locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./identity':'HostIdentity','./viewport':'HostViewport','./browser-microphone-help':'HostMicrophoneHelp','./native':'HostNative','../host':'Host','../host/index.ts':'Host','./audio-diagnostics.ts':'AudioDiagnostics','./audio-choice.ts':'AudioChoice','./device-name-rules.js':'DeviceNameRules','./conversation-title.js':'ConversationTitle','../services/device-name-rules.js':'DeviceNameRules','./refusals.js':'Refusals','../state/room-session-state.js':'SessionState','./rendezvous.js':'Rendezvous','./device-pairing.js':'DevicePairing','../services/device-pairing.js':'DevicePairing','./desktop-host.ts':'DesktopHost','./desktop-host':'DesktopHost','./microphone-access':'MicrophoneAccess','./microphone-access.ts':'MicrophoneAccess','./audio-device-refresh.ts':'AudioDeviceRefresh','../services/desktop-host':'DesktopHost','./system-language.js':'SystemLanguage','../services/system-language.js':'SystemLanguage','../../services/system-language.js':'SystemLanguage','../state/device-name.ts':'DeviceName','./locales/en':'LocaleEn','../../i18n/locales/en':'LocaleEn','./locales/es':'LocaleEs','../../i18n/locales/es':'LocaleEs','./locales/fr':'LocaleFr','../../i18n/locales/fr':'LocaleFr','./locales/it':'LocaleIt','../../i18n/locales/it':'LocaleIt','./locales/de':'LocaleDe','../../i18n/locales/de':'LocaleDe','./locales/ja':'LocaleJa','../../i18n/locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','../../i18n/locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../../i18n/locales/pl':'LocalePl','../../i18n/locales/pt-BR':'LocalePtBR','../../i18n/locales/ko':'LocaleKo','../../i18n/locales/hi':'LocaleHi','../../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./outbox.js':'Outbox','./host-agents.ts':'HostAgents','./failure-code.js':'FailureCode','./site-storage.js':'SiteStorage','./model-catalogs.js':'ModelCatalogs','./voice-source.ts':'VoiceSource','./turn-relay.js':'TurnRelay','./voice-room.js':'VoiceRoom','./reply-eligibility.js':'ReplyEligibility','./reply-hearing-policy.js':'HearingPolicy','./voice-settings.js':'VoiceSettings','./voice-trial.js':'VoiceTrial','./thinking-sounds':'ThinkingSounds','./call-preferences.ts':'CallPreferences','./thinking-sound.ts':'ThinkingSound','./model-housekeeping.js':'ModelHousekeeping','../features/settings/error-message.ts':'ErrorMessage','../../services/failure-code.js':'FailureCode','./working-clock.ts':'WorkingClock','../state/shortcuts.ts':'Shortcuts','./service-version.ts':'ServiceVersion'};
+ const files={HostPath:sourceRoot+'/services/host-path.ts',CallSurface:sourceRoot+'/state/call-surface.js',HostVoice:sourceRoot+'/host/browser-voice.js',HostStorage:sourceRoot+'/host/browser-storage.ts',HostKeyboard:sourceRoot+'/host/browser-keyboard.ts',HostReach:sourceRoot+'/host/browser-reach.ts',HostPresence:sourceRoot+'/host/browser-presence.ts',HostCallLink:sourceRoot+'/host/browser-call-link.ts',HostMicrophone:sourceRoot+'/host/browser-microphone.ts',HostIdentity:sourceRoot+'/host/identity.ts',HostViewport:sourceRoot+'/host/viewport.ts',HostMicrophoneHelp:sourceRoot+'/host/browser-microphone-help.ts',HostNative:sourceRoot+'/host/native.ts',Host:sourceRoot+'/host/index.ts',AudioDiagnostics:sourceRoot+'/services/audio-diagnostics.ts',AudioChoice:sourceRoot+'/services/audio-choice.ts',MicrophoneAccess:sourceRoot+'/services/microphone-access.ts',AudioDeviceRefresh:sourceRoot+'/services/audio-device-refresh.ts',Refusals:sourceRoot+'/services/refusals.js',SessionState:sourceRoot+'/state/room-session-state.js',Rendezvous:sourceRoot+'/services/rendezvous.js',DevicePairing:sourceRoot+'/services/device-pairing.js',DesktopHost:sourceRoot+'/services/desktop-host.ts',SystemLanguage:sourceRoot+'/services/system-language.js',Outbox:sourceRoot+'/services/outbox.js',HostAgents:sourceRoot+'/services/host-agents.ts',DeviceName:sourceRoot+'/state/device-name.ts',LocaleEn:sourceRoot+'/i18n/locales/en.ts',LocaleEs:sourceRoot+'/i18n/locales/es.ts',LocaleFr:sourceRoot+'/i18n/locales/fr.ts',LocaleIt:sourceRoot+'/i18n/locales/it.ts',LocaleDe:sourceRoot+'/i18n/locales/de.ts',LocaleJa:sourceRoot+'/i18n/locales/ja.ts',LocaleZhHans:sourceRoot+'/i18n/locales/zh-Hans.ts',LocalePl:sourceRoot+'/i18n/locales/pl.ts',LocalePtBR:sourceRoot+'/i18n/locales/pt-BR.ts',LocaleKo:sourceRoot+'/i18n/locales/ko.ts',LocaleHi:sourceRoot+'/i18n/locales/hi.ts',Translator:sourceRoot+'/i18n/translator.ts',UiText:sourceRoot+'/ui/text.ts',UiLocale:sourceRoot+'/i18n/locale.ts',FailureCode:sourceRoot+'/services/failure-code.js',CallEnd:sourceRoot+'/services/call-end.js',CarriedTurns:sourceRoot+'/services/carried-turns.js',ReachLog:sourceRoot+'/services/reach-log.js',SiteStorage:sourceRoot+'/services/site-storage.js',VoiceTrial:sourceRoot+'/services/voice-trial.js',ModelCatalogs:sourceRoot+'/services/model-catalogs.js',VoiceSource:sourceRoot+'/services/voice-source.ts',TurnRelay:sourceRoot+'/services/turn-relay.js',VoiceRoom:sourceRoot+'/services/voice-room.js',ReplyEligibility:sourceRoot+'/services/reply-eligibility.js',HearingPolicy:sourceRoot+'/services/reply-hearing-policy.js',VoiceSettings:sourceRoot+'/services/voice-settings.js',ThinkingSounds:sourceRoot+'/services/thinking-sounds.ts',CallPreferences:sourceRoot+'/services/call-preferences.ts',ThinkingSound:sourceRoot+'/services/thinking-sound.ts',ModelHousekeeping:sourceRoot+'/services/model-housekeeping.js',DeviceNameRules:sourceRoot+'/services/device-name-rules.js',ConversationTitle:sourceRoot+'/services/conversation-title.js',ErrorMessage:sourceRoot+'/features/settings/error-message.ts',WorkingClock:sourceRoot+'/services/working-clock.ts',Shortcuts:sourceRoot+'/state/shortcuts.ts',ServiceVersion:sourceRoot+'/services/service-version.ts'};
  const imports=(source,dir)=>source.replace(/^import (\w+) from ['"](.*\.json)['"][^;]*;\n/gm,(_,name,from)=>'const '+name+'='+fs.readFileSync(require('node:path').resolve(dir,from),'utf8')+';\n')
   .replace(/^import \{(.*)\} from ['"](.*)['"];\n/gm,(_,names,from)=>'const {'+names.replace(/ as /g,':')+'}='+modules[from]+';\n');
  // In dependency order: a module may import one listed before it.
@@ -5793,6 +5793,202 @@ test('The text box keeps its normal placeholder while a spoken message is being 
  assert.equal(box.disabled,true);
  assert.equal(box.placeholder,'Send a message','disabled: same placeholder');
 });
+
+// ----- renaming a conversation (sidevoice-web#158; sidevoice-core `/api/presentation/rename`) -----
+/** A machine with one conversation `a` ("Old name") that the page has asked for, and every request to it, rename answers held to the test's hand. */
+async function renamingRoom(){
+ const node=await fakeNode();node.tokens.add('tok-1');node.people=[{thread_id:'a',title:'Old name',available:true}];
+ const s=setup({paired:false,stored:{pairings:[pairingOf(node,{})]}});s.context.__fp=node.fp;
+ s.run("const link=linkOf(__fp);link.base='http://127.0.0.1:8768';link.reach='ok';publishLinks()");
+ const net=network({at:{'http://127.0.0.1:8768':node}});
+ const renames=[];
+ s.context.fetch=(url,init={})=>{
+  if(!url.endsWith('/api/presentation/rename'))return net.get(url,init);
+  const body=JSON.parse(init.body),held={body,answer:null,signal:init.signal};
+  renames.push(held);
+  return new Promise((resolve,reject)=>{
+   held.ok=title=>{node.people=node.people.map(p=>p.thread_id===body.thread_id?{...p,title}:p);resolve({ok:true,status:200,json:async()=>({status:'renamed',title})})};
+   held.refuse=(status,detail)=>resolve({ok:false,status,json:async()=>({detail})});
+   held.fail=error=>reject(error);
+   held.answer=resolve;
+   init.signal?.addEventListener?.('abort',()=>reject(Object.assign(new Error('aborted'),{name:'AbortError'})));
+  });
+ };
+ await s.run('refreshPeople(__fp)');
+ const titles=()=>plain(s.run('roomStore.getState().participants.map(p=>p.title)'));
+ const rename=(title,thread='a')=>s.run('window.sidevoiceActions.renameParticipant')(node.fp+'|'+thread,title);
+ return {s,node,net,renames,titles,rename};
+}
+
+test('A rename shows at once, is asked of the machine trimmed, and is the machine\'s name once it answers',async()=>{
+ const {s,node,net,renames,titles,rename}=await renamingRoom();
+ assert.deepEqual(titles(),['Old name']);
+ const done=rename('  New   name ');
+ await Promise.resolve();
+ assert.equal(renames.length,1);
+ assert.deepEqual(renames[0].body,{thread_id:'a',title:'New name'});
+ assert.equal(net.asked.at(-1).auth,'Bearer tok-1','the device\'s own token goes with it');
+ assert.deepEqual(titles(),['New name'],'at once, before the machine has answered');
+ // A poll that was asked before the room had the name says the old one: it does not take the new one off the row.
+ await s.run('refreshPeople(__fp)');
+ assert.deepEqual(titles(),['New name'],'a poll while it is on its way does not undo it');
+ const before=net.asked.length;
+ renames[0].ok('New name');
+ await done;
+ assert.deepEqual(titles(),['New name']);
+ assert.ok(net.asked.slice(before).some(r=>r.url.includes('/api/presentation/participants')),'the machine is asked for its conversations again at once');
+ assert.equal(s.run('linkOf(__fp).renaming.size'),0);
+});
+
+test('The name on the row is the machine\'s answer, however it cleaned what was sent',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ const done=rename('Name');
+ await Promise.resolve();
+ renames[0].ok('Name (cleaned)');
+ await done;
+ assert.deepEqual(titles(),['Name (cleaned)']);
+});
+
+test('A refused rename puts the old name back and says why in this page\'s words, never the machine\'s sentence',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ let done=rename('Nope');
+ await Promise.resolve();
+ assert.deepEqual(titles(),['Nope']);
+ renames[0].refuse(400,{key:'room.title_invalid',message:'Ein Name braucht 1 bis 80 Zeichen.'});
+ await done;
+ assert.deepEqual(titles(),['Old name'],'the old name is back');
+ assert.equal(s.run('linkOf(__fp).renaming.size'),0);
+ assert.match(bn.now(),/A name needs 1 to 80 characters, with no hidden or control characters\./);
+ assert.doesNotMatch(bn.now().replace(/"details":"[^"]*"/,''),/Ein Name/,'the machine\'s own sentence is only behind Details');
+ // The conversation is gone from the machine (404), or it could not be saved (500).
+ done=rename('Again');await Promise.resolve();
+ renames[1].refuse(404,{key:'room.thread_unknown',message:'That conversation was not found.'});
+ await done;
+ assert.match(bn.now(),/no longer has that conversation/);
+ done=rename('Again');await Promise.resolve();
+ renames[2].refuse(500,{key:'room.state_save_failed',message:'could not save'});
+ await done;
+ assert.match(bn.now(),/could not save the change/);
+ assert.deepEqual(titles(),['Old name']);
+});
+
+test('A rename that never gets a proper answer (an older machine with no such route, a dropped connection) goes back and says so',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ let done=rename('Nope');await Promise.resolve();
+ renames[0].answer({ok:false,status:404,json:async()=>{throw new SyntaxError('Unexpected end of JSON input')}});
+ await done;
+ assert.deepEqual(titles(),['Old name']);
+ assert.match(bn.now(),/Could not rename the conversation\./);
+ done=rename('Nope');await Promise.resolve();
+ renames[1].fail(new TypeError('Failed to fetch'));
+ await done;
+ assert.deepEqual(titles(),['Old name']);
+ assert.match(bn.now(),/Could not rename the conversation\./);
+});
+
+test('A name the machine would refuse is never sent, and nothing changes',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ for(const bad of ['','   ','a'.repeat(81),'bell\u0007'])await rename(bad);
+ assert.equal(renames.length,0);
+ assert.deepEqual(titles(),['Old name']);
+ await s.run('window.sidevoiceActions.renameParticipant')('nobody|zzz','Name');
+ assert.equal(renames.length,0,'a conversation this page does not hold is not asked about');
+});
+
+test('A machine that cannot be reached is not asked: the row keeps its name and the page says why',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ s.run("linkOf(__fp).base=null");
+ await rename('Name');
+ assert.equal(renames.length,0);
+ assert.deepEqual(titles(),['Old name']);
+ assert.match(bn.now(),/not connected right now/);
+});
+
+test('A second rename of the same conversation owns the row and the banner: the first one refused later puts nothing back and says nothing',async()=>{
+ const {s,node,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ const first=rename('First');await Promise.resolve();
+ const second=rename('Second');await Promise.resolve();
+ assert.deepEqual(titles(),['Second']);
+ renames[1].ok('Second');
+ await second;
+ renames[0].refuse(500,{key:'room.state_save_failed',message:'x'});
+ await first;
+ assert.equal(node.people[0].title,'Second');
+ assert.deepEqual(titles(),['Second']);
+ assert.doesNotMatch(bn.all(),/could not save the change|Could not rename/,'the row is right, so no banner says a rename failed');
+});
+
+const aborted=()=>Object.assign(new Error('aborted'),{name:'AbortError'});
+test('A rename is not waited for for ever: its request carries a signal the page aborts after its wait',async()=>{
+ const {renames,rename}=await renamingRoom();
+ const done=rename('Slow');await Promise.resolve();
+ assert.equal(renames[0].signal?.aborted,false);
+ renames[0].fail(aborted());
+ await done;
+});
+
+test('A rename whose answer never came, though the machine took it, keeps the new name and says nothing',async()=>{
+ const {s,node,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ const done=rename('Slow');await Promise.resolve();
+ assert.deepEqual(titles(),['Slow']);
+ node.people=[{thread_id:'a',title:'Slow',available:true}];
+ renames[0].fail(aborted());
+ await done;
+ assert.deepEqual(titles(),['Slow'],'what the machine lists is the name');
+ assert.doesNotMatch(bn.all(),/Could not rename/,'no error for a rename the room has');
+ assert.equal(s.run('linkOf(__fp).renaming.size'),0);
+});
+
+test('A rename whose answer never came, and that the machine did not take, goes back and says so once the machine has been read',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ const done=rename('Slow');await Promise.resolve();
+ renames[0].fail(aborted());
+ await done;
+ assert.deepEqual(titles(),['Old name']);
+ assert.match(bn.now(),/Could not rename the conversation\./);
+ assert.equal(s.run('linkOf(__fp).renaming.size'),0);
+});
+
+test('A rename whose answer never came, with the machine out of reach to be read, goes back and says so',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ const done=rename('Slow');await Promise.resolve();
+ assert.deepEqual(titles(),['Slow']);
+ s.run("linkOf(__fp).base=null");
+ renames[0].fail(new TypeError('Failed to fetch'));
+ await done;
+ assert.deepEqual(titles(),['Old name']);
+ assert.match(bn.now(),/Could not rename the conversation\./);
+});
+
+test('A rename with no answer and another rename after it: the later one owns the row and the banner',async()=>{
+ const {s,node,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ const first=rename('First');await Promise.resolve();
+ const second=rename('Second');await Promise.resolve();
+ renames[1].ok('Second');
+ await second;
+ renames[0].fail(aborted());
+ await first;
+ assert.equal(node.people[0].title,'Second');
+ assert.deepEqual(titles(),['Second']);
+ assert.doesNotMatch(bn.all(),/Could not rename/);
+});
+
+test('A renamed conversation keeps its name in the cards this device remembers while its machine does not answer',async()=>{
+ const {s,renames,rename}=await renamingRoom();
+ const done=rename('Kept');await Promise.resolve();
+ renames[0].ok('Kept');
+ await done;
+ assert.equal(JSON.parse(s.saved['sidevoice.conversation-cards.v1']).find(card=>card.thread_id==='a').title,'Kept');
+});
+
 test('A machine\'s addresses are edited in place and persisted; a new one is kept only once it proves the machine, and no token goes before that',async()=>{
  const node=await fakeNode(),squatter=await fakeNode('squatter');node.tokens.add('tok-1');
  const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://mac.example','http://127.0.0.1:8768']})]}});s.context.__fp=node.fp;

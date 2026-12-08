@@ -39,7 +39,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
   const participants = useRoomStore((state) => state.participants);
   const openConversations = useCallLayout((state) => state.openConversations);
   const close = useCallLayout((state) => state.closeConversations);
-  const { rail, narrow, compact, open } = useConversationsRail();
+  const { rail, narrow, compact, open, toggle } = useConversationsRail();
   const modal = (narrow || compact) && open;
   const panel = useRef<HTMLElement>(null);
 
@@ -115,7 +115,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
           </IconButton>
         </div>
         <div id="participants" className="sidebar-body">
-          {!blocked && <ConversationList onSelect={select} rail={rail} />}
+          {!blocked && <ConversationList onSelect={select} rail={rail} expand={narrow ? undefined : toggle} />}
           {!blocked && !participants.length && <Text size="sm" className="sidebar-empty">{t("sidebar.empty")}</Text>}
           {/* A new conversation follows the last one, in either layout. */}
           {!blocked && <div className="sidebar-new"><NewConversation rail={rail && !narrow} /></div>}

@@ -58,7 +58,9 @@ export async function respond(route, value, status = 200) {
 /** The paired machine, answering at the page's own origin; what it was asked, and how it answers next. */
 export async function installHarness(page, { onboarding = { version: 1, choice: "remote", agents_done: false, completed_at: 1, trials: {}, baseline_release: 2 }, secondMachine = false, participants = {}, agents = null, microphone = "granted", voiceReady = true, bareIdentity = false } = {}) {
   // `presentation`: every presentation request, with the machine it went to and the token it carried.
-  const fake = { scans: 0, hostMode: "normal", connectMode: "success", authorization: [], presentation: [] };
+  // `renames`: every rename the room was asked for (`/api/presentation/rename`), the thread and the title as sent; `renameMode`: "normal" takes
+  // it (the machine's next list has the name), "refuse" says the room could not save it.
+  const fake = { scans: 0, hostMode: "normal", connectMode: "success", authorization: [], presentation: [], renames: [], renameMode: "normal" };
   await page.route("**/api/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -82,6 +84,16 @@ export async function installHarness(page, { onboarding = { version: 1, choice: 
     if (pathname === "/api/presentation") return respond(route, { binding: null, call: null, room: { web_build: null } });
     if (pathname === "/api/presentation/participants") return respond(route, { participants: participants[machine] ?? [] });
     if (pathname === "/api/presentation/history") return respond(route, { messages: [] });
+    if (pathname === "/api/presentation/rename") {
+      const body = request.postDataJSON();
+      fake.renames.push({ machine, ...body });
+      const row = (participants[machine] ?? []).find((person) => person.thread_id === body.thread_id);
+      if (!row) return respond(route, { detail: { key: "room.thread_unknown", message: "That conversation was not found." } }, 404);
+      if (fake.renameMode === "refuse") return respond(route, { detail: { key: "room.state_save_failed", message: "The state could not be saved." } }, 500);
+      // The room keeps it trimmed and its whitespace collapsed (sidevoice-core room/titles.rs).
+      row.title = String(body.title).split(/\s+/).filter(Boolean).join(" ");
+      return respond(route, { status: "renamed", title: row.title });
+    }
     if (pathname === "/api/host/agents") {
       fake.authorization.push(request.headers().authorization || "");
       if (fake.hostMode === "plain401") return respond(route, { detail: "not paired" }, 401);
