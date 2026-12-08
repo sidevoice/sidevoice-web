@@ -47,7 +47,7 @@ export const messages: Messages = {
   "sidebar.rename": "नाम बदलें",
   "sidebar.renameLabel": "बातचीत का नाम",
   "sidebar.renameEmpty": "बातचीत को एक नाम दें।",
-  "sidebar.renameInvalid": "नाम में 1 से 80 अक्षर होने चाहिए, और कोई छिपा हुआ या कंट्रोल कैरेक्टर नहीं होना चाहिए।",
+  "sidebar.renameInvalid": "नाम में 1 से 80 अक्षर होने चाहिए, और कोई अदृश्य या कंट्रोल अक्षर नहीं होना चाहिए।",
   "sidebar.renameFailed": "बातचीत का नाम नहीं बदला जा सका।",
   "sidebar.new": "नई बातचीत",
   "sidebar.newTitle": "बात करने के लिए अपना एजेंट कनेक्ट करें",

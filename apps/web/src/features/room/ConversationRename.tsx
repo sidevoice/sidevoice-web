@@ -1,25 +1,30 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Input, Text } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
-import { MAX_CONVERSATION_TITLE, conversationTitleProblem, normalizeConversationTitle } from "../../services/conversation-title.js";
+import { conversationTitleProblem, normalizeConversationTitle } from "../../services/conversation-title.js";
 
 /** How the edit ended: the keyboard (Enter, Escape: focus goes back to the row) or by leaving the field (focus is where the
  *  person put it). */
 export type RenameEnd = "key" | "blur";
 
-/** The words for what the room would refuse in a name; `tooLong` cannot be typed (`maxLength`) but can be pasted past it. */
+/** The words for what the room would refuse in a name. `tooLong` is said as it is typed or pasted: the field does not stop typing
+ *  (an HTML `maxLength` counts UTF-16 units, the room counts characters, and it would cut a paste without a word). */
 const PROBLEMS = { empty: "sidebar.renameEmpty", tooLong: "sidebar.renameInvalid", invalid: "sidebar.renameInvalid" } as const;
 
 /* A conversation's name edited where it is (sidevoice-web#158): its row's title becomes this field, with the name as it is
  * selected, so typing replaces it. Enter saves, Escape puts the edit away, leaving the field saves what is valid and changed
- * (a name not valid, or not changed, is simply let go of: nothing is sent). An empty name is refused, as the room refuses it
+ * (a name not valid, or not changed since the edit began, is simply let go of: nothing is sent). Leaving the window is not leaving
+ * the field: the edit stays open for when the person comes back. An empty name is refused, as the room refuses it
  * (the name is mandatory: there is no going back to the agent's): the field says so under itself and keeps the edit. It
  * answers Escape itself (`data-own-escape`), so a phone's sheet it sits in is not put away with it, and its own secondary
- * click and long press are the field's, not the row's menu. While a composition is under way (an IME's), Enter and Escape
- * are the composition's. */
+ * click and long press are the field's, not the row's menu. While a composition is under way (an IME's, or the key that ends
+ * it, which WebKit gives as 229), Enter and Escape are the composition's. */
 export function ConversationRename({ title, onSave, onCancel }: { title: string; onSave(title: string, end: RenameEnd): void; onCancel(end: RenameEnd): void }) {
   const t = translator();
   const [value, setValue] = useState(title);
+  // The name the edit began with, not the row's live one: another device may rename the conversation while this field is open,
+  // and an untouched field must not put the old name back over it.
+  const [initial] = useState(title);
   const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // One ending only: Enter then the blur that follows it is not a second save, nor Escape then its blur a save.
@@ -48,11 +53,12 @@ export function ConversationRename({ title, onSave, onCancel }: { title: string;
     if (found && end === "key") { setProblem(found); return; }
     ended.current = true;
     const name = normalizeConversationTitle(value);
-    if (found || name === title) onCancel(end);
+    if (found || name === initial) onCancel(end);
     else onSave(name, end);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing || event.key === "Process") return;
+    // A key that ends an input method's composition (WebKit gives the confirming Enter as 229) is the composition's.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -67,10 +73,11 @@ export function ConversationRename({ title, onSave, onCancel }: { title: string;
 
   return (
     <span className="conversation-rename">
-      <Input ref={input} size="sm" value={value} maxLength={MAX_CONVERSATION_TITLE} translate="no" autoComplete="off" enterKeyHint="done"
+      <Input ref={input} size="sm" value={value} translate="no" autoComplete="off" enterKeyHint="done"
         aria-label={t("sidebar.renameLabel")} invalid={problem !== null} aria-describedby={problem ? errorId : undefined} data-own-escape=""
-        onChange={(event) => { setValue(event.target.value); setProblem(null); }}
-        onKeyDown={onKeyDown} onBlur={() => finish("blur")}
+        onChange={(event) => { setValue(event.target.value); setProblem(conversationTitleProblem(event.target.value) === "tooLong" ? "tooLong" : null); }}
+        // The window losing focus blurs the field too (alt-tab, a notification, the app going to the background): not leaving it.
+        onKeyDown={onKeyDown} onBlur={() => { if (document.hasFocus()) finish("blur"); }}
         onContextMenu={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()} />
       {problem && <Text as="span" size="xs" tone="danger" announce="assertive" id={errorId} className="conversation-rename-error">{t(PROBLEMS[problem])}</Text>}
     </span>

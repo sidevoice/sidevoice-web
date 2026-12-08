@@ -308,9 +308,12 @@ async function queueRemoval(to){
 }
 /* A conversation renamed from this device (sidevoice-web#158): the name is the room's, one for every device, so it is asked
  * of the machine (`/api/presentation/rename`) and the machine's answer is the name. Until it answers the row shows the new
- * name at once (`link.renaming` keeps it over any answer of the participants asked before the room had it); refused, or never
- * answered, the row goes back to what it said and the reason is said. Either way the machine is asked for its conversations
- * again at once, so what every device shows is what the room says. */
+ * name at once (`link.renaming` keeps it over any answer of the participants asked before the room had it). Refused by the
+ * room (a refusal with its key), the row goes back to what it said and the reason is said. A machine that did not answer in
+ * time, or a connection that dropped, does not say whether the room took it: nothing is said and nothing goes back until the
+ * room is asked for its conversations (it may well have taken it), and what it lists decides — the old name back with the
+ * reason only if it still has the old one. Either way the machine is asked for its conversations again at once, so what every
+ * device shows is what the room says. A later rename of the same conversation owns the row and the banner. */
 const RENAME_SEND_MS=8000;
 function showTitle(fp,thread,title){
  const link=links.get(fp);if(!link)return;
@@ -326,17 +329,31 @@ async function renameParticipant(key,title){
  const renaming=link.renaming||(link.renaming=new Map()),attempt={title:text};
  renaming.set(to.thread,attempt);
  showTitle(to.node,to.thread,text);
- // A later rename of the same conversation owns the row: this one's answer, or its failure, changes nothing on it.
+ // A later rename of the same conversation owns the row: this one's answer, or its failure, changes nothing on it, says nothing.
  const current=()=>renaming.get(to.thread)===attempt;
- // Not waited for for ever: a machine that does not answer leaves the row as it was, and what it did is read back below.
+ const say=error=>setRoomError(roomError(error,'room',translator()('sidebar.renameFailed')));
+ // Not waited for for ever: a machine that does not answer is read below, for what it did.
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),RENAME_SEND_MS);
+ let failure=null;
  try{
   const answer=await post('/api/presentation/rename',{thread_id:to.thread,title:text},to.node,abort.signal);
   if(current()){renaming.delete(to.thread);showTitle(to.node,to.thread,typeof answer?.title==='string'&&answer.title?answer.title:text)}
- }catch(error){
-  if(current()){renaming.delete(to.thread);showTitle(to.node,to.thread,before.title)}
-  setRoomError(roomError(error,'room',translator()('sidebar.renameFailed')));
- }finally{clearTimeout(timer)}
+ }catch(error){failure=error}finally{clearTimeout(timer)}
+ if(failure&&current()){
+  if(failure.key){renaming.delete(to.thread);showTitle(to.node,to.thread,before.title);say(failure)}
+  else{
+   // No word from the room: what it lists says. The row keeps the new name meanwhile, but not over that answer.
+   attempt.settled=true;
+   const read=await refreshPeople(to.node);
+   if(current()){
+    renaming.delete(to.thread);
+    const listed=links.get(to.node)?.people.find(person=>person.thread_id===to.thread)?.title;
+    if(!read){showTitle(to.node,to.thread,before.title);say(failure)}
+    else if(listed===before.title)say(failure);
+   }
+   return;
+  }
+ }
  await refreshPeople(to.node);
 }
 // The machines this device keeps: the app's, read and written asynchronously, or this browser's own storage, read at
@@ -1453,10 +1470,12 @@ async function selectOnlyListeningConversation(){
  await select(personKey(listening[0]));return true;
 }
 // A machine's conversations, each row the room's own with the machine it came from. An answer from a link that has
-// moved since describes nobody it can talk to.
+// moved since describes nobody it can talk to. Resolves whether an answer was applied (false: none came, or a newer ask
+// superseded this one).
 async function refreshPeople(fp=state.callNode){
  const link=links.get(fp),base=link?.base;if(base==null)return;
  const asked=link.peopleAsked=(link.peopleAsked||0)+1,session=state.sessionId,askedAt=Date.now();
+ let applied=false;
  // The removals the machine had acknowledged when this was asked: only an answer to a request issued after the
  // acknowledgement says anything of it, so only these can be settled by this answer.
  syncRemovals();
@@ -1525,8 +1544,8 @@ async function refreshPeople(fp=state.callNode){
    answered.set(person.thread_id,person);merged.set(person.thread_id,{...person,node:fp});
   }
   // A rename still on its way keeps its new name over whatever this answer says: it may have been asked before the room had it.
-  for(const [thread,attempt] of link.renaming||[]){const row=merged.get(thread);if(row)merged.set(thread,{...row,title:attempt.title})}
-  link.people=[...merged.values()];rememberCards(fp,link.people);
+  for(const [thread,attempt] of link.renaming||[]){const row=!attempt.settled&&merged.get(thread);if(row)merged.set(thread,{...row,title:attempt.title})}
+  link.people=[...merged.values()];applied=true;rememberCards(fp,link.people);
   void flushRemovals(fp);
   // The pick's agent coming back is the room getting a binding for it: a pick the room said yes to without the call
   // landing on it is asked for again then (an older room that focuses only a conversation it holds).
@@ -1546,6 +1565,7 @@ async function refreshPeople(fp=state.callNode){
   // asked for, not while the room's answer is still to be seen, not while a closure is still to be confirmed.
   if(fp===state.callNode)await reselectRemembered()||!pickOn(fp)&&await selectOnlyListeningConversation();
  }catch{}
+ return applied;
 }
 /* The machines' beat: every live machine is located while it has no address (or its proof is old), and asked for its
  * conversations — and, unless the call is on it, its history — once it has one. The call's machine also has the call's

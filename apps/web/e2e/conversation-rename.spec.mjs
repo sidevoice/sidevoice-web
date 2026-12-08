@@ -37,7 +37,7 @@ test("the menu has Rename on top and the removal below a hairline, and Rename sa
     .toEqual(["menuitem:Rename", "separator:", "menuitem:Remove from this device"]);
   await page.keyboard.press("Escape");
   const field = await startRename(page, "Review the nightly backups");
-  expect(await field.evaluate((input) => [input.selectionStart, input.selectionEnd, input.value.length, input.maxLength])).toEqual([0, 26, 26, 80]);
+  expect(await field.evaluate((input) => [input.selectionStart, input.selectionEnd, input.value.length])).toEqual([0, 26, 26]);
   await page.keyboard.type("  Nightly   backups ");
   await page.keyboard.press("Enter");
   await expect(rowOf(page, "Nightly backups").locator(".person-name")).toHaveText("Nightly backups");

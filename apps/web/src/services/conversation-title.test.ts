@@ -22,13 +22,20 @@ test("a title is checked as the room checks it: something in it, 80 characters a
   expect(conversationTitleProblem("bell\u0007")).toBe("invalid");
   expect(conversationTitleProblem("nul\u0000")).toBe("invalid");
   // Hidden format characters draw nothing or reorder the text around them: refused, like a control character.
-  for (const hidden of ["\u200B", "\u2060", "\u2064", "\uFEFF", "\u202A", "\u202E", "\u2066", "\u2069", "\u206F"]) {
+  for (const hidden of ["\u200B", "\u2060", "\u2064", "\uFEFF", "\u202A", "\u202E", "\u2066", "\u2069", "\u206F",
+    // The soft hyphen, the Mongolian vowel separator, the interlinear annotation marks, the Hangul filler and the tag block
+    // (which can carry invisible ASCII): as hidden as the rest.
+    "\u00AD", "\u180E", "\uFFF9", "\uFFFA", "\uFFFB", "\u3164", "\u{E0000}", "\u{E0041}", "\u{E007F}"]) {
     expect(conversationTitleProblem(`a${hidden}b`), JSON.stringify(hidden)).toBe("invalid");
   }
   // The joiners and the directional marks stay: Persian, Indic scripts and emoji sequences need them.
   expect(conversationTitleProblem("می\u200Cخواهم")).toBeNull();
   expect(conversationTitleProblem("👩\u200D💻 on call")).toBeNull();
   expect(conversationTitleProblem("abc\u200Ex")).toBeNull();
+  // The edges of those ranges are not hidden: a tag-block neighbour, the character after the filler, an ordinary hyphen.
+  expect(conversationTitleProblem("a\u{E0080}b")).toBeNull();
+  expect(conversationTitleProblem("a\u3165b")).toBeNull();
+  expect(conversationTitleProblem("well-known")).toBeNull();
   // A title of only joiners shows nothing.
   expect(conversationTitleProblem("\u200D\u200C")).toBe("invalid");
 });

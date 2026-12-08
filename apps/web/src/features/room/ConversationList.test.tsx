@@ -70,7 +70,8 @@ test("Rename turns the row's title into a field with the name selected; Enter sa
   await renameFromContext("Review the nightly backups");
   const input = field();
   expect(input).toHaveValue("Review the nightly backups");
-  expect(input).toHaveAttribute("maxlength", "80");
+  // Not a `maxlength`: it counts UTF-16 units where the room counts characters, and would cut a paste without a word.
+  expect(input).not.toHaveAttribute("maxlength");
   expect(input.selectionStart).toBe(0);
   expect(input.selectionEnd).toBe("Review the nightly backups".length);
   // The row is no button while its name is edited (a field cannot live in one) and offers no ⋯ then.
@@ -160,6 +161,71 @@ test("Enter in the middle of an IME composition is the composition's, not a save
   await act(async () => { fireEvent.keyDown(field(), { key: "Enter", isComposing: true }); });
   expect(actions.renameParticipant).not.toHaveBeenCalled();
   expect(field()).toBeInTheDocument();
+});
+
+test("a key that ends an IME composition on WebKit (Enter as 229, after the composition has ended) is the composition's too", async () => {
+  render(<RoomProvider store={seeded()}><main><ConversationSidebar /></main></RoomProvider>);
+  await renameFromContext("Review the nightly backups");
+  fireEvent.change(field(), { target: { value: "会議" } });
+  await act(async () => { fireEvent.keyDown(field(), { key: "Enter", keyCode: 229, isComposing: false }); });
+  expect(actions.renameParticipant).not.toHaveBeenCalled();
+  expect(field()).toBeInTheDocument();
+  await act(async () => { fireEvent.keyDown(field(), { key: "Enter", keyCode: 13 }); });
+  expect(actions.renameParticipant).toHaveBeenCalledWith(expect.stringContaining("t-backup"), "会議");
+});
+
+test("leaving the window (alt-tab, a notification) blurs the field but is not leaving it: the edit stays open, nothing is sent", async () => {
+  render(<RoomProvider store={seeded()}><main><ConversationSidebar /></main></RoomProvider>);
+  await renameFromContext("Review the nightly backups");
+  fireEvent.change(field(), { target: { value: "Rev" } });
+  const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+  await act(async () => { fireEvent.blur(field()); });
+  expect(actions.renameParticipant).not.toHaveBeenCalled();
+  expect(field()).toHaveValue("Rev");
+  // Back in the window, leaving the field is leaving it.
+  hasFocus.mockReturnValue(true);
+  await act(async () => { fireEvent.blur(field()); });
+  expect(actions.renameParticipant).toHaveBeenCalledWith(expect.stringContaining("t-backup"), "Rev");
+});
+
+test("an untouched field does not put the old name back over a rename made on another device meanwhile", async () => {
+  const store = seeded();
+  render(<RoomProvider store={store}><main><ConversationSidebar /></main></RoomProvider>);
+  await renameFromContext("Review the nightly backups");
+  // Another device renames it; the next poll changes the row while this field still holds the name it began with.
+  await act(async () => { store.patch({ people: [person("t-login", "Fix the slow login"), person("t-backup", "Nightly backups")] } as never); });
+  expect(field()).toHaveValue("Review the nightly backups");
+  await act(async () => { fireEvent.keyDown(field(), { key: "Enter" }); });
+  expect(actions.renameParticipant).not.toHaveBeenCalled();
+  expect(screen.queryByRole("textbox", { name: "Conversation name" })).toBeNull();
+  expect(row("Nightly backups").querySelector("button.person")).not.toBeNull();
+
+  // Nor does leaving it; a name the person did change is theirs to send, the last rename wins.
+  await renameFromContext("Nightly backups");
+  await act(async () => { store.patch({ people: [person("t-login", "Fix the slow login"), person("t-backup", "Backups, renamed again")] } as never); });
+  await act(async () => { fireEvent.blur(field()); });
+  expect(actions.renameParticipant).not.toHaveBeenCalled();
+  await renameFromContext("Backups, renamed again");
+  fireEvent.change(field(), { target: { value: "Mine" } });
+  await act(async () => { fireEvent.keyDown(field(), { key: "Enter" }); });
+  expect(actions.renameParticipant).toHaveBeenCalledWith(expect.stringContaining("t-backup"), "Mine");
+});
+
+test("the limit is 80 characters, not 80 UTF-16 units: emoji count one each, and a paste over it is not cut but refused where it is typed", async () => {
+  render(<RoomProvider store={seeded()}><main><ConversationSidebar /></main></RoomProvider>);
+  await renameFromContext("Review the nightly backups");
+  const long = "a".repeat(81);
+  fireEvent.change(field(), { target: { value: long } });
+  expect(field()).toHaveValue(long);
+  expect(screen.getByRole("alert")).toHaveTextContent("A name needs 1 to 80 characters");
+  await act(async () => { fireEvent.keyDown(field(), { key: "Enter" }); });
+  expect(actions.renameParticipant).not.toHaveBeenCalled();
+  // Back to the limit: the refusal goes and the name is sent whole.
+  const emoji = "😀".repeat(80);
+  fireEvent.change(field(), { target: { value: emoji } });
+  expect(screen.queryByRole("alert")).toBeNull();
+  await act(async () => { fireEvent.keyDown(field(), { key: "Enter" }); });
+  expect(actions.renameParticipant).toHaveBeenCalledWith(expect.stringContaining("t-backup"), emoji);
 });
 
 test("the secondary click inside the field is the field's own: it does not open the row's menu", async () => {

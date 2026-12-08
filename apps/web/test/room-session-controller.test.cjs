@@ -5862,8 +5862,9 @@ test('A machine that cannot be reached is not asked: the row keeps its name and 
  assert.match(bn.now(),/not connected right now/);
 });
 
-test('A second rename of the same conversation owns the row: the first one refused later does not put its name back',async()=>{
+test('A second rename of the same conversation owns the row and the banner: the first one refused later puts nothing back and says nothing',async()=>{
  const {s,node,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
  const first=rename('First');await Promise.resolve();
  const second=rename('Second');await Promise.resolve();
  assert.deepEqual(titles(),['Second']);
@@ -5873,20 +5874,66 @@ test('A second rename of the same conversation owns the row: the first one refus
  await first;
  assert.equal(node.people[0].title,'Second');
  assert.deepEqual(titles(),['Second']);
+ assert.doesNotMatch(bn.all(),/could not save the change|Could not rename/,'the row is right, so no banner says a rename failed');
 });
 
-test('A rename is not waited for for ever: its request can be aborted, and an abort goes back like any failure',async()=>{
+const aborted=()=>Object.assign(new Error('aborted'),{name:'AbortError'});
+test('A rename is not waited for for ever: its request carries a signal the page aborts after its wait',async()=>{
+ const {renames,rename}=await renamingRoom();
+ const done=rename('Slow');await Promise.resolve();
+ assert.equal(renames[0].signal?.aborted,false);
+ renames[0].fail(aborted());
+ await done;
+});
+
+test('A rename whose answer never came, though the machine took it, keeps the new name and says nothing',async()=>{
  const {s,node,renames,titles,rename}=await renamingRoom();
  const bn=bannerOf(s);
  const done=rename('Slow');await Promise.resolve();
  assert.deepEqual(titles(),['Slow']);
- assert.equal(renames[0].signal?.aborted,false,'it carries a signal the page aborts after its wait');
- // The machine did take it, but its answer never came: the abort puts the old name back, and the machine's own answer is the name.
  node.people=[{thread_id:'a',title:'Slow',available:true}];
- renames[0].fail(Object.assign(new Error('aborted'),{name:'AbortError'}));
+ renames[0].fail(aborted());
  await done;
- assert.deepEqual(titles(),['Slow'],'what the machine says is the name');
+ assert.deepEqual(titles(),['Slow'],'what the machine lists is the name');
+ assert.doesNotMatch(bn.all(),/Could not rename/,'no error for a rename the room has');
+ assert.equal(s.run('linkOf(__fp).renaming.size'),0);
+});
+
+test('A rename whose answer never came, and that the machine did not take, goes back and says so once the machine has been read',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ const done=rename('Slow');await Promise.resolve();
+ renames[0].fail(aborted());
+ await done;
+ assert.deepEqual(titles(),['Old name']);
  assert.match(bn.now(),/Could not rename the conversation\./);
+ assert.equal(s.run('linkOf(__fp).renaming.size'),0);
+});
+
+test('A rename whose answer never came, with the machine out of reach to be read, goes back and says so',async()=>{
+ const {s,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ const done=rename('Slow');await Promise.resolve();
+ assert.deepEqual(titles(),['Slow']);
+ s.run("linkOf(__fp).base=null");
+ renames[0].fail(new TypeError('Failed to fetch'));
+ await done;
+ assert.deepEqual(titles(),['Old name']);
+ assert.match(bn.now(),/Could not rename the conversation\./);
+});
+
+test('A rename with no answer and another rename after it: the later one owns the row and the banner',async()=>{
+ const {s,node,renames,titles,rename}=await renamingRoom();
+ const bn=bannerOf(s);
+ const first=rename('First');await Promise.resolve();
+ const second=rename('Second');await Promise.resolve();
+ renames[1].ok('Second');
+ await second;
+ renames[0].fail(aborted());
+ await first;
+ assert.equal(node.people[0].title,'Second');
+ assert.deepEqual(titles(),['Second']);
+ assert.doesNotMatch(bn.all(),/Could not rename/);
 });
 
 test('A renamed conversation keeps its name in the cards this device remembers while its machine does not answer',async()=>{

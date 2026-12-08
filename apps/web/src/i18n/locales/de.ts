@@ -1465,7 +1465,7 @@ export const messages: Messages = {
   "room.failure.inputBacklogFull": "Zu viele Nachrichten warten. Versuche es gleich noch einmal.",
   "room.failure.deviceAbsent": "Dieses Gerät ist nicht mehr im Anruf. Tippe, um erneut beizutreten.",
   "room.failure.threadUnknown": "Der Rechner hat diese Unterhaltung nicht mehr.",
-  "room.failure.stateNotSaved": "Der Rechner konnte die Änderung nicht speichern. Versuche es noch einmal.",
+  "room.failure.stateNotSaved": "Der Rechner konnte die Änderung nicht speichern. Versuch es erneut.",
   "room.failure.deviceAbsentRejoining": "Dieses Gerät ist nicht mehr im Anruf. Trete erneut bei …",
   "room.failure.callNotResumed": "Der Anruf konnte nicht fortgesetzt werden.",
   "settings.developer.systemCall": "Anrufe als Systemanrufe behandeln (CallKit / Telecom)",

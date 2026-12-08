@@ -49,7 +49,7 @@ export const messages: Messages = {
   "sidebar.rename": "Renommer",
   "sidebar.renameLabel": "Nom de la conversation",
   "sidebar.renameEmpty": "Donnez un nom à la conversation.",
-  "sidebar.renameInvalid": "Un nom doit comporter de 1 à 80 caractères, sans caractère invisible ni de contrôle.",
+  "sidebar.renameInvalid": "Un nom doit comporter de 1 à 80 caractères, sans caractère invisible ni caractère de contrôle.",
   "sidebar.renameFailed": "Impossible de renommer la conversation.",
   "sidebar.new": "Nouvelle conversation",
   "sidebar.newTitle": "Connectez votre agent pour lui parler",
