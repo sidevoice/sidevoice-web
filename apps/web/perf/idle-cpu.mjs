@@ -52,7 +52,8 @@ const animations = (page) => page.evaluate(() => {
 });
 
 async function room(page, participants) {
-  await installHarness(page, { participants: { first: participants } });
+  // The base build measured against this harness may predate the host-bound identity proof: the bare one is added for it.
+  await installHarness(page, { participants: { first: participants }, bareIdentity: true });
   await page.goto("/voice/");
   await page.locator("#participants").getByText(participants[0].title).first().click();
   await page.locator(".stage-tile[data-mood]").waitFor();

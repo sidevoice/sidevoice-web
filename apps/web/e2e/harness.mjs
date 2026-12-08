@@ -56,7 +56,7 @@ export async function respond(route, value, status = 200) {
 }
 
 /** The paired machine, answering at the page's own origin; what it was asked, and how it answers next. */
-export async function installHarness(page, { onboarding = { version: 1, choice: "remote", agents_done: false, completed_at: 1, trials: {}, baseline_release: 2 }, secondMachine = false, participants = {}, agents = null, microphone = "granted", voiceReady = true } = {}) {
+export async function installHarness(page, { onboarding = { version: 1, choice: "remote", agents_done: false, completed_at: 1, trials: {}, baseline_release: 2 }, secondMachine = false, participants = {}, agents = null, microphone = "granted", voiceReady = true, bareIdentity = false } = {}) {
   // `presentation`: every presentation request, with the machine it went to and the token it carried.
   const fake = { scans: 0, hostMode: "normal", connectMode: "success", authorization: [], presentation: [] };
   await page.route("**/api/**", async (route) => {
@@ -72,7 +72,11 @@ export async function installHarness(page, { onboarding = { version: 1, choice: 
       // As the core answers: the name it was asked under (the request's host, without port or brackets), signed with the nonce.
       const signedHost = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "");
       const host_signature = sign("sha256", Buffer.from(`sidevoice-node-identity-v2\n${signedHost}\n${nonce}`), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
-      return respond(route, { public_key: machine === "second" ? secondPairing.public_key : pairing.public_key, signed_host: signedHost, host_signature });
+      const answer = { public_key: machine === "second" ? secondPairing.public_key : pairing.public_key, signed_host: signedHost, host_signature };
+      // `bareIdentity` adds the bare-nonce proof the core keeps for its local channel only, for a build of the page
+      // older than the host-bound one (the perf job's base build): over TCP the core no longer sends it.
+      if (bareIdentity) answer.signature = sign("sha256", Buffer.from(`sidevoice-node-identity:${nonce}`), { key, dsaEncoding: "ieee-p1363" }).toString("base64url");
+      return respond(route, answer);
     }
     if (pathname.startsWith("/api/presentation")) fake.presentation.push({ machine, pathname, authorization: request.headers().authorization || "" });
     if (pathname === "/api/presentation") return respond(route, { binding: null, call: null, room: { web_build: null } });
