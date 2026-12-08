@@ -1,8 +1,11 @@
 import type { ChatMessage, ConversationView, HostAgentsState, JoinStatusView, MachineView, PairingPromptView, ParticipantView, KaraokeRange, SettingsAgentRequest } from './room-types';
 import type { PairingSummary } from '../services/device-pairing.js';
-/** How a paired machine is reached now: proved at an address ('ok'), being looked for, or why not. */
-export type NodeReach = 'ok' | 'checking' | 'revoked' | 'offline' | 'away';
-export interface MachineLink { reach: NodeReach; via: '' | 'node' }
+/** How a paired machine is reached now: proved at an address ('ok'), being looked for, or why not. 'mismatch': no address proved, and one
+ *  answered, correctly signed, under another name than the one asked (a reverse proxy that does not pass the original Host on). */
+export type NodeReach = 'ok' | 'checking' | 'revoked' | 'offline' | 'away' | 'mismatch';
+/** What a machine answered under, for a 'mismatch': the name it signed, and the host name of the address that was asked. */
+export interface HostMismatch { signedHost: string; usedHost: string }
+export interface MachineLink { reach: NodeReach; via: '' | 'node'; /** Only with reach 'mismatch'. */ mismatch?: HostMismatch }
 /** Where the call's voice is, as it reports it. */
 export interface VoiceState {
  listening: 'idle' | 'muted' | 'listening' | 'speaking'; recognising: number; playback: 'idle' | 'synthesizing' | 'playing';
@@ -250,5 +253,7 @@ export function selectedThread(s: SessionFacts): string | null;
 /** The conversation in focus, the only one that may sound: the one on screen, or, minimised, the call card's. */
 export function focusedThread(s: SessionFacts, hidden?: boolean): string | null;
 export function reachNote(s: SessionFacts): string;
+/** The names of the host-mismatch that is why the machine reachNote speaks of cannot be reached; null when it is not. */
+export function reachMismatch(s: SessionFacts): HostMismatch | null;
 export function unreached(s: SessionFacts, fp: string, refused?: boolean): string;
 export function joinView(s: SessionFacts): JoinStatusView | null;

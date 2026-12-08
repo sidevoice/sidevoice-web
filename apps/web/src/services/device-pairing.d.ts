@@ -60,6 +60,9 @@ export interface IdentityDeps {
   nonce?: string;
   timeoutMs?: number;
   signal?: AbortSignal;
+  /** The page's own origin, which a relative base (the page's own address) is resolved against to know the host name asked;
+   *  the page's by default. Without one a relative base cannot be told, and a node that signs the name it saw is `host-mismatch`. */
+  origin?: string;
   /** `false`: do not abort the requests that lost (a caller sharing them with another `firstProven`). */
   abort?: boolean;
   /** How long a better-ranked address may still prove itself after the first one did (RACE_GRACE_MS). */
@@ -67,12 +70,15 @@ export interface IdentityDeps {
   /** Told each candidate's outcome, in order, as `firstProven` reaches it (for the log; changes nothing). */
   observe?: (candidate: CandidateBase, proof: IdentityProof) => void;
 }
-export type IdentityWhy = "fetch_failed" | "timeout" | "http_status" | "bad_json" | "missing_fields" | "fingerprint_mismatch" | "bad_signature";
+export type IdentityWhy = "fetch_failed" | "timeout" | "http_status" | "bad_json" | "missing_fields" | "fingerprint_mismatch" | "bad_signature" | "host_mismatch";
 export type IdentityProof = { ok: true; publicKey: string }
-  | { ok: false; reason: "unreachable" | "impostor" | "error"; why?: IdentityWhy; status?: number; errorName?: string };
+  | { ok: false; reason: "unreachable" | "impostor" | "error"; why?: IdentityWhy; status?: number; errorName?: string }
+  /** The node proved itself, but signed another host name than the one the request went to (a proxy that does not pass the
+   *  original Host on, or an address that relays it): `signedHost` is the name it saw, cut to a length fit to show. */
+  | { ok: false; reason: "host-mismatch"; why: "host_mismatch"; signedHost: string };
 
 export const PAIRING_CODE_PREFIX: string;
-export const IDENTITY_PREFIX: string;
+export const IDENTITY_V2_PREFIX: string;
 export const VERIFIED_FOR_MS: number;
 export const IDENTITY_TIMEOUT_MS: number;
 export const RACE_GRACE_MS: number;
@@ -88,6 +94,8 @@ export function bytesToBase64url(input: Uint8Array | ArrayBuffer): string;
 export function base64ToBytes(text: string): Uint8Array;
 export function utf8(text: string): Uint8Array;
 export function pairingError(message: string, code?: string): Error & { pairing: true; code: string };
+/** What a `host-mismatch` pairing error carries (`redeemPairingCode`): the name the machine signed, and the host name of the address used. */
+export type HostMismatchError = Error & { pairing: true; code: "host-mismatch"; signedHost: string; usedHost: string };
 export const ADDRESS_INVALID: "address-invalid";
 export const ADDRESS_INSECURE: "address-insecure";
 export const PAIRING_HTTP_ONLY: "pairing-http-only";
@@ -112,9 +120,13 @@ export interface PairingCodePreview {
 export function previewPairingCode(code: string, now?: number): PairingCodePreview;
 export function fingerprintOf(spki: Uint8Array | ArrayBuffer, subtle?: SubtleCrypto): Promise<string>;
 export function newNonce(random?: (bytes: Uint8Array) => Uint8Array): string;
-export function verifyIdentitySignature(proof: { publicKey: string; nonce: string; signature: string }, subtle?: SubtleCrypto): Promise<boolean>;
+/** Whether `signature` is the node's over "sidevoice-node-identity-v2\n" + signedHost + "\n" + nonce (`signedHost` exactly as the node sent it). */
+export function verifyHostBoundSignature(proof: { publicKey: string; nonce: string; signedHost: string; signature: string }, subtle?: SubtleCrypto): Promise<boolean>;
 export function proveIdentity(base: string, expected: { fp: string; public_key?: string | null }, deps?: IdentityDeps):
   Promise<IdentityProof>;
+/** The names of the first address (in `candidates`' order) whose proof was `host-mismatch`: what the node signed and the host name of the
+ *  address asked; null when none was. `proofs` maps each candidate's base to its proof (as `observe` hears them). */
+export function hostMismatchOf(candidates: CandidateBase[], proofs: Map<string, IdentityProof>, origin?: string): { signedHost: string; usedHost: string } | null;
 export function candidateBases(pairing: { fp: string; urls: string[]; last_url?: string; insecure?: boolean },
   context?: { target?: string; about?: TargetAbout | null; origin?: string }): CandidateBase[];
 export function firstProven(candidates: CandidateBase[], expected: { fp: string; public_key?: string | null }, deps?: IdentityDeps,

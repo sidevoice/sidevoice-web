@@ -137,8 +137,9 @@
 
 /* Centred, its dot inline with the first line however many lines it takes. */
 .join-status { grid-row: 1; align-self: end; max-width: min(100%, 30rem); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); text-align: center; color: var(--sv-text-muted); }
-/* A failure: an Alert in the line's place, its words as an Alert says them (start-aligned, regular weight). */
-.join-status[data-state="failed"] { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); text-align: start; }
+/* A failure, or a note with something to do (a machine under another name: its fix): an Alert in the line's place, its words as an
+   Alert says them (start-aligned, regular weight). */
+.join-status[data-state="failed"], .join-status[data-help] { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); text-align: start; }
 /* The step's dot: a StatusDot sm in the accent, blinking while the step goes on; only its place in the line is here. */
 .join-status-dot { margin-inline-end: var(--sv-space-1-5); vertical-align: 0; }
 

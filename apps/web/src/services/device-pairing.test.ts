@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import {
   base64ToBytes, bytesToBase64url, machineAddress, candidateBases, decodePairingCode, fingerprintOf, firstProven,
-  pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyIdentitySignature,
+  pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyHostBoundSignature, hostMismatchOf, type IdentityProof,
   withPairing, withoutPairing, withLastUrl, typedAddress, NO_WEBCRYPTO, type Pairing,
   listeningPort, privateHost, previewPairingCode, proveNewAddress, checkAddress, withAddressList, withoutAddress, editableAddresses,
   ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_LAST, ADDRESS_LOOPBACK, ADDRESS_TOO_LONG, usableAddresses, withProvenAddress, PAIRING_HTTP_PRIVATE, PAIRING_HTTP_ONLY, PAIRING_HTTP_BLOCKED,
@@ -18,10 +18,19 @@ async function fakeNode(host = "macbook") {
   const spki = new Uint8Array(await subtle.exportKey("spki", keys.publicKey));
   const public_key = Buffer.from(spki).toString("base64");
   const fp = Buffer.from(await subtle.digest("SHA-256", spki)).toString("base64url");
-  const sign = async (nonce: string) => Buffer.from(await subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keys.privateKey,
+  // What the core used to send, the signature over the bare nonce: no longer a proof, kept to show it is not one.
+  const signBare = async (nonce: string) => Buffer.from(await subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keys.privateKey,
     new TextEncoder().encode("sidevoice-node-identity:" + nonce))).toString("base64url");
-  return { host, public_key, fp, sign, secrets: [] as unknown[], pair: 200 as number };
+  // What a node signs: the name it saw for the request, and the nonce.
+  const signHost = async (signedHost: string, nonce: string) => Buffer.from(await subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keys.privateKey,
+    new TextEncoder().encode("sidevoice-node-identity-v2\n" + signedHost + "\n" + nonce))).toString("base64url");
+  return { host, public_key, fp, signBare, signHost, secrets: [] as unknown[], pair: 200 as number,
+    /** The name this node says it saw for a request, where it is not the honest one: the host of the URL (a proxy that rewrites the Host). */
+    sees: null as null | ((url: string) => string) };
 }
+/** The name an honest node saw for a request: the host of its URL (a relative one is the page's, here core.example.com), as the core
+ *  writes it: lowercase, without port, brackets or a trailing dot. */
+const seenAs = (url: string) => new URL(url, "https://core.example.com").hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "");
 type Node = Awaited<ReturnType<typeof fakeNode>>;
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 /** A network: each base answers as its node, anything else does not answer at all. */
@@ -33,7 +42,8 @@ function network(bases: Record<string, Node>, asked: string[] = []) {
     const node = bases[base], path = url.slice(base.length);
     if (path.startsWith("/api/device/identity?nonce=")) {
       const nonce = decodeURIComponent(path.split("nonce=")[1]);
-      return json(200, { fingerprint: node.fp, public_key: node.public_key, signature: await node.sign(nonce) });
+      const signedHost = (node.sees ?? seenAs)(url);
+      return json(200, { fingerprint: node.fp, public_key: node.public_key, signed_host: signedHost, host_signature: await node.signHost(signedHost, nonce) });
     }
     if (path === "/api/device/pair") {
       node.secrets.push(JSON.parse(String(init?.body)));
@@ -212,23 +222,11 @@ test("a fingerprint is base64url, unpadded, of the SHA-256 of the key's DER", as
   expect(node.fp).toHaveLength(43);
 });
 
-test("an identity signature verifies with the node's key, and with nothing else", async () => {
-  const node = await fakeNode(), other = await fakeNode();
-  const signature = await node.sign("nonce-1");
-  expect(await verifyIdentitySignature({ publicKey: node.public_key, nonce: "nonce-1", signature }, subtle)).toBe(true);
-  expect(await verifyIdentitySignature({ publicKey: node.public_key, nonce: "nonce-2", signature }, subtle)).toBe(false);
-  expect(await verifyIdentitySignature({ publicKey: other.public_key, nonce: "nonce-1", signature }, subtle)).toBe(false);
-  expect(await verifyIdentitySignature({ publicKey: "not a key", nonce: "nonce-1", signature }, subtle)).toBe(false);
-  expect(await verifyIdentitySignature({ publicKey: node.public_key, nonce: "nonce-1", signature: "AAAA" }, subtle)).toBe(false);
-  // With none handed in, the page's own WebCrypto is the one used.
-  expect(await verifyIdentitySignature({ publicKey: node.public_key, nonce: "nonce-1", signature })).toBe(true);
-});
-
 test("a page without WebCrypto (not https) cannot check anything, and says so rather than trusting", async () => {
   vi.stubGlobal("crypto", { getRandomValues: (bytes: Uint8Array) => bytes });
   try {
     await expect(fingerprintOf(new Uint8Array(1))).rejects.toThrow(NO_WEBCRYPTO);
-    await expect(verifyIdentitySignature({ publicKey: "k", nonce: "n", signature: "s" })).rejects.toThrow(NO_WEBCRYPTO);
+    await expect(verifyHostBoundSignature({ publicKey: "k", nonce: "n", signedHost: "h", signature: "s" })).rejects.toThrow(NO_WEBCRYPTO);
     await expect(firstProven([{ base: "http://a", via: "direct" }], { fp: "f", public_key: "k" }, { get: network({}) })).rejects.toThrow(NO_WEBCRYPTO);
   } finally {
     vi.unstubAllGlobals();
@@ -248,6 +246,197 @@ test("an address proves it is the pinned node, or it is not used", async () => {
   // An address that never answers costs its timeout, not the page.
   const hangs = (() => new Promise(() => {})) as unknown as typeof fetch;
   expect(await proveIdentity("http://slow:1", pinned, { get: hangs, subtle, timeoutMs: 5 })).toEqual({ ok: false, reason: "unreachable", why: "timeout" });
+});
+
+// ----- the name the node was asked under (sidevoice-core#272) -----
+const nonceOf = (url: string) => decodeURIComponent(url.split("nonce=")[1]);
+/** A node answering the identity question with whatever `build` makes of the nonce: for the shapes a real one never sends. */
+const answeringWith = (build: (nonce: string) => Promise<unknown> | unknown) =>
+  (async (url: string) => json(200, await build(nonceOf(url)))) as unknown as typeof fetch;
+
+test("a host-bound signature verifies over the name the node saw and the nonce, and over nothing else", async () => {
+  const node = await fakeNode(), other = await fakeNode();
+  const signature = await node.signHost("core.example.com", "nonce-1");
+  const verify = (extra: object) => verifyHostBoundSignature({ publicKey: node.public_key, nonce: "nonce-1", signedHost: "core.example.com", signature, ...extra }, subtle);
+  expect(await verify({})).toBe(true);
+  expect(await verify({ signedHost: "core.example.org" })).toBe(false);
+  expect(await verify({ nonce: "nonce-2" })).toBe(false);
+  expect(await verify({ publicKey: other.public_key })).toBe(false);
+  expect(await verify({ signature: "AAAA" })).toBe(false);
+  // The bare-nonce signature the core used to send is not this proof: the two payloads do not stand for each other.
+  expect(await verify({ signature: await node.signBare("nonce-1") })).toBe(false);
+});
+
+test("a node that signs the name it saw is proven where that is the name asked: case, a trailing dot, brackets and the port do not count", async () => {
+  const node = await fakeNode();
+  const pinned = { fp: node.fp, public_key: node.public_key };
+  const proves = async (base: string, signedHost: string) => {
+    const get = answeringWith(async (nonce) => ({ fingerprint: node.fp, public_key: node.public_key, signed_host: signedHost, host_signature: await node.signHost(signedHost, nonce) }));
+    return proveIdentity(base, pinned, { get, subtle });
+  };
+  for (const [base, signedHost] of [
+    ["https://core.example.com", "core.example.com"],
+    ["https://core.example.com:8443", "core.example.com"],                 // the port is not part of the name
+    ["https://core.example.com/nodes/c-1", "core.example.com"],            // nor is the path
+    ["https://Core.Example.COM", "CORE.example.com"],                      // case, on either side
+    ["https://core.example.com", "core.example.com."],                     // a trailing dot, signed
+    ["https://core.example.com.", "core.example.com"],                     // or asked
+    ["http://127.0.0.1:8768", "127.0.0.1"],
+    ["http://[::1]:8768", "::1"],                                          // an IPv6 literal, without its brackets
+    ["http://[::1]:8768", "[::1]"],                                        // or with them, signed
+    ["http://[fd00::1]", "FD00::1"],
+  ]) expect(await proves(base, signedHost), base + " / " + signedHost).toEqual({ ok: true, publicKey: node.public_key });
+  // With only a code's fingerprint, the key offered is checked first, as for an older node.
+  const get = answeringWith(async (nonce) => ({ public_key: node.public_key, signed_host: "core.example.com", host_signature: await node.signHost("core.example.com", nonce) }));
+  expect(await proveIdentity("https://core.example.com", { fp: node.fp }, { get, subtle })).toEqual({ ok: true, publicKey: node.public_key });
+  expect(await proveIdentity("https://core.example.com", { fp: "f".repeat(43) }, { get, subtle })).toEqual({ ok: false, reason: "impostor", why: "fingerprint_mismatch" });
+});
+
+test("a node that signed another name than the one asked is host-mismatch, saying the name it signed", async () => {
+  const node = await fakeNode();
+  const pinned = { fp: node.fp, public_key: node.public_key };
+  const answer = (signedHost: string) => answeringWith(async (nonce) => ({ fingerprint: node.fp, public_key: node.public_key, signed_host: signedHost, host_signature: await node.signHost(signedHost, nonce) }));
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer("internal.lan"), subtle }))
+    .toEqual({ ok: false, reason: "host-mismatch", why: "host_mismatch", signedHost: "internal.lan" });
+  // The name as the node sent it, not as it is compared; another host with the same ending or beginning is another.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer("Core.Internal."), subtle })).toMatchObject({ reason: "host-mismatch", signedHost: "Core.Internal." });
+  for (const signedHost of ["example.com", "core.example.com.evil.example", "xcore.example.com", "127.0.0.1", "::1", ""])
+    expect(await proveIdentity("https://core.example.com", pinned, { get: answer(signedHost), subtle }), signedHost).toMatchObject({ ok: false, reason: "host-mismatch" });
+  expect(await proveIdentity("http://[::1]:8768", pinned, { get: answer("127.0.0.1"), subtle })).toMatchObject({ ok: false, reason: "host-mismatch" });
+  // Only as much of the name as can be shown.
+  const long = await proveIdentity("https://core.example.com", pinned, { get: answer("a".repeat(300)), subtle });
+  expect(long).toMatchObject({ ok: false, reason: "host-mismatch", signedHost: "a".repeat(253) });
+});
+
+test("the name is judged only once the signature holds: a name that does not match under a signature that does not is an impostor, not a mismatch", async () => {
+  const node = await fakeNode(), other = await fakeNode("other");
+  const pinned = { fp: node.fp, public_key: node.public_key };
+  const answer = (build: (nonce: string) => Promise<Record<string, unknown>>) => answeringWith(async (nonce) => ({ fingerprint: node.fp, public_key: node.public_key, ...await build(nonce) }));
+  const impostor = { ok: false, reason: "impostor", why: "bad_signature" };
+  // Signed by another key, for another name than the one asked.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer(async (nonce) => ({ signed_host: "internal.lan", host_signature: await other.signHost("internal.lan", nonce) })), subtle })).toEqual(impostor);
+  // The name changed after signing; the nonce of another question.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer(async (nonce) => ({ signed_host: "internal.lan", host_signature: await node.signHost("core.example.com", nonce) })), subtle })).toEqual(impostor);
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer(async () => ({ signed_host: "core.example.com", host_signature: await node.signHost("core.example.com", "an-older-nonce") })), subtle })).toEqual(impostor);
+  // Garbage in place of a signature is no signature.
+  for (const host_signature of ["", "AAAA", "not base64 !"])
+    expect(await proveIdentity("https://core.example.com", pinned, { get: answer(async () => ({ signed_host: "core.example.com", host_signature })), subtle }), host_signature).toEqual(impostor);
+});
+
+test("an answer that says the name it saw is never proven by the legacy signature, valid or not", async () => {
+  const node = await fakeNode(), other = await fakeNode("other");
+  const pinned = { fp: node.fp, public_key: node.public_key };
+  const answer = (build: (nonce: string) => Promise<Record<string, unknown>>) => answeringWith(async (nonce) => ({ fingerprint: node.fp, public_key: node.public_key, ...await build(nonce) }));
+  const impostor = { ok: false, reason: "impostor", why: "bad_signature" };
+  // The legacy proof is valid and the name is the one asked, but the proof bound to the name is not: a relay of an older answer.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer(async (nonce) => ({ signed_host: "core.example.com", host_signature: await other.signHost("core.example.com", nonce), signature: await node.signBare(nonce) })), subtle })).toEqual(impostor);
+  // The legacy signature offered as the proof bound to the name.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer(async (nonce) => ({ signed_host: "core.example.com", host_signature: await node.signBare(nonce) })), subtle })).toEqual(impostor);
+  // And where the host proof is right, the legacy one being wrong changes nothing.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer(async (nonce) => ({ signed_host: "core.example.com", host_signature: await node.signHost("core.example.com", nonce), signature: "AAAA" })), subtle }))
+    .toEqual({ ok: true, publicKey: node.public_key });
+  // Nor does a valid legacy signature turn a mismatch into a proof.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answer(async (nonce) => ({ signed_host: "internal.lan", host_signature: await node.signHost("internal.lan", nonce), signature: await node.signBare(nonce) })), subtle }))
+    .toMatchObject({ ok: false, reason: "host-mismatch" });
+});
+
+test("a name without its signature is an answer that is not one of ours, however valid the legacy signature beside it", async () => {
+  const node = await fakeNode();
+  const pinned = { fp: node.fp, public_key: node.public_key };
+  const missing = { ok: false, reason: "unreachable", why: "missing_fields" };
+  for (const extra of [{}, { host_signature: 42 }, { host_signature: null }, { host_signature: { r: 1 } }, { host_signature: ["x"] }]) {
+    const get = answeringWith(async (nonce) => ({ fingerprint: node.fp, public_key: node.public_key, signed_host: "core.example.com", signature: await node.signBare(nonce), ...extra }));
+    expect(await proveIdentity("https://core.example.com", pinned, { get, subtle }), JSON.stringify(extra)).toEqual(missing);
+  }
+  // No key either.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answeringWith(() => ({ signed_host: "core.example.com", host_signature: "AAAA" })), subtle })).toEqual(missing);
+});
+
+test("a legacy answer, signed over the bare nonce only, is not a proof at any address; whatever shape an answer has, nothing throws", async () => {
+  const node = await fakeNode(), other = await fakeNode("other");
+  const pinned = { fp: node.fp, public_key: node.public_key };
+  const missing = { ok: false, reason: "unreachable", why: "missing_fields" };
+  const legacy = async (nonce: string) => ({ fingerprint: node.fp, public_key: node.public_key, signature: await node.signBare(nonce) });
+  // What an older node, or a relay stripping the name off a newer one's answer, sends: valid, and refused, for every address:
+  // a public name, a LAN address, loopback, the page's own.
+  for (const base of ["https://core.example.com", "http://192.168.1.20:8768", "http://127.0.0.1:8768", "http://localhost:8768", "http://[::1]:8768"])
+    expect(await proveIdentity(base, pinned, { get: answeringWith(legacy), subtle }), base).toEqual(missing);
+  expect(await proveIdentity("", pinned, { get: answeringWith(legacy), subtle, origin: "https://core.example.com" })).toEqual(missing);
+  expect(await proveIdentity("https://core.example.com", { fp: node.fp }, { get: answeringWith(legacy), subtle })).toEqual(missing);
+  // Not made one by a name that is not a string (a newer field of a kind this version does not know), nor by half of the pair.
+  for (const signed_host of [null, 42, { host: "core.example.com" }, ["core.example.com"], false])
+    for (const host_signature of ["AAAA", undefined])
+      expect(await proveIdentity("https://core.example.com", pinned, { get: answeringWith(async (nonce) => ({ ...await legacy(nonce), signed_host, host_signature })), subtle }), JSON.stringify([signed_host, host_signature])).toEqual(missing);
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answeringWith(async (nonce) => ({ ...await legacy(nonce), host_signature: await node.signHost("core.example.com", nonce) })), subtle })).toEqual(missing);
+  expect(await proveIdentity("https://core.example.com", pinned, { get: answeringWith(async (nonce) => ({ fingerprint: node.fp, public_key: node.public_key, signature: await other.signBare(nonce) })), subtle })).toEqual(missing);
+  for (const body of [null, 0, "", "text", 42, true, [], [1, 2], {}, { signed_host: "x" }, { public_key: 7, signed_host: "x", host_signature: "y" }])
+    expect(await proveIdentity("https://core.example.com", pinned, { get: answeringWith(() => body), subtle }), JSON.stringify(body)).toEqual(missing);
+  // Where it is signed over the name, with no legacy signature at all, the node proves itself, loopback included.
+  for (const [base, signedHost] of [["https://core.example.com", "core.example.com"], ["http://127.0.0.1:8768", "127.0.0.1"], ["http://localhost:8768", "localhost"]])
+    expect(await proveIdentity(base, pinned, { get: answeringWith(async (nonce) => ({ fingerprint: node.fp, public_key: node.public_key, signed_host: signedHost, host_signature: await node.signHost(signedHost, nonce) })), subtle }), base)
+      .toEqual({ ok: true, publicKey: node.public_key });
+});
+
+test("a relative base is asked under the page's own name: resolved against the origin, and never proven where that cannot be told", async () => {
+  const node = await fakeNode();
+  const pinned = { fp: node.fp, public_key: node.public_key };
+  const urls: string[] = [];
+  const own = (signedHost: string) => (async (url: string) => {
+    urls.push(url);
+    return json(200, { fingerprint: node.fp, public_key: node.public_key, signed_host: signedHost, host_signature: await node.signHost(signedHost, nonceOf(url)) });
+  }) as unknown as typeof fetch;
+  expect(await proveIdentity("", pinned, { get: own("core.example.com"), subtle, origin: "https://core.example.com" })).toEqual({ ok: true, publicKey: node.public_key });
+  expect(urls[0]).toMatch(/^\/api\/device\/identity\?nonce=/);
+  // The page's port and case are not its name either; a path prefix does not move it.
+  expect(await proveIdentity("/nodes/c-1", pinned, { get: own("core.example.com"), subtle, origin: "https://Core.example.com:8443" })).toEqual({ ok: true, publicKey: node.public_key });
+  expect(await proveIdentity("", pinned, { get: own("core.example.org"), subtle, origin: "https://core.example.com" }))
+    .toEqual({ ok: false, reason: "host-mismatch", why: "host_mismatch", signedHost: "core.example.org" });
+  // No origin to resolve it against: fail closed, signature or no signature, whatever name was signed.
+  for (const signedHost of ["core.example.com", "localhost", ""])
+    expect(await proveIdentity("", pinned, { get: own(signedHost), subtle, origin: "" }), signedHost).toMatchObject({ ok: false, reason: "host-mismatch", signedHost });
+  expect(await proveIdentity("", pinned, { get: own("core.example.com"), subtle, origin: "not an origin" })).toMatchObject({ ok: false, reason: "host-mismatch" });
+  // An absolute base needs none: it names itself.
+  expect(await proveIdentity("https://core.example.com", pinned, { get: own("core.example.com"), subtle, origin: "" })).toEqual({ ok: true, publicKey: node.public_key });
+  // By default, the page's own origin.
+  vi.stubGlobal("location", { origin: "https://core.example.com" });
+  try {
+    expect(await proveIdentity("", pinned, { get: own("core.example.com"), subtle })).toEqual({ ok: true, publicKey: node.public_key });
+    expect(await proveIdentity("", pinned, { get: own("other.example.com"), subtle })).toMatchObject({ ok: false, reason: "host-mismatch" });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test("the page's origin reaches the proof through the race: the page's own base is proven under its name, and nowhere else's", async () => {
+  const node = await fakeNode();
+  const get = network({ "": node });
+  const candidates = candidateBases({ fp: node.fp, urls: [] }, { target: "", about: { kind: "node", fingerprint: node.fp }, origin: "https://core.example.com" });
+  expect(candidates).toEqual([{ base: "", via: "direct", own: true }]);
+  expect(await firstProven(candidates, node, { get, subtle, origin: "https://core.example.com" })).toMatchObject({ base: "", own: true, publicKey: node.public_key });
+  // A page that is not the name the node was asked under is not proven; told so, as each answers.
+  const told: unknown[] = [];
+  node.sees = () => "internal.lan";
+  expect(await firstProven(candidates, node, { get, subtle, origin: "https://core.example.com", observe: (candidate, proof) => { told.push([candidate.base, proof]); } })).toBeNull();
+  expect(told).toEqual([["", { ok: false, reason: "host-mismatch", why: "host_mismatch", signedHost: "internal.lan" }]]);
+});
+
+test("a race that proved no address names the first one in the candidates' order that answered under another name, as the page compares names", () => {
+  const candidates = [{ base: "https://dead.example.com", via: "direct" as const }, { base: "https://Core.Example.COM:8443/nodes/c-1", via: "direct" as const },
+    { base: "http://[::1]:8768", via: "direct" as const }, { base: "", via: "direct" as const, own: true as const }];
+  const mismatch = (signedHost: string): IdentityProof => ({ ok: false, reason: "host-mismatch", why: "host_mismatch", signedHost });
+  const proofs = new Map<string, IdentityProof>([
+    ["https://dead.example.com", { ok: false, reason: "unreachable", why: "fetch_failed" }],
+    ["http://[::1]:8768", mismatch("internal.lan")], ["https://Core.Example.COM:8443/nodes/c-1", mismatch("proxy.lan")], ["", mismatch("page.lan")]]);
+  // The order of the candidates decides, not the order the answers came in; the host asked is written as it was compared.
+  expect(hostMismatchOf(candidates, proofs, "https://page.example")).toEqual({ signedHost: "proxy.lan", usedHost: "core.example.com" });
+  expect(hostMismatchOf(candidates.slice(2), proofs, "https://page.example")).toEqual({ signedHost: "internal.lan", usedHost: "::1" });
+  // A relative base is the page's own name.
+  expect(hostMismatchOf(candidates.slice(3), proofs, "https://Page.example:8443")).toEqual({ signedHost: "page.lan", usedHost: "page.example" });
+  // Nothing misnamed, nothing said.
+  expect(hostMismatchOf(candidates.slice(0, 1), proofs)).toBeNull();
+  expect(hostMismatchOf(candidates, new Map(), "https://page.example")).toBeNull();
+  expect(hostMismatchOf([], proofs)).toBeNull();
+  expect(hostMismatchOf(candidates, new Map([["https://dead.example.com", { ok: false, reason: "impostor", why: "bad_signature" }]]), "https://page.example")).toBeNull();
 });
 
 // ----- where a pairing is reached -----
@@ -360,6 +549,64 @@ test("redeeming fails saying why: used code, wrong machine, nobody there", async
   const asked: string[] = [];
   await expect(redeemPairingCode(codeFor(payload(node, { exp: NOW / 1000 - 1 })), { get: network({ "http://127.0.0.1:8768": node }, asked), subtle, now: NOW })).rejects.toThrow(/has expired/);
   expect(asked).toEqual([]);
+});
+
+test("redeeming at an address that answers under another name is told as such: nothing is sent there, and no plain-http probing comes first", async () => {
+  const node = await fakeNode();
+  node.sees = () => "internal.lan";
+  const asked: string[] = [];
+  const get = network({ "https://core.example.com": node }, asked);
+  const error = await redeemPairingCode(codeFor(payload(node, { urls: ["https://core.example.com"] })), { get, subtle, now: NOW }).catch((reason) => reason);
+  expect(error).toMatchObject({ pairing: true, code: "host-mismatch", signedHost: "internal.lan", usedHost: "core.example.com" });
+  expect(error.message).toMatch(/internal\.lan.*core\.example\.com.*Host/);
+  expect(node.secrets).toEqual([]);
+  expect(asked).toEqual([expect.stringMatching(/^GET https:\/\/core\.example\.com\/api\/device\/identity\?nonce=/)]);
+  // The address typed is the one named, with no port or brackets.
+  const typed = await redeemPairingCode(codeFor(payload(node, { urls: ["https://core.example.com"] })), { address: "https://proxy.example.net:8443", get: network({ "https://proxy.example.net:8443": node }), subtle, now: NOW }).catch((reason) => reason);
+  expect(typed).toMatchObject({ code: "host-mismatch", signedHost: "internal.lan", usedHost: "proxy.example.net" });
+  // Even where plain http to a private address was agreed to, and would answer: the proven-but-misnamed answer is said first.
+  const nuc = await fakeNode();
+  nuc.sees = () => "nuc.internal";
+  const plain = await redeemPairingCode(codeFor(payload(nuc, { urls: ["https://core.example.com"] })), { address: "http://192.168.1.20:8768", insecure: true, reach: { plainHttpPrivate: true },
+    get: network({ "https://core.example.com": nuc, "http://192.168.1.20:8768": nuc }), subtle, now: NOW }).catch((reason) => reason);
+  expect(plain).toMatchObject({ code: "host-mismatch", signedHost: "nuc.internal" });
+  expect(nuc.secrets).toEqual([]);
+});
+
+test("redeeming with one address misnamed and another proven pairs through the proven one; with the others dead, it is the mismatch that is said", async () => {
+  const node = await fakeNode(), proxied = await fakeNode("proxied");
+  // The same machine at two addresses: behind a proxy that rewrites the Host, and straight.
+  const behind = Object.assign({}, node, { sees: () => "internal.lan" });
+  const asked: string[] = [];
+  const { base } = await redeemPairingCode(codeFor(payload(node, { urls: ["https://proxy.example.net", "https://direct.example.com"] })),
+    { get: network({ "https://proxy.example.net": behind, "https://direct.example.com": node }, asked), subtle, now: NOW });
+  expect(base).toMatchObject({ base: "https://direct.example.com" });
+  // The secret went where the machine proved itself under the name asked, and nowhere else.
+  expect(asked.filter((line) => line.startsWith("POST"))).toEqual(["POST https://direct.example.com/api/device/pair"]);
+  // Misnamed, another address dead and a third not the machine: the most specific diagnosis wins.
+  const squatter = await fakeNode("squatter");
+  proxied.sees = () => "internal.lan";
+  const observed: string[] = [];
+  const error = await redeemPairingCode(codeFor(payload(proxied, { urls: ["https://dead.example.com", "https://squatter.example.com", "https://core.example.com"] })),
+    { get: network({ "https://squatter.example.com": squatter, "https://core.example.com": proxied }), subtle, now: NOW,
+      observe: (candidate, proof) => { observed.push(candidate.base + " " + (proof.ok ? "ok" : proof.reason)); } }).catch((reason) => reason);
+  expect(error).toMatchObject({ code: "host-mismatch", signedHost: "internal.lan", usedHost: "core.example.com" });
+  // The caller's own observer still hears every address, the misnamed one included.
+  expect(observed.sort()).toEqual(["https://core.example.com host-mismatch", "https://dead.example.com unreachable", "https://squatter.example.com impostor"]);
+  expect(proxied.secrets).toEqual([]);
+  // Nothing misnamed: as before.
+  await expect(redeemPairingCode(codeFor(payload(proxied, { urls: ["https://dead.example.com"] })), { get: network({}), subtle, now: NOW })).rejects.toMatchObject({ code: "unreachable" });
+});
+
+test("redeeming at a node that answers only the bare-nonce signature pairs nothing: the secret goes nowhere", async () => {
+  const node = await fakeNode();
+  const asked: string[] = [];
+  const base = network({ "https://core.example.com": node }, asked);
+  const older = (async (url: string, init?: RequestInit) => url.includes("/api/device/identity?")
+    ? json(200, { fingerprint: node.fp, public_key: node.public_key, signature: await node.signBare(decodeURIComponent(url.split("nonce=")[1])) }) : base(url, init)) as unknown as typeof fetch;
+  await expect(redeemPairingCode(codeFor(payload(node, { urls: ["https://core.example.com"] })), { get: older, subtle, now: NOW })).rejects.toMatchObject({ code: "unreachable" });
+  expect(node.secrets).toEqual([]);
+  expect(asked.filter((line) => line.startsWith("POST"))).toEqual([]);
 });
 
 test("a pair answer whose key is not the code's is not kept", async () => {
@@ -695,9 +942,9 @@ test("the page's own origin beats the last good address, a LAN address and loopb
     if (!url.startsWith("/api/")) return others(url, init);
     await new Promise((resolve) => setTimeout(resolve, 100));
     const nonce = decodeURIComponent(url.split("nonce=")[1]);
-    return json(200, { fingerprint: node.fp, public_key: node.public_key, signature: await node.sign(nonce) });
+    return json(200, { fingerprint: node.fp, public_key: node.public_key, signed_host: "localhost", host_signature: await node.signHost("localhost", nonce) });
   }) as unknown as typeof fetch;
-  expect((await firstProven(candidates, node, { get, subtle, graceMs: 1000 }))?.base).toBe("");
+  expect((await firstProven(candidates, node, { get, subtle, graceMs: 1000, origin: HERE }))?.base).toBe("");
 });
 
 test("a bare host is reached over https when it answers late; plain http wins only once https failed; losers are aborted", async () => {

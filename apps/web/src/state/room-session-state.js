@@ -226,15 +226,19 @@ export function callCardView(s, participants = participantsView(s)) {
         facts: cardFacts(s) };
 }
 export function joinView(s) {
+    // The machine answered under another name: the line that says so (reachNote) is drawn with the fix, whether it stands as a note
+    // or is the failure of a join that went to that machine.
+    const mismatch = reachMismatch(s) ? { mismatch: true } : {};
     if (s.joinFailure)
-        return { step: 'failed', text: s.joinFailure, progress: null, failed: true, ...(s.joinFailureDetails ? { details: s.joinFailureDetails } : {}) };
+        return { step: 'failed', text: s.joinFailure, progress: null, failed: true, ...(s.joinFailureDetails ? { details: s.joinFailureDetails } : {}),
+            ...(s.joinFailure === reachNote(s) ? mismatch : {}) };
     // With no machine to talk to, the line where a join starts says so before anybody taps: a standing
     // note rather than a step, gone by itself the moment the machine answers.
     if (!s.joinStep) {
         const note = !s.ws && !s.connecting ? reachNote(s) : '';
         // Paired with nothing at all is the one note the room says elsewhere: the stage itself (V11, decided).
         const unpaired = !(s.pairings || []).length;
-        return note ? { step: 'no-machine', text: note, progress: null, failed: false, note: true, ...(unpaired ? { unpaired: true } : {}) } : null;
+        return note ? { step: 'no-machine', text: note, progress: null, failed: false, note: true, ...(unpaired ? { unpaired: true } : {}), ...mismatch } : null;
     }
     const base = say(JOIN_STEPS[s.joinStep], s.joinStep === 'conversation' ? { name: s.joinSubject || say('session.yourConversation') } : undefined);
     const note = s.joinProgress != null ? Math.round(s.joinProgress) + ' %' : s.joinDetail;
@@ -429,7 +433,7 @@ export function machinesView(s) {
         const status = p.local ? s.localHostStatus : null;
         const localStatus = p.local ? status?.state || 'absent' : null;
         const link = s.machineLinks?.[p.fp];
-        const remoteReach = link?.reach === 'ok' ? 'connected' : ['away', 'offline'].includes(link?.reach) ? 'offline' : 'checking';
+        const remoteReach = link?.reach === 'ok' ? 'connected' : ['away', 'offline', 'mismatch'].includes(link?.reach) ? 'offline' : 'checking';
         const reachableLocal = p.local && status?.reachable === true && !!local?.fp;
         const reach = p.revoked ? 'revoked' : p.local ? reachableLocal ? 'direct'
             : ['failed', 'service-failed', 'refused', 'incompatible'].includes(localStatus) ? 'offline' : 'checking'
@@ -442,19 +446,33 @@ export function machinesView(s) {
             ...(p.local ? {} : { addresses: p.addresses ?? [], lastUrl: p.last_url ?? null, unprovenUrls: p.unproven_urls ?? [], addressCount: p.address_count ?? 0 }) };
     });
 }
+/** The machine a reach note speaks of: the call's, else the one of the conversation being looked at, else the only one paired. */
+function notedMachine(s) {
+    const pairings = s.pairings || [];
+    return s.callNode || conversationOf(viewedThread(s))?.node || (pairings.length === 1 ? pairings[0].fp : null);
+}
+/** What reachNote's machine answered under, where that is why it cannot be reached — a correctly signed answer under another name
+ *  than the one asked, `{signedHost, usedHost}` — else null. A revoked pairing is revoked, whatever else is known of it. */
+export function reachMismatch(s) {
+    const fp = notedMachine(s), p = (s.pairings || []).find(x => x.fp === fp), link = fp == null ? null : s.machineLinks?.[fp];
+    return !p?.revoked && link?.reach === 'mismatch' && link.mismatch ? link.mismatch : null;
+}
 /** Why there is no machine to talk to, in one sentence, or '' when there is one (or it is still being found). The
- *  machine it speaks of is the call's, else the one of the conversation being looked at, else the only one paired. */
+ *  machine it speaks of is the call's, else the one of the conversation being looked at, else the only one paired. A machine
+ *  that answered under another name says so, with both names: the fix is added where the line is drawn (JoinStatus). */
 export function reachNote(s) {
     const pairings = s.pairings || [];
     if (!pairings.length)
         return s.machinesReady ? say('session.reach.unpaired') : '';
-    const fp = s.callNode || conversationOf(viewedThread(s))?.node || (pairings.length === 1 ? pairings[0].fp : null);
+    const fp = notedMachine(s);
     if (!fp) {
         // Several machines and none chosen: only when every one of them has answered that it is not there.
         const links = pairings.map(p => s.machineLinks?.[p.fp]?.reach);
-        return links.every(reach => ['away', 'offline', 'revoked'].includes(reach)) ? noMachine() : '';
+        return links.every(reach => ['away', 'offline', 'revoked', 'mismatch'].includes(reach)) ? noMachine() : '';
     }
-    const p = pairings.find(x => x.fp === fp), reach = p?.revoked ? 'revoked' : s.machineLinks?.[fp]?.reach;
+    const mismatch = reachMismatch(s);
+    if (mismatch) return say('pairing.hostMismatch', { host: mismatch.signedHost, address: mismatch.usedHost });
+    const p = pairings.find(x => x.fp === fp), reach = p?.revoked ? 'revoked' : s.machineLinks?.[fp]?.reach === 'mismatch' ? 'away' : s.machineLinks?.[fp]?.reach;
     return ['revoked', 'offline', 'away'].includes(reach) ? say('session.reach.' + reach + (p?.host ? 'Named' : ''), { host: p?.host }) : '';
 }
 /** Why machine `fp` cannot be reached, said of that machine and never of the call's: a request to a machine that is away is
