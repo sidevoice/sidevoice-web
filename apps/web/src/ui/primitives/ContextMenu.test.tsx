@@ -85,3 +85,18 @@ test("a context menu's submenu opens with no motion, as the menu does", async ()
   await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2));
   for (const menu of screen.getAllByRole("menu")) expect(menu).toHaveAttribute("data-kind", "context");
 });
+
+test("an item that opens something else can keep focus from going back to the row once the menu has closed", async () => {
+  const keep = vi.fn((event: Event) => event.preventDefault());
+  render(<ContextMenu label="Options" onCloseAutoFocus={keep} items={<ContextMenuItem onSelect={() => {}}>Rename</ContextMenuItem>}>
+    <div data-testid="row"><button type="button">Fix the bug</button><input aria-label="Name" /></div>
+  </ContextMenu>);
+  await act(async () => { fireEvent.contextMenu(screen.getByTestId("row")); });
+  await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Rename" })); });
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  const field = screen.getByRole("textbox", { name: "Name" });
+  field.focus();
+  // The menu's hand-back is a frame later: it was asked (and refused), so focus stays where the field took it.
+  await waitFor(() => expect(keep).toHaveBeenCalledOnce());
+  expect(field).toHaveFocus();
+});

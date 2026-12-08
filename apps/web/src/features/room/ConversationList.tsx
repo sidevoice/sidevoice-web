@@ -1,5 +1,6 @@
-import { ContextMenu, ContextMenuItem, DropdownMenu, DropdownMenuItem, Heading, IconButton, Tooltip } from "@sidevoice/ui/primitives";
-import { HarnessIcon, MoreIcon, OtherMachineIcon, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
+import { useEffect, useRef, useState } from "react";
+import { ContextMenu, ContextMenuItem, ContextMenuSeparator, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, Heading, IconButton, Tooltip } from "@sidevoice/ui/primitives";
+import { EditIcon, HarnessIcon, MoreIcon, OtherMachineIcon, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { machineStatus } from "../settings/machine-status";
 import { StateOnIcon, machineEntryName, machineEntryTitle } from "../settings/MachineState";
@@ -8,6 +9,7 @@ import { translator } from "../../i18n/translator";
 import { ConversationAvatar } from "../call/ConversationAvatar";
 import { conversationState, hasUnread, isHolding, machineGroups, stateText } from "../call/conversation-state";
 import { selectInCall, useStageConversation } from "../call/stage-view";
+import { ConversationRename, type RenameEnd } from "./ConversationRename";
 import { ConversationRows } from "./ConversationRows";
 import { SwitchingSpinner } from "./SwitchingSpinner";
 import "./room.css";
@@ -17,6 +19,23 @@ function harnessLine(row: ParticipantView) {
   return [row.model, row.effort].filter(Boolean).join(" · ") + (row.route ? (row.model ? " · " : "") + row.route : "") || null;
 }
 
+/** The conversation menu, the one set of items for both its forms (the secondary click on a row and the row's ⋯): two sections
+ *  split by a hairline, Rename on top and, below it, what takes the conversation off this device. That one is Unlink, not
+ *  Delete: it deletes nothing. Other devices keep the conversation; once none shows it the room ends its voice link (texts
+ *  not sent yet are not sent); it comes back for every device when its agent connects voice again. */
+const MENUS = { context: { Item: ContextMenuItem, Separator: ContextMenuSeparator }, dropdown: { Item: DropdownMenuItem, Separator: DropdownMenuSeparator } } as const;
+function ConversationMenuItems({ menu, onRename, onRemove }: { menu: keyof typeof MENUS; onRename(): void; onRemove(): void }) {
+  const t = translator();
+  const { Item, Separator } = MENUS[menu];
+  return (
+    <>
+      <Item icon={<EditIcon />} onSelect={onRename}>{t("sidebar.rename")}</Item>
+      <Separator />
+      <Item danger icon={<UnlinkIcon />} onSelect={onRemove}>{t("sidebar.removeConversation")}</Item>
+    </>
+  );
+}
+
 /* The conversations, by machine: the room's list (its sidebar's body), each machine's name and state over its conversations' row
  * cards — the creature's face with its state dot and unread mark, the title, the state line with the harness's mark —, the one on
  * the stage selected. On the room's store, wherever it is drawn: the room's sidebar, and the desktop floating card's list beside its
@@ -24,8 +43,10 @@ function harnessLine(row: ParticipantView) {
  * 2026-12-03) and without the remove menus (the room's actions are not the card's), and only lets the call go to a conversation that
  * can take it (`disabled`). `rows`: the conversations to list, where the caller has them already (the card: the room's projection of
  * them relayed in its call, the one its ring counts); the room's store's otherwise. */
-export function ConversationList({ rows, onSelect, disabled, rail = false, tooltips = true, manage = true }: { rows?: ParticipantView[]; onSelect(threadId: string): void;
-  disabled?(row: ParticipantView): boolean; rail?: boolean; tooltips?: boolean; manage?: boolean }) {
+export function ConversationList({ rows, onSelect, disabled, rail = false, tooltips = true, manage = true, expand }: { rows?: ParticipantView[]; onSelect(threadId: string): void;
+  disabled?(row: ParticipantView): boolean; rail?: boolean; tooltips?: boolean; manage?: boolean;
+  /** Opens the list out of its rail: a name is edited where its title is, and the rail has no titles. */
+  expand?(): void }) {
   // The conversation on the stage is the one marked in the list, whether or not the call has moved to it yet.
   const onStage = useStageConversation().threadId;
   const t = translator();
@@ -35,6 +56,24 @@ export function ConversationList({ rows, onSelect, disabled, rail = false, toolt
   const localStatus = useRoomStore((state) => state.facts.localHostStatus);
   const inCall = useRoomStore(selectInCall);
   const unread = (row: ParticipantView) => hasUnread(row, onStage);
+  // The conversation whose name is being edited in place, and the one focus goes back to when that ends by the keyboard.
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const refocus = useRef<string | null>(null);
+  // Rename chosen from a menu: the field takes focus itself, so the menu giving focus back to where it opened must not.
+  const fromMenu = useRef(false);
+  const keepFocus = (event: Event) => { if (fromMenu.current) { fromMenu.current = false; event.preventDefault(); } };
+  const rename = (row: ParticipantView) => { fromMenu.current = true; if (rail) expand?.(); setRenaming(row.threadId); };
+  const remove = (row: ParticipantView) => void window.sidevoiceActions?.closeParticipant(row.threadId);
+  const endRename = (end: RenameEnd) => { fromMenu.current = false; if (end === "key") refocus.current = renaming; setRenaming(null); };
+  // The conversation went (closed, removed) while its name was being edited.
+  useEffect(() => { if (renaming && !participants.some((row) => row.threadId === renaming)) setRenaming(null); }, [renaming, participants]);
+  // Ended by the keyboard, focus goes back to the row, where the person was.
+  useEffect(() => {
+    if (renaming !== null || !refocus.current) return;
+    const thread = refocus.current;
+    refocus.current = null;
+    [...document.querySelectorAll<HTMLElement>(".participant-row")].find((row) => row.dataset.thread === thread)?.querySelector<HTMLElement>(".person")?.focus();
+  }, [renaming]);
   return (
     <>
   {machineGroups(participants).map((group) => {
@@ -68,18 +107,19 @@ export function ConversationList({ rows, onSelect, disabled, rail = false, toolt
                   <span className="sidebar-state-text">{stateText(row, inCall, t)}</span>
                 </span>
               )}
-              // The same options on the secondary click anywhere on the row (operator, 2026-10-16): Remove from this device, for now.
-              // Unlink, not Delete: it takes the conversation off this device and deletes nothing. Other devices keep it; once
-              // none shows it the room ends its voice link (texts not sent yet are not sent); it comes back for every device
-              // when its agent connects voice again.
-              wrap={manage ? (row, node) => <ContextMenu label={t("sidebar.options", { title: row.title })}
-                items={<ContextMenuItem danger icon={<UnlinkIcon />} onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}>{t("sidebar.removeConversation")}</ContextMenuItem>}>{node}</ContextMenu> : undefined}
+              // The same options on the secondary click anywhere on the row (operator, 2026-10-16).
+              wrap={manage ? (row, node) => <ContextMenu label={t("sidebar.options", { title: row.title })} onCloseAutoFocus={keepFocus}
+                items={<ConversationMenuItems menu="context" onRename={() => rename(row)} onRemove={() => remove(row)} />}>{node}</ContextMenu> : undefined}
               aside={manage ? (row) => (
                 // End-aligned under the ⋯ at the row's end, so the menu stays over the list.
-                <DropdownMenu align="end" label={t("sidebar.options", { title: row.title })} trigger={<IconButton size="sm" className="participant-more" label={t("sidebar.options", { title: row.title })}><MoreIcon /></IconButton>}>
-                  <DropdownMenuItem danger icon={<UnlinkIcon />} onSelect={() => void window.sidevoiceActions?.closeParticipant(row.threadId)}>{t("sidebar.removeConversation")}</DropdownMenuItem>
+                <DropdownMenu align="end" label={t("sidebar.options", { title: row.title })} onCloseAutoFocus={keepFocus}
+                  trigger={<IconButton size="sm" className="participant-more" label={t("sidebar.options", { title: row.title })}><MoreIcon /></IconButton>}>
+                  <ConversationMenuItems menu="dropdown" onRename={() => rename(row)} onRemove={() => remove(row)} />
                 </DropdownMenu>
               ) : undefined}
+              editing={manage ? renaming : null}
+              edit={manage ? (row) => <ConversationRename title={row.title} onCancel={endRename}
+                onSave={(title, end) => { endRename(end); void window.sidevoiceActions?.renameParticipant?.(row.threadId, title); }} /> : undefined}
             />
           </section>
         );

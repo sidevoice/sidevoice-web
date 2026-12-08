@@ -11,9 +11,11 @@ const stack: Surface[] = [];
  *  open over a phone's sheet), the header menu, a row's options menu, a popover (New conversation's), a select's list. */
 const ABOVE = "dialog[open], details.call-menu[open], [role=menu], .ui-popover, .ui-select-content";
 const above = () => !!document.querySelector(ABOVE);
+/** A field that answers Escape itself (an inline rename: Escape puts the edit away, not the sheet it is in). */
+const ownsEscape = (event: KeyboardEvent) => event.target instanceof Element && !!event.target.closest("[data-own-escape]");
 
 function escape(event: KeyboardEvent) {
-  if (event.key !== "Escape" || event.defaultPrevented || !stack.length || above()) return;
+  if (event.key !== "Escape" || event.defaultPrevented || !stack.length || above() || ownsEscape(event)) return;
   event.preventDefault();
   stack[stack.length - 1].close();
 }

@@ -244,6 +244,11 @@ export interface SidevoiceActions {
    *  another machine the call moves there. */
   selectParticipant(threadId: string): void;
   closeParticipant(threadId: string): Promise<void>;
+  /** Renames a conversation, by its key, for every device: the room keeps the name. The row shows the new name at once; the room
+   *  refusing it (or never answering) puts the old one back and says why. `title` is what the person typed: the room trims it and
+   *  collapses its whitespace, 1 to 80 characters (services/conversation-title.js), and a name that is not is never sent.
+   *  Resolves once the room has been asked for its conversations again. Absent where the host has no rooms to rename in. */
+  renameParticipant?(threadId: string, title: string): Promise<void>;
   /** Forget this pairing here, and ask the machine (best effort) to revoke this device's token. */
   forgetMachine(id: string): Promise<void>;
   /** Redeem a pairing code under this device's name. Rejects with the sentence to show. */
