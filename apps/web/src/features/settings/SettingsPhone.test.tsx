@@ -196,6 +196,50 @@ test("a row opens its section's page under the list; Back, Escape and the system
   expect(go).not.toHaveBeenCalled();
 });
 
+/** Slides on: the duration the theme gives, read from the page's own element here (a test has no style sheet), long enough that
+ *  a slide is still under way when the test looks. A slide under way ends where it was going when the history moves again. */
+const withSlides = () => content().style.setProperty("--sv-dur-slow", "2000ms");
+
+test("the system's back slides the list in, as Settings' own Back does", async () => {
+  room();
+  await open();
+  withSlides();
+  await tap(row("voice"));
+  expect(content()).toHaveAttribute("data-motion", "in-forward");
+  await systemBack();
+  expect(title()).toHaveTextContent(/^Settings$/);
+  expect(nav()).toHaveAttribute("data-motion", "in-back");
+  expect(content()).toHaveAttribute("data-motion", "out-back");
+});
+
+test("a back or a forward the system animated already (an iOS edge swipe) shows its level without a slide of our own", async () => {
+  room();
+  await open();
+  withSlides();
+  await tap(row("voice"));
+  const descriptor = Object.getOwnPropertyDescriptor(PopStateEvent.prototype, "hasUAVisualTransition");
+  Object.defineProperty(PopStateEvent.prototype, "hasUAVisualTransition", { configurable: true, get: () => true });
+  onTestFinished(() => {
+    if (descriptor) Object.defineProperty(PopStateEvent.prototype, "hasUAVisualTransition", descriptor);
+    else delete (PopStateEvent.prototype as unknown as Record<string, unknown>).hasUAVisualTransition;
+  });
+
+  // The swipe from the left edge: the list is there at once, on its row, one entry left.
+  await systemBack();
+  expect(title()).toHaveTextContent(/^Settings$/);
+  expect(nav().hasAttribute("data-motion")).toBe(false);
+  expect(content().hasAttribute("data-motion")).toBe(false);
+  expect(document.activeElement).toBe(row("voice"));
+  expect(stack()).toEqual(["list"]);
+
+  // The swipe from the right edge (forward): the page, with no slide, the entry the history names.
+  await traverse(() => history.forward());
+  expect(title()).toHaveTextContent(/^Voice$/);
+  expect(nav().hasAttribute("data-motion")).toBe(false);
+  expect(content().hasAttribute("data-motion")).toBe(false);
+  expect(stack()).toEqual(["list", "voice"]);
+});
+
 test("every close takes its entries back off, and the next opening is at the list again", async () => {
   const store = room();
   await open();

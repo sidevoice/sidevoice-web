@@ -73,3 +73,68 @@ test("a phone's Settings: the system's back and Escape go up a level, and from t
   await expect.poll(() => levels(page)).toBeNull();
   expect(page.url()).toBe(room);
 });
+
+test("a phone's Settings leaves no entry behind, however it is closed; the system's back from the room is the room's, and a forward does not reopen it", async ({ page }) => {
+  await installHarness(page);
+  // A page before the room, so a back that goes one too far, or one too few, is seen.
+  await page.goto("about:blank");
+  await page.goto("/voice/");
+  await page.waitForFunction(() => !!window.sidevoiceActions);
+  const room = page.url();
+  const dialog = page.locator("#language-settings");
+  const title = page.locator("#settings-title");
+  const open = page.locator("#settings-open");
+  const leave = page.locator("#settings-close");
+
+  // Opened and closed three times, three ways (the arrow from the list, the page's Back and then the arrow, the runtime closing
+  // it from a page): an entry per level while it is open, none after, never more than the opening made.
+  await open.click();
+  await expect(title).toHaveText("Settings");
+  expect(await levels(page)).toEqual(["list"]);
+  await leave.click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => levels(page)).toBeNull();
+
+  await open.click();
+  await page.locator("#settings-advanced").click();
+  await expect(title).toHaveText("Advanced");
+  expect(await levels(page)).toEqual(["list", "advanced"]);
+  // The page's Back is not taken while a slide is under way.
+  await expect(page.locator(".settings-content")).not.toHaveAttribute("data-motion", /.+/);
+  await page.getByRole("button", { name: "Back to Settings" }).click();
+  await expect(title).toHaveText("Settings");
+  await expect.poll(() => levels(page)).toEqual(["list"]);
+  await leave.click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => levels(page)).toBeNull();
+
+  await open.click();
+  await page.locator("#settings-call").click();
+  await expect(title).toHaveText("Call");
+  await page.evaluate(() => document.getElementById("language-settings").close());
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => levels(page)).toBeNull();
+  expect(page.url()).toBe(room);
+
+  // One back from the room goes to the page before it: no entry of Settings was left between.
+  await page.goBack();
+  expect(page.url()).toBe("about:blank");
+  await page.goForward();
+  expect(page.url()).toBe(room);
+  await expect(dialog).toBeHidden();
+
+  // Left by the system's back from the list, it closes in the room, and a forward onto its entry leaves it closed.
+  await page.waitForFunction(() => !!window.sidevoiceActions);
+  await open.click();
+  await expect(title).toHaveText("Settings");
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+  expect(page.url()).toBe(room);
+  await page.goForward();
+  await expect(dialog).toBeHidden();
+  expect(page.url()).toBe(room);
+  // And it opens again at its list, with one entry.
+  await open.click();
+  await expect(title).toHaveText("Settings");
+  expect(await levels(page)).toEqual(["list"]);
+});
