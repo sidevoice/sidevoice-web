@@ -1,0 +1,20 @@
+/* A machine's addresses (MachineAddressList): placement only — every look is a component's (Group, ListRow, Text, Badge,
+ * IconButton, InfoTip, Field, Snippet). */
+
+/* The section's head: its title with its (i) beside it, and Add address at its end (as Paired devices has Pair a device). */
+.address-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
+.address-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
+.address-heading { display: flex; align-items: center; gap: var(--sv-space-1); min-width: 0; }
+
+/* A row: the address as plain text (cut short with its whole text in its tooltip where the row has no room) and the "Active" tag
+ * beside it (under it when there is no room), its two icon buttons at its end. */
+/* Its text and tag wrap within the row and never claim its width (contain: inline-size), so the buttons keep theirs. */
+.address-title { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; contain: inline-size; }
+.address-text { max-width: 100%; }
+.address-note { display: block; contain: inline-size; }
+.address-actions { display: flex; flex: none; align-items: center; gap: 2px; }
+
+/* A row being edited: the field in the row's place, at the rows' inset; Cancel and Save at its end. A refusal's fix sits under the field. */
+.address-editor { display: grid; gap: var(--sv-space-3); padding: var(--sv-space-3) var(--sv-space-4); }
+.address-editor-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sv-space-2); }
+.address-explain { display: grid; gap: var(--sv-space-2); min-width: 0; }

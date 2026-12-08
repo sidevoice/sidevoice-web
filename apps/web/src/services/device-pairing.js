@@ -75,21 +75,32 @@ function httpUrl(value) {
         return url.protocol === 'http:' || url.protocol === 'https:' ? url.origin + url.pathname.replace(/\/+$/, '') : null;
     } catch { return null; }
 }
-const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
+/** Loopback, as a URL hostname spells it: 127.0.0.0/8, 0.0.0.0, ::1, ::ffff:127.x (the URL parser writes it in hex), localhost, `localhost.` and *.localhost. */
+function isLoopbackHost(hostname) {
+    const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
+    if (host === 'localhost' || host === 'localhost.' || host.endsWith('.localhost') || host.endsWith('.localhost.')) return true;
+    if (host === '::1' || host === '0.0.0.0') return true;
+    const v4 = host.match(/^(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}$/);
+    if (v4) return Number(v4[1]) === 127;
+    const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (mapped) return parseInt(mapped[1], 16) >> 8 === 127 || (parseInt(mapped[1], 16) === 0 && parseInt(mapped[2], 16) === 0);
+    const dotted = host.match(/^::ffff:(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}$/);
+    return !!dotted && Number(dotted[1]) === 127;
+}
 /** Whether a pairing secret or a device token may be sent to `base`: https anywhere, plain http only to loopback —
  *  or, for a pairing the person agreed to keep unencrypted (`insecure`), to a private-network address. A relative base
  *  is on `origin`, the page's own, and is judged by it. */
 export function secureBase(base, origin = '', { insecure = false } = {}) {
     try {
         const url = new URL(base, origin || undefined);
-        return url.protocol === 'https:' || (url.protocol === 'http:' && (LOOPBACK.has(url.hostname) || (insecure && privateHost(url.hostname))));
+        return url.protocol === 'https:' || (url.protocol === 'http:' && (isLoopbackHost(url.hostname) || (insecure && privateHost(url.hostname))));
     } catch { return false; }
 }
 /** A host only a private network reaches: 10/8, 172.16/12, 192.168/16, 100.64/10 (carrier-grade NAT, Tailscale),
  *  loopback, IPv6 unique-local (fc00::/7), link-local (fe80::/10) and loopback, and *.local names. Anything else is public. */
 export function privateHost(hostname) {
     const host = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '');
-    if (LOOPBACK.has(host) || LOOPBACK.has('[' + host + ']') || host === '::1') return true;
+    if (isLoopbackHost(host)) return true;
     if (/^[a-z0-9-]+(\.[a-z0-9-]+)*\.local\.?$/.test(host)) return true;
     const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
     if (v4) {
@@ -125,8 +136,8 @@ function writtenPort(address) {
 /** An older code still carries its actual Core port in its loopback URL. */
 function codeHttpPort(code) {
     const urls = readPairingCode(code).urls.map(url => new URL(url));
-    const direct = urls.find(url => url.protocol === 'http:' && privateHost(url.hostname) && !LOOPBACK.has(url.hostname));
-    const loopback = urls.find(url => url.protocol === 'http:' && LOOPBACK.has(url.hostname));
+    const direct = urls.find(url => url.protocol === 'http:' && privateHost(url.hostname) && !isLoopbackHost(url.hostname));
+    const loopback = urls.find(url => url.protocol === 'http:' && isLoopbackHost(url.hostname));
     // URL removes :80 from HTTP URLs; an empty port on an advertised HTTP URL means port 80.
     return direct ? direct.port || '80' : loopback ? loopback.port || '80' : null;
 }
@@ -239,7 +250,7 @@ export function decodePairingCode(code, now = Date.now(), { address = null } = {
 export function previewPairingCode(code, now = Date.now()) {
     const { host, urls, exp } = readPairingCode(code);
     if (exp * 1000 <= now) throw pairingError(EXPIRED, 'code-expired');
-    const away = urls.map(url => new URL(url)).filter(url => !LOOPBACK.has(url.hostname));
+    const away = urls.map(url => new URL(url)).filter(url => !isLoopbackHost(url.hostname));
     return {
         host: host || null, exp,
         reachable: away.some(url => url.protocol === 'https:'),
@@ -440,15 +451,11 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     // A correctly signed answer under the wrong name is the most specific diagnosis there is: it is said before asking whether
     // plain http would answer, and whatever the other addresses did.
     const mismatch = place ? null : hostMismatchOf(candidates, proofs, origin);
-    if (mismatch) {
-        const { signedHost, usedHost } = mismatch;
-        throw Object.assign(pairingError('The machine answered, but under the name "' + signedHost + '" and not the one this address asked for ("' + usedHost +
-            '"): a reverse proxy in front of it probably does not pass on the original Host header.', 'host-mismatch'), { signedHost, usedHost });
-    }
+    if (mismatch) throw hostMismatchError(mismatch);
     if (!place && !plainOk) {
         // Nothing answered over a way that needs no agreement. Private addresses that might answer without encryption are
         // asked about (nothing is sent there), and the person is told what would work from here, or that it is theirs to agree to.
-        const privateUrls = decoded.urls.filter(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !LOOPBACK.has(new URL(url).hostname));
+        const privateUrls = decoded.urls.filter(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !isLoopbackHost(new URL(url).hostname));
         const typedPrivate = typed.probe.some(url => privateHost(new URL(url).hostname));
         if ((typedPrivate || privateUrls.length) && plainHttpBlocked(origin, reach)) throw pairingError(PAIRING_HTTP_BLOCKED);
         const asked = await Promise.all([...typed.probe, ...privateUrls].map(url => answersPlainHttp(url, get)));
@@ -474,7 +481,7 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
     // answered), then the code's. Plain-http ones are used only when the person agreed (`insecure`).
     const typedKept = [...(typed.https ? [typed.https] : []), ...(typed.plain.includes(place.base) ? [place.base] : typed.https ? [] : typed.plain.slice(0, 1))];
     const kept = [...new Set([...typedKept, ...decoded.urls])].slice(0, MAX_PAIRING_URLS);
-    const plainKept = plainOk && kept.some(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !LOOPBACK.has(new URL(url).hostname));
+    const plainKept = plainOk && kept.some(url => url.startsWith('http:') && privateHost(new URL(url).hostname) && !isLoopbackHost(new URL(url).hostname));
     return {
         pairing: { fp, public_key: node.public_key, host: node.host || payload.host, urls: kept, ...(/^https?:\/\//.test(place.base) ? { last_url: place.base } : {}),
             device_id: answer.device_id, token: answer.token, paired_at: Math.floor(now / 1000), ...(plainKept ? { insecure: true } : {}) },
@@ -483,7 +490,7 @@ export async function redeemPairingCode(code, { name = '', address = '', target 
 }
 /** Whether the machine at `base` (plain http) answers there — asked only to say why it could not be reached; nothing
  *  is sent there. A page on https may not ask (mixed content): then it is not known. */
-async function answersPlainHttp(base, get) {
+export async function answersPlainHttp(base, get) {
     try {
         const response = await patiently(get(new URL(base).origin + '/api/device/identity?nonce=probe', { headers: { accept: 'application/json' }, cache: 'no-store', redirect: 'error' }), 4000);
         return !!response;
@@ -509,18 +516,114 @@ export function revokedPairing(pairings, fp) {
     return { ...pairings, list: pairings.list.map(p => p.fp === fp ? { ...p, revoked: true } : p) };
 }
 /** Plain http to a private-network address that is not loopback: usable only with the person's consent to no encryption. */
-function isPrivatePlain(url) {
-    try { const u = new URL(url); return u.protocol === 'http:' && privateHost(u.hostname) && !LOOPBACK.has(u.hostname); } catch { return false; }
+export function isPrivatePlain(url) {
+    try { const u = new URL(url); return u.protocol === 'http:' && privateHost(u.hostname) && !isLoopbackHost(u.hostname); } catch { return false; }
 }
 /** A pairing as the interface may see it: everything but the token (and, without consent to no encryption, its plain-http private addresses: stored, not usable). */
 export function pairingSummary(p) {
     return { fp: p.fp, host: p.host || null, urls: (p.urls || []).filter(url => p.local || p.insecure === true || !isPrivatePlain(url)), device_id: p.device_id,
-        paired_at: typeof p.paired_at === 'number' ? p.paired_at : null, revoked: !!p.revoked, local: !!p.local, insecure: p.insecure === true };
+        paired_at: typeof p.paired_at === 'number' ? p.paired_at : null, revoked: !!p.revoked, local: !!p.local, insecure: p.insecure === true,
+        ...(p.local ? {} : { address_count: new Set(p.urls || []).size }),
+        // What the person edits (the machine's page): every stored address but a loopback one, and the one that answered last.
+        ...(p.local ? {} : { addresses: editableAddresses(p.urls), ...(p.last_url ? { last_url: p.last_url } : {}) }) };
 }
 /** The address that answered last, kept on the pairing so a reconnection asks it first. The book itself when nothing changes. */
 export function withLastUrl(pairings, fp, url) {
     if (typeof url !== 'string' || !/^https?:\/\//.test(url)) return pairings;
     const target = pairings.list.find(p => p.fp === fp);
     if (!target || target.local || target.last_url === url) return pairings;
+    // An address no longer listed (removed while it was being located) is not remembered.
+    if (!(target.urls || []).includes(url)) return pairings;
     return { ...pairings, list: pairings.list.map(p => p === target ? { ...p, last_url: url } : p) };
+}
+
+// ----- a machine's addresses, edited by the person (web#592): this app owns the list, nothing is asked of the machine -----
+/** The address is already in the machine's list. */
+export const ADDRESS_DUPLICATE = 'address-duplicate';
+/** The list is at MAX_PAIRING_URLS: what the desktop and mobile stores accept. */
+export const ADDRESS_FULL = 'address-full';
+/** It is the last address the person can see: without one the machine could not be reached. */
+export const ADDRESS_LAST = 'address-last';
+/** Nothing at the address answered as this machine: it is refused, and nothing is kept that did not prove itself. */
+export const ADDRESS_NOT_THIS_MACHINE = 'address-not-this-machine';
+/** A loopback address is the machine's view of itself, not somewhere to reach it from another device. */
+export const ADDRESS_LOOPBACK = 'address-loopback';
+/** The address is longer than the desktop's store keeps (MAX_URL_LENGTH). */
+export const ADDRESS_TOO_LONG = 'address-too-long';
+/** The longest address the desktop's pairing store accepts (pairings.rs). */
+export const MAX_URL_LENGTH = 2048;
+/** The addresses a person edits: those stored, minus a loopback one (the machine's own view of itself, not an address to reach it by). */
+export function editableAddresses(urls) {
+    return (urls || []).filter(url => { try { return !isLoopbackHost(new URL(url).hostname); } catch { return false; } });
+}
+/** The addresses a machine is reached by on its own: stored in its list, not loopback, and not plain-http private without consent. */
+export function usableAddresses(pairing) {
+    return editableAddresses(pairing.urls).filter(url => pairing.local || pairing.insecure === true || !isPrivatePlain(url));
+}
+/** Where a typed address would be asked, as the add-machine form reads it (`typedAddress`: scheme optional, https 443, http on
+ *  10829 and 8080, plain http only to a private address and with the person's agreement), and whether the machine answers
+ *  there *as this pairing's machine* (identity proof: no token goes anywhere before that). `{ url }`: the base that proved itself,
+ *  the one to keep. `replacing` is the address this one stands in for.
+ *  Throws the pairing errors of `typedAddress`, ADDRESS_DUPLICATE, ADDRESS_FULL, PAIRING_HTTP_PRIVATE when the machine
+ *  answers only without encryption and the person has not agreed yet, and, when nothing proved itself, `host-mismatch` (it is the
+ *  machine, behind a proxy that does not pass the name on: `signedHost` and `usedHost`, as `redeemPairingCode` says them) or
+ *  ADDRESS_NOT_THIS_MACHINE. Nothing is ever kept unproven. */
+export async function proveNewAddress(pairing, text, { origin = '', reach, insecure = false, replacing = null, get = globalThis.fetch, subtle } = {}) {
+    if (String(text).length > MAX_URL_LENGTH) throw pairingError(ADDRESS_TOO_LONG);
+    const agreed = insecure || pairing.insecure === true;
+    const typed = typedAddress(text, { insecure: agreed, origin, reach });
+    if (!typed.any) throw pairingError(ADDRESS_INVALID);
+    const tries = [...(typed.https ? [typed.https] : []), ...typed.plain];
+    if (tries.some(base => base.length > MAX_URL_LENGTH)) throw pairingError(ADDRESS_TOO_LONG);
+    if (tries.some(base => { try { return isLoopbackHost(new URL(base).hostname); } catch { return false; } })) throw pairingError(ADDRESS_LOOPBACK);
+    const others = (pairing.urls || []).filter(url => url !== replacing);
+    if (tries.every(base => others.includes(base))) throw pairingError(ADDRESS_DUPLICATE);
+    if (others.length + 1 > MAX_PAIRING_URLS) throw pairingError(ADDRESS_FULL);
+    const proofs = new Map();
+    const candidates = candidateBases({ fp: pairing.fp, public_key: pairing.public_key, urls: tries, insecure: agreed }, { origin });
+    const place = await firstProven(candidates, pairing, { get, subtle: webCrypto(subtle), origin, observe: (candidate, proof) => proofs.set(candidate.base, proof) });
+    if (place) return { url: place.base };
+    // The most specific diagnosis there is: it is the machine, under another name than the one asked.
+    const mismatch = hostMismatchOf(candidates, proofs, origin);
+    if (mismatch) throw hostMismatchError(mismatch);
+    // Nothing answered where nothing unencrypted may go: if the machine answers there without encryption, that is the person's to agree to.
+    if (!agreed && typed.probe.some(url => privateHost(new URL(url).hostname)) && !plainHttpBlocked(origin, reach)) {
+        const asked = await Promise.all(typed.probe.map(url => answersPlainHttp(url, get)));
+        if (asked.some(Boolean)) throw pairingError(PAIRING_HTTP_PRIVATE);
+    }
+    throw pairingError('Nothing at this address answered as this machine.', ADDRESS_NOT_THIS_MACHINE);
+}
+/** The error of an address the machine answered at under another name than the one asked (`hostMismatchOf`'s names), as `redeemPairingCode` throws it. */
+function hostMismatchError({ signedHost, usedHost }) {
+    return Object.assign(pairingError('The machine answered, but under the name "' + signedHost + '" and not the one this address asked for ("' + usedHost +
+        '"): a reverse proxy in front of it probably does not pass on the original Host header.', 'host-mismatch'), { signedHost, usedHost });
+}
+/** The machine's addresses replaced by `urls` (at most MAX_PAIRING_URLS). The last good address goes when it is no longer listed.
+ *  `insecure`: the person agreed to plain http to the machine's private addresses. */
+export function withAddressList(pairings, fp, { urls, insecure = false }) {
+    const target = pairings.list.find(p => p.fp === fp);
+    if (!target || target.local || target.revoked) return pairings;
+    const kept = [...new Set(urls)].slice(0, MAX_PAIRING_URLS);
+    const { last_url, ...rest } = target;
+    return { ...pairings, list: pairings.list.map(p => p !== target ? p : { ...rest, urls: kept, ...(last_url && kept.includes(last_url) ? { last_url } : {}),
+        ...(insecure || target.insecure ? { insecure: true } : {}) }) };
+}
+/** `url` taken out of the machine's list; refused (ADDRESS_LAST) when the person would be left with no usable address. */
+export function withoutAddress(pairings, fp, url) {
+    const target = pairings.list.find(p => p.fp === fp);
+    if (!target || target.local || target.revoked) return pairings;
+    const urls = (target.urls || []).filter(each => each !== url);
+    if (urls.length !== (target.urls || []).length && !usableAddresses({ ...target, urls }).length) throw pairingError(ADDRESS_LAST);
+    return withAddressList(pairings, fp, { urls });
+}
+/** `url` put back where a removal took it from (Undo): the stored entry as it was — its place in the list (`index`, among the stored
+ *  addresses) and, when it was the one that answered last (`last`), that mark if no other has taken it since. It is not asked of the machine
+ *  again: it proved itself when it was kept. The book itself when it is listed already; ADDRESS_FULL when the list has filled meanwhile. */
+export function withRestoredAddress(pairings, fp, { url, index = -1, last = false }) {
+    const target = pairings.list.find(p => p.fp === fp);
+    if (!target || target.local || target.revoked || (target.urls || []).includes(url)) return pairings;
+    const urls = [...(target.urls || [])];
+    if (urls.length + 1 > MAX_PAIRING_URLS) throw pairingError(ADDRESS_FULL);
+    urls.splice(index >= 0 ? Math.min(index, urls.length) : urls.length, 0, url);
+    return { ...pairings, list: pairings.list.map(p => p !== target ? p : { ...p, urls, ...(last && !p.last_url ? { last_url: url } : {}) }) };
 }
