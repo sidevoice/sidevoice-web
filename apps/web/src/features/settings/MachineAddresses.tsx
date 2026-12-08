@@ -5,7 +5,7 @@ import {
   ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_INSECURE, ADDRESS_INVALID, ADDRESS_LAST, ADDRESS_LOOPBACK, ADDRESS_NOT_THIS_MACHINE, ADDRESS_TOO_LONG, MAX_PAIRING_URLS,
   PAIRING_HTTP_BLOCKED, PAIRING_HTTP_PRIVATE,
 } from "../../services/device-pairing.js";
-import { MachineAddressList, type AddressCheck, type AddressProblem } from "./MachineAddressList";
+import { MachineAddressList, type AddressProblem } from "./MachineAddressList";
 
 /* A machine's addresses (web#592), the section of a remote machine's page: the list this device keeps of where the machine can
  * be reached, which the person edits in place — add, change, remove, undo — without pairing again. The list is this app's own
@@ -31,7 +31,7 @@ export function problemOf(error: unknown): AddressProblem {
 type Removed = { url: string; index: number; last: boolean };
 
 /** The section of a remote machine's page: its addresses. */
-export function MachineAddresses({ machine, name }: { machine: MachineView; name: string }) {
+export function MachineAddresses({ machine }: { machine: MachineView }) {
   const fp = machine.pairingId ?? "";
   const removed = useRef<Removed | null>(null);
   if (!machine.pairingId || machine.local || machine.revoked) return null;
@@ -41,9 +41,8 @@ export function MachineAddresses({ machine, name }: { machine: MachineView; name
   const reached = machine.urls ?? [];
   const headingId = "host-addresses-" + machine.id;
   return <section className="host-section host-addresses" aria-labelledby={headingId}>
-    <MachineAddressList machine={name} headingId={headingId} addresses={addresses} lastUrl={machine.lastUrl ?? null}
+    <MachineAddressList headingId={headingId} addresses={addresses} lastUrl={machine.lastUrl ?? null}
       usable={addresses.filter((url) => reached.includes(url))} count={Math.max(addresses.length, machine.addressCount ?? 0)} max={MAX_PAIRING_URLS}
-      check={async (url): Promise<AddressCheck> => (await actions()?.checkMachineAddress?.(fp, url)) ?? { status: "unreachable" }}
       save={async (text, options) => {
         try {
           const add = actions()?.addMachineAddress;

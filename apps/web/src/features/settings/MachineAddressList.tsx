@@ -1,28 +1,24 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Alert, Button, Field, Group, hasDot, Heading, IconButton, Input, ListRow, StatusDot, statusTone, Text, type Status, type StatusTone, type TextTone } from "@sidevoice/ui/primitives";
-import { AddIcon, DeleteIcon, EditIcon, RefreshIcon, SaveIcon } from "@sidevoice/ui/icons";
+import { Alert, Badge, Button, Field, Group, Heading, IconButton, InfoTip, Input, ListRow, Text } from "@sidevoice/ui/primitives";
+import { AddIcon, DeleteIcon, EditIcon, SaveIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import type { MessageKey } from "../../i18n/locales/en";
 import { HostMismatchHelp } from "../pairing/HostMismatchHelp";
 import "./machine-address-list.css";
 
-/* A machine's addresses, on its page (web#592, the design picked for sidevoice-web#657 — variant 2, "icons"): the list this
- * device keeps of where the machine is reached, edited in place (add, change, remove) without pairing again. One quiet row per
- * address in a Group: the address as plain text on the left ("https://" left out), what is known of it beside it (answered
- * last, what a Check found), Check, Edit and Remove as three small icon buttons on the right, always there. Add address sits in
- * the section's head, as Pair a device does in Paired devices. Editing turns the row into the field, in place. Remove is one
- * press and asks nothing: the last address that works cannot be removed, and Undo puts the exact entry back without proving it
- * again. An address is kept only once the machine proves it answers there as itself (operator, 2026-12-07): one that does not is
- * refused with its reason under the field, never "Save anyway", and nothing is ever kept unverified.
+/* A machine's addresses, on its page (web#592, the design picked for sidevoice-web#657 — variant 2, "icons", then plain text and no
+ * status): the list this device keeps of where the machine is reached, edited in place (add, change, remove) without pairing
+ * again. One quiet row per address in a Group: the address as plain text on the left ("https://" left out), an "Active" tag on
+ * the one in use now (the one that answered last), Edit and Remove as two icon buttons on the right, always there. Add address
+ * sits in the section's head, as Pair a device does in Paired devices; an (i) on the title says what the list is. Editing turns the
+ * row into the field, in place. Remove is one press and asks nothing: the last address that works cannot be removed, and Undo puts
+ * the exact entry back without proving it again. An address is kept only once the machine proves it answers there as itself
+ * (operator, 2026-12-07): one that does not is refused with its reason under the field, never "Save anyway", and nothing is ever
+ * kept unverified.
  *
- * The component draws the list and asks for everything else: `check`, `save`, `remove` and `restore` are the machine's (the app's
- * actions in MachineAddresses, a make-believe machine in the catalogue). Its words are the catalogue's (`addresses.…`; the
- * proxy's explanation, `pairing.hostMismatch…`, is the pairing screen's own and its component). */
-
-/** What a Check found: the machine answered there as itself, nothing answered, something else answered, the machine answered under
- *  another name than the address's (a proxy that does not pass the name on: both names), or this page may not ask there. */
-export type AddressCheck = { status: "reachable" | "unreachable" | "impostor" | "blocked" } | { status: "host-mismatch"; signedHost: string; usedHost: string };
-type Found = AddressCheck | { status: "checking" };
+ * The component draws the list and asks for everything else: `save`, `remove` and `restore` are the machine's (the app's actions in
+ * MachineAddresses, a make-believe machine in the catalogue). Its words are the catalogue's (`addresses.…`; the proxy's
+ * explanation, `pairing.hostMismatch…`, is the pairing screen's own and its component). */
 
 /** Why a save did not end in a kept address: a refusal said under the field (nothing answering as this machine among them); the
  *  machine answering under another name, said there with its fix (`host-mismatch`: the name it signed, and the one asked); or
@@ -30,10 +26,9 @@ type Found = AddressCheck | { status: "checking" };
 export type AddressProblem = { kind: "field"; key: MessageKey } | { kind: "hostMismatch"; host: string; address: string } | { kind: "httpPrivate" };
 
 export interface MachineAddressListProps {
-  /** The machine's name, as its page says it. */
-  machine: string;
   /** Its addresses as the person edits them (no loopback). */
   addresses: string[];
+  /** The one in use now: the address that answered last. */
   lastUrl?: string | null;
   /** Those it is reached by (not plain http to a private address without consent): the last of them cannot be removed. */
   usable: string[];
@@ -42,7 +37,6 @@ export interface MachineAddressListProps {
   max?: number;
   /** The id of the section's heading, when the page names the section by it. */
   headingId?: string;
-  check: (url: string) => Promise<AddressCheck>;
   /** Proves the machine answers at `text` and keeps it (in `replacing`'s place); rejects with an AddressProblem. */
   save: (text: string, options: { replacing: string | null; insecure?: boolean }) => Promise<{ url: string }>;
   /** Rejects with an AddressProblem (the last usable one, refused by the store too). */
@@ -50,18 +44,8 @@ export interface MachineAddressListProps {
   /** Undo: the address just removed, back where it was, as it was. */
   restore?: (url: string) => Promise<void>;
   /** The catalogue's specimens: a state to start in. */
-  initial?: { status?: Record<string, Found>; editing?: string | "new"; draft?: string; problem?: AddressProblem; removed?: string; note?: MessageKey };
+  initial?: { editing?: string | "new"; draft?: string; problem?: AddressProblem; removed?: string; note?: MessageKey; hint?: boolean };
 }
-
-/** A Check's finding as a live state (ui/primitives/status.ts): the machine, green; nothing answered, grey; something that is not
- *  this machine, red; not allowed from here, amber (the person has something to do: the app, or https). The name mismatch has its
- *  explanation, not a word. */
-const STATUS_OF: Record<Exclude<Found["status"], "host-mismatch">, Status> = { reachable: "connected", unreachable: "disconnected", impostor: "error", blocked: "attention", checking: "pending" };
-const STATUS_WORD: Record<Exclude<Found["status"], "host-mismatch">, MessageKey> = {
-  reachable: "addresses.reachable", unreachable: "addresses.unreachable", impostor: "addresses.impostor", blocked: "addresses.blocked", checking: "addresses.checking",
-};
-/** A status tone as words are inked in it (neutral: the muted ink). */
-const INK: Record<StatusTone, TextTone> = { positive: "positive", neutral: "muted", warning: "warning", danger: "danger" };
 
 /** An address as the row says it: without "https://", which is what an address without a scheme means (the field says so); plain
  *  http keeps its "http://", so the one without encryption always says it. */
@@ -72,8 +56,7 @@ const problemOf = (error: unknown): AddressProblem =>
 
 export function MachineAddressList(props: MachineAddressListProps) {
   const t = translator();
-  const { machine, addresses, lastUrl = null, usable, count = 0, max = 16, initial = {} } = props;
-  const [status, setStatus] = useState<Record<string, Found>>(initial.status ?? {});
+  const { addresses, lastUrl = null, usable, count = 0, max = 16, initial = {} } = props;
   const [editing, setEditing] = useState<string | "new" | null>(initial.editing ?? null);
   const [removed, setRemoved] = useState<string | null>(initial.removed ?? null);
   const [note, setNote] = useState<MessageKey | null>(initial.note ?? null);
@@ -89,20 +72,12 @@ export function MachineAddressList(props: MachineAddressListProps) {
   const working = addresses.filter((url) => usable.includes(url));
   const lastUsable = working.length === 1 ? working[0] : null;
 
-  /** Focus on a row's control (`action`: its Check, Edit or Remove), or on Add address. */
-  const focus = (url: string | null, action: "check" | "edit" | "remove") => requestAnimationFrame(() => {
+  /** Focus on a row's control (`action`: its Edit or Remove), or on Add address. */
+  const focus = (url: string | null, action: "edit" | "remove") => requestAnimationFrame(() => {
     const row = url ? list.current?.querySelector<HTMLElement>(`[data-address="${CSS.escape(url)}"]`) : null;
     (row?.querySelector<HTMLElement>(`[data-action="${action}"]`) ?? add.current)?.focus();
   });
-  const forget = (url: string) => setStatus(({ [url]: _gone, ...rest }) => rest);
 
-  const check = async (url: string) => {
-    setNote(null);
-    setStatus((current) => ({ ...current, [url]: { status: "checking" } }));
-    let found: AddressCheck = { status: "unreachable" };
-    try { found = await props.check(url); } catch { /* nothing answered */ }
-    setStatus((current) => ({ ...current, [url]: found }));
-  };
   const remove = async (url: string) => {
     if (url === lastUsable) return;
     setNote(null);
@@ -111,7 +86,6 @@ export function MachineAddressList(props: MachineAddressListProps) {
     try {
       await props.remove(url);
       setRemoved(url);
-      forget(url);
       // Where the keyboard was: the same control on the row that takes its place.
       focus(next, "remove");
     } catch (error) {
@@ -130,7 +104,6 @@ export function MachineAddressList(props: MachineAddressListProps) {
   const done = (kept: string | null) => {
     const was = editing;
     setEditing(null);
-    if (was && was !== "new" && kept !== was) forget(was);
     focus(kept ?? (was === "new" ? null : was), "edit");
   };
 
@@ -143,17 +116,19 @@ export function MachineAddressList(props: MachineAddressListProps) {
   return (
     <div className="address-panel">
       <div className="address-head">
-        <Heading level={4} id={headingId}>{t("addresses.title")}</Heading>
+        <div className="address-heading">
+          <Heading level={4} id={headingId}>{t("addresses.title")}</Heading>
+          <InfoTip label={t("addresses.about")} pinned={initial.hint}>{t("addresses.hint")}</InfoTip>
+        </div>
         <Button ref={add} variant="secondary" size="sm" disabled={full || editing === "new"} blockedBy={full ? capId : undefined}
           onClick={() => edit("new")}><AddIcon />{t("addresses.add")}</Button>
       </div>
-      <Text size="sm" tone="muted">{t("addresses.hint", { machine })}</Text>
       <Group>
         <div ref={list} role="list" aria-labelledby={headingId} className="address-list">
           {addresses.map((url) => editing === url ? <div key={url} role="listitem">{editor(url)}</div> : (
-            <AddressRow key={url} url={url} found={status[url]} last={url === lastUrl}
+            <AddressRow key={url} url={url} active={url === lastUrl}
               removable={addresses.length > 1} lastUsable={url === lastUsable} lastId={lastId}
-              onCheck={() => void check(url)} onEdit={() => edit(url)} onRemove={() => void remove(url)} />
+              onEdit={() => edit(url)} onRemove={() => void remove(url)} />
           ))}
           {editing === "new" && <div role="listitem">{editor(null)}</div>}
         </div>
@@ -168,19 +143,19 @@ export function MachineAddressList(props: MachineAddressListProps) {
   );
 }
 
-/** One address: the address as plain text, what is known of it, and Check, Edit and Remove as icon buttons at its end. */
-function AddressRow({ url, found, last, removable, lastUsable, lastId, onCheck, onEdit, onRemove }: {
-  url: string; found?: Found; last: boolean;
+/** One address: the address as plain text, an "Active" tag when it is the one in use, and Edit and Remove as icon buttons at its end. */
+function AddressRow({ url, active, removable, lastUsable, lastId, onEdit, onRemove }: {
+  url: string;
+  /** The address in use now (the one that answered last). */
+  active: boolean;
   /** Whether it has a Remove at all: not the only address there is. */
   removable: boolean;
   /** The last address the machine is reached by: its Remove is there, but blocked, and the row says why (`lastId`). */
   lastUsable: boolean; lastId: string;
-  onCheck: () => void; onEdit: () => void; onRemove: () => void;
+  onEdit: () => void; onRemove: () => void;
 }) {
   const t = translator();
   const blocked = removable && lastUsable;
-  const mismatch = found?.status === "host-mismatch" ? found : null;
-  const meaning = found && found.status !== "host-mismatch" ? STATUS_OF[found.status] : null;
   // https is what an address without a scheme means (the field says so): only plain http says its own.
   const shown = shownAddress(url);
   const named = { address: shown };
@@ -188,26 +163,14 @@ function AddressRow({ url, found, last, removable, lastUsable, lastId, onCheck, 
     <ListRow role="listitem" size="compact" className="address-row" data-address={url}
       title={<span className="address-title">
         <Text as="code" truncate className="address-text">{shown}</Text>
-        {last && <Text as="span" size="sm" tone="muted">{t("addresses.answeredLast")}</Text>}
-        {/* What a Check found, quietly beside the address: a dot and a word in its tone. Always there (empty until a Check), so it
-            is said as it changes. */}
-        <Text as="span" size="sm" tone={meaning ? INK[statusTone(meaning)] : undefined} announce="polite" className="address-status">
-          {meaning && hasDot(meaning) && <StatusDot kind={meaning} />}{found && found.status !== "host-mismatch" && t(STATUS_WORD[found.status])}
-        </Text>
+        {active && <Badge appearance="outline" size="sm" status="connected">{t("addresses.active")}</Badge>}
       </span>}
       sub={blocked ? <Text as="span" size="sm" tone="muted" id={lastId} className="address-note">{t("addresses.lastOne")}</Text> : undefined}
       trail={<span className="address-actions">
-        <IconButton size="sm" data-action="check" label={t("addresses.checkNamed", named)} loading={found?.status === "checking"} onClick={onCheck}><RefreshIcon /></IconButton>
         <IconButton size="sm" data-action="edit" label={t("addresses.editNamed", named)} onClick={onEdit}><EditIcon /></IconButton>
         {removable && <IconButton size="sm" tone="danger" data-action="remove" label={t("addresses.removeNamed", named)} disabled={blocked} blockedBy={blocked ? lastId : undefined}
           onClick={onRemove}><DeleteIcon /></IconButton>}
-      </span>}>
-      {/* The machine answered, under another name than the address's: not "not reachable", but what the proxy needs (the pairing screen's words and fix). */}
-      {mismatch && <Text as="div" size="sm" tone="default" className="address-explain">
-        <Text tone="warning" announce="polite">{t("pairing.hostMismatch", { host: mismatch.signedHost, address: mismatch.usedHost })}</Text>
-        <HostMismatchHelp />
-      </Text>}
-    </ListRow>
+      </span>} />
   );
 }
 

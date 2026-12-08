@@ -3,7 +3,7 @@ import {
   base64ToBytes, bytesToBase64url, machineAddress, candidateBases, decodePairingCode, fingerprintOf, firstProven,
   pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyHostBoundSignature, hostMismatchOf, type IdentityProof,
   withPairing, withoutPairing, withLastUrl, typedAddress, NO_WEBCRYPTO, type Pairing,
-  listeningPort, privateHost, previewPairingCode, proveNewAddress, checkAddress, withAddressList, withoutAddress, editableAddresses,
+  listeningPort, privateHost, previewPairingCode, proveNewAddress, withAddressList, withoutAddress, editableAddresses,
   ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_LAST, ADDRESS_LOOPBACK, ADDRESS_NOT_THIS_MACHINE, ADDRESS_TOO_LONG, usableAddresses, withRestoredAddress, PAIRING_HTTP_PRIVATE, PAIRING_HTTP_ONLY, PAIRING_HTTP_BLOCKED,
 } from "./device-pairing.js";
 import { PAIRINGS_KEY, pagePairings } from "../host/browser-storage";
@@ -993,23 +993,18 @@ test("a new address is read as the add-machine form reads it, and kept only once
   expect(tokenSeen(asked)).toBe(false);
 });
 
-test("an address where something else answers, or nothing, is refused: nothing is kept unproven, and a Check says which", async () => {
+test("an address where something else answers, or nothing, is refused: nothing is kept unproven", async () => {
   const node = await fakeNode(), squatter = await fakeNode("squatter");
   const get = network({ "https://proxy.example": squatter }, []);
   await expect(proveNewAddress(stored(node), "proxy.example", { get, subtle, origin: HERE })).rejects.toMatchObject({ code: ADDRESS_NOT_THIS_MACHINE });
   await expect(proveNewAddress(stored(node), "https://gone.example", { get, subtle, origin: HERE })).rejects.toMatchObject({ code: ADDRESS_NOT_THIS_MACHINE });
-  expect(await checkAddress(stored(node), "https://proxy.example", { get, subtle })).toEqual({ status: "impostor" });
-  expect(await checkAddress(stored(node), "https://gone.example", { get, subtle })).toEqual({ status: "unreachable" });
-  // A plain-http private address the machine has not been agreed to be used over is never asked.
-  expect(await checkAddress(stored(node), "http://192.168.1.30:8080", { get, subtle })).toEqual({ status: "blocked" });
 });
 
-test("the machine behind a proxy that does not pass its name on is refused as host-mismatch, with both names; a Check says the same, not unreachable", async () => {
+test("the machine behind a proxy that does not pass its name on is refused as host-mismatch, with both names", async () => {
   const node = await fakeNode(), asked: string[] = [];
   node.sees = () => "internal.lan";
   const get = network({ "https://proxy.example": node }, asked);
   await expect(proveNewAddress(stored(node), "proxy.example", { get, subtle, origin: HERE })).rejects.toMatchObject({ code: "host-mismatch", signedHost: "internal.lan", usedHost: "proxy.example" });
-  expect(await checkAddress(stored(node), "https://proxy.example", { get, subtle })).toEqual({ status: "host-mismatch", signedHost: "internal.lan", usedHost: "proxy.example" });
   // Nothing but nonces went to the proxy: no token, no secret.
   expect(tokenSeen(asked)).toBe(false);
 });

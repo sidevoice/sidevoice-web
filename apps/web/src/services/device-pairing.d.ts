@@ -148,9 +148,6 @@ export function editableAddresses(urls: string[] | undefined): string[];
 /** The address that proved itself: the one to keep. Rejects with a pairing error when none did (`host-mismatch`, a HostMismatchError, or ADDRESS_NOT_THIS_MACHINE). */
 export function proveNewAddress(pairing: Pairing, text: string, options?: { origin?: string; reach?: { plainHttpPrivate: boolean }; insecure?: boolean; replacing?: string | null;
   get?: typeof fetch; subtle?: SubtleCrypto }): Promise<{ url: string }>;
-/** What a Check of one address found; a `host-mismatch` says the names it is about. */
-export type AddressCheckResult = { status: "reachable" | "impostor" | "unreachable" | "blocked" } | { status: "host-mismatch"; signedHost: string; usedHost: string };
-export function checkAddress(pairing: Pairing, url: string, options?: { get?: typeof fetch; subtle?: SubtleCrypto; origin?: string }): Promise<AddressCheckResult>;
 export function withAddressList(pairings: Pairings, fp: string, change: { urls: string[]; insecure?: boolean }): Pairings;
 export function withoutAddress(pairings: Pairings, fp: string, url: string): Pairings;
 /** An address put back as a removal left it (`index` in the stored list; `last`: it answered last). */

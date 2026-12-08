@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { MachineAddressList, type AddressCheck, type AddressProblem, type MachineAddressListProps } from "./MachineAddressList";
+import { MachineAddressList, type AddressProblem, type MachineAddressListProps } from "./MachineAddressList";
 import { MachineAddresses, problemOf } from "./MachineAddresses";
 import type { MessageKey } from "../../i18n/locales/en";
 import type { MachineView } from "../../state/room-types";
@@ -14,11 +14,12 @@ import { RoomStoreContext } from "../../state/room-store";
 import { CallLayoutContext } from "../../state/call-layout";
 
 /* A machine's addresses (web#657): the picked design — a Group of quiet rows, each address as plain text on the left ("https://"
- * left out, plain http says its own) with what is known of it beside it (a dot and a word), Check, Edit and Remove as three
- * icon buttons always on the right, Add address in the section's head as Pair a device is in Paired devices, editing in the row's
- * place, Remove one press with an Undo line. An address is kept only once the machine proves it answers there as itself: a
- * failed proof is refused under the field (nothing answered as this machine; the machine behind a proxy that does not pass
- * its name on, with the pairing screen's words and nginx's line to copy), never "Save anyway", and nothing is kept unverified.
+ * left out, plain http says its own) with an "Active" tag on the one in use (the one that answered last), Edit and Remove as two
+ * icon buttons always on the right, Add address in the section's head as Pair a device is in Paired devices with an (i) beside
+ * the title, editing in the row's place, Remove one press with an Undo line. An address is kept only once the machine proves it
+ * answers there as itself: a failed proof is refused under the field (nothing answered as this machine; the machine behind a proxy
+ * that does not pass its name on, with the pairing screen's words and nginx's line to copy), never "Save anyway", and nothing is
+ * kept unverified. There is no Check and no other status.
  *
  * The section is the real component, its words the app's catalogue; the machine behind it is make-believe (below), reached the way the
  * app's is: in the page stories through the app's actions (the page's MachineAddresses), in the specimens through the list's own
@@ -26,7 +27,7 @@ import { CallLayoutContext } from "../../state/call-layout";
  * encryption over the internet), http://192.168.1.30 (asks to go without encryption), other.example (something else answered),
  * proxy.example (the machine, behind a proxy that does not pass the domain on); anything else is kept. */
 
-// ----- the machine behind the mock: it keeps its addresses, proves them by what is typed, and answers Checks after a moment
+// ----- the machine behind the mock: it keeps its addresses and proves them by what is typed
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const privateHost = (host: string) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || host.endsWith(".local");
@@ -39,8 +40,6 @@ interface Seed {
   lastUrl?: string | null;
   /** The person agreed to plain http to this machine's private addresses (asked once). */
   insecure?: boolean;
-  /** What a Check finds at an address; reachable by default (blocked for plain http without consent). */
-  results?: Record<string, AddressCheck>;
 }
 /** What a removal leaves for Undo: the address, its place, whether it answered last. */
 type Removed = { url: string; index: number; last: boolean };
@@ -53,7 +52,7 @@ class MockMachine {
   removed: Removed | null = null;
   private listeners = new Set<() => void>();
   private version = 0;
-  constructor(private seed: Seed) { this.addresses = seed.addresses; this.lastUrl = seed.lastUrl ?? null; this.insecure = !!seed.insecure; }
+  constructor(seed: Seed) { this.addresses = seed.addresses; this.lastUrl = seed.lastUrl ?? null; this.insecure = !!seed.insecure; }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   snapshot = () => this.version;
   private set(next: Partial<Pick<MockMachine, "addresses" | "lastUrl" | "insecure">>) {
@@ -62,11 +61,6 @@ class MockMachine {
     this.listeners.forEach((listener) => listener());
   }
   get usable() { return this.addresses.filter((url) => this.insecure || !plainPrivate(url)); }
-  async check(url: string): Promise<AddressCheck> {
-    await wait(900);
-    if (url.includes("proxy")) return { status: "host-mismatch", signedHost: "internal.lan", usedHost: new URL(url).hostname };
-    return this.seed.results?.[url] ?? { status: plainPrivate(url) && !this.insecure ? "blocked" : "reachable" };
-  }
   async add(text: string, { replacing = null, insecure = false }: { replacing?: string | null; insecure?: boolean } = {}) {
     await wait(700);
     const raw = text.trim();
@@ -107,14 +101,13 @@ class MockMachine {
   }
 }
 
-type ListProps = Pick<MachineAddressListProps, "addresses" | "lastUrl" | "usable" | "count" | "check" | "save" | "remove" | "restore">;
+type ListProps = Pick<MachineAddressListProps, "addresses" | "lastUrl" | "usable" | "count" | "save" | "remove" | "restore">;
 /** The machine as the list takes it: props, which follow it as it changes. */
 function useMachine(seed: Seed): ListProps {
   const [machine] = useState(() => new MockMachine(seed));
   useSyncExternalStore(machine.subscribe, machine.snapshot);
   return {
     addresses: machine.addresses, lastUrl: machine.lastUrl, usable: machine.usable, count: machine.addresses.length,
-    check: (url) => machine.check(url),
     save: async (text, options) => { try { return await machine.add(text, options); } catch (error) { throw problemOf(error); } },
     remove: async (url) => { try { await machine.remove(url); } catch (error) { throw problemOf(error); } },
     restore: async () => { if (machine.removed) await machine.restore(machine.removed); },
@@ -127,20 +120,14 @@ const LAN = "https://192.168.1.20:10829";
 const NAME = "https://nuc.example";
 const TAILNET = "https://nuc.tail3c2a.ts.net";
 const PLAIN = "http://192.168.1.20:8080";
-const PROXIED = "https://proxy.example";
 const SIXTEEN = [NAME, LAN, TAILNET, ...Array.from({ length: 13 }, (_, i) => `https://10.0.${i + 1}.20:10829`)];
 const field = (key: MessageKey): AddressProblem => ({ kind: "field", key });
 
 interface State { id: string; caption: string; seed: Seed; initial?: MachineAddressListProps["initial"] }
 const STATES: State[] = [
-  { id: "one", caption: "One address (the usual): no Remove — Edit replaces it", seed: { addresses: [NAME], lastUrl: NAME } },
-  { id: "several", caption: "Several, the one that answered last marked", seed: { addresses: [NAME, LAN, TAILNET], lastUrl: LAN } },
-  { id: "checking", caption: "Checking an address", seed: { addresses: [NAME, LAN, TAILNET], lastUrl: LAN }, initial: { status: { [TAILNET]: { status: "checking" }, [LAN]: { status: "reachable" } } } },
-  { id: "results", caption: "What a Check finds: reachable, not reachable, not this machine, not allowed from here",
-    seed: { addresses: [LAN, NAME, TAILNET, PLAIN], lastUrl: LAN },
-    initial: { status: { [LAN]: { status: "reachable" }, [NAME]: { status: "unreachable" }, [TAILNET]: { status: "impostor" }, [PLAIN]: { status: "blocked" } } } },
-  { id: "check-host-mismatch", caption: "A Check that found the machine behind a proxy that does not pass the domain on (host-mismatch): the pairing screen's explanation and fix, not \"not reachable\"",
-    seed: { addresses: [NAME, PROXIED], lastUrl: NAME }, initial: { status: { [NAME]: { status: "reachable" }, [PROXIED]: { status: "host-mismatch", signedHost: "internal.lan", usedHost: "proxy.example" } } } },
+  { id: "one", caption: "One address (the usual): in use, so tagged Active; no Remove — Edit replaces it", seed: { addresses: [NAME], lastUrl: NAME } },
+  { id: "several", caption: "Several: the one in use is tagged Active", seed: { addresses: [NAME, LAN, TAILNET], lastUrl: LAN } },
+  { id: "hint", caption: "The (i) on the title, open", seed: { addresses: [NAME, LAN], lastUrl: NAME }, initial: { hint: true } },
   { id: "editing", caption: "Editing in place, refused: already listed", seed: { addresses: [NAME, LAN, TAILNET], lastUrl: LAN },
     initial: { editing: TAILNET, draft: "192.168.1.20:10829", problem: field("addresses.duplicate") } },
   { id: "not-this-machine", caption: "Adding, refused: nothing answered as this machine", seed: { addresses: [NAME, LAN], lastUrl: LAN },
@@ -151,7 +138,7 @@ const STATES: State[] = [
     initial: { editing: "new", draft: "http://192.168.1.30:8080", problem: { kind: "httpPrivate" } } },
   { id: "cap", caption: "At the cap of 16: Add address blocked, and why", seed: { addresses: SIXTEEN, lastUrl: LAN } },
   { id: "last-usable", caption: "The last address that works: its Remove blocked, and why (the other is plain http, not agreed to)",
-    seed: { addresses: [NAME, PLAIN], lastUrl: NAME }, initial: { status: { [PLAIN]: { status: "blocked" } } } },
+    seed: { addresses: [NAME, PLAIN], lastUrl: NAME } },
   { id: "removed", caption: "Just removed: one press, and Undo", seed: { addresses: [NAME, LAN], lastUrl: LAN }, initial: { removed: TAILNET } },
 ];
 const STATE = Object.fromEntries(STATES.map((state) => [state.id, state])) as Record<string, State>;
@@ -166,7 +153,7 @@ function Specimen({ state, phone = false }: { state: State; phone?: boolean }) {
   const machine = useMachine(state.seed);
   return (
     <div style={{ ...pane, width: phone ? 360 : 640 }}>
-      <MachineAddressList machine="NUC" {...machine} initial={state.initial} />
+      <MachineAddressList {...machine} initial={state.initial} />
     </div>
   );
 }
@@ -211,7 +198,6 @@ function useAppActions(machine: MockMachine) {
       addMachineAddress: (_fp: string, text: string, options?: { replacing?: string | null; insecure?: boolean }) => machine.add(text, options),
       removeMachineAddress: (_fp: string, url: string) => machine.remove(url),
       restoreMachineAddress: (_fp: string, entry: Removed) => machine.restore(entry),
-      checkMachineAddress: (_fp: string, url: string) => machine.check(url),
     } as typeof window.sidevoiceActions;
     return () => { window.sidevoiceActions = before; };
   }, [machine]);
@@ -254,7 +240,7 @@ const page = (phone = false): Story => ({
 });
 const states = (id: string): Story => ({ render: () => <StateStory id={id} /> });
 
-/** The machine's page in Settings, with its Addresses section (the machine behind it is make-believe: try Check, Edit, Remove and Undo, Add address). */
+/** The machine's page in Settings, with its Addresses section (the machine behind it is make-believe: try Edit, Remove and Undo, Add address). */
 export const InThePageDesktop: Story = { name: "In the page", ...page() };
 /** The machine's page on a phone. */
 export const PhoneInThePage: Story = { name: "Phone — in the page", ...page(true) };
@@ -266,9 +252,7 @@ export const StatesDark: Story = { name: "States board · dark", globals: { them
 
 export const OneAddress: Story = states("one");
 export const Several: Story = states("several");
-export const Checking: Story = states("checking");
-export const CheckResults: Story = states("results");
-export const CheckHostMismatch: Story = states("check-host-mismatch");
+export const TitleTip: Story = states("hint");
 export const EditingWithAnError: Story = states("editing");
 export const RefusedNotThisMachine: Story = states("not-this-machine");
 export const RefusedHostMismatch: Story = states("host-mismatch");
@@ -278,13 +262,13 @@ export const LastUsableAddress: Story = states("last-usable");
 export const JustRemoved: Story = states("removed");
 
 /** The section alone as the app draws it (MachineAddresses, its wiring included), on the make-believe machine, to try by hand: add, edit,
- *  check, remove, undo (see the file's head for what to type). */
+ *  remove, undo (see the file's head for what to type). */
 export const Playground: Story = { render: () => <Try /> };
 function Try() {
-  const [machine] = useState(() => new MockMachine({ ...STATE.several.seed, addresses: [...STATE.several.seed.addresses, PROXIED] }));
+  const [machine] = useState(() => new MockMachine(STATE.several.seed));
   useSyncExternalStore(machine.subscribe, machine.snapshot);
   useAppActions(machine);
   const view: MachineView = { id: "fp-nuc", pairingId: "fp-nuc", host: "NUC", revoked: false, reach: "direct", state: "connected",
     addresses: machine.addresses, lastUrl: machine.lastUrl, urls: machine.usable, addressCount: machine.addresses.length };
-  return <div style={{ ...pane, width: 640 }}><MachineAddresses machine={view} name="NUC" /></div>;
+  return <div style={{ ...pane, width: 640 }}><MachineAddresses machine={view} /></div>;
 }

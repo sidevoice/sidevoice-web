@@ -598,19 +598,6 @@ function hostMismatchError({ signedHost, usedHost }) {
     return Object.assign(pairingError('The machine answered, but under the name "' + signedHost + '" and not the one this address asked for ("' + usedHost +
         '"): a reverse proxy in front of it probably does not pass on the original Host header.', 'host-mismatch'), { signedHost, usedHost });
 }
-/** What asking the machine at `url` to prove itself found: `reachable` (it answered as this pairing's machine), `impostor` (something else
- *  answered), `unreachable`, `host-mismatch` (it is the machine, under another name than the address's: a proxy that does not pass the name
- *  on; `signedHost` and `usedHost` say both) or `blocked` where a secret may not go (never asked). Nothing is sent but a nonce. */
-export async function checkAddress(pairing, url, { get = globalThis.fetch, subtle, origin = '' } = {}) {
-    if (!secureBase(url, '', { insecure: pairing.insecure === true })) return { status: 'blocked' };
-    const proof = await proveIdentity(url, pairing, { get, subtle, origin });
-    if (proof.ok) return { status: 'reachable' };
-    if (proof.reason === 'host-mismatch') {
-        const { signedHost, usedHost } = hostMismatchOf([{ base: url }], new Map([[url, proof]]), origin);
-        return { status: 'host-mismatch', signedHost, usedHost };
-    }
-    return { status: proof.reason === 'impostor' ? 'impostor' : 'unreachable' };
-}
 /** The machine's addresses replaced by `urls` (at most MAX_PAIRING_URLS). The last good address goes when it is no longer listed.
  *  `insecure`: the person agreed to plain http to the machine's private addresses. */
 export function withAddressList(pairings, fp, { urls, insecure = false }) {

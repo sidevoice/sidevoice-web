@@ -265,8 +265,6 @@ export interface SidevoiceActions {
   removeMachineAddress?(fp: string, url: string): Promise<{ url: string; index: number; last: boolean }>;
   /** Undo of a removal: the stored entry back, without proving it again. */
   restoreMachineAddress?(fp: string, entry: { url: string; index: number; last: boolean }): Promise<void>;
-  /** Asks the machine at one of its addresses to prove who it is (nothing secret is sent). A `host-mismatch` says the names it is about. */
-  checkMachineAddress?(fp: string, url: string): Promise<import("../services/device-pairing.js").AddressCheckResult>;
   /** The call's latency aggregates as a plain-text table (and the audio log they are read beside), for the diagnostics'
    *  copy button; empty while nothing is measured. Written out when asked: what the dialog shows at that moment. */
   statsAggregatesText?(): string;

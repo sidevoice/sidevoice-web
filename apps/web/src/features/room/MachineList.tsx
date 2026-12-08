@@ -322,7 +322,7 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
         {machine.local ? <LocalHostStatusPanel machine={machine} status={status} titleId={"host-status-" + machine.id} />
           : <RemoteHostCard machine={machine} name={name} titleId={"host-status-" + machine.id} />}
       </section>
-      <MachineAddresses machine={machine} name={name} />
+      <MachineAddresses machine={machine} />
       <section className="host-section" ref={agents}>
         <HostAgentsPanel fp={machine.pairingId ?? null} />
       </section>

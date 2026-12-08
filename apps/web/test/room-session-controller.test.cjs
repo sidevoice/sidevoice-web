@@ -5822,15 +5822,13 @@ test('A machine\'s addresses are edited in place and persisted; a new one is kep
  assert.deepEqual(plain(s.run('roomStore.getState().machines[0].addresses')),['https://mac.example']);
 });
 
-test('A machine behind a proxy that does not pass its name on is refused as host-mismatch, saying both names; a Check says it too',async()=>{
+test('A machine behind a proxy that does not pass its name on is refused as host-mismatch, saying both names, and nothing is kept',async()=>{
  const node=await fakeNode();node.tokens.add('tok-1');
  const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://mac.example'],last_url:'https://mac.example'})]}});s.context.__fp=node.fp;
  const behind=await fakeNode();Object.assign(behind,{public_key:node.public_key,fp:node.fp,signHost:node.signHost,tokens:node.tokens,sees:()=>'internal.lan'});
  const net=network({at:{'https://mac.example':node,'https://proxy.example':behind}});s.context.fetch=net.get;
  await assert.rejects(s.run("addMachineAddress(__fp,'proxy.example')"),{code:'host-mismatch',signedHost:'internal.lan',usedHost:'proxy.example'});
  assert.equal(stored(s).pairings[0].urls.includes('https://proxy.example'),false,'nothing is kept');
- assert.deepEqual(plain(await s.run("checkMachineAddress(__fp,'https://proxy.example')")),{status:'host-mismatch',signedHost:'internal.lan',usedHost:'proxy.example'});
- assert.deepEqual(plain(await s.run("checkMachineAddress(__fp,'https://mac.example')")),{status:'reachable'});
  await settleSoon();
  assert.ok(net.asked.filter(r=>r.url.startsWith('https://proxy.example')).every(r=>r.auth==null&&r.url.includes('/api/device/identity')),'the proxy is only asked who it is');
 });

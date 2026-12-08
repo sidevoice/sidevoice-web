@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,displayTitle,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,proveNewAddress,checkAddress,withAddressList,withoutAddress,withRestoredAddress,usableAddresses,ADDRESS_LAST,isPrivatePlain,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,proveNewAddress,withAddressList,withoutAddress,withRestoredAddress,usableAddresses,ADDRESS_LAST,isPrivatePlain,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -1634,11 +1634,6 @@ async function restoreMachineAddress(fp,entry){
  await keepPairings(current=>{const latest=current.list.find(p=>p.fp===fp);if(!latest||!samePairing(latest,pairing))return current;restored=true;return withRestoredAddress(current,fp,entry)});
  if(!restored)throw unavailable();
  void locate(fp,{fresh:true});
-}
-// Asked of an address the person lists: is it the machine? Nothing is changed by the answer.
-async function checkMachineAddress(fp,url){
- const pairing=editablePairing(fp);
- return checkAddress(pairing,url,{get:fetch,origin:location.origin});
 }
 // Forgotten here at once; the machine is asked to revoke the token too, only at an address that proves it is that
 // machine — the token goes nowhere else — and without waiting on it: it is a courtesy, not a condition.
@@ -3377,7 +3372,6 @@ window.sidevoiceActions={
  addMachineAddress,
  removeMachineAddress,
  restoreMachineAddress,
- checkMachineAddress,
  pairDevice,
  localHostDevices,
  revokeLocalHostDevice,
