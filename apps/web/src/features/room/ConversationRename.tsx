@@ -32,14 +32,17 @@ export function ConversationRename({ title, onSave, onCancel }: { title: string;
   const errorId = useId();
 
   // Focus after the menu that opened it has closed and the list has settled (a rail that is expanding, a sheet that opens): the
-  // first frame, then each one until the field can take it — a field that is not yet shown cannot.
+  // first frame, then each one until the field can take it — a field that is not yet shown cannot, and neither can one while the
+  // menu is still on the page: a closing menu's focus trap (WebKit's timing) takes focus straight back, and that blur would end the edit.
   useEffect(() => {
     let frame = 0, tries = 0;
     const take = () => {
       const field = input.current;
       if (!field) return;
-      field.focus({ preventScroll: false });
-      if (document.activeElement === field) { field.select(); return; }
+      if (!document.querySelector('[role="menu"]')) {
+        field.focus({ preventScroll: false });
+        if (document.activeElement === field) { field.select(); return; }
+      }
       if (++tries < 60) frame = requestAnimationFrame(take);
     };
     frame = requestAnimationFrame(take);
