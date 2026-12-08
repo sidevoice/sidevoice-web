@@ -6,7 +6,7 @@
  * path or a message: a reason outside the list is `unknown`, never free text. Nothing here decides anything. */
 
 /** Why one address did not prove it is the machine. A new one is added here, and nowhere else. */
-export const REACH_WHY=Object.freeze(['fetch_failed','timeout','http_status','bad_json','missing_fields','fingerprint_mismatch','bad_signature','error']);
+export const REACH_WHY=Object.freeze(['fetch_failed','timeout','http_status','bad_json','missing_fields','fingerprint_mismatch','bad_signature','host_mismatch','error']);
 
 /** The host of an address, and nothing else of it: a path or a query may name a node or carry a nonce. */
 export function hostOf(base){
@@ -17,7 +17,7 @@ export function hostOf(base){
 /**
  * One address's outcome, as the log keeps it.
  * @param {{base:string}} candidate
- * @param {{ok:boolean,reason?:string,why?:string,status?:number,errorName?:string}} proof
+ * @param {{ok:boolean,reason?:string,why?:string,status?:number,errorName?:string,signedHost?:string}} proof the proof's `signedHost` (a host-mismatch) is not logged: only its reason is
  */
 export function reachOutcome(candidate,proof){
  const why=REACH_WHY.includes(proof?.why)?proof.why:proof?.reason==='error'?'error':'unknown';

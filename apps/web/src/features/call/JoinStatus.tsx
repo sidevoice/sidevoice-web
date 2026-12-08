@@ -1,5 +1,6 @@
 import { useRoomStore } from "../../state/room-store";
 import { Alert, StatusDot } from "@sidevoice/ui/primitives";
+import { HostMismatchHelp } from "../pairing/HostMismatchHelp";
 
 /**
  * The single line that accompanies a join: one step at a time, above the call controls, where the
@@ -10,6 +11,10 @@ import { Alert, StatusDot } from "@sidevoice/ui/primitives";
  * alone), its raw text, when it has any, behind its Details; the line's region reads it out.
  * That the device is paired with no machine at all the stage itself says (features/pairing/Unpaired.tsx), so the line says it
  * to assistive tech only.
+ *
+ * A paired machine that answered under another name than the address used (a reverse proxy that does not pass the original Host
+ * on) is told, with its cause and the line that fixes it, as an alert (warning as a standing note, danger as a failed join): a
+ * note that has something to do is not a line to read past.
  */
 export function JoinStatus() {
   const join = useRoomStore((state) => state.join);
@@ -23,9 +28,11 @@ export function JoinStatus() {
       role={line?.state === "failed" ? "alert" : "status"}
       aria-live="polite"
       data-state={line?.state ?? ""}
+      data-help={join?.mismatch ? "" : undefined}
       hidden={!line}
     >
-      {line ? line.state === "failed" ? <Alert tone="danger" failure={{ text: line.text, details: line.details }} />
+      {line ? line.state === "failed" ? <Alert tone="danger" failure={{ text: line.text, details: line.details }} footer={join?.mismatch ? <HostMismatchHelp /> : undefined} />
+        : join?.mismatch ? <Alert tone="warning" title={line.text} footer={<HostMismatchHelp />} />
         : <>
           {line.state === "note" ? null : <StatusDot kind="accent" size="sm" live="blink" className="join-status-dot" />}
           <span className={unpaired ? "sr-only" : undefined}>{line.text}</span>
