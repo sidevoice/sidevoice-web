@@ -13,6 +13,11 @@ import type { SessionFacts } from "../../state/room-session-state.js";
  * up to a second); every close takes the entries left back off. A jump inside Settings (This device's rename to General), an opening at a page, an agent's
  * request and a crossing of the breakpoint rebuild the entries without a slide. A desktop pushes nothing.
  *
+ * That the system's back reaches the page is the host's: a browser's own Back and an Android webview's back (which goes
+ * back in the webview's history) need nothing; an iOS web view has its edge swipe off unless the app turns it on
+ * (sidevoice-desktop, docs/MOBILE.md), and it animates the swipe itself, so a `popstate` it says it animated
+ * (`hasUAVisualTransition`) shows its level without our slide.
+ *
  * The levels slide (the next one in from the inline end, the one left a quarter of the way out; back is the mirror),
  * never under reduced motion; once a slide ends the level left is hidden, so what is new on it is not seen there, and
  * where it was scrolled is kept here by value. */
@@ -302,9 +307,10 @@ export function useSettingsLevelsOf(dialog: HTMLDialogElement | null, { nav, con
       if (!stack.length) { now.entries = []; if (dialog) closeDialog(dialog); return; }
       const from = now.entries;
       now.entries = stack;
-      // A slide under way ends where it was going, then this one starts.
+      // A slide under way ends where it was going, then this one starts. Not if the system has animated this move already
+      // (an iOS edge swipe in the app's web view): a second slide would be the same move twice. Older engines say nothing.
       finishMotion();
-      step(from, stack, stack.length < from.length ? "back" : "forward");
+      step(from, stack, stack.length < from.length ? "back" : "forward", { instantly: !!event.hasUAVisualTransition });
     };
     window.addEventListener("popstate", popped);
     return () => window.removeEventListener("popstate", popped);
