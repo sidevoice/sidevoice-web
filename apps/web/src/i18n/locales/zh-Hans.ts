@@ -351,7 +351,7 @@ export const messages: Messages = {
   "addresses.removeNamed": "移除 {address}",
   "addresses.removed": "已移除 {address}。",
   "addresses.undo": "撤销",
-  "addresses.notThisMachine": "此地址上没有任何东西以这台计算机的身份响应。请检查地址，以及那里是否运行着 Sidevoice。",
+  "addresses.notThisMachine": "此地址未以这台计算机的身份响应。请检查地址，并确认那里正在运行 Sidevoice。",
   "addresses.save": "保存",
   "addresses.field": "地址",
   "addresses.placeholder": "192.168.1.20 或 mac.example",

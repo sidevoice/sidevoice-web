@@ -351,7 +351,7 @@ export const messages: Messages = {
   "addresses.removeNamed": "Retirer {address}",
   "addresses.removed": "{address} retirée.",
   "addresses.undo": "Annuler",
-  "addresses.notThisMachine": "Rien à cette adresse n'a répondu comme cette machine. Vérifiez l'adresse, et que Sidevoice y tourne.",
+  "addresses.notThisMachine": "Rien à cette adresse n’a répondu comme cette machine. Vérifiez l’adresse et que Sidevoice y tourne bien.",
   "addresses.save": "Enregistrer",
   "addresses.field": "Adresse",
   "addresses.placeholder": "192.168.1.20 ou mac.example",

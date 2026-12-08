@@ -359,7 +359,7 @@ export const messages: Messages = {
   "addresses.editNamed": "Editar {address}",
   "addresses.remove": "Quitar",
   "addresses.removeNamed": "Quitar {address}",
-  "addresses.removed": "{address} quitada.",
+  "addresses.removed": "Se ha quitado {address}.",
   "addresses.undo": "Deshacer",
   "addresses.notThisMachine": "Nada en esta dirección respondió como esta máquina. Revisa la dirección y que Sidevoice esté funcionando allí.",
   "addresses.save": "Guardar",
