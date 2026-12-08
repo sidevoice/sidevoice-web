@@ -5,8 +5,8 @@ import type { MediaDuckLevel, MediaDuckMode, MediaDuckStatus } from "../../host"
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { AllowButton, neededPermission, RestartButton, useMediaActions, useMediaDuck } from "../permissions/media-permissions";
 
-/** How far Lower goes, in the order the row lists them (operator, 2026-11-05: 50 %, 25 % the default, silent). */
-const LEVELS: MediaDuckLevel[] = ["half", "quarter", "mute"];
+/** How far Lower goes, Windows-style "Reduce the volume", in the order the row lists them (operator, 2026-12-07: mute, then reduce by 80 %, the default, 50 % and 25 %). */
+const LEVELS: MediaDuckLevel[] = ["mute", "reduce80", "reduce50", "reduce25"];
 
 /* What the desktop app does to other apps' media while the microphone is open or the agent is speaking in a call: lower it (the default), pause it,
  * or nothing; and, for Lower, how far. A row of Call, only where the app offers it (`host().mediaDuck`): a browser cannot touch other apps' media.

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createRoomSessionStore, reachNote, unreached, type SessionFacts } from "./room-session-state.js";
+import { createRoomSessionStore, reachMismatch, reachNote, unreached, type SessionFacts } from "./room-session-state.js";
 
 const remote = {
   fp: "fp-nuc", host: "NUC", urls: ["https://nuc.example"],
@@ -96,4 +96,47 @@ test("a request to a machine that is away says so of that machine, never that no
   expect(note({ machineLinks: {} })).toMatch(/NUC/);
   // A machine that answered by refusing this device's token is not "away", whatever its stored reach still says.
   expect(unreached(createRoomSessionStore(facts).getState().facts, "fp-ws", true)).toMatch(/Workstation.*no longer recognises this device/);
+});
+
+test("a machine that answered under another name says so, with both names, instead of that it cannot be reached; revoked and ok come first", () => {
+  const mismatch = { signedHost: "internal.lan", usedHost: "core.example.com" };
+  const facts = (link: object, extra: Partial<SessionFacts> = {}) => createRoomSessionStore({ pairings: [nuc], machinesReady: true, callNode: "fp-nuc",
+    machineLinks: { "fp-nuc": link as never }, ...extra }).getState();
+  const note = reachNote(facts({ reach: "mismatch", via: "", mismatch }).facts);
+  expect(note).toBe("The machine answered, but for a different name: internal.lan, not core.example.com. Most likely a reverse proxy that doesn't pass on the original Host.");
+  expect(note).not.toMatch(/cannot be reached|Check that it is on/);
+  // Said of that machine too when a request goes to it, not "no machine available".
+  expect(unreached(facts({ reach: "mismatch", via: "", mismatch }).facts, "fp-nuc")).toBe(note);
+  expect(reachMismatch(facts({ reach: "mismatch", via: "", mismatch }).facts)).toEqual(mismatch);
+  // Its row is offline like any machine that does not answer.
+  expect(facts({ reach: "mismatch", via: "", mismatch }).machines[0]).toMatchObject({ id: "fp-nuc", state: "offline", reach: "offline" });
+  // One machine among several: the call's, the conversation's, the only one paired; none chosen with every one down is none available.
+  const both = (extra: Partial<SessionFacts>) => createRoomSessionStore({ pairings: [nuc, ws], machinesReady: true, callNode: null, viewedThread: null,
+    machineLinks: { "fp-nuc": { reach: "mismatch", via: "", mismatch } as never, "fp-ws": { reach: "away", via: "" } }, ...extra }).getState().facts;
+  expect(reachNote(both({ callNode: "fp-nuc" }))).toBe(note);
+  expect(reachNote(both({ callNode: "fp-ws" }))).toMatch(/Workstation.*cannot be reached/);
+  expect(reachNote(both({}))).toMatch(/^No machine available/);
+  expect(reachMismatch(both({ callNode: "fp-ws" }))).toBeNull();
+  // An address that proves is the machine reached; the pairing revoked is revoked, whatever was last found.
+  expect(reachNote(facts({ reach: "ok", via: "node" }).facts)).toBe("");
+  expect(reachMismatch(facts({ reach: "ok", via: "node" }).facts)).toBeNull();
+  const revoked = facts({ reach: "mismatch", via: "", mismatch }, { pairings: [{ ...nuc, revoked: true }] });
+  expect(reachNote(revoked.facts)).toMatch(/NUC.*no longer recognises this device/);
+  expect(reachMismatch(revoked.facts)).toBeNull();
+  // A mismatch with no names (never sent by the controller) is no more than a machine that cannot be reached.
+  expect(reachNote(facts({ reach: "mismatch", via: "" }).facts)).toBe("“NUC” cannot be reached by any route. Check that it is on.");
+});
+
+test("the join line is drawn with the fix only where its text is the host-mismatch", () => {
+  const mismatch = { signedHost: "internal.lan", usedHost: "core.example.com" };
+  const state = (extra: Partial<SessionFacts> = {}) => createRoomSessionStore({ pairings: [nuc], machinesReady: true, callNode: "fp-nuc", joinStep: null,
+    machineLinks: { "fp-nuc": { reach: "mismatch", via: "", mismatch } as never }, ...extra }).getState();
+  // Standing before any tap, and as the failure of a join that went to that machine.
+  expect(state().join).toMatchObject({ step: "no-machine", note: true, failed: false, mismatch: true, text: expect.stringContaining("internal.lan") });
+  const text = reachNote(state().facts);
+  expect(state({ joinFailure: text }).join).toMatchObject({ step: "failed", failed: true, mismatch: true, text });
+  // Any other failure, and any other reach, is plain.
+  expect(state({ joinFailure: "The microphone is blocked for this page." }).join).not.toHaveProperty("mismatch");
+  expect(state({ machineLinks: { "fp-nuc": { reach: "away", via: "" } } }).join).not.toHaveProperty("mismatch");
+  expect(state({ machineLinks: { "fp-nuc": { reach: "ok", via: "node" } } }).join).toBeNull();
 });

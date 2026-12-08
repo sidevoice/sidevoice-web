@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,redeemPairingCode,withLastUrl,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -446,7 +446,7 @@ function setLocalPairing(value){
  for(const pairing of duplicates)void revokePairingCopy(pairing);
 }
 async function revokePairingCopy(pairing){
- try{const place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch});
+ try{const place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin});
   if(place)await fetch(place.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token))}catch{}
 }
 function setLocalHostStatus(status){
@@ -543,7 +543,11 @@ function forgetMachineState(fp){
 }
 function publishLinks(){
  const next={};
- for(const p of pairings.list){const link=links.get(p.fp);next[p.fp]={reach:p.revoked?'revoked':link?.reach||'checking',via:link?.via||''}}
+ for(const p of pairings.list){
+  const link=links.get(p.fp);
+  // A revoked pairing says so before anything else; a machine found under another name says whose name, and which it was asked under.
+  next[p.fp]={reach:p.revoked?'revoked':link?.reach||'checking',via:link?.via||'',...(!p.revoked&&link?.reach==='mismatch'&&link.mismatch?{mismatch:link.mismatch}:{})};
+ }
  if(localFp&&!next[localFp]){const link=links.get(localFp);if(link)next[localFp]={reach:link.reach,via:link.via}}
  roomStore.patch({machineLinks:next});
 }
@@ -592,15 +596,16 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
  }
  const link=linkOf(fp),recent=base=>base!=null&&Date.now()-(verified.get(base)||0)<VERIFIED_FOR_MS;
  if(!fresh&&link.reach==='ok'&&recent(link.base)&&link.doubted!==link.base)return;
- const asked=++link.asked,deps={get:fetch},started=new Map(),aborts=new Map();
- let found=null,reach='away',searchFailed=false;
- const outcomes=[];
+ const asked=++link.asked,deps={get:fetch,origin:location.origin},started=new Map(),aborts=new Map();
+ let found=null,reach='away',searchFailed=false,candidates=[];
+ const outcomes=[],proofs=new Map();
  try{
   // The pairing's own addresses are asked while the target says what it is: its answer can only add one more.
   void firstProven(candidateBases(pairing,{origin:location.origin}),pairing,{...deps,abort:false,aborts},started).catch(()=>{});
   const about=await describeTarget();
   if(about)targetAbout=about;
-  found=await firstProven(candidateBases(pairing,{target,about,origin:location.origin}),pairing,{...deps,aborts,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
+  candidates=candidateBases(pairing,{target,about,origin:location.origin});
+  found=await firstProven(candidates,pairing,{...deps,aborts,observe:(candidate,proof)=>{proofs.set(candidate.base,proof);if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}},started);
  }catch{searchFailed=true}
  if(asked<link.applied||links.get(fp)!==link||!samePairing(pairings.list.find(p=>p.fp===fp),pairing))return;
  link.applied=asked;
@@ -617,11 +622,14 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
   return;
  }
  if(hold&&fp===state.callNode&&recent(link.base))return;
- settleLink(fp,null,reach);
+ // No address proved, and one answered, correctly signed, under another name than the one asked (a proxy that does not pass the
+ // Host on): that is said, not that the machine cannot be reached.
+ const mismatch=hostMismatchOf(candidates,proofs,location.origin);
+ settleLink(fp,null,mismatch?'mismatch':reach,mismatch);
 }
-function settleLink(fp,found,reach){
+function settleLink(fp,found,reach,mismatch=null){
  const link=linkOf(fp),base=found?.base??null,moved=base!==link.base;
- link.base=base;link.reach=found?'ok':reach;link.via=found?'node':'';
+ link.base=base;link.reach=found?'ok':reach;link.via=found?'node':'';link.mismatch=!found&&reach==='mismatch'?mismatch:null;
  if(found&&reachFailure&&(reachFailure.node==null||reachFailure.node===fp)&&state.joinFailure===reachFailure.text){roomStore.patch({joinFailure:'',joinFailureDetails:''});reachFailure=null}
  publishLinks();
  if(moved&&base!=null){for(const key of [...removalBackoff.keys()])if(conversationOf(key)?.node===fp)removalBackoff.delete(key);void flushRemovals(fp);if(fp===state.callNode)void refresh();void refreshPeople(fp);void refreshHistory(fp)}
@@ -1667,7 +1675,7 @@ async function keepPendingRevoke(pairing){
 async function revokeOn(pairing,knownBase=null){
  try{
   // The page's own origin is the base '', which is known all the same.
-  const place=knownBase!=null?{base:knownBase}:await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch});
+  const place=knownBase!=null?{base:knownBase}:await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin});
   if(!place)return false;
   const response=await fetch(place.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token));
   // Gone there already (401/404) is as good as told.
@@ -1705,7 +1713,7 @@ async function hostPlace(fp){
   if(pairing.local)base=pairing.urls[0];
   else{
    let place=null;
-   try{place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch})}catch{}
+   try{place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin})}catch{}
    if(!place)throw Object.assign(Error('unreachable'),{key:'unreachable'});
    base=place.base;verified.set(base,Date.now());hostAgentBases.set(fp,base);
    // A machine found here is found for its conversations too — one watched, still paired as it was asked, and not

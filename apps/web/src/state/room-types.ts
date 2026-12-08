@@ -182,6 +182,9 @@ export interface JoinStatusView {
   failed: boolean;
   /** A standing note rather than a step (no machine to talk to): no progress dot, and no alert. */
   note?: boolean;
+  /** The text is that the machine answered under another name than the address used (a proxy that does not pass the Host on): it is
+   *  drawn with the fix (features/pairing/HostMismatchHelp.tsx). */
+  mismatch?: true;
   /** The note is that this device is paired with no machine at all (session.reach.unpaired): the stage says it instead
    *  (features/pairing/Unpaired.tsx), and the line only to assistive tech. */
   unpaired?: boolean;

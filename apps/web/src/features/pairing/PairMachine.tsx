@@ -8,12 +8,13 @@ import { translator, type Translate, type MessageKey } from "../../i18n/translat
 import { errorMessage, failureParts, type ErrorMessage } from "../settings/error-message";
 import {
   ADDRESS_INSECURE, ADDRESS_INVALID, PAIRING_HTTP_BLOCKED, PAIRING_HTTP_ONLY, PAIRING_HTTP_PRIVATE, machineAddress, previewPairingCode,
-  type PairingCodePreview,
+  type HostMismatchError, type PairingCodePreview,
 } from "../../services/device-pairing.js";
 import { ConnectorSteps } from "./ConnectorSteps";
 import { ScanOverlay } from "./ScanOverlay";
 import type { CodeScan, CodeScannerBridge } from "../../host";
 import { CONNECTOR_PAIR_DEVICE } from "./connector-commands";
+import { HostMismatchHelp } from "./HostMismatchHelp";
 import "./pairing.css";
 
 /* "Connect to your machine": the one-time code from the machine where the agents run (`npx sidevoice pair-device`, or the
@@ -22,7 +23,9 @@ import "./pairing.css";
  * This computer's own machine pairs by itself and never comes here. */
 
 
-type AlertKind = "expired" | "unreachable" | "httpPrivate" | "httpOnly" | "httpBlocked" | "said" | "failed";
+type AlertKind = "expired" | "unreachable" | "httpPrivate" | "httpOnly" | "httpBlocked" | "hostMismatch" | "said" | "failed";
+/** The names a `host-mismatch` is about: what the machine signed (`host`) and the host of the address asked (`address`). */
+type Mismatch = { host: string; address: string };
 /** Why a code was not redeemed, and where that is said: under the field it is about, or in the form's alert. The
  *  controller rejects with device-pairing.js's code; anything else is said in the generic words of a failure, what it
  *  said behind Details (error-message.ts). */
@@ -45,6 +48,8 @@ const FAILURES: Record<string, Failure> = {
   "code-plaintext": { field: "address", key: "pairing.addressNeeded" },
   "no-webcrypto": { alert: "said", key: "pairing.noWebCrypto" },
   "identity-mismatch": { alert: "said", key: "pairing.identityMismatch" },
+  // The machine proved itself, under another name than the address used: said with both names, and how to fix the proxy.
+  "host-mismatch": { alert: "hostMismatch" },
   unreachable: { alert: "unreachable" },
 };
 
@@ -53,6 +58,12 @@ function failure(reason: unknown, t: Translate): Failure {
   if (known) return known;
   // The machine answered and said no (its own sentence behind Details), or something this screen has no words for.
   return { alert: "failed", why: errorMessage(reason, { t, what: "pairing", known: (code) => code === "pair-refused" ? t("pairing.failed") : null }) };
+}
+
+/** The names a `host-mismatch` carries (device-pairing.js); none for any other failure. */
+function mismatchOf(reason: unknown): Mismatch | undefined {
+  const { code, signedHost, usedHost } = (reason ?? {}) as Partial<HostMismatchError>;
+  return code === "host-mismatch" && typeof signedHost === "string" && typeof usedHost === "string" ? { host: signedHost, address: usedHost } : undefined;
 }
 
 /** What the code pasted says, or nothing while it is not one that could be used. */
@@ -118,7 +129,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   const [busy, setBusy] = useState<"https" | "insecure" | null>(null);
   const [fieldError, setFieldError] = useState<{ field: "code" | "address"; key: MessageKey } | null>(null);
   // `n`: which refusal it is, so the same one again is said again (its alert drawn anew, even if its × had put it away).
-  const [alert, setAlert] = useState<{ kind: AlertKind; key?: MessageKey; why?: ErrorMessage; host: string; address: string; n: number } | null>(null);
+  const [alert, setAlert] = useState<{ kind: AlertKind; key?: MessageKey; why?: ErrorMessage; mismatch?: Mismatch; host: string; address: string; n: number } | null>(null);
   const refusals = useRef(0);
   const [connected, setConnected] = useState("");
   // What a screen reader hears once when a code is recognised; the line under the field counts the minutes down quietly.
@@ -253,7 +264,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
     if (alert?.kind === "httpPrivate") setAlert(null);
   }
 
-  function refuse(why: Failure, host: string, typed: string) {
+  function refuse(why: Failure, host: string, typed: string, mismatch?: Mismatch) {
     if ("field" in why) {
       setAlert(null);
       // Said under the address: its field is opened to say it.
@@ -269,7 +280,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       setAddressOpen(true);
       if (!refocusConnect.current) focusAddress.current = true;
     }
-    setAlert({ kind: why.alert, key: why.key, why: why.why, host, address: typed, n: ++refusals.current });
+    setAlert({ kind: why.alert, key: why.key, why: why.why, mismatch, host, address: typed, n: ++refusals.current });
   }
 
   async function submit(event: FormEvent) {
@@ -313,7 +324,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       const why = failure(reason, t);
       if (insecure && !("field" in why)) refocusConnect.current = true;
       // Not reached without encryption either: the machine is named, not the https address.
-      refuse(why, host, insecure ? "" : typed);
+      refuse(why, host, insecure ? "" : typed, mismatchOf(reason));
     } finally {
       setBusy(null);
     }
@@ -347,6 +358,9 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       </Alert>;
       case "httpOnly": return <Alert tone="danger" live title={upperFirst(t("pairing.httpOnly", { host: alert.host }))} />;
       case "httpBlocked": return <Alert tone="warning" live title={t("pairing.httpBlocked")} />;
+      // No way to go on without fixing the proxy: nothing here offers to use the address anyway.
+      case "hostMismatch": return <Alert tone="danger" live title={t("pairing.hostMismatch", { host: alert.mismatch?.host ?? "", address: alert.mismatch?.address ?? "" })}
+        footer={<HostMismatchHelp />} />;
       case "said": return <Alert tone="danger" live title={t(alert.key ?? "pairing.unreachable")} />;
       case "failed": return <Alert tone="danger" live title={alert.why?.text ?? t("pairing.failed")} details={alert.why?.details} />;
     }
