@@ -509,7 +509,7 @@ export const messages: Messages = {
   "pairing.noWebCrypto": "Este navegador no puede comprobar la máquina. Abre Sidevoice por HTTPS o en este ordenador.",
   "pairing.identityMismatch": "La máquina que respondió no coincide con este código. No se guardó nada.",
   "pairing.hostMismatch": "La máquina respondió, pero con otro nombre: {host}, no {address}. Lo más probable es un proxy inverso que no reenvía el Host original.",
-  "pairing.hostMismatchFix": "En nginx, añade la línea de abajo al location que hace de proxy hacia la máquina. Caddy, Traefik y Nginx Proxy Manager ya lo hacen.",
+  "pairing.hostMismatchFix": "En nginx, añade la línea de abajo al bloque location que hace de proxy hacia la máquina. Caddy, Traefik y Nginx Proxy Manager ya lo hacen.",
   "pairing.hostMismatchCopy": "Copiar línea de nginx",
   "pairing.hostMismatchDocs": "Detrás de un proxy inverso",
   "pairing.incompatible": "La máquina de este código no es compatible con esta versión de Sidevoice.",

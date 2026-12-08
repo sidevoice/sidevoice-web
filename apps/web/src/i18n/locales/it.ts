@@ -510,7 +510,7 @@ export const messages: Messages = {
   "pairing.identityMismatch": "La macchina che ha risposto non corrisponde a questo codice. Non è stato salvato nulla.",
   "pairing.hostMismatch": "La macchina ha risposto, ma con un altro nome: {host}, non {address}. Molto probabilmente è un reverse proxy che non inoltra l’Host originale.",
   "pairing.hostMismatchFix": "In nginx, aggiungi la riga qui sotto alla location che fa da proxy verso la macchina. Caddy, Traefik e Nginx Proxy Manager lo fanno già.",
-  "pairing.hostMismatchCopy": "Copia la riga di nginx",
+  "pairing.hostMismatchCopy": "Copia riga nginx",
   "pairing.hostMismatchDocs": "Dietro un reverse proxy",
   "pairing.incompatible": "La macchina di questo codice non è compatibile con questa versione di Sidevoice.",
   "localInstall.cta": "Usa agenti su questo computer",
