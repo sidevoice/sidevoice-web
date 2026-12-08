@@ -328,7 +328,7 @@ export const messages: Messages = {
   "hosts.forgetConfirm": "Sim, esquecer",
   "hosts.cancel": "Cancelar",
   "addresses.title": "Endereços",
-  "addresses.hint": "Os endereços pelos quais se chega a esta máquina.",
+  "addresses.hint": "Os endereços pelos quais esta máquina pode ser acessada.",
   "addresses.about": "Sobre os endereços",
   "addresses.active": "Ativo",
   "addresses.add": "Adicionar endereço",
