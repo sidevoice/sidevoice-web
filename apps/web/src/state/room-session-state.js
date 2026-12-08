@@ -443,7 +443,7 @@ export function machinesView(s) {
             : p.revoked ? 'revoked' : remoteReach;
         return { id: p.local ? 'local-host' : p.fp, pairingId: p.local ? local?.fp : p.fp, host: p.host || '', revoked: !!p.revoked, reach,
             state, local: !!p.local, localStatus, alias: !!p.alias, machineHost: p.machine_host ?? null, urls: p.urls,
-            ...(p.local ? {} : { addresses: p.addresses ?? [], lastUrl: p.last_url ?? null, unprovenUrls: p.unproven_urls ?? [], addressCount: p.address_count ?? 0 }) };
+            ...(p.local ? {} : { addresses: p.addresses ?? [], lastUrl: p.last_url ?? null, addressCount: p.address_count ?? 0 }) };
     });
 }
 /** The machine a reach note speaks of: the call's, else the one of the conversation being looked at, else the only one paired. */

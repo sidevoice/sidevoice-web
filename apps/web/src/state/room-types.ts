@@ -101,10 +101,9 @@ export interface MachineView {
   localStatus?: import("../host").LocalHostStatusName | string;
   /** The addresses its pairing advertises. */
   urls?: string[];
-  /** A remote machine's addresses as the person edits them (no loopback), the one that answered last, those kept without proof. */
+  /** A remote machine's addresses as the person edits them (no loopback), and the one that answered last. */
   addresses?: string[];
   lastUrl?: string | null;
-  unprovenUrls?: string[];
   /** How many addresses are stored, hidden loopback ones included: what the cap counts. */
   addressCount?: number;
 }
@@ -259,12 +258,15 @@ export interface SidevoiceActions {
   openPairing(): void;
   closePairing(): void;
   /** A remote machine's addresses, edited here (this app owns the list). Each rejects with a pairing error (device-pairing.js: its `code`). `addMachineAddress`
-   *  proves the machine answers there before keeping it; `saveUnproven` keeps one that did not (the person's choice); `replacing` edits one in place;
-   *  `insecure`: the person agreed to plain http to the machine's private addresses. */
-  addMachineAddress?(fp: string, text: string, options?: { replacing?: string | null; insecure?: boolean; saveUnproven?: boolean }): Promise<{ url: string; proven: boolean }>;
-  removeMachineAddress?(fp: string, url: string): Promise<void>;
-  /** Asks the machine at one of its addresses to prove who it is (nothing secret is sent). */
-  checkMachineAddress?(fp: string, url: string): Promise<"reachable" | "impostor" | "unreachable" | "blocked">;
+   *  proves the machine answers there before keeping it, and refuses one that does not (`address-not-this-machine`, or `host-mismatch` with the names it is about);
+   *  `replacing` edits one in place; `insecure`: the person agreed to plain http to the machine's private addresses. */
+  addMachineAddress?(fp: string, text: string, options?: { replacing?: string | null; insecure?: boolean }): Promise<{ url: string }>;
+  /** Resolves with what `restoreMachineAddress` needs to put the entry back as it was (Undo): its place, and whether it answered last. */
+  removeMachineAddress?(fp: string, url: string): Promise<{ url: string; index: number; last: boolean }>;
+  /** Undo of a removal: the stored entry back, without proving it again. */
+  restoreMachineAddress?(fp: string, entry: { url: string; index: number; last: boolean }): Promise<void>;
+  /** Asks the machine at one of its addresses to prove who it is (nothing secret is sent). A `host-mismatch` says the names it is about. */
+  checkMachineAddress?(fp: string, url: string): Promise<import("../services/device-pairing.js").AddressCheckResult>;
   /** The call's latency aggregates as a plain-text table (and the audio log they are read beside), for the diagnostics'
    *  copy button; empty while nothing is measured. Written out when asked: what the dialog shows at that moment. */
   statsAggregatesText?(): string;

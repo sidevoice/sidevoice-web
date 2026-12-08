@@ -5799,14 +5799,12 @@ test('A machine\'s addresses are edited in place and persisted; a new one is kep
  const net=network({at:{'https://mac.example':node,'https://nas.example':node,'https://home.example':node,'https://proxy.example':squatter}});s.context.fetch=net.get;
  // Proven: kept, after the first address, persisted where the pairing is kept.
  const added=await s.run("addMachineAddress(__fp,'nas.example')");
- assert.deepEqual(plain(added),{url:'https://nas.example',proven:true});
+ assert.deepEqual(plain(added),{url:'https://nas.example'});
  assert.deepEqual(plain(stored(s).pairings[0].urls),['https://mac.example','http://127.0.0.1:8768','https://nas.example']);
- // Not proven (somebody else answers): refused unless the person saves it anyway, then marked.
- await assert.rejects(s.run("addMachineAddress(__fp,'proxy.example')"),{code:'address-unproven'});
+ // Not proven (somebody else answers): refused, and nothing is kept anywhere, not even apart.
+ await assert.rejects(s.run("addMachineAddress(__fp,'proxy.example')"),{code:'address-not-this-machine'});
  assert.equal(stored(s).pairings[0].urls.includes('https://proxy.example'),false);
- await s.run("addMachineAddress(__fp,'proxy.example',{saveUnproven:true})");
- assert.deepEqual(plain(stored(s).pairings[0].unproven_urls),['https://proxy.example']);
- assert.equal(stored(s).pairings[0].urls.includes('https://proxy.example'),false,'kept apart from the addresses it is reached by');
+ assert.equal(JSON.stringify(stored(s)).includes('unproven'),false,'no unproven field anywhere');
  // No token went to the address that is not the machine.
  await settleSoon();
  assert.ok(net.asked.filter(r=>r.url.startsWith('https://proxy.example')).every(r=>r.auth==null&&r.url.includes('/api/device/identity')),'the one that is not the machine is only asked who it is');
@@ -5815,8 +5813,6 @@ test('A machine\'s addresses are edited in place and persisted; a new one is kep
  await s.run("addMachineAddress(__fp,'https://home.example',{replacing:'https://nas.example'})");
  assert.deepEqual(plain(stored(s).pairings[0].urls),['https://mac.example','http://127.0.0.1:8768','https://home.example']);
  // Removed; the last one the person can see is refused.
- await s.run("removeMachineAddress(__fp,'https://proxy.example')");
- assert.equal(stored(s).pairings[0].unproven_urls,undefined);
  await s.run("addMachineAddress(__fp,'nas.example')");
  await s.run("removeMachineAddress(__fp,'https://nas.example')");
  await s.run("removeMachineAddress(__fp,'https://home.example')");
@@ -5826,34 +5822,49 @@ test('A machine\'s addresses are edited in place and persisted; a new one is kep
  assert.deepEqual(plain(s.run('roomStore.getState().machines[0].addresses')),['https://mac.example']);
 });
 
-test('An address kept without proof is never tried on its own; a Check that proves it moves it to the list, and a failed save says so',async()=>{
- const node=await fakeNode(),squatter=await fakeNode('squatter');node.tokens.add('tok-1');
+test('A machine behind a proxy that does not pass its name on is refused as host-mismatch, saying both names; a Check says it too',async()=>{
+ const node=await fakeNode();node.tokens.add('tok-1');
  const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://mac.example'],last_url:'https://mac.example'})]}});s.context.__fp=node.fp;
- const at={'https://mac.example':node,'https://proxy.example':squatter},net=network({at});s.context.fetch=net.get;
- await s.run("addMachineAddress(__fp,'proxy.example',{saveUnproven:true})");
+ const behind=await fakeNode();Object.assign(behind,{public_key:node.public_key,fp:node.fp,signHost:node.signHost,tokens:node.tokens,sees:()=>'internal.lan'});
+ const net=network({at:{'https://mac.example':node,'https://proxy.example':behind}});s.context.fetch=net.get;
+ await assert.rejects(s.run("addMachineAddress(__fp,'proxy.example')"),{code:'host-mismatch',signedHost:'internal.lan',usedHost:'proxy.example'});
+ assert.equal(stored(s).pairings[0].urls.includes('https://proxy.example'),false,'nothing is kept');
+ assert.deepEqual(plain(await s.run("checkMachineAddress(__fp,'https://proxy.example')")),{status:'host-mismatch',signedHost:'internal.lan',usedHost:'proxy.example'});
+ assert.deepEqual(plain(await s.run("checkMachineAddress(__fp,'https://mac.example')")),{status:'reachable'});
  await settleSoon();
- const asked=()=>net.asked.filter(r=>r.url.startsWith('https://proxy.example')).length,before=asked();
- await s.run('locate(__fp,{fresh:true})');await settleSoon();
- assert.equal(asked(),before,'not raced on a reconnection');
- // It proves itself later (the machine was updated, the proxy now forwards): a Check promotes it.
- at['https://proxy.example']=node;
- assert.equal(await s.run("checkMachineAddress(__fp,'https://proxy.example')"),'reachable');
- const pairing=stored(s).pairings[0];
- assert.deepEqual(plain(pairing.urls),['https://mac.example','https://proxy.example']);
- assert.equal(pairing.unproven_urls,undefined);
+ assert.ok(net.asked.filter(r=>r.url.startsWith('https://proxy.example')).every(r=>r.auth==null&&r.url.includes('/api/device/identity')),'the proxy is only asked who it is');
 });
+
+test('Undo restores the exact entry removed, in its place and with its last-answered mark, without asking the machine again',async()=>{
+ const node=await fakeNode();node.tokens.add('tok-1');
+ const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://a.example','http://127.0.0.1:8768','https://b.example','https://c.example'],last_url:'https://b.example'})]}});s.context.__fp=node.fp;
+ // Only b answers: removing it, nothing else takes the last-answered mark meanwhile.
+ const net=network({at:{'https://b.example':node}});s.context.fetch=net.get;
+ const before=plain(stored(s).pairings[0]);
+ const removed=await s.run("removeMachineAddress(__fp,'https://b.example')");
+ assert.deepEqual(plain(removed),{url:'https://b.example',index:2,last:true});
+ assert.equal(stored(s).pairings[0].urls.includes('https://b.example'),false);
+ assert.equal(stored(s).pairings[0].last_url,undefined);
+ // Nothing is proven again: no request to the address goes out for the restoration itself.
+ await settleSoon();
+ const asked=net.asked.length;
+ s.context.__removed=removed;
+ await s.run("restoreMachineAddress(__fp,__removed)");
+ assert.deepEqual(plain(stored(s).pairings[0]),before,'the stored entry is exactly as it was');
+ assert.ok(net.asked.slice(asked).every(r=>r.auth==null),'no token goes anywhere');
+});
+
 test('A reconnection writing last_url during an edit does not lose either',async()=>{
  const node=await fakeNode();node.tokens.add('tok-1');
- const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://mac.example'],unproven_urls:['https://old.example']})]}});s.context.__fp=node.fp;
- s.context.fetch=network({at:{'https://mac.example':node,'https://nas.example':node,'https://old.example':node}}).get;
+ const s=setup({paired:false,stored:{pairings:[pairingOf(node,{urls:['https://mac.example']})]}});s.context.__fp=node.fp;
+ s.context.fetch=network({at:{'https://mac.example':node,'https://nas.example':node}}).get;
  await Promise.all([s.run("addMachineAddress(__fp,'nas.example')"),s.run("keepPairings(current=>withLastUrl(current,__fp,'https://mac.example'))")]);
  const pairing=stored(s).pairings[0];
  assert.deepEqual(plain(pairing.urls),['https://mac.example','https://nas.example']);
  assert.equal(pairing.last_url,'https://mac.example');
- // An unproven one that answers on a reconnection is promoted by that proof.
- await s.run("keepPairings(current=>withLastUrl(current,__fp,'https://old.example'))");
- assert.deepEqual(plain(stored(s).pairings[0].urls),['https://mac.example','https://nas.example','https://old.example']);
- assert.equal(stored(s).pairings[0].unproven_urls,undefined);
+ // An address no longer listed is not remembered as the one that answered last.
+ await s.run("keepPairings(current=>withLastUrl(current,__fp,'https://gone.example'))");
+ assert.equal(stored(s).pairings[0].last_url,'https://mac.example');
 });
 test('Revoked while an address is being tried: nothing is kept and the person is told',async()=>{
  const node=await fakeNode();node.tokens.add('tok-1');

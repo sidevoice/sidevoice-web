@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,displayTitle,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,proveNewAddress,checkAddress,withAddressList,withoutAddress,usableAddresses,ADDRESS_LAST,withProvenAddress,isPrivatePlain,ADDRESS_UNPROVEN,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,proveNewAddress,checkAddress,withAddressList,withoutAddress,withRestoredAddress,usableAddresses,ADDRESS_LAST,isPrivatePlain,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -1586,53 +1586,59 @@ async function pairDevice(code,name,address='',{insecure=false}={}){
  return {host:pairing.host};
 }
 // A machine's addresses, edited by the person: this app's own list, kept on the pairing where the pairing is kept. A new
-// one joins the list the machine is reached by only once it answers there as itself (identity proof). One that does not is
-// kept, by the person's choice, apart (`unproven_urls`): it is never tried on its own, and joins the list only when a Check
-// proves it. The proof signs a nonce, not the address: a relay that forwards to the machine passes it, so what is typed is trusted once it proves.
-// The editable pairing is a remote one.
+// one joins the list the machine is reached by only once it answers there as itself (identity proof); one that does not is
+// refused, and nothing is ever kept unproven. The proof is bound to the name asked (host-bound, web#669): a proxy that does not
+// pass the name on is refused as `host-mismatch`. The editable pairing is a remote one.
 function editablePairing(fp){const pairing=pairings.list.find(p=>p.fp===fp);if(!pairing||pairing.local||pairing.revoked)throw pairingError('unavailable','pairing-unavailable');return pairing}
 const unavailable=()=>pairingError('unavailable','pairing-unavailable');
-async function addMachineAddress(fp,text,{replacing=null,insecure=false,saveUnproven=false}={}){
+async function addMachineAddress(fp,text,{replacing=null,insecure=false}={}){
  const pairing=editablePairing(fp);
  const found=await proveNewAddress(pairing,text,{origin:location.origin,reach:pageHost().reach,get:fetch,insecure,replacing});
- if(!found.proven&&!saveUnproven)throw Object.assign(pairingError('address not proven',ADDRESS_UNPROVEN),{url:found.url});
  const plain=isPrivatePlain(found.url);
  let saved=false;
  await keepPairings(current=>{
   const latest=current.list.find(p=>p.fp===fp);
   if(!latest||!samePairing(latest,pairing))return current;
   saved=true;
-  const urls=(latest.urls||[]).filter(url=>url!==replacing&&url!==found.url),unproven=(latest.unproven_urls||[]).filter(url=>url!==replacing&&url!==found.url);
+  const urls=(latest.urls||[]).filter(url=>url!==replacing&&url!==found.url);
   // In place when it takes the place of one, else at the end.
   const had=(latest.urls||[]).indexOf(replacing);
-  if(found.proven)had>=0?urls.splice(had,0,found.url):urls.push(found.url);else unproven.push(found.url);
+  had>=0?urls.splice(had,0,found.url):urls.push(found.url);
   // An address given up for one that is not (yet) a usable address would leave the machine unreachable: the last one stays.
   if(had>=0&&!usableAddresses({...latest,urls,insecure:latest.insecure===true||plain&&insecure}).length)throw pairingError(ADDRESS_LAST);
-  return withAddressList(current,fp,{urls,unproven,insecure:plain&&insecure});
+  return withAddressList(current,fp,{urls,insecure:plain&&insecure});
  });
  // Revoked or paired again while it was being tried: nothing was kept, and the person is told.
  if(!saved)throw unavailable();
  void locate(fp,{fresh:true});
  return found;
 }
+// Resolves with what Undo needs to put the entry back exactly as it was (restoreMachineAddress): its place, and whether it answered last.
 async function removeMachineAddress(fp,url){
  const pairing=editablePairing(fp);
- let removed=false;
- await keepPairings(current=>{const latest=current.list.find(p=>p.fp===fp);if(!latest||!samePairing(latest,pairing))return current;removed=true;return withoutAddress(current,fp,url)});
+ let removed=null;
+ await keepPairings(current=>{
+  const latest=current.list.find(p=>p.fp===fp);
+  if(!latest||!samePairing(latest,pairing))return current;
+  removed={url,index:(latest.urls||[]).indexOf(url),last:latest.last_url===url};
+  return withoutAddress(current,fp,url);
+ });
  if(!removed)throw unavailable();
  void locate(fp,{fresh:true});
+ return removed;
 }
-// Asked of an address the person lists: is it the machine? One that proves itself joins the list it is reached by.
+// Undo of a removal: the stored entry back, without asking the machine again (it proved itself when it was kept).
+async function restoreMachineAddress(fp,entry){
+ const pairing=editablePairing(fp);
+ let restored=false;
+ await keepPairings(current=>{const latest=current.list.find(p=>p.fp===fp);if(!latest||!samePairing(latest,pairing))return current;restored=true;return withRestoredAddress(current,fp,entry)});
+ if(!restored)throw unavailable();
+ void locate(fp,{fresh:true});
+}
+// Asked of an address the person lists: is it the machine? Nothing is changed by the answer.
 async function checkMachineAddress(fp,url){
  const pairing=editablePairing(fp);
- const result=await checkAddress(pairing,url,{get:fetch});
- if(result==='reachable'&&(pairing.unproven_urls||[]).includes(url)){
-  let kept=false;
-  await keepPairings(current=>{const latest=current.list.find(p=>p.fp===fp);if(!latest||!samePairing(latest,pairing))return current;kept=true;return withProvenAddress(current,fp,url)});
-  if(!kept)throw unavailable();
-  void locate(fp,{fresh:true});
- }
- return result;
+ return checkAddress(pairing,url,{get:fetch,origin:location.origin});
 }
 // Forgotten here at once; the machine is asked to revoke the token too, only at an address that proves it is that
 // machine — the token goes nowhere else — and without waiting on it: it is a courtesy, not a condition.
@@ -3370,6 +3376,7 @@ window.sidevoiceActions={
  forgetMachine,
  addMachineAddress,
  removeMachineAddress,
+ restoreMachineAddress,
  checkMachineAddress,
  pairDevice,
  localHostDevices,

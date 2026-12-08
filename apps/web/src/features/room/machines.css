@@ -122,13 +122,3 @@
 
 /* A change the app could not make (the updates' mode): said under its row. */
 .host-status-error { display: block; font-size: var(--sv-font-sm); color: var(--sv-danger); }
-
-/* A machine's addresses (MachineAddresses): rows, a compact list, or chips. Placed here, painted by the components module. */
-.host-addresses-hint { margin: 0; }
-.address-editor { display: grid; gap: var(--sv-space-3); width: 100%; }
-.address-editor-actions { display: flex; justify-content: flex-end; gap: var(--sv-space-2); }
-.address-row:is(div) { padding: var(--sv-space-3) var(--sv-space-5); }
-.address-row--add { padding-block: var(--sv-space-2); }
-.address-chips { display: flex; flex-wrap: wrap; gap: var(--sv-space-2); margin: 0; padding: 0; list-style: none; }
-.address-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); max-width: 100%; }
-.address-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); margin-top: var(--sv-space-3); }
