@@ -34,7 +34,7 @@ const NEXT_VERSION = "0.35.0";
 /** This computer (MacBook, in the app), the NUC and the old laptop are the journeys' (shots.ts). A machine a pairing code adds (the dev panel copies one: `sampleCode`). */
 const WORKSTATION = { fp: "fp-ws", host: "Workstation", urls: ["https://workstation.example:8768"] };
 
-const RUNNING: LocalHostStatus = { state: "running", reachable: true, installed: true, service: "launchd", core: { version: "0.21.4", api: 1 }, product_version: "0.21.4", calls: 0 };
+const RUNNING: LocalHostStatus = { state: "running", reachable: true, installed: true, service: "launchd", core: { version: "0.21.4", api: 1 }, product_version: "0.23.0", calls: 0 };
 const STOPPED: LocalHostStatus = { ...RUNNING, state: "stopped-by-person", reachable: false };
 
 const ok = { reach: "ok", via: "node" } as const;
@@ -93,7 +93,7 @@ export function playgroundFacts(kind: HostKind): Record<string, unknown> {
     roomSeen: { [web]: Date.now(), [release]: Date.now(), [notes]: Date.now(), ...(app ? { [landing]: Date.now() } : {}) },
     hostAgents: { [NUC.fp]: agentsListing(), [LAPTOP.fp]: agentsListing(), ...(app ? { [THIS.fp]: agentsListing() } : {}) },
     // The NUC runs the pinned minor's newest patch; the old laptop an older minor (Settings › Updates says how to update it).
-    remoteHostStatus: { [NUC.fp]: { version: "0.21.4" }, [LAPTOP.fp]: { version: "0.20.3" } },
+    remoteHostStatus: { [NUC.fp]: { version: "0.23.0" }, [LAPTOP.fp]: { version: "0.20.3" } },
     voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" },
     modelsRemovable: true,
     deleteUnusedDays: 7,
@@ -337,7 +337,7 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
         if (codeLife === "fails") throw refused("core.unreachable");
         return { code: sampleCode(), expires_in: codeLife === "short" ? 40 : 600, reach: "direct" };
       },
-      version: async () => ({ bridge: 1, bundled: { minor: "0.21" }, installed: { version: "0.21.4" }, core_api: 1, update: "current", latest: "0.21.4" }),
+      version: async () => ({ bridge: 1, bundled: { minor: "0.23" }, installed: { version: "0.23.0" }, core_api: 1, update: "current", latest: "0.23.0" }),
       update: async () => facts().localHostStatus,
     },
     callControls: {
