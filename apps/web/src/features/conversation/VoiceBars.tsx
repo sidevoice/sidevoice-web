@@ -9,8 +9,8 @@ import "./voice-bars.css";
  * the fully rounded bar, reduced motion, the labels) is here, once.
  *   wave   the voice so far, scrolling right to left as it is spoken: a settings try (was VoiceWaveform).
  *   mark   five bars in the brand mark's shape that follow a voice where they are live, blinking while it is transcribed: the
- *          person's pill (TurnPill), on the stage and in the transcript (still there: the call bar's meter shows the voice) and on
- *          the floating card (live) (was TurnPill's own bars).
+ *          person's pill (TurnPill), wherever it shows: the stage, the transcript, the floating card and the transcript's window
+ *          (was TurnPill's own bars).
  *   meter  five bars of the microphone's level now: the floating card's devices button, from `--mic-level` that the runtime writes
  *          on the page with no render (was MicWave; the room's bar shows a meter of its own instead), or the card's own, from the
  *          last readings (was the card's own).
@@ -255,7 +255,7 @@ type MarkProps = {
   /** The microphone's level now, 0 to 1 (a voice try, say); by default the call's own. */
   level?: () => number;
   /** Whether they read the microphone (only while listening, in sight, with motion allowed); false for a copy that is only measured,
-   *  or where the level shows elsewhere (the person's pill, TurnPill: the room's bar shows it): they hold the mark's shape. */
+   *  where they hold the mark's shape. */
   live?: boolean;
 };
 

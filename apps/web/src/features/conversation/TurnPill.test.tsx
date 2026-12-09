@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { TurnFollowsCall, TurnPill } from "./TurnPill";
+import { TurnPill } from "./TurnPill";
 import { VOICE_MARK_SHAPE as TURN_BAR_SHAPE, markBarScales as turnBarScales } from "./VoiceBars";
 
 const stylesheet = () => readFileSync(path.join(import.meta.dirname, "voice-bars.css"), "utf8");
@@ -86,17 +86,17 @@ test("while listening the bars follow the level they are given, by transform", a
   expect(bars(container).map((bar) => bar.style.transform)).toEqual(moved);
 });
 
-/* In a call no level is given: the room's call bar shows the microphone's level in its meter (decided, operator 2026-12-03; the
- * floating card's bar in its own bars), so the pill says the turn is open and holds the mark's shape: the level is drawn once. */
-test("in a call (no level given) the bars hold the mark's shape while listening and read nothing of the call's microphone", async () => {
-  const level = vi.fn(() => 0.5);
+/* In a call no level is given: the pill follows the call's microphone wherever it shows — the stage, the transcript, the floating
+ * card, the transcript's window (operator, 2026-12-09: the same pill everywhere, moving with the real voice). */
+test("in a call (no level given) the bars follow the call's microphone while listening, on the stage and in the transcript", async () => {
+  const level = vi.fn(() => 0.6);
   window.sidevoiceAudio = { level, readWaveform: vi.fn(() => null) } as unknown as typeof window.sidevoiceAudio;
-  const { container } = render(<TurnPill phase="listening" size="stage" />);
-  await act(() => wait(200));
-  expect(level).not.toHaveBeenCalled();
-  expect(window.sidevoiceAudio!.readWaveform).not.toHaveBeenCalled();
-  for (const bar of bars(container)) expect(bar.style.transform).toBe("");
-  expect(bars(container).map((bar) => Number(bar.style.getPropertyValue("--s")))).toEqual(TURN_BAR_SHAPE);
+  const stage = render(<TurnPill phase="listening" size="stage" />);
+  const transcript = render(<TurnPill className="chat-bubble" data-role="user" phase="listening" />);
+  await act(() => wait(150));
+  expect(level).toHaveBeenCalled();
+  expect(bars(stage.container)[4].style.transform).toBe("scaleY(0.6)");
+  expect(bars(transcript.container)[4].style.transform).toBe("scaleY(0.6)");
 });
 
 test("transcribing blinks: nothing reads the microphone, the bars are marked for the blink, and what listening wrote is gone", async () => {
@@ -162,11 +162,12 @@ test("one capsule of its own: the place's class beside its own, the transcript's
   expect([...pill!.querySelector(".turn-pill-lead")!.children].map((child) => child.className)).toEqual(["ui-swap ui-swap--icon turn-glyph", "turn-bars"]);
 });
 
-test("on the floating card (TurnFollowsCall) the pill follows the call's microphone with no level given, as it always did there", async () => {
-  const level = vi.fn(() => 0.6);
-  window.sidevoiceAudio = { level, readWaveform: () => null } as unknown as typeof window.sidevoiceAudio;
-  const { container } = render(<TurnFollowsCall.Provider value><TurnPill phase="listening" size="stage" /></TurnFollowsCall.Provider>);
-  await act(() => wait(150));
-  expect(level).toHaveBeenCalled();
-  expect(bars(container)[4].style.transform).toBe("scaleY(0.6)");
+test("frozen (a copy that is only measured) reads nothing of the call's microphone and holds the mark's shape", async () => {
+  const level = vi.fn(() => 0.5);
+  window.sidevoiceAudio = { level, readWaveform: vi.fn(() => null) } as unknown as typeof window.sidevoiceAudio;
+  const { container } = render(<TurnPill phase="listening" size="stage" frozen />);
+  await act(() => wait(200));
+  expect(level).not.toHaveBeenCalled();
+  for (const bar of bars(container)) expect(bar.style.transform).toBe("");
+  expect(bars(container).map((bar) => Number(bar.style.getPropertyValue("--s")))).toEqual(TURN_BAR_SHAPE);
 });

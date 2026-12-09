@@ -124,8 +124,8 @@ export const StageSizes: Story = {
   },
 };
 
-/** The bars following a level (a voice try passes one; in a call none is given, and they hold the mark's shape: the bar's meter shows
- *  the level). Still under reduced motion. */
+/** The bars following a level (a voice try passes one; in a call none is given, and they follow the call's microphone). Still under
+ *  reduced motion. */
 export const WithLevel: Story = {
   render: () => (
     <div className="catalogue-stack">
