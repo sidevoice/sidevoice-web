@@ -3,6 +3,8 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { TurnPill } from "./TurnPill";
 import { MessageGroup } from "./MessageGroup";
 import type { LiveRow, RunView } from "./transcript-blocks";
+import { PersonTurn } from "../call/PersonTurn";
+import type { ConversationView } from "../../state/room-types";
 import { voiceType } from "../avatar/creature/stage-frame";
 import { CancelTurn } from "./MessageBubble";
 
@@ -17,6 +19,8 @@ import { CancelTurn } from "./MessageBubble";
  * transcribed (IconSwap), the edge and the ink crossfading with it. "Looks" sets it beside how it was; "Phase change" plays
  * the change. */
 
+const THREAD = "fp-nuc|t-web";
+
 /** A voice-like level, 0 to 1: two slow sines, so the bars ripple as speech does. */
 const speech = () => {
   const now = performance.now();
@@ -30,9 +34,10 @@ function Label({ children }: { children: ReactNode }) {
 /** The stage's pill (PersonTurn), in the floating card's docked column so it lays in the flow instead of
  *  under a creature. `person` is the stage's person type in px (StageVoice sets it from the tile, voiceType). */
 function Stage({ phase, cancellable = true, person }: { phase: "listening" | "transcribing"; cancellable?: boolean; person?: number }) {
+  const conversation: ConversationView = { thread: THREAD, messages: [], pendingText: "", pendingCancellable: cancellable, pendingPhase: phase };
   const style = person ? ({ "--fsP": `${person}px`, "--lhP": `${Math.round(person * 1.4286)}px` } as CSSProperties) : undefined;
   return <div className="docked-voice" style={{ ...style, justifyItems: "start" }}>
-    <TurnPill className="vcap card person pill" size="stage" phase={phase} frozen action={cancellable ? <CancelTurn /> : undefined} />
+    <PersonTurn conversation={conversation} frozen />
   </div>;
 }
 
