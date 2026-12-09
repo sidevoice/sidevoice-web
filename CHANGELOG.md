@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.38.0](https://github.com/sidevoice/sidevoice-web/compare/v0.37.0...v0.38.0) (2026-12-09)
+
+
+### Features
+
+* **deps:** the Sidevoice service 0.23, and CI keeps the pin on the latest service minor ([#677](https://github.com/sidevoice/sidevoice-web/issues/677)) ([f2ad187](https://github.com/sidevoice/sidevoice-web/commit/f2ad187f7fd3d3987c467e9b992d7d6308d9605f))
+* **turn-pill:** one dark pill everywhere, its bars following the real voice ([#678](https://github.com/sidevoice/sidevoice-web/issues/678)) ([65c1fe1](https://github.com/sidevoice/sidevoice-web/commit/65c1fe147617e140bcdccb69d109dbcb1330618c))
+
 ## [0.37.0](https://github.com/sidevoice/sidevoice-web/compare/v0.36.0...v0.37.0) (2026-12-08)
 
 
