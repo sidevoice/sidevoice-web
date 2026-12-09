@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.37.0](https://github.com/sidevoice/sidevoice-web/compare/v0.36.0...v0.37.0) (2026-12-08)
+
+
+### Features
+
+* **machines:** edit a machine's addresses without pairing again ([#657](https://github.com/sidevoice/sidevoice-web/issues/657)) ([c346736](https://github.com/sidevoice/sidevoice-web/commit/c34673615f7bb2f65213027f1e6eded2554c5ec4))
+* **pairing:** verify the host-bound identity proof and say host-mismatch ([#669](https://github.com/sidevoice/sidevoice-web/issues/669)) ([a10fee0](https://github.com/sidevoice/sidevoice-web/commit/a10fee07511b9abeabbc33833f13cebd53a55e03))
+* **room:** rename a conversation ([#671](https://github.com/sidevoice/sidevoice-web/issues/671)) ([4f08e75](https://github.com/sidevoice/sidevoice-web/commit/4f08e751bee497edeafb040519d91b680288e68a))
+* **settings:** a phone's back gesture shows Settings' level without a second slide ([#675](https://github.com/sidevoice/sidevoice-web/issues/675)) ([9b97187](https://github.com/sidevoice/sidevoice-web/commit/9b9718779bdb39122a58d64ba3d2c895f67252bb))
+* **settings:** reduce other apps' media by 80, 50 or 25 % ([#668](https://github.com/sidevoice/sidevoice-web/issues/668)) ([2a868ce](https://github.com/sidevoice/sidevoice-web/commit/2a868ce955a5e578c097d50442a08ca8952beb69))
+
 ## [0.36.0](https://github.com/sidevoice/sidevoice-web/compare/v0.35.0...v0.36.0) (2026-12-07)
 
 
