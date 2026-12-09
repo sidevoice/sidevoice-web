@@ -54,11 +54,11 @@ Release itself.
 
 ## The Sidevoice service minor this web works with
 
-`apps/web/public/service.pin.json` (`{ "minor": "0.21" }`) declares the one minor of the Sidevoice service this web speaks
+`apps/web/public/service.pin.json` (`{ "minor": "0.23" }`) declares the one minor of the Sidevoice service this web speaks
 the contract of. It ships in the build (`voice/service.pin.json`); the page judges every machine against it, and the
 desktop app reads it from the web it bundles (`web.pin.json`), updating this device's service to the newest patch of that
 minor and never to the next one. A service release that is a minor (`feat` in the service) arrives with the web (and so the
-desktop app) that bumps this file; a patch (`fix`) needs nothing here. This file is the only place the minor is written. A PR that moves it is a change of the web and is titled `feat(deps): ...` (guideline, section 1).
+desktop app) that bumps this file; a patch (`fix`) needs nothing here. This file is the only place the minor is written. CI (`ci.yml`, job `service-pin`) fails every PR, and so the release PR, while the pin is not the minor of the latest service release: a service minor cannot ship web releases without this file moving. A PR that moves it is a change of the web and is titled `feat(deps): ...` (guideline, section 1).
 
 ## Which version comes next
 

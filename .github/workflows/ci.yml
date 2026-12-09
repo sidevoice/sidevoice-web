@@ -33,6 +33,39 @@ jobs:
       - run: npm test
       - run: node scripts/release.mjs dist
 
+  service-pin:
+    # apps/web/public/service.pin.json must name the minor of the newest Sidevoice service release (RELEASING.md,
+    # "The Sidevoice service minor this web works with"). A service minor that ships without the web moving the pin
+    # leaves every machine on it "newer than this app supports", and the desktop app keeps installing the old minor.
+    name: Service pin is the latest service minor
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pinned=$(jq -r .minor apps/web/public/service.pin.json)
+          latest=""
+          for attempt in 1 2 3; do
+            if latest=$(gh api repos/sidevoice/sidevoice-connector/releases/latest --jq .tag_name); then
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Could not read the latest service release (attempt $attempt/3); retrying in 10 seconds."
+              sleep 10
+            fi
+          done
+          if [ -z "$latest" ]; then
+            echo "::error::could not read the latest service release"
+            exit 1
+          fi
+          latest_minor=$(echo "${latest#v}" | cut -d. -f1,2)
+          if [ "$pinned" != "$latest_minor" ]; then
+            echo "::error file=apps/web/public/service.pin.json::service.pin.json pins $pinned, but the latest Sidevoice service release is $latest. Move the pin to $latest_minor in a feat(deps) PR (RELEASING.md)."
+            exit 1
+          fi
+          echo "service.pin.json pins $pinned; the latest service release is $latest."
+
   image:
     name: Container image (built, not pushed)
     runs-on: ubuntu-24.04
