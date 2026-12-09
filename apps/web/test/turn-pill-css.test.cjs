@@ -24,6 +24,8 @@ test("the pill wears the stage's dark box wherever it shows: white glyph listeni
   assert.match(base, /--turn-fill: rgb\(22 16 32 \/ 84%\); --turn-inner: inset 0 1px 0 rgb\(255 255 255 \/ 8%\); --turn-edge: rgb\(255 255 255 \/ 12%\); --turn-ink: rgb\(255 255 255 \/ 75%\); --turn-bars: #cdbbf0;/);
   assert.match(base, /transition: border-color var\(--sv-dur-swap\) var\(--sv-ease\), color var\(--sv-dur-swap\) var\(--sv-ease\);/);
   assert.match(rule(pill, '.turn-pill[data-phase="listening"]'), /--turn-ink: #fff;/);
+  assert.match(pill, /\.transcript\[data-theme="dark"\] \.turn-pill\[data-size\] \{ --turn-edge: rgb\(255 255 255 \/ 28%\); \}/);
+  assert.match(pill, /\[data-sv-turn-pill="before"\] \.turn-pill\[data-size\] \{[^}]*--turn-bars: initial;/);
   assert.match(rule(read("features/conversation/voice-bars.css"), ".turn-bars"), /color: var\(--turn-bars, var\(--sv-accent\)\);/);
   // The box (84% of rgb(22 16 32)) over white, its lightest ground: the inks and the bars read on it.
   const box = [22, 16, 32].map((v) => v * .84 + 255 * .16);
@@ -41,6 +43,7 @@ test("both places draw it from the pill's properties, at its type", () => {
   assert.match(stage, /font-size: var\(--pill-fs\); line-height: 1;/);
   // The card's own values behind them, so the comparison's "before" (the pill's properties unset) draws the white card again.
   assert.match(stage, /--vcap-fill: var\(--turn-fill, var\(--vcap-card-fill\)\); --vcap-ink: var\(--turn-ink, var\(--vcap-card-ink\)\); --vcap-edge: var\(--turn-edge, var\(--vcap-card-edge\)\); --vcap-inner: var\(--turn-inner, var\(--vcap-card-inner\)\);/);
+  assert.match(read("features/call/stage-voice.css"), /\.stage-voice\[data-look="lower-third"\] > \.vcap\.card:not\(\.pill\) \{ --vcap-fill: rgb\(22 16 32 \/ 84%\); --vcap-ink: #fff;/);
 });
 
 test("the Pill primitive is gone: no module class for it anywhere", () => {

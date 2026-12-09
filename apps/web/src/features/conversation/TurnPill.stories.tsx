@@ -3,9 +3,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { TurnPill } from "./TurnPill";
 import { MessageGroup } from "./MessageGroup";
 import type { LiveRow, RunView } from "./transcript-blocks";
-import { PersonTurn } from "../call/PersonTurn";
 import { voiceType } from "../avatar/creature/stage-frame";
-import type { ConversationView } from "../../state/room-types";
 import { CancelTurn } from "./MessageBubble";
 
 /* The person's open turn, one component (TurnPill) at every place that shows it. The stage's copy is drawn by PersonTurn
@@ -18,8 +16,6 @@ import { CancelTurn } from "./MessageBubble";
  * becomes once sent), a live accent edge while listening, and the microphone turning into the transcript's lines as it is
  * transcribed (IconSwap), the edge and the ink crossfading with it. "Looks" sets it beside how it was; "Phase change" plays
  * the change. */
-
-const THREAD = "fp-nuc|t-web";
 
 /** A voice-like level, 0 to 1: two slow sines, so the bars ripple as speech does. */
 const speech = () => {
@@ -34,13 +30,21 @@ function Label({ children }: { children: ReactNode }) {
 /** The stage's pill (PersonTurn), in the floating card's docked column so it lays in the flow instead of
  *  under a creature. `person` is the stage's person type in px (StageVoice sets it from the tile, voiceType). */
 function Stage({ phase, cancellable = true, person }: { phase: "listening" | "transcribing"; cancellable?: boolean; person?: number }) {
-  const conversation: ConversationView = { thread: THREAD, messages: [], pendingText: "", pendingCancellable: cancellable, pendingPhase: phase };
   const style = person ? ({ "--fsP": `${person}px`, "--lhP": `${Math.round(person * 1.4286)}px` } as CSSProperties) : undefined;
-  return <div className="docked-voice" style={{ ...style, justifyItems: "start" }}><PersonTurn conversation={conversation} /></div>;
+  return <div className="docked-voice" style={{ ...style, justifyItems: "start" }}>
+    <TurnPill className="vcap card person pill" size="stage" phase={phase} frozen action={cancellable ? <CancelTurn /> : undefined} />
+  </div>;
 }
 
 /** The transcript's pill: a run of the person's with the open turn at its foot (MessageGroup), in the transcript's colours. */
-function Transcript({ live }: { live: LiveRow[] }) {
+function Transcript({ phase, cancellable = true }: { phase: "listening" | "transcribing"; cancellable?: boolean }) {
+  return <div className="transcript" style={{ width: 320 }}>
+    <TurnPill className="chat-bubble" data-role="user" phase={phase} frozen action={cancellable ? <CancelTurn /> : undefined} />
+  </div>;
+}
+
+/** The actual transcript composition, used where this catalogue story demonstrates live rows rather than a static comparison. */
+function LiveTranscript({ live }: { live: LiveRow[] }) {
   const run: RunView = { id: "you", role: "user", name: "", messages: [], thread: null, live };
   return <div className="transcript" style={{ width: 320 }}><MessageGroup run={run} sig={JSON.stringify(live)} /></div>;
 }
@@ -99,10 +103,10 @@ export const StageAndTranscript: Story = {
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "max-content max-content", gap: "20px 40px", alignItems: "center" }}>
       <Label>Stage pill (PersonTurn, look card)</Label><Label>Transcript pill (MessageGroup, OpenTurn)</Label>
-      <Stage phase="listening" /><Transcript live={[{ kind: "turn", phase: "listening", cancellable: true }]} />
-      <Stage phase="transcribing" /><Transcript live={[{ kind: "turn", phase: "transcribing", cancellable: true }]} />
-      <Stage phase="listening" cancellable={false} /><Transcript live={[{ kind: "turn", phase: "listening", cancellable: false }]} />
-      <Stage phase="transcribing" cancellable={false} /><Transcript live={[{ kind: "turn", phase: "transcribing", cancellable: false }]} />
+      <Stage phase="listening" /><Transcript phase="listening" />
+      <Stage phase="transcribing" /><Transcript phase="transcribing" />
+      <Stage phase="listening" cancellable={false} /><Transcript phase="listening" cancellable={false} />
+      <Stage phase="transcribing" cancellable={false} /><Transcript phase="transcribing" cancellable={false} />
     </div>
   ),
 };
@@ -118,7 +122,7 @@ export const StageSizes: Story = {
           const person = w ? voiceType(w, h).person : 16;
           return <div key={name}><Label>{`${name}: person type ${Math.round(person * 10) / 10}px`}</Label><Stage phase="listening" person={person} /></div>;
         })}
-        <div><Label>Transcript (fixed)</Label><Transcript live={[{ kind: "turn", phase: "listening", cancellable: true }]} /></div>
+        <div><Label>Transcript (fixed)</Label><Transcript phase="listening" /></div>
       </div>
     );
   },
@@ -143,10 +147,10 @@ export const WithLevel: Story = {
 export const TranscriptLiveRows: Story = {
   render: () => (
     <div className="catalogue-stack">
-      <div><Label>Open turn, listening</Label><Transcript live={[{ kind: "turn", phase: "listening", cancellable: true }]} /></div>
-      <div><Label>Open turn, transcribing</Label><Transcript live={[{ kind: "turn", phase: "transcribing", cancellable: true }]} /></div>
+      <div><Label>Open turn, listening</Label><LiveTranscript live={[{ kind: "turn", phase: "listening", cancellable: true }]} /></div>
+      <div><Label>Open turn, transcribing</Label><LiveTranscript live={[{ kind: "turn", phase: "transcribing", cancellable: true }]} /></div>
       {/* The person's own words (fixture data, not the product's). */}
-      <div><Label>Draft (being said, not sent yet)</Label><Transcript live={[{ kind: "draft", text: "Can you run the release checklist again", cancellable: true }]} /></div>
+      <div><Label>Draft (being said, not sent yet)</Label><LiveTranscript live={[{ kind: "draft", text: "Can you run the release checklist again", cancellable: true }]} /></div>
     </div>
   ),
 };
@@ -162,8 +166,8 @@ export const Looks: Story = {
       {LOOKS.map(({ look, name }) => (
         <div key={look} style={{ display: "contents" }}>
           <Label>{name}</Label>
-          <div data-sv-turn-pill={scope(look)} className="catalogue-stack"><Stage phase="listening" /><Transcript live={[{ kind: "turn", phase: "listening", cancellable: true }]} /></div>
-          <div data-sv-turn-pill={scope(look)} className="catalogue-stack"><Stage phase="transcribing" /><Transcript live={[{ kind: "turn", phase: "transcribing", cancellable: true }]} /></div>
+          <div data-sv-turn-pill={scope(look)} className="catalogue-stack"><Stage phase="listening" /><Transcript phase="listening" /></div>
+          <div data-sv-turn-pill={scope(look)} className="catalogue-stack"><Stage phase="transcribing" /><Transcript phase="transcribing" /></div>
         </div>
       ))}
     </div>
