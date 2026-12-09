@@ -24,7 +24,7 @@
 }
 
 /* ----- mark: five bars in the brand mark's shape (the person's pill, TurnPill), sized in the em of what holds them */
-.turn-bars { display: inline-flex; align-items: center; gap: .13em; height: 1.2em; color: var(--sv-accent); }
+.turn-bars { display: inline-flex; align-items: center; gap: .13em; height: 1.2em; color: var(--turn-bars, var(--sv-accent)); }
 .turn-bars i { display: block; width: .22em; height: 100%; border-radius: .11em; background: currentColor; transform: scaleY(var(--s)); }
 /* Listening: the mark writes each bar's transform at the level (no transition: one restarted on every reading is what the motion guard forbids).
  * Transcribing: they blink, a wave from the first bar to the last: down to under a third of their height and to .4 of their strength,

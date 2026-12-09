@@ -11,14 +11,13 @@
   --pill-fs: calc(13px * var(--sv-text-scale, 1));
   --pill-pad: .45em .95em;
   --turn-fill: rgb(22 16 32 / 84%); --turn-inner: inset 0 1px 0 rgb(255 255 255 / 8%);
-  --turn-edge: rgb(255 255 255 / 12%); --turn-ink: rgb(255 255 255 / 75%);
+  --turn-edge: rgb(255 255 255 / 12%); --turn-ink: rgb(255 255 255 / 75%); --turn-bars: #cdbbf0;
   display: inline-flex; align-items: center; gap: .5em; box-sizing: border-box; max-width: 100%; padding: var(--pill-pad); white-space: nowrap;
   transition: border-color var(--sv-dur-swap) var(--sv-ease), color var(--sv-dur-swap) var(--sv-ease);
 }
 .turn-pill[data-size="stage"] { --pill-fs: calc(var(--fs, 16px) * .78); }
 .turn-pill[data-action] { --pill-pad: .45em .4em .45em .95em; }
 .turn-pill[data-phase="listening"] { --turn-ink: #fff; }
-.turn-pill .turn-bars { color: #cdbbf0; }
 .turn-pill-lead { display: inline-flex; align-items: center; gap: .5em; }
 /* The glyph's two faces, one place (IconSwap: the larger face's size, so the pill keeps its width). */
 .turn-pill .turn-mic { width: 1.3em; height: 1.3em; flex: none; }
