@@ -19,17 +19,19 @@ const token = (name) => hex(new RegExp(`${name}: (#[0-9a-f]{6});`).exec(light)[1
 const luminance = (rgb) => { const [r, g, b] = rgb.map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test("the pill wears the person's bubble; listening, a live accent edge and the accent's ink; the change fades", () => {
+test("the pill wears the stage's dark box wherever it shows: white glyph listening, 75% transcribing, lila bars; the change fades", () => {
   const base = rule(pill, ".turn-pill[data-size]");
-  assert.match(base, /--turn-fill: var\(--sv-person-bubble-bg\); --turn-inner: var\(--sv-person-bubble-inner\); --turn-edge: var\(--sv-person-bubble-edge\); --turn-ink: var\(--sv-text-muted\);/);
+  assert.match(base, /--turn-fill: rgb\(22 16 32 \/ 84%\); --turn-inner: inset 0 1px 0 rgb\(255 255 255 \/ 8%\); --turn-edge: rgb\(255 255 255 \/ 12%\); --turn-ink: rgb\(255 255 255 \/ 75%\); --turn-bars: #cdbbf0;/);
   assert.match(base, /transition: border-color var\(--sv-dur-swap\) var\(--sv-ease\), color var\(--sv-dur-swap\) var\(--sv-ease\);/);
-  assert.match(rule(pill, '.turn-pill[data-phase="listening"]'), /--turn-edge: color-mix\(in srgb, var\(--sv-accent\) 55%, var\(--sv-accent-soft\)\); --turn-ink: var\(--sv-accent-text\);/);
-  // Measured in light: the live edge holds 3:1 on white, the inks read on the person's soft fill.
-  const [accent, soft] = [token("--sv-accent"), token("--sv-accent-soft")];
-  const edge = accent.map((v, i) => v * .55 + soft[i] * .45);
-  assert.ok(contrast(edge, [255, 255, 255]) >= 3, "the live edge on white");
-  assert.ok(contrast(token("--sv-accent-text"), soft) >= 4.5, "the microphone's ink on the fill");
-  assert.ok(contrast(token("--sv-text-muted"), soft) >= 4.5, "the lines' ink on the fill");
+  assert.match(rule(pill, '.turn-pill[data-phase="listening"]'), /--turn-ink: #fff;/);
+  assert.match(pill, /\.transcript\[data-theme="dark"\] \.turn-pill\[data-size\] \{ --turn-edge: rgb\(255 255 255 \/ 28%\); \}/);
+  assert.match(pill, /\[data-sv-turn-pill="before"\] \.turn-pill\[data-size\] \{[^}]*--turn-bars: initial;/);
+  assert.match(rule(read("features/conversation/voice-bars.css"), ".turn-bars"), /color: var\(--turn-bars, var\(--sv-accent\)\);/);
+  // The box (84% of rgb(22 16 32)) over white, its lightest ground: the inks and the bars read on it.
+  const box = [22, 16, 32].map((v) => v * .84 + 255 * .16);
+  assert.ok(contrast([255, 255, 255], box) >= 4.5, "the microphone's ink on the box");
+  assert.ok(contrast([255, 255, 255].map((v, i) => v * .75 + box[i] * .25), box) >= 4.5, "the lines' ink on the box");
+  assert.ok(contrast(hex("#cdbbf0"), box) >= 3, "the bars on the box");
 });
 
 test("both places draw it from the pill's properties, at its type", () => {
@@ -41,6 +43,7 @@ test("both places draw it from the pill's properties, at its type", () => {
   assert.match(stage, /font-size: var\(--pill-fs\); line-height: 1;/);
   // The card's own values behind them, so the comparison's "before" (the pill's properties unset) draws the white card again.
   assert.match(stage, /--vcap-fill: var\(--turn-fill, var\(--vcap-card-fill\)\); --vcap-ink: var\(--turn-ink, var\(--vcap-card-ink\)\); --vcap-edge: var\(--turn-edge, var\(--vcap-card-edge\)\); --vcap-inner: var\(--turn-inner, var\(--vcap-card-inner\)\);/);
+  assert.match(read("features/call/stage-voice.css"), /\.stage-voice\[data-look="lower-third"\] > \.vcap\.card:not\(\.pill\) \{ --vcap-fill: rgb\(22 16 32 \/ 84%\); --vcap-ink: #fff;/);
 });
 
 test("the Pill primitive is gone: no module class for it anywhere", () => {

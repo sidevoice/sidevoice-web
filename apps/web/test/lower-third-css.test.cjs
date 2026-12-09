@@ -47,7 +47,7 @@ test("the lower third is the only look left, and every rule of it is the stage's
 test("the box stands at the stage's foot (over the transcript's button where the tile holds it), its rules after every card rule they tie with", () => {
   assert.match(declared(`${LT} > .vcap`, "bottom"), /var\(--vcap-floor\)/);
   assert.match(declared(`${LT} > .vcap`, "top"), /^auto$/);
-  const paint = css.indexOf(`${LT} > .vcap.card {`);
+  const paint = css.indexOf(`${LT} > .vcap.card:not(.pill) {`);
   for (const earlier of [".vcap.card.person.sent {", ".vcap.card.pill {", '[data-theme="dark"] .vcap.card {']) assert.ok(css.indexOf(earlier) < paint, `${earlier} after the lower third's paint`);
   // Two lines a page and as many for what was sent, read off the cards (StageCaptions says how many).
   assert.match(declared(`${LT} > .vcap.agent .paged-text`, "height"), /var\(--paged-lines, 2\)/);
@@ -75,11 +75,11 @@ const lum = (rgb) => { const [r, g, b] = rgb.map((c) => { c /= 255; return c <= 
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 const rgba = (text) => { const m = /rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/.exec(text); return { rgb: [+m[1], +m[2], +m[3]], alpha: +m[4] / 100 }; };
 const WHITE = [255, 255, 255];
-const box = rgba(declared(`${LT} > .vcap.card`, "--vcap-fill"));
+const box = rgba(declared(`${LT} > .vcap.card:not(.pill)`, "--vcap-fill"));
 const boxOnWhite = over(box.rgb, box.alpha, WHITE);
 
 test("words are AA over the brightest scene: the reply white, its words not said yet, what the person sent in their lila", () => {
-  assert.equal(declared(`${LT} > .vcap.card`, "--vcap-ink"), "#fff");
+  assert.equal(declared(`${LT} > .vcap.card:not(.pill)`, "--vcap-ink"), "#fff");
   assert.ok(ratio(WHITE, boxOnWhite) >= 7, "the reply's words");
   const quiet = Number(declared(`${LT} > .vcap .lit-base`, "opacity"));
   assert.ok(ratio(over(WHITE, quiet, boxOnWhite), boxOnWhite) >= 4.5, "not said yet");

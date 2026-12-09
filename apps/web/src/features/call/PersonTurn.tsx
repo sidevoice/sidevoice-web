@@ -40,14 +40,16 @@ function SentBubble({ turn, delivery, cut, away, onDone, captions }: { turn: Sen
 
 /** The person's turn on the stage: the pill while they speak and while it is transcribed; once transcribed, what is sent, for its
  *  moment, then it lifts away. */
-export function PersonTurn({ conversation, cut: over = false, captions = "card", unseen = false }: { conversation: ConversationView;
+export function PersonTurn({ conversation, cut: over = false, captions = "card", unseen = false, frozen = false }: { conversation: ConversationView;
   /** Something newer took the stage's place for it (the agent's reply): what was sent lifts away. */
   cut?: boolean;
   /** What the cards wear (StageCaptions): the room's stage, the lower third; the desktop card, its white cards. */
   captions?: CaptionsLook;
   /** Only the agent's captions show (state/captions.ts): nothing drawn, the clocks kept (what is sent goes on its own time, unseen)
    *  and the turn still announced to a screen reader. */
-  unseen?: boolean }) {
+  unseen?: boolean;
+  /** Do not read the microphone; for static copies such as the catalogue. */
+  frozen?: boolean }) {
   const pending = !!conversation.pendingText || !!conversation.pendingPhase;
   const { turns, done } = useSentTurns(conversation);
   const taken = useTakenBack(pending);
@@ -58,10 +60,9 @@ export function PersonTurn({ conversation, cut: over = false, captions = "card",
       delivery={conversation.messages.find((message) => message.role === "user" && (message.segment ?? String(message.time)) === turn.key)?.delivery} cut={pending || over} away={unseen || turn.thread !== conversation.thread} />)}
     {unseen && pending && <TurnAnnouncer phase={conversation.pendingPhase} />}
     {!unseen && (pending || taken.leaving) && (
-      // The one TurnPill (the transcript's is the same): five bars, still while the bar's meter shows the voice (following it on the
-      // floating card), and blinking while transcribed; the announcer
+      // The one TurnPill (the transcript's is the same): five bars following the voice, and blinking while transcribed; the announcer
       // beside them says "Transcribing" to a screen reader, once. No visible word.
-      <TurnPill key={"live-" + taken.round} className="vcap card person pill" size="stage" phase={transcribing ? "transcribing" : "listening"} data-leaving={taken.leaving || undefined}
+      <TurnPill key={"live-" + taken.round} className="vcap card person pill" size="stage" phase={transcribing ? "transcribing" : "listening"} frozen={frozen} data-leaving={taken.leaving || undefined}
         action={(conversation.pendingCancellable || taken.leaving) && <CancelTurn disabled={taken.leaving} onCancel={taken.take} />}>
         <TurnAnnouncer phase={conversation.pendingPhase} />
       </TurnPill>

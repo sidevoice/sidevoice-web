@@ -150,7 +150,7 @@
 .stage-tile:has(> .transcript-entry) > .stage-voice[data-look="lower-third"] { --vcap-floor: calc(var(--stage-inset, 16px) + var(--entry, 44px) + 8 * var(--u, 1px)); }
 .stage-voice[data-look="lower-third"] > .vcap { top: auto; bottom: var(--vcap-floor); transform-origin: 50% 100%; }
 /* (After every card rule above: it wins their ties, the person's soft fill included.) */
-.stage-voice[data-look="lower-third"] > .vcap.card { --vcap-fill: rgb(22 16 32 / 84%); --vcap-ink: #fff; --vcap-edge: rgb(255 255 255 / 12%);
+.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { --vcap-fill: rgb(22 16 32 / 84%); --vcap-ink: #fff; --vcap-edge: rgb(255 255 255 / 12%);
   --vcap-inner: inset 0 1px 0 rgb(255 255 255 / 8%); --vcap-shadow: 0 10px 28px -12px rgb(0 0 0 / 55%); text-align: center; }
 .stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: min(88%, calc(620 * var(--vu, 1px) + 30px)); border-radius: 12px; }
 /* The reply's window as many lines tall as it pages (PagedText's --paged-lines), no line peeking over it. */
