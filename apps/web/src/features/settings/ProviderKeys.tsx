@@ -34,7 +34,8 @@ const STATUS: Record<KeyState, Status> = {
  *  the provider again. */
 const REPLACE_FOR: ReadonlySet<KeyState> = new Set(["rejected", "permission", "unreadable"]);
 
-/** What each known provider offers, in its own order (it lists nothing until it has a key). */
+/** What each known provider offers, in its own order (it lists nothing until it has a key). A provider shows only
+ *  where the engine lists it: Mistral comes from a native engine (desktop), never the browser one. */
 const OFFERS: Record<string, ("stt" | "tts")[]> = { openai: ["stt", "tts"], elevenlabs: ["tts", "stt"], mistral: ["stt", "tts"] };
 
 /** What a provider offers, in one short line ("Transcription · Voice"): known, else from the models it lists. */

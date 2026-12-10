@@ -54,7 +54,6 @@ const SPECIMENS: Specimen[] = [
   { name: "Can't reach", note: "provider-unreachable · neutral + dot · Test again", provider: "openai", code: "provider-unreachable" },
   { name: "Key unreadable", note: "credentials-failed · danger + dot · Replace key", provider: "elevenlabs", code: "credentials-failed" },
   { name: "Problem", note: "a reason with no words here · warning + dot · its code behind Details", provider: "openai", code: "engine-upstream-500", detail: "upstream returned 500" },
-  { name: "Spec unreadable", note: "provider-spec-unreadable (Mistral in a browser: its spec has no CORS) · warning + dot · its code behind Details", provider: "mistral", code: "provider-spec-unreadable" },
 ];
 
 const meta = {
@@ -65,7 +64,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The whole section: OpenAI's key kept and in use, ElevenLabs and Mistral to add. */
+/** The whole section: OpenAI's key kept and in use, ElevenLabs and Mistral to add (Mistral as a native engine lists it, on desktop). */
 export const InItsSection: Story = {
   render: () => <Room keys={["openai"]} catalogs={[catalog("openai"), catalog("elevenlabs"), catalog("mistral")]} inUse><ProviderKeys /></Room>,
 };
