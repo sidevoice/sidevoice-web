@@ -16,8 +16,8 @@ import "./settings.css";
  * runs: Test again is pressed, and the test never answers here. A key that is absent or not known is not a row: that
  * provider is a card to add. */
 
-type Provider = "openai" | "elevenlabs";
-const NAMES: Record<Provider, string> = { openai: "OpenAI", elevenlabs: "ElevenLabs" };
+type Provider = "openai" | "elevenlabs" | "deepgram";
+const NAMES: Record<Provider, string> = { openai: "OpenAI", elevenlabs: "ElevenLabs", deepgram: "Deepgram" };
 
 /** A provider's catalogue as the engine reports it: why it is not current (a reason's code), and what the provider said. */
 const catalog = (id: Provider, code?: string, detail?: string) =>
@@ -64,9 +64,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The whole section: OpenAI's key kept and in use, ElevenLabs to add. */
+/** The whole section: OpenAI's key kept and in use, ElevenLabs and Deepgram to add (Deepgram as a native engine lists it, on desktop). */
 export const InItsSection: Story = {
-  render: () => <Room keys={["openai"]} catalogs={[catalog("openai"), catalog("elevenlabs")]} inUse><ProviderKeys /></Room>,
+  render: () => <Room keys={["openai"]} catalogs={[catalog("openai"), catalog("elevenlabs"), catalog("deepgram")]} inUse><ProviderKeys /></Room>,
 };
 
 /** A connected provider's row in each state its key can be in. */

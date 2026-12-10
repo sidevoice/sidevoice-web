@@ -57,7 +57,7 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
 
 // The ones that need a prop to say which: each drawn with every value it takes.
 const STATE_KINDS = ["listening", "transcribing", "speaking", "working", "muted", "holding", "offline"] as const;
-const PROVIDERS = ["openai", "elevenlabs"];
+const PROVIDERS = ["openai", "elevenlabs", "deepgram"];
 const HARNESSES = ["claude-code", "codex", "cursor"];
 const NEEDS_PROPS = new Set(["StateGlyph", "ProviderLogo", "HarnessIcon"]);
 const SET_COMPONENTS = new Set(ICON_KEYS.map((key) => `${key[0].toUpperCase() + key.slice(1)}Icon`));
