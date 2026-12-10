@@ -15,6 +15,7 @@ import type { IconKey } from "./sets/map";
 import claudeLogo from "./logos/claude.svg?raw";
 import codexLogo from "./logos/codex.svg?raw";
 import cursorLogo from "./logos/cursor.svg?raw";
+import deepgramLogo from "./logos/deepgram.svg?raw";
 import elevenLabsLogo from "./logos/elevenlabs.svg?raw";
 import openAiLogo from "./logos/openai.svg?raw";
 import mcpLogo from "./logos/mcp.svg?raw";
@@ -268,6 +269,7 @@ export const CodexIcon = logo(codexLogo, 1.6);
 export const CursorIcon = logo(cursorLogo);
 export const OpenAILogo = logo(openAiLogo, 1.6);
 export const ElevenLabsLogo = logo(elevenLabsLogo, 2);
+export const DeepgramLogo = logo(deepgramLogo, 1.6);
 /** Any coding agent we do not recognise: it reaches Sidevoice over the Model Context Protocol, whose mark it wears. */
 export const McpLogo = logo(mcpLogo);
 
@@ -275,6 +277,7 @@ export const McpLogo = logo(mcpLogo);
 export function ProviderLogo({ provider, size = 20 }: { provider: string; size?: number }) {
   if (provider === "openai") return <OpenAILogo size={size} />;
   if (provider === "elevenlabs") return <ElevenLabsLogo size={size} />;
+  if (provider === "deepgram") return <DeepgramLogo size={size} />;
   return null;
 }
 

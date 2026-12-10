@@ -301,3 +301,15 @@ test("the providers are the catalogues: while they load it says so, and when the
   renderKeys({ voiceCatalogue: { state: "ready", catalogs: [CATALOGS[0]], error: "" } });
   expect(document.getElementById("provider-keys-none")).toBeInTheDocument();
 });
+
+test("Deepgram, once the engine lists it, is offered for transcription and voice with its mark, and its dialog links to where Deepgram gives keys", () => {
+  const deepgram = { id: "deepgram", name: "Deepgram", status: status("credential-missing"), models: [] };
+  renderKeys({ voiceCatalogue: { state: "ready", catalogs: [...CATALOGS, deepgram], error: "" } });
+  const found = card("deepgram")!;
+  expect(add()).toContainElement(found);
+  expect(found.querySelector(".provider-card-purpose")).toHaveTextContent(/^Transcription · Voice$/);
+  expect(found.querySelector(".provider-mark .ui-logo svg")).toBeInTheDocument();
+  fireEvent.click(within(found).getByRole("button", { name: "Connect Deepgram" }));
+  const dialog = screen.getByRole("dialog", { name: "Connect Deepgram" });
+  expect(within(dialog).getByRole("link", { name: /Get a key at Deepgram/ })).toHaveAttribute("href", "https://console.deepgram.com/signup?jump=keys");
+});
