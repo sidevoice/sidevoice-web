@@ -35,7 +35,7 @@ const STATUS: Record<KeyState, Status> = {
 const REPLACE_FOR: ReadonlySet<KeyState> = new Set(["rejected", "permission", "unreadable"]);
 
 /** What each known provider offers, in its own order (it lists nothing until it has a key). */
-const OFFERS: Record<string, ("stt" | "tts")[]> = { openai: ["stt", "tts"], elevenlabs: ["tts", "stt"] };
+const OFFERS: Record<string, ("stt" | "tts")[]> = { openai: ["stt", "tts"], elevenlabs: ["tts", "stt"], mistral: ["stt", "tts"] };
 
 /** What a provider offers, in one short line ("Transcription · Voice"): known, else from the models it lists. */
 function usedFor(provider: string, catalog: CatalogView | undefined, t: Translate) {

@@ -19,6 +19,7 @@ import { uiLocale } from "../../i18n/locale";
 const KEY_PAGES: Record<string, string> = {
   openai: "https://platform.openai.com/api-keys",
   elevenlabs: "https://elevenlabs.io/app/settings/api-keys",
+  mistral: "https://console.mistral.ai/api-keys",
 };
 
 /** The page's own note of a kept key: its last four and when it was added. Only this file writes it. */

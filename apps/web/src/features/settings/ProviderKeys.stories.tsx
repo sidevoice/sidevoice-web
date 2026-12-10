@@ -16,8 +16,8 @@ import "./settings.css";
  * runs: Test again is pressed, and the test never answers here. A key that is absent or not known is not a row: that
  * provider is a card to add. */
 
-type Provider = "openai" | "elevenlabs";
-const NAMES: Record<Provider, string> = { openai: "OpenAI", elevenlabs: "ElevenLabs" };
+type Provider = "openai" | "elevenlabs" | "mistral";
+const NAMES: Record<Provider, string> = { openai: "OpenAI", elevenlabs: "ElevenLabs", mistral: "Mistral AI" };
 
 /** A provider's catalogue as the engine reports it: why it is not current (a reason's code), and what the provider said. */
 const catalog = (id: Provider, code?: string, detail?: string) =>
@@ -54,6 +54,7 @@ const SPECIMENS: Specimen[] = [
   { name: "Can't reach", note: "provider-unreachable · neutral + dot · Test again", provider: "openai", code: "provider-unreachable" },
   { name: "Key unreadable", note: "credentials-failed · danger + dot · Replace key", provider: "elevenlabs", code: "credentials-failed" },
   { name: "Problem", note: "a reason with no words here · warning + dot · its code behind Details", provider: "openai", code: "engine-upstream-500", detail: "upstream returned 500" },
+  { name: "Spec unreadable", note: "provider-spec-unreadable (Mistral in a browser: its spec has no CORS) · warning + dot · its code behind Details", provider: "mistral", code: "provider-spec-unreadable" },
 ];
 
 const meta = {
@@ -64,9 +65,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The whole section: OpenAI's key kept and in use, ElevenLabs to add. */
+/** The whole section: OpenAI's key kept and in use, ElevenLabs and Mistral to add. */
 export const InItsSection: Story = {
-  render: () => <Room keys={["openai"]} catalogs={[catalog("openai"), catalog("elevenlabs")]} inUse><ProviderKeys /></Room>,
+  render: () => <Room keys={["openai"]} catalogs={[catalog("openai"), catalog("elevenlabs"), catalog("mistral")]} inUse><ProviderKeys /></Room>,
 };
 
 /** A connected provider's row in each state its key can be in. */
