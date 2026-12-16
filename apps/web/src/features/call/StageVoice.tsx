@@ -72,7 +72,11 @@ export function StageVoice({ frame, turn, phone, onGround, plain = false, childr
       // (the creature's canvas may be only the middle of the tile, and is laid out again when its crop changes: watched too)
       if (scene && scene !== watched && scene.matches(".stage-agent canvas")) { watched = scene; observer?.observe(scene); }
       const at = scene?.getBoundingClientRect();
-      const dx = at ? at.left - box.left - tile.clientLeft : 0, dy = at ? at.top - box.top - tile.clientTop : 0, sh = at?.height || h;
+      // (a phone's canvas shows only the creature's rows of the scene, from a share of its height: the framing's rows are the scene's,
+      // so where the scene's top sits and its whole height are what is asked; creature/host.ts cropFor)
+      const css = scene instanceof HTMLElement ? scene.style : null, rows = Number(css?.getPropertyValue("--crop-y")) || 1, from = Number(css?.getPropertyValue("--crop-top")) || 0;
+      const sh = (at?.height || 0) / rows || h;
+      const dx = at ? at.left - box.left - tile.clientLeft : 0, dy = at ? at.top - from * sh - box.top - tile.clientTop : 0;
       // Not scaled to the tile yet (its scale comes after this layer's first layout): read again once it is.
       if (at && Math.abs(sh - h) > 4) return;
       setSize((was) => was && was.w === w && was.h === h && Math.abs(was.dx - dx) < 0.01 && Math.abs(was.dy - dy) < 0.01 && Math.abs(was.sh - sh) < 0.01 ? was : { w, h, dx, dy, sh });
