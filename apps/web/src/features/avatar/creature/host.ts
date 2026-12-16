@@ -567,7 +567,10 @@ export class LiveCreature {
    *  1/CROP_STEPS, so a resize does not shift it by a pixel. */
   private cropFor(fullW: number, h: number): { x: number; y: number; top: number } {
     const whole = { x: 1, y: 1, top: 0 };
-    if (!this.framer || !this.moving || !(fullW > 0 && h > 0)) return whole;
+    // Only a phone's stage and a desktop's are cropped: what the creature reaches is measured at the framings those draw with
+    // (a phone's view, a desktop's rest), and a stage that is neither (a narrow window of the app) is drawn over its whole tile.
+    const ask = this.opts.frame?.request;
+    if (!this.framer || !this.moving || !(ask?.phone || ask?.desktop) || !(fullW > 0 && h > 0)) return whole;
     const reach = this.framer.reach(fullW, h); // css px from the middle, or null while it is being measured
     if (reach == null) return whole;
     const rows = this.framer.rowsReach(fullW, h);
@@ -863,10 +866,13 @@ export class LiveCreature {
       if (r.hop) extra.dy = -Math.sin(Math.min(1, k / 0.45) * Math.PI) * 9 * r.hop;
       extra.expr = r.expr;
     }
-    const item = this.item, framed = camera ?? this.framer?.step() ?? null;
+    const item = this.item;
+    let framed = camera ?? this.framer?.step() ?? null;
     // The canvas fit again where it was asked to be (refit), here: after the framing stepped (a step may solve a new pose, whose rows
-    // the canvas must hold) and before the frame is drawn, in the same task, so this frame is the first shown in the new crop.
-    if (!camera && this.refit) { this.refit = false; this.fit(false); this.canvasChanged(); }
+    // the canvas must hold) and before the frame is drawn, in the same task, so this frame is the first shown in the new crop. The
+    // framing is then stepped again for the canvas as it now is: a new tile solves it again (canvasChanged), and a framing stepped
+    // for the old one would draw this frame off its crop (the step reads the clock: a second one in a frame eases nothing further).
+    if (!camera && this.refit) { this.refit = false; this.fit(false); this.canvasChanged(); framed = this.framer?.step() ?? null; }
     const view = framed ? null : this.framingNow();
     if (!camera) {
       const easing = !!framed && "moving" in framed && !!framed.moving;

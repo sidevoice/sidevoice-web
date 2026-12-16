@@ -19,6 +19,9 @@ const rig = vi.hoisted(() => ({
   /** What the framer's step does (null: no framing; a phone test moves the framing in it, as a pose solved in a step does). */
   step: null as null | (() => { zoom: number; lookY: number | undefined; moving: boolean } | null),
   framer: null as null | { rows(): { share: number; top: number }; reframed(): void; render(zoom: number, lookY: number | undefined, state: string, into: HTMLCanvasElement): void },
+  /** How many times the framing was forgotten (invalidate: the tile changed), and the zoom each draw was drawn at. */
+  invalidated: 0,
+  zooms: [] as unknown[],
   /** The camera's view offsets set and cleared, in order. */
   views: [] as string[],
 }));
@@ -56,6 +59,7 @@ vi.mock("./rig.js", () => {
     draw(item: { spec: { state?: string; expr?: string } }, _t: number, _level: number, still: boolean) {
       this.draws += 1;
       rig.drawn.push({ state: item.spec.state, expr: item.spec.expr, still });
+      rig.zooms.push((item as { opts?: { zoom?: number } }).opts?.zoom);
     }
     /** The pose a draw shows, drawing nothing (what the faces are fitted on: extent.ts, mocked below). */
     pose() {}
@@ -64,7 +68,7 @@ vi.mock("./rig.js", () => {
 });
 // The framer solves a framing on the pixels it renders (a 2D readback this DOM does not have): here it answers nothing, and the
 // host's own part of the stage's ask (its pixels) is what is tested.
-vi.mock("./stage-framer", () => ({ StageFramer: class { constructor(host: never) { rig.framer = host; } hold() {} invalidate() {} reboxed() {} step() { return rig.step?.() ?? null; } dispose() {} reach() { return rig.reach; } rowsReach() { return rig.rows; } } }));
+vi.mock("./stage-framer", () => ({ StageFramer: class { constructor(host: never) { rig.framer = host; } hold() {} invalidate() { rig.invalidated += 1; } reboxed() {} step() { return rig.step?.() ?? null; } dispose() {} reach() { return rig.reach; } rowsReach() { return rig.rows; } } }));
 // What a creature reaches (extent.ts) is measured on the real rig (never-clipped.test.ts): here every creature fits its framing.
 vi.mock("./extent", () => ({ aimAt: () => () => ({}), fitZoom: (_aim: unknown, _points: unknown, from: number) => from, footprintOf: () => () => {}, posedPoints: () => [], provisionalReach: () => [] }));
 vi.mock("./accessories.js", () => ({}));
@@ -82,6 +86,8 @@ beforeEach(async () => {
   rig.reach = null;
   rig.rows = null;
   rig.step = null;
+  rig.invalidated = 0;
+  rig.zooms.length = 0;
   clock = 1000;
   vi.spyOn(performance, "now").mockImplementation(() => clock);
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -691,6 +697,39 @@ test("a stage's new ask that changes a phone's rows is taken by the frame that d
   live.tick(1);
   expect(seen.at(-1)!.top).not.toBe(was.top);
   expect(seen.at(-1)!.h).toBe(was.h);
+});
+
+test("a stage that is neither a phone's nor a desktop's (a narrow window of the app) is drawn over its whole tile, whatever the creature reaches", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+  rig.reach = 60; rig.rows = { top: 230, bottom: 460 };
+  const { element } = cropped(334, 616);
+  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({ phone: false, desktop: false }) })!;
+  live.tick(0);
+  for (const prop of ["--crop", "--crop-y", "--crop-top"]) expect(element.style.getPropertyValue(prop)).toBe("");
+  expect(rig.views).toEqual([]);
+});
+
+test("a refit that gives the canvas a new tile draws its frame with the framing solved for that tile, not the one stepped before it", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+  rig.reach = 200;
+  const element = canvas();
+  let w = 1598;
+  element.getBoundingClientRect = () => new DOMRect(0, 0, w * (Number(element.style.getPropertyValue("--crop")) || 1), 876);
+  element.getContext = (() => null) as never;
+  const frame = asked({ desktop: true });
+  // the framing the framer gives is the one solved for the tile it last forgot it for
+  rig.step = () => ({ zoom: 1 + rig.invalidated, lookY: 0.3, moving: false });
+  const live = mount({ ...onStage, moving: true, canvas: element, frame })!;
+  live.tick(0);
+  const solved = rig.invalidated;
+  // the window narrows and the stage asks again: the frame that takes it is drawn with the framing of the narrower tile
+  w = 900;
+  frame.ask({ w: 900, h: 876, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+  live.tick(1);
+  expect(rig.invalidated).toBe(solved + 1);
+  expect(rig.zooms.at(-1)).toBe(1 + rig.invalidated);
 });
 
 test("a phone's rows: a margin and a pad round them, in whole steps, the whole scene where they reach most of it or are not a number", () => {
