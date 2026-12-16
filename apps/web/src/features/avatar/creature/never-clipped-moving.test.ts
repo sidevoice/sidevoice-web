@@ -56,7 +56,7 @@ async function framed(choice: CreatureChoice, w: number, h: number, { phone = fa
   const item = stage.add(rigSpec(choice), canvas, { turn: 0, off: 0 }) as Item;
   const frame = new StageFrame();
   let done = false;
-  const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => "idle", drawn: () => true, poke() {}, aspect: () => w / h, measured() { done = true; } }, frame);
+  const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => "idle", drawn: () => true, poke() {}, aspect: () => w / h, rows: () => ({ share: 1, top: 0 }), reframed() {}, measured() { done = true; } }, frame);
   framer.hold(held);
   frame.ask({ w, h, dx: 0, dy: 0, phone, desktop: !phone, rest: true, cards: null, opener: null });
   framer.cameraForAsk(); // (asks for the reach where it is measured)
@@ -118,7 +118,7 @@ it.each([...MOVING.slice(0, 2), TALL])("the stage's creature stays inside its ca
   const frame = new StageFrame();
   frame.ask({ w: W, h: H, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
   let done = false;
-  const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => "idle", drawn: () => true, poke() {}, aspect: () => W / H, measured() { done = true; } }, frame);
+  const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => "idle", drawn: () => true, poke() {}, aspect: () => W / H, rows: () => ({ share: 1, top: 0 }), reframed() {}, measured() { done = true; } }, frame);
   // Before the reach is measured: the provisional reach frames it (the first frame), the canvas is the whole tile.
   expect(framer.reach(W, H)).toBeNull();
   const framing = (tag: string) => TILES.map(([w, h]) => ({ tag, w, h, ...framer.restFraming(w, h), share: cropShare(framer.reach(w, h) ?? Number.NaN, w) }));

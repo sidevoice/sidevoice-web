@@ -77,6 +77,11 @@ export interface FramerHost {
   aspect(): number;
   /** The creature's widest reach was measured (reach() has an answer now). */
   measured(): void;
+  /** The share of the scene's height the canvas shows, and its top (a share of that height from the scene's top): 1 and 0 where it
+   *  shows all of it. Its rows are the scene's from there (a phone's canvas is cropped to the creature's rows: host.ts cropFor). */
+  rows(): { share: number; top: number };
+  /** The framing the creature stands at, or eases to, moved: the rows it needs may have (rowsReach). */
+  reframed(): void;
 }
 
 /** A solve in progress: its steps (a trial render each), what to do with its answer, and whether the stage waits for it. */
@@ -128,7 +133,8 @@ export class StageFramer {
 
   /** The canvas's box, css px, and where it sits in the tile (the stage's ask). */
   private box() {
-    if (!this.boxed) { const r = this.host.canvas.getBoundingClientRect(); this.boxed = { w: r.width, h: r.height }; }
+    // the canvas's width (the cards' columns are read on it), and the scene's whole height, which the canvas may show only part of
+    if (!this.boxed) { const r = this.host.canvas.getBoundingClientRect(); this.boxed = { w: r.width, h: r.height / (this.host.rows().share || 1) }; }
     const a = this.frame.request;
     return { w: this.boxed.w, h: this.boxed.h, dx: a?.dx ?? 0, dy: a?.dy ?? 0 };
   }
@@ -142,7 +148,8 @@ export class StageFramer {
    *  provisional reach: never cut, if a little small for a moment). */
   private view(phone: boolean): View {
     if (!phone) return { zoom: DESKTOP_ZOOM };
-    const { canvas, stage, item } = this.host, aspect = canvas.width / canvas.height, F = this.footprint();
+    // (the tile's shape, not the canvas's: the canvas may be only the middle of the tile, host.ts cropFor)
+    const { stage, item } = this.host, aspect = this.host.aspect(), F = this.footprint();
     const key = shapeKey(item.spec) + "|" + aspect.toFixed(4) + "|" + this.reachTag();
     if (this.phone && this.phoneKey === key) return this.phone;
     const fit = phoneFit(stage, item, aspect, F, this.phone?.zoom ?? null);
@@ -223,19 +230,20 @@ export class StageFramer {
       xa -= dx; xb -= dx;
       // A trial is read at one pixel to the css px at most (rows are wanted to a px of the tile, and the readback and the
       // scans over it cost by area): the frame is rendered as the stage renders it and resampled into the smaller canvas.
+      // The trial is as tall as the scene, whatever rows the canvas shows (host.ts draws a trial over the scene's whole height).
       const cam = this.camera(v, { lift, zk }), shown = host.canvas, cssW = this.box().w, shrink = Math.min(1, cssW / shown.width) || 1;
-      const W = Math.max(1, Math.round(shown.width * shrink)), H = Math.max(1, Math.round(shown.height * shrink));
+      const W = Math.max(1, Math.round(shown.width * shrink)), H = Math.max(1, Math.round((shown.height / (host.rows().share || 1)) * shrink));
       const cv = (this.trial ??= document.createElement("canvas"));
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       host.render(cam.zoom, cam.lookY, state, cv);
-      const k = W / cssW;
+      const k = W / cssW, ky = H / this.box().h;
       const x0 = Math.max(0, Math.floor(xa * k)), x1 = Math.min(W, Math.ceil(xb * k));
       const d = cv.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, W, H).data;
       let low = -1, top = H, lowAny = -1;
       for (let y = H - 1; y >= 0 && low < 0; y--) for (let x = x0; x < x1; x++) if (d[(y * W + x) * 4 + 3] > 16) { low = y; break; }
       for (let y = 0; y < H && top === H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 16) { top = y; break; }
       for (let y = H - 1; y >= 0 && lowAny < 0; y--) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 16) { lowAny = y; break; }
-      return { low: (low < 0 ? 0 : low + 1) / k + dy, top: top / k + dy, lowAny: (lowAny + 1) / k + dy };
+      return { low: (low < 0 ? 0 : low + 1) / ky + dy, top: top / ky + dy, lowAny: (lowAny + 1) / ky + dy };
     };
     return { rows, slope: (zk) => this.slope(v, zk), reachRows: (lift, zk) => this.reachRows(v, { lift, zk }) };
   }
@@ -249,18 +257,38 @@ export class StageFramer {
   }
 
   /** How far from the tile's middle the creature reaches at its closest framing (zk at its floor), css px, over every act it can
-   *  play, posed as frames pose it, its ink and its shadow (what the scene canvas must hold, host.ts cropFor) for a desktop tile
-   *  `w` × `h`; null while its acts are measured (this starts that: until then the canvas is the whole tile) or on a phone, whose
-   *  framing is made to the tile's width. Always a finite, non-negative number when it is one. */
+   *  play, posed as frames pose it, its ink and its shadow (what the scene canvas must hold, host.ts cropFor) for a tile `w` × `h`:
+   *  a desktop's at its rest framing, a phone's at its view (lift 0, zk 1: a turn's framing only steps it back, narrower); null while
+   *  its acts are measured (this starts that: until then the canvas is the whole tile). Always a finite, non-negative number when it
+   *  is one. */
   reach(w: number, h: number): number | null {
     const ask = this.frame.request;
-    if (!ask || ask.phone || !(w > 0 && h > 0)) return null;
+    if (!ask || !(w > 0 && h > 0)) return null;
     if (!this.footprint()) return null;
-    const at = shapeKey(this.host.item.spec) + "|" + w.toFixed(1) + "|" + h.toFixed(1);
-    if (this.reached?.at !== at) this.reached = { at, px: (widthReach(this.cameraFor(w, h, this.restFraming(w, h)), this.reachPoints()) * w) / 2 };
+    const at = (ask.phone ? "phone|" : "") + shapeKey(this.host.item.spec) + "|" + w.toFixed(1) + "|" + h.toFixed(1);
+    if (this.reached?.at !== at) {
+      const cam = ask.phone ? this.cameraAt(w / h, this.view(true), { lift: 0, zk: 1 }) : this.cameraFor(w, h, this.restFraming(w, h));
+      this.reached = { at, px: (widthReach(cam, this.reachPoints()) * w) / 2 };
+    }
     return Number.isFinite(this.reached.px) && this.reached.px >= 0 ? this.reached.px : null;
   }
   private reached: { at: string; px: number } | null = null;
+
+  /** How far up and down a phone's scene `w` × `h` the creature reaches (css px from the scene's top), over every act it can play,
+   *  its ink, its shadow and the startle's hop (its footprint), at the framing it stands at and at the one it eases to: the rows the
+   *  scene canvas must hold (host.ts cropFor), taken again when the framing moves (host.reframed). Null on a desktop (its canvas keeps
+   *  the tile's height) and while its acts are measured. */
+  rowsReach(w: number, h: number): { top: number; bottom: number } | null {
+    const ask = this.frame.request;
+    if (!ask?.phone || !(w > 0 && h > 0) || !this.footprint()) return null;
+    const v = this.view(true), pts = this.reachPoints();
+    let top = Infinity, bottom = -Infinity;
+    for (const f of this.to ? [this.cap, this.to] : [this.cap]) {
+      const [up, down] = heightReach(this.cameraAt(w / h, v, f), pts);
+      top = Math.min(top, ((1 - up) / 2) * h); bottom = Math.max(bottom, ((1 - down) / 2) * h);
+    }
+    return Number.isFinite(top) && Number.isFinite(bottom) && bottom > top ? { top, bottom } : null;
+  }
 
   /** The footprint of the creature's shape, or null while it is measured (this starts that, for a creature that moves, and on a
    *  phone, whose framing is made from it; a desktop's creature held still shows its key pose only, which heldReach holds exactly,
@@ -455,6 +483,7 @@ export class StageFramer {
       if (first || this.held) { this.cap = { lift: to.lift, zk: to.zk }; this.ease.span = 0; }
       this.easeT0 = performance.now();
       this.frame.motion(this.motionOf(v, gap));
+      this.host.reframed();
       this.host.poke();
       // The other framings (at rest, or a turn's, opened by either) worked out while nothing happens, so the first card is
       // not held up by them.
