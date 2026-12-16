@@ -442,8 +442,10 @@ export class LiveCreature {
    *  a phone's, cropFor). */
   private laidY = 1;
   private laidTop = 0;
-  /** The framing moved to stand elsewhere (the framer's reframed): the canvas takes the rows it needs by its next frame. */
-  private recrop = false;
+  /** The canvas is fit again (its crop, its pixels) in the task that draws its next frame, before it is drawn into, so it is never
+   *  shown cleared nor its last frame shown moved: the framing moved (the framer's reframed: the rows it needs), or the stage asked
+   *  again (its ceilings, its rows). */
+  private refit = false;
   private step: CreatureStep = {};
   /** The base act built for the step (its name and start), so the same step is not built again. */
   private baseKey: string | null = null;
@@ -488,9 +490,10 @@ export class LiveCreature {
         render: (zoom, lookY, state, into) => { const shown = this.item.canvas; this.item.canvas = into; try { this.draw(nowS(), true, { zoom, lookY, state }); } finally { this.item.canvas = shown; } },
         mood: () => this.mood, drawn: () => !MODES[this.mood].poster, aspect: () => this.fullAspect(),
         rows: () => ({ share: this.laidY, top: this.laidTop }),
-        // (by the next frame, in the task that draws it: a canvas resized now would show cleared until then)
-        reframed: () => { if (this.laidY < 1 || this.framer?.rowsReach(this.css.w / this.laid, this.css.h / this.laidY)) { this.recrop = true; this.poke(); } },
-        measured: () => { opts.canvas.dataset.reach = "measured"; if (this.fit(false)) { this.canvasChanged(); this.poke(); } } }, opts.frame);
+        // (by the frame that draws it: a canvas resized now would show cleared until then; draw)
+        reframed: () => { if (this.laidY < 1 || this.framer?.rowsReach(this.css.w / this.laid, this.css.h / this.laidY)) { this.refit = true; this.poke(); } },
+        // (its crop, the same: by the frame that draws it)
+        measured: () => { opts.canvas.dataset.reach = "measured"; this.refit = true; this.poke(); } }, opts.frame);
       this.framer.hold(!this.moving);
       this.fit(false); // (asks the framer for the creature's reach: its acts are measured from here, and the canvas cropped when they are)
     }
@@ -500,8 +503,9 @@ export class LiveCreature {
     if (opts.sharp) { try { box?.observe(opts.canvas, { box: "device-pixel-content-box" }); } catch { box?.observe(opts.canvas); } } else box?.observe(opts.canvas);
     this.off.push(() => box?.disconnect());
     this.off.push(() => this.stopWatch());
-    // The stage's ceilings follow what it says it is (its first ask, a window turned between a phone's rules and a desktop's).
-    if (opts.frame && !face) this.off.push(opts.frame.listen(() => { if (this.fit(false)) { this.canvasChanged(); this.poke(); } }));
+    // The stage's ceilings follow what it says it is (its first ask, a window turned between a phone's rules and a desktop's), and a
+    // phone's rows what it asks: taken by the frame that draws them (refit).
+    if (opts.frame && !face) this.off.push(opts.frame.listen(() => { this.refit = true; this.poke(); }));
     // Where the pixels depend on the pixel ratio (the stage's, a sharp face's), the ratio is watched too: a window moved between
     // a 1× and a 2× screen keeps its css box, so no observer above would refit the canvas (blurry on the sharper screen, wasted
     // fill on the other); and not every browser has the device-pixel box the sharp face asks for.
@@ -840,8 +844,7 @@ export class LiveCreature {
     // A canvas that is seen has a box. Where the browser cannot say (null), its box is read, each frame.
     if (seen === null && canvas.getClientRects().length === 0) { this.needDraw = true; this.hidden = true; return false; }
     this.needDraw = false;
-    if (this.slot === "scene" && this.recrop) { this.recrop = false; this.fit(false); this.canvasChanged(); }
-    else if (this.slot === "scene" && this.scaled !== governor.scale) this.fit(false);
+    if (this.slot === "scene" && !this.refit && this.scaled !== governor.scale) this.fit(false);
     this.draw(t, !this.moving || !on);
     return true;
   }
@@ -860,7 +863,11 @@ export class LiveCreature {
       if (r.hop) extra.dy = -Math.sin(Math.min(1, k / 0.45) * Math.PI) * 9 * r.hop;
       extra.expr = r.expr;
     }
-    const item = this.item, framed = camera ?? this.framer?.step() ?? null, view = framed ? null : this.framingNow();
+    const item = this.item, framed = camera ?? this.framer?.step() ?? null;
+    // The canvas fit again where it was asked to be (refit), here: after the framing stepped (a step may solve a new pose, whose rows
+    // the canvas must hold) and before the frame is drawn, in the same task, so this frame is the first shown in the new crop.
+    if (!camera && this.refit) { this.refit = false; this.fit(false); this.canvasChanged(); }
+    const view = framed ? null : this.framingNow();
     if (!camera) {
       const easing = !!framed && "moving" in framed && !!framed.moving;
       // said on the canvas while it eases to a new framing (`data-easing`), written only as that starts and ends
