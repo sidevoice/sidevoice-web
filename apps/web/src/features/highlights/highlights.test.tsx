@@ -65,12 +65,12 @@ test("after the setup what was there during it stays not new; off for this relea
   rerender();
   expect(document.querySelector(".new-mark")).toBeNull();
   expect(gear().querySelector(".settings-notice")).toBeNull();
-  act(() => store.patch({ hostAgents: { "fp-after": listing(["codex", "cursor"]) } } as never));
+  act(() => store.patch({ hostAgents: { "fp-after": listing(["codex", "grok"]) } } as never));
   expect(gear()).toHaveAttribute("aria-label", "Settings");
   expect(gear().querySelector(".settings-notice")).toBeNull();
   expect(document.querySelector(".new-mark, .new-on-icon-dot, .new-end-dot")).toBeNull();
   // Never shown, so not recorded as shown: it is new when the marks come back.
-  expect(seen()["agent:fp-after:cursor"]).toBeUndefined();
+  expect(seen()["agent:fp-after:grok"]).toBeUndefined();
   expect(seen()["agent:fp-after:codex"]?.seenAt).toEqual(expect.any(Number));
 });
 

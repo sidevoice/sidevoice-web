@@ -31,7 +31,7 @@ function snapshot(overrides: Partial<CallSnapshot> = {}): CallSnapshot {
       { threadId: "b", title: "brand/web", selected: false, available: true, switching: false, unread: 2, reach: "listening",
         working: true, machine: "daimon", harness: "claude" },
       { threadId: "c", title: "landing", selected: false, available: false, switching: false, unread: 0, reach: "offline",
-        working: false, machine: "portátil", harness: "cursor" },
+        working: false, machine: "portátil", harness: "grok" },
     ],
     devices: { inputs: [{ id: "default", label: "Predeterminado del sistema", system: true }, { id: "mbp", label: "MacBook Pro Microphone" },
       { id: "x", label: "Micrófono 2", number: 2 }, { id: "gone", label: "Dispositivo seleccionado · desconectado", missing: true }],

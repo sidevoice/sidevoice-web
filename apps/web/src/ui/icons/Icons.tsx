@@ -14,7 +14,6 @@ import type { IconKey } from "./sets/map";
 // Other products' own marks, from their brand kits (logos/README.md: where each comes from and its rules).
 import claudeLogo from "./logos/claude.svg?raw";
 import codexLogo from "./logos/codex.svg?raw";
-import cursorLogo from "./logos/cursor.svg?raw";
 import elevenLabsLogo from "./logos/elevenlabs.svg?raw";
 import openAiLogo from "./logos/openai.svg?raw";
 import mcpLogo from "./logos/mcp.svg?raw";
@@ -265,7 +264,6 @@ function logo(source: string, scale = 1) {
 export const ClaudeIcon = logo(claudeLogo);
 /** Codex has no mark of its own for integrations: it wears OpenAI's. */
 export const CodexIcon = logo(codexLogo, 1.6);
-export const CursorIcon = logo(cursorLogo);
 export const OpenAILogo = logo(openAiLogo, 1.6);
 export const ElevenLabsLogo = logo(elevenLabsLogo, 2);
 /** Any coding agent we do not recognise: it reaches Sidevoice over the Model Context Protocol, whose mark it wears. */
@@ -311,6 +309,5 @@ export function HarnessIcon({ harness, size = 12 }: { harness: string; size?: nu
   const id = harness.toLowerCase();
   if (id === "claude" || id.startsWith("claude-")) return <ClaudeIcon size={size} />;
   if (id === "codex" || id.startsWith("codex-")) return <CodexIcon size={size} />;
-  if (id === "cursor" || id.startsWith("cursor-")) return <CursorIcon size={size} />;
   return <McpLogo size={size} />;
 }

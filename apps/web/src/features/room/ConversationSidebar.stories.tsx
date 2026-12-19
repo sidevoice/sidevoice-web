@@ -31,7 +31,7 @@ const ROOM = {
   people: [
     person(NUC, "t-web", "sidevoice-web"),
     person(NUC, "t-release", "Release notes for 0.3", { harness: "codex", engine: { model: "gpt-6-astra", effort: "medium" } }),
-    person(NUC, "t-notes", "notes", { harness: "cursor", reach: { state: "holding" } }),
+    person(NUC, "t-notes", "notes", { harness: "grok", reach: { state: "holding" } }),
     person(NUC, "t-review", "Review of PR #109"),
     person(WORKSTATION, "t-old", "Old experiment"),
   ],
@@ -188,10 +188,10 @@ export const Blocked: Story = {
 const LAPTOP = { fp: "fp-laptop", host: "Laptop", urls: [], device_id: "d-laptop", paired_at: 1_700_000_000, revoked: false };
 const TITLES = ["Fix the slow login", "Migrate the payments API", "Release notes for 0.3", "Review of PR #109", "notes", "Flaky e2e on Safari",
   "Translate the onboarding", "Bump the engine to 0.14", "Why is the build red", "Draft the landing copy", "Clean up old branches", "Plan the week"];
-const HARNESSES = ["claude-code", "codex", "cursor"];
+const HARNESSES = ["claude-code", "codex", "grok", "opencode", "copilot", "pi", "openclaw", "hermes"];
 const MANY = { ...ROOM, pairings: [NUC, WORKSTATION, LAPTOP],
   machineLinks: { ...ROOM.machineLinks, [LAPTOP.fp]: { reach: "ok", via: "node" } },
-  people: [person(NUC, "t-web", "sidevoice-web"), ...TITLES.map((title, index) => person([NUC, LAPTOP, WORKSTATION][index % 3], `t-${index}`, title, { harness: HARNESSES[index % 3] }))] };
+  people: [person(NUC, "t-web", "sidevoice-web"), ...TITLES.map((title, index) => person([NUC, LAPTOP, WORKSTATION][index % 3], `t-${index}`, title, { harness: HARNESSES[index % HARNESSES.length] }))] };
 
 /** Many conversations on three machines: the list scrolls under its heading, its foot stays put; open and in the rail,
  *  side by side (the rail scrolls by wheel, touch and keyboard: its scrollbar is the open list's, out of sight). */

@@ -112,7 +112,7 @@ const entry = (name: string) => document.querySelector<HTMLElement>(`.machines-i
 test("P11 an agent new on a machine: off for this release, no mark on the gear, the machine or the agent; Settings opens at that machine's agents", async () => {
   const store = createRoomStore();
   const host = pairing("fp-nuc", "NUC");
-  const pending = ready([known("cursor", { actionable: true, label: "Cursor" })]);
+  const pending = ready([known("grok", { actionable: true, label: "Grok Build" })]);
   const openAgentSettings = vi.fn((fp: string | null) => store.patch({ settingsAgentRequest: { fp, id: 1 } }));
   setActions({ openAgentSettings });
   act(() => store.patch({ pairings: [host], machinesReady: true, hostAgents: { [host.fp]: pending }, machinesView: { machine: host.fp } }));
@@ -129,11 +129,11 @@ test("P11 an agent new on a machine: off for this release, no mark on the gear, 
   expect(entry("NUC")).toHaveAttribute("aria-label", expect.not.stringContaining("new"));
   expect(screen.getAllByText("Checking…").length).toBeGreaterThan(0);
   expect(document.getElementById("host-agents-title")).toHaveTextContent("Agents");
-  // Cursor is connected by the connector itself (it edits Cursor's file): Connect, and no "New" on the row.
-  const row = screen.getByText("Cursor").closest("li") as HTMLElement;
+  // Grok Build is connected by the connector itself (it edits its file): Connect, and no "New" on the row.
+  const row = screen.getByText("Grok Build").closest("li") as HTMLElement;
   expect(within(row).queryByText("New")).toBeNull();
   expect(row.querySelector(".new-mark")).toBeNull();
-  expect(within(row).getByRole("button", { name: "Connect Cursor to Sidevoice" })).toBeInTheDocument();
+  expect(within(row).getByRole("button", { name: "Connect Grok Build to Sidevoice" })).toBeInTheDocument();
 });
 
 test("the runtime's Settings handler on the menu entry survives the header's renders, and still opens at the agents", async () => {
@@ -141,15 +141,15 @@ test("the runtime's Settings handler on the menu entry survives the header's ren
   const host = pairing("fp-nuc", "NUC");
   const openAgentSettings = vi.fn();
   setActions({ openAgentSettings });
-  act(() => store.patch({ pairings: [host], machinesReady: true, hostAgents: { [host.fp]: ready([known("cursor", { actionable: true })]) } }));
+  act(() => store.patch({ pairings: [host], machinesReady: true, hostAgents: { [host.fp]: ready([known("grok", { actionable: true })]) } }));
   render(<RoomProvider store={store}><RoomHeader /></RoomProvider>);
   // The runtime wires the entry once it loads, as room-session-controller.js does.
   const openSettings = vi.fn();
   settingsEntry().onclick = openSettings;
   // Renders that change the notice must leave that handler alone.
-  act(() => store.patch({ hostAgents: { [host.fp]: ready([known("cursor", { actionable: true }), known("claude", { actionable: true })]) } }));
+  act(() => store.patch({ hostAgents: { [host.fp]: ready([known("grok", { actionable: true }), known("claude", { actionable: true })]) } }));
   act(() => store.patch({ hostAgents: {} }));
-  act(() => store.patch({ hostAgents: { [host.fp]: ready([known("cursor", { actionable: true })]) } }));
+  act(() => store.patch({ hostAgents: { [host.fp]: ready([known("grok", { actionable: true })]) } }));
   expect(settingsEntry().onclick).toBe(openSettings);
   await act(async () => { fireEvent.click(settingsEntry()); });
   expect(openSettings).toHaveBeenCalledTimes(1);
@@ -163,7 +163,7 @@ test("agents new on two machines: off for this release, no count on the gear and
   const openAgentSettings = vi.fn((fp: string | null) => store.patch({ settingsAgentRequest: { fp, id: 2 } }));
   setActions({ openAgentSettings });
   act(() => store.patch({ pairings: hosts, machinesReady: true,
-    hostAgents: { "fp-nuc": ready([known("cursor", { actionable: true })]), "fp-laptop": ready([known("claude", { actionable: true })]) } }));
+    hostAgents: { "fp-nuc": ready([known("grok", { actionable: true })]), "fp-laptop": ready([known("claude", { actionable: true })]) } }));
 
   render(<RoomProvider store={store}><RoomHeader /><MachineList /></RoomProvider>);
   expect(settingsEntry()).toHaveAttribute("aria-label", "Settings");
@@ -182,7 +182,7 @@ test("forgotten or revoked hosts leave no notice on the gear (none shows at all 
   for (const pairings of [[], [{ ...pairing("fp-nuc", "NUC"), revoked: true }]]) {
     const store = createRoomStore();
     const host = pairing("fp-nuc", "NUC");
-    act(() => store.patch({ pairings: [host], hostAgents: { [host.fp]: ready([known("cursor", { actionable: true })]) } }));
+    act(() => store.patch({ pairings: [host], hostAgents: { [host.fp]: ready([known("grok", { actionable: true })]) } }));
     const view = render(<RoomProvider store={store}><RoomHeader /></RoomProvider>);
     expect(settingsEntry().querySelector(".settings-notice")).not.toBeInTheDocument();
     act(() => store.patch({ pairings }));
@@ -388,10 +388,10 @@ test("Connect, Update and Disconnect are a provider's buttons: Connect and Updat
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction });
   const drawn = (icon: ReactElement) => { const view = render(icon); const markup = view.container.innerHTML; view.unmount(); return markup; };
   const link = drawn(<LinkIcon />), unlink = drawn(<UnlinkIcon />), updated = drawn(<UpdateIcon />);
-  act(() => store.patch({ hostAgents: { fp: ready([known("codex"), known("cursor", { registration: "connected" }), known("claude", { registration: "outdated", actionable: false })]) } }));
+  act(() => store.patch({ hostAgents: { fp: ready([known("codex"), known("grok", { registration: "connected" }), known("claude", { registration: "outdated", actionable: false })]) } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
   const connect = screen.getByRole("button", { name: "Connect Codex to Sidevoice" });
-  const disconnect = screen.getByRole("button", { name: "Disconnect cursor from Sidevoice" });
+  const disconnect = screen.getByRole("button", { name: "Disconnect grok from Sidevoice" });
   const update = screen.getByRole("button", { name: "Update claude’s Sidevoice entry" });
   for (const button of [connect, update]) {
     expect(button).toHaveClass("ui-button--tonal", "ui-button--sm");
@@ -412,11 +412,11 @@ test("Connect, Update and Disconnect are a provider's buttons: Connect and Updat
   expect(hostAgentAction).toHaveBeenCalledWith("fp", "codex", "connect");
   expect(disconnect).toHaveAttribute("aria-haspopup", "dialog");
   fireEvent.click(disconnect);
-  const question = screen.getByRole("alertdialog", { name: "Disconnect cursor?" });
-  const confirm = within(question).getByRole("button", { name: "Remove from cursor" });
+  const question = screen.getByRole("alertdialog", { name: "Disconnect grok?" });
+  const confirm = within(question).getByRole("button", { name: "Remove from grok" });
   expect(confirm).toHaveClass("ui-button--danger");
   expect(confirm.querySelector("svg")?.outerHTML).toBe(unlink);
-  expect(hostAgentAction).not.toHaveBeenCalledWith("fp", "cursor", "disconnect");
+  expect(hostAgentAction).not.toHaveBeenCalledWith("fp", "grok", "disconnect");
   // Busy, the button keeps its look and says so.
   act(() => store.patch({ hostAgents: { fp: { ...ready([known("codex")]), busy: { codex: "connect" } } } }));
   const loading = screen.getByRole("button", { name: "Connect Codex to Sidevoice" });
@@ -482,7 +482,7 @@ test("by hand, commands one after another are one step with one snippet, a line 
   expect(steps(row())[0]!.split("\n")).toHaveLength(2);
   expect(labels(row())).toEqual(["Commands"]);
 
-  // A command, a file to edit (Cursor's way), a command: three steps, the file's on its own.
+  // A command, a file to edit (Grok Build's way), a command: three steps, the file's on its own.
   const split = { ...STEPS, connect: [{ command: "first --one" }, { file: "~/.cursor/mcp.json", snippet: '{"mcpServers":{}}' }, { command: "second --two" }] };
   act(() => store.patch({ hostAgents: { fp: ready([known("codex", { manual: split })]) } }));
   expect(row().querySelectorAll(".host-agent-steps > li")).toHaveLength(3);
@@ -590,17 +590,17 @@ test("a registration this app does not know reads as unknown, with nothing to do
   expect(actions()).toEqual([]);
 });
 
-test("a machine with only Cursor installed lists Cursor, and Other to connect any agent by hand", () => {
+test("a machine with only Grok Build installed lists Grok Build, and Other to connect any agent by hand", () => {
   const store = createRoomStore();
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction: vi.fn(async () => {}) });
   // Claude Code connected long ago and Codex, neither installed any more: not shown, whatever their registration.
   act(() => store.patch({ hostAgents: { fp: ready([
-    known("cursor", { label: "Cursor", version: null }),
+    known("grok", { label: "Grok Build", version: null }),
     known("claude", { label: "Claude Code", present: false, registration: "connected" }),
     known("codex", { present: false }),
   ]) } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
-  expect([...document.querySelectorAll(".host-agent-row .host-agent-name strong")].map((name) => name.textContent)).toEqual(["Cursor"]);
+  expect([...document.querySelectorAll(".host-agent-row .host-agent-name strong")].map((name) => name.textContent)).toEqual(["Grok Build"]);
   const other = screen.getByRole("button", { name: "Don’t see yours? Connect it by hand" });
   fireEvent.click(other);
   // What to do — add Sidevoice to the agent's MCP servers — and only Sidevoice's entry to paste there: not the whole
@@ -628,27 +628,27 @@ test("readiness works for any agent, while an absent field leaves the Codex card
   const store = createRoomStore();
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction: vi.fn(async () => {}) });
   const agents = (state: AgentReadinessStatus["state"], reasons: AgentReadinessStatus["reasons"]) => ready([
-    known("cursor", { label: "Cursor", registration: "connected", readiness: { state, reasons } }),
+    known("grok", { label: "Grok Build", registration: "connected", readiness: { state, reasons } }),
     known("codex", { registration: "connected" }),
   ]);
-  act(() => store.patch({ hostAgents: { fp: agents("needs_attention", [{ code: "cursor.bridge_not_running", message: "Connector English fallback" }]) } }));
+  act(() => store.patch({ hostAgents: { fp: agents("needs_attention", [{ code: "grok.future_code", message: "Connector English fallback" }]) } }));
   render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
-  const [cursor, codex] = [...document.querySelectorAll<HTMLElement>(".host-agent-row")];
+  const [grok, codex] = [...document.querySelectorAll<HTMLElement>(".host-agent-row")];
   const codexBefore = codex.innerHTML;
-  expect(within(cursor).getByRole("button", { name: "Needs attention" })).toBeInTheDocument();
-  fireEvent.click(within(cursor).getByRole("button", { name: "Needs attention" }));
-  expect(within(cursor).getByRole("group", { name: "Needs attention" })).toHaveTextContent("Settings › Beta");
+  expect(within(grok).getByRole("button", { name: "Needs attention" })).toBeInTheDocument();
+  fireEvent.click(within(grok).getByRole("button", { name: "Needs attention" }));
+  expect(within(grok).getByRole("group", { name: "Needs attention" })).toHaveTextContent("Connector English fallback");
   expect(codex.querySelector(".host-agent-readiness")).toBeNull();
   expect(codex.innerHTML).toBe(codexBefore);
-  act(() => store.patch({ hostAgents: { fp: agents("unsupported", [{ code: "cursor.unsupported", message: "Connector English fallback" }]) } }));
-  expect(within(cursor).getByRole("button", { name: "Not supported" })).toHaveAttribute("aria-expanded", "true");
-  expect(within(cursor).getByRole("group", { name: "Not supported" })).toHaveTextContent("Cursor voice requires a Mac");
+  act(() => store.patch({ hostAgents: { fp: agents("unsupported", [{ code: "grok.future_unsupported", message: "Connector English fallback" }]) } }));
+  expect(within(grok).getByRole("button", { name: "Not supported" })).toHaveAttribute("aria-expanded", "true");
+  expect(within(grok).getByRole("group", { name: "Not supported" })).toHaveTextContent("Connector English fallback");
   expect(codex.innerHTML).toBe(codexBefore);
   act(() => store.patch({ hostAgents: { fp: ready([
-    known("cursor", { label: "Cursor", registration: "connected" }),
+    known("grok", { label: "Grok Build", registration: "connected" }),
     known("codex", { registration: "connected", readiness: { state: "needs_attention", reasons: [{ code: "other.future" }] } }),
   ]) } }));
-  expect(cursor.querySelector(".host-agent-readiness")).toBeNull();
+  expect(grok.querySelector(".host-agent-readiness")).toBeNull();
   fireEvent.click(within(codex).getByRole("button", { name: "Needs attention" }));
   expect(within(codex).getByRole("group", { name: "Needs attention" })).toHaveTextContent("Sidevoice cannot show the reason for this status.");
   expect(within(codex).getByRole("group", { name: "Needs attention" })).not.toHaveTextContent("other.future");
