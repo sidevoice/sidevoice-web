@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, Heading, IconButton, Tooltip } from "@sidevoice/ui/primitives";
-import { EditIcon, HarnessIcon, MoreIcon, OtherMachineIcon, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
+import { AgentLogo, EditIcon, MoreIcon, OtherMachineIcon, StateGlyph, ThisComputerIcon, UnlinkIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { machineStatus } from "../settings/machine-status";
 import { StateOnIcon, machineEntryName, machineEntryTitle } from "../settings/MachineState";
@@ -102,7 +102,7 @@ export function ConversationList({ rows, onSelect, disabled, rail = false, toolt
               label={(row) => [row.title, stateText(row, inCall, t), unread(row) ? t("state.unread") : null].filter(Boolean).join(" · ")}
               sub={(row) => (
                 <span className="sidebar-state" data-state={conversationState(row, inCall)}>
-                  {row.harness && <HarnessIcon harness={row.harness} size={12} />}
+                  {row.harness && <AgentLogo logo={row.agent?.logo} size={12} />}
                   {isHolding(row) && <StateGlyph kind="holding" size={14} />}
                   <span className="sidebar-state-text">{stateText(row, inCall, t)}</span>
                 </span>

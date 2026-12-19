@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Alert, Badge, Button, Text, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
-import { ConversationsIcon, HarnessIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
+import { AgentLogo, ConversationsIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
@@ -19,7 +19,7 @@ import { PersonTurn } from "./PersonTurn";
 import { StageVoice, useStageFrame } from "./StageVoice";
 import { TranscriptEntry } from "./TranscriptEntry";
 import { useVoiceModels } from "./VoiceModels";
-import { harnessName, StageHeading } from "./CallDetails";
+import { agentName, StageHeading } from "./CallDetails";
 import { useConversationAvatar, useConversationAvatars, useMovingCopy } from "./conversation-avatars";
 import { errorLine } from "../settings/error-message";
 import { host } from "../../host";
@@ -88,11 +88,11 @@ function AgentBubble({ turn, cut = false, sounding = false, docked = false, capt
 function AgentBadge({ stage }: { stage: StageConversation }) {
   if (!stage.row?.harness && !stage.row?.model) return null;
   const words = [stage.row?.model, stage.row?.effort].filter(Boolean).join(" · ");
-  // Its own tooltip names the harness its icon stands for, then the words, which a narrow tile cuts short.
-  return <Tooltip content={[harnessName(stage.row?.harness), words].filter(Boolean).join(" · ")}>
+  // Its own tooltip names the agent its icon stands for, then the words, which a narrow tile cuts short.
+  return <Tooltip content={[agentName(stage.row), words].filter(Boolean).join(" · ")}>
     <Badge size="stage" appearance="glass" className="stage-tag stage-badge" tabIndex={0} tooltip={false}
-      icon={stage.row?.harness ? <HarnessIcon harness={stage.row.harness} size={12} /> : undefined}>
-      <span>{words || harnessName(stage.row?.harness)}</span>
+      icon={stage.row?.harness ? <AgentLogo logo={stage.row.agent?.logo} size={12} /> : undefined}>
+      <span>{words || agentName(stage.row)}</span>
     </Badge>
   </Tooltip>;
 }
