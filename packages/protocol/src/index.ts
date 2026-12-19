@@ -10,6 +10,9 @@ export interface Participant {
   thread_id: Identifier;
   title: string;
   harness?: string | null;
+  /** How the app shows the agent, as its connector declares it: its name, and its logo (an SVG document or a PNG data URL).
+   *  Absent from older connectors: the app names the agent by `harness` and draws its generic mark. */
+  agent?: { name?: string | null; logo?: string | null } | null;
   available: boolean;
   selected: boolean;
   epoch?: number;

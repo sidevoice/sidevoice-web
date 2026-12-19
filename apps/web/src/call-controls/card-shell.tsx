@@ -2,7 +2,7 @@
  * nearness, the click guard, the drag, the window's size, and the two panels — the conversation picker and the
  * devices. */
 import { useCallback, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { ChevronIcon, HarnessIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "@sidevoice/ui/icons";
+import { AgentLogo, ChevronIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { ConversationRows } from "../features/room/ConversationRows";
 import { StatusDot, Text } from "@sidevoice/ui/primitives";
 import { hasUnread } from "../features/call/conversation-state";
@@ -375,7 +375,7 @@ function conversationSub(row: ParticipantView, t: Translate) {
   return (
     <>
       {row.machine && <span className="person-machine"><MachinesIcon size={11} /> {row.machine}</span>}
-      {(row.harness || row.model) && <span className="person-harness">{row.harness && <HarnessIcon harness={row.harness} size={11} />} {[row.model, row.effort].filter(Boolean).join(" · ")}</span>}
+      {(row.harness || row.model) && <span className="person-harness">{row.harness && <AgentLogo logo={row.agent?.logo} size={11} />} {[row.model, row.effort].filter(Boolean).join(" · ")}</span>}
       {reach && <Text as="span" className="person-reach"> · {row.reach === "holding" && <StateGlyph kind="holding" size={12} />}{reach}</Text>}
     </>
   );

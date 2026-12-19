@@ -12,9 +12,6 @@ import { useId } from "react";
 import DRAWINGS from "./sets/tabler";
 import type { IconKey } from "./sets/map";
 // Other products' own marks, from their brand kits (logos/README.md: where each comes from and its rules).
-import claudeLogo from "./logos/claude.svg?raw";
-import codexLogo from "./logos/codex.svg?raw";
-import cursorLogo from "./logos/cursor.svg?raw";
 import elevenLabsLogo from "./logos/elevenlabs.svg?raw";
 import openAiLogo from "./logos/openai.svg?raw";
 import mcpLogo from "./logos/mcp.svg?raw";
@@ -251,7 +248,7 @@ export function AttentionBurstIcon({ className, size = 30 }: IconProps) {
 }
 
 /** Another product's mark as its brand kit draws it, unaltered: in the text's colour where the kit allows one colour,
- *  in its own where it does not (Claude's). Hidden from assistive tech: its name is always said beside it. */
+ *  in its own where it does not. Hidden from assistive tech: its name is always said beside it. */
 /** `scale` evens out the marks whose kit drawing keeps its clear space inside it: drawn that much larger, the space
  *  spills out of the box, and the marks sit at one size beside each other. */
 function logo(source: string, scale = 1) {
@@ -262,13 +259,9 @@ function logo(source: string, scale = 1) {
   };
 }
 
-export const ClaudeIcon = logo(claudeLogo);
-/** Codex has no mark of its own for integrations: it wears OpenAI's. */
-export const CodexIcon = logo(codexLogo, 1.6);
-export const CursorIcon = logo(cursorLogo);
 export const OpenAILogo = logo(openAiLogo, 1.6);
 export const ElevenLabsLogo = logo(elevenLabsLogo, 2);
-/** Any coding agent we do not recognise: it reaches Sidevoice over the Model Context Protocol, whose mark it wears. */
+/** Any agent whose connector sends no logo it can draw: it reaches Sidevoice over the Model Context Protocol, whose mark it wears. */
 export const McpLogo = logo(mcpLogo);
 
 /** A provider's mark by its catalogue id; none for a provider without one here. */
@@ -305,12 +298,34 @@ function tileBars() {
 }
 export const SIDEVOICE_TILE_BARS = /* @__PURE__ */ tileBars();
 
-/** A harness as its own mark, never its name in words: the ones we recognise by theirs, any other by MCP's. The
- *  harness says who it is as it likes ("claude", "claude-code"); what follows the product's name does not matter. */
-export function HarnessIcon({ harness, size = 12 }: { harness: string; size?: number }) {
-  const id = harness.toLowerCase();
-  if (id === "claude" || id.startsWith("claude-")) return <ClaudeIcon size={size} />;
-  if (id === "codex" || id.startsWith("codex-")) return <CodexIcon size={size} />;
-  if (id === "cursor" || id.startsWith("cursor-")) return <CursorIcon size={size} />;
-  return <McpLogo size={size} />;
+/** The largest logo an agent's connector may send that is drawn: about 16 KB, as the connector and the core keep it. */
+export const AGENT_LOGO_LIMIT = 16 * 1024;
+
+/** What an agent's logo, as its connector sends it, is drawn from: a data URL of the SVG document, or the PNG data URL as
+ *  it came; `tint` when the SVG is drawn in `currentColor` alone (a one-colour glyph, drawn in the text's colour). None
+ *  for anything else, or one over the limit. The SVG is never put into the page: it is drawn as an image (an `<img>`, or
+ *  a CSS mask for a glyph), where an SVG runs no script and loads nothing. */
+export function agentLogoSource(logo: string | null | undefined): { src: string; tint: boolean } | null {
+  if (typeof logo !== "string" || logo.length > AGENT_LOGO_LIMIT) return null;
+  if (/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(logo)) return { src: logo, tint: false };
+  const svg = logo.trim();
+  if (!svg.startsWith("<svg") || !svg.endsWith("</svg>")) return null;
+  return { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), tint: svg.includes("currentColor") };
+}
+
+/** An agent as its own mark, never its name in words: the logo its connector sends (`agentLogoSource`), drawn as an
+ *  image; any agent without one, or with one that cannot be drawn safely, wears MCP's, the protocol it reaches
+ *  Sidevoice over. The app knows no agent by name: adding one never needs a new app. */
+export function AgentLogo({ logo, size = 12 }: { logo?: string | null; size?: number }) {
+  const source = agentLogoSource(logo);
+  if (!source) return <McpLogo size={size} />;
+  const box = { display: "inline-block", flex: "none", width: size, height: size, lineHeight: 0 } as const;
+  if (source.tint) {
+    const mask = `url("${source.src}") center / contain no-repeat`;
+    return <span className="ui-logo" aria-hidden="true" data-agent-logo="glyph"
+      style={{ ...box, backgroundColor: "currentColor", mask, WebkitMask: mask }} />;
+  }
+  return <span className="ui-logo" aria-hidden="true" data-agent-logo="image" style={box}>
+    <img src={source.src} alt="" width={size} height={size} draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+  </span>;
 }

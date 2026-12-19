@@ -71,8 +71,10 @@ export interface ParticipantView {
   /** The paired machine this conversation runs on, as this device names it; `machineId` is its fingerprint. */
   machine?: string | null;
   machineId?: string | null;
-  /** The harness the conversation runs in ("claude", "codex"), shown as its icon; null when unknown. */
+  /** The harness the conversation runs in, by its id (what names the agent when its connector says nothing more); null when unknown. */
   harness?: string | null;
+  /** How the agent shows itself, as its connector declares it: its name and its logo. Null from a connector that does not. */
+  agent?: AgentView | null;
   /** The agent's model (the connector's label when it sends one, else the harness's id) and its effort, unformatted; null when not. */
   model?: string | null;
   effort?: string | null;
@@ -116,6 +118,8 @@ export interface AgentReadinessStatus {
 export interface DetectedAgent {
   id: string;
   label: string;
+  /** Its logo, as its connector's adapter ships it (an SVG document or a PNG data URL); absent when it has none. */
+  logo?: string | null;
   present: boolean;
   version: string | null;
   /** `foreign`: the agent's MCP configuration already has an entry named "sidevoice" that Sidevoice did not add (made by
@@ -347,4 +351,11 @@ export interface TrialTimings {
   endpoint_silence_ms?: number | null;
   recognition_ms?: number | null;
   first_sound_ms?: number | null;
+}
+
+/** An agent as its connector describes it, so that the app keeps no list of agents: its name, and its logo (an SVG
+ *  document or a PNG data URL, which `AgentLogo` checks before it draws it). Either may be missing. */
+export interface AgentView {
+  name?: string | null;
+  logo?: string | null;
 }

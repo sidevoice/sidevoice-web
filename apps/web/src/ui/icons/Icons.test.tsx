@@ -115,3 +115,34 @@ test("the tile's bars, as its file draws them: five, left to right, lila but the
   expect(Icons.SIDEVOICE_TILE_BARS.map((bar) => bar.fill)).toEqual(["#c9b6ec", "#c9b6ec", "#c9b6ec", "#e0a82e", "#c9b6ec"]);
   expect(Icons.SIDEVOICE_TILE_BARS.map((bar) => bar.x)).toEqual([...Icons.SIDEVOICE_TILE_BARS.map((bar) => bar.x)].sort((a, b) => a - b));
 });
+
+/* An agent's logo comes from its connector: the app knows no agent, and draws a logo only as an image, never as markup. */
+
+const GLYPH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M0 0h24v24z"/></svg>`;
+const COLOURED = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d97757"/></svg>`;
+const PNG = "data:image/png;base64,iVBORw0KGgo=";
+
+test("an agent's logo is drawn as an image, a one-colour glyph in the text's colour, and never put into the page", () => {
+  const { container } = render(<><Icons.AgentLogo logo={COLOURED} size={14} /><Icons.AgentLogo logo={PNG} /><Icons.AgentLogo logo={GLYPH} /></>);
+  const [coloured, png, glyph] = [...container.querySelectorAll(".ui-logo")] as HTMLElement[];
+  expect(coloured.querySelector("img")!.getAttribute("src")).toBe("data:image/svg+xml;charset=utf-8," + encodeURIComponent(COLOURED));
+  expect(coloured.querySelector("img")).toHaveAttribute("width", "14");
+  expect(png.querySelector("img")!.getAttribute("src")).toBe(PNG);
+  expect(glyph.querySelector("img")).toBeNull();
+  expect(glyph.style.backgroundColor).toBe("currentcolor");
+  // No logo's own markup reaches the page.
+  expect(container.querySelector("circle, path")).toBeNull();
+  for (const logo of [coloured, png, glyph]) expect(logo).toHaveAttribute("aria-hidden", "true");
+});
+
+test("an agent with no logo, or one that is not an SVG or PNG within the limit, wears the generic mark", () => {
+  const generic = render(<Icons.McpLogo size={12} />).container.innerHTML;
+  cleanup();
+  const tooLarge = COLOURED.replace("</svg>", " ".repeat(Icons.AGENT_LOGO_LIMIT) + "</svg>");
+  for (const logo of [undefined, null, "", "<script>alert(1)</script>", "data:text/html;base64,PHNjcmlwdD4=", "data:image/png;base64,\"><x", tooLarge]) {
+    const { container, unmount } = render(<Icons.AgentLogo logo={logo} size={12} />);
+    expect(container.innerHTML).toBe(generic);
+    expect(container.querySelector("img")).toBeNull();
+    unmount();
+  }
+});
