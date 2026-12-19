@@ -180,7 +180,7 @@ test("off for this release: a new agent on this computer marks no This device, n
   act(() => store.patch({ hostAgents: { "fp-local": agents(["codex"]) } } as never));
   expect(markOn("this-computer")).toBe(false);
   expect(markOn("machines")).toBe(false);
-  act(() => store.patch({ hostAgents: { "fp-nuc": agents(["cursor"]) } } as never));
+  act(() => store.patch({ hostAgents: { "fp-nuc": agents(["grok"]) } } as never));
   expect(markOn("machines")).toBe(false);
   expect(markOn("this-computer")).toBe(false);
   expect(document.querySelector(".settings-notice")).toBeNull();

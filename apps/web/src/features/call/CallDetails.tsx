@@ -15,7 +15,8 @@ export function harnessName(id: string | null | undefined) {
   if (!id) return "";
   if (/^claude/.test(id)) return "Claude Code";
   if (/^codex/.test(id)) return "Codex";
-  if (/^cursor/.test(id)) return "Cursor";
+  const names: Record<string, string> = { grok: "Grok Build", opencode: "OpenCode", copilot: "GitHub Copilot", pi: "Pi", openclaw: "OpenClaw", hermes: "Hermes Agent" };
+  if (names[id]) return names[id];
   return id;
 }
 

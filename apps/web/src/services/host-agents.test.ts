@@ -73,16 +73,16 @@ test("invalidating a forgotten host removes pending read results", async () => {
 });
 
 test("Not now clears an actionable notice even if the host response is stale", async () => {
-  const listing: HostAgentsListing = { agents: [agent("cursor", { actionable: true })], scanned_at: 1 };
-  const api = vi.fn(async () => ({ ...listing, agents: [agent("cursor", { actionable: true, dismissed: true })] }));
+  const listing: HostAgentsListing = { agents: [agent("grok", { actionable: true })], scanned_at: 1 };
+  const api = vi.fn(async () => ({ ...listing, agents: [agent("grok", { actionable: true, dismissed: true })] }));
   const { controller, states } = harness(api);
   states.set("host-a", { status: "ready", value: listing, error: null, busy: {}, actionErrors: {} });
 
-  await controller.act("host-a", "cursor", "dismiss");
+  await controller.act("host-a", "grok", "dismiss");
 
   const state = states.get("host-a");
   expect(state?.value?.agents[0]).toMatchObject({ dismissed: true, actionable: false });
-  expect(api).toHaveBeenCalledWith("host-a", "/api/host/agents/cursor/dismiss", expect.objectContaining({ method: "POST" }));
+  expect(api).toHaveBeenCalledWith("host-a", "/api/host/agents/grok/dismiss", expect.objectContaining({ method: "POST" }));
 });
 
 test("the connector actionable flag drives notices, with a conservative legacy fallback", () => {
@@ -115,10 +115,10 @@ test("a good scan clears 'changed, but could not check' from the agents it re-in
     request: async () => answer, hasHost: () => true, getState: (fp) => states.get(fp), setState: (fp, next) => void states.set(fp, next),
   });
   states.set("h", { status: "ready", value: null, error: null, busy: {}, actionErrors: {
-    codex: { key: "agents.scan-failed-after" }, cursor: { key: "connect-failed" } } });
+    codex: { key: "agents.scan-failed-after" }, grok: { key: "connect-failed" } } });
   await controller.load("h");
-  expect(Object.keys(states.get("h")!.actionErrors).sort()).toEqual(["codex", "cursor"]);
+  expect(Object.keys(states.get("h")!.actionErrors).sort()).toEqual(["codex", "grok"]);
   answer = listing(false);
   await controller.load("h", { rescan: true });
-  expect(states.get("h")!.actionErrors).toEqual({ cursor: { key: "connect-failed" } });
+  expect(states.get("h")!.actionErrors).toEqual({ grok: { key: "connect-failed" } });
 });

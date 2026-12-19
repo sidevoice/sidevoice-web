@@ -69,14 +69,18 @@ const AGENTS: HostAgentsState = {
     custom: { command: `${CONNECTOR} mcp --stdio`, snippet: JSON.stringify({ mcpServers: { sidevoice: { command: CONNECTOR, args: ["mcp", "--stdio"] } } }) },
     agents: [
       agent({ id: "codex", label: "Codex", version: "0.157.0", manual: { connect: [{ command: `codex mcp add sidevoice -- ${CONNECTOR} mcp --stdio` }], disconnect: [{ command: "codex mcp remove sidevoice" }] } }),
-      agent({ id: "cursor", label: "Cursor", version: "1.7.2", registration: "connected",
-        readiness: { state: "needs_attention", reasons: [{ code: "cursor.bridge_not_running" }] },
-        manual: { disconnect: [{ file: "~/.cursor/mcp.json", snippet: `"sidevoice": { "command": "${CONNECTOR}", "args": ["mcp", "--stdio"] }` }] } }),
+      agent({ id: "grok", label: "Grok Build", version: "2.0.25", registration: "connected",
+        manual: { disconnect: [{ file: "~/.grok/config.toml", snippet: `[mcp_servers.sidevoice]` }] } }),
+      agent({ id: "opencode", label: "OpenCode", version: "2.6.1" }),
+      agent({ id: "copilot", label: "GitHub Copilot", version: "1.0.4" }),
+      agent({ id: "pi", label: "Pi", version: "1.10.0" }),
+      agent({ id: "openclaw", label: "OpenClaw", version: "2026.12.15" }),
+      agent({ id: "hermes", label: "Hermes Agent", version: "1.0.7" }),
     ],
   },
 } as HostAgentsState;
 
-/** A machine's agents: Codex's steps by hand, Cursor's readiness, and the way to connect an agent the list doesn't show. */
+/** A machine's agents: Codex's steps by hand, the other harnesses, and the way to connect an agent the list doesn't show. */
 export const MachineAgents: Story = {
   name: "Settings › a machine's agents",
   render: () => <div style={{ maxWidth: 640 }}><Seeded facts={{ hostAgents: { [FP]: AGENTS } }}><HostAgentsPanel fp={FP} /></Seeded></div>,

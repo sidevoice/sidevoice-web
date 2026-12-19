@@ -663,8 +663,6 @@ export const messages: Messages = {
   "agents.readiness.needs_attention": "확인 필요",
   "agents.readiness.unsupported": "지원되지 않음",
   "agents.readiness.unknown_reason": "Sidevoice가 이 상태의 이유를 표시할 수 없어요.",
-  "agents.readiness.cursor.bridge_not_running": "Cursor 편집기에서 음성을 쓰려면 Cursor의 Desktop Bridge가 필요해요. Cursor에서 Settings › Beta를 열어 “Allow CLI to access desktop agents”를 켠 다음 Cursor를 다시 시작하세요.",
-  "agents.readiness.cursor.unsupported": "Cursor 음성은 Cursor 편집기가 설치된 Mac에서만 쓸 수 있어요.",
   "highlights.new": "새 항목",
   "highlights.dismiss": "“새 항목” 표시 지우기",
   "highlights.navNew": ", 새 항목 있음",

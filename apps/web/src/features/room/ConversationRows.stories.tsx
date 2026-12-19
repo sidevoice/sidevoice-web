@@ -26,7 +26,7 @@ const ROOM = {
   people: [
     person("t-web", "sidevoice-web"),
     person("t-release", "Release notes for 0.3", { harness: "codex" }),
-    person("t-notes", "notes", { harness: "cursor", reach: { state: "holding" } }),
+    person("t-notes", "notes", { harness: "grok", reach: { state: "holding" } }),
     person("t-review", "Review of PR #109"),
     person("t-old", "Old experiment", { available: false, reach: { state: "offline" } }),
   ],

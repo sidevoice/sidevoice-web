@@ -663,8 +663,6 @@ export const messages: Messages = {
   "agents.readiness.needs_attention": "Precisa de atenção",
   "agents.readiness.unsupported": "Sem suporte",
   "agents.readiness.unknown_reason": "O Sidevoice não consegue mostrar o motivo deste estado.",
-  "agents.readiness.cursor.bridge_not_running": "A voz no editor Cursor precisa do Desktop Bridge do Cursor: no Cursor, abra Settings › Beta, ative “Allow CLI to access desktop agents” e reinicie o Cursor.",
-  "agents.readiness.cursor.unsupported": "A voz no Cursor exige um Mac com o editor Cursor instalado.",
   "highlights.new": "Novo",
   "highlights.dismiss": "Limpar “Novo”",
   "highlights.navNew": ", novo",

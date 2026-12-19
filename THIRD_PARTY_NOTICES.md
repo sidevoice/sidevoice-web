@@ -20,7 +20,7 @@ leaning ovals, lids, gaze, voice-driven pupils — is inspired by Void
 used.
 
 The web shows other products' marks to identify their integrations (OpenAI, ElevenLabs,
-Claude, Codex, Cursor, and the Model Context Protocol for any other agent): each is its owner's trademark, taken unaltered from its brand kit
+Claude, Codex, and the Model Context Protocol for any other agent): each is its owner's trademark, taken unaltered from its brand kit
 (`apps/web/src/ui/icons/logos/`, with each source and its usage rules), and implies no
 endorsement.
 

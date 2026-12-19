@@ -33,11 +33,11 @@ const STEPS: Record<string, NonNullable<DetectedAgent["manual"]>> = {
     replace: [{ command: "claude mcp remove sidevoice" }, { command: `claude mcp add sidevoice -- ${CONNECTOR} mcp --stdio` }],
   },
 };
-const CURSOR_FILE: AgentManualStep = { file: "~/.cursor/mcp.json", snippet: `"sidevoice": { "command": "${CONNECTOR}", "args": ["mcp", "--stdio"] }` };
+const GROK_FILE: AgentManualStep = { file: "~/.grok/mcp.json", snippet: `"sidevoice": { "command": "${CONNECTOR}", "args": ["mcp", "--stdio"] }` };
 const AGENTS: Record<string, Pick<DetectedAgent, "id" | "label" | "version" | "manual" | "instructions">> = {
   codex: { id: "codex", label: "Codex", version: "0.157.0", manual: STEPS.codex },
   claude: { id: "claude", label: "Claude Code", version: "2.0.14", manual: STEPS.claude },
-  cursor: { id: "cursor", label: "Cursor", version: "1.7.2", manual: { connect: [CURSOR_FILE] }, instructions: CURSOR_FILE },
+  grok: { id: "grok", label: "Grok Build", version: "1.7.2", manual: { connect: [GROK_FILE] }, instructions: GROK_FILE },
 };
 
 /** An agent as the connector reports it: installed, Sidevoice not added yet, everything doable by the connector itself. */
@@ -137,7 +137,7 @@ type Story = StoryObj<typeof meta>;
 export const InItsPanel: Story = {
   render: () => (
     <div style={{ maxWidth: 600 }}>
-      <Seeded state={listing([agent("codex"), agent("claude", { registration: "connected" }), agent("cursor", { registration: "outdated" })])}>
+      <Seeded state={listing([agent("codex"), agent("claude", { registration: "connected" }), agent("grok", { registration: "outdated" })])}>
         <HostAgentsPanel fp={FP} />
       </Seeded>
     </div>
@@ -210,7 +210,7 @@ export const NeedsAttention: Story = {
     <Rows specimens={[
       { name: "Foreign", note: "another ‘sidevoice’ entry: read-only, Replace manually", agent: agent("claude", { registration: "foreign" }) },
       { name: "Outdated", note: "an older Sidevoice’s entry: Update (secondary, no icon)", agent: agent("codex", { registration: "outdated" }) },
-      { name: "Invalid", note: "its MCP settings can’t be read: read-only, the file in its (i)", agent: agent("cursor", { registration: "invalid" }) },
+      { name: "Invalid", note: "its MCP settings can’t be read: read-only, the file in its (i)", agent: agent("grok", { registration: "invalid" }) },
       { name: "Connected · readiness needs attention", note: "readiness needs_attention: a warning Badge in a disclosure",
         agent: agent("claude", { registration: "connected", readiness: { state: "needs_attention", reasons: [{ code: "other.future", message: "Restart Claude Code to load the new MCP server." }] } }) },
     ]} />
@@ -238,7 +238,7 @@ const PHONE_ROWS: Specimen[] = [
   { name: "Needs attention · readiness", note: "its line's words, their (i), then the readiness chip, under them when it does not fit",
     agent: agent("codex", { registration: "outdated", readiness: { state: "needs_attention", reasons: [{ code: "other.future", message: "Restart Codex to load the new MCP server." }] } }) },
   { name: "Connected · readiness", note: "its line holds the readiness chip", agent: agent("claude", { registration: "connected", readiness: { state: "needs_attention", reasons: [{ code: "other.future", message: "Restart Claude Code to load the new MCP server." }] } }) },
-  { name: "Manual only", note: "one action: the steps by hand", agent: agent("cursor", { can: { connect: false, update: false, disconnect: true } }) },
+  { name: "Manual only", note: "one action: the steps by hand", agent: agent("grok", { can: { connect: false, update: false, disconnect: true } }) },
   { name: "Busy", note: "Connecting…: Connect loading", agent: agent("codex"), facts: { busy: { codex: "connect" } } },
 ];
 
@@ -253,7 +253,7 @@ function Phones() {
     </div>
     <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
       {SCREENS.map((width) => <Screen key={width} width={width} phoneType={phoneType}>
-        <Seeded state={listing([agent("codex"), agent("claude", { registration: "connected" }), agent("cursor", { registration: "outdated" })])}>
+        <Seeded state={listing([agent("codex"), agent("claude", { registration: "connected" }), agent("grok", { registration: "outdated" })])}>
           <HostAgentsPanel fp={FP} />
         </Seeded>
         {PHONE_ROWS.map((specimen) => <Labelled key={specimen.name} {...specimen}><Row specimen={specimen} /></Labelled>)}

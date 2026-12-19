@@ -6,7 +6,7 @@ import type { PairingSummary } from "../services/device-pairing.js";
 import type { CrashReportsMode, UpdateMode, UpdaterStatus } from "../host";
 import type { ServiceFailure } from "../features/crash-reports/service-failures";
 import type { FixtureOptions } from "./log-fixtures";
-import type { AgentReadinessStatus, TrialProgress } from "../state/room-types";
+import type { TrialProgress } from "../state/room-types";
 
 /* Every screen the storyboard shows (journeys.html): each a state of the real app, seeded — the room's facts, the
  * setup's record and step, and what to press once it is drawn (Settings open at a section, the transcript, a pairing
@@ -81,26 +81,18 @@ const agentsListing = () => ({ status: "ready", error: null, busy: {}, actionErr
   { id: "claude-code", label: "Claude Code", present: true, version: "2.4.1", registration: "connected", connect: "auto", instructions: null },
   { id: "codex", label: "Codex", present: true, version: "0.157.0", registration: "not-connected", connect: "auto", actionable: false, instructions: { command: "codex mcp add sidevoice -- sidevoice mcp", file: null, snippet: null } },
 ] } });
-/** Connector #130's readiness is independent of MCP registration. */
-const cursorReadiness = (state: "ready" | "needs_attention" | "unsupported" | "unknown_code"): AgentReadinessStatus => ({
-  state: state === "unknown_code" ? "needs_attention" : state,
-  reasons: state === "needs_attention" ? [{ code: "cursor.bridge_not_running", message: "Voice in the Cursor editor needs Cursor's Desktop Bridge: in Cursor, open Settings › Beta, enable “Allow CLI to access desktop agents”, then restart Cursor." }] :
-    state === "unknown_code" ? [{ code: "cursor.future_code", message: "Check the new Cursor setup." }] :
-      state === "unsupported" ? [{ code: "cursor.unsupported", message: "Cursor editor voice is not supported on this computer." }] : [],
-});
-const cursorAgentsListing = (state: "ready" | "needs_attention" | "unsupported" | "unknown_code") => {
+/** The harnesses the connector lists besides Claude Code and Codex (ids as its adapters name them). */
+const moreAgents = () => [
+  { id: "grok", label: "Grok Build", present: true, version: "2.0.25", registration: "not-connected", connect: "auto", actionable: false, instructions: null },
+  { id: "opencode", label: "OpenCode", present: true, version: "2.6.1", registration: "connected", connect: "auto", instructions: null },
+  { id: "copilot", label: "GitHub Copilot", present: true, version: "1.0.4", registration: "not-connected", connect: "auto", actionable: false, instructions: null },
+  { id: "pi", label: "Pi", present: true, version: "1.10.0", registration: "not-connected", connect: "auto", actionable: false, instructions: null },
+  { id: "openclaw", label: "OpenClaw", present: true, version: "2026.12.15", registration: "not-connected", connect: "auto", actionable: false, instructions: null },
+  { id: "hermes", label: "Hermes Agent", present: true, version: "1.0.7", registration: "not-connected", connect: "auto", actionable: false, instructions: null },
+];
+const allAgentsListing = () => {
   const listing = agentsListing();
-  return { ...listing, value: { ...listing.value, agents: [...listing.value.agents,
-    { id: "cursor", label: "Cursor", present: true, version: null, registration: "connected", connect: "auto", readiness: cursorReadiness(state) }] } };
-};
-const showCursorReadinessInSettings = async (doc: Document) => {
-  openSettings("machines")(doc);
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  if (!doc.querySelector<HTMLElement>(".host-agent-readiness")?.getClientRects().length) {
-    doc.querySelector<HTMLElement>('.machine-entry[data-machine="local-host"]')?.click();
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  doc.querySelector<HTMLElement>(".host-agent-readiness-toggle")?.click();
+  return { ...listing, value: { ...listing.value, agents: [...listing.value.agents, ...moreAgents()] } };
 };
 const REPLY = "I ran the tests: two fail in the settings pane, both about the Save button that no longer exists. Shall I update them?";
 /** A reply longer than a page of the stage's bubble, to see its pages follow the voice. */
@@ -112,7 +104,7 @@ export const BASE_FACTS: Record<string, unknown> = {
   machinesReady: true, pairings: [NUC], callNode: NUC.fp, machineLinks: { [NUC.fp]: { reach: "ok", via: "node" } },
   ws: {}, sessionId: "s1", roomBinding: { thread_id: "t-web", title: "sidevoice-web", binding_id: "b1" },
   people: [person("t-web", "sidevoice-web"), person("t-release", "release", { harness: "codex", engine: { model: "gpt-6-astra", effort: "medium" } }),
-    person("t-notes", "notes", { harness: "cursor", reach: { state: "holding" } })],
+    person("t-notes", "notes", { harness: "grok", reach: { state: "holding" } })],
   harness: {},
   hostAgents: { "fp-nuc": agentsListing(), "fp-local": agentsListing(), "fp-ws": agentsListing() },
   history: [
@@ -227,12 +219,10 @@ export const JOURNEYS: Journey[] = [
       desktop: localBridge(stopped), facts: { localHostStatus: stopped, localHostAvailable: true } },
     { id: "w3", caption: "Ready here: the agents on this computer, Connect or Disconnect each.", setup: { step: "W3", record: { basics_done: true, choice: "agents" } }, desktop: localBridge(running),
       facts: { pairings: [THIS], callNode: null, machineLinks: { [THIS.fp]: { reach: "ok", via: "node" } }, localHostStatus: running, localHostAvailable: true } },
-    { id: "w3-cursor-bridge", caption: "Cursor readiness on the shared onboarding agent card.", setup: { step: "W3", record: { basics_done: true, choice: "agents" } }, desktop: localBridge(running),
+    { id: "w3-agents", caption: "Ready here: every harness the connector supports, Connect or Disconnect each.", setup: { step: "W3", record: { basics_done: true, choice: "agents" } }, desktop: localBridge(running),
       facts: { pairings: [THIS], callNode: null, machineLinks: { [THIS.fp]: { reach: "ok", via: "node" } }, localHostStatus: running, localHostAvailable: true,
-        hostAgents: { [THIS.fp]: cursorAgentsListing("needs_attention") } }, after: async (doc) => {
-          await new Promise((resolve) => setTimeout(resolve, 100));
-          doc.querySelector<HTMLElement>("#wizard .host-agent-readiness-toggle")?.click();
-        } },
+        hostAgents: { [THIS.fp]: allAgentsListing() } } },
+
     { id: "w2r", caption: "Another machine: how to prepare it, then its one-time code.", setup: { step: "W2r", record: { basics_done: true, choice: "remote" } }, facts: { pairings: [], callNode: null, machineLinks: {} } },
     { id: "w4", caption: "Transcription, its model not downloaded yet: the try's block already there, its button and the footer's waiting for the model, saying why.", setup: { step: "W4", record: { basics_done: true, choice: "remote" } },
       facts: { voiceSettings: { ...defaultVoiceSettings(), stt: { catalog: "local", model: "whisper-small", language: null } } } },
@@ -276,7 +266,9 @@ export const JOURNEYS: Journey[] = [
     { id: "titles", caption: "Titles as the agents gave them, built one way: one line, no quotes, no part naming the harness or the model (its icon and the stage's badge say them); cut with an ellipsis, whole on hover.",
       facts: { roomBinding: { thread_id: "t-web", title: "Sidevoice: supervisión", binding_id: "b1" }, people: [person("t-web", "Sidevoice: supervisión"),
         person("t-release", "Codex — release notes for 0.3 (gpt-6-astra)", { harness: "codex", engine: { model: "gpt-6-astra", effort: "medium" } }),
-        person("t-review", "\"Review of PR #109: every language and the end-of-turn try\"", { harness: "claude-code" }), person("t-notes", "notes (Cursor)", { harness: "cursor", reach: { state: "holding" } })] } },
+        person("t-review", "\"Review of PR #109: every language and the end-of-turn try\"", { harness: "claude-code" }), person("t-notes", "notes (Grok Build)", { harness: "grok", reach: { state: "holding" } })] } },
+    { id: "call-details-grok", caption: "The call's details opened from the title, for a conversation on Grok Build: the agent's name as the harness reports it, its model and effort.", views: ["desktop" as const],
+      facts: { roomBinding: { thread_id: "t-notes", title: "notes", binding_id: "b1" }, people: [person("t-notes", "notes", { harness: "grok", engine: { model: "grok-build-1", effort: "high" } })] }, after: (doc: Document) => { doc.querySelector<HTMLElement>(".stage-heading")?.click(); } },
     { id: "conversations", caption: "A conversation on the stage; the others beside it (a phone: from the header).", facts: {} },
     // sidevoice-web#645: the list open, and collapsed to its rail (its control in the logo's slot).
     { id: "conversations-open", caption: "The list open: the control to collapse it at the logo row's end.", views: ["desktop" as const],
@@ -349,11 +341,13 @@ export const JOURNEYS: Journey[] = [
       facts: { localHostAvailable: true, inApp: true }, after: openSettings("this-computer") },
     { id: "s-machine-local", caption: "Machines: this computer, running — its service, agents, devices.", desktop: localBridge(running),
       facts: { pairings: [THIS, NUC], machineLinks: { [THIS.fp]: { reach: "ok", via: "node" }, [NUC.fp]: { reach: "ok", via: "node" } }, localHostStatus: running, localHostAvailable: true }, after: openSettings("machines") },
-    ...(["ready", "needs_attention", "unsupported", "unknown_code"] as const).map((state) => ({
-      id: `s-cursor-readiness-${state}`, caption: `Cursor readiness: ${state}.`, desktop: localBridge(running),
+    { id: "s-machine-agents", caption: "Machines: this computer's agents: Claude Code, Codex, Grok Build, OpenCode, GitHub Copilot, Pi, OpenClaw, Hermes Agent.", desktop: localBridge(running),
       facts: { pairings: [THIS], machineLinks: { [THIS.fp]: { reach: "ok", via: "node" } }, localHostStatus: running, localHostAvailable: true,
-        hostAgents: { [THIS.fp]: cursorAgentsListing(state) } }, after: showCursorReadinessInSettings,
-    })),
+        hostAgents: { [THIS.fp]: allAgentsListing() } }, after: async (doc) => {
+        openSettings("machines")(doc);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (!doc.querySelector<HTMLElement>(".host-agent-row")?.getClientRects().length) doc.querySelector<HTMLElement>('[data-machine-row="local"]')?.click();
+      } },
     { id: "s-machine-stopped", caption: "Machines: this computer, stopped — Start brings it back.", desktop: localBridge(stopped),
       facts: { pairings: [THIS, NUC], localHostStatus: stopped, localHostAvailable: true }, after: openSettings("machines") },
     { id: "s-machine-remote", caption: "Machines: a remote machine, connected.", facts: { pairings: [NUC, WORKSTATION, LAPTOP], machineLinks: { [NUC.fp]: { reach: "ok", via: "node" } } }, after: openSettings("machines") },

@@ -663,8 +663,6 @@ export const messages: Messages = {
   "agents.readiness.needs_attention": "ध्यान देने की ज़रूरत है",
   "agents.readiness.unsupported": "समर्थित नहीं",
   "agents.readiness.unknown_reason": "Sidevoice इस स्थिति का कारण नहीं दिखा सकता।",
-  "agents.readiness.cursor.bridge_not_running": "Cursor एडिटर में आवाज़ के लिए Cursor के Desktop Bridge की ज़रूरत है: Cursor में Settings › Beta खोलें, “Allow CLI to access desktop agents” चालू करें, फिर Cursor रीस्टार्ट करें।",
-  "agents.readiness.cursor.unsupported": "Cursor की आवाज़ के लिए ऐसा Mac चाहिए जिसमें Cursor एडिटर इंस्टॉल हो।",
   "highlights.new": "नया",
   "highlights.dismiss": "“नया” हटाएँ",
   "highlights.navNew": ", नया",
