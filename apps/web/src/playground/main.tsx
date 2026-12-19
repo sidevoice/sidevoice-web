@@ -18,6 +18,8 @@ import { startNativeMenuGuard } from "../lib/native-menu";
 import { applyViewport, host } from "../host";
 import { Playground, preparePlayground } from "./Playground";
 import { readPrefs, writePrefs } from "./DevPanel";
+import { createMockAutoSetup, readAutoSetupDesign } from "./mock-auto-setup";
+import { provideAutoSetup } from "../features/onboarding/auto-setup";
 
 /* The playground (playground.html, `npm run playground:build`): the real app, interactive, on a mock room — no room, no
  * core, no provider. Built as a static bundle of its own (vite.playground.config.ts) to be served by any static server.
@@ -39,5 +41,9 @@ startInputModality();
 startNativeMenuGuard(document, { inspect: true });
 
 const { mock } = preparePlayground(kind, prefs.camera);
+// DESIGN MOCK (design/onboarding-auto-mock): the automatic setup and the simplified Settings, on this room.
+const design = readAutoSetupDesign();
+const auto = createMockAutoSetup(mock, design, params.has("setup"));
+provideAutoSetup({ source: auto, design });
 applyViewport(document, host().identity.build !== null);
-createRoot(document.getElementById("root")!).render(<Playground mock={mock} setup={params.has("setup")} />);
+createRoot(document.getElementById("root")!).render(<Playground mock={mock} setup={params.has("setup")} auto={auto} />);

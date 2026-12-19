@@ -435,7 +435,7 @@ export function Wizard() {
 
 /** "Skip for now" (machine, operator 2026-10-16; transcription and voice, 2026-10-28): a quiet button that first says what
  *  skipping means — what is missing and where to get it later — with Go back (focused) and Got it — an acknowledgement, short enough for a phone. */
-function SkipConfirm({ id, title, body, onSkip, t }: { id: string; title: string; body: string; onSkip(): void; t: Translate }) {
+export function SkipConfirm({ id, title, body, onSkip, t }: { id: string; title: string; body: string; onSkip(): void; t: Translate }) {
   const [asking, setAsking] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
   return <>
