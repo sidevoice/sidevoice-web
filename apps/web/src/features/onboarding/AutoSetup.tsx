@@ -1,28 +1,32 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Badge, Button, Group, Heading, ProgressBar, Row, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
-import { ConnectorIcon, ArrowRightIcon, BackIcon, EndOfTurnIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
+import { Badge, Button, ChoiceCard, Group, Heading, ProgressBar, RadioGroup, Row, Text, TextSwap, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { ConnectorIcon, ArrowRightIcon, BackIcon, EndOfTurnIcon, SettingsIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { formatBytes, useDialogFocusReturn } from "@sidevoice/ui";
 import { translator, type MessageKey, type Translate } from "../../i18n/translator";
 import { useRoomStore } from "../../state/room-store";
+import { MicrophoneHero } from "../avatar/MicrophoneHero";
 import { PermissionsList } from "../permissions/PermissionsList";
 import { HostAgentsPanel } from "../settings/HostAgentsPanel";
 import { PairMachine } from "../pairing/PairMachine";
 import { useOnboarding } from "./onboarding-context";
 import { MicrophoneContinue, PermissionsStep } from "./PermissionsStep";
-import { SkipConfirm } from "./Wizard";
+import { SkipConfirm, Wizard } from "./Wizard";
 import { autoSetup, type AutoItem, type AutoSetupSnapshot } from "./auto-setup";
 import "./onboarding.css";
 
 /* DESIGN MOCK (design/onboarding-auto-mock, never merged): the automatic first-run setup, in the setup's own frame
- * (Wizard's). Nothing is chosen: this computer's service, then the end of turn, transcription and the voice the engine
+ * (Wizard's). It opens on one choice for all the models (operator, 2026-12-20: global, made here): Recommended, the
+ * default, or Custom. Recommended: this computer's service, then the end of turn, transcription and the voice the engine
  * recommends, downloaded with their progress in sight. What still needs the person is asked in the same place: the
- * microphone (the system's permission), and in a browser the machine to connect to. Two open questions are the
- * playground's to switch (auto-setup.ts): one screen or a short sequence, and agents connected by themselves or listed.
+ * microphone (the system's permission), and in a browser the machine to connect to. Custom hands over to today's model
+ * steps (Wizard, entered at transcription), unchanged. Two open questions are the playground's to switch
+ * (auto-setup.ts): one screen or a short sequence, and agents connected by themselves or listed.
  * Enter Sidevoice never waits for a download: the call area shows what is still on its way, as it does today. */
 
-type Screen = "start" | "microphone" | "pair" | "progress";
+type Screen = "mode" | "microphone" | "pair" | "progress";
+type Mode = "recommended" | "manual";
 
-const GROUP: Record<Screen, MessageKey> = { start: "autoSetup.group.start", microphone: "wizard.group.permissions", pair: "wizard.group.where", progress: "wizard.group.ready" };
+const GROUP: Record<Screen, MessageKey> = { mode: "autoSetup.group.start", microphone: "wizard.group.permissions", pair: "wizard.group.where", progress: "wizard.group.ready" };
 
 const ITEM: Record<AutoItem["id"], { label: MessageKey; icon: ReactNode }> = {
   service: { label: "wizard.recap.here", icon: <ThisComputerIcon size={18} /> },
@@ -63,6 +67,16 @@ function ItemRow({ item, onRetry, t }: { item: AutoItem; onRetry(): void; t: Tra
   return <Row label={<RowLabel icon={ITEM[item.id].icon} text={t(ITEM[item.id].label)} />} description={description || undefined}>{end}</Row>;
 }
 
+/** What Recommended will get ready, one line each: its icon and name, and at the end the model and its size (the service,
+ *  none). The progress rows' own look (ItemRow), without their states, so the choice stays light. */
+function SummaryRow({ item }: { item: AutoItem }) {
+  const t = translator();
+  const detail = [item.model, item.total ? formatBytes(item.total) : ""].filter(Boolean).join(" · ");
+  return <Row label={<RowLabel icon={ITEM[item.id].icon} text={t(ITEM[item.id].label)} />}>
+    {detail && <Text as="span" size="sm" tone="muted">{detail}</Text>}
+  </Row>;
+}
+
 /** This computer's agents once its service answers: connected by themselves (one row saying which), or listed with
  *  Connect (the machine's own panel, as the current setup and Settings have it). */
 function AgentsBlock({ fp, mode, t }: { fp: string; mode: "automatic" | "ask"; t: Translate }) {
@@ -82,6 +96,23 @@ function AgentsBlock({ fp, mode, t }: { fp: string; mode: "automatic" | "ask"; t
   </Group>;
 }
 
+/** The first thing the person sees, in both shapes: one choice for every model, as two cards (the where-you-work step's
+ *  own, MachineChoices' look). Recommended is the one that is chosen. */
+function ModeChoice({ mode, onChange, t }: { mode: Mode; onChange(mode: Mode): void; t: Translate }) {
+  return <RadioGroup<Mode> id="auto-setup-mode" className="machine-choices auto-setup-modes" label={t("autoSetup.mode.intro")} value={mode} onValueChange={onChange}>
+    <ChoiceCard value="recommended" id="auto-mode-recommended" className="machine-choice">
+      <SidevoiceMark size={20} />
+      <Text as="strong" weight="semibold" className="machine-choice-title">{t("runtime.recommended")}</Text>
+      <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.body")}</Text>
+    </ChoiceCard>
+    <ChoiceCard value="manual" id="auto-mode-manual" className="machine-choice">
+      <SettingsIcon size={20} />
+      <Text as="strong" weight="semibold" className="machine-choice-title">{t("autoSetup.mode.custom")}</Text>
+      <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.mode.customNote")}</Text>
+    </ChoiceCard>
+  </RadioGroup>;
+}
+
 export function AutoSetup() {
   const t = translator();
   const onboarding = useOnboarding();
@@ -92,6 +123,9 @@ export function AutoSetup() {
   const title = useRef<HTMLHeadingElement>(null);
   const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
   const [entering, setEntering] = useState(false);
+  // One mode for all the models, chosen first. Custom hands the dialog to today's model steps until Back.
+  const [mode, setMode] = useState<Mode>("recommended");
+  const [custom, setCustom] = useState(false);
   const machines = useRoomStore((state) => state.machines);
   const local = machines.find((machine) => machine.local && machine.state === "connected" && machine.pairingId);
 
@@ -100,22 +134,21 @@ export function AutoSetup() {
   const askMicrophone = onboarding.microphone.state !== "none";
   const askMachine = !onboarding.canHostAgents && !onboarding.remoteReady;
   const steps = design.flow === "steps";
-  const screens: Screen[] = steps ? ["start", ...(askMicrophone ? ["microphone" as const] : []), ...(askMachine ? ["pair" as const] : []), "progress"] : ["progress"];
+  const screens: Screen[] = ["mode", ...(steps && askMicrophone ? ["microphone" as const] : []), ...(steps && askMachine ? ["pair" as const] : []), "progress"];
   const [screen, setScreen] = useState<Screen>(screens[0]);
   const at = Math.max(0, screens.indexOf(screen));
   const next = () => setScreen(screens[at + 1] ?? "progress");
-  const back = at > 0 ? () => setScreen(screens[at - 1]) : null;
+  // Once the downloads started, the choice is made: Back never reaches it again.
+  const before = screens[at - 1];
+  const back = before && !(before === "mode" && snapshot.started) ? () => setScreen(before) : null;
 
-  // One screen: everything that needs nobody starts as the setup opens. The sequence starts it from its first Continue,
-  // the one that says what will be downloaded.
-  useEffect(() => { if (onboarding.open && !steps) source.start(); }, [onboarding.open, steps, source]);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (onboarding.open && !element.open) typeof element.showModal === "function" ? element.showModal() : element.setAttribute("open", "");
     if (!onboarding.open && element.open) typeof element.close === "function" ? element.close() : element.removeAttribute("open");
-  }, [onboarding.open]);
-  useEffect(() => { if (onboarding.open) title.current?.focus(); }, [onboarding.open, screen]);
+  }, [onboarding.open, custom]);
+  useEffect(() => { if (onboarding.open) title.current?.focus(); }, [onboarding.open, screen, custom]);
   // Paired while its screen shows: on by itself, as the current setup does.
   useEffect(() => { if (screen === "pair" && onboarding.remoteReady) setScreen("progress"); }, [screen, onboarding.remoteReady]);
 
@@ -130,7 +163,7 @@ export function AutoSetup() {
     setEntering(false);
   }
 
-  const heading = screen === "start" ? "autoSetup.welcome.title" : screen === "microphone" ? "wizard.title.permissions"
+  const heading = screen === "mode" ? "autoSetup.welcome.title" : screen === "microphone" ? "wizard.title.permissions"
     : screen === "pair" ? "wizard.title.pair" : ready ? "wizard.title.ready" : "autoSetup.title";
 
   const progress = <>
@@ -139,6 +172,17 @@ export function AutoSetup() {
     <Group>{snapshot.items.map((item) => <ItemRow key={item.id} item={item} onRetry={() => source.retry(item.id)} t={t} />)}</Group>
     {agentsFp && <AgentsBlock fp={agentsFp} mode={design.agents} t={t} />}
   </>;
+
+  // Custom: today's model steps, in their own dialog, from transcription on; Back from the first returns to the choice.
+  if (custom) return <Wizard entry={{ step: "W4", back: () => setCustom(false) }} />;
+
+  /** Recommended: the person says yes to what will be downloaded, and everything that needs nobody starts. Custom: today's
+   *  model steps. */
+  function choose() {
+    if (mode === "manual") { onboarding.goTo("W4"); setCustom(true); return; }
+    source.start();
+    next();
+  }
 
   return <dialog ref={dialog} id="wizard" className="wizard-dialog auto-setup" aria-labelledby="wizard-title" data-flow={design.flow} data-screen={screen}
     onCancel={(event) => event.preventDefault()} onKeyDown={(event) => { if (event.key === "Escape") event.preventDefault(); }}>
@@ -153,12 +197,19 @@ export function AutoSetup() {
       </ol>
     </div>}
     <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title" ref={title}>{t(heading)}</Heading>
-    <div className="wizard-body" key={screen} data-travel={steps ? "forward" : undefined}>
-      {screen === "start" && <section>
-        <Text>{t("autoSetup.body")}</Text>
-        <Group>{snapshot.items.map((item) => <ItemRow key={item.id} item={item} onRetry={() => source.retry(item.id)} t={t} />)}</Group>
-        {sum.total > 0 && <Text tone="muted">{t("autoSetup.total", { size: formatBytes(sum.total) })}</Text>}
-        <Text tone="muted">{t("wizard.recap.note")}</Text>
+    <div className="wizard-body" key={screen} data-travel="forward">
+      {screen === "mode" && <section className="auto-setup-mode">
+        {/* The permissions step's creature, calm: the first thing here is a face, not a form. */}
+        <div className="auto-setup-hero"><MicrophoneHero state="prompt" className="perm-hero-figure" /></div>
+        <Text>{t("autoSetup.mode.intro")}</Text>
+        <ModeChoice mode={mode} onChange={setMode} t={t} />
+        {/* Recommended says what it will get, in the progress screen's own rows and sizes; Custom has nothing to install yet. */}
+        {mode === "recommended" && <div className="auto-setup-summary">
+          {/* The size first: it is what the person weighs, and the rows under it may scroll on a short screen. */}
+          {sum.total > 0 && <Text tone="muted">{t("autoSetup.total", { size: formatBytes(sum.total) })}</Text>}
+          <Group>{snapshot.items.map((item) => <SummaryRow key={item.id} item={item} />)}</Group>
+          <Text tone="muted">{t("wizard.recap.note")}</Text>
+        </div>}
       </section>}
       {screen === "microphone" && <PermissionsStep microphone={onboarding.microphone} openSettings={onboarding.openMicrophoneSettings} onRequest={() => void onboarding.requestMicrophone()} t={t} />}
       {screen === "pair" && <section><PairMachine idPrefix="auto-pairing" rows={2} submitIn={onboarding.remoteReady ? null : footerSlot} /></section>}
@@ -176,7 +227,8 @@ export function AutoSetup() {
     </div>
     <footer className="wizard-actions">
       {back && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" onClick={back}><BackIcon /><Text as="span" className="wizard-back-label">{t("wizard.back")}</Text></Button>}
-      {screen === "start" && <Button type="button" variant="primary" onClick={() => { source.start(); next(); }}>{t("autoSetup.start")}<ArrowRightIcon /></Button>}
+      {screen === "mode" && <Button type="button" variant="primary" id="auto-mode-continue" onClick={choose}>
+        <TextSwap show={mode} faces={{ recommended: t("autoSetup.start"), manual: t("wizard.continue") }} /><ArrowRightIcon /></Button>}
       {screen === "microphone" && <MicrophoneContinue microphone={onboarding.microphone} onContinue={next}
         skip={<SkipConfirm id="auto-skip-microphone" title={t("wizard.skip.microphoneTitle")} body={t("wizard.skip.microphoneReason")} onSkip={next} t={t} />} t={t} />}
       {screen === "pair" && <SkipConfirm id="auto-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={next} t={t} />}

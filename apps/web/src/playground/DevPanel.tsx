@@ -224,7 +224,7 @@ function AutoSetupRows({ auto }: { auto: MockAutoSetup }) {
   const choose = (next: Partial<AutoSetupDesign>) => { writeAutoSetupDesign({ ...design, ...next }); reloadWith({ setup: "1" }); };
   return (
     <Group title="Automatic setup · open questions">
-      <Row label="Q1 · Shape" description="One screen that sets everything up (the microphone asked in it), or a short sequence: what it downloads, the microphone, then the progress. Restarts the setup." block>
+      <Row label="Q1 · Shape" description="After the mode choice (Recommended or Custom, always first): one screen that sets everything up (the microphone asked in it), or a short sequence: the microphone, then the progress. Restarts the setup." block>
         <Segmented<AutoSetupDesign["flow"]> label="Shape" size="sm" value={design.flow} onChange={(flow) => choose({ flow })}
           items={[{ value: "automatic", label: "One screen" }, { value: "steps", label: "Short steps" }]} />
       </Row>

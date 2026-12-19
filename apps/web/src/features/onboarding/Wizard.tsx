@@ -105,12 +105,18 @@ function TurnStep({ turnTry, t }: { turnTry: TurnTryHandle; t: Translate }) {
   </section>;
 }
 
-/** Where the setup stands: the step and its group in words, then the five groups as a bar, done and current lit. */
-function Stepper({ current, t }: { current: number; t: Translate }) {
+/** DESIGN MOCK (design/onboarding-auto-mock): how the automatic setup's custom mode enters today's model steps. They
+ *  start at `step` (transcription), Back from it goes to `back` (the mode choice), and the bar counts only the groups
+ *  that follow: transcription, voice, the end of turn, Ready. Nothing of the steps themselves changes. */
+export interface ModelStepsEntry { step: OnboardingStep; back(): void }
+const MODEL_STEPS: OnboardingStep[] = ["W4", "W4v", "W5", "W6"];
+
+/** Where the setup stands: the step and its group in words, then the groups as a bar, done and current lit. */
+function Stepper({ current, groups, t }: { current: number; groups: typeof GROUPS; t: Translate }) {
   return <div className="wizard-stepper">
-    <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: current + 1, total: GROUPS.length, group: t(GROUPS[current].key) })}</Text>
+    <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: current + 1, total: groups.length, group: t(groups[current].key) })}</Text>
     <ol className="wizard-steps" aria-label={t("wizard.progress")}>
-      {GROUPS.map((group, index) => <li key={group.key} data-state={index < current ? "done" : index === current ? "current" : "next"}
+      {groups.map((group, index) => <li key={group.key} data-state={index < current ? "done" : index === current ? "current" : "next"}
         aria-current={index === current ? "step" : undefined}><VisuallyHidden>{t(group.key)}</VisuallyHidden></li>)}
     </ol>
   </div>;
@@ -216,7 +222,7 @@ function ModelStepFooter({ waiting: held, reason = "", reasonQuiet, tryReason, r
   </>;
 }
 
-export function Wizard() {
+export function Wizard({ entry }: { entry?: ModelStepsEntry } = {}) {
   const t = translator();
   const onboarding = useOnboarding();
   // The permissions step is shown where there is something to ask: the microphone, or what the app's media handling needs.
@@ -350,10 +356,13 @@ export function Wizard() {
     setChoice(next);
   }
 
-  const current = GROUPS.findIndex((group) => group.steps.includes(step));
+  const groups = entry ? GROUPS.filter((group) => group.steps.some((candidate) => MODEL_STEPS.includes(candidate))) : GROUPS;
+  const current = groups.findIndex((group) => group.steps.includes(step));
   const before = previous(step, onboarding.path, onboarding.canHostAgents, permissionsAsked, onboarding.remoteReady);
+  // The custom mode's first step goes back to the mode choice, not to the steps before it in today's order.
+  const leaving = !!entry && step === entry.step;
   // With this computer passed without (d), Back from the voice goes to preparing it, not to its agents.
-  const back = before === "W3" && !onboarding.localReady ? "W2" : before;
+  const back = leaving ? null : before === "W3" && !onboarding.localReady ? "W2" : before;
   const error = onboarding.error ? t(`wizard.error.${onboarding.error.replace("onboarding.", "")}` as MessageKey) : "";
   const agents = agentsFp ? hostAgents[agentsFp] : undefined;
 
@@ -377,7 +386,7 @@ export function Wizard() {
     <header className="wizard-head">
       <Text as="span" className="wizard-brand" weight="semibold" tone="muted"><SidevoiceMark size={18} />{t("wizard.eyebrow")}</Text>
     </header>
-    <Stepper current={current} t={t} />
+    <Stepper current={current} groups={groups} t={t} />
     {!ready && <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title" ref={title}>{t(TITLES[step])}</Heading>}
     {/* Scrolled, it says so at its top edge (a line under the title, the text fading under it), so what goes under the
         title reads as scrolled, not cut. Set on the element itself: scrolling re-renders nothing. */}
@@ -401,7 +410,7 @@ export function Wizard() {
         microphoneNone={onboarding.microphone.state === "none"} />}
           </div>
     <footer className="wizard-actions" data-model-step={stageTask || step === "W5" || step === "W4m" ? "" : undefined}>
-      {back && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" onClick={() => onboarding.goTo(back)}><BackIcon /><Text as="span" className="wizard-back-label">{t("wizard.back")}</Text></Button>}
+      {(back || leaving) && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" onClick={() => back ? onboarding.goTo(back) : entry?.back()}><BackIcon /><Text as="span" className="wizard-back-label">{t("wizard.back")}</Text></Button>}
       {step === "W0" && <Button type="button" variant="primary" onClick={() => void finishBasics()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {step === "W1" && <SkipConfirm id="wizard-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
       {step === "W1" && <Button type="button" variant="primary" disabled={!choice} onClick={() => choice && void choosePath(choice)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
