@@ -267,6 +267,8 @@ export const JOURNEYS: Journey[] = [
       facts: { roomBinding: { thread_id: "t-web", title: "Sidevoice: supervisión", binding_id: "b1" }, people: [person("t-web", "Sidevoice: supervisión"),
         person("t-release", "Codex — release notes for 0.3 (gpt-6-astra)", { harness: "codex", engine: { model: "gpt-6-astra", effort: "medium" } }),
         person("t-review", "\"Review of PR #109: every language and the end-of-turn try\"", { harness: "claude-code" }), person("t-notes", "notes (Grok Build)", { harness: "grok", reach: { state: "holding" } })] } },
+    { id: "call-details-grok", caption: "The call's details opened from the title, for a conversation on Grok Build: the agent's name as the harness reports it, its model and effort.", views: ["desktop" as const],
+      facts: { roomBinding: { thread_id: "t-notes", title: "notes", binding_id: "b1" }, people: [person("t-notes", "notes", { harness: "grok", engine: { model: "grok-build-1", effort: "high" } })] }, after: (doc: Document) => { doc.querySelector<HTMLElement>(".stage-heading")?.click(); } },
     { id: "conversations", caption: "A conversation on the stage; the others beside it (a phone: from the header).", facts: {} },
     // sidevoice-web#645: the list open, and collapsed to its rail (its control in the logo's slot).
     { id: "conversations-open", caption: "The list open: the control to collapse it at the logo row's end.", views: ["desktop" as const],

@@ -483,11 +483,11 @@ test("by hand, commands one after another are one step with one snippet, a line 
   expect(labels(row())).toEqual(["Commands"]);
 
   // A command, a file to edit (Grok Build's way), a command: three steps, the file's on its own.
-  const split = { ...STEPS, connect: [{ command: "first --one" }, { file: "~/.cursor/mcp.json", snippet: '{"mcpServers":{}}' }, { command: "second --two" }] };
+  const split = { ...STEPS, connect: [{ command: "first --one" }, { file: "~/.grok/mcp.json", snippet: '{"mcpServers":{}}' }, { command: "second --two" }] };
   act(() => store.patch({ hostAgents: { fp: ready([known("codex", { manual: split })]) } }));
   expect(row().querySelectorAll(".host-agent-steps > li")).toHaveLength(3);
   expect(steps(row())).toEqual(["first --one", '{"mcpServers":{}}', "second --two"]);
-  expect(labels(row())).toEqual(["Command", "File: ~/.cursor/mcp.json", "Command"]);
+  expect(labels(row())).toEqual(["Command", "File: ~/.grok/mcp.json", "Command"]);
 });
 
 test("in Spanish, several commands are Comandos", () => {

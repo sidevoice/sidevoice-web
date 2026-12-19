@@ -44,12 +44,12 @@ const machineOf = (fp: string) => fp === THIS.fp ? { host: THIS.host, id: "conne
 const person = (node: string, thread_id: string, title: string, extra: Record<string, unknown> = {}) =>
   ({ thread_id, title, available: true, reach: { state: "listening" }, node, machine: machineOf(node), harness: "claude-code", engine: { model: "claude-opus-5-5", effort: "high" }, ...extra });
 
-/** A machine's coding agents as its connector lists them: Claude Code connected, Codex to connect, Cursor connected. */
+/** A machine's coding agents as its connector lists them: Claude Code connected, Codex to connect, Grok Build connected. */
 function agentsListing(): HostAgentsState {
   return { status: "ready", error: null, busy: {}, actionErrors: {}, value: { scanned_at: Date.now(), custom: null, agents: [
     { id: "claude-code", label: "Claude Code", present: true, version: "2.4.1", registration: "connected", connect: "auto", instructions: null },
     { id: "codex", label: "Codex", present: true, version: "0.157.0", registration: "not-connected", connect: "auto", instructions: { command: "codex mcp add sidevoice -- sidevoice mcp", file: null, snippet: null } },
-    { id: "cursor", label: "Cursor", present: true, version: null, registration: "connected", connect: "auto", readiness: { state: "ready", reasons: [] } },
+    { id: "grok", label: "Grok Build", present: true, version: null, registration: "connected", connect: "auto", readiness: { state: "ready", reasons: [] } },
   ] } } as unknown as HostAgentsState;
 }
 
@@ -86,7 +86,7 @@ export function playgroundFacts(kind: HostKind): Record<string, unknown> {
     people: [
       person(NUC.fp, "t-web", "sidevoice-web"),
       person(NUC.fp, "t-release", "release", { harness: "codex", engine: { model: "gpt-6-astra", effort: "medium" } }),
-      person(NUC.fp, "t-notes", "notes", { harness: "cursor", reach: { state: "holding" } }),
+      person(NUC.fp, "t-notes", "notes", { harness: "grok", reach: { state: "holding" } }),
       ...(app ? [person(THIS.fp, "t-landing", "landing")] : []),
     ],
     history,

@@ -106,7 +106,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
   const error = rowState?.actionErrors[agent.id];
   const [open, setOpen] = useState(false);
   // Disconnecting asks first, saying what it does: Sidevoice taken out of the agent's MCP servers (the connector runs
-  // `claude mcp remove`, `codex mcp remove`, or edits Cursor's mcp.json); its new sessions then have no voice tools.
+  // `claude mcp remove`, `codex mcp remove`, or edits another agent's MCP settings file); its new sessions then have no voice tools.
   const [confirming, setConfirming] = useState(false);
   const [justConnected, setJustConnected] = useState(false);
   const previous = useRef(agent.registration);
@@ -237,7 +237,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
 
 /** Sidevoice's own entry in the connector's `mcpServers` configuration, as it goes into an agent's list of MCP servers:
  *  `"sidevoice": { "command", "args", "env" }` — the same command, arguments and environment the connector registers
- *  with Claude Code, Codex and Cursor. Else (a configuration of another shape) the configuration as it came. */
+ *  with Claude Code, Codex and the other agents. Else (a configuration of another shape) the configuration as it came. */
 export function sidevoiceEntry(snippet: string): string {
   try {
     const entry = (JSON.parse(snippet) as { mcpServers?: { sidevoice?: unknown } }).mcpServers?.sidevoice;
