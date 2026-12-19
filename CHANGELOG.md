@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.0](https://github.com/sidevoice/sidevoice-web/compare/v0.38.0...v0.39.0) (2026-12-19)
+
+
+### Features
+
+* **agents:** draw each agent from what its connector sends ([#688](https://github.com/sidevoice/sidevoice-web/issues/688)) ([36dd125](https://github.com/sidevoice/sidevoice-web/commit/36dd125cb545bd25e58d2d4913758fad757ef82d))
+
 ## [0.38.0](https://github.com/sidevoice/sidevoice-web/compare/v0.37.0...v0.38.0) (2026-12-09)
 
 
