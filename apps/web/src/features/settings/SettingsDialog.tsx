@@ -11,6 +11,8 @@ import { useThisComputerSection } from "../../state/this-computer";
 import { ProviderKeys } from "./ProviderKeys";
 import { IdleUnloadChoice, SlotPane, TurnChoices, useVoiceReadiness } from "./VoiceSettings";
 import { catalogueShown } from "./ModelSetup";
+import { InUseSlot } from "./InUseSlot";
+import { autoSetup } from "../onboarding/auto-setup";
 import { DeleteUnusedChoice, DownloadedModels } from "./DownloadedModels";
 import { DangerZone } from "./DangerZone";
 import { AudioDeviceRows } from "../call/AudioDevices";
@@ -99,7 +101,8 @@ function GeneralSettings({ t }: { t: Translate }) {
 function SlotSection({ id, t }: { id: "transcription" | "voice"; t: Translate }) {
   return <Section id={id} title={t(id === "transcription" ? "settings.section.transcription" : "settings.section.voice")}
     description={t(id === "transcription" ? "settings.transcription.description" : "settings.voice.description")}>
-    <SlotPane task={id === "transcription" ? "stt" : "tts"} />
+    {/* DESIGN MOCK: what is in use, the choice behind Advanced, where the playground provides the automatic setup. */}
+    {autoSetup() ? <InUseSlot task={id === "transcription" ? "stt" : "tts"} /> : <SlotPane task={id === "transcription" ? "stt" : "tts"} />}
   </Section>;
 }
 
@@ -403,7 +406,9 @@ export function SettingsDialog() {
   const developerShown = developerMode || turnTuningDevEnabled();
   const sections = SECTIONS.filter((section) => (section.id !== "this-computer" || ownComputer) && (section.id !== "updates" || updatesShown)
     && (section.id !== "shortcuts" || shortcutsShown) && (section.id !== "permissions" || permissionsShown)
-    && (section.id !== "floating-card" || floatingCardShown) && (section.id !== "crash-reports" || crashReportsShown) && (section.id !== "developer" || developerShown));
+    && (section.id !== "floating-card" || floatingCardShown) && (section.id !== "crash-reports" || crashReportsShown) && (section.id !== "developer" || developerShown)
+    // DESIGN MOCK: provider keys have no section of their own; a provider chosen in Advanced asks for its key there.
+    && (section.id !== "providers" || !autoSetup()));
   // Updates shown as the last machine behind is updated (a browser, a phone), or Shortcuts as the mouse or trackpad
   // goes (a tablet's keyboard taken off): General.
   useEffect(() => {

@@ -23,6 +23,8 @@ import { StorageBlockedBanner } from "../features/settings/StorageBlockedBanner"
 import { UpdateNotice } from "../features/updates/UpdateNotice";
 import { OnboardingProvider, useOnboarding } from "../features/onboarding/onboarding-context";
 import { Wizard } from "../features/onboarding/Wizard";
+import { AutoSetup } from "../features/onboarding/AutoSetup";
+import { autoSetup } from "../features/onboarding/auto-setup";
 import { callArea } from "../features/onboarding/onboarding-flow";
 import { VoiceSetupCard } from "../features/call/VoiceSetupCard";
 import { MicrophoneNotices } from "../features/call/MicrophoneNotices";
@@ -122,7 +124,8 @@ function RoomContent() {
         <ConnectionStatsDialog />
         <SettingsDialog />
       </div>
-      {onboarding.ready && <Wizard />}
+      {/* DESIGN MOCK: the automatic setup where the playground provides it (features/onboarding/auto-setup.ts). */}
+      {onboarding.ready && (autoSetup() ? <AutoSetup /> : <Wizard />)}
       <PairingDialog />
     </>
   );
