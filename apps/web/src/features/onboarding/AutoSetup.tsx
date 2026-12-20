@@ -67,16 +67,6 @@ function ItemRow({ item, onRetry, t }: { item: AutoItem; onRetry(): void; t: Tra
   return <Row label={<RowLabel icon={ITEM[item.id].icon} text={t(ITEM[item.id].label)} />} description={description || undefined}>{end}</Row>;
 }
 
-/** What Recommended will get ready, one line each: its icon and name, and at the end the model and its size (the service,
- *  none). The progress rows' own look (ItemRow), without their states, so the choice stays light. */
-function SummaryRow({ item }: { item: AutoItem }) {
-  const t = translator();
-  const detail = [item.model, item.total ? formatBytes(item.total) : ""].filter(Boolean).join(" · ");
-  return <Row label={<RowLabel icon={ITEM[item.id].icon} text={t(ITEM[item.id].label)} />}>
-    {detail && <Text as="span" size="sm" tone="muted">{detail}</Text>}
-  </Row>;
-}
-
 /** This computer's agents once its service answers: connected by themselves (one row saying which), or listed with
  *  Connect (the machine's own panel, as the current setup and Settings have it). */
 function AgentsBlock({ fp, mode, t }: { fp: string; mode: "automatic" | "ask"; t: Translate }) {
@@ -203,11 +193,8 @@ export function AutoSetup() {
         <div className="auto-setup-hero"><MicrophoneHero state="prompt" className="perm-hero-figure" /></div>
         <Text>{t("autoSetup.mode.intro")}</Text>
         <ModeChoice mode={mode} onChange={setMode} t={t} />
-        {/* Recommended says what it will get, in the progress screen's own rows and sizes; Custom has nothing to install yet. */}
+        {/* Recommended: the same level of detail as Custom (no list, no size), plus where to change it later. */}
         {mode === "recommended" && <div className="auto-setup-summary">
-          {/* The size first: it is what the person weighs, and the rows under it may scroll on a short screen. */}
-          {sum.total > 0 && <Text tone="muted">{t("autoSetup.total", { size: formatBytes(sum.total) })}</Text>}
-          <Group>{snapshot.items.map((item) => <SummaryRow key={item.id} item={item} />)}</Group>
           <Text tone="muted">{t("wizard.recap.note")}</Text>
         </div>}
       </section>}

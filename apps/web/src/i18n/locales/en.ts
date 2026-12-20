@@ -752,7 +752,6 @@ export const messages = {
   "autoSetup.title": "Setting up Sidevoice",
   "autoSetup.welcome.title": "Welcome to Sidevoice",
   "autoSetup.body": "Sidevoice picks what works best on this device and gets it ready.",
-  "autoSetup.total": "{size} to download",
   "autoSetup.start": "Set up",
   "autoSetup.background": "Downloads continue in the background.",
   "autoSetup.group.start": "Start",
