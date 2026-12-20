@@ -228,7 +228,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         onConfirm={() => { setConfirming(false); run("disconnect"); requestAnimationFrame(() => action.current?.focus()); }}>
         <Text>{t("agents.disconnectConfirm", { agent: agent.label })}</Text>
       </ConfirmDialog>
-      <DisclosurePanel id={panelId} className="host-agent-panel" open={open && recognized && agent.registration !== "unknown"}>
+      <DisclosurePanel id={panelId} className="host-agent-panel" open={open && recognized}>
         <Instructions agent={agent} fp={fp} kind={kind} onClose={() => setOpen(false)} />
       </DisclosurePanel>
     </li>

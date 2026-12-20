@@ -569,6 +569,16 @@ test("in Spanish, a remote machine's steps say Ejecuta esto en …", () => {
   } finally { localStorage.removeItem("sidevoice.settings"); }
 });
 
+test("a connector that cannot read an agent's registration (unknown) still shows the steps by hand", () => {
+  const store = createRoomStore();
+  setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction: vi.fn(async () => {}) });
+  act(() => store.patch({ hostAgents: { fp: ready([known("codex", { registration: "unknown" })]) } }));
+  render(<RoomProvider store={store}><HostAgentsPanel fp="fp" /></RoomProvider>);
+  const row = document.querySelector(".host-agent-row") as HTMLElement;
+  fireEvent.click(within(row).getByText("I’ll do it myself"));
+  expect(steps(row)).toEqual(["/opt/sidevoice/bin/connector mcp --stdio", '[mcp_servers.sidevoice]\ncommand = "/opt/sidevoice/bin/connector"']);
+});
+
 test("a registration this app does not know reads as unknown, with nothing to do unless the connector says it can connect (core#112)", () => {
   const store = createRoomStore();
   setActions({ loadHostAgents: vi.fn(async () => {}), hostAgentAction: vi.fn(async () => {}) });
