@@ -117,8 +117,9 @@ export function AutoSetup() {
   const askMicrophone = onboarding.microphone.state !== "none";
   const steps = design.flow === "steps";
   const isCustom = mode === "manual";
-  // Today's steps leave the list as they are done, as they do today (preparing this computer, pairing: not shown once the
-  // machine answers; Back passes them): the screen being shown stays in it, so it does not move under the person.
+  // Preparing this computer leaves the list once it is done, as today (not shown once it is ready; Back passes it): the screen
+  // being shown stays in it, so it does not move under the person. Pairing never leaves: choosing another machine always shows
+  // it, with the machine that already answers shown connected, as today's step does.
   const shown = useRef<Screen>("basics");
   // Today's initial steps come first, in both shapes and both modes, each its own screen: the basics, so that everything
   // after is in the right language; where the agents run; and what follows from the answer — this computer prepared (until
@@ -130,13 +131,16 @@ export function AutoSetup() {
     "basics",
     ...(onboarding.canHostAgents ? ["where" as const] : []),
     ...(place === "agents" ? [...(!onboarding.localReady || shown.current === "prepare" ? ["prepare" as const] : []), "agents" as const] : []),
-    ...(place === "remote" && (!onboarding.remoteReady || shown.current === "pair") ? ["pair" as const] : []),
+    ...(place === "remote" ? ["pair" as const] : []),
     "mode",
     ...((isCustom || steps) && askMicrophone ? ["microphone" as const] : []),
     ...(isCustom ? [] : ["progress" as const]),
   ];
   const [screen, setScreen] = useState<Screen>(screens[0]);
   shown.current = screen;
+  // Whether the machine already answered when this screen came up: only one that answers after that moves the person on by itself.
+  const arrived = useRef({ screen, remote: onboarding.remoteReady });
+  if (arrived.current.screen !== screen) arrived.current = { screen, remote: onboarding.remoteReady };
   const at = Math.max(0, screens.indexOf(screen));
   // The bar of a sequence: these screens' groups (one segment for today's "Agents" steps), then (Custom) the model steps' own
   // groups. The one-screen shape has none until Custom's first step after the choice, which leads into a sequence.
@@ -159,9 +163,10 @@ export function AutoSetup() {
     if (!onboarding.open && element.open) typeof element.close === "function" ? element.close() : element.removeAttribute("open");
   }, [onboarding.open, inModelSteps]);
   useEffect(() => { if (onboarding.open) title.current?.focus(); }, [onboarding.open, screen, inModelSteps]);
-  // This computer prepared, or the machine paired, while its screen shows: on by itself, as today's steps do.
+  // This computer prepared while its screen shows: on by itself, as today's step does. A machine that answers on arrival is
+  // shown connected, with Continue; one that pairs while the screen shows, as the pairing step does, reaches the next on its own.
   useEffect(() => { if (screen === "prepare" && onboarding.localReady) next(); }, [screen, onboarding.localReady]);
-  useEffect(() => { if (screen === "pair" && onboarding.remoteReady) next(); }, [screen, onboarding.remoteReady]);
+  useEffect(() => { if (screen === "pair" && onboarding.remoteReady && !arrived.current.remote) next(); }, [screen, onboarding.remoteReady]);
 
   const sum = totals(snapshot);
   const ready = snapshot.started && sum.done;
@@ -241,7 +246,8 @@ export function AutoSetup() {
       {screen === "prepare" && !onboarding.localReady && <SkipConfirm id="auto-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
       {screen === "prepare" && <PrepareContinue ready={onboarding.localReady} onContinue={next} t={t} />}
       {screen === "agents" && <Button type="button" variant="primary" onClick={() => void finishAgents()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
-      {screen === "pair" && <SkipConfirm id="auto-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
+      {screen === "pair" && !onboarding.remoteReady && <SkipConfirm id="auto-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
+      {screen === "pair" && onboarding.remoteReady && <Button type="button" variant="primary" onClick={next}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {/* The choice's own caption, beside the button that commits it (where the progress screen keeps its note): it says the choice is not final. */}
       {screen === "mode" && <Text size="sm" tone="muted" className="auto-setup-note">{t("autoSetup.mode.later")}</Text>}
       {screen === "mode" && <Button type="button" variant="primary" id="auto-mode-continue" onClick={choose}>
