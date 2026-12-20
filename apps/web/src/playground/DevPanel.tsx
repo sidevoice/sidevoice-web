@@ -8,8 +8,7 @@ import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock, type PlaygroundVoice } from "./mock-room";
 import type { MicrophoneAnswer } from "../journeys/simulated-voice";
 import { standCamera } from "./stand-in-camera";
-import { readAutoSetupDesign, writeAutoSetupDesign, type MockAutoSetup } from "./mock-auto-setup";
-import type { AutoSetupDesign } from "../features/onboarding/auto-setup";
+import type { MockAutoSetup } from "./mock-auto-setup";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, and what the mock can make happen (your voice in the call, simulated or
@@ -216,18 +215,11 @@ function PageUpdateRow({ mock }: { mock: PlaygroundMock }) {
   );
 }
 
-/** DESIGN MOCK (design/onboarding-auto-mock): the automatic setup's open questions, each restarting the setup with its
- *  answer, and what can go wrong while it downloads. */
+/** DESIGN MOCK (design/onboarding-auto-mock): what can go wrong while the setup downloads (no open question is left). */
 function AutoSetupRows({ auto }: { auto: MockAutoSetup }) {
-  const [design] = useState(readAutoSetupDesign);
   const [offline, setOffline] = useState(auto.offline());
-  const choose = (next: Partial<AutoSetupDesign>) => { writeAutoSetupDesign({ ...design, ...next }); reloadWith({ setup: "1" }); };
   return (
-    <Group title="Automatic setup · open questions">
-      <Row label="Q1 · Shape" description="After today's initial steps and the mode choice (Recommended or Custom): the models' progress alone, with the microphone asked on it, or the same as a short sequence with the microphone as its own step first. Restarts the setup." block>
-        <Segmented<AutoSetupDesign["flow"]> label="Shape" size="sm" value={design.flow} onChange={(flow) => choose({ flow })}
-          items={[{ value: "automatic", label: "One screen" }, { value: "steps", label: "Short steps" }]} />
-      </Row>
+    <Group title="Automatic setup · scenarios">
       <Row label="No connection" htmlFor="pg-auto-offline" description="What downloads holds, and goes on once it is back.">
         <Switch id="pg-auto-offline" size="sm" checked={offline} onChange={(on) => { setOffline(on); auto.setOffline(on); }} />
       </Row>

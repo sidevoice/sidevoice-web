@@ -18,7 +18,7 @@ import { startNativeMenuGuard } from "../lib/native-menu";
 import { applyViewport, host } from "../host";
 import { Playground, preparePlayground } from "./Playground";
 import { readPrefs, writePrefs } from "./DevPanel";
-import { createMockAutoSetup, readAutoSetupDesign } from "./mock-auto-setup";
+import { createMockAutoSetup, pruneAutoSetupDesign } from "./mock-auto-setup";
 import { provideAutoSetup } from "../features/onboarding/auto-setup";
 
 /* The playground (playground.html, `npm run playground:build`): the real app, interactive, on a mock room — no room, no
@@ -41,9 +41,9 @@ startInputModality();
 startNativeMenuGuard(document, { inspect: true });
 
 const { mock } = preparePlayground(kind, prefs.camera);
-// DESIGN MOCK (design/onboarding-auto-mock): the automatic setup and the simplified Settings, on this room.
-const design = readAutoSetupDesign();
+// DESIGN MOCK (design/onboarding-auto-mock): the automatic setup, on this room (Settings stay as the app has them).
+pruneAutoSetupDesign();
 const auto = createMockAutoSetup(mock, params.has("setup"));
-provideAutoSetup({ source: auto, design });
+provideAutoSetup(auto);
 applyViewport(document, host().identity.build !== null);
 createRoot(document.getElementById("root")!).render(<Playground mock={mock} setup={params.has("setup")} auto={auto} />);

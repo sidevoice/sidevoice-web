@@ -1,5 +1,5 @@
 import type { CatalogView } from "../services/model-catalogs.js";
-import type { AutoItem, AutoItemId, AutoSetupDesign, AutoSetupSnapshot, AutoSetupSource } from "../features/onboarding/auto-setup";
+import type { AutoItem, AutoItemId, AutoSetupSnapshot, AutoSetupSource } from "../features/onboarding/auto-setup";
 import type { PlaygroundMock } from "./mock-room";
 
 /* DESIGN MOCK (design/onboarding-auto-mock, never merged): the automatic setup's installs, faked on the playground's room.
@@ -13,17 +13,10 @@ const TICK_MS = 150;
 /** Bytes a tick: about 32 MB/s, so the three models take some fifteen seconds. */
 const STEP = 32e6 * TICK_MS / 1000;
 
-export function readAutoSetupDesign(): AutoSetupDesign {
-  let stored: Partial<AutoSetupDesign> & Record<string, unknown> = {};
-  try { stored = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") ?? {}; } catch { /* the defaults */ }
-  const design: AutoSetupDesign = { flow: stored.flow === "steps" ? "steps" : "automatic" };
-  // A question decided leaves its stored answer behind (the agents question, decided: listed with Connect, today's step).
-  if (Object.keys(stored).some((key) => key !== "flow")) writeAutoSetupDesign(design);
-  return design;
-}
-
-export function writeAutoSetupDesign(design: AutoSetupDesign) {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify(design)); } catch { /* this visit only */ }
+/** The panel keeps no open question for the setup now: a question decided leaves its stored answer behind (the shape, one
+ *  sequence of steps; before it, the agents). */
+export function pruneAutoSetupDesign() {
+  try { localStorage.removeItem(PREFS_KEY); } catch { /* none */ }
 }
 
 export interface MockAutoSetup extends AutoSetupSource {
@@ -34,7 +27,7 @@ export interface MockAutoSetup extends AutoSetupSource {
   failNext(): void;
 }
 
-/** `firstRun`: the setup runs from nothing; otherwise everything is already there (Settings shows it in use). */
+/** `firstRun`: the setup runs from nothing; otherwise everything is already there. */
 export function createMockAutoSetup(mock: PlaygroundMock, firstRun: boolean): MockAutoSetup {
   const facts = () => mock.store.getState().facts;
   const catalogs = () => facts().voiceCatalogue.catalogs as CatalogView[];
