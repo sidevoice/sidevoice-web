@@ -2484,7 +2484,7 @@ function roomSocketUrl(fp){const base=linkBase(fp);if(base==null)throw worded(un
  * proxy rewrites. `null` means the room could not be reached at all, which is a different sentence.
  * A seat freed between the refusal and this question makes the room say it would admit us now; that
  * is a truthful answer to a question asked a moment too late, and it costs only the generic line. */
-async function roomRefusal(){try{const answer=await request('/api/presentation/admission',{cache:'no-store'});if(!answer.ok)return null;const admission=await answer.json();return admission&&typeof admission==='object'?admission:{}}catch{return null}}
+async function roomRefusal(){reachLog.stage(state.callNode,'admission');try{const answer=await request('/api/presentation/admission',{cache:'no-store'});if(!answer.ok)return null;const admission=await answer.json();return admission&&typeof admission==='object'?admission:{}}catch{return null}}
 const NODE_AWAY=new Set(['node_offline','node_unreachable','node_timeout','choose_node']);
 // A machine that is not there is not a banner: its conversations show it, as the wanted poster, from its reach (participantsView).
 const machineAway=refusal=>NODE_AWAY.has(refusal?.reason||refusal?.key);
@@ -2529,7 +2529,7 @@ function openSession(socket,hello={},fp=state.callNode,token=null){return new Pr
  socket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type!=='voice-session'){if(m.type==='error'){refusal=m.data?refusalError(m.data):refusal;refused=m.data?.reason||refused}message(e.data,socket);return}state.roomInfo=m.data?.room||state.roomInfo;clearTimeout(timer);resolve(m.data)}})}
 // `reason` is why the call ends, one of CALL_END_REASONS (call-end.js): one log line per end, whichever path it took.
 function disconnect(reason='unknown') {
-    logCallEnd(reason);
+    logCallEnd(reason,undefined,reachLog.detail(state.callNode));
     dropCarriedTurns();
     audioLog.callEnded();
     clearLeaving();
@@ -2825,6 +2825,7 @@ function refusedForGood(error){return error?.refused===true}
 function rememberedOn(fp){const wanted=conversationOf(rememberedThread());return wanted?.node===fp?wanted.thread:null}
 async function joinRoom(epoch,context){
  const fp=state.callNode,protocols=callProtocols(fp);
+ reachLog.stage(fp,'socket');
  // The host's link to the room: an app's where it holds it (it goes on while the system freezes this page), else this
  // page's own websocket. Either is driven the same way, and the room sees the same protocol from both.
  const socket=pageHost().callLink.open(roomSocketUrl(fp),protocols);

@@ -34,3 +34,18 @@ test("a rejoin step is one line with a dotted code and a count, never words", as
   logCallRejoin("The room said hi", -1, warn);
   expect(warn).toHaveBeenLastCalledWith("The call is joined again after its page was lost.", { code: "call.rejoin.failed", turns: 0 });
 });
+
+test("a call that ends against the person's will carries where it failed, and one they chose does not", () => {
+  const detail = { step: "locate", fp: "0a1b2c3d", routes: [{ kind: "loopback", why: "timeout", addr: "127.0.0.1:18779" }] };
+  const warn = vi.fn();
+  logCallEnd("move_failed", warn, detail);
+  expect(warn).toHaveBeenCalledWith("The call ended.", { code: "call.ended.move_failed", ...detail });
+  for (const reason of ["user", "idle", "forgotten", "switch_machine"]) {
+    const chosen = vi.fn();
+    logCallEnd(reason, chosen, detail);
+    expect(chosen).toHaveBeenCalledWith("The call ended.", { code: `call.ended.${reason}` });
+  }
+  const bare = vi.fn();
+  logCallEnd("refused", bare, {});
+  expect(bare).toHaveBeenCalledWith("The call ended.", { code: "call.ended.refused" });
+});
