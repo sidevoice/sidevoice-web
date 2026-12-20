@@ -106,10 +106,13 @@ function TurnStep({ turnTry, t }: { turnTry: TurnTryHandle; t: Translate }) {
 }
 
 /** DESIGN MOCK (design/onboarding-auto-mock): how the automatic setup's custom mode enters today's model steps. They
- *  start at `step` (transcription), Back from it goes to `back` (the mode choice), and the bar counts only the groups
- *  that follow: transcription, voice, the end of turn, Ready. Nothing of the steps themselves changes. */
-export interface ModelStepsEntry { step: OnboardingStep; back(): void }
+ *  start at `step` (transcription), Back from it goes to `back` (the screen before them: the microphone, else the mode
+ *  choice), and the bar is `lead` (the groups of the screens already passed, done) then transcription, voice, the end of
+ *  turn, Ready. Nothing of the steps themselves changes. */
+export interface ModelStepsEntry { step: OnboardingStep; back(): void; lead: MessageKey[] }
 const MODEL_STEPS: OnboardingStep[] = ["W4", "W4v", "W5", "W6"];
+/** The groups of the model steps, for whoever draws the bar before them. */
+export const MODEL_GROUPS = GROUPS.filter((group) => group.steps.some((candidate) => MODEL_STEPS.includes(candidate)));
 
 /** Where the setup stands: the step and its group in words, then the groups as a bar, done and current lit. */
 function Stepper({ current, groups, t }: { current: number; groups: typeof GROUPS; t: Translate }) {
@@ -356,7 +359,7 @@ export function Wizard({ entry }: { entry?: ModelStepsEntry } = {}) {
     setChoice(next);
   }
 
-  const groups = entry ? GROUPS.filter((group) => group.steps.some((candidate) => MODEL_STEPS.includes(candidate))) : GROUPS;
+  const groups = entry ? [...entry.lead.map((key) => ({ key, steps: [] as OnboardingStep[] })), ...MODEL_GROUPS] : GROUPS;
   const current = groups.findIndex((group) => group.steps.includes(step));
   const before = previous(step, onboarding.path, onboarding.canHostAgents, permissionsAsked, onboarding.remoteReady);
   // The custom mode's first step goes back to the mode choice, not to the steps before it in today's order.

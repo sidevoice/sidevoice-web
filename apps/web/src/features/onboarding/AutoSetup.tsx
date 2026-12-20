@@ -10,7 +10,7 @@ import { HostAgentsPanel } from "../settings/HostAgentsPanel";
 import { PairMachine } from "../pairing/PairMachine";
 import { useOnboarding } from "./onboarding-context";
 import { MicrophoneContinue, PermissionsStep } from "./PermissionsStep";
-import { SkipConfirm, Wizard } from "./Wizard";
+import { MODEL_GROUPS, SkipConfirm, Wizard } from "./Wizard";
 import { autoSetup, type AutoItem, type AutoSetupSnapshot } from "./auto-setup";
 import "./onboarding.css";
 
@@ -115,7 +115,7 @@ export function AutoSetup() {
   const [entering, setEntering] = useState(false);
   // One mode for all the models, chosen first. Custom hands the dialog to today's model steps until Back.
   const [mode, setMode] = useState<Mode>("recommended");
-  const [custom, setCustom] = useState(false);
+  const [inModelSteps, setInModelSteps] = useState(false);
   const machines = useRoomStore((state) => state.machines);
   const local = machines.find((machine) => machine.local && machine.state === "connected" && machine.pairingId);
 
@@ -124,10 +124,23 @@ export function AutoSetup() {
   const askMicrophone = onboarding.microphone.state !== "none";
   const askMachine = !onboarding.canHostAgents && !onboarding.remoteReady;
   const steps = design.flow === "steps";
-  const screens: Screen[] = ["mode", ...(steps && askMicrophone ? ["microphone" as const] : []), ...(steps && askMachine ? ["pair" as const] : []), "progress"];
+  // The microphone is the first thing asked after the choice, in both modes (its own screen where the path is a sequence of
+  // screens; in Recommended's one screen, the first block of the progress screen). Custom has nothing but the microphone
+  // before today's model steps, whose transcription try uses it; Recommended then goes on to pairing and the progress.
+  const isCustom = mode === "manual";
+  const screens: Screen[] = isCustom ? ["mode", ...(askMicrophone ? ["microphone" as const] : [])]
+    : ["mode", ...(steps && askMicrophone ? ["microphone" as const] : []), ...(steps && askMachine ? ["pair" as const] : []), "progress"];
   const [screen, setScreen] = useState<Screen>(screens[0]);
   const at = Math.max(0, screens.indexOf(screen));
-  const next = () => setScreen(screens[at + 1] ?? "progress");
+  // The bar of a sequence: these screens, then (Custom) the model steps' own groups. The one-screen shape has none until
+  // Custom's microphone step, which leads into a sequence.
+  const bar: MessageKey[] = [...screens.map((name) => GROUP[name]), ...(isCustom ? MODEL_GROUPS.map((group) => group.key) : [])];
+  const barShown = steps || (isCustom && screen !== "mode");
+  const handOff = () => { onboarding.goTo("W4"); setInModelSteps(true); };
+  const next = () => {
+    const following = screens[at + 1];
+    if (following) setScreen(following); else if (isCustom) handOff(); else setScreen("progress");
+  };
   // Once the downloads started, the choice is made: Back never reaches it again.
   const before = screens[at - 1];
   const back = before && !(before === "mode" && snapshot.started) ? () => setScreen(before) : null;
@@ -137,8 +150,8 @@ export function AutoSetup() {
     if (!element) return;
     if (onboarding.open && !element.open) typeof element.showModal === "function" ? element.showModal() : element.setAttribute("open", "");
     if (!onboarding.open && element.open) typeof element.close === "function" ? element.close() : element.removeAttribute("open");
-  }, [onboarding.open, custom]);
-  useEffect(() => { if (onboarding.open) title.current?.focus(); }, [onboarding.open, screen, custom]);
+  }, [onboarding.open, inModelSteps]);
+  useEffect(() => { if (onboarding.open) title.current?.focus(); }, [onboarding.open, screen, inModelSteps]);
   // Paired while its screen shows: on by itself, as the current setup does.
   useEffect(() => { if (screen === "pair" && onboarding.remoteReady) setScreen("progress"); }, [screen, onboarding.remoteReady]);
 
@@ -164,13 +177,12 @@ export function AutoSetup() {
   </>;
 
   // Custom: today's model steps, in their own dialog, from transcription on; Back from the first returns to the choice.
-  if (custom) return <Wizard entry={{ step: "W4", back: () => setCustom(false) }} />;
+  if (inModelSteps) return <Wizard entry={{ step: "W4", back: () => setInModelSteps(false), lead: screens.map((name) => GROUP[name]) }} />;
 
-  /** Recommended: the person says yes to what will be downloaded, and everything that needs nobody starts. Custom: today's
-   *  model steps. */
+  /** Recommended: the person says yes to what will be downloaded, and everything that needs nobody starts. Custom: on to
+   *  the microphone, then today's model steps. */
   function choose() {
-    if (mode === "manual") { onboarding.goTo("W4"); setCustom(true); return; }
-    source.start();
+    if (!isCustom) source.start();
     next();
   }
 
@@ -179,11 +191,11 @@ export function AutoSetup() {
     <header className="wizard-head">
       <Text as="span" className="wizard-brand" weight="semibold" tone="muted"><SidevoiceMark size={18} />{t("wizard.eyebrow")}</Text>
     </header>
-    {steps && <div className="wizard-stepper">
-      <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: at + 1, total: screens.length, group: t(GROUP[screen]) })}</Text>
+    {barShown && <div className="wizard-stepper">
+      <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: at + 1, total: bar.length, group: t(GROUP[screen]) })}</Text>
       <ol className="wizard-steps" aria-label={t("wizard.progress")}>
-        {screens.map((name, index) => <li key={name} data-state={index < at ? "done" : index === at ? "current" : "next"} aria-current={index === at ? "step" : undefined}>
-          <VisuallyHidden>{t(GROUP[name])}</VisuallyHidden></li>)}
+        {bar.map((key, index) => <li key={key} data-state={index < at ? "done" : index === at ? "current" : "next"} aria-current={index === at ? "step" : undefined}>
+          <VisuallyHidden>{t(key)}</VisuallyHidden></li>)}
       </ol>
     </div>}
     <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title" ref={title}>{t(heading)}</Heading>
@@ -193,10 +205,6 @@ export function AutoSetup() {
         <div className="auto-setup-hero"><MicrophoneHero state="prompt" className="perm-hero-figure" /></div>
         <Text>{t("autoSetup.mode.intro")}</Text>
         <ModeChoice mode={mode} onChange={setMode} t={t} />
-        {/* Recommended: the same level of detail as Custom (no list, no size), plus where to change it later. */}
-        {mode === "recommended" && <div className="auto-setup-summary">
-          <Text tone="muted">{t("wizard.recap.note")}</Text>
-        </div>}
       </section>}
       {screen === "microphone" && <PermissionsStep microphone={onboarding.microphone} openSettings={onboarding.openMicrophoneSettings} onRequest={() => void onboarding.requestMicrophone()} t={t} />}
       {screen === "pair" && <section><PairMachine idPrefix="auto-pairing" rows={2} submitIn={onboarding.remoteReady ? null : footerSlot} /></section>}
@@ -214,6 +222,8 @@ export function AutoSetup() {
     </div>
     <footer className="wizard-actions">
       {back && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" onClick={back}><BackIcon /><Text as="span" className="wizard-back-label">{t("wizard.back")}</Text></Button>}
+      {/* The choice's own caption, beside the button that commits it (where the progress screen keeps its note): it says the choice is not final. */}
+      {screen === "mode" && <Text size="sm" tone="muted" className="auto-setup-note">{t("autoSetup.mode.later")}</Text>}
       {screen === "mode" && <Button type="button" variant="primary" id="auto-mode-continue" onClick={choose}>
         <TextSwap show={mode} faces={{ recommended: t("autoSetup.start"), manual: t("wizard.continue") }} /><ArrowRightIcon /></Button>}
       {screen === "microphone" && <MicrophoneContinue microphone={onboarding.microphone} onContinue={next}

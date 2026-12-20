@@ -758,6 +758,7 @@ export const messages = {
   "autoSetup.mode.intro": "How do you want to get your voice ready?",
   "autoSetup.mode.custom": "Custom",
   "autoSetup.mode.customNote": "You choose the end-of-turn, speech-to-text and text-to-speech models yourself.",
+  "autoSetup.mode.later": "You can change this choice at any time in Settings.",
   "wizard.eyebrow": "Your first setup",
   "wizard.title.where": "Where do you use your agents?",
   "wizard.title.install": "Prepare this computer",
