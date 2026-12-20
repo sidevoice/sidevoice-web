@@ -49,6 +49,7 @@ export function ReadyStep({ path, machineName, title, t, live, microphoneNone = 
   const voiceRow = (task: "stt" | "tts", value: string, detail?: string): { value: string; detail?: string; state: RowState } => {
     const slot = models.find((row) => row.slot.task === task)?.slot;
     if (slot?.status === "ready") return { value, detail, state: "done" };
+    if (slot?.status === "queued") return { value, detail: t("voiceModels.state.queued"), state: "progress" };
     if (slot?.fraction != null) return { value, detail: t("wizard.recap.downloading", { percent: new Intl.NumberFormat(language, { style: "percent" }).format(slot.fraction) }), state: "progress" };
     return { value: slot?.status === "needsKey" ? t("voiceModels.state.needsKey") : t("wizard.recap.notDownloaded"), detail: t("wizard.recap.later"), state: "missing" };
   };

@@ -14,7 +14,7 @@ import { translator } from "../../i18n/translator";
  * The failure's sentence is the real one for a download that failed (voiceFailure). A download that shows no new bytes for
  * 15 s reads as stalled: wait on "Downloading" to see it. */
 
-const STATUSES: PrepareStatus[] = ["absent", "downloading", "verifying", "loading", "ready", "failed"];
+const STATUSES: PrepareStatus[] = ["absent", "queued", "downloading", "verifying", "loading", "ready", "failed"];
 
 const BUILD: ModelBuild = { id: "whisper-small/int8", backend: "whisper-cpp", precision: "int8", accelerator: "metal", acceleratorClass: "gpu",
   downloadBytes: 466e6, memoryMb: 852, available: true, reasons: [], installed: false };

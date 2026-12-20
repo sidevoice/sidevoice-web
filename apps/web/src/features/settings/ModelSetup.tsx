@@ -29,6 +29,7 @@ export function useModelState(task: Task | "end-of-turn", draft: Settings | null
   const catalogs = useRoomStore((state) => state.facts.voiceCatalogue.catalogs);
   const catalogueState = useRoomStore((state) => state.facts.voiceCatalogue.state);
   const install = useRoomStore((state) => state.facts.voiceInstall);
+  const queue = useRoomStore((state) => state.facts.voiceQueue);
   // The end of turn has no slot of its own: its model is this device's end-of-turn model, when it is the smart one.
   const turnModel = task === "end-of-turn" && draft?.end_of_turn === "smart-turn" ? endOfTurnModel(catalogs, draft?.turn_model) : null;
   const slot = task === "end-of-turn" ? (turnModel ? { catalog: "local", model: turnModel.id, build: undefined as string | undefined } : undefined) : draft?.[task];
@@ -48,15 +49,23 @@ export function useModelState(task: Task | "end-of-turn", draft: Settings | null
     : model.installed === true && !!model.builds?.some((candidate) => candidate.available)));
   const mine = install && install.task === task && install.model === slot?.model ? install : null;
   const installing = mine?.state === "running";
-  const failure = mine?.state === "failed" ? mine.error : "";
-  const failureDetails = mine?.state === "failed" ? mine.details ?? "" : "";
   // A model no build of which runs here is neither downloaded nor ready: its note says why (voiceChoices). A failure the
   // install itself reported (a refused download too) is still said.
   const unrunnable = !!model && !runs(model);
   const ready = !!model && installed && !needsKey && !unrunnable;
+  // Asked for while another download runs (the first-run setup asks for three at once): it waits its turn, and is
+  // neither downloadable by hand nor "not downloaded yet" meanwhile. What waits is this model's (the queue downloads what was
+  // asked for, never another the slot names by then); a failed one is its model's too, kept in the queue with why after the
+  // install that failed has made way for the next (`voiceInstall` says only of the last).
+  const queued = !!slot && !installing ? queue.find((entry) => entry.task === task && entry.model === slot.model) : undefined;
+  const waiting = queued?.state === "waiting";
+  const queuedFailure = queued?.state === "failed" && !ready ? queued : undefined;
+  const failure = waiting ? "" : mine?.state === "failed" ? mine.error : queuedFailure?.error ?? "";
+  const failureDetails = waiting ? "" : mine?.state === "failed" ? mine.details ?? "" : queuedFailure?.details ?? "";
   // Downloaded in full, it is checked before the install ends; then the catalogues are read again to see it there.
   const status: PrepareStatus | null = !model || needsKey || (unrunnable && !failure) ? null
     : installing ? ((mine?.fraction ?? 0) >= 1 ? "verifying" : "downloading")
+    : waiting ? "queued"
     : failure ? "failed"
     : ready ? "ready"
     : local && catalogueState === "loading" ? "loading"
@@ -74,6 +83,8 @@ export function useModelState(task: Task | "end-of-turn", draft: Settings | null
     build: build ?? null,
     buildChosen: !!chosen,
     installing,
+    /** Waiting for another download to end: it starts by itself (asked for already, never to be asked for again). */
+    queued: waiting,
     fraction: installing ? mine!.fraction : null,
     /** Why its download failed, in words, and what was raw about it (for its Details). */
     failure,

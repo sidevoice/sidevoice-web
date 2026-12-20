@@ -142,6 +142,25 @@ export const SkipConfirm: Story = {
   render: () => <Setup step="W2r" record={REMOTE} facts={NO_MACHINE} app={computer()} />,
 };
 
+// ----- how the voice is got ready
+
+/** The choice after the machine: Recommended (preselected) or Custom, with the caption that the models can be changed later. */
+export const Mode: Story = { name: "How to get the voice ready", render: () => <Setup step="WM" record={REMOTE} app={computer()} /> };
+export const ModePhone: Story = onAPhone({ name: "How to get the voice ready · phone", render: () => <Setup step="WM" record={REMOTE} app={phone()} /> });
+const RECOMMENDED = { ...REMOTE, voice_mode: "recommended" as const };
+const NOTHING_YET = absent("smart-turn-v3", "whisper-base", "kokoro-82m-v1.0");
+const QUEUE = { voiceInstall: { task: "end-of-turn", model: "smart-turn-v3", state: "running", fraction: 0.4, error: "", details: "" },
+  voiceQueue: [{ task: "stt", model: "whisper-base", state: "waiting", error: "", details: "" }, { task: "tts", model: "kokoro-82m-v1.0", state: "waiting", error: "", details: "" }] };
+/** Recommended waiting: one row a model, the first downloading and the others waiting their turn; Skip for now asks first. */
+export const Progress: Story = { name: "Recommended · downloading", render: () => <Setup step="WP" record={RECOMMENDED} facts={{ ...NOTHING_YET, ...QUEUE }} app={computer()} /> };
+export const ProgressPhone: Story = onAPhone({ name: "Recommended · downloading · phone", render: () => <Setup step="WP" record={RECOMMENDED} facts={{ ...NOTHING_YET, ...QUEUE }} app={phone()} /> });
+/** A download that failed: its row says so, with Retry. */
+export const ProgressFailed: Story = { name: "Recommended · a download failed",
+  render: () => <Setup step="WP" record={RECOMMENDED} facts={{ ...NOTHING_YET, voiceInstall: null,
+    voiceQueue: [{ task: "stt", model: "whisper-base", state: "failed", error: "The model could not be downloaded. Check the connection and try again.", details: "net" }] }} app={computer()} /> };
+/** Every model on disk: the setup is done, Enter Sidevoice. */
+export const ProgressReady: Story = { name: "Recommended · ready", render: () => <Setup step="WP" record={RECOMMENDED} app={computer()} /> };
+
 // ----- transcription, the voice, the end of a turn
 
 /** Transcription, its model ready: Try it in the try's block and in the footer, Continue without trying beside it. */

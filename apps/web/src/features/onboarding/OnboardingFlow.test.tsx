@@ -24,7 +24,7 @@ const NUC = { fp: "fp-nuc", device_id: "d-1", urls: ["https://nuc.example"], hos
 
 let actions: Record<string, ReturnType<typeof vi.fn>>;
 beforeEach(() => {
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom" }));
   actions = {
     openPairing: vi.fn(), loadVoiceCatalogue: vi.fn().mockResolvedValue(undefined), editVoice: vi.fn(), cancelVoiceTry: vi.fn(),
     loadHostAgents: vi.fn().mockResolvedValue(undefined), installVoiceModel: vi.fn().mockResolvedValue(undefined), cancelVoiceInstall: vi.fn(),
@@ -137,6 +137,9 @@ test("each step passed without is kept, a reload goes on from there, and Ready s
   await act(async () => { fireEvent.click(wizard().getByRole("button", { name: "Skip for now" })); });
   await act(async () => { fireEvent.click(within(document.getElementById("wizard-skip-machine")!).getByRole("button", { name: "Got it" })); });
   expect(record().machine_skipped).toBe(true);
+  // On to how the models are got ready: Custom was the answer kept, so its steps follow.
+  expect(title()).toHaveTextContent("How do you want to get your voice ready?");
+  await act(async () => { fireEvent.click(document.getElementById("wizard-mode-continue")!); });
   expect(title()).toHaveTextContent("Set up transcription");
   // Opened again: on from where it stood, not back at the machine.
   cleanup();
@@ -188,7 +191,7 @@ test("each step passed without is kept, a reload goes on from there, and Ready s
 }, WHOLE_APP_MS);
 
 test("with nothing passed without, Ready keeps its celebration and every row its check", async () => {
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote", turn_done: true,
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote", turn_done: true,
     chosen: { stt: JSON.stringify({ catalog: "local", language: null, model: "whisper-base" }) } }));
   room({ pairedFirst: true });
   // Wherever it resumed, Ready is reached through the voice's Continue.

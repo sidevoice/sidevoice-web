@@ -54,6 +54,7 @@ export function initialSessionFacts() {
         storageBlocked: false,
         // A model of this device being installed for a voice slot, how far it has got, or why it failed.
         voiceInstall: null,
+        voiceQueue: [],
         // The voice settings this device keeps (`VoiceSettings`), the ones the open settings pane is editing, the engine's
         // catalogues for its choices, and whether this device keeps a key for each remote provider (never the key).
         voiceSettings: null, voiceDraft: null, voiceCatalogue: { state: 'idle', catalogs: [], error: '' }, voiceRecommendation: null, modelsRemovable: false, deleteUnusedDays: 7, deviceName: null, providerKeys: {},

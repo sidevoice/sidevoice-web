@@ -191,7 +191,7 @@ function speedFor(model, speed) {
  * the engine recommends, when `recommendation` names one that runs); another model drops the voice and a language it
  * does not have, and brings the speed within its range.
  * @param {DeviceVoiceSettings} settings
- * @param {{stt?: Partial<DeviceVoiceSettings["stt"]>, tts?: Partial<DeviceVoiceSettings["tts"]>, patience?: DeviceVoiceSettings["patience"], end_of_turn?: DeviceVoiceSettings["end_of_turn"], turn?: Partial<Omit<TurnTuning, "listening_bar">> & {listening_bar?: Partial<TurnTuning["listening_bar"]>}}} patch
+ * @param {{stt?: Partial<Omit<DeviceVoiceSettings["stt"], "build">> & {build?: string | null}, tts?: Partial<Omit<DeviceVoiceSettings["tts"], "build">> & {build?: string | null}, patience?: DeviceVoiceSettings["patience"], end_of_turn?: DeviceVoiceSettings["end_of_turn"], turn?: Partial<Omit<TurnTuning, "listening_bar">> & {listening_bar?: Partial<TurnTuning["listening_bar"]>}}} patch
  * @param {CatalogView[]} [catalogs]
  * @param {Recommendation | null} [recommendation]
  * @returns {DeviceVoiceSettings}
@@ -258,6 +258,54 @@ export function recommendedPatch(settings, recommendation) {
     if (model && slot.catalog === LOCAL_CATALOG && slot.model === defaults[task].model && model !== slot.model) patch[task] = { model };
   }
   return patch.stt || patch.tts ? patch : null;
+}
+
+/**
+ * What the first-run setup's Recommended mode puts in the settings before it downloads: this device's models in both slots
+ * (the engine's recommended one; where it cannot say — the page's engine today — the default), the build left to the engine,
+ * and Smart as the end of turn (its default: the engine recommends none). A slot already so is left out; `null` when nothing
+ * changes.
+ * @param {DeviceVoiceSettings} settings
+ * @param {Recommendation | null} recommendation
+ */
+export function recommendedSetupPatch(settings, recommendation) {
+  const defaults = defaultVoiceSettings();
+  /** @type {{stt?: {catalog: string, model: string, build: null}, tts?: {catalog: string, model: string, build: null}, end_of_turn?: 'smart-turn'}} */
+  const patch = {};
+  for (const task of /** @type {const} */ (['stt', 'tts'])) {
+    const slot = settings[task];
+    const model = recommendation?.[task]?.choice?.model || defaults[task].model;
+    if (slot.catalog !== LOCAL_CATALOG || slot.model !== model || slot.build) patch[task] = { catalog: LOCAL_CATALOG, model, build: null };
+  }
+  if (settings.end_of_turn !== 'smart-turn') patch.end_of_turn = 'smart-turn';
+  return patch.stt || patch.tts || patch.end_of_turn ? patch : null;
+}
+
+/**
+ * The model `task`'s install is for, by id: the slot's when it is one of this device's, or for the end of turn the one this
+ * device's catalogue has for it (the one chosen when it runs here); `null` for none, and for a provider's (it has no download).
+ * @param {DeviceVoiceSettings} settings
+ * @param {'stt' | 'tts' | 'end-of-turn'} task
+ * @param {CatalogView[]} catalogs
+ * @returns {string | null}
+ */
+export function installTarget(settings, task, catalogs) {
+  if (task === 'end-of-turn') return endOfTurnModel(catalogs, settings.turn_model)?.id ?? null;
+  return settings[task]?.catalog === LOCAL_CATALOG ? settings[task].model || null : null;
+}
+
+/**
+ * The model of this device `task` still needs downloaded, by id: `installTarget` when it is not on disk; `null` for none to
+ * download (none chosen, a provider's) or one already there.
+ * @param {DeviceVoiceSettings} settings
+ * @param {'stt' | 'tts' | 'end-of-turn'} task
+ * @param {CatalogView[]} catalogs
+ * @returns {string | null}
+ */
+export function modelToInstall(settings, task, catalogs) {
+  const model = installTarget(settings, task, catalogs);
+  if (!model) return null;
+  return modelReady({ ...settings, end_of_turn: 'smart-turn' }, task, catalogs) ? null : model;
 }
 
 /** Whether this device keeps voice settings of its own: once it does, nothing is preselected for it. */

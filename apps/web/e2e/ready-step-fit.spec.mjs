@@ -6,7 +6,7 @@ import { installHarness } from "./harness.mjs";
  * line, then the phrase to copy). Measured once the page's fonts are in. The body keeps its scroll for shorter windows and
  * zoom; it is never cut (overflow stays auto). */
 
-const READY = { version: 1, basics_done: true, choice: "remote", machine_skipped: true, stt_skipped: true, tts_skipped: true, turn_done: true,
+const READY = { version: 1, basics_done: true, voice_mode: "custom", choice: "remote", machine_skipped: true, stt_skipped: true, tts_skipped: true, turn_done: true,
   agents_done: false, completed_at: null, trials: {}, chosen: {}, baseline_release: 0, features: {} };
 
 for (const [width, height] of [[1280, 720], [390, 844]]) {

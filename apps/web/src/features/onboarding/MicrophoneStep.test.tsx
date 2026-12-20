@@ -11,7 +11,7 @@ vi.mock("../../services/room-session-controller.js", () => ({}));
 /** The whole App rendered: past vitest's five seconds on a busy machine (see Onboarding.test.tsx). */
 const WHOLE_APP_MS = 15_000;
 
-/* The setup's microphone step (web#129): asked for before transcription, through the browser's permission or the
+/* The setup's microphone step (web#129): asked for before the machine and the models, through the browser's permission or the
  * desktop app's; every state it can be in — not asked, waiting, allowed (and on by itself), blocked (how to allow it,
  * Check again), the request closed, no microphone — and where there is nothing to ask. */
 
@@ -57,7 +57,7 @@ const proceed = () => document.getElementById("wizard-mic-continue")!;
 const said = () => document.querySelector("#wizard .wizard-mic [role=status]")!.textContent;
 const tile = () => document.querySelector("#wizard .perm-list")!.textContent;
 
-/** The setup over the room, its other machine paired: where it resumes is the microphone's or transcription's. */
+/** The setup over the room, its other machine paired: where it resumes is the microphone's or the models' choice. */
 async function setup() {
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, voiceSettings: defaultVoiceSettings(), pairings: [NUC], machineLinks: { [NUC.fp]: { reach: "ok", via: "node" } } }));
@@ -65,12 +65,12 @@ async function setup() {
   await waitFor(() => expect(document.getElementById("wizard")).toHaveAttribute("open"));
 }
 
-test("not asked yet: Allow microphone asks the browser, lets the microphone go at once, and, allowed, Continue moves on to transcription", async () => {
+test("not asked yet: Allow microphone asks the browser, lets the microphone go at once, and, allowed, Continue moves on to the machine", async () => {
   let answer!: (value: unknown) => void;
   const { media } = browser("prompt", () => new Promise((resolve) => { answer = resolve; }));
   await setup();
   expect(title()).toHaveTextContent("Permissions");
-  expect(wizard().getByRole("list", { name: "Setup progress" }).children).toHaveLength(8);
+  expect(wizard().getByRole("list", { name: "Setup progress" }).children).toHaveLength(6);
   expect(tile()).toContain("Needed so your agent can hear you");
   expect(proceed()).toHaveAttribute("aria-disabled", "true");
   expect(action()).toHaveTextContent("Allow microphone");
@@ -87,31 +87,31 @@ test("not asked yet: Allow microphone asks the browser, lets the microphone go a
   expect(proceed()).not.toHaveAttribute("aria-disabled", "true");
   expect(title()).toHaveTextContent("Permissions");
   await act(async () => { fireEvent.click(proceed()); });
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
   // Kept for a browser that could not say so without asking again.
   expect(JSON.parse(localStorage.getItem(ONBOARDING_STORAGE_KEY)!).microphone_done).toBe(true);
 }, WHOLE_APP_MS);
 
-test("the microphone's step is walked the same going on and Back, the machine paired: its pairing is passed both ways", async () => {
+test("the microphone's step is walked the same going on and Back, the machine paired: its pairing is shown both ways, with Continue", async () => {
   browser("prompt", () => Promise.resolve(stream()));
   await setup();
   expect(title()).toHaveTextContent("Permissions");
   await act(async () => { fireEvent.click(action()!); });
   await act(async () => { fireEvent.click(proceed()); });
-  expect(title()).toHaveTextContent("Set up transcription");
-  // Back lands on the step before the one it left, the pairing passed as going on passed it, then on the basics.
+  expect(title()).toHaveTextContent("Connect to your machine");
+  // Back lands on the step before the one it left, then on the basics.
   const steps = [title().textContent];
   for (let back = document.querySelector<HTMLButtonElement>("#wizard .wizard-back"); back; back = document.querySelector<HTMLButtonElement>("#wizard .wizard-back")) {
     await act(async () => { fireEvent.click(back); });
     steps.push(title().textContent);
   }
-  expect(steps).toEqual(["Set up transcription", "Permissions", "The basics"]);
+  expect(steps).toEqual(["Connect to your machine", "Permissions", "The basics"]);
   // And on again: the microphone allowed still shows, saying so, and waits for Continue.
   await act(async () => { fireEvent.click(wizard().getByRole("button", { name: "Continue" })); });
   expect(title()).toHaveTextContent("Permissions");
   expect(badge()).toHaveTextContent("Allowed");
   await act(async () => { fireEvent.click(proceed()); });
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
 }, WHOLE_APP_MS);
 
 test("blocked: how to allow it for the site, Check again (still blocked, said so), and Check again once it is allowed in the browser says so and waits for Continue", async () => {
@@ -144,7 +144,7 @@ test("blocked: how to allow it for the site, Check again (still blocked, said so
   await waitFor(() => expect(badge()).toHaveTextContent("Allowed"));
   expect(title()).toHaveTextContent("Permissions");
   await act(async () => { fireEvent.click(proceed()); });
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
 }, WHOLE_APP_MS);
 
 test("no way past the step through Continue without the microphone allowed (only the confirmed skip passes it), reloaded or not", async () => {
@@ -159,12 +159,12 @@ test("no way past the step through Continue without the microphone allowed (only
   cleanup();
   await setup();
   expect(title()).toHaveTextContent("Permissions");
-  // Allowed: Continue, and on to transcription.
+  // Allowed: Continue, and on to the machine.
   media.getUserMedia.mockResolvedValue(stream());
   await act(async () => { fireEvent.click(action()!); });
   await waitFor(() => expect(proceed()).not.toHaveAttribute("aria-disabled", "true"));
   await act(async () => { fireEvent.click(proceed()); });
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
 }, WHOLE_APP_MS);
 
 test("Continue without microphone is kept, a reload goes on from there, and allowed it is gone", async () => {
@@ -245,7 +245,7 @@ test("none connected: No microphone found, and Check again finds one", async () 
   await waitFor(() => expect(badge()).toHaveTextContent("Allowed"));
   expect(title()).toHaveTextContent("Permissions");
   await act(async () => { fireEvent.click(proceed()); });
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
 }, WHOLE_APP_MS);
 
 test("in the desktop app on a Mac: the system's permission through the app, its settings opened from the step", async () => {
@@ -266,20 +266,24 @@ test("in the desktop app on a Mac: the system's permission through the app, its 
   await waitFor(() => expect(badge()).toHaveTextContent("Allowed"));
   expect(title()).toHaveTextContent("Permissions");
   await act(async () => { fireEvent.click(proceed()); });
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
 }, WHOLE_APP_MS);
 
-test("nothing to ask: an app that asks for itself when its call opens, or a page with no microphone API, goes straight to transcription", async () => {
+test("nothing to ask: an app that asks for itself when its call opens, or a page with no microphone API, goes straight past it", async () => {
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { voice: {} } } });
   await setup();
-  expect(title()).toHaveTextContent("Set up transcription");
+  // The machine answers already: on to how the models are got ready.
+  expect(title()).toHaveTextContent("How do you want to get your voice ready?");
 }, WHOLE_APP_MS);
 
-test("no microphone to ask, but the app reports a media permission: Back from transcription and on from the basics show Permissions with it", async () => {
+test("no microphone to ask, but the app reports a media permission: Back from the models' choice and on from the basics show Permissions with it", async () => {
   const status = { mode: "lower", lower: "some-apps", pause: "some-apps", capture: "undetermined", access: "granted" };
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { voice: {}, mediaDuck: { get: async () => status, set: async () => status } } } });
   await setup();
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("How do you want to get your voice ready?");
+  // Another machine's step is always shown, answering already or not: Back reaches it.
+  await act(async () => { fireEvent.click(document.querySelector<HTMLButtonElement>("#wizard .wizard-back")!); });
+  expect(title()).toHaveTextContent("Connect to your machine");
   await act(async () => { fireEvent.click(document.querySelector<HTMLButtonElement>("#wizard .wizard-back")!); });
   expect(title()).toHaveTextContent("Permissions");
   expect(await wizard().findByText("System Audio Recording")).toBeInTheDocument();
@@ -288,5 +292,5 @@ test("no microphone to ask, but the app reports a media permission: Back from tr
   await act(async () => { fireEvent.click(wizard().getByRole("button", { name: "Continue" })); });
   expect(title()).toHaveTextContent("Permissions");
   await act(async () => { fireEvent.click(proceed()); });
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
 }, WHOLE_APP_MS);
