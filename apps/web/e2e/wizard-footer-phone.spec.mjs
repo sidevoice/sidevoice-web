@@ -14,7 +14,7 @@ const STEPS = {
   // Asks for a machine: Back, Skip for now, and the pairing form's own Connect in the footer.
   machine: { ...BASE, choice: "remote" },
   // Transcription and voice settled (skipped): the end of turn's own step, Back, its quiet action and Try it.
-  turn: { ...BASE, choice: "remote", machine_skipped: true, stt_skipped: true, tts_skipped: true },
+  turn: { ...BASE, voice_mode: "custom", choice: "remote", machine_skipped: true, stt_skipped: true, tts_skipped: true },
 };
 
 async function footerAt(page, step, language, width, theme = "light") {

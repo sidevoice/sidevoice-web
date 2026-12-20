@@ -155,8 +155,8 @@ const localBridge = (status: Record<string, unknown>) => ({ state: status, pairi
 const stopped = { ...running, state: "stopped-by-person", reachable: false, installed: false, service: "none" };
 /** No machine yet, and the pairing dialog open. */
 const PAIRING = { pairings: [], callNode: null, machineLinks: {}, pairingOpen: true };
-/** The catalogues with the model `id` not on this device yet. */
-export const absent = (id: string) => ({ voiceCatalogue: { state: "ready", error: "", catalogs: CATALOGS.map((catalog) => ({ ...catalog, models: catalog.models.map((model) => model.id !== id ? model
+/** The catalogues with the models `ids` not on this device yet. */
+export const absent = (...ids: string[]) => ({ voiceCatalogue: { state: "ready", error: "", catalogs: CATALOGS.map((catalog) => ({ ...catalog, models: catalog.models.map((model) => !ids.includes(model.id) ? model
   : { ...model, installed: false, builds: model.builds?.map((entry) => ({ ...entry, installed: false })) }) })) } });
 const never = () => new Promise(() => {});
 /** Transcription from a provider whose key is not kept yet. */
@@ -234,6 +234,11 @@ export const JOURNEYS: Journey[] = [
           doc.querySelector<HTMLElement>("#wizard .host-agent-readiness-toggle")?.click();
         } },
     { id: "w2r", caption: "Another machine: how to prepare it, then its one-time code.", setup: { step: "W2r", record: { basics_done: true, choice: "remote" } }, facts: { pairings: [], callNode: null, machineLinks: {} } },
+    { id: "wm", caption: "How to get the voice ready: Recommended (preselected) or Custom, and the caption that it can be changed in Settings.", setup: { step: "WM", record: { basics_done: true, choice: "remote" } } },
+    { id: "wp", caption: "Recommended, waiting: one row per model, the end of turn first; the first downloads, the others wait their turn. Skip for now asks first.", setup: { step: "WP", record: { basics_done: true, choice: "remote", voice_mode: "recommended" } },
+      facts: { ...absent("smart-turn-v3", "whisper-base", "kokoro-82m-v1.0"), voiceInstall: { task: "end-of-turn", model: "smart-turn-v3", state: "running", fraction: 0.4, error: "", details: "" },
+        voiceQueue: [{ task: "stt", model: "whisper-base", state: "waiting", error: "", details: "" }, { task: "tts", model: "kokoro-82m-v1.0", state: "waiting", error: "", details: "" }] } },
+    { id: "wp-ready", caption: "Recommended, every model ready: a calm title and Enter Sidevoice, no skip left.", setup: { step: "WP", record: { basics_done: true, choice: "remote", voice_mode: "recommended" } } },
     { id: "w4", caption: "Transcription, its model not downloaded yet: the try's block already there, its button and the footer's waiting for the model, saying why.", setup: { step: "W4", record: { basics_done: true, choice: "remote" } },
       facts: { voiceSettings: { ...defaultVoiceSettings(), stt: { catalog: "local", model: "whisper-small", language: null } } } },
     { id: "w4-ready", caption: "Transcription, its model ready: Try it in the try's block and in the footer — recommended, not required.", setup: { step: "W4", record: { basics_done: true, choice: "remote" } } },

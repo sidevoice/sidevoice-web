@@ -22,7 +22,8 @@ import {primeThinkingSound} from './thinking-sound.ts';
 import {clampDeviceName,deviceNameProblem} from './device-name-rules.js';
 import {normalizeConversationTitle,conversationTitleProblem} from './conversation-title.js';
 import {readDeleteUnused,writeDeleteUnused,staleModels} from './model-housekeeping.js';
-import {readVoiceSettings,writeVoiceSettings,editVoiceSettings,recommendationLanguages,recommendedPatch,keepsVoiceSettings,defaultVoiceSettings,remoteProviders,voiceSettingsHere,voiceSettingsToLoad,endOfTurnModel,readyVoiceSettings,modelReady,voiceHalves,voiceInput,voiceOutput} from './voice-settings.js';
+import {readVoiceSettings,writeVoiceSettings,editVoiceSettings,recommendationLanguages,recommendedPatch,recommendedSetupPatch,installTarget,modelToInstall,keepsVoiceSettings,defaultVoiceSettings,remoteProviders,voiceSettingsHere,voiceSettingsToLoad,endOfTurnModel,readyVoiceSettings,modelReady,voiceHalves,voiceInput,voiceOutput} from './voice-settings.js';
+import {createInstallQueue} from './voice-install-queue.ts';
 import {createTurnRelay} from './turn-relay.js';
 import {turnMessage,playbackReport,sayingRange} from './voice-room.js';
 import {replyEligibility} from './reply-eligibility.js';
@@ -3056,17 +3057,20 @@ async function loadVoiceCatalogue({quiet=false}={}){
 // Asked again as the catalogue is read again and as the language to recommend for changes; only the latest question's
 // answer is kept (`recommendAsked`), so an older one that arrives late never replaces it.
 let recommendedOnce=false,recommendAsked=0;
+// It returns what the engine answered (null where it cannot say), even when a newer question has taken its place as the
+// room's fact: whoever asked reads its own answer.
 async function recommendModels(models){
  const asked=++recommendAsked;
  const settings=state.voiceDraft||state.voiceSettings;
- if(typeof models.recommend!=='function'||!settings){roomStore.patch({voiceRecommendation:null});return}
+ if(typeof models.recommend!=='function'||!settings){roomStore.patch({voiceRecommendation:null});return null}
  const recommendation=await models.recommend(recommendationLanguages(settings,uiLanguage())).catch(()=>null);
- if(asked!==recommendAsked)return;
+ if(asked!==recommendAsked)return recommendation;
  roomStore.patch({voiceRecommendation:recommendation});
- if(!recommendation||recommendedOnce||keepsVoiceSettings(pageStorage()))return;
+ if(!recommendation||recommendedOnce||keepsVoiceSettings(pageStorage()))return recommendation;
  recommendedOnce=true;
  const patch=recommendedPatch(state.voiceDraft||state.voiceSettings,recommendation);
  if(patch)editVoice(patch);
+ return recommendation;
 }
 // With transcription on Automatic the language to recommend for is the interface's: another one asks again (once the
 // catalogue has been read: before, the read itself asks).
@@ -3230,30 +3234,57 @@ function retuneTurnTry(){
 }
 // A model of this device's catalogue the slot names but that is not on disk: installed on this device (the build the
 // slot names, else its recommended one), its progress in `voiceInstall` for whatever shows it, and the catalogues read again once it is there.
-let voiceInstall=null;
-async function installVoiceModel(task){
- // The end of turn has no slot: its model is this device's end-of-turn model.
- const turn=task==='end-of-turn'?endOfTurnModel(state.voiceCatalogue.catalogs,(state.voiceDraft||state.voiceSettings)?.turn_model):null;
- const slot=turn?{catalog:'local',model:turn.id}:(state.voiceDraft||state.voiceSettings)?.[task];if(!slot)return;
- const model=state.voiceCatalogue.catalogs.find(c=>c.id===slot.catalog)?.models.find(m=>m.id===slot.model);
-// Only a build that runs here is downloaded: the one chosen when it does, else the recommended one, else the first. With
- // none, the refusal is said as a failed install (the slot shows it), never silence.
- const chosen=slot.build?model?.builds?.find(b=>b.id===slot.build):undefined;
- const build=(chosen?.available?chosen:undefined)??model?.builds?.find(b=>b.id===model.recommendedBuild&&b.available)??model?.builds?.find(b=>b.available);
- if(model?.builds&&!build){roomStore.patch({voiceInstall:{task,model:slot.model,state:'failed',fraction:null,...installFailure(Object.assign(Error('no-build-available'),{code:'no-build-available'}))}});return}
- voiceInstall?.abort();const abort=voiceInstall=new AbortController();
- const at=fraction=>roomStore.patch({voiceInstall:{task,model:slot.model,state:'running',fraction,error:''}});
- at(null);
- try{
-  const models=await modelCatalogs();
-  await models.install(slot.model,{build:build?.id??null,engine:build?.backend??null,signal:abort.signal,onProgress:progress=>{if(voiceInstall===abort)at(progress.fraction)}});
-  roomStore.patch({voiceInstall:null});await loadVoiceCatalogue();
-  // Downloaded: loaded into the voice now (when it is the choice in use, which the catalogue read just put there).
-  await applying;void warmVoice([task],voiceSettingsToLoad(state.voiceSettings,state.voiceCatalogue.catalogs));
- }catch(error){roomStore.patch({voiceInstall:failureCode(error,'')==='install-cancelled'?null:{task,model:slot.model,state:'failed',fraction:null,...installFailure(error)}})}
- finally{if(voiceInstall===abort)voiceInstall=null}
+// The engine installs one model at a time, so downloads wait their turn in a queue (voice-install-queue.ts) the page reads
+// (`voiceQueue`): what waits is shown as waiting, and asking again for a model on its way does nothing.
+const installs=createInstallQueue({
+ model:task=>{const settings=state.voiceDraft||state.voiceSettings;return settings?installTarget(settings,task,state.voiceCatalogue.catalogs):null},
+ publish:queue=>roomStore.patch({voiceQueue:queue}),
+ async run({task,model:id,signal,waiting}){
+  // The end of turn has no slot: its model is this device's end-of-turn model.
+  const slot=task==='end-of-turn'?{catalog:'local',model:id}:(state.voiceDraft||state.voiceSettings)?.[task];
+  const model=state.voiceCatalogue.catalogs.find(c=>c.id===slot?.catalog)?.models.find(m=>m.id===slot?.model);
+  // Only a build that runs here is downloaded: the one chosen when it does, else the recommended one, else the first. With
+  // none, the refusal is said as a failed install (the slot shows it), never silence.
+  const chosen=slot?.build?model?.builds?.find(b=>b.id===slot.build):undefined;
+  const build=(chosen?.available?chosen:undefined)??model?.builds?.find(b=>b.id===model.recommendedBuild&&b.available)??model?.builds?.find(b=>b.available);
+  const failed=error=>{const words=installFailure(error);roomStore.patch({voiceInstall:{task,model:id,state:'failed',fraction:null,...words}});return{result:'failed',error:words.error,details:words.details}};
+  if(model?.builds&&!build)return failed(Object.assign(Error('no-build-available'),{code:'no-build-available'}));
+  const at=fraction=>{if(!signal.aborted)roomStore.patch({voiceInstall:{task,model:id,state:'running',fraction,error:''}})};
+  // Out of the queue and into `voiceInstall` in one step: the model is never seen as neither.
+  roomStore.patch({voiceQueue:waiting,voiceInstall:{task,model:id,state:'running',fraction:null,error:''}});
+  try{
+   const models=await modelCatalogs();
+   await models.install(id,{build:build?.id??null,engine:build?.backend??null,signal,onProgress:progress=>at(progress.fraction)});
+   roomStore.patch({voiceInstall:null});await loadVoiceCatalogue();
+   // Downloaded: loaded into the voice now (when it is the choice in use, which the catalogue read just put there).
+   await applying;void warmVoice([task],voiceSettingsToLoad(state.voiceSettings,state.voiceCatalogue.catalogs));
+   return{result:'done'};
+  }catch(error){
+   if(failureCode(error,'')==='install-cancelled'){roomStore.patch({voiceInstall:null});return{result:'cancelled'}}
+   return failed(error);
+  }
+ },
+});
+const installVoiceModel=task=>installs.add([task]);
+// What Recommended is in the first-run setup: this device's models as the engine recommends them (the defaults where it
+// cannot say), put in the settings and downloaded one after the other, the end of turn's first (the smallest). Done once
+// the settings are those and the downloads are asked for, not once they end (the queue is what shows how they go). Asked
+// again — the setup comes back to it after a reload — it only adds what is not on its way already. Resolves whether it could
+// (false: the catalogue could not be read, so nothing was decided; the setup asks again once it is).
+async function setUpRecommendedVoice(){
+ // What is recommended is known once the catalogue has been read, and the recommendation with it.
+ if(state.voiceCatalogue.state!=='ready')await loadVoiceCatalogue();
+ if(state.voiceCatalogue.state!=='ready')return false;
+ let recommendation=null;
+ try{recommendation=await recommendModels(await modelCatalogs())}catch{/* the defaults then */}
+ const settings=state.voiceDraft||state.voiceSettings;if(!settings)return false;
+ const patch=recommendedSetupPatch(settings,recommendation);
+ if(patch)editVoice(patch);
+ // Only what is not on this device: a model already there is not downloaded again.
+ void installs.add(['end-of-turn','stt','tts'].filter(task=>modelToInstall(state.voiceDraft||state.voiceSettings,task,state.voiceCatalogue.catalogs)));
+ return true;
 }
-function cancelVoiceInstall(){voiceInstall?.abort()}
+function cancelVoiceInstall(){installs.cancel()}
 // Models not used for as long as the person chose (model-housekeeping.js), deleted where the engine can: none in use,
 // none the engine says nothing about; the catalogues read again once one went.
 async function deleteUnusedModels(models,catalogs){
@@ -3417,6 +3448,7 @@ window.sidevoiceActions={
  tryTurnSettings,
  cancelVoiceTry,finishVoiceTry,
  installVoiceModel,
+ setUpRecommendedVoice,
  cancelVoiceInstall,
  uninstallVoiceModel,
  setDeleteUnusedModels,

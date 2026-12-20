@@ -30,7 +30,7 @@ const NUC = { fp: "fp-nuc", device_id: "d-1", urls: ["https://nuc.example"], hos
 let actions: Record<string, ReturnType<typeof vi.fn>>;
 beforeEach(() => {
   // Past the basics, unless a test is about them.
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom" }));
   actions = {
     openPairing: vi.fn(), loadVoiceCatalogue: vi.fn().mockResolvedValue(undefined), editVoice: vi.fn(),
     tryVoiceSettings: vi.fn().mockResolvedValue({ text: "hola, ¿me oyes?", timings: { ready_ms: 900, recognition_ms: 420 } }), cancelVoiceTry: vi.fn(), loadHostAgents: vi.fn().mockResolvedValue(undefined),
@@ -301,7 +301,7 @@ test("preparing this computer never offers Prepare again: the install, then wait
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { localHost: {
     state: vi.fn(async () => ({ state: "absent" })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null), install,
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "agents" }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "agents" }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, localHostAvailable: true, localHostStatus: { state: "absent" }, voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
   render(<App store={store} />);
@@ -330,7 +330,7 @@ test("where the app does not install Sidevoice itself, preparing this computer i
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { localHost: {
     state: vi.fn(async () => ({ state: "absent" })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null),
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "agents" }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "agents" }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, localHostAvailable: true, localHostStatus: { state: "absent" }, voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
   render(<App store={store} />);
@@ -361,7 +361,7 @@ test("where the app installs Sidevoice itself, the command is the other way, und
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { localHost: {
     state: vi.fn(async () => ({ state: "absent" })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null), install,
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "agents" }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "agents" }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, localHostAvailable: true, localHostStatus: { state: "absent" }, voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
   render(<App store={store} />);
@@ -404,7 +404,7 @@ test("where the app installs Sidevoice itself, the command is the other way, und
 const CHOSEN = { stt: trialKey(defaultVoiceSettings().stt)!, tts: trialKey(defaultVoiceSettings().tts)! };
 
 test("the setup decides where it resumes only once this device's voice settings are known, not on the machines alone", () => {
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote", chosen: CHOSEN }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote", chosen: CHOSEN }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
   paired(store);
@@ -415,7 +415,7 @@ test("the setup decides where it resumes only once this device's voice settings 
 });
 
 test("a machine that answers after the setup opened moves it on to where it stands, past what was already chosen", () => {
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote", chosen: CHOSEN }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote", chosen: CHOSEN }));
   const store = room();
   expect(title()).toHaveTextContent("Connect to your machine");
   paired(store);
@@ -424,7 +424,7 @@ test("a machine that answers after the setup opened moves it on to where it stan
 
 test("a provider chosen without its key asks for it in the setup as Settings does: Escape closes the key's entry, never the setup", async () => {
   const openai = { id: "openai", name: "OpenAI", status: { stale: false, reason: { code: "credential-missing", params: {} } }, models: [] };
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote" }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote" }));
   const store = room();
   act(() => store.patch({ voiceCatalogue: { state: "ready", catalogs: [...CATALOGS, openai] as unknown as CatalogView[], error: "" },
     voiceSettings: { ...defaultVoiceSettings(), stt: { catalog: "openai", model: "", language: null } }, providerKeys: { openai: false } }));
@@ -446,7 +446,7 @@ for (const tried of [false, true]) {
   test(`a provider without its key holds the voice step${tried ? ", settings tried while the key was there too" : ""}: no Continue, its model disabled, only skipping goes on`, async () => {
     const openai = { id: "openai", name: "OpenAI", status: { stale: false, reason: { code: "credential-missing", params: {} } }, models: [] };
     const slot = { catalog: "openai", model: "", language: null };
-    localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote", ...(tried ? { trials: { stt: trialKey(slot) } } : {}) }));
+    localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote", ...(tried ? { trials: { stt: trialKey(slot) } } : {}) }));
     const store = room();
     act(() => store.patch({ voiceCatalogue: { state: "ready", catalogs: [...CATALOGS, openai] as unknown as CatalogView[], error: "" },
       voiceSettings: { ...defaultVoiceSettings(), stt: slot }, providerKeys: { openai: false } }));
@@ -487,22 +487,23 @@ async function walkBack() {
 const next = () => act(async () => { fireEvent.click(document.querySelector<HTMLButtonElement>("#wizard .wizard-actions .ui-button--primary")!); });
 
 test("Back from the last step lands on each step before it and stays there, on another machine's path", async () => {
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote", chosen: CHOSEN }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote", chosen: CHOSEN }));
   const store = room();
   paired(store);
   expect(title()).toHaveTextContent("When your turn ends");
-  // Its machine paired and answering: going on passes Connect to your machine, so Back does too — never a step in one
-  // direction alone.
-  expect(await walkBack()).toEqual(["When your turn ends", "Set up voice", "Set up transcription", "The basics"]);
+  // Its machine paired and answering: Connect to your machine is shown all the same (with Continue), going on and Back.
+  expect(await walkBack()).toEqual(["When your turn ends", "Set up voice", "Set up transcription", "How do you want to get your voice ready?", "Connect to your machine", "The basics"]);
   await next();
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
+  await next();
+  expect(title()).toHaveTextContent("How do you want to get your voice ready?");
 }, WHOLE_APP_MS);
 
 test("Back from the last step lands on each step before it and stays there, on this computer's path", async () => {
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { localHost: {
     state: vi.fn(async () => ({ state: "running", installed: true, reachable: true })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null), install: vi.fn(),
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "agents", agents_done: true, chosen: CHOSEN }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "agents", agents_done: true, chosen: CHOSEN }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, speechLanguage: "es", localHostAvailable: true, localHostStatus: { state: "running", installed: true, reachable: true },
     voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" },
@@ -510,28 +511,30 @@ test("Back from the last step lands on each step before it and stays there, on t
     machineLinks: { "fp-local": { reach: "ok", via: "node" } } }));
   render(<App store={store} />);
   expect(title()).toHaveTextContent("When your turn ends");
-  expect(await walkBack()).toEqual(["When your turn ends", "Set up voice", "Set up transcription", "Prepare this computer", "Where do you use your agents?", "The basics"]);
+  expect(await walkBack()).toEqual(["When your turn ends", "Set up voice", "Set up transcription", "How do you want to get your voice ready?", "Prepare this computer", "Where do you use your agents?", "The basics"]);
   // And forward again from the choice: this computer ready, its agents' step, not a jump past it.
   await act(async () => { fireEvent.click(document.querySelector<HTMLButtonElement>("#wizard .wizard-actions .ui-button--primary")!); });
   expect(title()).toHaveTextContent("Where do you use your agents?");
 }, WHOLE_APP_MS);
 
-test("on another machine's path in the desktop app too, going on and Back pass its pairing once the machine answers", async () => {
+test("on another machine's path in the desktop app too, going on and Back show its pairing, with Continue once the machine answers", async () => {
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { localHost: {
     state: vi.fn(async () => ({ state: "absent", installed: false, reachable: false })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null), install: vi.fn(),
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote", chosen: CHOSEN }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote", chosen: CHOSEN }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, speechLanguage: "es", localHostAvailable: true, localHostStatus: { state: "absent" },
     voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
   render(<App store={store} />);
   paired(store);
   expect(title()).toHaveTextContent("When your turn ends");
-  expect(await walkBack()).toEqual(["When your turn ends", "Set up voice", "Set up transcription", "Where do you use your agents?", "The basics"]);
+  expect(await walkBack()).toEqual(["When your turn ends", "Set up voice", "Set up transcription", "How do you want to get your voice ready?", "Connect to your machine", "Where do you use your agents?", "The basics"]);
   await next();
   expect(title()).toHaveTextContent("Where do you use your agents?");
   await next();
-  expect(title()).toHaveTextContent("Set up transcription");
+  expect(title()).toHaveTextContent("Connect to your machine");
+  await next();
+  expect(title()).toHaveTextContent("How do you want to get your voice ready?");
 }, WHOLE_APP_MS);
 
 /* Continue without trying goes on without the try, never without the model: in every model step, it is not offered while
@@ -549,7 +552,7 @@ const withTurn = (installed: (id: string) => boolean) => CATALOGS.map((catalog) 
  * with the footer's reason; once it is ready, it starts the try, whose one Stop is the footer's. */
 for (const step of MODEL_STEPS) {
   test(`${step.title}: the try's own button is there before its model is, waiting with the footer's reason, then starts the try`, async () => {
-    localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote", chosen: step.chosen }));
+    localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote", chosen: step.chosen }));
     const store = createRoomStore();
     act(() => store.patch({ machinesReady: true, speechLanguage: "es", voiceSettings: { ...defaultVoiceSettings(), end_of_turn: "smart-turn" },
       voiceCatalogue: { state: "ready", catalogs: withTurn((id) => id !== step.model), error: "" } }));
@@ -579,7 +582,7 @@ for (const step of MODEL_STEPS) {
 
 for (const step of MODEL_STEPS) {
   test(`${step.title} offers Continue without trying only once its model is ready`, () => {
-    localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "remote", chosen: step.chosen }));
+    localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "remote", chosen: step.chosen }));
     const store = createRoomStore();
     act(() => store.patch({ machinesReady: true, speechLanguage: "es", voiceSettings: { ...defaultVoiceSettings(), end_of_turn: "smart-turn" },
       voiceCatalogue: { state: "ready", catalogs: withTurn((id) => id !== step.model), error: "" } }));

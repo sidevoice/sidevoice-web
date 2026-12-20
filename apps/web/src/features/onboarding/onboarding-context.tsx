@@ -11,6 +11,7 @@ import {
   type OnboardingRepository,
   type OnboardingStep,
   type OnboardingStorageError,
+  type VoiceMode,
 } from "../../services/onboarding-state";
 import { RoomStoreContext, useRoomStore, type RoomViewState } from "../../state/room-store";
 import { RELEASE } from "../whats-new/catalogue";
@@ -19,8 +20,9 @@ import type { VoiceReadiness } from "./onboarding-flow";
 
 /* The first-run setup over the real room: the basics (W0: appearance, languages), where the agents run (W1), this
  * computer prepared (W2) and its agents connected (W3), or another machine paired (W2r), the microphone allowed (W4m),
- * transcription (W4) and voice
- * (W4v) chosen on this device (trying them is suggested, not required), the end of turn (W5), and Ready (W6). Its own record says what the person answered; the machine, its pairing and the device's voice settings
+ * how the voice's models are got ready (WM): Recommended, the engine's picks downloaded while the setup waits (WP), or
+ * Custom: transcription (W4) and voice (W4v) chosen on this device (trying them is suggested, not required), the end of
+ * turn (W5), and Ready (W6). Its own record says what the person answered; the machine, its pairing and the device's voice settings
  * say what is done, read live, so a step already achieved is never asked for again. */
 
 type ErrorKey = OnboardingStorageError["key"] | "onboarding.prerequisites";
@@ -57,6 +59,8 @@ interface OnboardingValue {
   goTo(step: OnboardingStep): void;
   setPath(path: "agents" | "remote"): Promise<boolean>;
   markAgentsDone(): Promise<boolean>;
+  /** How the models are got ready (WM): kept, so a reload goes on from there. */
+  setVoiceMode(mode: VoiceMode): Promise<boolean>;
   /** The microphone's step passed (Continue, allowed): kept, also for a browser that cannot say so without asking again. */
   markMicrophoneDone(): Promise<boolean>;
   markBasicsDone(): Promise<boolean>;
@@ -227,6 +231,7 @@ export function OnboardingProvider({ children, repository: given, startAt }: { c
     goTo: (next) => { setError(null); setStep(next); },
     setPath: (path) => persist({ choice: path }),
     markAgentsDone: () => persist({ agents_done: true }),
+    setVoiceMode: (mode) => persist({ voice_mode: mode }),
     markMicrophoneDone: () => persist({ microphone_done: true, microphone_skipped: false }),
     markBasicsDone: () => persist({ basics_done: true }),
     markTurnDone: () => persist({ turn_done: true }),

@@ -95,8 +95,11 @@ export interface SessionFacts {
  providerKeys: Record<string, boolean | null>;
  /** Whether this browser refuses the page any storage (site data blocked): found once at start. */
  storageBlocked: boolean;
- /** A model of this device being installed for a voice slot: how far it has got, or why it failed. */
- voiceInstall: {task: 'stt' | 'tts'; model: string; state: 'running' | 'failed'; fraction: number | null; error: string; details?: string} | null;
+ /** A model of this device being installed for a voice slot (or the end of turn): how far it has got, or why it failed. */
+ voiceInstall: {task: 'stt' | 'tts' | 'end-of-turn'; model: string; state: 'running' | 'failed'; fraction: number | null; error: string; details?: string} | null;
+ /** The downloads of this device's models that wait for the one running (the engine installs one at a time), and the ones
+  *  that failed, with why: what the first-run setup asked for at once. The one running is `voiceInstall`'s. */
+ voiceQueue: import('../services/voice-install-queue.ts').QueuedInstall[];
  /** The conversation a move to another machine is taking the call to. */
  movingTo: string | null;
  /** The floating call card (briefs/FLOATING-CARD-SPEC.md). The first setup is finished and its wizard is not open (the onboarding provider says it; FC1). */

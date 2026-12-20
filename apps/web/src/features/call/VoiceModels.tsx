@@ -64,7 +64,8 @@ function SlotAction({ slot, t }: { slot: Slot; t: Translate }) {
   const section = slot.task === "stt" ? "transcription" : slot.task === "tts" ? "voice" : "call";
   const store = useContext(RoomStoreContext);
   const settings = (where: string) => openSettings({ section: where }, store);
-  if (slot.status === "downloading" || slot.status === "verifying" || slot.status === "loading") return null;
+  // A download on its way, or asked for already and waiting its turn (the first-run setup's): nothing to start.
+  if (slot.status === "downloading" || slot.status === "verifying" || slot.status === "loading" || slot.status === "queued") return null;
   if (slot.status === "needsKey") return <Button variant="tonal" size="sm" onClick={() => settings("providers")}><LinkIcon />{t("voiceModels.addKey")}</Button>;
   if (slot.status === "absent" || slot.status === "failed") return <Button variant="tonal" size="sm" onClick={() => void window.sidevoiceActions?.installVoiceModel?.(slot.task as never)}>
     {slot.status === "failed" ? <RefreshIcon /> : <DownloadsIcon />}{t(slot.status === "failed" ? "voiceModels.retry" : "voiceModels.download")}</Button>;

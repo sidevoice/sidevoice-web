@@ -287,9 +287,15 @@ export interface SidevoiceActions {
    *  (`trial-cancelled`, `trial-silence`, the voice's code). A change of the end of turn while it runs restarts it with
    *  the change; Smart without its model ready stops it. */
   tryTurnSettings?(progress?: Pick<TrialProgress, "onLevel" | "onTurnStep" | "onTake">): Promise<void>;
-  /** Installs on this device the model the slot names, its progress in `voiceInstall`. */
+  /** Installs on this device the model the slot names, its progress in `voiceInstall`. The engine installs one at a time:
+   *  one asked for while another runs waits its turn (`voiceQueue`), and one already on its way is not started again. */
   installVoiceModel?(task: "stt" | "tts" | "end-of-turn"): Promise<void>;
-  /** Cancels that install: nothing of it is kept. */
+  /** The first-run setup's Recommended mode: puts the engine's recommended models (the defaults where it cannot say) in the
+   *  settings and installs the end of turn's, transcription's and the voice's that are not on this device, one after
+   *  the other. Asked again it only adds what is not on its way. Resolves once that is asked (not when it ends): `false` when
+   *  the catalogue could not be read, so nothing was decided yet. */
+  setUpRecommendedVoice?(): Promise<boolean>;
+  /** Cancels the install running: nothing of it is kept, and the next one waiting goes on. */
   cancelVoiceInstall?(): void;
   uninstallVoiceModel?(model: string): Promise<void>;
   /** Delete downloaded models not used for `days` (null: never), now and whenever the catalogues are read again. */
