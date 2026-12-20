@@ -6,6 +6,7 @@ import { createOnboardingRepository, emptyOnboardingRecord } from "../services/o
 import { createPlaygroundMock, installPlaygroundLogs, type HostKind, type PlaygroundMock } from "./mock-room";
 import { standCamera } from "./stand-in-camera";
 import { DevPanel } from "./DevPanel";
+import type { MockAutoSetup } from "./mock-auto-setup";
 
 /* The playground's page: the real app (App, without its runtime) on the mock's room, and the dev panel floating over it.
  * The mock stands in for the runtime: its actions are the page's `window.sidevoiceActions`, and the controls the runtime
@@ -38,13 +39,13 @@ function memoryRepository(setup: boolean) {
   return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
 }
 
-export function Playground({ mock, setup = false, panel = true }: { mock: PlaygroundMock; setup?: boolean; panel?: boolean }) {
+export function Playground({ mock, setup = false, panel = true, auto }: { mock: PlaygroundMock; setup?: boolean; panel?: boolean; auto?: MockAutoSetup }) {
   const [repository] = useState(() => memoryRepository(setup));
   useEffect(() => mock.bind(document), [mock]);
   return (
     <>
       <App store={mock.store} runtime={false} onboarding={{ repository }} />
-      {panel && <DevPanel mock={mock} setup={setup} />}
+      {panel && <DevPanel mock={mock} setup={setup} auto={auto} />}
     </>
   );
 }

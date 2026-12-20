@@ -8,6 +8,7 @@ import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock, type PlaygroundVoice } from "./mock-room";
 import type { MicrophoneAnswer } from "../journeys/simulated-voice";
 import { standCamera } from "./stand-in-camera";
+import type { MockAutoSetup } from "./mock-auto-setup";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, and what the mock can make happen (your voice in the call, simulated or
@@ -76,7 +77,7 @@ function reloadWith(change: Record<string, string | null>) {
 
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
-export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
+export function DevPanel({ mock, setup, auto }: { mock: PlaygroundMock; setup: boolean; auto?: MockAutoSetup }) {
   const [prefs, setPrefs] = useState(readPrefs);
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
   // Kept across reloads.
@@ -110,6 +111,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               }} items={[{ value: "auto", label: "Auto" }, { value: "gpu", label: "Moving" }, { value: "still", label: "Still" }]} />
             </Row>
           </Group>
+          {auto && <AutoSetupRows auto={auto} />}
           <Group title="Make it happen">
             {mock.kind === "app" && <Row label="Desktop app update" htmlFor="pg-update" description="The room says it once ready (automatic) or as soon as found (manual, Settings › Updates), with its other notices." block>
               <Select id="pg-update" size="sm" value={update} onValueChange={(value) => mock.showAppUpdate(value as AppUpdateState)}
@@ -210,5 +212,20 @@ function PageUpdateRow({ mock }: { mock: PlaygroundMock }) {
     <Row label="New version of the page" htmlFor="pg-page-update">
       <Switch id="pg-page-update" size="sm" checked={served} onChange={(on) => mock.showPageUpdate(on)} />
     </Row>
+  );
+}
+
+/** DESIGN MOCK (design/onboarding-auto-mock): what can go wrong while the setup downloads (no open question is left). */
+function AutoSetupRows({ auto }: { auto: MockAutoSetup }) {
+  const [offline, setOffline] = useState(auto.offline());
+  return (
+    <Group title="Automatic setup · scenarios">
+      <Row label="No connection" htmlFor="pg-auto-offline" description="What downloads holds, and goes on once it is back.">
+        <Switch id="pg-auto-offline" size="sm" checked={offline} onChange={(on) => { setOffline(on); auto.setOffline(on); }} />
+      </Row>
+      <Row label="A download fails" description="The next download (or the one under way) fails part of the way; Retry starts it again." block>
+        <Button size="sm" variant="secondary" onClick={() => auto.failNext()}>Fail the next download</Button>
+      </Row>
+    </Group>
   );
 }

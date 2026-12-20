@@ -7,7 +7,7 @@ import { useDialogFocusReturn } from "@sidevoice/ui";
 import { LocalHostInstallEntry } from "../pairing/LocalHostInstallEntry";
 import { PrepareThisComputer } from "../pairing/PrepareThisComputer";
 import { PairMachine } from "../pairing/PairMachine";
-import { MachineChoices } from "../pairing/MachineChoices";
+import { MachineChoices, type MachineChoice } from "../pairing/MachineChoices";
 import { HostAgentsPanel } from "../settings/HostAgentsPanel";
 import { SpeechChoices, TranscriptionChoices, TurnChoices } from "../settings/VoiceSettings";
 import { useTurnTry, type TurnTryHandle } from "../settings/TurnTry";
@@ -74,7 +74,7 @@ function previous(step: OnboardingStep, path: "agents" | "remote" | null, canHos
 
 /** The basics: how it looks, this device's name and the interface's language; Automatic and
  *  System by default. */
-function BasicsStep({ t }: { t: Translate }) {
+export function BasicsStep({ t }: { t: Translate }) {
   const [language, setLanguage] = useState(() => window.sidevoiceActions?.interfaceLanguage?.() ?? "");
   // Each language in its own name, as language pickers have them. The language spoken is no basic (operator,
   // 2026-10-16): it is the speech-to-text model's own setting, among the languages that model hears.
@@ -91,6 +91,37 @@ function BasicsStep({ t }: { t: Translate }) {
   </section>;
 }
 
+/** Where the agents run (W1), shown where this device can host them: this computer or another machine, as two cards.
+ *  Shared with the automatic setup's mock, which starts with today's initial steps. */
+export function WhereStep({ local, chosen, onChoose, t }: { local: boolean; chosen: MachineChoice | null; onChoose(choice: MachineChoice): void; t: Translate }) {
+  return <section>
+    <Text>{t("wizard.where.body")}</Text>
+    <MachineChoices local={local} label={t("wizard.title.where")} chosen={chosen} onChoose={onChoose} t={t} />
+  </section>;
+}
+
+/** This computer's agents, to connect and disconnect (W3). With no machine yet, the list cannot say it; with one, the list
+ *  says there are none. Shared with the automatic setup's mock. */
+export function AgentsStep({ fp, t }: { fp: string | null; t: Translate }) {
+  return <section>
+    <Text>{t("wizard.agentsHere")}</Text>
+    {fp ? <HostAgentsPanel fp={fp} /> : null}
+    {!fp && <Text tone="muted">{t("wizard.noAgentsConnected")}</Text>}
+  </section>;
+}
+
+/** Continue in sight while this computer is prepared, waiting and saying why, as the permissions step does (operator,
+ *  2026-10-16): aria-disabled (blockedBy), so it stays focusable and its tooltip shows. Shared with the automatic setup's mock. */
+export function PrepareContinue({ ready, onContinue, t }: { ready: boolean; onContinue(): void; t: Translate }) {
+  return <>
+    <Tooltip content={ready ? null : t("wizard.prepare.continueWaiting")}>
+      <Button type="button" variant="primary" id="wizard-prepare-continue" className={ready ? undefined : "wizard-continue-waiting"}
+        disabled={!ready} blockedBy={ready ? undefined : "wizard-prepare-continue-why"} onClick={onContinue}>{t("wizard.continue")}<ArrowRightIcon /></Button>
+    </Tooltip>
+    {!ready && <VisuallyHidden id="wizard-prepare-continue-why">{t("wizard.prepare.continueWaiting")}</VisuallyHidden>}
+  </>;
+}
+
 /** When a turn ends, as Settings → Call has it: Smart preselected (where it runs here), Silence the other; patience;
  *  and its try, optional — Continue stays the step's action, and leaving the step (Continue, Back, Later) stops it. */
 function TurnStep({ turnTry, t }: { turnTry: TurnTryHandle; t: Translate }) {
@@ -105,12 +136,21 @@ function TurnStep({ turnTry, t }: { turnTry: TurnTryHandle; t: Translate }) {
   </section>;
 }
 
-/** Where the setup stands: the step and its group in words, then the five groups as a bar, done and current lit. */
-function Stepper({ current, t }: { current: number; t: Translate }) {
+/** DESIGN MOCK (design/onboarding-auto-mock): how the automatic setup's custom mode enters today's model steps. They
+ *  start at `step` (transcription), Back from it goes to `back` (the screen before them: the microphone, else the mode
+ *  choice), and the bar is `lead` (the groups of the screens already passed, done) then transcription, voice, the end of
+ *  turn, Ready. Nothing of the steps themselves changes. */
+export interface ModelStepsEntry { step: OnboardingStep; back(): void; lead: MessageKey[] }
+const MODEL_STEPS: OnboardingStep[] = ["W4", "W4v", "W5", "W6"];
+/** The groups of the model steps, for whoever draws the bar before them. */
+export const MODEL_GROUPS = GROUPS.filter((group) => group.steps.some((candidate) => MODEL_STEPS.includes(candidate)));
+
+/** Where the setup stands: the step and its group in words, then the groups as a bar, done and current lit. */
+function Stepper({ current, groups, t }: { current: number; groups: typeof GROUPS; t: Translate }) {
   return <div className="wizard-stepper">
-    <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: current + 1, total: GROUPS.length, group: t(GROUPS[current].key) })}</Text>
+    <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: current + 1, total: groups.length, group: t(groups[current].key) })}</Text>
     <ol className="wizard-steps" aria-label={t("wizard.progress")}>
-      {GROUPS.map((group, index) => <li key={group.key} data-state={index < current ? "done" : index === current ? "current" : "next"}
+      {groups.map((group, index) => <li key={group.key} data-state={index < current ? "done" : index === current ? "current" : "next"}
         aria-current={index === current ? "step" : undefined}><VisuallyHidden>{t(group.key)}</VisuallyHidden></li>)}
     </ol>
   </div>;
@@ -122,7 +162,7 @@ function Stepper({ current, t }: { current: number; t: Translate }) {
  *  then in its place (downloading, preparing, starting…), and "I'll do it myself" under it, the install command and the
  *  wait for this computer to answer, opened by itself once the install fails (what failed and Retry above it); where the
  *  app does not install, the command alone. Another machine instead is Back's, to the choice. */
-function PrepareStep({ ready, t }: { ready: boolean; t: Translate }) {
+export function PrepareStep({ ready, t }: { ready: boolean; t: Translate }) {
   const installSnapshot = useSyncExternalStore(localHostInstallController.subscribe, localHostInstallController.getSnapshot, localHostInstallController.getSnapshot);
   const status = useRoomStore((state) => state.facts.localHostStatus);
   // Preparing this computer, from the install's start (or one already under way) until it answers or fails; a cancelled
@@ -216,7 +256,7 @@ function ModelStepFooter({ waiting: held, reason = "", reasonQuiet, tryReason, r
   </>;
 }
 
-export function Wizard() {
+export function Wizard({ entry }: { entry?: ModelStepsEntry } = {}) {
   const t = translator();
   const onboarding = useOnboarding();
   // The permissions step is shown where there is something to ask: the microphone, or what the app's media handling needs.
@@ -350,22 +390,17 @@ export function Wizard() {
     setChoice(next);
   }
 
-  const current = GROUPS.findIndex((group) => group.steps.includes(step));
+  const groups = entry ? [...entry.lead.map((key) => ({ key, steps: [] as OnboardingStep[] })), ...MODEL_GROUPS] : GROUPS;
+  const current = groups.findIndex((group) => group.steps.includes(step));
   const before = previous(step, onboarding.path, onboarding.canHostAgents, permissionsAsked, onboarding.remoteReady);
+  // The custom mode's first step goes back to the mode choice, not to the steps before it in today's order.
+  const leaving = !!entry && step === entry.step;
   // With this computer passed without (d), Back from the voice goes to preparing it, not to its agents.
-  const back = before === "W3" && !onboarding.localReady ? "W2" : before;
+  const back = leaving ? null : before === "W3" && !onboarding.localReady ? "W2" : before;
   const error = onboarding.error ? t(`wizard.error.${onboarding.error.replace("onboarding.", "")}` as MessageKey) : "";
   const agents = agentsFp ? hostAgents[agentsFp] : undefined;
 
   const remoteName = remoteMachine?.host ?? "";
-
-  /** This computer's agents, to connect and disconnect. */
-  const agentsBlock = <>
-    <Text>{t("wizard.agentsHere")}</Text>
-    {agentsFp ? <HostAgentsPanel fp={agentsFp} /> : null}
-    {/* With no machine yet, the list cannot say it; with one, the list says there are none. */}
-    {!agentsFp && <Text tone="muted">{t("wizard.noAgentsConnected")}</Text>}
-  </>;
 
   const ready = step === "W6";
   return <dialog ref={dialog} id="wizard" className="wizard-dialog" aria-labelledby="wizard-title" data-step={step} data-ready={ready || undefined}
@@ -377,23 +412,20 @@ export function Wizard() {
     <header className="wizard-head">
       <Text as="span" className="wizard-brand" weight="semibold" tone="muted"><SidevoiceMark size={18} />{t("wizard.eyebrow")}</Text>
     </header>
-    <Stepper current={current} t={t} />
+    <Stepper current={current} groups={groups} t={t} />
     {!ready && <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title" ref={title}>{t(TITLES[step])}</Heading>}
     {/* Scrolled, it says so at its top edge (a line under the title, the text fading under it), so what goes under the
         title reads as scrolled, not cut. Set on the element itself: scrolling re-renders nothing. */}
     <div className="wizard-body" key={step} data-travel={travel.current.direction ?? undefined}
       onScroll={(event) => event.currentTarget.toggleAttribute("data-scrolled", event.currentTarget.scrollTop > 0)}>
       {error && !ready && <Alert tone="danger" live title={error} />}
-      {step === "W1" && <section>
-        <Text>{t("wizard.where.body")}</Text>
-        <MachineChoices local={onboarding.canHostAgents} label={t("wizard.title.where")} chosen={choice} onChoose={choose} t={t} />
-      </section>}
+      {step === "W1" && <WhereStep local={onboarding.canHostAgents} chosen={choice} onChoose={choose} t={t} />}
       {step === "W0" && <BasicsStep t={t} />}
       {step === "W2" && <PrepareStep ready={onboarding.localReady} t={t} />}
       {step === "W2r" && <section>
         <PairMachine idPrefix="wizard-pairing" rows={2} submitIn={onboarding.remoteReady ? null : footerSlot} />
       </section>}
-      {step === "W3" && <section>{agentsBlock}</section>}
+      {step === "W3" && <AgentsStep fp={agentsFp} t={t} />}
       {step === "W4m" && <PermissionsStep microphone={onboarding.microphone} openSettings={onboarding.openMicrophoneSettings} onRequest={() => void onboarding.requestMicrophone()} t={t} />}
       {stageTask && <StageStep key={step} task={stageTask} stage={stage} t={t} />}
       {step === "W5" && <TurnStep turnTry={turnTry} t={t} />}
@@ -401,20 +433,13 @@ export function Wizard() {
         microphoneNone={onboarding.microphone.state === "none"} />}
           </div>
     <footer className="wizard-actions" data-model-step={stageTask || step === "W5" || step === "W4m" ? "" : undefined}>
-      {back && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" onClick={() => onboarding.goTo(back)}><BackIcon /><Text as="span" className="wizard-back-label">{t("wizard.back")}</Text></Button>}
+      {(back || leaving) && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" onClick={() => back ? onboarding.goTo(back) : entry?.back()}><BackIcon /><Text as="span" className="wizard-back-label">{t("wizard.back")}</Text></Button>}
       {step === "W0" && <Button type="button" variant="primary" onClick={() => void finishBasics()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {step === "W1" && <SkipConfirm id="wizard-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
       {step === "W1" && <Button type="button" variant="primary" disabled={!choice} onClick={() => choice && void choosePath(choice)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {/* Skip for now, secondary, always left of the step's forward action (operator, 2026-10-16). */}
       {machineWaits && <SkipConfirm id="wizard-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
-      {/* Continue in sight while this computer is prepared, waiting and saying why, as the permissions step does
-          (operator, 2026-10-16): aria-disabled (blockedBy), so it stays focusable and its tooltip shows. */}
-      {step === "W2" && <Tooltip content={onboarding.localReady ? null : t("wizard.prepare.continueWaiting")}>
-        <Button type="button" variant="primary" id="wizard-prepare-continue" className={onboarding.localReady ? undefined : "wizard-continue-waiting"}
-          disabled={!onboarding.localReady} blockedBy={onboarding.localReady ? undefined : "wizard-prepare-continue-why"}
-          onClick={() => onboarding.goTo("W3")}>{t("wizard.continue")}<ArrowRightIcon /></Button>
-      </Tooltip>}
-      {step === "W2" && !onboarding.localReady && <VisuallyHidden id="wizard-prepare-continue-why">{t("wizard.prepare.continueWaiting")}</VisuallyHidden>}
+      {step === "W2" && <PrepareContinue ready={onboarding.localReady} onContinue={() => onboarding.goTo("W3")} t={t} />}
       {step === "W2r" && onboarding.remoteReady && <Button type="button" variant="primary" onClick={() => onboarding.goTo(sttStep)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       <span ref={setFooterSlot} className="wizard-slot" />
       {step === "W3" && <Button type="button" variant="primary" onClick={() => void finishAgents()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
@@ -435,7 +460,7 @@ export function Wizard() {
 
 /** "Skip for now" (machine, operator 2026-10-16; transcription and voice, 2026-10-28): a quiet button that first says what
  *  skipping means — what is missing and where to get it later — with Go back (focused) and Got it — an acknowledgement, short enough for a phone. */
-function SkipConfirm({ id, title, body, onSkip, t }: { id: string; title: string; body: string; onSkip(): void; t: Translate }) {
+export function SkipConfirm({ id, title, body, onSkip, t }: { id: string; title: string; body: string; onSkip(): void; t: Translate }) {
   const [asking, setAsking] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
   return <>
