@@ -750,11 +750,10 @@ export const messages = {
   "keys.loading": "Loading the providers…",
   // DESIGN MOCK (design/onboarding-auto-mock): the automatic first-run setup. English and Spanish only.
   "autoSetup.title": "Setting up Sidevoice",
-  "autoSetup.welcome.title": "Welcome to Sidevoice",
   "autoSetup.body": "Sidevoice picks what works best on this device and gets it ready.",
   "autoSetup.start": "Set up",
-  "autoSetup.background": "Downloads continue in the background.",
-  "autoSetup.group.start": "Start",
+  "autoSetup.skip.title": "Continue without waiting?",
+  "autoSetup.group.mode": "Setup",
   "autoSetup.mode.intro": "How do you want to get your voice ready?",
   "autoSetup.mode.custom": "Custom",
   "autoSetup.mode.customNote": "You choose the end-of-turn, speech-to-text and text-to-speech models yourself.",

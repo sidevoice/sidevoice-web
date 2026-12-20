@@ -1,4 +1,3 @@
-import { THIS } from "../journeys/shots";
 import type { CatalogView } from "../services/model-catalogs.js";
 import type { AutoItem, AutoItemId, AutoSetupDesign, AutoSetupSnapshot, AutoSetupSource } from "../features/onboarding/auto-setup";
 import type { PlaygroundMock } from "./mock-room";
@@ -7,20 +6,20 @@ import type { PlaygroundMock } from "./mock-room";
  * Nothing is downloaded. The models are the ones the room recommends (its recommendation, else its settings), their sizes
  * the catalogue's; they leave the catalogue as the setup starts and come back as each "download" ends, with
  * `voiceInstall` moving as the runtime moves it, so the room's own call area shows what is still on its way once the
- * person enters early. The service's steps are the app's own install steps. The panel's scenario switches pause it
- * (no connection) or make the next download fail. */
+ * person enters early. The panel's scenario switches pause it (no connection) or make the next download fail. */
 
 const PREFS_KEY = "sidevoice.playground.autoSetup";
 const TICK_MS = 150;
 /** Bytes a tick: about 32 MB/s, so the three models take some fifteen seconds. */
 const STEP = 32e6 * TICK_MS / 1000;
-const SERVICE_STEPS = ["localInstall.step.download", "localInstall.step.verification", "localInstall.step.staging", "localInstall.step.serviceStart", "localInstall.step.pairing"] as const;
-const SERVICE_STEP_TICKS = 5;
 
 export function readAutoSetupDesign(): AutoSetupDesign {
-  let stored: Partial<AutoSetupDesign> = {};
+  let stored: Partial<AutoSetupDesign> & Record<string, unknown> = {};
   try { stored = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") ?? {}; } catch { /* the defaults */ }
-  return { flow: stored.flow === "steps" ? "steps" : "automatic", agents: stored.agents === "ask" ? "ask" : "automatic" };
+  const design: AutoSetupDesign = { flow: stored.flow === "steps" ? "steps" : "automatic" };
+  // A question decided leaves its stored answer behind (the agents question, decided: listed with Connect, today's step).
+  if (Object.keys(stored).some((key) => key !== "flow")) writeAutoSetupDesign(design);
+  return design;
 }
 
 export function writeAutoSetupDesign(design: AutoSetupDesign) {
@@ -36,7 +35,7 @@ export interface MockAutoSetup extends AutoSetupSource {
 }
 
 /** `firstRun`: the setup runs from nothing; otherwise everything is already there (Settings shows it in use). */
-export function createMockAutoSetup(mock: PlaygroundMock, design: AutoSetupDesign, firstRun: boolean): MockAutoSetup {
+export function createMockAutoSetup(mock: PlaygroundMock, firstRun: boolean): MockAutoSetup {
   const facts = () => mock.store.getState().facts;
   const catalogs = () => facts().voiceCatalogue.catalogs as CatalogView[];
   const local = () => catalogs().find((catalog) => catalog.id === "local");
@@ -52,10 +51,7 @@ export function createMockAutoSetup(mock: PlaygroundMock, design: AutoSetupDesig
     return model?.builds?.find((build) => build.id === model.recommendedBuild)?.downloadBytes ?? model?.builds?.[0]?.downloadBytes ?? 0;
   };
   const model = (id: AutoItemId, name: string | null): AutoItem => ({ id, model: name, state: firstRun ? "queued" : "done", received: firstRun ? 0 : size(name), total: size(name) });
-  let items: AutoItem[] = [
-    ...(mock.kind === "app" ? [{ id: "service", model: null, state: firstRun ? "queued" : "done", received: 0, total: 0 } as AutoItem] : []),
-    model("end-of-turn", turnModel), model("stt", recommended("stt")), model("tts", recommended("tts")),
-  ];
+  let items: AutoItem[] = [model("end-of-turn", turnModel), model("stt", recommended("stt")), model("tts", recommended("tts"))];
   let snapshot: AutoSetupSnapshot = { started: !firstRun, items };
   const listeners = new Set<() => void>();
   const publish = () => { snapshot = { ...snapshot, items }; for (const listener of listeners) listener(); };
@@ -70,26 +66,11 @@ export function createMockAutoSetup(mock: PlaygroundMock, design: AutoSetupDesig
   let timer: ReturnType<typeof setInterval> | null = null;
   let offline = false;
   let failing = false;
-  let serviceTicks = 0;
-
-  /** Every agent found here connected, once the service answers (the automatic answer to the agents question). */
-  function connectAgents() {
-    if (design.agents !== "automatic") return;
-    const listing = facts().hostAgents[THIS.fp];
-    for (const agent of listing?.value?.agents ?? []) if (agent.present && agent.registration !== "connected") void mock.actions.hostAgentAction?.(THIS.fp, agent.id, "connect");
-  }
 
   function tick() {
     const current = items.find((item) => item.state === "queued" || item.state === "active" || item.state === "paused");
     if (!current) { stop(); return; }
     if (offline) { if (current.state !== "paused") update(current.id, { state: "paused" }); return; }
-    if (current.id === "service") {
-      serviceTicks += 1;
-      const step = Math.min(SERVICE_STEPS.length - 1, Math.floor(serviceTicks / SERVICE_STEP_TICKS));
-      if (serviceTicks >= SERVICE_STEPS.length * SERVICE_STEP_TICKS) { update("service", { state: "done", step: undefined }); connectAgents(); return; }
-      update("service", { state: "active", step: SERVICE_STEPS[step] });
-      return;
-    }
     const received = Math.min(current.total, current.received + STEP * (0.75 + Math.random() * 0.5));
     if (failing && received > current.total * 0.4) {
       failing = false;
@@ -117,7 +98,6 @@ export function createMockAutoSetup(mock: PlaygroundMock, design: AutoSetupDesig
       if (snapshot.started) return;
       snapshot = { ...snapshot, started: true };
       publish();
-      // No service to wait for (a browser): the agents are on the machine paired, connected from there.
       run();
     },
     retry(id) {

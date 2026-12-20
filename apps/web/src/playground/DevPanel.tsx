@@ -224,13 +224,9 @@ function AutoSetupRows({ auto }: { auto: MockAutoSetup }) {
   const choose = (next: Partial<AutoSetupDesign>) => { writeAutoSetupDesign({ ...design, ...next }); reloadWith({ setup: "1" }); };
   return (
     <Group title="Automatic setup · open questions">
-      <Row label="Q1 · Shape" description="After the mode choice (Recommended or Custom, always first): one screen that sets everything up (the microphone asked in it), or a short sequence: the microphone, then the progress. Restarts the setup." block>
+      <Row label="Q1 · Shape" description="After today's initial steps and the mode choice (Recommended or Custom): the models' progress alone, with the microphone asked on it, or the same as a short sequence with the microphone as its own step first. Restarts the setup." block>
         <Segmented<AutoSetupDesign["flow"]> label="Shape" size="sm" value={design.flow} onChange={(flow) => choose({ flow })}
           items={[{ value: "automatic", label: "One screen" }, { value: "steps", label: "Short steps" }]} />
-      </Row>
-      <Row label="Q2 · Agents" description="Desktop app: the agents found on this computer connected without asking, or listed with Connect once the service answers. Restarts the setup." block>
-        <Segmented<AutoSetupDesign["agents"]> label="Agents" size="sm" value={design.agents} onChange={(agents) => choose({ agents })}
-          items={[{ value: "automatic", label: "By itself" }, { value: "ask", label: "Ask" }]} />
       </Row>
       <Row label="No connection" htmlFor="pg-auto-offline" description="What downloads holds, and goes on once it is back.">
         <Switch id="pg-auto-offline" size="sm" checked={offline} onChange={(on) => { setOffline(on); auto.setOffline(on); }} />

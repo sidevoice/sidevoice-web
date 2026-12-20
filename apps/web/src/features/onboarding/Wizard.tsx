@@ -7,7 +7,7 @@ import { useDialogFocusReturn } from "@sidevoice/ui";
 import { LocalHostInstallEntry } from "../pairing/LocalHostInstallEntry";
 import { PrepareThisComputer } from "../pairing/PrepareThisComputer";
 import { PairMachine } from "../pairing/PairMachine";
-import { MachineChoices } from "../pairing/MachineChoices";
+import { MachineChoices, type MachineChoice } from "../pairing/MachineChoices";
 import { HostAgentsPanel } from "../settings/HostAgentsPanel";
 import { SpeechChoices, TranscriptionChoices, TurnChoices } from "../settings/VoiceSettings";
 import { useTurnTry, type TurnTryHandle } from "../settings/TurnTry";
@@ -74,7 +74,7 @@ function previous(step: OnboardingStep, path: "agents" | "remote" | null, canHos
 
 /** The basics: how it looks, this device's name and the interface's language; Automatic and
  *  System by default. */
-function BasicsStep({ t }: { t: Translate }) {
+export function BasicsStep({ t }: { t: Translate }) {
   const [language, setLanguage] = useState(() => window.sidevoiceActions?.interfaceLanguage?.() ?? "");
   // Each language in its own name, as language pickers have them. The language spoken is no basic (operator,
   // 2026-10-16): it is the speech-to-text model's own setting, among the languages that model hears.
@@ -89,6 +89,37 @@ function BasicsStep({ t }: { t: Translate }) {
       </Row>
     </Group>
   </section>;
+}
+
+/** Where the agents run (W1), shown where this device can host them: this computer or another machine, as two cards.
+ *  Shared with the automatic setup's mock, which starts with today's initial steps. */
+export function WhereStep({ local, chosen, onChoose, t }: { local: boolean; chosen: MachineChoice | null; onChoose(choice: MachineChoice): void; t: Translate }) {
+  return <section>
+    <Text>{t("wizard.where.body")}</Text>
+    <MachineChoices local={local} label={t("wizard.title.where")} chosen={chosen} onChoose={onChoose} t={t} />
+  </section>;
+}
+
+/** This computer's agents, to connect and disconnect (W3). With no machine yet, the list cannot say it; with one, the list
+ *  says there are none. Shared with the automatic setup's mock. */
+export function AgentsStep({ fp, t }: { fp: string | null; t: Translate }) {
+  return <section>
+    <Text>{t("wizard.agentsHere")}</Text>
+    {fp ? <HostAgentsPanel fp={fp} /> : null}
+    {!fp && <Text tone="muted">{t("wizard.noAgentsConnected")}</Text>}
+  </section>;
+}
+
+/** Continue in sight while this computer is prepared, waiting and saying why, as the permissions step does (operator,
+ *  2026-10-16): aria-disabled (blockedBy), so it stays focusable and its tooltip shows. Shared with the automatic setup's mock. */
+export function PrepareContinue({ ready, onContinue, t }: { ready: boolean; onContinue(): void; t: Translate }) {
+  return <>
+    <Tooltip content={ready ? null : t("wizard.prepare.continueWaiting")}>
+      <Button type="button" variant="primary" id="wizard-prepare-continue" className={ready ? undefined : "wizard-continue-waiting"}
+        disabled={!ready} blockedBy={ready ? undefined : "wizard-prepare-continue-why"} onClick={onContinue}>{t("wizard.continue")}<ArrowRightIcon /></Button>
+    </Tooltip>
+    {!ready && <VisuallyHidden id="wizard-prepare-continue-why">{t("wizard.prepare.continueWaiting")}</VisuallyHidden>}
+  </>;
 }
 
 /** When a turn ends, as Settings → Call has it: Smart preselected (where it runs here), Silence the other; patience;
@@ -131,7 +162,7 @@ function Stepper({ current, groups, t }: { current: number; groups: typeof GROUP
  *  then in its place (downloading, preparing, starting…), and "I'll do it myself" under it, the install command and the
  *  wait for this computer to answer, opened by itself once the install fails (what failed and Retry above it); where the
  *  app does not install, the command alone. Another machine instead is Back's, to the choice. */
-function PrepareStep({ ready, t }: { ready: boolean; t: Translate }) {
+export function PrepareStep({ ready, t }: { ready: boolean; t: Translate }) {
   const installSnapshot = useSyncExternalStore(localHostInstallController.subscribe, localHostInstallController.getSnapshot, localHostInstallController.getSnapshot);
   const status = useRoomStore((state) => state.facts.localHostStatus);
   // Preparing this computer, from the install's start (or one already under way) until it answers or fails; a cancelled
@@ -371,14 +402,6 @@ export function Wizard({ entry }: { entry?: ModelStepsEntry } = {}) {
 
   const remoteName = remoteMachine?.host ?? "";
 
-  /** This computer's agents, to connect and disconnect. */
-  const agentsBlock = <>
-    <Text>{t("wizard.agentsHere")}</Text>
-    {agentsFp ? <HostAgentsPanel fp={agentsFp} /> : null}
-    {/* With no machine yet, the list cannot say it; with one, the list says there are none. */}
-    {!agentsFp && <Text tone="muted">{t("wizard.noAgentsConnected")}</Text>}
-  </>;
-
   const ready = step === "W6";
   return <dialog ref={dialog} id="wizard" className="wizard-dialog" aria-labelledby="wizard-title" data-step={step} data-ready={ready || undefined}
     // Escape does nothing on any step; it is stopped at the key too: a browser closes a modal anyway after a few
@@ -396,16 +419,13 @@ export function Wizard({ entry }: { entry?: ModelStepsEntry } = {}) {
     <div className="wizard-body" key={step} data-travel={travel.current.direction ?? undefined}
       onScroll={(event) => event.currentTarget.toggleAttribute("data-scrolled", event.currentTarget.scrollTop > 0)}>
       {error && !ready && <Alert tone="danger" live title={error} />}
-      {step === "W1" && <section>
-        <Text>{t("wizard.where.body")}</Text>
-        <MachineChoices local={onboarding.canHostAgents} label={t("wizard.title.where")} chosen={choice} onChoose={choose} t={t} />
-      </section>}
+      {step === "W1" && <WhereStep local={onboarding.canHostAgents} chosen={choice} onChoose={choose} t={t} />}
       {step === "W0" && <BasicsStep t={t} />}
       {step === "W2" && <PrepareStep ready={onboarding.localReady} t={t} />}
       {step === "W2r" && <section>
         <PairMachine idPrefix="wizard-pairing" rows={2} submitIn={onboarding.remoteReady ? null : footerSlot} />
       </section>}
-      {step === "W3" && <section>{agentsBlock}</section>}
+      {step === "W3" && <AgentsStep fp={agentsFp} t={t} />}
       {step === "W4m" && <PermissionsStep microphone={onboarding.microphone} openSettings={onboarding.openMicrophoneSettings} onRequest={() => void onboarding.requestMicrophone()} t={t} />}
       {stageTask && <StageStep key={step} task={stageTask} stage={stage} t={t} />}
       {step === "W5" && <TurnStep turnTry={turnTry} t={t} />}
@@ -419,14 +439,7 @@ export function Wizard({ entry }: { entry?: ModelStepsEntry } = {}) {
       {step === "W1" && <Button type="button" variant="primary" disabled={!choice} onClick={() => choice && void choosePath(choice)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {/* Skip for now, secondary, always left of the step's forward action (operator, 2026-10-16). */}
       {machineWaits && <SkipConfirm id="wizard-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
-      {/* Continue in sight while this computer is prepared, waiting and saying why, as the permissions step does
-          (operator, 2026-10-16): aria-disabled (blockedBy), so it stays focusable and its tooltip shows. */}
-      {step === "W2" && <Tooltip content={onboarding.localReady ? null : t("wizard.prepare.continueWaiting")}>
-        <Button type="button" variant="primary" id="wizard-prepare-continue" className={onboarding.localReady ? undefined : "wizard-continue-waiting"}
-          disabled={!onboarding.localReady} blockedBy={onboarding.localReady ? undefined : "wizard-prepare-continue-why"}
-          onClick={() => onboarding.goTo("W3")}>{t("wizard.continue")}<ArrowRightIcon /></Button>
-      </Tooltip>}
-      {step === "W2" && !onboarding.localReady && <VisuallyHidden id="wizard-prepare-continue-why">{t("wizard.prepare.continueWaiting")}</VisuallyHidden>}
+      {step === "W2" && <PrepareContinue ready={onboarding.localReady} onContinue={() => onboarding.goTo("W3")} t={t} />}
       {step === "W2r" && onboarding.remoteReady && <Button type="button" variant="primary" onClick={() => onboarding.goTo(sttStep)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       <span ref={setFooterSlot} className="wizard-slot" />
       {step === "W3" && <Button type="button" variant="primary" onClick={() => void finishAgents()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}

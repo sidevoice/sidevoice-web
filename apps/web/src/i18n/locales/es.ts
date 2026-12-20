@@ -740,11 +740,10 @@ export const messages: Messages = {
   "keys.loading": "Cargando los proveedores…",
   // DESIGN MOCK (design/onboarding-auto-mock): the automatic first-run setup. English and Spanish only.
   "autoSetup.title": "Preparando Sidevoice",
-  "autoSetup.welcome.title": "Te damos la bienvenida a Sidevoice",
   "autoSetup.body": "Sidevoice elige lo que mejor funciona en este dispositivo y lo deja listo.",
   "autoSetup.start": "Preparar",
-  "autoSetup.background": "Las descargas siguen en segundo plano.",
-  "autoSetup.group.start": "Inicio",
+  "autoSetup.skip.title": "¿Continuar sin esperar?",
+  "autoSetup.group.mode": "Preparación",
   "autoSetup.mode.intro": "¿Cómo quieres preparar tu voz?",
   "autoSetup.mode.custom": "Personalizado",
   "autoSetup.mode.customNote": "Eliges tú los modelos de fin de turno, de voz a texto y de texto a voz.",

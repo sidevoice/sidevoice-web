@@ -43,7 +43,7 @@ startNativeMenuGuard(document, { inspect: true });
 const { mock } = preparePlayground(kind, prefs.camera);
 // DESIGN MOCK (design/onboarding-auto-mock): the automatic setup and the simplified Settings, on this room.
 const design = readAutoSetupDesign();
-const auto = createMockAutoSetup(mock, design, params.has("setup"));
+const auto = createMockAutoSetup(mock, params.has("setup"));
 provideAutoSetup({ source: auto, design });
 applyViewport(document, host().identity.build !== null);
 createRoot(document.getElementById("root")!).render(<Playground mock={mock} setup={params.has("setup")} auto={auto} />);

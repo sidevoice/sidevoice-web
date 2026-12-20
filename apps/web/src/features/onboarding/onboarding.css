@@ -184,8 +184,7 @@
    the microphone's row without its hero, so the progress stays in sight under it; the footer's note sits left of Enter. */
 .auto-setup .wizard-body > section { gap: var(--sv-space-4); }
 .auto-setup-mic .perm-hero-figure { display: none; }
-.auto-setup-pair, .auto-setup-agents { display: grid; gap: var(--sv-space-3); min-width: 0; }
-.wizard-actions .auto-setup-note { flex: 1 1 auto; min-width: 0; margin: 0; }
+.wizard-actions .auto-setup-note { flex: 1 1 0; min-width: 0; margin: 0; }
 /* The mode choice (AutoSetup), first in both shapes: the creature of the permissions step on top, the two cards (the
    where-you-work step's own look, pairing.css), and what Recommended installs under them. Everything arrives with the
    Ready step's motion (its keyframes, its tokens), once; under reduced motion it is simply there. A screen too short for
