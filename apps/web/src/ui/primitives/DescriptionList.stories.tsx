@@ -51,3 +51,11 @@ export const Details: Story = {
     </DescriptionList>
   </div>,
 };
+
+/** Rows that need no word: done (a check), or not there yet (a neutral dash, the value saying why). */
+export const Marks: Story = {
+  render: () => <div style={{ maxWidth: 420 }}><DescriptionList layout="details">
+    <DescriptionItem icon={<VoicesIcon size={18} />} term="Voice" mark={{ kind: "done" }}>kokoro-82m-v1.0</DescriptionItem>
+    <DescriptionItem icon={<TranscriptionIcon size={18} />} term="Transcription" mark={{ kind: "missing" }}>Not downloaded yet</DescriptionItem>
+  </DescriptionList></div>,
+};

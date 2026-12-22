@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { CheckIcon } from "../icons/Icons";
 import { StatusDot } from "./StatusDot";
 import { hasDot, type Status } from "./status";
 
@@ -28,13 +29,16 @@ export type DescriptionItemProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   /** "details" only: where it stands, at the row's end: its word, and the dot of what it means (ui/primitives/status.ts;
    *  "pending" has none). `className` marks the word for whatever reads the page. */
   state?: { status: Status; label: ReactNode; className?: string };
+  /** "details" only: at the row's end, a row that needs no word: done (a check) or not there yet (a neutral dash, never red
+   *  and never a check). The value says which in words. `className` marks it for whatever reads or moves the page. */
+  mark?: { kind: "done" | "missing"; className?: string };
   /** "details" only: what goes under the value — why, how far, what can be done. */
   extra?: ReactNode;
 };
 
 /* One term and its value. In columns and stacked its box lays out nothing (the list's grid places both): it only groups the
  * pair. In details it is the row. */
-export function DescriptionItem({ term, children, translate, icon, state, extra, className, ...props }: DescriptionItemProps) {
+export function DescriptionItem({ term, children, translate, icon, state, mark, extra, className, ...props }: DescriptionItemProps) {
   return (
     <div {...props} className={cn("ui-dl-item", className)}>
       <dt className="ui-dl-term">{icon && <span className="ui-dl-icon" aria-hidden="true">{icon}</span>}{term}</dt>
@@ -43,6 +47,7 @@ export function DescriptionItem({ term, children, translate, icon, state, extra,
         {hasDot(state.status) && <StatusDot kind={state.status} />}
         <span className={cn("ui-dl-state-label", state.className)}>{state.label}</span>
       </dd>}
+      {mark && <dd className="ui-dl-mark" aria-hidden="true"><span className={mark.className} data-mark={mark.kind}>{mark.kind === "done" ? <CheckIcon size={12} /> : "–"}</span></dd>}
       {extra && <dd className="ui-dl-extra">{extra}</dd>}
     </div>
   );
