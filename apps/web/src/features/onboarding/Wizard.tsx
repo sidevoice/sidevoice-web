@@ -11,6 +11,7 @@ import { MachineChoices } from "../pairing/MachineChoices";
 import { HostAgentsPanel } from "../settings/HostAgentsPanel";
 import { SpeechChoices, TranscriptionChoices, TurnChoices } from "../settings/VoiceSettings";
 import { useTurnTry, type TurnTryHandle } from "../settings/TurnTry";
+import { DARK_THEME_OFFERED } from "../../lib/theme";
 import { Appearance } from "../settings/SettingsDialog";
 import { LanguagePicker } from "@sidevoice/ui/composites";
 import { useModelState, useVoiceTry, type ModelState, type SetupTry, catalogueShown } from "../settings/ModelSetup";
@@ -93,7 +94,7 @@ function BasicsStep({ t }: { t: Translate }) {
   return <section className="wizard-basics">
     <Text>{t("wizard.basics.body")}</Text>
     <Group>
-      <Row label={t("settings.appearance")} description={t("settings.appearance.hint")}><Appearance t={t} /></Row>
+      {DARK_THEME_OFFERED && <Row label={t("settings.appearance")} description={t("settings.appearance.hint")}><Appearance t={t} /></Row>}
       <Row label={t("settings.deviceName")} description={t("settings.deviceName.hint")} htmlFor="wizard-device-name"><DeviceNameField id="wizard-device-name" /></Row>
       <Row label={t("wizard.basics.uiLanguage")} htmlFor="wizard-ui-language">
         <LanguagePicker id="wizard-ui-language" value={language} onValueChange={(next) => { setLanguage(next); window.sidevoiceActions?.setInterfaceLanguage?.(next); }} options={languages} />
