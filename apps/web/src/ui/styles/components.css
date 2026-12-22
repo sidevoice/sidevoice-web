@@ -264,7 +264,7 @@
 /* ----- Field: label, control, error, hint. */
 .ui-field { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
 .ui-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sv-space-2); min-width: 0; }
-.ui-field-label { font-size: var(--sv-font-sm); font-weight: 600; line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
+.ui-field-label { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-medium); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 .ui-field-aside { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .ui-field-control { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
 .ui-field-hint, .ui-field-error { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
@@ -397,6 +397,8 @@
 /* 16px is the floor of an input on a touch screen (below it iOS zooms the page on focus), and the body's size where that is
  * more: a phone's 17px, times the text scale. */
 @media (any-pointer: coarse) { .ui-input, .ui-select, .ui-textarea { font-size: max(16px, var(--sv-font-md)); } }
+/* A small field is 44px to a finger: a field cannot reach further than it shows. */
+@media (pointer: coarse) { :is(.ui-input, .ui-select).ui-control--sm { min-height: 44px; } }
 
 /* ----- Card, ChoiceCard, Section, Group, Row (ds-polish/card-dialog.md, row.md). A card is a hue hairline ring and the
  * lightest shadow; in Grafito a lighter surface, a white hairline and a top highlight instead of a shadow. */
