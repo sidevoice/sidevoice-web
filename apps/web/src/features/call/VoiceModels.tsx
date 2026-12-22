@@ -1,6 +1,6 @@
 import { useContext, type ReactNode, useEffect } from "react";
 import { DownloadsIcon, EndOfTurnIcon, LinkIcon, RefreshIcon, SettingsIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
-import { Button, ProgressBar } from "@sidevoice/ui/primitives";
+import { Button, DescriptionItem, DescriptionList, ProgressBar, type Status } from "@sidevoice/ui/primitives";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { voiceSettingsHere } from "../../services/voice-settings.js";
 import { catalogueShown, useModelState } from "../settings/ModelSetup";
@@ -101,27 +101,30 @@ export function useVoiceReadiness(): { state: "ready" | "missing" | "unknown"; r
   return { state: ready ? "ready" : unknown ? "unknown" : "missing", rows: required, sttReady, ttsReady };
 }
 
-/** The models in the call's details (CallDetails): one row each — what it is for, its model's id, where it runs, its
- *  state in words, and, when it needs something, what can be done about it. Before the catalogue is read a row claims
- *  nothing of its state. */
+/** What a model's status means (ui/primitives/status.ts), which colours its dot. */
+const MEANING: Partial<Record<string, Status>> = { ready: "connected", needsKey: "attention", failed: "error", absent: "disconnected", unavailable: "disconnected" };
+
+/** The models in the call's details (CallDetails) and on the stage's setup card: one row each — what it is for and where
+ *  it runs over its model's id, its state at the end, and, when it needs something, what can be done about it. Before the
+ *  catalogue is read a row claims nothing of its state. */
 export function VoiceModels({ rows, states }: { rows: VoiceModelRow[]; states?: Partial<Record<string, string>> }) {
   const t = translator();
   const stt = rows.find((row) => row.slot.task === "stt")?.slot.id, tts = rows.find((row) => row.slot.task === "tts")?.slot.id;
   return (
-    <ul className="voice-models" aria-label={t("voiceModels.label", { stt: stt ?? t("voiceModels.none"), tts: tts ?? t("voiceModels.none") })}>
-      {rows.map(({ slot, label, icon }) => (
-        <li key={slot.task} className="voice-model" data-attention={slot.attention || undefined}>
-          <span className="voice-model-icon" aria-hidden="true">{icon}</span>
-          <span className="voice-model-copy">
-            <span className="voice-model-task">{label}</span>
-            <span className="voice-model-id" translate="no">{slot.id}</span>
-            <span className="voice-model-where">{slot.where}{slot.status !== "unknown" && <span className="voice-model-state">{states?.[slot.status] ?? slot.state}</span>}</span>
-          </span>
-          {/* Its download, the track alone across the row: the row says Downloading…, the card's live region how far. */}
-          {states && slot.fraction != null && <ProgressBar className="voice-model-progress" compact size="sm" announce={false} label={label} value={slot.fraction} />}
-          {slot.attention && <span className="voice-model-action"><SlotAction slot={slot} t={t} /></span>}
-        </li>
-      ))}
-    </ul>
+    <DescriptionList layout="details" className="voice-models" aria-label={t("voiceModels.label", { stt: stt ?? t("voiceModels.none"), tts: tts ?? t("voiceModels.none") })}>
+      {rows.map(({ slot, label, icon }) => {
+        // Its download, the track alone across the row: the row says Downloading…, the card's live region how far.
+        const downloading = states && slot.fraction != null;
+        return <DescriptionItem key={slot.task} className="voice-model" data-attention={slot.attention || undefined} icon={icon}
+          term={<><span className="voice-model-task">{label}</span> · <span className="voice-model-where">{slot.where}</span></>}
+          state={slot.status === "unknown" ? undefined : { status: MEANING[slot.status] ?? "pending", label: states?.[slot.status] ?? slot.state, className: "voice-model-state" }}
+          extra={(downloading || slot.attention) && <>
+            {downloading && <ProgressBar compact size="sm" announce={false} label={label} value={slot.fraction!} />}
+            {slot.attention && <span className="voice-model-action"><SlotAction slot={slot} t={t} /></span>}
+          </>}>
+          <span className="voice-model-id" translate="no">{slot.id}</span>
+        </DescriptionItem>;
+      })}
+    </DescriptionList>
   );
 }

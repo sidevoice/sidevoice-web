@@ -338,35 +338,10 @@
   .room-shell .stage-title h2 { justify-self: stretch; }
 }
 
-/* What the call runs on (CallDetails): the machine, the agent (harness, model, effort) and the voice's models — each
- * group a small heading over its lines, at the interface's size. A model is one row: its task's icon, what it is for,
- * its model's id, where it runs and its state; one that needs something wears the warning's soft fill and offers its
- * action under its words. In a popover under the title. */
-.call-details { display: grid; gap: var(--sv-space-4); min-width: 0; }
-.call-details-group { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
-/* Each group's heading a Heading at the scale's xs step (its size and line), at a heading's semibold in the muted ink. */
-.call-details-group h3 { font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
-.call-details-machine { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; margin: 0; font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1));
-  font-weight: var(--sv-weight-semibold); color: var(--sv-text); overflow-wrap: anywhere; }
-/* The agent's facts: a DescriptionList in columns (the small size, the terms muted, the values in the text's ink), each row's
- * term and value at its top rather than on one baseline (a harness's value leads with its icon). */
-.call-details .call-details-agent { grid-template-columns: auto minmax(0, 1fr); align-items: normal; }
-.call-details-agent dd { display: flex; align-items: center; gap: var(--sv-space-1-5); font-weight: var(--sv-weight-semibold); }
-:is(.call-details-machine, .call-details-agent) svg { flex: none; color: var(--sv-text-muted); }
-.call-details-none { font-size: var(--sv-font-sm); }
-.voice-models { display: grid; gap: var(--sv-space-1-5); margin: 0; padding: 0; list-style: none; }
-.voice-model { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sv-space-2) var(--sv-space-3); padding: var(--sv-space-2) var(--sv-space-3);
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
-.voice-model[data-attention] { border-color: color-mix(in srgb, var(--sv-warning) 45%, transparent); background: var(--sv-warning-soft); }
-.voice-model-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sv-surface); color: var(--sv-text-muted); }
-.voice-model[data-attention] .voice-model-icon { color: var(--sv-warning); }
-.voice-model-copy { display: grid; min-width: 0; }
-.voice-model-task, .voice-model-where { font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.voice-model-id { overflow: hidden; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); white-space: nowrap; text-overflow: ellipsis; color: var(--sv-text); }
-.voice-model-state::before { content: "·"; margin-inline: .35em; }
-.voice-model[data-attention] .voice-model-state { font-weight: var(--sv-weight-semibold); color: var(--sv-text); }
-.voice-model-action { grid-column: 2; justify-self: start; }
-.ui-popover.call-details-popover { width: min(22rem, calc(100vw - 24px)); max-height: min(70dvh, 34rem); overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-4); }
+/* What the call runs on (CallDetails): one list of rows (DescriptionList, details) in a popover under the title. */
+.call-details { display: grid; min-width: 0; }
+.call-details-none { padding: var(--sv-space-2); font-size: var(--sv-font-sm); }
+.ui-popover.call-details-popover { width: min(22rem, calc(100vw - 24px)); --pop-max: min(70dvh, 34rem); }
 /* A phone: the screen's width less an even margin each side (it is moved in from the card's start to keep it), so it reads
  * as the phone's own panel under the name's card rather than a desktop box set off to one side. */
 @media (max-width: 559px) { .ui-popover.call-details-popover { width: calc(100vw - 2 * var(--sv-space-3)); } }
@@ -479,7 +454,6 @@
 .voice-setup-card h1 { margin: var(--sv-space-2) 0 0; }
 .voice-setup-card > p { max-width: 42ch; margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); }
 .voice-setup-card > .voice-models { justify-self: stretch; margin-top: var(--sv-space-3); text-align: start; }
-.voice-model-progress { grid-column: 1 / -1; }
 
 /* Can't receive (reach holding): its own look, never the resting one: the slashed tray in the mustard of the state tokens and a wash of it
  * behind the words, which stay in the ink. */
@@ -489,4 +463,3 @@
   background: color-mix(in srgb, var(--sv-state-attention) 16%, var(--sv-surface)); color: var(--sv-text); font-size: .6em; line-height: 1.3333em; font-weight: var(--sv-weight-semibold); text-align: start; }
 .stage-holding-line { display: inline-flex; align-items: center; gap: .4em; }
 .stage-holding-why { font-size: 1em; font-weight: var(--sv-weight-normal, 400); color: var(--sv-text-muted); overflow-wrap: anywhere; }
-.call-details-holding h3 { display: flex; align-items: center; gap: var(--sv-space-1-5); }

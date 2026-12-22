@@ -34,12 +34,16 @@ test("the title is one button: the name over its machine, saying it opens the ca
   expect(needs).toHaveAccessibleName(/Your voice needs attention/);
 });
 
-test("the popover: the machine, the agent's harness, model and effort, and each voice model with what to do when it needs something", () => {
+/** A row of the details as read: its small name, its value and where it stands. */
+const rowOf = (row: Element) => [row.querySelector("dt"), row.querySelector(".ui-dl-value"), row.querySelector(".ui-dl-state")].map((part) => part?.textContent?.trim() ?? null);
+
+test("the popover: one list of rows — the machine, the agent over its model and effort, and each voice model with what to do when it needs something", () => {
   fireEvent.click(heading(true));
   const details = screen.getByRole("dialog");
-  expect(within(details).getByRole("heading", { name: "Machine" })).toBeInTheDocument();
-  expect(details.querySelector(".call-details-machine")).toHaveTextContent("Laptop");
-  expect([...details.querySelectorAll(".call-details-agent dd")].map((dd) => dd.textContent?.trim())).toEqual(["An Agent", "claude-opus-5-5", "xhigh"]);
+  expect(within(details).queryAllByRole("heading")).toHaveLength(0);
+  // A machine this device does not know says no state.
+  expect(rowOf(details.querySelector(".call-details-machine")!)).toEqual(["Machine", "Laptop", null]);
+  expect(rowOf(details.querySelector(".call-details-agent")!)).toEqual(["Agent · An Agent", "claude-opus-5-5 · xhigh", "Connected"]);
   expect(details.querySelectorAll(".voice-model")).toHaveLength(2);
   expect(within(details).getByRole("button", { name: "Add the key" })).toBeInTheDocument();
 });

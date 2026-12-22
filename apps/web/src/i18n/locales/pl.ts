@@ -125,10 +125,7 @@ export const messages: Messages = {
   "titleDetail.open": "Szczegóły połączenia",
   "titleDetail.machine": "Maszyna",
   "titleDetail.agent": "Agent",
-  "titleDetail.harness": "Harness",
-  "titleDetail.model": "Model",
-  "titleDetail.effort": "Wysiłek",
-  "titleDetail.voice": "Głos",
+  "titleDetail.agentConnected": "Połączony",
   "titleDetail.noVoice": "Nie wybrano jeszcze modeli głosu.",
   // The microphone and the speaker (AudioDevices).
   "devices.toggle": "Mikrofon i głośnik",

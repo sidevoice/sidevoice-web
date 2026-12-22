@@ -39,7 +39,7 @@ function shown(settings: ReturnType<typeof defaultVoiceSettings> = { ...defaultV
 
 test("speech to text over text to speech, each its model's id and where it runs, the list named in full for a screen reader", () => {
   shown();
-  expect(screen.getByRole("list", { name: "Your voice: whisper-base turns speech to text, eleven_flash_v2_5 speaks" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Your voice: whisper-base turns speech to text, eleven_flash_v2_5 speaks").querySelectorAll("dt")).toHaveLength(2);
   expect(rows()).toEqual([
     { task: "Speech to text", id: "whisper-base", where: "on this device", state: "ready", attention: false },
     { task: "Text to speech", id: "eleven_flash_v2_5", where: "through ElevenLabs", state: "ready", attention: false },
