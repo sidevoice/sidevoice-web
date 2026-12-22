@@ -864,15 +864,14 @@ button.ui-chip { cursor: pointer; }
 .ui-chip > svg, .ui-chip-check svg { flex: none; width: var(--chip-icon); height: var(--chip-icon); }
 .ui-chip[data-icon] { padding-inline-start: calc(var(--chip-px) - 2px); }
 .ui-chip:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
-/* On (a toggle pressed, or an applied filter): flat in its hue. Grafito's edge a little quieter (its soft fill is darker). */
+/* On (a toggle pressed, or an applied filter): flat in its hue, with the tonal Button's edge. */
 .ui-chip:is([aria-pressed="true"], [data-selected]) {
-  --chip-bg: var(--sv-accent-soft); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 45%, transparent);
+  --chip-bg: var(--sv-accent-soft); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 24%, transparent);
   --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent;
 }
-[data-theme="dark"] .ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled) { --chip-edge: color-mix(in srgb, var(--sv-accent) 40%, transparent); }
 @media (hover: hover) {
   button.ui-chip:not(:disabled):hover { --chip-bg: var(--sv-button-secondary-hover); --chip-fg: var(--sv-text); --chip-edge: var(--sv-button-border-hover); }
-  button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):hover { --chip-bg: var(--sv-accent-soft-hover); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 60%, transparent); }
+  button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):hover { --chip-bg: var(--sv-accent-soft-hover); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 32%, transparent); }
   button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
 }
 @media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
@@ -890,8 +889,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* The count: after a hairline at 25% of its ink, tabular. */
 .ui-chip-count { padding-inline-start: 6px; border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1; }
-.ui-chip[aria-pressed="true"] .ui-chip-count { font-weight: var(--sv-weight-semibold); }
+  font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; line-height: 1; }
 /* The ×: a 20/24 circle in the IconButton xs recipe, reaching 32 on touch. Its own hover and press are a wash of the chip's
  * own ink (14%, then 22%), so they read on any fill — the neutral rest, the accent's soft one — in light and in Grafito. */
 .ui-chip[data-removable] { gap: 4px; padding-inline-end: calc((var(--chip-h) - var(--chip-x)) / 2); }
@@ -906,7 +904,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 }
 .ui-chip-remove:focus-visible { outline: var(--sv-focus-ring); outline-offset: 1px; color: inherit; }
 @media (pointer: coarse) {
-  .ui-chip-remove::after { content: ""; position: absolute; inset: -6px; }
+  .ui-chip-remove::after { content: ""; position: absolute; inset: calc((var(--chip-x) - 44px) / 2) -6px; inset-inline-start: calc(var(--chip-x) - 38px); }
+  /* 44px to touch, further than it shows. */
+  button.ui-chip::after { content: ""; position: absolute; inset: calc((var(--chip-h) - 44px) / 2) 0; }
   .ui-chip-remove:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: color-mix(in srgb, currentColor 22%, transparent); }
 }
 /* Reduced motion: nothing scales or grows (the press, the check's pop and its slot jump), colours still fade, the check too. */
