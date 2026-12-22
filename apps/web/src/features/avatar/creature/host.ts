@@ -5,7 +5,7 @@ import type { AvatarMood } from "../avatar-spec";
 import { creatureFromSeed, rigSpec, type CreatureChoice, type RigSpec } from "./catalogue";
 import type { StageFrame } from "./stage-frame";
 import { StageFramer } from "./stage-framer";
-import { Governor, sceneSize } from "./quality";
+import { Governor, SCENE_MAX_AREA, sceneSize } from "./quality";
 import { aimAt, fitZoom, footprintOf, posedPoints, provisionalReach, type Vec3 } from "./extent";
 
 /* Where creatures are drawn on a page: two three.js stages (one WebGL context each, whatever the number of creatures),
@@ -403,6 +403,8 @@ export class LiveCreature {
   private mood: AvatarMood = "idle";
   private moving = true;
   private needDraw = true;
+  /** It has been drawn: its canvas shows it. */
+  private shown = false;
   /** Its canvas had no box when last asked to draw: it waits for one (its box observer) instead of asking for frames. */
   private hidden = false;
   /** Its canvas has a box, but the page does not show it: the room it is in is skipped (content-visibility: hidden, as under Settings).
@@ -477,9 +479,12 @@ export class LiveCreature {
       this.fit(false); // (asks the framer for the creature's reach: its acts are measured from here, and the canvas cropped when they are)
     }
     this.setMood(opts.mood ?? "idle", { step: opts.step });
-    const box = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { this.fit(); this.hidden = false; this.unseen = false; this.stopWatch(); this.canvasChanged(); this.poke(); });
+    const box = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => { const resized = this.fit(); this.hidden = false; this.unseen = false; this.stopWatch(); this.canvasChanged(); this.redrawn(resized); });
     // A sharp face also follows its pixel ratio (a window moved to another screen), where the browser says so.
     if (opts.sharp) { try { box?.observe(opts.canvas, { box: "device-pixel-content-box" }); } catch { box?.observe(opts.canvas); } } else box?.observe(opts.canvas);
+    // The stage's scene is scaled to its tile (call.css .stage-scene): a tile that grows in its own shape leaves the canvas's laid-out
+    // box as it was, so the tile is observed too (the floating card's picture resized by its grip kept the pixels of its old size).
+    if (!face && opts.gazeFrom) box?.observe(opts.gazeFrom);
     this.off.push(() => box?.disconnect());
     this.off.push(() => this.stopWatch());
     // The stage's ceilings follow what it says it is (its first ask, a window turned between a phone's rules and a desktop's).
@@ -487,7 +492,7 @@ export class LiveCreature {
     // Where the pixels depend on the pixel ratio (the stage's, a sharp face's), the ratio is watched too: a window moved between
     // a 1× and a 2× screen keeps its css box, so no observer above would refit the canvas (blurry on the sharper screen, wasted
     // fill on the other); and not every browser has the device-pixel box the sharp face asks for.
-    if (opts.framing !== "face" || opts.sharp) this.off.push(watchPixelRatio(() => { if (this.fit()) { this.canvasChanged(); this.poke(); } }));
+    if (opts.framing !== "face" || opts.sharp) this.off.push(watchPixelRatio(() => { if (this.fit()) { this.canvasChanged(); this.redrawn(true); } }));
     const from = opts.gazeFrom;
     if (from) {
       // T23: only the gaze follows the pointer (the finger while touching); touching does nothing else
@@ -511,8 +516,11 @@ export class LiveCreature {
    *  plain screen each pixel is then brought down from four, so a line one pixel thin is as clean there as on a sharp one. The stage's
    *  are the governor's to take back where its frames do not hold, as a sharp screen's are (quality.ts). A stage held still has no
    *  governor, may have no GPU, and is drawn again for every move of the pointer it looks at: the screen's own pixels. A sharp face
-   *  held still looks at nothing, and is drawn once. */
-  private pixelRatio(): number { const dpr = globalThis.devicePixelRatio || 1; return this.opts.sharp || (this.moving && this.desktop()) ? Math.max(2, dpr) : dpr; }
+   *  held still looks at nothing, and is drawn once; and a small stage (the floating card's) costs less at 2 than the room's does at 1. */
+  private pixelRatio(): number {
+    const dpr = globalThis.devicePixelRatio || 1, small = this.css.w * this.css.h * 4 <= SCENE_MAX_AREA;
+    return this.opts.sharp || (this.desktop() && (this.moving || small)) ? Math.max(2, dpr) : dpr;
+  }
 
   /** The canvas takes its box's shape, so nothing is stretched, and as many pixels as the box shows (quality.ts sceneSize, at
    *  the governor's scale), up to the creator's 960 px tall. `measure`: the box is read again (a layout), else it is as last read. */
@@ -615,6 +623,11 @@ export class LiveCreature {
   }
 
   private poke() { this.needDraw = true; wake(); }
+
+  /** Asked to be drawn again after its box or its pixel ratio changed. A canvas that took other pixels was cleared by it, so one that
+   *  showed something is drawn in this same task: left to the loop, a card resized at each refresh was cleared again before every
+   *  frame of the loop was shown, and the creature was gone for as long as the resize lasted. */
+  private redrawn(resized: boolean) { this.poke(); if (resized && this.shown) this.tick(nowS()); }
 
   /** What it acts out: the product's state, and what it has on the go (`step`: kept from before when not given). Making
    *  an entrance into listening, it is startled for a moment (syncStartle). */
@@ -819,6 +832,7 @@ export class LiveCreature {
     this.needDraw = false;
     if (this.slot === "scene" && this.scaled !== governor.scale) this.fit(false);
     this.draw(t, !this.moving || !on);
+    this.shown = true;
     return true;
   }
 
@@ -950,11 +964,11 @@ function dropFaces() {
   for (const job of queue.splice(0)) for (const done of job.done) done(null);
 }
 
-function renderFace(seed: string, expr: string, choice?: CreatureChoice): HTMLCanvasElement | null {
+function renderFace(seed: string, expr: string, choice?: CreatureChoice, px = FACE_PX, line = FACE_LINE): HTMLCanvasElement | null {
   const stage = stageOf("face");
   if (!stage) return null;
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = FACE_PX;
+  canvas.width = canvas.height = px;
   let item = built.get(seed);
   if (!item) {
     if (built.size >= 12) { const [old, it] = built.entries().next().value!; built.delete(old); dispose(it, stage); }
@@ -972,7 +986,9 @@ function renderFace(seed: string, expr: string, choice?: CreatureChoice): HTMLCa
   item.opts.zoom = FACE.zoom;
   stage.pose(item, 0, 0, true);
   item.opts.zoom = fittedFace(stage, item, FACE, posedPoints(item.c));
-  stage.draw(item, 0, 0, true);
+  // (the stage is the page's faces': another size is this render's alone)
+  stage.setRenderSize(px, px); stage.leastLine = line;
+  try { stage.draw(item, 0, 0, true); } finally { stage.setRenderSize(FACE_PX, FACE_PX); stage.leastLine = FACE_LINE; }
   return canvas;
 }
 
@@ -1114,6 +1130,13 @@ export function faceImage(seed: string, expr: string): Promise<HTMLCanvasElement
     if (!job) { resolve(null); return; }
     job.done.add((face) => { stop(); resolve(face); });
   });
+}
+
+/** The same still face rendered at `px` pixels a side, its full line at least `line` of them: for a picture shown larger than a list's
+ *  face, where the list's line would be a heavy one. Null where faceImage is. */
+export async function faceImageAt(seed: string, expr: string, px: number, line: number): Promise<HTMLCanvasElement | null> {
+  const face = await faceImage(seed, expr); // (waits its turn, and for a lost context to be back)
+  return face && !seats.face.lost ? renderFace(seed, expr, undefined, px, line) ?? face : face;
 }
 
 // ---------- the offline poster's portrait ----------
