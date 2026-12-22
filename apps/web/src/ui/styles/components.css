@@ -52,6 +52,12 @@
 .ui-button:not(.ui-button--icon, .ui-button--link):has(> .ui-button-content > :is(svg, .ui-swap--icon):last-child:not(:first-child)),
 .ui-button[data-icon-end]:not(.ui-button--icon, .ui-button--link):has(> .ui-button-content > :is(svg, .ui-swap--icon):last-child) { padding-inline-end: calc(var(--b-pad) - 2px); }
 
+/* On a phone a label longer than the room its button has (a long language, a large text) takes a second line inside it; it is
+ * never cut at its edges nor carried past the screen's. */
+@media (max-width: 599px) {
+  .ui-button:not(.ui-button--icon, .ui-icon-button, .ui-button--link) { max-width: 100%; padding-block: var(--sv-space-1); line-height: 1.2; white-space: normal; }
+}
+
 /* Primary: the accent and its ink, in both themes (ui/styles/tokens.css), no edge and no shadow. */
 .ui-button--primary { --b-bg: var(--sv-accent); --b-fg: var(--sv-on-accent); }
 /* Tonal, one definition for both themes: the accent's soft fill and its text (6.2:1 light, 8.2 dark) with an edge of the accent at 24%.
@@ -139,7 +145,9 @@
 .ui-button--md:not(.ui-button--icon, .ui-button--link) { min-width: 80px; }
 .ui-button--sm { --b-pad: var(--sv-space-3); min-height: var(--sv-control-sm); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
 .ui-button--sm svg { width: 16px; height: 16px; }
-.ui-button--lg { --b-pad: var(--sv-space-5); min-height: var(--sv-control-lg); min-width: 96px; border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); }
+.ui-button--lg { --b-pad: var(--sv-space-5); min-height: var(--sv-control-lg); min-width: 96px; border-radius: var(--sv-radius-control-lg);
+  /* Never smaller than a medium one: on touch that one's words are 17px. */
+  font-size: max(calc(1rem * var(--sv-text-scale, 1)), var(--sv-font-md)); }
 .ui-button--lg svg { width: 20px; height: 20px; }
 .ui-button--icon { width: var(--sv-control-md); min-width: 0; padding: 0; }
 .ui-button--icon.ui-button--sm { width: var(--sv-control-sm); }
@@ -616,6 +624,8 @@
  * it sits in, a model's notice) and inside the line's edge rather than past it; on touch it reaches further than it shows. */
 .ui-alert[data-placement="quiet"] .ui-alert-dismiss { width: var(--a-body-lh); min-height: var(--a-body-lh); height: var(--a-body-lh); margin-inline-end: 0; }
 @media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -12px; inset-inline-start: -4px; } }
+/* A mouse has 24px to press, two past the line on each side. */
+@media (pointer: fine) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -3px; } }
 .ui-alert[data-placement="quiet"][data-tone="warning"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's (a Field's error's box too). */
@@ -665,9 +675,11 @@
   transition: color var(--sv-dur-swap) var(--sv-ease), scale var(--sv-dur-fast) var(--sv-ease-out);
 }
 .ui-segment svg { width: 16px; height: 16px; flex: none; }
-/* A label one line, cut with an ellipsis where the well is narrower than its words (its full words stay its name); its box a
+/* A label one line; on a phone, where the well is narrower than its words, two (the media query below); a word longer than its
+ * segment is cut with an ellipsis (its full words stay its name). Its box is a
  * line and a half tall, so the cut never takes a descender (the segment's own line is 1), as Badge's label. */
 .ui-segment-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
+@media (max-width: 599px) { .ui-segment-label { line-height: 1.3; white-space: normal; } }
 /* Hover (the neutral rule, S7): a wash the indicator's shape, inside the segment (the track's 3px in, as the indicator), so
  * it previews where the choice would land. Pressed: a firmer wash. */
 .ui-segment::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: transparent; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
@@ -948,6 +960,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   border: 0; border-radius: 50%; background: transparent; color: color-mix(in srgb, currentColor 70%, transparent); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out); }
+/* 24px to press, further than it shows. */
+.ui-chip-remove::after { content: ""; position: absolute; inset: min(0px, calc((var(--chip-x) - 24px) / 2)); }
 .ui-chip-remove svg { width: calc(var(--chip-x) * .58); height: calc(var(--chip-x) * .58); }
 @media (hover: hover) {
   .ui-chip-remove:hover { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
@@ -1262,6 +1276,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-swap-face:not(:where([data-shown])) { transition: opacity var(--sv-dur-fast) var(--sv-ease-out), filter var(--sv-dur-fast) var(--sv-ease-out), transform var(--sv-dur-fast) var(--sv-ease-in); }
 /* Words start at the icon's side: the shorter one does not float in the longer one's room. */
 .ui-swap--text { justify-items: start; }
+/* Before an icon (Set up →) the shorter word keeps to the icon, not to the button's start: no hole between them. */
+.ui-button-content > .ui-swap--text:has(+ svg:last-child) { justify-items: end; }
 .ui-swap--text > .ui-swap-face:not([data-shown]) { filter: blur(2px); transform: translateY(4px); }
 /* Rotate: a face before the one shown has turned past (+90°), one after it is still to come (-90°). */
 .ui-swap--rotate > .ui-swap-face[data-side="before"] { --ui-swap-turn: 90deg; }
@@ -1918,8 +1934,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dl[data-layout="details"] > .ui-dl-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(65%); grid-template-rows: auto auto; align-content: center;
   column-gap: var(--sv-space-3); min-height: 52px; padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-2) calc(36px + var(--sv-space-2) + var(--sv-space-3)); }
 /* The term has the row's whole width and the state stands at its value's end, so neither a long term nor a long state breaks for the other. */
-.ui-dl[data-layout="details"] .ui-dl-term { grid-column: 1 / -1; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
-.ui-dl[data-layout="details"] .ui-dl-value { grid-column: 1; }
+.ui-dl[data-layout="details"] .ui-dl-term { grid-column: 1 / -1; grid-row: 1; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
+/* A mark stands at the end of both lines, so the term leaves it its column. */
+.ui-dl[data-layout="details"] > .ui-dl-item:has(> .ui-dl-mark) > .ui-dl-term { grid-column: 1; }
+.ui-dl[data-layout="details"] .ui-dl-value { grid-column: 1; grid-row: 2; }
 .ui-dl-icon { position: absolute; top: var(--sv-space-2); inset-inline-start: var(--sv-space-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--sv-radius-md);
   background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
 .ui-dl-icon > svg { width: 18px; height: 18px; }
