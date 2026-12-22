@@ -5,10 +5,10 @@ import { creatureFromSeed } from "../features/avatar/creature/catalogue";
  * shows in the creature's body colour: never nothing for the rest of the call. A host that did not load gives no still
  * yet, and the publisher asks again with the next change. The host is mocked, and so is the 2D canvas (jsdom has none). */
 
-const host = vi.hoisted(() => ({ fail: false, face: null as HTMLCanvasElement | null }));
+const host = vi.hoisted(() => ({ fail: false, face: null as HTMLCanvasElement | null, asked: [] as unknown[] }));
 const loadHost = vi.hoisted(() => () => {
   if (host.fail) throw new Error("Failed to fetch dynamically imported module");
-  return { faceImage: async () => host.face };
+  return { faceImage: async () => { host.asked.push("list"); return host.face; }, faceImageAt: async (_seed: string, _expr: string, px: number, line: number) => { host.asked.push([px, line]); return host.face; } };
 });
 vi.mock("../features/avatar/creature/host", loadHost);
 
@@ -16,7 +16,7 @@ let painted: string[] = [];
 beforeEach(() => {
   vi.resetModules();
   vi.doMock("../features/avatar/creature/host", loadHost);
-  Object.assign(host, { fail: false, face: null });
+  Object.assign(host, { fail: false, face: null, asked: [] });
   painted = [];
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const context = {
@@ -35,6 +35,14 @@ test("the still is the creature's face where the page can draw it", async () => 
   const { renderStill } = await import("./call-surface-still");
   expect(await renderStill("t-login", 240)).toEqual({ png: "UE5H", px: 240, k: 1 });
   expect(painted).toEqual(["face"]);
+});
+
+test("the call's own creature is rendered at the pixels of its slot, its line one point of it; the others take a list's face", async () => {
+  host.face = document.createElement("canvas");
+  const { renderStill } = await import("./call-surface-still");
+  await renderStill("t-login", 240);
+  await renderStill("t-login", 108);
+  expect(host.asked).toEqual([[240, 3], "list"]);
 });
 
 test("where the page cannot draw creatures, the still is the fallback in the creature's body colour", async () => {
