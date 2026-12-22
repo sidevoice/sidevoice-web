@@ -88,8 +88,8 @@
   "paint": 3
  },
  "features/settings/voice-picker.css": {
-  "uiSelectors": 1,
-  "paint": 24
+  "uiSelectors": 0,
+  "paint": 4
  },
  "features/updates/updates.css": {
   "uiSelectors": 1,

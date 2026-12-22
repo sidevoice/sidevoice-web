@@ -709,8 +709,11 @@ export function ListOption({ checked = false, label, badge, description, classNa
   checked?: boolean; label: ReactNode; badge?: ReactNode; description?: ReactNode; ref?: Ref<HTMLDivElement>;
 }) {
   const id = useId();
+  // A command list says data-disabled="false" of a row that is not: here, as in a Select, the attribute alone says it is.
+  const disabled = (props as { "data-disabled"?: unknown })["data-disabled"];
+  const off = disabled !== undefined && String(disabled) !== "false";
   return (
-    <div {...props} className={cn("ui-select-item", className)} data-state={checked ? "checked" : "unchecked"}>
+    <div {...props} className={cn("ui-select-item", className)} data-state={checked ? "checked" : "unchecked"} data-disabled={off ? "" : undefined}>
       <ItemParts option={{ value: "", label, badge, description }} id={id} label={<span>{label}</span>} check={checked && <CheckIcon size={16} />} />
     </div>
   );
