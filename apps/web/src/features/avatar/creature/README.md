@@ -77,10 +77,17 @@ resizes only the creatures in motion (one held still keeps the size it was drawn
 
 ## Drawing one
 
-- **The stage** (`<CharacterAvatar scene live …>`, `framing: "scene"`): one canvas over the whole tile, as many pixels
-  as the tile shows (CSS size × the pixel ratio, at most 2, and on a desktop never less while it moves: a plain screen's pixels are each
-  brought down from four, so the thin line is as clean there; one held still, which may have no GPU and is drawn again as the pointer moves,
-  keeps the screen's own; refit when the ratio changes under the same CSS box, a window moved to another screen), up to the creator's 960 px tall and 900 k px on a phone, and a 4K frame (2160 px, 8.3 M px) on a desktop stage whose framing says it is not a phone (`quality.ts` `sceneSize`; the ladder's last rung is the same on both), and the renderer is sized to that canvas, so a frame is drawn at the pixels it is shown in (the reference
+- **The stage** (`<CharacterAvatar scene live …>`, `framing: "scene"`): one canvas over the tile, or, while the creature
+  moves and its reach is measured, over the part of it that the creature can reach (`host.ts` `cropFor`: about half of a
+  desktop's width; on a phone, either way up, only the rows it reaches at the framings it has stood at on that tile, about half of an
+  upright one's height, `StageFramer.rowsReach`: taken once it stands at its first, and only ever more of them, so a call settles on
+  one crop; a trial framing is still drawn over the scene's whole height, so the framer reads scene rows), as many pixels as that box
+  shows (CSS size × the pixel ratio; refit when the ratio changes under the same CSS box, a window moved to another screen): on a phone
+  the pixel ratio up to 3 within 900 k px (web#683); on a desktop stage, whose framing says it is not a phone, up to 2 within 2160 px and
+  4.2 M px, and never less than 2 while it moves (a plain screen's pixels are each brought down from four, so the thin line is as clean
+  there; one held still, which may have no GPU and is drawn again as the pointer moves, keeps the screen's own); and on both the creator's
+  960 px tall, 2x and 900 k px at the ladder's last rung (`quality.ts` `sceneSize`). The renderer is sized to that canvas, so a frame is
+  drawn at the pixels it is shown in (the reference
   rendered 1152 × 768 and resampled it, the creator's `viewCam`). The camera
   stands where the stage puts it: by default the reference's desktop distance (`SCENE_ZOOM`, 1.32) with the feet on the
   scene's ground line; a framing `{ zoom, lookY }` (the creator's `item.opts`) replaces it — this is where the stage's
