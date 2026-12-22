@@ -26,11 +26,19 @@ test("a reply cut off is drawn like a complete one, the rest quiet after the cut
         return Math.max(...ground.map((value, i) => Math.abs(value - filled[i])));
       };
       const rest = getComputedStyle(interrupted.querySelector(".cut-rest"));
-      return { complete: getComputedStyle(complete).backgroundColor, interrupted: getComputedStyle(interrupted).backgroundColor, fill: shows(interrupted.querySelector(".cut-tag")), rest: rest.color === getComputedStyle(interrupted).color, mark: getComputedStyle(interrupted.querySelector(".cut-point")).opacity };
+      const box = (node) => { const style = getComputedStyle(node); return [style.backgroundColor, style.borderTopColor, style.boxShadow]; };
+      const page = document.createElement("i");
+      page.style.background = "var(--sv-bg)";
+      document.body.append(page);
+      const white = getComputedStyle(page).backgroundColor;
+      page.remove();
+      return { white, bubble: shows(complete), complete: box(complete), interrupted: box(interrupted), fill: shows(interrupted.querySelector(".cut-tag")), rest: rest.color === getComputedStyle(interrupted).color, mark: getComputedStyle(interrupted.querySelector(".cut-point")).opacity };
     }, theme);
-    expect(paints.complete, theme).toBe("rgba(0, 0, 0, 0)");
-    // An interrupted reply has no box either, as a complete one: the cut is its words', the rest quiet, and the tag (a Badge, as UnheardReply draws it) with its own fill.
-    expect(paints.interrupted, theme).toBe(paints.complete);
+    // The agent's words are a bubble in the page's own tone, standing out from the transcript's sunken ground (2026-12-22).
+    expect(paints.complete[0], theme).toBe(paints.white);
+    expect(paints.bubble, theme).toBeGreaterThan(3);
+    // An interrupted reply wears the same bubble: the cut is its words', the rest quiet, and the tag (a Badge, as UnheardReply draws it) with its own fill.
+    expect(paints.interrupted, theme).toEqual(paints.complete);
     expect(paints.fill, theme).toBeGreaterThan(8);
     // The rest is in a quieter ink than what was heard.
     expect(paints.rest, theme).toBe(false);
