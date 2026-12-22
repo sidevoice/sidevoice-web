@@ -189,7 +189,9 @@
   .call-stage:not([data-empty]) > .stage-band > .transcript-entry { margin-top: 2px; }
   #error.stage-error { max-height: calc(100svh - 2 * var(--sv-header-height) - 88px); }
   .call-stage:not([data-empty]) .stage-heading { margin-block: 0; }
-  .call-stage:not([data-empty]) > .stage-slot { grid-area: 1 / 1 / 4 / 2; margin-bottom: 0; }
+  .call-stage:not([data-empty]) > .stage-slot { grid-area: 1 / 1 / 4 / 2; margin-bottom: 0;
+    /* It fills the rows and asks them for nothing: the height its creature would like, asked of the captions' row, left the notices none. */
+    height: 0; min-height: 100%; }
   .call-stage:not([data-empty]) > .stage-slot .stage-wanted { inset-block: 6%; }
   .call-stage:not([data-empty]) > .stage-captions { grid-area: 3 / 2; align-self: center; margin-block: 0; }
   /* Can't receive stands in the column too, under the title and the transcript's button, its reason on the same line; with nothing said, its badge's row is the notices'. */

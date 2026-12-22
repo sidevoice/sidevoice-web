@@ -23,7 +23,7 @@ test("a short, wide window (a phone on its side) stands the notices, the band an
   assert.match(side, /grid-template-rows: minmax\(0, auto\) min-content minmax\(min-content, 1fr\) auto;/);
   assert.match(side, /> \.room-notices \{ grid-area: 1 \/ 2; min-height: 0; overflow-y: auto;/);
   assert.match(side, /> \.stage-band \{ grid-area: 2 \/ 2;/);
-  assert.match(side, /> \.stage-slot \{ grid-area: 1 \/ 1 \/ 4 \/ 2; margin-bottom: 0; \}/);
+  assert.match(side, /> \.stage-slot \{ grid-area: 1 \/ 1 \/ 4 \/ 2; margin-bottom: 0; height: 0; min-height: 100%; \}/, "its creature's height is never asked of the rows, which would leave the notices none");
   assert.match(side, /> \.stage-captions \{ grid-area: 3 \/ 2;/);
   assert.match(side, /\.call-bar \{ grid-area: 4 \/ 1 \/ auto \/ -1;/);
   // Can't receive is in the column's flow, so it never reaches the bar.
