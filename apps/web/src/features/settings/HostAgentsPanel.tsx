@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, Heading, IconButton, InfoTip, Snippet, type Status, Text, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { cn } from "@sidevoice/ui";
-import { ConnectorIcon, HarnessIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
+import { AgentLogo, ConnectorIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
 import type { AgentManualStep, DetectedAgent, HostAgentsListing, HostAgentsState } from "../../state/room-types";
 import { useRoomStore } from "../../state/room-store";
 import { actionableAgent, scanFailed } from "../../services/host-agents";
@@ -179,7 +179,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
   return (
     <li className="host-agent-row" data-registration={agent.registration} data-open={open || undefined}>
       <div className="host-agent-main">
-        <span className="host-agent-icon">{agent.id === "other" ? <ConnectorIcon size={16} /> : <HarnessIcon harness={agent.id} size={18} />}</span>
+        <span className="host-agent-icon">{agent.id === "other" ? <ConnectorIcon size={16} /> : <AgentLogo logo={agent.logo} size={18} />}</span>
         {/* On a desktop the row keeps its height whether or not there is a line under the name; in a narrow list it is three
             lines, each with one job (host-agents.css). */}
         <span className="host-agent-copy">
@@ -228,7 +228,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         onConfirm={() => { setConfirming(false); run("disconnect"); requestAnimationFrame(() => action.current?.focus()); }}>
         <Text>{t("agents.disconnectConfirm", { agent: agent.label })}</Text>
       </ConfirmDialog>
-      <DisclosurePanel id={panelId} className="host-agent-panel" open={open && recognized && agent.registration !== "unknown"}>
+      <DisclosurePanel id={panelId} className="host-agent-panel" open={open && recognized}>
         <Instructions agent={agent} fp={fp} kind={kind} onClose={() => setOpen(false)} />
       </DisclosurePanel>
     </li>

@@ -54,6 +54,7 @@ export function initialSessionFacts() {
         storageBlocked: false,
         // A model of this device being installed for a voice slot, how far it has got, or why it failed.
         voiceInstall: null,
+        voiceQueue: [],
         // The voice settings this device keeps (`VoiceSettings`), the ones the open settings pane is editing, the engine's
         // catalogues for its choices, and whether this device keeps a key for each remote provider (never the key).
         voiceSettings: null, voiceDraft: null, voiceCatalogue: { state: 'idle', catalogs: [], error: '' }, voiceRecommendation: null, modelsRemovable: false, deleteUnusedDays: 7, deviceName: null, providerKeys: {},
@@ -389,7 +390,7 @@ export function participantsView(s) {
         // Grouped by the paired machine it runs on (one room each), named as this device names that machine.
         return { threadId: key, title: p.title ?? '', selected: key === selected, available: !!p.available, switching: s.switching,
             unread, unheard: p.unheard?.count ?? 0, reach, working: busy,
-            machine: machineName(s, p.node) || p.machine?.host || null, machineId: p.node || p.machine?.id || null, harness: p.harness || null, route: routeLabel(p),
+            machine: machineName(s, p.node) || p.machine?.host || null, machineId: p.node || p.machine?.id || null, harness: p.harness || null, agent: p.agent || null, route: routeLabel(p),
             model: p.engine?.label || p.engine?.model || null, effort: p.engine?.effort || null,
             activityNote: [experimentalNote(p), workingCapabilityNote(p)].filter(Boolean).join(' ') || null, detail: p.reach?.detail ? (p.reach.detail + (p.reach.remedy ? '\n\n' + p.reach.remedy : '')) : undefined };
     });

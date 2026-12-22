@@ -29,6 +29,7 @@ export function createCardRoom(run: (command: CallCommand) => void): CardRoom {
     toggleCall: async () => run({ command: "hang-up" }),
     skipReply: () => run({ command: "skip-reply" }),
     cancelInput: async () => run({ command: "cancel-input" }),
+    replayReply: async (segment: string | null) => { if (segment) run({ command: "replay-reply", segment }); },
     selectParticipant: (threadId: string) => run({ command: "select-participant", threadId }),
     setAudioDevices: async (choice: { input?: string | null; output?: string | null }) => {
       if (typeof choice.input === "string") run({ command: "select-audio-device", kind: "input", id: choice.input });

@@ -58,8 +58,15 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
 // The ones that need a prop to say which: each drawn with every value it takes.
 const STATE_KINDS = ["listening", "transcribing", "speaking", "working", "muted", "holding", "offline"] as const;
 const PROVIDERS = ["openai", "elevenlabs"];
-const HARNESSES = ["claude-code", "codex", "cursor"];
-const NEEDS_PROPS = new Set(["StateGlyph", "ProviderLogo", "HarnessIcon"]);
+/** Agents' logos as connectors send them (drawn here, not any product's mark): a one-colour glyph in `currentColor`, a mark in
+ *  colours of its own, and none (or one that cannot be drawn safely), which wears the generic mark. */
+const AGENT_LOGOS: [string, string | null][] = [
+  ["glyph", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l9 5v10l-9 5-9-5V7z"/></svg>`],
+  ["colour", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2f9e74"/><path d="M7 12l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.5"/></svg>`],
+  ["none", null],
+  ["unsafe", "<script>alert(1)</script>"],
+];
+const NEEDS_PROPS = new Set(["StateGlyph", "ProviderLogo", "AgentLogo"]);
 const SET_COMPONENTS = new Set(ICON_KEYS.map((key) => `${key[0].toUpperCase() + key.slice(1)}Icon`));
 
 /** What is not a meaning of the set: drawn by hand or taken from a brand kit, and what picks among the set's icons. */
@@ -76,10 +83,10 @@ export const Marks: Story = {
         <section className="fd-group"><h3>{"StateGlyph"}</h3>
           <div className="fd-icons">{STATE_KINDS.map((kind) => <Cell key={kind} name={`kind="${kind}"`}><Icons.StateGlyph kind={kind} size={20} /></Cell>)}</div>
         </section>
-        <section className="fd-group"><h3>{"ProviderLogo, HarnessIcon"}</h3>
+        <section className="fd-group"><h3>{"ProviderLogo, AgentLogo"}</h3>
           <div className="fd-icons">
             {PROVIDERS.map((provider) => <Cell key={provider} name={`ProviderLogo ${provider}`}><Icons.ProviderLogo provider={provider} size={24} /></Cell>)}
-            {HARNESSES.map((harness) => <Cell key={harness} name={`HarnessIcon ${harness}`}><Icons.HarnessIcon harness={harness} size={24} /></Cell>)}
+            {AGENT_LOGOS.map(([name, logo]) => <Cell key={name} name={`AgentLogo ${name}`}><Icons.AgentLogo logo={logo} size={24} /></Cell>)}
           </div>
         </section>
       </>

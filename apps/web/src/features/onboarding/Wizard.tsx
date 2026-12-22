@@ -20,52 +20,63 @@ import { hostStatusText, localHostActionIcon, localHostRecovery, runLocalHostAct
 import { useOnboarding } from "./onboarding-context";
 import { DeviceNameField } from "../settings/DeviceNameField";
 import { ReadyStep } from "./ReadyStep";
+import { ModeStep } from "./ModeStep";
+import { ModelsProgress, useModelsProgress } from "./ModelsProgress";
 import { MicrophoneContinue, PermissionsStep } from "./PermissionsStep";
 import "./onboarding.css";
 import { useRoomStore } from "../../state/room-store";
 import { voicePreview } from "../../services/voice-preview";
 import { defaultVoiceSettings } from "../../services/voice-settings.js";
-import type { OnboardingStep } from "../../services/onboarding-state";
+import type { OnboardingStep, VoiceMode } from "../../services/onboarding-state";
 import { listsMediaPermissions, useMediaDuck } from "../permissions/media-permissions";
 
 /* The first-run setup, one dialog over the room: of a fixed height, so nothing jumps between steps, and the whole
  * screen on a phone. Its order is the operator's: the basics (appearance, the interface's and the person's
  * languages), the permissions this device must give (the microphone: early, so nothing after it fails for a permission
  * nobody asked for; operator, 2026-10-16), where the agents are (this computer prepared and its agents connected in one
- * step, or another machine paired), transcription, voice, and when a turn ends. Transcription and voice are this device's settings (as in
- * Settings); trying them is recommended, not required: Continue waits only for the chosen model to be ready. */
+ * step, or another machine paired: always shown, with Continue where it answers already), then how the voice's models
+ * are got ready (operator, 2026-12-20): Recommended, the engine's picks downloaded while the setup waits (one screen of
+ * progress, the end of the setup), or Custom, the model steps one by one — transcription, voice, and when a turn ends.
+ * Transcription and voice are this device's settings (as in Settings); trying them is recommended, not required:
+ * Continue waits only for the chosen model to be ready. */
 
-const GROUPS: { key: MessageKey; steps: OnboardingStep[] }[] = [
+/** The bar's groups. `custom`: only where the models are chosen one by one; Recommended's one screen of progress is the last group's. */
+const GROUPS: { key: MessageKey; steps: OnboardingStep[]; custom?: true }[] = [
   { key: "wizard.group.basics", steps: ["W0"] },
   { key: "wizard.group.permissions", steps: ["W4m"] },
   { key: "wizard.group.where", steps: ["W1"] },
   { key: "wizard.group.agents", steps: ["W2", "W3", "W2r"] },
-  { key: "wizard.group.transcription", steps: ["W4"] },
-  { key: "wizard.group.voice", steps: ["W4v"] },
-  { key: "wizard.group.call", steps: ["W5"] },
-  { key: "wizard.group.ready", steps: ["W6"] },
+  { key: "autoSetup.group.mode", steps: ["WM"] },
+  { key: "wizard.group.transcription", steps: ["W4"], custom: true },
+  { key: "wizard.group.voice", steps: ["W4v"], custom: true },
+  { key: "wizard.group.call", steps: ["W5"], custom: true },
+  { key: "wizard.group.ready", steps: ["W6", "WP"] },
 ];
+const MODEL_STEPS: OnboardingStep[] = ["W4", "W4v", "W5"];
 
 // Preparing this computer and connecting its agents are one step to the person: the same title through both.
 const TITLES: Record<OnboardingStep, MessageKey> = {
   W0: "wizard.title.basics", W1: "wizard.title.where", W2: "wizard.title.install", W2r: "wizard.title.pair", W3: "wizard.title.install",
-  W4m: "wizard.title.permissions", W4: "wizard.title.stt", W4v: "wizard.title.tts", W5: "wizard.title.turn", W6: "wizard.title.ready",
+  W4m: "wizard.title.permissions", WM: "autoSetup.mode.intro", WP: "autoSetup.title", W4: "wizard.title.stt", W4v: "wizard.title.tts", W5: "wizard.title.turn", W6: "wizard.title.ready",
 };
 
 /** The steps in the order they come, for the side a new one slides in from. */
-const ORDER: OnboardingStep[] = ["W0", "W4m", "W1", "W2", "W2r", "W3", "W4", "W4v", "W5", "W6"];
+const ORDER: OnboardingStep[] = ["W0", "W4m", "W1", "W2", "W2r", "W3", "WM", "WP", "W4", "W4v", "W5", "W6"];
 
 /** The step Back goes to: the one before it in the order going on walks. `microphone`: whether there is anything to ask for
- *  here, a microphone or a media permission (else the permissions step is never shown). `remoteReady`: the other machine answers, so going on passes
- *  its pairing (`permissionsNext`, `choosePath`) and Back passes it too, as it does this computer's preparation. */
-function previous(step: OnboardingStep, path: "agents" | "remote" | null, canHostAgents: boolean, microphone: boolean, remoteReady: boolean): OnboardingStep | null {
+ *  here, a microphone or a media permission (else the permissions step is never shown). Another machine's pairing is
+ *  always shown, answering already or not (operator, 2026-12-20), so Back reaches it. Recommended's progress has no Back: once
+ *  it is asked for, the models are on their way and the choice is made. */
+function previous(step: OnboardingStep, path: "agents" | "remote" | null, canHostAgents: boolean, microphone: boolean): OnboardingStep | null {
   const permissions: OnboardingStep = microphone ? "W4m" : "W0";
   const beforePairing: OnboardingStep = canHostAgents ? "W1" : permissions;
   if (step === "W4m") return "W0";
   if (step === "W1") return permissions;
   if (step === "W2" || step === "W3") return "W1";
   if (step === "W2r") return beforePairing;
-  if (step === "W4") return path === "agents" ? "W3" : remoteReady ? beforePairing : "W2r";
+  // With the machine passed without there is no step of its own to go back to: where the agents run, else before it.
+  if (step === "WM") return path === "agents" ? "W3" : path === "remote" ? "W2r" : beforePairing;
+  if (step === "W4") return "WM";
   if (step === "W4v") return "W4";
   if (step === "W5") return "W4v";
   if (step === "W6") return "W5";
@@ -105,12 +116,12 @@ function TurnStep({ turnTry, t }: { turnTry: TurnTryHandle; t: Translate }) {
   </section>;
 }
 
-/** Where the setup stands: the step and its group in words, then the five groups as a bar, done and current lit. */
-function Stepper({ current, t }: { current: number; t: Translate }) {
+/** Where the setup stands: the step and its group in words, then the groups as a bar, done and current lit. */
+function Stepper({ current, groups, t }: { current: number; groups: typeof GROUPS; t: Translate }) {
   return <div className="wizard-stepper">
-    <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: current + 1, total: GROUPS.length, group: t(GROUPS[current].key) })}</Text>
+    <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: current + 1, total: groups.length, group: t(groups[current].key) })}</Text>
     <ol className="wizard-steps" aria-label={t("wizard.progress")}>
-      {GROUPS.map((group, index) => <li key={group.key} data-state={index < current ? "done" : index === current ? "current" : "next"}
+      {groups.map((group, index) => <li key={group.key} data-state={index < current ? "done" : index === current ? "current" : "next"}
         aria-current={index === current ? "step" : undefined}><VisuallyHidden>{t(group.key)}</VisuallyHidden></li>)}
     </ol>
   </div>;
@@ -231,6 +242,8 @@ export function Wizard() {
   // Where the pairing form puts its Connect: this footer, as the step's main action.
   const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
   const [choice, setChoice] = useState<"agents" | "remote" | null>(onboarding.record.choice);
+  // How the models are got ready, as the two cards say it now; the record keeps it once the person goes on (Recommended by default).
+  const [mode, setMode] = useState<VoiceMode>(onboarding.record.voice_mode ?? "recommended");
   const [completing, setCompleting] = useState(false);
   const touched = useRef(false);
   const localMachine = machines.find((machine) => machine.local && machine.state === "connected" && machine.pairingId);
@@ -263,6 +276,8 @@ export function Wizard() {
   const [turnTried, setTurnTried] = useState(false);
   if (turnTry.trial.turn && !turnTried) setTurnTried(true);
   const sttModel = useModelState("stt", draft);
+  // Recommended's screen: the setup waits for the models it asked the room for.
+  const progress = useModelsProgress(t, step === "WP");
 
   // W1's preselection: this computer wherever it can host agents, else another machine; what the person picks wins.
   useEffect(() => {
@@ -295,19 +310,24 @@ export function Wizard() {
   }, [onboarding.open, step, onboarding.localReady, onboarding.remoteReady, onboarding.record.agents_done]);
   // The permissions step comes after the basics whenever there is a microphone to ask for, allowed already or not: it
   // always shows, saying where each stands, and waits for Continue (operator, 2026-10-16). After it, where the agents are.
-  // The microphone is needed to speak, not to call (operator, 2026-10-28): skipped, the call joins to listen. Transcription always follows the machine.
-  const sttStep: OnboardingStep = "W4";
-  const permissionsNext: OnboardingStep = onboarding.canHostAgents ? "W1" : onboarding.remoteReady ? sttStep : "W2r";
+  // The microphone is needed to speak, not to call (operator, 2026-10-28): skipped, the call joins to listen. After the machine,
+  // how the models are got ready.
+  const modeStep: OnboardingStep = "WM";
+  const permissionsNext: OnboardingStep = onboarding.canHostAgents ? "W1" : "W2r";
 
+  // Another machine's step is always shown (operator, 2026-12-20), with Continue where one answers already.
   async function choosePath(next: "agents" | "remote") {
     if (!await onboarding.setPath(next)) return;
-    if (next === "agents") {
-      onboarding.goTo(onboarding.localReady ? "W3" : "W2");
-    } else onboarding.goTo(onboarding.remoteReady ? sttStep : "W2r");
+    onboarding.goTo(next === "agents" ? (onboarding.localReady ? "W3" : "W2") : "W2r");
   }
 
   async function finishAgents() {
-    if (await onboarding.markAgentsDone()) onboarding.goTo(sttStep);
+    if (await onboarding.markAgentsDone()) onboarding.goTo(modeStep);
+  }
+
+  // The models' choice, kept: Recommended goes on to wait for them, Custom to the steps that choose each one.
+  async function finishMode() {
+    if (await onboarding.setVoiceMode(mode)) onboarding.goTo(mode === "recommended" ? "WP" : "W4");
   }
 
   async function finishBasics() {
@@ -323,7 +343,7 @@ export function Wizard() {
     if (await onboarding.skip("microphone")) onboarding.goTo(permissionsNext);
   }
   async function skipMachine() {
-    if (await onboarding.skip("machine")) onboarding.goTo(sttStep);
+    if (await onboarding.skip("machine")) onboarding.goTo(modeStep);
   }
   async function skipStage(task: "stt" | "tts") {
     trial.finish();
@@ -350,8 +370,11 @@ export function Wizard() {
     setChoice(next);
   }
 
-  const current = GROUPS.findIndex((group) => group.steps.includes(step));
-  const before = previous(step, onboarding.path, onboarding.canHostAgents, permissionsAsked, onboarding.remoteReady);
+  // The bar has the model steps' groups only where the models are chosen one by one: as the cards say it before the choice
+  // is made, and in the steps themselves.
+  const groups = mode === "custom" || MODEL_STEPS.includes(step) ? GROUPS : GROUPS.filter((group) => !group.custom);
+  const current = groups.findIndex((group) => group.steps.includes(step));
+  const before = previous(step, onboarding.path, onboarding.canHostAgents, permissionsAsked);
   // With this computer passed without (d), Back from the voice goes to preparing it, not to its agents.
   const back = before === "W3" && !onboarding.localReady ? "W2" : before;
   const error = onboarding.error ? t(`wizard.error.${onboarding.error.replace("onboarding.", "")}` as MessageKey) : "";
@@ -377,8 +400,8 @@ export function Wizard() {
     <header className="wizard-head">
       <Text as="span" className="wizard-brand" weight="semibold" tone="muted"><SidevoiceMark size={18} />{t("wizard.eyebrow")}</Text>
     </header>
-    <Stepper current={current} t={t} />
-    {!ready && <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title" ref={title}>{t(TITLES[step])}</Heading>}
+    <Stepper current={current} groups={groups} t={t} />
+    {!ready && <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title" ref={title}>{t(step === "WP" && progress.ready ? "wizard.title.ready" : TITLES[step])}</Heading>}
     {/* Scrolled, it says so at its top edge (a line under the title, the text fading under it), so what goes under the
         title reads as scrolled, not cut. Set on the element itself: scrolling re-renders nothing. */}
     <div className="wizard-body" key={step} data-travel={travel.current.direction ?? undefined}
@@ -394,6 +417,8 @@ export function Wizard() {
         <PairMachine idPrefix="wizard-pairing" rows={2} submitIn={onboarding.remoteReady ? null : footerSlot} />
       </section>}
       {step === "W3" && <section>{agentsBlock}</section>}
+      {step === "WM" && <ModeStep mode={mode} onChange={setMode} t={t} />}
+      {step === "WP" && <ModelsProgress progress={progress} t={t} />}
       {step === "W4m" && <PermissionsStep microphone={onboarding.microphone} openSettings={onboarding.openMicrophoneSettings} onRequest={() => void onboarding.requestMicrophone()} t={t} />}
       {stageTask && <StageStep key={step} task={stageTask} stage={stage} t={t} />}
       {step === "W5" && <TurnStep turnTry={turnTry} t={t} />}
@@ -415,11 +440,21 @@ export function Wizard() {
           onClick={() => onboarding.goTo("W3")}>{t("wizard.continue")}<ArrowRightIcon /></Button>
       </Tooltip>}
       {step === "W2" && !onboarding.localReady && <VisuallyHidden id="wizard-prepare-continue-why">{t("wizard.prepare.continueWaiting")}</VisuallyHidden>}
-      {step === "W2r" && onboarding.remoteReady && <Button type="button" variant="primary" onClick={() => onboarding.goTo(sttStep)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
+      {step === "W2r" && onboarding.remoteReady && <Button type="button" variant="primary" onClick={() => onboarding.goTo(modeStep)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       <span ref={setFooterSlot} className="wizard-slot" />
       {step === "W3" && <Button type="button" variant="primary" onClick={() => void finishAgents()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {step === "W4m" && <MicrophoneContinue microphone={onboarding.microphone} onContinue={() => void onboarding.markMicrophoneDone().then((done) => { if (done) onboarding.goTo(permissionsNext); })}
         skip={<SkipConfirm id="wizard-skip-microphone" title={t("wizard.skip.microphoneTitle")} body={t("wizard.skip.microphoneReason")} onSkip={() => void skipMicrophone()} t={t} />} t={t} />}
+      {/* The choice's own caption, beside the button that commits it: it says the choice is not final. */}
+      {step === "WM" && <Text size="sm" tone="muted" className="wizard-note">{t("autoSetup.mode.later")}</Text>}
+      {step === "WM" && <Button type="button" variant="primary" id="wizard-mode-continue" onClick={() => void finishMode()}>
+        <TextSwap show={mode} faces={{ recommended: t("autoSetup.start"), custom: t("wizard.continue") }} /><ArrowRightIcon /></Button>}
+      {/* Recommended waits for its models as a manual model step waits for its own: Enter is for when they are all ready, and
+          meanwhile the quiet Skip for now says what is lost and goes on without waiting (the downloads go on; the call area shows them). */}
+      {step === "WP" && !progress.ready && <SkipConfirm id="wizard-skip-models" title={t("autoSetup.skip.title")} body={progress.reasons} onSkip={() => void complete()} t={t} />}
+      {step === "WP" && !progress.ready && <VisuallyHidden id="wizard-models-why">{progress.reasons}</VisuallyHidden>}
+      {step === "WP" && <Button type="button" variant="primary" size={progress.ready ? "lg" : undefined} className="wizard-enter" loading={completing} disabled={!progress.ready}
+        blockedBy={progress.ready ? undefined : "wizard-models-why"} onClick={() => void complete()}>{t("wizard.enter")}<ArrowRightIcon /></Button>}
       {stageTask && <ModelStepFooter waiting={!(model.model && model.ready)} reason={t(stageTask === "stt" ? "wizard.skip.sttReason" : "wizard.skip.ttsReason")} reasonQuiet skip={stageSkip}
         tryReason={stageTask === "tts" && !sample.trim() ? t("wizard.wait.sentence") : undefined}
         running={trial.trial.phase === "running"} tried={onboarding.tried(stageTask) && !model.needsKey}

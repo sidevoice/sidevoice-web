@@ -6,13 +6,13 @@ import { TooltipProvider } from "@sidevoice/ui/primitives";
 import type { ParticipantView } from "../../state/room-types";
 import type { StageConversation } from "./stage-view";
 import type { VoiceModelRow } from "./VoiceModels";
-import { StageHeading } from "./CallDetails";
+import { agentName, StageHeading } from "./CallDetails";
 
 afterEach(() => cleanup());
 
 /* The stage's title opens what the call runs on (CallDetails) in a popover; it wears a dot while a voice model needs something. */
 
-const row = { threadId: "t-1", title: "Fix the slow login", machine: "Laptop", harness: "claude", model: "claude-opus-5-5", effort: "xhigh",
+const row = { threadId: "t-1", title: "Fix the slow login", machine: "Laptop", harness: "an-agent", agent: { name: "An Agent" }, model: "claude-opus-5-5", effort: "xhigh",
   available: true, reach: { state: "listening" }, unread: 0 } as unknown as ParticipantView;
 const stage = { threadId: "t-1", row, title: "Fix the slow login", isTarget: true, inCall: true, canHear: true, speaking: false, working: false, unread: false, mood: "idle" } as StageConversation;
 const slot = (task: "stt" | "tts", attention: boolean) => ({ slot: { id: task === "stt" ? "whisper-base" : "eleven_flash_v2_5", where: "on this device", state: attention ? "needs a key" : "ready",
@@ -39,7 +39,14 @@ test("the popover: the machine, the agent's harness, model and effort, and each 
   const details = screen.getByRole("dialog");
   expect(within(details).getByRole("heading", { name: "Machine" })).toBeInTheDocument();
   expect(details.querySelector(".call-details-machine")).toHaveTextContent("Laptop");
-  expect([...details.querySelectorAll(".call-details-agent dd")].map((dd) => dd.textContent?.trim())).toEqual(["Claude Code", "claude-opus-5-5", "xhigh"]);
+  expect([...details.querySelectorAll(".call-details-agent dd")].map((dd) => dd.textContent?.trim())).toEqual(["An Agent", "claude-opus-5-5", "xhigh"]);
   expect(details.querySelectorAll(".voice-model")).toHaveLength(2);
   expect(within(details).getByRole("button", { name: "Add the key" })).toBeInTheDocument();
+});
+
+test("an agent its connector names nothing more for is named by its harness id", () => {
+  expect(agentName({ harness: "an-agent", agent: null })).toBe("an-agent");
+  expect(agentName({ harness: "an-agent", agent: { logo: null } })).toBe("an-agent");
+  expect(agentName({ harness: "an-agent", agent: { name: "An Agent" } })).toBe("An Agent");
+  expect(agentName(null)).toBe("");
 });

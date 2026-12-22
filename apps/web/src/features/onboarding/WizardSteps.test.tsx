@@ -24,7 +24,7 @@ const NUC = { fp: "fp-nuc", device_id: "d-1", urls: ["https://nuc.example"], hos
 
 let actions: Record<string, ReturnType<typeof vi.fn>>;
 beforeEach(() => {
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom" }));
   actions = {
     openPairing: vi.fn(), loadVoiceCatalogue: vi.fn().mockResolvedValue(undefined), editVoice: vi.fn(),
     // A try that runs until the test is over.
@@ -105,7 +105,7 @@ test("preparing this computer, the setup offers no other machine in any state of
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { localHost: {
     state: vi.fn(async () => ({ state: "absent" })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null), install,
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "agents" }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "agents" }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, localHostAvailable: true, localHostStatus: { state: "absent" }, voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
   render(<App store={store} />);
@@ -138,7 +138,7 @@ test("an install that fails says what failed and opens I'll do it myself by itse
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { localHost: {
     state: vi.fn(async () => ({ state: "absent" })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null), install,
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "agents" }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "agents" }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, localHostAvailable: true, localHostStatus: { state: "absent" }, voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
   render(<App store={store} />);
@@ -177,7 +177,7 @@ test("installed here but not running, preparing this computer offers what starts
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { localHost: {
     state: vi.fn(async () => ({ state: "stopped-by-person" })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null), install, start, restart, serviceInstall,
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "agents" }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "agents" }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, localHostAvailable: true, localHostStatus: { state: "stopped-by-person", service: "launchd", reachable: false },
     voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));
@@ -217,7 +217,7 @@ test("incompatible here, preparing this computer says so, ending on Update it:, 
     state: vi.fn(async () => ({ state: "incompatible" })), subscribe: vi.fn(() => () => {}), pairing: vi.fn(async () => null),
     start: vi.fn(), restart: vi.fn(), serviceInstall: vi.fn(),
   } } } });
-  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, choice: "agents" }));
+  localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify({ basics_done: true, voice_mode: "custom", choice: "agents" }));
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, localHostAvailable: true, localHostStatus: { state: "incompatible", service: "launchd", reachable: false },
     voiceSettings: defaultVoiceSettings(), voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" } }));

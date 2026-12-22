@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.40.1](https://github.com/sidevoice/sidevoice-web/compare/v0.40.0...v0.40.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **transcript:** play a reply again from the transcript window ([#695](https://github.com/sidevoice/sidevoice-web/issues/695)) ([3e0e21c](https://github.com/sidevoice/sidevoice-web/commit/3e0e21c520722eb89705384198205e5589eb74ed))
+
+## [0.40.0](https://github.com/sidevoice/sidevoice-web/compare/v0.39.0...v0.40.0) (2026-12-20)
+
+
+### Features
+
+* **onboarding:** automatic first-run setup with recommended models ([#694](https://github.com/sidevoice/sidevoice-web/issues/694)) ([2ca8cee](https://github.com/sidevoice/sidevoice-web/commit/2ca8cee54f8fc58e073523624a6524949ff9c6aa))
+
+
+### Bug Fixes
+
+* **agents:** open the steps by hand for an agent whose registration is unknown ([#692](https://github.com/sidevoice/sidevoice-web/issues/692)) ([dece7dc](https://github.com/sidevoice/sidevoice-web/commit/dece7dc305bb4b7ffdb9f983b1ca8cc3ee63c132))
+* **log:** say why a call ended and why a machine could not be reached ([#691](https://github.com/sidevoice/sidevoice-web/issues/691)) ([e48b104](https://github.com/sidevoice/sidevoice-web/commit/e48b104756fd9d2b324f5c4f421557325b3c4062))
+
+## [0.39.0](https://github.com/sidevoice/sidevoice-web/compare/v0.38.0...v0.39.0) (2026-12-19)
+
+
+### Features
+
+* **agents:** draw each agent from what its connector sends ([#688](https://github.com/sidevoice/sidevoice-web/issues/688)) ([36dd125](https://github.com/sidevoice/sidevoice-web/commit/36dd125cb545bd25e58d2d4913758fad757ef82d))
+
 ## [0.38.0](https://github.com/sidevoice/sidevoice-web/compare/v0.37.0...v0.38.0) (2026-12-09)
 
 

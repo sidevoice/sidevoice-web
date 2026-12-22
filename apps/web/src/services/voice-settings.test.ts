@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { TURN_TUNING, defaultVoiceSettings, editVoiceSettings, keepsVoiceSettings, readVoiceSettings, recommendationLanguages, recommendedPatch, readyVoiceSettings, remoteProviders, voiceChoices, voiceEndOfTurn, voiceHalves, voiceInput, voiceOutput, voiceSettingsToLoad, modelReady, writeVoiceSettings, VOICE_SETTINGS_KEY } from "./voice-settings.js";
+import { TURN_TUNING, defaultVoiceSettings, editVoiceSettings, keepsVoiceSettings, readVoiceSettings, recommendationLanguages, recommendedPatch, recommendedSetupPatch, installTarget, modelToInstall, readyVoiceSettings, remoteProviders, voiceChoices, voiceEndOfTurn, voiceHalves, voiceInput, voiceOutput, voiceSettingsToLoad, modelReady, writeVoiceSettings, VOICE_SETTINGS_KEY } from "./voice-settings.js";
 import type { CatalogView } from "./model-catalogs.js";
 
 /* The voice settings this device keeps, and the choices the pane offers from the engine's catalogues. */
@@ -256,4 +256,37 @@ test("this device as the source again takes the recommended model when it runs, 
   expect(editVoiceSettings(remote, { stt: { catalog: "local" } }, CATALOGS).stt.model).toBe("whisper-base");
   const unrunnable = { ...RECOMMENDATION, stt: { choice: pick("whisper-large"), ranked: [] } };
   expect(editVoiceSettings(remote, { stt: { catalog: "local" } }, CATALOGS, unrunnable).stt.model).toBe("whisper-base");
+});
+
+test("Recommended in the first-run setup: this device's recommended models in both slots, the defaults where the engine cannot say, Smart at the end", () => {
+  // What the engine recommends goes in both slots, over a model chosen before; a build chosen before gives way to the engine's own.
+  const chosen = { ...defaultVoiceSettings(), end_of_turn: "silence" as const, stt: { catalog: "local", model: "whisper-large", language: null, build: "whisper-large/int8" } };
+  expect(recommendedSetupPatch(chosen, RECOMMENDATION)).toEqual({ stt: { catalog: "local", model: "moonshine-tiny", build: null }, end_of_turn: "smart-turn" });
+  // A provider's slot comes back to this device's.
+  const remote = { ...defaultVoiceSettings(), tts: { catalog: "elevenlabs", model: "eleven_flash_v2_5", voice: "v1", speed: 1 } };
+  expect(recommendedSetupPatch(remote, RECOMMENDATION)).toEqual({ stt: { catalog: "local", model: "moonshine-tiny", build: null }, tts: { catalog: "local", model: "kokoro-82m-v1.0", build: null } });
+  // No recommendation (the page's engine): the defaults, so a model picked by hand before is not kept.
+  expect(recommendedSetupPatch(chosen, null)).toEqual({ stt: { catalog: "local", model: "whisper-base", build: null }, end_of_turn: "smart-turn" });
+  // Already so: nothing to change.
+  expect(recommendedSetupPatch(defaultVoiceSettings(), null)).toBeNull();
+  const applied = editVoiceSettings(chosen, recommendedSetupPatch(chosen, RECOMMENDATION)!, CATALOGS, RECOMMENDATION);
+  expect(applied.stt).toEqual({ catalog: "local", model: "moonshine-tiny", language: null });
+  expect(applied.end_of_turn).toBe("smart-turn");
+});
+
+test("what a task still needs downloaded: the slot's model, or the end of turn's, of this device's catalogue and not on disk", () => {
+  const catalogs = (installed: boolean) => CATALOGS.map((catalog) => catalog.id === "local"
+    ? { ...catalog, models: [...catalog.models.map((model) => model.id === "moonshine-tiny" ? { ...model, installed, builds: [build("moonshine-tiny/int8", { installed })] } : model),
+      local("smart-turn-v3", "smart-turn", ["end-of-turn"], { installed, builds: [build("smart-turn-v3/fp32", { installed })] })] } : catalog) as CatalogView[];
+  const settings = { ...defaultVoiceSettings(), stt: { catalog: "local", model: "moonshine-tiny", language: null } };
+  expect(installTarget(settings, "stt", catalogs(false))).toBe("moonshine-tiny");
+  expect(installTarget(settings, "end-of-turn", catalogs(false))).toBe("smart-turn-v3");
+  expect(modelToInstall(settings, "stt", catalogs(false))).toBe("moonshine-tiny");
+  expect(modelToInstall(settings, "end-of-turn", catalogs(false))).toBe("smart-turn-v3");
+  expect(modelToInstall(settings, "stt", catalogs(true))).toBeNull();
+  expect(modelToInstall(settings, "end-of-turn", catalogs(true))).toBeNull();
+  // No end-of-turn model on this device, or a slot on a provider: nothing to download.
+  expect(installTarget(settings, "end-of-turn", CATALOGS)).toBeNull();
+  expect(installTarget({ ...settings, tts: { catalog: "elevenlabs", model: "eleven_flash_v2_5", voice: "v1", speed: 1 } }, "tts", catalogs(false))).toBeNull();
+  expect(modelToInstall({ ...settings, tts: { catalog: "elevenlabs", model: "eleven_flash_v2_5", voice: "v1", speed: 1 } }, "tts", catalogs(false))).toBeNull();
 });

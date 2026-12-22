@@ -71,8 +71,10 @@ export interface ParticipantView {
   /** The paired machine this conversation runs on, as this device names it; `machineId` is its fingerprint. */
   machine?: string | null;
   machineId?: string | null;
-  /** The harness the conversation runs in ("claude", "codex"), shown as its icon; null when unknown. */
+  /** The harness the conversation runs in, by its id (what names the agent when its connector says nothing more); null when unknown. */
   harness?: string | null;
+  /** How the agent shows itself, as its connector declares it: its name and its logo. Null from a connector that does not. */
+  agent?: AgentView | null;
   /** The agent's model (the connector's label when it sends one, else the harness's id) and its effort, unformatted; null when not. */
   model?: string | null;
   effort?: string | null;
@@ -116,6 +118,8 @@ export interface AgentReadinessStatus {
 export interface DetectedAgent {
   id: string;
   label: string;
+  /** Its logo, as its connector's adapter ships it (an SVG document or a PNG data URL); absent when it has none. */
+  logo?: string | null;
   present: boolean;
   version: string | null;
   /** `foreign`: the agent's MCP configuration already has an entry named "sidevoice" that Sidevoice did not add (made by
@@ -283,9 +287,15 @@ export interface SidevoiceActions {
    *  (`trial-cancelled`, `trial-silence`, the voice's code). A change of the end of turn while it runs restarts it with
    *  the change; Smart without its model ready stops it. */
   tryTurnSettings?(progress?: Pick<TrialProgress, "onLevel" | "onTurnStep" | "onTake">): Promise<void>;
-  /** Installs on this device the model the slot names, its progress in `voiceInstall`. */
+  /** Installs on this device the model the slot names, its progress in `voiceInstall`. The engine installs one at a time:
+   *  one asked for while another runs waits its turn (`voiceQueue`), and one already on its way is not started again. */
   installVoiceModel?(task: "stt" | "tts" | "end-of-turn"): Promise<void>;
-  /** Cancels that install: nothing of it is kept. */
+  /** The first-run setup's Recommended mode: puts the engine's recommended models (the defaults where it cannot say) in the
+   *  settings and installs the end of turn's, transcription's and the voice's that are not on this device, one after
+   *  the other. Asked again it only adds what is not on its way. Resolves once that is asked (not when it ends): `false` when
+   *  the catalogue could not be read, so nothing was decided yet. */
+  setUpRecommendedVoice?(): Promise<boolean>;
+  /** Cancels the install running: nothing of it is kept, and the next one waiting goes on. */
   cancelVoiceInstall?(): void;
   uninstallVoiceModel?(model: string): Promise<void>;
   /** Delete downloaded models not used for `days` (null: never), now and whenever the catalogues are read again. */
@@ -347,4 +357,11 @@ export interface TrialTimings {
   endpoint_silence_ms?: number | null;
   recognition_ms?: number | null;
   first_sound_ms?: number | null;
+}
+
+/** An agent as its connector describes it, so that the app keeps no list of agents: its name, and its logo (an SVG
+ *  document or a PNG data URL, which `AgentLogo` checks before it draws it). Either may be missing. */
+export interface AgentView {
+  name?: string | null;
+  logo?: string | null;
 }

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { Badge, type BadgeTone } from "./Badge";
-import { CheckIcon, ClaudeIcon, ConversationsIcon, ModelsIcon, TranscriptionIcon } from "../icons/Icons";
+import { AgentLogo, CheckIcon, ConversationsIcon, ModelsIcon, TranscriptionIcon } from "../icons/Icons";
 import { STATUS_TONE, type Status } from "./status";
 
 const TONES: BadgeTone[] = ["neutral", "accent", "voice"];
@@ -209,8 +209,8 @@ export const DecisionTagForFacts: Story = {
       <span>The model in use</span><Badge status="connected" size="sm">In use</Badge><ProposedTag icon={<ModelsIcon />}>In use</ProposedTag>
       <span>Recommended</span><Badge tone="accent">Recommended</Badge><ProposedTag>Recommended</ProposedTag>
       <span>Call screen: harness · model</span>
-      <span style={{ padding: 10, borderRadius: 14, background: "var(--sv-stage-bg)", ["--chip-fs" as string]: "13px" }}><Badge size="stage" appearance="glass" icon={<ClaudeIcon size={12} />}>opus-4.5 · high</Badge></span>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--sv-font-xs)", color: "var(--sv-text-muted)" }}><ClaudeIcon size={12} />opus-4.5 · high</span>
+      <span style={{ padding: 10, borderRadius: 14, background: "var(--sv-stage-bg)", ["--chip-fs" as string]: "13px" }}><Badge size="stage" appearance="glass" icon={<AgentLogo size={12} />}>opus-4.5 · high</Badge></span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--sv-font-xs)", color: "var(--sv-text-muted)" }}><AgentLogo size={12} />opus-4.5 · high</span>
       <span>A live state (unchanged)</span><Badge status="connected">Connected</Badge><Badge status="connected">Connected</Badge>
     </div>
   ),

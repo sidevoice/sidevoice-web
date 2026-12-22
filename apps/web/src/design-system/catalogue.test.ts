@@ -140,6 +140,9 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   // A room shortcut's keys (the module's Keys, from the shortcuts table): in the call's buttons' tooltips.
   "features/shortcuts/ShortcutKeys": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/VoiceModels": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
+  // The first-run setup (Product/Onboarding): how the voice is got ready, and Recommended's wait for its models.
+  "features/onboarding/ModeStep": { holder: "features/onboarding/Wizard", story: "Product/Onboarding/Mode" },
+  "features/onboarding/ModelsProgress": { holder: "features/onboarding/Wizard", story: "Product/Onboarding/Progress" },
   // The floating card's avatar: its ring round the creature, and unreachable the stage's WANTED poster in its place.
   "call-controls/AvatarControls": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
   "features/avatar/WantedPoster": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },

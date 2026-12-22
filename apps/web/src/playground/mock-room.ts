@@ -4,7 +4,8 @@ import { installLogSources } from "../features/crash-reports/log-sources";
 import { createRoomStore, type RoomStore } from "../state/room-store";
 import { conversationKey, conversationOf, focusedThread, selectedThread } from "../state/room-session-state.js";
 import { conversationTitleProblem, normalizeConversationTitle } from "../services/conversation-title.js";
-import { defaultVoiceSettings, editVoiceSettings } from "../services/voice-settings.js";
+import { defaultVoiceSettings, editVoiceSettings, modelToInstall, recommendedSetupPatch } from "../services/voice-settings.js";
+import { createInstallQueue } from "../services/voice-install-queue";
 import { setUiLanguage, translator } from "../i18n/translator";
 import { followWorking } from "../services/working-clock";
 import { standInForAudio, startVoice, writeLevel, type MicrophoneAnswer, type VoiceDriver } from "../journeys/simulated-voice";
@@ -268,8 +269,8 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
     });
   }
 
-  /* A model downloading, its progress in `voiceInstall`. */
-  let install: ReturnType<typeof setTimeout> | null = null;
+  /* A model downloading, its progress in `voiceInstall`; the ones asked for meanwhile wait in `voiceQueue`, as the runtime has it
+     (the real queue, over a fake download). */
   function installSlot(task: "stt" | "tts" | "end-of-turn") {
     const settings = facts().voiceDraft || facts().voiceSettings;
     if (task === "end-of-turn") return catalogs().find((catalog) => catalog.id === "local")?.models.find((model) => model.capabilities.includes("end-of-turn"))?.id ?? null;
@@ -348,6 +349,24 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       preview: () => undefined,
     },
   };
+
+  const installs = createInstallQueue({
+    model: (task) => installSlot(task),
+    publish: (queue) => patch({ voiceQueue: queue } as never),
+    run: ({ task, model, signal, waiting }) => new Promise((resolve) => {
+      let fraction = 0;
+      patch({ voiceQueue: waiting, voiceInstall: { task, model, state: "running", fraction: null, error: "" } } as never);
+      const timer = every(200, () => {
+        fraction = Math.min(1, fraction + 0.035);
+        if (fraction < 1) { patch({ voiceInstall: { task, model, state: "running", fraction, error: "" } } as never); return; }
+        stop(timer);
+        patch({ voiceInstall: null } as never);
+        setInstalled(model, true);
+        resolve({ result: "done" });
+      });
+      signal.addEventListener("abort", () => { stop(timer); patch({ voiceInstall: null } as never); resolve({ result: "cancelled" }); });
+    }),
+  });
 
   const actions: SidevoiceActions = {
     cancelInput: async () => { patch({ userTurn: null, pendingPhase: "", pendingUserText: "" }); },
@@ -465,21 +484,18 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
       trying = { cancel, finish: cancel };
       listen(false);
     }),
-    installVoiceModel: async (task) => {
-      const model = installSlot(task);
-      if (!model) return;
-      stop(install);
-      let fraction = 0;
-      patch({ voiceInstall: { task, model, state: "running", fraction: null, error: "" } } as never);
-      install = every(200, () => {
-        fraction = Math.min(1, fraction + 0.035);
-        if (fraction < 1) { patch({ voiceInstall: { task, model, state: "running", fraction, error: "" } } as never); return; }
-        stop(install); install = null;
-        patch({ voiceInstall: null } as never);
-        setInstalled(model, true);
-      });
+    installVoiceModel: async (task) => { void installs.add([task]); },
+    // Recommended in the first-run setup: this device's defaults in the settings (the page has no recommendation), and what is
+    // not downloaded on its way, the end of turn first.
+    setUpRecommendedVoice: async () => {
+      const settings = facts().voiceDraft || facts().voiceSettings || defaultVoiceSettings();
+      const change = recommendedSetupPatch(settings as never, null);
+      if (change) actions.editVoice(change as never);
+      const now = (facts().voiceDraft || facts().voiceSettings) as never;
+      void installs.add((["end-of-turn", "stt", "tts"] as const).filter((task) => modelToInstall(now, task, catalogs())));
+      return true;
     },
-    cancelVoiceInstall: () => { stop(install); install = null; patch({ voiceInstall: null } as never); },
+    cancelVoiceInstall: () => installs.cancel(),
     uninstallVoiceModel: async (model) => { await later(600); setInstalled(model, false); },
     setDeleteUnusedModels: async (days) => { patch({ deleteUnusedDays: days } as never); },
     cancelVoiceTry: () => trying?.cancel(),

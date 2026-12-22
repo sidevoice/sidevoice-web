@@ -6,14 +6,21 @@
 /** The reasons a call ends. A new one is added here, and nowhere else. */
 export const CALL_END_REASONS=Object.freeze(['user','idle','refused','room_full','pairing_revoked','unreachable','join_failed','move_failed','forgotten','switch_machine','unknown']);
 
+/** The reasons that are the person's own doing: their line says no more than the code. */
+const CHOSEN=Object.freeze(['user','idle','forgotten','switch_machine']);
+
 /**
- * The line for a call that just ended.
+ * The line for a call that just ended. A call that ended against the person's will also says where it failed: the step
+ * (locate, admission, socket), the machine (the first digits of its fingerprint) and each route tried, by kind and failure
+ * code (the reach log's `detail`). Never an address of the internet, a name, a token or a word of the conversation.
  * @param {string} reason one of CALL_END_REASONS
  * @param {(...args: unknown[]) => void} [warn]
+ * @param {{step?:string,fp?:string,routes?:object[]}} [detail]
  */
-export function logCallEnd(reason,warn=(...args)=>console.warn(...args)){
+export function logCallEnd(reason,warn=(...args)=>console.warn(...args),detail={}){
  const code='call.ended.'+(CALL_END_REASONS.includes(reason)?reason:'unknown');
- try{warn('The call ended.',{code})}catch{/* the log never ends a call */}
+ const more=CHOSEN.includes(reason)?{}:{...(detail?.step?{step:detail.step}:{}),...(detail?.fp?{fp:detail.fp}:{}),...(detail?.routes?.length?{routes:detail.routes}:{})};
+ try{warn('The call ended.',{code,...more})}catch{/* the log never ends a call */}
 }
 
 /**

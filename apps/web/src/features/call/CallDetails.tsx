@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { DescriptionItem, DescriptionList, Heading, Popover, Pressable, Text, Truncate, VisuallyHidden } from "@sidevoice/ui/primitives";
-import { ChevronIcon, HarnessIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
+import { AgentLogo, ChevronIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { translator, type Translate } from "../../i18n/translator";
+import type { ParticipantView } from "../../state/room-types";
 import type { StageConversation } from "./stage-view";
 import { VoiceModels, type VoiceModelRow } from "./VoiceModels";
 
@@ -10,20 +11,16 @@ import { VoiceModels, type VoiceModelRow } from "./VoiceModels";
  * something. The stage itself stays clean: no chips on it; the title wears a dot while a model needs something, and
  * the agent's badge keeps the tile's foot. In a popover under the title (decided 2026-10-16). */
 
-/** A harness by its product name; one not known, as it is reported. */
-export function harnessName(id: string | null | undefined) {
-  if (!id) return "";
-  if (/^claude/.test(id)) return "Claude Code";
-  if (/^codex/.test(id)) return "Codex";
-  if (/^cursor/.test(id)) return "Cursor";
-  return id;
+/** An agent by the name its connector gives it; by its harness id when the connector gives none. */
+export function agentName(row: Pick<ParticipantView, "agent" | "harness"> | null | undefined) {
+  return row?.agent?.name || row?.harness || "";
 }
 
 /** The three groups: a small heading each, then its lines. */
 export function CallDetails({ stage, rows, t }: { stage: StageConversation; rows: VoiceModelRow[]; t: Translate }) {
   const row = stage.row;
   const agent: [string, ReactNode][] = [];
-  if (row?.harness) agent.push([t("titleDetail.harness"), <><HarnessIcon harness={row.harness} size={14} />{harnessName(row.harness)}</>]);
+  if (row?.harness) agent.push([t("titleDetail.harness"), <><AgentLogo logo={row.agent?.logo} size={14} />{agentName(row)}</>]);
   if (row?.model) agent.push([t("titleDetail.model"), row.model]);
   if (row?.effort) agent.push([t("titleDetail.effort"), row.effort]);
   return (

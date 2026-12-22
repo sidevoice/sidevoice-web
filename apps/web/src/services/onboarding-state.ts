@@ -1,12 +1,16 @@
 /* The first-run setup's progress on this device: the basics (appearance, languages) seen, which way it went (agents
- * here, or another machine), whether the agents step was answered, the transcription and voice chosen (and, apart, the
- * ones the person tried: trying is optional), the end of turn chosen, and when it was finished. It lives on
+ * here, or another machine), whether the agents step was answered, how the voice's models are got ready (recommended as
+ * a whole, or one by one) and, in the second case, the transcription and voice chosen (and, apart, the ones the person
+ * tried: trying is optional), the end of turn chosen, and when it was finished. It lives on
  * the device, like the voice settings it tries; the machine, its agents and its pairing keep their own state, and the
  * setup only reads them, as it reads whether the microphone may be used. Completion is written fail-closed: it counts
  * only once it reads back. */
 
 export type OnboardingPath = "agents" | "remote";
-export type OnboardingStep = "W0" | "W1" | "W2" | "W2r" | "W3" | "W4m" | "W4" | "W4v" | "W5" | "W6";
+export type OnboardingStep = "W0" | "W1" | "W2" | "W2r" | "W3" | "W4m" | "WM" | "WP" | "W4" | "W4v" | "W5" | "W6";
+/** How the voice's models are got ready (WM): the engine's recommendation downloaded as a whole (`recommended`: WP waits
+ *  for it), or each model chosen in its own step (`custom`: W4, W4v, W5). */
+export type VoiceMode = "recommended" | "custom";
 export type OnboardingTask = "stt" | "tts";
 
 export interface OnboardingRecord {
@@ -15,6 +19,8 @@ export interface OnboardingRecord {
   basics_done: boolean;
   choice: OnboardingPath | null;
   agents_done: boolean;
+  /** How the models are got ready (WM); null until the person answered. */
+  voice_mode: VoiceMode | null;
   /** The microphone was allowed in the setup: what counts where the browser cannot say it without asking. */
   microphone_done: boolean;
   /** The end of turn step was answered. */
@@ -45,7 +51,7 @@ export type OnboardingPatch = Partial<Omit<OnboardingRecord, "version" | "trials
 export const ONBOARDING_STORAGE_KEY = "sidevoice.onboarding";
 
 export const emptyOnboardingRecord = (): OnboardingRecord => ({
-  version: 1, basics_done: false, choice: null, agents_done: false, microphone_done: false, turn_done: false, microphone_skipped: false, machine_skipped: false, stt_skipped: false, tts_skipped: false, completed_at: null, trials: {}, chosen: {}, baseline_release: 0, features: {},
+  version: 1, basics_done: false, choice: null, agents_done: false, voice_mode: null, microphone_done: false, turn_done: false, microphone_skipped: false, machine_skipped: false, stt_skipped: false, tts_skipped: false, completed_at: null, trials: {}, chosen: {}, baseline_release: 0, features: {},
 });
 
 export class OnboardingStorageError extends Error {
@@ -83,6 +89,7 @@ export function normalizeOnboardingRecord(value: unknown): OnboardingRecord {
     basics_done: input.basics_done === true,
     choice: input.choice === "agents" || input.choice === "remote" ? input.choice : null,
     agents_done: input.agents_done === true,
+    voice_mode: input.voice_mode === "recommended" || input.voice_mode === "custom" ? input.voice_mode : null,
     microphone_done: input.microphone_done === true,
     turn_done: input.turn_done === true,
     microphone_skipped: input.microphone_skipped === true,
@@ -154,6 +161,9 @@ export function resumeOnboarding(facts: ResumeFacts): OnboardingStep {
   if (path === "agents" && !facts.localReady && !machineSkipped) return "W2";
   if (path === "remote" && !facts.remoteReady && !machineSkipped) return "W2r";
   if (path === "agents" && facts.localReady && !record.agents_done) return "W3";
+  // How the models are got ready is asked once. Recommended is one screen that waits for them; custom, the steps below.
+  if (!record.voice_mode) return "WM";
+  if (record.voice_mode === "recommended") return "WP";
   // Chosen, tried or not: trying is the setup's suggestion, not a condition.
   const settled = (task: OnboardingTask, key: string | null) => (!!key && (record.chosen[task] === key || record.trials[task] === key))
     || (task === "stt" ? record.stt_skipped : record.tts_skipped);
