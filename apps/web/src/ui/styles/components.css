@@ -1489,7 +1489,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* ----- Viewfinder (Viewfinder.tsx): what goes over a camera that scans a QR code, the camera drawn behind the page, on the whole
  * screen. Its own palette in every theme (Grafito's tokens: it is `data-theme="dark"`), since a camera is behind it, not the
  * page; its fixed colours are named once, here: round the window the brand's berenjena ink as a scrim (78%: white words keep
- * 9:1 and the line 6.8:1 over a white scene), the corners the brand's lila (the accent), found's the mustard (the voice's colour,
+ * 9:1 and the line 6.8:1 over a white scene), the corners the accent's violet, found's the mustard (the voice's colour,
  * spent here only), error's the danger's ink. The window's outline is a squircle (Viewfinder.tsx SQUIRCLE, the QR eyes'
  * family): the scrim is cut to it and its corners drawn on that edge, a dash centred on each corner (pathLength 100: the corners
  * at 12.5 + 25n, the dash 12 of each quarter's 25). Only the frame's HTML layer moves (never inside the SVG): scanning it
