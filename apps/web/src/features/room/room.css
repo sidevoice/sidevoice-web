@@ -177,12 +177,9 @@
 .sidebar-state { display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; }
 .sidebar-state svg { flex: none; }
 .sidebar-state-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* What cannot hear you steps back: its words in the subtle grey, beside its dimmed avatar. The chosen one takes its own ink back
- * while it is hovered, a ground the subtle grey does not read on in Grafito (4.1:1). */
-.sidebar-rows .person-name { --own-ink: var(--sv-text); }
-.sidebar-rows .person-sub { --own-ink: var(--sv-text-muted); }
-.sidebar-rows .participant-row:has(.conversation-avatar[data-state="idle"]) :is(.person-name, .person-sub) { color: var(--idle-ink, var(--sv-text-subtle)); }
-@media (hover: hover) { .sidebar-rows .participant-row[data-selected]:hover :is(.person-name, .person-sub) { --idle-ink: var(--own-ink); } }
+/* What cannot hear you steps back: its words in the subtle grey, beside its dimmed avatar. The chosen
+ * one keeps its own inks: the subtle grey does not read on its hovered ground in Grafito (4.1:1). */
+.sidebar-rows .participant-row:not([data-selected]):has(.conversation-avatar[data-state="idle"]) :is(.person-name, .person-sub) { color: var(--sv-text-subtle); }
 /* It needs the person: an amber ring on the card, as the burst on its creature says it too (never the burst alone). Amber
    per the status rule (ui/primitives/status.ts): the mustard as a halo, and the edge half way to the warning's ink, so the
    ring holds 3:1 against the card's ground (the mustard alone is 2.1:1). */

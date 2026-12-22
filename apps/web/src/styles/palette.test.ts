@@ -266,7 +266,7 @@ describe.each(["light", "dark"] as const)("%s", (mode) => {
       ["surface", at(scope, "--sv-surface")], ["soft", at(scope, "--sv-accent-soft")], ["selected, hovered", at(scope, "--sv-accent-soft-hover")]];
     const failures = ["--sv-text", "--sv-text-muted", "--sv-text-subtle", "--sv-accent-text"].flatMap((ink) => grounds
       .map(([ground, under]) => ({ ink, ground, ratio: Math.round(contrast(at(scope, ink), under) * 100) / 100 }))
-      // A chosen row keeps its own inks while it is hovered (room.css), so the subtle one never stands on that step.
+      // A chosen row keeps its own inks (room.css), so the subtle one never stands on that step.
       .filter(({ ink, ground, ratio }) => ratio < 4.5 && !(ink === "--sv-text-subtle" && ground === "selected, hovered")));
     expect(failures).toEqual([]);
   });
