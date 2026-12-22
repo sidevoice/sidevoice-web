@@ -194,8 +194,6 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 /* What is said docks with a shadow that fits the window's margin, the card's own (the stage's reaches 50px: cut by the window's edge
  * into a hard line, sidevoice-desktop#159; card-shadow.test.ts). */
 .docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
-/* Over somebody's desktop the words are never bare: the card's captions keep their own box, whatever the stage's do. */
-.card-voice > .vcap.card { border: 1px solid var(--vcap-edge); background: var(--vcap-fill); }
 :root[data-theme=dark] .docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(0 0 0 / 50%); }
 /* Opening up, the cards grow away from the card: their pop and their lift come from its side. */
 .floating-card[data-open=up] .docked-voice > .vcap { transform-origin: 50% 100%; }
