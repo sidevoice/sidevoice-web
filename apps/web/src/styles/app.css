@@ -64,8 +64,8 @@ main[tabindex="-1"]:focus { outline: none; }
  * with the conversations' column sunk a hair beside it (--sv-bg-sunken) behind a hairline on its inner edge. The call stands on
  * that page with nothing under it: the band that names it, the creature, its words. One thing floats there, the dock
  * (call-view.css). The gutter is the stage's sides, the call bar's and the room's notices' (--room-gutter, 20px; 12px on a phone).
- * The transcript stays its own window, 12px off the room's edges, docked beside the call, over it in a compact window and a sheet
- * on a phone, one surface in all three (transcript.css; test/transcript-surface-css.test.cjs). A phone, with no column beside the
+ * The transcript is a side plane like the conversations', docked beside the call, over it in a compact window and a sheet on a
+ * phone, one surface in all three (transcript.css; test/transcript-surface-css.test.cjs). A phone, with no column beside the
  * stage, sinks its header the same way (room.css). Lengths only here: the colours are named where they paint, so they resolve in
  * whichever theme the element wears. (The floating card loads none of this: call-card.css.) */
 :root { --room-gutter: var(--sv-space-5); }

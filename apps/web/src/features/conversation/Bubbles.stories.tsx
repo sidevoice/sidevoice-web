@@ -7,10 +7,9 @@ import type { ChatMessage } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
 import "./transcript.css";
 
-/* The transcript's messages, as bubbles in runs: the agent's at the left, its creature's face over the foot of its run; the
- * person's at the right. A run is drawn as one shape on its speaker's side (every foot tucked toward them, every top after the
- * first too), each bubble a card with its edge and a soft layered shadow — the agent's white, the person's the accent's soft fill
- * (decided 2026-12-01, T40 B) — its time inside at its foot with the agent's replay or the person's delivery mark. A message that
+/* The transcript's messages, as bubbles in runs: the agent's words at the left with no box, its creature's face beside
+ * the top of its run; the person's at the right, each in the accent's soft bubble (decided 2026-12-01, T40 B), a run tucked toward
+ * them. The time is inside the person's bubble with its delivery mark, and under the agent's words with their replay. A message that
  * arrives while the transcript is open rises into its place. These are the transcript's own runs (MessageGroup) in a column of its
  * width; the whole panel is Product/Conversation/TranscriptPanel. */
 
@@ -31,7 +30,7 @@ const LONG = "Opening it costs about 900 ms on a mid-range phone. Two thirds of 
 /** The transcript's column: its panel's ground and width, the runs as its message list lays them. */
 function Column({ children, width = 340 }: { children: ReactNode; width?: number }) {
   return (
-    <div className="transcript" style={{ width, padding: "16px 12px 18px", border: "1px solid var(--tr-edge)", borderRadius: 22, background: "var(--tr-panel)", color: "var(--tr-ink)" }}>
+    <div className="transcript" style={{ width, padding: "16px 12px 18px", background: "var(--sv-bg-sunken)", color: "var(--sv-text)" }}>
       <div className="messages-content">{children}</div>
     </div>
   );
@@ -54,7 +53,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** The agent's and the person's: the person's at the right with its delivery mark, the agent's at the left with its replay, its
- *  face over the foot of its run, each run's foot tucked toward its speaker. */
+ *  face beside the top of its run. */
 export const AgentAndPerson: Story = { render: () => <Column><Runs runs={EXCHANGE} /></Column> };
 
 /** Runs of several messages: one shape on the speaker's side, the first bubble's top round, the rest tucked where they meet. */
@@ -146,7 +145,7 @@ function Arriving() {
 }
 export const ArrivingMessages: Story = { render: () => <Arriving /> };
 
-/** The person's bubble (decided: the accent's soft fill) with its delivery marks, beside the agent's white card: the body ink and
+/** The person's bubble (decided: the accent's soft fill) with its delivery marks, beside the agent's unboxed words: the body ink and
  *  the muted time hold AA on the soft fill (ui/styles/tokens.css --sv-person-bubble-*). The stage's sent card wears it too
  *  (Product/Call/Captions). */
 export const PersonBubble: Story = {
