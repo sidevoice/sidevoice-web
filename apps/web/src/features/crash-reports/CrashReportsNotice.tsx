@@ -29,6 +29,8 @@ export function CrashReportsNotice() {
   useEffect(() => setMounted(true), []);
   const due = mounted && offered && onboarding.done && !onboarding.open && !noticeSeen && mode === "auto";
   const [before, after] = due ? t("crashReports.notice", { settings: LINK }).split(LINK) : [];
+  // The link and what is stuck to it (a full stop, a closing word with no space) wrap as one.
+  const tail = /^\S*/.exec(after ?? "")![0];
   const goToSettings = () => {
     markCrashReportsNoticeSeen();
     openSettings({ section: "crash-reports" }, store);
@@ -36,7 +38,7 @@ export function CrashReportsNotice() {
   return (
     <div className="crash-reports-notice" role="status">
       {due && <Alert tone="accent" className="crash-notice"
-        title={<>{before}<Button variant="link" onClick={goToSettings}>{t("crashReports.notice.settings")}</Button>{after}</>}
+        title={<>{before}<span className="crash-notice-end"><Button variant="link" onClick={goToSettings}>{t("crashReports.notice.settings")}</Button>{tail}</span>{after?.slice(tail.length)}</>}
         onDismiss={markCrashReportsNoticeSeen} />}
     </div>
   );
