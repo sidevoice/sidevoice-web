@@ -64,4 +64,27 @@ test.describe("touch", () => {
     await expect.poll(bg).not.toBe(closed);
     expect(await heading.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("none");
   });
+  for (const [name, viewport] of [["a phone", { width: 390, height: 844 }], ["a phone on its side", { width: 844, height: 390 }]]) {
+    test(`on ${name} the title and the transcript's button share one row over the captions, clear of the creature, 44px to touch`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const { tile } = await canvasOnStage(page, true);
+      const title = await page.locator(".stage-title .stage-heading").boundingBox(), button = await page.locator("#transcript-toggle").boundingBox();
+      const row = await page.locator(".stage-captions").boundingBox();
+      expect(Math.abs((title.y + title.height / 2) - (button.y + button.height / 2)), "level").toBeLessThanOrEqual(2);
+      expect(title.x + title.width).toBeLessThanOrEqual(button.x);
+      for (const target of [title, button]) {
+        expect(target.height).toBeGreaterThanOrEqual(44);
+        expect(target.y + target.height, "over the captions").toBeLessThanOrEqual(row.y);
+        // Under the title is the page alone: the creature's tile starts below it, or stands beside it.
+        expect(target.y + target.height <= tile.y + 1 || target.x >= tile.x + tile.width, "clear of the creature's tile").toBe(true);
+      }
+      expect(await page.locator(".stage-title").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+      // The sheet rises from the bottom, and its close is within reach.
+      await page.locator("#transcript-toggle").tap();
+      const close = page.locator("#transcript").getByRole("button", { name: "Close transcript" });
+      await expect(close).toBeVisible();
+      await close.tap();
+      await expect(page.locator("#transcript-toggle")).toHaveAttribute("aria-expanded", "false");
+    });
+  }
 });

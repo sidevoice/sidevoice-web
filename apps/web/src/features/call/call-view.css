@@ -21,6 +21,8 @@
 /* The band: as tall as every top band (the conversations' brand's, the transcript's), its two ends centred in it. */
 .stage-band { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); height: var(--sv-header-height); }
 .stage-band > .transcript-entry { flex: none; margin-inline-start: auto; }
+/* On a phone, right under the header's gear, centred on it. */
+@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .stage-band > .transcript-entry { margin-inline-end: calc(-1 * var(--sv-space-1)); } }
 #transcript-toggle.transcript-entry { color: var(--sv-text-muted); }
 @media (hover: hover) { #transcript-toggle.transcript-entry:hover { color: var(--sv-text); } }
 #transcript-toggle.transcript-entry[aria-expanded="true"] { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
