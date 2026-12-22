@@ -529,6 +529,15 @@
 /* An inline row: one line at every width, only its words wrapping. */
 .ui-row.ui-row--inline { grid-template-columns: minmax(0, 1fr) auto; }
 .ui-row.ui-row--inline .ui-row-control { width: auto; justify-content: flex-end; }
+/* Save where a button beside them would leave its words a column of single ones: the narrowest phones, and a large text on any. */
+@container (max-width: 340px) {
+  .ui-row.ui-row--inline:has(.ui-row-control .ui-button) { grid-template-columns: minmax(0, 1fr); }
+  .ui-row.ui-row--inline:has(.ui-row-control .ui-button) .ui-row-control { justify-content: flex-start; }
+}
+@container (max-width: 519px) {
+  :root[data-text-large] .ui-row.ui-row--inline:has(.ui-row-control .ui-button) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-text-large] .ui-row.ui-row--inline:has(.ui-row-control .ui-button) .ui-row-control { justify-content: flex-start; }
+}
 /* ListRow: a lead (a 40px tile or 32px avatar, a 24px icon when compact), a title over a line, a trailing part. */
 .ui-list-row { --row-pad-inline: var(--sv-space-4); --lead: 40px; --row-gap: 12px; display: flex; align-items: center; gap: var(--row-gap); width: 100%; min-height: 60px; box-sizing: border-box;
   padding: 12px var(--row-pad-inline); margin: 0; border: 0; border-radius: 0; background: none; color: var(--sv-text); font: inherit; text-align: start; }
@@ -541,6 +550,20 @@
 .ui-list-row[data-size="compact"] .ui-list-row-title { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-medium); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-list-row[data-size="compact"] .ui-list-row-sub { font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
 .ui-list-row-trail { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-2) var(--sv-space-3); flex: none; max-width: 60%; min-width: 0; }
+/* Where a state beside it would break the name inside its words (the narrowest phones, a large text on any), the state goes
+ * under the name, at its start. */
+@container (max-width: 300px) {
+  .ui-list-row:has(> .ui-list-row-trail > .ui-badge) { flex-wrap: wrap; row-gap: 2px; }
+  .ui-list-row:has(> .ui-list-row-trail > .ui-badge) > .ui-list-row-text { flex-basis: calc(100% - var(--lead) - var(--row-gap)); }
+  .ui-list-row[data-lead] > .ui-list-row-trail:has(> .ui-badge) { margin-inline-start: calc(var(--lead) + var(--row-gap)); }
+  .ui-list-row > .ui-list-row-trail:has(> .ui-badge) { flex: 1 1 0; max-width: none; justify-content: flex-start; }
+}
+@container (max-width: 519px) {
+  :root[data-text-large] .ui-list-row:has(> .ui-list-row-trail > .ui-badge) { flex-wrap: wrap; row-gap: 2px; }
+  :root[data-text-large] .ui-list-row:has(> .ui-list-row-trail > .ui-badge) > .ui-list-row-text { flex-basis: calc(100% - var(--lead) - var(--row-gap)); }
+  :root[data-text-large] .ui-list-row[data-lead] > .ui-list-row-trail:has(> .ui-badge) { margin-inline-start: calc(var(--lead) + var(--row-gap)); }
+  :root[data-text-large] .ui-list-row > .ui-list-row-trail:has(> .ui-badge) { flex: 1 1 0; max-width: none; justify-content: flex-start; }
+}
 .ui-list-row-chevron { display: grid; place-items: center; flex: none; color: var(--sv-text-subtle); transition: translate var(--sv-dur-fast) var(--sv-ease-out); }
 .ui-list-row-chevron svg { width: 16px; height: 16px; }
 .ui-list-row-chevron svg:dir(rtl) { transform: scaleX(-1); }
@@ -679,7 +702,11 @@
  * segment is cut with an ellipsis (its full words stay its name). Its box is a
  * line and a half tall, so the cut never takes a descender (the segment's own line is 1), as Badge's label. */
 .ui-segment-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
-@media (max-width: 599px) { .ui-segment-label { line-height: 1.3; white-space: normal; } }
+@media (max-width: 599px) {
+  /* None narrower than its longest word, so the room goes to the one that needs it. */
+  .ui-segment { min-width: min-content; }
+  .ui-segment-label { min-width: min-content; line-height: 1.3; white-space: normal; }
+}
 /* Hover (the neutral rule, S7): a wash the indicator's shape, inside the segment (the track's 3px in, as the indicator), so
  * it previews where the choice would land. Pressed: a firmer wash. */
 .ui-segment::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: transparent; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
