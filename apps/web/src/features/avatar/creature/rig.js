@@ -159,6 +159,9 @@ const ACTS = {};
 const OVER = 1; // the render layer of act effects drawn in front of the creature (Stage.draw, second pass)
 const _Y = new THREE.Vector3(0, 1, 0);
 const ROOTED = -0.14; // the line of a part that grows out of the head (an ear, a horn: drawn.js lineMat): none shows between the two at its root
+/** Such a part, whole: drawn after the body's line, over it wherever the head itself does not hide it. By depth alone that line would cross
+ *  its root in part, and come and go as the head turns: on a flat side seen on edge it runs from the front of the body to its back. */
+const rooted = (m) => m.traverse((o) => { o.renderOrder = 2; });
 
 // ---------- eyes wide open (operator, 2026-11-03: "sometimes it looks stoned") ----------
 // The resting gaze sits a little high in the eye; idle looks ahead and glances aside for under a second every few
@@ -253,8 +256,8 @@ export class Creature3D {
     const body = new THREE.Mesh(geo, this.skin); body.castShadow = true; body.receiveShadow = true;
     this.pivot.add(body); this.body = body;
     const slab = ['box', 'robot', 'onigiri'].includes(bodyKey);
-    geo.userData.sits = slab ? -0.9 : -0.02; // (behind an ear's or a horn's root; a flat side seen on edge runs the whole depth of the body, and its line with it)
-    outline(body, line, 0.032);
+    geo.userData.sits = slab ? 0.04 : -0.02; // (a flat side's, in front of what it lies against)
+    const edge = outline(body, line, 0.032); edge.renderOrder = 1; edge.material.depthWrite = false; // (last but for what grows out of it: rooted)
     body.updateMatrixWorld(true);
     // markings
     if (spec.marking === 'belly') {
@@ -366,7 +369,7 @@ export class Creature3D {
     const orient = (m, s, up = 0.45) => { const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), s.n.clone().lerp(new THREE.Vector3(0, 1, 0), up).normalize()); m.quaternion.copy(q); return q; };
     const inner = mix(fill, '#ffd6dc', 0.55), grown = (geo) => { geo.userData.sits = ROOTED; return geo; };
     if (has('bear-ears')) {
-      for (const sx of [-1, 1]) { const s = on(sx * 0.62, 0.78, 0.0); if (!s) continue; const e = add(grown(new THREE.SphereGeometry(0.27, 40, 24)), fill); e.scale.set(1, 1, 0.62); orient(e, s, 0.2); e.position.copy(s.p).addScaledVector(s.n, 0.06); const i = add(new THREE.CircleGeometry(0.15, 32), inner, null, { ol: 0 }); i.position.copy(e.position).add(new THREE.Vector3(0, 0, 0.17)); P.add(i); }
+      for (const sx of [-1, 1]) { const s = on(sx * 0.62, 0.78, 0.0); if (!s) continue; const e = add(grown(new THREE.SphereGeometry(0.27, 40, 24)), fill); e.scale.set(1, 1, 0.62); orient(e, s, 0.2); e.position.copy(s.p).addScaledVector(s.n, 0.06); const i = add(new THREE.CircleGeometry(0.15, 32), inner, null, { ol: 0 }); i.position.copy(e.position).add(new THREE.Vector3(0, 0, 0.17)); rooted(e); rooted(i); }
     }
     if (has('muzzle')) {
       // muzzle: a lighter oval; the mouth sits on it
@@ -387,7 +390,7 @@ export class Creature3D {
         const e = add(grown(geo), fill); e.scale.set(1, 1, 0.55); const q = orient(e, s, kind === 'cat' ? 0.35 : 0.6);
         const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q); e.position.copy(s.p).addScaledVector(up, kind === 'cat' ? 0.12 : 0.4);
         if (kind === 'bunny') e.rotateZ(-sx * 0.12);
-        const i = new THREE.Mesh(kind === 'cat' ? new THREE.CircleGeometry(0.1, 3) : new THREE.CapsuleGeometry(0.06, 0.42, 6, 16), mat(inner)); i.scale.set(1, kind === 'cat' ? 1.5 : 1, 0.2); i.rotation.z = kind === 'cat' ? Math.PI / 2 : 0; i.position.set(0, kind === 'cat' ? -0.02 : 0.02, kind === 'bunny' ? 0.128 : 0.115); e.add(i);
+        const i = new THREE.Mesh(kind === 'cat' ? new THREE.CircleGeometry(0.1, 3) : new THREE.CapsuleGeometry(0.06, 0.42, 6, 16), mat(inner)); i.scale.set(1, kind === 'cat' ? 1.5 : 1, 0.2); i.rotation.z = kind === 'cat' ? Math.PI / 2 : 0; i.position.set(0, kind === 'cat' ? -0.02 : 0.02, kind === 'bunny' ? 0.128 : 0.115); e.add(i); rooted(e);
       }
     }
     if (has('whiskers')) for (const sx of [-1, 1]) {
@@ -429,7 +432,7 @@ export class Creature3D {
           const s = onSurf(sx * 0.5, 0.86, 0.05); if (!s) continue;
           const q = new THREE.Quaternion().setFromUnitVectors(_Y, s.n.clone().lerp(_Y, 0.45).normalize());
           const geo = lathe([[0, -0.18], [0.09, -0.17], [0.06, 0], [0.025, 0.14], [0, 0.18]], 32), m = (geo.userData.sits = ROOTED, add(geo, '#f1e6cc'));
-          m.quaternion.copy(q); m.position.copy(s.p).addScaledVector(_Y.clone().applyQuaternion(q), 0.17);
+          m.quaternion.copy(q); m.position.copy(s.p).addScaledVector(_Y.clone().applyQuaternion(q), 0.17); rooted(m);
         }
         break;
       }

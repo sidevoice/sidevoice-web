@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 
-/* The drawing's two measures (drawn.js): its line keeps one weight whatever the size of the part or of the picture, with a floor
- * for small pictures; and the light's one shape is cut from a shadow map as fine on every stage. The real Stage runs here, with
+/* The drawing's measures (drawn.js): its line keeps one weight whatever the size of the part or of the picture, with a floor for
+ * small pictures, and crosses no ear's root; and the light's one shape is cut from a shadow map as fine on every stage. The real Stage runs here, with
  * a renderer that draws nothing (the test's DOM has no WebGL). */
 
 vi.mock("three", async (importOriginal) => {
@@ -24,6 +24,7 @@ import "./accessories.js";
 import "./acts.js";
 
 interface Part { isMesh?: boolean; userData: { outline?: boolean }; geometry: { index: { array: ArrayLike<number> } }; material: { type: string; color: { getHSL(o: object): { h: number; s: number; l: number }; r: number; g: number; b: number }; onBeforeCompile(shader: object): void; customProgramCacheKey(): string } }
+interface Drawn { isMesh?: boolean; renderOrder: number; userData: { outline?: boolean }; material: { depthWrite: boolean } }
 interface Uniforms { uLinePx: { value: number }; uLineH: { value: number }; uLineW: { value: number } }
 const canvas = (px: number) => { const c = document.createElement("canvas"); c.width = c.height = px; c.getContext = (() => ({ clearRect() {}, drawImage() {} })) as never; return c; };
 function drawn(px: number, leastLine?: number, spec: object = rigSpec(creatureFromSeed("t1"))) {
@@ -56,6 +57,14 @@ it("the line is the creature's own colour gone deep, not one ink for all", () =>
   const yellow = of("#f2cf5b"), blue = of("#6fa6dc");
   expect(yellow.r).toBeGreaterThan(yellow.b);
   expect(blue.b).toBeGreaterThan(blue.r);
+});
+
+it.each(["bear-ears", "cat-ears", "bunny-ears", "horns"])("no line crosses the root of %s: the whole part is drawn after the head's line, which hides nothing behind it", (part) => {
+  const meshes = (parts: string[]) => { const all: Drawn[] = []; const { c } = drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body: "onigiri", parts }).item; c.root.traverse((o) => { if ((o as unknown as Drawn).isMesh) all.push(o as unknown as Drawn); }); return all; };
+  const bare = meshes([]), eared = meshes([part]), edge = eared.find((m) => m.userData.outline)!; // (the body is the first part made)
+  expect(edge.material.depthWrite).toBe(false);
+  expect(eared.length).toBeGreaterThan(bare.length);
+  expect(eared.filter((m) => m.renderOrder > edge.renderOrder)).toHaveLength(eared.length - bare.length);
 });
 
 it("the shadow map is as fine on every stage, and a shadow is measured along the light it is drawn with", () => {

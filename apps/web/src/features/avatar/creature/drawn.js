@@ -320,11 +320,11 @@ function lineMat(color, thick, near = -0.05) {
   m.customProgramCacheKey = () => 'drawn-line';
   return m;
 }
-/** Gives a mesh its line, unless `thick` is 0. Its geometry says how the line stands (`sits`: lineMat's near; `open`: hullOf). */
+/** Gives a mesh its line and returns it, unless `thick` is 0. Its geometry says how the line stands (`sits`: lineMat's near; `open`: hullOf). */
 export function outline(mesh, color, thick = 0.028) {
-  if (!(thick > 0)) return;
+  if (!(thick > 0)) return null;
   const o = new THREE.Mesh(hullOf(mesh.geometry), lineMat(color, thick, mesh.geometry.userData.sits));
-  o.userData.outline = true; mesh.add(o);
+  o.userData.outline = true; mesh.add(o); return o;
 }
 /** A flat colour that lies on a surface: drawn `by` view units nearer. */
 export function flat(color, by = 0.06) {

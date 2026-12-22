@@ -35,7 +35,8 @@ The scene is three.js's, the picture is a drawing's (`drawn.js`):
 - **The line** is a copy of the part, its points welded and its holes closed, pushed out by a width in pixels of the picture and seen
   from behind: one weight at every size of part and of picture (0.0245 of a unit of the creature's world), never under what the host
   asks for (`Stage.leastLine`: about a css pixel). How near it stands (`geometry.userData.sits`) is each part's: in front where a part
-  lies on another (a band, a bow), behind where it grows out of it (an ear, a horn), so no line crosses its root.
+  lies on another (a band, a bow), behind where it grows out of it. An ear or a horn is also drawn after the head's own line (`rooted`), so
+  no line crosses its root at any turn of the head.
 - **A lid** is skin: it takes the light of the face behind it, from a small grid of the face round the eye, so the face's shade runs on
   across it.
 
