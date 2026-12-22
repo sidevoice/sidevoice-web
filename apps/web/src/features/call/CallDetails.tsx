@@ -21,7 +21,7 @@ export function agentName(row: Pick<ParticipantView, "agent" | "harness"> | null
 function agentState(row: ParticipantView, t: Translate) {
   if (row.available === false || row.reach === "offline") return { status: "disconnected" as const, label: t("state.offline") };
   if (row.reach === "holding") return { status: "attention" as const, label: t("state.holding") };
-  return { status: "connected" as const, label: t("titleDetail.agentConnected") };
+  return { status: "connected" as const, label: t("agents.state.connected") };
 }
 
 /** One list: the machine and the agent, then the voice's models. */
