@@ -61,7 +61,7 @@ export function UnpairedStage({ text, ref, action = true }: { text: string; ref?
   const spec = agent ? avatarFor(agent) : AGENT_TO_COME;
   const figure = useRef<HTMLSpanElement>(null);
   const shown = useHasBox(figure);
-  return <div ref={ref} className="stage-tile stage-unpaired" style={avatarTone(avatarColor(spec)) as CSSProperties}>
+  return <div ref={ref} className="stage-tile stage-unpaired" data-card={!action || undefined} style={avatarTone(avatarColor(spec)) as CSSProperties}>
     <span ref={figure} className="stage-unpaired-figure" aria-hidden="true">
       {shown && <CharacterAvatar spec={spec} state={RESTING} size="small" mouth="still" liveFace />}
     </span>

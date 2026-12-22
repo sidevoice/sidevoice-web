@@ -181,3 +181,11 @@ test("shown, its figure takes its box and the creature is drawn; hidden again, i
   await settle();
   expect(host.lives.every((live) => live.disposed)).toBe(true);
 });
+
+test("the desktop card's picture asks for the card's ground; the room's stage stands on the plain page", () => {
+  const store = createRoomStore();
+  const { container, rerender } = render(<RoomProvider store={store}><UnpairedStage text={UNPAIRED} /></RoomProvider>);
+  expect(container.querySelector(".stage-unpaired")).not.toHaveAttribute("data-card");
+  rerender(<RoomProvider store={store}><UnpairedStage text={UNPAIRED} action={false} /></RoomProvider>);
+  expect(container.querySelector(".stage-unpaired")).toHaveAttribute("data-card");
+});
