@@ -117,7 +117,6 @@ export const messages: Messages = {
   "titleDetail.open": "통화 세부 정보",
   "titleDetail.machine": "컴퓨터",
   "titleDetail.agent": "에이전트",
-  "titleDetail.agentConnected": "연결됨",
   "titleDetail.noVoice": "아직 선택한 음성 모델이 없어요.",
   "devices.toggle": "마이크 및 스피커",
   "devices.mic": "마이크",

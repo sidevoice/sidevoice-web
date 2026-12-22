@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { RoomProvider } from "../../app/RoomProvider";
 import { createRoomStore } from "../../state/room-store";
 import { defaultVoiceSettings } from "../../services/voice-settings.js";
@@ -39,7 +39,15 @@ function shown(settings: ReturnType<typeof defaultVoiceSettings> = { ...defaultV
 
 test("speech to text over text to speech, each its model's id and where it runs, the list named in full for a screen reader", () => {
   shown();
-  expect(screen.getByLabelText("Your voice: whisper-base turns speech to text, eleven_flash_v2_5 speaks").querySelectorAll("dt")).toHaveLength(2);
+  // A description list: each model a term (what it is for, where it runs) with its values (its id, its state).
+  const list = screen.getByLabelText("Your voice: whisper-base turns speech to text, eleven_flash_v2_5 speaks");
+  expect(list.tagName).toBe("DL");
+  const pairs = within(list).getAllByRole("term").map((term) => [term.textContent, ...within(term.parentElement!).getAllByRole("definition").map((value) => value.textContent)]);
+  expect(pairs).toEqual([
+    ["Speech to text · on this device", "whisper-base", "ready"],
+    ["Text to speech · through ElevenLabs", "eleven_flash_v2_5", "ready"],
+  ]);
+  expect(within(list).getAllByRole("definition")).toHaveLength(4);
   expect(rows()).toEqual([
     { task: "Speech to text", id: "whisper-base", where: "on this device", state: "ready", attention: false },
     { task: "Text to speech", id: "eleven_flash_v2_5", where: "through ElevenLabs", state: "ready", attention: false },

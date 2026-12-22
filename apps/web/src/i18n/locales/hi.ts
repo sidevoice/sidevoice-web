@@ -117,7 +117,6 @@ export const messages: Messages = {
   "titleDetail.open": "कॉल का ब्योरा",
   "titleDetail.machine": "मशीन",
   "titleDetail.agent": "एजेंट",
-  "titleDetail.agentConnected": "कनेक्ट है",
   "titleDetail.noVoice": "अभी कोई वॉइस मॉडल नहीं चुना गया।",
   "devices.toggle": "माइक्रोफ़ोन और स्पीकर",
   "devices.mic": "माइक्रोफ़ोन",
