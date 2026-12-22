@@ -70,7 +70,9 @@
 .ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text { --b-fg: var(--sv-danger); }
 .ui-button--danger { --b-bg: var(--sv-danger-fill); --b-fg: var(--sv-on-danger-fill); }
 /* Link: inline accent text; underlined on hover alone, and always inside a sentence. */
-.ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; }
+.ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; white-space: normal; text-align: inherit; }
+/* Its words are the line's own: they wrap, and the underline is drawn under them. */
+.ui-button--link > .ui-button-content { display: inline; }
 :is(p, li, span, .ui-text, .ui-alert-title) > .ui-button--link { text-decoration-line: underline; }
 
 @media (hover: hover) {
@@ -1820,7 +1822,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* A finger reaches 44px of a link, and of a Button that looks like one, centred on its words; its drawing stays the line's. */
 @media (pointer: coarse) {
   .ui-link { position: relative; }
-  :is(.ui-link, .ui-button--link)::after { content: ""; position: absolute; inset-block: calc((100% - 44px) / 2); inset-inline: 0; }
+  :is(.ui-link, .ui-button--link)::after { content: ""; position: absolute; inset-block: min(0px, (100% - 44px) / 2); inset-inline: 0; }
 }
 
 /* ----- Pressable (Pressable.tsx): a bare button whose look is its content — an avatar, a heading that opens something, a tile
