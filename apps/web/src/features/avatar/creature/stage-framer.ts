@@ -80,7 +80,7 @@ export interface FramerHost {
   /** The share of the scene's height the canvas shows, and its top (a share of that height from the scene's top): 1 and 0 where it
    *  shows all of it. Its rows are the scene's from there (a phone's canvas is cropped to the creature's rows: host.ts cropFor). */
   rows(): { share: number; top: number };
-  /** The framing the creature stands at, or eases to, moved: the rows it needs may have (rowsReach). */
+  /** The framing the creature stands at, or eases to, moved, or it landed there: the rows it needs may have changed (rowsReach). */
   reframed(): void;
 }
 
@@ -275,20 +275,32 @@ export class StageFramer {
   private reached: { at: string; px: number } | null = null;
 
   /** How far up and down a phone's scene `w` × `h` the creature reaches (css px from the scene's top), over every act it can play,
-   *  its ink, its shadow and the startle's hop (its footprint), at the framing it stands at and at the one it eases to: the rows the
-   *  scene canvas must hold (host.ts cropFor), taken again when the framing moves (host.reframed). Null on a desktop (its canvas keeps
-   *  the tile's height) and while its acts are measured. */
+   *  its ink, its shadow and the startle's hop (its footprint), at every framing it has stood at on this tile and the one it eases to:
+   *  the rows the scene canvas must hold (host.ts cropFor), asked again when the framing moves and as it lands (host.reframed). They
+   *  only grow: a phone's framings are a few (resting, working), so after the first of each the canvas is not laid out again. Null on
+   *  a desktop (its canvas keeps the tile's height), while its acts are measured, and until it stands at its first framing here (an
+   *  estimate's rows, or an ease's, would be a crop to take back a moment later). */
   rowsReach(w: number, h: number): { top: number; bottom: number } | null {
     const ask = this.frame.request;
-    if (!ask?.phone || !(w > 0 && h > 0) || !this.footprint()) return null;
+    if (!ask?.phone || !(w > 0 && h > 0)) return null;
+    // (a new tile: the framing it stands at was made for the last one, and its own comes next: invalidate)
+    const at = w.toFixed(1) + "|" + h.toFixed(1), moved = this.rowsAt !== at;
+    if (moved) { this.rowsAt = at; this.stood = null; }
+    if (!this.footprint() || (this.to && !this.stood && (moved || !this.landed()))) return null;
     const v = this.view(true), pts = this.reachPoints();
-    let top = Infinity, bottom = -Infinity;
+    let { top, bottom } = this.stood ?? { top: Infinity, bottom: -Infinity };
     for (const f of this.to ? [this.cap, this.to] : [this.cap]) {
       const [up, down] = heightReach(this.cameraAt(w / h, v, f), pts);
       top = Math.min(top, ((1 - up) / 2) * h); bottom = Math.max(bottom, ((1 - down) / 2) * h);
     }
-    return Number.isFinite(top) && Number.isFinite(bottom) && bottom > top ? { top, bottom } : null;
+    if (!(Number.isFinite(top) && Number.isFinite(bottom) && bottom > top)) return null;
+    if (this.to) this.stood = { top, bottom };
+    return { top, bottom };
   }
+  private stood: { top: number; bottom: number } | null = null;
+  private rowsAt = "";
+  /** Whether the creature stands at a framing solved on the pixels: not an estimate, nothing left to ease. */
+  private landed(): boolean { return !!this.to && this.key !== "" && !this.key.endsWith("~") && this.cap.lift === this.to.lift && this.cap.zk === this.to.zk; }
 
   /** The footprint of the creature's shape, or null while it is measured (this starts that, for a creature that moves, and on a
    *  phone, whose framing is made from it; a desktop's creature held still shows its key pose only, which heldReach holds exactly,
@@ -621,10 +633,11 @@ export class StageFramer {
     const ask = this.frame.request, pose = this.host.mood();
     if (ask && (!this.to || pose !== this.pose)) { this.pose = pose; this.solve(); }
     if (!ask || !this.to) return null;
-    const v = this.view(ask.phone), to = this.to;
+    const v = this.view(ask.phone), to = this.to, easing = this.cap.lift !== to.lift || this.cap.zk !== to.zk;
     if (this.held || this.ease.span === 0) this.cap = { lift: to.lift, zk: to.zk };
     else if (this.cap.lift !== to.lift || this.cap.zk !== to.zk) this.cap = this.easedAt((performance.now() - this.easeT0) / STEP_MS);
     const moving = this.cap.lift !== to.lift || this.cap.zk !== to.zk;
+    if (easing && !moving) this.host.reframed();
     return { ...this.camera(v, this.cap), moving };
   }
 

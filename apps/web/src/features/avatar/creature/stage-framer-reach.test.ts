@@ -148,6 +148,67 @@ it.each([["t1", false], ["sidevoice-web", false], ["t1", true], ["sidevoice-web"
   }
 }, 90_000);
 
+it("a phone's rows wait for the framing it stands at, then only grow: a call that goes from resting to working and back asks for no other crop", async () => {
+  await measured("t1", true); // (its footprint, kept by its shape)
+  const canvas = document.createElement("canvas");
+  document.body.append(canvas);
+  let [w, h] = [PW, PH], mood = "idle", asks = 0;
+  canvas.getBoundingClientRect = () => new DOMRect(0, 0, w, h);
+  canvas.getClientRects = () => [canvas.getBoundingClientRect()] as unknown as DOMRectList;
+  canvas.width = w; canvas.height = h;
+  const stage = new Stage("paint", 768, "wide", { fixed: true }) as unknown as Stage & { aim(cam: unknown, to: object, c: unknown): void };
+  const item = stage.add(rigSpec(creatureFromSeed("t1")), canvas, { turn: 0, off: 0 });
+  // a trial framing's pixels: the rows of what stands on the floor there, taller while it works (what turns over its head)
+  let drawn = [0, 0];
+  const render = (zoom: number, lookY: number | undefined, state: string) => {
+    const cam = stage.camera.clone(), c = item.c as unknown as { minY: number; root: { position: V3 } }, V = c.root.position.constructor;
+    cam.aspect = w / h; cam.updateProjectionMatrix(); stage.aim(cam, { zoom, lookY }, item.c); cam.updateMatrixWorld();
+    drawn = [state === "working" ? 3 : 1.4, c.minY].map((y) => ((1 - new V().set(0, y, 0).project(cam).y) / 2) * h);
+  };
+  const pixels = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => ({ getImageData: (_x: number, _y: number, W: number, H: number) => {
+    const data = new Uint8ClampedArray(W * H * 4);
+    for (let y = Math.max(0, Math.round(drawn[0])); y < Math.min(H, drawn[1]); y++) data.fill(255, y * W * 4, (y + 1) * W * 4);
+    return { data };
+  } })) as never);
+  const frame = new StageFrame();
+  const framer = new StageFramer({ stage, item, canvas, render, mood: () => mood, drawn: () => true, poke() {}, aspect: () => w / h, rows: () => ({ share: 1, top: 0 }), reframed() { asks++; }, measured() {} }, frame);
+  const ask = () => frame.ask({ w, h, dx: 0, dy: 0, phone: true, desktop: false, rest: true, cards: { below: 0, above: 0, xa: 0, xb: w }, opener: null });
+  /** Every answer while it goes to its framing in `state` and stands there. */
+  const through = async (state: string) => {
+    mood = state;
+    const seen: Array<string> = [], until = Date.now() + 20_000;
+    let last = "", still = 0;
+    while (still < 12 && Date.now() < until) {
+      const at = JSON.stringify(framer.step()), rows = JSON.stringify(framer.rowsReach(w, h));
+      if (seen.at(-1) !== rows) seen.push(rows);
+      still = at === last && !JSON.parse(at)?.moving ? still + 1 : 0; last = at;
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    return seen;
+  };
+  try {
+    ask();
+    const rest = await through("idle");
+    expect(rest.length).toBeLessThanOrEqual(2); // whole while it is solved, then its rows, once
+    const idle = framer.rowsReach(w, h)!;
+    expect(idle.bottom).toBeGreaterThan(idle.top);
+    expect(asks).toBeGreaterThan(0);
+    await through("working");
+    const both = framer.rowsReach(w, h)!;
+    expect(both).not.toEqual(idle); // it stands elsewhere to work, and the canvas holds both
+    expect(both.top).toBeLessThanOrEqual(idle.top);
+    expect(both.bottom).toBeGreaterThanOrEqual(idle.bottom);
+    for (const state of ["idle", "working", "listening", "speaking", "idle", "working"]) expect(await through(state)).toEqual([JSON.stringify(both)]);
+    // another tile: whole again until it stands at its own framing there
+    [w, h] = [PW + 26, PH + 30];
+    expect(framer.rowsReach(w, h)).toBeNull();
+    framer.invalidate(); ask();
+    const other = await through("working");
+    expect(other.length).toBeLessThanOrEqual(2);
+    expect(other.at(-1)).not.toBe("null");
+  } finally { framer.dispose(); canvas.remove(); pixels.mockImplementation((() => blank()) as never); }
+}, 90_000);
+
 it("a creature held still while it listens is framed with room for the startle's hop it still plays", async () => {
   const canvas = document.createElement("canvas");
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, W0, H0);

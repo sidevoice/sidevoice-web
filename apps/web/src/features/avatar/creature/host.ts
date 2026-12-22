@@ -491,7 +491,7 @@ export class LiveCreature {
         mood: () => this.mood, drawn: () => !MODES[this.mood].poster, aspect: () => this.fullAspect(),
         rows: () => ({ share: this.laidY, top: this.laidTop }),
         // (by the frame that draws it: a canvas resized now would show cleared until then; draw)
-        reframed: () => { if (this.laidY < 1 || this.framer?.rowsReach(this.css.w / this.laid, this.css.h / this.laidY)) { this.refit = true; this.poke(); } },
+        reframed: () => { if (this.moving && (this.laidY < 1 || this.framer?.rowsReach(this.tile.w, this.tile.h))) { this.refit = true; this.poke(); } },
         // (its crop, the same: by the frame that draws it)
         measured: () => { opts.canvas.dataset.reach = "measured"; this.refit = true; this.poke(); } }, opts.frame);
       this.framer.hold(!this.moving);
@@ -535,6 +535,7 @@ export class LiveCreature {
     // the box as laid out, fractions kept (the creator's getBoundingClientRect): a scaled scene keeps its shape
     const { canvas } = this.opts;
     if (measure) { const box = canvas.getBoundingClientRect(); this.css = { w: box.width, h: box.height }; }
+    this.readTile();
     if (this.opts.framing !== "face" && this.cropTo()) { const box = canvas.getBoundingClientRect(); this.css = { w: box.width, h: box.height }; }
     const { w, h } = this.css;
     let W: number, H: number;
@@ -562,9 +563,10 @@ export class LiveCreature {
    *  half the stage's height and a fraction of its width; the rest was fill for nothing): the share of the tile's width it needs while
    *  it moves (the framer measures the widest of its acts: a desktop's tile, a phone's, web#683), 1 while it is held still (drawn once).
    *  Centred on the creature. Its height: a desktop's is the tile's (its framing steps back and rises for the cards, within the tile); a
-   *  phone's, the rows it reaches at the framing it stands at and the one it eases to (rowsReach: a phone's framing is made to its
-   *  tile's width, so its height is where the pixels go, web#683), taken again whenever the framing moves (reframed). Whole
-   *  1/CROP_STEPS, so a resize does not shift it by a pixel. */
+   *  phone's, the rows it reaches at every framing it has stood at on this tile (rowsReach: a phone's framing is made to its tile's
+   *  width, so its height is where the pixels go, web#683), once it stands at the first: they only grow, so a call settles on one crop
+   *  instead of laying out the canvas, and making its buffers again, at each change of framing. Whole 1/CROP_STEPS, so a resize does
+   *  not shift it by a pixel. */
   private cropFor(fullW: number, h: number): { x: number; y: number; top: number } {
     const whole = { x: 1, y: 1, top: 0 };
     // Only a phone's stage and a desktop's are cropped: what the creature reaches is measured at the framings those draw with
@@ -573,13 +575,14 @@ export class LiveCreature {
     if (!this.framer || !this.moving || !(ask?.phone || ask?.desktop) || !(fullW > 0 && h > 0)) return whole;
     const reach = this.framer.reach(fullW, h); // css px from the middle, or null while it is being measured
     if (reach == null) return whole;
-    const rows = this.framer.rowsReach(fullW, h);
-    return { x: cropShare(reach, fullW), ...(rows ? cropRows(rows.top, rows.bottom, h) : { y: 1, top: 0 }) };
+    if (!ask.phone) return { ...whole, x: cropShare(reach, fullW) };
+    const rows = this.framer.rowsReach(fullW, h); // null until it stands at its first framing here: cropped once, both ways
+    return rows ? { x: cropShare(reach, fullW), ...cropRows(rows.top, rows.bottom, h) } : whole;
   }
 
   /** Lays the canvas out at the shares cropFor says (custom properties styles/call.css reads); whether that changed. */
   private cropTo(): boolean {
-    const { canvas } = this.opts, asked = this.cropFor(this.css.w / this.laid, this.css.h / this.laidY);
+    const { canvas } = this.opts, asked = this.cropFor(this.tile.w, this.tile.h);
     // (a share is a finite number between a step and the whole tile, or the whole tile; a top, one the rows it lays out fit under)
     const want = Number.isFinite(asked.x) && asked.x > 0 && asked.x < 1 ? asked.x : 1;
     const cut = Number.isFinite(asked.y) && asked.y > 0 && asked.y < 1 && Number.isFinite(asked.top) && asked.top >= 0 && asked.top + asked.y <= 1;
@@ -592,21 +595,28 @@ export class LiveCreature {
     return true;
   }
 
-  /** The tile the framing was solved for (css px, the canvas's full width and its height). */
-  private tileBox = "";
+  /** The tile (css px): what the canvas would be laid out at uncropped. Kept while what the canvas's box says of it is within half a px:
+   *  a crop gives its box back to a layout unit, and the framing, made for the tile's exact shape, would be solved again for each one,
+   *  move the creature and ask for the next. */
+  private tile = { w: 0, h: 0 };
+  private readTile() {
+    const w = this.css.w / this.laid, h = this.css.h / this.laidY;
+    if (!(Math.abs(w - this.tile.w) < 0.5 && Math.abs(h - this.tile.h) < 0.5)) this.tile = { w, h };
+  }
+  /** The tile the framing was solved for. */
+  private framedTile: { w: number; h: number } | null = null;
   /** The canvas changed: the framing is solved again where the tile did (its size, so its rows), and only its box read again where only
    *  the crop did (a framing is the same for any part of the tile the canvas shows: solving it again would move nothing, yet write the
    *  cards' place again). */
   private canvasChanged() {
-    // (a phone's canvas laid out at a share of the scene's height gives it back to a layout unit: whole px, so a recrop is not a new tile)
-    const key = (this.css.w / this.laid).toFixed(1) + "x" + (this.laidY < 1 ? Math.round(this.css.h / this.laidY).toFixed(1) : this.css.h.toFixed(1));
-    if (key === this.tileBox) { this.framer?.reboxed(); return; }
-    this.tileBox = key;
+    if (this.framedTile === this.tile) { this.framer?.reboxed(); return; }
+    this.framedTile = this.tile;
     this.framer?.invalidate();
   }
 
-  /** The camera's aspect: the tile's, whatever part of it the canvas shows. */
-  fullAspect(): number { const { canvas } = this.opts, ar = (canvas.width * this.laidY) / (this.laid * canvas.height); return Number.isFinite(ar) && ar > 0 ? ar : 1.5; }
+  /** The camera's aspect: the tile's own, whatever part of it the canvas shows and at however many pixels (their rounding is not a new
+   *  shape: each step of the governor, and each crop, had the framing solved again). */
+  fullAspect(): number { const ar = this.tile.w / this.tile.h; return Number.isFinite(ar) && ar > 0 ? ar : 1.5; }
 
   /** The scene's camera for the canvas's shape now. */
   private framingNow(): Framing | null {

@@ -59,8 +59,9 @@ resizes only the creatures in motion (one held still keeps the size it was drawn
 
 - **The stage** (`<CharacterAvatar scene live …>`, `framing: "scene"`): one canvas over the tile, or, while the creature
   moves and its reach is measured, over the part of it that the creature can reach (`host.ts` `cropFor`: about 0.4 of a
-  desktop's width; on a phone 0.89 of its width and only the rows it reaches at the framing it stands at and eases to, about 0.38
-  of its height, `StageFramer.rowsReach`, taken again when the framing moves; a trial framing is still drawn over the scene's whole
+  desktop's width; on a phone 0.89 of its width and only the rows it reaches at the framings it has stood at on that tile,
+  about 0.38 of its height, `StageFramer.rowsReach`: taken once it stands at its first, and only ever more of them, so a call settles on
+  one crop; a trial framing is still drawn over the scene's whole
   height, so the framer reads scene rows; a stage that is neither a phone's nor a desktop's, a narrow window of the app, keeps the whole tile), as many pixels as that box shows (CSS size × the pixel ratio; refit when the ratio
   changes under the same CSS box, a window moved to another screen): on a phone the pixel ratio up to 3 within 900 k px
   (web#683), on a desktop stage whose framing says it is not a phone up to 2 within 2160 px and 4.2 M px, and on both the
