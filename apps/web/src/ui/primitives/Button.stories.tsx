@@ -28,7 +28,7 @@ function Role({ name, use, children }: { name: string; use: string; children: Re
     <div className="catalogue-row">{children}</div>
   </>;
 }
-const roles = { display: "grid", gridTemplateColumns: "minmax(180px, 260px) minmax(0, 1fr)", gap: "18px 24px", alignItems: "center" } as const;
+const roles = { display: "grid", gridTemplateColumns: "minmax(0, 260px) minmax(min-content, 1fr)", gap: "18px 24px", alignItems: "center" } as const;
 /** What the catalogue's Copy details copies: a failed service's details, as JSON. */
 const DETAILS = JSON.stringify({ state: "service-failed", service: "launchd", attempts: 2, limit: 3 }, null, 2);
 

@@ -103,9 +103,9 @@ function Specimens() {
 export const Errors: Story = {
   name: "Errors · dialog and phone",
   tags: ["!autodocs"],
-  parameters: { catalogue: { width: 820 } },
+  parameters: { catalogue: { width: 0 } },
   render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 380px) 360px", gap: 40, alignItems: "start" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 330px), 1fr))", gap: 40, alignItems: "start" }}>
       {[false, true].map((phone) => (
         <section key={String(phone)} style={{ display: "grid", gap: 12, minWidth: 0 }}>
           <p className="catalogue-label" style={{ fontSize: "var(--sv-font-sm)", color: "var(--sv-text)" }}>{phone ? "Phone, 360" : "Dialog width"}</p>
