@@ -15,12 +15,12 @@ export function ModeStep({ mode, onChange, t }: { mode: VoiceMode; onChange(mode
     <RadioGroup<VoiceMode> id="wizard-mode" className="machine-choices wizard-mode-choices" label={t("autoSetup.mode.intro")} value={mode} onValueChange={onChange}>
       <ChoiceCard value="recommended" id="wizard-mode-recommended" className="machine-choice">
         <SidevoiceMark size={20} />
-        <Text as="strong" weight="semibold" className="machine-choice-title">{t("runtime.recommended")}</Text>
+        <Text as="strong" weight="medium" className="machine-choice-title">{t("runtime.recommended")}</Text>
         <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.body")}</Text>
       </ChoiceCard>
       <ChoiceCard value="custom" id="wizard-mode-custom" className="machine-choice">
         <SettingsIcon size={20} />
-        <Text as="strong" weight="semibold" className="machine-choice-title">{t("autoSetup.mode.custom")}</Text>
+        <Text as="strong" weight="medium" className="machine-choice-title">{t("autoSetup.mode.custom")}</Text>
         <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.mode.customNote")}</Text>
       </ChoiceCard>
     </RadioGroup>
