@@ -14,8 +14,8 @@ import "./stage-voice.css";
 
 /* The room's call bar: the dock (decided, operator 2026-12-02, out of V7's options; the others and their switch are gone). One
  * raised tray, its edge a hairline, every button flat on it, 4px apart: the microphone's group (the devices' caret, the level's
- * meter and the microphone: decided, operator 2026-12-03) in a quiet well, captions and skip, a hairline, the call (the one filled
- * control: join green, leave red), a hairline, ⋮; the transcript's button at the right end, raised the same way. Every other button
+ * meter and the microphone: decided, operator 2026-12-03), captions and skip, a hairline, the call (the one filled
+ * control: join green, leave red), a hairline, ⋮. Every other button
  * is the bar's round 48px (the touch
  * size where the pointer is coarse; on a phone the buttons share the screen's width, down to 40px). Hover and press lay the
  * theme's neutral wash on the button alone; ⋮ open is in the accent. The rules: features/call/call-view.css "the room's call bar:

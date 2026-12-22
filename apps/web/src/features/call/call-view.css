@@ -10,16 +10,16 @@
  * and the captions' row (stage-voice.css .stage-captions). The tile takes what the other two leave, and they keep their height
  * whatever they hold, so the creature is framed once for a window. A size container: the captions' type follows it. */
 .call-stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 0 var(--room-gutter); container: call / size; }
-/* The stage's error (CallStage BootError), laid over the stage's top, over its band rather than the call, pushing
- * nothing (decided 2026-10-15); it closes with its ×, and its Details open inside it. */
-.call-stage { position: relative; }
-#error.stage-error { position: absolute; z-index: 30; top: var(--sv-space-2); left: 50%; transform: translateX(-50%);
-  width: min(40rem, calc(100% - 2 * var(--sv-space-4))); max-height: calc(100% - 2 * var(--sv-space-4)); overflow: auto;
+/* The stage's error (CallStage BootError), hung from the band over the creature, so the title and the transcript's button stay in
+ * reach; it pushes nothing (decided 2026-10-15), closes with its ×, and its Details open inside it. */
+#error.stage-error { position: absolute; z-index: 30; top: 100%; left: 50%; transform: translateX(-50%);
+  width: min(40rem, 100%); max-height: calc(100cqh - var(--sv-header-height) - var(--sv-space-4)); overflow: auto;
   border-radius: var(--sv-radius-lg); box-shadow: var(--sv-shadow-md); }
 #error.stage-error .ui-alert { border-radius: inherit; }
 
-/* The band: as tall as every top band (the conversations' brand's, the transcript's), its two ends centred in it. */
-.stage-band { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); height: var(--sv-header-height); }
+/* The band: as tall as every top band (the conversations' brand's, the transcript's), taller where a larger text needs it, its two
+ * ends centred in it. */
+.stage-band { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: var(--sv-header-height); }
 .stage-band > .transcript-entry { flex: none; margin-inline-start: auto; }
 /* On a phone, right under the header's gear, centred on it. */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .stage-band > .transcript-entry { margin-inline-end: calc(-1 * var(--sv-space-1)); } }
@@ -116,6 +116,8 @@
  * creature is not framed again for it. One with its fix (`data-help`) is read and copied from: it takes its room. */
 .join-status[data-state="failed"]:not([data-help]) { position: absolute; z-index: 5; inset-inline: var(--room-gutter); bottom: calc(100% - var(--sv-space-5));
   width: fit-content; max-width: min(30rem, 100% - 2 * var(--room-gutter)); margin-inline: auto; border-radius: var(--sv-radius-lg); background: var(--sv-bg); }
+/* The agent's badge steps aside for it. */
+.call-column:has(.join-status[data-state="failed"]:not([data-help])) .stage-captions > .stage-tags { visibility: hidden; }
 /* The step's dot: a StatusDot sm in the accent, blinking while the step goes on; only its place in the line is here. */
 .join-status-dot { margin-inline-end: var(--sv-space-1-5); vertical-align: 0; }
 
@@ -183,19 +185,32 @@
   .call-bar:not(.card-call-bar) { --sv-call-button: clamp(40px, calc((100vw - 96px) / 6), 56px); }
   .call-bar:not(.card-call-bar) #call-controls #connect { width: calc(var(--sv-call-button) + 8px); }
 }
-/* ---------- a window too short to stand the words under the creature (a phone on its side): the creature takes the whole height at the
- * start, the band and the captions stand beside it, and the bar takes as little as it can ---------- */
+/* ---------- a window too short to stand the words under the creature (a phone on its side): two columns over the bar, the creature at the
+ * start with the whole height, and beside it what is said and read: the room's notices, the band, the captions. The column and the
+ * stage give their boxes up for it. What does not fit is the notices', which scroll; nothing reaches the creature or the bar. ---------- */
 @media (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
-  .call-stage:not([data-empty]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(0, 1fr); column-gap: var(--sv-space-3); }
-  .call-stage:not([data-empty]) > .stage-band { grid-area: 1 / 2; }
-  .call-stage:not([data-empty]) > .stage-slot { grid-area: 1 / 1 / 3 / 2; margin-bottom: 0; }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, auto) min-content minmax(min-content, 1fr) auto; column-gap: var(--sv-space-3); padding-inline: var(--room-gutter); }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .call-column, .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .call-column > .call-stage { display: contents; }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .room-notices { grid-area: 1 / 2; min-height: 0; overflow-y: auto; padding-inline: 0; }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .room-notices .ui-alert { margin-top: var(--sv-space-1); padding-block: var(--sv-space-1-5); }
+  .call-stage:not([data-empty]) > .stage-band { grid-area: 2 / 2; align-items: start; min-height: 0; padding-top: var(--sv-space-1); }
+  .call-stage:not([data-empty]) > .stage-band > .transcript-entry { margin-top: 2px; }
+  #error.stage-error { max-height: calc(100svh - 2 * var(--sv-header-height) - 88px); }
+  .call-stage:not([data-empty]) .stage-heading { margin-block: 0; }
+  .call-stage:not([data-empty]) > .stage-slot { grid-area: 1 / 1 / 4 / 2; margin-bottom: 0; }
   .call-stage:not([data-empty]) > .stage-slot .stage-wanted { inset-block: 6%; }
-  .call-stage:not([data-empty]) > .stage-captions { grid-area: 2 / 2; align-self: center; margin-block: 0; }
-  /* Can't receive hangs from the title into this column: the words' row gives it the top and stands at the foot. */
-  .call-stage:not([data-empty]):has(.stage-holding) > .stage-captions { align-self: end; }
+  .call-stage:not([data-empty]) > .stage-captions { grid-area: 3 / 2; align-self: center; margin-block: 0; }
+  /* Can't receive stands in the column too, under the title and the transcript's button, its reason on the same line; with nothing said, its badge's row is the notices'. */
+  .call-stage:not([data-empty]) .stage-holding { position: static; display: block; max-width: none; margin: 0 -.35em; }
+  .call-stage:not([data-empty]) .stage-band:has(> .transcript-entry) .stage-holding { margin-inline-end: calc(-44px - var(--sv-space-3)); }
+  .call-stage:not([data-empty]) .stage-holding-line { margin-inline-end: .5em; }
+  .call-stage:not([data-empty]):has(.stage-holding) > .stage-captions:not(:has(> .vcap)) { display: none; }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) .call-bar { grid-area: 4 / 1 / auto / -1; padding-inline: 0; }
   .call-bar:not(.card-call-bar) { --sv-call-button: 44px; padding-block: 0 calc(var(--sv-space-2) + var(--sv-inset-bottom)); }
   .call-bar:not(.card-call-bar) .controls { row-gap: 0; }
-  .join-status[data-state="failed"]:not([data-help]) { bottom: calc(100% - var(--sv-space-3)); }
+  /* A failed join: over the words' column alone, off the creature's feet. */
+  .join-status[data-state="failed"]:not([data-help]) { inset-inline: calc((100% - var(--sv-space-3)) * .4 + var(--sv-space-3)) 0; bottom: calc(100% - var(--sv-space-3)); max-width: 100%; }
 }
 
 /* Nothing here moves for a device that asks for less motion: the call holds still (the join's dot is a StatusDot, still by itself). */
@@ -251,8 +266,9 @@
 .stage-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 
 /* The conversation's name and its machine, in the band (CallStage StageBand): the name at a title's size, one line cut with an
- * ellipsis, the machine plain under it. The desktop card's heading names its machine in a small chip (.stage-machine's own look). */
-.stage-title { flex: 1; min-width: 0; font-size: var(--sv-font-lg); }
+ * ellipsis, the machine plain under it. They follow the text setting as what is on the stage does (--sv-stage-text-scale), so a large
+ * one leaves the creature and the dock clear. The desktop card's heading names its machine in a small chip (.stage-machine's own look). */
+.stage-title { flex: 1; min-width: 0; font-size: calc(var(--sv-font-lg-base) * var(--sv-stage-text-scale, 1)); }
 .stage-title h2 { display: flex; align-items: center; gap: .4em; min-width: 0; margin: 0; font-size: 1em; line-height: 1.25em;
   font-weight: var(--sv-weight-semibold); letter-spacing: -.01em; color: var(--sv-text); }
 .stage-machine { display: inline-flex; align-items: center; gap: .3333em; flex: 0 1 auto; min-width: 0; max-width: 16em; height: 1.8333em; padding: 0 .6667em;
@@ -260,7 +276,7 @@
   font-size: .6em; line-height: 1.3333em; font-weight: var(--sv-weight-semibold); white-space: nowrap; color: var(--sv-text-muted); }
 .stage-machine > svg { flex: none; width: 1em; height: 1em; }
 .stage-machine > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.stage-title .stage-machine { height: auto; padding: 0; border: 0; background: none; font-size: var(--sv-font-sm); line-height: 1.3; font-weight: var(--sv-weight-regular); }
+.stage-title .stage-machine { height: auto; padding: 0; border: 0; background: none; font-size: calc(var(--sv-font-sm-base) * var(--sv-stage-text-scale, 1)); line-height: 1.3; font-weight: var(--sv-weight-regular); }
 /* Two rows, the name over its machine, as one quiet button that opens what the call runs on (CallDetails): the theme's
  * neutral wash on hover and on press (`ui-state`) and while its details are open — never an accent block over the title
  * (operator, 2026-12-01) —, a chevron after the name that turns while they are, and the warning dot
@@ -401,6 +417,6 @@
  * behind the words, which stay in the ink. */
 /* Hung from the band under the name: it moves neither the creature nor its words as it comes and goes. */
 .stage-holding { position: absolute; top: 100%; inset-inline-start: -.35em; display: grid; justify-items: start; gap: .25em; max-width: min(100%, 32em); margin: 0; padding: .35em .7em; border-radius: var(--sv-radius-lg, 14px);
-  background: color-mix(in srgb, var(--sv-state-attention) 16%, var(--sv-surface)); color: var(--sv-text); font-size: var(--sv-font-sm); line-height: 1.35em; font-weight: var(--sv-weight-semibold); text-align: start; }
+  background: color-mix(in srgb, var(--sv-state-attention) 16%, var(--sv-surface)); color: var(--sv-text); font-size: calc(var(--sv-font-sm-base) * var(--sv-stage-text-scale, 1)); line-height: 1.35em; font-weight: var(--sv-weight-semibold); text-align: start; }
 .stage-holding-line { display: inline-flex; align-items: center; gap: .4em; }
 .stage-holding-why { font-size: 1em; font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); overflow-wrap: anywhere; }

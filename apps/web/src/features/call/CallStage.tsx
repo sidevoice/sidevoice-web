@@ -110,6 +110,7 @@ function StageBand({ stage }: { stage?: StageConversation }) {
         {stage.mood === "holding" && <StageHolding stage={stage} t={translator()} />}
       </div>}
       <TranscriptEntry />
+      <BootError />
     </header>
   );
 }
@@ -164,7 +165,7 @@ function StageHolding({ stage, t }: { stage: StageConversation; t: Translate }) 
 }
 
 /** The room's errors (#error is the runtime's id), as people read them: what was raw about one is behind its Details.
- *  Laid over the top of the stage, over its band rather than the call (decided 2026-10-15), never pushing anything,
+ *  Hung from the band over the top of the creature, clear of the title and the transcript's button, never pushing anything,
  *  and closed by the person. The box stays in the page so what appears in it is read out at once. */
 function BootError() {
   const t = translator();
@@ -192,7 +193,6 @@ export function CallStage() {
   const here = !unpaired && !!stage.threadId;
   return (
     <section className="call-stage" aria-label={t("stage.label")} data-empty={here ? undefined : ""}>
-      <BootError />
       <StageBand stage={here ? stage : undefined} />
       {unpaired ? <UnpairedStage ref={emptyRef} text={unpaired} />
         : here ? <StageTile />
