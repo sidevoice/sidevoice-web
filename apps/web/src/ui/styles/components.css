@@ -71,7 +71,7 @@
 .ui-button--danger { --b-bg: var(--sv-danger-fill); --b-fg: var(--sv-on-danger-fill); }
 /* Link: inline accent text; underlined on hover alone, and always inside a sentence. */
 .ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; }
-:is(p, li, span) > .ui-button--link { text-decoration-line: underline; }
+:is(p, li, span, .ui-text, .ui-alert-title) > .ui-button--link { text-decoration-line: underline; }
 
 @media (hover: hover) {
   .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-hover); }
@@ -132,7 +132,7 @@
 .ui-button[data-loading] .ui-button-content { opacity: 0; }
 /* Sizes: 32/40/48 high, 12/16/20 padding (--b-pad), icons 16/18/20 with a 6/8/8 gap, radius 8/10/12, and a minimum width at
  * md and lg so "OK" never reads as an icon button (sm keeps its words' width). */
-.ui-button--md:not(.ui-button--icon) { min-width: 80px; }
+.ui-button--md:not(.ui-button--icon, .ui-button--link) { min-width: 80px; }
 .ui-button--sm { --b-pad: var(--sv-space-3); min-height: var(--sv-control-sm); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
 .ui-button--sm svg { width: 16px; height: 16px; }
 .ui-button--lg { --b-pad: var(--sv-space-5); min-height: var(--sv-control-lg); min-width: 96px; border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); }
@@ -1799,7 +1799,11 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-link:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 .ui-link:has(> svg) { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
 .ui-link > svg { flex: none; }
-@media (pointer: coarse) { .ui-link:has(> svg) { position: relative; } .ui-link:has(> svg)::after { content: ""; position: absolute; inset: -12px 0; } }
+/* A finger reaches 44px of a link, and of a Button that looks like one, centred on its words; its drawing stays the line's. */
+@media (pointer: coarse) {
+  .ui-link { position: relative; }
+  :is(.ui-link, .ui-button--link)::after { content: ""; position: absolute; inset-block: calc((100% - 44px) / 2); inset-inline: 0; }
+}
 
 /* ----- Pressable (Pressable.tsx): a bare button whose look is its content — an avatar, a heading that opens something, a tile
  * drawn as a picture. Nothing of a button's own (no fill, edge, padding or type); it wears `ui-state` (above): the hover and
