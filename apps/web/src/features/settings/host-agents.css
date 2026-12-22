@@ -78,7 +78,9 @@
   .host-agent-status-line { flex-wrap: wrap; row-gap: var(--sv-space-1); }
   /* The words never take the (i)'s room, so it is never sent to a line of its own. */
   .host-agent-status:not(:last-child) { max-width: calc(100% - var(--sv-control-sm) - var(--sv-space-1)); }
-  .host-agent-actions { grid-column: 2; flex-wrap: wrap; justify-content: flex-start; gap: var(--sv-space-2); }
+  /* A quiet button's words start where the name does (its padding hangs out); beside another it stands as far as before. */
+  .host-agent-actions { grid-column: 2; flex-wrap: wrap; justify-content: flex-start; gap: var(--sv-space-2) var(--sv-space-5); }
+  .host-agent-quiet { margin-inline-start: calc(-1 * var(--sv-space-3)); }
   .host-agent-actions:empty { display: none; }
   .host-agent-failure, .host-agent-panel { margin-inline: var(--sv-space-4); }
 }

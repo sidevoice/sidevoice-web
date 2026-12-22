@@ -201,7 +201,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             every width (host-agents.css never reorders them). */}
         <span className="host-agent-actions">
           {connected ? can.disconnect !== false && <Tooltip content={t("agents.hint.disconnect", { agent: agent.label })}>
-              <Button ref={action} variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
+              <Button ref={action} className="host-agent-quiet" variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
                 aria-haspopup="dialog" onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
             </Tooltip>
             // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
@@ -211,7 +211,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
                 onClick={() => run("connect")}>{outdated ? <><UpdateIcon />{t("agents.update")}</> : <><LinkIcon />{t("agents.connect")}</>}</Button>
             </Tooltip>}
           {hasManualInstructions && <Tooltip content={handHint}>
-            <DisclosureButton disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>
+            <DisclosureButton className="host-agent-quiet" disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>
               {t(agent.registration === "foreign" ? "agents.foreign.manual.toggle" : "agents.manual.toggle")}
             </DisclosureButton>
           </Tooltip>}
