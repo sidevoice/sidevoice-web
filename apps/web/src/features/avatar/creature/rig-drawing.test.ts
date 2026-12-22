@@ -132,8 +132,13 @@ it.each(["can", "onigiri"])("a beret comes down over a head whose front is a wal
   expect(rim.z).toBeGreaterThan(front(rim.y) + 0.03);
 });
 
+it("a chef hat's band covers the sharp edge of a can: the head shows nowhere over it", () => {
+  const { points, top, front } = worn("can", "chef-hat"), before = points.filter((p) => p.z > 0 && Math.abs(p.x) < 0.12);
+  for (let down = 0.02; down < 0.15; down += 0.02) expect(Math.max(...before.filter((p) => Math.abs(p.y - top + down) < 0.03).map((p) => p.z)), String(down)).toBeGreaterThan(front(top - down));
+});
+
 /** The hats worn over the ears. */
-const OVER_EARS = ["beret", "mortarboard"];
+const OVER_EARS = ["beret", "mortarboard", "chef-hat"];
 it.each(OVER_EARS.flatMap((hat) => ["bear-ears", "cat-ears", "bunny-ears", "horns"].map((part) => [hat, part])))("a %s runs whole across %s: none is drawn where the hat is", (hatName, part) => {
   interface Masked extends Drawn { material: Drawn["material"] & { stencilWrite: boolean; stencilRef: number; stencilFunc: number; stencilZPass: number } }
   const meshes = (parts: string[]) => { const all: Masked[] = []; drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body: "box", parts }).item.c.root.traverse((o) => { if ((o as unknown as Masked).isMesh) all.push(o as unknown as Masked); }); return all; };

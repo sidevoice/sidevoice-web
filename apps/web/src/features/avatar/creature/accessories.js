@@ -229,6 +229,9 @@ function kit(ctx) {
     const f = hitBody(V(cx, y, 5), V(0, 0, -1)), b = hitBody(V(cx, y, -5), V(0, 0, 1)), cz = f && b ? (f.p.z + b.p.z) / 2 : 0;
     return V(cx + 1.3e-4, y, cz + 0.9e-4); // nudged: rays aimed here never pass exactly through a pole vertex
   };
+  // How far the head reaches from its axis along d (level), `down` from its top; and whether its top has a sharp edge all round (a can)
+  const reach = (down, d) => { const q = axisAt(ctx.T - down); return hitBody(q.clone().addScaledVector(d, 5), d.clone().negate())?.p.distanceTo(q) ?? 0; };
+  const sharpTop = () => reach(0.06, V(0, 0, 1)) > 0.94 * reach(0.3, V(0, 0, 1));
   // Seat of a hat: `depth` below the head top but never onto the eyes; the head's section there, as radii per
   // azimuth. `maxR` makes a perched hat: it moves up until the head fits (flat tops stop just under the top) and
   // never gets wider than maxR.
@@ -326,7 +329,7 @@ function kit(ctx) {
     const h = new X.Group(); h.position.copy(pivot); h.rotation.set(rx, ry, rz); ctx.group.add(h);
     const inner = new X.Group(); inner.position.copy(pivot).negate(); h.add(inner); return inner;
   };
-  return { hitOn, hitBody, near, et, axisAt, seat, capGeo, rimRoll, ribbon, flat, crown, inFront, part, tilt };
+  return { hitOn, hitBody, near, et, axisAt, reach, sharpTop, seat, capGeo, rimRoll, ribbon, flat, crown, inFront, part, tilt };
 }
 
 function acc(name, slot, label, build) {
@@ -406,7 +409,7 @@ acc('cowboy-hat', 'head', 'cowboy hat', (ctx, k) => {
 
 // Chef's toque: a straight band and a cloud of puffs on top (one line round them all). White.
 acc('chef-hat', 'head', 'chef hat', (ctx, k) => {
-  const s = k.seat(0.26), rr = s.rref, bh = 0.18;
+  const bh = 0.18, s = k.seat(k.sharpTop() ? bh - 0.01 : 0.26), rr = s.rref; // (its band covers a sharp edge: a rounded top is narrower than the band by there)
   k.part(sits(bandRing(s, rr - 0.02, rr + 0.05, 0.005, bh, 0.02), 0.075), C.white); // (its foot out of the head, for its line)
   k.part(revolve(s, profile([[0, 0], [rr - 0.02, 0], [rr - 0.02, bh + 0.06, 0.08], [0, Math.max(bh + 0.2, ctx.T - s.y + 0.06)]], 6, 0.04)), C.white, { ol: 0 });
   // the puffs, six round the crown and one over them, as [centre, half width, half height] from the middle of the cloud. They come out from
@@ -422,6 +425,7 @@ acc('chef-hat', 'head', 'chef hat', (ctx, k) => {
     return D > 0 ? (B + Math.sqrt(D)) / A : 0;
   }));
   k.part(sits(grid(49, 120, (i, j) => { const e = (i / 48 - 0.5) * Math.PI, ph = (j / 120) * TAU, d = V(Math.cos(e) * Math.sin(ph), Math.sin(e), Math.cos(e) * Math.cos(ph)); return c.clone().addScaledVector(d, reach(d)).toArray(); }, () => c), -0.6), C.white); // (one line round the cloud, none between its puffs)
+  ctx.overEars(ctx.group);
 });
 
 // Pirate tricorn: the brim turned up on three sides, a point at the front, gold trim along the edge. Black.
@@ -448,8 +452,7 @@ acc('tricorn', 'head', 'pirate hat', (ctx, k) => {
 acc('beret', 'head', 'beret', (ctx, k) => {
   // a head whose front is a wall (one much deeper than wide, or with a sharp edge round its top) does not fall away under the rim: there the
   // beret comes down over it, its rim outside and lower than where the two meet
-  const reach = (down, d) => { const q = k.axisAt(ctx.T - down); return k.hitBody(q.clone().addScaledVector(d, 5), d.clone().negate())?.p.distanceTo(q) ?? 0; }, front = V(0, 0, 1);
-  const wall = reach(0.17, front) > 1.5 * reach(0.17, V(1, 0, 0)) || reach(0.06, front) > 0.94 * reach(0.3, front);
+  const wall = k.sharpTop() || k.reach(0.17, V(0, 0, 1)) > 1.5 * k.reach(0.17, V(1, 0, 0));
   const s = k.seat(0.17, { minR: 0.3, maxR: wall ? 0.72 : 0.6 }), rr = s.rref, bt = Math.max(0.22, ctx.T - s.y + 0.12);
   const prof = profile(wall
     ? [[0, -0.01], [rr + 0.03, -0.01], [rr + 0.16, -0.08, 0.04], [rr + 0.25, 0.02, 0.1], [rr * 0.75, bt - 0.02, 0.2], [0, bt]]
