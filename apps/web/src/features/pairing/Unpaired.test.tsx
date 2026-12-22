@@ -127,11 +127,10 @@ test("the one the screen shows wins over the first listed", () => {
   expect(tone(stageState()!)).toBe(avatarColor(avatarFor(OTHER_KEY)));
 }, WHOLE_APP_MS);
 
-test("only that sentence: a paired machine that is away is still the join line's note, and the stage is the room's", () => {
+test("only that sentence: a paired machine that is away is one of the room's notices, and the stage is the room's", () => {
   room({ ...IN_THE_APP_UNPAIRED, localHostAvailable: false, inApp: false, pairings: [NUC], callNode: NUC.fp, machineLinks: { [NUC.fp]: { reach: "away", via: "" } } });
-  expect(line()).toBeVisible();
-  expect(line()).toHaveTextContent(/“NUC” cannot be reached by any route/);
-  expect(line().querySelector(".sr-only")).toBeNull();
+  expect(line()).not.toBeVisible();
+  expect(document.querySelector(".room-notices")).toHaveTextContent(/“NUC” cannot be reached by any route/);
   expect(stageState()).toBeNull();
 }, WHOLE_APP_MS);
 

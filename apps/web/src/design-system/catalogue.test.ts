@@ -159,7 +159,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/call/TranscriptEntry": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Phone" },
   // The call bar (Product/Call/CallToolbar).
   "features/call/CallIndicators": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
-  "features/call/JoinStatus": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/Joining" },
   // The transcript (Product/Conversation/TranscriptPanel); its runs of bubbles (Product/Conversation/Bubbles).
   "features/conversation/MessageList": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
   "features/conversation/Composer": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
@@ -202,8 +201,8 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/pairing/ConnectorSteps": { holder: "features/pairing/PrepareThisComputer", story: "Product/Disclosures/PrepareHere" },
   // The pairing's viewfinder, opened by Scan QR code in the code's label row (the phone app's stand-in camera).
   "features/pairing/ScanOverlay": { holder: "features/pairing/PairMachine", story: "Product/Pairing/Scan a code/Entry" },
-  // The fix for a machine that answers under another name (a proxy that drops the Host): the pairing dialog's alert and the call bar's join line both end in it.
-  "features/pairing/HostMismatchHelp": { holder: "features/call/JoinStatus", story: "Product/Call/CallToolbar/JoinFailed" },
+  // The fix for a machine that answers under another name (a proxy that drops the Host): the pairing dialog's alert and the room's join notice both end in it.
+  "features/pairing/HostMismatchHelp": { holder: "features/call/JoinStatus", story: "Product/Call/JoinNotice/AnotherName" },
   // The microphone's picture in the permissions' list.
   "features/avatar/MicrophoneHero": { holder: "features/permissions/PermissionsList", story: "Product/Permissions/PermissionsList/NotAsked" },
 };

@@ -1,42 +1,51 @@
-import { useRoomStore } from "../../state/room-store";
+import { useContext, useState } from "react";
+import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { Alert, StatusDot } from "@sidevoice/ui/primitives";
 import { HostMismatchHelp } from "../pairing/HostMismatchHelp";
 
 /**
  * The single line that accompanies a join: one step at a time, above the call controls, where the
- * person just tapped. It disappears the moment the call is up, and a failure stays in its place
- * with what to do about it. The download modal is a different thing: it belongs to the long steps.
- * Before any tap it can hold one standing note — no machine to talk to — which is not a step and
- * so has no progress dot. A failure takes the line's place as an Alert (danger: the icon and the ring, not the colour
- * alone), its raw text, when it has any, behind its Details; the line's region reads it out.
+ * person just tapped. It disappears the moment the call is up. The download modal is a different thing: it belongs to the long
+ * steps. What is not a step — a join that failed, a call that ended by itself, no machine to talk to — is one of the room's
+ * notices (JoinNotice), at the top with the others.
  * That the device is paired with no machine at all the stage itself says (features/pairing/Unpaired.tsx), so the line says it
  * to assistive tech only.
- *
- * A paired machine that answered under another name than the address used (a reverse proxy that does not pass the original Host
- * on) is told, with its cause and the line that fixes it, as an alert (warning as a standing note, danger as a failed join): a
- * note that has something to do is not a line to read past.
  */
 export function JoinStatus() {
   const join = useRoomStore((state) => state.join);
-  const unpaired = !!join?.unpaired;
-  const line = join
-    ? { text: join.text, state: join.failed ? "failed" as const : join.note ? "note" as const : "busy" as const, details: join.details } : null;
+  const line = join && !join.failed && (!join.note || join.unpaired) ? join : null;
   return (
-    <div
-      id="join-status"
-      className="join-status"
-      role={line?.state === "failed" ? "alert" : "status"}
-      aria-live="polite"
-      data-state={line?.state ?? ""}
-      data-help={join?.mismatch ? "" : undefined}
-      hidden={!line}
-    >
-      {line ? line.state === "failed" ? <Alert tone="danger" failure={{ text: line.text, details: line.details }} footer={join?.mismatch ? <HostMismatchHelp /> : undefined} />
-        : join?.mismatch ? <Alert tone="warning" title={line.text} footer={<HostMismatchHelp />} />
-        : <>
-          {line.state === "note" ? null : <StatusDot kind="accent" size="sm" live="blink" className="join-status-dot" />}
-          <span className={unpaired ? "sr-only" : undefined}>{line.text}</span>
-        </> : null}
+    <div id="join-status" className="join-status" role="status" aria-live="polite" data-state={line ? line.note ? "note" : "busy" : ""} hidden={!line}>
+      {line && <>
+        {!line.note && <StatusDot kind="accent" size="sm" live="blink" className="join-status-dot" />}
+        <span className={line.unpaired ? "sr-only" : undefined}>{line.text}</span>
+      </>}
+    </div>
+  );
+}
+
+/**
+ * What a join, or a call that ended by itself, leaves to be read, as the room says its notices (App.tsx .room-notices): a failure as a
+ * danger Alert, its raw text, when it has any, behind its Details; with no machine to talk to, before any tap, a standing
+ * warning, gone the moment the machine answers. Each can be put away; a note is said again when it comes back or changes.
+ * The region is in the page from the first paint, so what arrives in it is read out.
+ *
+ * A paired machine that answered under another name than the address used (a reverse proxy that does not pass the original Host
+ * on) is told with its cause and the line that fixes it. `paused`: while the call's space waits on something else, nothing is said.
+ */
+export function JoinNotice({ paused = false }: { paused?: boolean }) {
+  const store = useContext(RoomStoreContext);
+  const join = useRoomStore((state) => state.join);
+  const [put, setPut] = useState("");
+  const note = join?.note && !join.unpaired ? join.text : "";
+  if (put && put !== note) setPut("");
+  const footer = join?.mismatch ? <HostMismatchHelp /> : undefined;
+  return (
+    <div id="join-notice" role={join?.failed ? "alert" : "status"} aria-live="polite">
+      {paused ? null
+        : join?.failed ? <Alert tone="danger" title={join.text} details={join.details} footer={footer}
+          onDismiss={() => store?.patch({ joinFailure: "", joinFailureDetails: "" })} />
+        : note && put !== note ? <Alert tone="warning" title={note} footer={footer} onDismiss={() => setPut(note)} /> : null}
     </div>
   );
 }
