@@ -77,6 +77,7 @@
 .logs-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-1) var(--sv-space-3); font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .logs-count { font-variant-numeric: tabular-nums; }
 .logs-actions { display: flex; align-items: center; gap: var(--sv-space-1); }
+.logs-actions > :not(.logs-select) { flex: none; }
 .logs-select { flex: 0 1 11rem; min-width: 0; }
 .logs-status { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .logs-status:empty { display: none; }
@@ -84,7 +85,9 @@
 @media (max-width: 767px) {
   .logs-search { flex: 1 1 10rem; }
   .logs-foot { align-items: flex-start; }
+  /* How many lines on its own line, what to do with them on the next: no action is left alone under the other. */
   .logs-actions { flex-wrap: wrap; }
+  .logs-actions:has(> :nth-child(3)) > .logs-select { flex: 1 0 100%; }
   .logview, .logs-status-box { height: min(64vh, 480px); }
   /* A phone reads at arm's length (ui/styles/tokens.css): a smaller step for a line that is code. */
   .logview { font-size: var(--sv-font-xs); }
