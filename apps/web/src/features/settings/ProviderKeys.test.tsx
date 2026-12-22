@@ -63,7 +63,7 @@ test("connected providers are rows in Your providers — the name, Connected at 
   renderKeys();
   const eleven = row("elevenlabs")!;
   expect(yours()).toContainElement(eleven);
-  expect(within(eleven).getByText("Connected").closest(".provider-row")).toHaveTextContent(/^ElevenLabs\s*Connected/);
+  expect(within(eleven).getByText("Connected").closest(".provider-row")).toHaveTextContent(/^ElevenLabs\s*Connected\s*Disconnect$/);
   // A plain Badge (a dot and a word): connected, green with its green dot (the status rule).
   const connected = within(eleven).getByText("Connected").closest(".ui-badge");
   expect(connected).toHaveAttribute("data-appearance", "plain");

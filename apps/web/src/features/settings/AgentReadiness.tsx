@@ -17,7 +17,7 @@ export function AgentReadiness({ readiness, id, open, onToggle }: { readiness: A
   if (state === "ready") return null;
   return <DisclosureButton className="host-agent-readiness-toggle" open={open} controls={id} onClick={onToggle}>
     {/* Needs attention is a live state (amber, with its dot); Not supported, a fact. */}
-    {state === "needs_attention" ? <Badge className="host-agent-readiness-state" status="attention">{t(labelKey(state))}</Badge>
+    {state === "needs_attention" ? <Badge appearance="plain" className="host-agent-readiness-state" status="attention">{t(labelKey(state))}</Badge>
       : <Badge className="host-agent-readiness-state">{t(labelKey(state))}</Badge>}
   </DisclosureButton>;
 }

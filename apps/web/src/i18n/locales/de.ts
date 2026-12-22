@@ -496,7 +496,7 @@ export const messages: Messages = {
   "pairing.addressPlaceholder": "192.168.1.20 oder https://mac.example",
   "pairing.addressNeeded": "Dieser Code sagt nicht, wo der Rechner ist. Gib seine Adresse ein.",
   "pairing.addressUnreached": "Über die Adressen im Code war der Rechner nicht erreichbar. Gib seine Adresse ein.",
-  "pairing.addressToggle": "Adresse des Rechners eingeben (optional)",
+  "pairing.addressToggle": "Rechneradresse eingeben (optional)",
   "pairing.addressToggleNeeded": "Adresse des Rechners eingeben",
   "pairing.addressWhenAbout": "Wann eine Adresse nötig ist",
   "pairing.addressWhen": "Meist nicht nötig: für eine IP, eine Domain oder eine Tailscale-Adresse, wenn die Adressen im Code den Rechner nicht erreichen. Über das Internet ist https Pflicht.",

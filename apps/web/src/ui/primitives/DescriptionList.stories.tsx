@@ -6,13 +6,14 @@ import { DescriptionItem, DescriptionList } from "./DescriptionList";
 /* Terms and their values, read as a list of so many items. "columns" (default): each term beside its value, the terms' column
  * as wide as its longest, in the small size — a sheet of facts. "stacked": each term over its value as a small muted heading —
  * a recap whose values are long. "details": rows of what something runs on, each an icon in a neutral tile, a small name
- * over its value, and its state at the end. A long value wraps rather than overflow. `translate="no"` on a value that is a name or a
+ * over its value, and its state at the end. "line": one thing's facts on a line, a dot between them, the terms read
+ * but not drawn. A long value wraps rather than overflow. `translate="no"` on a value that is a name or a
  * code. */
 const meta = {
   title: "Primitives/DescriptionList",
   component: DescriptionList,
   args: { layout: "columns" },
-  argTypes: { layout: { control: "inline-radio", options: ["columns", "stacked", "details"] } },
+  argTypes: { layout: { control: "inline-radio", options: ["columns", "stacked", "details", "line"] } },
 } satisfies Meta<typeof DescriptionList>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -50,6 +51,16 @@ export const Details: Story = {
         extra={<Button variant="tonal" size="sm">Add the key</Button>}>eleven_flash_v2_5</DescriptionItem>
     </DescriptionList>
   </div>,
+};
+
+/** A model's facts on one line. Narrow, it wraps, with no dot at the start or the end of a line. */
+export const Line: Story = {
+  args: { layout: "line" },
+  render: (args) => <div style={{ maxWidth: 420 }}><DescriptionList {...args}>
+    <DescriptionItem term="Languages">English, Spanish</DescriptionItem>
+    <DescriptionItem term="Runs on">CPU</DescriptionItem>
+    <DescriptionItem term="Size">148 MB on this device</DescriptionItem>
+  </DescriptionList></div>,
 };
 
 /** Rows that need no word: done (a check), or not there yet (a neutral dash, the value saying why). */

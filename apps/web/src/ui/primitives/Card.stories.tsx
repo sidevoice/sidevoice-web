@@ -35,7 +35,7 @@ export const ChoiceCards: Story = { render: () => <Choices /> };
 function CheckOptions() {
   const [chosen, setChosen] = useState("here");
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 32, maxWidth: 720 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 32, maxWidth: 720 }}>
       {(["float", "inset"] as const).map((check) => (
         <div key={check} className="catalogue-stack">
           <p className="catalogue-label" style={{ margin: 0 }}>{check === "float" ? "float (default) · pops up into place" : "inset · grows in place"}</p>
@@ -81,7 +81,7 @@ function SettingsBlock() {
           <Row label="Thinking sound" description="A soft loop while the agent works." htmlFor="thinking"><Switch id="thinking" checked={on} onChange={setOn} /></Row>
           <Row label="Keep the screen on"><Switch checked={false} onChange={() => {}} /></Row>
           <Row label="A block row" description="Its control goes under the label." block><Button variant="secondary" size="sm">Choose</Button></Row>
-          <Row label="A wide row" description="Its control takes the field's column (280px), as a Select or a Slider does: what comes beside the button later moves no words." wide><Button variant="tonal" size="sm">Try</Button></Row>
+          <Row label="A wide row" description="Its control takes the field's column (336px at most), as a Select or a Slider does: what comes beside the button later moves no words." wide><Button variant="tonal" size="sm">Try</Button></Row>
           <Row label="A disabled row" description="Another setting turns it off: its words in the disabled ink, its control disabled by its owner." disabled><Switch checked={false} disabled onChange={() => {}} /></Row>
         </Group>
       </Section>

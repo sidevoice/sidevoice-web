@@ -57,7 +57,8 @@ const fits = (pane) => {
     const card = element.closest(".updates-settings");
     const inner = card && card !== element ? card.getBoundingClientRect() : null;
     const pad = inner ? parseFloat(getComputedStyle(card).paddingRight) : 0;
-    const bleed = Math.min(pad, Math.max(0, -parseFloat(getComputedStyle(element).marginRight) || 0));
+    // What is inside a button reaches as far as its button does (an Alert's ×, drawn into the padding).
+    const bleed = Math.min(pad, Math.max(0, -parseFloat(getComputedStyle(element.closest("button") || element).marginRight) || 0));
     return box.left < -0.5 || box.right > width + 0.5 || (inner && box.right > inner.right - pad + bleed + 0.5);
   }).map((element) => element.className || element.tagName);
   return { out, paneFits: pane.scrollWidth <= pane.clientWidth + 1, pageFits: document.documentElement.scrollWidth <= width + 1 };

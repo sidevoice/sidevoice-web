@@ -90,14 +90,14 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
     if (after === "connected") { setNote(t("keys.tested")); row.current?.focus(); }
     else setNote(t(("keys.why." + after) as MessageKey, { provider: name, last4: last4 ?? "" }));
   }
-  const pill = testing || waiting ? <Badge appearance="plain" size="sm" status="pending">{t("keys.state.checking")}</Badge>
-    : <Badge appearance="plain" size="sm" status={STATUS[state]}>{t(("keys.state." + state) as MessageKey)}</Badge>;
+  const pill = testing || waiting ? <Badge className="provider-row-state" appearance="plain" size="sm" status="pending">{t("keys.state.checking")}</Badge>
+    : <Badge className="provider-row-state" appearance="plain" size="sm" status={STATUS[state]}>{t(("keys.state." + state) as MessageKey)}</Badge>;
   return (
     <RowPart ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-row-copy">
         {/* Connected or not is all the row says (operator, 2026-11-30): what it is used for and what uses it now are not shown. */}
-        <Text as="strong">{name}</Text>
+        <Text as="strong" weight="medium">{name}</Text>
       </div>
       {pill}
       <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
@@ -128,7 +128,7 @@ function AvailableCard({ provider, name, catalog, onConnected }: ProviderProps &
     <RowPart className="provider-card" role="group" aria-label={name} data-provider={provider}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-card-copy">
-        <Text as="strong">{name}</Text>
+        <Text as="strong" weight="medium">{name}</Text>
         <Text as="span" className="provider-card-purpose" size="sm">{usedFor(provider, catalog, t)}</Text>
       </div>
       <Button ref={connect} id={`provider-connect-${provider}`} className="provider-card-action" variant="tonal" size="sm"

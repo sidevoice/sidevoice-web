@@ -154,15 +154,16 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 @media (hover: hover) { .call-card .card-panel .person:hover { --dot-ring: color-mix(in srgb, var(--fg) 9%, var(--row-ground)); } }
 
 /* ---------- A1: the title card ---------- */
-.title-card { position: relative; width: var(--card-w); --face: 64px; }
+.title-card { position: relative; width: var(--card-w); --face: 64px; --face-in: 4px; }
 .floating-card[data-size=s] .title-card { --face: 56px; }
-.floating-card[data-size=l] .title-card { --face: 76px; }
+.floating-card[data-size=l] .title-card { --face: 76px; --face-in: 5px; }
 .title-card .card-row { gap: 12px; }
-/* The chip clips nothing it holds: its 30% rounding passes inside the corners of the creature's square (inset 7%), so an overflow clip
+/* The chip clips nothing it holds: its 30% rounding passes inside the corners of the creature's square (inset --face-in), so an overflow clip
    would cut what the creature draws there; the creature is fitted to its square instead (creature/extent.ts). */
 .card-face { position: relative; flex: none; width: var(--face); height: var(--face); border-radius: 30%;
   background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--av-color, #c9b6ec) 34%, transparent), var(--sv-accent-soft) 72%); }
-.card-face .sv-avatar { position: absolute; inset: 7%; width: 86%; height: 86%; }
+/* (whole pixels: in a box of a fraction more, its canvas is resampled to the screen's and its line goes soft) */
+.card-face .sv-avatar { position: absolute; inset: var(--face-in); width: calc(var(--face) - 2 * var(--face-in)); height: calc(var(--face) - 2 * var(--face-in)); }
 .title-card .card-who { gap: 1px; padding-right: 24px; }
 /* The title is a line, not a button: the conversations control after it opens the list; nothing shades on hover. */
 .title-card .card-title { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 0; font-size: 14px; font-weight: 600; }
