@@ -240,9 +240,18 @@ function kit(ctx) {
   const seat = (depth, { gap = 0.07, minR = 0.22, maxR = 9, n = 64, y: yForce } = {}) => {
     let y = yForce ?? Math.min(Math.max(ctx.T - depth, et + gap), ctx.T - 0.05);
     if (maxR < 9) {
-      // widest point of the section, from the body's vertices in a thin slab (cheaper than casting rays)
+      // widest point of the section, from the body's vertices in a thin slab and the edges that cross it (cheaper than casting rays; a
+      // straight wall has no vertex there)
       const P = bodyTris(ctx.body), c0 = axisAt(ctx.T - 0.1);
-      const rmaxAt = (yy) => { let r = 0; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - yy) < 0.025) r = Math.max(r, Math.hypot(P[i] - c0.x, P[i + 2] - c0.z)); return r; };
+      const rmaxAt = (yy) => {
+        let r = 0; const out = (x, z) => { r = Math.max(r, Math.hypot(x - c0.x, z - c0.z)); };
+        for (let i = 0; i < P.length; i += 3) {
+          if (Math.abs(P[i + 1] - yy) < 0.025) out(P[i], P[i + 2]);
+          const j = i % 9 === 6 ? i - 6 : i + 3, a = P[i + 1] - yy, b = P[j + 1] - yy; // (the triangle's edge from this corner)
+          if (a * b < 0) out(P[i] + ((P[j] - P[i]) * a) / (a - b), P[i + 2] + ((P[j + 2] - P[i + 2]) * a) / (a - b));
+        }
+        return r;
+      };
       for (let i = 0; i < 20 && y < ctx.T - 0.03 && rmaxAt(y) > maxR; i++) y = Math.min(ctx.T - 0.03, y + 0.025);
     }
     const c = axisAt(y), rho = section(y, c, n).map((r) => clamp(r, minR, maxR));
@@ -437,12 +446,17 @@ acc('tricorn', 'head', 'pirate hat', (ctx, k) => {
 
 // Beret: a soft flat disc worn tilted, with a little stem. Accent colour.
 acc('beret', 'head', 'beret', (ctx, k) => {
-  const s = k.seat(0.17, { minR: 0.3, maxR: 0.6 }), rr = s.rref;
-  const bt = Math.max(0.22, ctx.T - s.y + 0.12);
-  const prof = profile([[0, -0.01], [rr + 0.12, 0.0, 0.05], [rr + 0.26, 0.09, 0.08], [rr * 0.55, bt - 0.01, 0.16], [0, bt]]);
-  const g = k.tilt(V(s.c.x, s.y, s.c.z), -0.05, Math.min(0.26, (ctx.T - s.y) / rr)); // (as far as the head falls away under it: flat on a flat one)
-  ctx.overEars(k.part(sits(revolve(s, prof), 0.3), ctx.accent, { parent: g, pull: 0.32 }));
-  ctx.overEars(k.part(sits(revolve(roundSeat(0.04), profile([[0, 0], [0.04, 0, 0.01], [0.035, 0.09, 0.02], [0, 0.095]])), 0.27), ctx.shade(ctx.accent, 0.25), { parent: g, ol: 0.016, pull: 0.38 })).position.set(s.c.x, s.y + bt - 0.02, s.c.z);
+  // a head whose front is a wall (one much deeper than wide, or with a sharp edge round its top) does not fall away under the rim: there the
+  // beret comes down over it, its rim outside and lower than where the two meet
+  const reach = (down, d) => { const q = k.axisAt(ctx.T - down); return k.hitBody(q.clone().addScaledVector(d, 5), d.clone().negate())?.p.distanceTo(q) ?? 0; }, front = V(0, 0, 1);
+  const wall = reach(0.17, front) > 1.5 * reach(0.17, V(1, 0, 0)) || reach(0.06, front) > 0.94 * reach(0.3, front);
+  const s = k.seat(0.17, { minR: 0.3, maxR: wall ? 0.72 : 0.6 }), rr = s.rref, bt = Math.max(0.22, ctx.T - s.y + 0.12);
+  const prof = profile(wall
+    ? [[0, -0.01], [rr + 0.03, -0.01], [rr + 0.16, -0.08, 0.04], [rr + 0.25, 0.02, 0.1], [rr * 0.75, bt - 0.02, 0.2], [0, bt]]
+    : [[0, -0.01], [rr + 0.12, 0.0, 0.05], [rr + 0.26, 0.09, 0.08], [rr * 0.55, bt - 0.01, 0.16], [0, bt]]);
+  const g = k.tilt(V(s.c.x, s.y, s.c.z), -0.05, Math.min(wall ? 0.16 : 0.26, (ctx.T - s.y) / rr)), near = wall ? 0.05 : 0.32; // (tilted as far as the head falls away under it: flat on a flat one)
+  ctx.overEars(k.part(sits(revolve(s, prof), near - 0.02), ctx.accent, { parent: g, pull: near }));
+  ctx.overEars(k.part(sits(revolve(roundSeat(0.04), profile([[0, 0], [0.04, 0, 0.01], [0.035, 0.09, 0.02], [0, 0.095]])), near - 0.05), ctx.shade(ctx.accent, 0.25), { parent: g, ol: 0.016, pull: near + 0.06 })).position.set(s.c.x, s.y + bt - 0.02, s.c.z);
 });
 
 // Propeller cap: panels in accent and yellow, a two-blade propeller on a stem.
