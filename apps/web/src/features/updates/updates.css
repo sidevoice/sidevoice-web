@@ -18,7 +18,6 @@
 .app-update-progress { flex: 1 1 14rem; }
 .app-update-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-3); }
 .app-update-setting-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 12rem; }
-.app-update-setting-copy .app-update-mode-hint { font-size: var(--sv-font-xs); }
 /* Automatic | Manual fits a 320px card in Spanish too: narrower padding in its segments; where its words are still wider than
  * the card (Spanish, Portuguese at 320px) it is held to it (max-width) and its labels end in an ellipsis, as any Segmented: the
  * card's column (updates-settings.css) is the card's width, never its content's. */

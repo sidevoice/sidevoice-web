@@ -457,8 +457,8 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
           runs now. Where the app can only set it by installing or removing the service (which starts or stops it too),
           it is shown, and says why it cannot change here. The row is the switch's label: a press on its words toggles it. */}
       {loginAction && <label className="host-status-login">
-        <span><Text as="span" className="host-status-login-label">{t("hosts.startAtSignIn")}</Text>
-          <Text as="span" tone="muted" className="host-status-login-hint">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</Text></span>
+        <span><Text as="span" size="md" weight="medium">{t("hosts.startAtSignIn")}</Text>
+          <Text as="span" size="sm" tone="muted" className="host-status-login-hint">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</Text></span>
         <Switch checked={installed} disabled={!!busy || !canSetLogin} aria-label={t("hosts.startAtSignIn")} onChange={(next) => void setLogin(next)} />
       </label>}
       {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions" data-quiet-danger>

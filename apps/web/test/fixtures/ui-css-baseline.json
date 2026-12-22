@@ -45,7 +45,7 @@
  },
  "features/room/machines.css": {
   "uiSelectors": 0,
-  "paint": 50
+  "paint": 47
  },
  "features/room/room.css": {
   "uiSelectors": 2,
@@ -89,7 +89,7 @@
  },
  "features/updates/updates.css": {
   "uiSelectors": 1,
-  "paint": 9
+  "paint": 8
  },
  "styles/app.css": {
   "uiSelectors": 10,
