@@ -92,7 +92,7 @@ export function fittedFace(stage: RigStage, item: Item, framing: { zoom: number 
  *  splash or the busy cogs reach past the canvas's edges (acts-fit.test.ts measures every act's widest frame against both). Either
  *  framing is then stepped back as far as this creature's own footprint needs (fittedFace: a wide body, a brim, their shadows). */
 export const WHOLE_FACE = { fit: true, zoom: 1.8, lookY: 0.4 } as const;
-/** A still face's render, a square kept per face: twice what a list shows it at on a sharp screen, or more, so each canvas takes it brought
+/** A still face's render, a square kept per face: about twice what a list shows it at on the sharpest screen, so each canvas takes it brought
  *  down to its own box's pixels (paintFace). Its full line in that render: about one pixel of a plain screen at a list's size. */
 const FACE_PX = 288, FACE_LINE = 5.5;
 /** A sharp live face's canvas: its box in device pixels, within these (the stage draws exactly as many pixels as it shows). */
