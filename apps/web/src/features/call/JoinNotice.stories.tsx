@@ -16,7 +16,7 @@ const meta = { title: "Product/Call/JoinNotice", component: JoinNotice, tags: ["
 export default meta;
 
 /** The call ended by itself after a while with no sign of the person. */
-export const LeftIdle = notice(() => ({ ...paired(), joinFailure: translator()("room.failure.idle", { minutes: 15 }) }));
+export const LeftIdle = notice(() => ({ ...paired(), joinFailure: translator()("room.failure.idle", { minutes: 15 }), joinEnded: true }));
 /** A join that failed, its raw text behind Details. */
 export const JoinFailed = notice(() => ({ ...paired(), joinFailure: translator()("session.reach.offlineNamed", { host: "NUC" }), joinFailureDetails: "connect ECONNREFUSED 192.168.1.20:45781" }));
 /** Before any tap: the machine cannot be reached. Gone the moment it answers. */

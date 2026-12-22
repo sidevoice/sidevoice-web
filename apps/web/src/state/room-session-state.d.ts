@@ -24,7 +24,7 @@ export interface SessionFacts {
  cancelledInput: boolean; textSending: boolean; micEnabled: boolean; speechOutput: 'on' | 'agents_muted' | 'voice_off';
  voiceState: VoiceState | null;
  /** A join that failed: its sentence, and what was raw about it, for its Details (error-message.ts). */
- joinStep: string | null; joinFailure: string; joinFailureDetails: string; joinProgress: number | null; joinDetail: string; joinSubject: string;
+ joinStep: string | null; joinFailure: string; joinFailureDetails: string; /** With joinFailure: the call ended by itself, as it should; nothing failed. */ joinEnded: boolean; joinProgress: number | null; joinDetail: string; joinSubject: string;
  screenLock: {state: string; note: string}; holding: boolean; userQuietAt: number;
  harness: Record<string, boolean>; turns: Record<string, {session: string; thread: string; status?: string; settled?: boolean; harnessEnded?: boolean; readyAt?: number}>;
  /** The reply being said, and where the voice is in it: the part of `segment`'s text sounding now (`from`, `to`;

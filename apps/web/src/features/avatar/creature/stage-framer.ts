@@ -18,14 +18,8 @@ import { capCentre, capCentreSteps, FRAME_EASE, OPTIC, stageBands, type FrameAsk
 
 /** The reference's desktop stage distance (creator.js VIEWS.desktop). */
 const DESKTOP_ZOOM = 1.32;
-/** The creature's size on the stage, a share of what the framing alone gives (operator, 2026-11-05): half on a desktop;
- *  on a phone, whose creature is framed to the screen's width and its scene to its height, a little more, so the two keep
- *  the same proportion as on a desktop. */
-const CREATURE_SIZE = { desktop: 0.5, phone: 0.65 };
-/** TRIAL, for choosing the size in the playground (DevPanel, "Creature size"): how much larger it is drawn. Goes when it is chosen. */
-let sizeTrial = 1;
-export const SIZE_TRIAL_EVENT = "sidevoice:creature-size";
-export function tryCreatureSize(times: number) { sizeTrial = times; window.dispatchEvent(new Event(SIZE_TRIAL_EVENT)); }
+/** The creature's size on the stage, a share of what the framing alone gives: the same on a desktop and on a phone. */
+const CREATURE_SIZE = 0.65;
 /** The phone's framing until measured, and its side margin and centre (creator.js PHONE). */
 const PHONE = { side: 0.05, mid: 0.5, zoom: 2.6 };
 
@@ -117,9 +111,7 @@ export class StageFramer {
   private ease = { from: { lift: 0, zk: 1 } as Framing, corrFrom: 0, corrTo: 0, span: 0 };
 
   constructor(private host: FramerHost, private frame: StageFrame) {
-    const heard = frame.listen(() => { this.boxed = null; this.solve(); this.host.poke(); }), resized = () => { this.invalidate(); this.host.poke(); };
-    window.addEventListener(SIZE_TRIAL_EVENT, resized);
-    this.off = () => { heard(); window.removeEventListener(SIZE_TRIAL_EVENT, resized); };
+    this.off = frame.listen(() => { this.boxed = null; this.solve(); this.host.poke(); });
   }
 
   dispose() {
@@ -194,7 +186,7 @@ export class StageFramer {
    *  rig's own look height, as the reference draws it. */
   private camera(v: View, f: Framing): { zoom: number; lookY: number | undefined } {
     // A phone's view comes with its look height (phoneFit); a desktop's does not.
-    const zoom = (v.zoom * f.zk) / ((v.lookY != null ? CREATURE_SIZE.phone : CREATURE_SIZE.desktop) * sizeTrial);
+    const zoom = (v.zoom * f.zk) / CREATURE_SIZE;
     if (v.lookY == null && f.lift === 0 && f.zk === 1) return { zoom, lookY: undefined };
     return { zoom, lookY: (v.lookY != null ? v.lookY : 0.3 - (zoom - 1) * 0.55) - f.lift };
   }
