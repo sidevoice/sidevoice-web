@@ -2,7 +2,7 @@
  * desktop window, a sheet from the bottom on a phone (state/call-layout.ts NARROW_QUERY and COMPACT_QUERY say which
  * is which); its runs of messages, and the text box always under them.
  *
- * Its look is the quiet one of the premium redesign (DESIGN-D): the side plane the conversations' column stands on, a
+ * Its look is the quiet one: the side plane the conversations' column stands on, a
  * hairline on its inner edge, the 64px band every top has, the agent's words in a white bubble beside its creature,
  * the person's in their soft one, and no box inside another. It keeps the decided behaviour of the transcript before it:
  * every message's time (T42), an interrupted reply's rest quiet with its tag (T48), a reply never played folded (T57),
