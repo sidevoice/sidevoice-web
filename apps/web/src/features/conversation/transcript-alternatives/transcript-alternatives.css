@@ -7,7 +7,11 @@
 .alt-specimen { display: grid; grid-row: span 5; grid-template-rows: subgrid; min-width: 0; }
 .alt-caption { display: grid; align-content: start; gap: var(--sv-space-1); }
 .alt-panel { display: flex; flex-direction: column; border: 1px solid var(--sv-hairline); border-radius: var(--sv-radius-lg); background: var(--sv-bg-sunken); overflow: hidden; }
-.alt-panel #messages { height: auto; padding-top: var(--sv-space-5); }
+/* The page scrolls, not the conversation: the pointer over it moves the page too. */
+.alt-panel #messages { height: auto; padding-top: var(--sv-space-5); overflow: visible; overscroll-behavior: auto; }
+.alt-one { width: min(100%, 480px); margin: 0 auto; padding: 0 var(--sv-space-4) var(--sv-space-10); }
+.alt-switch { position: sticky; z-index: 5; top: 0; display: grid; justify-items: center; gap: var(--sv-space-2); margin: 0 calc(-1 * var(--sv-space-4)) var(--sv-space-2); overflow-x: auto; padding: var(--sv-space-4) 0; background: var(--sv-bg); }
+.alt-one .alt-specimen { display: grid; grid-template-rows: none; gap: var(--sv-space-4); }
 .alt-call .call-layout { display: flex; height: 100%; }
 @media (max-width: 767px) {
   .alt-board { display: block; width: auto; padding: var(--sv-space-4); }
@@ -24,6 +28,12 @@
 /* No box round what they said (B gives its own). */
 [data-transcript-alt] .message-group[data-role="user"] .chat-bubble:not(.turn-pill) { --bubble-fill: transparent; --bubble-subtle: var(--sv-text-subtle); --bubble-mark: var(--sv-accent-text); --bubble-danger: var(--sv-danger); --bubble-quiet: var(--sv-disabled-text); }
 [data-transcript-alt]:not([data-transcript-alt="b"]) .message-group[data-role="user"] .chat-bubble:not(.turn-pill) { padding: 0; border: 0; border-radius: 0; }
+
+/* ===== E · Two bubbles: today's, and the agent's words in a bubble of the same shape, white, tucked toward its creature */
+[data-transcript-two] .message-group[data-role="assistant"] { gap: 5px; }
+[data-transcript-two] .message-group[data-role="assistant"] .chat-bubble:not(.unheard) { --bubble-fill: var(--sv-bg); max-width: 92%; padding: 9px 14px 10px; border-radius: 16px 16px 16px 6px; }
+[data-transcript-two] .message-group[data-role="assistant"] .chat-bubble:not(.unheard):is([data-position="middle"], [data-position="last"]) { border-top-left-radius: 6px; }
+[data-transcript-two] .chat-bubble.unheard { width: auto; max-width: 92%; margin-left: 0; padding: 9px 14px; border-radius: 6px 16px 16px 6px; }
 
 /* ===== A · Interview: the person's words are the question, in the title's size and weight; the answer has the whole width */
 [data-transcript-alt="a"] .messages-content { gap: var(--sv-space-2); }

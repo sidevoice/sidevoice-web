@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Heading, Text } from "@sidevoice/ui/primitives";
+import { Heading, Segmented, Text } from "@sidevoice/ui/primitives";
 import { CallStage } from "../../call/CallStage";
 import { CallToolbar } from "../../call/CallToolbar";
 import { TranscriptPanel } from "../TranscriptPanel";
@@ -8,18 +8,19 @@ import { Screen, SeededRoom, useSeededStores } from "../../../journeys/catalogue
 import { CallLayoutContext } from "../../../state/call-layout";
 import { RoomStoreContext } from "../../../state/room-store";
 import { translator } from "../../../i18n/translator";
-import { REPLY_STEPS, factsAt, type Moment } from "./conversation";
+import { REPLY_STEPS, caseFacts, factsAt, type CASES, type Moment } from "./conversation";
 import { Messages, Unrolled } from "./Unrolled";
 import "../../call/call-view.css";
 import "./transcript-alternatives.css";
 
-/* Four ways the transcript could tell its two speakers apart, beside today's, to be looked at and chosen from. They are the
+/* Five ways the transcript could tell its two speakers apart, beside today's, to be looked at and chosen from. They are the
  * real components on one conversation: only `data-transcript-alt` on a story's wrapper and the stylesheet beside this file
  * change how they look, and neither is in the app. Once one is chosen this folder goes. */
 
-type Look = "today" | "a" | "b" | "c" | "d";
+type Look = "today" | "e" | "a" | "b" | "c" | "d";
 const LOOKS: { look: Look; name: string; says: string }[] = [
   { look: "today", name: "Today", says: "Your words in a soft bubble, the agent's on the panel." },
+  { look: "e", name: "E · Two bubbles", says: "Your bubble as today's; the agent's the same shape, in white." },
   { look: "a", name: "A · Interview", says: "No boxes. You ask in bold; the answer opens with its creature, like a printed initial." },
   { look: "b", name: "B · Balloon", says: "A drawn balloon each, in the creature's own fine line. Dashed where nobody heard it." },
   { look: "c", name: "C · Thread", says: "No boxes. One line goes from voice to voice: left the agent, right you. It breaks where the voice did." },
@@ -29,7 +30,7 @@ const LOOKS: { look: Look; name: string; says: string }[] = [
 /** The wrapper that turns an alternative on; the names a script opens its turns with are the interface's words. */
 function Alternative({ look, className, children }: { look: Look; className?: string; children: ReactNode }) {
   const names = { "--alt-you": JSON.stringify(translator()("stage.you")), "--alt-agent": JSON.stringify("sidevoice-web") } as CSSProperties;
-  return <div className={className} data-transcript-alt={look === "today" ? undefined : look} style={names}>{children}</div>;
+  return <div className={className} data-transcript-alt={look === "today" || look === "e" ? undefined : look} data-transcript-two={look === "e" || undefined} style={names}>{children}</div>;
 }
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -100,7 +101,33 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 type CallStory = StoryObj<{ moment: Moment; live: boolean }>;
 
-/** Today's and the four, side by side on one conversation (one under another on a phone). */
+type Shown = "all" | "now" | keyof typeof CASES;
+const SHOWN: { value: Shown; label: string }[] = [
+  { value: "all", label: "All" }, { value: "long", label: "Long" }, { value: "cut", label: "Cut off" },
+  { value: "unheard", label: "Not heard" }, { value: "unsent", label: "Not sent" }, { value: "now", label: "Live" },
+];
+
+/** One look at a time, its whole conversation down the page, and the switch over it to change the look in the same place. */
+function OneByOne() {
+  const [look, setLook] = useState<Look>("e");
+  const [shown, setShown] = useState<Shown>("all");
+  const each = LOOKS.find((one) => one.look === look)!;
+  return <Room moment="saying"><div className="alt-one">
+    <div className="alt-switch"><Segmented<Look> label="Transcript" value={look} onChange={setLook} items={LOOKS.map((one) => ({ value: one.look, label: one.name.split(" · ").pop()! }))} />
+      <Segmented<Shown> label="What happens" size="sm" value={shown} onChange={setShown} items={SHOWN} /></div>
+    {shown === "all" ? <Specimen key={look} {...each} /> : <Alternative key={look + shown} look={look} className="alt-specimen">
+      <div className="alt-caption"><Heading level={2}>{each.name}</Heading><Text size="sm" tone="muted">{each.says}</Text></div>
+      {shown === "now" ? NOW.map(({ moment, name }) => <div key={moment}><p className="catalogue-label">{name}</p>
+        <SeededRoom facts={factsAt(moment, { tail: true })}><div className="transcript alt-panel"><Messages /></div></SeededRoom></div>)
+        : <SeededRoom facts={caseFacts(shown)}><div className="transcript alt-panel"><Messages /></div></SeededRoom>}
+    </Alternative>}
+  </div></Room>;
+}
+
+/** The whole conversation in one look, and the switch to the others. */
+export const WholeConversation: Story = { render: () => <OneByOne /> };
+
+/** Today's and the five, side by side on one conversation (one under another on a phone). */
 export const SideBySide: Story = {
   render: () => <Room moment="saying"><div className="alt-board">{LOOKS.map((each) => <Specimen key={each.look} {...each} />)}</div></Room>,
 };
@@ -116,6 +143,8 @@ const full = (look: Look): CallStory => ({
 
 /** Today's, in the call: the reply being said, then your turn, its transcription and the agent working, over and over. */
 export const Today: CallStory = full("today");
+/** E: a bubble each: yours as today's, the agent's the same shape in white, tucked toward its creature. */
+export const ETwoBubbles: CallStory = { ...full("e"), name: "E · Two bubbles" };
 /** A: no boxes. What you say is set as an interview's question, bold; the answer runs the panel's whole width and its creature
  *  stands where a printed page puts its initial. Your open turn is the stage's bare ink, where the question will be. */
 export const AInterview: CallStory = { ...full("a"), name: "A · Interview" };
