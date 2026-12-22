@@ -42,7 +42,7 @@ export function TranscriptPanel() {
         <div className="transcript-grab" aria-hidden="true" />
         <header className="transcript-head">
           <Heading level={2} className="transcript-heading"><Text as="span" className="transcript-title">{t("transcript.title")}</Text></Heading>
-          <IconButton className="transcript-close" label={t("transcript.close")} onClick={close}><TranscriptCloseIcon /></IconButton>
+          <IconButton size="sm" className="transcript-close" label={t("transcript.close")} onClick={close}><TranscriptCloseIcon /></IconButton>
         </header>
         <MessageList conversation={conversation} visible={open} inCall={inCall} />
         <Composer narrow={narrow} />

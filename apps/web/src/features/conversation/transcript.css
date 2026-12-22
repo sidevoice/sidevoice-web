@@ -64,16 +64,18 @@
 .messages-content { display: flex; flex-direction: column; gap: var(--sv-space-4); min-width: 0; margin-top: auto; }
 /* A day's divider: its name, small and quiet, centred. */
 .message-day { display: flex; justify-content: center; min-width: 0; margin: 0; text-align: center; }
-/* A run: the agent's at the left beside its creature, which stands at the run's top in a gutter of its own (T41); the
- * person's at the right. */
+/* A run: the agent's at the left beside its creature, which stands in a gutter of its own at the run's top and stays in
+ * view while the run is on screen (T41); the person's at the right. */
 .message-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
 .message-group[data-role="assistant"] { position: relative; gap: var(--sv-space-3); }
 .message-group[data-role="user"] { justify-items: end; }
 .chat-message-row { display: flex; align-items: flex-end; width: 100%; min-width: 0; }
 .message-group[data-role="assistant"] .chat-message-row { padding-left: var(--sv-space-10); }
 .message-group[data-role="user"] .chat-message-row { justify-content: flex-end; }
-.chat-face { position: absolute; z-index: 2; left: -8px; top: -10px; width: 44px; height: 44px; }
-.chat-face > .sv-avatar { display: block; width: 100%; height: 100%; background: none; }
+/* The gutter runs from just over the run's top to its end (never shorter than the face); in it the face sticks to the top
+ * of the list and leaves with the run's end. Sticking is the scroll's own: no script and no animation. */
+.chat-face { position: absolute; z-index: 2; left: -8px; top: -10px; bottom: 0; width: 44px; min-height: 44px; pointer-events: none; }
+.chat-face > .sv-avatar { display: block; position: sticky; top: 0; width: 44px; height: 44px; background: none; }
 .chat-face > .sv-avatar > :is(canvas, .creature-fallback) { filter: drop-shadow(0 2px 2px rgb(32 16 54 / 22%)); }
 
 /* ----- a message: the person's is a soft bubble tucked toward them (a run reads as one column of speech); the agent's is
@@ -166,7 +168,9 @@
   .chat-bubble:hover .cut-point { opacity: 1; }
   .chat-bubble:hover .cut-rest { color: var(--sv-text-muted); }
 }
-.cut-tag { margin-left: 6px; vertical-align: 1px; }
+/* "Interrupted": a neutral Badge's own soft fill is the panel's ground, so here it takes the pressed tint, which shows on
+ * any ground, in both themes. */
+.cut-tag { --badge-bg: var(--sv-pressed); margin-left: 6px; vertical-align: 1px; }
 
 /* ----- a reply that never played ('bubble-badge', T49–T57): folded, one quiet tinted row with the struck circle and its
  * first line, nothing else; on hover the circle turns into the arrow (production's morph); opened, "Not played" over the
@@ -230,13 +234,15 @@
  * end, waiting for something to send. The runtime owns its value and its disabled state (Composer). */
 .text-composer { flex: none; min-width: 0; padding: var(--sv-space-1-5) var(--sv-space-5) var(--sv-space-5); }
 .composer-field {
-  display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; padding: 5px 5px 5px 14px; border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-lg);
+  display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; padding: 5px 5px 5px 14px; border: 1px solid var(--sv-field-edge); border-bottom-color: var(--sv-border-strong); border-radius: var(--sv-radius-lg);
   background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease);
 }
-@media (hover: hover) { .composer-field:hover { border-color: var(--sv-field-edge-hover); } }
-.composer-field:focus-within { border-color: var(--sv-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
-/* A box that cannot take text (no call, a machine out of reach): a flat grey fill, no edge. */
-.composer-field:has(textarea:disabled) { background: var(--sv-disabled-bg); border-color: transparent; }
+@media (hover: hover) { .composer-field:hover { border-color: var(--sv-field-edge-hover); border-bottom-color: var(--sv-text-muted); } }
+/* In use, as every field: the violet edge and its halo. */
+.composer-field:has(textarea:focus) { outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
+/* A box that cannot take text (no call, a machine out of reach): a flat grey fill, no edge. The fields' own disabled fill
+ * is all but the panel's ground (1.02:1), so this one is the pressed tint. */
+.composer-field:has(textarea:disabled) { background: var(--sv-pressed); border-color: transparent; }
 .text-composer .composer-field .ui-textarea {
   flex: 1; min-width: 0; padding: 6px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
   font-size: var(--sv-font-md); line-height: calc(20px * var(--sv-line-k, 1)); color: inherit;

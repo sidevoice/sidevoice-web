@@ -13,7 +13,7 @@
  },
  "features/conversation/transcript.css": {
   "uiSelectors": 6,
-  "paint": 87
+  "paint": 90
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 5,

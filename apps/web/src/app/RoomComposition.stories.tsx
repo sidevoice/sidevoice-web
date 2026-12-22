@@ -6,10 +6,10 @@ import { RoomPage } from "../journeys/room-page";
 import type { SeededLayout } from "../journeys/catalogue-kit";
 import { WORKING_SHOWN_AFTER_MS } from "../state/room-session-state.js";
 
-/* The room's composition, decided (V3 → V3c, operator 2026-12-02: Float + depth with today's transcript window; the tokens:
+/* The room's composition, decided (V3 → V3c, operator 2026-12-02: Float + depth; the tokens:
  * styles/app.css "The room's composition"). Three planes: the conversations' column sunk a hair behind a hairline on its inner
  * edge, the canvas round the stage, and the stage raised over it as the one card, its corner 36px and the gutter round it
- * 20px (the call bar's and the room's notices' too). The transcript is its own warm window, 12px off the room's edges: docked
+ * 20px (the call bar's and the room's notices' too). The transcript is a side plane like the conversations', the room's whole height, a hairline on its inner edge: docked
  * beside the call on a desktop, over the call from the right in a compact window, a sheet from the bottom on a phone — one
  * surface in all three (its ground, its edge's colour, its inks; test/transcript-surface-css.test.cjs), only its place, size
  * and corner change. A phone has no column beside the stage: its header is sunk instead, its gutter 12px, its corner 24px.
@@ -52,7 +52,7 @@ type Story = StoryObj<typeof meta>;
 /** A desktop in a call: the sunk conversations, the stage the one raised card on the canvas, the call bar's tray under it. */
 export const Desktop: Story = { render: room("Desktop · the transcript closed", 720) };
 
-/** The transcript docked at the call's right, the agent speaking: its warm window 12px off the room's edges (press its × or
+/** The transcript docked at the call's right, the agent speaking: a flat plane flush with the room's edges (press its × or
  *  the call bar's button to watch it fade and slide away, .28s). */
 export const DesktopTranscript: Story = { name: "Desktop · transcript docked", render: room("Desktop · the transcript docked, the agent speaking", 720, { transcriptOpen: true }, SPEAKING) };
 

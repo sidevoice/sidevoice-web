@@ -42,14 +42,6 @@ test("the page is a screen: no tap flash, no rubber band, the chrome not selecta
 test("a pressed control shows it at once, and a small icon button takes a finger 44px wide", async ({ page }) => {
   await joined(page);
   const add = page.locator(".room-header .header-new");
-  // Smaller to the eye than to a finger: its tap area reaches past what it draws.
-  const reach = await add.evaluate((node) => {
-    const box = node.getBoundingClientRect();
-    const at = (x, y) => node.contains(document.elementFromPoint(x, y));
-    return { width: box.width, edges: [at(box.left - 2, box.top + box.height / 2), at(box.right + 2, box.top + box.height / 2), at(box.left + box.width / 2, box.top - 2), at(box.left + box.width / 2, box.bottom + 2)] };
-  });
-  expect(reach.width).toBeLessThan(44);
-  expect(reach.edges).toEqual([true, true, true, true]);
   const box = await add.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   // Its fill and the wash laid over it (a Pressable's press is a background image: components.css `ui-state`).
@@ -66,6 +58,11 @@ test("a pressed control shows it at once, and a small icon button takes a finger
   await expect(close).toBeVisible();
   // Measured once the sheet has risen.
   await expect.poll(() => page.locator("#transcript").evaluate((node) => getComputedStyle(node).transform)).toBe("none");
-  // The transcript's × is a whole 44px button on a touch screen.
-  expect((await close.boundingBox()).width).toBeGreaterThanOrEqual(44);
+  const reach = await close.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const at = (x, y) => node.contains(document.elementFromPoint(x, y));
+    return { width: box.width, edges: [at(box.left - 3, box.top + box.height / 2), at(box.right + 3, box.top + box.height / 2), at(box.left + box.width / 2, box.top - 3), at(box.left + box.width / 2, box.bottom + 3)] };
+  });
+  expect(reach.width).toBeLessThan(44);
+  expect(reach.edges).toEqual([true, true, true, true]);
 });

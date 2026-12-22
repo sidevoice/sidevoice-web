@@ -15,13 +15,23 @@ test("a reply cut off is drawn like a complete one, the rest quiet after the cut
     const paints = await page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme;
       const [complete, interrupted] = document.querySelectorAll(".call-layout .chat-bubble");
-      const tag = getComputedStyle(interrupted.querySelector(".cut-tag")), rest = getComputedStyle(interrupted.querySelector(".cut-rest"));
-      return { complete: getComputedStyle(complete).backgroundColor, interrupted: getComputedStyle(interrupted).backgroundColor, fill: tag.backgroundColor, rest: rest.color === getComputedStyle(interrupted).color, mark: getComputedStyle(interrupted.querySelector(".cut-point")).opacity };
+      // How far an element's fill is from what is under it, both painted on a canvas (any colour syntax, any alpha).
+      const shows = (node) => {
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const paint = (colour) => { context.fillStyle = colour; context.fillRect(0, 0, 1, 1); return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+        const under = [];
+        for (let up = node.parentElement; up; up = up.parentElement) under.unshift(getComputedStyle(up).backgroundColor);
+        paint("#fff");
+        const ground = under.map(paint).at(-1), filled = paint(getComputedStyle(node).backgroundColor);
+        return Math.max(...ground.map((value, i) => Math.abs(value - filled[i])));
+      };
+      const rest = getComputedStyle(interrupted.querySelector(".cut-rest"));
+      return { complete: getComputedStyle(complete).backgroundColor, interrupted: getComputedStyle(interrupted).backgroundColor, fill: shows(interrupted.querySelector(".cut-tag")), rest: rest.color === getComputedStyle(interrupted).color, mark: getComputedStyle(interrupted.querySelector(".cut-point")).opacity };
     }, theme);
     expect(paints.complete, theme).toBe("rgba(0, 0, 0, 0)");
     // An interrupted reply has no box either, as a complete one: the cut is its words', the rest quiet, and the tag (a Badge, as UnheardReply draws it) with its own fill.
     expect(paints.interrupted, theme).toBe(paints.complete);
-    expect(paints.fill, theme).not.toBe("rgba(0, 0, 0, 0)");
+    expect(paints.fill, theme).toBeGreaterThan(8);
     // The rest is in a quieter ink than what was heard.
     expect(paints.rest, theme).toBe(false);
     // The mark at the cut shows on hover only.
