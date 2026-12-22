@@ -49,7 +49,7 @@ for (const format of ["card"]) {
           quiet: getComputedStyle(words).opacity, inter: document.fonts.check('500 18px "Inter"'), shadow: style.boxShadow };
       });
       expect(look).toMatchObject({ fill: LOOK[name].fill, ink: LOOK[name].ink, border: LOOK[name].border, width: "1px", radius: "18px", weight: "500",
-        size: "18px", line: "25px", position: "static", quiet: "0.38", inter: true });
+        size: "18px", line: "25px", position: "static", quiet: name === "light" ? "0.64" : "0.38", inter: true });
       expect(look.family).toContain("Inter");
       // Its shadow ends inside the window's margin, or the window's edge cuts it into a line (desktop#159).
       const [, , offset, blur] = look.shadow.match(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/) ?? [];

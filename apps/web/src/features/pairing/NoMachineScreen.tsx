@@ -48,7 +48,7 @@ export function NoMachineScreen({
       {twoWays && !preparing && <MachineChoices local label={t("noMachine.title")} t={t}
         onChoose={(choice) => { if (choice === "agents") setHere(true); else window.sidevoiceActions?.openPairing(); }} />}
       {preparing && <>
-        <Text tone="muted" className="no-machine-hint">{t("localInstall.description")}</Text>
+        <Text size="sm" className="no-machine-hint">{t("localInstall.description")}</Text>
         <LocalHostInstallEntry showCta={false} controller={installController} source={source} holdSuccess />
         <PrepareThisComputer id="no-machine-prepare" controller={installController} />
         {canGoBack && <Button variant="ghost" tone="neutral" size="sm" className="no-machine-back"
@@ -58,7 +58,7 @@ export function NoMachineScreen({
         {!twoWays && installHere && offer.offered && <Button variant="primary" onClick={() => installController.start(source)}><InstallIcon />{t("localInstall.cta")}</Button>}
         <Button variant={installHere ? "secondary" : "primary"} onClick={() => window.sidevoiceActions?.openPairing()}><AddIcon />{t("noMachine.connect")}</Button>
       </div>}
-      {!twoWays && installHere && offer.offered && <Text tone="muted" className="no-machine-hint">{t("localInstall.description")}</Text>}
+      {!twoWays && installHere && offer.offered && <Text size="sm" className="no-machine-hint">{t("localInstall.description")}</Text>}
       {!twoWays && <LocalHostInstallEntry showCta={false} controller={installController} source={source} holdSuccess />}
       {/* Back into the setup where it stands, where the flow offers it: a quiet link, never the main action. */}
     </section>

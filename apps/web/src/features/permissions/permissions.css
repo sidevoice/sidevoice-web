@@ -6,7 +6,7 @@
 
 /* The microphone hero (features/avatar/MicrophoneHero.tsx), 112px as the design reference's: the lean, the hop and the
  * droop are the creature's own pose; blocked or none found, the page greys it a little (the reference's .desat). */
-.perm-hero-figure { position: relative; display: block; width: 112px; height: 112px; margin-bottom: var(--sv-space-2); line-height: 0; }
+.perm-hero-figure { position: relative; display: grid; width: 112px; height: 112px; margin-bottom: var(--sv-space-2); }
 .perm-hero-figure > canvas { display: block; width: 100%; height: 100%; transition: filter var(--sv-dur-slow) var(--sv-ease); }
 .perm-hero-figure[data-greyed] > :is(canvas, .creature-fallback) { filter: saturate(.55); }
 .perm-hero-figure[data-fallback] > canvas { display: none; }
@@ -26,12 +26,7 @@
 .wizard-perm { display: grid; gap: var(--sv-space-3); }
 .wizard-perm > .perm-hero-figure { justify-self: center; }
 
-/* The step's row: the permission's plain icon (its state is the badge's to say). Laid out by the row's own width (no jump
- * between the window's breakpoints): one line at every size — the action, and once allowed the badge, always at the right;
- * only the why wraps if it must (operator, 2026-10-16). The why is a few words. */
-.perm-plain-icon { display: inline-grid; place-items: center; flex: none; color: var(--sv-text-muted); }
-.wizard-perm .ui-row.perm-step-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.wizard-perm .ui-row.perm-step-row .ui-row-control { width: auto; justify-content: flex-end; }
-
-/* The setup's Continue while the microphone is not allowed yet: the primary's own colour, faded — waiting, not broken. */
-.ui-button.wizard-continue-waiting:is(:disabled, [aria-disabled="true"]):not([data-loading]) { background: var(--sv-accent); border-color: var(--sv-accent); color: var(--sv-on-accent); opacity: .45; }
+/* The step's row: the permission's plain icon (its state is the badge's to say). The row is one line at every size (Row
+ * `inline`): the action, and once allowed the badge, always at the right; only the why wraps if it must (operator,
+ * 2026-10-16). The why is a few words. */
+.perm-plain-icon { display: inline-grid; place-items: center; flex: none; }

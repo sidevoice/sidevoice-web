@@ -37,12 +37,12 @@ function Swatch({ token }: { token: string }) {
 const COLOUR_GROUPS: [string, RegExp][] = [
   ["Surfaces", /^--sv-(bg|surface|stage-bg|scrim|input-bg|disabled)/],
   ["Text", /^--sv-(text|on-|disabled-text)/],
-  ["Borders and focus", /^--sv-(border|focus|bubble-edge|button-border)/],
+  ["Borders and focus", /^--sv-(border|focus|bubble-edge|button-border|hairline|field-edge)/],
   ["Accent", /^--sv-accent/],
   ["Voice", /^--sv-voice/],
   ["Status", /^--sv-(positive|warning|danger)/],
   ["Conversation states", /^--sv-state-/],
-  ["Controls", /^--sv-(button|hover|pressed)/],
+  ["Controls", /^--sv-(button|hover|pressed|highlight$|selected|switch)/],
   ["Overlays", /^--sv-tooltip/],
 ];
 
@@ -72,21 +72,35 @@ function ColourGroups() {
 
 export const Colour: Story = { render: () => <ColourGroups /> };
 
-function Measured({ token, children }: { token: string; children: (value: string) => ReactNode }) {
-  const [ref, value] = useValue(token);
+/** Lengths by their size, smallest first (the page's own reading of each: a token may be a calc of others). */
+function useBySize(tokens: string[]) {
+  const [sorted, setSorted] = useState<[string, number][]>([]);
+  useEffect(() => {
+    const probe = document.body.appendChild(document.createElement("div"));
+    probe.style.position = "absolute";
+    const sized = tokens.map((token) => { probe.style.width = `var(${token})`; return [token, probe.getBoundingClientRect().width] as [string, number]; });
+    probe.remove();
+    setSorted(sized.sort((a, b) => a[1] - b[1]));
+  }, [tokens]);
+  return sorted;
+}
+
+function Measured({ token, size, children }: { token: string; size?: number; children: (value: string) => ReactNode }) {
+  const [ref, declared] = useValue(token);
+  const value = size === undefined ? declared : `${Math.round(size * 10) / 10}px`;
   return <div className="fd-row" ref={ref}><span className="fd-name">{token.slice(5)}</span><span className="fd-value">{value}</span>{children(value)}</div>;
 }
 
 const SAMPLE = "Talk to your agents while you work";
 
 function TypeScale() {
-  const sizes = useTokens(/^--sv-font-(xs|sm|md|lg|xl|2xl|body)$/);
+  const sizes = useBySize(useTokens(/^--sv-font-(xs|sm|md|lg|xl|2xl|body)$/));
   const weights = useTokens(/^--sv-weight-/);
   const families = useTokens(/^--sv-font-(sans|mono|cjk|indic)$/);
   return (
     <>
       <section className="fd-group"><h3>Sizes (scaled by the text-size setting)</h3><div className="fd-rows">
-        {sizes.map((token) => <Measured key={token} token={token}>{() => <p className="fd-type-sample" style={{ fontSize: `var(${token})` }}>{SAMPLE}</p>}</Measured>)}
+        {sizes.map(([token, size]) => <Measured key={token} token={token} size={size}>{() => <p className="fd-type-sample" style={{ fontSize: `var(${token})` }}>{SAMPLE}</p>}</Measured>)}
       </div></section>
       <section className="fd-group"><h3>Weights</h3><div className="fd-rows">
         {weights.map((token) => <Measured key={token} token={token}>{() => <p className="fd-type-sample" style={{ fontWeight: `var(${token})` }}>{SAMPLE}</p>}</Measured>)}
@@ -102,14 +116,14 @@ export const Type: Story = { render: () => <TypeScale /> };
 
 function Spacings() {
   const spaces = useTokens(/^--sv-space-/);
-  const controls = useTokens(/^--sv-(control-|call-button|header-height)/);
+  const controls = useBySize(useTokens(/^--sv-(control-|call-button|header-height)/));
   return (
     <>
       <section className="fd-group"><h3>Spacing</h3><div className="fd-rows">
         {spaces.map((token) => <Measured key={token} token={token}>{() => <div className="fd-bar" style={{ width: `var(${token})` }} />}</Measured>)}
       </div></section>
       <section className="fd-group"><h3>Control and layout sizes</h3><div className="fd-rows">
-        {controls.map((token) => <Measured key={token} token={token}>{() => <div className="fd-bar" style={{ width: `var(${token})`, height: `var(${token})`, maxHeight: 48 }} />}</Measured>)}
+        {controls.map(([token, size]) => <Measured key={token} token={token} size={size}>{() => <div className="fd-bar" style={{ width: `var(${token})`, height: `var(${token})`, maxHeight: 48 }} />}</Measured>)}
       </div></section>
     </>
   );
@@ -118,12 +132,12 @@ function Spacings() {
 export const Spacing: Story = { render: () => <Spacings /> };
 
 function RadiiAndShadows() {
-  const radii = useTokens(/^--sv-radius-/);
+  const radii = useBySize(useTokens(/^--sv-radius-/));
   const shadows = useTokens(/^--sv-shadow-/);
   return (
     <>
       <section className="fd-group"><h3>Radii</h3><div className="fd-rows">
-        {radii.map((token) => <Measured key={token} token={token}>{() => <div className="fd-radius" style={{ borderRadius: `var(${token})` }} />}</Measured>)}
+        {radii.map(([token, size]) => <Measured key={token} token={token} size={size}>{() => <div className="fd-radius" style={{ borderRadius: `var(${token})` }} />}</Measured>)}
       </div></section>
       <section className="fd-group"><h3>Shadows</h3><div className="fd-rows">
         {shadows.map((token) => <Measured key={token} token={token}>{() => <div className="fd-shadow" style={{ boxShadow: `var(${token})` }} />}</Measured>)}

@@ -21,7 +21,7 @@ const meta = {
     align: "start",
   },
   argTypes: { align: { control: "inline-radio", options: ["start", "center", "end"] } },
-  parameters: { layout: "centered" },
+  parameters: { layout: "padded" },
 } satisfies Meta<typeof DropdownMenu>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 /** A menu drawn open: each in a frame of its own on the docs page, so one open menu never holds the page (a menu takes
  *  the page's pointer and scroll while it is open). */
 const held = { docs: { story: { inline: false, height: "320px" } } };
-const frame = (node: ReactNode) => <div style={{ minHeight: 260, paddingTop: 8 }}>{node}</div>;
+const frame = (node: ReactNode) => <div style={{ minHeight: 260 }}>{node}</div>;
 const remove = <DropdownMenuItem danger icon={<UnlinkIcon />}>Remove from this device</DropdownMenuItem>;
 
 /** Drawn open, so the menu shows without a press; the trigger closes and opens it again (from the keys, at once). */

@@ -107,7 +107,7 @@ export const InRows: Story = {
       </Row>
     </Group>
     <Labelled label="360px: the rows stacked">
-      <div style={{ width: 360 }}>
+      <div style={{ maxWidth: 360 }}>
         <Group>
           <Row label="Volume" description="More or less than normal." htmlFor="slider-narrow-volume">
             <Held id="slider-narrow-volume" min={-20} max={10} initial={3} format={db} normal={0} restoreLabel="Restore default: 0 dB" />

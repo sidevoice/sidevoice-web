@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Alert, Button, CopyButton, Heading, ProgressBar, Text } from "@sidevoice/ui/primitives";
+import { Alert, Button, Card, CopyButton, Heading, ProgressBar, Text } from "@sidevoice/ui/primitives";
 import { AddIcon, InstallIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { cn } from "@sidevoice/ui";
 import { host, type LocalHostInstallProgress } from "../../host";
@@ -88,26 +88,26 @@ export function LocalHostInstallEntry({
         </div>
       )}
       {showingAttempt && (
-        <section className="local-install-panel" aria-labelledby="local-install-title" aria-live="polite" data-phase={snapshot.phase}>
+        <Card className="local-install-panel" role="region" aria-labelledby="local-install-title" aria-live="polite" data-phase={snapshot.phase}>
           <div className="local-install-head">
             <Heading level={4} id="local-install-title">{t("localInstall.panelTitle")}</Heading>
           </div>
           {snapshot.phase === "installing" && <>
-            <Text tone="default" announce="polite" className="local-install-status">{t("localInstall.preparing")}</Text>
+            <Text size="sm" tone="default" announce="polite" className="local-install-status">{t("localInstall.preparing")}</Text>
             {/* Its steps, one bar through them (ProgressBar), moving from the press on: the step its label, the download
                 in bytes of its size, any other step a segment that moves. Before the first step, the track alone, named by
                 the line above. */}
             <ProgressBar className="local-install-progress" label={t(mappedStep ?? "localInstall.preparing")} hideLabel={!mappedStep} units="bytes"
               value={byteProgress ? progress!.done! : null} max={byteProgress ? Math.max(1, progress!.total!) : 1} announce="enclosing" />
-            {snapshot.cancelling && <Text tone="muted" announce="polite">{t("localInstall.cancelling")}</Text>}
-            {snapshot.cancelState === "too-late" && <Text tone="muted" announce="polite">{t("localInstall.cancelTooLate")}</Text>}
-            {snapshot.cancelState === "failed" && <Text tone="muted" announce="polite">{t("localInstall.cancelFailed")}</Text>}
+            {snapshot.cancelling && <Text size="sm" announce="polite">{t("localInstall.cancelling")}</Text>}
+            {snapshot.cancelState === "too-late" && <Text size="sm" announce="polite">{t("localInstall.cancelTooLate")}</Text>}
+            {snapshot.cancelState === "failed" && <Text size="sm" announce="polite">{t("localInstall.cancelFailed")}</Text>}
           </>}
           {snapshot.phase === "failed" && <Alert tone="danger" live className="local-install-error" title={errorMessage?.text} details={errorMessage?.details}>
             {mappedStep ? t("hosts.failureStep", { step: t(mappedStep) }) : undefined}
           </Alert>}
-          {snapshot.phase === "cancelled" && <Text tone="default" announce="polite" className="local-install-status">{t("localInstall.cancelled")}</Text>}
-          {snapshot.phase === "succeeded" && <Text tone="default" announce="polite" className="local-install-status">{t("localInstall.selecting")}</Text>}
+          {snapshot.phase === "cancelled" && <Text size="sm" tone="default" announce="polite" className="local-install-status">{t("localInstall.cancelled")}</Text>}
+          {snapshot.phase === "succeeded" && <Text size="sm" tone="default" announce="polite" className="local-install-status">{t("localInstall.selecting")}</Text>}
           <div className="local-install-actions">
             {snapshot.phase === "installing" && snapshot.cancellable && <Button variant="secondary" size="sm" disabled={snapshot.cancelling}
               onClick={() => void controller.cancel()}>{t("localInstall.cancel")}</Button>}
@@ -116,7 +116,7 @@ export function LocalHostInstallEntry({
             {error && <CopyButton labelled variant="ghost" size="sm" label={t("localInstall.copyDetails")} text={() => JSON.stringify(error, null, 2)} />}
             {anotherMachine && <Button variant="ghost" size="sm" onClick={() => void connectAnotherMachine()}><AddIcon />{t("localInstall.connectAnother")}</Button>}
           </div>
-        </section>
+        </Card>
       )}
     </div>
   );

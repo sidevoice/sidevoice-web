@@ -56,3 +56,10 @@ test("decided (operator, 2026-12-03): the × stays on the first line, at its end
   const stories = read("src/ui/primitives/Alert.stories.tsx");
   assert.doesNotMatch(stories, /alert-option-under|NarrowColumnOptions/);
 });
+
+test("no edge round an alert in either theme, and on a group's card no box at all", () => {
+  assert.match(rule(css, ".ui-alert"), /border: 0;/);
+  assert.doesNotMatch(rule(css, ".ui-alert"), /box-shadow/);
+  assert.doesNotMatch(css, /\[data-theme="dark"\] \.ui-alert \{/);
+  assert.match(rule(css, '.ui-group-card .ui-alert[data-placement="inline"]'), /padding: 0; border-radius: 0; background: none;/);
+});

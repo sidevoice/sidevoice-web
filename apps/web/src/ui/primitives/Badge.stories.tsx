@@ -104,12 +104,12 @@ export const OnAnIcon: Story = {
   render: () => (
     <div className="catalogue-row" style={{ gap: 28, padding: "12px 16px", background: "var(--sv-bg-subtle)", ["--dot-ring" as string]: "var(--sv-bg-subtle)" }}>
       {[1, 3, 12, 100].map((count) => (
-        <span key={count} style={{ position: "relative", display: "inline-grid", width: 16, height: 16, color: "var(--sv-text-muted)" }}>
+        <span key={count} style={{ position: "relative", display: "inline-grid", gridTemplateColumns: "16px", width: 16, height: 16, color: "var(--sv-text-muted)" }}>
           <ConversationsIcon size={16} />
           <Badge appearance="solid" size="xs" count={count} max={99} ring aria-hidden="true" style={{ position: "absolute", top: -10, insetInlineStart: 11 }} />
         </span>
       ))}
-      <span style={{ position: "relative", display: "inline-grid", width: 16, height: 16, color: "var(--sv-text-muted)" }}>
+      <span style={{ position: "relative", display: "inline-grid", gridTemplateColumns: "16px", width: 16, height: 16, color: "var(--sv-text-muted)" }}>
         <ConversationsIcon size={16} />
         <Badge tone="accent" appearance="solid" size="xs" count={2} ring aria-hidden="true" style={{ position: "absolute", top: -10, insetInlineStart: 11 }} />
       </span>
@@ -133,7 +133,7 @@ export const AtTheTextSizes: Story = {
           <div className="catalogue-row" style={{ gap: 28, padding: "12px 16px", background: "var(--sv-bg-subtle)", ["--dot-ring" as string]: "var(--sv-bg-subtle)" }}>
             {[{ count: 3 }, { count: 100 }, { count: 100, most: "1.05" }].map(({ count, most }) => (
               <span key={`${count}-${most ?? ""}`}
-                style={{ position: "relative", display: "inline-grid", width: 16, height: 16, color: "var(--sv-text-muted)", ...(most ? { ["--badge-scale-max" as string]: most } : {}) }}>
+                style={{ position: "relative", display: "inline-grid", gridTemplateColumns: "16px", width: 16, height: 16, color: "var(--sv-text-muted)", ...(most ? { ["--badge-scale-max" as string]: most } : {}) }}>
                 <ConversationsIcon size={16} />
                 <Badge appearance="solid" size="xs" count={count} max={99} ring aria-hidden="true" style={{ position: "absolute", top: -10, insetInlineStart: 11 }} />
               </span>

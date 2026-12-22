@@ -239,7 +239,7 @@
 }
 @media (hover: hover) { .composer-field:hover { border-color: var(--sv-field-edge-hover); border-bottom-color: var(--sv-text-muted); } }
 /* In use, as every field: the violet edge and its halo. */
-.composer-field:has(textarea:focus) { outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
+.composer-field:has(textarea:focus-visible) { outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
 /* A box that cannot take text (no call, a machine out of reach): a flat grey fill, no edge. The fields' own disabled fill
  * is all but the panel's ground (1.02:1), so this one is the pressed tint. */
 .composer-field:has(textarea:disabled) { background: var(--sv-pressed); border-color: transparent; }

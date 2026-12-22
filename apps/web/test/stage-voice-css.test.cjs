@@ -31,3 +31,8 @@ test("cards come in short and leave shorter, inside the time their callers keep 
   assert.match(leave, /^vcap-out (\d+)ms /);
   assert.ok(Number(leave.match(/(\d+)ms/)[1]) < 500);
 });
+
+test("captions crossing: the words leaving are gone at once as the other speaker's come in, and leave as before when nothing does", () => {
+  const rule = rules.find((r) => r.selector === ".stage-captions:has(> .vcap:not([data-leaving])) > .vcap[data-leaving]");
+  assert.match(rule.body, /^ ?visibility: hidden; ?$/);
+});

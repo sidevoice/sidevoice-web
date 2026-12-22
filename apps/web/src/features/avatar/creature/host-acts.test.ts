@@ -18,7 +18,7 @@ function fakeStage() {
       delete layers[layer];
       if (!name) return null;
       const def = ACTS[name];
-      return (layers[layer] = { name, t0: null, hold: !!opts.hold, dur: opts.dur !== undefined ? opts.dur : def.dur });
+      return (layers[layer] = { name, groups: [], t0: null, hold: !!opts.hold, dur: opts.dur !== undefined ? opts.dur : def.dur });
     },
     act: (layer: string) => layers[layer]?.name ?? null,
   };

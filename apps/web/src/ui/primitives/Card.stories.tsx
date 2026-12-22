@@ -24,29 +24,29 @@ function Choices() {
   const [chosen, setChosen] = useState("here");
   return (
     <div className="catalogue-row" role="radiogroup" aria-label="Where you use your agents" style={{ alignItems: "stretch" }}>
-      <ChoiceCard selected={chosen === "here"} onSelect={() => setChosen("here")}><strong>This computer</strong><br />The agents run here.</ChoiceCard>
-      <ChoiceCard selected={chosen === "other"} onSelect={() => setChosen("other")}><strong>Another machine</strong><br />Pair it with a code.</ChoiceCard>
+      <ChoiceCard selected={chosen === "here"} onSelect={() => setChosen("here")}><strong>This computer</strong>The agents run here.</ChoiceCard>
+      <ChoiceCard selected={chosen === "other"} onSelect={() => setChosen("other")}><strong>Another machine</strong>Pair it with a code.</ChoiceCard>
     </div>
   );
 }
 export const ChoiceCards: Story = { render: () => <Choices /> };
 
-/** The selected mark, both options side by side: float (default, overhanging the corner) and inset (the earlier one). */
+/** The chosen card's mark, the same in both; choose another to see it arrive: float (default) pops up into place, inset grows in it. */
 function CheckOptions() {
   const [chosen, setChosen] = useState("here");
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 32, maxWidth: 720, paddingTop: 12 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 32, maxWidth: 720 }}>
       {(["float", "inset"] as const).map((check) => (
         <div key={check} className="catalogue-stack">
-          <p className="catalogue-label">check="{check}"</p>
-          <ChoiceCard check={check} selected={chosen === "here"} onSelect={() => setChosen("here")}><strong>This computer</strong><br />The agents run here.</ChoiceCard>
-          <ChoiceCard check={check} selected={chosen === "other"} onSelect={() => setChosen("other")}><strong>Another machine</strong><br />Pair it with a code.</ChoiceCard>
+          <p className="catalogue-label" style={{ margin: 0 }}>{check === "float" ? "float (default) · pops up into place" : "inset · grows in place"}</p>
+          <ChoiceCard check={check} selected={chosen === "here"} onSelect={() => setChosen("here")}><strong>This computer</strong>The agents run here.</ChoiceCard>
+          <ChoiceCard check={check} selected={chosen === "other"} onSelect={() => setChosen("other")}><strong>Another machine</strong>Pair it with a code.</ChoiceCard>
         </div>
       ))}
     </div>
   );
 }
-export const ChoiceCardCheck: Story = { name: "ChoiceCard check: float vs inset", render: () => <CheckOptions /> };
+export const ChoiceCardCheck: Story = { name: "ChoiceCard check: how it arrives", render: () => <CheckOptions /> };
 
 function Compact() {
   const [level, setLevel] = useState("all");
@@ -58,6 +58,17 @@ function Compact() {
     </div>
   );
 }
+function Disabled() {
+  return (
+    <div className="catalogue-row" role="radiogroup" aria-label="Where you use your agents" style={{ alignItems: "stretch" }}>
+      <ChoiceCard selected disabled onSelect={() => {}}><strong>This computer</strong>The agents run here.</ChoiceCard>
+      <ChoiceCard selected={false} disabled onSelect={() => {}}><strong>Another machine</strong>Pair it with a code.</ChoiceCard>
+    </div>
+  );
+}
+/** A choice another setting turns off: the chosen one keeps its fill, words and mark in the disabled ink. */
+export const ChoiceCardsDisabled: Story = { name: "Choice cards, disabled", render: () => <Disabled /> };
+
 /** `compact`: a 40px radio row for a popover's list (the logs' level): a radio dot at its start, a count at its end. */
 export const CompactChoices: Story = { render: () => <Compact /> };
 

@@ -33,7 +33,7 @@ export function PrepareThisComputer({ id, controller = localHostInstallControlle
   const manualId = `${id}-manual`;
   const steps = <>
     <InstallCommandHere />
-    <Text className="prepare-here-wait" tone="muted" announce="polite"><Spinner inline />{t("wizard.prepareWaiting")}</Text>
+    <Text size="sm" className="prepare-here-wait" announce="polite"><Spinner inline />{t("wizard.prepareWaiting")}</Text>
   </>;
   if (!installs) return <div className="prepare-here"><div className="prepare-here-manual" id={manualId}>{steps}</div></div>;
   if (snapshot.phase === "installing" || snapshot.phase === "succeeded") return null;

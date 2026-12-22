@@ -33,6 +33,8 @@ export interface RigCamera {
 /** An act playing on one of a creature's layers (Creature3D.setAct). */
 export interface ActLayer {
   name: string;
+  /** What it draws. */
+  groups: Array<{ visible: boolean }>;
   /** Its clock's start, on the clock its stage is drawn with (seconds); set by its first frame when null. */
   t0: number | null;
   /** Its seconds, ended by the rig past them unless held; null loops. */
