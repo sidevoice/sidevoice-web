@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button } from "@sidevoice/ui/primitives";
+import { ActionBar, Button } from "@sidevoice/ui/primitives";
 import { ArrowRightIcon } from "@sidevoice/ui/icons";
 import { Wizard } from "./Wizard";
 import { MicrophoneContinue, PermissionsStep } from "./PermissionsStep";
@@ -204,7 +204,7 @@ function Frame({ label, children, footer }: { label: string; children: ReactNode
     <figcaption className="catalogue-label">{label}</figcaption>
     <div style={{ display: "grid", border: "1px solid var(--sv-border)", borderRadius: 16, background: "var(--sv-surface)", overflow: "hidden" }}>
       <div className="wizard-body">{children}</div>
-      <footer className="wizard-actions">{footer}</footer>
+      <ActionBar className="wizard-actions">{footer}</ActionBar>
     </div>
   </figure>;
 }
@@ -227,7 +227,7 @@ export const PermissionsStepStates: Story = {
   parameters: { layout: "padded", catalogue: { width: 1280 } },
   render: () => {
     const t = translator();
-    const skip = <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet">{t("wizard.skip.later")}</Button>;
+    const skip = <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" data-bar="quiet">{t("wizard.skip.later")}</Button>;
     return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(420px, 1fr))", gap: 20 }}>
       {MIC_STATES.map(({ state, label }) => (
         <Frame key={state} label={label} footer={<MicrophoneContinue microphone={snapshot(state)} onContinue={() => {}} skip={skip} t={t} />}>

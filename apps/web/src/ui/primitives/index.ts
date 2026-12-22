@@ -31,6 +31,7 @@ export * from "./Scrim";
 export * from "./ScrollArea";
 export * from "./Segmented";
 export * from "./Select";
+export * from "./Setup";
 export * from "./Slider";
 export * from "./Snippet";
 export * from "./Spinner";

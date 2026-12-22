@@ -57,7 +57,7 @@ export type ModelsProgressView = ReturnType<typeof useModelsProgress>;
 function ItemRow({ item, state, t }: { item: Item; state: ModelState; t: Translate }) {
   const name = t(ITEMS[item].label);
   const retry = () => void window.sidevoiceActions?.installVoiceModel?.(item);
-  const label = <Text as="span" className="perm-label"><span className="perm-plain-icon" aria-hidden>{ITEMS[item].icon}</span>{name}</Text>;
+  const label = <Text as="span" className="perm-label"><Text as="span" tone="muted" className="perm-plain-icon" aria-hidden>{ITEMS[item].icon}</Text>{name}</Text>;
   const status = state.status;
   const end = state.ready ? <Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>
     : status === "downloading" || status === "verifying" || status === "loading" ? <PrepareBar status={status} size={state.size} fraction={state.fraction} announce />
@@ -70,7 +70,7 @@ export function ModelsProgress({ progress, t }: { progress: ModelsProgressView; 
   const { items, states, ready, catalogue } = progress;
   return <section className="wizard-models">
     {catalogue.state === "failed" ? <Alert tone="danger" live className="voice-catalogue-error" title={catalogue.error} details={catalogue.details} />
-      : !catalogueShown(catalogue) ? <Text className="wizard-loading" tone="muted" announce="polite"><Spinner inline />{t("voice.loading")}</Text>
+      : !catalogueShown(catalogue) ? <Text size="sm" className="wizard-loading" announce="polite"><Spinner inline />{t("voice.loading")}</Text>
         : <Group>{items.map((item) => <ItemRow key={item} item={item} state={states[item]} t={t} />)}</Group>}
     <VisuallyHidden as="p" announce="polite" aria-live="polite">{ready ? t("wizard.title.ready") : ""}</VisuallyHidden>
   </section>;

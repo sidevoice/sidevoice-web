@@ -28,16 +28,12 @@
   "paint": 0
  },
  "features/onboarding/onboarding.css": {
-  "uiSelectors": 16,
-  "paint": 62
+  "uiSelectors": 0,
+  "paint": 11
  },
  "features/pairing/pairing.css": {
   "uiSelectors": 14,
-  "paint": 31
- },
- "features/permissions/permissions.css": {
-  "uiSelectors": 4,
-  "paint": 5
+  "paint": 8
  },
  "features/room/agent-message.css": {
   "uiSelectors": 2,

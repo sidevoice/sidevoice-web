@@ -144,7 +144,7 @@ function MediaPermissionRow({ permission, access, asking, inCall, restarting, re
     onSay(t(access === "granted" ? `perm.${permission}.allowedNow` : access === "restart" ? "perm.capture.restart" : why));
   }, [access]);
   const shownWhy = refused === "perm.capture.restartFailed" ? refused : why;
-  return <Row className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><span className="perm-plain-icon" aria-hidden><Icon size={18} /></span>{t(`perm.${permission}.label`)}</Text>}
+  return <Row inline className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><Text as="span" tone="muted" className="perm-plain-icon" aria-hidden><Icon size={18} /></Text>{t(`perm.${permission}.label`)}</Text>}
     description={t(shownWhy)}>
     <span ref={control} tabIndex={-1} className="perm-settings-control">
       {access === "granted"
