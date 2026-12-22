@@ -41,8 +41,8 @@ const address = () => screen.getByRole("textbox", { name: /^Machine address/ }) 
 const noAddress = () => expect(screen.queryByRole("textbox", { name: /^Machine address/ })).toBeNull();
 // The address's link: "(optional)" while the code's addresses can reach the machine, without it once it is needed. The
 // field it opens is "Machine address" either way: the link says whether it is optional.
-const disclosure = () => screen.getByRole("button", { name: /^Enter the machine's address/ });
-const toggleOptional = "Enter the machine's address (optional)", toggleNeeded = "Enter the machine's address";
+const disclosure = () => screen.getByRole("button", { name: /^Enter the (machine's )?address/ });
+const toggleOptional = "Enter the address (optional)", toggleNeeded = "Enter the machine's address";
 const fieldName = "Machine address";
 
 test("it opens on the code, how to get one folded away, with no device name field and Connect ready", () => {
