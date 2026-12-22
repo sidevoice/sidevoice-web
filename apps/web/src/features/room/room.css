@@ -332,7 +332,8 @@
  * the rail the same button keeps its "+" where it stood, and only its words and its frame go, as a card's do). */
 .sidebar-new { display: flex; }
 #conversations .sidebar-new .new-conversation { min-width: 0; justify-content: flex-start; padding-inline-start: calc(var(--sidebar-lead-in) - 9px); }
-.sidebar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* It cuts across only: the line is the letters' own height, and a g or a p keeps the tail that hangs below it. */
+.sidebar-label { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
 /* The content starts at the start too: in the rail it is narrower than the icon and its gap, and centred it would push
    the icon off the column by half the difference. */
 #conversations :is(.sidebar-new .new-conversation, .sidebar-settings) .ui-button-content { justify-content: flex-start; }

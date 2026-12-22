@@ -185,6 +185,8 @@
   --ui-chevron-in: var(--sv-spring-snappy-dur) var(--sv-spring-snappy); --ui-chevron-out: var(--ui-disclosure-out); }
 @media (prefers-reduced-motion: reduce) { :root { --ui-disclosure-in: 0s; --ui-disclosure-out: 0s; --ui-chevron-in: 0s; --ui-chevron-out: 0s; } }
 :root[data-motion="still"] { --ui-disclosure-in: 0s; --ui-disclosure-out: 0s; --ui-chevron-in: 0s; --ui-chevron-out: 0s; }
+/* Its label is a phrase: where it does not fit on one line it wraps, and never widens what holds it past the screen. */
+.ui-button.ui-disclosure { max-width: 100%; padding-block: var(--sv-space-1); line-height: calc(1.25rem * var(--sv-line-k, 1)); text-align: start; white-space: normal; }
 /* The chevron points down while shut and turns to point up while what it opens shows: every chevron that turns with what
  * it opens (a disclosure, a Select, a quiet link, the phone header's list) on --ui-chevron-in / -out. Opening, it turns
  * on the snappy spring in the panel's own time (260ms), landing with the spring's 2.8% (5° on a half turn: felt, not
@@ -723,10 +725,11 @@
 .ui-nav-item {
   position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-row); padding: 0 var(--sv-space-3); margin: 0;
   border: 0; border-radius: var(--sv-radius-md); background: transparent; color: var(--sv-text);
-  font: var(--sv-weight-regular) var(--sv-font-md) / 1 var(--sv-font-sans); text-align: start; white-space: nowrap; cursor: pointer;
+  font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans); text-align: start; white-space: nowrap; cursor: pointer;
 }
 .ui-nav-item svg { flex: none; width: 18px; height: 18px; color: var(--sv-text-subtle); }
-/* An entry never overflows: its label gives way (an ellipsis), its marks (a dot, a badge) never. */
+/* An entry never overflows: its label gives way (an ellipsis), its marks (a dot, a badge) never. The box that cuts is a
+ * line box of 20px, not of the letters' size, so a g or a p keeps its tail. */
 .ui-nav-item { min-width: 0; overflow: hidden; }
 .ui-nav-item > span:not([class]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-nav-item > .ui-badge { flex: none; }
