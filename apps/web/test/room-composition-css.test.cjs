@@ -58,7 +58,7 @@ test("the floating card keeps its own tile and bar: it loads none of the room's 
   // The card's page (call-controls/main.tsx) loads no styles/app.css, so --room-gutter is not there: the tile's
   // and the bar's own rules must say what they draw over the room's.
   assert.doesNotMatch(raw("src/call-controls/main.tsx"), /styles\/app\.css/);
-  assert.match(card, /\.floating-card \.stage-tile\[data-mood\]\[data-card\] \{[^}]*border: 0; box-shadow: none; border-radius: var\(--sv-radius-xl, 14px\); \}/);
+  assert.match(card, /\.floating-card \.stage-tile\[data-mood\]\[data-card\] \{[^}]*border: 0; box-shadow: none; border-radius: var\(--sv-radius-md\); \}/);
   assert.match(card, /\.floating-card \.card-call-bar \{[^}]*padding: 0 0 10px; background: none; \}/);
 });
 

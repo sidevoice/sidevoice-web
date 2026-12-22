@@ -1,4 +1,4 @@
-import { Snippet, Text } from "@sidevoice/ui/primitives";
+import { NumberedSteps, Snippet, Text } from "@sidevoice/ui/primitives";
 import { translator } from "../../i18n/translator";
 import { CONNECTOR_INSTALL, CONNECTOR_PAIR_DEVICE } from "./connector-commands";
 import "./pairing.css";
@@ -8,10 +8,10 @@ import "./pairing.css";
 export function ConnectorSteps() {
   const t = translator();
   return (
-    <ol className="connector-steps">
-      <li><Text tone="default">{t("pairing.stepInstall")}</Text><Snippet text={CONNECTOR_INSTALL} label={t("noMachine.copyCommand")} /></li>
-      <li><Text tone="default">{t("pairing.stepPair")}</Text><Snippet text={CONNECTOR_PAIR_DEVICE} label={t("noMachine.copyPairCommand")} /></li>
-    </ol>
+    <NumberedSteps className="connector-steps">
+      <><Text tone="default">{t("pairing.stepInstall")}</Text><Snippet text={CONNECTOR_INSTALL} label={t("noMachine.copyCommand")} /></>
+      <><Text tone="default">{t("pairing.stepPair")}</Text><Snippet text={CONNECTOR_PAIR_DEVICE} label={t("noMachine.copyPairCommand")} /></>
+    </NumberedSteps>
   );
 }
 
@@ -24,7 +24,7 @@ export function InstallCommandHere() {
     <div className="install-here">
       <Text tone="default">{t("localInstall.runHere")}</Text>
       <Snippet text={CONNECTOR_INSTALL} label={t("noMachine.copyCommand")} />
-      <Text tone="muted" className="install-here-agent">{t("localInstall.askAgent")}</Text>
+      <Text size="sm">{t("localInstall.askAgent")}</Text>
     </div>
   );
 }

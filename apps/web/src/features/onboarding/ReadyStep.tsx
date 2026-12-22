@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
-import { Heading, Text, Truncate } from "@sidevoice/ui/primitives";
-import { CheckIcon, EndOfTurnIcon, MachinesIcon, MicrophoneIcon, OtherMachineIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
+import { DescriptionItem, DescriptionList, Heading, Text } from "@sidevoice/ui/primitives";
+import { EndOfTurnIcon, MachinesIcon, MicrophoneIcon, OtherMachineIcon, SidevoiceMark, ThisComputerIcon, TranscriptionIcon, VoicesIcon } from "@sidevoice/ui/icons";
 import { useRoomStore } from "../../state/room-store";
 import { currentDeviceName } from "../../state/device-name";
 import { ConnectYourAgent } from "../room/ConnectYourAgent";
@@ -18,14 +18,12 @@ import type { Translate } from "../../i18n/translator";
 type RowState = "done" | "progress" | "missing";
 
 function RecapRow({ icon, label, value, detail, state = "done" }: { icon: ReactNode; label: string; value: string; detail?: string; state?: RowState }) {
-  return <div className="wizard-recap-row" data-state={state}>
-    <span className="wizard-recap-icon" aria-hidden>{icon}</span>
-    <dt>{label}</dt>
+  const mark = state === "done" ? { kind: "done" as const, className: "wizard-recap-check" }
+    : state === "missing" ? { kind: "missing" as const, className: "wizard-recap-dash" } : undefined;
+  return <DescriptionItem className="wizard-recap-row" data-state={state} icon={icon} term={label} mark={mark}>
     {/* One line always: a long model name ends in an ellipsis, said whole in a tooltip while it is cut. */}
-    <Truncate text={detail ? `${value} · ${detail}` : value}><dd>{value}{detail && <Text as="span" className="wizard-recap-detail" weight="regular" tone="muted"> · {detail}</Text>}</dd></Truncate>
-    {state === "done" && <span className="wizard-recap-check" aria-hidden><CheckIcon size={12} /></span>}
-    {state === "missing" && <Text as="span" className="wizard-recap-dash" weight="semibold" tone="muted" aria-hidden>–</Text>}
-  </div>;
+    <Text as="span" truncate tone={state === "missing" ? "muted" : undefined}>{value}{detail && <Text as="span" className="wizard-recap-detail" tone="muted"> · {detail}</Text>}</Text>
+  </DescriptionItem>;
 }
 
 /** The rows read as things stand now — what was passed without shows as not there yet, a
@@ -65,25 +63,25 @@ export function ReadyStep({ path, machineName, title, t, live, microphoneNone = 
   return <section className="wizard-ready">
     <div className="wizard-ready-hero">
       <span className="wizard-ready-mark" aria-hidden><SidevoiceMark size={64} /></span>
-      <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title wizard-ready-title" ref={title}>
+      <Heading level={2} size="2xl" focusTarget data-step-title id="wizard-title" className="wizard-title wizard-ready-title" ref={title}>
         {t(partial ? "wizard.title.readyPartial" : "wizard.title.ready")}
       </Heading>
     </div>
     <div className="wizard-recap">
       <Heading level={3} className="sr-only">{t("wizard.recap.title")}</Heading>
-      <dl className="wizard-recap-list">
+      <DescriptionList layout="details" className="wizard-recap-list">
         {/* A row per step of the setup, as its stepper has them — this device (the basics), the microphone, the machine,
             transcription, the voice, the end of turn: six, two by three (operator, 2026-10-16). */}
-        <RecapRow icon={<MachinesIcon size={16} />} label={t("settings.deviceName")} value={deviceName} />
-        <RecapRow icon={<MicrophoneIcon size={16} />} label={t("wizard.mic.label")} {...micRow} />
-        <RecapRow icon={here ? <ThisComputerIcon size={16} /> : <OtherMachineIcon size={16} />} label={t("wizard.group.where")} {...machine} />
-        <RecapRow icon={<TranscriptionIcon size={16} />} label={t("wizard.group.transcription")} {...sttRow} />
-        <RecapRow icon={<VoicesIcon size={16} />} label={t("wizard.group.voice")} {...ttsRow} />
-        <RecapRow icon={<EndOfTurnIcon size={16} />} label={t("voice.endOfTurn")}
+        <RecapRow icon={<MachinesIcon size={18} />} label={t("settings.deviceName")} value={deviceName} />
+        <RecapRow icon={<MicrophoneIcon size={18} />} label={t("wizard.mic.label")} {...micRow} />
+        <RecapRow icon={here ? <ThisComputerIcon size={18} /> : <OtherMachineIcon size={18} />} label={t("wizard.group.where")} {...machine} />
+        <RecapRow icon={<TranscriptionIcon size={18} />} label={t("wizard.group.transcription")} {...sttRow} />
+        <RecapRow icon={<VoicesIcon size={18} />} label={t("wizard.group.voice")} {...ttsRow} />
+        <RecapRow icon={<EndOfTurnIcon size={18} />} label={t("voice.endOfTurn")}
           // The model by its name when one ends turns, Silence otherwise: one word or one name, as the other rows.
           value={draft?.end_of_turn === "smart-turn" && turn.model ? turn.model.id : t("voice.endOfTurn.silence")} />
-      </dl>
-      <Text tone="muted" className="wizard-recap-note">{t("wizard.recap.note")}</Text>
+      </DescriptionList>
+      <Text size="sm" className="wizard-recap-note">{t("wizard.recap.note")}</Text>
     </div>
     <div className="wizard-ready-connect"><ConnectYourAgent titleAs="h3" compact /></div>
   </section>;

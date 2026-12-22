@@ -34,7 +34,7 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
     hadFocus.current = false;
   }, [allowed]);
   return <>
-    <Row className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><span className="perm-plain-icon" aria-hidden><IconSwap motion="fade" show={view.blocked ? "blocked" : "open"} faces={{ open: <MicrophoneIcon size={18} />, blocked: <MicrophoneOffIcon size={18} /> }} /></span>{t("wizard.mic.label")}</Text>}
+    <Row inline className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><Text as="span" tone="muted" className="perm-plain-icon" aria-hidden><IconSwap motion="fade" show={view.blocked ? "blocked" : "open"} faces={{ open: <MicrophoneIcon size={18} />, blocked: <MicrophoneOffIcon size={18} /> }} /></Text>{t("wizard.mic.label")}</Text>}
       description={t("perm.mic.why")}>
       <span className="perm-settings-control">
         {allowed
