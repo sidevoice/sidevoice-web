@@ -115,6 +115,8 @@
  * creature is not framed again for it. One with its fix (`data-help`) is read and copied from: it takes its room. */
 .join-status[data-state="failed"]:not([data-help]) { position: absolute; z-index: 5; inset-inline: var(--room-gutter); bottom: calc(100% - var(--sv-space-5));
   width: fit-content; max-width: min(30rem, 100% - 2 * var(--room-gutter)); margin-inline: auto; border-radius: var(--sv-radius-lg); background: var(--sv-bg); }
+/* The agent's badge steps aside for it. */
+.call-column:has(.join-status[data-state="failed"]:not([data-help])) .stage-captions > .stage-tags { visibility: hidden; }
 /* The step's dot: a StatusDot sm in the accent, blinking while the step goes on; only its place in the line is here. */
 .join-status-dot { margin-inline-end: var(--sv-space-1-5); vertical-align: 0; }
 
