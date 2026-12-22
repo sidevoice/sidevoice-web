@@ -27,9 +27,9 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
     box-shadow: 0 2px 8px rgb(32 16 54 / 28%); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   .picture-card { --picture-edge: var(--sv-hairline-strong); }
-  /* Words still to be said stay legible (4.5:1 and more), over the card's own box. */
-  .floating-card .vcap .lit-base { opacity: .64; }
 }
+/* Words still to be said stay legible (4.5:1 and more) over the card's own box, in both themes: as the avatar's. */
+.floating-card .vcap .lit-base { opacity: .64; }
 
 .call-card button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center; }
 .call-card button:disabled { opacity: .35; cursor: default; }
@@ -71,7 +71,7 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .card-mic[data-muted] .card-devices { border-right-color: color-mix(in srgb, var(--sv-state-muted) 30%, transparent); }
 .call-card .card-mute { width: 30px; height: 30px; border-radius: 0 15px 15px 0; }
 @media (hover: hover) { .call-card .card-mic button:hover:not(:disabled) { background: var(--btn-hover); } }
-.call-card .card-skip { width: 30px; height: 30px; border-radius: 50%; color: var(--fg); }
+.call-card .card-skip, .call-card .card-captions { width: 30px; height: 30px; border-radius: 50%; color: var(--fg); }
 .call-card .card-hangup { width: 30px; height: 30px; border-radius: 50%; background: var(--end); color: #fff; }
 @media (hover: hover) { .call-card .card-hangup:hover { background: var(--end-hover); } }
 
@@ -180,7 +180,6 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .title-card .your-wave[data-muted]::after { left: 3px; right: 3px; height: 1.2px; transform: rotate(-14deg); opacity: .85; }
 /* ×, and near the pointer the gear and "open", in the top right corner, over what is there. */
 .card-corner { position: absolute; z-index: 2; top: 6px; right: 8px; }
-.call-card .card-captions { width: 30px; height: 30px; border-radius: 50%; color: var(--fg); }
 @media (hover: hover) { .call-card .card-captions:hover, .call-card .card-skip:hover:not(:disabled) { background: var(--btn); } }
 .call-card .card-captions[aria-pressed=true] { color: var(--accent); }
 
@@ -193,7 +192,7 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 
 /* What is said docks with a shadow that fits the window's margin, the card's own (the stage's reaches 50px: cut by the window's edge
  * into a hard line, sidevoice-desktop#159; card-shadow.test.ts). */
-.docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
+.docked-voice > .vcap.card, :root[data-theme=light] .picture-card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
 :root[data-theme=dark] .docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(0 0 0 / 50%); }
 /* Opening up, the cards grow away from the card: their pop and their lift come from its side. */
 .floating-card[data-open=up] .docked-voice > .vcap { transform-origin: 50% 100%; }
@@ -204,7 +203,6 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .picture-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 8px; width: var(--card-w); padding: 10px 10px 0;
   border: 1px solid var(--picture-edge, var(--sv-border)); border-radius: var(--sv-radius-lg); background: var(--sv-bg); color: var(--sv-text);
   font-family: var(--sv-font-sans); box-shadow: 0 2px 8px rgb(0 0 0 / 50%); container: picture / inline-size; }
-:root[data-theme=light] .picture-card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
 .picture-card[data-sized] { height: var(--card-h); grid-template-rows: auto minmax(0, 1fr) auto; }
 .picture-stage { position: relative; aspect-ratio: 16 / 9; min-width: 0; min-height: 0; }
 .picture-card[data-sized] .picture-stage { aspect-ratio: auto; }
@@ -217,8 +215,8 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .card-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: start; padding: 0 0 0 4px; }
 .card-heading-name { display: flex; align-items: center; gap: 4px; min-width: 0; height: 28px; }
 .card-heading-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 600; }
-.card-heading .stage-machine { grid-column: 1; justify-self: start; margin-top: 2px; font-size: 12px; }
-.card-heading .card-state { grid-column: 1; justify-self: start; font-size: 12px; }
+.card-heading .stage-machine, .card-heading .card-state { grid-column: 1; justify-self: start; font-size: 12px; }
+.card-heading .stage-machine { margin-top: 2px; }
 .card-heading .card-actions { grid-column: 2; grid-row: 1; }
 .floating-card .card-heading { --fg: var(--sv-text); --mu: var(--sv-text-muted, var(--sv-muted)); }
 @container picture (max-width: 439px) { .card-heading-title { font-size: 14px; } }
