@@ -95,7 +95,7 @@ test("Settings sits at the conversations' foot: it opens Settings through the he
   document.getElementById("settings-open")!.onclick = opened;
   fireEvent.click(document.querySelector(".sidebar-foot .sidebar-settings")!);
   expect(opened).toHaveBeenCalledOnce();
-  expect(document.querySelector(".sidebar-body .sidebar-new")).toHaveTextContent("New conversation");
+  expect(document.querySelector(".sidebar-body + .sidebar-new")).toHaveTextContent("New conversation");
   expect(document.querySelectorAll("#settings-open")).toHaveLength(1);
 });
 

@@ -18,7 +18,7 @@ export type BadgeSize = "xs" | "sm" | "md" | "stage";
  *    creature (the desktop card's picture of the stage); plain: its icon and words alone, on the page (the stage's). */
 type BadgeColour =
   | { tone?: BadgeTone; status?: never; appearance?: BadgeAppearance }
-  | { status: Status; tone?: never; appearance?: "soft" | "outline" };
+  | { status: Status; tone?: never; appearance?: "soft" | "outline" | "plain" };
 
 export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
   /** 16 / 20 / 24 px at the default text size, growing with a larger one (the phone's text scale), or em-based on the

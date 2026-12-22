@@ -1,4 +1,4 @@
-import { Badge, DisclosureButton, DisclosurePanel, Text, useDisclosure } from "@sidevoice/ui/primitives";
+import { Badge, DisclosureButton, DisclosurePanel, RowPart, Text, useDisclosure } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import type { ModelBuild } from "@sidevoice/engine";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -56,7 +56,7 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
   });
   const auto = builds.find((build) => build.id === recommended);
   return (
-    <div className="model-runtime">
+    <RowPart className="model-runtime">
       <div className="model-runtime-head">
         <DisclosureButton className="model-runtime-toggle" {...buttonProps}>{t("runtime.advanced")}</DisclosureButton>
         {/* Its line, closed or open: engine and precision; the spec sheet says its hardware and sizes. */}
@@ -76,6 +76,6 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
         </fieldset>}
         {locked && <Text className="model-runtime-device" size="sm">{t("voice.prepare.lockedHint")}</Text>}
       </div></DisclosurePanel>
-    </div>
+    </RowPart>
   );
 }

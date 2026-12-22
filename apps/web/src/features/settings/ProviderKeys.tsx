@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { Alert, Badge, Button, Card, Heading, IconButton, Input, Section, type Status, statusTone, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, IconButton, Input, Section, type Status, statusTone, Text, VisuallyHidden, Group, RowPart } from "@sidevoice/ui/primitives";
 import { CloseIcon, LinkIcon, ProviderLogo, RefreshIcon, ReplaceKeyIcon, SearchIcon, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { remoteProviders } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
@@ -90,15 +90,16 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
     if (after === "connected") { setNote(t("keys.tested")); row.current?.focus(); }
     else setNote(t(("keys.why." + after) as MessageKey, { provider: name, last4: last4 ?? "" }));
   }
-  const pill = testing || waiting ? <Badge appearance="outline" size="sm" status="pending">{t("keys.state.checking")}</Badge>
-    : <Badge appearance="outline" size="sm" status={STATUS[state]}>{t(("keys.state." + state) as MessageKey)}</Badge>;
+  const pill = testing || waiting ? <Badge appearance="plain" size="sm" status="pending">{t("keys.state.checking")}</Badge>
+    : <Badge appearance="plain" size="sm" status={STATUS[state]}>{t(("keys.state." + state) as MessageKey)}</Badge>;
   return (
-    <div ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
+    <RowPart ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-row-copy">
         {/* Connected or not is all the row says (operator, 2026-11-30): what it is used for and what uses it now are not shown. */}
-        <span className="provider-row-title"><Text as="strong">{name}</Text>{pill}</span>
+        <Text as="strong">{name}</Text>
       </div>
+      {pill}
       <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
         onClick={(event) => show("disconnect", event.currentTarget)}><UnlinkIcon />{t("keys.disconnect")}</Button>
       {/* What is wrong with its key: the inline Alert every other place uses, under the whole row, its action with its icon. */}
@@ -113,7 +114,7 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
         onDone={() => { setNote(t("keys.replaced", { provider: name })); setOpen(null); row.current?.focus(); }} onCancel={close} />}
       {open === "disconnect" && <DisconnectDialog provider={provider} name={name} last4={last4} inUse={inUse} onDone={() => { setOpen(null); onDisconnected(); }} onCancel={close} />}
       <VisuallyHidden as="p" announce="polite">{note}</VisuallyHidden>
-    </div>
+    </RowPart>
   );
 }
 
@@ -124,7 +125,7 @@ function AvailableCard({ provider, name, catalog, onConnected }: ProviderProps &
   const connect = useRef<HTMLButtonElement>(null);
   const focusBack = useFocusBack(() => connect.current);
   return (
-    <div className="provider-card" role="group" aria-label={name} data-provider={provider}>
+    <RowPart className="provider-card" role="group" aria-label={name} data-provider={provider}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-card-copy">
         <Text as="strong">{name}</Text>
@@ -133,7 +134,7 @@ function AvailableCard({ provider, name, catalog, onConnected }: ProviderProps &
       <Button ref={connect} id={`provider-connect-${provider}`} className="provider-card-action" variant="tonal" size="sm"
         aria-label={t("keys.connectNamed", { provider: name })} aria-haspopup="dialog" onClick={() => setOpen(true)}><LinkIcon />{t("keys.connect")}</Button>
       {open && <KeyDialog provider={provider} name={name} replacing={null} onDone={() => { setOpen(false); onConnected(); }} onCancel={() => { setOpen(false); focusBack(); }} />}
-    </div>
+    </RowPart>
   );
 }
 
@@ -211,24 +212,17 @@ export function ProviderKeys() {
           <div id="provider-keys-failed" role="alert"><Alert tone="danger" title={catalogue.error} details={catalogue.details} action={catalogueRetry} remains={catalogueRetry} /></div>
         ) : null}
         {catalogueShown(catalogue) && !providers.length ? <Text tone="muted" id="provider-keys-none">{t("keys.none")}</Text> : null}
-        {catalogueShown(catalogue) && providers.length > 0 && <Card padded={false} className="providers-card" role="region" aria-labelledby="providers-yours">
-          <header className="providers-card-head"><Heading level={3} size="md" id="providers-yours">{t("keys.section.yours")}</Heading></header>
-          {yours.length ? <div className="provider-rows">
-            {yours.map((provider) => <ConnectedRow key={provider.id} provider={provider.id} name={provider.name} catalog={provider.catalog} inUse={uses(provider.id)} onDisconnected={() => disconnected(provider)} />)}
-          </div> : <Text className="providers-card-note" tone="muted" id="providers-yours-none">{t("keys.section.yoursNone")}</Text>}
-        </Card>}
-        {catalogueShown(catalogue) && providers.length > 0 && <Card padded={false} className="providers-card" role="region" aria-labelledby="providers-add">
-          <header className="providers-card-head">
-            <Heading level={3} size="md" id="providers-add">{t("keys.section.add")}</Heading>
-            {searchable && <ProviderSearch query={query} onQuery={setQuery} matches={shown.length} t={t} />}
-          </header>
-          {!rest.length ? <Text className="providers-card-note" tone="muted">{t("keys.section.allConnected")}</Text>
-            : !shown.length ? <Text className="providers-card-note" tone="muted">{connectedMatch ? t("keys.search.connected", { provider: connectedMatch.name }) : t("keys.search.none", { query: query.trim() })}</Text>
-            : <div className="provider-grid">
-                {shown.map((provider) => <AvailableCard key={provider.id} provider={provider.id} name={provider.name} catalog={provider.catalog}
-                  onConnected={() => setMoved({ provider: provider.id, to: "row", said: t("keys.connected", { provider: provider.name }) })} />)}
-              </div>}
-        </Card>}
+        {catalogueShown(catalogue) && providers.length > 0 && <Group title={t("keys.section.yours")} titleId="providers-yours">
+          {yours.length ? yours.map((provider) => <ConnectedRow key={provider.id} provider={provider.id} name={provider.name} catalog={provider.catalog} inUse={uses(provider.id)} onDisconnected={() => disconnected(provider)} />)
+            : <RowPart><Text className="providers-card-note" tone="muted" id="providers-yours-none">{t("keys.section.yoursNone")}</Text></RowPart>}
+        </Group>}
+        {catalogueShown(catalogue) && providers.length > 0 && <Group title={t("keys.section.add")} titleId="providers-add"
+          actions={searchable ? <ProviderSearch query={query} onQuery={setQuery} matches={shown.length} t={t} /> : undefined}>
+          {!rest.length ? <RowPart><Text className="providers-card-note" tone="muted">{t("keys.section.allConnected")}</Text></RowPart>
+            : !shown.length ? <RowPart><Text className="providers-card-note" tone="muted">{connectedMatch ? t("keys.search.connected", { provider: connectedMatch.name }) : t("keys.search.none", { query: query.trim() })}</Text></RowPart>
+            : shown.map((provider) => <AvailableCard key={provider.id} provider={provider.id} name={provider.name} catalog={provider.catalog}
+              onConnected={() => setMoved({ provider: provider.id, to: "row", said: t("keys.connected", { provider: provider.name }) })} />)}
+        </Group>}
         <VisuallyHidden as="p" announce="polite">{moved?.said ?? ""}</VisuallyHidden>
       </div>
     </Section>

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
+import { scrollFade } from "@sidevoice/ui";
 import { Badge, Heading, IconButton, Scrim, Text } from "@sidevoice/ui/primitives";
 import { CloseUpIcon, ConversationsIcon, SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import { useSurface } from "../../lib/use-surface";
@@ -68,7 +69,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
   const chosen = useRef<string | null>(null);
   // A phone's list goes back up into the header when pushed up, by its title row or by the list scrolled to its end.
   const scrim = useRef<HTMLDivElement>(null);
-  useSheetDrag({ enabled: narrow && modal, sheet: panel, edge: "top", handle: ".sidebar-head", scroller: ".sidebar-body", scrim, onDismiss: close });
+  useSheetDrag({ enabled: narrow && modal, sheet: panel, edge: "top", handle: ".sidebar-head", scroller: ".sidebar-body, .sidebar-new", scrim, onDismiss: close });
   useSurface({
     open: modal, close, container: panel, modal,
     initialFocus: () => panel.current?.querySelector<HTMLElement>(".participant-row[data-selected] .person:not(:disabled)")
@@ -114,12 +115,13 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
             <CloseUpIcon />
           </IconButton>
         </div>
-        <div id="participants" className="sidebar-body">
+        <div id="participants" className="sidebar-body" ref={scrollFade}>
           {!blocked && <ConversationList onSelect={select} rail={rail} expand={narrow ? undefined : toggle} />}
           {!blocked && !participants.length && <Text size="sm" className="sidebar-empty">{t("sidebar.empty")}</Text>}
-          {/* A new conversation follows the last one, in either layout. */}
-          {!blocked && <div className="sidebar-new"><NewConversation rail={rail && !narrow} /></div>}
         </div>
+        {/* A new conversation follows the last one, in either layout: after the list, not in what scrolls, so a long list
+            never takes it out of reach. */}
+        {!blocked && <div className="sidebar-new"><NewConversation rail={rail && !narrow} /></div>}
         {/* Settings holds a desktop's foot (a phone has its gear in the header); what joins it later (notifications…)
             opens upward from here. A phone has no updates entry: its page picks up a new version when next opened. */}
         {!narrow && <div className="sidebar-foot">

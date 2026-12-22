@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRoomStore } from "../../state/room-store";
-import { Alert, Badge, Button, Field, Group, InfoTip, Row, Segmented, Select, Slider, type SelectOption, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, Group, InfoTip, Row, RowStack, Segmented, Select, Slider, type SelectOption, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { LanguagePicker } from "@sidevoice/ui/composites";
 import { RefreshIcon } from "@sidevoice/ui/icons";
 import { voiceChoices, voiceSettingsToLoad, endOfTurnModel, endOfTurnModels, IDLE_UNLOAD_MINUTES, SPEED, type DeviceVoiceSettings as Settings, type Note } from "../../services/voice-settings.js";
@@ -147,14 +147,14 @@ function ModelPickers({ task, draft, options, locked, needsKey, t }: { task: Tas
     };
   };
   return <>
-    {shownFamilies.length > 0 && <Field label={t("voice.family")}>
+    {shownFamilies.length > 0 && <Row label={t("voice.family")} htmlFor={task + "-family"}>
       <Select id={task + "-family"} value={family ?? ""} disabled={locked || needsKey} onValueChange={pickFamily} placeholder={t("voice.family.none")}
         options={shownFamilies.map((name) => ({ value: name, label: familyName(name), ...(name === recommendedFamily ? { badge: <RecommendedBadge t={t} /> } : {}) }))} />
-    </Field>}
-    <Field label={t("voice.model")} aside={recommended && draft[task].model === recommended ? <RecommendedBadge t={t} /> : undefined}>
+    </Row>}
+    <Row label={t("voice.model")} htmlFor={task + "-model"} more={recommended && draft[task].model === recommended ? <RecommendedBadge t={t} /> : undefined}>
       <Select id={task + "-model"} value={needsKey ? "" : draft[task].model} disabled={locked || needsKey} placeholder={needsKey ? t("voice.prepare.badge.needsKey") : undefined}
         onValueChange={(model) => edit({ [task]: { model } })} options={shown.map(modelOption)} />
-    </Field>
+    </Row>
   </>;
 }
 
@@ -221,7 +221,7 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
   const reasonId = useId();
   const tryReason = !model.model || !model.ready ? t(task === "stt" ? "settings.save.waitTranscription" : "settings.save.waitVoice")
     : task === "tts" && !(setupTry?.sentence ?? sentence).trim() ? t("wizard.wait.sentence") : "";
-  const tryButton = handle && <TryButton task={task} handle={handle} id={setupTry ? "wizard-card-try" : task + "-try"} again={setupTry?.tried}
+  const tryButton = handle && <TryButton task={task} handle={handle} id={setupTry ? "wizard-card-try" : task + "-try"} again={setupTry?.tried} variant={setupTry ? "tonal" : "primary"}
     reason={tryReason} reasonId={reasonId} t={t} />;
   const tryPanel = handle && <TryPanel task={task} handle={handle} model={draft[task].model} hint={setupTry?.hint} sample={setupTry?.sample} button={tryButton} t={t} />;
   const voices = task === "tts" ? choices.tts.voices : [];
@@ -234,7 +234,7 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
     setKeyNote(t("keys.connected", { provider: name }));
     announce.current?.closest(".ui-group")?.querySelector<HTMLElement>(`#${task}-source`)?.focus();
   };
-  // The model's own settings (language; voice and speed), in a card of their own under the model once it can take them.
+  // The model's own settings (language; voice and speed), in a group of their own under the model once it can take them.
   const modelSettings = model.ready ? <>
     {model.ready && task === "stt" && <Row label={<>{t("voice.language")}<NewMark id="feature:speech-language" /></>} description={t("voice.language.hint")} htmlFor="stt-language">
       <LanguagePicker id="stt-language" value={draft.stt.language ?? ""} onValueChange={(language) => edit({ stt: { language: language || null } })}
@@ -250,35 +250,39 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
         onValueChange={(value) => edit({ tts: { speed: value } })} />
     </Row>}
   </> : null;
-  return (
+  // The try, last, after all of the slot's settings: what was changed, then how to test it. In the setup there before its
+  // model is, its button waiting for it and saying why, so the step looks the same.
+  const tryRow = handle && (model.ready || setup) && <Row label={t(task === "stt" ? "try.title.stt" : "try.title.tts")} block>
+    <div className="turn-try turn-try-card" id={task + "-try-block"}>
+      {/* Each try lays out its own button, beside its level (SttTry, TtsTry). */}
+      {tryPanel}
+      {tryReason && handle.trial.phase !== "running" && <Text className="turn-try-reason" tone="muted" id={reasonId}>{tryReason}</Text>}
+    </div>
+  </Row>;
+  const groups = (
+    <>
     <Group>
       <Row label={t("voice.source")} description={sourceNote && !provider ? noteText(t, sourceNote) : undefined} htmlFor={task + "-source"}>
         <SourceSelect id={task + "-source"} value={draft[task].catalog} sources={sources} onChange={(catalog) => edit({ [task]: { catalog } })} t={t} />
       </Row>
       {remote && <ProviderKeyNeeded key={remote.id} provider={remote.id} name={remote.name ?? remote.id} needed={!!provider} onDone={() => keyKept(remote.name ?? remote.id)} />}
-      <Row label={t("voice.model")} block>
-        <ModelPrepare id={task + "-model-card"} actionIds={task + "-model"} pending={pending} status={model.status} model={draft[task].model} size={model.local ? model.size : null} fraction={model.fraction} error={model.failure} errorDetails={model.failureDetails}
+      <ModelPrepare id={task + "-model-card"} actionIds={task + "-model"} pending={pending} status={model.status} model={draft[task].model} size={model.local ? model.size : null} fraction={model.fraction} error={model.failure} errorDetails={model.failureDetails}
           meta={!model.needsKey && note || undefined} pickers={(locked) => <ModelPickers task={task} draft={draft} options={slot.options} locked={locked} needsKey={model.needsKey} t={t} />}
           languages={!model.needsKey && languages.length ? <ModelLanguages languages={languages} chosen={chosenLanguage} /> : undefined}
           notice={model.needsKey ? undefined : <ModelLanguageNotice languages={languages} chosen={chosenLanguage} />} build={model.local ? model.build : null}
           runtime={<ModelRuntime task={task} state={model} locked={model.installing} />}
           onDownload={() => downloadModel(task)} onCancel={cancelDownload} onRetry={() => downloadModel(task)} />
-      </Row>
-      {modelSettings && <Row label={t("voice.modelSettings")} block>
-        <div className="turn-try-card model-settings-card" id={task + "-model-settings"}>{modelSettings}</div>
-      </Row>}
-      {/* The try, last, after all of the slot's settings: the same place and the same block as End of turn's. In the
-          setup there before its model is, its button waiting for it and saying why, so the step looks the same. */}
-      {handle && (model.ready || setup) && <Row label={t(task === "stt" ? "try.title.stt" : "try.title.tts")} block>
-        <div className="turn-try turn-try-card" id={task + "-try-block"}>
-          {/* Each try lays out its own button, beside its level (SttTry, TtsTry). */}
-          {tryPanel}
-          {tryReason && handle.trial.phase !== "running" && <Text className="turn-try-reason" tone="muted" id={reasonId}>{tryReason}</Text>}
-        </div>
-      </Row>}
+      {!modelSettings && tryRow}
       <VisuallyHidden as="p" ref={announce} announce="polite">{keyNote}</VisuallyHidden>
     </Group>
+    {modelSettings && <Group title={t("voice.modelSettings")}>
+      <RowStack id={task + "-model-settings"}>{modelSettings}</RowStack>
+      {tryRow}
+    </Group>}
+    </>
   );
+  // Settings' section spaces its groups; the setup's step has no section, so the slot spaces its own.
+  return setup ? <div className="voice-slot-setup">{groups}</div> : groups;
 }
 
 type SlotProps = { draft: Settings; setup?: boolean; trial?: SetupTry };
@@ -332,18 +336,16 @@ export function TurnChoices({ draft, setup = false, active = true, turnTry }: { 
         <Select id="voice-end-of-turn" aria-label={t("voice.endOfTurn")} value={smart ? "smart-turn" : "silence"} onValueChange={(value) => edit({ end_of_turn: value as Settings["end_of_turn"] })}
           options={[{ value: "smart-turn", label: t("voice.endOfTurn.smart"), disabled: !choices.endOfTurn.smartTurn }, { value: "silence", label: t("voice.endOfTurn.silence") }]} />
       </Row>
-      {smart && turn.model && <Row label={t("voice.endOfTurn.model")} description={t("voice.endOfTurn.modelHint")} block>
-        <ModelPrepare id="turn-model-card" actionIds="turn-model" pending={turnPending} status={turn.status} model={turn.model.id} size={turn.size} build={turn.build} fraction={turn.fraction} error={turn.failure} errorDetails={turn.failureDetails}
-          pickers={(locked) => <Field label={t("voice.model")}>
+      {smart && turn.model && <ModelPrepare id="turn-model-card" actionIds="turn-model" pending={turnPending} status={turn.status} model={turn.model.id} size={turn.size} build={turn.build} fraction={turn.fraction} error={turn.failure} errorDetails={turn.failureDetails}
+          pickers={(locked) => <Row label={t("voice.endOfTurn.model")} description={t("voice.endOfTurn.modelHint")} htmlFor="turn-model">
             {/* Just the models: one today, more later; no families or runtime here. */}
             <Select id="turn-model" value={turn.model!.id} disabled={locked} onValueChange={(model) => edit({ turn_model: model })}
               options={turnModels.filter((model: Listed) => model.id === turn.model!.id || model.builds?.some((build) => build.available)).map((model: Listed) => {
                 const disabled = !model.builds?.some((build) => build.available);
                 return { value: model.id, label: model.id, disabled, ...listFacts(model, disabled) };
               })} />
-          </Field>}
-          onDownload={() => downloadModel("end-of-turn")} onCancel={cancelDownload} onRetry={() => downloadModel("end-of-turn")} />
-      </Row>}
+          </Row>}
+          onDownload={() => downloadModel("end-of-turn")} onCancel={cancelDownload} onRetry={() => downloadModel("end-of-turn")} />}
       {tryIt}
     </Group>
   );

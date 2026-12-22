@@ -33,7 +33,7 @@ test("the menu has Rename on top and the removal below a hairline, and Rename sa
   const fake = await openList(page, participants);
   await rowOf(page, "Review the nightly backups").locator(".person").click({ button: "right" });
   const menu = page.getByRole("menu");
-  expect(await menu.locator("> *").evaluateAll((nodes) => nodes.map((node) => `${node.getAttribute("role")}:${node.textContent}`)))
+  expect(await menu.locator("[role=menuitem], [role=separator]").evaluateAll((nodes) => nodes.map((node) => `${node.getAttribute("role")}:${node.textContent}`)))
     .toEqual(["menuitem:Rename", "separator:", "menuitem:Remove from this device"]);
   await page.keyboard.press("Escape");
   const field = await startRename(page, "Review the nightly backups");
