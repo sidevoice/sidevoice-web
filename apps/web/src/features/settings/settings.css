@@ -97,6 +97,8 @@
 /* The (i) right by the model's name: no room of its own either side, it reads as part of the name. */
 .downloaded-model-title > .ui-infotip { width: 18px; margin-inline: -6px -4px; }
 .downloaded-model-used { font-size: var(--sv-font-xs); }
+/* When it was last used gives way first, ending in an ellipsis. */
+.downloaded-model-title > .downloaded-model-used { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .downloaded-model-size { font-size: var(--sv-font-sm); text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .downloaded-model-action { display: inline-grid; place-items: center; flex: none; width: var(--sv-control-sm); min-height: var(--sv-control-sm); }
 .downloaded-remove-all { display: grid; gap: var(--sv-space-2); justify-items: end; margin-top: var(--sv-space-2); }
@@ -129,8 +131,13 @@
 .provider-disconnect-in-use svg { flex: none; margin-top: 3px; color: var(--sv-warning); }
 @media (max-width: 599px) {
   .provider-search { width: 100%; }
-  /* Too narrow for the name and its button side by side: the button goes under the name, at the row's end. */
-  .provider-row-copy, .provider-card-copy { flex: 1 1 8rem; }
+  /* Too narrow for the name, its state and its button on one line: the state goes under the name, the button keeps the row's end. */
+  .provider-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 2px; }
+  .provider-row > .provider-mark, .provider-row > .provider-row-action { grid-row: 1 / span 2; }
+  .provider-row > .provider-row-action { grid-column: 3; }
+  .provider-row > .provider-row-state { grid-column: 2; grid-row: 2; justify-self: start; }
+  .provider-row > :is(.provider-row-problem, .provider-row-why) { grid-column: 1 / -1; margin-top: var(--sv-space-2); }
+  .provider-card-copy { flex: 1 1 8rem; }
   .provider-row-action, .provider-card-action { margin-inline-start: auto; }
 }
 

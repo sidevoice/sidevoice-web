@@ -289,7 +289,7 @@
 /* What the call runs on (CallDetails): one list of rows (DescriptionList, details) in a popover under the title. */
 .call-details { display: grid; min-width: 0; }
 .call-details-none { padding: var(--sv-space-2); font-size: var(--sv-font-sm); }
-.ui-popover.call-details-popover { width: min(22rem, calc(100vw - 24px)); --pop-max: min(70dvh, 34rem); }
+.ui-popover.call-details-popover { width: min(24rem, calc(100vw - 24px)); --pop-max: min(70dvh, 34rem); }
 /* A phone: the screen's width less an even margin each side (it is moved in from the name's start to keep it), so it reads
  * as the phone's own panel under the name rather than a desktop box set off to one side. */
 @media (max-width: 559px) { .ui-popover.call-details-popover { width: calc(100vw - 2 * var(--sv-space-3)); } }
@@ -319,6 +319,7 @@
 :is(.audio-devices-note, .audio-devices-lost, #audio-output-hint) { margin: var(--sv-space-1) 0; padding-inline: var(--sv-space-2); }
 .audio-devices-choice { display: grid; gap: var(--sv-space-1); min-width: 0; }
 .audio-devices-lost { color: var(--sv-text); }
+.audio-devices-lost > .ui-button { flex: none; }
 @media (prefers-reduced-motion: reduce) { .audio-devices-toggle, .audio-devices-toggle .audio-chevron, .mic-wave { transition: none; } }
 
 /* The microphone gives no sound though the person has not muted it (another app holds it): the button wears the warning; the

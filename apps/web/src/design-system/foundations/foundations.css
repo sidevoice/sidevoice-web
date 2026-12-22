@@ -12,6 +12,8 @@
 .fd-radius { width: 72px; height: 48px; background: var(--sv-selected); }
 .fd-shadow { width: 120px; height: 56px; margin: 8px; border-radius: var(--sv-radius-md); background: var(--sv-surface); }
 .fd-type-sample { margin: 0; min-width: 0; color: var(--sv-text); }
+/* On a phone the sample takes a line of its own, under its token and size. */
+@media (max-width: 599px) { .fd-row > .fd-type-sample { grid-column: 1 / -1; } }
 .fd-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .fd-icon { display: grid; justify-items: center; gap: 8px; padding: 12px 6px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); color: var(--sv-text); }
 .fd-icon { grid-template-columns: minmax(0, 1fr); }

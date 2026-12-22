@@ -90,8 +90,8 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
     if (after === "connected") { setNote(t("keys.tested")); row.current?.focus(); }
     else setNote(t(("keys.why." + after) as MessageKey, { provider: name, last4: last4 ?? "" }));
   }
-  const pill = testing || waiting ? <Badge appearance="plain" size="sm" status="pending">{t("keys.state.checking")}</Badge>
-    : <Badge appearance="plain" size="sm" status={STATUS[state]}>{t(("keys.state." + state) as MessageKey)}</Badge>;
+  const pill = testing || waiting ? <Badge className="provider-row-state" appearance="plain" size="sm" status="pending">{t("keys.state.checking")}</Badge>
+    : <Badge className="provider-row-state" appearance="plain" size="sm" status={STATUS[state]}>{t(("keys.state." + state) as MessageKey)}</Badge>;
   return (
     <RowPart ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>

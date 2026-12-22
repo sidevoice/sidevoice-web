@@ -118,6 +118,9 @@ export function sizeFacts(build: ModelBuild, installed: boolean, t: Translate) {
   return [bytes && t("voice.prepare.onDevice", { size: bytes }), memoryText && t("runtime.memory", { memory: memoryText })].filter(Boolean).join(" · ");
 }
 
+/** Between two sizes; placed by model-prepare.css, so a line neither ends nor starts with it. */
+const DOT = "· ";
+
 type Listed = { builds?: ModelBuild[]; recommendedBuild?: string; installed?: boolean };
 
 /** The build a model of the Model list is described by: its recommended one, else its first that runs here (none is
@@ -155,7 +158,7 @@ export function ModelSheet({ build, languages, notice, installed, state, footer,
       <DescriptionList layout="line" className="model-sheet-facts">
         {languages && <DescriptionItem term={t("runtime.fact.languages")}><span className="model-sheet-languages"><span>{languages}</span>{notice}</span></DescriptionItem>}
         {hardwareLabel(build, t) && <DescriptionItem term={t("runtime.fact.runsOn")}><span className="model-sheet-runs"><HardwareChip build={build} t={t} /><BackgroundNotice build={build} t={t} /></span></DescriptionItem>}
-        {sizes && <DescriptionItem term={t("runtime.fact.size")}><span className="model-sheet-size">{sizes.split(" · ").map((size, i) => <Fragment key={i}>{i > 0 && " · "}<span>{size}</span></Fragment>)}</span></DescriptionItem>}
+        {sizes && <DescriptionItem term={t("runtime.fact.size")}><span className="model-sheet-size">{sizes.split(" · ").map((size, i) => <Fragment key={i}>{i > 0 && " "}<span>{i > 0 && <span>{DOT}</span>}{size}</span></Fragment>)}</span></DescriptionItem>}
       </DescriptionList>
       <DescriptionList layout="line" className="model-sheet-status">
         <DescriptionItem term={t("runtime.fact.status")}><div className="model-sheet-state" role="status" aria-live="polite">{state}</div></DescriptionItem>
