@@ -1,12 +1,16 @@
 .voice-picker-trigger { justify-content: space-between; }
-/* The search over the list, edge to edge: the tools and the list keep their own padding. */
-.voice-picker { width: min(390px, calc(100vw - 24px)); --pop-pad: 0px; --pop-gap: 0px; overflow: hidden; }
-.voice-picker-command { min-width: 0; }
-.voice-picker-tools { display: flex; align-items: center; gap: var(--sv-space-1-5); padding: var(--sv-space-1-5); border-bottom: 1px solid var(--sv-hairline); }
-.voice-picker-search { flex: 1; }
-/* The language filter beside the search: as wide as its value, up to 180px. */
-.voice-picker-tools > .voice-picker-language { flex: none; width: auto; max-width: 180px; }
-.voice-picker-list { max-height: min(320px, 48vh); overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-1-5); scroll-padding-block: 28px; }
+.voice-picker { width: min(440px, calc(100vw - 24px)); overflow: hidden; }
+/* The tools and the list keep their own padding; on a short screen the list gives way, not the search over it. */
+.voice-picker-command { display: flex; flex-direction: column; min-width: 0; }
+.voice-picker-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1-5); padding: var(--sv-space-1-5); border-bottom: 1px solid var(--sv-hairline); }
+/* The search comes first: it takes what the filter leaves, which is room for "all languages" in any of them. Under a
+   finger both are bigger, and the panel is wider for it; on a phone held upright each takes its own line, the search
+   first. */
+.voice-picker-search { flex: 1 1 12rem; }
+.voice-picker-tools > .voice-picker-language { flex: 0 0 13rem; width: auto; }
+@media (pointer: coarse) { .voice-picker { width: min(32rem, calc(100vw - 24px)); } .voice-picker-tools > .voice-picker-language { flex-basis: 15rem; } }
+@media (max-width: 599px) { .voice-picker-search, .voice-picker-tools > .voice-picker-language { flex-basis: 100%; } }
+.voice-picker-list { min-height: var(--sv-row); max-height: min(320px, 48vh); overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-1-5); scroll-padding-block: 28px; }
 .voice-picker-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voice-picker-meta { max-width: 9rem; overflow: hidden; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-overflow: ellipsis; white-space: nowrap; }
 .voice-picker-empty { padding: 18px 12px; text-align: center; color: var(--sv-text-muted); }

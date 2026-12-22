@@ -120,7 +120,6 @@ export const messages: Messages = {
   "titleDetail.open": "通話の詳細",
   "titleDetail.machine": "マシン",
   "titleDetail.agent": "エージェント",
-  "titleDetail.agentConnected": "接続済み",
   "titleDetail.noVoice": "音声モデルはまだ選ばれていません。",
   "devices.toggle": "マイクとスピーカー",
   "devices.mic": "マイク",

@@ -125,7 +125,6 @@ export const messages: Messages = {
   "titleDetail.open": "Detalles de la llamada",
   "titleDetail.machine": "Máquina",
   "titleDetail.agent": "Agente",
-  "titleDetail.agentConnected": "Conectado",
   "titleDetail.noVoice": "Aún no hay modelos de voz elegidos.",
   // The microphone and the speaker (AudioDevices).
   "devices.toggle": "Micrófono y altavoz",
