@@ -192,11 +192,11 @@ function MovableWindow({ screen, start, children }: { screen: { width: number; h
   const up = () => { grab.current = null; };
   return (
     <div style={{ position: "absolute", left: box.x, top: box.y, width: box.width, height: box.height, borderRadius: 12, overflow: "hidden", zIndex: 5,
-      boxShadow: "0 0 0 1px rgb(42 26 64 / 16%), 0 18px 44px rgb(20 12 40 / 35%)" }}
+      boxShadow: "0 0 0 1px rgb(32 16 54 / 16%), 0 18px 44px rgb(20 12 40 / 35%)" }}
       onPointerDown={(event) => { if ((event.target as Element).closest(".transcript-head")) down("move")(event); }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {children}
       <span aria-hidden="true" onPointerDown={down("size")} onPointerMove={move} onPointerUp={up}
-        style={{ position: "absolute", right: 0, bottom: 0, width: 16, height: 16, cursor: "nwse-resize", background: "linear-gradient(135deg, transparent 50%, rgb(42 26 64 / 28%) 50%)" }} />
+        style={{ position: "absolute", right: 0, bottom: 0, width: 16, height: 16, cursor: "nwse-resize", background: "linear-gradient(135deg, transparent 50%, rgb(32 16 54 / 28%) 50%)" }} />
     </div>
   );
 }

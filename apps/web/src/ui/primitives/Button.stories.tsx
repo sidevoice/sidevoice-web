@@ -1,10 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { fn } from "storybook/test";
-import tokensCss from "../styles/tokens.css?raw";
 import { Button } from "./Button";
 import { CopyButton } from "./CopyButton";
-import { FINISH_ROLES, SHIPPED_TONAL_EDGE, colour, edgeOnPage, lowestContrast, resolve, themeTokens, type FinishRole, type FinishTheme } from "./button-finish";
 import { AddIcon, ArrowRightIcon, DownloadsIcon, LinkIcon, RefreshIcon, SaveIcon, UnlinkIcon } from "../icons/Icons";
 
 /* The one button, and its hierarchy (ds-polish/button.md). There is no default look: every call site names its role.
@@ -155,96 +153,6 @@ export const InteractionStates: Story = {
         </span>)}
       </div>)}
       <span id="button-states-why" hidden>Blocked: the reason the page shows.</span>
-    </div>
-  ),
-};
-
-/* ----- The finish (decided 2026-12-03: T8a's top-lit gradient). Every raised role wears a gradient over its fill — white at the
- * top, clear by the middle, a shade of its hue at the foot — its own per theme (ui/styles/tokens.css --sv-button-<role>-gloss), at
- * rest and hovered; pressed it goes, as the button sinks. Hover them. Under each, the lowest contrast of its text against any stop
- * of its gradient, at rest and hovered (button-finish.test.ts holds every one to 4.5:1). */
-const TOKENS = themeTokens(tokensCss);
-const SPECIMEN: Record<FinishRole, ReactNode> = {
-  primary: <Button variant="primary"><DownloadsIcon />Download</Button>,
-  tonal: <Button variant="tonal"><LinkIcon />Connect</Button>,
-  secondary: <Button variant="secondary"><RefreshIcon />Retry</Button>,
-  danger: <Button variant="danger"><UnlinkIcon />Forget</Button>,
-};
-const panel = (): CSSProperties => ({ padding: 20, borderRadius: 18, background: "var(--sv-surface)", color: "var(--sv-text)", boxShadow: "inset 0 0 0 1px var(--sv-hairline)" });
-const ratio = (value: number) => `${value.toFixed(1)}:1`;
-
-/** The lowest contrast of a role's text on its gradient: AA, or a warning where a token change took it under 4.5:1. */
-function Lowest({ value }: { value: number }) {
-  return <span style={{ fontSize: "var(--sv-font-xs)", color: value >= 4.5 ? "var(--sv-text-muted)" : "var(--sv-danger)" }}>{value >= 4.5 ? "AA" : "Under AA"} · {ratio(value)} at worst</span>;
-}
-
-function FinishPanel({ theme }: { theme: FinishTheme }) {
-  return (
-    <div data-theme={theme} style={{ ...panel(), display: "grid", gridTemplateColumns: `minmax(120px, 160px) repeat(${FINISH_ROLES.length}, max-content)`, gap: "16px 20px", alignItems: "start" }}>
-      <p className="catalogue-label" style={{ margin: 0 }}>{theme === "light" ? "Light" : "Grafito (dark)"}</p>
-      {FINISH_ROLES.map((role) => <div key={role} style={{ display: "grid", gap: 6, justifyItems: "start" }}>
-        <p className="catalogue-label" style={{ margin: 0 }}>{role}</p>
-        {SPECIMEN[role]}
-        <Lowest value={lowestContrast(TOKENS, theme, role)} />
-      </div>)}
-    </div>
-  );
-}
-
-/** The finish in a region, as a screen wears it: rows of tonal Connect, an Alert-like Retry, Cancel + Save, a destructive
- *  entry and its confirm. */
-function FinishInARegion({ theme }: { theme: FinishTheme }) {
-  return (
-    <div data-theme={theme} style={{ ...panel(), display: "grid", gap: 12 }}>
-      {["OpenAI", "ElevenLabs"].map((name) => <div key={name} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-        <span>{name}</span><Button variant="tonal" size="sm"><LinkIcon />Connect</Button></div>)}
-      <div className="catalogue-row" style={{ justifyContent: "space-between" }}>
-        <Button variant="secondary" size="sm"><RefreshIcon />Retry</Button>
-        <span className="catalogue-row"><Button variant="secondary">Cancel</Button><Button variant="primary"><SaveIcon />Save</Button></span>
-      </div>
-      <div className="catalogue-row"><Button variant="ghost" tone="danger" size="sm"><UnlinkIcon />Forget this machine…</Button><Button variant="danger" size="sm"><UnlinkIcon />Forget</Button></div>
-    </div>
-  );
-}
-
-export const Finish: Story = {
-  name: "Finish: the top-lit gradient",
-  render: () => (
-    <div className="catalogue-stack" style={{ gap: 20, maxWidth: "none" }}>
-      <FinishPanel theme="light" />
-      <FinishPanel theme="dark" />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 20 }}>
-        <FinishInARegion theme="light" />
-        <FinishInARegion theme="dark" />
-      </div>
-    </div>
-  ),
-};
-
-/* ----- The tonal's edge (T8a, shipped at the middle strength; the strength is the human's to confirm): a hairline in its own
- * ink in light (the deep ochre), the accent's hue in Grafito, drawn as a ring so nothing moves, firmer by 8 points hovered.
- * Each strength with its contrast on the page; the secondary's ring is 1.55:1 in light, 1.43:1 in Grafito. */
-const EDGE_STRENGTHS: Record<FinishTheme, readonly number[]> = { light: [22, 28, 36], dark: [18, 24, 32] };
-function edgeColour(theme: FinishTheme, strength: number) {
-  return theme === "light" ? `rgb(107 70 0 / ${strength}%)` : `color-mix(in srgb, var(--sv-accent) ${strength}%, transparent)`;
-}
-function edgeRatio(theme: FinishTheme, strength: number) {
-  const hue = theme === "light" ? [107, 70, 0] : colour(resolve(TOKENS.dark, "var(--sv-accent)")).slice(0, 3);
-  return edgeOnPage(TOKENS, theme, [hue[0], hue[1], hue[2], strength / 100]);
-}
-
-export const TonalEdge: Story = {
-  name: "Tonal edge strength",
-  render: () => (
-    <div className="catalogue-stack" style={{ gap: 20, maxWidth: "none" }}>
-      {(["light", "dark"] as const).map((theme) => <div key={theme} data-theme={theme} style={{ ...panel(), display: "grid", gridTemplateColumns: "repeat(4, max-content)", gap: "12px 28px", alignItems: "center" }}>
-        <p className="catalogue-label" style={{ margin: 0 }}>{theme === "light" ? "Light" : "Grafito (dark)"}</p>
-        {EDGE_STRENGTHS[theme].map((strength) => <div key={strength} style={{ display: "grid", gap: 6, justifyItems: "start",
-          ["--sv-button-tonal-edge" as string]: edgeColour(theme, strength), ["--sv-button-tonal-edge-hover" as string]: edgeColour(theme, strength + 8) } as CSSProperties}>
-          <Button variant="tonal"><LinkIcon />Connect</Button>
-          <span style={{ fontSize: "var(--sv-font-xs)", color: "var(--sv-text-muted)" }}>{strength}%{strength === SHIPPED_TONAL_EDGE[theme] ? " (shipped)" : ""} · {ratio(edgeRatio(theme, strength))} on the page</span>
-        </div>)}
-      </div>)}
     </div>
   ),
 };

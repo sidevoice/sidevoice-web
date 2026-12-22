@@ -13,32 +13,30 @@
 :root[data-input="pointer"] :focus:not(:read-write) { outline: none !important; }
 
 /* ----- Button: a hierarchy, not a default (ds-polish/button.md). Every call site names its role:
- *   primary      the region's most likely next step, one per region: solid accent, an inner highlight, an edge a step
- *                darker than the fill and a hue-tinted shadow;
- *   tonal        an affirmative action repeated per row or inside a dense card: the soft fill of its hue, a hairline in its
- *                ink and the secondary's resting depth (operator, 2026-12-01: "the tonal lacks an edge"), sinking when pressed;
- *   secondary    a supporting action beside a primary, and an Alert's action: neutral surface, hue ring, control shadow;
+ *   primary      the region's most likely next step, one per region: the solid accent with its ink on it;
+ *   tonal        an affirmative action repeated per row or inside a dense card: the accent's soft fill and its text, with a
+ *                hairline of the accent (operator, 2026-12-01: "the tonal lacks an edge"), so it is never taken for the primary;
+ *   secondary    a supporting action beside a primary, and an Alert's action: the raised white, a fine neutral edge, the control shadow;
  *   ghost        tertiary: text only, its ink its tone (neutral for Cancel/Close/Back, accent for inline actions), and on
  *                hover the theme's neutral wash whatever the tone — never an accent fill (operator, 2026-12-01: hover is
  *                subtle and on the control alone);
  *   danger       only the confirming step of a destructive action. The entry that opens that step is ghost or
  *                secondary with tone="danger": danger text, no fill;
  *   link         inline text in a sentence.
- * Every raised role (primary, tonal, secondary, danger) wears the finish (decided 2026-12-03): a top-lit gradient over its fill —
- * white at the top, clear by the middle, a shade of its hue at the foot — its own per theme (--sv-button-<role>-gloss,
- * ui/styles/tokens.css), at rest and hovered; pressed or unavailable it goes, as the button sinks.
+ * Flat (the premium redesign, 2026-12-22): a fill and an ink, no gradient, no bevel and no highlight; only the secondary has an
+ * edge, a fine neutral one, and the control shadow. A press steps the fill and sinks the button (the scale below).
  * The look is a handful of custom properties each variant sets (--b-*), so states only swap values. Hover only where
  * there is a pointer; the press scales .97 in 60ms and releases in 120ms on an ease-out (an asymmetric press reads as
  * physical), gated on :hover:active where a pointer hovers (@media (hover: hover), so no :hover is left to stick after a
  * tap) and on a finger's own :active under (pointer: coarse), so it never sticks while a finger scrolls. Radius is a
  * quarter of the height, its padding --b-pad (the size's). */
 .ui-button {
-  --b-bg: transparent; --b-fg: var(--sv-text); --b-ring: transparent; --b-shadow: 0 0 0 0 transparent; --b-gloss: linear-gradient(transparent, transparent);
+  --b-bg: transparent; --b-fg: var(--sv-text); --b-ring: transparent; --b-shadow: 0 0 0 0 transparent;
   --b-pad: var(--sv-space-4);
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2);
   min-width: 0; min-height: var(--sv-control-md); padding: 0 var(--b-pad); margin: 0;
   border: 0; border-radius: var(--sv-radius-md);
-  background: var(--b-gloss), var(--b-bg); color: var(--b-fg); box-shadow: var(--b-shadow), 0 0 0 1px var(--b-ring);
+  background: var(--b-bg); color: var(--b-fg); box-shadow: var(--b-shadow), 0 0 0 1px var(--b-ring);
   font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); letter-spacing: -.005em; white-space: nowrap; text-align: center; text-decoration: none;
   cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
@@ -54,45 +52,30 @@
 .ui-button:not(.ui-button--icon, .ui-button--link):has(> .ui-button-content > :is(svg, .ui-swap--icon):last-child:not(:first-child)),
 .ui-button[data-icon-end]:not(.ui-button--icon, .ui-button--link):has(> .ui-button-content > :is(svg, .ui-swap--icon):last-child) { padding-inline-end: calc(var(--b-pad) - 2px); }
 
-/* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css: the brand's mustard with the body's ink in light, the
- * lila accent in Grafito), not the accent's. */
-.ui-button--primary {
-  --b-bg: var(--sv-button-primary-bg); --b-fg: var(--sv-button-primary-fg);
-  --b-gloss: var(--sv-button-primary-gloss);
-  --b-ring: var(--sv-button-primary-edge);
-  --b-shadow: inset 0 1px 0 var(--sv-button-highlight), inset 0 -1px 0 var(--sv-button-shade), var(--sv-button-primary-raise);
-}
-/* Tonal: the light theme's primary brings a tonal of its own (--sv-button-tonal-*, ui/styles/tokens.css: deep ochre on cream, 7.3:1,
- * an edge of that ochre); unset (Grafito), the accent's soft fill and its text (8.0:1) with an edge of the accent at 24%, resolved
- * where the button is. The edge is a ring (a shadow, so the size never changes), 1.6–1.7:1 on the page: as clear as the
- * secondary's. Its depth is the secondary's — a bevel of its own (ui/styles/tokens.css) over the control shadow — and it sinks
- * as the secondary does when pressed. */
+/* Primary: the accent and its ink, in both themes (ui/styles/tokens.css), no edge and no shadow. */
+.ui-button--primary { --b-bg: var(--sv-accent); --b-fg: var(--sv-on-accent); }
+/* Tonal, one definition for both themes: the accent's soft fill and its text (6.2:1 light, 8.2 dark) with an edge of the accent at 24%.
+ * The edge is a ring (a shadow, so the size never changes), as clear on the page as the secondary's; it has no shadow of its own. */
 .ui-button--tonal {
-  --b-bg: var(--sv-button-tonal-bg, var(--sv-accent-soft)); --b-fg: var(--sv-button-tonal-fg, var(--sv-accent-text)); --b-gloss: var(--sv-button-tonal-gloss);
-  --b-ring: var(--sv-button-tonal-edge, color-mix(in srgb, var(--sv-accent) 24%, transparent));
-  --b-shadow: var(--sv-button-tonal-depth), var(--sv-shadow-control);
+  --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text);
+  --b-ring: color-mix(in srgb, var(--sv-accent) 24%, transparent);
 }
-/* Secondary: neutral surface, a hue ring, the control shadow and a whisper of bottom shade (Grafito: a top highlight). */
+/* Secondary: the raised surface, a fine neutral edge and the control shadow. */
 .ui-button--secondary {
-  --b-bg: var(--sv-button-secondary-bg); --b-fg: var(--sv-text); --b-ring: var(--sv-button-border); --b-gloss: var(--sv-button-secondary-gloss);
-  --b-shadow: var(--sv-button-secondary-depth), var(--sv-shadow-control);
+  --b-bg: var(--sv-button-secondary-bg); --b-fg: var(--sv-text); --b-ring: var(--sv-button-border);
+  --b-shadow: var(--sv-shadow-control);
 }
 .ui-button--ghost { --b-fg: var(--sv-accent-text); }
 .ui-button--ghost.ui-button--neutral { --b-fg: var(--sv-text-muted); }
 .ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text { --b-fg: var(--sv-danger); }
-.ui-button--danger {
-  --b-bg: var(--sv-danger-fill); --b-fg: var(--sv-on-danger-fill);
-  --b-gloss: var(--sv-button-danger-gloss);
-  --b-ring: color-mix(in srgb, var(--sv-danger-fill) 80%, black);
-  --b-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 1px 2px rgb(100 20 15 / 22%);
-}
+.ui-button--danger { --b-bg: var(--sv-danger-fill); --b-fg: var(--sv-on-danger-fill); }
 /* Link: inline accent text; underlined on hover alone, and always inside a sentence. */
 .ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; }
 :is(p, li, span) > .ui-button--link { text-decoration-line: underline; }
 
 @media (hover: hover) {
-  .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-primary-hover); }
-  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-tonal-hover, var(--sv-accent-soft-hover)); --b-ring: var(--sv-button-tonal-edge-hover, color-mix(in srgb, var(--sv-accent) 32%, transparent)); }
+  .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-hover); }
+  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); --b-ring: color-mix(in srgb, var(--sv-accent) 32%, transparent); }
   .ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-secondary-hover); --b-ring: var(--sv-button-border-hover); }
   .ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); }
   .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); --b-fg: var(--sv-text); }
@@ -100,8 +83,8 @@
   .ui-button--danger:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-danger-fill-hover); }
   .ui-button--link:not(:disabled, [aria-disabled="true"]):hover { text-decoration-line: underline; }
 }
-/* Press: in 60ms, out in 120ms. Fills step to their active colour, a step past their hover's; the finish and the highlight go
- * and an inner shade comes; what is raised sinks (secondary, tonal) and what floats comes closer (IconButton elevated, below). */
+/* Press: in 60ms, out in 120ms. Fills step to their active colour, a step past their hover's; the secondary sinks (its lift gives
+ * way to the sunken shadow) and what floats comes closer (IconButton elevated, below). */
 @media (hover: hover) {
   .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
   .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.98); }
@@ -110,13 +93,13 @@
   .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
   .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):active { transform: scale(.98); }
 }
-.ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-primary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 22%); }
-.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-tonal-active, color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%)); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: var(--sv-shadow-sunken); }
-.ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: var(--sv-shadow-sunken); }
+.ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-active); }
+.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); }
+.ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-shadow: var(--sv-shadow-sunken); }
 .ui-button--ghost:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); }
 .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); --b-fg: var(--sv-text); }
-.ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-soft) 80%, var(--sv-danger) 12%); }
-.ui-button--danger:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-fill-hover) 88%, black); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 25%); }
+.ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-soft) 93%, var(--sv-danger)); }
+.ui-button--danger:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-fill-hover) 88%, black); }
 @media (prefers-reduced-motion: reduce) { .ui-button:active { transform: none !important; } }
 
 /* ----- States: one hover, one press, one focus for every control (operator, 2026-11-07: "every button changes colour a
@@ -141,7 +124,7 @@
 /* Disabled says so in its colours, never by fading: no hover, no press, no raise. The same look whether it is `disabled` (a
  * fieldset that is off) or blocked by a reason (aria-disabled, still focusable, blockedBy); a busy one (aria-busy, then its
  * spinner) is unavailable too but keeps its own colours: it is doing what was asked, not refusing. */
-.ui-button:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: var(--sv-disabled-bg); --b-fg: var(--sv-disabled-text); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: 0 0 0 0 transparent; --b-ring: transparent; cursor: not-allowed; }
+.ui-button:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: var(--sv-disabled-bg); --b-fg: var(--sv-disabled-text); --b-shadow: 0 0 0 0 transparent; --b-ring: transparent; cursor: not-allowed; }
 .ui-button:is(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: transparent; }
 /* Busy: its words fade out as the spinner fades in over them (--sv-dur-fast, below), and back after on an ease-out, so the
  * spinner's going leaves no blank frame. Faded, not hidden, so the button keeps its name for assistive tech and its width. */
@@ -172,18 +155,17 @@
  * secondary does. */
 .ui-button.ui-icon-button--elevated:not(:disabled, [aria-disabled="true"]):active { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-xs); }
 /* On (IconButton `on`): a toggle that is on, or a control whose panel is open, in the call dock's colours (operator, 2026-12-04:
- * a call control that is on never turns the tonal's ochre) — the accent's soft fill and its ink, as the dock's ⋮ and transcript
- * while open; with tone danger (a microphone muted), the danger's soft fill and the muted red, as the dock's muted microphone. Flat
- * (no finish) whatever its role; the hover keeps it, a shade deeper, and the press sinks it. A toggle whose icon already says it (the
+ * a call control that is on never takes a button's role) — the accent's soft fill and its ink, as the dock's ⋮ and transcript
+ * while open; with tone danger (a microphone muted), the danger's soft fill and the muted red, as the dock's muted microphone. The
+ * hover keeps it, a shade deeper, and the press sinks it. A toggle whose icon already says it (the
  * dock's captions: struck through when off) needs none. */
-.ui-button.ui-icon-button--on { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); --b-ring: color-mix(in srgb, var(--sv-accent) 24%, transparent);
-  --b-gloss: linear-gradient(transparent, transparent); }
+.ui-button.ui-icon-button--on { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); --b-ring: color-mix(in srgb, var(--sv-accent) 24%, transparent); }
 .ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-state-muted); --b-ring: color-mix(in srgb, var(--sv-state-muted) 28%, transparent); }
 @media (hover: hover) {
   .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); --b-fg: var(--sv-accent-text); }
   .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); --b-fg: var(--sv-state-muted); }
 }
-.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); --b-shadow: var(--sv-shadow-sunken); }
+.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); --b-shadow: var(--sv-shadow-sunken); }
 .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); }
 @media (hover: hover) {
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
@@ -315,7 +297,7 @@
   display: block; width: 100%; min-width: 0; margin: 0;
   border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-md); background-color: var(--sv-input-bg); color: var(--sv-text);
   font: var(--sv-weight-regular) var(--sv-font-md) / 1.5 var(--sv-font-sans);
-  box-shadow: inset 0 1px 2px rgb(42 26 64 / 6%); color-scheme: inherit;
+  box-shadow: inset 0 1px 2px rgb(32 16 54 / 6%); color-scheme: inherit;
   transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease);
 }
 [data-theme="dark"] :is(.ui-input, .ui-select, .ui-textarea) { box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%); color-scheme: dark; }
@@ -416,7 +398,7 @@
  * highlight; it pops in on the bouncy spring from a little lower and smaller, so the eye sees it arrive. */
 .ui-card[data-check="float"] .ui-card-check { top: -9px; inset-inline-end: -9px; width: 24px; height: 24px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--sv-accent) 82%, white), var(--sv-accent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 2px 4px rgb(42 26 64 / 22%), 0 6px 14px -4px rgb(42 26 64 / 35%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 2px 4px rgb(32 16 54 / 22%), 0 6px 14px -4px rgb(32 16 54 / 35%);
   translate: 0 4px; scale: .5; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in), translate var(--sv-dur-exit) var(--sv-ease-in); }
 .ui-card[data-check="float"] .ui-card-check svg { width: 14px; height: 14px; }
 .ui-card[data-selected][data-check="float"] .ui-card-check { opacity: 1; scale: 1; translate: 0 0;
@@ -435,7 +417,7 @@
 :is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio::after { scale: 1; transition: scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 .ui-choice-label { flex: 1; min-width: 0; text-align: start; }
 .ui-choice-count { flex: none; font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
-.ui-choice--compact[data-selected] .ui-choice-count { color: var(--sv-accent-text); font-weight: 650; }
+.ui-choice--compact[data-selected] .ui-choice-count { color: var(--sv-accent-text); font-weight: var(--sv-weight-semibold); }
 @media (prefers-reduced-motion: reduce) { .ui-card-check, .ui-choice-radio::after, .ui-card--interactive::after { transition: none; } }
 .ui-section { display: grid; gap: var(--sv-space-6); min-width: 0; }
 .ui-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sv-space-4); }
@@ -445,7 +427,7 @@
 .ui-section-body { display: grid; gap: var(--sv-space-6); min-width: 0; }
 .ui-group { display: grid; gap: var(--sv-space-2); min-width: 0; }
 /* The title 8px above the card, inset 4px to line up with the card's inner text. */
-.ui-group-title { margin: 0; padding-inline-start: 4px; font-size: var(--sv-font-sm); font-weight: 650; color: var(--sv-text-muted); }
+.ui-group-title { margin: 0; padding-inline-start: 4px; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
 /* One card, rows divided by hairlines: the hover wash of a row is clipped by the card's radius. */
 .ui-group-card { container-type: inline-size; min-width: 0; overflow: clip; border: 0; border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); }
 [data-theme="dark"] .ui-group-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
@@ -594,9 +576,9 @@
  * the well by a hairline of shadow and two soft ones — 1.1:1 against the well (#f3eefa), so its shadow and the chosen words'
  * full ink (16.8:1, the others muted) are what mark it. Grafito keeps its raised surface and top highlight, about 1.2:1. */
 .ui-segmented { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; box-sizing: border-box; max-width: 100%; min-height: var(--sv-control-md); padding: 3px;
-  border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 6%);
+  border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(32 16 54 / 6%);
   --seg-ind-bg: var(--sv-surface); --seg-ind-edge: transparent; --seg-on-ink: var(--sv-text);
-  --seg-ind-depth: 0 0 0 .5px rgb(42 26 64 / 10%), 0 1px 2px rgb(42 26 64 / 10%), 0 2px 6px -2px rgb(42 26 64 / 12%); }
+  --seg-ind-depth: 0 0 0 .5px rgb(32 16 54 / 10%), 0 1px 2px rgb(32 16 54 / 10%), 0 2px 6px -2px rgb(32 16 54 / 12%); }
 [data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
   --seg-ind-bg: var(--sv-surface-raised); --seg-ind-edge: transparent; --seg-ind-depth: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
 .ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: var(--sv-radius-pill);
@@ -786,7 +768,7 @@
 .ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
 .ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
 /* A count: as tall as wide while it is one digit, and as it grows with the text ("99+" stays inside its pill). */
-.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: 650; letter-spacing: 0; }
+.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
 .ui-badge[data-count="many"] { padding-inline: 5px; }
 /* A count on an icon (`ring`) follows the text only a little: the icon it sits on keeps its size (tokens.css: only type
  * scales), so the count grows to 1.25× at most (as the stage's text, --sv-stage-text-scale), type and pill together. A
@@ -821,27 +803,24 @@
 @keyframes ui-badge-in { from { opacity: 0; scale: .9; } }
 @media (prefers-reduced-motion: reduce) { .ui-badge[data-count], .ui-badge[data-animate] { animation: none; } }
 
-/* ----- Chip (ds-polish/chip.md; T30 "less flat, more crafted"): a pressable pill — a filter on or off, or one applied that
+/* ----- Chip (ds-polish/chip.md): a pressable pill — a filter on or off, or one applied that
  * comes off. Its look is a handful of custom properties each state swaps (as the Button's --b-*):
- *   rest      raised as the secondary Button is, one recipe for a neutral control: its surface, a hue hairline (a chip is
- *             named by its words: no 3:1 boundary needed), its whisper of depth — a bottom shade in light, a top highlight in
- *             Grafito — and the control shadow; and down it a whisper of the brand's hue, clear at the top to 4% of the accent
- *             at the foot (decided 2026-12-03, "B"), an image over its fill, so hover and press still show through;
+ *   rest      flat as the secondary Button is, one recipe for a neutral control: its surface, a fine neutral edge (a chip is
+ *             named by its words: no 3:1 boundary needed) and the control shadow, with no depth and no wash;
  *   hover     (a pointer that hovers) the secondary's hover surface, its firmer hairline, the text's full ink;
  *   pressed   it sinks: the active surface, an inner shade instead of its lift, .97 in 60ms and out in 120ms;
- *   on        flat in its hue: the accent's soft fill, an inset accent edge, no lift, no whisper; a check pops in on the snappy spring
+ *   on        flat in its hue: the accent's soft fill, an inset accent edge, no lift; a check pops in on the snappy spring
  *             (per-component §7), so it never rests on colour alone; hovered, a step deeper; pressed, deeper still and sunk;
- *   disabled  its own colours, no edge, no depth, no whisper.
+ *   disabled  its own colours, no edge, no depth.
  * The shadow list keeps one shape in every state (ring, inner, lift), so a change of state fades rather than jumps. */
 .ui-chip {
   --chip-h: 32px; --chip-px: 12px; --chip-icon: 16px; --chip-x: 24px;
   --chip-bg: var(--sv-button-secondary-bg); --chip-fg: var(--sv-text-muted); --chip-edge: var(--sv-button-border);
-  --chip-inner: var(--sv-button-secondary-depth); --chip-lift: var(--sv-shadow-control);
-  --chip-wash: linear-gradient(180deg, transparent, color-mix(in srgb, var(--sv-accent) 4%, transparent));
+  --chip-inner: inset 0 0 0 0 transparent; --chip-lift: var(--sv-shadow-control);
   position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; box-sizing: border-box;
   height: var(--chip-h); padding: 0 var(--chip-px); margin: 0; border: 0; border-radius: var(--sv-radius-pill);
   font: var(--sv-weight-medium) var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap;
-  background: var(--chip-bg); background-image: var(--chip-wash); color: var(--chip-fg);
+  background: var(--chip-bg); color: var(--chip-fg);
   box-shadow: inset 0 0 0 1px var(--chip-edge), var(--chip-inner), var(--chip-lift);
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
     box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out), padding var(--sv-dur-fast) var(--sv-ease-out);
@@ -856,7 +835,7 @@ button.ui-chip { cursor: pointer; }
 /* On (a toggle pressed, or an applied filter): flat in its hue. Grafito's edge a little quieter (its soft fill is darker). */
 .ui-chip:is([aria-pressed="true"], [data-selected]) {
   --chip-bg: var(--sv-accent-soft); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 45%, transparent);
-  --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; --chip-wash: none;
+  --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent;
 }
 [data-theme="dark"] .ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled) { --chip-edge: color-mix(in srgb, var(--sv-accent) 40%, transparent); }
 @media (hover: hover) {
@@ -867,8 +846,8 @@ button.ui-chip { cursor: pointer; }
 @media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
 /* Pressed, wherever the press shows: the fill steps to its active colour and the chip sinks (its lift gives way to an inner shade). */
 button.ui-chip:not(:disabled):active { --chip-bg: var(--sv-button-secondary-active); --chip-inner: var(--sv-shadow-sunken); --chip-lift: 0 0 0 0 transparent; }
-button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active { --chip-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); }
-.ui-chip:disabled { --chip-bg: var(--sv-disabled-bg); --chip-fg: var(--sv-disabled-text); --chip-edge: transparent; --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; --chip-wash: none; cursor: not-allowed; }
+button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active { --chip-bg: var(--sv-accent-soft-active); }
+.ui-chip:disabled { --chip-bg: var(--sv-disabled-bg); --chip-fg: var(--sv-disabled-text); --chip-edge: transparent; --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; cursor: not-allowed; }
 /* The check: its slot grows from nothing as the chip turns on (--sv-dur-swap, easing out) while the check pops in from .6
  * on the snappy spring, and both go faster (--sv-dur-exit, easing in) as it turns off. */
 .ui-chip-check { display: inline-grid; place-items: center; flex: none; width: 0; margin-inline-end: -6px; overflow: hidden; opacity: 0; scale: .6;
@@ -880,7 +859,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The count: after a hairline at 25% of its ink, tabular. */
 .ui-chip-count { padding-inline-start: 6px; border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1; }
-.ui-chip[aria-pressed="true"] .ui-chip-count { font-weight: 650; }
+.ui-chip[aria-pressed="true"] .ui-chip-count { font-weight: var(--sv-weight-semibold); }
 /* The ×: a 20/24 circle in the IconButton xs recipe, reaching 32 on touch. Its own hover and press are a wash of the chip's
  * own ink (14%, then 22%), so they read on any fill — the neutral rest, the accent's soft one — in light and in Grafito. */
 .ui-chip[data-removable] { gap: 4px; padding-inline-end: calc((var(--chip-h) - var(--chip-x)) / 2); }
@@ -1067,7 +1046,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @keyframes ui-progress-pop { from { opacity: 0; scale: .4; } }
 .ui-progress-track { position: relative; height: var(--pt); overflow: hidden; isolation: isolate; border-radius: var(--sv-radius-pill); }
 /* The sunken track, the Slider's too. */
-.ui-progress-track, .ui-slider-track { background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 8%); }
+.ui-progress-track, .ui-slider-track { background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(32 16 54 / 8%); }
 [data-theme="dark"] :is(.ui-progress-track, .ui-slider-track) { background: color-mix(in srgb, var(--sv-border) 70%, var(--sv-bg-sunken)); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(0 0 0 / 35%); }
 .ui-progress-fill, .ui-progress-segment { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit;
   background-color: var(--pf);
@@ -1300,20 +1279,17 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-dialog[data-layout] .ui-dialog-surface { scale: none !important; translate: none !important; transition-duration: var(--sv-dur-fast) !important; }
 }
 
-/* ----- Popover (level 2, ds-polish/tooltip-popover.md): radius 14, padding 16, the raised surface, a hairline ring and the
- * menu's shadow; it scales in from its trigger's side (150ms) and fades out (100ms). Its branding (decided 2026-12-01, V5 C): a
- * wash of the accent's soft partner at its top, fading out by its foot — 60% of --sv-accent-soft over the surface at the top
- * (#f4effa; Grafito #292536), where it is strongest: body 14.9:1, muted 6.3, subtle 4.7 (dark 14.3, 7.6, 4.9;
- * test/popover-look-css.test.cjs). The wash is an image over the surface colour, so a panel that draws its own background image
- * keeps its own (the model's languages, whose scroll shadows are painted in the surface colour) and shows plain. */
+/* ----- Popover (level 2, ds-polish/tooltip-popover.md): radius 14, padding 16, the plain raised surface, a hairline ring and the
+ * menu's shadow, nothing laid over it (test/popover-look-css.test.cjs); it scales in from its trigger's side (150ms) and fades
+ * out (100ms). */
 .ui-popover { z-index: var(--sv-z-popover); display: grid; gap: var(--sv-space-3); width: min(20rem, calc(100vw - 24px)); padding: var(--sv-space-4); border: 0; border-radius: var(--sv-radius-lg);
-  background: var(--sv-surface-raised); background-image: var(--sv-brand-wash); color: var(--sv-text); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
+  background: var(--sv-surface-raised); color: var(--sv-text); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
   transform-origin: var(--radix-popover-content-transform-origin); }
 [data-theme="dark"] .ui-popover { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
 .ui-popover[data-state="open"] { animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out); }
 .ui-popover[data-state="closed"] { animation: ui-fade-out var(--sv-dur-exit) var(--sv-ease-in) forwards; }
 .ui-popover:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.ui-popover-title { margin: 0; font-size: var(--sv-font-md); font-weight: 650; line-height: calc(1.375rem * var(--sv-line-k, 1)); }
+.ui-popover-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
 .ui-popover p { margin: 0; color: var(--sv-text-muted); }
 /* The title in the text colour, over the muted paragraphs above (a title is a <p> too). */
 .ui-popover .ui-popover-title { color: var(--sv-text); }
@@ -1489,7 +1465,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-snippet-text code { font: inherit; }
 
 /* ----- QrCode (QrCode.tsx): a text as a QR code on a white tile, the text to copy under it (a Snippet). The symbol is one
- * colour, the tile's ink: berenjena, the brand's (11:1 on the white), its modules and its eyes alike, inherited from the
+ * colour, the tile's ink: the violet's deep step (the primary's pressed one, 9.4:1 on the white), its modules and its eyes alike, inherited from the
  * tile's SVG (the operator's look, T54). It is fixed, the tile's own, in every theme and palette (a camera reads dark on
  * light), and a forced-colours mode leaves it alone: it would make the tile its canvas colour, black in a dark contrast
  * theme. The brand's lila and mostaza, too light for a module, are only in the mark: the brand's tile, drawn as it is, its
@@ -1500,7 +1476,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * ink. */
 .ui-qr { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sv-space-3); min-width: 0; }
 .ui-qr > .ui-snippet { justify-self: stretch; }
-.ui-qr-tile { --ui-qr-ink: #4a2f6b;
+.ui-qr-tile { --ui-qr-ink: #4c319c;
   position: relative; width: var(--ui-qr-size, 192px); max-width: 100%; aspect-ratio: 1;
   border-radius: var(--ui-qr-radius, min(var(--sv-radius-xl), var(--ui-qr-zone, 0px))); background: #ffffff; box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm);
   forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -1615,15 +1591,14 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-copy-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ----- Tooltip (ds-polish/tooltip-popover.md): a few words more about what it points at, on hover or focus; never what one
- * must know to act. Its colours are the --sv-tooltip-* tokens (ui/styles/tokens.css: the raised white, decided V6 C) under the
- * popover's brand wash (--sv-brand-wash, decided 2026-12-03), its
+ * must know to act. Its colours are the --sv-tooltip-* tokens (ui/styles/tokens.css: the plain raised white, decided V6 C), its
  * edge a ring rather than a border, so the stem joins it with no seam (the stem drops the ring on its side); 280px at most
  * (~40 characters a line). It opens after 500ms, scaling in from its trigger in 125ms; moving along a toolbar, the next
  * opens at once with no animation; it leaves in 80ms, fading. The pointer can rest on it (WCAG 1.4.13): it takes the
  * pointer like any surface, and stays open while it is hovered. */
 /* Words given as a string keep their line breaks (an agent's detail, paragraphs a caller joins with blank lines), as a
  * native title kept them; a long word with no space breaks rather than run out of the bubble. */
-.ui-tooltip { z-index: var(--sv-z-tooltip); max-width: 280px; padding: 6px 10px; border: 0; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); background-image: var(--sv-brand-wash); color: var(--sv-tooltip-text);
+.ui-tooltip { z-index: var(--sv-z-tooltip); max-width: 280px; padding: 6px 10px; border: 0; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); color: var(--sv-tooltip-text);
   white-space: pre-line; overflow-wrap: break-word;
   font: var(--sv-weight-medium) var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   box-shadow: 0 0 0 1px var(--sv-tooltip-border), var(--sv-tooltip-shadow); transform-origin: var(--radix-tooltip-content-transform-origin); }
@@ -1638,10 +1613,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-tooltip[data-note]:not([data-state="closed"]) { animation: ui-tip-in var(--sv-dur-fast) var(--sv-ease-out); }
 @media (prefers-reduced-motion: reduce) { .ui-tooltip[data-note]:not([data-state="closed"]) { animation-name: ui-appear; } }
 .ui-tooltip-arrow { fill: var(--sv-tooltip-bg); stroke: var(--sv-tooltip-border); stroke-width: 1px; paint-order: stroke; clip-path: inset(1px 0 0 0); margin-top: -1px; }
-/* The stem takes the bubble's colour where it meets it: the plain fill at the foot (opening above its trigger, the default),
- * the wash's top opening below it, and half the wash's strength at its middle, beside it. */
-.ui-tooltip[data-side="bottom"] .ui-tooltip-arrow { fill: color-mix(in srgb, var(--sv-accent-soft) 60%, var(--sv-tooltip-bg)); }
-.ui-tooltip:is([data-side="left"], [data-side="right"]) .ui-tooltip-arrow { fill: color-mix(in srgb, var(--sv-accent-soft) 30%, var(--sv-tooltip-bg)); }
 .ui-infotip { width: 24px; height: 24px; color: var(--sv-text-subtle); vertical-align: middle; }
 .ui-infotip svg { width: 16px; height: 16px; }
 

@@ -52,7 +52,7 @@ export const PopoverClose = PopoverPrimitive.Close;
 
 /** The popover's surface drawn where it is put, open and still, with no trigger: the catalogue's specimens and side-by-side
  *  comparisons (an open popover floats over the page, and closes when another takes the focus). It wears what an open one
- *  wears, the brand wash at its top included; `className` is the product panel's own (its width, its padding). */
+ *  wears; `className` is the product panel's own (its width, its padding). */
 export function PopoverSurface({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return <div role="group" aria-label={label} className={cn("ui-popover", "ui-popover--still", className)}>{children}</div>;
 }

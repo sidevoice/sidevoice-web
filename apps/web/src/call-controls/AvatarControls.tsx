@@ -8,7 +8,7 @@
  * They are in the page while folded (Tab reaches them, which opens the card), shown with the card's `data-expanded`; what they open
  * (the conversations) is the card's panel beside it (CallCard.tsx PanelCard). No tooltips on the card (operator,
  * 2026-12-03, decided): each control's name is its accessible name alone, in the card's own words (card.*, toolbar.*, transcript.*). A
- * control that is on wears the dock's colours (IconButton `on`), never the tonal's ochre (operator, 2026-12-04); captions say on and off
+ * control that is on wears the dock's colours (IconButton `on`), never the tonal's look (operator, 2026-12-04); captions say on and off
  * by their icon alone, as the dock's do. What the card does by itself (captions, a panel) waits out the click guard as the commands do
  * (card-shell.tsx `guarded`). */
 import type { CSSProperties, ReactNode } from "react";

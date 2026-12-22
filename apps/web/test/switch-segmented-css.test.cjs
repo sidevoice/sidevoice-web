@@ -69,7 +69,7 @@ test("Switch under reduced motion: no squash, and only the colour fades (the thu
 test("Segmented: the indicator draws from the well's four properties — decided, the raised white with no edge of its own, lifted by its shadow", () => {
   const well = rule(css, ".ui-segmented");
   assert.match(well, /--seg-ind-bg: var\(--sv-surface\); --seg-ind-edge: transparent; --seg-on-ink: var\(--sv-text\);/);
-  assert.match(well, /--seg-ind-depth: 0 0 0 \.5px rgb\(42 26 64 \/ 10%\), 0 1px 2px rgb\(42 26 64 \/ 10%\), 0 2px 6px -2px rgb\(42 26 64 \/ 12%\);/);
+  assert.match(well, /--seg-ind-depth: 0 0 0 \.5px rgb\(32 16 54 \/ 10%\), 0 1px 2px rgb\(32 16 54 \/ 10%\), 0 2px 6px -2px rgb\(32 16 54 \/ 12%\);/);
   assert.match(rule(css, ".ui-segmented-indicator"), /background: var\(--seg-ind-bg\); box-shadow: inset 0 0 0 1px var\(--seg-ind-edge\), var\(--seg-ind-depth\);/);
   assert.match(rule(css, '.ui-segment[aria-checked="true"]'), /color: var\(--seg-on-ink\);/);
   // The chosen words in the full ink, the others muted: what marks the choice besides the shadow.
@@ -84,7 +84,7 @@ test("Segmented hover is neutral: a wash of the indicator's shape on an unchosen
   assert.match(hover[1], /\.ui-segment:not\(\[aria-checked="true"\]\):not\(:disabled\):hover::after \{ background: var\(--sv-hover\); \}/);
   assert.match(hover[1], /:hover:active::after \{ background: var\(--sv-pressed\); \}/);
   assert.doesNotMatch(hover[1], /--sv-accent/);
-  // Hover never touches the chosen segment's ink (an option's accent or ochre words stay theirs).
+  // Hover never touches the chosen segment's ink (an option's accent words stay theirs).
   assert.doesNotMatch(hover[1], /\.ui-segment:hover/);
   assert.match(rule(css, ".ui-segment-label"), /min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1\.5;/);
   assert.match(fs.readFileSync(__dirname + "/../src/ui/primitives/Segmented.tsx", "utf8"), /<span className="ui-segment-label">\{item\.label\}<\/span>/);

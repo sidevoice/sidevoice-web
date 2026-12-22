@@ -65,7 +65,7 @@
 /* The quiet grey is 4.48:1 on the error's tint in the light theme (AA asks 4.5; the warning's tint gives 4.64, the plain ground 4.86):
    on a tinted line the muted grey is used, 6.1 and 6.3 there. */
 .logs-line[data-level="WARN"] .logs-tone-time, .logs-line[data-level="ERROR"] .logs-tone-time { color: var(--sv-text-muted); }
-.logs-tone-level { font-weight: 700; color: var(--sv-text-muted); }
+.logs-tone-level { font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
 .logs-line[data-level="WARN"] .logs-tone-level { color: var(--sv-warning); }
 .logs-line[data-level="ERROR"] .logs-tone-level { color: var(--sv-danger); }
 .logs-tone-target { color: var(--sv-accent-text); }

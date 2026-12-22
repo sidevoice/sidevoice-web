@@ -47,7 +47,7 @@ export type QrTuning = {
   eyeStroke: number;
   /** The modules in a radial gradient, the centre's colour to the edge's; off, the centre's throughout. */
   gradient: boolean;
-  /** Colours over the product's (the stylesheet's berenjena, --ui-qr-ink), as CSS colours: the modules' centre and edge, the
+  /** Colours over the product's (the stylesheet's violet, --ui-qr-ink), as CSS colours: the modules' centre and edge, the
    *  eyes' frames and their pupils (the frames' unless set). A camera reads dark on the white: lighter than about 4:1 on it, a
    *  reader starts to miss them. */
   centre?: string;

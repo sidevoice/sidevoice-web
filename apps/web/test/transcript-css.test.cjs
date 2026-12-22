@@ -46,7 +46,7 @@ test("a message's time sits at its bubble's foot (T47): one line of the words hi
   assert.match(rule(".chat-bubble"), /--bubble-line: calc\(22px \* var\(--sv-line-k, 1\)\)/);
   // A message's words are 15.5px, a size declared on the bubble itself (the open turn's pill sets its own: turn-pill-css.test.cjs).
   assert.match(rule(".chat-bubble"), /--chat-bubble-fs: calc\(15\.5px \* var\(--sv-text-scale, 1\)\);/);
-  assert.match(rule(".chat-bubble"), /font: 450 var\(--chat-bubble-fs\) \/ var\(--bubble-line\)/);
+  assert.match(rule(".chat-bubble"), /font: 400 var\(--chat-bubble-fs\) \/ var\(--bubble-line\)/);
   const meta = rule(".chat-meta");
   assert.match(meta, /float: right; position: relative; top: 5px;/);
   assert.match(meta, /align-items: center; align-content: end;/);

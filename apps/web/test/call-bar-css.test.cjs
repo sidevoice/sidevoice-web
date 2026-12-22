@@ -135,7 +135,7 @@ test("the dot's pop: opacity and scale only, at once under reduced motion and on
   assert.equal(one(':root[data-motion="still"] .mic-silent-mark').body, "animation: none;");
 });
 
-test("a call control that is on never turns the tonal's ochre (decided, operator 2026-12-04): pressed, open or held, the dock's colours", () => {
+test("a call control that is on never turns the tonal's violet (decided, operator 2026-12-04): pressed, open or held, the dock's colours", () => {
   // The dock's states: captions on keeps the bar's colours (its icon says it), muted the danger's soft pair, ⋮ and the transcript open
   // the accent's soft fill, held to talk listening's green. None reads the tonal's or the voice's mustard, nor needs-you's amber (the
   // silent microphone's dot is a mark on the rim, not a state of the button).

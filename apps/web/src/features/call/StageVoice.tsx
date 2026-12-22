@@ -112,13 +112,13 @@ export function StageVoice({ frame, turn, phone, onGround, plain = false, childr
   const fine = useMedia("(pointer: fine)");
   const anyCoarse = useMedia("(any-pointer: coarse)");
   // Today's cards (the desktop card's picture): each at its largest (the agent's: always three lines; the person's pill; what was sent,
-  // three lines), measured on the tile with its type, again once the stage's face (DM Sans) has loaded (measured in a fallback face, the framing left
+  // three lines), measured on the tile with its type, again once the stage's face (Inter, where the system has none of its own) has loaded (measured in a fallback face, the framing left
   // too little room and a card could sit on the creature: T33).
   const [fonts, setFonts] = useState(0);
   useEffect(() => {
     if (lowerThird) return;
     let gone = false;
-    void document.fonts?.load?.('450 16px "DM Sans"').then(() => { if (!gone) setFonts((n) => n + 1); }, () => {});
+    void document.fonts?.load?.('500 16px "Inter"').then(() => { if (!gone) setFonts((n) => n + 1); }, () => {});
     return () => { gone = true; };
   }, [lowerThird]);
   useLayoutEffect(() => {

@@ -42,7 +42,7 @@ function readHash(): Record<string, string> {
 const root = document.getElementById("lab")!;
 const css = document.createElement("style");
 css.textContent = `
-  body { margin: 0; background: #f4f1ec; font: 13px/1.4 "DM Sans", system-ui, sans-serif; color: #1b1d24; }
+  body { margin: 0; background: #f4f1ec; font: 13px/1.4 system-ui, sans-serif; color: #1b1d24; }
   #lab { display: grid; gap: 14px; padding: 14px; justify-items: start; }
   .tile { position: relative; background: #fbf9f6; overflow: hidden; touch-action: none; }
   .tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

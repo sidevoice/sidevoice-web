@@ -20,9 +20,9 @@ afterEach(cleanup);
  * shape that starts or stops reading changes these. */
 
 const VALUE = sampleCode(300);
-/** The stylesheet's ink (styles/components.css' --ui-qr-ink: berenjena, held by test/qr-css.test.cjs): what no part of the
+/** The stylesheet's ink (styles/components.css' --ui-qr-ink: the violet's deep step, held by test/qr-css.test.cjs): what no part of the
  *  base sets. */
-const INK = "#4a2f6b";
+const INK = "#4c319c";
 
 /** Whether paulmillr's qr reads the editor's sample back from QrCodeLab drawn with `tuning` over the base, each way. */
 function reads(tuning: Partial<QrTuning>): Record<ScanWay, boolean> {

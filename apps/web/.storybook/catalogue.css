@@ -28,9 +28,9 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
  * queries read the window, not the column). */
 .catalogue-columns:has(.catalogue-screen) { grid-template-columns: minmax(0, 1fr); }
 
-/* Primitives/Tooltip › Brand wash, on its grounds: its own portal, so its open tooltips are drawn in the theme column around
- * them; each ground a strip of the colour it stands for, with room above its specimen for the bubble. The lila grounds are the
- * ones the wash's top melts into: the conversations column (--sv-bg-sunken), a selected row (--sv-accent-soft), an accent Alert
+/* Primitives/Tooltip › On its grounds: its own portal, so its open tooltips are drawn in the theme column around
+ * them; each ground a strip of the colour it stands for, with room above its specimen for the bubble. The soft violet grounds are the
+ * ones the white bubble is hardly lighter than: the conversations column (--sv-bg-sunken), a selected row (--sv-accent-soft), an accent Alert
  * (as ui/styles/components.css .ui-alert mixes it) and Settings' nav (--sv-bg-subtle). */
 .tooltip-board-wrap { display: grid; gap: 16px; padding: 16px; }
 .tooltip-board { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); }

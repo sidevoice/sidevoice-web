@@ -37,7 +37,7 @@
 .conversation-avatar[data-pop] .sv-avatar[data-pop="fitting"] canvas { visibility: hidden; }
 .conversation-avatar[data-pop] .creature-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
 .attention-burst { position: absolute; z-index: 3; right: -10px; top: -12px; width: 22px; height: 22px; overflow: visible; pointer-events: none;
-  transform: rotate(12deg); filter: drop-shadow(0 2px 0 rgb(42 26 64 / 25%)); }
+  transform: rotate(12deg); filter: drop-shadow(0 2px 0 rgb(32 16 54 / 25%)); }
 
 /* ----- the room's ground: the canvas round the stage (styles/app.css "The room's composition"), the ground the call bar and
  * the call's waiting screens sit on, the conversations' sunk column beside it. */
@@ -103,12 +103,12 @@
 .conversations-count { flex: none; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
 /* The rail's count (T41): a count Badge on the icon's top-right corner, as a notification count. Its start edge 3px past the
    icon's middle (the avatars' column) and 10px over the icon's top, so it takes the icon's corner and both bubbles stay
-   legible; a longer count grows away from the icon, never past the rail (99+ ends 7px short of its edge). Out of the rail it
-   waits unseen, smaller. With the phone's text larger (an iPad's), it grows with the text only to 1.1× (the Badge's
-   --badge-scale-max; 1.25× for a count on an icon elsewhere): 99+ is then 22px of type in a 32px pill, ending 5px short of
-   the rail's edge, its ring 3px; at 1.25× its ring would reach the edge. */
+   legible; a longer count grows away from the icon, never past the rail (99+ ends 6px short of its edge). Out of the rail it
+   waits unseen, smaller. With the phone's text larger (an iPad's), it grows with the text only to 1.05× (the Badge's
+   --badge-scale-max; 1.25× for a count on an icon elsewhere): 99+ is then 22.6px of type in a 32.6px pill, ending 4px short of
+   the rail's edge, its ring 2px; at 1.25× its ring would reach the edge. */
 .sidebar-heading .conversations-badge { position: absolute; top: calc(50% - 18px); inset-inline-start: calc(var(--sidebar-lead-in) + 3px); pointer-events: none;
-  opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in); --badge-scale-max: 1.1; }
+  opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in); --badge-scale-max: 1.05; }
 .conversation-sidebar .sidebar-close { display: none; }
 
 /* The list, by machine: each machine's row (its icon on the avatars' column, its connected mark on the icon, its name),
@@ -168,11 +168,11 @@
 .sidebar-lead > .sidebar-switching { inset: auto -3px -3px auto; z-index: 3; width: 14px; height: 14px; margin: 0; color: var(--sv-accent-text);
   background: var(--dot-ring); box-shadow: 0 0 0 2px var(--dot-ring); }
 .sidebar-rows .participant-copy { display: grid; flex: 1; min-width: 0; }
-/* The Live Activity cards' type: DM Sans, the title bold and a touch tight at the rows' size (--sv-font-md), the state line
+/* The Live Activity cards' type: the page's face, the title semibold and a touch tight at the rows' size (--sv-font-md), the state line
    medium in the secondary grey at the small print's (--sv-font-xs). The state is the dot's colour alone; its words are
    never coloured. */
 .sidebar-rows .person { font-family: var(--sv-font-sans); }
-.sidebar-rows .person-name { overflow: hidden; font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
+.sidebar-rows .person-name { overflow: hidden; font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
 .sidebar-rows .person-sub { min-width: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: 500; color: var(--sv-text-muted); }
 .sidebar-state { display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; }
 .sidebar-state svg { flex: none; }

@@ -75,11 +75,11 @@ test("a card's dot is the connected green, blinks in the working colour, and the
     assert.doesNotMatch(rule.body, /(^|[; ])color: var\(--sv-state-/, rule.selector);
 });
 
-test("a working card has no light along its foot, and its type is the Live Activity cards': bold tight title, medium grey state", () => {
+test("a working card has no light along its foot, and its type is the Live Activity cards': semibold tight title, medium grey state", () => {
   assert.doesNotMatch(css, /row-strip|sidebar-working-strip/);
-  assert.match(find(outside, ".sidebar-rows .person-name").body, /font-weight: 700; letter-spacing: -\.01em/);
+  assert.match(find(outside, ".sidebar-rows .person-name").body, /font-weight: var\(--sv-weight-semibold\); letter-spacing: -\.01em/);
   assert.match(find(outside, ".sidebar-rows .person-sub").body, /font-weight: 500; color: var\(--sv-text-muted\)/);
-  assert.ok(outside.some((rule) => rule.selector === ".sidebar-rows .person" && /font-family: var\(--sv-font-sans\)/.test(rule.body)), "DM Sans on the card's button");
+  assert.ok(outside.some((rule) => rule.selector === ".sidebar-rows .person" && /font-family: var\(--sv-font-sans\)/.test(rule.body)), "the page's face on the card's button");
 });
 
 test("the transcript's Working row is led by the conversations' own working dot, from one place, and has no animated dots", () => {
@@ -109,7 +109,7 @@ test("the floating card's conversation picker wears the same dot, placed by the 
   // (The title card's and the picture's picker, .card-panel.conversations: the avatar's list beside it is the room's own, room.css.)
   assert.match(bodies(".card-panel.conversations .conversation-avatar"), /position: relative; flex: none; width: 30px; height: 30px;/);
   assert.match(bodies(".card-panel.conversations .participant-row"), /--row-ground: var\(--card-ground\);.*--dot-ring: var\(--row-ground\)/);
-  assert.match(bodies(".card-panel.conversations .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\); background: var\(--row-ground\)/);
+  assert.match(bodies(".card-panel.conversations .participant-row[data-selected]"), /--row-ground: var\(--sv-accent-soft\); background: var\(--row-ground\)/);
   assert.match(bodies(".call-card"), /--card-ground: rgb\(22 25 31 \/ 92%\);.*background: var\(--card-ground\)/);
 });
 

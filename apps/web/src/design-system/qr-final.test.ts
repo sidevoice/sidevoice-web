@@ -12,7 +12,7 @@ import { sampleCode } from "./qr-editor";
 afterEach(cleanup);
 
 /* The product's QR (QrCode, T54: rounded modules, squircle eyes — T55; a pill until 2026-12-03 — round sound pupils,
- * berenjena, the brand's tile as large as Q affords in a smooth white ring) read back by a real decoder, paulmillr's qr (the
+ * violet, the brand's tile as large as Q affords in a smooth white ring) read back by a real decoder, paulmillr's qr (the
  * only one the web depends on: a dev dependency, never in the app), on real-length pairing codes, as the catalogue's editor
  * reads a tile: sharp at four pixels a module, small at three (the least QrCode draws), softened (to half and back, as a
  * camera's frame blurs it). jsdom draws nothing, so the tile is painted from its paths (src/test/svg-raster's paintTile),
@@ -20,7 +20,7 @@ afterEach(cleanup);
  * parts with the mark's side asked) does not read: the budget is what keeps it readable, not luck. */
 
 /** The stylesheet's ink (styles/components.css' --ui-qr-ink, held by test/qr-css.test.cjs): the product's one colour. */
-const INK = "#4a2f6b";
+const INK = "#4c319c";
 
 /** A pairing code as `npx sidevoice pair-device` prints it: `SV1.` and the payload, base64url, its length following the
  *  addresses the machine gives (one some 250 characters, three some 320, four with a tailnet name some 390). */

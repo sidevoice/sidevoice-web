@@ -16,7 +16,7 @@ import { uiText } from "../text";
  *    (the frame a squircle since 2026-12-03, operator, for cohesion; T54 closed it on a pill). Read back on 7 real-length
  *    codes (T55, the tests' painter, sharp/small/soft): paulmillr's qr 7/7/7 (the pill's too), zxing 5/5/5 (the pill's too),
  *    jsQR 3/7/7 where the pill read 5/7/7 — weaker sharp in jsQR alone;
- *  - all of it in berenjena, the brand's (11:1 on the white), one colour: the stylesheet's (styles/components.css), fixed in
+ *  - all of it in the violet's deep step (9.4:1 on the white), one colour: the stylesheet's (styles/components.css), fixed in
  *    every theme (a camera reads dark on light, so the tile stays white);
  *  - the brand's tile (SidevoiceTile, the brand kit's file) in the centre, its corners 15% of its side, as large as Q affords
  *    (qr-symbol.tsx: the budget), in a white ring two modules wide whose corners are nested round the tile's (its corner + the
@@ -31,7 +31,7 @@ import { uiText } from "../text";
  * QR_FINAL spells the look in the terms of the catalogue's QR editor, which draws the same symbol any other way and starts
  * from it; this file imports nothing of the editor, which stays out of the app. */
 
-/** The product's look, as the editor's settings spell it (the operator's Copy settings, 2026-12-02): what QrCode draws. Every colour the stylesheet's berenjena (no gradient: from berenjena to berenjena is none). The
+/** The product's look, as the editor's settings spell it (the operator's Copy settings, 2026-12-02): what QrCode draws. Every colour the stylesheet's violet (no gradient: from violet to violet is none). The
  *  rounded frame's and pupil's radii (eyeRing, eyeCentre) are his, unread by a squircle round a sound pupil. */
 export const QR_FINAL = {
   ecc: "Q", modules: "rounded", eyeFrame: "squircle", eyePupil: "sound", eyeRing: 2.5, eyeCentre: 1, eyeStroke: 1,

@@ -210,7 +210,7 @@ test("a click or tap outside the card puts the ring away and closes what is open
   expect(always).toHaveAttribute("data-expanded");
 });
 
-test("a control that is on wears the dock's colours, never the tonal's ochre: a panel open in the accent, muted in the danger's soft fill; captions by their icon", () => {
+test("a control that is on wears the dock's colours, never the tonal's violet: a panel open in the accent, muted in the danger's soft fill; captions by their icon", () => {
   vi.useFakeTimers();
   setCaptions(false);
   page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true, micEnabled: false }) });
