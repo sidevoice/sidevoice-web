@@ -36,7 +36,7 @@
 
 /* The filters' popover (the design system's Popover): a head, the level as cards with counts, the pieces as chips with counts,
    and what is left in sight. */
-.ui-popover.logs-pop { gap: var(--sv-space-4); width: min(22rem, calc(100vw - 24px)); }
+.ui-popover.logs-pop { --pop-gap: var(--sv-space-4); width: min(22rem, calc(100vw - 24px)); }
 .logs-pop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); margin-top: calc(-1 * var(--sv-space-1)); }
 .logs-pop-head .ui-button { margin-inline-end: calc(-1 * var(--sv-space-2)); }
 .logs-pop-title { font-size: var(--sv-font-md); }

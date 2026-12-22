@@ -7,18 +7,9 @@
 .model-prepare-meta strong { font-weight: 600; color: var(--sv-text); }
 .model-languages-more { display: inline; padding: 0; border: 0; background: none; color: var(--sv-accent-text); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .model-languages-more:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: 2px; }
-/* All of them (Whisper has about a hundred): the popover itself scrolls, so the focus in it scrolls it with the keys;
-   two columns where it is wide enough, one on a phone. A shadow at an edge says there is more beyond it: covers in the
-   popover's own colour scroll with the list (local) over shadows that stay at its edges (scroll), so at either end, or
-   with all of it in sight, a cover hides the shadow. Its background colour stays the popover's own. */
-.ui-popover.model-languages-popover { width: min(22rem, calc(100vw - 24px)); max-height: min(24rem, 60vh); overflow-y: auto; overscroll-behavior: contain;
-  background-image: linear-gradient(var(--sv-surface-raised) 30%, transparent), linear-gradient(transparent, var(--sv-surface-raised) 70%),
-    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--sv-text) 22%, transparent), transparent),
-    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--sv-text) 22%, transparent), transparent);
-  background-size: 100% 2.5rem, 100% 2.5rem, 100% 0.75rem, 100% 0.75rem;
-  background-repeat: no-repeat;
-  background-attachment: local, local, scroll, scroll;
-  background-position: center top, center bottom, center top, center bottom; }
+/* All of them (Whisper has about a hundred): the popover scrolls, its list fading at the end there is more beyond
+   (the module's Popover), so the focus in it scrolls it with the keys; two columns where it is wide enough, one on a phone. */
+.ui-popover.model-languages-popover { width: min(22rem, calc(100vw - 24px)); --pop-max: min(24rem, 60vh); }
 .model-languages-list { margin: 0; padding: 0; list-style: none; column-width: 9rem; column-gap: var(--sv-space-4); color: var(--sv-text); }
 .model-languages-list li { break-inside: avoid; }
 .model-languages-list strong { font-weight: 600; }
@@ -133,7 +124,7 @@
 /* The recommended model's «Recomendado» before its size, on the same line (VoiceSettings.tsx ModelPickers). */
 .model-list-badges { display: inline-flex; align-items: center; gap: var(--sv-space-2); }
 /* A model's name stays on its line in the Model list: too long for the room «Recomendado» and its size leave, it ends in
-   an ellipsis (the list itself is as wide as the screen allows, up to 28rem: ui/styles/components.css). */
+   an ellipsis (the list is as wide as its box). */
 .ui-select-item:has(.model-list-size, .model-list-badges) .ui-select-item-text { grid-template-columns: minmax(0, 1fr); }
 .ui-select-item:has(.model-list-size, .model-list-badges) .ui-select-item-text > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* That the model does not speak the language in use: its own line under the hardware, as quiet. */
