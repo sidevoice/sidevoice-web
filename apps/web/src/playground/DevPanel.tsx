@@ -8,6 +8,7 @@ import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock, type PlaygroundVoice } from "./mock-room";
 import type { MicrophoneAnswer } from "../journeys/simulated-voice";
 import { standCamera } from "./stand-in-camera";
+import { tryCreatureSize } from "../features/avatar/creature/stage-framer";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, and what the mock can make happen (your voice in the call, simulated or
@@ -87,6 +88,7 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
   // The app's update as it stands: the panel picks one, and the app's own buttons (Download, Cancel, Restart) move it on.
   const update = useSyncExternalStore(mock.subscribeAppUpdate, mock.appUpdate, mock.appUpdate);
   const [codeLife, setCodeLife] = useState<PairingCodeLife>(() => mock.pairingCodes());
+  const [size, setSize] = useState("1");
   const container = usePageDialog();
 
   const panel = (
@@ -108,6 +110,11 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
                 try { if (next === "auto") localStorage.removeItem(MOTION_KEY); else localStorage.setItem(MOTION_KEY, next); } catch { /* none */ }
                 setMotion(next); startMotion();
               }} items={[{ value: "auto", label: "Auto" }, { value: "gpu", label: "Moving" }, { value: "still", label: "Still" }]} />
+            </Row>
+            {/* A trial: goes, with stage-framer's tryCreatureSize, when the size is chosen. */}
+            <Row label="Creature size" block>
+              <Segmented label="Creature size" size="sm" value={size} onChange={(next) => { setSize(next); tryCreatureSize(+next); }}
+                items={[{ value: "1", label: "Now" }, { value: "1.15", label: "+15%" }, { value: "1.3", label: "+30%" }, { value: "1.5", label: "+50%" }]} />
             </Row>
           </Group>
           <Group title="Make it happen">
