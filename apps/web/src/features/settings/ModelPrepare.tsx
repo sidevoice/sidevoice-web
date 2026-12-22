@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Alert, Badge, Button, ProgressBar, Text } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, ProgressBar, RowPart, RowStack, Text } from "@sidevoice/ui/primitives";
 import { DownloadsIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 import type { ModelBuild } from "@sidevoice/engine";
@@ -126,48 +126,48 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
   const failed = <PrepareFailure model={model} error={error} details={errorDetails} onRetry={onRetry} retryId={actionId("retry")} />;
   // In the sheet: its state — the bar while it works; a failed download is still not downloaded — and what to do about
   // it, at its foot.
-  const sheetState = status === "ready" ? <Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>
+  const sheetState = status === "ready" ? <Badge appearance="plain" status="connected">{t("voice.prepare.badge.ready")}</Badge>
     : working ? bar
-    : <Badge status="disconnected">{t(status === "queued" ? "voice.prepare.badge.queued" : "voice.prepare.badge.absent")}</Badge>;
+    : <Badge appearance="plain" status="disconnected">{t(status === "queued" ? "voice.prepare.badge.queued" : "voice.prepare.badge.absent")}</Badge>;
   const sheetFooter = status === "absent" ? download
     : status === "downloading" ? cancel
     : status === "failed" ? failed
     : status === "ready" ? readyAction : null;
   return (
-    <div className="model-prepare" id={id} data-status={status}>
-      {pickers && <div className="model-prepare-pickers" aria-describedby={locked ? hintId : undefined}>{pickers(locked)}</div>}
-      {locked && pickers && <Text className="model-prepare-meta" size="sm" id={hintId}>{t("voice.prepare.lockedHint")}</Text>}
+    <RowStack className="model-prepare" id={id} data-status={status}>
+      {pickers && <RowStack className="model-prepare-pickers" aria-describedby={locked ? hintId : undefined}>{pickers(locked)}</RowStack>}
+      {locked && pickers && <RowPart joined className="model-prepare-meta"><Text size="sm" id={hintId}>{t("voice.prepare.lockedHint")}</Text></RowPart>}
       {sheet ? <>
         {runtime}
         {/* The note and the sheet stay while a download runs: the pickers' hint is a line of its own. A note is not a
             language: it is a line of its own, above the sheet. */}
-        {meta && <Text className="model-prepare-meta" size="sm">{meta}</Text>}
-        {status && <ModelSheet build={build!} languages={languages} notice={notice} installed={status === "ready"} state={sheetState} footer={sheetFooter} t={t} />}
+        {meta && <RowPart joined={!runtime} className="model-prepare-meta"><Text size="sm">{meta}</Text></RowPart>}
+        {status && <ModelSheet joined={!runtime || !!meta} build={build!} languages={languages} notice={notice} installed={status === "ready"} state={sheetState} footer={sheetFooter} t={t} />}
       </> : <>
-        {!locked && (meta || languages) && <Text className="model-prepare-meta" size="sm">{meta}{meta && languages && " · "}{languages}</Text>}
+        {!locked && (meta || languages) && <RowPart joined className="model-prepare-meta"><Text size="sm">{meta}{meta && languages && " · "}{languages}</Text></RowPart>}
         {!locked && notice}
         {runtime}
       </>}
-      {!sheet && status && <div className="model-prepare-status" role={status === "failed" ? undefined : "status"} aria-live="polite">
+      {!sheet && status && <RowPart joined={!runtime} className="model-prepare-status" role={status === "failed" ? undefined : "status"} aria-live="polite">
         {status === "absent" && <>
-          <div className="model-prepare-state"><Badge status="disconnected">{t("voice.prepare.badge.absent")}</Badge>{note(false)}</div>
+          <div className="model-prepare-state"><Badge appearance="plain" status="disconnected">{t("voice.prepare.badge.absent")}</Badge>{note(false)}</div>
           {download}
         </>}
         {/* Asked for already, by the setup: it starts when the download before it ends, so there is nothing to start. */}
-        {status === "queued" && <div className="model-prepare-state"><Badge status="disconnected">{t("voice.prepare.badge.queued")}</Badge>{note(false)}</div>}
+        {status === "queued" && <div className="model-prepare-state"><Badge appearance="plain" status="disconnected">{t("voice.prepare.badge.queued")}</Badge>{note(false)}</div>}
         {bar}
         {locked && cancel}
         {status === "ready" && <>
           <div className="model-prepare-state">
-            <Badge status="connected">{t("voice.prepare.badge.ready")}</Badge>
             {note(true)}
+            <Badge appearance="plain" status="connected">{t("voice.prepare.badge.ready")}</Badge>
           </div>
           {readyAction}
         </>}
         {status === "failed" && failed}
-      </div>}
-      {status === "ready" && readyPanel}
-      {pending && status !== "ready" && <Text className="model-prepare-pending" size="sm" announce="polite">{pending}</Text>}
-    </div>
+      </RowPart>}
+      {status === "ready" && readyPanel && <RowPart>{readyPanel}</RowPart>}
+      {pending && status !== "ready" && <RowPart joined><Text className="model-prepare-pending" size="sm" announce="polite">{pending}</Text></RowPart>}
+    </RowStack>
   );
 }

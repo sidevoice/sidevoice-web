@@ -445,7 +445,7 @@ export function SettingsDialog() {
   const navShown = !phone || level === 1 || !!across;
   const pageShown = !phone || level > 1 || !!across;
   return (
-    <Dialog ref={setDialog} open="external" id="language-settings" className="settings-page" layout="page"
+    <Dialog ref={setDialog} open="external" id="language-settings" className="settings-page" layout="page" sideHead
       // Named Settings at every level (a deep link to Call is not "Call, dialog"); the title says the level.
       label={phone ? t("settings.title") : undefined} titleId="settings-title" flush title={title} titleFocusable={phone}
       // Leaving Settings is a back arrow before the title (the runtime binds #settings-close; Esc closes too). A
@@ -471,7 +471,7 @@ export function SettingsDialog() {
             * current row). */}
           <Nav ref={nav} className="settings-nav" label={t("settings.sections")} indicator={!phone} currentKey={`${current}/${machine}/${phone}`} hidden={!navShown}
             inert={motionOf(across, 1)?.startsWith("out") || undefined} data-motion={motionOf(across, 1)}>
-            {phone ? <ul className="settings-menu">
+            {phone ? <Group><ul className="settings-menu">
                 {sections.map((section) => <li key={section.id}>
                   <MenuRow id={"settings-" + section.id} aria-controls={"pane-" + section.id} icon={<NewOnIcon icon={icon(section.id, 20)} isNew={isNew(section.id) || updated(section.id)} />}
                     // This device is a machine's entry too, named as one: its name, its service's state, new.
@@ -479,7 +479,7 @@ export function SettingsDialog() {
                     label={label(section.id)} summary={summaries[section.id]} badge={badge(section.id)} end={<><NewAtEnd isNew={isNew(section.id)} spoken={t("highlights.navNew")} />{updated(section.id) && <VisuallyHidden>{t("updates.navAvailable")}</VisuallyHidden>}</>}
                     onClick={() => levels.open(section.id)} />
                 </li>)}
-              </ul>
+              </ul></Group>
               : sections.map((section) => {
                 // This device is a machine's entry too: its name, and its service's state under it, said in its name.
                 const device = section.id === "this-computer";

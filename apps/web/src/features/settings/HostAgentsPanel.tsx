@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, Heading, IconButton, InfoTip, Snippet, type Status, Text, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, Group, Heading, IconButton, InfoTip, Snippet, type Status, Text, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { cn } from "@sidevoice/ui";
 import { AgentLogo, ConnectorIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
@@ -314,9 +314,9 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
       </div>
       {/* The first search failed (the connector sends no agents): nothing was ever found, so no "last scan" to show. */}
       {scanFailed(value) && <Text className="host-agents-stale" tone="muted" announce="polite">{t(firstScanFailed ? "agents.scanFailedFirst" : "agents.staleScan")}</Text>}
-      {rows.length === 0 ? (firstScanFailed ? null : <Text tone="muted">{t("agents.none")}</Text>) : <ul className="host-agent-rows">
+      {rows.length === 0 ? (firstScanFailed ? null : <Text tone="muted">{t("agents.none")}</Text>) : <Group><ul className="host-agent-rows">
         {rows.map((agent) => <HostAgentRow key={agent.id} fp={fp} agent={agent} />)}
-      </ul>}
+      </ul></Group>}
       <OtherAgentSection custom={value?.custom} />
     </section>
   );

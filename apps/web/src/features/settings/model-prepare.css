@@ -1,7 +1,5 @@
 /* A chosen model made ready (ModelPrepare.tsx): the same block in the first-run setup and in Settings. */
-.model-prepare { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); color: var(--sv-text); }
-.model-prepare-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--sv-space-3); }
-.model-prepare-pickers + .model-prepare-status, .model-prepare-meta + .model-prepare-status, .model-prepare-notice + .model-prepare-status { padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); }
+/* It has no box of its own: its pickers are rows of the group it is in, its facts, state and actions parts of them. */
 /* Which languages the model supports (ModelLanguages): the one in use in bold; "+N more" a link in the text that opens
    all of them in a popover. */
 .model-prepare-meta strong { font-weight: 600; color: var(--sv-text); }
@@ -16,9 +14,10 @@
 /* The language in use is not one of the model's: in the warning's colour and with its mark, so not by colour alone. Its
    region stays in the block, empty while there is nothing to say. */
 /* An Alert placed quiet, in the warning's tone (ui/styles/components.css); the region stays, empty, while there is nothing to say. */
+.model-prepare > .model-prepare-notice { padding: 0 var(--sv-space-5) 14px; }
 .model-prepare-notice:empty { display: none; }
-.model-prepare-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: 48px; min-width: 0; }
-.model-prepare-state { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; }
+.model-prepare-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
+.model-prepare-state { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: var(--sv-space-2); min-width: 0; }
 .model-prepare-note { white-space: nowrap; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
 /* The hardware as a Badge, in the spec sheet: one line, cut short with an ellipsis in a narrow block (the whole of it in
    its tooltip), never broken in two. */
@@ -28,10 +27,10 @@
 .model-prepare-bar { flex: 1 1 12rem; }
 .model-sheet-state .model-prepare-bar { flex-basis: 100%; }
 .model-prepare-alert { flex: 1; }
+.model-sheet dd:has(.model-prepare-bar) { flex: 1 0 100%; }
 
 /* A ready model's try (ModelSetup.tsx TryPanel), in its block under the state: getting ready, then the microphone's
    level or the sentence lit as it is heard, then what was heard and how quick it was. In the try's dialog, the same. */
-.model-prepare > .model-try { padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); }
 .model-try { display: grid; gap: var(--sv-space-3); min-width: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .model-try[data-empty] { display: none; }
 .model-try-live { display: grid; gap: var(--sv-space-2); min-width: 0; }
@@ -55,22 +54,20 @@
 .model-try-unsaid { color: var(--sv-text-subtle); }
 /* What was heard, quoted: two lines in the block, the rest behind See all (a Popover); in full in the dialog. */
 .model-try-heard { display: grid; justify-items: start; gap: var(--sv-space-1); margin: 0; min-width: 0; }
-.model-try-quote { justify-self: stretch; padding-inline-start: var(--sv-space-3); border-inline-start: 3px solid var(--sv-accent); font-size: var(--sv-font-md); line-height: calc(1.5rem * var(--sv-line-k, 1)); white-space: pre-wrap; overflow-wrap: anywhere; }
+.model-try-quote { justify-self: stretch; font-size: var(--sv-font-md); line-height: calc(1.5rem * var(--sv-line-k, 1)); white-space: pre-wrap; overflow-wrap: anywhere; }
 .model-try-quote[data-clamped] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .model-try-heard .model-try-all { margin-inline-start: calc(-1 * var(--sv-space-2)); }
 .model-try-full { max-height: 14rem; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* How a model runs (ModelRuntime): folded under its block, a disclosure (its text lined up with the block's, its own
  * padding pulled back) opening its panel; this device's capabilities, then each build to choose, each on the surface. */
-.model-runtime { margin-top: var(--sv-space-2); }
-.model-runtime-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sv-space-1); min-width: 0; }
+.model-runtime-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--sv-space-2); min-width: 0; }
 .model-runtime-toggle { max-width: 100%; margin-inline-start: calc(-1 * var(--sv-space-3)); }
 .model-runtime-summary { min-width: 0; max-width: 100%; overflow: hidden; font-weight: 400; color: var(--sv-text-subtle); white-space: nowrap; text-overflow: ellipsis; }
-.model-runtime-summary:not(:empty)::before { content: "· "; }
 .model-runtime-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
 .model-runtime-options { display: grid; gap: var(--sv-space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
-.model-runtime-option { display: flex; align-items: flex-start; gap: var(--sv-space-3); padding: var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); cursor: pointer; }
-@media (hover: hover) { .model-runtime-option:hover { border-color: var(--sv-border-strong); } }
-.model-runtime-option[data-checked] { border-color: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-accent); background: color-mix(in srgb, var(--sv-accent-soft) 50%, transparent); }
+.model-runtime-option { display: flex; align-items: flex-start; gap: var(--sv-space-3); margin-inline: calc(-1 * var(--sv-space-2)); padding: var(--sv-space-2); border-radius: var(--sv-radius-sm); cursor: pointer; }
+@media (hover: hover) { .model-runtime-option:not([data-disabled]):hover { background: var(--sv-highlight); } }
+.model-runtime-option[data-checked] { background: var(--sv-accent-soft); }
 .model-runtime-option[data-disabled] { cursor: not-allowed; opacity: 1; }
 .model-runtime-option:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .model-runtime-option[data-disabled] .model-runtime-title, .model-runtime-option[data-disabled] .model-runtime-detail { color: var(--sv-disabled-text); }
@@ -92,7 +89,7 @@
 /* The transcription try (SttTry): the button and the microphone's level on one row, always; under it an area that grows
    with what it holds — listening and the take's length, then what was heard — and takes no room while empty. */
 .stt-try { display: grid; gap: var(--sv-space-2); min-width: 0; }
-.stt-try-head { display: flex; align-items: center; gap: var(--sv-space-3); min-height: 32px; }
+.stt-try-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: 32px; }
 .stt-try-head .model-try-wave { flex: 1; min-width: 0; }
 /* The level takes the room the button leaves, up to its width elsewhere: a longer label (another language, Play again)
    narrows it rather than pushing the try past its card. */
@@ -104,18 +101,14 @@
 .stt-try-area { display: grid; align-content: start; gap: var(--sv-space-1-5); min-width: 0; }
 .stt-try-area:empty { display: none; }
 .stt-try-area .model-try-take { flex: none; width: 100%; }
-/* The model's own settings (VoiceSettings), in a card of their own between the model and its try, once it is ready. */
-.model-settings-card { display: grid; }
 /* The voice's try: the sentence beside the button, where the transcription try draws the microphone's level. */
 .stt-try-head .tts-try-sentence { flex: 1; min-width: 0; }
-/* The voice try's row: the button and the sentence centred on each other, however many lines the sentence takes,
-   and the sentence reads as a quote — a bar at its start. */
+/* The voice try's row: the sentence and the button centred on each other, however many lines the sentence takes. */
 .tts-try .stt-try-head { align-items: center; }
-.stt-try-head .tts-try-sentence { padding-inline-start: var(--sv-space-3); border-inline-start: 3px solid color-mix(in srgb, var(--sv-accent) 45%, transparent); }
 /* On a phone the try's first row stacks: the button on its line, then the level, the take or the sentence at full width
    (side by side they leave neither room). */
 @media (max-width: 520px) {
-  .stt-try-head { flex-wrap: wrap; }
+  .stt-try-head { flex-wrap: wrap; justify-content: flex-end; }
   .stt-try-head > .model-try-wave, .stt-try-head > .try-take, .stt-try-head > .tts-try-sentence { flex-basis: 100%; }
   .stt-try-head .voice-wave { max-width: none; }
 }
@@ -129,29 +122,15 @@
 .ui-select-item:has(.model-list-size, .model-list-badges) .ui-select-item-text > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* That the model does not speak the language in use: its own line under the hardware, as quiet. */
 .model-list-unsupported { display: block; }
-/* The spec sheet (ModelSheet): what the model is in one bordered block, a label column and a value column, tight;
-   on a narrow phone each label above its value. */
-.model-prepare-sheet { padding: var(--sv-space-2) var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-surface); }
-.model-sheet { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--sv-space-1) var(--sv-space-3); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
-.model-sheet dt { color: var(--sv-text-muted); }
-.model-sheet dd { margin: 0; min-width: 0; color: var(--sv-text); }
+/* The spec sheet (ModelSheet): what the model is on one line (DescriptionList "line"), its state at the end. */
+.model-sheet-languages { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); }
 .model-sheet strong { font-weight: 600; }
-.model-sheet .model-sheet-size { color: var(--sv-text-muted); }
-/* The notice right after the languages, a small chip in the warning's soft tone (with its mark: not by colour alone);
-   under them when both do not fit. */
-.model-sheet .model-sheet-languages { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sv-space-1) var(--sv-space-2); }
+/* The notice right after the languages, a small chip in the warning's soft tone (with its mark: not by colour alone). */
 .model-sheet-languages .model-prepare-notice { padding: 0 var(--sv-space-1-5); border-radius: var(--sv-radius-sm); background: var(--sv-warning-soft); }
 /* Where it runs, and beside it that it stops in the background (BackgroundNotice), as the Languages row says a language. */
-.model-sheet-runs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1-5); }
+.model-sheet-runs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1-5); }
 .model-sheet-runs .model-prepare-notice { padding: 0 var(--sv-space-1-5); border-radius: var(--sv-radius-sm); background: var(--sv-warning-soft); }
 /* Its state, the last row; what to do about it (download, cancel, retry) at the card's foot, full width on a phone. */
-.model-sheet-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-2); min-height: 22px; }
-.model-sheet-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-3); margin-top: var(--sv-space-2); padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-border); }
+.model-sheet-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-2); }
+.model-sheet-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-3); margin-top: var(--sv-space-2); }
 @media (max-width: 360px) { .model-sheet-footer > .ui-button { flex: 1 1 100%; } }
-@media (max-width: 360px) {
-  .model-sheet { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-  .model-sheet dd + dt { margin-top: var(--sv-space-1-5); }
-}
-/* A phone's larger text (data-text-large, lib/text-scale.ts) is a narrow phone as well: the label above its value. */
-:root[data-text-large] .model-sheet { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-:root[data-text-large] .model-sheet dd + dt { margin-top: var(--sv-space-1-5); }

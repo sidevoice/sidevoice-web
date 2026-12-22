@@ -570,7 +570,7 @@ test("in the model's card, how it runs comes after the model is chosen and befor
   renderPane({ voiceSettings: withVoiceModel("piper-es") });
   for (const task of ["stt", "tts"]) {
     const card = document.getElementById(task + "-model-card")!;
-    const parts = [...card.children].map((child) => child.className);
+    const parts = [...card.children].map((child) => child.className.split(" ").pop());
     const pickers = parts.indexOf("model-prepare-pickers"), runtime = parts.indexOf("model-runtime"), status = parts.indexOf("model-prepare-sheet");
     expect(pickers).toBeGreaterThanOrEqual(0);
     expect(runtime).toBeGreaterThan(pickers);
@@ -703,7 +703,7 @@ const state = (id: string) => card(id).querySelector(".model-sheet-state, .model
 /** The sheet's rows, label and value; the Languages row's value without its notice. */
 const sheetRows = (id: string) => [...card(id).querySelectorAll(".model-prepare-sheet dt")].map((label) => {
   const value = label.nextElementSibling!;
-  return [label.textContent, (value.matches(".model-sheet-languages") ? value.firstElementChild! : value).textContent];
+  return [label.textContent, (value.querySelector(".model-sheet-languages")?.firstElementChild ?? value).textContent];
 });
 const withLanguages = (languages: string[], base = catalogs) => base.map((catalog) => catalog.id !== "local" ? catalog : { ...catalog,
   models: catalog.models.map((model) => model.id === "whisper-base" ? { ...model, languages } : model) }) as CatalogView[];
@@ -720,7 +720,7 @@ function sttHardware() {
 
 test("the sheet: Advanced right under the pickers, then languages with +N more, runs on and size; the state alone under it", () => {
   renderPane({ voiceCatalogue: { state: "ready", catalogs: withLanguages(["ko", "ja", "en", "de", "es", "fr"], onMetal(true)), error: "" } });
-  expect([...card("stt-model-card").children].map((child) => child.className))
+  expect([...card("stt-model-card").children].map((child) => child.className.split(" ").pop()))
     .toEqual(["model-prepare-pickers", "model-runtime", "model-prepare-sheet"]);
   expect(closedLine("stt")).toBe("whisper.cpp · int8");
   expect(sheetRows("stt-model-card")).toEqual([["Languages", "English, Korean, Japanese, German +2 more"], ["Runs on", "GPU · Metal"], ["Size", "1 MB on this device · 1 MB in memory"], ["Status", "Ready"]]);
@@ -864,7 +864,7 @@ test("the engine's recommendation: its family first and marked in the open list,
   expect(badge("stt-family", "moonshine")).toContain("Recommended");
   expect(badge("stt-family", "whisper")).not.toContain("Recommended");
   // Whisper base is chosen (the default), not the recommended model: Model's label row says nothing.
-  const label = (id: string) => document.getElementById(id)!.closest(".ui-field")!.querySelector(".ui-field-head")!.textContent;
+  const label = (id: string) => document.getElementById(id)!.closest(".ui-row")!.querySelector(".ui-row-text")!.textContent;
   expect(label("stt-model")).toBe("Model");
   chooseOption("stt-family", "moonshine");
   expect(actions.editVoice).toHaveBeenCalledWith({ stt: { model: "moonshine-tiny" } });
@@ -874,7 +874,7 @@ test("the recommended model chosen: «Recommended» in Model's label row and on 
   const pick = (model: string) => ({ model, build: model + "/int8" });
   const voiceRecommendation = { stt: { choice: pick("whisper-base"), ranked: [pick("whisper-base")] }, tts: { ranked: [] } };
   renderPane({ voiceRecommendation, voiceSettings: { ...defaultVoiceSettings(), stt: { catalog: "local", model: "whisper-base", language: "es" } } });
-  const head = document.getElementById("stt-model")!.closest(".ui-field")!.querySelector(".ui-field-head")!;
+  const head = document.getElementById("stt-model")!.closest(".ui-row")!.querySelector(".ui-row-text")!;
   expect(head.querySelector(".ui-badge")?.textContent).toBe("Recommended");
   fireEvent.click(document.getElementById("stt-model")!);
   const entry = [...document.querySelectorAll<HTMLElement>("[role=option]")].find((option) => option.getAttribute("data-value") === "whisper-base")!;
@@ -896,6 +896,6 @@ test("a provider's models carry no recommendation: it is this device's", () => {
   const pick = (model: string) => ({ model, build: model + "/int8" });
   const voiceRecommendation = { stt: { choice: pick("scribe_v2"), ranked: [pick("scribe_v2")] }, tts: { ranked: [] } };
   renderPane({ voiceRecommendation, voiceSettings: { ...defaultVoiceSettings(), stt: { catalog: "elevenlabs", model: "scribe_v2", language: null } } });
-  const head = document.getElementById("stt-model")!.closest(".ui-field")!.querySelector(".ui-field-head")!;
+  const head = document.getElementById("stt-model")!.closest(".ui-row")!.querySelector(".ui-row-text")!;
   expect(head.querySelector(".ui-badge")).toBeNull();
 });

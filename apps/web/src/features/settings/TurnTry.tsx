@@ -194,7 +194,7 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
   const label = t(trial.attempt > (running ? 1 : 0) ? "turnTry.again" : "turnTry.try");
   // In the setup its footer is the one Stop: here a try running is only said (busy).
   const button = running && handle ? <Button variant="tonal" size="sm" id="turn-try" className="turn-try-button" loading><TryIcon />{label}</Button>
-    : <Button variant="tonal" size="sm" id="turn-try" className="turn-try-button" disabled={!!reason} blockedBy={reason ? reasonId : undefined} onClick={running ? stop : start}>
+    : <Button variant={setup ? "tonal" : "primary"} size="sm" id="turn-try" className="turn-try-button" disabled={!!reason} blockedBy={reason ? reasonId : undefined} onClick={running ? stop : start}>
       <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
       <TextSwap show={running ? "stop" : "try"} faces={{ try: label, stop: t("try.stop") }} />
     </Button>;
@@ -209,8 +209,8 @@ export function TurnTry({ draft, smart, smartReady, setup = false, active = true
   return <Row label={t("turnTry.title")} block>
     <div ref={root} className="turn-try turn-try-card stt-try" id="turn-try-panel" data-variant="card" data-phase={trial.phase}>
       <div className="stt-try-head">
-        {button}
         {take ?? <span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={wave} /></span>}
+        {button}
       </div>
       <div className="stt-try-area">
         {!trial.attempt && !running && hint}
