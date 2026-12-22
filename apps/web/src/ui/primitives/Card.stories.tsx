@@ -35,7 +35,7 @@ export const ChoiceCards: Story = { render: () => <Choices /> };
 function CheckOptions() {
   const [chosen, setChosen] = useState("here");
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 32, maxWidth: 720 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 32, maxWidth: 720 }}>
       {(["float", "inset"] as const).map((check) => (
         <div key={check} className="catalogue-stack">
           <p className="catalogue-label" style={{ margin: 0 }}>{check === "float" ? "float (default) · pops up into place" : "inset · grows in place"}</p>
