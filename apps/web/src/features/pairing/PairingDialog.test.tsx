@@ -495,7 +495,7 @@ test("the field's only hint is what a code that says nowhere needs; a code that 
 test("in Spanish: the link, optional or needed, its tip, and the field's label and placeholder", async () => {
   localStorage.setItem("sidevoice.settings", JSON.stringify({ ui_language: "es" }));
   dialog(vi.fn());
-  const toggle = screen.getByRole("button", { name: "Escribir la dirección de la máquina (opcional)" });
+  const toggle = screen.getByRole("button", { name: "Dirección de la máquina (opcional)" });
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cuándo escribir una dirección" })); });
   expect(screen.getByRole("tooltip")).toHaveTextContent("Normalmente no hace falta: para una IP, un dominio o una dirección de Tailscale cuando las del código no llegan a la máquina. Por internet se exige https.");

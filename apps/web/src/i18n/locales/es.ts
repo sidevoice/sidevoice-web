@@ -503,7 +503,7 @@ export const messages: Messages = {
   "pairing.addressPlaceholder": "192.168.1.20 o https://mac.example",
   "pairing.addressNeeded": "Este código no dice dónde está la máquina. Escribe su dirección.",
   "pairing.addressUnreached": "Las direcciones del código no llegaron a la máquina. Escribe su dirección.",
-  "pairing.addressToggle": "Escribir la dirección de la máquina (opcional)",
+  "pairing.addressToggle": "Dirección de la máquina (opcional)",
   "pairing.addressToggleNeeded": "Escribir la dirección de la máquina",
   "pairing.addressWhenAbout": "Cuándo escribir una dirección",
   "pairing.addressWhen": "Normalmente no hace falta: para una IP, un dominio o una dirección de Tailscale cuando las del código no llegan a la máquina. Por internet se exige https.",
