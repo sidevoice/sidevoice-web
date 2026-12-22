@@ -97,3 +97,12 @@ test("AA on the composition's grounds, light and Grafito: the quiet inks on the 
     }
   }
 });
+
+test("a phone on its side: a short notice alone hangs over the words' column, so the creature keeps its height; the rest stay over the stage", () => {
+  const short = stage.slice(stage.indexOf("@media (max-height: 500px) and (min-aspect-ratio: 1 / 1)"));
+  const [, selector, body] = short.match(/(\.room-notices:is\([^{]*)\{([^}]*)\}/);
+  assert.match(body, /position: absolute;/);
+  // Each only without any other notice, on a stage with a conversation, and not where Can't receive hangs already.
+  for (const notice of [".update-notice", ".listen-only-notice"]) assert.ok(selector.includes(`:has(${notice}):not(:has(.ui-alert:not(${notice})))`), notice);
+  assert.ok(selector.includes(".call-stage:not([data-empty])") && selector.includes(":not(:has(+ .call-column .stage-holding))"));
+});

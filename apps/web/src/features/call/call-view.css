@@ -193,6 +193,17 @@
   .call-stage:not([data-empty]) > .stage-captions { grid-area: 2 / 2; align-self: center; margin-block: 0; }
   /* Can't receive hangs from the title into this column: the words' row gives it the top and stands at the foot. */
   .call-stage:not([data-empty]):has(.stage-holding) > .stage-captions { align-self: end; }
+  /* So does a short notice of the room's (App.tsx .room-notices: an update waiting, the microphone not allowed): under the title, over the words'
+   * column alone, so the creature keeps its height. Only one alone fits over the words: with another notice, a longer one, or
+   * Can't receive hanging there already, they stay over the stage at the room's width. */
+  .call-main { position: relative; }
+  .room-notices .ui-alert { padding-block: var(--sv-space-1-5); }
+  .room-notices:is(:has(.update-notice):not(:has(.ui-alert:not(.update-notice))), :has(.listen-only-notice):not(:has(.ui-alert:not(.listen-only-notice)))):has(+ .call-column > .call-stage:not([data-empty])):not(:has(+ .call-column .stage-holding)) {
+    position: absolute; z-index: 2; inset-block-start: calc(var(--sv-header-height) / 2 + 16px); padding: 0;
+    inset-inline: calc(var(--room-gutter) + (100% - 2 * var(--room-gutter) - var(--sv-space-3)) * .4 + var(--sv-space-3)) var(--room-gutter); }
+  .call-main:has(> .room-notices .ui-alert) .call-stage:not([data-empty]) > .stage-captions { align-self: end; }
+  /* The agent's badge gives way to what else hangs or stands there. */
+  .call-main:has(> .room-notices .ui-alert):has(.stage-holding, .join-status[data-state="failed"]) .stage-captions > .stage-tags { visibility: hidden; }
   .call-bar:not(.card-call-bar) { --sv-call-button: 44px; padding-block: 0 calc(var(--sv-space-2) + var(--sv-inset-bottom)); }
   .call-bar:not(.card-call-bar) .controls { row-gap: 0; }
   .join-status[data-state="failed"]:not([data-help]) { bottom: calc(100% - var(--sv-space-3)); }
