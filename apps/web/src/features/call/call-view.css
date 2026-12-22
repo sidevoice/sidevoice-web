@@ -261,8 +261,9 @@
 .stage-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 
 /* The conversation's name and its machine, in the band (CallStage StageBand): the name at a title's size, one line cut with an
- * ellipsis, the machine plain under it. The desktop card's heading names its machine in a small chip (.stage-machine's own look). */
-.stage-title { flex: 1; min-width: 0; font-size: var(--sv-font-lg); }
+ * ellipsis, the machine plain under it. They follow the text setting as what is on the stage does (--sv-stage-text-scale), so a large
+ * one leaves the creature and the dock clear. The desktop card's heading names its machine in a small chip (.stage-machine's own look). */
+.stage-title { flex: 1; min-width: 0; font-size: calc(var(--sv-font-lg-base) * var(--sv-stage-text-scale, 1)); }
 .stage-title h2 { display: flex; align-items: center; gap: .4em; min-width: 0; margin: 0; font-size: 1em; line-height: 1.25em;
   font-weight: var(--sv-weight-semibold); letter-spacing: -.01em; color: var(--sv-text); }
 .stage-machine { display: inline-flex; align-items: center; gap: .3333em; flex: 0 1 auto; min-width: 0; max-width: 16em; height: 1.8333em; padding: 0 .6667em;
@@ -270,7 +271,7 @@
   font-size: .6em; line-height: 1.3333em; font-weight: var(--sv-weight-semibold); white-space: nowrap; color: var(--sv-text-muted); }
 .stage-machine > svg { flex: none; width: 1em; height: 1em; }
 .stage-machine > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.stage-title .stage-machine { height: auto; padding: 0; border: 0; background: none; font-size: var(--sv-font-sm); line-height: 1.3; font-weight: var(--sv-weight-regular); }
+.stage-title .stage-machine { height: auto; padding: 0; border: 0; background: none; font-size: calc(var(--sv-font-sm-base) * var(--sv-stage-text-scale, 1)); line-height: 1.3; font-weight: var(--sv-weight-regular); }
 /* Two rows, the name over its machine, as one quiet button that opens what the call runs on (CallDetails): the theme's
  * neutral wash on hover and on press (`ui-state`) and while its details are open — never an accent block over the title
  * (operator, 2026-12-01) —, a chevron after the name that turns while they are, and the warning dot
@@ -411,6 +412,6 @@
  * behind the words, which stay in the ink. */
 /* Hung from the band under the name: it moves neither the creature nor its words as it comes and goes. */
 .stage-holding { position: absolute; top: 100%; inset-inline-start: -.35em; display: grid; justify-items: start; gap: .25em; max-width: min(100%, 32em); margin: 0; padding: .35em .7em; border-radius: var(--sv-radius-lg, 14px);
-  background: color-mix(in srgb, var(--sv-state-attention) 16%, var(--sv-surface)); color: var(--sv-text); font-size: var(--sv-font-sm); line-height: 1.35em; font-weight: var(--sv-weight-semibold); text-align: start; }
+  background: color-mix(in srgb, var(--sv-state-attention) 16%, var(--sv-surface)); color: var(--sv-text); font-size: calc(var(--sv-font-sm-base) * var(--sv-stage-text-scale, 1)); line-height: 1.35em; font-weight: var(--sv-weight-semibold); text-align: start; }
 .stage-holding-line { display: inline-flex; align-items: center; gap: .4em; }
 .stage-holding-why { font-size: 1em; font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); overflow-wrap: anywhere; }
