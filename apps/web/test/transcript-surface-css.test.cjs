@@ -2,8 +2,8 @@ const fs = require("node:fs"), path = require("node:path"), test = require("node
 
 /* The transcript is one surface wherever it stands (operator 2026-12-02, closing the room's composition: the same tone on a
  * phone as on a desktop). Docked beside the call on a desktop, over the call in a compact window, a sheet on a phone: its
- * ground, its edge's colour, its ink (and every --tr-* ink inside it) and its shadow are one, in light and in Grafito; only its
- * place, size and corner change. Checked as a page would cascade it: every stylesheet the room loads, each layout's media
+ * ground, its edge's colour and its ink are one, in light and in Grafito; only its place, size and corner change, and the two
+ * that float over the call are lifted by the theme's shadow. Checked as a page would cascade it: every stylesheet the room loads, each layout's media
  * queries, the open panel in its place in the room (#root > .room-shell > main.call-layout > section#transcript), the custom
  * properties resolved where they are declared. A rule anywhere that paints the sheet or the overlay apart (or a token
  * redefined for one layout) makes them differ, and fails here. */
@@ -237,7 +237,7 @@ function resolve(value, vars, seen = new Set()) {
   }
   return out.replace(/\s+/g, " ").trim();
 }
-/** The open panel's surface for one layout and theme: its paint, and every --tr-* property it carries, resolved. */
+/** The open panel's surface for one layout and theme: its paint, resolved. */
 function surface(env, theme, motion = "gpu") {
   const elements = chain(theme, motion);
   let vars = new Map();
@@ -264,11 +264,9 @@ function surface(env, theme, motion = "gpu") {
     background: value(paint("background", "background-color")),
     "border-top-color": value(edge, edgeColour),
     color: value(paint("color")),
-    "box-shadow": value(paint("box-shadow")),
   };
   // What else changes how the surface reads, said or not (unsaid, the panel draws as it is).
   for (const prop of TONE) out[prop] = won.get(prop) ? resolve(won.get(prop).value, vars) : "(unsaid)";
-  for (const [prop, v] of [...vars].sort(([a], [b]) => a.localeCompare(b))) if (prop.startsWith("--tr-") && !MOTION.has(prop)) out[prop] = v;
   return out;
 }
 
@@ -291,26 +289,21 @@ test("the guard reads the room as a page would: the docked panel's place, and ea
     return [name, `${won.get("position")?.value} ${won.get("border-radius")?.value}`];
   }));
   assert.deepEqual(positions, {
-    "a desktop (docked)": "relative 22px",
-    "a compact window (over the call)": "absolute 22px",
-    "a phone (the sheet)": "fixed 26px 26px 0 0",
-    "a touch tablet (the sheet)": "fixed 26px 26px 0 0",
+    "a desktop (docked)": "relative undefined",
+    "a compact window (over the call)": "absolute undefined",
+    "a phone (the sheet)": "fixed var(--sv-radius-2xl) var(--sv-radius-2xl) 0 0",
+    "a touch tablet (the sheet)": "fixed var(--sv-radius-2xl) var(--sv-radius-2xl) 0 0",
   });
 });
 
 for (const theme of ["light", "dark"]) {
-  test(`${theme}: docked, over the call and as a sheet the transcript is one surface — ground, edge, ink, shadow and every --tr-* ink`, () => {
+  test(`${theme}: docked, over the call and as a sheet the transcript is one surface — ground, edge and ink`, () => {
     // Each layout, moving (the GPU) and held still, with and without reduced motion: one surface in all of them.
     const seen = Object.entries(LAYOUTS).flatMap(([name, env]) => [["gpu", false], ["still", false], ["gpu", true], ["still", true]]
       .map(([motion, reduced]) => [`${name}, ${motion}${reduced ? ", reduced motion" : ""}`, surface({ ...env, reduced }, theme, motion)]));
     const [[first, desktop]] = seen;
-    // The panel's own ground and inks, as its tokens say them: no fallback, nothing unset.
-    assert.match(desktop["--tr-panel"], /^#[0-9a-f]{6}$/, "its ground is a colour");
-    assert.equal(desktop.background, desktop["--tr-panel"], "its ground is the panel's token");
-    assert.equal(desktop["border-top-color"], desktop["--tr-edge"], "its edge is the panel's token");
-    assert.equal(desktop.color, desktop["--tr-ink"], "its ink is the panel's token");
-    assert.ok(Object.keys(desktop).filter((key) => key.startsWith("--tr-")).length > 30, "every --tr-* ink is compared");
-    for (const [key, value] of Object.entries(desktop)) assert.doesNotMatch(value, /<unset>|<none>/, `${key}: ${value}`);
+    // The theme's own colours: nothing unset.
+    for (const key of ["background", "border-top-color", "color"]) assert.match(desktop[key], /^(#[0-9a-f]{6}|rgb\(.*\))$/, `${key}: ${desktop[key]}`);
     for (const [name, other] of seen.slice(1)) assert.deepEqual(other, desktop, `${name} against ${first}`);
   });
 }
@@ -321,11 +314,13 @@ test("Grafito is a surface of its own (the theme reaches the panel), the same in
   assert.notEqual(dark.color, light.color);
 });
 
-test("the layouts' own rules place, size and round the transcript and never paint it (the scrim and the phone's grabber aside)", () => {
+test("the layouts' own rules place, size, round and lift the transcript and never paint it otherwise (the scrim and the phone's grabber aside)", () => {
   const PAINT = /^(color|background(-color|-image)?|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-color)?|box-shadow|outline(-color)?|fill|stroke|opacity|filter|backdrop-filter|mix-blend-mode|mask(-image)?|--tr-[\w-]+)$/;
   const layout = (condition) => /\b(min|max)-(width|height)\b|\bpointer\b/.test(condition);
   // The docked panel fades out as it closes (opacity 0, a desktop's): that is its going, not its tone.
   const closed = (selector) => /:not\(\[data-open\]\)$/.test(selector);
+  // What floats over the call (the compact window's overlay, the sheet) casts the theme's shadow; the docked plane none.
+  const lifted = (decl) => decl.prop === "box-shadow" && decl.value === "var(--sv-shadow-md)";
   const NOT_THE_SURFACE = new Set([".transcript-scrim", ".transcript-scrim[data-open]", ".transcript-grab::before"]);
   const found = [];
   for (const rule of RULES) {
@@ -333,7 +328,7 @@ test("the layouts' own rules place, size and round the transcript and never pain
     const ours = rule.file === "features/conversation/transcript.css" || rule.selectors.some((selector) => /(\.transcript(?![\w-])|\.transcript-(?!entry)[\w-]+|#transcript\b|#messages\b|\.chat-|\.composer-|\.text-composer)/.test(selector));
     if (!ours || rule.selectors.every((selector) => NOT_THE_SURFACE.has(selector) || closed(selector))) continue;
     for (const decl of rule.decls) {
-      if (!PAINT.test(decl.prop) || MOTION.has(decl.prop)) continue;
+      if (!PAINT.test(decl.prop) || MOTION.has(decl.prop) || lifted(decl)) continue;
       // A border that only says its width (the sheet's top edge) paints nothing new: its colour stays the panel's.
       if (/^border(-(top|right|bottom|left))?-width$/.test(decl.prop)) continue;
       found.push(`${rule.file}: ${rule.selectors.join(", ")} { ${decl.prop}: ${decl.value} } @media ${rule.media.join(" / ")}`);

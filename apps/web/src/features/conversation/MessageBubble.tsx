@@ -56,8 +56,8 @@ export function CancelTurn({ onCancel, disabled }: { onCancel?: () => void; disa
 }
 
 /* No sender's name on a bubble (2026-10-11): the side says who — the agent at the left, the person at the right —
- * and the agent's face floats over the foot of its run. The name stays in what a screen reader is told.
- * Its time sits inside it, at its foot right after the words (T42): the agent's with a replay, the person's with the
+ * and the agent's face stands beside the top of its run. The name stays in what a screen reader is told.
+ * Its time sits at its foot (T42): inside the person's bubble, under the agent's words: the agent's with a replay, the person's with the
  * ticks. A reply still being said has none yet: it is lit as it goes, and gets its time once it is over. */
 export function MessageBubble({ message, position }: { message: ChatMessage; position: BubblePosition }) {
   const t = translator();

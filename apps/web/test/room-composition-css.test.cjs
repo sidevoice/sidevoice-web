@@ -1,9 +1,9 @@
 const fs = require("node:fs"), path = require("node:path"), test = require("node:test"), assert = require("node:assert/strict");
 
-/* The room's composition, decided (V3 → V3c, operator 2026-12-02: Float + depth with today's transcript window; styles/app.css
+/* The room's composition, decided (V3 → V3c, operator 2026-12-02: Float + depth; styles/app.css
  * "The room's composition"). It is the product's rules, with no switch: the conversations' column sunk behind a hairline, the
  * canvas round the stage, the stage the one raised card with a 36px corner and a 20px gutter round it (the call bar's and the
- * notices' too); a phone's header sunk, its gutter 12px and its corner 24px; the transcript its own window, one surface in every
+ * notices' too); a phone's header sunk, its gutter 12px and its corner 24px; the transcript a plane beside the call, one surface in every
  * layout (test/transcript-surface-css.test.cjs). The options it was chosen from, and their switch, are gone. */
 const web = path.join(__dirname, ".."), src = path.join(web, "src");
 const raw = (file) => fs.readFileSync(path.join(web, file), "utf8");
@@ -68,11 +68,12 @@ test("the floating card keeps its own tile and bar: it loads none of the room's 
   assert.match(card, /\.floating-card \.card-call-bar \{[^}]*padding: 0 0 10px; background: none; \}/);
 });
 
-test("the transcript is today's window: its place, corner and edge, its .28s fade and slide (.25s over the call); held still, at once", () => {
-  assert.match(rule(transcript, ".call-layout > .transcript"), /margin: 12px 12px 12px 0;[^}]*border: 1px solid var\(--tr-edge\); border-radius: 22px;/);
+test("the transcript is a plane beside the call: flush, a hairline on its inner edge, its .28s fade and slide (.25s over the call); held still, at once", () => {
+  assert.match(rule(transcript, ".call-layout > .transcript"), /margin: 0;[^}]*border-width: 0 0 0 1px; border-color: var\(--sv-hairline\);/);
+  assert.doesNotMatch(rule(transcript, ".call-layout > .transcript"), /border-radius|box-shadow/);
   const desktop = transcript.slice(transcript.indexOf("@media (min-width: 900px) {"));
-  assert.match(desktop, /^@media \(min-width: 900px\) \{ \.call-layout > \.transcript \{ --tr-move: \.28s; transition: width var\(--tr-move\) var\(--sv-ease\), margin var\(--tr-move\) var\(--sv-ease\), border-width var\(--tr-move\) var\(--sv-ease\), opacity var\(--sv-dur-base\) var\(--sv-ease\), transform var\(--tr-move\) var\(--sv-ease\); \}/);
-  assert.match(desktop, /\.call-layout > \.transcript:not\(\[data-open\]\) \{ display: flex; width: 0; margin: 12px 0 12px 0; border-width: 0; opacity: 0; transform: translateX\(24px\); visibility: hidden;/);
+  assert.match(desktop, /^@media \(min-width: 900px\) \{ \.call-layout > \.transcript \{ --tr-move: \.28s; transition: width var\(--tr-move\) var\(--sv-ease\), border-width var\(--tr-move\) var\(--sv-ease\), opacity var\(--sv-dur-base\) var\(--sv-ease\), transform var\(--tr-move\) var\(--sv-ease\); \}/);
+  assert.match(desktop, /\.call-layout > \.transcript:not\(\[data-open\]\) \{ display: flex; width: 0; border-width: 0; opacity: 0; transform: translateX\(24px\); visibility: hidden;/);
   const compact = transcript.slice(transcript.indexOf("@media (min-width: 560px) and (max-width: 899px) and (pointer: fine) {"));
   assert.match(compact, /--tr-move: \.25s; transform: translateX\(calc\(100% \+ 24px\)\); visibility: hidden; transition: transform var\(--tr-move\) ease, visibility 0s linear var\(--tr-move\);/);
   // Held still (lib/motion.ts) both go and come at once: the rule outranks the layouts' (four classes and attributes to their three).

@@ -2,57 +2,23 @@
  * desktop window, a sheet from the bottom on a phone (state/call-layout.ts NARROW_QUERY and COMPACT_QUERY say which
  * is which); its runs of messages, and the text box always under them.
  *
- * Its look is the creature redesign's closed transcript (research creature-void-design-2026-11-01, frozen reference
- * 2026-11-04: creator.js, the transcript's styles; DESIGN.md T33–T59), built to it pixel for pixel: the stage cards'
- * colours and type in a chat bubble's shape (T40), the agent's whole creature floating over its run's foot (T37, T41),
- * every message's time inside it (T42), an interrupted reply's rest quiet with its tag (T48), a reply never played folded
- * in a grey bubble (T57), "Working…" in place of the dots (T52), a head that says only "Transcript" (T58, T59). Its
- * colours are its own (below, both themes), as the reference has them: the room's palette is aligned with them later,
- * in a pass of its own. Where the reference's own cascade drew a colour other than the one its rule names (the head's
- * icon, an opened reply's words), the colour it drew is the one here: that is what was seen and closed.
+ * Its look is the quiet one of the premium redesign (DESIGN-D): the side plane the conversations' column stands on, a
+ * hairline on its inner edge, the 64px band every top has, the agent's words straight on that ground beside its creature,
+ * the person's in their soft bubble, and no box inside another. It keeps the decided behaviour of the transcript before it:
+ * every message's time (T42), an interrupted reply's rest quiet with its tag (T48), a reply never played folded (T57),
+ * "Working…" in place of the dots (T52). Every colour is the theme's (ui/styles/tokens.css), so both themes follow.
  * The shared components' rules load after this file, so a rule here that reshapes one of them names it as well. */
 
-.transcript {
-  --tr-panel: #fbf9f6; --tr-ink: #1b1d24; --tr-edge: #c5b9d5; --tr-line: #e6dff0;
-  --tr-panel-shadow: 0 3px 8px rgb(32 16 54 / 8%), 0 18px 40px -22px rgb(32 16 54 / 40%);
-  --tr-icon-bg: #f3eefa; --tr-icon-ink: #686b7a; --tr-hover: #0000000d; --tr-scroll: #d6cce4; --tr-grab: #c5b9d5;
-  --tr-bubble: #fff; --tr-bubble-ink: #1b1d24; --tr-bubble-edge: #ddd3e8;
-  --tr-bubble-shadow: 0 .5px 1px rgb(32 16 54 / 10%), 0 2px 4px -1px rgb(32 16 54 / 8%), 0 6px 12px -4px rgb(32 16 54 / 8%), 0 16px 30px -14px rgb(32 16 54 / 42%);
-  --tr-bubble-inner: inset 0 -1px 0 rgb(32 16 54 / 4%);
-  /* The time and the marks inside a bubble: 5.2:1 on the white bubble, 4.5 on a never-played one (it was #8b8696, 3.5:1: under AA
-   * for 11.5px text; night shift T40). Grafito has its own (5.2:1 and more on its bubbles and panel). */
-  --tr-time: #6f6a7c; --tr-accent: #6b4fd8;
-  --tr-tag-bg: #efe9f6; --tr-tag-ink: #8a7fa0;
-  /* "Working…" (the live row's words): 5.5:1 on the panel, the one ground the transcript is drawn on, where the tag's own ink
-   * (3.55:1) fell under AA; the same violet grey, darker (T8c; test/transcript-css.test.cjs). */
-  --tr-working-ink: #6b6182;
-  --tr-never-bg: #f1edf6; --tr-never-edge: #e3dcec; --tr-never-ink: #9a93a6; --tr-never-hover: #686b7a;
-  --tr-opened-bg: #f6f3fa; --tr-opened-edge: #e6e0ee; --tr-opened-shadow: 0 1px 2px rgb(32 16 54 / 6%); --tr-opened-ink: #686b7a;
-  --tr-field: #fff; --tr-field-edge: #c5b9d5; --tr-field-ink: #8b8696; --tr-send-bg: #ebe6f2; --tr-send-ink: var(--sv-accent-text);
-  --tr-scrim: rgb(20 14 30 / 38%);
-}
-[data-theme="dark"] .transcript, .transcript[data-theme="dark"] {
-  --tr-panel: #19181d; --tr-ink: #f2f1f5; --tr-edge: #3d3946; --tr-line: #2e2b35;
-  --tr-icon-bg: #2a2633; --tr-icon-ink: #93939c; --tr-scroll: #3d3946;
-  --tr-bubble: #212125; --tr-bubble-ink: #fafafa; --tr-bubble-edge: #4b4756; --tr-bubble-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 18px rgb(0 0 0 / 35%);
-  --tr-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 5%);
-  --tr-accent: #b8a3ef;
-  --tr-time: #9a94a7; --tr-tag-bg: #2a2633; --tr-tag-ink: #a99fc0;
-  --tr-working-ink: #a99fc0;
-  --tr-never-bg: #26242c; --tr-never-edge: #34313d;
-  --tr-opened-bg: #222028; --tr-opened-edge: #34313d; --tr-opened-ink: #c9c4d4;
-  --tr-field: #24232a; --tr-field-edge: #4b4756; --tr-send-bg: #2f2a3b; --tr-send-ink: var(--sv-accent-text);
-}
+.transcript { font: var(--sv-font-md) / calc(20px * var(--sv-line-k, 1)) var(--sv-font-sans); }
 
-/* ----- the panel: a card at the call's right, 320px wide, 12px off its edges; gone while closed. Its surface is said here
- * once, for every place it stands (the room's composition, styles/app.css, keeps the transcript its own window): its ground
- * (--tr-panel), its edge's colour (--tr-edge), its ink (--tr-ink, and every --tr-* ink inside it) and its shadow are the same
- * docked on a desktop, over the call in a compact window and as a phone's sheet. Those two (below) move it, size it and
- * round it, and never paint it (test/transcript-surface-css.test.cjs holds the three to one surface, both themes). */
+/* ----- the panel: a plane at the call's right, the room's whole height, 320px wide (360px from 1200px up); gone while
+ * closed. Its surface is said here once, for every place it stands: its ground, its edge's colour and its ink are the same
+ * docked on a desktop, over the call in a compact window and as a phone's sheet. Those two (below) move it, size it, round
+ * it and lift it (they float), and never paint it otherwise (test/transcript-surface-css.test.cjs). */
 .call-layout > .transcript {
-  flex: none; display: flex; flex-direction: column; position: relative; width: 320px; min-width: 0; min-height: 0; margin: 12px 12px 12px 0; overflow: hidden;
-  border: 1px solid var(--tr-edge); border-radius: 22px;
-  background: var(--tr-panel); color: var(--tr-ink); box-shadow: var(--tr-panel-shadow);
+  flex: none; display: flex; flex-direction: column; position: relative; width: 320px; min-width: 0; min-height: 0; margin: 0; overflow: hidden;
+  border-style: solid; border-width: 0 0 0 1px; border-color: var(--sv-hairline);
+  background: var(--sv-bg-sunken); color: var(--sv-text);
 }
 .call-layout > .transcript:not([data-open]) { display: none; }
 /* A desktop (2026-11-05): the column slides in from the right as the stage gives it room, and out the same way; its
@@ -61,82 +27,70 @@
    page that holds still (lib/motion.ts) moves it at once (below). */
 @media (min-width: 900px) {
   .call-layout > .transcript { --tr-move: .28s;
-    transition: width var(--tr-move) var(--sv-ease), margin var(--tr-move) var(--sv-ease), border-width var(--tr-move) var(--sv-ease), opacity var(--sv-dur-base) var(--sv-ease), transform var(--tr-move) var(--sv-ease); }
-  .call-layout > .transcript > * { min-width: 318px; }
-  .call-layout > .transcript:not([data-open]) { display: flex; width: 0; margin: 12px 0 12px 0; border-width: 0;
+    transition: width var(--tr-move) var(--sv-ease), border-width var(--tr-move) var(--sv-ease), opacity var(--sv-dur-base) var(--sv-ease), transform var(--tr-move) var(--sv-ease); }
+  .call-layout > .transcript > * { min-width: 319px; }
+  .call-layout > .transcript:not([data-open]) { display: flex; width: 0; border-width: 0;
     opacity: 0; transform: translateX(24px); visibility: hidden;
-    transition: width var(--tr-move) var(--sv-ease), margin var(--tr-move) var(--sv-ease), border-width var(--tr-move) var(--sv-ease), opacity var(--sv-dur-base) var(--sv-ease), transform var(--tr-move) var(--sv-ease), visibility 0s linear var(--tr-move); }
+    transition: width var(--tr-move) var(--sv-ease), border-width var(--tr-move) var(--sv-ease), opacity var(--sv-dur-base) var(--sv-ease), transform var(--tr-move) var(--sv-ease), visibility 0s linear var(--tr-move); }
   .call-layout > .transcript:not([data-open]) * { animation: none !important; }
+}
+@media (min-width: 1200px) {
+  .call-layout > .transcript { width: 360px; }
+  .call-layout > .transcript > * { min-width: 359px; }
 }
 /* Held still, the docked panel and the compact window's overlay go and come at once (their --tr-move). */
 :root[data-motion="still"] .call-layout > .transcript { --tr-move: 0s; }
 @media (min-width: 900px) and (prefers-reduced-motion: reduce) {
   .call-layout > .transcript, .call-layout > .transcript:not([data-open]) { transition: none; }
 }
-.transcript { font: calc(14.5px * var(--sv-text-scale, 1)) / 1.42 var(--sv-font-sans); letter-spacing: -.005em; }
 .transcript-grab, .transcript-scrim { display: none; }
-/* The scrim is the Scrim primitive (its fade, its presses; its place in the stack and when it shows are below), in the
- * transcript's own tone: --tr-scrim. That token is set on .transcript, of which the scrim is a sibling, so here it resolves to
- * nothing and the scrim dims nothing, as it always has (a decision for the human: dim the call behind the sheet, and how much). */
-.transcript-scrim { background: var(--tr-scrim); }
+/* The scrim is the Scrim primitive (its fade, its presses; its place in the stack and when it shows are below), and it dims
+ * nothing, as it always has (a decision for the human: dim the call behind the sheet, and how much). */
+.transcript-scrim { background: transparent; }
 
-/* The head (T58, T59): the transcript's three lines in a soft square, "Transcript", and the ×. */
-.transcript-head { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; padding: 10px 10px 9px 16px; border-bottom: 1px solid var(--tr-line); }
-/* A Heading (h2) in the transcript's own type and ink rather than the scale's: its title's words set their own size (below). */
-.transcript-heading { display: grid; flex: 1; min-width: 0; margin: 0; font-size: inherit; font-weight: inherit; line-height: 1.2; letter-spacing: inherit; color: inherit; }
-.transcript-title { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font-size: calc(16px * var(--sv-text-scale, 1)); font-weight: 600; }
-.transcript-icon { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--tr-icon-bg); color: var(--tr-icon-ink); }
-/* A Pressable in a circle (the keyboard's ring); its hover in the transcript's own tint over the theme's, and no press wash. */
-.transcript-close { position: relative; display: grid; flex: none; place-items: center; width: 30px; height: 30px; }
-@media (hover: hover) { .transcript .transcript-close:hover { background: var(--tr-hover); } }
-.transcript .transcript-close:active { background-image: none; }
-/* Small to the eye, not to a finger: its tap area is 44px. */
-.transcript-close::after { content: ""; position: absolute; inset: -7px; }
+/* The head: the 64px band, "Transcript" and the ×. */
+.transcript-head { display: flex; flex: none; box-sizing: border-box; align-items: center; gap: var(--sv-space-2); min-width: 0; min-height: var(--sv-header-height); padding: 0 var(--sv-space-6) 0 var(--sv-space-5); border-bottom: 1px solid var(--sv-hairline); }
+/* A Heading (h2) in the band's own type: the title scale, ink of the panel. */
+.transcript-heading { display: grid; flex: 1; min-width: 0; margin: 0; font-size: inherit; font-weight: inherit; line-height: 1.25; letter-spacing: inherit; color: inherit; }
+.transcript-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sv-font-lg); font-weight: var(--sv-weight-semibold); letter-spacing: -.012em; }
+.transcript-close { flex: none; }
 
 /* ----- the messages: one column scrolling under the head, the newest at its foot (the first block takes the slack) */
 .message-viewport-wrap { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
 #messages {
-  display: flex; flex-direction: column; height: 100%; padding: 12px 12px 6px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: thin; scrollbar-color: var(--tr-scroll) transparent;
+  display: flex; flex-direction: column; height: 100%; padding: var(--sv-space-2) var(--sv-space-5) var(--sv-space-3); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--sv-hairline-strong) transparent;
 }
-.messages-content { display: flex; flex-direction: column; gap: 14px; min-width: 0; margin-top: auto; }
-/* A day's divider: a Badge outline (neutral, sm), centred in the run of messages (it was a pill of its own, T20). */
-.message-day { display: flex; align-self: center; max-width: 100%; margin: 0; }
-/* A run: the agent's at the left, its creature floating over the foot of its last message and taking no room (T41); the
+.messages-content { display: flex; flex-direction: column; gap: var(--sv-space-4); min-width: 0; margin-top: auto; }
+/* A day's divider: its name, small and quiet, centred. */
+.message-day { display: flex; justify-content: center; min-width: 0; margin: 0; text-align: center; }
+/* A run: the agent's at the left beside its creature, which stands at the run's top in a gutter of its own (T41); the
  * person's at the right. */
 .message-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
-/* The agent's run holds its face; the person's lies in the flow, under the agent's shadows, as the reference stacks them. */
-.message-group[data-role="assistant"] { position: relative; }
+.message-group[data-role="assistant"] { position: relative; gap: var(--sv-space-3); }
 .message-group[data-role="user"] { justify-items: end; }
 .chat-message-row { display: flex; align-items: flex-end; width: 100%; min-width: 0; }
-.message-group[data-role="assistant"] .chat-message-row { padding-left: 18px; }
+.message-group[data-role="assistant"] .chat-message-row { padding-left: var(--sv-space-10); }
 .message-group[data-role="user"] .chat-message-row { justify-content: flex-end; }
-.chat-face { position: absolute; z-index: 2; left: -12px; bottom: -14px; width: 44px; height: 44px; }
+.chat-face { position: absolute; z-index: 2; left: -8px; top: -10px; width: 44px; height: 44px; }
 .chat-face > .sv-avatar { display: block; width: 100%; height: 100%; background: none; }
 .chat-face > .sv-avatar > :is(canvas, .creature-fallback) { filter: drop-shadow(0 2px 2px rgb(32 16 54 / 22%)); }
 
-/* ----- a message (T40): the stage cards' face, colours and edge in a chat bubble's shape, a run drawn as one shape on its
- * speaker's side (the night shift's T40, as a chat app draws a run): every message's foot on that side tucked (the next one
- * goes on from it, or the agent's face sits on it), and the top tucked too after the first, so a run reads as one column of
- * speech hanging from its speaker. Its depth: a bottom shade inside its edge (a top-lit edge on a filled bubble and in dark),
- * and four soft layers under it, the long one in the brand's hue. */
+/* ----- a message: the person's is a soft bubble tucked toward them (a run reads as one column of speech); the agent's is
+ * its words on the panel's own ground, with no box. */
 .chat-bubble {
   /* One line of its words: their line-height, and the height of the line its time takes (.chat-meta). */
-  --bubble-line: calc(22px * var(--sv-line-k, 1));
-  /* Its words' size: 15.5px, declared on the bubble itself so nothing around it leaks in (the open turn's pill sets its own). */
-  --chat-bubble-fs: calc(15.5px * var(--sv-text-scale, 1));
-  min-width: 0; max-width: 82%; padding: 9px 14px 10px; border: 1px solid var(--bubble-edge, var(--tr-bubble-edge));
-  border-radius: var(--bubble-r-tl, 20px) var(--bubble-r-tr, 20px) var(--bubble-r-br, 20px) var(--bubble-r-bl, 20px);
-  background: var(--bubble-fill, var(--tr-bubble)); color: var(--bubble-ink, var(--tr-bubble-ink)); box-shadow: var(--bubble-inner, var(--tr-bubble-inner)), var(--tr-bubble-shadow);
-  font: 400 var(--chat-bubble-fs) / var(--bubble-line) var(--sv-font-sans); letter-spacing: -.01em; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
+  --bubble-line: calc(21px * var(--sv-line-k, 1));
+  /* Its words' size, declared on the bubble itself so nothing around it leaks in (the open turn's pill sets its own). */
+  --chat-bubble-fs: var(--sv-font-md);
+  min-width: 0; max-width: 82%; padding: 9px 14px 10px; border: 1px solid var(--bubble-edge, transparent);
+  border-radius: 16px;
+  background: var(--bubble-fill, transparent); color: var(--bubble-ink, var(--sv-text)); box-shadow: var(--bubble-inner, none);
+  font: 400 var(--chat-bubble-fs) / var(--bubble-line) var(--sv-font-sans); text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
 }
-/* The agent's messages, once said, are laid over what follows them (their shadows over the next run's top), as the
- * reference stacks them; the person's and the live rows lie in the flow. */
-.message-group[data-role="assistant"] .chat-bubble:not(.working):not([data-saying]) { position: relative; }
-.message-group[data-role="assistant"] .chat-bubble { --bubble-r-bl: 6px; }
-.message-group[data-role="assistant"] .chat-bubble:is([data-position="middle"], [data-position="last"]) { --bubble-r-tl: 6px; }
-.message-group[data-role="user"] .chat-bubble { --bubble-r-br: 6px; }
-.message-group[data-role="user"] .chat-bubble:is([data-position="middle"], [data-position="last"]) { --bubble-r-tr: 6px; }
+.message-group[data-role="assistant"] .chat-bubble:not(.unheard) { max-width: 100%; padding: 0; border-width: 0; border-radius: 0; }
+.message-group[data-role="user"] .chat-bubble { border-bottom-right-radius: 6px; }
+.message-group[data-role="user"] .chat-bubble:is([data-position="middle"], [data-position="last"]) { border-top-right-radius: 6px; }
 /* A message that arrives while the transcript is open (MessageGroup data-arrived: never the ones already there when it opens)
  * rises into its place from its speaker's corner, a few px and a fade, short (several a minute: best-practices §1.5); under
  * reduced motion only the fade. */
@@ -147,33 +101,32 @@
 @media (prefers-reduced-motion: reduce) { .chat-message-row[data-arrived] > .chat-bubble { animation: tr-arrive-fade var(--sv-dur-fast) var(--sv-ease-out) both !important; } }
 
 /* The person's bubble (decided 2026-12-01, T40 B; ui/styles/tokens.css --sv-person-bubble-*): their sent messages wear the
- * accent's soft fill, as the stage's sent card does (stage-voice.css). Not the pill, not a draft. Its time and marks read its inks. */
+ * accent's soft fill, as the stage's sent card does (stage-voice.css), with no edge on the panel. Not the pill, not a draft.
+ * Its time and marks read its inks. */
 .message-group[data-role="user"] .chat-bubble:not(.turn-pill, [data-draft]) {
-  --bubble-fill: var(--sv-person-bubble-bg); --bubble-ink: var(--sv-person-bubble-fg); --bubble-edge: var(--sv-person-bubble-edge); --bubble-inner: var(--sv-person-bubble-inner);
+  --bubble-fill: var(--sv-person-bubble-bg); --bubble-ink: var(--sv-person-bubble-fg);
   --bubble-subtle: var(--sv-person-bubble-subtle); --bubble-mark: var(--sv-person-bubble-mark); --bubble-quiet: var(--sv-person-bubble-quiet); --bubble-danger: var(--sv-person-bubble-danger);
 }
 /* Not sent yet: what is being said, still open, has a dashed edge and quieter text. */
-.chat-bubble[data-draft] { color: var(--tr-time); border-style: dashed; }
+.chat-bubble[data-draft] { --bubble-edge: var(--sv-field-edge-hover); --bubble-ink: var(--sv-text-muted); border-style: dashed; }
 
-/* Its time inside it, at its foot right after the words (T42), as a chat app has it: the agent's with the replay, the
- * person's with the ticks. Always at the bubble's foot (T47), never level with a line of words nor centred on one: floated
- * to the end and one line of the words high, it takes the end of their last line where it fits there and a line of its own
- * under them where it does not; what it holds sits at that line's foot and goes 5px down into the bubble's padding (moved,
- * not laid out: the bubble keeps its size), so the time and its marks hang below the words' baseline, 5px off the bubble's
- * edge, with one line or many. Its marks are centred on one another: the replay by its 14px drawing (its 24px face hangs
- * out evenly, so a bubble with one keeps 5px more under it). */
+/* Its time, small and quiet. The person's is inside the bubble, at its foot right after the words (T42): floated to the end
+ * and one line of the words high, it takes the end of their last line where it fits there and a line of its own under them
+ * where it does not; what it holds sits at that line's foot and goes 5px down into the bubble's padding (moved, not laid
+ * out: the bubble keeps its size). The agent's, with no bubble, is a line of its own under its words, with the replay. */
 .chat-meta {
   float: right; position: relative; top: 5px; display: grid; grid-auto-flow: column; align-items: center; align-content: end; gap: 5px;
-  height: var(--bubble-line, calc(22px * var(--sv-line-k, 1))); margin: 0 -5px 0 12px;
-  font-size: calc(11.5px * var(--sv-text-scale, 1)); line-height: 1; color: var(--bubble-subtle, var(--tr-time)); white-space: nowrap;
+  height: var(--bubble-line, calc(21px * var(--sv-line-k, 1))); margin: 0 -5px 0 12px;
+  font-size: var(--sv-font-xs); line-height: 1; color: var(--bubble-subtle, var(--sv-text-subtle)); white-space: nowrap;
 }
 .chat-meta .listen-again { margin-block: -5px; }
 /* After "See more", whose line is 5px taller (its margin), it comes down as much, so it hangs as far as everywhere else. */
 .see-more + .chat-meta { margin-top: 5px; }
 .chat-meta:has(.listen-again) { margin-bottom: 5px; }
+.message-group[data-role="assistant"] .chat-meta { float: none; position: static; display: flex; gap: var(--sv-space-2); height: auto; margin: var(--sv-space-1) 0 0; }
 /* Its colour turns with its mark (IconSwap fade: the tick that stays takes the accent as the second comes in). */
-.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--tr-time)); transition: color var(--sv-dur-swap) var(--sv-ease); }
-.chat-receipt[data-state="read"] { color: var(--bubble-mark, var(--tr-accent)); }
+.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--sv-text-subtle)); transition: color var(--sv-dur-swap) var(--sv-ease); }
+.chat-receipt[data-state="read"] { color: var(--bubble-mark, var(--sv-accent-text)); }
 .chat-receipt[data-state="unconfirmed"] { color: var(--bubble-quiet, var(--sv-disabled-text)); }
 .chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--bubble-danger, var(--sv-danger)); }
 /* Replay: an IconButton xs, circle (ui/styles/components.css); small to the eye, not to a finger: its tap area reaches past what it draws. */
@@ -185,7 +138,7 @@
 @media (pointer: coarse) { .listen-again:not(:disabled):active svg { rotate: -40deg; transition: rotate var(--sv-dur-press) var(--sv-ease-out); } }
 @media (prefers-reduced-motion: reduce) { .listen-again svg { rotate: none !important; } }
 :root[data-motion="still"] .listen-again svg { rotate: none !important; }
-.chat-audio-note { display: block; clear: both; padding-top: 4px; font-size: calc(12px * var(--sv-text-scale, 1)); line-height: calc(16px * var(--sv-line-k, 1)); color: var(--tr-time); white-space: normal; }
+.chat-audio-note { display: block; clear: both; padding-top: var(--sv-space-1); font-size: var(--sv-font-xs); line-height: calc(16px * var(--sv-line-k, 1)); color: var(--bubble-subtle, var(--sv-text-subtle)); white-space: normal; }
 /* Under the time, clear of what of it hangs into the padding. */
 .chat-meta + .chat-audio-note { padding-top: 9px; }
 
@@ -197,41 +150,38 @@
 .chat-text[data-fold="folded"] { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: var(--fold-lines, 25); -webkit-box-orient: vertical; overflow: hidden; }
 .see-more {
   appearance: none; display: inline-block; margin: 5px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
-  font: inherit; font-size: calc(14px * var(--sv-text-scale, 1)); font-weight: 600; letter-spacing: inherit; color: var(--tr-accent);
+  font: inherit; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-accent-text);
 }
 .see-more:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: 4px; }
 
-/* ----- the agent's reply while it is said: lit as it goes, the rest quiet (production's KaraokeText) */
+/* ----- the agent's reply while it is said: lit as it goes, the rest a quiet grey that still reads (production's KaraokeText) */
 .karaoke-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.karaoke-text:is([data-playback="pending"], [data-playback="playing"]:not([data-progress])) { opacity: .38; }
-.karaoke-text[data-progress] .karaoke-upcoming { opacity: .38; }
+.karaoke-text:is([data-playback="pending"], [data-playback="playing"]:not([data-progress])), .karaoke-text[data-progress] .karaoke-upcoming { color: var(--sv-text-subtle); }
 
 /* ----- a reply the person cut ('tag', T44–T48): what was said, the rest quiet and gaining on hover, a 2px accent mark at
  * the cut on hover, and the "Interrupted" tag. Where it was cut is production's (UnheardReply hearingOf). */
-.cut-point { display: inline-block; width: 2px; height: 1.05em; margin: 0 1px 0 3px; vertical-align: -3px; border-radius: 1px; background: var(--tr-accent); opacity: 0; transition: opacity var(--sv-dur-base) var(--sv-ease); }
-.cut-rest { opacity: .38; transition: opacity var(--sv-dur-base) var(--sv-ease); }
+.cut-point { display: inline-block; width: 2px; height: 1.05em; margin: 0 1px 0 3px; vertical-align: -3px; border-radius: 1px; background: var(--sv-accent-text); opacity: 0; transition: opacity var(--sv-dur-base) var(--sv-ease); }
+.cut-rest { color: var(--sv-text-subtle); transition: color var(--sv-dur-base) var(--sv-ease); }
 @media (hover: hover) {
   .chat-bubble:hover .cut-point { opacity: 1; }
-  .chat-bubble:hover .cut-rest { opacity: .85; }
+  .chat-bubble:hover .cut-rest { color: var(--sv-text-muted); }
 }
 .cut-tag { margin-left: 6px; vertical-align: 1px; }
-/* The transcript's tags are neutral Badges on the transcript's own tag fill. */
-.transcript .ui-badge[data-tone="neutral"][data-appearance="soft"] { --badge-bg: var(--tr-tag-bg); }
 
-/* ----- a reply that never played ('bubble-badge', T49–T57): folded, a grey bubble with the struck circle and its first
- * line, nothing else; on hover the circle turns into the arrow (production's morph); opened, a muted bubble of its own,
- * "Not played" over the words, its time and replay at the foot, the arrow down. */
+/* ----- a reply that never played ('bubble-badge', T49–T57): folded, one quiet tinted row with the struck circle and its
+ * first line, nothing else; on hover the circle turns into the arrow (production's morph); opened, "Not played" over the
+ * words, its time and replay at the foot, the arrow down. The tint reaches 10px past the words' edge, which stay aligned. */
 .chat-bubble.unheard {
-  display: flex; align-items: center; gap: 8px; width: 82%; padding: 7px 12px;
-  border-color: var(--tr-never-edge); background: var(--tr-never-bg); box-shadow: none;
+  display: flex; align-items: center; gap: 8px; width: calc(100% + 10px); max-width: none; margin-left: -10px; padding: 7px 10px;
+  border: 0; border-radius: var(--sv-radius-md); background: var(--sv-hover);
 }
-.chat-bubble.unheard[data-open] { display: block; border-color: var(--tr-opened-edge); background: var(--tr-opened-bg); box-shadow: var(--tr-opened-shadow); }
+.chat-bubble.unheard[data-open] { display: block; }
 .unheard-mark {
   display: grid; flex: 1; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1px 8px; min-width: 0;
-  color: var(--tr-never-ink); cursor: pointer;
+  color: var(--sv-text-muted); cursor: pointer;
 }
 .unheard[data-open] .unheard-mark { align-items: start; }
-@media (hover: hover) { .chat-bubble.unheard:hover .unheard-mark { color: var(--tr-never-hover); } }
+@media (hover: hover) { .chat-bubble.unheard:hover .unheard-mark { color: var(--sv-text); } }
 .unheard-toggle {
   appearance: none; position: relative; grid-row: 1; width: 15px; height: 15px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
 }
@@ -255,14 +205,14 @@
 .chat-bubble.unheard[data-open] .unheard-chevron { transform: rotate(90deg); }
 .unheard-badge { grid-column: 2; justify-self: start; }
 .unheard-snippet { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.unheard[data-open] .unheard-snippet { overflow: visible; white-space: pre-wrap; color: var(--tr-opened-ink); }
+.unheard[data-open] .unheard-snippet { overflow: visible; white-space: pre-wrap; }
 /* Its time and replay on a line of their own at its foot, the bubble's line no part of it. */
-.unheard[data-open] .chat-meta { float: none; position: static; display: flex; justify-content: flex-end; height: auto; margin: 3px -5px -4px 0; }
+.message-group .unheard[data-open] .chat-meta { float: none; position: static; display: flex; justify-content: flex-end; height: auto; margin: 3px 0 0; }
 .unheard[data-open] .chat-meta .listen-again { margin-block: 0; }
 
 /* ----- the conversation working on the person's turn ('label', T51): a quiet row, its dot in the creature's accent */
-.chat-bubble.working { display: flex; align-items: center; gap: 8px; width: 82%; border-color: transparent; background: none; box-shadow: none; }
-.working-label { display: inline-flex; align-items: center; gap: 7px; font-size: calc(13.5px * var(--sv-text-scale, 1)); color: var(--tr-working-ink); }
+.chat-bubble.working { display: flex; align-items: center; gap: 8px; }
+.working-label { display: inline-flex; align-items: center; gap: 7px; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 /* The working dot is the conversations' own (a StatusDot: its colour, its blink, its halo under reduced motion), in the row's flow. */
 
 /* ----- the person's open turn, without STT streaming (today): a pill with the microphone and its bars, then the
@@ -274,38 +224,39 @@
   --chat-bubble-fs: var(--pill-fs); --bubble-line: 1; --bubble-fill: var(--turn-fill); --bubble-ink: var(--turn-ink); --bubble-edge: var(--turn-edge); --bubble-inner: var(--turn-inner); }
 
 /* ----- back to the latest (T38): the JumpToLatest composite (ui/styles/components.css), over the messages' foot; its new-lines dot ringed in the panel */
-.message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--tr-panel); }
+.message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--sv-bg-sunken); }
 
-/* ----- the text box, always there, under the messages: a rounded white field, Send an icon inside its end, waiting for
- * something to send. The runtime owns its value and its disabled state (Composer). */
-.text-composer { flex: none; min-width: 0; padding: 6px 10px 10px; }
+/* ----- the text box, always there, under the messages: a field (white, a fine edge, the focus halo), Send an icon inside its
+ * end, waiting for something to send. The runtime owns its value and its disabled state (Composer). */
+.text-composer { flex: none; min-width: 0; padding: var(--sv-space-1-5) var(--sv-space-5) var(--sv-space-5); }
 .composer-field {
-  display: flex; align-items: center; gap: 6px; min-width: 0; padding: 5px 5px 5px 14px; border: 1px solid var(--tr-field-edge); border-radius: 16px;
-  background: var(--tr-field); box-shadow: 0 2px 6px rgb(32 16 54 / 6%); transition: border-color var(--sv-dur-fast) var(--sv-ease);
+  display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; padding: 5px 5px 5px 14px; border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-lg);
+  background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease);
 }
-.composer-field:focus-within { border-color: var(--sv-focus); }
+@media (hover: hover) { .composer-field:hover { border-color: var(--sv-field-edge-hover); } }
+.composer-field:focus-within { border-color: var(--sv-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
+/* A box that cannot take text (no call, a machine out of reach): a flat grey fill, no edge. */
+.composer-field:has(textarea:disabled) { background: var(--sv-disabled-bg); border-color: transparent; }
 .text-composer .composer-field .ui-textarea {
-  flex: 1; min-width: 0; padding: 5.35px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
-  font-size: calc(15px * var(--sv-text-scale, 1)); line-height: 1.42; letter-spacing: inherit; color: var(--tr-ink);
+  flex: 1; min-width: 0; padding: 6px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  font-size: var(--sv-font-md); line-height: calc(20px * var(--sv-line-k, 1)); color: inherit;
 }
-.text-composer .composer-field .ui-textarea::placeholder { color: var(--tr-field-ink); }
-/* A touch screen keeps the field's text at 16px (ui/styles/components.css), or Safari zooms the page in as it is focused: the field stays
- * 44px tall all the same. */
-@media (any-pointer: coarse) { .text-composer .composer-field .ui-textarea { padding-block: 4.64px; font-size: max(16px, var(--sv-font-md)); } }
+/* A touch screen keeps the field's text at 16px (ui/styles/components.css), or Safari zooms the page in as it is focused. */
+@media (any-pointer: coarse) { .text-composer .composer-field .ui-textarea { font-size: max(16px, var(--sv-font-md)); } }
 .text-composer .composer-field .ui-textarea:focus, .text-composer .composer-field .ui-textarea:focus-visible { outline: none; }
 .text-composer .composer-field .ui-textarea:disabled { background: transparent; }
-/* Send is the box's primary button (Button variant="primary": its hover and press are the primary's), drawn round. */
-.text-composer .composer-send { flex: none; align-self: flex-end; width: 32px; height: 32px; border-radius: 50%; box-shadow: none; }
-.text-composer .composer-send:disabled { background: var(--sv-disabled-bg); border-color: transparent; color: var(--sv-disabled-text); pointer-events: none; }
-/* Waiting for something to write, Send is still the box's one action: the soft fill, never the greyed one of a box that cannot take text. */
-.text-composer .composer-send[data-empty]:not(:disabled) { background: var(--tr-send-bg); border-color: transparent; color: var(--tr-send-ink); pointer-events: none; }
+/* Send is the box's one action (Button: tonal while there is nothing to send, primary once there is), 32px in the field's
+ * corner and 44px to a finger. */
+.text-composer .composer-send { flex: none; position: relative; align-self: flex-end; width: 32px; height: 32px; border-radius: var(--sv-radius-sm); }
+.text-composer .composer-send::after { content: ""; position: absolute; inset: -6px; }
+.text-composer .composer-send:is(:disabled, [data-empty]) { pointer-events: none; }
 
 /* ----- a phone: the transcript rises from the bottom as a sheet over the dimmed call */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
   .transcript-scrim { display: block; z-index: 30; }
   .call-layout > .transcript, .call-layout > .transcript:not([data-open]) {
     display: flex; position: fixed; z-index: 31; left: var(--sv-inset-left); right: var(--sv-inset-right); bottom: 0; width: auto; height: 76dvh; margin: 0;
-    border-width: 1px 0 0; border-radius: 26px 26px 0 0;
+    border-width: 1px 0 0; border-radius: var(--sv-radius-2xl) var(--sv-radius-2xl) 0 0; box-shadow: var(--sv-shadow-md);
     transform: translateY(105%); visibility: hidden; transition: transform var(--sv-dur-base) var(--sv-ease-in), visibility 0s linear var(--sv-dur-base);
   }
   /* It rises on the decelerating curve (a large surface: 260ms) and drops away faster, accelerating (70% of it). */
@@ -315,9 +266,17 @@
   /* The grabber and the title row drag the sheet down (lib/use-sheet-drag.ts): the engine claims no pan from them, and
      the grabber's strip is the sheet's whole width, its bar drawn in its middle. */
   .transcript-grab { display: block; position: relative; flex: none; height: 13px; }
-  .transcript-grab::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--tr-grab); }
+  .transcript-grab::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--sv-field-edge-hover); }
   .transcript-grab, .transcript-head { touch-action: none; user-select: none; -webkit-user-select: none; }
-  .text-composer { padding: 6px 10px max(22px, var(--sv-inset-bottom)); }
+  /* Under the grabber's strip the head needs less to make the same band. */
+  .transcript-head { min-height: var(--sv-control-lg); padding: 0 var(--sv-space-3) 0 var(--sv-space-5); }
+  .text-composer { padding: var(--sv-space-1-5) var(--sv-space-3) max(var(--sv-space-5), var(--sv-inset-bottom)); }
+  #messages { padding-inline: var(--sv-space-4); }
+}
+/* A phone on its side has little height: the sheet takes nearly all of it, so the messages keep room to be read. */
+@media (max-height: 500px) and (pointer: coarse) and (max-width: 899px) {
+  .call-layout > .transcript, .call-layout > .transcript:not([data-open]) { height: 94dvh; }
+  .text-composer { padding-bottom: max(var(--sv-space-2), var(--sv-inset-bottom)); }
 }
 
 /* ----- a compact desktop window (560–899px, a fine pointer: COMPACT_QUERY): no room to dock it beside the rail and a
@@ -327,7 +286,7 @@
   .transcript-scrim { display: block; z-index: 30; }
   .call-layout > .transcript, .call-layout > .transcript:not([data-open]) {
     display: flex; position: absolute; z-index: 31; top: 0; right: 0; bottom: 0;
-    --tr-move: .25s; transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform var(--tr-move) ease, visibility 0s linear var(--tr-move);
+    box-shadow: var(--sv-shadow-md); --tr-move: .25s; transform: translateX(calc(100% + 24px)); visibility: hidden; transition: transform var(--tr-move) ease, visibility 0s linear var(--tr-move);
   }
   .call-layout > .transcript[data-open] { transform: none; visibility: visible; transition: transform var(--tr-move) ease; }
   .call-layout > .transcript:not([data-open]) * { animation: none !important; }
@@ -335,6 +294,5 @@
 
 /* Nothing said yet: the panel says so instead of standing empty. */
 .messages-content:has(> .messages-empty) { flex: 1; }
-.messages-empty { display: grid; justify-items: center; align-content: center; gap: 12px; margin: auto 0; padding: 32px 24px; text-align: center; color: var(--tr-time); }
-.messages-empty svg { color: var(--tr-tag-ink); }
-.messages-empty p { max-width: 28ch; margin: 0; font-size: calc(13px * var(--sv-text-scale, 1)); line-height: calc(20px * var(--sv-line-k, 1)); }
+.messages-empty { display: grid; justify-items: center; align-content: center; gap: var(--sv-space-3); margin: auto 0; padding: var(--sv-space-8) var(--sv-space-6); text-align: center; color: var(--sv-text-subtle); }
+.messages-empty p { max-width: 28ch; margin: 0; font-size: var(--sv-font-sm); line-height: calc(20px * var(--sv-line-k, 1)); }

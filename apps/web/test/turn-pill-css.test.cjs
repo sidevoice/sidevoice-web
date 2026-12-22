@@ -38,7 +38,7 @@ test("both places draw it from the pill's properties, at its type", () => {
   const transcript = rule(read("features/conversation/transcript.css"), ".chat-bubble.turn-pill");
   assert.match(transcript, /--chat-bubble-fs: var\(--pill-fs\); --bubble-line: 1; --bubble-fill: var\(--turn-fill\); --bubble-ink: var\(--turn-ink\); --bubble-edge: var\(--turn-edge\); --bubble-inner: var\(--turn-inner\);/);
   // The bubble's type reads --chat-bubble-fs, declared on the bubble itself (nothing the stage declares, inherited, reaches it).
-  assert.match(rule(read("features/conversation/transcript.css"), ".chat-bubble"), /--chat-bubble-fs: calc\(15\.5px \* var\(--sv-text-scale, 1\)\);.*font: 400 var\(--chat-bubble-fs\) \/ var\(--bubble-line\)/);
+  assert.match(rule(read("features/conversation/transcript.css"), ".chat-bubble"), /--chat-bubble-fs: var\(--sv-font-md\);.*font: 400 var\(--chat-bubble-fs\) \/ var\(--bubble-line\)/);
   const stage = rule(read("features/call/stage-voice.css"), ".vcap.card.pill");
   assert.match(stage, /font-size: var\(--pill-fs\); line-height: 1;/);
   // The card's own values behind them, so the comparison's "before" (the pill's properties unset) draws the white card again.

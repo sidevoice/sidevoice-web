@@ -60,13 +60,13 @@ main[tabindex="-1"]:focus { outline: none; }
 .room-notices .ui-alert { margin-top: var(--sv-space-2); animation: room-notice-in 220ms var(--sv-ease-decelerate); }
 @keyframes room-notice-in { from { opacity: 0; translate: 0 -4px; } }
 
-/* ----- The room's composition (V3 → V3c; decided 2026-12-02: Float + depth with today's transcript window). Three planes:
+/* ----- The room's composition (V3 → V3c; decided 2026-12-02: Float + depth). Three planes:
  * the conversations' column sunk a hair (--sv-bg-sunken) behind a hairline on its inner edge (room.css), the canvas round
  * the stage (--sv-bg-subtle: the room's own ground, room.css), and the stage raised over it as the one card (a hairline and
  * the second level of elevation, call-view.css). The stage's corner is larger (--stage-corner, 36px: near concentric with
  * the 44px round button 16px into its corner, 22 + 16 = 38 on the 4px grid) and the gutter round it generous (--room-gutter,
- * 20px: the stage's sides, the call bar's and the room's notices'). The transcript stays its own warm window, 12px off the
- * room's edges, docked beside the call, over it in a compact window and a sheet on a phone, one surface in all three
+ * 20px: the stage's sides, the call bar's and the room's notices'). The transcript is a side plane like the conversations',
+ * docked beside the call, over it in a compact window and a sheet on a phone, one surface in all three
  * (transcript.css; test/transcript-surface-css.test.cjs). A phone, with no column beside the stage, sinks its header the
  * same way (room.css) and keeps a 12px gutter and the scale's 24px corner. Lengths only here: the colours are named where
  * they paint, so they resolve in whichever theme the element wears. (The floating card loads none of this: its tile and

@@ -1,10 +1,10 @@
 import { useRef } from "react";
-import { Heading, Pressable, Scrim, Text, Tooltip } from "@sidevoice/ui/primitives";
+import { Heading, IconButton, Scrim, Text } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { COMPACT_QUERY, NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { useSurface } from "../../lib/use-surface";
 import { useSheetDrag } from "../../lib/use-sheet-drag";
-import { TranscriptCloseIcon, TranscriptLinesIcon } from "@sidevoice/ui/icons";
+import { TranscriptCloseIcon } from "@sidevoice/ui/icons";
 import { Composer } from "./Composer";
 import { translator } from "../../i18n/translator";
 import { MessageList } from "./MessageList";
@@ -16,7 +16,7 @@ import "./transcript.css";
  * the right, a dialog too (2026-10-15). It opens on the latest message, with the text box always under it. It stays
  * mounted while closed — the runtime binds the text box by its ids — and is inert then. On a phone the sheet is put
  * away by dragging it down too, by its grabber and title or by the messages scrolled to the top (lib/use-sheet-drag).
- * Its head says only "Transcript", after the transcript's three lines (T58, T59): the conversation's name is the call's. */
+ * Its head says only "Transcript" (T58, T59): the conversation's name is the call's. */
 export function TranscriptPanel() {
   const t = translator();
   const conversation = useRoomStore((state) => state.conversation);
@@ -41,10 +41,8 @@ export function TranscriptPanel() {
         role={modal ? "dialog" : undefined} aria-modal={modal || undefined} aria-label={t("transcript.title")}>
         <div className="transcript-grab" aria-hidden="true" />
         <header className="transcript-head">
-          <Heading level={2} className="transcript-heading"><Text as="span" className="transcript-title"><span className="transcript-icon" aria-hidden="true"><TranscriptLinesIcon /></span>{t("transcript.title")}</Text></Heading>
-          <Tooltip action content={t("transcript.close")}>
-            <Pressable shape="circle" className="transcript-close" aria-label={t("transcript.close")} onClick={close}><TranscriptCloseIcon /></Pressable>
-          </Tooltip>
+          <Heading level={2} className="transcript-heading"><Text as="span" className="transcript-title">{t("transcript.title")}</Text></Heading>
+          <IconButton className="transcript-close" label={t("transcript.close")} onClick={close}><TranscriptCloseIcon /></IconButton>
         </header>
         <MessageList conversation={conversation} visible={open} inCall={inCall} />
         <Composer narrow={narrow} />

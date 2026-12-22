@@ -12,8 +12,8 @@
   "paint": 21
  },
  "features/conversation/transcript.css": {
-  "uiSelectors": 8,
-  "paint": 103
+  "uiSelectors": 6,
+  "paint": 87
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 5,

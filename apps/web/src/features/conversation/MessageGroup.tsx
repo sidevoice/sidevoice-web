@@ -11,7 +11,7 @@ import { hearingOf } from "./UnheardReply";
 import type { LiveRow, RunView } from "./transcript-blocks";
 
 /** The agent's face in the transcript ('overflow', T37, T41): its whole creature, 44px, no frame, a soft drop shadow,
- *  floating over the foot left corner of its run's last message and taking no room. Drawn from its own render (the rig's
+ *  standing in the gutter beside the top of its run. Drawn from its own render (the rig's
  *  still face, creature/host.ts drawFace), never cropped from the stage, and never blank (T40): asked for at once, its
  *  outline standing in until it is painted (CharacterAvatar immediate). A run from no known conversation has no face:
  *  the face takes no room, so its messages keep the same edge as every other run of the agent. */
@@ -47,8 +47,7 @@ function LiveRowView({ row, position }: { row: LiveRow; position: BubblePosition
 }
 
 /* A run of one side's messages, as a chat app draws it (2026-10-11): the agent's at the left, every message of the run at
- * one edge and its face once, over the run's foot; the person's at the right. The run's last message is tucked toward
- * its speaker, whatever it is (a reply never played, the working row). Drawn again only when what it shows changed
+ * one edge and its face once, beside its top; the person's at the right, their bubbles tucked toward them. Drawn again only when what it shows changed
  * (`sig`, transcript-blocks.ts): the live turn moving on never draws the runs above it again, and the face stays put as
  * its run grows. */
 export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; sig: string }) {

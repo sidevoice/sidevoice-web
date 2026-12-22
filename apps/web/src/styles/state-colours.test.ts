@@ -37,7 +37,7 @@ test("no other stylesheet spells a state's hex: they ask the token", () => {
   expect(hexes).toHaveLength(12);
   // The one that is also the brand's: needs-you's mustard is the brand's other voice (`--sv-voice`, ui/styles/tokens.css), which names it itself.
   // And the transcript's own violet, the design reference's ink for a read receipt, which is not a state.
-  const brand = /--sv-voice: #e0a82e;|var\(--sv-voice, #e0a82e\)|--tr-accent: #6b4fd8;/g;
+  const brand = /--sv-voice: #e0a82e;|var\(--sv-voice, #e0a82e\)/g;
   for (const [file, css] of others) for (const hex of hexes) expect(css.toLowerCase().replace(brand, ""), file + " " + hex).not.toContain(hex);
 });
 
