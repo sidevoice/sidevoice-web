@@ -15,7 +15,7 @@ const meta = {
   argTypes: {
     tone: { control: "inline-radio", options: TONES },
     status: { control: "inline-radio", options: [undefined, ...STATUSES] },
-    appearance: { control: "inline-radio", options: ["soft", "outline", "solid", "glass"] },
+    appearance: { control: "inline-radio", options: ["soft", "outline", "solid", "glass", "plain"] },
     size: { control: "inline-radio", options: ["xs", "sm", "md", "stage"] },
     count: { control: "number" },
     max: { control: "number" },
@@ -56,7 +56,11 @@ export const Appearances: Story = {
         {STATUSES.map((status) => <Badge key={status} status={status} appearance="outline" size="sm">{STATUS_WORDS[status]}</Badge>)}</div>
       <p className="catalogue-label">solid (counts)</p>
       <div className="catalogue-row"><Badge tone="accent" appearance="solid" count={3} /><Badge tone="accent" appearance="solid" count={12} /><Badge tone="voice" appearance="solid" count={7} /><Badge appearance="solid" count={42} /></div>
-      <p className="catalogue-label">glass (stage)</p>
+      <p className="catalogue-label">plain (stage)</p>
+      <div className="catalogue-row">
+        <Badge size="stage" appearance="plain" icon={<ConversationsIcon size={12} />}>gpt-5.5 · high</Badge>
+      </div>
+      <p className="catalogue-label">glass (the desktop card's picture of the stage)</p>
       <div className="catalogue-row" style={{ padding: 16, borderRadius: 18, background: "var(--sv-stage-bg)", ["--chip-fs" as string]: "13px" }}>
         <Badge size="stage" appearance="glass" icon={<ConversationsIcon size={12} />}>gpt-5.5 · high</Badge>
       </div>

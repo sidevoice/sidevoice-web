@@ -755,7 +755,7 @@
 
 /* ----- Badge (ds-polish/badge.md): a word or a count that says a status; the word carries the meaning, the colour repeats
  * it. One label for what were a dozen hand-made ones. Soft (a tinted fill), outline (a hairline in its own colour), solid
- * (a count on an icon), glass (the stage). Fill and ink shift together per tone, so every tone keeps the same contrast.
+ * (a count on an icon), glass (over the creature), plain (the stage's page). Fill and ink shift together per tone, so every tone keeps the same contrast.
  * One line, always: never wider than its row (`--badge-max`, 100% by default) and, in a row that does not wrap, giving
  * way as the row runs out of room (a row that wants its name to give way first says `flex: none`); its label is cut
  * short with an ellipsis (the whole label in a Tooltip, Badge.tsx), its dot or icon never. A group of badges wraps as a
@@ -790,6 +790,7 @@
 /* A count: as tall as wide while it is one digit, and as it grows with the text ("99+" stays inside its pill). */
 .ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
 .ui-badge[data-count="many"] { padding-inline: 5px; }
+.ui-badge[data-appearance="plain"] { padding: 0; background: none; color: var(--sv-text-subtle); box-shadow: none; }
 /* A count on an icon (`ring`) follows the text only a little: the icon it sits on keeps its size (tokens.css: only type
  * scales), so the count grows to 1.25× at most (as the stage's text, --sv-stage-text-scale), type and pill together. A
  * placement with less room around the icon says less (`--badge-scale-max`, set where the badge is placed). */
