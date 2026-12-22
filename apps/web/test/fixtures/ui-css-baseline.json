@@ -49,11 +49,11 @@
  },
  "features/room/machines.css": {
   "uiSelectors": 0,
-  "paint": 53
+  "paint": 52
  },
  "features/room/room.css": {
   "uiSelectors": 2,
-  "paint": 82
+  "paint": 71
  },
  "features/settings/host-agents.css": {
   "uiSelectors": 3,

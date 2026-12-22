@@ -25,7 +25,7 @@ export function NewConversation({ rail = false, header = false }: { rail?: boole
       <AddIcon /><Text as="span" className="sidebar-label">{t("sidebar.new")}</Text>
     </RailButton>;
   return (
-    <Popover trigger={trigger} label={t("sidebar.new")} open={open} onOpenChange={setOpen} side={header ? "bottom" : rail ? "right" : "top"} align={rail ? "end" : "start"} className="connect-popover">
+    <Popover trigger={trigger} label={t("sidebar.new")} open={open} onOpenChange={setOpen} side={header || !rail ? "bottom" : "right"} align="start" className="connect-popover">
       <NewConversationPanel onClose={() => setOpen(false)} />
     </Popover>
   );

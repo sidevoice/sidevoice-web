@@ -10,3 +10,6 @@
 .connect-popover .connect-agent-title { padding-inline: var(--sv-space-8); }
 .connect-popover .connect-popover-done { justify-self: center; }
 .connect-popover .connect-popover-close { position: absolute; top: var(--sv-space-2); inset-inline-end: var(--sv-space-2); }
+/* A phone on its side: the room beside the button is too short for the whole panel. The creature goes, so Got it is in
+ * sight without scrolling. */
+@media (max-height: 500px) { .connect-popover { --pop-pad: var(--sv-space-3); } .connect-popover .connect-waiting-creature { display: none; } }
