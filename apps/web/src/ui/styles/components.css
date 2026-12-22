@@ -1764,7 +1764,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * (z-index) and when it is drawn at all (display) are its page's. Open, it fades in on the base time and takes presses;
  * closed, it fades out and lets them through. */
 .ui-scrim { position: fixed; inset: 0; background: var(--sv-scrim); opacity: 0; pointer-events: none; transition: opacity var(--sv-dur-base) var(--sv-ease); }
-.ui-scrim[data-open] { opacity: 1; pointer-events: auto; }
+/* Open it takes presses as the page does, never over it: a modal menu turns the page's pointer events off, and a scrim that
+   turned its own back on would get the click that ends the tap which opened the menu, and close the sheet under it. */
+.ui-scrim[data-open] { opacity: 1; pointer-events: inherit; }
 
 /* ----- ScrollArea (ScrollArea.tsx): a region that scrolls, reached by the keyboard so its arrows scroll it; its own scroll
  * stays in it (no chaining into the page). */
