@@ -397,7 +397,7 @@ export function Wizard() {
     <Head current={current} groups={groups} t={t} />
     {/* The groups as a bar, done and current lit; on Ready the last turns mustard. */}
     <ProgressSteps className="wizard-stepper" label={t("wizard.progress")} steps={groups.map((group) => t(group.key))} current={current} complete={ready} />
-    {!ready && <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title" ref={title}>{t(step === "WP" && progress.ready ? "wizard.title.ready" : TITLES[step])}</Heading>}
+    {!ready && <Heading level={2} size="2xl" focusTarget id="wizard-title" data-step-title className="wizard-title" ref={title}>{t(step === "WP" && progress.ready ? "wizard.title.ready" : TITLES[step])}</Heading>}
     {/* Scrolled, it says so at its top edge (a line under the title, the text fading under it), so what goes under the
         title reads as scrolled, not cut. Set on the element itself: scrolling re-renders nothing. */}
     <div className="wizard-body" key={step} data-travel={travel.current.direction ?? undefined}

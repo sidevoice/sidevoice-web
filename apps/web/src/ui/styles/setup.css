@@ -60,3 +60,9 @@
   content: counter(ui-step); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 24px; height: 24px;
   border-radius: 50%; background: var(--sv-bg-sunken); color: var(--sv-text-muted); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
 }
+
+/* ----- a step's title (a Heading marked `data-step-title`): the headline, a step down the scale on a small screen, where
+ * its 24px would wrap most titles. */
+@media (max-width: 599px), (max-height: 520px) {
+  .ui-heading.sv-text-2xl[data-step-title] { font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); }
+}

@@ -63,7 +63,7 @@ export function ReadyStep({ path, machineName, title, t, live, microphoneNone = 
   return <section className="wizard-ready">
     <div className="wizard-ready-hero">
       <span className="wizard-ready-mark" aria-hidden><SidevoiceMark size={64} /></span>
-      <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title wizard-ready-title" ref={title}>
+      <Heading level={2} size="2xl" focusTarget data-step-title id="wizard-title" className="wizard-title wizard-ready-title" ref={title}>
         {t(partial ? "wizard.title.readyPartial" : "wizard.title.ready")}
       </Heading>
     </div>
