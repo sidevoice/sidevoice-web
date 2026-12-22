@@ -174,7 +174,8 @@
 
 /* ----- a reply the person cut ('tag', T44–T48): what was said, the rest quiet and gaining on hover, a 2px accent mark at
  * the cut on hover, and the "Interrupted" tag. Where it was cut is production's (UnheardReply hearingOf). */
-.cut-point { display: inline-block; width: 2px; height: 1.05em; margin: 0 1px 0 3px; vertical-align: -3px; border-radius: 1px; background: var(--sv-accent-text); opacity: 0; transition: opacity var(--sv-dur-base) var(--sv-ease); }
+/* (out of the line: as a box in it, it let the line break before the space, which then indented the rest) */
+.cut-point { position: absolute; width: 2px; height: 1.05em; margin: 2px 0 0 1px; border-radius: 1px; background: var(--sv-accent-text); opacity: 0; transition: opacity var(--sv-dur-base) var(--sv-ease); }
 .cut-rest { color: var(--sv-text-subtle); transition: color var(--sv-dur-base) var(--sv-ease); }
 @media (hover: hover) {
   .chat-bubble:hover .cut-point { opacity: 1; }
