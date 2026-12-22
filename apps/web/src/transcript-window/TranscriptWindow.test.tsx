@@ -6,6 +6,9 @@ import { TranscriptWindow } from "./TranscriptWindow";
 import { RoomProvider } from "../app/RoomProvider";
 import { createRoomStore } from "../state/room-store";
 import { translator } from "../i18n/translator";
+import { createCardRoom } from "../call-controls/card-room";
+import { ListenAgain } from "../features/conversation/ListenAgain";
+import type { ChatMessage } from "../state/room-types";
 
 vi.mock("../services/room-session-controller.js", () => ({}));
 
@@ -28,6 +31,14 @@ test("the window draws the room's messages under the transcript's head; its × a
   expect(screen.getByRole("log")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Close transcript" }));
   expect(close).toHaveBeenCalledOnce();
+});
+
+test("a message's listen again, in the window, asks the app to have the room say that reply again", () => {
+  const run = vi.fn();
+  createCardRoom(run);
+  render(<ListenAgain message={{ segment: "h-2", role: "assistant", replayable: true } as ChatMessage} />);
+  fireEvent.click(screen.getByRole("button", { name: translator()("messages.listenAgain") }));
+  expect(run).toHaveBeenCalledWith({ command: "replay-reply", segment: "h-2" });
 });
 
 test("its page is built: transcript.html loads the window's entry, which takes the room's page base and boots only on the card's seam", () => {
