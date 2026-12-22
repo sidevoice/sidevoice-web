@@ -7,7 +7,7 @@ import { DescriptionItem, DescriptionList } from "./DescriptionList";
  * as wide as its longest, in the small size — a sheet of facts. "stacked": each term over its value as a small muted heading —
  * a recap whose values are long. "details": rows of what something runs on, each an icon in a neutral tile, a small name
  * over its value, and its state at the end. "line": one thing's facts on a line, a dot between them, the terms read
- * but not drawn, an item marked `data-end` at the line's end. A long value wraps rather than overflow. `translate="no"` on a value that is a name or a
+ * but not drawn. A long value wraps rather than overflow. `translate="no"` on a value that is a name or a
  * code. */
 const meta = {
   title: "Primitives/DescriptionList",
@@ -53,13 +53,20 @@ export const Details: Story = {
   </div>,
 };
 
-/** A model's facts on one line, its state at the end. Narrow, it wraps: a dot ends a line, never starts one. */
+/** A model's facts on one line. Narrow, it wraps, with no dot at the start or the end of a line. */
 export const Line: Story = {
   args: { layout: "line" },
   render: (args) => <div style={{ maxWidth: 420 }}><DescriptionList {...args}>
     <DescriptionItem term="Languages">English, Spanish</DescriptionItem>
     <DescriptionItem term="Runs on">CPU</DescriptionItem>
     <DescriptionItem term="Size">148 MB on this device</DescriptionItem>
-    <DescriptionItem term="Status" data-end="">Ready</DescriptionItem>
+  </DescriptionList></div>,
+};
+
+/** Rows that need no word: done (a check), or not there yet (a neutral dash, the value saying why). */
+export const Marks: Story = {
+  render: () => <div style={{ maxWidth: 420 }}><DescriptionList layout="details">
+    <DescriptionItem icon={<VoicesIcon size={18} />} term="Voice" mark={{ kind: "done" }}>kokoro-82m-v1.0</DescriptionItem>
+    <DescriptionItem icon={<TranscriptionIcon size={18} />} term="Transcription" mark={{ kind: "missing" }}>Not downloaded yet</DescriptionItem>
   </DescriptionList></div>,
 };

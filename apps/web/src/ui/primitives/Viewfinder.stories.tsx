@@ -39,7 +39,7 @@ function Phone({ children, height = 600 }: { children: ReactNode; height?: numbe
 function Specimen({ name, note, children }: { name: string; note: string; children: ReactNode }) {
   return <div style={{ display: "grid", gap: 6, alignContent: "start", width: 300 }}>
     <p className="catalogue-label" style={{ margin: 0 }}>{name}</p>
-    <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>{note}</span>
+    <span className="muted" style={{ minHeight: "2lh", marginBottom: 6, fontSize: "var(--sv-font-xs)" }}>{note}</span>
     {children}
   </div>;
 }
@@ -49,7 +49,7 @@ const meta = {
   component: Viewfinder,
   args: { state: "scanning", title: "Scan the code", hint: "Point the camera at the QR code." },
   argTypes: { state: { control: "inline-radio", options: ["idle", "scanning", "found", "error"] } },
-  parameters: { catalogue: { width: 1300 } },
+  parameters: { catalogue: { width: 0 } },
 } satisfies Meta<typeof Viewfinder>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -58,7 +58,7 @@ type Story = StoryObj<typeof meta>;
 export const Screen: Story = {
   name: "Screen · states",
   render: () => (
-    <div className="catalogue-row" style={{ alignItems: "flex-start", gap: 24 }}>
+    <div className="catalogue-row" style={{ alignItems: "flex-start", gap: "32px 24px", padding: 6 }}>
       {STATES.map(({ state, note, status }) => (
         <Specimen key={state} name={state} note={note}>
           <Phone><Scene />
@@ -73,7 +73,7 @@ export const Screen: Story = {
 
 /** One picture, its state from the controls. */
 export const Playground: Story = {
-  render: (args) => <Phone><Scene /><Viewfinder {...args} actions={<Button variant="secondary">Cancel</Button>} /></Phone>,
+  render: (args) => <div style={{ padding: 6 }}><Phone><Scene /><Viewfinder {...args} actions={<Button variant="secondary">Cancel</Button>} /></Phone></div>,
 };
 
 /** The real modal: Open it, and the page goes see-through (in a browser there is no camera behind it: the page's own ground

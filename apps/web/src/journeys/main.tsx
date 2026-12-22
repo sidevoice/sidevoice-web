@@ -11,6 +11,7 @@ import "../i18n/translator";
 import { LARGE_TEXT_SCALE } from "../lib/text-scale";
 import { App } from "../app/App";
 import { createRoomStore } from "../state/room-store";
+import { NARROW_QUERY } from "../state/call-layout";
 import { createOnboardingRepository, emptyOnboardingRecord } from "../services/onboarding-state";
 import { BASE_FACTS, JOURNEYS, type Shot } from "./shots";
 import { installApp, installedMembers } from "../host/testing";
@@ -36,6 +37,19 @@ if (scale > 0) {
   document.documentElement.toggleAttribute("data-text-large", scale >= LARGE_TEXT_SCALE);
 }
 const root = createRoot(document.getElementById("root")!);
+
+/** ?transcript=dock, on a phone: the transcript's button where the dock has ⋮, to compare with its place in the title's row. A
+ *  stand-in of this page alone: it presses the app's own button, which is hidden with ⋮ (journeys.css). */
+function dockTranscript() {
+  const own = document.getElementById("transcript-toggle"), dock = document.querySelector("#call-controls .call-actions");
+  if (!own || !dock || !matchMedia(NARROW_QUERY).matches) return;
+  document.documentElement.dataset.transcript = "dock";
+  const button = own.cloneNode(true) as HTMLElement;
+  button.id = ""; button.className = "call-button";
+  new MutationObserver(() => button.setAttribute("aria-expanded", own.getAttribute("aria-expanded")!)).observe(own, { attributes: true });
+  button.onclick = () => own.click();
+  dock.append(button);
+}
 
 const noop = () => undefined;
 const later = () => Promise.resolve(undefined);
@@ -108,6 +122,7 @@ function renderShot(shot: Shot) {
   (window as unknown as { __journeyStore: typeof store }).__journeyStore = store;
   root.render(<App store={store} runtime={false} onboarding={{ repository, startAt: shot.setup?.step }} />);
   setTimeout(async () => {
+    if (params.get("transcript") === "dock") dockTranscript();
     await shot.after?.(document);
     if (shot.pairRefusal) {
       // A code for the NUC, valid for ten minutes, where the shot says it lists the machine; an address typed when it

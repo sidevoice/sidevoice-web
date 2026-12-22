@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Button } from "./Button";
-import { Dialog, DialogSurface } from "./Dialog";
+import { Dialog, DialogInPlace, DialogSurface } from "./Dialog";
 
 /* DialogSurface is the frame (head, a body that alone scrolls, a footer in sight); Dialog puts it in a native modal, or a
  * full page below 600px (`layout="page"`). `sideHead`: a page's head stands over its side navigation (264px, sunken) from
@@ -17,7 +17,9 @@ type Story = StoryObj<typeof meta>;
 export const Surface: Story = {
   render: (args) => (
     <div className="catalogue-dialog-preview">
-      <DialogSurface {...args} onClose={() => {}} footer={<><Button variant="secondary">Cancel</Button><Button variant="danger">Remove</Button></>} />
+      <DialogInPlace>
+        <DialogSurface {...args} onClose={() => {}} footer={<><Button variant="secondary">Cancel</Button><Button variant="danger">Remove</Button></>} />
+      </DialogInPlace>
     </div>
   ),
 };

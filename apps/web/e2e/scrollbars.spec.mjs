@@ -5,7 +5,7 @@ import { conversation } from "./motion-states.mjs";
 // Playwright hides Chromium's scrollbars by default. These checks must exercise the real scrollport.
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 const people = Array.from({ length: 20 }, (_, i) => conversation(i + 1));
-// A few, for the specs that need the list to fit the window first: a card is two lines of a conversation's creature and
+// A few, for the specs that need the list to fit the window first: a row is two lines of a conversation's creature and
 // state (about 90 px with its gap), so twenty need 1800 px and more; eight fit in a 1800 px window with the rest of the sidebar.
 const few = people.slice(0, 8);
 
@@ -52,12 +52,15 @@ async function expand(page) {
 const geometry = (page) => page.locator("#participants").evaluate((el) => {
   const rect = el.getBoundingClientRect();
   const card = el.querySelector(".participant-row").getBoundingClientRect();
-  return { gap: rect.left + el.clientLeft + el.clientWidth - card.right, cardWidth: card.width,
+  const add = document.querySelector("#conversations .new-conversation").getBoundingClientRect();
+  return { gap: rect.left + el.clientLeft + el.clientWidth - card.right, rowWidth: card.width,
+    // Rows and "New conversation" share both edges, whatever room the scrollbar takes.
+    edges: Math.max(Math.abs(card.left - add.left), Math.abs(card.right - add.right)),
     horizontalOverflow: el.scrollWidth - el.clientWidth, overflow: el.scrollHeight > el.clientHeight };
 });
 
 for (const theme of ["light", "dark"]) {
-  test(`${theme}: expanded cards leave room for the scrollbar through window resizes`, async ({ page }, testInfo) => {
+  test(`${theme}: rows stay clear of the scrollbar and level with New conversation through window resizes`, async ({ page }, testInfo) => {
     // Six sizes, each with a screenshot, and each resize has the stage solve its framing again on the pixels: the creature's
     // trial renders (about 70 ms a frame in a software GL) share the thread this spec reads the list's geometry on.
     test.setTimeout(240_000);
@@ -68,11 +71,12 @@ for (const theme of ["light", "dark"]) {
       await resize(page, width);
       await expand(page);
       const list = page.locator("#participants");
-      await expect.poll(async () => (await geometry(page)).gap, { timeout: 30_000 }).toBeGreaterThanOrEqual(16);
+      await expect.poll(async () => (await geometry(page)).gap, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
       expect((await geometry(page)).horizontalOverflow).toBe(0);
+      expect((await geometry(page)).edges).toBeLessThan(0.5);
       for (const fraction of [0, 0.5, 1]) {
         await list.evaluate((el, fraction) => { el.scrollTop = (el.scrollHeight - el.clientHeight) * fraction; }, fraction);
-        expect((await geometry(page)).gap).toBeGreaterThanOrEqual(16);
+        expect((await geometry(page)).gap).toBeGreaterThanOrEqual(3);
       }
       await list.evaluate((el) => { el.scrollTop = 0; });
       await page.locator('#participants .person').first().click();
@@ -88,17 +92,17 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
-test("classic scrollbar appearance does not change card width", async ({ page }) => {
+test("classic scrollbar appearance does not change row width", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 1800 });
   await openList(page, "light", few);
   const before = await geometry(page);
   expect(before.overflow).toBe(false);
   await page.setViewportSize({ width: 1100, height: 400 });
   expect((await geometry(page)).overflow).toBe(true);
-  expect((await geometry(page)).cardWidth).toBeCloseTo(before.cardWidth, 1);
+  expect((await geometry(page)).rowWidth).toBeCloseTo(before.rowWidth, 1);
 });
 
-test("cards keep their width without scrollbar-gutter support", async ({ page }) => {
+test("rows keep their width without scrollbar-gutter support", async ({ page }) => {
   // Model an older CSS parser: discard the unknown declaration and take the unsupported-feature branch.
   // Patching window.CSS.supports alone would not affect the stylesheet's @supports evaluation.
   await page.route("**/*.css", async (route) => {
@@ -117,8 +121,9 @@ test("cards keep their width without scrollbar-gutter support", async ({ page })
   await expect(list).toHaveCSS("scrollbar-gutter", "auto");
   await page.setViewportSize({ width: 1100, height: 400 });
   expect((await geometry(page)).overflow).toBe(true);
-  expect((await geometry(page)).cardWidth).toBeCloseTo(before.cardWidth, 1);
-  expect((await geometry(page)).gap).toBeGreaterThanOrEqual(16);
+  expect((await geometry(page)).rowWidth).toBeCloseTo(before.rowWidth, 1);
+  expect((await geometry(page)).gap).toBeGreaterThanOrEqual(3);
+  expect((await geometry(page)).edges).toBeLessThan(0.5);
 });
 
 test("the overflowing rail keeps its avatars visible and the list scrolls from the keyboard", async ({ page }) => {

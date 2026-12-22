@@ -82,23 +82,21 @@ function AgentBubble({ turn, cut = false, sounding = false, docked = false, capt
   return gone ? null : <AgentCaption text={turn.text} spoken={turn.spoken} leaving={turn.leaving || away} tail={!docked} look={captions} />;
 }
 
-/* Where the call is (decided 2026-10-15): the conversation's name and under it the machine it runs on, in the band over the stage;
- * the agent's harness, model and effort where its words will be, while nothing is said. */
-function AgentBadge({ stage, plain = false }: { stage: StageConversation;
-  /** On the page itself: its words and icon alone, no surface of their own. */
-  plain?: boolean }) {
+/* The desktop card's picture: the agent's harness, model and effort at the tile's foot, where its words will be, while nothing is
+ * said. The room says them under the conversation's name (StageHeading). */
+function AgentBadge({ stage }: { stage: StageConversation }) {
   if (!stage.row?.harness && !stage.row?.model) return null;
   const words = [stage.row?.model, stage.row?.effort].filter(Boolean).join(" · ");
   // Its own tooltip names the agent its icon stands for, then the words, which a narrow tile cuts short.
   return <div className="stage-tags"><Tooltip content={[agentName(stage.row), words].filter(Boolean).join(" · ")}>
-    <Badge size="stage" appearance={plain ? "plain" : "glass"} className="stage-tag stage-badge" tabIndex={0} tooltip={false}
+    <Badge size="stage" appearance="glass" className="stage-tag stage-badge" tabIndex={0} tooltip={false}
       icon={stage.row?.harness ? <AgentLogo logo={stage.row.agent?.logo} size={12} /> : undefined}>
       <span>{words || agentName(stage.row)}</span>
     </Badge>
   </Tooltip></div>;
 }
 
-/** The band over the stage, as tall as every top band: the conversation's name over its machine, opening what the call runs on
+/** The band over the stage, as tall as every top band: the conversation's name over its machine and its agent's model, opening what the call runs on
  *  (CallDetails), and the transcript's button at its end, where the transcript opens. With no conversation, the button alone. */
 function StageBand({ stage }: { stage?: StageConversation }) {
   // What the call runs on, behind the title (CallDetails); and whether a voice model needs something, for its dot.
@@ -110,6 +108,7 @@ function StageBand({ stage }: { stage?: StageConversation }) {
         {stage.mood === "holding" && <StageHolding stage={stage} t={translator()} />}
       </div>}
       <TranscriptEntry />
+      <BootError />
     </header>
   );
 }
@@ -164,7 +163,7 @@ function StageHolding({ stage, t }: { stage: StageConversation; t: Translate }) 
 }
 
 /** The room's errors (#error is the runtime's id), as people read them: what was raw about one is behind its Details.
- *  Laid over the top of the stage, over its band rather than the call (decided 2026-10-15), never pushing anything,
+ *  Hung from the band over the top of the creature, clear of the title and the transcript's button, never pushing anything,
  *  and closed by the person. The box stays in the page so what appears in it is read out at once. */
 function BootError() {
   const t = translator();
@@ -192,7 +191,6 @@ export function CallStage() {
   const here = !unpaired && !!stage.threadId;
   return (
     <section className="call-stage" aria-label={t("stage.label")} data-empty={here ? undefined : ""}>
-      <BootError />
       <StageBand stage={here ? stage : undefined} />
       {unpaired ? <UnpairedStage ref={emptyRef} text={unpaired} />
         : here ? <StageTile />
@@ -261,8 +259,8 @@ export function StageTile({ card = false }: { card?: boolean }) {
         </StageVoice>
       </div>
     </div>
-    {/* The same, on the room's page: in a row of its own under the creature, the agent's harness, model and effort there meanwhile. */}
-    {!card && <PageCaptions><AgentBadge stage={stage} plain />{said}</PageCaptions>}
+    {/* The same, on the room's page: in a row of its own under the creature. */}
+    {!card && <PageCaptions>{said}</PageCaptions>}
   </>;
 }
 

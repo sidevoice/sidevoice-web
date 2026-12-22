@@ -833,6 +833,7 @@ test('A call with no sign of a person asks, then leaves, and only this browser l
  s.run("state.ws={close(){},readyState:1,send(){}};lastPersonSignal=Date.now()-IDLE_MS-1;checkIdle()");
  assert.equal(s.run('state.ws'),null,'with no answer the browser leaves the call');
  assert.match(s.run('roomStore.getState().facts?.joinFailure??state.joinFailure'),/^You left the call: 15 minutes without a sign from you/);
+ assert.equal(s.run("roomStore.getState().facts?.joinEnded??state.joinEnded"),true);
 });
 test('The desktop card hears it too: the warning while it stands, and why the call ended, said as it ends; a hang-up says nothing',()=>{
  const s=setup();

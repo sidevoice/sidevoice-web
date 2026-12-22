@@ -189,6 +189,8 @@ export interface JoinStatusView {
   text: string;
   progress: number | null;
   failed: boolean;
+  /** With `failed`: the call ended by itself, as it should (nobody was there): said as a warning. */
+  ended?: boolean;
   /** A standing note rather than a step (no machine to talk to): no progress dot, and no alert. */
   note?: boolean;
   /** The text is that the machine answered under another name than the address used (a proxy that does not pass the Host on): it is

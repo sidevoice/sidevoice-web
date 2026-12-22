@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode, useRef, useState, useSyncExternalStore } from "react";
-import { Alert, Button, Dialog, Group, Heading, IconSwap, Row, Select, Spinner, Text, TextSwap, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { Alert, ActionBar, Button, Dialog, Group, Heading, IconSwap, ProgressSteps, Row, Select, Spinner, Text, TextSwap, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { createPortal } from "react-dom";
 import { ArrowRightIcon, BackIcon, SidevoiceMark, StopIcon, TryIcon } from "@sidevoice/ui/icons";
 import { localHostInstallController } from "../../services/local-host-install";
@@ -26,6 +26,7 @@ import { ModelsProgress, useModelsProgress } from "./ModelsProgress";
 import { MicrophoneContinue, PermissionsStep } from "./PermissionsStep";
 import "./onboarding.css";
 import { useRoomStore } from "../../state/room-store";
+import { useMedia } from "../../state/call-layout";
 import { voicePreview } from "../../services/voice-preview";
 import { defaultVoiceSettings } from "../../services/voice-settings.js";
 import type { OnboardingStep, VoiceMode } from "../../services/onboarding-state";
@@ -92,7 +93,7 @@ function BasicsStep({ t }: { t: Translate }) {
   // 2026-10-16): it is the speech-to-text model's own setting, among the languages that model hears.
   const languages = [{ value: "", label: t("wizard.languageAuto") }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value), lang: value }))];
   return <section className="wizard-basics">
-    <Text>{t("wizard.basics.body")}</Text>
+    <Text tone="muted">{t("wizard.basics.body")}</Text>
     <Group>
       {DARK_THEME_OFFERED && <Row label={t("settings.appearance")} description={t("settings.appearance.hint")}><Appearance t={t} /></Row>}
       <Row label={t("settings.deviceName")} description={t("settings.deviceName.hint")} htmlFor="wizard-device-name"><DeviceNameField id="wizard-device-name" /></Row>
@@ -110,22 +111,19 @@ function TurnStep({ turnTry, t }: { turnTry: TurnTryHandle; t: Translate }) {
   const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
   useEffect(() => { if (catalogue.state === "idle") void window.sidevoiceActions?.loadVoiceCatalogue(); }, []);
   return <section className="wizard-turn">
-    <Text>{t("wizard.turnIntro")}</Text>
+    <Text tone="muted">{t("wizard.turnIntro")}</Text>
     {catalogue.state === "failed" ? <Alert tone="danger" live className="voice-catalogue-error" title={catalogue.error} details={catalogue.details} />
-      : !catalogueShown(catalogue) || !draft ? <Text className="wizard-loading" tone="muted" announce="polite"><Spinner inline />{t("voice.loading")}</Text>
+      : !catalogueShown(catalogue) || !draft ? <Text size="sm" className="wizard-loading" announce="polite"><Spinner inline />{t("voice.loading")}</Text>
         : <TurnChoices draft={draft} setup turnTry={turnTry} />}
   </section>;
 }
 
-/** Where the setup stands: the step and its group in words, then the groups as a bar, done and current lit. */
-function Stepper({ current, groups, t }: { current: number; groups: typeof GROUPS; t: Translate }) {
-  return <div className="wizard-stepper">
-    <Text size="sm" className="wizard-stepper-label">{t("wizard.stepOf", { n: current + 1, total: groups.length, group: t(groups[current].key) })}</Text>
-    <ol className="wizard-steps" aria-label={t("wizard.progress")}>
-      {groups.map((group, index) => <li key={group.key} data-state={index < current ? "done" : index === current ? "current" : "next"}
-        aria-current={index === current ? "step" : undefined}><VisuallyHidden>{t(group.key)}</VisuallyHidden></li>)}
-    </ol>
-  </div>;
+/** The top band: the setup's name, and where it stands in words. */
+function Head({ current, groups, t }: { current: number; groups: typeof GROUPS; t: Translate }) {
+  return <header className="wizard-head">
+    <Text as="span" size="sm" weight="semibold" className="wizard-brand"><SidevoiceMark size={18} />{t("wizard.eyebrow")}</Text>
+    <Text as="span" size="xs" weight="regular" className="wizard-stepper-label">{t("wizard.stepOf", { n: current + 1, total: groups.length, group: t(groups[current].key) })}</Text>
+  </header>;
 }
 
 /** Preparing this computer, by where it stands. Answering, nothing more to do: the setup moves on by itself (Wizard).
@@ -159,14 +157,14 @@ function PrepareStep({ ready, t }: { ready: boolean; t: Translate }) {
   const waiting = ["installing", "starting", "running", "backoff"].includes(status.state) || (preparing && status.state === "absent");
   const twoWays = !ready && (attempt || (!recovery && !waiting));
   // What this computer says of itself, where that is more than nothing installed.
-  const said = !attempt && status.state !== "absent" && <Text>{hostStatusText(status, t)}</Text>;
-  const wait = (text: string) => <Text className="wizard-loading wizard-prepare-wait" tone="muted" announce="polite"><Spinner inline />{text}</Text>;
+  const said = !attempt && status.state !== "absent" && <Text tone="muted">{hostStatusText(status, t)}</Text>;
+  const wait = (text: string) => <Text size="sm" className="wizard-loading wizard-prepare-wait" announce="polite"><Spinner inline />{text}</Text>;
   return <section className="wizard-prepare">
-    <Text>{t("localInstall.description")}</Text>
+    <Text tone="muted">{t("localInstall.description")}</Text>
     <LocalHostInstallEntry showCta={false} source="no-machine" holdSuccess anotherMachine={false} className="wizard-install-entry" />
     {ready || twoWays ? null
       : recovery ? <div className="wizard-prepare-recover" role={status.state === "failed" || status.state === "service-failed" ? "alert" : undefined}>
-          <Text>{hostStatusText(status, t)}</Text>
+          <Text tone="muted">{hostStatusText(status, t)}</Text>
           <Button type="button" variant="primary" id="wizard-prepare-recover" loading={recovering} onClick={() => void recover(recovery.action)}>{RecoveryIcon && <RecoveryIcon />}{t(recovery.label)}</Button>
           {recoveryFailed && <Text tone="muted" announce="polite">{t("hosts.actionFailed")}</Text>}
         </div>
@@ -191,9 +189,9 @@ function StageStep({ task, stage, t }: { task: "stt" | "tts"; stage: StageTry; t
   // The voice's sentence is the try's own, shown and editable in it (TtsTry).
   const trial: SetupTry = stage;
   return <section className="wizard-stage-step">
-    <Text>{t(task === "stt" ? "wizard.sttIntro" : "wizard.ttsIntro")}</Text>
+    <Text tone="muted">{t(task === "stt" ? "wizard.sttIntro" : "wizard.ttsIntro")}</Text>
     {catalogue.state === "failed" ? <Alert tone="danger" live className="voice-catalogue-error" title={catalogue.error} details={catalogue.details} />
-      : !catalogueShown(catalogue) || !draft ? <Text className="wizard-loading" tone="muted" announce="polite"><Spinner inline />{t("voice.loading")}</Text>
+      : !catalogueShown(catalogue) || !draft ? <Text size="sm" className="wizard-loading" announce="polite"><Spinner inline />{t("voice.loading")}</Text>
         : <div className="wizard-stage">{task === "stt" ? <TranscriptionChoices draft={draft} setup trial={trial} /> : <SpeechChoices draft={draft} setup trial={trial} />}</div>}
   </section>;
 }
@@ -214,13 +212,13 @@ function ModelStepFooter({ waiting: held, reason = "", reasonQuiet, tryReason, r
   const said = waiting && reason ? reason : !running && tryReason ? tryReason : "";
   // Shown, one line that a long reason cuts short: said whole in a tooltip while it is (Truncate); hidden, for a screen reader only.
   const line = !said ? null : reasonQuiet && waiting ? <VisuallyHidden as="p" id="wizard-stage-reason">{said}</VisuallyHidden>
-    : <Text truncate tone="muted" className="wizard-reason" id="wizard-stage-reason">{said}</Text>;
+    : <Text truncate size="sm" data-bar="reason" id="wizard-stage-reason">{said}</Text>;
   const blocked = (on: boolean) => ({ disabled: on, blockedBy: on ? "wizard-stage-reason" : undefined });
   const goOn = () => { if (running) onStop(); onContinue(); };
   if (tried && !running) return <Button type="button" variant="primary" id="wizard-stage-action" onClick={onContinue}>{t("wizard.continue")}<ArrowRightIcon /></Button>;
   return <>
     {line}
-    {!waiting && <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" id="wizard-stage-action" onClick={goOn}>{t("wizard.continueWithoutTrying")}</Button>}
+    {!waiting && <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" data-bar="quiet" id="wizard-stage-action" onClick={goOn}>{t("wizard.continueWithoutTrying")}</Button>}
     {waiting && skip}
     <Button type="button" variant="primary" id="wizard-try" {...blocked(waiting || (!running && !!tryReason))} onClick={running ? onStop : onTry}>
       <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
@@ -228,8 +226,20 @@ function ModelStepFooter({ waiting: held, reason = "", reasonQuiet, tryReason, r
   </>;
 }
 
+/** The text is at one of the phone's large sizes (lib/text-scale.ts). */
+function useLargeText() {
+  return useSyncExternalStore((notify) => {
+    const observer = new MutationObserver(notify);
+    observer.observe(document.documentElement, { attributeFilter: ["data-text-large"] });
+    return () => observer.disconnect();
+  }, () => document.documentElement.hasAttribute("data-text-large"));
+}
+
 export function Wizard() {
   const t = translator();
+  // The small-screen layout's own query (onboarding.css).
+  const phone = useMedia("(max-width: 599px), (max-height: 520px)");
+  const largeText = useLargeText();
   const onboarding = useOnboarding();
   // The permissions step is shown where there is something to ask: the microphone, or what the app's media handling needs.
   const mediaListed = listsMediaPermissions(useMediaDuck().status);
@@ -353,7 +363,7 @@ export function Wizard() {
   // Transcription and voice say the consequence in the skip's confirm, keeping the footer clean (operator, 2026-10-28): the line stays only as the blocked Try's screen-reader description; the turn step keeps its visible line.
   const stageSkip = stageTask ? <SkipConfirm id={`wizard-skip-${stageTask}`} title={t(stageTask === "stt" ? "wizard.skip.sttTitle" : "wizard.skip.ttsTitle")}
     body={t(stageTask === "stt" ? "wizard.skip.sttReason" : "wizard.skip.ttsReason")} onSkip={() => void skipStage(stageTask)} t={t} /> : undefined;
-  const turnSkip = turnWaits ? <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" id="wizard-step-skip" onClick={() => void finishTurn()}>{t("wizard.skip.turn")}</Button> : undefined;
+  const turnSkip = turnWaits ? <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" data-bar="quiet" data-wide id="wizard-step-skip" onClick={() => void finishTurn()}>{t("wizard.skip.turn")}</Button> : undefined;
   const machineWaits = ((step === "W2" && !onboarding.localReady) || (step === "W2r" && !onboarding.remoteReady));
 
   async function finishTurn() {
@@ -385,7 +395,7 @@ export function Wizard() {
 
   /** This computer's agents, to connect and disconnect. */
   const agentsBlock = <>
-    <Text>{t("wizard.agentsHere")}</Text>
+    <Text tone="muted">{t("wizard.agentsHere")}</Text>
     {agentsFp ? <HostAgentsPanel fp={agentsFp} /> : null}
     {/* With no machine yet, the list cannot say it; with one, the list says there are none. */}
     {!agentsFp && <Text tone="muted">{t("wizard.noAgentsConnected")}</Text>}
@@ -398,18 +408,17 @@ export function Wizard() {
     onCancel={(event) => event.preventDefault()}
     onKeyDown={(event) => { if (event.key === "Escape") event.preventDefault(); }}
     onClose={() => { const element = dialog.current; if (onboarding.open && element && !element.open) element.showModal?.(); }}>
-    <header className="wizard-head">
-      <Text as="span" className="wizard-brand" weight="semibold" tone="muted"><SidevoiceMark size={18} />{t("wizard.eyebrow")}</Text>
-    </header>
-    <Stepper current={current} groups={groups} t={t} />
-    {!ready && <Heading level={2} size="2xl" focusTarget id="wizard-title" className="wizard-title" ref={title}>{t(step === "WP" && progress.ready ? "wizard.title.ready" : TITLES[step])}</Heading>}
+    <Head current={current} groups={groups} t={t} />
+    {/* The groups as a bar, done and current lit; on Ready the last turns mustard. */}
+    <ProgressSteps className="wizard-stepper" label={t("wizard.progress")} steps={groups.map((group) => t(group.key))} current={current} complete={ready} />
+    {!ready && <Heading level={2} size="2xl" focusTarget id="wizard-title" data-step-title className="wizard-title" ref={title}>{t(step === "WP" && progress.ready ? "wizard.title.ready" : TITLES[step])}</Heading>}
     {/* Scrolled, it says so at its top edge (a line under the title, the text fading under it), so what goes under the
         title reads as scrolled, not cut. Set on the element itself: scrolling re-renders nothing. */}
     <div className="wizard-body" key={step} data-travel={travel.current.direction ?? undefined}
       onScroll={(event) => event.currentTarget.toggleAttribute("data-scrolled", event.currentTarget.scrollTop > 0)}>
       {error && !ready && <Alert tone="danger" live title={error} />}
       {step === "W1" && <section>
-        <Text>{t("wizard.where.body")}</Text>
+        <Text tone="muted">{t("wizard.where.body")}</Text>
         <MachineChoices local={onboarding.canHostAgents} label={t("wizard.title.where")} chosen={choice} onChoose={choose} t={t} />
       </section>}
       {step === "W0" && <BasicsStep t={t} />}
@@ -418,7 +427,7 @@ export function Wizard() {
         <PairMachine idPrefix="wizard-pairing" rows={2} submitIn={onboarding.remoteReady ? null : footerSlot} />
       </section>}
       {step === "W3" && <section>{agentsBlock}</section>}
-      {step === "WM" && <ModeStep mode={mode} onChange={setMode} t={t} />}
+      {step === "WM" && <ModeStep mode={mode} onChange={setMode} note={largeText ? t("autoSetup.mode.later") : undefined} t={t} />}
       {step === "WP" && <ModelsProgress progress={progress} t={t} />}
       {step === "W4m" && <PermissionsStep microphone={onboarding.microphone} openSettings={onboarding.openMicrophoneSettings} onRequest={() => void onboarding.requestMicrophone()} t={t} />}
       {stageTask && <StageStep key={step} task={stageTask} stage={stage} t={t} />}
@@ -426,8 +435,8 @@ export function Wizard() {
       {ready && <ReadyStep path={onboarding.path} machineName={remoteName} title={title} t={t} live={{ machine: onboarding.machineAnswers, microphone: onboarding.microphone.ready }}
         microphoneNone={onboarding.microphone.state === "none"} />}
           </div>
-    <footer className="wizard-actions" data-model-step={stageTask || step === "W5" || step === "W4m" ? "" : undefined}>
-      {back && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" onClick={() => onboarding.goTo(back)}><BackIcon /><Text as="span" className="wizard-back-label">{t("wizard.back")}</Text></Button>}
+    <ActionBar className="wizard-actions" single={!!stageTask || step === "W5" || step === "W4m"}>
+      {back && <Button type="button" variant="ghost" tone="neutral" className="wizard-back" data-bar="back" onClick={() => onboarding.goTo(back)}><BackIcon /><Text as="span" data-bar="back-label">{t("wizard.back")}</Text></Button>}
       {step === "W0" && <Button type="button" variant="primary" onClick={() => void finishBasics()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {step === "W1" && <SkipConfirm id="wizard-skip-machine" title={t("wizard.skip.machineTitle")} body={t("wizard.skip.machineReason")} onSkip={() => void skipMachine()} t={t} />}
       {step === "W1" && <Button type="button" variant="primary" disabled={!choice} onClick={() => choice && void choosePath(choice)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
@@ -436,18 +445,19 @@ export function Wizard() {
       {/* Continue in sight while this computer is prepared, waiting and saying why, as the permissions step does
           (operator, 2026-10-16): aria-disabled (blockedBy), so it stays focusable and its tooltip shows. */}
       {step === "W2" && <Tooltip content={onboarding.localReady ? null : t("wizard.prepare.continueWaiting")}>
-        <Button type="button" variant="primary" id="wizard-prepare-continue" className={onboarding.localReady ? undefined : "wizard-continue-waiting"}
+        <Button type="button" variant="primary" id="wizard-prepare-continue" waiting={!onboarding.localReady}
           disabled={!onboarding.localReady} blockedBy={onboarding.localReady ? undefined : "wizard-prepare-continue-why"}
           onClick={() => onboarding.goTo("W3")}>{t("wizard.continue")}<ArrowRightIcon /></Button>
       </Tooltip>}
       {step === "W2" && !onboarding.localReady && <VisuallyHidden id="wizard-prepare-continue-why">{t("wizard.prepare.continueWaiting")}</VisuallyHidden>}
       {step === "W2r" && onboarding.remoteReady && <Button type="button" variant="primary" onClick={() => onboarding.goTo(modeStep)}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
-      <span ref={setFooterSlot} className="wizard-slot" />
+      <span ref={setFooterSlot} data-bar="slot" />
       {step === "W3" && <Button type="button" variant="primary" onClick={() => void finishAgents()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {step === "W4m" && <MicrophoneContinue microphone={onboarding.microphone} onContinue={() => void onboarding.markMicrophoneDone().then((done) => { if (done) onboarding.goTo(permissionsNext); })}
         skip={<SkipConfirm id="wizard-skip-microphone" title={t("wizard.skip.microphoneTitle")} body={t("wizard.skip.microphoneReason")} onSkip={() => void skipMicrophone()} t={t} />} t={t} />}
-      {/* The choice's own caption, beside the button that commits it: it says the choice is not final. */}
-      {step === "WM" && <Text size="sm" tone="muted" className="wizard-note">{t("autoSetup.mode.later")}</Text>}
+      {/* The choice's own caption, beside the button that commits it: it says the choice is not final. With large text
+          it is in the body (ModeStep): the footer would take half the screen. */}
+      {step === "WM" && !largeText && <Text size="sm" data-bar="note">{t("autoSetup.mode.later")}</Text>}
       {step === "WM" && <Button type="button" variant="primary" id="wizard-mode-continue" onClick={() => void finishMode()}>
         <TextSwap show={mode} faces={{ recommended: t("autoSetup.start"), custom: t("wizard.continue") }} /><ArrowRightIcon /></Button>}
       {/* Recommended waits for its models as a manual model step waits for its own: Enter is for when they are all ready, and
@@ -460,12 +470,12 @@ export function Wizard() {
         tryReason={stageTask === "tts" && !sample.trim() ? t("wizard.wait.sentence") : undefined}
         running={trial.trial.phase === "running"} tried={onboarding.tried(stageTask) && !model.needsKey}
         onTry={tryAgain} onStop={trial.finish} onContinue={() => void finishStage(stageTask)} t={t} />}
-      {step === "W5" && <ModelStepFooter waiting={turnWaits} reason={turnWaits ? t("wizard.skip.turnReason") : ""} skip={turnSkip} tryReason={sttModel.ready ? undefined : t("settings.save.waitTranscription")}
+      {step === "W5" && <ModelStepFooter waiting={turnWaits} reason={turnWaits ? t("wizard.skip.turnReason") : ""} reasonQuiet={phone} skip={turnSkip} tryReason={sttModel.ready ? undefined : t("settings.save.waitTranscription")}
         running={turnTry.running} tried={turnTried} onTry={turnTry.start} onStop={turnTry.stop} onContinue={() => void finishTurn()} t={t} />}
       {ready && <Button type="button" variant="primary" size="lg" className="wizard-enter" loading={completing} onClick={() => void complete()}>
         {t("wizard.enter")}<ArrowRightIcon />
       </Button>}
-    </footer>
+    </ActionBar>
   </dialog>;
 }
 
@@ -475,7 +485,7 @@ function SkipConfirm({ id, title, body, onSkip, t }: { id: string; title: string
   const [asking, setAsking] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
   return <>
-    <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" id="wizard-step-skip" onClick={() => setAsking(true)}>{t("wizard.skip.later")}</Button>
+    <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" data-bar="quiet" id="wizard-step-skip" onClick={() => setAsking(true)}>{t("wizard.skip.later")}</Button>
     {asking && createPortal(<Dialog open size="sm" id={id} titleId={`${id}-title`} title={title}
       initialFocus={back} onClose={() => setAsking(false)}
       footer={<>

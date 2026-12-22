@@ -123,7 +123,8 @@ export function MachineAddressList(props: MachineAddressListProps) {
         <Button ref={add} variant="secondary" size="sm" disabled={full || editing === "new"} blockedBy={full ? capId : undefined}
           onClick={() => edit("new")}><AddIcon />{t("addresses.add")}</Button>
       </div>
-      <Group>
+      {/* No card with nothing in it: its edges alone would read as a double rule. */}
+      {(addresses.length > 0 || editing === "new") && <Group>
         <div ref={list} role="list" aria-labelledby={headingId} className="address-list">
           {addresses.map((url) => editing === url ? <div key={url} role="listitem">{editor(url)}</div> : (
             <AddressRow key={url} url={url} active={url === lastUrl}
@@ -132,7 +133,7 @@ export function MachineAddressList(props: MachineAddressListProps) {
           ))}
           {editing === "new" && <div role="listitem">{editor(null)}</div>}
         </div>
-      </Group>
+      </Group>}
       {full && <Text size="sm" tone="muted" id={capId}>{t("addresses.full")}</Text>}
       {/* Always there (empty until a Remove), so what went is said as it goes. */}
       <Text size="sm" tone="muted" announce="polite">

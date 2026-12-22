@@ -9,20 +9,22 @@ import { MicrophoneHero } from "../avatar/MicrophoneHero";
  * or Custom, today's model steps one by one (W4, W4v, W5). One choice for all the models (operator, 2026-12-20), in the two
  * cards of "Where do you use your agents?" (MachineChoices' look), the permissions step's creature calm above them: a
  * face, not a form. The title asks the question. */
-export function ModeStep({ mode, onChange, t }: { mode: VoiceMode; onChange(mode: VoiceMode): void; t: Translate }) {
+/** `note`: the choice's caption, when it is said here rather than in the footer (large text). */
+export function ModeStep({ mode, onChange, note, t }: { mode: VoiceMode; onChange(mode: VoiceMode): void; note?: string; t: Translate }) {
   return <section className="wizard-mode">
     <div className="wizard-mode-hero"><MicrophoneHero state="prompt" className="perm-hero-figure" /></div>
     <RadioGroup<VoiceMode> id="wizard-mode" className="machine-choices wizard-mode-choices" label={t("autoSetup.mode.intro")} value={mode} onValueChange={onChange}>
       <ChoiceCard value="recommended" id="wizard-mode-recommended" className="machine-choice">
         <SidevoiceMark size={20} />
-        <Text as="strong" weight="semibold" className="machine-choice-title">{t("runtime.recommended")}</Text>
+        <Text as="strong" weight="medium" className="machine-choice-title">{t("runtime.recommended")}</Text>
         <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.body")}</Text>
       </ChoiceCard>
       <ChoiceCard value="custom" id="wizard-mode-custom" className="machine-choice">
         <SettingsIcon size={20} />
-        <Text as="strong" weight="semibold" className="machine-choice-title">{t("autoSetup.mode.custom")}</Text>
+        <Text as="strong" weight="medium" className="machine-choice-title">{t("autoSetup.mode.custom")}</Text>
         <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.mode.customNote")}</Text>
       </ChoiceCard>
     </RadioGroup>
+    {note && <Text size="sm">{note}</Text>}
   </section>;
 }

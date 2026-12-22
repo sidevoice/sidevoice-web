@@ -149,11 +149,17 @@
 
 /* A long message (T31): 25 lines (FOLD_LINES, via --fold-lines), then "See more" in the accent; "See less" once open. */
 .chat-text[data-fold] { display: block; }
-.chat-text[data-fold="folded"] { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: var(--fold-lines, 25); -webkit-box-orient: vertical; overflow: hidden; }
+.chat-text[data-fold="folded"] { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: var(--fold-lines, 25); -webkit-box-orient: vertical; overflow: hidden;
+  /* Its last lines fade away: the message goes on. */
+  -webkit-mask-image: linear-gradient(to top, transparent, var(--sv-text) calc(4 * 21px * var(--sv-line-k, 1))); mask-image: linear-gradient(to top, transparent, var(--sv-text) calc(4 * 21px * var(--sv-line-k, 1))); }
+@media (forced-colors: active) { .chat-text[data-fold="folded"] { -webkit-mask-image: none; mask-image: none; } }
 .see-more {
-  appearance: none; display: inline-block; margin: 5px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
+  appearance: none; display: inline-flex; align-items: center; gap: var(--sv-space-1); margin: 5px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-accent-text);
 }
+.see-more > svg { flex: none; transition: rotate var(--sv-dur-base) var(--sv-ease); }
+.see-more[aria-expanded="true"] > svg { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .see-more > svg { transition: none; } }
 .see-more:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: 4px; }
 
 /* ----- the agent's reply while it is said: lit as it goes, the rest a quiet grey that still reads (production's KaraokeText) */
@@ -234,12 +240,12 @@
  * end, waiting for something to send. The runtime owns its value and its disabled state (Composer). */
 .text-composer { flex: none; min-width: 0; padding: var(--sv-space-1-5) var(--sv-space-5) var(--sv-space-5); }
 .composer-field {
-  display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; padding: 5px 5px 5px 14px; border: 1px solid var(--sv-field-edge); border-bottom-color: var(--sv-border-strong); border-radius: var(--sv-radius-lg);
+  display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; padding: 5px 5px 5px 14px; border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-lg);
   background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease);
 }
-@media (hover: hover) { .composer-field:hover { border-color: var(--sv-field-edge-hover); border-bottom-color: var(--sv-text-muted); } }
+@media (hover: hover) { .composer-field:hover { border-color: var(--sv-text-muted); } }
 /* In use, as every field: the violet edge and its halo. */
-.composer-field:has(textarea:focus) { outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
+.composer-field:has(textarea:focus-visible) { outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
 /* A box that cannot take text (no call, a machine out of reach): a flat grey fill, no edge. The fields' own disabled fill
  * is all but the panel's ground (1.02:1), so this one is the pressed tint. */
 .composer-field:has(textarea:disabled) { background: var(--sv-pressed); border-color: transparent; }

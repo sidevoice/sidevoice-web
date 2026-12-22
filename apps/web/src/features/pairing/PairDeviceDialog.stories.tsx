@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
 import { PairDeviceDialog, PairDeviceSurface } from "./PairDeviceDialog";
+import { DialogInPlace } from "@sidevoice/ui/primitives";
 import { MachineList, ThisComputerSettings } from "../room/MachineList";
 import { Button } from "@sidevoice/ui/primitives";
 import type { LocalPairingCode } from "../../host";
@@ -37,7 +38,7 @@ function Specimen({ name, note, children }: { name: string; note: string; childr
     <div style={{ display: "grid", gap: 6, alignContent: "start" }}>
       <p className="catalogue-label" style={{ margin: 0 }}>{name}</p>
       <span className="muted" style={{ fontSize: "var(--sv-font-xs)" }}>{note}</span>
-      <div className="catalogue-dialog-preview" style={{ width: 488 }}>{children}</div>
+      <div className="catalogue-dialog-preview" style={{ width: 488 }}><DialogInPlace>{children}</DialogInPlace></div>
     </div>
   );
 }
@@ -66,7 +67,7 @@ export const States: Story = {
 };
 
 /** A fresh code: ten minutes left. */
-export const Fresh: Story = { args: { create: lasting(600) }, decorators: [(Story) => <div className="catalogue-dialog-preview" style={{ width: 488 }}><Story /></div>] };
+export const Fresh: Story = { args: { create: lasting(600) }, decorators: [(Story) => <div className="catalogue-dialog-preview" style={{ width: 488 }}><DialogInPlace><Story /></DialogInPlace></div>] };
 
 /** Twenty-five seconds left: the time left amber; it runs out as you watch, and New code comes. */
 export const AboutToExpire: Story = { name: "About to expire", args: { create: lasting(25) }, decorators: Fresh.decorators };

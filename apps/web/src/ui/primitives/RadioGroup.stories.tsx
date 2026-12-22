@@ -37,9 +37,9 @@ export const Cards: Story = {
     const [format, setFormat] = useState("card");
     return <RadioGroup label="Floating card style" value={format} onValueChange={setFormat} disabled={disabled}
       style={{ gridTemplateColumns: "repeat(3, minmax(0, 160px))", gap: 12 }}>
-      <ChoiceCard value="card"><strong>Card</strong><br /><small>Its words and controls</small></ChoiceCard>
-      <ChoiceCard value="pip"><strong>Picture</strong><br /><small>The call, small</small></ChoiceCard>
-      <ChoiceCard value="avatar"><strong>Avatar</strong><br /><small>The creature alone</small></ChoiceCard>
+      <ChoiceCard value="card"><strong>Card</strong><small>Its words and controls</small></ChoiceCard>
+      <ChoiceCard value="pip"><strong>Picture</strong><small>The call, small</small></ChoiceCard>
+      <ChoiceCard value="avatar"><strong>Avatar</strong><small>The creature alone</small></ChoiceCard>
     </RadioGroup>;
   },
 };

@@ -551,7 +551,7 @@ test("a phone's header avatars switch the call at a tap, and the chevron brings 
   await act(async () => { fireEvent.click(within(sidebar).getByRole("button", { name: "Close conversations" })); });
   expect(sidebar).not.toHaveAttribute("data-open");
   await act(async () => { fireEvent.click(chevron()); });
-  await act(async () => { fireEvent.click(document.querySelector(".conversations-scrim")!); });
+  await act(async () => { const scrim = document.querySelector(".conversations-scrim")!; fireEvent.pointerDown(scrim); fireEvent.click(scrim); });
   expect(sidebar).not.toHaveAttribute("data-open");
   await act(async () => { fireEvent.click(chevron()); });
   await act(async () => { fireEvent.keyDown(document, { key: "Escape" }); });
@@ -972,7 +972,7 @@ test("the voice error lies over the stage's top as one alert, outside the tile; 
   patch(store, { bootError: { text: "Algo falló con la voz.", details: "TypeError\nFailed to fetch" } });
   expect(document.querySelectorAll("#error")).toHaveLength(1);
   expect(document.querySelector(".stage-tile #error")).toBeNull();
-  const card = document.querySelector<HTMLElement>(".call-stage > #error")!;
+  const card = document.querySelector<HTMLElement>(".stage-band > #error")!;
   expect(card).toHaveAttribute("role", "alert");
   expect(card).toHaveTextContent("Algo falló con la voz.");
   expect(card.querySelector("details, summary, button")).not.toBeNull();

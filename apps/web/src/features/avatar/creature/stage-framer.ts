@@ -18,10 +18,8 @@ import { capCentre, capCentreSteps, FRAME_EASE, OPTIC, stageBands, type FrameAsk
 
 /** The reference's desktop stage distance (creator.js VIEWS.desktop). */
 const DESKTOP_ZOOM = 1.32;
-/** The creature's size on the stage, a share of what the framing alone gives (operator, 2026-11-05): half on a desktop;
- *  on a phone, whose creature is framed to the screen's width and its scene to its height, a little more, so the two keep
- *  the same proportion as on a desktop. */
-const CREATURE_SIZE = { desktop: 0.5, phone: 0.65 };
+/** The creature's size on the stage, a share of what the framing alone gives: the same on a desktop and on a phone. */
+const CREATURE_SIZE = 0.65;
 /** The phone's framing until measured, and its side margin and centre (creator.js PHONE). */
 const PHONE = { side: 0.05, mid: 0.5, zoom: 2.6 };
 
@@ -64,8 +62,8 @@ export interface FramerHost {
   stage: Stage;
   item: StageItem;
   canvas: HTMLCanvasElement;
-  /** Draws the creature in `state`'s key pose (its acts as they are, no gaze, no startle) with the camera at `zoom` and
-   *  `lookY` (undefined: the rig's own): a trial framing, the same whenever it is drawn. */
+  /** Draws the creature in `state`'s key pose (no gaze, no startle; its acts as they are, but none at rest, "idle") with the camera
+   *  at `zoom` and `lookY` (undefined: the rig's own): a trial framing, the same whenever it is drawn. */
   render(zoom: number, lookY: number | undefined, state: string, into: HTMLCanvasElement): void;
   /** What it acts out now (the product's state). */
   mood(): string;
@@ -133,7 +131,7 @@ export class StageFramer {
     return { w: this.boxed.w, h: this.boxed.h, dx: a?.dx ?? 0, dy: a?.dy ?? 0 };
   }
   /** The canvas's box on screen, read once per layout change (its resize, a new ask), never on the frames' path where the
-   *  cards' and the backdrop's positions are written. */
+   *  cards' positions are written. */
   private boxed: { w: number; h: number } | null = null;
   /** When the ease running started (performance.now). */
   private easeT0 = 0;
@@ -188,7 +186,7 @@ export class StageFramer {
    *  rig's own look height, as the reference draws it. */
   private camera(v: View, f: Framing): { zoom: number; lookY: number | undefined } {
     // A phone's view comes with its look height (phoneFit); a desktop's does not.
-    const zoom = (v.zoom * f.zk) / (v.lookY != null ? CREATURE_SIZE.phone : CREATURE_SIZE.desktop);
+    const zoom = (v.zoom * f.zk) / CREATURE_SIZE;
     if (v.lookY == null && f.lift === 0 && f.zk === 1) return { zoom, lookY: undefined };
     return { zoom, lookY: (v.lookY != null ? v.lookY : 0.3 - (zoom - 1) * 0.55) - f.lift };
   }
@@ -418,7 +416,8 @@ export class StageFramer {
       else if (m === "working") this.turnPose = "working";
       else if (!this.turnPose) this.turnPose = ask.opener ?? (m === "listening" ? "listening" : "speaking");
     } else if (!this.turnPose) this.turnPose = ask.opener ?? "speaking";
-    const pose = rest ? (this.host.mood() === "working" ? "working" : "idle") : this.turnPose!;
+    // At rest it is fitted on its resting pose whatever it is doing: starting to work changes the pose, not the place.
+    const pose = rest ? "idle" : this.turnPose!;
     const v = this.view(ask.phone), key = this.keyOf(ask, rest, pose, v);
     if (!key) return;
     const { gap } = stageBands(ask.h, ask.phone);
@@ -543,7 +542,7 @@ export class StageFramer {
   }
 
   private prefetch(ask: FrameAsk, rest: boolean, v: View) {
-    const todo: Array<[boolean, string]> = rest ? [[false, "listening"], [false, "speaking"]] : ask.phone ? [] : [[true, this.host.mood() === "working" ? "working" : "idle"]];
+    const todo: Array<[boolean, string]> = rest ? [[false, "listening"], [false, "speaking"]] : ask.phone ? [] : [[true, "idle"]];
     for (const [r, pose] of todo) {
       const a = { ...ask, rest: r }, key = this.keyOf(a, r, pose, v);
       if (key && !this.solved.has(key)) this.job(a, r, pose, v, key, undefined, true);

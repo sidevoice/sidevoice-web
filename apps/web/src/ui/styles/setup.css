@@ -1,0 +1,74 @@
+/* The step-by-step pieces (primitives/Setup.tsx), after components.css: the bar's rules outweigh a button's own. */
+
+/* ----- ProgressSteps */
+.ui-progress-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sv-space-1); margin: 0; padding: 0; list-style: none; }
+.ui-progress-steps li { height: 3px; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); }
+[data-theme="dark"] .ui-progress-steps li { background: var(--sv-border); }
+.ui-progress-steps li[data-state="done"], .ui-progress-steps li[data-state="current"] { background: var(--sv-accent); }
+.ui-progress-steps[data-complete] li:last-child { background: var(--sv-voice); transform-origin: left; animation: ui-progress-draw 400ms var(--sv-ease) 300ms both; }
+@keyframes ui-progress-draw { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .ui-progress-steps[data-complete] li:last-child { animation: none; } }
+
+/* ----- ActionBar */
+.ui-action-bar { --bar-inline: var(--sv-space-6); display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--sv-space-2); flex: none; padding: var(--sv-space-4) var(--bar-inline);
+  background: linear-gradient(var(--sv-hairline), var(--sv-hairline)) top center / calc(100% - 2 * var(--bar-inline)) 1px no-repeat; }
+.ui-action-bar:not(:has(.ui-button)) { display: none; }
+.ui-action-bar .ui-button { white-space: nowrap; }
+/* Back's words stand on the column's start edge: the ghost button hangs by its padding. */
+.ui-action-bar > [data-bar="back"] { margin-inline: calc(-1 * var(--sv-space-3)) auto; gap: var(--sv-space-1); }
+.ui-action-bar[data-single] { flex-wrap: nowrap; }
+.ui-action-bar[data-single] > .ui-button { flex: none; }
+.ui-action-bar > [data-bar="reason"] { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: end; }
+.ui-action-bar > [data-bar="note"] { flex: 1 1 0; min-width: 0; margin: 0; }
+/* A form's button sent here is laid out as one of the bar's own. */
+.ui-action-bar > [data-bar="slot"] { display: contents; }
+@media (max-width: 599px), (max-height: 520px) {
+  .ui-action-bar { --bar-inline: var(--sv-space-4); padding: var(--sv-space-3) var(--bar-inline) calc(var(--sv-space-3) + env(safe-area-inset-bottom)); }
+  .ui-action-bar > .ui-button--primary, .ui-action-bar > [data-bar="slot"] > .ui-button { flex: 1 1 auto; }
+  .ui-action-bar > [data-bar="note"] { flex: 1 0 100%; order: -1; }
+  /* On a phone a one-line bar keeps its line: Back is its chevron (its name still said), the actions their own width. */
+  .ui-action-bar[data-single] > .ui-button--primary { flex: none; }
+  .ui-action-bar[data-single] > [data-bar="back"] { margin-inline-start: calc(-1 * var(--sv-space-2)); padding-inline: var(--sv-space-2); }
+  .ui-action-bar[data-single] [data-bar="back-label"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-action-bar[data-single] > .ui-button:not([data-bar="back"]) { padding-inline: var(--sv-space-3); }
+  /* With a quiet second action it is one row, never a partial wrap and never wider than its box: the text buttons at their
+   * own width, the main action the rest. When even that does not fit (below), it is deliberately stacked. In between, the
+   * room comes from the quiet action, whose words take a second line; the main action keeps its whole label and icon. */
+  .ui-action-bar:has(> [data-bar="quiet"]) { flex-wrap: nowrap; gap: var(--sv-space-1); }
+  .ui-action-bar:has(> [data-bar="quiet"]) > .ui-button { padding-inline: var(--sv-space-3); }
+  .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="back"] { margin-inline-start: calc(-1 * var(--sv-space-2)); padding-inline: var(--sv-space-2); }
+  .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="quiet"] { flex: 0 1 auto; min-width: min-content; white-space: normal; }
+  .ui-action-bar:has(> [data-bar="quiet"]) > .ui-button--primary, .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="slot"] > .ui-button { flex: 1 0 auto; }
+  /* A quiet action with long words (`data-wide`) takes the room left, the main action its own width; Back is its chevron. */
+  .ui-action-bar:has(> [data-wide]) > [data-bar="quiet"] { flex: 1 1 0; }
+  .ui-action-bar:has(> [data-wide]) > .ui-button--primary { flex: 0 0 auto; }
+  .ui-action-bar:has(> [data-wide]) [data-bar="back-label"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container setup (max-width: 23rem) {
+  .ui-action-bar:has(> [data-bar="quiet"]) { flex-wrap: wrap; row-gap: var(--sv-space-2); }
+  .ui-action-bar:has(> [data-bar="quiet"]) > .ui-button--primary, .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="slot"] > .ui-button { order: -1; flex: 1 0 100%; }
+  .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="reason"] { order: -2; flex: 1 0 100%; white-space: normal; text-align: start; }
+  .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="back"] { margin-inline-start: calc(-1 * var(--sv-space-3)); padding-inline: var(--sv-space-3); }
+  .ui-action-bar[data-single]:has(> [data-bar="quiet"]) [data-bar="back-label"] { position: static; width: auto; height: auto; clip-path: none; }
+}
+/* At a phone's larger text sizes (data-text-large, from 1.2) one line cannot hold: the labels wrap and so do the actions,
+ * before anything leaves the screen. */
+:root[data-text-large] .ui-action-bar { flex-wrap: wrap; }
+:root[data-text-large] .ui-action-bar .ui-button { max-width: 100%; white-space: normal; line-height: 1.25; padding-block: var(--sv-space-2); }
+:root[data-text-large] .ui-action-bar > .ui-button:not([data-bar="back"]) { flex: 1 1 auto; }
+
+/* ----- NumberedSteps: the number in a neutral disc at the start, its words and command in the column beside it. */
+.ui-numbered-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-4); margin: 0; padding: 0; list-style: none; counter-reset: ui-step; }
+.ui-numbered-steps > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); min-width: 0; padding-inline-start: 36px; counter-increment: ui-step; }
+.ui-numbered-steps > li::before {
+  content: counter(ui-step); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--sv-bg-sunken); color: var(--sv-text-muted); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
+}
+/* In the dark the sunken tone is lost on the page: the disc is the surface. */
+[data-theme="dark"] .ui-numbered-steps > li::before { background: var(--sv-surface); }
+
+/* ----- a step's title (a Heading marked `data-step-title`): the headline, a step down the scale on a small screen, where
+ * its 24px would wrap most titles. */
+@media (max-width: 599px), (max-height: 520px) {
+  .ui-heading.sv-text-2xl[data-step-title] { font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); }
+}

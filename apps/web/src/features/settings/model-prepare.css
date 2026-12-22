@@ -122,8 +122,14 @@
 .ui-select-item:has(.model-list-size, .model-list-badges) .ui-select-item-text > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* That the model does not speak the language in use: its own line under the hardware, as quiet. */
 .model-list-unsupported { display: block; }
-/* The spec sheet (ModelSheet): what the model is on one line (DescriptionList "line"), its state at the end. */
+/* The spec sheet (ModelSheet): what the model is on one line (DescriptionList "line"), its state at the end of the first one,
+   beside the facts even where they wrap; under them only where they would be left too narrow. */
+.model-sheet { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sv-space-1) var(--sv-space-3); }
+.model-sheet-facts { flex: 1 1 11rem; }
+.model-sheet-status { flex: 0 1 auto; justify-content: flex-end; margin-inline-start: auto; }
+.model-sheet-status:has(.model-prepare-bar, .model-prepare-alert) { flex: 1 0 100%; margin-inline-start: calc(-1 * var(--sv-space-4)); }
 .model-sheet-languages { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); }
+.model-sheet-size > span { white-space: nowrap; }
 .model-sheet strong { font-weight: 600; }
 /* The notice right after the languages, a small chip in the warning's soft tone (with its mark: not by colour alone). */
 .model-sheet-languages .model-prepare-notice { padding: 0 var(--sv-space-1-5); border-radius: var(--sv-radius-sm); background: var(--sv-warning-soft); }

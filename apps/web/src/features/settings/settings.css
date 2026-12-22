@@ -149,8 +149,8 @@
 @media (max-width: 767px) {
   .ui-dialog.settings-page[data-layout] .ui-dialog-head { gap: var(--sv-space-2); min-height: var(--sv-header-height);
     padding: calc(var(--sv-space-3) + env(safe-area-inset-top)) max(var(--sv-space-4), env(safe-area-inset-right)) var(--sv-space-3) max(var(--sv-space-4), env(safe-area-inset-left)); }
-  /* One line, cut short when long (a machine's name: whole on its page). Focus goes to it, never by Tab. */
-  .settings-page .ui-dialog-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* It wraps when long (a longer language, large text, a machine's name), never cut. Focus goes to it, never by Tab. */
+  .settings-page .ui-dialog-title { overflow-wrap: anywhere; }
   .settings-page .ui-dialog-title:focus { outline: none; }
   .settings-back { flex: none; width: 44px; height: 44px; margin-inline-start: calc(-1 * var(--sv-space-2)); }
   .settings-back svg:dir(rtl) { transform: scaleX(-1); }
@@ -276,6 +276,12 @@
 .floating-card-corners { display: grid; grid-template-columns: repeat(2, 28px); grid-template-rows: repeat(2, 18px); gap: 4px 34px; padding: 6px 8px;
   border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); }
 .floating-card-corner { width: 28px; height: 18px; padding: 0; border: 1.5px solid var(--sv-border-strong, var(--sv-border)); border-radius: 4px; background: none; cursor: pointer; }
+/* On touch each reaches 44px, further than it shows, and they stand that far apart. */
+@media (pointer: coarse) {
+  .floating-card-corners { row-gap: 26px; padding-block: 14px; }
+  .floating-card-corner { position: relative; }
+  .floating-card-corner::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+}
 .floating-card-corner[aria-checked="true"] { border-color: var(--sv-accent); background: color-mix(in srgb, var(--sv-accent) 35%, transparent); }
 .floating-card-corner:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 

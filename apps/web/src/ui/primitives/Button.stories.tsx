@@ -28,7 +28,7 @@ function Role({ name, use, children }: { name: string; use: string; children: Re
     <div className="catalogue-row">{children}</div>
   </>;
 }
-const roles = { display: "grid", gridTemplateColumns: "minmax(180px, 260px) minmax(0, 1fr)", gap: "18px 24px", alignItems: "center" } as const;
+const roles = { display: "grid", gridTemplateColumns: "minmax(0, 260px) minmax(min-content, 1fr)", gap: "18px 24px", alignItems: "center" } as const;
 /** What the catalogue's Copy details copies: a failed service's details, as JSON. */
 const DETAILS = JSON.stringify({ state: "service-failed", service: "launchd", attempts: 2, limit: 3 }, null, 2);
 
@@ -142,7 +142,7 @@ export const InteractionStates: Story = {
   name: "Hover, press, focus",
   parameters: { pseudo: { hover: [".is-hover"], active: [".is-press"], focusVisible: [".is-focus"] } },
   render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: `max-content repeat(${INTERACTIONS.length}, max-content)`, gap: "12px 16px", alignItems: "center" }}>
+    <div style={{ display: "grid", gridTemplateColumns: `max-content repeat(${INTERACTIONS.length}, max-content)`, gap: "12px 10px", alignItems: "center" }}>
       <span />
       {INTERACTIONS.map((state) => <p key={state} className="catalogue-label" style={{ margin: 0 }}>{state}</p>)}
       {LOOKS.map(({ name, props }) => <div key={name} style={{ display: "contents" }}>

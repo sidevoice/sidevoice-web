@@ -391,7 +391,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   );
   const form = (
     <form id={formId} className="pairing-form" onSubmit={submit} aria-busy={!!busy} noValidate>
-      <Text tone="default" className="pairing-intro">{t("pairing.intro")}</Text>
+      <Text tone="muted">{t("pairing.intro")}</Text>
       <Field label={t("pairing.code")} error={fieldError?.field === "code" ? t(fieldError.key) : undefined}
         aside={scanner ? <Button ref={scanButton} variant="ghost" size="sm" className="pairing-scan-link" disabled={scanBusy} onClick={() => void scan()}><ScanCodeIcon />{t("pairing.scan")}</Button> : undefined}
         hint={preview ? <Text as="span" tone="positive" className="pairing-recognised"><CheckIcon size={14} />{t("pairing.recognised", { host: named(preview.host, t), minutes: minutesLeft(preview, now) })}</Text> : undefined}>
@@ -418,7 +418,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       {/* How to get a code, last: the quiet link (help, it changes nothing), the commands in its panel. */}
       <div className="pairing-how">
         <DisclosureLink className="pairing-how-toggle" open={how} controls={howId} onClick={() => setHow(!how)}>{t("pairing.howToggle")}</DisclosureLink>
-        <DisclosurePanel id={howId} className="pairing-how-body" open={how}><ConnectorSteps /></DisclosurePanel>
+        <DisclosurePanel id={howId} className="pairing-how-body" open={how} plain><ConnectorSteps /></DisclosurePanel>
       </div>
       {submitIn === undefined ? <div className="pairing-form-actions">{connect}</div> : submitIn && createPortal(connect, submitIn)}
     </form>

@@ -63,8 +63,8 @@ it.each(["t1", "sidevoice-web"])("the reach holds every pose of every act, and t
   const { stage, item, reach } = await measured(seed);
   expect(reach).toBeGreaterThan(20);
   expect(reach).toBeLessThan(W / 2);
-  // the camera the stage draws a desktop's creature with at rest (zoom 1.32 over its 0.5 size, no lift)
-  const zoom = 1.32 / 0.5, cam = stage.camera;
+  // the camera the stage draws a desktop's creature with at rest (zoom 1.32 over its 0.65 size, no lift)
+  const zoom = 1.32 / 0.65, cam = stage.camera;
   cam.aspect = W / H; cam.updateProjectionMatrix();
   cam.position.set(0, 0.6, 6.7 * zoom); cam.lookAt(0, 0.3 - (zoom - 1) * 0.55, 0); cam.updateMatrixWorld();
   const c = item.c as unknown as { root: Mesh & { rotation: { y: number }; updateMatrixWorld(force: boolean): void }; minY: number; setAct(layer: string, name: string | null, opts?: object): void; actFrame(t: number, still: boolean, st: Record<string, number>, lvl: number): void };
@@ -121,4 +121,25 @@ it("a creature held still while it listens is framed with room for the startle's
   };
   // listening's key pose is the idle one's lifted by the hop: the same rig pose, plus HOP_LIFT
   expect(top("listening") - top("idle")).toBeGreaterThanOrEqual(HOP_LIFT * 0.9);
+});
+
+it("starting to work changes the pose, not the place: at rest it is framed once, on its resting pose", () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  canvas.getBoundingClientRect = () => new DOMRect(0, 0, W, H);
+  canvas.getClientRects = () => [new DOMRect(0, 0, W, H)] as unknown as DOMRectList;
+  document.body.append(canvas);
+  const stage = new Stage(768, "wide", { fixed: true }) as unknown as Stage;
+  const item = stage.add(rigSpec(creatureFromSeed("t1")), canvas, { turn: 0, off: 0 });
+  const frame = new StageFrame(), poses: string[] = [];
+  frame.ask({ w: W, h: H, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+  let mood = "idle";
+  const framer = new StageFramer({ stage, item, canvas, render: (_z, _l, state) => { poses.push(state); }, mood: () => mood, drawn: () => true, poke() {}, aspect: () => W / H, measured() {} }, frame);
+  framer.step();
+  const { key, target } = frame.answer!;
+  mood = "working"; framer.step();
+  expect(frame.answer).toMatchObject({ key, target });
+  expect(poses.length).toBeGreaterThan(0);
+  expect(new Set(poses)).toEqual(new Set(["idle"]));
+  framer.dispose(); canvas.remove();
 });

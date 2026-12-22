@@ -65,6 +65,12 @@ export function DialogSurface({ titleId, title, eyebrow, description, leading, f
   );
 }
 
+/** A surface drawn in place rather than in a modal (the catalogue's specimens), with the card a small dialog is: its
+ *  width, corner and shadow. */
+export function DialogInPlace({ children }: { children: ReactNode }) {
+  return <div className="ui-confirm-surface">{children}</div>;
+}
+
 interface DialogBase extends SurfaceProps {
   id?: string;
   /** Its name when its title is not (a page whose title says the level it shows rather than the page): read in place of the

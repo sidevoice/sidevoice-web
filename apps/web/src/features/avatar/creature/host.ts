@@ -469,7 +469,8 @@ export class LiveCreature {
     this.fit();
     if (opts.frame && !face) {
       this.framer = new StageFramer({ stage, item: this.item, canvas: opts.canvas, poke: () => this.poke(),
-        render: (zoom, lookY, state, into) => { const shown = this.item.canvas; this.item.canvas = into; try { this.draw(nowS(), true, { zoom, lookY, state }); } finally { this.item.canvas = shown; } },
+        render: (zoom, lookY, state, into) => { const shown = this.item.canvas; this.item.canvas = into; const putBack = state === "idle" ? this.putActsAway() : null;
+          try { this.draw(nowS(), true, { zoom, lookY, state }); } finally { putBack?.(); this.item.canvas = shown; } },
         mood: () => this.mood, drawn: () => !MODES[this.mood].poster, aspect: () => this.fullAspect(),
         measured: () => { opts.canvas.dataset.reach = "measured"; if (this.fit(false)) { this.canvasChanged(); this.poke(); } } }, opts.frame);
       this.framer.hold(!this.moving);
@@ -502,14 +503,16 @@ export class LiveCreature {
   }
 
   /** Whether this scene is drawn at a desktop's ceilings: its stage's framing says the device is a desktop (a fine pointer or the
-   *  desktop app, never a handset in any orientation: FrameAsk.desktop). Held still too (reduced motion, a renderer with no GPU): it is
-   *  one draw a change, and as sharp. A scene with no framing, not asked yet, or a handset's keeps the phone's. */
+   *  desktop app, never a handset in any orientation: FrameAsk.desktop). Held still too (reduced motion, a renderer with no GPU): the
+   *  screen's own pixels, all of them. A scene with no framing, not asked yet, or a handset's keeps the phone's. */
   private desktop(): boolean { return this.opts.frame?.request?.desktop === true; }
 
-  /** The pixels to a css px it is drawn for: the screen's, and on a desktop (its stage, the floating card) never under 2. On a plain screen
-   *  each pixel is then brought down from four, so a line one pixel thin is as clean there as on a sharp one. The stage's are the
-   *  governor's to take back where its frames do not hold, as a sharp screen's are (quality.ts). */
-  private pixelRatio(): number { const dpr = globalThis.devicePixelRatio || 1; return this.opts.sharp || this.desktop() ? Math.max(2, dpr) : dpr; }
+  /** The pixels to a css px it is drawn for: the screen's, and where a desktop's stage moves, or for a sharp face, never under 2. On a
+   *  plain screen each pixel is then brought down from four, so a line one pixel thin is as clean there as on a sharp one. The stage's
+   *  are the governor's to take back where its frames do not hold, as a sharp screen's are (quality.ts). A stage held still has no
+   *  governor, may have no GPU, and is drawn again for every move of the pointer it looks at: the screen's own pixels. A sharp face
+   *  held still looks at nothing, and is drawn once. */
+  private pixelRatio(): number { const dpr = globalThis.devicePixelRatio || 1; return this.opts.sharp || (this.moving && this.desktop()) ? Math.max(2, dpr) : dpr; }
 
   /** The canvas takes its box's shape, so nothing is stretched, and as many pixels as the box shows (quality.ts sceneSize, at
    *  the governor's scale), up to the creator's 960 px tall. `measure`: the box is read again (a layout), else it is as last read. */
@@ -724,7 +727,7 @@ export class LiveCreature {
     if (moving === this.moving) return;
     this.moving = moving; this.framer?.hold(!moving);
     if (moving && this.faceFraming) this.measureFace();
-    if (this.fit(false)) this.canvasChanged(); // (a held creature is drawn at a phone's pixels: desktop())
+    if (this.fit(false)) this.canvasChanged(); // (a creature held still is drawn for the screen's own pixels: pixelRatio)
     this.poke();
   }
 
@@ -861,6 +864,14 @@ export class LiveCreature {
     const { canvas } = this.opts, camera3 = this.stage.camera, windowed = this.slot === "scene" && this.laid < 1 && canvas.width > 0;
     if (windowed) { const fullW = canvas.width / this.laid; camera3.setViewOffset(fullW, canvas.height, (fullW - canvas.width) / 2, 0, canvas.width, canvas.height); }
     try { this.stage.draw(item, t, lvl, still); } finally { if (windowed) camera3.clearViewOffset(); }
+  }
+
+  /** Every act (props, cogs, a pastime) out of the drawing until what it returns is called: the creature at rest is framed the same
+   *  whatever it has on the go. */
+  private putActsAway(): () => void {
+    const c = this.item.c, acts = c.layers, shown = Object.values(acts).flatMap((act) => act.groups).filter((g) => g.visible);
+    c.layers = {}; for (const g of shown) g.visible = false;
+    return () => { c.layers = acts; for (const g of shown) g.visible = true; };
   }
 
   /** A moving face's footprint asked for (once): its zoom from it when it comes. A face held still never needs it. */

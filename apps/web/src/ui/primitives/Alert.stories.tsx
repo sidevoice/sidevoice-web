@@ -2,12 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
+import { Group, RowPart } from "./Card";
 import { RefreshIcon } from "../icons/Icons";
 import { Snippet } from "./Snippet";
 
 /* One structure, inline first: an icon, a title, a body, its Details, at most one action (secondary, with its icon), and
  * its ×, which every alert has, in every tone and placement (operator, 2026-12-01): nothing turns it off. Press it: the
- * alert goes until its cause changes (its tone or its words). The tone is the icon and the ring: neutral, accent, positive,
+ * alert goes until its cause changes (its tone or its words). The tone is the icon and the wash: neutral, accent, positive,
  * warning (amber: needs attention), danger (red: errors only). From the simplest to the most complex, then the alignment
  * board (every variant, side by side), then the other placement: quiet. */
 const meta = {
@@ -81,7 +82,7 @@ export const WithFooter: Story = {
 /** The alignment board: the icon, the action and the × on the first line in every variant — with a title or without, one
  *  line or several, with Details, a footer, an action, or all of them; the × in every one. */
 export const Alignment: Story = {
-  parameters: { catalogue: { width: 1180 } },
+  parameters: { catalogue: { width: 0 } },
   render: () => {
     const long = "Sidevoice could not reach the machine at its last address. It keeps trying in the background; you can also try again now.";
     const variants: [string, ReactElement][] = [
@@ -99,8 +100,8 @@ export const Alignment: Story = {
       ["everything", <Alert tone="danger" title="The download failed" details="ECONNRESET: socket hang up" action={retry}
         footer={<Snippet text="npx sidevoice@latest install" />}>Check the connection and try again.</Alert>],
     ];
-    return <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "20px 28px", alignItems: "start" }}>
-      {variants.map(([name, alert]) => <div key={name} className="catalogue-stack"><p className="catalogue-label">{name}</p>{alert}</div>)}
+    return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 400px), 1fr))", gap: "20px 28px", alignItems: "start" }}>
+      {variants.map(([name, alert]) => <div key={name} className="catalogue-stack" style={{ gap: 6 }}><p className="catalogue-label" style={{ margin: 0 }}>{name}</p>{alert}</div>)}
     </div>;
   },
 };
@@ -112,7 +113,7 @@ export const Alignment: Story = {
  *  screen's, so a narrow column on a desktop does the same. */
 export const NarrowColumn: Story = {
   name: "Narrow column: the action under the words",
-  parameters: { catalogue: { width: 980 } },
+  parameters: { catalogue: { width: 0 } },
   render: () => {
     const update = <Button variant="secondary" size="sm"><RefreshIcon />Restart</Button>;
     const alerts = (): [string, ReactElement][] => [
@@ -122,13 +123,29 @@ export const NarrowColumn: Story = {
       ["everything", <Alert tone="danger" title="The download failed" details="ECONNRESET: socket hang up" action={retry}>Check the connection and try again.</Alert>],
       ["no action: the × alone stays beside the words", <Alert tone="accent" title="Sidevoice sends crash reports. Turn this off in Settings." />],
     ];
-    return <div style={{ display: "grid", gridTemplateColumns: "360px 560px", gap: "20px 28px", alignItems: "start" }}>
-      {(["360px", "560px"] as const).map((width) => <div key={width} className="catalogue-stack">
+    return <div style={{ display: "flex", flexWrap: "wrap", gap: "20px 28px", alignItems: "start" }}>
+      {(["360px", "560px"] as const).map((width) => <div key={width} className="catalogue-stack" style={{ flex: width === "360px" ? "0 1 360px" : "1 1 480px", minWidth: 0, maxWidth: width }}>
         <p className="catalogue-label">{width}</p>
-        {alerts().map(([name, alert]) => <div key={name} className="catalogue-stack" style={{ gap: 6 }}><p className="catalogue-label">{name}</p>{alert}</div>)}
+        {alerts().map(([name, alert]) => <div key={name} className="catalogue-stack" style={{ gap: 6 }}><p className="catalogue-label" style={{ margin: 0 }}>{name}</p>{alert}</div>)}
       </div>)}
     </div>;
   },
+};
+
+/** Several at once, as a page can have them: a wash each and no edge, so they do not read as a pile of cards. On a group's
+ *  card there is no wash either: the alert is one of the card's lines. */
+export const Together: Story = {
+  render: () => (
+    <div className="catalogue-stack" style={{ maxWidth: 560, gap: 12 }}>
+      <Alert tone="warning" title="The microphone isn't allowed yet" action={<Button variant="secondary" size="sm">Allow</Button>} />
+      <Alert tone="danger" title="The download failed" details="ECONNRESET: socket hang up" action={retry}>Check the connection and try again.</Alert>
+      <Alert tone="accent" title="Sidevoice 0.36.0 is ready">Restart to finish updating.</Alert>
+      <Group title="Models">
+        <RowPart><Alert tone="danger" title="The download failed" action={retry}>Check the connection and try again.</Alert></RowPart>
+        <RowPart><Alert tone="warning">The provider refused this key.</Alert></RowPart>
+      </Group>
+    </div>
+  ),
 };
 
 /** Quiet: an icon and a sentence, no fill and no ring, for a hint in a dense place (the logs, a model's facts) — and its ×,

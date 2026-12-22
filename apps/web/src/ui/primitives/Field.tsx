@@ -15,7 +15,8 @@ import { WarningIcon } from "../icons/Icons";
  * (styles/components.css), and no × (operator, 2026-12-03): the error goes once the field is corrected, it is not a notice to
  * put away. The one exception to "every Alert has its ×" (T45), and the Field's own: it draws the Alert's look (AlertFrame,
  * inside the components module) rather than an Alert, so no prop can turn an Alert's × off. Either way the control is
- * aria-invalid and described by the sentence alone, never by the Details. */
+ * aria-invalid and described by the sentence alone, never by the Details; without an error, what the control says of itself
+ * (`invalid`) stays. */
 
 interface FieldProps {
   label: ReactNode;
@@ -34,7 +35,7 @@ export function Field({ label, hint, error, errorDetails, aside, className, chil
   const id = children.props.id ?? auto;
   const described = [error && id + "-error", hint && id + "-hint"].filter(Boolean).join(" ") || undefined;
   const control = isValidElement(children)
-    ? cloneElement(children, { id, "aria-describedby": described, "aria-invalid": error ? true : undefined })
+    ? cloneElement(children, { id, "aria-describedby": described, ...(error ? { "aria-invalid": true } : {}) })
     : children;
   return (
     <div className={cn("ui-field", className)} data-invalid={error ? true : undefined}>

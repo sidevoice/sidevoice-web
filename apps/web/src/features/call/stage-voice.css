@@ -188,6 +188,5 @@
 .stage-captions > .vcap.sent .vcap-said { padding-top: 0; margin-top: 0; }
 .stage-captions > .vcap.sent .vcap-said > span { -webkit-line-clamp: var(--vcap-lines, 2); line-clamp: var(--vcap-lines, 2); }
 .stage-captions > .vcap.card.pill { --turn-fill: transparent; --turn-edge: transparent; --turn-inner: none; --turn-ink: var(--sv-accent-text); --turn-bars: var(--sv-accent-text); --pill-fs: var(--fs); height: var(--lh); padding: 0; }
-/* The agent's harness, model and effort, while nothing is said. */
-.stage-captions > .stage-tags { position: static; grid-area: 1 / 1; max-width: 100%; font-size: var(--sv-font-sm); transform: none; pointer-events: auto; }
-.stage-captions:has(> .vcap) > .stage-tags { display: none; }
+/* Both speakers' words stand in one place with no ground of their own: what is leaving is gone at once as another comes in. */
+.stage-captions:has(> .vcap:not([data-leaving])) > .vcap[data-leaving] { visibility: hidden; }

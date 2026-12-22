@@ -25,6 +25,7 @@ import { OnboardingProvider, useOnboarding } from "../features/onboarding/onboar
 import { Wizard } from "../features/onboarding/Wizard";
 import { callArea } from "../features/onboarding/onboarding-flow";
 import { VoiceSetupCard } from "../features/call/VoiceSetupCard";
+import { JoinNotice } from "../features/call/JoinStatus";
 import { MicrophoneNotices } from "../features/call/MicrophoneNotices";
 import { useRoomStore } from "../state/room-store";
 import type { OnboardingRepository, OnboardingStep } from "../services/onboarding-state";
@@ -99,6 +100,7 @@ function RoomContent() {
               <StorageBlockedBanner />
               <LocalHostBanner />
               <ServiceFailureNotices />
+              <JoinNotice paused={callBlocked} />
               <MicrophoneNotices paused={callBlocked} />
               <CrashReportsNotice />
               <UpdateNotice />

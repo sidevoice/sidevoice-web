@@ -10,7 +10,7 @@ eyes (Void, MIT: see `THIRD_PARTY_NOTICES.md`).
 |---|---|
 | `rig.js` | the rig (`Creature3D`) and the stage that draws it (`Stage`): the 18 bodies, the eyes and lids, the built-in parts, the states' motion (`STATES3D`), the act layers. Its shapes, poses and timings are the reference's `creature3d.js`; what it looks like is `drawn.js`. Plain JavaScript; `rig.d.ts` declares what TypeScript reads of it |
 | `drawn.js` | how a creature is drawn (operator, 2026-12-22: flat, clean and crisp, "like an anime"): flat colour with one shade whose one edge is cut in the shader, a thin line of one weight in the creature's own deep hue, the iris, the lids, the tapering ink strokes and the flat floor shadow. The only finish: see "How it is drawn" |
-| `accessories.js` | the ears, hats, face items and eyewear, and the special eye styles, registered into the rig's registries. The reference's shapes, fitted to the thin line: each says how its line stands on what it lies on (`sits`), and the bow, the cap and the chef's hat are cut so their line runs whole |
+| `accessories.js` | the ears, hats, face items and eyewear, and the special eye styles, registered into the rig's registries. The reference's shapes, fitted to the thin line: each says how its line stands on what it lies on (`sits`), and the bow, the cap, the chef's hat, the beret and the flower are cut and set so their line runs whole at every turn of the head |
 | `acts.js` | what a creature acts out over its state: the 12 moods, the 5 working styles (crank, hammer, files, type, think) with the busy cogs, and the 9 pastimes (stretch, water, juggle, soup, fish, bubbles, music, read, nap). The reference's `acts.js` (its constants, curves and timings); its few product edits are marked `product:`. Not ported: the desk while working (#476), the shell terminals, the mic hero (the permissions step's), the voice cue lines |
 | `schedule.ts` | which act shows and for how long, without three.js: the reference's lists, its durations (`WORK_DURATION`, `IDLE_DEFS`), the nap's half weight, the turn-taking (`nextWork`: never the same style twice; `nextRest`: quiet, then a pastime that is never the last one) and the fishing's bites (5 s slots, the first bite in the third, then about one in three; a 0.7 s leap) |
 | `catalogue.ts` | what a creature can be (bodies, palette, irises, slots, rarity, colour harmony) and which one a conversation gets: the creator's Random button, its `Math.random` replaced by a stream seeded with the conversation's key (`<machine fingerprint>\|<thread id>`). No three.js |
@@ -36,7 +36,8 @@ The scene is three.js's, the picture is a drawing's (`drawn.js`):
   from behind: one weight at every size of part and of picture (0.0245 of a unit of the creature's world), never under what the host
   asks for (`Stage.leastLine`: about a css pixel). How near it stands (`geometry.userData.sits`) is each part's: in front where a part
   lies on another (a band, a bow), behind where it grows out of it. An ear or a horn is also drawn after the head's own line (`rooted`), so
-  no line crosses its root at any turn of the head.
+  no line crosses its root at any turn of the head; and a beret, which such a part stands up through, masks it (`overEars`, by stencil), so
+  the hat's edge is whole across it instead of cut where the two meet.
 - **A lid** is skin: it takes the light of the face behind it, from a small grid of the face round the eye, so the face's shade runs on
   across it.
 
@@ -77,9 +78,9 @@ resizes only the creatures in motion (one held still keeps the size it was drawn
 ## Drawing one
 
 - **The stage** (`<CharacterAvatar scene live …>`, `framing: "scene"`): one canvas over the whole tile, as many pixels
-  as the tile shows (CSS size × the pixel ratio, at most 2, and on a desktop never less: a plain screen's pixels are each brought down
-  from four, so the thin line is as clean there; refit when the ratio changes under the same CSS box, a window
-  moved to another screen), up to the creator's 960 px tall and 900 k px on a phone, and a 4K frame (2160 px, 8.3 M px) on a desktop stage whose framing says it is not a phone (`quality.ts` `sceneSize`; the ladder's last rung is the same on both), and the renderer is sized to that canvas, so a frame is drawn at the pixels it is shown in (the reference
+  as the tile shows (CSS size × the pixel ratio, at most 2, and on a desktop never less while it moves: a plain screen's pixels are each
+  brought down from four, so the thin line is as clean there; one held still, which may have no GPU and is drawn again as the pointer moves,
+  keeps the screen's own; refit when the ratio changes under the same CSS box, a window moved to another screen), up to the creator's 960 px tall and 900 k px on a phone, and a 4K frame (2160 px, 8.3 M px) on a desktop stage whose framing says it is not a phone (`quality.ts` `sceneSize`; the ladder's last rung is the same on both), and the renderer is sized to that canvas, so a frame is drawn at the pixels it is shown in (the reference
   rendered 1152 × 768 and resampled it, the creator's `viewCam`). The camera
   stands where the stage puts it: by default the reference's desktop distance (`SCENE_ZOOM`, 1.32) with the feet on the
   scene's ground line; a framing `{ zoom, lookY }` (the creator's `item.opts`) replaces it — this is where the stage's

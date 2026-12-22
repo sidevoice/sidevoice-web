@@ -58,7 +58,8 @@ function setRoomError(message){const value=message||null;if(window.sidevoiceUI)w
 function joinStatus(step,{detail='',progress=null,subject=''}={}){roomStore.patch({joinStep:step,joinFailure:'',joinFailureDetails:'',joinDetail:detail?String(detail).slice(0,80):'',joinProgress:progress==null?null:Number(progress),joinSubject:subject})}
 function clearJoinStatus(){roomStore.patch({joinStep:null,joinFailure:'',joinFailureDetails:'',joinDetail:'',joinProgress:null,joinSubject:''})}
 // A join that failed, in words (`ErrorMessage`): its sentence on the join line, what was raw about it behind Details.
-function failJoin(message){roomStore.patch({joinStep:null,joinFailure:message?errorLine(message):'',joinFailureDetails:message?.details||'',joinDetail:'',joinProgress:null,joinSubject:''})}
+// `ended`: the call ended by itself, as it should (nobody there): said as a notice, not as a failure.
+function failJoin(message,{ended=false}={}){roomStore.patch({joinStep:null,joinEnded:ended,joinFailure:message?errorLine(message):'',joinFailureDetails:message?.details||'',joinDetail:'',joinProgress:null,joinSubject:''})}
 // Why a call ended without the person ending it, for the desktop card's exit notice (FLOATING-CARD-SPEC FC7): idle,
 // its machine gone (`detail`: the conversation's title) or refused (`detail`: the sentence the join line shows). Said
 // before the call ends, so the snapshot that says the call is over already says why; cleared as a call starts; a hang-up
@@ -3600,7 +3601,7 @@ function checkIdle(){
  const quiet=Date.now()-lastPersonSignal;
  if(quiet>=IDLE_MS){
   idleWarned=false;callEndedBy('idle','');disconnect('idle');
-  failJoin(bundled('room.failure.idle',{minutes:Math.round(IDLE_MS/60000)}));
+  failJoin(bundled('room.failure.idle',{minutes:Math.round(IDLE_MS/60000)}),{ended:true});
   return;
  }
  if(!idleWarned&&quiet>=IDLE_MS-IDLE_WARN_MS){

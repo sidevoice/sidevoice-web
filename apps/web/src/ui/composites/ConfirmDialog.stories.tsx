@@ -64,7 +64,7 @@ export const EveryQuestion: Story = {
       </Specimen>
       <Specimen name="Settings › Providers · Disconnect a provider (in use)">
         <ConfirmSurface title={`Disconnect ${provider}?`} confirm={"Disconnect"} icon={<UnlinkIcon />} onConfirm={noop} onCancel={noop}>
-          <p className="provider-disconnect-in-use"><WarningIcon size={16} />{`${"Transcription and Voice"} use ${provider} and will stop working until you connect a key again or choose another source.`}</p>
+          <p style={{ display: "flex", alignItems: "flex-start", gap: "var(--sv-space-1-5)" }}><span style={{ flex: "none", marginTop: 3, color: "var(--sv-warning)" }}><WarningIcon size={16} /></span>{`${"Transcription and Voice"} use ${provider} and will stop working until you connect a key again or choose another source.`}</p>
           <p>{`Sidevoice will forget the key ending in ${"7f3a"}. To use ${provider} again, you'll need to paste a key.`}</p>
           <p className="muted">{`The key itself still works at ${provider}: revoke it there if you no longer need it.`}</p>
         </ConfirmSurface>

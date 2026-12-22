@@ -10,7 +10,7 @@ import { VoiceModels, type VoiceModelRow } from "./VoiceModels";
 /* What the call runs on, opened from the stage's title (operator, 2026-10-15): one list of rows — the machine, the agent
  * (its model and effort) and the voice's models — each with where it runs, its state, and what can be done when it needs
  * something. The stage itself stays clean: no chips on it; the title wears a dot while a model needs something, and
- * the agent's badge keeps the tile's foot. In a popover under the title (decided 2026-10-16). */
+ * under it, always in sight, the machine and the agent's model and effort. In a popover under the title (decided 2026-10-16). */
 
 /** An agent by the name its connector gives it; by its harness id when the connector gives none. */
 export function agentName(row: Pick<ParticipantView, "agent" | "harness"> | null | undefined) {
@@ -50,12 +50,14 @@ export function CallDetails({ stage, rows, t }: { stage: StageConversation; rows
   );
 }
 
-/** The stage's title: the conversation's name over its machine, as one button that opens the call's details in a
+/** The stage's title: the conversation's name over its machine and its agent's model, as one button that opens the call's details in a
  *  popover under it; a dot after the name while a voice model needs something, said in words to assistive tech. A
  *  Pressable (its look is its words: the theme's wash on hover and press) in a Heading drawn in the stage's own display
  *  type (call-view.css, .stage-title h2). */
 export function StageHeading({ stage, voice }: { stage: StageConversation; voice: { rows: VoiceModelRow[]; attention: boolean } }) {
   const t = translator();
+  const row = stage.row;
+  const runs = [row?.model, row?.effort].filter(Boolean).join(" · ") || agentName(row);
   const trigger = (
     <Pressable className="stage-heading" aria-haspopup="dialog">
       <span className="stage-heading-name">
@@ -64,7 +66,10 @@ export function StageHeading({ stage, voice }: { stage: StageConversation; voice
         {voice.attention && <span className="stage-attention" aria-hidden="true" />}
         <ChevronIcon size={14} className="stage-heading-chevron" />
       </span>
-      {stage.row?.machine && <span className="stage-machine"><MachinesIcon size={12} /><span>{stage.row.machine}</span></span>}
+      {(row?.machine || runs) && <span className="stage-runs">
+        {row?.machine && <span className="stage-machine"><MachinesIcon size={12} /><span>{row.machine}</span></span>}
+        {runs && <span className="stage-machine stage-model">{row?.harness && <AgentLogo logo={row.agent?.logo} size={12} />}<span>{runs}</span></span>}
+      </span>}
       <VisuallyHidden>{voice.attention ? ` · ${t("voiceModels.attention")}` : ""} · {t("titleDetail.open")}</VisuallyHidden>
     </Pressable>
   );
