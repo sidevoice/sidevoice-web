@@ -11,8 +11,8 @@ import { aimAt, fitZoom, footprintOf, posedPoints, provisionalReach, type Vec3 }
 /* Where creatures are drawn on a page: two three.js stages (one WebGL context each, whatever the number of creatures),
  * each creature built once into a stage's scene and blitted into its own 2D canvas, as the design reference's creator
  * draws (reference/2026-11-04/src/creator.js): its stage into a canvas as tall as the tile shows, up to 960 px (the reference
- * rendered 1152 × 768 and resampled it; this renders at the canvas's own pixels, quality.ts), and its 256 px square
- * stage for small faces, into a 144 px square. A canvas is drawn from one of two framings:
+ * rendered 1152 × 768 and resampled it; this renders at the canvas's own pixels, quality.ts), and its square
+ * stage for small faces, into a square kept once and brought down to each canvas's own pixels (FACE_PX). A canvas is drawn from one of two framings:
  *
  *  - "scene": the stage's tile. The camera at the reference's desktop distance (VIEWS.desktop, zoom 1.32: "the figure
  *    ~56% of the tile, as the product sizes it"), stepping back where the tile is narrower than a square, and aimed so
@@ -26,7 +26,7 @@ import { aimAt, fitZoom, footprintOf, posedPoints, provisionalReach, type Vec3 }
  *
  * A face can also be live and sharp (`sharp`: the floating card's creature): drawn about 30 times a second like the
  * stage's, on a stage of its own ("card") whose renderer takes the canvas's size, and the canvas takes its box's size in
- * device pixels (capped at CARD_MAX_PX), so it is neither a still nor a 144 px picture stretched over a 2x screen.
+ * device pixels (capped at CARD_MAX_PX), so it is neither a still nor a small picture stretched over a 2x screen.
  *
  * A canvas that moves is drawn about 30 times a second (the creator's frame loop); one that holds still is drawn once per
  * change, in its state's key pose, as the creator draws under reduced motion. The eyes follow the pointer, or the finger
@@ -83,7 +83,7 @@ const FACE_ROOM = 0.02;
 /** The zoom from `framing`'s own at which every point (a pose's, or a footprint's) is inside a face's square with FACE_ROOM to
  *  spare: the framing's own zoom where they already are. */
 export function fittedFace(stage: RigStage, item: Item, framing: { zoom: number }, points: Vec3[]): number {
-  const aim = aimAt(stage, item.c, 1);
+  const aim = aimAt(stage, 1);
   return fitZoom((zoom) => aim({ ...item.opts, ...framing, zoom }), points, framing.zoom, FACE_ROOM);
 }
 /** A sharp face that stands on nothing (the floating card's avatar, `whole`): the face render stepped back further and aimed higher,
@@ -92,8 +92,9 @@ export function fittedFace(stage: RigStage, item: Item, framing: { zoom: number 
  *  splash or the busy cogs reach past the canvas's edges (acts-fit.test.ts measures every act's widest frame against both). Either
  *  framing is then stepped back as far as this creature's own footprint needs (fittedFace: a wide body, a brim, their shadows). */
 export const WHOLE_FACE = { fit: true, zoom: 1.8, lookY: 0.4 } as const;
-/** The face canvas's height, as the creator's. The stage's canvas is as large as the tile shows (quality.ts sceneSize). */
-const FACE_PX = 144;
+/** A still face's render, a square kept per face: twice what a list shows it at on a sharp screen, or more, so each canvas takes it brought
+ *  down to its own box's pixels (paintFace). Its full line in that render: about one pixel of a plain screen at a list's size. */
+const FACE_PX = 288, FACE_LINE = 5.5;
 /** A sharp live face's canvas: its box in device pixels, within these (the stage draws exactly as many pixels as it shows). */
 const CARD_MIN_PX = 64, CARD_MAX_PX = 512;
 
@@ -102,7 +103,7 @@ type Item = StageItem<RigSpec>;
 type RigStage = Stage;
 
 /** The page's three stages: "scene" draws the stage's creature, "face" every still face (and a live face), "card" the sharp
- *  live faces (the floating card's creature), a renderer of their own so a still face's 256 px render is never stretched. */
+ *  live faces (the floating card's creature), a renderer of their own, sized as the canvas they fill. */
 export type Slot = "scene" | "face" | "card";
 
 /* WebGL can be missing (hardware acceleration off, a test's DOM), refused (no context to be had now), or taken away (the
@@ -116,7 +117,7 @@ export type Slot = "scene" | "face" | "card";
  *    shows the fallback (fallback.ts) for the creatures it draws, told by onCreaturesChange. */
 
 /** How each stage is made, again for a new renderer when a lost context comes back. */
-const MAKE: Record<Slot, () => RigStage> = { scene: () => new Stage("paint", 768, "wide", { fixed: true }), face: () => new Stage("paint", 256), card: () => new Stage("paint", 256) };
+const MAKE: Record<Slot, () => RigStage> = { scene: () => new Stage(768, "wide", { fixed: true }), face: () => new Stage(FACE_PX, "", { leastLine: FACE_LINE }), card: () => new Stage(256) };
 const RETRY_MS = 10_000, LOST_GRACE_MS = 3000;
 
 /** A stage and how it is: `lost`, its context taken away (it draws nothing until it is back); `down`, it cannot draw (no
@@ -306,8 +307,6 @@ export const creatureQuality = {
   pin(tier: number | null) { if (governor.pin(tier)) retier(); },
 };
 function retier() { for (const live of lives) live.requality(); }
-/** Renderers that have drawn acts: their act outline shader is compiled (LiveCreature.draw). */
-const warmed = new WeakSet<object>();
 let frameId = 0, last = 0;
 /** A refresh's jitter: a frame asked for every 33.3 ms is drawn on the refresh within this of it (a 60, 90 or 120 Hz screen alike). */
 const SLACK_MS = 4;
@@ -851,7 +850,6 @@ export class LiveCreature {
     // The scene's and the card's stage draw as many pixels as the canvas holds (and are drawn into it one to one; a trial
     // render's smaller canvas takes the same frame resampled).
     if (this.slot !== "face") this.sizeStage();
-    this.warm(t, lvl, still);
     // A face stands as far back as what it shows needs to stay inside its square (faceZoom).
     if (this.faceFraming && !camera) item.opts.zoom = this.faceZoom(t, lvl, still);
     // A cropped canvas shows its part of the tile's frame: the same camera, windowed (the view offset is only on for the draw).
@@ -892,27 +890,12 @@ export class LiveCreature {
     return fittedFace(this.stage, this.item, framing, posedPoints(this.item.c, { stride: 3 }));
   }
 
-  /** The scene's and the card's stage renderer take their canvas's size, when that changed. */
+  /** The scene's and the card's stage renderer take their canvas's size, when that changed, and never draw a line thinner than a css
+   *  pixel (three quarters of one in the card, a small face): what the canvas holds of one, whatever rung or screen it is drawn for. */
   private sizeStage() {
     const { width, height } = this.opts.canvas;
     this.stage.setRenderSize(width, height);
-  }
-
-  /** product: the first time a renderer draws acts, it first draws the reference's first two frames of them (k = 0, then
-   *  a frame later), so its act outlines compile in the reference's order. An outline's thickness is baked into its shader
-   *  (rig.js addOutline) and three.js reuses the first such program it compiles for every later one, so the first act
-   *  outline drawn sets every act outline's thickness: with a working style on, the props' (0.038), never the cogs' puff's
-   *  (0.030), as in the reference, whose acts always start at k = 0 on their first frame. Here a step's clock starts where
-   *  the step began (a creature drawn mid-way is at that moment), so a first frame could show the puff before the props.
-   *  Drawn and drawn over in this same task: never seen. A first frame drawn still is the reference's too (reduced motion). */
-  private warm(t: number, lvl: number, still: boolean) {
-    const layers = Object.values(this.item.c.layers), renderer = this.stage.renderer;
-    if (!layers.length || warmed.has(renderer)) return;
-    warmed.add(renderer);
-    if (still) return;
-    const keep = layers.map((L) => [L, L.t0] as const);
-    for (const k of [0, 1 / 30]) { for (const L of layers) L.t0 = t - k; this.stage.draw(this.item, t, lvl, false); }
-    for (const [L, t0] of keep) L.t0 = t0;
+    this.stage.leastLine = (this.css.h > 0 ? height / this.css.h : globalThis.devicePixelRatio || 1) * (this.slot === "card" ? 0.75 : 1);
   }
 
   dispose() {
@@ -1029,34 +1012,68 @@ export function faceBox(face: HTMLCanvasElement): FaceBox | null {
   return box;
 }
 
-/** The still face of `seed` with `expr` (STILL_EXPR), drawn into `canvas` (a FACE_PX square) as soon as it is rendered:
- *  at once when it already is. The canvas keeps what it showed until then. Returns what cancels it. `choice`: a creature
- *  picked by hand, keyed by `seed`. */
+/** Draws `face` into `canvas` at `w` × `h` px. A long step down, the page's or a canvas's own, leaves a thin line soft or broken, so it
+ *  is taken to twice, four or eight times the size first and halved from there: each pixel is the mean of the four it stands for. */
+function paintFace(canvas: HTMLCanvasElement, face: HTMLCanvasElement, w: number, h: number) {
+  let n = 1, from = face;
+  while (w * n < face.width) n *= 2;
+  for (; n > 1; n /= 2) {
+    const step = document.createElement("canvas");
+    step.width = w * n; step.height = h * n;
+    step.getContext("2d")?.drawImage(from, 0, 0, step.width, step.height);
+    from = step;
+  }
+  canvas.width = w; canvas.height = h; // (and clears it)
+  canvas.getContext("2d")?.drawImage(from, 0, 0, w, h);
+}
+
+/** `paint` is told the device pixels the box of `canvas` covers, before the page is next painted and again whenever they change (its size,
+ *  where it falls between two pixels, the screen's pixel ratio); never while it has no box. Returns what stops it. */
+function followPixels(canvas: HTMLCanvasElement, paint: (w: number, h: number) => void): () => void {
+  if (typeof ResizeObserver === "undefined") return () => {};
+  let css = { width: 0, height: 0 }, unwatch = () => {};
+  const tell = (w: number, h: number) => { if (w > 0 && h > 0) paint(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
+  const scaled = () => { const dpr = globalThis.devicePixelRatio || 1; tell(css.width * dpr, css.height * dpr); };
+  const box = new ResizeObserver((entries) => {
+    const entry = entries[entries.length - 1], exact = entry.devicePixelContentBoxSize?.[0];
+    css = entry.contentRect;
+    if (exact) tell(exact.inlineSize, exact.blockSize); else scaled();
+  });
+  // (a browser that does not say a box's device pixels does not say either that their ratio changed)
+  try { box.observe(canvas, { box: "device-pixel-content-box" }); } catch { box.observe(canvas); unwatch = watchPixelRatio(scaled); }
+  return () => { box.disconnect(); unwatch(); };
+}
+
+/** The still face of `seed` with `expr` (STILL_EXPR), drawn into `canvas` as soon as it is rendered: at once when it already is. The canvas
+ *  keeps what it showed until then, and from then on as many pixels as its box covers on the screen (a face's FACE_PX until it is laid
+ *  out, and at most). Returns what stops it. `choice`: a creature picked by hand, keyed by `seed`. */
 export function drawFace(canvas: HTMLCanvasElement, seed: string, expr: string, choice?: CreatureChoice, { now = false, drawn }: FaceDrawing = {}): () => void {
   const key = seed + "\u0000" + expr;
+  let unfollow = () => {};
   const put = (face: HTMLCanvasElement | null) => {
     if (!face) return;
-    if (canvas.width !== FACE_PX || canvas.height !== FACE_PX) { canvas.width = canvas.height = FACE_PX; }
-    const g = canvas.getContext("2d");
-    if (!g) return;
-    g.clearRect(0, 0, canvas.width, canvas.height);
-    g.drawImage(face, 0, 0);
+    paintFace(canvas, face, FACE_PX, FACE_PX);
+    unfollow = followPixels(canvas, (w, h) => {
+      const k = Math.min(1, FACE_PX / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
+      if (canvas.width !== W || canvas.height !== H) paintFace(canvas, face, W, H);
+    });
     drawn?.(face);
   };
+  const stop = () => unfollow();
   const ready = faces.get(key);
-  if (ready) { put(ready); return () => {}; }
-  if (!canDrawCreatures("face")) return () => {};
+  if (ready) { put(ready); return stop; }
+  if (!canDrawCreatures("face")) return stop;
   // Asked for at once: rendered here, unless its stage's context is lost (it renders blank then: the face waits with the
   // queued ones for the context to be back).
   if (now && !seats.face.lost) {
     const face = faceOf(key, seed, expr, choice);
-    if (face) { put(face); return () => {}; }
+    if (face) { put(face); return stop; }
   }
   let job = queue.find((x) => x.key === key);
   if (!job) queue.push((job = { key, seed, expr, choice, done: new Set() }));
   job.done.add(put);
   if (!queued) queued = requestAnimationFrame(drain);
-  return () => { job.done.delete(put); };
+  return () => { job.done.delete(put); unfollow(); };
 }
 
 /** The creature `seed` rolls, and what its rig is built from (for a page that shows it: the lab, the tests). */
@@ -1099,16 +1116,15 @@ export function posterPortrait(seed: string, choice?: CreatureChoice): { img: HT
   const item = stage.add(rigSpec(choice ?? creatureFromSeed(seed)), off, { off: 0 });
   // Stage.draw takes the canvas's shape: the stage is put back as it was after (its creature is drawn at its own shape).
   const s = stage as Stage & { floor: { visible: boolean }; camera: Stage["camera"] }, keep = { w: stage.w, h: stage.h, aspect: stage.camera.aspect };
-  const c = item.c as Creature3D & { contact?: { visible: boolean }; setProps(kind: null): void };
   try {
     stage.camera.clearViewOffset(); stage.camera.aspect = 1; stage.camera.updateProjectionMatrix(); stage.setRenderSize(PORTRAIT_PX, PORTRAIT_PX); // (a fixed stage is sized by its host)
-    item.spec.state = undefined; item.spec.expr = "happy"; c.setProps(null); item.opts.zoom = 1.5; item.opts.turn = 0; item.opts.lookY = undefined;
+    item.spec.state = undefined; item.spec.expr = "happy"; item.opts.zoom = 1.5; item.opts.turn = 0; item.opts.lookY = undefined;
     // very happy: smiling eyes (the happy lower-lid curve, relaxed lids) and a big open grin, facing straight on
     item.opts.extra = { expr: "happy", bot: 0.42, lid: 0.06, grin: true, gx: 0, gy: 0, tilt: 0, dx: 0, dy: 0, breathe: 0, squash: 0 };
-    s.floor.visible = false; if (c.contact) c.contact.visible = false;
+    s.floor.visible = false;
     // the whole of it on the photo: stepped back from 1.5 only where a hat or ears reach past the square (no floor shadow here)
     stage.pose(item, 0, 0.7, true);
-    const aim = aimAt(stage, item.c, 1);
+    const aim = aimAt(stage, 1);
     item.opts.zoom = fitZoom((zoom) => aim({ ...item.opts, zoom }), posedPoints(item.c, { shadows: false }), 1.5, FACE_ROOM);
     stage.draw(item, 0, 0.7, true);
   } finally {

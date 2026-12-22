@@ -1,18 +1,16 @@
-// Accessories and eye styles in the creature style (toon ink), registered into rig.js's registries.
-// Ported from the frozen design reference (reference/2026-11-04/src/accessories.js, SHA-256 2e1ae895…), unchanged but for
-// this header, the rig's file name and the edits marked "product:" (the eye patch's strap has no ink hull). Imported for
-// its registrations (creature/host.ts); rig.js does not know this module exists.
+// Accessories and eye styles in the creature style, registered into rig.js's registries.
+// Ported from the frozen design reference (reference/2026-11-04/src/accessories.js, SHA-256 2e1ae895…), then
+// fitted to the drawn finish (drawn.js): how each part's line stands on what it lies on (sits), and the few shapes its thin line
+// showed badly. Imported for its registrations (creature/host.ts); rig.js does not know this module exists.
 //
 // Every accessory is fitted to the body it is built on: hats measure the head's section at their seat (a hat
 // on the box body comes out rounded-square, one on the onion perches on the tip), never come down over the
 // eyes and stay inside the stage frame. Shapes are chunky, rounded and flat-coloured. Geometry is built at true
-// size (no mesh scale) so the ink outline has the same weight on every part, and every surface is closed or
-// smooth (shared seams, rounded tips) so the inverted-hull outline never breaks into slivers.
+// size (no mesh scale), and every surface is closed or smooth (shared seams, rounded tips) so its line never breaks
+// into slivers.
 //
 // Names are generic on purpose. Some items evoke well-known characters (an aviator helmet, an afterlife halo,
 // a straw hat, comma and ripple eyes, a lightning scar); none reproduces a logo or a character design.
-// A few names replace the rig's built-ins on purpose (sprout, curl, antenna, bow, headphones): the registry is
-// checked first, so the reworked versions are used everywhere.
 import * as THREE from 'three';
 import { ACCESSORY_BUILDERS, EYE_STYLES } from './rig.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -22,8 +20,8 @@ export { ACCESSORY_BUILDERS, EYE_STYLES };
 
 const TAU = Math.PI * 2;
 const TOP = 1.7; // highest body-space y the stage camera shows without cropping
-const CLEAR = 0.17; // a crown's top clears the head top by this (the body's ink hull is ~0.06, plus tilt)
-const OL = 0.026; // ink outline for accessory parts (the body's is 0.032; paint 'v1' scales both by 1.9)
+const CLEAR = 0.17; // a crown's top clears the head top by this (the body's line, plus tilt)
+const OL = 0.026; // an accessory part's line (the body's is 0.032: drawn.js lineMat reads it as a weight)
 let X = THREE; // three.js namespace (the bundle has one instance; builds also pass it in their context)
 const V = (x = 0, y = 0, z = 0) => new X.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -95,7 +93,9 @@ function revolve(seat, prof, mod, closed = false) {
   }, (i, j) => (closed ? V(c.x + Math.sin((j / n) * TAU) * (rc + rho[j] - rref), seat.y + yc, c.z + Math.cos((j / n) * TAU) * (rc + rho[j] - rref)) : V(c.x, seat.y + prof[i][1], c.z)), closed);
 }
 // A band ring of the given section (r0..r1 out from the axis, y0..y1), rounded corners
-const bandRing = (seat, r0, r1, y0, y1, f = 0.022, r1top = r1) => revolve(seat, profile([[r0, y0, f * 0.5], [r1, y0, f], [r1top, y1, f], [r0, y1, f * 0.5]], 5, 0.05, true), null, true);
+// (sits: a part that lies on another has its line whole over it: drawn.js lineMat)
+const sits = (geo, near = 0.05) => { geo.userData.sits = near; return geo; };
+const bandRing = (seat, r0, r1, y0, y1, f = 0.022, r1top = r1) => sits(revolve(seat, profile([[r0, y0, f * 0.5], [r1, y0, f], [r1top, y1, f], [r0, y1, f * 0.5]], 5, 0.05, true), null, true));
 const roundSeat = (r = 0.3, n = 48) => ({ y: 0, c: V(), n, rho: new Float32Array(n).fill(r), rref: r });
 
 // Sweep a circle of radius rf(t) along a curve, with rounded (hemispherical) ends.
@@ -107,8 +107,8 @@ function tube(curve, rf, segs = 40, radial = 14) {
   return grid(rows.length, radial, (i, j) => { const R = rows[i], a = (j / radial) * TAU; return [R.c.x + (R.N.x * Math.cos(a) + R.B.x * Math.sin(a)) * R.r, R.c.y + (R.N.y * Math.cos(a) + R.B.y * Math.sin(a)) * R.r, R.c.z + (R.N.z * Math.cos(a) + R.B.z * Math.sin(a)) * R.r]; }, (i) => rows[i].c);
 }
 
-// Ellipsoid with the size baked into the geometry (so the outline keeps its weight)
-function blob(a, b, c, ws = 32, hs = 20) { const g = new X.SphereGeometry(1, ws, hs); g.scale(a, b, c); return g; }
+// Ellipsoid with the size baked into the geometry
+function blob(a, b, c, ws = 64, hs = 40) { const g = new X.SphereGeometry(1, ws, hs); g.scale(a, b, c); return g; }
 
 // Extruded 2D shape with a soft bevel, vertices welded so the ink hull stays closed (as the onigiri body does)
 function puffy(pts, depth, bevel, holes = []) {
@@ -261,13 +261,14 @@ function kit(ctx) {
       return [p.x, p.y, p.z];
     }, () => Q);
     const pa = g.attributes.position; g.userData.top = V(pa.getX(pa.count - 1), pa.getY(pa.count - 1), pa.getZ(pa.count - 1)); g.userData.Q = Q;
+    g.userData.open = true; // (drawn.js hullOf: its rim is under a cuff or a roll, which has the line)
     g.userData.rim = Array.from({ length: cols }, (_, j) => V(pa.getX(j), pa.getY(j), pa.getZ(j)));
     return g;
   };
   // A rolled edge along a cap's rim
   const rimRoll = (cap, r, out = 0) => {
     const Q = cap.userData.Q, pts = cap.userData.rim.map((p) => p.clone().add(V(p.x - Q.x, 0, p.z - Q.z).normalize().multiplyScalar(out)));
-    return new X.TubeGeometry(new X.CatmullRomCurve3(pts, true), 128, r, 12, true);
+    return sits(new X.TubeGeometry(new X.CatmullRomCurve3(pts, true), 128, r, 12, true));
   };
   // Closed band around a surface (hit), in the plane spanned by u, v through c: rays toward c give the ring;
   // the cross-section is an ellipse with half-height a (across the plane) and half-thickness b, its inner face
@@ -279,7 +280,7 @@ function kit(ctx) {
     for (let pass = 0; pass < 2; pass++) { const Q = P.map((p) => p.clone()); for (let j = 0; j < n; j++) P[j].copy(Q[(j + n - 1) % n]).add(Q[j]).add(Q[j]).add(Q[(j + 1) % n]).multiplyScalar(0.25); }
     const N = P.map((p, j) => { const t = P[(j + 1) % n].clone().sub(P[(j + n - 1) % n]); const o = V().crossVectors(t, w).normalize(); return o.dot(p.clone().sub(c)) < 0 ? o.negate() : o; });
     const core = P.map((p, j) => p.clone().addScaledVector(N[j], gap + b));
-    return grid(n, radial, (j, k) => { const th = (k / radial) * TAU, q = core[j].clone().addScaledVector(N[j], b * Math.cos(th)).addScaledVector(w, a * Math.sin(th)); return [q.x, q.y, q.z]; }, (j) => core[j], true);
+    return sits(grid(n, radial, (j, k) => { const th = (k / radial) * TAU, q = core[j].clone().addScaledVector(N[j], b * Math.cos(th)).addScaledVector(w, a * Math.sin(th)); return [q.x, q.y, q.z]; }, (j) => core[j], true));
   };
   const flat = () => [V(1, 0, 0), V(0, 0, 1)]; // plane of a horizontal band
   // Move a finished part forward (world z) until its back is in front of the parts already on the head at the
@@ -391,12 +392,12 @@ acc('cowboy-hat', 'head', 'cowboy hat', (ctx, k) => {
 // Chef's toque: a straight band and a cloud of puffs on top (overlapping blobs, so the ink draws the puffs). White.
 acc('chef-hat', 'head', 'chef hat', (ctx, k) => {
   const s = k.seat(0.26), rr = s.rref, bh = 0.18, top = Math.min(ctx.T - s.y + 0.18, s.room - 0.36);
-  k.part(bandRing(s, rr - 0.02, rr + 0.05, -0.02, bh, 0.02), C.white);
-  k.part(revolve(s, profile([[0, 0], [rr + 0.02, 0], [rr + 0.02, bh + 0.06, 0.08], [0, Math.max(bh + 0.2, ctx.T - s.y + 0.06)]], 6, 0.04)), C.white, { ol: 0 });
+  k.part(bandRing(s, rr - 0.02, rr + 0.05, 0.005, bh, 0.02), C.white); // (its foot out of the head, for its line)
+  k.part(revolve(s, profile([[0, 0], [rr - 0.02, 0], [rr - 0.02, bh + 0.06, 0.08], [0, Math.max(bh + 0.2, ctx.T - s.y + 0.06)]], 6, 0.04)), C.white, { ol: 0 });
   const pr = rr * 0.5, ry = Math.max(bh + 0.14, top * 0.6);
   for (let i = 0; i < 6; i++) {
     const ph = ((i + 0.5) / 6) * TAU, j = Math.round(((i + 0.5) / 6) * s.n) % s.n, R = (s.rho[j] - rr) * 0.8 + rr * 0.62;
-    k.part(blob(pr, pr * 0.82, pr), C.white).position.set(s.c.x + Math.sin(ph) * R, s.y + ry, s.c.z + Math.cos(ph) * R);
+    k.part(sits(blob(pr, pr * 0.82, pr), -0.02), C.white).position.set(s.c.x + Math.sin(ph) * R, s.y + ry, s.c.z + Math.cos(ph) * R);
   }
   k.part(blob(rr * 0.6, rr * 0.46, rr * 0.6), C.white).position.set(s.c.x, Math.min(s.y + ry + rr * 0.28, TOP - 0.06 - rr * 0.46), s.c.z);
 });
@@ -494,7 +495,7 @@ acc('pilot-helmet', 'head', 'pilot helmet', (ctx, k) => {
   const yg0 = y0 + 0.16, cg = k.axisAt(yg0), hw = (hitH(V(5, yg0, cg.z), V(-1, 0, 0)) || { p: V(0.6) }).p.x - cg.x;
   const rg = clamp(Math.min(0.15 * ctx.width + 0.04, hw * 0.42), 0.12, 0.19), dx = rg + 0.045, yg = y0 + rg * 0.95;
   const [u, v] = k.flat();
-  k.part(k.ribbon(hitH, k.axisAt(yg).setY(yg), u, v, -0.004, 0.05, 0.024), C.ink);
+  k.part(sits(k.ribbon(hitH, k.axisAt(yg).setY(yg), u, v, -0.004, 0.05, 0.024), -0.05), C.ink);
   for (const sx of [-1, 1]) {
     const h = hitH(V(cg.x + sx * dx, yg, 5), V(0, 0, -1)); if (!h) continue;
     const n = h.n.clone().lerp(V(0, 0, 1), 0.35).normalize();
@@ -511,7 +512,7 @@ acc('pilot-helmet', 'head', 'pilot helmet', (ctx, k) => {
 acc('viking-helmet', 'head', 'horned helmet', (ctx, k) => {
   const y0 = Math.min(Math.max(ctx.T - 0.48, k.et + 0.05), ctx.T - 0.12);
   const cap = k.capGeo(y0, (t) => 0.055 + 0.025 * t, (t) => 0.07 * t * t);
-  const helm = k.part(cap, C.steel, { metal: 1 }), hitH = k.hitOn(helm), Q = cap.userData.Q;
+  const helm = k.part(cap, C.steel), hitH = k.hitOn(helm), Q = cap.userData.Q;
   k.part(k.rimRoll(cap, 0.06, 0.04), C.brass);
   // ridge, front to back over the top: points on the helmet in the mid plane
   const ridge = [];
@@ -528,13 +529,13 @@ acc('viking-helmet', 'head', 'horned helmet', (ctx, k) => {
 // Royal crown: a gold band with five pearl-tipped points, an accent velvet dome and a gem. Perched on top.
 acc('royal-crown', 'head', 'royal crown', (ctx, k) => {
   const s = k.seat(0.18, { minR: 0.32, maxR: 0.56 }), rr = s.rref, hb = 0.22;
-  const band = k.part(bandRing(s, rr - 0.01, rr + 0.055, -0.02, hb, 0.025, rr + 0.1), C.gold, { metal: 1 });
+  const band = k.part(bandRing(s, rr - 0.01, rr + 0.055, -0.02, hb, 0.025, rr + 0.1), C.gold);
   k.part(revolve(s, profile([[0, 0], [rr + 0.02, 0.0], [rr + 0.05, 0.14, 0.1], [0, Math.max(0.42, ctx.T - s.y + 0.12)]], 6, 0.03)), ctx.accent);
   for (let i = 0; i < 5; i++) {
     const ph = (i / 5) * TAU, j = Math.round((i / 5) * s.n) % s.n, R = s.rho[j] + 0.065;
     const base = V(s.c.x + Math.sin(ph) * R, s.y + hb - 0.04, s.c.z + Math.cos(ph) * R), out = V(Math.sin(ph), 0, Math.cos(ph));
     const tip = base.clone().add(V(0, 0.18, 0)).addScaledVector(out, 0.045);
-    k.part(tube(new X.CatmullRomCurve3([base, base.clone().lerp(tip, 0.5).addScaledVector(out, 0.005), tip]), (t) => 0.072 - 0.04 * t, 12, 12), C.gold, { metal: 1, ol: 0.02 });
+    k.part(tube(new X.CatmullRomCurve3([base, base.clone().lerp(tip, 0.5).addScaledVector(out, 0.005), tip]), (t) => 0.072 - 0.04 * t, 12, 12), C.gold, { ol: 0.02 });
     k.part(blob(0.052, 0.052, 0.052, 20, 14), '#fff4dc', { ol: 0.016 }).position.copy(tip).add(V(0, 0.04, 0));
   }
   const h = k.hitOn(band)(V(s.c.x, s.y + hb * 0.45, 5), V(0, 0, -1));
@@ -546,8 +547,7 @@ acc('royal-crown', 'head', 'royal crown', (ctx, k) => {
 });
 
 // Afterlife halo: a flat sun-yellow ring floating well above the head, tilted toward the viewer and rolled a
-// little so it reads as a ring in perspective, with a pale highlight on its top face. Distinct from the round
-// gold 'halo' torus.
+// little so it reads as a ring in perspective, with a pale highlight on its top face.
 acc('halo-ring', 'head', 'halo ring', (ctx, k) => {
   const c = k.axisAt(ctx.T - 0.05), R = clamp(ctx.width * 0.55, 0.45, 0.6);
   const ring = new X.Group(); ring.position.set(c.x, Math.min(ctx.T + 0.38, TOP - 0.05 - 0.41 * R), c.z);
@@ -573,7 +573,7 @@ acc('headband', 'head', 'headband', (ctx, k) => {
   }
 });
 
-// ---------- toppers: reworked built-ins (same names, so they replace the rig's versions everywhere) ----------
+// ---------- toppers ----------
 // They stay near the head's axis (within about ±0.3), so they combine with any ears, which sit further out.
 
 // A leaf: a lens-shaped blade swept along its length, widest near the base, folded along the midrib (the two
@@ -589,7 +589,6 @@ function leafGeo(L, W, th = 0.028, fold = 0.32, curl = 0.16) {
 }
 
 // Leaf sprout: a curved stem with a big leaf and a small one, each with a darker midrib. Fixed greens.
-// Replaces the built-in 'sprout'.
 acc('sprout', 'head', 'leaf', (ctx, k) => {
   const { p } = k.crown(), s = clamp((TOP - p.y) / 0.8, 0.6, 1);
   const tip = p.clone().add(V(0.03 * s, 0.26 * s, 0.01));
@@ -619,16 +618,15 @@ function strand(curve, rf, aspect = 0.5, segs = 64, radial = 14) {
 
 // Ahoge (registered as 'curl'): a single springy strand of hair standing up from the crown, in the body colour.
 // Thick at the root, thin with a rounded tip; it leans one way, then arcs over the other way and droops (a gentle
-// S). Flat in section, like a lock of hair. Replaces the built-in 'curl'.
+// S). Flat in section, like a lock of hair.
 acc('curl', 'head', 'curl', (ctx, k) => {
   const { p } = k.crown(), s = clamp((TOP - p.y) / 0.5, 0.6, 1.15), sx = Math.min(s, 0.85); // narrow: it stays clear of ears
   const pts = [[0, -0.1], [-0.045, 0.07], [-0.04, 0.2], [0.03, 0.33], [0.13, 0.41], [0.23, 0.41], [0.29, 0.35]];
   const curve = new X.CatmullRomCurve3(pts.map(([x, y]) => p.clone().add(V(x * sx, y * s, 0.02))));
-  k.part(strand(curve, (t) => (0.028 + 0.115 * Math.pow(1 - t, 1.3)) * Math.min(1.1, s), 0.5, 72), ctx.fill, { ol: 0.022 });
+  k.part(strand(curve, (t) => (0.028 + 0.115 * Math.pow(1 - t, 1.3)) * Math.min(1.1, s), 0.5, 72), ctx.fill, { ol: 0.022, pull: 0.08 }); // (over the head's line)
 });
 
-// Antennae: two stalks near the middle of the head, splaying out, with glowing accent bulbs. Replaces the
-// built-in 'antenna' (which sat exactly where ears go).
+// Antennae: two stalks near the middle of the head, splaying out, with glowing accent bulbs.
 acc('antenna', 'head', 'antennae', (ctx, k) => {
   const { p } = k.crown(), s = clamp((TOP - p.y) / 0.5, 0.6, 1);
   for (const sx of [-1, 1]) {
@@ -642,8 +640,7 @@ acc('antenna', 'head', 'antennae', (ctx, k) => {
 // a smooth closed 2D outline through the given points
 const smooth2D = (pts, n = 48) => new X.CatmullRomCurve3(pts.map(([x, y]) => V(x, y, 0)), true, 'centripetal').getSpacedPoints(n).slice(0, n).map((v) => [v.x, v.y]);
 
-// Ribbon bow: two puffy loops gathered into a knot, two notched tails. Accent colour. Replaces the built-in
-// 'bow'. Worn high on the side of the head (the top is where ears go); with ears there, it is pinned on the ear.
+// Ribbon bow: two puffy loops gathered into a knot, two notched tails. Accent colour. Worn high on the side of the head (the top is where ears go); with ears there, it is pinned on the ear.
 acc('bow', 'head', 'bow', (ctx, k) => {
   const h = ctx.onSurf(0.58, 0.66, 0.5); if (!h) return;
   const g = new X.Group(); g.position.copy(h.p).addScaledVector(h.n, 0.06); g.lookAt(g.position.clone().add(h.n.clone().lerp(V(0, 0, 1), 0.55))); g.rotateZ(-0.45); g.scale.setScalar(1.15); ctx.group.add(g);
@@ -652,15 +649,23 @@ acc('bow', 'head', 'bow', (ctx, k) => {
   const mirror = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
   const shapeGeo = (pts, depth, bevel, bend) => { const geo = puffy(pts, depth, bevel), q = geo.attributes.position; for (let i = 0; i < q.count; i++) { const [x, y, z] = bend(q.getX(i), q.getY(i), q.getZ(i)); q.setXYZ(i, x, y, z); } geo.computeVertexNormals(); return geo; };
   // the loops narrow into the knot (gathered fabric) and sweep back at their ends
-  const gather = (x, y, z) => [x, y * (0.45 + 0.55 * sstep(0.02, 0.14, Math.abs(x))), z - 0.55 * x * x];
-  for (const pts of [wing, mirror(wing)]) k.part(shapeGeo(smooth2D(pts), 0.06, 0.035, gather), ctx.accent, { parent: g });
-  for (const pts of [tail, mirror(tail)]) k.part(shapeGeo(pts, 0.025, 0.018, (x, y, z) => [x, y, z - 0.05 - 0.3 * y * y]), ctx.shade(ctx.accent, 0.08), { parent: g, ol: 0.02 });
-  k.part(blob(0.07, 0.085, 0.07), ctx.shade(ctx.accent, 0.18), { parent: g }).position.z = 0.02;
+  const gather = ([x, y]) => [x, y * (0.45 + 0.55 * sstep(0.02, 0.14, Math.abs(x)))];
+  // the loops are pillows of their outline, which never fold through themselves, a little clear of the head
+  g.position.addScaledVector(h.n, 0.05);
+  const pillow = (pts) => {
+    const o = smooth2D(pts).map(gather), cx = o.reduce((a, p) => a + p[0], 0) / o.length, cy = o.reduce((a, p) => a + p[1], 0) / o.length;
+    const polar = o.map(([x, y]) => [(Math.atan2(y - cy, x - cx) + TAU) % TAU, Math.hypot(x - cx, y - cy)]).sort((a, b) => a[0] - b[0]);
+    const at = (a) => { let i = polar.findIndex((p) => p[0] > a); if (i < 0) i = 0; const p = polar[(i + polar.length - 1) % polar.length], q = polar[i], da = (q[0] - p[0] + TAU) % TAU || 1; return p[1] + (q[1] - p[1]) * (((a - p[0] + TAU) % TAU) / da); };
+    return grid(25, 72, (i, j) => { const u = -Math.PI / 2 + (i / 24) * Math.PI, a = (j / 72) * TAU, r = at(a) * Math.cos(u), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; return [x, y, 0.065 * Math.sin(u) - 0.35 * x * x]; }, () => V(cx, cy, -0.35 * cx * cx));
+  };
+  for (const pts of [wing, mirror(wing)]) k.part(sits(pillow(pts), 0.03), ctx.accent, { parent: g });
+  for (const pts of [tail, mirror(tail)]) k.part(sits(shapeGeo(pts, 0.025, 0.018, (x, y, z) => [x, y, z - 0.05 - 0.3 * y * y]), 0.02), ctx.shade(ctx.accent, 0.08), { parent: g, ol: 0.02 });
+  k.part(sits(blob(0.07, 0.085, 0.07), 0.05), ctx.shade(ctx.accent, 0.18), { parent: g }).position.z = 0.07;
   k.inFront(g);
 });
 
 // Headphones: padded cups at the sides of the head (accent shell, dark cushion) on a band that follows the head
-// with a padded top. Replaces the built-in 'headphones'.
+// with a padded top.
 acc('headphones', 'head', 'headphones', (ctx, k) => {
   const yc = Math.max(ctx.face.ey - 0.05, ctx.face.minY + 0.35), c = k.axisAt(yc), dark = ctx.shade(ctx.accent, 0.5);
   const r = 0.24, depth = 0.15;
@@ -738,7 +743,7 @@ acc('monocle', 'face', 'monocle', (ctx, k) => {
     return q.setZ(Math.max(z0, zs + 0.06));
   });
   for (let pass = 0; pass < 2; pass++) { const z = pts.map((q) => q.z); pts.forEach((q, i) => q.setZ(Math.max(z[i], (z[(i + 47) % 48] + z[i] + z[(i + 1) % 48]) / 3))); }
-  k.part(new X.TubeGeometry(new X.CatmullRomCurve3(pts, true), 96, 0.036, 12, true), C.gold, { parent: E.anchor, metal: 1, ol: 0.018, cast: false }); // its shadow read as a second ring
+  k.part(new X.TubeGeometry(new X.CatmullRomCurve3(pts, true), 96, 0.036, 12, true), C.gold, { parent: E.anchor, ol: 0.018, cast: false }); // its shadow read as a second ring
   const p0 = E.anchor.localToWorld(pts[45].clone()), ye = ctx.face.mouthY - 0.12;
   const end = k.hitBody(V(5, ye, 2.5), V(-2, 0, -1)) || { p: V(ctx.width, ye, 0.3), n: V(1, 0, 0) };
   const mx = (p0.x + end.p.x) / 2 + 0.04, my = Math.min(p0.y, ye) - 0.1, hm = k.hitBody(V(mx, my, 5), V(0, 0, -1));
@@ -767,18 +772,17 @@ acc('eyepatch', 'face', 'eye patch', (ctx, k) => {
   const edge = Array.from({ length: cols }, (_, j) => surf[M * cols + j].clone().addScaledVector(az, 0.012));
   k.part(new X.TubeGeometry(new X.CatmullRomCurve3(edge, true), 96, 0.026, 8, true), new X.MeshBasicMaterial({ color: ctx.line }), { ol: 0, cast: false });
   // the covered eye is hidden (ball and lids; pose() toggles the eye group and the glint, so the glint is scaled away)
-  E.ball.visible = E.lidT.visible = E.lidB.visible = false; if (E.glint) E.glint.scale.setScalar(1e-4);
+  E.ball.visible = E.lidT.visible = E.lidB.visible = false; E.glint.scale.setScalar(1e-4);
   ctx.eyes.R.anchor.updateMatrixWorld(true);
   const A = E.anchor.localToWorld(V(0.1 * E.W, E.H * 0.85, 0)), B = ctx.eyes.R.anchor.localToWorld(V(ctx.eyes.R.W * 1.3, ctx.eyes.R.H * 1.15, 0));
   const u = V(B.x - A.x, B.y - A.y, 0).normalize(), v = V(0, 0, 1), c = k.axisAt(A.y).setY(A.y + (0 - A.x) * (u.y / u.x));
-  // product: no ink hull. The strap is ink and lies 0.012 off the head, so its inverted hull (0.016 x the paint level's 1.9) sank into the
-  // head and came out of it only as a sliver above the strap and as depth-fighting stripes along it, in every pose (plainest where
-  // the head tips, as at work): a second band over the head. An ink part is its own outline, as the lens above and the monocle's cord are.
+  // product: no line. The strap is ink and lies 0.012 off the head: a line round it sank into the head and came out only as a sliver
+  // above the strap, a second band over the head. An ink part is its own line, as the lens above and the monocle's cord are.
   k.part(k.ribbon(k.hitBody, c, u, v, 0.012, 0.036, 0.02), C.ink, { ol: 0 });
 });
 
 // ---------- eye styles ----------
-// Painted into the iris area of the eyeball texture, in the toon look of the default iris: flat posterised
+// Painted into the iris area of the eyeball texture, as flat as the default iris: posterised
 // bands, no gradients. `iris` is the creature's eye colour (user-chosen); `pupil` dilates with the voice.
 // Special irises are drawn 10% larger than the default one so their pattern survives small sizes.
 const DARK = '#140d16', BIG = 1.1;

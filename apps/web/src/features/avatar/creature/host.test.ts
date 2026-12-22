@@ -36,7 +36,7 @@ vi.mock("./rig.js", () => {
       clearViewOffset: () => { rig.views.push("clear"); } };
     /** As the real stage's: the renderer takes the size (and says so). */
     setRenderSize(w: number, h: number) { if (this.w === w && this.h === h) return; this.w = w; this.h = h; this.renderer.setSize(w, h); }
-    constructor(_look: string, _px: number, mode?: string, _opts?: object) {
+    constructor(_px: number, mode?: string, _opts?: object) {
       if (rig.refuse) throw new Error("THREE.WebGLRenderer: Error creating WebGL context.");
       this.kind = mode === "wide" ? "scene" : "face";
       this.renderer = renderer();

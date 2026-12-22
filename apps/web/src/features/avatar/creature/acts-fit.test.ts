@@ -101,7 +101,7 @@ function widest(stage: { draw(item: unknown, t: number, lvl: number, still: bool
 function cardCreature(seed: string) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 320;
-  const stage = new Stage("paint", 256) as unknown as { draw(item: unknown, t: number, lvl: number, still: boolean): void; camera: { updateMatrixWorld(): void }; add(spec: object, canvas: HTMLCanvasElement, opts: object): { c: unknown; spec: { state?: string }; opts: Record<string, unknown> } };
+  const stage = new Stage(256) as unknown as { draw(item: unknown, t: number, lvl: number, still: boolean): void; camera: { updateMatrixWorld(): void }; add(spec: object, canvas: HTMLCanvasElement, opts: object): { c: unknown; spec: { state?: string }; opts: Record<string, unknown> } };
   const item = stage.add({ ...rigSpec(creatureFromSeed(seed)), state: "idle" }, canvas, { ...WHOLE_FACE, off: 0 });
   return { stage, item, camera: () => { stage.camera.updateMatrixWorld(); return stage.camera; } };
 }
@@ -133,7 +133,7 @@ it.each(["t1", "seed-2"])("the stage's cropped canvas holds every act as it is d
   const canvas = document.createElement("canvas");
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, TILE.w, TILE.h);
   type SceneStage = Parameters<typeof widest>[0] & { camera: { aspect: number; updateProjectionMatrix(): void; updateMatrixWorld(): void }; add(spec: object, canvas: HTMLCanvasElement, opts: object): Parameters<typeof widest>[1] };
-  const stage = new Stage("paint", 768, "wide", { fixed: true }) as unknown as SceneStage;
+  const stage = new Stage(768, "wide", { fixed: true }) as unknown as SceneStage;
   const item = stage.add(rigSpec(creatureFromSeed(seed)), canvas, { ...SCENE, off: 0 });
   const frame = new StageFrame();
   frame.ask({ w: TILE.w, h: TILE.h, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });

@@ -47,7 +47,7 @@ function stageNow(): Stage | null {
   if (stage) return stage;
   try {
     if (typeof WebGLRenderingContext === "undefined") throw new Error("no WebGL");
-    stage = new Stage("paint", STAGE_PX);
+    stage = new Stage(STAGE_PX);
   } catch (error) {
     console.warn("[creature] cannot draw the microphone hero:", error instanceof Error ? error.message : error);
     return null;

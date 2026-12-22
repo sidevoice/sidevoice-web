@@ -49,7 +49,7 @@ const STILLS: CreatureChoice[] = [...BODIES.flatMap((body) => [{ ...base, body, 
   ...["box", "can", "wide", "round"].flatMap((body) => WIDEST.map(([slot, label]) => ({ ...base, body, [slot]: label })))];
 
 it("a still face holds the whole creature, its ink and its shadow, every body in headphones and the widest hats and ears", async () => {
-  const stage = new Stage("paint", 256);
+  const stage = new Stage(256);
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 144;
   const cut: string[] = [];
@@ -64,7 +64,7 @@ it("a still face holds the whole creature, its ink and its shadow, every body in
       stage.pose(item, 0, 0, true);
       const zoom = fittedFace(stage, item, FACE, posedPoints(item.c));
       if (zoom > FACE.zoom) stepped++;
-      const camera = aimAt(stage, item.c, 1)({ ...item.opts, zoom });
+      const camera = aimAt(stage, 1)({ ...item.opts, zoom });
       checked++;
       if (!holds(camera, posedPoints(item.c, { stride: 2 }))) cut.push(`${choice.body} ${choice.head} ${choice.ears} ${expr} (zoom ${zoom.toFixed(3)})`);
     }
@@ -78,7 +78,7 @@ it("a still face holds the whole creature, its ink and its shadow, every body in
 }, 300_000);
 
 it("a creature that fits the face render keeps it exactly; the one in the report is stepped back only as far as it needs", () => {
-  const stage = new Stage("paint", 256);
+  const stage = new Stage(256);
   const zoomOf = (choice: CreatureChoice) => {
     const item = stage.add(rigSpec(choice), document.createElement("canvas"), { ...FACE, off: 0 }) as Item;
     item.spec.state = "idle"; item.spec.expr = "neutral"; item.opts = { ...FACE, off: 0, extra: {} };
@@ -92,13 +92,13 @@ it("a creature that fits the face render keeps it exactly; the one in the report
 });
 
 it("the microphone hero holds every state, its transition, its ink and its shadow inside its square", async () => {
-  const stage = new Stage("paint", STAGE_PX);
+  const stage = new Stage(STAGE_PX);
   const cut: string[] = [];
   let camera: ReturnType<ReturnType<typeof aimAt>> | null = null;
   for (const state of ["prompt", "requesting", "granted", "denied", "missing"]) for (const mood of [null, "excited", "sad", "confused"]) for (const moving of [true, false]) {
     await breathe();
     const item = stage.add({ ...MIC_HERO }, document.createElement("canvas"), { off: 0, zoom: ZOOM }) as unknown as Item;
-    camera ??= aimAt(stage, item.c, 1)({ off: 0, zoom: ZOOM });
+    camera ??= aimAt(stage, 1)({ off: 0, zoom: ZOOM });
     // as mic-hero.ts draws it: the large preview moving (the idle state under the act), the small heroes still (a neutral face)
     item.spec.state = moving ? "idle" : undefined; item.spec.expr = moving ? undefined : "neutral";
     item.c.setAct("base", "mic", { state });

@@ -34,7 +34,6 @@ export interface RigSpec {
   iris: string;
   parts: string[];
   eyeStyle: string | null;
-  level: "v1";
   eyeScale: number;
   cheeks: false;
   marking: null;
@@ -164,12 +163,12 @@ const chosen = (choice: CreatureChoice, key: SlotKey) => String(choice[key] || "
 export const partsOf = (choice: CreatureChoice): string[] =>
   SLOTS.flatMap(([key, , opts]) => chosen(choice, key).flatMap((v) => (opts.find((o) => o[0] === v) || opts[0])[1]));
 
-/** What the rig builds for a choice: the creator's specOf, with its fixed look (the 'v1' ink, big eyes, no cheeks, a smile). */
+/** What the rig builds for a choice: the creator's specOf, with its fixed look (big eyes, no cheeks, a smile). */
 export function rigSpec(choice: CreatureChoice, over: Partial<RigSpec> = {}): RigSpec {
   return Object.assign({
     body: choice.body, color: choice.color, accent: choice.accent, iris: choice.iris, parts: partsOf(choice),
     eyeStyle: (EYE_OPTS.find((o) => o[0] === choice.eyes) || EYE_OPTS[0])[1],
-    level: "v1", eyeScale: 1.35, cheeks: false, marking: null, accessory: null, mouth: "smile",
+    eyeScale: 1.35, cheeks: false, marking: null, accessory: null, mouth: "smile",
   } satisfies RigSpec, over);
 }
 

@@ -44,7 +44,7 @@ interface Mesh { isMesh?: boolean; visible: boolean; castShadow?: boolean; userD
 async function measured(seed: string) {
   const canvas = document.createElement("canvas");
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, W, H);
-  const stage = new Stage("paint", 768, "wide", { fixed: true }) as unknown as Stage & { camera: { aspect: number; position: { set(x: number, y: number, z: number): void }; lookAt(x: number, y: number, z: number): void; updateProjectionMatrix(): void; updateMatrixWorld(): void } };
+  const stage = new Stage(768, "wide", { fixed: true }) as unknown as Stage & { camera: { aspect: number; position: { set(x: number, y: number, z: number): void }; lookAt(x: number, y: number, z: number): void; updateProjectionMatrix(): void; updateMatrixWorld(): void } };
   const item = stage.add(rigSpec(creatureFromSeed(seed)), canvas, { turn: 0, off: 0 });
   const frame = new StageFrame();
   frame.ask({ w: W, h: H, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
@@ -108,7 +108,7 @@ it.each(["t1", "sidevoice-web"])("the reach holds every pose of every act, and t
 it("a creature held still while it listens is framed with room for the startle's hop it still plays", async () => {
   const canvas = document.createElement("canvas");
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, W, H);
-  const stage = new Stage("paint", 768, "wide", { fixed: true }) as unknown as Stage;
+  const stage = new Stage(768, "wide", { fixed: true }) as unknown as Stage;
   const item = stage.add(rigSpec(creatureFromSeed("t1")), canvas, { turn: 0, off: 0 });
   const frame = new StageFrame();
   frame.ask({ w: W, h: H, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });

@@ -12,7 +12,7 @@
 // there). Not ported: the desk while working (sidevoice-web#476: the dormant `o.desk` branches of the working styles stay,
 // as in the reference, and nothing sets them), the shell terminals and their desk variant (undecided), the microphone
 // hero (the permissions step's) and the voice cue lines (decided off).
-// Everything is built from the same toon materials and ink outline as the creatures, flat-coloured and chunky, and
+// Everything is built from the same materials and line as the creatures, flat-coloured and chunky, and
 // placed from the creature's own measures (head top, width, eyes, mouth) so it works on every body.
 import * as THREE from 'three';
 import { ACTS } from './rig.js';
@@ -303,7 +303,7 @@ function gearCluster(X, to, specs, m, a1, o = {}) {
   const rp = specs.map(([n]) => (m * n) / 2), n = specs.map(([k]) => k), ra = rp.map((r) => r + m);
   const at = [V(0, 0, 0), V(Math.cos(a1), Math.sin(a1), 0).multiplyScalar(rp[0] + rp[1])];
   const c1 = (a1 * n[0] + (a1 + Math.PI) * n[1] - Math.PI) / n[1];
-  const gears = specs.map(([k, col, mo], i) => { const g3 = X.glyph(gearPts(k, m), col, { to, depth: o.depth ?? 0.063, bevel: o.bevel ?? 0.022, holes: [SH.circle(rp[i] * 0.3, 24)], ol: o.ol ?? 0.02, ...mo }); g3.position.copy(at[i]); g3.position.z = i * 0.01; return g3; });
+  const gears = specs.map(([k, col], i) => { const g3 = X.glyph(gearPts(k, m), col, { to, depth: o.depth ?? 0.063, bevel: o.bevel ?? 0.022, holes: [SH.circle(rp[i] * 0.3, 24)], ol: o.ol ?? 0.02 }); g3.position.copy(at[i]); g3.position.z = i * 0.01; return g3; });
   const spin = (ang) => { gears[0].rotation.z = ang; gears[1].rotation.z = -ang * n[0] / n[1] + c1; };
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   at.forEach((q, i) => { minX = Math.min(minX, q.x - ra[i]); maxX = Math.max(maxX, q.x + ra[i]); minY = Math.min(minY, q.y - ra[i]); maxY = Math.max(maxY, q.y + ra[i]); });
@@ -316,7 +316,7 @@ function gearCluster(X, to, specs, m, a1, o = {}) {
 // other at matched speeds, bob a little and now and then let off a puff.
 act('cogs', 'scene', 'cogs', { key: 0.3 }, (K, X) => {
   const g = K.back(), inner = new THREE.Group(), sc = 0.66; g.add(inner); inner.scale.setScalar(sc);
-  const C2 = gearCluster(X, inner, [[10, C.steel, { metal: 1 }], [7, K.accent, {}]], 0.052, 0.5);
+  const C2 = gearCluster(X, inner, [[10, C.steel], [7, K.accent]], 0.052, 0.5);
   const { minX, maxX, minY, maxY } = C2.box, cw = (maxX - minX) * sc, ch = (maxY - minY) * sc, B = K.box, z0 = 0;
   const xr = xAt(0.9, z0), yt = X.top(z0, 0.05), bx = Math.max(B.max.x, -B.min.x) * 1.1; // the silhouette, a little wider (perspective)
   let x0, y0;
@@ -335,7 +335,7 @@ act('cogs', 'scene', 'cogs', { key: 0.3 }, (K, X) => {
 
 // ================================================================ working ================================================================
 // The props are the same size on every creature, keep the front composition the product had, are proper volumes
-// (thickness, bevels, the ink outline) and turn with the creature (the whole group turns as one); the eyes look at
+// (thickness, bevels, the line) and turn with the creature (the whole group turns as one); the eyes look at
 // the point being worked on (K.gaze).
 
 // Shared: the floor or the desk top under a prop, and the depth in front that keeps it inside the frame.
@@ -396,10 +396,10 @@ const haloTex = (K) => K.canvasTex(128, 128, (g) => { const gr = g.createRadialG
 function laptop(K, X, o, y0, z) {
   const g = new THREE.Group(); K.group(o.to || 'fixed').add(g); g.position.set(0, y0, z);
   const { lidH, w, tilt } = LAP, d = w * 0.64;
-  K.mesh(new RoundedBoxGeometry(w, 0.06, d, 4, 0.026), C.silver, { to: g, pos: [0, 0.03, 0], cast: true, metal: 1 });
+  K.mesh(new RoundedBoxGeometry(w, 0.06, d, 4, 0.026), C.silver, { to: g, pos: [0, 0.03, 0], cast: true });
   K.mesh(new RoundedBoxGeometry(w * 0.86, 0.012, d * 0.5, 2, 0.005), '#3a3f4a', { to: g, pos: [0, 0.064, -d * 0.12], ol: 0 }); // the keys, toward the creature
   const hinge = new THREE.Group(); hinge.position.set(0, 0.06, d / 2 - 0.025); hinge.rotation.x = tilt; g.add(hinge);
-  K.mesh(new RoundedBoxGeometry(w, lidH, 0.045, 4, 0.021), C.silver, { to: hinge, pos: [0, lidH / 2, 0], cast: true, metal: 1 });
+  K.mesh(new RoundedBoxGeometry(w, lidH, 0.045, 4, 0.021), C.silver, { to: hinge, pos: [0, lidH / 2, 0], cast: true });
   K.mesh(new RoundedBoxGeometry(w * 0.94, lidH * 0.9, 0.006, 2, 0.003), '#1d2230', { to: hinge, pos: [0, lidH / 2, -0.024], ol: 0 }); // the bezel
   // the screen, lit, toward the creature (code on a pale glowing ground), and its light: a soft additive glow
   const scr = K.mesh(new THREE.PlaneGeometry(w * 0.86, lidH * 0.8), K.own(new THREE.MeshBasicMaterial({ map: screenTex(K) })), { to: hinge, pos: [0, lidH / 2, -0.028], rot: [0, Math.PI, 0], ol: 0 });
@@ -593,14 +593,14 @@ act('work-hammer', 'work', 'hammer', { key: 0.98 }, (K, X, o) => {
   const anvil = new THREE.Group(); g.add(anvil); anvil.scale.setScalar(sc);
   const prof = [[-0.24, 0.0], [0.17, 0.0], [0.17, 0.05], [0.09, 0.07], [0.06, 0.15], [0.14, 0.19], [0.33, 0.24], [0.33, 0.27], [-0.25, 0.27], [-0.25, 0.2], [-0.13, 0.15], [-0.1, 0.07], [-0.18, 0.05]];
   const lift = o.desk ? 0 : 0.12, bev = 0.03;
-  K.mesh(puffy(prof.map(([px, py]) => [px * 1.15, py * 1.15]), 0.24, bev), C.iron, { to: anvil, pos: [0, lift, 0], cast: true, metal: 1 });
+  K.mesh(puffy(prof.map(([px, py]) => [px * 1.15, py * 1.15]), 0.24, bev), C.iron, { to: anvil, pos: [0, lift, 0], cast: true });
   if (!o.desk) K.mesh(new RoundedBoxGeometry(0.42, 0.12, 0.3, 2, 0.03), C.woodDk, { to: anvil, pos: [0, 0.06, 0], cast: true });
   const top = (lift + 0.27 * 1.15 + bev * 0.85) * sc, strike = V(-0.06, top, 0), hh = 0.26, L = 0.4, swing = 1.35;
   const pivot = V(strike.x + L, top + hh / 2, 0);
   const hammer = new THREE.Group(); g.add(hammer); hammer.position.copy(pivot); hammer.rotation.y = Math.PI;
   K.mesh(new THREE.CylinderGeometry(0.042, 0.047, L - 0.08, 12), '#d39a5c', { to: hammer, pos: [(L - 0.08) / 2, 0, 0], rot: [0, 0, Math.PI / 2], cast: true });
-  K.mesh(new RoundedBoxGeometry(0.16, hh, 0.16, 3, 0.035), C.steel, { to: hammer, pos: [L, 0, 0], cast: true, metal: 1 });
-  K.mesh(new RoundedBoxGeometry(0.18, 0.045, 0.18, 2, 0.018), '#8d96aa', { to: hammer, pos: [L, -hh / 2 + 0.0225, 0], ol: 0.012, metal: 1 }); // the striking face
+  K.mesh(new RoundedBoxGeometry(0.16, hh, 0.16, 3, 0.035), C.steel, { to: hammer, pos: [L, 0, 0], cast: true });
+  K.mesh(new RoundedBoxGeometry(0.18, 0.045, 0.18, 2, 0.018), '#8d96aa', { to: hammer, pos: [L, -hh / 2 + 0.0225, 0], ol: 0.012 }); // the striking face
   const nails = [0, 1, 2].map((i) => { const nl = new THREE.Group(); g.add(nl); nl.position.set(-0.05 + i * 0.11, 0.012, 0.25); nl.rotation.z = Math.PI / 2; K.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.13, 6), C.steel, { to: nl, ol: 0.008 }); K.mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.015, 10), C.steel, { to: nl, pos: [0, 0.065, 0], ol: 0.008 }); return nl; });
   // stand it clear of the creature, measured with the hammer at the top of its swing
   hammer.rotation.z = swing; const B = localBox(g); hammer.rotation.z = 0;
@@ -636,7 +636,7 @@ act('work-crank', 'work', 'crank', { key: 0.5 }, (K, X, o) => {
   const crank = new THREE.Group(); crank.position.set(0.23, 0.2, 0); crank.rotation.y = Math.PI / 2; box.add(crank);
   K.mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 14), C.iron, { to: crank, rot: [Math.PI / 2, 0, 0], ol: 0.008 });
   const handle = new THREE.Group(); crank.add(handle);
-  K.mesh(new RoundedBoxGeometry(0.05, 0.22, 0.035, 2, 0.014), C.steel, { to: handle, pos: [0, 0.09, 0.035], metal: 1 });
+  K.mesh(new RoundedBoxGeometry(0.05, 0.22, 0.035, 2, 0.014), C.steel, { to: handle, pos: [0, 0.09, 0.035] });
   K.mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.11, 14), C.woodDk, { to: handle, pos: [0, 0.18, 0.09], rot: [Math.PI / 2, 0, 0] });
   const Bc = localBox(g); Bc.margin = 0.84; // clear of the frame's edge, handle included
   if (o.desk) g.position.set(side(K, 0.42 * sc), y, X.deskZ + 0.3); else besideFloor(K, g, 1, y, Bc);
@@ -875,7 +875,7 @@ act('mic', 'scene', 'microphone', { key: 1.3 }, (K, X, o) => {
   const mic = new THREE.Group(); g.add(mic); mic.position.set(mx, my, mz); mic.rotation.z = 0.6; mic.visible = shown; // the head leans toward the mouth
   const head = new THREE.Group(); mic.add(head); // the head's centre is the group's origin: it sits at (mx, my)
   const silver = grey ? '#c4c7ce' : C.silver, handle = grey ? '#7d818c' : '#3a3f4a', collar = grey ? '#a6a9b2' : K.accent;
-  K.mesh(blob(r, r * 1.12, r, 28, 20), silver, { to: head, metal: 1 });
+  K.mesh(blob(r, r * 1.12, r, 28, 20), silver, { to: head });
   for (const [yy, rr] of [[-0.06, 0.88], [0, 1], [0.06, 0.88]]) K.mesh(new THREE.TorusGeometry(r * rr, 0.008, 6, 32), grey ? '#9a9ea8' : '#8a92a6', { to: head, pos: [0, yy, 0], rot: [Math.PI / 2, 0, 0], basic: true, ol: 0 });
   K.mesh(new THREE.CylinderGeometry(r * 0.72, r * 0.66, 0.05, 28), collar, { to: mic, pos: [0, -r * 1.12 - 0.02, 0], ol: 0.014 });
   K.mesh(new THREE.CylinderGeometry(r * 0.52, r * 0.34, 0.3, 24), handle, { to: mic, pos: [0, -r * 1.12 - 0.19, 0], ol: 0.016 });

@@ -110,7 +110,7 @@ test("what the rig builds: the creator's spec, its fixed look and the parts of t
   expect(partsOf(choice)).toEqual(["cat-ears", "straw-hat", "muzzle", "whiskers", "monocle"]);
   expect(rigSpec(choice)).toEqual({
     body: "bean", color: "#6cc4a4", accent: "#e8826a", iris: "#7a56c0", parts: ["cat-ears", "straw-hat", "muzzle", "whiskers", "monocle"], eyeStyle: "tomoe",
-    level: "v1", eyeScale: 1.35, cheeks: false, marking: null, accessory: null, mouth: "smile",
+    eyeScale: 1.35, cheeks: false, marking: null, accessory: null, mouth: "smile",
   });
   expect(rigSpec({ ...choice, eyes: "normal", ears: "none", head: "none", face: "none", eyewear: "none" })).toMatchObject({ parts: [], eyeStyle: null });
 });

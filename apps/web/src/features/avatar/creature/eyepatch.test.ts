@@ -33,7 +33,7 @@ const bunny = (eyewear: string): CreatureChoice => ({ body: "round", color: "#e9
 
 /** Every mesh the creature is built of, as the rig holds them: the parts, and the ink hulls (`userData.outline`) hung on them. */
 function meshes(eyewear: string) {
-  const stage = new Stage("paint", 256) as unknown as { add(spec: object, canvas: HTMLCanvasElement, opts: object): { c: { root: Obj } } };
+  const stage = new Stage(256) as unknown as { add(spec: object, canvas: HTMLCanvasElement, opts: object): { c: { root: Obj } } };
   const { c } = stage.add(rigSpec(bunny(eyewear)), document.createElement("canvas"), { turn: 0, off: 0 });
   const parts: Obj[] = [], hulls: Obj[] = [];
   const visit = (o: Obj) => { if (o.isMesh) (o.userData.outline ? hulls : parts).push(o); o.children.forEach(visit); };

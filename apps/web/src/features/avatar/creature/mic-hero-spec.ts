@@ -8,7 +8,7 @@ export type MicState = "prompt" | "requesting" | "granted" | "denied" | "missing
  *  eyes. The creator's micHero() with its MIC_COLOURS.mostaza, the set the operator closed. */
 export const MIC_HERO = {
   body: "round", color: "#e0a82e", accent: "#4a2f6b", iris: "#5a3a8a", parts: ["headphones"],
-  eyeStyle: null, level: "v1", eyeScale: 1.35, cheeks: false, marking: null, accessory: null, mouth: "smile",
+  eyeStyle: null, eyeScale: 1.35, cheeks: false, marking: null, accessory: null, mouth: "smile",
 } as const;
 
 /** The transition into each state: a mood and how long it plays, seconds (the creator's MIC_MOOD). */
