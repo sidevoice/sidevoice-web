@@ -182,6 +182,8 @@
   --sv-danger-fill: #c9304a;
   --sv-danger-fill-hover: #ae2640;
   --sv-on-danger-fill: #ffffff;
+  /* Hanging up: the call's own red, on the dock alone (a softer one than a danger's fill: leaving a call is not an error). */
+  --sv-hang-up: #e5475d; --sv-hang-up-hover: #d13a50; --sv-on-hang-up: #ffffff;
   /* The other voice: fills only, never text on white. */
   --sv-voice: #e0a82e;
   --sv-on-voice: #2a1a40;
@@ -250,6 +252,7 @@
   --sv-accent-soft: #2b2645; --sv-accent-soft-hover: #352f55; --sv-accent-soft-active: #453e68; --sv-accent-text: #c9bcf7; --sv-focus: #b9a8f5; --sv-focus-ring: 2px solid var(--sv-focus);
   --sv-positive: #74d3a6; --sv-positive-soft: #14271e; --sv-warning: #f5a35c; --sv-warning-soft: #2e1f10;
   --sv-danger: #ffb4ab; --sv-danger-soft: #3a1a18; --sv-danger-fill: #d0382d; --sv-danger-fill-hover: #b52e25; --sv-on-danger-fill: #ffffff;
+  --sv-hang-up: #e5475d; --sv-hang-up-hover: #f05a6f; --sv-on-hang-up: #ffffff;
   --sv-voice: #e0a82e; --sv-on-voice: #2a1a40; --sv-voice-soft: #2d2412; --sv-voice-text: #ecbe5c;
   --sv-disabled-bg: #26262b; --sv-disabled-text: #73737c;
   --sv-scrim: rgb(0 0 0 / 70%);
