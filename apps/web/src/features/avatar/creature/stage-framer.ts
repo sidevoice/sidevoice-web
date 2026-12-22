@@ -133,7 +133,7 @@ export class StageFramer {
     return { w: this.boxed.w, h: this.boxed.h, dx: a?.dx ?? 0, dy: a?.dy ?? 0 };
   }
   /** The canvas's box on screen, read once per layout change (its resize, a new ask), never on the frames' path where the
-   *  cards' and the backdrop's positions are written. */
+   *  cards' positions are written. */
   private boxed: { w: number; h: number } | null = null;
   /** When the ease running started (performance.now). */
   private easeT0 = 0;

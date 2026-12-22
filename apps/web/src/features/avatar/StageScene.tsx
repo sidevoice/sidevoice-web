@@ -36,10 +36,9 @@ function parseRatio(value: string): number {
 }
 
 /** The scene scaled to the tile's inner box (inside its border), where the stage's framing and its voice text measure:
- *  `--k` its height over the lab's 440, `--kw` its width over 440. */
+ *  `--k` its height over the lab's 440. */
 function inner(tile: HTMLElement) {
   tile.style.setProperty("--k", String(tile.clientHeight / SCENE_HEIGHT));
-  tile.style.setProperty("--kw", String(tile.clientWidth / SCENE_HEIGHT));
 }
 
 /** A ref for the stage's tile: it keeps `--k`, the scene's height over the lab's, on the tile, as it resizes. Where the
