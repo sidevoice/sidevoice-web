@@ -90,7 +90,7 @@ function route(over: Partial<AudioRouteBridge> & { name?: string | null } = {}) 
   };
 }
 
-test("the speaker button is labelled with the output now, by the system's own name, live as the route changes, and by its own word when there is none", async () => {
+test("the speaker button is labelled with the output now, by the system's own name, live as the route changes, and as the system's default when there is none", async () => {
   const audioRoute = route({ name: "AirPods de Rubén" });
   installApp({ audioRoute });
   panel({ audioDevices: devices({ outputSelectable: false }) });
@@ -98,7 +98,8 @@ test("the speaker button is labelled with the output now, by the system's own na
   await act(async () => { audioRoute.tell("iPhone"); });
   expect(screen.getByRole("button", { name: "Speaker: iPhone" })).toHaveTextContent("iPhone");
   await act(async () => { audioRoute.tell(null); });
-  expect(screen.getByRole("button", { name: "Speaker" })).toHaveTextContent("Speaker");
+  // The panel's row: what it is, over what is in use.
+  expect(screen.getByRole("button", { name: "Speaker: System default" })).toHaveTextContent("SpeakerSystem default");
   cleanup();
   expect(audioRoute.listeners.size).toBe(0);
   cleanup();
@@ -115,7 +116,7 @@ test("where the host can open the system's output picker, the speaker is our but
   const open = vi.fn(async () => undefined);
   installApp({ audioRoute: route({ open }) });
   panel({ audioDevices: devices({ outputSelectable: false }) });
-  const button = screen.getByRole("button", { name: "Speaker" });
+  const button = screen.getByRole("button", { name: "Speaker: System default" });
   expect(screen.queryByRole("combobox", { name: "Speaker" })).toBeNull();
   expect(document.getElementById("audio-output-hint")).toBeNull();
   await act(async () => { fireEvent.click(button); });
@@ -125,7 +126,7 @@ test("where the host can open the system's output picker, the speaker is our but
 test("a picker the host cannot show says so in the list's own words, and a selectable speaker keeps its select", async () => {
   installApp({ audioRoute: route({ open: async () => { throw { key: "audio_route", code: "audio-route-picker-failed" }; } }) });
   panel({ audioDevices: devices({ outputSelectable: false }) });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Speaker" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Speaker: System default" })); });
   expect(screen.getByRole("alert")).toBeInTheDocument();
   cleanup();
   panel({ audioDevices: devices({ outputSelectable: true }) });

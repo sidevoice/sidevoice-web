@@ -341,8 +341,8 @@
 .ui-select-chevron { display: flex; flex: none; color: var(--sv-text-muted); transition: rotate var(--ui-chevron-out); }
 .ui-select[data-state="open"] .ui-select-chevron { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
 .ui-select:is(:disabled, [data-disabled]) :is(.ui-select-chevron, .ui-select-placeholder) { color: var(--sv-disabled-text); }
-/* A row of its own rather than a field (`caption`): what the setting is, small, over what is in use, and a chevron to the
- * side its list opens on. No edge: the light highlight under the pointer and while its list is open; the ring from the
+/* A row of its own rather than a field (`caption`): what the setting is, small, over what is in use, and a chevron that leads
+ * on, to the right (down while its list is open under it, where there is no room beside). No edge: the light highlight under the pointer and while its list is open; the ring from the
  * keys. */
 .ui-select.ui-select--row { min-height: var(--sv-row); gap: 10px; padding: var(--sv-space-1-5) var(--sv-space-2); border: 0; border-radius: var(--sv-radius-sm); background-color: transparent; }
 @media (hover: hover) { .ui-select.ui-select--row:hover:not(:disabled, [data-disabled]) { background-color: var(--sv-highlight); } }
@@ -354,8 +354,7 @@
 .ui-select-row-copy { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-width: 0; line-height: calc(1.25rem * var(--sv-line-k, 1)); text-align: start; }
 .ui-select-caption { overflow: hidden; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-overflow: ellipsis; white-space: nowrap; }
 .ui-select.ui-select--row .ui-select-chevron { rotate: -90deg; }
-.ui-select.ui-select--row[data-side="bottom"] .ui-select-chevron { rotate: 0deg; }
-.ui-select.ui-select--row[data-side="bottom"][data-state="open"] .ui-select-chevron { rotate: 180deg; }
+.ui-select.ui-select--row[data-side="bottom"][data-state="open"] .ui-select-chevron { rotate: 0deg; }
 /* With search the box is a field (Select.tsx SearchSelect): the face shows what is chosen, and the field lies over it,
  * unseen while closed (it holds the chosen name for a screen reader). Open, the field is seen, empty, its caret on the
  * chosen label, dimmed; once something is typed, the label gives way and the icon stays, the typing starting where the

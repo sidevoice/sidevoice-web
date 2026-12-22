@@ -64,7 +64,7 @@ function Board() {
           <p>Ask it to connect to Sidevoice.</p>
           <div className="popover-product-actions"><Button variant="primary" size="sm">Got it</Button></div>
         </PopoverSurface>)}
-        {specimen("Microphone and speaker · a device gone", <PopoverSurface label={t("devices.toggle")} className="audio-devices"><DeviceChoices /></PopoverSurface>)}
+        {specimen("Microphone and speaker · a device gone", <PopoverSurface label={t("devices.toggle")} layout="rows" className="audio-devices"><DeviceChoices /></PopoverSurface>)}
         {specimen("New conversation", <PopoverSurface label={t("sidebar.new")} className="connect-popover"><NewConversationPanel onClose={() => {}} /></PopoverSurface>)}
         {specimen("Call details · a model needs its key", <PopoverSurface label={t("titleDetail.open")} className="call-details-popover"><CallDetails stage={STAGE} rows={voiceRows()} t={t} /></PopoverSurface>)}
       </div>
