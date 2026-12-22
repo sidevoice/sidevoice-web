@@ -1912,3 +1912,23 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dl-extra > * { justify-self: start; }
 .ui-dl-extra > [role="progressbar"] { justify-self: stretch; }
 .ui-dl[data-layout="details"] + .ui-dl[data-layout="details"]::before { content: ""; height: 1px; margin: var(--sv-space-1-5) var(--sv-space-2) var(--sv-space-1) calc(36px + var(--sv-space-2) + var(--sv-space-3)); background: var(--sv-hairline); }
+
+/* ----- Forced colours (Windows' contrast themes): the system drops fills and shadows, so what only they draw is drawn with
+ * its colours — a control's edge, an alert's box, and which one is chosen. */
+@media (forced-colors: active) {
+  .ui-button:not(.ui-button--ghost, .ui-button--link) { border: 1px solid ButtonText; }
+  .ui-button:not(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; }
+  .ui-card--interactive:not(.ui-choice--compact, .ui-choice--tile) { border: 1px solid ButtonText; }
+  .ui-alert[data-placement="inline"] { border: 1px solid CanvasText; }
+  .ui-group-card .ui-alert[data-placement="inline"] { border: 0; }
+  .ui-switch, .ui-switch[data-drag-side="off"]:not(:disabled) { forced-color-adjust: none; background: ButtonFace; box-shadow: inset 0 0 0 1px ButtonText; }
+  .ui-switch .ui-switch-thumb, .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: ButtonText !important; box-shadow: none; }
+  .ui-switch:is([aria-checked="true"]:not([data-drag-side="off"]), [data-drag-side="on"]):not(:disabled) { background: Highlight !important; box-shadow: inset 0 0 0 1px Highlight; }
+  .ui-switch:is([aria-checked="true"]:not([data-drag-side="off"]), [data-drag-side="on"]):not(:disabled) .ui-switch-thumb { background: HighlightText !important; color: Highlight; }
+  .ui-switch:disabled { background: ButtonFace !important; box-shadow: inset 0 0 0 1px GrayText; }
+  .ui-switch:disabled .ui-switch-thumb { background: GrayText !important; color: ButtonFace; }
+  .ui-segmented { outline: 1px solid ButtonText; outline-offset: -1px; }
+  .ui-segmented-indicator, .ui-tabs-indicator, .ui-nav-indicator, .ui-choice-radio::after { forced-color-adjust: none; background: Highlight; }
+  .ui-segment[aria-checked="true"] { forced-color-adjust: none; color: HighlightText; }
+  .ui-choice-radio { border: 1px solid ButtonText; }
+}
