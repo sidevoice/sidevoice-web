@@ -161,7 +161,10 @@ const _Y = new THREE.Vector3(0, 1, 0);
 const ROOTED = -0.14; // the line of a part that grows out of the head (an ear, a horn: drawn.js lineMat): none shows between the two at its root
 /** Such a part, whole: drawn after the body's line, over it wherever the head itself does not hide it. By depth alone that line would cross
  *  its root in part, and come and go as the head turns: on a flat side seen on edge it runs from the front of the body to its back. */
-const rooted = (m) => m.traverse((o) => { o.renderOrder = 2; });
+const rooted = (m) => m.traverse((o) => { o.renderOrder = 2; Object.assign(o.material, { stencilWrite: true, stencilRef: WORN, stencilFunc: THREE.NotEqualStencilFunc }); });
+/** A hat worn over the ears: none is drawn where it is, so its edge and its line run whole across them. By depth an ear and a hat's edge cut
+ *  each other, and the cut wanders as the head turns. */
+const WORN = 1, overEars = (m) => { m.traverse((o) => Object.assign(o.material, { stencilWrite: true, stencilRef: WORN, stencilZPass: THREE.ReplaceStencilOp })); return m; };
 
 // ---------- eyes wide open (operator, 2026-11-03: "sometimes it looks stoned") ----------
 // The resting gaze sits a little high in the eye; idle looks ahead and glances aside for under a second every few
@@ -422,7 +425,7 @@ export class Creature3D {
     if (ext) {
       const side = surface(this.body, new THREE.Vector3(5, 0.1, 0), new THREE.Vector3(-1, 0, 0));
       ext.build({ THREE, group: g, add, onSurf, T, width: side ? side.p.x : 0.9, fill, accent, line,
-        surface: (origin, dir) => surface(this.body, origin, dir), mat, addOutline: (m, t) => outline(m, line, t),
+        surface: (origin, dir) => surface(this.body, origin, dir), mat, addOutline: (m, t) => outline(m, line, t), overEars,
         eyes: this.eyes, face: this.face, body: this.body, lathe, shade, tint, mix, canvasTex });
       return;
     }
@@ -637,7 +640,7 @@ export class Stage {
     const aspect = mode === 'wide' ? 3 / 2 : 1; this.w = Math.round(px * aspect); this.h = px; // wide: the app's stage tile (3:2)
     // Not preserved: a frame is copied into its canvas in the task that renders it, and a kept buffer makes the browser copy
     // (and a tile-based GPU store) every frame for nothing; the renderer's own canvas is never shown.
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: false });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true, preserveDrawingBuffer: false }); // (stencil: overEars)
     this.renderer.setPixelRatio(1); this.renderer.setSize(this.w, this.h);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap; // (a depth map read by comparison: drawn.js SHADOW)
