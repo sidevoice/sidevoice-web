@@ -68,10 +68,10 @@ function kit(K) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size * (W / H), size), K.own(new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })));
     (o.to || K.fx()).add(m); return m;
   };
-  // a cloud of overlapping puffs; the ink between the lobes draws the puffs
+  // a cloud of overlapping puffs, one line round them all; the largest stands a little behind, or its shade shows in scraps between the two under it
   const cloud = (color, s = 1, o = {}) => {
     const g = new THREE.Group(); (o.to || K.fx()).add(g);
-    [[0, 0.06, 0.26], [-0.26, -0.03, 0.19], [0.27, -0.02, 0.2], [-0.1, -0.08, 0.2], [0.12, -0.09, 0.19]].forEach(([x, y, r]) => K.mesh(blob(r * s, r * s * 0.9, r * s * 0.8, 24, 16), color, { to: g, pos: [x * s, y * s, 0], ol: 0.02 }));
+    [[0, 0.06, 0.26, -0.07], [-0.26, -0.03, 0.19], [0.27, -0.02, 0.2], [-0.1, -0.08, 0.2], [0.12, -0.09, 0.19]].forEach(([x, y, r, z = 0]) => K.mesh(blob(r * s, r * s * 0.9, r * s * 0.8, 24, 16), color, { to: g, pos: [x * s, y * s, z * s], ol: 0.02 }));
     return g;
   };
   const puff = (color, s = 1, to) => { const g = new THREE.Group(); (to || K.fx()).add(g); [[0, 0, 0.13], [0.1, 0.06, 0.09], [-0.09, 0.05, 0.08]].forEach(([x, y, r]) => K.mesh(blob(r * s, r * s, r * s * 0.85, 20, 14), color, { to: g, pos: [x * s, y * s, 0], ol: 0.016 })); return g; };

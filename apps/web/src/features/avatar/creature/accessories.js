@@ -627,7 +627,7 @@ acc('curl', 'head', 'curl', (ctx, k) => {
   const { p } = k.crown(), s = clamp((TOP - p.y) / 0.5, 0.6, 1.15), sx = Math.min(s, 0.85); // narrow: it stays clear of ears
   const pts = [[0, -0.1], [-0.045, 0.07], [-0.04, 0.2], [0.03, 0.33], [0.13, 0.41], [0.23, 0.41], [0.29, 0.35]];
   const curve = new X.CatmullRomCurve3(pts.map(([x, y]) => p.clone().add(V(x * sx, y * s, 0.02))));
-  k.part(strand(curve, (t) => (0.028 + 0.115 * Math.pow(1 - t, 1.3)) * Math.min(1.1, s), 0.5, 72), ctx.fill, { ol: 0.022, pull: 0.08 }); // (over the head's line)
+  k.part(strand(curve, (t) => (0.028 + 0.115 * Math.pow(1 - t, 1.3)) * Math.min(1.1, s), 0.5, 72), ctx.fill, { ol: 0.022, pull: 0.22 }); // (over the head's line, the head tipped back too)
 });
 
 // Antennae: two stalks near the middle of the head, splaying out, with glowing accent bulbs.

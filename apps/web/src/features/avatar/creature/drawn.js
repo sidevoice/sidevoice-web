@@ -79,6 +79,7 @@ void main() {
   #include <begin_vertex>
   #include <project_vertex>
   #include <worldpos_vertex>
+  worldPosition.xyz += uPull * normalize(cameraPosition - worldPosition.xyz); // (in the light where it is drawn: its root is not in the head's own shade)
   #include <shadowmap_vertex>
   vN = normalize(transformedNormal);
   vWN = inverseTransformDirection(transformedNormal, viewMatrix);
