@@ -581,7 +581,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
       {usable && error && !loading && <Alert tone="danger" live title={t("hosts.devices.loadFailed")} action={retry} remains={retry} />}
       {usable && deviceNote && <Text tone="muted" announce="polite">{deviceNote}</Text>}
       {usable && !loading && !error && visibleDevices.length === 0 && <Text tone="muted">{t(local ? "hosts.devices.emptyOthers" : "hosts.devices.empty")}</Text>}
-      <ul className="host-device-list">
+      {visibleDevices.length > 0 && <Group><ul className="host-device-list">
         {visibleDevices.map((device) => (
           <li className="host-device-row" key={device.device_id}>
             <div className="host-device-copy">
@@ -598,7 +598,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
               onClick={() => setConfirmId(device.device_id)}><UnlinkIcon />{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>}
           </li>
         ))}
-      </ul>
+      </ul></Group>}
       {/* Codes made on the machine itself: the command to run there (or to have an agent there run). */}
       {!canPair && <Group><Row label={t("hosts.devices.pairAnother")} description={t("hosts.devices.pairOnMachine", { machine: name })} block>
         <Snippet text={CONNECTOR_PAIR_DEVICE} label={t("noMachine.copyPairCommand")} />

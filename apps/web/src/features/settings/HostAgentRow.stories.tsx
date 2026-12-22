@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { HostAgentRow, HostAgentsPanel } from "./HostAgentsPanel";
-import { Button, Segmented } from "@sidevoice/ui/primitives";
+import { Button, Group, Segmented } from "@sidevoice/ui/primitives";
 import { createRoomStore, RoomStoreContext } from "../../state/room-store";
 import type { AgentManualStep, DetectedAgent, HostAgentsState } from "../../state/room-types";
 
@@ -82,7 +82,7 @@ function Labelled({ name, note, press, children }: { name: string; note: string;
 }
 
 function Row({ specimen: { agent, facts } }: { specimen: Specimen }) {
-  return <Seeded state={listing([agent], facts)}><ul className="host-agent-rows"><HostAgentRow fp={FP} agent={agent} /></ul></Seeded>;
+  return <Seeded state={listing([agent], facts)}><Group><ul className="host-agent-rows"><HostAgentRow fp={FP} agent={agent} /></ul></Group></Seeded>;
 }
 
 function Rows({ specimens, children }: { specimens: Specimen[]; children?: ReactNode }) {
@@ -99,7 +99,7 @@ function JustConnected() {
   const [registration, setRegistration] = useState<DetectedAgent["registration"]>("not-connected");
   useEffect(() => setRegistration("connected"), []);
   const codex = agent("codex", { registration });
-  return <Seeded state={listing([codex])}><ul className="host-agent-rows"><HostAgentRow fp={FP} agent={codex} /></ul></Seeded>;
+  return <Seeded state={listing([codex])}><Group><ul className="host-agent-rows"><HostAgentRow fp={FP} agent={codex} /></ul></Group></Seeded>;
 }
 
 function Replayed({ children }: { children: (round: number) => ReactNode }) {

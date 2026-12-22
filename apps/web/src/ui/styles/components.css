@@ -499,6 +499,8 @@
 @container (max-width: 519px) {
   .ui-row:not(:has(.ui-switch)) { grid-template-columns: minmax(0, 1fr); }
   .ui-row:not(:has(.ui-switch)) .ui-row-control { width: auto; justify-content: flex-start; }
+  /* A slider has no width of its own: stacked, it takes the row's. */
+  .ui-row:not(:has(.ui-switch)) .ui-row-control:has(> .ui-slider) { width: 100%; }
 }
 /* ListRow: a lead (a 40px tile or 32px avatar, a 24px icon when compact), a title over a line, a trailing part. */
 .ui-list-row { --row-pad-inline: var(--sv-space-4); --lead: 40px; --row-gap: 12px; display: flex; align-items: center; gap: var(--row-gap); width: 100%; min-height: 60px; box-sizing: border-box;
@@ -1836,7 +1838,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dl[data-layout="line"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
 .ui-dl[data-layout="line"] .ui-dl-term { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-dl[data-layout="line"] .ui-dl-value { color: inherit; }
-.ui-dl[data-layout="line"] > .ui-dl-item:not([data-end]) ~ .ui-dl-item:not([data-end]) > .ui-dl-value::before { content: "·"; margin-inline-end: var(--sv-space-2); }
+.ui-dl[data-layout="line"] > .ui-dl-item:not([data-end]):has(~ .ui-dl-item:not([data-end])) > .ui-dl-value::after { content: "·"; margin-inline-start: var(--sv-space-2); }
 .ui-dl[data-layout="line"] > .ui-dl-item[data-end] > .ui-dl-value { margin-inline-start: auto; }
 .ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
 .ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);

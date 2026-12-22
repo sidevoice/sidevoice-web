@@ -18,7 +18,7 @@ import { previewThinkingSound, type ThinkingSoundLoop } from "../../services/thi
  * frequency on the module's Slider (normal is the sound's own level and cadence: at it the track rests, no fill and no ↺;
  * moved, the fill runs from the notch at normal to the thumb and ↺ comes in), then Try, the tonal Button with its Play
  * icon. Try and Stop trade places by a crossfade of their icon (turning: IconSwap rotate) and word (TextSwap), the
- * button keeping its width; while it plays, the ProgressBar beside it says the seconds left, coming in from the button
+ * button keeping its width at the row's end; while it plays, the ProgressBar before it says the seconds left, coming in from the button
  * and fading out as it ends. The two sliders' values hold one room, so their tracks are one length. */
 
 export const TRY_SECONDS = 15;
@@ -177,10 +177,6 @@ function ThinkingSoundTry({ t, sound, gainDb, intervalScale, disabled, active, p
   const left = Math.max(0, Math.ceil((TRY_MS - elapsed) / 1000));
   return <Row label={t("settings.call.soundTry")} description={t("settings.call.soundTry.hint", { seconds: TRY_SECONDS })} disabled={disabled} wide>
     <span className="thinking-sound-try">
-      <Button id="thinking-sound-try" variant="tonal" size="sm" disabled={disabled} onClick={() => (playing ? end() : begin({ sound, gainDb, intervalScale }))}>
-        <IconSwap motion="rotate" show={playing ? "stop" : "play"} faces={{ play: <TryIcon />, stop: <StopIcon /> }} />
-        <TextSwap show={playing ? "stop" : "start"} faces={{ start: t("settings.call.soundTry.start"), stop: t("settings.call.soundTry.stop") }} />
-      </Button>
       {/* How long it has played, and what is left of it as the bar's value; named Try for assistive technology only (the
           button beside it says it), and silent: speech would talk over the sound being tried. Ended, it fades out, unheard. */}
       {(playing || leaving !== null) && <span className="thinking-sound-try-time" data-leaving={!playing || undefined} aria-hidden={!playing || undefined}
@@ -188,6 +184,10 @@ function ThinkingSoundTry({ t, sound, gainDb, intervalScale, disabled, active, p
         <ProgressBar size="sm" value={elapsed} max={TRY_MS} label={t("settings.call.soundTry.progress")} hideLabel
           valueText={t("settings.call.soundTry.left", { seconds: left })} announce={false} />
       </span>}
+      <Button id="thinking-sound-try" variant="tonal" size="sm" disabled={disabled} onClick={() => (playing ? end() : begin({ sound, gainDb, intervalScale }))}>
+        <IconSwap motion="rotate" show={playing ? "stop" : "play"} faces={{ play: <TryIcon />, stop: <StopIcon /> }} />
+        <TextSwap show={playing ? "stop" : "start"} faces={{ start: t("settings.call.soundTry.start"), stop: t("settings.call.soundTry.stop") }} />
+      </Button>
     </span>
   </Row>;
 }
