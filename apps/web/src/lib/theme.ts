@@ -48,7 +48,7 @@ export function startPageTheme() {
 }
 
 /** The theme the page wears now (its data-theme), following every change: for what draws in a theme's own colours
- *  rather than through the tokens (the bichos' backdrops). */
+ *  rather than through the tokens. */
 export function usePageTheme(): "light" | "dark" {
   const read = () => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
   return useSyncExternalStore((notify) => {

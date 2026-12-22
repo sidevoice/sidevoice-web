@@ -41,7 +41,7 @@
 
 /* ----- the room's ground: the canvas round the stage (styles/app.css "The room's composition"), the ground the call bar and
  * the call's waiting screens sit on, the conversations' sunk column beside it. */
-.room-shell { background: var(--sv-bg-subtle); }
+.room-shell { background: var(--sv-bg); }
 
 /* ----- the header: the mark, and Settings at its end. Only a phone has one (a desktop's room starts with the conversations'
  * column, below): sunk as a desktop's side column is, behind a hairline, over the room's canvas. */

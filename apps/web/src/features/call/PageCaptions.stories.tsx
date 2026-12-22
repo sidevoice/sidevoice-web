@@ -13,15 +13,15 @@ import { translator } from "../../i18n/translator";
 import { BEAT_LABEL, captionsFactsAt, useCaptionsLoop, type Moment } from "../../journeys/captions-loop";
 import "./call-view.css";
 
-/* The call's captions as decided (operator 2026-12-03), on the real stage (CallStage) over its call bar, on a room seeded as the
+/* The call's captions as decided (operator 2026-12-22), on the real stage (CallStage) over its call bar, on a room seeded as the
  * journeys' storyboard seeds it, playing a conversation on a loop (Pause holds it):
- *   - the lower third: one dark box at the stage's foot for both speakers, two lines a page, no names; what you sent in your lila
- *     with a lila hairline, the agent's words white; your pill the same box in the same place, the microphone turning into the
- *     transcript's lines while your turn is transcribed (the pill never changes size). The box is painted over the stage: the
- *     creature never moves or shrinks for it.
+ *   - on the page (2026-12-22): large ink in a row of its own under the creature, no box, two lines a page, no names; the agent's
+ *     words in the text's ink as they are said, the ones to come in the quiet one; what you sent in your violet; your pill in the same
+ *     place, the microphone turning into the transcript's lines while your turn is transcribed (the pill never changes size). The row
+ *     keeps its height: the creature never moves or shrinks for what is said.
  *   - chosen in Settings › Call › Captions: on or off, whose words show (both, the agent, you) and their size; the call bar's
  *     captions button only turns them on and off.
- * The desktop app's floating card's avatar wears the same lower third under its creature (Product/Call/Floating card · avatar);
+ * The desktop app's floating card's avatar keeps the lower third's dark box under its creature (Product/Call/Floating card · avatar);
  * its title card and picture keep their own white cards. */
 
 const THREAD = "fp-nuc|t-web";
@@ -98,7 +98,7 @@ function InSettings() {
 }
 
 const meta = {
-  title: "Product/Call/Lower third captions",
+  title: "Product/Call/Captions",
   component: CallStage,
   tags: ["!autodocs"],
   parameters: { layout: "padded", catalogue: { width: 900 } },
@@ -107,11 +107,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A desktop's stage, live: you speak (your pill), your turn is transcribed and sent (your lila box), the agent answers (its white
+/** A desktop's stage, live: you speak (your pill), your turn is transcribed and sent (your violet words), the agent answers (its
  *  words lit as said, two lines a page), and so on. Pause holds it. */
 export const Desktop: Story = { name: "Desktop · live", render: () => <Live /> };
 
-/** A phone's stage, live: the box over the transcript's button, the whole width but its inset. */
+/** A phone's stage, live: the same row, as wide as the screen's gutter leaves. */
 export const Phone: Story = { name: "Phone · live", globals: PHONE, parameters: { layout: "fullscreen", catalogue: { width: 0 } }, render: () => <Live phone /> };
 
 /** Settings › Call › Captions beside the stage: turn them off, show only the agent or only you, or change the size, and the stage

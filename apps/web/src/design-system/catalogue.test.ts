@@ -137,8 +137,7 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/settings/StorageBlockedBanner": { holder: "app/App", story: "Product/Room/RoomShell/WithANotice" },
   "features/settings/LocalHostBanner": { holder: "app/App", story: "Product/Room/RoomShell/ThisComputerStopped" },
   "features/call/MicrophoneNotices": { holder: "app/App", story: "Product/Room/RoomShell/ListenOnly" },
-  // The stage (Product/Call/CallStage); its creature framed (Product/Call/Stage creature) and its captions (Product/Call/Lower third captions).
-  "features/avatar/StageScene": { holder: "features/call/StageFigure", story: "Product/Call/Stage creature/Unreachable" },
+  // The stage (Product/Call/CallStage); its creature framed (Product/Call/Stage creature) and its captions (Product/Call/Captions).
   // A room shortcut's keys (the module's Keys, from the shortcuts table): in the call's buttons' tooltips.
   "features/shortcuts/ShortcutKeys": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   "features/call/VoiceModels": { holder: "features/call/CallStage", story: "Product/Call/CallStage/InCall" },
@@ -150,12 +149,11 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/avatar/WantedPoster": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
   // A conversation's creature, whole (the card's avatar, the stage's figure) or as a face (the rows).
   "features/avatar/CharacterAvatar": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
-  "features/call/StageVoice": { holder: "features/call/CallStage", story: "Product/Call/CallStage/AgentSpeaking" },
-  // The stage's captions (StageCaptions): the room's lower third, and the desktop card's title card and picture (their white cards, the
+  // The stage's captions (StageCaptions): the room's on the page, and the desktop card's title card and picture (their white cards, the
   // picture's with its tail), all drawn by the stage (CallStage).
-  "features/call/StageCaptions": { holder: "features/call/CallStage", story: "Product/Call/Lower third captions/Desktop" },
-  "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Lower third captions/Desktop" },
-  "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Lower third captions/Desktop" },
+  "features/call/StageCaptions": { holder: "features/call/CallStage", story: "Product/Call/Captions/Desktop" },
+  "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/Desktop" },
+  "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/Desktop" },
   "features/call/BalloonTail": { holder: "features/call/StageCaptions", story: "Product/Call/CallCard/AvatarFormat" },
   "features/call/TurnAnnouncer": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Transcribing" },
   "features/call/TranscriptEntry": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Phone" },

@@ -95,7 +95,7 @@ test("the panel makes the app's update happen, and follows Settings when it open
   dispose = prepared.dispose;
   render(<Playground mock={prepared.mock} />);
   // The dock's devices and the level's display are decided (A and the meter), the captions' look and where they are chosen too
-  // (the lower third; Settings › Call › Captions): no row for them.
+  // (on the page; Settings › Call › Captions): no row for them.
   for (const row of ["pg-dock-devices", "pg-level-display", "pg-captions-look", "pg-captions-choice"]) expect(document.getElementById(row)).toBeNull();
   chooseOption("pg-update", "ready");
   await waitFor(() => expect(document.querySelector(".update-notice")).not.toBeNull());

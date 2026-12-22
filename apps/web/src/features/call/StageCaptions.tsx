@@ -11,20 +11,21 @@ import "./stage-voice.css";
  * stand is the stage's voice layer's (StageVoice; stage-voice.css draws them), so the catalogue draws exactly what the stage does.
  * The person's open turn between them is the TurnPill, the one the transcript shares.
  *
- * `look`: what they wear. The room's stage, the lower third (decided 2026-12-03): one dark box at the stage's foot for both
- * speakers, two lines a page, no names (the person's words keep apart by their lila); the desktop card (its docked cards and its
- * picture of the stage), today's white cards under the creature, the reply's tail up to it, three lines a page. */
+ * `look`: what they wear (stage-voice.css). The room's stage, `page` (decided 2026-12-22): large ink straight on the page for both
+ * speakers, two lines a page, no box, no names (the person's words keep apart by their violet). The desktop app's floating card
+ * stands over whatever is on the screen, so its words keep a surface: its avatar the `lower-third`, one dark box for both, two
+ * lines; its title card and its picture of the stage `card`, today's white cards, the reply's tail up to the creature, three. */
 
-/** What a stage's captions wear: the room's stage, the lower third; the desktop card, today's white cards (its own look, the default
- *  here). The stage's voice layer says the lower third (StageVoice, `data-look`), which stage-voice.css reads. */
-export type CaptionsLook = "card" | "lower-third";
+/** What the captions wear: ink on the page (the room's stage), the dark box (the card's avatar), or the white cards (the default
+ *  here). The layer that holds them says it too (`data-look`), which stage-voice.css reads. */
+export type CaptionsLook = "card" | "lower-third" | "page";
 
 /** How many lines of the agent's reply a look shows at a time, a page at a time (PagedText); what the person sent is cut at as many.
  *  The one place that says it: the stylesheet reads it off the cards. */
-export const replyLines = (look: CaptionsLook) => look === "lower-third" ? 2 : 3;
+export const replyLines = (look: CaptionsLook) => look === "card" ? 3 : 2;
 
 /** The agent's reply: a page of lines at a time (PagedText, following the last word heard), its words lit as the voice says them
- *  (LitText), and a tail up to the creature over it (`tail`: today's card under the creature; none docked, nor in the lower third).
+ *  (LitText), and a tail up to the creature over it (`tail`: today's card under the creature; none docked, nor in the other looks).
  *  `leaving`: it lifts away (its time over, a newer turn over it). Never read: the transcript is the reply's text for assistive tech,
  *  and the stage says the agent's state. */
 export function AgentCaption({ text, spoken, leaving = false, tail = true, look = "card" }: { text: string; spoken: number; leaving?: boolean; tail?: boolean;
@@ -39,7 +40,7 @@ export function AgentCaption({ text, spoken, leaving = false, tail = true, look 
   );
 }
 
-/** What the person sent: its first lines (three, two in the lower third), an ellipsis where it is cut, and the delivery mark the
+/** What the person sent: its first lines (replyLines), an ellipsis where it is cut, and the delivery mark the
  *  transcript draws (a status this version has no words for draws none). `leaving`: it lifts away. */
 export function SentCaption({ text, delivery, leaving = false, look = "card" }: { text: string; delivery?: string; leaving?: boolean;
   look?: CaptionsLook }) {

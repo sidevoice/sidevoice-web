@@ -1,11 +1,10 @@
 // The offline wanted poster: ported from the frozen design reference's creator (reference/2026-11-04/src/creator.js,
-// SHA-256 ee99a60d…: posterScene, posterPaper, worn, scroll, drawPoster with its lay and tack, satellite; T12–T14), its
+// SHA-256 ee99a60d…: posterScene, posterPaper, worn, scroll, drawPoster's art; T12–T14), its
 // code, constants, curves and timings unchanged, line for line, so it diffs against the reference. What the creator read
-// from its own globals comes in as arguments, each marked "product:": the tile's size (its PXW and PX), the creature's
+// from its own globals comes in as arguments, each marked "product:": the creature's
 // portrait (posterPortrait: creature/host.ts), the seed its paper and bounty are rolled from (the creature's choices,
-// joined as the creator joins them: posterSeed), the words (i18n, stage.poster.*), the backdrop and the creature's feet,
-// and the clock. poster.d.ts declares what TypeScript reads of it; stage-paint.ts lays it on the stage.
-import { BACKDROPS, frameOf } from './backdrops.js';
+// joined as the creator joins them: posterSeed) and the words (i18n, stage.poster.*). poster.d.ts declares what TypeScript
+// reads of it; WantedPoster.tsx draws it where the creature stands, on the plain page.
 
 // ---------- wanted poster (offline): a closer nod to the One Piece bounty poster, in the toon style ----------
 // Aged, stained paper; WANTED in a heavy display serif; the creature's photo framed against a sea scene; the status in
@@ -75,29 +74,7 @@ function scroll(g, x, y, s, flip) { // the product's side flourish
   g.moveTo(7, 1); g.quadraticCurveTo(1, 2, 2.5, 7); g.quadraticCurveTo(4, 11, 1, 13); g.quadraticCurveTo(5, 16, 2.5, 20); g.quadraticCurveTo(0.5, 25, 4, 27.5); g.quadraticCurveTo(7.5, 30, 5, 34); g.quadraticCurveTo(3.5, 36.5, 7, 37); g.stroke();
   g.beginPath(); g.arc(7, 1.3, 1.2, 0, 7); g.arc(7, 36.7, 1.2, 0, 7); g.fill(); g.restore();
 }
-// The poster is drawn once (the art, at the size it is shown) and then laid on the backdrop, so space can move it.
-// Where it goes: centred on the tile, as large as fits (the default), or where a backdrop asks for it (its `poster`, in
-// frame units: the room's wall between the window and the shelf, the bookshelf's floor between its two units).
-// How it hangs (the product's rule, backdrop.ts data-hang, and the operator's review, T14): 'mount' (the scene draws
-// what holds it: a post, a lamp post, balloons, an anchor's rope, a candy cane), 'pin' (a wall or a plain ground: one
-// tack in its top-left corner, drooping to the right around it), 'nail' (the forest's trunk: one nail at its top
-// centre), 'lean' (the bookshelf: standing on the floor against the wall, a shadow at its foot), 'float' (space: it
-// tumbles slowly, tethered to a little satellite).
-// product: drawPoster in three parts, so the stage keeps the art and lays it again on each tick: posterPlace (where it
-// goes and how large), posterArt (the art) and layPoster (on the backdrop, at a moment).
 export const INK = '#2b1f16', PW = 610, PH = 880, MARGIN = 40;
-// product: where the poster goes on a W x PX tile (drawPoster's opening lines). id: the backdrop (null: none, pinned);
-// feet: the creature's feet, px from the tile's top (the creator's feetY()).
-export function posterPlace(W, PX, id, feet) {
-  const pw = PW, ph = PH, y0 = -ph / 2;
-  const spec = id && BACKDROPS[id] && BACKDROPS[id].poster;
-  // a size smaller everywhere (operator, 2026-11-04: clear of the agent's name), about its centre
-  const SMALL = 0.84;
-  let pk = SMALL * Math.min(0.86, (W * 0.9) / 610, (PX * 0.9) / 880), cx = W / 2, cy = PX / 2 + 4; // fits the tile, desktop or phone
-  if (spec) { const f = frameOf(W, PX, feet); pk = (SMALL * (spec.bottom - spec.top) * f.s) / ph; cx = f.tx + spec.cx * f.s; cy = f.ty + ((spec.top + spec.bottom) / 2) * f.s; }
-  const box = { cx, top: cy + y0 * pk, bottom: cy - y0 * pk, half: (pw / 2) * pk };
-  return { pk, cx, cy, box };
-}
 // product: the art, on its own canvas (drawPoster's middle). pic: the portrait ({ img, box }: posterPortrait), or null
 // where no creature can be drawn (the photo keeps its sea scene); seed: posterSeed; words: { title, status, fine[3] };
 // bounty: posterBounty.
@@ -140,52 +117,4 @@ export function posterArt(pic, pk, seed, words, bounty) {
   }, r, pw, ph);
   g.restore();
   return art;
-}
-const tackAt = (G, x, y, pk) => { const ink = INK; G.save(); G.translate(x, y); G.scale(Math.max(pk, 0.5), Math.max(pk, 0.5)); /* a small poster keeps a tack that reads */ G.fillStyle = '#d8434e'; G.strokeStyle = ink; G.beginPath(); G.arc(0, 0, 17, 0, 7); G.fill(); G.lineWidth = 4; G.stroke(); G.fillStyle = '#ffffffaa'; G.beginPath(); G.arc(-6, -6, 5, 0, 7); G.fill(); G.restore(); };
-// product: whether the poster moves on its own on this backdrop (the creator's timer): it floats in space, and on the
-// clouds the balloons bob and the poster sways with them
-export const posterMoves = (id, hang) => hang === 'float' || (id === 'clouds' && hang === 'mount');
-// product: the poster laid on the backdrop at moment t, seconds (drawPoster's lay). bg: the tile's canvas; ground: the
-// backdrop with its mount, as drawn for the poster at rest (a canvas the tile's size); drawBg(box, t): draws the backdrop
-// and its mount for a box at t on bg (the clouds' balloons move with t). place: posterPlace; art: posterArt.
-export function layPoster(bg, { W, PX, id, hang, place, art, ground, drawBg }, t) {
-  const { pk, cx, cy, box } = place, pw = PW, ph = PH, x0 = -pw / 2, y0 = -ph / 2, M = MARGIN;
-  const u = pk * 3.315; // u: the product's poster unit (its poster is 184 wide), in px
-  // the clouds: the balloons bob and the poster under them sways a little with them (operator, 2026-11-04: as in space)
-  const bob = id === 'clouds' && hang === 'mount';
-  let rot = -0.022, piv = [0, 0], dx = 0, dy = 0;
-  bg.setTransform(1, 0, 0, 1, 0, 0);
-  if (bob && t > 0) { dy = Math.sin(t * 1.1) * 4 * pk; rot = -0.022 + 0.02 * Math.sin(t * 0.8); piv = [0, y0 * pk]; drawBg({ cx: box.cx, top: box.top + dy, bottom: box.bottom + dy, half: box.half }, t); }
-  else { bg.clearRect(0, 0, W, PX); bg.drawImage(ground, 0, 0); }
-  bg.save(); bg.translate(cx, cy);
-  if (hang === 'pin') { rot = 0.03; piv = [(x0 + 40) * pk, (y0 + 26) * pk]; }
-  if (hang === 'lean') { rot = -0.035; piv = [0, -y0 * pk]; bg.fillStyle = 'rgba(40,25,10,.28)'; bg.beginPath(); bg.ellipse(6 * pk, -y0 * pk + 4 * pk, pw * 0.56 * pk, 22 * pk, 0, 0, 7); bg.fill(); }
-  if (hang === 'float') { rot = -0.1 + 0.07 * Math.sin(t * 0.5); dy = Math.sin(t * 0.37) * 14 * pk; dx = Math.sin(t * 0.23) * 8 * pk; }
-  bg.translate(dx + piv[0], dy + piv[1]); bg.rotate(rot); bg.translate(-piv[0], -piv[1]);
-  bg.drawImage(art, -(M + pw / 2) * pk, -(M + ph / 2) * pk);
-  if (hang === 'pin') tackAt(bg, (x0 + 40) * pk, (y0 + 26) * pk, pk);
-  if (hang === 'nail') tackAt(bg, 0, (y0 + 26) * pk, pk);
-  const corner = new DOMPoint((-x0 - 30) * pk, (y0 + 30) * pk).matrixTransform(bg.getTransform()); // the tether's clip, top right
-  bg.restore();
-  if (hang === 'float') satellite(bg, t, corner, box, u, W);
-}
-// a little satellite (toon: flat fills, a lit band, a deep outline), holding the poster on a coiled tether: at the poster's
-// right where the tile has room, else above it
-function satellite(g, t, corner, box, u, W) { // product: W, the tile's width (the creator's PXW)
-  const room = W - (box.cx + box.half), k = u * 0.8, line = '#2c2a4a';
-  const sx = room > 150 * k ? box.cx + box.half + Math.min(room * 0.5, 110 * k) : box.cx + box.half * 0.55, sy = (room > 150 * k ? box.top + (box.bottom - box.top) * 0.42 : box.top - 62 * k) + Math.sin(t * 0.6) * 6 * k, rot = -0.25 + Math.sin(t * 0.4) * 0.12;
-  // the tether: a sagging coil from the satellite's arm to the poster's corner
-  const ax = sx - 24 * k * Math.cos(rot), ay = sy - 24 * k * Math.sin(rot) + 10 * k, mx = (ax + corner.x) / 2, my = (ay + corner.y) / 2 + 40 * k;
-  g.save(); g.lineCap = 'round'; g.strokeStyle = '#e7e3f4'; g.lineWidth = 2.6 * k; g.beginPath();
-  for (let i = 0; i <= 40; i += 1) { const q = i / 40, bx = (1 - q) * (1 - q) * ax + 2 * q * (1 - q) * mx + q * q * corner.x, by = (1 - q) * (1 - q) * ay + 2 * q * (1 - q) * my + q * q * corner.y, w = Math.sin(q * Math.PI * 14) * 3.2 * k; i ? g.lineTo(bx + w * 0.4, by + w) : g.moveTo(bx, by); }
-  g.stroke(); g.fillStyle = '#9aa0c8'; g.beginPath(); g.arc(corner.x, corner.y, 5 * k, 0, 7); g.fill(); g.restore();
-  g.save(); g.translate(sx, sy); g.rotate(rot); g.scale(k, k); g.lineJoin = 'round'; g.lineWidth = 3;
-  // solar panels on their struts, a gold body, a dish, a blinking light
-  g.strokeStyle = line; g.beginPath(); g.moveTo(-60, 0); g.lineTo(60, 0); g.stroke();
-  for (const sgn of [-1, 1]) { const px = sgn > 0 ? 26 : -74; g.fillStyle = '#5b78d6'; g.fillRect(px, -15, 48, 30); g.fillStyle = '#7e98e6'; g.fillRect(px, -15, 48, 11); g.strokeStyle = line; g.strokeRect(px, -15, 48, 30); g.lineWidth = 1.5; g.beginPath(); for (const gx of [16, 32]) { g.moveTo(px + gx, -15); g.lineTo(px + gx, 15); } g.moveTo(px, 0); g.lineTo(px + 48, 0); g.stroke(); g.lineWidth = 3; }
-  const body = new Path2D(); body.roundRect(-20, -18, 40, 36, 7); g.fillStyle = '#f0c25a'; g.fill(body); g.save(); g.clip(body); g.fillStyle = '#d99a32'; g.fillRect(4, -18, 20, 36); g.restore(); g.strokeStyle = line; g.stroke(body);
-  g.beginPath(); g.moveTo(0, -18); g.lineTo(0, -28); g.stroke(); g.fillStyle = '#e9e4da'; g.beginPath(); g.ellipse(0, -32, 13, 6, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = Math.sin(t * 3) > 0 ? '#ff6b6b' : '#7a3a4a'; g.beginPath(); g.arc(-10, -8, 3.4, 0, 7); g.fill();
-  g.strokeStyle = line; g.beginPath(); g.moveTo(-20, 6); g.lineTo(-30, 14); g.stroke(); // the arm the tether hangs from
-  g.restore();
 }

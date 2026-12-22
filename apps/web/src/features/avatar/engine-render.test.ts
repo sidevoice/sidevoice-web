@@ -4,8 +4,7 @@ import { uid, type Size } from "./engine/core";
 import { renderSpec } from "./engine/bichos/render";
 import { normalizeSpec } from "./engine/bichos/spec";
 
-/* The engine draws the person (a conversation's agent is its creature: creature/; the stage's
- * backdrops are scene/). It is edited in place, so what it draws is held to a committed snapshot: one line per drawing, the markup's
+/* The engine draws the person (a conversation's agent is its creature: creature/). It is edited in place, so what it draws is held to a committed snapshot: one line per drawing, the markup's
  * hash and length. Any change that moves a drawing (a part, a roll, the renderer, a cue) shows in review as the lines it
  * moved in __snapshots__/engine-render.txt; a change that is meant is accepted with
  * `npx vitest run -u src/features/avatar/engine-render.test.ts` (from apps/web). It was first written from a run that

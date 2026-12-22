@@ -1,10 +1,9 @@
 const fs = require("node:fs"), path = require("node:path"), test = require("node:test"), assert = require("node:assert/strict");
 
-/* The room's composition, decided (V3 → V3c, operator 2026-12-02: Float + depth with today's transcript window; styles/app.css
- * "The room's composition"). It is the product's rules, with no switch: the conversations' column sunk behind a hairline, the
- * canvas round the stage, the stage the one raised card with a 36px corner and a 20px gutter round it (the call bar's and the
- * notices' too); a phone's header sunk, its gutter 12px and its corner 24px; the transcript its own window, one surface in every
- * layout (test/transcript-surface-css.test.cjs). The options it was chosen from, and their switch, are gone. */
+/* The room's composition (decided 2026-12-22: the plain stage; styles/app.css "The room's composition"). It is the product's rules, with no
+ * switch: one page, the conversations' column sunk beside it behind a hairline, the call on the page itself with a 20px gutter (the call
+ * bar's and the notices' too); a phone's header sunk, its gutter 12px; the transcript its own window, one surface in every layout
+ * (test/transcript-surface-css.test.cjs). */
 const web = path.join(__dirname, ".."), src = path.join(web, "src");
 const raw = (file) => fs.readFileSync(path.join(web, file), "utf8");
 const read = (file) => raw(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
@@ -33,13 +32,13 @@ test("no switch is left: no data-sv-shell, no --shell-* token, no lib/shell, no 
   assert.match(raw("src/main.tsx"), /forgetVariant\("shell"\);/);
 });
 
-test("the composition is the default rules: the canvas, the sunk column, the raised stage, the gutter and the corner", () => {
-  // The room's two lengths: 20px of gutter and a 36px corner; on a phone 12px and the scale's 24px.
-  assert.match(app, /:root \{ --room-gutter: var\(--sv-space-5\); --stage-corner: calc\(var\(--sv-radius-2xl\) \+ var\(--sv-space-3\)\); \}/);
-  assert.match(app, new RegExp(`${PHONE.replace(/[()]/g, "\\$&")} :root \\{ --room-gutter: var\\(--sv-space-3\\); --stage-corner: var\\(--sv-radius-2xl\\); \\} \\}`));
-  // The canvas round the stage, under the call bar (which has no ground of its own) and the waiting screens.
-  assert.match(rule(room, ".room-shell"), /background: var\(--sv-bg-subtle\);/);
+test("the composition is the default rules: the page, the sunk column, the gutter; the stage has no ground of its own", () => {
+  assert.match(app, /:root \{ --room-gutter: var\(--sv-space-5\); \}/);
+  assert.match(app, new RegExp(`${PHONE.replace(/[()]/g, "\\$&")} :root \\{ --room-gutter: var\\(--sv-space-3\\); \\} \\}`));
+  // The page, under the call, its bar (which has no ground of its own) and the waiting screens.
+  assert.match(rule(room, ".room-shell"), /background: var\(--sv-bg\);/);
   assert.doesNotMatch(rule(stage, ".call-bar"), /background/);
+  assert.doesNotMatch(rule(stage, ".call-stage"), /background|border|shadow/);
   // The conversations' column sunk a hair below it, a hairline on its inner edge, flat; a phone's header sunk the same way.
   const side = rule(room, ".conversation-sidebar");
   assert.match(side, /--side-bg: var\(--sv-bg-sunken\); --side-edge: var\(--sv-hairline\); --side-edge-w: 1px; --side-radius: 0px; --side-shadow: none;/);
@@ -47,21 +46,16 @@ test("the composition is the default rules: the canvas, the sunk column, the rai
   const header = rule(room, ".room-header");
   assert.match(header, /--dot-ring: var\(--sv-bg-sunken\);/);
   assert.match(header, /border-bottom: 1px solid var\(--sv-hairline\); background: var\(--sv-bg-sunken\);/);
-  // The stage: the one raised card, a hairline, the second level of elevation (each theme's own), the 36px corner; the room's
-  // gutter round it, the call bar's and the notices' too.
-  assert.match(stage, /\.stage-tile \{[^}]*border: 1px solid var\(--sv-hairline\); border-radius: var\(--stage-corner\);/);
-  assert.match(stage, /\.stage-tile \{ --stage-ring: 0 0 0 0 transparent; --stage-lift: var\(--sv-shadow-md\); box-shadow: var\(--stage-ring\), var\(--stage-lift\); \}/);
-  assert.doesNotMatch(stage, /\[data-theme="dark"\] \.stage-tile \{ --stage-lift/, "Grafito's lift is its own --sv-shadow-md, resolved on the tile");
-  assert.match(stage, /\.call-stage \{[^}]*padding: var\(--sv-space-3\) var\(--room-gutter\) var\(--sv-space-2\); \}/);
-  assert.match(rule(stage, ".call-bar"), /padding: var\(--sv-space-3\) var\(--room-gutter\) calc\(var\(--room-gutter\) \+ var\(--sv-inset-bottom\)\);/);
+  // The gutter: the stage's sides, the call bar's and the notices'.
+  assert.match(rule(stage, ".call-stage"), /padding: 0 var\(--room-gutter\);/);
+  assert.match(rule(stage, ".call-bar"), /padding: var\(--sv-space-2\) var\(--room-gutter\) calc\(var\(--room-gutter\) \+ var\(--sv-inset-bottom\)\);/);
   assert.match(rule(app, ".room-notices"), /padding-inline: var\(--room-gutter\);/);
-  // The speaking ring outside, the glass rim T40 drew, no halo.
-  assert.match(stage, /--stage-ring: 0 0 0 3px color-mix\(in srgb, var\(--sv-state-speaking\) 20%, transparent\); \}/);
-  assert.match(stage, /\.stage-tile\[data-mood\]::after \{[^}]*box-shadow: inset 0 1px 0 rgb\(255 255 255 \/ 55%\), inset 0 0 0 1px rgb\(255 255 255 \/ 14%\); \}/);
+  // The band as tall as every top band.
+  assert.match(rule(stage, ".stage-band"), /height: var\(--sv-header-height\);/);
 });
 
 test("the floating card keeps its own tile and bar: it loads none of the room's composition, and says its own corner and padding", () => {
-  // The card's page (call-controls/main.tsx) loads no styles/app.css, so --stage-corner and --room-gutter are not there: the tile's
+  // The card's page (call-controls/main.tsx) loads no styles/app.css, so --room-gutter is not there: the tile's
   // and the bar's own rules must say what they draw over the room's.
   assert.doesNotMatch(raw("src/call-controls/main.tsx"), /styles\/app\.css/);
   assert.match(card, /\.floating-card \.stage-tile\[data-mood\]\[data-card\] \{[^}]*border: 0; box-shadow: none; border-radius: var\(--sv-radius-xl, 14px\); \}/);
@@ -82,7 +76,7 @@ test("the transcript is today's window: its place, corner and edge, its .28s fad
   assert.match(app, /@media \(prefers-reduced-motion: reduce\) \{ \*, \*::before, \*::after \{ scroll-behavior: auto !important; transition-duration: \.01ms !important;/);
 });
 
-test("AA on the composition's grounds, light and Grafito: the quiet inks on the sunk column and header and on the canvas", () => {
+test("AA on the composition's grounds, light and Grafito: the quiet inks on the sunk column and header and on the page", () => {
   const tokens = raw("src/ui/styles/tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
   const themes = { light: tokens.slice(tokens.indexOf(':root, [data-theme="light"] {'), tokens.indexOf('[data-theme="dark"] {')), dark: tokens.slice(tokens.indexOf('[data-theme="dark"] {')) };
   const hex = (text, name) => { const found = text.match(new RegExp(`${name}: (#[0-9a-f]{6})\\b`)); assert.ok(found, `${name} is a colour`); return found[1].match(/[0-9a-f]{2}/g).map((v) => parseInt(v, 16)); };
@@ -90,11 +84,11 @@ test("AA on the composition's grounds, light and Grafito: the quiet inks on the 
   const lum = (rgb) => 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
   // The grounds as the rules name them (so a ground changed here is checked here too).
-  assert.match(rule(room, ".room-shell"), /var\(--sv-bg-subtle\)/);
+  assert.match(rule(room, ".room-shell"), /var\(--sv-bg\)/);
   assert.match(rule(room, ".conversation-sidebar"), /--side-bg: var\(--sv-bg-sunken\)/);
   for (const [theme, text] of Object.entries(themes)) {
-    // The column's quiet labels and counts, the phone header's; the call bar's join line and the waiting screens' words on the canvas.
-    for (const ground of ["--sv-bg-sunken", "--sv-bg-subtle"]) {
+    // The column's quiet labels and counts, the phone header's; the call bar's join line and the waiting screens' words on the page.
+    for (const ground of ["--sv-bg-sunken", "--sv-bg"]) {
       for (const ink of ["--sv-text", "--sv-text-muted", "--sv-text-subtle"]) {
         const r = ratio(hex(text, ink), hex(text, ground));
         assert.ok(r >= 4.5, `${theme}: ${ink} on ${ground} ${r.toFixed(2)}:1`);

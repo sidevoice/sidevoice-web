@@ -3,8 +3,7 @@
 The drawing and animation code behind the person's avatar: the engine draws it as SVG at a size. A conversation's
 agent is no longer a bicho: it is its creature, a 3D rig
 (`../creature/`); the generator that rolled a bicho from a conversation's identity (archetypes, palette, `specFromSeed`)
-and the desk it worked at are gone with it, and the stage's backdrops are the design reference's, drawn on a canvas
-(`../scene/`). It is ordinary source of this app, edited and reviewed here like the rest
+and the desk it worked at are gone with it. It is ordinary source of this app, edited and reviewed here like the rest
 of `features/avatar/`. It began as a proof of concept in a separate scratch project (the "avatar lab"); nothing is
 synced from there any more.
 

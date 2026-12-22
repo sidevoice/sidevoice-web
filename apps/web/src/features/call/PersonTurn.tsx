@@ -7,13 +7,13 @@ import { TurnAnnouncer } from "./TurnAnnouncer";
 import { TurnPill } from "../conversation/TurnPill";
 import { SentCaption, type CaptionsLook } from "./StageCaptions";
 
-/* The person's turn among the stage's cards (the room's lower third at the stage's foot; the desktop card's under the creature).
+/* The person's turn among the stage's cards (the room's in its captions' row; the desktop card's under the creature).
  * While they speak and while it is transcribed, the TurnPill where their words will come: the voice's bars, and the × to take the
  * turn back (pressing it lifts the pill away). Once transcribed, what was sent pops out of it as a card of their own (SentCaption),
  * cut to its lines, for PAGE_MS, then lifts away: it says the words were heard right, in time to take them back, and the transcript
  * has them all. Speaking again, or the agent's reply taking the stage, sends it away at once; never queued, so the new pill says
  * at once that they are heard.
- * `captions`: what the cards wear (StageCaptions: the room's lower third, the desktop card's white cards); their paint and place
+ * `captions`: what the cards wear (StageCaptions); their paint and place
  * are stage-voice.css's, here only how many lines what was sent shows. */
 
 /** One turn sent, on its own clock: shown PAGE_MS, then leaving for SENT_LEAVING_MS, then done. `cut`: something newer took its
@@ -43,7 +43,7 @@ function SentBubble({ turn, delivery, cut, away, onDone, captions }: { turn: Sen
 export function PersonTurn({ conversation, cut: over = false, captions = "card", unseen = false, frozen = false }: { conversation: ConversationView;
   /** Something newer took the stage's place for it (the agent's reply): what was sent lifts away. */
   cut?: boolean;
-  /** What the cards wear (StageCaptions): the room's stage, the lower third; the desktop card, its white cards. */
+  /** What the cards wear (StageCaptions). */
   captions?: CaptionsLook;
   /** Only the agent's captions show (state/captions.ts): nothing drawn, the clocks kept (what is sent goes on its own time, unseen)
    *  and the turn still announced to a screen reader. */

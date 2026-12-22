@@ -53,7 +53,7 @@ export function CallDetails({ stage, rows, t }: { stage: StageConversation; rows
 /** The stage's title: the conversation's name over its machine, as one button that opens the call's details in a
  *  popover under it; a dot after the name while a voice model needs something, said in words to assistive tech. A
  *  Pressable (its look is its words: the theme's wash on hover and press) in a Heading drawn in the stage's own display
- *  type (call-view.css, :is(.stage-title, .stage-name) h2). */
+ *  type (call-view.css, .stage-title h2). */
 export function StageHeading({ stage, voice }: { stage: StageConversation; voice: { rows: VoiceModelRow[]; attention: boolean } }) {
   const t = translator();
   const trigger = (

@@ -6,8 +6,8 @@ import { Screen, SeededRoom } from "../../journeys/catalogue-kit";
 import { WORKING_SHOWN_AFTER_MS } from "../../state/room-session-state.js";
 import "./call-view.css";
 
-/* The call's stage: the conversation's name and what it runs on above the tile (a desktop), and in the tile the
- * conversation's agent on its scene, its reply in a card under it three lines at a time, lit as the voice says it, and your
+/* The call's stage: the conversation's name and what it runs on in the band, the
+ * conversation's agent on the plain page, its reply written under it two lines at a time, lit as the voice says it, and your
  * turn rising at the foot while you speak. With no conversation chosen, the tile asks for one. Each story is the real stage
  * on a room seeded the way the journeys' storyboard seeds it (a device paired with the NUC, in a call on "sidevoice-web"),
  * drawn in the call's column at a desktop's size. The agent's creature moves where the GPU moves it (the Motion switch
@@ -38,13 +38,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** In the call, between turns: the agent at rest on its scene, its last reply already heard. */
+/** In the call, between turns: the agent at rest, its last reply already heard. */
 export const InCall: Story = { render: () => <Column facts={BASE_FACTS} /> };
 
 /** The stage over its call bar, as the call's column draws them: the bar centred under the tile. */
 export const WithItsBar: Story = { render: () => <Column facts={BASE_FACTS} bar /> };
 
-/** The agent speaking: its reply in the card under it, the words lit as they are said. */
+/** The agent speaking: its reply under it, the words lit as they are said. */
 export const AgentSpeaking: Story = {
   render: () => <Column facts={{ ...BASE_FACTS, botLive: true, karaokeState: { segment: "h-2", from: 0, to: 58 },
     history: [BASE_HISTORY[0], { ...BASE_HISTORY[1], audio: "playing" }] }} />,

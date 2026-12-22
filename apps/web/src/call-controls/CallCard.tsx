@@ -7,7 +7,7 @@
  *   wave; near the pointer, today's call controls. Its captions are the stage's voice text, docked over or under it.
  * - the picture-in-picture (default): the room's own stage tile (StageTile) under the room's title block, and the room's call bar
  *   (CardCallBar) under it. Its captions are the stage's voice text, under its creature.
- * - just the avatar: the conversation's creature, on nothing; its captions the room's lower third, docked under or over it; the
+ * - just the avatar: the conversation's creature, on nothing; its captions the lower third, docked under or over it; the
  *   pointer on the creature (a tap, the keyboard's focus) brings its controls out on a ring round it (AvatarControls, decided
  *   2026-12-04: D3b's four and four), and what they open opens beside it.
  *
@@ -370,7 +370,7 @@ const widthOf = (element: HTMLElement) => parseFloat(getComputedStyle(element).w
 function AvatarCard({ state, shell, panel, side, size, t }: { state: CallControlsState; shell: CardShell; panel: CardShell["panel"];
   side: "left" | "right"; size: CardSize; t: Translate }) {
   const captions = useCaptions();
-  // The captions are the room's lower third (operator, 2026-12-04, decided): the stage's own cards in its own look, docked under (or
+  // The captions are the lower third (operator, 2026-12-04, decided): the stage's own cards in its own look, docked under (or
   // over) the creature, at the stage's type scaled by the person's size (StageVoice).
   const captionsType = useDockedCaptionsType();
   // `panel`: the one open, beside the creature on `side`.
@@ -477,7 +477,7 @@ function AvatarCard({ state, shell, panel, side, size, t }: { state: CallControl
         onBlur={(event) => { if (!(event.relatedTarget as Element | null)?.closest?.(CARD_PARTS)) zone.focusWithin(false); }}>
         <AvatarControls size={size} state={state} shell={shell} t={t} />
       </div>
-      {/* The captions: the room's lower third — its voice layer's own look (stage-voice.css) on the docked column, the room's cards in it. */}
+      {/* The captions: the lower third — its voice layer's own look (stage-voice.css) on the docked column, the room's cards in it. */}
       {captions && <div ref={voice} className="stage-voice docked-voice avatar-voice" data-look="lower-third" style={captionsType} onPointerOver={(event) => zone.aim(zoneAt(event, "none"))}>
         <DockedVoice look="lower-third" />
       </div>}

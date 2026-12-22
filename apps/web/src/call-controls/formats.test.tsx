@@ -63,11 +63,11 @@ test("the picture is the room's own stage tile and call bar, on the facts the ro
   expect(host.run).toHaveBeenCalledWith({ command: "skip-reply" });
 });
 
-test("just the avatar: its voice text is the room's lower third, docked under it in the screen's upper half, over it in the lower half", () => {
+test("just the avatar: its voice text is the lower third, docked under it in the screen's upper half, over it in the lower half", () => {
   vi.useFakeTimers();
   page("avatar");
   expect(document.querySelector(".floating-card")).toHaveAttribute("data-open", "down");
-  // The room's stage voice layer in its lower-third look (stage-voice.css paints it): two lines a page, the stage's type at its floor.
+  // The stage's voice layer in its lower-third look (stage-voice.css paints it): two lines a page, the stage's type at its floor.
   const column = document.querySelector<HTMLElement>(".avatar-card > .avatar-voice.docked-voice")!;
   expect(column).toHaveClass("stage-voice");
   expect(column).toHaveAttribute("data-look", "lower-third");

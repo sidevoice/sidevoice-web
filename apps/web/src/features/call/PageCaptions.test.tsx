@@ -3,15 +3,15 @@ import { act, cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { RoomStoreContext, createRoomStore } from "../../state/room-store";
 import type { SessionFacts } from "../../state/room-session-state.js";
-import { CAPTIONS_OPTIONS_KEY, setCaptionsOptions } from "../../state/captions";
+import { CAPTIONS_OPTIONS_KEY, setCaptions, setCaptionsOptions } from "../../state/captions";
 import { StageFrame, type FrameAsk } from "../avatar/creature/stage-frame";
 import { DockedVoice, StageTile } from "./CallStage";
 import { CallLayoutContext, NARROW_QUERY, createCallLayoutStore } from "../../state/call-layout";
 
-/* The room's stage wears the lower third (decided 2026-12-03): the layer says so, the reply pages two lines, nobody is named, what the
- * person sent is theirs by its own class (stage-voice.css paints it lila), and the creature's framing never hears of captions. The
- * desktop card's picture of the stage and its docked cards keep today's cards. Whose words show and their size are the person's
- * (state/captions.ts). */
+/* The room's stage writes what is said on the page (decided 2026-12-22), in a row of its own under the creature's tile: the row says its
+ * look, the reply pages two lines, nobody is named, what the person sent is theirs by its own class (stage-voice.css paints it violet),
+ * and the creature's framing never hears of captions. The desktop card's picture of the stage and its docked cards keep today's cards.
+ * Whose words show and their size are the person's (state/captions.ts). */
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
@@ -37,10 +37,11 @@ function stage(extra: Partial<SessionFacts> = {}, piece: ReactNode = <StageTile 
   render(<RoomStoreContext.Provider value={store}><CallLayoutContext.Provider value={createCallLayoutStore(null)}>{piece}</CallLayoutContext.Provider></RoomStoreContext.Provider>);
   return store;
 }
+const row = () => document.querySelector<HTMLElement>(".stage-captions")!;
 const layer = () => document.querySelector(".stage-tile .stage-voice")!;
-const reply = () => document.querySelector(".stage-voice .vcap.agent:not(.meas)");
+const reply = () => document.querySelector(":is(.stage-captions, .stage-voice) .vcap.agent:not(.meas)");
 const pages = () => reply()!.querySelector(".paged-text")!;
-const pill = () => document.querySelector(".stage-voice .vcap.pill:not(.meas)");
+const pill = () => document.querySelector(".stage-captions .vcap.pill");
 /** A tile `w` × `h` (jsdom lays nothing out): a desktop's 900 × 600 by default. */
 function desktopTile(w = 900, h = 600) {
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) { return this.classList.contains("stage-tile") ? w : 0; });
@@ -61,12 +62,15 @@ function phoneLayout() {
   }) as unknown as MediaQueryList);
 }
 
-test("the room's stage says the lower third on its layer and pages two lines; nobody is named, no tail points at the creature", () => {
+test("the room's stage writes on the page, in its own row outside the creature's tile, two lines a page; nobody is named, no tail points at the creature", () => {
   stage();
-  expect(layer()).toHaveAttribute("data-look", "lower-third");
+  expect(row()).toHaveAttribute("data-look", "page");
+  expect(row().closest(".stage-tile")).toBeNull();
+  expect(row()).toContainElement(reply() as HTMLElement);
+  expect(document.querySelector(".stage-tile .vcap")).toBeNull();
   expect(pages()).toHaveAttribute("data-turn", "page");
   expect(pages()).toHaveStyle({ "--paged-lines": "2" });
-  expect(document.querySelector(".stage-voice .vcap-speaker")).toBeNull();
+  expect(document.querySelector(".vcap-speaker")).toBeNull();
   expect(reply()!.querySelector(".balloon-tail")).toBeNull();
 });
 
@@ -77,7 +81,7 @@ test("the person's pill names nobody, and what they sent is their own card, cut 
   expect(pill()!.textContent).toBe("");
   expect(pill()!.querySelector(".vcap-speaker")).toBeNull();
   act(() => store.patch({ userLive: false, userTurn: null, pendingPhase: "", history: [...(facts().history as object[]), SENT] } as Partial<SessionFacts>));
-  const card = document.querySelector<HTMLElement>(".stage-voice .vcap.person.sent:not(.meas)")!;
+  const card = document.querySelector<HTMLElement>(".stage-captions .vcap.person.sent")!;
   expect(card).not.toBeNull();
   expect(card).toHaveTextContent("Look at the login first.");
   expect(card.style.getPropertyValue("--vcap-lines")).toBe("2");
@@ -101,19 +105,23 @@ test("the creature's framing never hears of captions: framed as at rest whoever 
   expect(layer()).not.toHaveAttribute("data-hold");
 });
 
-test("on a phone, its one framing, with no card under the creature (a phone is framed for a turn, so it is asked with none), whoever speaks", () => {
+test("a phone is framed as a desktop is, its tile the creature's alone; whoever speaks, nothing is asked for", () => {
   phoneLayout();
-  desktopTile(390, 700);
+  desktopTile(390, 500);
   const asked = framingsAsked();
   const store = stage(LISTENING);
-  expect(layer()).toHaveAttribute("data-phone");
   act(() => store.patch({ userLive: false, userTurn: null, pendingPhase: "", botLive: true, karaokeState: { segment: "h-2", from: 40, to: 40 } } as Partial<SessionFacts>));
-  const phones = asked.filter((each) => each.phone);
-  expect(phones.length).toBeGreaterThan(0);
-  for (const each of phones) {
-    expect(each.cards).toEqual({ below: 0, above: 0, xa: 0, xb: 390 });
-    expect(each.opener).toBeNull();
-  }
+  expect(asked.length).toBeGreaterThan(0);
+  // (drawn as a phone draws: not a desktop's pixels)
+  for (const each of asked) expect(each).toMatchObject({ phone: false, desktop: false, rest: true, cards: null, opener: null });
+});
+
+test("captions off, or nothing said: the row stays, so the creature is not framed again as words come and go", () => {
+  setCaptions(false);
+  stage();
+  expect(row()).toBeInTheDocument();
+  expect(reply()).toBeNull();
+  setCaptions(true);
 });
 
 test("the desktop card's picture of the stage still asks room for its measured cards during a turn", () => {
@@ -150,7 +158,7 @@ test("whose words: only the agent's leaves the person's pill out, only theirs le
   // Their turn is still said to a screen reader as it is transcribed: the announcer stays, with nothing drawn.
   act(() => store.patch({ userLive: false, pendingPhase: "transcribing" } as Partial<SessionFacts>));
   expect(pill()).toBeNull();
-  expect(document.querySelector(".stage-voice [data-turn-announcer]")).toHaveTextContent("Transcribing");
+  expect(document.querySelector(".stage-captions [data-turn-announcer]")).toHaveTextContent("Transcribing");
   act(() => store.patch({ userLive: true, pendingPhase: "listening" } as Partial<SessionFacts>));
   act(() => setCaptionsOptions({ who: "me" }));
   expect(pill()).not.toBeNull();
@@ -162,18 +170,13 @@ test("whose words: only the agent's leaves the person's pill out, only theirs le
   expect(localStorage.getItem(CAPTIONS_OPTIONS_KEY)).toBeNull();
 });
 
-test("the size scales the stage's caption type, lines on whole pixels", () => {
-  // A desktop tile 900 × 600: the stage's type is 25.6px on 35px lines for the agent, 22.4px on 32px for the person.
-  desktopTile();
+test("the size scales the captions' type (stage-voice.css sizes it by the stage)", () => {
   setCaptionsOptions({ size: "l" });
   stage();
-  const style = (layer() as HTMLElement).style;
-  expect(parseFloat(style.getPropertyValue("--fsA"))).toBeCloseTo(25.6 * 1.2, 5);
-  expect(style.getPropertyValue("--lhA")).toBe("42px");
-  expect(style.getPropertyValue("--lhP")).toBe("38px");
+  const scale = () => row().style.getPropertyValue("--captions-scale");
+  expect(scale()).toBe("1.2");
   act(() => setCaptionsOptions({ size: "s" }));
-  expect(parseFloat(style.getPropertyValue("--fsA"))).toBeCloseTo(25.6 * 0.85, 5);
-  expect(style.getPropertyValue("--lhA")).toBe("30px");
+  expect(scale()).toBe("0.85");
   act(() => setCaptionsOptions({ size: "m" }));
-  expect(style.getPropertyValue("--lhA")).toBe("35px");
+  expect(scale()).toBe("1");
 });

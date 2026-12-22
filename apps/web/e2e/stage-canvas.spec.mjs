@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { installHarness } from "./harness.mjs";
 
 /* The stage is a slide: on a web page the tile takes its slot's shape, kept between a phone's portrait (9:16) and 21:9
- * (operator, 2026-11-05), as large as the slot allows and centred in it with the app's own ground around it; on a phone
+ * (operator, 2026-11-05), as large as the slot allows and centred in it, with nothing drawn round it; on a phone
  * it fills its slot in portrait (the design reference's phone stage). The canvas fills the tile (call-view.css
  * --stage-ratio, useSceneScale). */
 const NARROWEST = 9 / 16, WIDEST = 21 / 9;
@@ -34,7 +34,7 @@ for (const [label, viewport, ranged] of [["a web page, the slot's own shape", { 
     // Centred: the bands on either side are equal.
     expect(Math.abs((tile.x - slot.x) - (slot.x + slot.width - tile.x - tile.width))).toBeLessThanOrEqual(2);
     expect(Math.abs((tile.y - slot.y) - (slot.y + slot.height - tile.y - tile.height))).toBeLessThanOrEqual(2);
-    // The canvas fills the tile, inside its 1px border.
+    // The canvas fills the tile.
     expect(Math.abs(canvas.width - tile.width)).toBeLessThanOrEqual(3);
     expect(Math.abs(canvas.height - tile.height)).toBeLessThanOrEqual(3);
   });
@@ -53,19 +53,15 @@ test("the stage carries no voice-model chips: the title opens what the call runs
 
 test.describe("touch", () => {
   test.use({ hasTouch: true });
-  test("on a phone the open title is one surface: the name's frame takes the wash, the heading inside stays clear, no ring on a tap", async ({ page }) => {
+  test("on a phone the open title takes the wash on the heading alone, no ring on a tap", async ({ page }) => {
     await page.setViewportSize({ width: 440, height: 956 });
     await canvasOnStage(page, true);
-    const heading = page.locator(".stage-name .stage-heading");
-    const frame = page.locator(".stage-name");
-    // The wash is the state layer (a background image over the frame's fill, as every pressable's): fill and layer together.
-    const wash = (loc) => loc.evaluate((e) => { const style = getComputedStyle(e); return `${style.backgroundColor} ${style.backgroundImage}`; });
-    const bg = (loc) => loc.evaluate((e) => getComputedStyle(e).backgroundColor);
-    const closed = await wash(frame);
+    const heading = page.locator(".stage-title .stage-heading");
+    const bg = () => heading.evaluate((e) => getComputedStyle(e).backgroundColor);
+    const closed = await bg();
     await heading.tap();
     await expect(heading).toHaveAttribute("aria-expanded", "true");
-    await expect.poll(() => wash(frame)).not.toBe(closed);
-    expect(await bg(heading)).toBe("rgba(0, 0, 0, 0)");
+    await expect.poll(bg).not.toBe(closed);
     expect(await heading.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("none");
   });
 });
