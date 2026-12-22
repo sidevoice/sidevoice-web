@@ -992,6 +992,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-switch[aria-checked="true"]:not(:disabled):active .ui-switch-thumb { left: calc(var(--sw-pad) - var(--sw-stretch)); }
   /* 44px to touch: the row's label is clickable too. */
   .ui-switch::after { content: ""; position: absolute; inset: -10px -2px; }
+  .ui-switch--sm::after { inset: -12px -6px; }
 }
 /* In flight: 18% wider and 8% shorter at 40% of the travel, as a transform, so it multiplies the thumb's size (`scale`) and
  * never fights its growth. One keyframe under two names, so each change restarts it; data-touched (Switch.tsx, on the first
@@ -1001,7 +1002,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @keyframes ui-switch-squash-on { 0% { transform: scale(1); } 40% { transform: scale(1.18, .92); } 100% { transform: scale(1); } }
 @keyframes ui-switch-squash-off { 0% { transform: scale(1); } 40% { transform: scale(1.18, .92); } 100% { transform: scale(1); } }
 .ui-switch:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
-  .ui-switch--sm::after { inset: -12px -6px; }
 /* Hover, except while dragged or held on a side (data-drag-side, below), where the track says the side it lands on instead. */
 @media (hover: hover) {
   .ui-switch:not(:disabled, [data-drag-side]):hover { background: var(--sv-text-subtle); }
