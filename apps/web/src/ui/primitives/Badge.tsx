@@ -7,7 +7,7 @@ import { hasDot, statusTone, type Status } from "./status";
 
 /** A fact's colour (a model's hardware, "Recommended", "New", the voice's): never a live state's, which is `status`. */
 export type BadgeTone = "neutral" | "accent" | "voice";
-export type BadgeAppearance = "soft" | "outline" | "solid" | "glass";
+export type BadgeAppearance = "soft" | "outline" | "solid" | "glass" | "plain";
 export type BadgeSize = "xs" | "sm" | "md" | "stage";
 
 /** A fact names its tone; a live state names its meaning (ui/primitives/status.ts), which decides its colour and its
@@ -17,7 +17,7 @@ export type BadgeSize = "xs" | "sm" | "md" | "stage";
  *    its name); solid: the tone's fill (a count on an icon); glass: the call stage's translucent label. */
 type BadgeColour =
   | { tone?: BadgeTone; status?: never; appearance?: BadgeAppearance }
-  | { status: Status; tone?: never; appearance?: "soft" | "outline" };
+  | { status: Status; tone?: never; appearance?: "soft" | "outline" | "plain" };
 
 export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
   /** 16 / 20 / 24 px at the default text size, growing with a larger one (the phone's text scale), or em-based on the

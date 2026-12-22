@@ -7,8 +7,10 @@ export type DescriptionListProps = HTMLAttributes<HTMLDListElement> & {
   /** "columns" (default): each term beside its value, the terms' column as wide as the longest, in the small size — a sheet of
    *  facts (a model's, an agent's, a connection's). "stacked": each term over its value, as a small muted heading — a recap
    *  of what will be sent or set, where the values are long. "details": rows of what something runs on — an icon in a neutral
-   *  tile, a small name over its value, and where it stands at the end, a dot and a word. */
-  layout?: "columns" | "stacked" | "details";
+   *  tile, a small name over its value, and where it stands at the end, a dot and a word. "line": the facts of one thing on
+   *  one line, a dot between them, each term read but not drawn; an item marked `data-end` goes to the line's end (its
+   *  state). */
+  layout?: "columns" | "stacked" | "details" | "line";
 };
 
 /* Terms and their values (M1 §4 DescriptionList): a <dl>, read as a list of so many items, each term with what it describes.

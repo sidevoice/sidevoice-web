@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
-import { Card, ChoiceCard, Group, ListRow, Row, Section } from "./Card";
+import { Card, ChoiceCard, Group, ListRow, Row, RowPart, RowStack, Section } from "./Card";
 import { IconButton } from "./IconButton";
 import { CloseIcon, OtherMachineIcon, ProviderLogo, ThisComputerIcon } from "../icons/Icons";
 import { Switch } from "./Switch";
@@ -78,6 +78,37 @@ function SettingsBlock() {
   );
 }
 export const SectionGroupRow: Story = { name: "Section, Group, Row", render: () => <SettingsBlock /> };
+
+/** What a group holds besides setting rows: a RowStack keeps rows and parts together (a model's preparation), a RowPart
+ *  is a part with no control of its own (facts, a provider and its actions); `joined`, it belongs to the row above it. A
+ *  Group may carry `actions` at its title's end. */
+export const RowParts: Story = { name: "RowStack and RowPart", render: () => (
+  <div style={{ maxWidth: 680 }}>
+    <Group title="Model" actions={<Button size="sm" variant="secondary">Search</Button>}>
+      <RowStack>
+        <Row label="Model"><Button variant="secondary" size="sm">whisper-base</Button></Row>
+        <RowPart joined>English, Spanish · CPU · 148 MB on this device</RowPart>
+      </RowStack>
+      <RowPart>Advanced: how it runs</RowPart>
+    </Group>
+  </div>
+) };
+
+function Tiles() {
+  const [chosen, setChosen] = useState("card");
+  return (
+    <Group>
+      <Row label="Style" block>
+        <div role="radiogroup" aria-label="Style" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+          {["card", "picture"].map((value) => <ChoiceCard key={value} selected={chosen === value} onSelect={() => setChosen(value)}
+            picture={<span style={{ display: "block", height: 80 }} />}><strong>{value}</strong></ChoiceCard>)}
+        </div>
+      </Row>
+    </Group>
+  );
+}
+/** `picture`: a tile on a group's card, its ring round the picture. */
+export const ChoiceTiles: Story = { render: () => <Tiles /> };
 
 const TILE = { display: "grid", placeItems: "center", width: 40, height: 40, borderRadius: 10, background: "var(--sv-accent-soft)", color: "var(--sv-accent-text)" } as const;
 
