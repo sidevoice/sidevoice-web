@@ -135,7 +135,7 @@
 .ui-button--md:not(.ui-button--icon) { min-width: 80px; }
 .ui-button--sm { --b-pad: var(--sv-space-3); min-height: var(--sv-control-sm); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
 .ui-button--sm svg { width: 16px; height: 16px; }
-.ui-button--lg { --b-pad: var(--sv-space-5); min-height: var(--sv-control-lg); min-width: 96px; border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); font-weight: 600; }
+.ui-button--lg { --b-pad: var(--sv-space-5); min-height: var(--sv-control-lg); min-width: 96px; border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); }
 .ui-button--lg svg { width: 20px; height: 20px; }
 .ui-button--icon { width: var(--sv-control-md); min-width: 0; padding: 0; }
 .ui-button--icon.ui-button--sm { width: var(--sv-control-sm); }
@@ -155,18 +155,18 @@
  * secondary does. */
 .ui-button.ui-icon-button--elevated:not(:disabled, [aria-disabled="true"]):active { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-xs); }
 /* On (IconButton `on`): a toggle that is on, or a control whose panel is open. It takes no button's role (operator, 2026-12-04:
- * a call control that is on never does), so it has a look of its own: the selected fill inside a violet ring (1.5px, 3:1 and
+ * a call control that is on never does), so it has a look of its own: the selected fill inside a violet ring (1px, 3:1 and
  * more: what tells it from a tonal button), as the dock's ⋮ and transcript while open; with tone danger (a microphone
  * muted), the danger's soft fill, ink and ring. The hover keeps it, a shade deeper, and the press sinks it. A toggle whose
  * icon already says it (the dock's captions: struck through when off) needs none. */
-.ui-button.ui-icon-button--on { --b-bg: var(--sv-selected); --b-fg: var(--sv-accent-text); --b-ring: var(--sv-accent); --b-shadow: inset 0 0 0 .5px var(--sv-accent); }
-.ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-danger); --b-ring: var(--sv-danger); --b-shadow: inset 0 0 0 .5px var(--sv-danger); }
+.ui-button.ui-icon-button--on { --b-bg: var(--sv-selected); --b-fg: var(--sv-accent-text); --b-ring: var(--sv-accent); --b-shadow: 0 0 0 0 transparent; }
+.ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-danger); --b-ring: var(--sv-danger); --b-shadow: 0 0 0 0 transparent; }
 @media (hover: hover) {
   .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-accent) 8%, var(--sv-selected)); --b-fg: var(--sv-accent-text); }
   .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); --b-fg: var(--sv-danger); }
 }
-.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); --b-shadow: inset 0 0 0 .5px var(--sv-accent), var(--sv-shadow-sunken); }
-.ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); --b-shadow: inset 0 0 0 .5px var(--sv-danger), var(--sv-shadow-sunken); }
+.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); --b-shadow: var(--sv-shadow-sunken); }
+.ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); --b-shadow: var(--sv-shadow-sunken); }
 @media (hover: hover) {
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
   .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }
@@ -581,7 +581,7 @@
 .ui-tab {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2); flex: none; isolation: isolate;
   min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); margin: 0; border: 0; border-radius: 0;
-  background: transparent; color: var(--sv-text-muted); font: 600 var(--sv-font-md) / 1 var(--sv-font-sans); cursor: pointer; white-space: nowrap;
+  background: transparent; color: var(--sv-text-muted); font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); cursor: pointer; white-space: nowrap;
   transition: color var(--sv-dur-swap) var(--sv-ease);
 }
 .ui-tab svg { width: 16px; height: 16px; }

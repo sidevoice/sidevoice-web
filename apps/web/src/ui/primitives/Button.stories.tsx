@@ -142,7 +142,7 @@ export const InteractionStates: Story = {
   name: "Hover, press, focus",
   parameters: { pseudo: { hover: [".is-hover"], active: [".is-press"], focusVisible: [".is-focus"] } },
   render: () => (
-    <div style={{ display: "grid", gridTemplateColumns: `max-content repeat(${INTERACTIONS.length}, max-content)`, gap: "12px 16px", alignItems: "center" }}>
+    <div style={{ display: "grid", gridTemplateColumns: `max-content repeat(${INTERACTIONS.length}, max-content)`, gap: "12px 10px", alignItems: "center" }}>
       <span />
       {INTERACTIONS.map((state) => <p key={state} className="catalogue-label" style={{ margin: 0 }}>{state}</p>)}
       {LOOKS.map(({ name, props }) => <div key={name} style={{ display: "contents" }}>
