@@ -75,10 +75,11 @@ test("a card's dot is the connected green, blinks in the working colour, and the
     assert.doesNotMatch(rule.body, /(^|[; ])color: var\(--sv-state-/, rule.selector);
 });
 
-test("a working card has no light along its foot, and its type is the Live Activity cards': semibold tight title, medium grey state", () => {
+test("a working row has no light along its foot; its title names, the chosen one's heads, and the state is read in grey", () => {
   assert.doesNotMatch(css, /row-strip|sidebar-working-strip/);
-  assert.match(find(outside, ".sidebar-rows .person-name").body, /font-weight: var\(--sv-weight-semibold\); letter-spacing: -\.01em/);
-  assert.match(find(outside, ".sidebar-rows .person-sub").body, /font-weight: 500; color: var\(--sv-text-muted\)/);
+  assert.match(find(outside, ".sidebar-rows .person-name").body, /font-weight: var\(--sv-weight-medium\);/);
+  assert.match(find(outside, ".sidebar-rows .participant-row[data-selected] .person-name").body, /font-weight: var\(--sv-weight-semibold\)/);
+  assert.match(find(outside, ".sidebar-rows .person-sub").body, /font-weight: var\(--sv-weight-regular\); color: var\(--sv-text-muted\)/);
   assert.ok(outside.some((rule) => rule.selector === ".sidebar-rows .person" && /font-family: var\(--sv-font-sans\)/.test(rule.body)), "the page's face on the card's button");
 });
 
@@ -122,9 +123,13 @@ test("in the rail a card is just its creature (its square fades), and the count 
   // The square fades with the card's frame (only the chosen row keeps a shape: its pill), on the card's own curve.
   assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before").body, /^ ?opacity: 0; ?$/);
   assert.match(find(outside, ".conversation-avatar[data-pop] .sv-avatar::before").body, /transition: opacity var\(--sv-dur-fast\) var\(--sv-ease\)/);
-  // What is not chosen stands on the rail's ground: its dot is ringed in that, not in the card's white. The column's ground
-  // is --side-bg (sunk a hair below the room's canvas: styles/app.css "The room's composition").
-  assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected])").body, /--dot-ring: var\(--side-bg\)/);
+  // A row has no frame or ground of its own, open or in the rail: its dot is ringed in the column's (--side-bg, sunk a hair
+  // below the room's canvas: styles/app.css "The room's composition"), the chosen one's in its fill.
+  const row = find(outside, ".sidebar-rows .participant-row").body;
+  assert.match(row, /--dot-ring: var\(--side-bg, var\(--sv-surface\)\)/);
+  assert.match(row, /border: 1px solid transparent;/);
+  assert.doesNotMatch(row, /background:|box-shadow: var/);
+  assert.match(find(outside, ".sidebar-rows .participant-row[data-selected]").body, /--dot-ring: var\(--sv-selected\); background: var\(--sv-selected\)/);
   assert.match(find(outside, ".conversation-sidebar").body, /--side-bg: var\(--sv-bg-sunken\);/);
   // The badge waits unseen out of the rail, at the icon's corner (its start edge on the avatars' column); in the rail it is
   // shown, once the words have gone, popping on the snappy spring after its cubic fallback.
