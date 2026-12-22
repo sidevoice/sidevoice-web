@@ -781,7 +781,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: var(--badge-gap); flex: 0 1 auto; box-sizing: border-box;
   min-width: 0; max-width: var(--badge-max, 100%);
   height: var(--badge-h); padding: 0 var(--badge-px); border: 0; border-radius: var(--sv-radius-pill);
-  font: var(--sv-weight-semibold) var(--sv-font-xs) / 1 var(--sv-font-sans); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums;
+  font: var(--sv-weight-medium) var(--sv-font-xs) / 1 var(--sv-font-sans); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums;
   background: var(--badge-bg, var(--badge-soft)); color: var(--badge-ink);
   --badge-soft: var(--sv-bg-sunken); --badge-ink: var(--sv-text-muted); --badge-solid: var(--sv-text); --badge-on-solid: var(--sv-bg);
 }
@@ -795,11 +795,11 @@
 .ui-badge[data-icon] { padding-inline-start: calc(var(--badge-px) - 2px); }
 .ui-badge[data-size="xs"] { --badge-h: calc(16px * max(1, var(--badge-scale))); --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(10.5px * var(--badge-scale)); }
 .ui-badge[data-size="xs"] .ui-dot { --dot: 5px; }
-.ui-badge[data-size="sm"] { --badge-h: calc(20px * max(1, var(--badge-scale))); --badge-px: 7px; --badge-gap: 4px; --badge-icon: 12px; }
+.ui-badge[data-size="sm"] { --badge-h: calc(20px * max(1, var(--badge-scale))); --badge-px: calc(7px * max(1, var(--badge-scale))); --badge-gap: 4px; --badge-icon: 12px; }
 .ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
 .ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
 /* A count: as tall as wide while it is one digit, and as it grows with the text ("99+" stays inside its pill). */
-.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
+.ui-badge[data-count] { flex: none; width: max-content; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
 .ui-badge[data-count="many"] { padding-inline: 5px; }
 .ui-badge[data-appearance="plain"] { padding: 0; background: none; color: var(--sv-text-subtle); box-shadow: none; }
 /* A count on an icon (`ring`) follows the text only a little: the icon it sits on keeps its size (tokens.css: only type
@@ -820,7 +820,7 @@
 [data-theme="dark"] .ui-badge[data-tone="voice"] { --badge-soft: var(--sv-voice-soft); --badge-ink: var(--sv-voice-text); }
 /* Soft has no edge in light; in Grafito a 6% ring keeps it from dissolving into the surface. */
 [data-theme="dark"] .ui-badge[data-appearance="soft"] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%); }
-.ui-badge[data-appearance="outline"] { background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); }
+.ui-badge[data-appearance="outline"] { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent); }
 .ui-badge[data-appearance="solid"] { background: var(--badge-solid); color: var(--badge-on-solid); box-shadow: none; }
 .ui-badge[data-appearance="glass"] {
   background: color-mix(in srgb, var(--sv-surface) 78%, transparent); color: var(--sv-text-muted);
