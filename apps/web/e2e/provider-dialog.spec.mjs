@@ -56,6 +56,7 @@ for (const [name, viewport, phone] of [["a laptop", { width: 1280, height: 800 }
         const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
         const submit = dialog.getByRole("button", { name: "Connect", exact: true });
         await expect(field).toBeFocused();
+        await dialog.locator(".ui-dialog-surface").evaluate((surface) => Promise.all(surface.getAnimations().map((animation) => animation.finished)));
         // A laptop's card, or the phone's whole screen; never a sliver.
         const card = await dialog.locator(".ui-dialog-surface").boundingBox();
         expect(card.height, "the card's height").toBeGreaterThan(phone ? viewport.height - 2 : 200);
