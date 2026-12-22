@@ -5,7 +5,7 @@ import { ConfirmDialog, LanguagePicker } from "@sidevoice/ui/composites";
 import { MediaDuckRow } from "./MediaDuckRow";
 import { ThinkingSoundRows } from "./ThinkingSoundRows";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { readThemePreference, setThemePreference, type ThemePreference } from "../../lib/theme";
+import { DARK_THEME_OFFERED, readThemePreference, setThemePreference, type ThemePreference } from "../../lib/theme";
 import { MachineList, MachineNav, machineName, ThisComputerSettings, useMachinesSummary } from "../room/MachineList";
 import { useThisComputerSection } from "../../state/this-computer";
 import { ProviderKeys } from "./ProviderKeys";
@@ -86,7 +86,7 @@ function GeneralSettings({ t }: { t: Translate }) {
   const language = useRoomStore((state) => state.facts.uiLanguage);
   return <Section id="general" title={t("settings.section.general")} description={t("settings.general.description")}>
     <Group>
-      <Row label={t("settings.appearance")} description={t("settings.appearance.hint")}><Appearance t={t} /></Row>
+      {DARK_THEME_OFFERED && <Row label={t("settings.appearance")} description={t("settings.appearance.hint")}><Appearance t={t} /></Row>}
       <Row label={t("settings.deviceName")} description={t("settings.deviceName.hint")} htmlFor="device-name"><DeviceNameField id="device-name" /></Row>
       <Row label={t("settings.general.languageLabel")} description={t("settings.general.languageHint")} htmlFor="ui-language">
         <LanguagePicker id="ui-language" value={language} onValueChange={(next) => window.sidevoiceActions?.setInterfaceLanguage?.(next)}

@@ -6,6 +6,10 @@ export type ThemePreference = "system" | "light" | "dark";
 
 export const THEME_KEY = "sidevoice.appearance";
 
+/** Whether the app offers the dark theme. Not for now (operator, 2026-12-22): every page is light, whatever the system's or
+ *  an earlier choice, and Appearance is not shown. The theme itself stays (tokens, styles, catalogue); true brings the choice back. */
+export const DARK_THEME_OFFERED: boolean = false;
+
 const query = () => globalThis.matchMedia?.("(prefers-color-scheme: dark)");
 
 export function resolveTheme(preference: ThemePreference): "light" | "dark" {
@@ -23,8 +27,9 @@ export function applyTheme(preference: ThemePreference, root: HTMLElement = docu
   return () => media?.removeEventListener("change", set);
 }
 
-/** The person's choice on this device; the system's when there is none or it cannot be read. */
+/** The person's choice on this device; the system's when there is none or it cannot be read. Light while no other is offered. */
 export function readThemePreference(): ThemePreference {
+  if (!DARK_THEME_OFFERED) return "light";
   try {
     const saved = globalThis.localStorage?.getItem(THEME_KEY);
     return saved === "light" || saved === "dark" ? saved : "system";

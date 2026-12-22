@@ -187,10 +187,10 @@ test.each([false, true])("the desktop app's Danger zone is the last group of Adv
   expect(!!last.querySelector("#uninstall-sidevoice")).toBe(uninstall);
 });
 
-test("General: appearance, this device's name, then the interface's language", () => {
+test("General: this device's name, then the interface's language", () => {
   open("whisper-base");
   expect([...document.querySelectorAll("#pane-general .ui-row-label")].map((label) => label.textContent))
-    .toEqual(["Appearance", "This device’s name", "Language"]);
+    .toEqual(["This device’s name", "Language"]);
   expect(document.getElementById("ui-language")!.closest(".ui-select")!.querySelector('[data-icon-key="language"]')).toBeNull();
 });
 

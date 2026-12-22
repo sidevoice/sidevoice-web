@@ -46,13 +46,13 @@ function transcriptionStep() {
 // Settings is drawn under the setup with the same slots: the setup's are the ones in #wizard.
 const stops = () => within(document.getElementById("wizard")!).queryAllByRole("button", { name: "Stop" });
 
-test("the basics: appearance, this device's name, then the interface's language", () => {
+test("the basics: this device's name, then the interface's language", () => {
   localStorage.removeItem(ONBOARDING_STORAGE_KEY);
   const store = createRoomStore();
   act(() => store.patch({ machinesReady: true, voiceSettings: defaultVoiceSettings() }));
   render(<App store={store} />);
   expect([...document.querySelectorAll("#wizard .wizard-basics .ui-row-label")].map((label) => label.textContent))
-    .toEqual(["Appearance", "This device’s name", "Interface language"]);
+    .toEqual(["This device’s name", "Interface language"]);
 });
 
 test("the first try starts from the block's own button or the footer's, and both say Stop while it runs, each stopping it", async () => {
