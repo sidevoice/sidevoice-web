@@ -51,7 +51,7 @@ test("the composition is the default rules: the page, the sunk column, the gutte
   assert.match(rule(stage, ".call-bar"), /padding: var\(--sv-space-2\) var\(--room-gutter\) calc\(var\(--room-gutter\) \+ var\(--sv-inset-bottom\)\);/);
   assert.match(rule(app, ".room-notices"), /padding-inline: var\(--room-gutter\);/);
   // The band as tall as every top band.
-  assert.match(rule(stage, ".stage-band"), /height: var\(--sv-header-height\);/);
+  assert.match(rule(stage, ".stage-band"), /min-height: var\(--sv-header-height\);/);
 });
 
 test("the floating card keeps its own tile and bar: it loads none of the room's composition, and says its own corner and padding", () => {
@@ -96,13 +96,4 @@ test("AA on the composition's grounds, light and Grafito: the quiet inks on the 
       }
     }
   }
-});
-
-test("a phone on its side: a short notice alone hangs over the words' column, so the creature keeps its height; the rest stay over the stage", () => {
-  const short = stage.slice(stage.indexOf("@media (max-height: 500px) and (min-aspect-ratio: 1 / 1)"));
-  const [, selector, body] = short.match(/(\.room-notices:is\([^{]*)\{([^}]*)\}/);
-  assert.match(body, /position: absolute;/);
-  // Each only without any other notice, on a stage with a conversation, and not where Can't receive hangs already.
-  for (const notice of [".update-notice", ".listen-only-notice"]) assert.ok(selector.includes(`:has(${notice}):not(:has(.ui-alert:not(${notice})))`), notice);
-  assert.ok(selector.includes(".call-stage:not([data-empty])") && selector.includes(":not(:has(+ .call-column .stage-holding))"));
 });

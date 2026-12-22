@@ -17,8 +17,9 @@
   border-radius: var(--sv-radius-lg); box-shadow: var(--sv-shadow-md); }
 #error.stage-error .ui-alert { border-radius: inherit; }
 
-/* The band: as tall as every top band (the conversations' brand's, the transcript's), its two ends centred in it. */
-.stage-band { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); height: var(--sv-header-height); }
+/* The band: as tall as every top band (the conversations' brand's, the transcript's), taller where a larger text needs it, its two
+ * ends centred in it. */
+.stage-band { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); min-height: var(--sv-header-height); }
 .stage-band > .transcript-entry { flex: none; margin-inline-start: auto; }
 /* On a phone, right under the header's gear, centred on it. */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .stage-band > .transcript-entry { margin-inline-end: calc(-1 * var(--sv-space-1)); } }
@@ -184,30 +185,31 @@
   .call-bar:not(.card-call-bar) { --sv-call-button: clamp(40px, calc((100vw - 96px) / 6), 56px); }
   .call-bar:not(.card-call-bar) #call-controls #connect { width: calc(var(--sv-call-button) + 8px); }
 }
-/* ---------- a window too short to stand the words under the creature (a phone on its side): the creature takes the whole height at the
- * start, the band and the captions stand beside it, and the bar takes as little as it can ---------- */
+/* ---------- a window too short to stand the words under the creature (a phone on its side): two columns over the bar, the creature at the
+ * start with the whole height, and beside it what is said and read: the room's notices, the band, the captions. The column and the
+ * stage give their boxes up for it. What does not fit is the notices', which scroll; nothing reaches the creature or the bar. ---------- */
 @media (max-height: 500px) and (min-aspect-ratio: 1 / 1) {
-  .call-stage:not([data-empty]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(0, 1fr); column-gap: var(--sv-space-3); }
-  .call-stage:not([data-empty]) > .stage-band { grid-area: 1 / 2; }
-  .call-stage:not([data-empty]) > .stage-slot { grid-area: 1 / 1 / 3 / 2; margin-bottom: 0; }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, auto) min-content minmax(min-content, 1fr) auto; column-gap: var(--sv-space-3); padding-inline: var(--room-gutter); }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .call-column, .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .call-column > .call-stage { display: contents; }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .room-notices { grid-area: 1 / 2; min-height: 0; overflow-y: auto; padding-inline: 0; }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .room-notices .ui-alert { margin-top: var(--sv-space-1); padding-block: var(--sv-space-1-5); }
+  .call-stage:not([data-empty]) > .stage-band { grid-area: 2 / 2; align-items: start; min-height: 0; padding-top: var(--sv-space-1); }
+  #error.stage-error { max-height: calc(100svh - 2 * var(--sv-header-height) - 88px); }
+  .call-stage:not([data-empty]) .stage-heading { margin-block: 0; }
+  .call-stage:not([data-empty]) > .stage-slot { grid-area: 1 / 1 / 4 / 2; margin-bottom: 0; }
   .call-stage:not([data-empty]) > .stage-slot .stage-wanted { inset-block: 6%; }
-  .call-stage:not([data-empty]) > .stage-captions { grid-area: 2 / 2; align-self: center; margin-block: 0; }
-  /* Can't receive hangs from the title into this column: the words' row gives it the top and stands at the foot. */
-  .call-stage:not([data-empty]):has(.stage-holding) > .stage-captions { align-self: end; }
-  /* So does a short notice of the room's (App.tsx .room-notices: an update waiting, the microphone not allowed): under the title, over the words'
-   * column alone, so the creature keeps its height. Only one alone fits over the words: with another notice, a longer one, or
-   * Can't receive hanging there already, they stay over the stage at the room's width. */
-  .call-main { position: relative; }
-  .room-notices .ui-alert { padding-block: var(--sv-space-1-5); }
-  .room-notices:is(:has(.update-notice):not(:has(.ui-alert:not(.update-notice))), :has(.listen-only-notice):not(:has(.ui-alert:not(.listen-only-notice)))):has(+ .call-column > .call-stage:not([data-empty])):not(:has(+ .call-column .stage-holding)) {
-    position: absolute; z-index: 2; inset-block-start: calc(var(--sv-header-height) / 2 + 16px); padding: 0;
-    inset-inline: calc(var(--room-gutter) + (100% - 2 * var(--room-gutter) - var(--sv-space-3)) * .4 + var(--sv-space-3)) var(--room-gutter); }
-  .call-main:has(> .room-notices .ui-alert) .call-stage:not([data-empty]) > .stage-captions { align-self: end; }
-  /* The agent's badge gives way to what else hangs or stands there. */
-  .call-main:has(> .room-notices .ui-alert):has(.stage-holding, .join-status[data-state="failed"]) .stage-captions > .stage-tags { visibility: hidden; }
+  .call-stage:not([data-empty]) > .stage-captions { grid-area: 3 / 2; align-self: center; margin-block: 0; }
+  /* Can't receive stands in the column too, under the title and the transcript's button, its reason on the same line; with nothing said, its badge's row is the notices'. */
+  .call-stage:not([data-empty]) .stage-holding { position: static; display: block; max-width: none; margin: 0 -.35em; }
+  .call-stage:not([data-empty]) .stage-band:has(> .transcript-entry) .stage-holding { margin-inline-end: calc(-44px - var(--sv-space-3)); }
+  .call-stage:not([data-empty]) .stage-holding-line { margin-inline-end: .5em; }
+  .call-stage:not([data-empty]):has(.stage-holding) > .stage-captions:not(:has(> .vcap)) { display: none; }
+  .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) .call-bar { grid-area: 4 / 1 / auto / -1; padding-inline: 0; }
   .call-bar:not(.card-call-bar) { --sv-call-button: 44px; padding-block: 0 calc(var(--sv-space-2) + var(--sv-inset-bottom)); }
   .call-bar:not(.card-call-bar) .controls { row-gap: 0; }
-  .join-status[data-state="failed"]:not([data-help]) { bottom: calc(100% - var(--sv-space-3)); }
+  /* A failed join: over the words' column alone, off the creature's feet. */
+  .join-status[data-state="failed"]:not([data-help]) { inset-inline: calc((100% - var(--sv-space-3)) * .4 + var(--sv-space-3)) 0; bottom: calc(100% - var(--sv-space-3)); max-width: 100%; }
 }
 
 /* Nothing here moves for a device that asks for less motion: the call holds still (the join's dot is a StatusDot, still by itself). */
