@@ -418,9 +418,9 @@
 @media (hover: hover) { .ui-card--interactive:not([data-selected], :disabled):hover::after { opacity: 1; } }
 .ui-card--interactive:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .ui-card--interactive:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+/* The mark keeps a place of its own beside the first words, chosen or not. */
+.ui-card-check + strong { padding-inline-end: var(--sv-space-6); }
 /* Chosen, as a list says it: the selected fill, with no edge, and the menus' plain violet check, inside the corner. */
-/* The mark keeps a place of its own beside the first words. */
-.ui-card--interactive > strong:first-child { padding-inline-end: var(--sv-space-6); }
 .ui-card[data-selected] { background: var(--sv-selected); box-shadow: none; }
 .ui-card-check { position: absolute; top: var(--sv-space-3); inset-inline-end: var(--sv-space-3); display: grid; place-items: center; width: 16px; height: 16px;
   color: var(--sv-accent-text); opacity: 0; scale: .6; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in); }
