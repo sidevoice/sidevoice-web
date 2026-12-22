@@ -1260,6 +1260,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * blocks; a muted line for what it leaves alone. */
 .ui-confirm-body { display: grid; gap: var(--sv-space-2); }
 .ui-confirm-body > p { margin: 0; }
+/* Its two answers go to two lines, and a long one wraps, before either is cut: an action is named as long as it needs. */
+.ui-confirm .ui-dialog-foot { flex-wrap: wrap; }
+.ui-confirm .ui-dialog-foot > .ui-button { max-width: 100%; padding-block: var(--sv-space-2); line-height: calc(1.25rem * var(--sv-line-k, 1)); white-space: normal; }
 /* Its status line, empty while nothing is under way, takes no room (a phone's footer would give it a row). */
 .ui-confirm .ui-dialog-reason:empty, .ui-dialog-status:empty { flex: 0 0 0; }
 /* The same question drawn in place (ConfirmSurface, the catalogue's specimens): the card a small dialog is. */
