@@ -1331,6 +1331,11 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-popover-body:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 /* A popover of rows: the surface's own 6px round them. */
 .ui-popover[data-layout="rows"] { --pop-pad: var(--sv-space-1-5); --pop-gap: var(--sv-space-0-5); }
+/* A head that stays over a list, edge to edge: what it holds is a column that gives way to the room there is, so that
+ * the list alone scrolls. */
+.ui-popover[data-layout="list"] { --pop-pad: 0px; --pop-gap: 0px; }
+.ui-popover[data-layout="list"] > .ui-popover-body { display: flex; flex-direction: column; }
+.ui-popover[data-layout="list"] > .ui-popover-body > * { min-height: 0; }
 /* A button that is itself a row of the surface (an action listed in a popover): the row every menu has. */
 .ui-popover[data-layout="rows"] > .ui-popover-body > .ui-button--ghost:not(.ui-button--icon) {
   --b-fg: var(--sv-text); justify-content: flex-start; min-height: var(--sv-row); padding-inline: var(--sv-space-2); border-radius: var(--sv-radius-sm); font-weight: var(--sv-weight-regular);
@@ -1363,7 +1368,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   max-width: min(28rem, var(--radix-dropdown-menu-content-available-width, var(--radix-context-menu-content-available-width, 28rem)));
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin));
 }
-.ui-menu-scroll { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: var(--sv-space-1-5); border-radius: inherit;
+.ui-menu-scroll { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: var(--sv-space-1-5); border-radius: inherit; scroll-padding-block: 28px;
   max-height: var(--radix-dropdown-menu-content-available-height, var(--radix-context-menu-content-available-height, 100vh)); overflow-y: auto; overscroll-behavior: contain; }
 .ui-menu-scroll > * { min-width: 0; }
 .ui-menu, .ui-select-content { --pop-scale: .97; }
@@ -1428,15 +1433,16 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @keyframes ui-menu-blink { 0% { opacity: 0; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ui-popover[data-state] { animation-name: ui-appear; animation-duration: var(--sv-dur-exit); } .ui-popover[data-state="closed"] { animation: none; } }
 
-/* ----- Select's list: dropped from its box and as wide as it, up to 24rem tall and never past the screen's edge; it goes
- * up when there is no room below. Pointing at an option and moving to it with the keyboard are one highlight; every check
+/* ----- Select's list: dropped from its box, never narrower than it and as wide as its longest name up to the room there is
+ * (a name is not cut or broken while there is room), in line with the box's edge; up to 24rem tall and never past the
+ * screen's edge; it goes up when there is no room below. Pointing at an option and moving to it with the keyboard are one highlight; every check
  * is in one column at the row's end, a badge just before it; a disabled one is greyed, with why under it. Its labels
  * start where the box's value does (13px from the edge: the box's 1px border and 12px padding; 11px when small). It
  * scales in from its box (140ms) and fades out (90ms); after a pick, the chosen row blinks once (the menus' 120ms) and
  * then the list fades. */
 .ui-select-content {
   z-index: var(--sv-z-popover); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
-  width: var(--radix-select-trigger-width); max-width: var(--radix-select-content-available-width, 100vw);
+  width: max-content; min-width: var(--radix-select-trigger-width); max-width: var(--radix-select-content-available-width, 100vw);
   max-height: min(24rem, var(--radix-select-content-available-height, 24rem));
   font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   transform-origin: var(--radix-select-content-transform-origin); animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out);
@@ -1455,6 +1461,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-select-item {
   position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-2); min-height: var(--sv-row); padding-block: 7px; padding-inline: 7px var(--sv-space-2);
   border-radius: var(--sv-radius-sm); color: var(--sv-text); outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
 }
 /* The highlight: Radix's and the combobox's data-highlighted, a command list's data-selected (ListOption). */
 .ui-select-item:is([data-highlighted], [data-selected="true"]) { background: var(--sv-highlight); }
@@ -1472,7 +1479,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-select:not(:disabled, [data-disabled], [data-search][data-state="open"]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-select-item[data-disabled] { color: var(--sv-disabled-text); cursor: not-allowed; }
 .ui-select-item-text { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.ui-select-item-description, .ui-select-item-reason { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+/* What is said under a name wraps at a readable measure instead of widening the list to hold it on one line. */
+.ui-select-item-description, .ui-select-item-reason { max-inline-size: 18rem; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-select-item[data-disabled] .ui-select-item-description { color: var(--sv-disabled-text); }
 /* Icon, badge and check sit on the label's line, however many lines follow it. */
 .ui-select-icon, .ui-select-item-badge, .ui-select-item-check { display: flex; flex: none; align-items: center; height: 1.375rem; }
