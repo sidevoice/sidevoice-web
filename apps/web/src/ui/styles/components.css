@@ -415,6 +415,8 @@
 .ui-card--interactive:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .ui-card--interactive:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 /* Chosen, as a list says it: the selected fill, with no edge, and the menus' plain violet check, inside the corner. */
+/* The mark keeps a place of its own beside the first words. */
+.ui-card--interactive > strong:first-child { padding-inline-end: var(--sv-space-6); }
 .ui-card[data-selected] { background: var(--sv-selected); box-shadow: none; }
 .ui-card-check { position: absolute; top: var(--sv-space-3); inset-inline-end: var(--sv-space-3); display: grid; place-items: center; width: 16px; height: 16px;
   color: var(--sv-accent-text); opacity: 0; scale: .6; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in); }
@@ -518,7 +520,7 @@
 .ui-list-row-sub { min-width: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-list-row[data-size="compact"] .ui-list-row-title { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-medium); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-list-row[data-size="compact"] .ui-list-row-sub { font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
-.ui-list-row-trail { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-2) var(--sv-space-3); flex: 0 1 auto; min-width: 0; }
+.ui-list-row-trail { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-2) var(--sv-space-3); flex: none; max-width: 60%; min-width: 0; }
 .ui-list-row-chevron { display: grid; place-items: center; flex: none; color: var(--sv-text-subtle); transition: translate var(--sv-dur-fast) var(--sv-ease-out); }
 .ui-list-row-chevron svg { width: 16px; height: 16px; }
 .ui-list-row-chevron svg:dir(rtl) { transform: scaleX(-1); }
