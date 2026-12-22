@@ -1,7 +1,7 @@
 {
  "call-controls/call-card.css": {
   "uiSelectors": 1,
-  "paint": 113
+  "paint": 114
  },
  "features/AlertsPlacement.css": {
   "uiSelectors": 0,

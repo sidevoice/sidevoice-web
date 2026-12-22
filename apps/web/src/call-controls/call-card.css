@@ -192,7 +192,7 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 
 /* What is said docks with a shadow that fits the window's margin, the card's own (the stage's reaches 50px: cut by the window's edge
  * into a hard line, sidevoice-desktop#159; card-shadow.test.ts). */
-.docked-voice > .vcap.card, :root[data-theme=light] .picture-card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
+.docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
 :root[data-theme=dark] .docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(0 0 0 / 50%); }
 /* Opening up, the cards grow away from the card: their pop and their lift come from its side. */
 .floating-card[data-open=up] .docked-voice > .vcap { transform-origin: 50% 100%; }
@@ -203,6 +203,7 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .picture-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 8px; width: var(--card-w); padding: 10px 10px 0;
   border: 1px solid var(--picture-edge, var(--sv-border)); border-radius: var(--sv-radius-lg); background: var(--sv-bg); color: var(--sv-text);
   font-family: var(--sv-font-sans); box-shadow: 0 2px 8px rgb(0 0 0 / 50%); container: picture / inline-size; }
+:root[data-theme=light] .picture-card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
 .picture-card[data-sized] { height: var(--card-h); grid-template-rows: auto minmax(0, 1fr) auto; }
 .picture-stage { position: relative; aspect-ratio: 16 / 9; min-width: 0; min-height: 0; }
 .picture-card[data-sized] .picture-stage { aspect-ratio: auto; }
