@@ -1903,7 +1903,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The dot stands before each fact but the first, in room every fact keeps before it, and what starts a line is clipped there:
  * a line that wraps neither ends nor begins with a dot. */
 .ui-dl[data-layout="line"] .ui-dl-value { position: relative; padding-inline-start: var(--sv-space-4); color: inherit; }
-.ui-dl[data-layout="line"] > .ui-dl-item ~ .ui-dl-item > .ui-dl-value::before { content: "·"; position: absolute; inset-inline-start: 0; width: var(--sv-space-4); text-align: center; }
+.ui-dl[data-layout="line"] > .ui-dl-item ~ .ui-dl-item > .ui-dl-value::before { content: "·"; content: "·" / ""; position: absolute; inset-inline-start: 0; width: var(--sv-space-4); text-align: center; }
 .ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
 .ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
   line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
