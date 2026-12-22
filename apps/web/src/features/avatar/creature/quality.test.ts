@@ -1,18 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { BUDGET_MS, DESKTOP_MAX_AREA, DESKTOP_MAX_H, Governor, SCENE_MAX_AREA, SCENE_MAX_H, SCENE_MIN_H, TIERS, sceneSize } from "./quality";
+import { BUDGET_MS, DESKTOP_MAX_AREA, DESKTOP_MAX_H, Governor, PHONE_MAX_H, SCENE_MAX_AREA, SCENE_MAX_H, SCENE_MIN_H, TIERS, sceneSize } from "./quality";
 
 describe("sceneSize: as many pixels as the tile shows", () => {
-  it("a phone's tall tile at pixel ratio 3 is drawn for 2, up to the creator's 960 px", () => {
-    expect(sceneSize(364, 655, 3)).toEqual({ width: 533, height: 960 });
+  it("a phone's tall tile at pixel ratio 3 is drawn at the screen's pixels, up to the 900 k it was always allowed (web#683)", () => {
+    // (it was 533 x 960: 2 device px to a css px at most, and 960 px tall)
+    expect(sceneSize(364, 655, 3)).toEqual({ width: 707, height: 1272 });
+    // the creature's own part of an iPhone's tile (host.ts cropFor): 3 device px to a css px, nearly, within the same area
+    const crop = sceneSize(271, 683, 3);
+    expect(crop).toEqual({ width: 597, height: 1506 });
+    expect(crop.width * crop.height).toBeLessThanOrEqual(SCENE_MAX_AREA);
+    // a 2x phone's (a low-end Android's): every device pixel
+    expect(sceneSize(242, 610, 2)).toEqual({ width: 484, height: 1220 });
   });
   it("a desktop tile at pixel ratio 1 is drawn at its own pixels, not at 960 px", () => {
     expect(sceneSize(1118, 628, 1)).toEqual({ width: 1118, height: 628 });
   });
-  it("never more fill than the stage's own render, nor more than 960 px tall", () => {
-    for (const [w, h, dpr] of [[1118, 628, 2], [1600, 900, 3], [700, 700, 2], [364, 655, 3], [2000, 400, 2]] as const) {
+  it("never more fill than the stage's own render, nor taller than a phone's ceiling (960 px at the ladder's last rung)", () => {
+    for (const [w, h, dpr] of [[1118, 628, 2], [1600, 900, 3], [700, 700, 2], [364, 655, 3], [271, 683, 3], [120, 1400, 3], [2000, 400, 2]] as const) {
       const s = sceneSize(w, h, dpr);
-      expect(s.height).toBeLessThanOrEqual(SCENE_MAX_H);
+      expect(s.height).toBeLessThanOrEqual(PHONE_MAX_H);
       expect(s.width * s.height).toBeLessThanOrEqual(SCENE_MAX_AREA);
+      expect(sceneSize(w, h, dpr, 0.5).height).toBeLessThanOrEqual(Math.max(SCENE_MIN_H, SCENE_MAX_H * 0.5));
+    }
+  });
+  it("a phone's ladder steps down to the floor it always had: its last rung draws what it did before web#683", () => {
+    // the floor's ceilings (960 px, 2x, 900 k) at scale 0.5, as before: a low-end Android that gets there draws no more than it did
+    expect(sceneSize(364, 655, 3, 0.5)).toEqual({ width: 267, height: 480 });
+    for (const [w, h, dpr] of [[271, 683, 3], [364, 655, 3], [242, 610, 2], [376, 683, 2.625]] as const) {
+      let above = Infinity; // (down the ladder, no rung draws more than the one above it)
+      for (const t of TIERS) {
+        const s = sceneSize(w, h, dpr, t.scale), area = s.width * s.height;
+        expect(area, `${w}x${h} @${dpr} x${t.scale}`).toBeLessThanOrEqual(above);
+        above = area;
+      }
     }
   });
   it("the area ceiling holds for any tile and scale: the minimum height gives way to it, not it to the minimum", () => {
@@ -82,7 +102,9 @@ describe("sceneSize on a desktop stage: the screen's own pixels, up to the creat
     }
   });
   it("a phone (or anything not asked as a desktop) keeps the 900 k ceiling", () => {
-    expect(sceneSize(364, 655, 3, 1, false)).toEqual({ width: 533, height: 960 });
+    const s = sceneSize(364, 655, 3, 1, false);
+    expect(s).toEqual({ width: 707, height: 1272 });
+    expect(s.width * s.height).toBeLessThanOrEqual(SCENE_MAX_AREA);
   });
 });
 
