@@ -4,7 +4,7 @@ import { MessageList } from "../MessageList";
 import { useRoomStore } from "../../../state/room-store";
 import { translator } from "../../../i18n/translator";
 
-/* The transcript as the alternatives' board shows it: the panel's real parts with no scroll and no sheet, so several can stand
+/* The transcript laid down a page: the panel's real parts with no scroll and no sheet, so it can be read whole, a few can stand
  * side by side, and be scrolled past on a phone (the real panel there is a dialog that is dragged away). Only its story draws it. */
 
 /** The room's conversation, by the real list. */

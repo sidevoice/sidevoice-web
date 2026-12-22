@@ -19,12 +19,12 @@ const token = (name) => hex(new RegExp(`${name}: (#[0-9a-f]{6});`).exec(light)[1
 const luminance = (rgb) => { const [r, g, b] = rgb.map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test("the pill wears the stage's dark box wherever it shows: white glyph listening, 75% transcribing, lila bars; the change fades", () => {
+test("the pill wears the stage's dark box on the card, and the person's bubble in the transcript: white glyph listening, 75% transcribing, lila bars; the change fades", () => {
   const base = rule(pill, ".turn-pill[data-size]");
   assert.match(base, /--turn-fill: rgb\(22 16 32 \/ 84%\); --turn-inner: inset 0 1px 0 rgb\(255 255 255 \/ 8%\); --turn-edge: rgb\(255 255 255 \/ 12%\); --turn-ink: rgb\(255 255 255 \/ 75%\); --turn-bars: #cdbbf0;/);
   assert.match(base, /transition: border-color var\(--sv-dur-swap\) var\(--sv-ease\), color var\(--sv-dur-swap\) var\(--sv-ease\);/);
   assert.match(rule(pill, '.turn-pill[data-phase="listening"]'), /--turn-ink: #fff;/);
-  assert.match(pill, /\.transcript\[data-theme="dark"\] \.turn-pill\[data-size\] \{ --turn-edge: rgb\(255 255 255 \/ 28%\); \}/);
+  assert.match(rule(read("features/conversation/transcript.css"), ".transcript .chat-bubble.turn-pill[data-size]"), /--turn-fill: var\(--sv-person-bubble-bg\);.*--turn-bars: var\(--sv-accent-text\);/);
   assert.match(pill, /\[data-sv-turn-pill="before"\] \.turn-pill\[data-size\] \{[^}]*--turn-bars: initial;/);
   assert.match(rule(read("features/conversation/voice-bars.css"), ".turn-bars"), /color: var\(--turn-bars, var\(--sv-accent\)\);/);
   // The box (84% of rgb(22 16 32)) over white, its lightest ground: the inks and the bars read on it.

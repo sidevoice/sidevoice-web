@@ -42,9 +42,9 @@ test("on a phone the transcript is a sheet over a scrim; on a desktop a docked p
   assert.match(phone, /height: 76dvh; margin: 0; border-width: 1px 0 0; border-radius: var\(--sv-radius-2xl\) var\(--sv-radius-2xl\) 0 0;/);
 });
 
-test("the head is the 64px band, and the agent's words have no box", () => {
+test("the head is the 64px band, and the agent's words are a bubble as the person's, in the page's white, tucked toward its creature", () => {
   assert.match(rule(".transcript-head"), /min-height: var\(--sv-header-height\)/);
-  assert.match(rule('.message-group[data-role="assistant"] .chat-bubble:not(.unheard)'), /padding: 0; border-width: 0;/);
+  assert.match(rule('.message-group[data-role="assistant"] .chat-bubble'), /--bubble-fill: var\(--sv-bg\); max-width: 92%; border-bottom-left-radius: 6px;/);
 });
 
 test("the transcript paints with the theme's tokens alone: no colour of its own but its faces' drop shadow", () => {
@@ -59,18 +59,19 @@ test("a message's time sits at its bubble's foot (T47): one line of the words hi
   assert.match(rule(".chat-bubble"), /--chat-bubble-fs: var\(--sv-font-md\);/);
   assert.match(rule(".chat-bubble"), /font: 400 var\(--chat-bubble-fs\) \/ var\(--bubble-line\)/);
   const meta = rule(".chat-meta");
-  assert.match(meta, /float: right; position: relative; top: 5px;/);
+  assert.match(meta, /float: right; position: relative; top: 3px;/);
   assert.match(meta, /align-items: center; align-content: end;/);
   assert.match(meta, /height: var\(--bubble-line, calc\(21px \* var\(--sv-line-k, 1\)\)\); margin: 0 -5px 0 12px;/);
-  // The replay counts by its drawing, and its bubble keeps room under its face.
+  // The replay counts by its drawing: both bubbles are as tall, and both marks end at the same distance from the edge.
   assert.match(rule(".chat-meta .listen-again"), /margin-block: -5px/);
-  assert.match(rule(".chat-meta:has(.listen-again)"), /margin-bottom: 5px/);
+  assert.match(rule(".chat-meta:has(.listen-again)"), /margin-right: -8px/);
   // After "See more" (5px taller, its margin) it comes down as much.
   assert.match(rule(".see-more + .chat-meta"), /margin-top: 5px/);
   // A note under the time clears what of it hangs into the padding.
   assert.match(rule(".chat-meta + .chat-audio-note"), /padding-top: 9px/);
-  // The agent's, with no bubble, is a line of its own under its words.
-  assert.match(rule('.message-group[data-role="assistant"] .chat-meta'), /float: none; position: static; display: flex;/);
+  // The agent's sits where the person's does: no rule of its own. "See more" is level with both.
+  assert.ok(!css.includes('.message-group[data-role="assistant"] .chat-meta'));
+  assert.match(rule(".see-more"), /align-items: flex-end;.*top: 3px; height: var\(--bubble-line/);
   // An opened reply that never played keeps its own foot line.
   assert.match(rule(".unheard[data-open] .chat-meta"), /float: none; position: static; display: flex; justify-content: flex-end; height: auto;/);
   assert.match(rule(".unheard[data-open] .chat-meta .listen-again"), /margin-block: 0/);
