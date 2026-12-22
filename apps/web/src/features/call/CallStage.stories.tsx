@@ -83,7 +83,7 @@ export const NoConversation: Story = { render: () => <Column facts={{ ...BASE_FA
 /** Not in the call yet: the conversation chosen, the stage waiting for the join. */
 export const NotJoined: Story = { render: () => <Column facts={{ ...BASE_FACTS, ws: null, sessionId: null }} /> };
 
-/** A phone: no title above the tile (the header has the conversations), the transcript's button in the tile's corner. */
+/** A phone: the title and the transcript's button in one row over the creature, as on a desktop. */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
   parameters: { layout: "fullscreen", catalogue: { width: 0 } },

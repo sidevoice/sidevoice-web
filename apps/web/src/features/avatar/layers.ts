@@ -23,8 +23,8 @@ import { useLayoutEffect, type RefObject } from "react";
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Room around a slice's content for what its bounding box leaves out (strokes, the ink outline), in user units. */
 const BLEED = 8;
-/** The drawings a moving rule is scoped under (its first compound): the avatars, the stage's backdrop and scene. */
-const SCOPES = /\.(sv-avatar|backdrop|stage-[\w-]+)\b/;
+/** The drawings a moving rule is scoped under (its first compound): the avatars, the stage's scene. */
+const SCOPES = /\.(sv-avatar|stage-[\w-]+)\b/;
 
 /** Where in `selector` the first character `at` accepts lies outside brackets and parentheses, or -1. */
 function topLevel(selector: string, at: (c: string) => boolean): number {

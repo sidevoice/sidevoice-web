@@ -122,3 +122,24 @@ it("a creature held still while it listens is framed with room for the startle's
   // listening's key pose is the idle one's lifted by the hop: the same rig pose, plus HOP_LIFT
   expect(top("listening") - top("idle")).toBeGreaterThanOrEqual(HOP_LIFT * 0.9);
 });
+
+it("starting to work changes the pose, not the place: at rest it is framed once, on its resting pose", () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  canvas.getBoundingClientRect = () => new DOMRect(0, 0, W, H);
+  canvas.getClientRects = () => [new DOMRect(0, 0, W, H)] as unknown as DOMRectList;
+  document.body.append(canvas);
+  const stage = new Stage(768, "wide", { fixed: true }) as unknown as Stage;
+  const item = stage.add(rigSpec(creatureFromSeed("t1")), canvas, { turn: 0, off: 0 });
+  const frame = new StageFrame(), poses: string[] = [];
+  frame.ask({ w: W, h: H, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+  let mood = "idle";
+  const framer = new StageFramer({ stage, item, canvas, render: (_z, _l, state) => { poses.push(state); }, mood: () => mood, drawn: () => true, poke() {}, aspect: () => W / H, measured() {} }, frame);
+  framer.step();
+  const { key, target } = frame.answer!;
+  mood = "working"; framer.step();
+  expect(frame.answer).toMatchObject({ key, target });
+  expect(poses.length).toBeGreaterThan(0);
+  expect(new Set(poses)).toEqual(new Set(["idle"]));
+  framer.dispose(); canvas.remove();
+});

@@ -469,7 +469,8 @@ export class LiveCreature {
     this.fit();
     if (opts.frame && !face) {
       this.framer = new StageFramer({ stage, item: this.item, canvas: opts.canvas, poke: () => this.poke(),
-        render: (zoom, lookY, state, into) => { const shown = this.item.canvas; this.item.canvas = into; try { this.draw(nowS(), true, { zoom, lookY, state }); } finally { this.item.canvas = shown; } },
+        render: (zoom, lookY, state, into) => { const shown = this.item.canvas; this.item.canvas = into; const putBack = state === "idle" ? this.putActsAway() : null;
+          try { this.draw(nowS(), true, { zoom, lookY, state }); } finally { putBack?.(); this.item.canvas = shown; } },
         mood: () => this.mood, drawn: () => !MODES[this.mood].poster, aspect: () => this.fullAspect(),
         measured: () => { opts.canvas.dataset.reach = "measured"; if (this.fit(false)) { this.canvasChanged(); this.poke(); } } }, opts.frame);
       this.framer.hold(!this.moving);
@@ -861,6 +862,14 @@ export class LiveCreature {
     const { canvas } = this.opts, camera3 = this.stage.camera, windowed = this.slot === "scene" && this.laid < 1 && canvas.width > 0;
     if (windowed) { const fullW = canvas.width / this.laid; camera3.setViewOffset(fullW, canvas.height, (fullW - canvas.width) / 2, 0, canvas.width, canvas.height); }
     try { this.stage.draw(item, t, lvl, still); } finally { if (windowed) camera3.clearViewOffset(); }
+  }
+
+  /** Every act (props, cogs, a pastime) out of the drawing until what it returns is called: the creature at rest is framed the same
+   *  whatever it has on the go. */
+  private putActsAway(): () => void {
+    const c = this.item.c, acts = c.layers, shown = Object.values(acts).flatMap((act) => act.groups).filter((g) => g.visible);
+    c.layers = {}; for (const g of shown) g.visible = false;
+    return () => { c.layers = acts; for (const g of shown) g.visible = true; };
   }
 
   /** A moving face's footprint asked for (once): its zoom from it when it comes. A face held still never needs it. */

@@ -19,7 +19,7 @@ async function canvasOnStage(page, phone) {
   const canvas = tileLocator.locator("> .stage-canvas");
   await expect(canvas).toBeVisible();
   // Until it is fitted, the tile fills the slot: wait for it to take its shape (a phone's keeps filling it: its scene is scaled).
-  await expect.poll(() => tileLocator.evaluate((t) => !!t.style.getPropertyValue("--kw"))).toBe(true);
+  await expect.poll(() => tileLocator.evaluate((t) => !!t.style.getPropertyValue("--k"))).toBe(true);
   return { slot: await slot.boundingBox(), tile: await tileLocator.boundingBox(), canvas: await canvas.boundingBox() };
 }
 

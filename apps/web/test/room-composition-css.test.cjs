@@ -51,7 +51,7 @@ test("the composition is the default rules: the page, the sunk column, the gutte
   assert.match(rule(stage, ".call-bar"), /padding: var\(--sv-space-2\) var\(--room-gutter\) calc\(var\(--room-gutter\) \+ var\(--sv-inset-bottom\)\);/);
   assert.match(rule(app, ".room-notices"), /padding-inline: var\(--room-gutter\);/);
   // The band as tall as every top band.
-  assert.match(rule(stage, ".stage-band"), /height: var\(--sv-header-height\);/);
+  assert.match(rule(stage, ".stage-band"), /min-height: var\(--sv-header-height\);/);
 });
 
 test("the floating card keeps its own tile and bar: it loads none of the room's composition, and says its own corner and padding", () => {

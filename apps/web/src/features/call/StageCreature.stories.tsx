@@ -10,8 +10,7 @@ import type { PosterWords } from "../avatar/WantedPoster";
 import { translator, uiLanguage } from "../../i18n/translator";
 import "./call-view.css";
 
-/* The agent on the call's stage: the conversation's creature on the scene it rolls, framed by the tile — its edge and the low
- * shadow it sits on, the speaking ring, and the light its state casts (a glow rising behind it from where its feet stand and a
+/* The agent on the call's stage: the conversation's creature on the plain page, and the light its state casts (a glow rising behind it from where its feet stand and a
  * pool of it on the ground: speaking's blue, listening's green, working's violet, the creature's own colour at rest; offline the
  * wanted poster hangs in its place and there is none). The creature itself — its drawing, its parts, what it acts out — is its own
  * (features/avatar/creature/); these are the states the stage already gives it, drawn by the stage's own StageFigure in a 16:9 tile,
@@ -20,7 +19,7 @@ import "./call-view.css";
  * its fallback stands in. */
 
 const THREAD = "fp-nuc|t-web";
-/** Other conversations, for other creatures on other scenes. */
+/** Other conversations, for other creatures. */
 const OTHERS = ["fp-nuc|t-release", "fp-nuc|t-docs", "fp-laptop|t-landing"];
 
 /** A voice for its mouth, or the one it hears: a level that rises and falls as speech does. */
@@ -86,7 +85,7 @@ export const AllStates: Story = {
   </div>,
 };
 
-/** Other conversations: each its own creature on the scene it rolls, the light in its own colour at rest. */
+/** Other conversations: each its own creature, the light in its own colour at rest. */
 export const OtherCreatures: Story = {
   parameters: { catalogue: { width: 760 } },
   render: () => <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 360px)", gap: 16 }}>

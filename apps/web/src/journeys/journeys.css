@@ -15,3 +15,6 @@ html:not([data-shot]) body { background: var(--sv-bg-subtle); }
 .journey-frame { overflow: hidden; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg); box-shadow: var(--sv-shadow-sm); }
 .journey-frame iframe { display: block; border: 0; transform-origin: 0 0; pointer-events: none; }
 .journey-caption { margin: 0; max-width: 560px; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+
+/* ?transcript=dock (main.tsx dockTranscript): the title row's button and ⋮ give way to the one in the dock. */
+[data-transcript="dock"] :is(#transcript-toggle, #call-menu) { display: none; }
