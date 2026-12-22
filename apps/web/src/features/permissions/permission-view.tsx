@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, useSyncExternalStore, type Ref } from "react";
-import { Alert, Badge, Button, Spinner, Text, type Status } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, RowPart, Spinner, Text, type Status } from "@sidevoice/ui/primitives";
 import { CheckIcon } from "@sidevoice/ui/icons";
 import { host, type MicrophoneHelp } from "../../host";
 import { createMicrophoneAccess, type MicrophoneAccess, type MicrophoneSnapshot } from "../../services/microphone-access";
@@ -72,13 +72,13 @@ export function MicrophoneHowTo({ view, openSettings, t, id = MIC_HELP_ID }: { v
   if (!view.blocked || !view.help) return null;
   const { steps, openSettings: settingsLabel } = view.help;
   const missing = view.state === "missing";
-  return <>
+  return <RowPart joined>
     <Alert tone="warning" live id={id} className="wizard-mic-help perm-help" title={t(missing ? "wizard.mic.state.missing" : "wizard.mic.denied.title")}
       action={openSettings && settingsLabel ? <Button type="button" variant="secondary" size="sm" id="wizard-mic-settings" onClick={() => void openSettings()}>{settingsLabel}</Button> : undefined}>
       {missing ? t("wizard.mic.missing") : steps[0]}
     </Alert>
     {!missing && steps[1] && <Text size="sm" className="wizard-mic-also perm-also">{steps[1]}</Text>}
-  </>;
+  </RowPart>;
 }
 
 /** This device's microphone access for a screen that is not the setup (Settings › Permissions): its own reader, made

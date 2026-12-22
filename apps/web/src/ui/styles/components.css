@@ -221,7 +221,7 @@
  * focused while it opens can't scroll the clip). Inside, the card — the sunken ground, a hairline inside its edge, the
  * radius of the family that holds content (alerts, menus, popovers: 14, a step in from the 18 of the card around it), the
  * scale's padding — 8px under its trigger; that gap and any space after it (--disclosure-after) grow and shut with it,
- * so nothing jumps at either end. A caller adjusts them with --disclosure-before / -after / -pad / -radius on the panel
+ * so nothing jumps at either end. Inside a group's card there is no card of its own (below). A caller adjusts them with --disclosure-before / -after / -pad / -radius on the panel
  * (read with their defaults, so no stylesheet order matters). A caller that puts the panel in a grid or flex with a gap
  * takes that gap back above it (a negative margin-top): the panel brings its own 8px. The content fades in and settles
  * 4px once the card is about 40% open; closing, it fades first. */
@@ -464,7 +464,7 @@
 .ui-section-actions { display: flex; gap: var(--sv-space-2); flex: none; }
 .ui-section-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-8); min-width: 0; }
 .ui-group { display: grid; gap: var(--sv-space-2); min-width: 0; }
-/* The title 8px above the card, inset 4px to line up with the card's inner text. */
+/* The title 8px above the card, its edge the card's. */
 .ui-group-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 .ui-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-4); min-width: 0; }
 /* One card, rows divided by hairlines: the hover wash of a row is clipped by the card's radius. */
@@ -492,12 +492,15 @@
  * row's right edge. */
 .ui-row-control:has(> .ui-select, > .ui-input, > .ui-slider), .ui-row--wide > .ui-row-control { width: clamp(220px, 50cqi, 336px); }
 .ui-row-control > .ui-select, .ui-row-control > .ui-input { width: 100%; }
+/* A button alone in a row keeps inside it: its words wrap where they do not fit (a longer language, large text). */
+.ui-row-control > .ui-button { max-width: 100%; padding-block: var(--sv-space-1); line-height: calc(1.25rem * var(--sv-line-k, 1)); white-space: normal; }
 .ui-row--block { grid-template-columns: minmax(0, 1fr); }
 .ui-row--block .ui-row-control { display: block; width: auto; }
 /* A destructive action in a row is neutral, and turns red under the pointer or the keys. */
-.ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text { --b-fg: var(--sv-text-muted); }
-@media (hover: hover) { .ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-fg: var(--sv-danger); } }
-.ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text:is(:focus-visible, :active) { --b-fg: var(--sv-danger); }
+/* So is one in a card that is not a group's, marked `data-quiet-danger`. */
+:is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text { --b-fg: var(--sv-text-muted); }
+@media (hover: hover) { :is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-fg: var(--sv-danger); } }
+:is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text:is(:focus-visible, :active) { --b-fg: var(--sv-danger); }
 @container (max-width: 519px) {
   .ui-row:not(:has(.ui-switch)) { grid-template-columns: minmax(0, 1fr); }
   .ui-row:not(:has(.ui-switch)) .ui-row-control { width: auto; justify-content: flex-start; }
@@ -1851,7 +1854,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dl[data-layout="line"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
 .ui-dl[data-layout="line"] .ui-dl-term { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-dl[data-layout="line"] .ui-dl-value { color: inherit; }
-.ui-dl[data-layout="line"] > .ui-dl-item:not([data-end]):has(~ .ui-dl-item:not([data-end])) > .ui-dl-value::after { content: "·"; margin-inline-start: var(--sv-space-2); }
+.ui-dl[data-layout="line"] > .ui-dl-item:not([data-end]):has(~ .ui-dl-item:not([data-end])) > .ui-dl-value:not(:has([data-own-line]))::after { content: "·"; margin-inline-start: var(--sv-space-2); }
 .ui-dl[data-layout="line"] > .ui-dl-item[data-end] > .ui-dl-value { margin-inline-start: auto; }
 .ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
 .ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);

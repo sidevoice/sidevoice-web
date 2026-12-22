@@ -43,7 +43,7 @@ export function ModelLanguageNotice({ languages, chosen }: { languages: readonly
   const inUse = chosen ?? ui;
   const text = languageSupported(languages, inUse) ? "" : t("voice.languages.unsupported", { language: languageName(inUse) });
   // The language's name may start the sentence, and some languages write it in lower case ("español").
-  return <div className="model-prepare-notice" aria-live="polite">
+  return <div className="model-prepare-notice" aria-live="polite" data-own-line={text ? "" : undefined}>
     {text && <Alert placement="quiet" tone="warning">{text.charAt(0).toLocaleUpperCase(ui) + text.slice(1)}</Alert>}
   </div>;
 }

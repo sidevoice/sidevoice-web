@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, use
 import { cn } from "../lib/cn";
 import { prefersReducedMotion } from "./menu-motion";
 
-/* What a disclosure opens (per-component §20): a sunken card attached under its trigger — a DisclosureButton where what it
+/* What a disclosure opens (per-component §20): a sunken card attached under its trigger (none of its own inside a group's card) — a DisclosureButton where what it
  * opens changes something (a field, a choice, advanced options, the steps to do a step by hand), a DisclosureLink where it is
  * help that changes nothing (how, why, what is sent, a failure's Details) — holding text, steps, a field or a snippet. It is the same everywhere, so nothing a
  * disclosure opens is left loose on the page: the ground a step darker, a hairline inside its edge, the scale's padding,

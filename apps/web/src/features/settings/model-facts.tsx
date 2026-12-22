@@ -90,7 +90,7 @@ export const stopsInBackground = (build: ModelBuild) => (build as ModelBuild & {
  *  (sidevoice-web#572): beside where it runs in the spec sheet. Nothing for a build that keeps working. */
 export function BackgroundNotice({ build, t }: { build: ModelBuild; t: Translate }) {
   if (!stopsInBackground(build)) return null;
-  return <Alert placement="quiet" tone="warning" className="model-prepare-notice">{t("runtime.stopsInBackground")}</Alert>;
+  return <Alert placement="quiet" tone="warning" className="model-prepare-notice" data-own-line="">{t("runtime.stopsInBackground")}</Alert>;
 }
 
 /** Its engine and precision. */
