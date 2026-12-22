@@ -17,7 +17,7 @@
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 5,
-  "paint": 48
+  "paint": 47
  },
  "features/diagnostics/diagnostics.css": {
   "uiSelectors": 4,
@@ -65,15 +65,15 @@
  },
  "features/settings/model-prepare.css": {
   "uiSelectors": 7,
-  "paint": 74
+  "paint": 53
  },
  "features/settings/service-version.css": {
   "uiSelectors": 4,
   "paint": 10
  },
  "features/settings/settings.css": {
-  "uiSelectors": 39,
-  "paint": 114
+  "uiSelectors": 37,
+  "paint": 90
  },
  "features/settings/try-take.css": {
   "uiSelectors": 0,
@@ -81,7 +81,7 @@
  },
  "features/settings/turn-try.css": {
   "uiSelectors": 0,
-  "paint": 6
+  "paint": 2
  },
  "features/settings/updates-settings.css": {
   "uiSelectors": 0,

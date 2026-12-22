@@ -46,7 +46,7 @@
 /* The log: the way back to the latest floats over it (JumpToLatest, ui/styles/components.css), its new-lines dot ringed in the log's own ground. */
 .logs-wrap { position: relative; }
 .logs-wrap > .ui-jump-latest { --dot-ring: var(--sv-bg-subtle); }
-.logview, .logs-status-box { height: 540px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); }
+.logview, .logs-status-box { height: 540px; border-radius: var(--sv-radius-sm); background: var(--sv-bg-subtle); }
 .logview { overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-2) 0; font: var(--sv-font-sm) / 1.55 var(--sv-font-mono); }
 .logs-status-box { display: grid; place-content: center; justify-items: center; gap: var(--sv-space-3); margin: 0; padding: var(--sv-space-4); font-size: var(--sv-font-md); text-align: center; }
 .logs-status-box p { margin: 0; }

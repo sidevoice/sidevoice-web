@@ -1,12 +1,10 @@
 /* Trying the end of turn (TurnTry.tsx): where it stands in words, a small waveform beside them while the voice listens,
-   Try and Stop as one button; then the latest turn's words and what to change. A block of its own after the choices,
-   framed as a model's block is, its try under a line as a model's try is (model-prepare.css). */
+   Try and Stop as one button; then the latest turn's words and what to change. The last row of its group. */
 .turn-try { display: grid; gap: var(--sv-space-2); min-width: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .turn-try-hint { display: grid; gap: 2px; }
 .turn-try .voice-wave { width: min(6rem, 24vw); height: 20px; }
 
-.turn-try-card { gap: var(--sv-space-3); margin-top: var(--sv-space-3); padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); color: var(--sv-text); }
-/* The try is the card's only content (its title is the row's label): no line above it, as End of turn's. */
+.turn-try-card { gap: var(--sv-space-3); margin-top: var(--sv-space-1); }
 .turn-try-card .voice-wave { width: min(9rem, 36vw); height: 28px; }
 
 /* Starting again with a new setting is quick once its models are loaded: "Getting ready…" shows only if it takes a

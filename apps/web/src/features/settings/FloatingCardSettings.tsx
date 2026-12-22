@@ -50,8 +50,8 @@ export function FloatingCardSettings({ t }: { t: Translate }) {
         <RadioGroup className="floating-card-choices" label={t("settings.floatingCard.style")}>
           {CARD_FORMATS.map((format) => (
             <ChoiceCard key={format} className="floating-card-choice" selected={prefs.format === format} disabled={off}
+              picture={<CardPreview format={format} controls={app?.alwaysShown === true} />}
               onSelect={() => { setFloatingCard({ format }); changed(); }}>
-              <CardPreview format={format} controls={app?.alwaysShown === true} />
               <Text as="strong">{t(FORMAT_WORDS[format].name)}</Text>
               <Text as="small" size="xs" tone="muted" weight="regular">{t(FORMAT_WORDS[format].hint)}</Text>
             </ChoiceCard>
