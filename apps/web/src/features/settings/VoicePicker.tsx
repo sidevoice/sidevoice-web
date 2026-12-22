@@ -39,13 +39,13 @@ export function VoicePicker({ id, value, automatic, voices, onValueChange }: Pro
   const select = (next: string) => { onValueChange(next); setOpen(false); };
   const changeOpen = (next: boolean) => { setOpen(next); keyed.set(false); if (!next) { setQuery(""); setLanguage(""); } };
 
-  return <Popover label={t("voice.voice")} side="bottom" align="start" open={open} onOpenChange={changeOpen} className="voice-picker"
+  return <Popover label={t("voice.voice")} side="bottom" align="start" layout="list" open={open} onOpenChange={changeOpen} className="voice-picker"
     trigger={<SelectButton id={id} open={open} className="voice-picker-trigger" aria-haspopup="dialog" aria-expanded={open} data-value={value}>
       {(chosen?.name ?? chosen?.id ?? value) || automatic}
     </SelectButton>}>
     <Command className="voice-picker-command" shouldFilter={false} loop label={t("voice.picker.search")} onKeyDown={keyed.onKeyDown}>
       <div className="voice-picker-tools">
-        <Command.Input asChild autoFocus value={query} onValueChange={setQuery} aria-label={t("voice.picker.search")} placeholder={t("voice.picker.search")}>
+        <Command.Input asChild autoFocus value={query} onValueChange={(next) => { setQuery(next); keyed.set(true); }} aria-label={t("voice.picker.search")} placeholder={t("voice.picker.search")}>
           <Input boxClassName="voice-picker-search" leading={<SearchIcon size={16} />} />
         </Command.Input>
         {languages.length > 0 && <LanguagePicker id="voice-picker-language" className="voice-picker-language" value={language} onValueChange={setLanguage} aria-label={t("voice.picker.language")}
