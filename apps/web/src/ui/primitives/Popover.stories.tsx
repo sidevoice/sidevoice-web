@@ -35,3 +35,10 @@ export const Rows: Story = {
     {["Automatic", "Rachel", "Adam", "Bella", "Antoni", "Elli", "Josh"].map((name, index) => <ListOption key={name} label={name} checked={index === 1} />)}
   </PopoverSurface>,
 };
+
+/** An action listed in a popover (the call's ⋮): a ghost button that is itself a row. */
+export const Actions: Story = {
+  render: () => <PopoverSurface label="More options" layout="rows">
+    <Button variant="ghost" tone="neutral">Connection statistics</Button>
+  </PopoverSurface>,
+};
