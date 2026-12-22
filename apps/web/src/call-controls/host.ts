@@ -84,6 +84,8 @@ export type CallCommand =
   | { command: "open-settings" }
   /** Taking back the person's turn while it is recorded or transcribed: the room's `sidevoiceActions.cancelInput()`. */
   | { command: "cancel-input" }
+  /** A message's listen again (the transcript's own window): the room's `sidevoiceActions.replayReply(segment)`. */
+  | { command: "replay-reply"; segment: string }
   /** The ring's transcript button: the transcript's own window shown, or put away (`CallControlsState.transcript`). Only sent to a host
    *  that offers that window. */
   | { command: "toggle-transcript" };
