@@ -631,7 +631,17 @@
 @media (pointer: coarse) { .ui-segment:not([aria-checked="true"]):not(:disabled):active { scale: .97; transition-duration: var(--sv-dur-press); } }
 .ui-segment:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-segment:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
-.ui-segmented--sm { min-height: var(--sv-control-sm); }
+.ui-segmented--sm { min-height: var(--sv-control-sm); border-radius: var(--sv-radius-sm); }
+.ui-segmented--sm > :is(.ui-segmented-indicator, .ui-segment) { border-radius: calc(var(--sv-radius-sm) - 3px); }
+/* 44px to touch: a segment reaches past the well's 3px (and past a small well), its wash and its ring staying where they show. */
+@media (pointer: coarse) {
+  .ui-segment { margin-block: -3px; }
+  .ui-segment::after { inset-block: 3px; }
+  .ui-segment:focus-visible { outline-offset: -5px; }
+  .ui-segmented--sm > .ui-segment { margin-block: -7px; }
+  .ui-segmented--sm > .ui-segment::after { inset-block: 7px; }
+  .ui-segmented--sm > .ui-segment:focus-visible { outline-offset: -9px; }
+}
 .ui-segmented--sm .ui-segment { padding: 0 var(--sv-space-3); font-size: var(--sv-font-xs); }
 .ui-segmented--sm .ui-segment svg { width: 14px; height: 14px; }
 /* Its indicator can be dragged (Segmented.tsx, thumb-drag.ts): a horizontal move on it is the control's, a vertical one still
