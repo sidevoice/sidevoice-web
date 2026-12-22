@@ -1,5 +1,5 @@
 import { useRef, type SyntheticEvent } from "react";
-import { Button, Tooltip } from "@sidevoice/ui/primitives";
+import { Button, PopoverSurface, Tooltip } from "@sidevoice/ui/primitives";
 import { JoinStatus } from "./JoinStatus";
 import { AudioDevices } from "./AudioDevices";
 import { CallButton, CaptionsButton, MicControl, MuteButton, SkipButton } from "./CallIndicators";
@@ -27,7 +27,10 @@ function CallMenu() {
         <summary className="call-button" aria-label={t("header.menu")}><MoreVerticalIcon size={22} /></summary>
       </Tooltip>
       <div className="call-menu-panel" onClick={() => { if (menu.current) menu.current.open = false; }}>
-        <Button id="stats-open" variant="ghost" tone="neutral" size="sm">{t("header.stats")}</Button>
+        {/* The surface and the row every menu has, drawn in place: the details opens it, not a trigger of the module. */}
+        <PopoverSurface label={t("header.menu")} layout="rows" className="call-menu-surface">
+          <Button id="stats-open" variant="ghost" tone="neutral">{t("header.stats")}</Button>
+        </PopoverSurface>
       </div>
     </details>
   );

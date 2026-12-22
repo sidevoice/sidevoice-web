@@ -71,7 +71,7 @@ interface Entry { opening: string; stack: Stack }
 
 /** What sits over Settings and goes first on a system back: a dialog opened from it (pairing, a provider's key, a
  *  question), an open menu, a popover, a select's list. */
-const LAYERS = "dialog[open]:not(#language-settings), [role=menu], .ui-popover, .ui-select-content";
+const LAYERS = "dialog[open]:not(#language-settings), [role=menu], .ui-popover:not(.ui-popover--still), .ui-select-content";
 
 /** The levels down to what the store says Settings shows: the list; a section; Machines and one of them. */
 function stackOf(facts: SessionFacts): Stack {

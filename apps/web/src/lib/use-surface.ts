@@ -8,8 +8,9 @@ import { useEffect, useRef, type RefObject } from "react";
 interface Surface { close(): void }
 const stack: Surface[] = [];
 /** What sits above these surfaces and answers Escape and Tab itself: a dialog the page opened (the pairing dialog can
- *  open over a phone's sheet), the header menu, a row's options menu, a popover (New conversation's), a select's list. */
-const ABOVE = "dialog[open], details.call-menu[open], [role=menu], .ui-popover, .ui-select-content";
+ *  open over a phone's sheet), the header menu, a row's options menu, a popover (New conversation's), a select's list.
+ *  A surface drawn in place (the closed call menu's) covers nothing. */
+const ABOVE = "dialog[open], details.call-menu[open], [role=menu], .ui-popover:not(.ui-popover--still), .ui-select-content";
 const above = () => !!document.querySelector(ABOVE);
 /** A field that answers Escape itself (an inline rename: Escape puts the edit away, not the sheet it is in). */
 const ownsEscape = (event: KeyboardEvent) => event.target instanceof Element && !!event.target.closest("[data-own-escape]");

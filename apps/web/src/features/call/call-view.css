@@ -195,12 +195,8 @@
 .call-menu { position: relative; margin: 0; }
 .call-menu > summary { list-style: none; }
 .call-menu > summary::-webkit-details-marker { display: none; }
-.call-menu-panel { position: absolute; right: 0; bottom: calc(100% + var(--sv-space-5)); z-index: 25; display: grid; min-width: 13rem; max-width: calc(100vw - 2 * var(--sv-space-3));
-  padding: var(--sv-space-1-5); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); box-shadow: var(--sv-shadow-md); }
-.call-menu-panel #stats-open { justify-content: flex-start; width: 100%; height: calc(var(--sv-space-8) + var(--sv-space-1)); padding: 0 var(--sv-space-3); border-radius: var(--sv-radius-sm);
-  font-size: var(--sv-font-md); font-weight: var(--sv-weight-regular); color: var(--sv-text); }
-.call-menu-panel #stats-open:focus-visible { background: var(--sv-accent-soft); outline: none; }
-@media (hover: hover) { .call-menu-panel #stats-open:hover { background: var(--sv-accent-soft); color: var(--sv-text); } }
+.call-menu-panel { position: absolute; right: 0; bottom: calc(100% + var(--sv-space-5)); z-index: 25; }
+.call-menu-panel > .call-menu-surface { width: max-content; min-width: 13rem; max-width: calc(100vw - 2 * var(--sv-space-3)); }
 
 /* ---------- a phone: the tray alone in the bar, a little tighter; the transcript's button is on the stage ---------- */
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {

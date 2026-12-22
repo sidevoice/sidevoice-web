@@ -1330,6 +1330,12 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-popover-body:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 /* A popover of rows: the surface's own 6px round them. */
 .ui-popover[data-layout="rows"] { --pop-pad: var(--sv-space-1-5); --pop-gap: var(--sv-space-0-5); }
+/* A button that is itself a row of the surface (an action listed in a popover): the row every menu has. */
+.ui-popover[data-layout="rows"] > .ui-popover-body > .ui-button--ghost:not(.ui-button--icon) {
+  --b-fg: var(--sv-text); justify-content: flex-start; min-height: var(--sv-row); padding-inline: var(--sv-space-2); border-radius: var(--sv-radius-sm); font-weight: var(--sv-weight-regular);
+}
+@media (hover: hover) { .ui-popover[data-layout="rows"] > .ui-popover-body > .ui-button--ghost:not(.ui-button--icon, :disabled):hover { --b-bg: var(--sv-highlight); --b-fg: var(--sv-text); } }
+.ui-popover[data-layout="rows"] > .ui-popover-body > .ui-button--ghost:not(.ui-button--icon):focus-visible { --b-bg: var(--sv-highlight); outline-offset: -2px; }
 .ui-popover[data-state="open"] { animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out); }
 .ui-popover[data-state="closed"] { animation: ui-fade-out var(--sv-dur-exit) var(--sv-ease-in) forwards; }
 .ui-popover:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
