@@ -319,6 +319,7 @@
 :is(.audio-devices-note, .audio-devices-lost, #audio-output-hint) { margin: var(--sv-space-1) 0; padding-inline: var(--sv-space-2); }
 .audio-devices-choice { display: grid; gap: var(--sv-space-1); min-width: 0; }
 .audio-devices-lost { color: var(--sv-text); }
+.audio-devices-lost > .ui-button { flex: none; }
 @media (prefers-reduced-motion: reduce) { .audio-devices-toggle, .audio-devices-toggle .audio-chevron, .mic-wave { transition: none; } }
 
 /* The microphone gives no sound though the person has not muted it (another app holds it): the button wears the warning; the
