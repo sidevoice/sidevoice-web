@@ -236,6 +236,8 @@
   border-radius: var(--disclosure-radius, var(--sv-radius-lg));
   background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sunken); color: var(--sv-text); text-align: start;
 }
+/* Inside a group's card what a disclosure opens is part of the card: no well of its own (never a box in a box). */
+.ui-group-card .ui-disclosure-panel-card { padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .ui-disclosure-panel-content {
   display: grid; gap: var(--sv-space-3); min-width: 0; opacity: 0; translate: 0 -4px;
   transition: opacity var(--sv-dur-fast) var(--sv-ease-in), translate var(--sv-dur-fast) var(--sv-ease-in);
@@ -407,7 +409,7 @@
 .ui-card--padded { padding: var(--sv-space-5); }
 /* Interactive: it rises a step on hover — the bigger shadow is held by a pseudo-element and faded in (a layered shadow is
  * never animated: it repaints). Pressed, the pressed wash. */
-.ui-card--interactive { cursor: pointer; text-align: start; align-content: start; font: inherit; isolation: isolate; transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
+.ui-card--interactive { display: grid; align-content: start; justify-items: start; gap: 2px; cursor: pointer; text-align: start; font: inherit; isolation: isolate; transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .ui-card--interactive::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-md); opacity: 0; transition: opacity var(--sv-dur-swap) var(--sv-ease); pointer-events: none; }
 @media (hover: hover) { .ui-card--interactive:not([data-selected], :disabled):hover::after { opacity: 1; } }
 .ui-card--interactive:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
@@ -443,39 +445,67 @@
 :is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio::after { scale: 1; transition: scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 .ui-choice-label { flex: 1; min-width: 0; text-align: start; }
 .ui-choice-count { flex: none; font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
-@media (prefers-reduced-motion: reduce) { .ui-card-check, .ui-choice-radio::after, .ui-card--interactive::after { transition: none; } }
+/* A tile: a choice shown by a picture of it, on a group's card. No box of its own; its ring goes round the picture, its
+ * check on a chip over it. */
+.ui-choice--tile { display: grid; align-content: start; justify-items: start; gap: var(--sv-space-1); padding: 0; border-radius: var(--sv-radius-md); background: none; box-shadow: none; }
+.ui-choice--tile::after { display: none; }
+.ui-choice--tile[data-selected], [data-theme="dark"] .ui-choice--tile { background: none; box-shadow: none; }
+.ui-choice-picture { display: block; width: 100%; margin-bottom: var(--sv-space-1); overflow: hidden; border-radius: var(--sv-radius-md); box-shadow: 0 0 0 1px var(--sv-hairline); transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
+@media (hover: hover) { .ui-choice--tile:not(:disabled, [data-selected]):hover .ui-choice-picture { box-shadow: 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-md); } }
+.ui-choice--tile[data-selected] .ui-choice-picture { box-shadow: 0 0 0 2px var(--sv-accent); }
+.ui-choice--tile[data-selected] strong { color: var(--sv-accent-text); }
+/* Over a picture the mark needs a ground of its own. */
+.ui-choice--tile .ui-card-check { z-index: 2; top: var(--sv-space-2); inset-inline-end: var(--sv-space-2); width: 24px; height: 24px; border-radius: 50%; background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline); }
+.ui-choice--tile:disabled { cursor: not-allowed; }
+.ui-choice--tile:disabled .ui-choice-picture { opacity: .45; box-shadow: 0 0 0 1px var(--sv-hairline); }
+.ui-choice--tile:disabled, .ui-choice--tile:disabled :is(strong, small) { color: var(--sv-disabled-text); }
+@media (prefers-reduced-motion: reduce) { .ui-card-check, .ui-choice-radio::after, .ui-card--interactive::after, .ui-choice-picture { transition: none; } }
 .ui-section { display: grid; gap: var(--sv-space-6); min-width: 0; }
 .ui-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sv-space-4); }
-.ui-section-title { margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.015em; color: var(--sv-text); text-transform: none; }
-.ui-section-description { max-width: 60ch; margin: var(--sv-space-1) 0 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.ui-section-title { margin: 0; font-size: var(--sv-font-2xl); line-height: calc(2rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.022em; color: var(--sv-text); text-transform: none; }
+.ui-section-description { max-width: 68ch; margin: var(--sv-space-1) 0 0; font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-section-actions { display: flex; gap: var(--sv-space-2); flex: none; }
-.ui-section-body { display: grid; gap: var(--sv-space-6); min-width: 0; }
+.ui-section-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-8); min-width: 0; }
 .ui-group { display: grid; gap: var(--sv-space-2); min-width: 0; }
 /* The title 8px above the card, inset 4px to line up with the card's inner text. */
-.ui-group-title { margin: 0; padding-inline-start: 4px; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
+.ui-group-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
+.ui-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-4); min-width: 0; }
 /* One card, rows divided by hairlines: the hover wash of a row is clipped by the card's radius. */
-.ui-group-card { container-type: inline-size; min-width: 0; overflow: clip; border: 0; border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); }
+.ui-group-card { container-type: inline-size; min-width: 0; overflow: clip; border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); }
 [data-theme="dark"] .ui-group-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
 /* Rows: setting (56, 64 with a line), list (60), compact (44), nav (40). Dividers are 1px hue hairlines, inset to where the
  * text starts (the iOS grouped list), drawn by the row below. */
 .ui-row, .ui-list-row { --row-pad-inline: var(--sv-space-5); position: relative; }
 .ui-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--sv-space-6); row-gap: var(--sv-space-2); min-height: 56px; padding: 14px var(--row-pad-inline); }
 .ui-row:has(.ui-row-description) { min-height: 64px; }
-:is(.ui-row, .ui-list-row) + :is(.ui-row, .ui-list-row)::before { content: ""; position: absolute; top: 0; inset-inline: var(--row-divider-start, var(--row-pad-inline)) 0; height: 1px; background: var(--sv-hairline); pointer-events: none; }
+/* A stack of rows (RowStack) and a part that is not a setting (RowPart) are divided as rows are; one joined to the row
+ * above it is not, and keeps no room of its own from it. */
+.ui-rows, .ui-row-part { --row-pad-inline: var(--sv-space-5); position: relative; min-width: 0; }
+.ui-row-part { padding: 14px var(--sv-space-5); }
+.ui-row-part[data-joined] { padding-top: 0; }
+:is(.ui-row, .ui-list-row, .ui-rows, .ui-row-part) + :is(.ui-row, .ui-list-row, .ui-rows, .ui-row-part:not([data-joined]))::before { content: ""; position: absolute; top: 0; inset-inline: var(--row-divider-start, var(--row-pad-inline)) 0; height: 1px; background: var(--sv-hairline); pointer-events: none; }
 .ui-row-text { min-width: 0; }
-.ui-row-label { display: block; font-size: var(--sv-font-md); font-weight: 600; line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
+.ui-row-label { display: block; font-size: var(--sv-font-md); font-weight: var(--sv-weight-medium); line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 .ui-row-description { margin: 2px 0 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-row-control { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
 /* A row another setting turns off: its words in the disabled ink (its control is disabled by its owner); no hover. */
 .ui-row[data-disabled] { cursor: default; }
 .ui-row[data-disabled] :is(.ui-row-label, .ui-row-description) { color: var(--sv-disabled-text); }
-.ui-row-control:has(> .ui-select, > .ui-input, > .ui-slider), .ui-row--wide > .ui-row-control { width: 280px; }
+/* Pickers, inputs and sliders: one width (336px in a settings column, narrower with a narrower card), all ending on the
+ * row's right edge. */
+.ui-row-control:has(> .ui-select, > .ui-input, > .ui-slider), .ui-row--wide > .ui-row-control { width: clamp(220px, 50cqi, 336px); }
 .ui-row-control > .ui-select, .ui-row-control > .ui-input { width: 100%; }
 .ui-row--block { grid-template-columns: minmax(0, 1fr); }
 .ui-row--block .ui-row-control { display: block; width: auto; }
-@container (max-width: 560px) {
+/* A destructive action in a row is neutral, and turns red under the pointer or the keys. */
+.ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text { --b-fg: var(--sv-text-muted); }
+@media (hover: hover) { .ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-fg: var(--sv-danger); } }
+.ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text:is(:focus-visible, :active) { --b-fg: var(--sv-danger); }
+@container (max-width: 519px) {
   .ui-row:not(:has(.ui-switch)) { grid-template-columns: minmax(0, 1fr); }
   .ui-row:not(:has(.ui-switch)) .ui-row-control { width: auto; justify-content: flex-start; }
+  /* A slider has no width of its own: stacked, it takes the row's. */
+  .ui-row:not(:has(.ui-switch)) .ui-row-control:has(> .ui-slider) { width: 100%; }
 }
 /* ListRow: a lead (a 40px tile or 32px avatar, a 24px icon when compact), a title over a line, a trailing part. */
 .ui-list-row { --row-pad-inline: var(--sv-space-4); --lead: 40px; --row-gap: 12px; display: flex; align-items: center; gap: var(--row-gap); width: 100%; min-height: 60px; box-sizing: border-box;
@@ -484,7 +514,7 @@
 .ui-list-row[data-size="compact"] { --lead: 24px; --row-gap: 10px; min-height: 44px; padding-block: 8px; }
 .ui-list-row-lead { display: grid; place-items: center; flex: none; min-width: var(--lead); }
 .ui-list-row-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.ui-list-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; font-size: var(--sv-font-md); font-weight: 600; line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
+.ui-list-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-medium); line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 .ui-list-row-sub { min-width: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-list-row[data-size="compact"] .ui-list-row-title { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-medium); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-list-row[data-size="compact"] .ui-list-row-sub { font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
@@ -799,7 +829,7 @@
 .ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
 .ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
 /* A count: as tall as wide while it is one digit, and as it grows with the text ("99+" stays inside its pill). */
-.ui-badge[data-count] { flex: none; width: max-content; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
+.ui-badge[data-count] { flex: none; width: max-content; max-width: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
 .ui-badge[data-count="many"] { padding-inline: 5px; }
 .ui-badge[data-appearance="plain"] { padding: 0; background: none; color: var(--sv-text-subtle); box-shadow: none; }
 /* A count on an icon (`ring`) follows the text only a little: the icon it sits on keeps its size (tokens.css: only type
@@ -822,6 +852,7 @@
 [data-theme="dark"] .ui-badge[data-appearance="soft"] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%); }
 .ui-badge[data-appearance="outline"] { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent); }
 .ui-badge[data-appearance="solid"] { background: var(--badge-solid); color: var(--badge-on-solid); box-shadow: none; }
+.ui-badge[data-appearance="plain"], [data-theme="dark"] .ui-badge[data-appearance="plain"] { padding-inline: 0; background: none; box-shadow: none; font-weight: var(--sv-weight-regular); font-size: var(--sv-font-sm); }
 .ui-badge[data-appearance="glass"] {
   background: color-mix(in srgb, var(--sv-surface) 78%, transparent); color: var(--sv-text-muted);
   -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
@@ -1253,6 +1284,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dialog[data-layout="page"] .ui-dialog-head { min-height: var(--sv-header-height); padding-block: var(--sv-space-3); border-bottom: 1px solid var(--sv-border); }
 .ui-dialog[data-layout="page"] .ui-dialog-title { font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); }
 .ui-dialog[data-layout="page"] .ui-dialog-foot { background: var(--sv-surface); }
+/* A page with a plane at its start side (`sideHead`): the head is that plane's top, the page beside it starts at the top.
+ * The plane is as wide as the sidebar's. */
+@media (min-width: 768px) { .ui-dialog[data-layout="page"][data-side-head] .ui-dialog-head { box-sizing: border-box; width: var(--ui-side-plane, 264px); border-bottom: 0; border-inline-end: 1px solid var(--sv-hairline); background: var(--sv-bg-sunken); } }
 .ui-dialog-head { display: flex; align-items: center; gap: var(--sv-space-3); flex: none; min-height: 64px; padding: var(--sv-space-5) var(--sv-space-6) var(--sv-space-3); }
 .ui-dialog-titles { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .ui-dialog-eyebrow { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
@@ -1822,6 +1856,12 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dl[data-layout="columns"] { grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--sv-space-1) var(--sv-space-3);
   font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-dl[data-layout="columns"] .ui-dl-term { color: var(--sv-text-muted); }
+/* One thing's facts on a line: its values with a dot between them, the terms read but not drawn, the state at the end. */
+.ui-dl[data-layout="line"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
+.ui-dl[data-layout="line"] .ui-dl-term { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-dl[data-layout="line"] .ui-dl-value { color: inherit; }
+.ui-dl[data-layout="line"] > .ui-dl-item:not([data-end]):has(~ .ui-dl-item:not([data-end])) > .ui-dl-value::after { content: "·"; margin-inline-start: var(--sv-space-2); }
+.ui-dl[data-layout="line"] > .ui-dl-item[data-end] > .ui-dl-value { margin-inline-start: auto; }
 .ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
 .ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
   line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }

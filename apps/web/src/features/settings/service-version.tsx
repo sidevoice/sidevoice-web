@@ -102,7 +102,7 @@ export function ServiceNotice({ who, info, machine, command, onClosed, t }: { wh
 
 /** Where a service stands, as the badge that follows its version wherever it is said. */
 export function ServiceBadge({ kind, t }: { kind: Exclude<ServiceKind, "unknown">; t: Translate }) {
-  return <Badge status={STATUS[kind]} className="svc-badge">{t(BADGE[kind])}</Badge>;
+  return <Badge appearance="plain" status={STATUS[kind]} className="svc-badge">{t(BADGE[kind])}</Badge>;
 }
 
 /** The top of the service card, shared by This device's and a remote machine's: its title (focusable: where focus lands when a
