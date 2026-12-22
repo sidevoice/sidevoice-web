@@ -569,12 +569,12 @@
 .ui-tabs-indicator { position: absolute; z-index: 1; left: 0; bottom: 0; width: var(--ind-w, 0); height: 2px; border-radius: 2px 2px 0 0; background: var(--sv-accent); translate: var(--ind-x, 0) 0; pointer-events: none; }
 .ui-tab:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-tab:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
-/* Segmented: a sunken well (a hue hairline and a hair of inner shade), pill segments inside a pill track (concentric). The
+/* Segmented: a sunken well (a hue hairline), pill segments inside a pill track (concentric). The
  * chosen one is marked by the indicator, whose look is four custom properties of the well: its fill (--seg-ind-bg), its
  * edge (--seg-ind-edge, an inset ring, so it never changes its size), its depth (--seg-ind-depth) and the chosen segment's
  * ink (--seg-on-ink). Decided (2026-12-03, the first of T8b's options): the raised white with no edge of its own, lifted off
- * the well by a hairline of shadow and two soft ones — 1.1:1 against the well (#f3eefa), so its shadow and the chosen words'
- * full ink (16.8:1, the others muted) are what mark it. Grafito keeps its raised surface and top highlight, about 1.2:1. */
+ * the well by a hairline of shadow and two soft ones — 1.1:1 against the well (--sv-bg-sunken), so its shadow and the chosen words'
+ * full ink (16.1:1, the others muted) are what mark it. Grafito keeps its raised surface and top highlight, about 1.2:1. */
 .ui-segmented { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; box-sizing: border-box; max-width: 100%; min-height: var(--sv-control-md); padding: 3px;
   border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(32 16 54 / 6%);
   --seg-ind-bg: var(--sv-surface); --seg-ind-edge: transparent; --seg-on-ink: var(--sv-text);
@@ -844,7 +844,7 @@ button.ui-chip { cursor: pointer; }
   button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
 }
 @media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
-/* Pressed, wherever the press shows: the fill steps to its active colour and the chip sinks (its lift gives way to an inner shade). */
+/* Pressed, wherever the press shows: the fill steps to its active colour and its lift goes (in Grafito an inner shade takes its place). */
 button.ui-chip:not(:disabled):active { --chip-bg: var(--sv-button-secondary-active); --chip-inner: var(--sv-shadow-sunken); --chip-lift: 0 0 0 0 transparent; }
 button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active { --chip-bg: var(--sv-accent-soft-active); }
 .ui-chip:disabled { --chip-bg: var(--sv-disabled-bg); --chip-fg: var(--sv-disabled-text); --chip-edge: transparent; --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; cursor: not-allowed; }

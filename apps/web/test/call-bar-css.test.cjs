@@ -74,7 +74,7 @@ test("the dock: one raised tray, flat buttons on it, the microphone's pair in a 
   assert.equal(one(`${ROOM} #call-menu[open] > summary.call-button`).body, "background: var(--sv-accent-soft); color: var(--sv-accent-text);");
   // The well never covers a muted pair (today's red, by the attribute's own rule).
   assert.equal(one(`${ROOM} #call-controls .mic-control:not([data-muted="true"])`).body, "background: var(--sv-bg-subtle); box-shadow: inset 0 0 0 1px var(--sv-hairline);");
-  assert.match(css, /#mic-control\[data-muted="true"\] #mute \{ background: var\(--sv-danger-soft\); color: var\(--sv-state-muted\); \}/);
+  assert.match(css, /#mic-control\[data-muted="true"\] #mute \{ background: var\(--sv-danger-soft\); color: var\(--sv-danger\); \}/);
   assert.match(one(`${ROOM} .call-divider`).body, /^display: block; flex: none; width: 1px; height: 28px; margin-inline: var\(--sv-space-1\);/);
   assert.equal(one(`${ROOM} .call-divider`, "(max-width: 559px), (max-width: 899px) and (pointer: coarse)").body, "margin-inline: 0;");
   assert.equal(one(`${ROOM} .call-bar-end .transcript-entry`).body, "box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);");

@@ -50,7 +50,7 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
  * conversation's 30rem is the widest). */
 .popover-product { display: grid; grid-template-columns: repeat(2, minmax(31rem, 1fr)); gap: 24px 16px; padding: 16px; }
 .popover-product-specimen { display: grid; align-content: start; justify-items: start; gap: 8px; }
-.popover-product-title { font-size: var(--sv-font-md); font-weight: 650; }
+.popover-product-title { font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .popover-product-actions { display: flex; justify-content: flex-end; }
 
 
@@ -71,4 +71,4 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 /* Product/Disclosures › Triggers: the rule — every place a disclosure is, its trigger and why, as a plain table. */
 .catalogue-table { width: 100%; border-collapse: collapse; font: var(--sv-font-sm) / 1.4 var(--sv-font-sans); color: var(--sv-text); }
 .catalogue-table th, .catalogue-table td { padding: 8px 10px; border-bottom: 1px solid var(--sv-hairline); text-align: start; vertical-align: top; }
-.catalogue-table th { font-weight: 650; color: var(--sv-text-muted); }
+.catalogue-table th { font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }
