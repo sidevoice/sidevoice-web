@@ -129,8 +129,8 @@
 .provider-row-problem { flex: 1 0 100%; }
 .provider-key-detail { color: var(--sv-text-muted); }
 .provider-row-action { flex: none; }
-/* As many across as fit with the name and Connect on one line (three where the column is wide), one on a phone. */
-.provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--sv-space-3); }
+/* As many across as leave, between the mark and Connect, room for what a provider is used for in two lines at most. */
+.provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--sv-space-3); }
 /* A provider is one line, as a row of Your providers is: its mark, its name over what it offers, Connect at the end. */
 .provider-card { display: flex; align-items: center; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); border-radius: var(--sv-radius-md); box-shadow: 0 0 0 1px var(--sv-hairline); }
 .provider-card-copy { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
