@@ -115,10 +115,21 @@ export function* capCentreSteps(probe: FrameProbe, hTop: number, hBot: number, v
   if (!r.fits) {
     // ... but never out of the tile: its top stays on it (a tile too short for a card and the creature both, as a phone on
     // its side: the card then waits, unseen, rather than cover it: StageVoice)
-    const zk = best.zk, wantLow = Math.max(floor - hBot - gap - swayRoom(best.low, best.top), best.low - best.top);
-    yield;
-    let lift = best.lift, m = probe.rows(lift, zk, xa, xb);
-    for (let n = 0; n < 7 && Math.abs(m.low - wantLow) > 1; n++) { lift += (m.low - wantLow) / probe.slope(zk); yield; m = probe.rows(lift, zk, xa, xb); }
+    // Off the centre it is as large as the height left over the card allows, with what it acts out; where even the furthest
+    // step is taller than that, it keeps the furthest.
+    const cardTop = floor - hBot - gap, room = cardTop - ceil, far = r.f;
+    const up = probe.reachRows && room > 0 ? far.low - probe.reachRows(far.lift, far.zk).top : 0;
+    const scale = room > 0 ? Math.max(((far.low - far.top) * (1 + sway)) / room, up / cardTop) : Infinity;
+    let zk = far.zk, lift = far.lift, m: Rows;
+    for (let j = Math.max(0, Math.min(last, Math.ceil((far.zk * scale - zk0) / ZK_STEP - 1e-6))); ; j++) {
+      best = (yield* at(j)).f;
+      zk = best.zk; lift = best.lift;
+      const wantLow = Math.max(cardTop - swayRoom(best.low, best.top), best.low - best.top);
+      yield;
+      m = probe.rows(lift, zk, xa, xb);
+      for (let n = 0; n < 7 && Math.abs(m.low - wantLow) > 1; n++) { lift += (m.low - wantLow) / probe.slope(zk); yield; m = probe.rows(lift, zk, xa, xb); }
+      if (j >= last || (m.top >= ceil - 1 && !(probe.reachRows && probe.reachRows(lift, zk).top < 0))) break;
+    }
     best = { lift, zk, low: m.low, top: m.top, head: (m.low - m.top) / 3 };
     // What it acts out stays on the tile too, both ends (the card then waits, unseen): where it is taller than the tile, stepped back
     // until it is not; then its lift kept between what keeps its top on the tile and what keeps its foot on it, as near the cards'

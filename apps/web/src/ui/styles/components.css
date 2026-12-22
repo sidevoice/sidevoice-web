@@ -1344,6 +1344,16 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-dialog[data-layout="dialog"] .ui-dialog-body { padding-bottom: var(--sv-space-4); }
   .ui-dialog[data-layout="dialog"] .ui-dialog-foot { padding-block: var(--sv-space-3); }
 }
+/* A short screen with large text (a phone on its side at 200%), or a very short one (a page zoomed that far): head and
+ * footer leave the question a line, so the whole card scrolls instead of its body alone. */
+@media (max-height: 500px) {
+  :root[data-text-large] .ui-dialog[data-layout="dialog"] .ui-dialog-surface { overflow-y: auto; overscroll-behavior: contain; }
+  :root[data-text-large] .ui-dialog[data-layout="dialog"] .ui-dialog-body { flex: none; overflow: visible; }
+}
+@media (max-height: 300px) {
+  .ui-dialog[data-layout="dialog"] .ui-dialog-surface { overflow-y: auto; overscroll-behavior: contain; }
+  .ui-dialog[data-layout="dialog"] .ui-dialog-body { flex: none; overflow: visible; }
+}
 /* Motion (ds-polish/card-dialog.md), CSS only on the native dialog: in, 220ms decelerating — the surface fades and scales
  * from .96 and 8px below, the scrim fades in 200ms linear; out, 150ms accelerating to .98 (about 70% of the way in). A
  * phone's full-screen page slides 24px and fades, with no scale. Reduced motion: opacity only, 120ms. Without

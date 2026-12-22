@@ -87,6 +87,27 @@ describe("capCentre", () => {
     expect(cardTop + card).toBeLessThanOrEqual(floor + 1.01);
   });
 
+  test("off the centre it keeps the size the height left over the card allows, not the furthest step", () => {
+    const short = 200, b = stageBands(short, false), card = 89;
+    const room = b.floor - card - b.gap - b.ceil;
+    const f = capCentre(creature({ tall: 200, mid0: 100 }).probe, 0, card, short, b.ceil, b.floor, b.gap, 0, 1);
+    expect(f.zk).toBeLessThan(3.4 - 0.08);
+    expect(f.low - f.top).toBeLessThanOrEqual(room);
+    // one step nearer is taller than the room
+    expect(200 / (f.zk - 0.08)).toBeGreaterThan(room);
+    expect(f.top).toBeGreaterThanOrEqual(b.ceil - 1.01);
+    near(f.low, b.floor - card - b.gap);
+  });
+
+  test("what it acts out over its head counts in that room: it is not pushed down onto the card", () => {
+    const short = 200, b = stageBands(short, false), card = 89;
+    const { probe } = creature({ tall: 170, mid0: 100 });
+    const reachRows = (lift: number, zk: number) => { const r = probe.rows(lift, zk, 0, 1); return { top: r.top - (r.low - r.top) / 2, bottom: r.low }; };
+    const f = capCentre({ ...probe, reachRows }, 0, card, short, b.ceil, b.floor, b.gap, 0, 1);
+    expect(reachRows(f.lift, f.zk).top).toBeGreaterThanOrEqual(0);
+    near(f.low, b.floor - card - b.gap);
+  });
+
   test("a tile too short for the card and the creature both: it never rises out of the tile, its top kept on it", () => {
     const vh2 = 95, b = stageBands(vh2, false), f = capCentre(creature({ tall: 300, mid0: 60 }).probe, 0, 102, vh2, b.ceil, b.floor, b.gap, 0, 1);
     expect(f.top).toBeGreaterThanOrEqual(-1.01);
@@ -187,8 +208,10 @@ describe("capCentre finds the reference's step with fewer trial renders", () => 
       const { floor, ceil, gap } = stageBands(vh, vh === 655);
       const a = creature({ tall, mid0: vh * 0.55 }), b = creature({ tall, mid0: vh * 0.55 });
       const fast = capCentre(a.probe, 0, card, vh, ceil, floor, gap, 0, 1), ref = scan(b.probe, 0, card, vh, ceil, floor, gap);
+      // (where nothing fits at the centre, the step is chosen from the room over the card instead of the reference's furthest)
+      if (!ref.fits) continue;
       expect(fast.zk).toBeCloseTo(ref.zk, 9);
-      if (ref.fits) expect(fast.lift).toBeCloseTo(ref.lift, 6);
+      expect(fast.lift).toBeCloseTo(ref.lift, 6);
       expect(a.calls.length).toBeLessThanOrEqual(b.calls.length);
     }
   });
