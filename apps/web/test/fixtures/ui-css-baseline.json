@@ -17,7 +17,7 @@
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 5,
-  "paint": 47
+  "paint": 46
  },
  "features/diagnostics/diagnostics.css": {
   "uiSelectors": 4,

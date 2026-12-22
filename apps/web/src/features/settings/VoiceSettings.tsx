@@ -259,7 +259,7 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
       {tryReason && handle.trial.phase !== "running" && <Text className="turn-try-reason" tone="muted" id={reasonId}>{tryReason}</Text>}
     </div>
   </Row>;
-  return (
+  const groups = (
     <>
     <Group>
       <Row label={t("voice.source")} description={sourceNote && !provider ? noteText(t, sourceNote) : undefined} htmlFor={task + "-source"}>
@@ -281,6 +281,8 @@ function SlotSettings({ task, draft, setup, trial: setupTry }: { task: Task; dra
     </Group>}
     </>
   );
+  // Settings' section spaces its groups; the setup's step has no section, so the slot spaces its own.
+  return setup ? <div className="voice-slot-setup">{groups}</div> : groups;
 }
 
 type SlotProps = { draft: Settings; setup?: boolean; trial?: SetupTry };

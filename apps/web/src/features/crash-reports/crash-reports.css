@@ -8,7 +8,6 @@
 .crash-disclosure { width: fit-content; margin-block-start: var(--sv-space-1); }
 .crash-row-panel { grid-column: 1 / -1; min-width: 0; margin-top: calc(-1 * var(--sv-space-2)); }
 .crash-row-panel .crash-report { padding: 0; border: 0; border-radius: 0; background: none; }
-.crash-row-panel .crash-report pre { background: var(--sv-surface); }
 .crash-row .ui-row-control .ui-segmented { max-width: 100%; }
 .crash-tip { margin: var(--sv-space-2) 0 0; }
 
