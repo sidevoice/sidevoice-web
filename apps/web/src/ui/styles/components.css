@@ -507,8 +507,8 @@
 
 /* ----- Alert (ds-polish/alert.md; R2 §13): one message, said inline (a box in the page's flow — a screen-wide notice too, at
  * the top of the content) or quiet (an icon and a sentence, no box).
- * Inline: a card-like box (radius 14) on its tone's tint mixed into the surface, a hue ring a touch lighter
- * than a border; the icon and the ring carry the tone. One grid and no filler: the icon, the words, then the end — the action
+ * Inline: a box (radius 14) in a light wash of its tone, no edge in light (on Grafito a hue ring); the icon says the
+ * tone, the wash repeats it. One grid and no filler: the icon, the words, then the end — the action
  * where there is one, and the × always (every alert has one, in every placement: Alert.tsx). What sits beside the words sits on their first line:
  * --a-lh is that line's height (the title's, else the body's) and --a-first the first row's (the action's where it is
  * taller); the icon and the words go down by half their difference, so a one-line alert is centred on its button and a
@@ -520,8 +520,7 @@
   --a-lh: var(--a-body-lh); --a-first: var(--a-lh); --a-icon: 18px;
   display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; align-items: start; column-gap: var(--sv-space-3);
   padding: var(--sv-space-3) 14px; border: 0; border-radius: var(--sv-radius-lg);
-  background: color-mix(in srgb, var(--a-soft) 88%, var(--sv-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-tone) 22%, transparent);
+  background: color-mix(in srgb, var(--a-soft) 60%, var(--sv-surface));
 }
 .ui-alert[data-titled] { --a-lh: var(--a-title-lh); }
 .ui-alert[data-action] { --a-first: max(var(--a-lh), var(--sv-control-sm)); }
@@ -556,7 +555,7 @@
 .ui-alert[data-tone="danger"] { --a-tone: var(--sv-danger); --a-soft: var(--sv-danger-soft); --a-ink: var(--sv-danger); }
 .ui-alert[data-tone="warning"] { --a-tone: var(--sv-warning); --a-soft: var(--sv-warning-soft); --a-ink: var(--sv-warning); }
 .ui-alert[data-tone="positive"] { --a-tone: var(--sv-positive); --a-soft: var(--sv-positive-soft); --a-ink: var(--sv-positive); }
-.ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: var(--sv-bg-subtle); --a-ink: var(--sv-text-muted); }
+.ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: color-mix(in srgb, var(--sv-text-muted) 9%, var(--sv-surface)); --a-ink: var(--sv-text-muted); }
 /* Quiet: no fill, no ring — a 16px icon in the tone's ink and a sentence in the muted ink (a warning keeps its words in the
  * text's ink: a whole paragraph in orange is loud). */
 .ui-alert[data-placement="quiet"] { --a-icon: 16px; column-gap: var(--sv-space-2); padding: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -565,7 +564,7 @@
 /* Its × too, as every alert's: with no box round it, as tall as its line (20px, not the xs 24px that would hang past a chip
  * it sits in, a model's notice) and inside the line's edge rather than past it; on touch it reaches further than it shows. */
 .ui-alert[data-placement="quiet"] .ui-alert-dismiss { width: var(--a-body-lh); min-height: var(--a-body-lh); height: var(--a-body-lh); margin-inline-end: 0; }
-@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -6px; } }
+@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -12px; } }
 .ui-alert[data-placement="quiet"][data-tone="warning"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's (a Field's error's box too). */

@@ -81,7 +81,7 @@ export const WithFooter: Story = {
 /** The alignment board: the icon, the action and the × on the first line in every variant — with a title or without, one
  *  line or several, with Details, a footer, an action, or all of them; the × in every one. */
 export const Alignment: Story = {
-  parameters: { catalogue: { width: 1180 } },
+  parameters: { catalogue: { width: 0 } },
   render: () => {
     const long = "Sidevoice could not reach the machine at its last address. It keeps trying in the background; you can also try again now.";
     const variants: [string, ReactElement][] = [
@@ -99,8 +99,8 @@ export const Alignment: Story = {
       ["everything", <Alert tone="danger" title="The download failed" details="ECONNRESET: socket hang up" action={retry}
         footer={<Snippet text="npx sidevoice@latest install" />}>Check the connection and try again.</Alert>],
     ];
-    return <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "20px 28px", alignItems: "start" }}>
-      {variants.map(([name, alert]) => <div key={name} className="catalogue-stack"><p className="catalogue-label">{name}</p>{alert}</div>)}
+    return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 400px), 1fr))", gap: "20px 28px", alignItems: "start" }}>
+      {variants.map(([name, alert]) => <div key={name} className="catalogue-stack" style={{ gap: 6 }}><p className="catalogue-label" style={{ margin: 0 }}>{name}</p>{alert}</div>)}
     </div>;
   },
 };
@@ -112,7 +112,7 @@ export const Alignment: Story = {
  *  screen's, so a narrow column on a desktop does the same. */
 export const NarrowColumn: Story = {
   name: "Narrow column: the action under the words",
-  parameters: { catalogue: { width: 980 } },
+  parameters: { catalogue: { width: 0 } },
   render: () => {
     const update = <Button variant="secondary" size="sm"><RefreshIcon />Restart</Button>;
     const alerts = (): [string, ReactElement][] => [
@@ -122,10 +122,10 @@ export const NarrowColumn: Story = {
       ["everything", <Alert tone="danger" title="The download failed" details="ECONNRESET: socket hang up" action={retry}>Check the connection and try again.</Alert>],
       ["no action: the × alone stays beside the words", <Alert tone="accent" title="Sidevoice sends crash reports. Turn this off in Settings." />],
     ];
-    return <div style={{ display: "grid", gridTemplateColumns: "360px 560px", gap: "20px 28px", alignItems: "start" }}>
+    return <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 360px) minmax(0, 560px)", gap: "20px 28px", alignItems: "start" }}>
       {(["360px", "560px"] as const).map((width) => <div key={width} className="catalogue-stack">
         <p className="catalogue-label">{width}</p>
-        {alerts().map(([name, alert]) => <div key={name} className="catalogue-stack" style={{ gap: 6 }}><p className="catalogue-label">{name}</p>{alert}</div>)}
+        {alerts().map(([name, alert]) => <div key={name} className="catalogue-stack" style={{ gap: 6 }}><p className="catalogue-label" style={{ margin: 0 }}>{name}</p>{alert}</div>)}
       </div>)}
     </div>;
   },
