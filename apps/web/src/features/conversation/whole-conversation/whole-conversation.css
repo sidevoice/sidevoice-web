@@ -1,0 +1,7 @@
+/* The transcript's page (TranscriptAlternatives.stories.tsx): the whole conversation, laid down the page. The catalogue's alone. */
+.alt-one { width: min(100%, 480px); margin: 0 auto; padding: 0 var(--sv-space-4) var(--sv-space-10); }
+.alt-switch { position: sticky; z-index: 5; top: 0; display: grid; justify-items: center; gap: var(--sv-space-2); margin: 0 calc(-1 * var(--sv-space-4)) var(--sv-space-2); padding: var(--sv-space-4) 0; background: var(--sv-bg); overflow-x: auto; }
+.alt-specimen { display: grid; gap: var(--sv-space-4); min-width: 0; }
+.alt-panel { display: flex; flex-direction: column; border: 1px solid var(--sv-hairline); border-radius: var(--sv-radius-lg); background: var(--sv-bg-sunken); overflow: hidden; }
+/* The page scrolls, not the conversation: the pointer over it moves the page too. */
+.alt-panel #messages { height: auto; padding-top: var(--sv-space-5); overflow: visible; overscroll-behavior: auto; }

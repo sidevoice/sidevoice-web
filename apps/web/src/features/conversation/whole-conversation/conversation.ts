@@ -1,7 +1,7 @@
 import { BASE_FACTS } from "../../../journeys/shots";
 import { WORKING_SHOWN_AFTER_MS } from "../../../state/room-session-state.js";
 
-/* The one conversation every alternative is drawn with (Product/Conversation/Transcript alternatives), as the room's facts:
+/* The conversation of Product/Conversation/Whole conversation, as the room's facts:
  * two days, one-word turns, runs of several messages, a long reply with a list and code that folds, a reply cut off, one
  * never heard, a message that did not go, and what happens now at its foot. */
 

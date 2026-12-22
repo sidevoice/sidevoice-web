@@ -160,7 +160,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   // The call bar (Product/Call/CallToolbar).
   "features/call/CallIndicators": { holder: "features/call/CallToolbar", story: "Product/Call/CallToolbar/InCall" },
   // The transcript (Product/Conversation/TranscriptPanel); its runs of bubbles (Product/Conversation/Bubbles).
-  "features/conversation/MessageList": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
   "features/conversation/Composer": { holder: "features/conversation/TranscriptPanel", story: "Product/Conversation/TranscriptPanel/Open" },
   "features/conversation/ListenAgain": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/AgentAndPerson" },
   "features/conversation/LiveRows": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/LiveRows" },
