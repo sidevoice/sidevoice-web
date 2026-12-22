@@ -391,7 +391,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   );
   const form = (
     <form id={formId} className="pairing-form" onSubmit={submit} aria-busy={!!busy} noValidate>
-      <Text tone="default" className="pairing-intro">{t("pairing.intro")}</Text>
+      <Text tone="muted">{t("pairing.intro")}</Text>
       <Field label={t("pairing.code")} error={fieldError?.field === "code" ? t(fieldError.key) : undefined}
         aside={scanner ? <Button ref={scanButton} variant="ghost" size="sm" className="pairing-scan-link" disabled={scanBusy} onClick={() => void scan()}><ScanCodeIcon />{t("pairing.scan")}</Button> : undefined}
         hint={preview ? <Text as="span" tone="positive" className="pairing-recognised"><CheckIcon size={14} />{t("pairing.recognised", { host: named(preview.host, t), minutes: minutesLeft(preview, now) })}</Text> : undefined}>
