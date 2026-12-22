@@ -159,7 +159,7 @@ test("held open by its own state, it still closes as a popover does: Escape (aft
   for (let tries = 0; tries < 2 && document.querySelector(".ui-popover"); tries++)
     await act(async () => { fireEvent.keyDown(document.activeElement!, { key: "Escape" }); await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(document.querySelector(".ui-popover")).toBeNull();
-  expect(trigger).toHaveFocus();
+  await vi.waitFor(() => expect(trigger).toHaveFocus());
   first.unmount();
   render(<><NewConversation /><button type="button">elsewhere</button></>);
   await press(screen.getByRole("button", { name: "New conversation" }));
