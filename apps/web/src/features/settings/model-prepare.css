@@ -129,7 +129,10 @@
 .model-sheet-status { flex: 0 1 auto; justify-content: flex-end; margin-inline-start: auto; }
 .model-sheet-status:has(.model-prepare-bar, .model-prepare-alert) { flex: 1 0 100%; margin-inline-start: calc(-1 * var(--sv-space-4)); }
 .model-sheet-languages { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); }
-.model-sheet-size > span { white-space: nowrap; }
+/* Each size whole on its line, the dot between them as between the facts (components.css "line"): never at a line's end or start. */
+.model-sheet-size { display: flex; flex-wrap: wrap; margin-inline-start: calc(-1 * var(--sv-space-4)); }
+.model-sheet-size > span { position: relative; padding-inline-start: var(--sv-space-4); white-space: nowrap; }
+.model-sheet-size > span > span { position: absolute; inset-inline-start: 0; width: var(--sv-space-4); text-align: center; }
 .model-sheet strong { font-weight: 600; }
 /* The notice right after the languages, a small chip in the warning's soft tone (with its mark: not by colour alone). */
 .model-sheet-languages .model-prepare-notice { padding: 0 var(--sv-space-1-5); border-radius: var(--sv-radius-sm); background: var(--sv-warning-soft); }
