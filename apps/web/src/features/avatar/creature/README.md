@@ -8,9 +8,10 @@ eyes (Void, MIT: see `THIRD_PARTY_NOTICES.md`).
 
 | file | what it holds |
 |---|---|
-| `rig.js` | the rig (`Creature3D`) and the stage that draws it (`Stage`): the 18 bodies, the eyes and lids, the toon ink shader (paint level `v1`), the outline, the shadows, the states' motion (`STATES3D`). Plain JavaScript, kept diffable line by line against the reference's `creature3d.js`; `rig.d.ts` declares what TypeScript reads of it |
-| `accessories.js` | the ears, hats, face items and eyewear, and the special eye styles, registered into the rig's registries. The reference's file, unchanged but for its header, the rig's file name and the edits marked `product:` (the eye patch's strap has no ink hull) |
-| `acts.js` | what a creature acts out over its state: the 12 moods, the 5 working styles (crank, hammer, files, type, think) with the busy cogs, and the 9 pastimes (stretch, water, juggle, soup, fish, bubbles, music, read, nap). The reference's `acts.js` line for line (constants, curves, timings); its few product edits are marked `product:`. Not ported: the desk while working (#476), the shell terminals, the mic hero (the permissions step's), the voice cue lines |
+| `rig.js` | the rig (`Creature3D`) and the stage that draws it (`Stage`): the 18 bodies, the eyes and lids, the built-in parts, the states' motion (`STATES3D`), the act layers. Its shapes, poses and timings are the reference's `creature3d.js`; what it looks like is `drawn.js`. Plain JavaScript; `rig.d.ts` declares what TypeScript reads of it |
+| `drawn.js` | how a creature is drawn (operator, 2026-12-22: flat, clean and crisp, "like an anime"): flat colour with one shade whose one edge is cut in the shader, a thin line of one weight in the creature's own deep hue, the iris, the lids, the tapering ink strokes and the flat floor shadow. The only finish: see "How it is drawn" |
+| `accessories.js` | the ears, hats, face items and eyewear, and the special eye styles, registered into the rig's registries. The reference's shapes, fitted to the thin line: each says how its line stands on what it lies on (`sits`), and the bow, the cap and the chef's hat are cut so their line runs whole |
+| `acts.js` | what a creature acts out over its state: the 12 moods, the 5 working styles (crank, hammer, files, type, think) with the busy cogs, and the 9 pastimes (stretch, water, juggle, soup, fish, bubbles, music, read, nap). The reference's `acts.js` (its constants, curves and timings); its few product edits are marked `product:`. Not ported: the desk while working (#476), the shell terminals, the mic hero (the permissions step's), the voice cue lines |
 | `schedule.ts` | which act shows and for how long, without three.js: the reference's lists, its durations (`WORK_DURATION`, `IDLE_DEFS`), the nap's half weight, the turn-taking (`nextWork`: never the same style twice; `nextRest`: quiet, then a pastime that is never the last one) and the fishing's bites (5 s slots, the first bite in the third, then about one in three; a 0.7 s leap) |
 | `catalogue.ts` | what a creature can be (bodies, palette, irises, slots, rarity, colour harmony) and which one a conversation gets: the creator's Random button, its `Math.random` replaced by a stream seeded with the conversation's key (`<machine fingerprint>\|<thread id>`). No three.js |
 | `faces.ts` | how a still face looks in each state |
@@ -22,6 +23,24 @@ eyes (Void, MIT: see `THIRD_PARTY_NOTICES.md`).
 `CharacterAvatar` (`../CharacterAvatar.tsx`) draws a conversation's creature (the `bicho` kind) through `host.ts`, which
 it loads the first time a creature is drawn (`../creature-loader.ts`; the room does not wait for three.js). The person is
 still the bichos engine's drawing (`../engine/`).
+
+## How it is drawn
+
+The scene is three.js's, the picture is a drawing's (`drawn.js`):
+
+- **One shade, one edge.** The turn of the form away from the light and the shadows cast on it are joined into one shape and cut once,
+  anti-aliased over one pixel by the shader itself (multisampling smooths only the edges of a mesh). The shadow map (1024 px) is read
+  through a fixed smooth filter and cut at its half, so its edge has no noise and no stairs. Most of a picture is far from a shadow's
+  edge: five reads that agree settle it there, and only the rest takes the filter's sixteen.
+- **The line** is a copy of the part, its points welded and its holes closed, pushed out by a width in pixels of the picture and seen
+  from behind: one weight at every size of part and of picture (0.0245 of a unit of the creature's world), never under what the host
+  asks for (`Stage.leastLine`: about a css pixel). How near it stands (`geometry.userData.sits`) is each part's: in front where a part
+  lies on another (a band, a bow), behind where it grows out of it (an ear, a horn), so no line crosses its root.
+- **A lid** is skin: it takes the light of the face behind it, from a small grid of the face round the eye, so the face's shade runs on
+  across it.
+
+Held to a pixel by `rig-drawing.test.ts` only in its measures: the tests' DOM has no WebGL, so a change to a shader is looked at in the
+lab (below), large and small.
 
 ## Where it cannot be drawn
 
@@ -45,8 +64,7 @@ down, only the creatures it draws show the fallback.
 
 A phone's fill rate, not the JavaScript, is what the creature's frame spends (the profile of a speaking frame at 4× CPU
 throttle is under 1 ms of script and 3–6 ms of three.js submit; the rest is the GPU's work and the copy into the canvas).
-So `quality.ts` holds the knobs: the canvas's size (`sceneSize`), the key light's shadow map (512², its filter radius in
-proportion so the soft edge keeps its size), no preserved drawing buffer, and a `Governor` the frame loop (`host.ts`)
+So `quality.ts` holds the knobs: the canvas's size (`sceneSize`), no preserved drawing buffer, and a `Governor` the frame loop (`host.ts`)
 feeds with each frame's cost and lateness: it steps the resolution down (`TIERS`: 1, .85, .72, .6 of the full size), then
 the rate (30, 20, 15 fps, even on a 60 Hz screen) until the frames hold, and back up after a calm spell once the rung above
 is expected to hold with room to spare (a frame's cost goes with its pixels, so a steady 4 ms on the second rung is about
@@ -67,11 +85,12 @@ resizes only the creatures in motion (one held still keeps the size it was drawn
   for everything the creature can act out (a tall window's, held at 9:16) it starts stepped back as far as the tile's width
   needs, and on one too short for what it acts out above and below it, as far as its height needs (`StageFramer.floorZk`, from
   its footprint, or its provisional reach until that is measured: `extent.ts`); a landscape tile with room keeps the reference's distance.
-- **A face** (`framing: "face"`): the whole creature fitted in a 144 px square, the creator's face render (T35) — the
+- **A face** (`framing: "face"`): the whole creature fitted in a square, the creator's face render (T35) — the list's, the
   transcript's 44 px face and the floating card's. A creature that reaches past that square (a wide body in headphones or a brim,
   and the shadow the key light throws to its right) is stepped back until all of it is inside (`extent.ts`); one that fits keeps the
-  render exactly. A sharp face that moves is fitted to every act it can play. Still faces are rendered once per conversation and expression and
-  kept (`drawFace`, `faceImage`); a face that moves is drawn live.
+  render exactly. A sharp face that moves is fitted to every act it can play. Still faces are rendered once per conversation and expression at
+  288 px (`FACE_PX`) and kept (`drawFace`, `faceImage`); each canvas shows that render brought down, by halves, to exactly the device
+  pixels its box covers, so it is as sharp at 1x as at 3x. A face that moves is drawn live.
 - **Moving or still**: a copy moves where the page's drawings move (`lib/motion.ts`: the GPU, no reduced motion) and it
   is `live`; otherwise it shows its state's key pose (the creator under reduced motion), drawn again on each change.
 - **The eyes** follow the pointer over the stage's tile, or the finger on touch (the creator's `gazeAt`, `easedGaze`;
@@ -108,5 +127,5 @@ the same hash the reference keeps), and an exact camera (`zoom`, `lookY`) and ti
 `work=hammer` or `rest=fish` holds a working style or a pastime, `mood=love` plays a mood (`hold=1` keeps it),
 `auto=1` runs the product's own turn-taking (every change in `__lab.log`), and `t=<s>` draws the frame `<s>` seconds into
 the state's motion and every act (`__lab.frameAt(s)`), for comparing against the reference at fixed times. Given the
-reference's framing and tile, the lab's canvas and the creator's are the same pixels (the PR that brought the creature
-over shows the comparison and how it was run).
+reference's framing and tile, the creature stands, poses and moves as the creator's does (the PR that brought it over shows the
+comparison and how it was run); what it is drawn in is `drawn.js`'s.
