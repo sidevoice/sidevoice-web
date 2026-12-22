@@ -26,9 +26,8 @@ test("a short, wide window (a phone on its side) stands the notices, the band an
   assert.match(side, /> \.stage-slot \{ grid-area: 1 \/ 1 \/ 4 \/ 2; margin-bottom: 0; \}/);
   assert.match(side, /> \.stage-captions \{ grid-area: 3 \/ 2;/);
   assert.match(side, /\.call-bar \{ grid-area: 4 \/ 1 \/ auto \/ -1;/);
-  // Can't receive is in the column's flow, so it never reaches the bar; a failed join is off the creature's column.
+  // Can't receive is in the column's flow, so it never reaches the bar.
   assert.match(side, /\.stage-holding \{ position: static;/);
-  assert.match(side, /\.join-status\[data-state="failed"\]:not\(\[data-help\]\) \{ inset-inline: calc\(\(100% - var\(--sv-space-3\)\) \* \.4 \+ var\(--sv-space-3\)\) 0;/);
 });
 
 test("a large text setting: the title, its machine and Can't receive grow as the stage's text does, and the band with them", () => {
@@ -41,9 +40,4 @@ test("a large text setting: the title, its machine and Can't receive grow as the
 
 test("the room's error hangs under the band, so the title and the transcript's button stay in reach", () => {
   assert.match(rules.find((rule) => rule.selector === "#error.stage-error").body, /position: absolute; z-index: 30; top: 100%;/);
-});
-
-test("a failed join over the captions' row takes the badge away while it shows", () => {
-  const rule = rules.find((r) => /^\.call-column:has\(\.join-status\[data-state="failed"\]:not\(\[data-help\]\)\) .*\.stage-tags$/.test(r.selector));
-  assert.match(rule.body, /visibility: hidden/);
 });
