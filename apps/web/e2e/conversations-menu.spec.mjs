@@ -9,8 +9,8 @@ test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch
 
 const conversation = { thread_id: "t1", title: "sidevoice-web", available: true, reach: { state: "listening" }, harness: "claude-code" };
 
-async function openList(page) {
-  await installHarness(page, { participants: { first: [conversation] } });
+async function openList(page, people = [conversation]) {
+  await installHarness(page, { participants: { first: people } });
   await page.goto("/voice/");
   await page.getByRole("button", { name: /Choose a conversation/ }).first().tap();
   await expect(page.locator("#conversations[data-open]")).toBeVisible();
@@ -25,6 +25,17 @@ test("a tap on a row's ⋯ opens its menu over the list, which stays open", asyn
   await expect(menu).toBeVisible();
   await expect(menu).toBeInViewport();
   await expect(page.locator("#conversations")).toHaveAttribute("data-open", "true");
+});
+
+test("with a row's menu open, a tap outside closes the menu alone; the next one, the list", async ({ page }) => {
+  await openList(page);
+  await page.locator("#conversations .participant-more").tap();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.touchscreen.tap(195, 800);
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.locator("#conversations")).toHaveAttribute("data-open", "true");
+  await page.touchscreen.tap(195, 800);
+  await expect(page.locator("#conversations")).not.toHaveAttribute("data-open");
 });
 
 test("a tap on the dimmed call still puts the list away", async ({ page }) => {

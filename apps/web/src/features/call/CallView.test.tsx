@@ -551,7 +551,7 @@ test("a phone's header avatars switch the call at a tap, and the chevron brings 
   await act(async () => { fireEvent.click(within(sidebar).getByRole("button", { name: "Close conversations" })); });
   expect(sidebar).not.toHaveAttribute("data-open");
   await act(async () => { fireEvent.click(chevron()); });
-  await act(async () => { fireEvent.click(document.querySelector(".conversations-scrim")!); });
+  await act(async () => { const scrim = document.querySelector(".conversations-scrim")!; fireEvent.pointerDown(scrim); fireEvent.click(scrim); });
   expect(sidebar).not.toHaveAttribute("data-open");
   await act(async () => { fireEvent.click(chevron()); });
   await act(async () => { fireEvent.keyDown(document, { key: "Escape" }); });
