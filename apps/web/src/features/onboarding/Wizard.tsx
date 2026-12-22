@@ -26,6 +26,7 @@ import { ModelsProgress, useModelsProgress } from "./ModelsProgress";
 import { MicrophoneContinue, PermissionsStep } from "./PermissionsStep";
 import "./onboarding.css";
 import { useRoomStore } from "../../state/room-store";
+import { useMedia } from "../../state/call-layout";
 import { voicePreview } from "../../services/voice-preview";
 import { defaultVoiceSettings } from "../../services/voice-settings.js";
 import type { OnboardingStep, VoiceMode } from "../../services/onboarding-state";
@@ -225,8 +226,20 @@ function ModelStepFooter({ waiting: held, reason = "", reasonQuiet, tryReason, r
   </>;
 }
 
+/** The text is at one of the phone's large sizes (lib/text-scale.ts). */
+function useLargeText() {
+  return useSyncExternalStore((notify) => {
+    const observer = new MutationObserver(notify);
+    observer.observe(document.documentElement, { attributeFilter: ["data-text-large"] });
+    return () => observer.disconnect();
+  }, () => document.documentElement.hasAttribute("data-text-large"));
+}
+
 export function Wizard() {
   const t = translator();
+  // The small-screen layout's own query (onboarding.css).
+  const phone = useMedia("(max-width: 599px), (max-height: 520px)");
+  const largeText = useLargeText();
   const onboarding = useOnboarding();
   // The permissions step is shown where there is something to ask: the microphone, or what the app's media handling needs.
   const mediaListed = listsMediaPermissions(useMediaDuck().status);
@@ -350,7 +363,7 @@ export function Wizard() {
   // Transcription and voice say the consequence in the skip's confirm, keeping the footer clean (operator, 2026-10-28): the line stays only as the blocked Try's screen-reader description; the turn step keeps its visible line.
   const stageSkip = stageTask ? <SkipConfirm id={`wizard-skip-${stageTask}`} title={t(stageTask === "stt" ? "wizard.skip.sttTitle" : "wizard.skip.ttsTitle")}
     body={t(stageTask === "stt" ? "wizard.skip.sttReason" : "wizard.skip.ttsReason")} onSkip={() => void skipStage(stageTask)} t={t} /> : undefined;
-  const turnSkip = turnWaits ? <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" data-bar="quiet" id="wizard-step-skip" onClick={() => void finishTurn()}>{t("wizard.skip.turn")}</Button> : undefined;
+  const turnSkip = turnWaits ? <Button type="button" variant="ghost" tone="neutral" className="wizard-quiet" data-bar="quiet" data-wide id="wizard-step-skip" onClick={() => void finishTurn()}>{t("wizard.skip.turn")}</Button> : undefined;
   const machineWaits = ((step === "W2" && !onboarding.localReady) || (step === "W2r" && !onboarding.remoteReady));
 
   async function finishTurn() {
@@ -414,7 +427,7 @@ export function Wizard() {
         <PairMachine idPrefix="wizard-pairing" rows={2} submitIn={onboarding.remoteReady ? null : footerSlot} />
       </section>}
       {step === "W3" && <section>{agentsBlock}</section>}
-      {step === "WM" && <ModeStep mode={mode} onChange={setMode} t={t} />}
+      {step === "WM" && <ModeStep mode={mode} onChange={setMode} note={largeText ? t("autoSetup.mode.later") : undefined} t={t} />}
       {step === "WP" && <ModelsProgress progress={progress} t={t} />}
       {step === "W4m" && <PermissionsStep microphone={onboarding.microphone} openSettings={onboarding.openMicrophoneSettings} onRequest={() => void onboarding.requestMicrophone()} t={t} />}
       {stageTask && <StageStep key={step} task={stageTask} stage={stage} t={t} />}
@@ -442,8 +455,9 @@ export function Wizard() {
       {step === "W3" && <Button type="button" variant="primary" onClick={() => void finishAgents()}>{t("wizard.continue")}<ArrowRightIcon /></Button>}
       {step === "W4m" && <MicrophoneContinue microphone={onboarding.microphone} onContinue={() => void onboarding.markMicrophoneDone().then((done) => { if (done) onboarding.goTo(permissionsNext); })}
         skip={<SkipConfirm id="wizard-skip-microphone" title={t("wizard.skip.microphoneTitle")} body={t("wizard.skip.microphoneReason")} onSkip={() => void skipMicrophone()} t={t} />} t={t} />}
-      {/* The choice's own caption, beside the button that commits it: it says the choice is not final. */}
-      {step === "WM" && <Text size="sm" data-bar="note">{t("autoSetup.mode.later")}</Text>}
+      {/* The choice's own caption, beside the button that commits it: it says the choice is not final. With large text
+          it is in the body (ModeStep): the footer would take half the screen. */}
+      {step === "WM" && !largeText && <Text size="sm" data-bar="note">{t("autoSetup.mode.later")}</Text>}
       {step === "WM" && <Button type="button" variant="primary" id="wizard-mode-continue" onClick={() => void finishMode()}>
         <TextSwap show={mode} faces={{ recommended: t("autoSetup.start"), custom: t("wizard.continue") }} /><ArrowRightIcon /></Button>}
       {/* Recommended waits for its models as a manual model step waits for its own: Enter is for when they are all ready, and
@@ -456,7 +470,7 @@ export function Wizard() {
         tryReason={stageTask === "tts" && !sample.trim() ? t("wizard.wait.sentence") : undefined}
         running={trial.trial.phase === "running"} tried={onboarding.tried(stageTask) && !model.needsKey}
         onTry={tryAgain} onStop={trial.finish} onContinue={() => void finishStage(stageTask)} t={t} />}
-      {step === "W5" && <ModelStepFooter waiting={turnWaits} reason={turnWaits ? t("wizard.skip.turnReason") : ""} skip={turnSkip} tryReason={sttModel.ready ? undefined : t("settings.save.waitTranscription")}
+      {step === "W5" && <ModelStepFooter waiting={turnWaits} reason={turnWaits ? t("wizard.skip.turnReason") : ""} reasonQuiet={phone} skip={turnSkip} tryReason={sttModel.ready ? undefined : t("settings.save.waitTranscription")}
         running={turnTry.running} tried={turnTried} onTry={turnTry.start} onStop={turnTry.stop} onContinue={() => void finishTurn()} t={t} />}
       {ready && <Button type="button" variant="primary" size="lg" className="wizard-enter" loading={completing} onClick={() => void complete()}>
         {t("wizard.enter")}<ArrowRightIcon />
