@@ -425,14 +425,22 @@ test("a phone on its side (the framing asks phone: false, the device is no deskt
   expect([side.width, side.height]).toEqual([1394, 644]); // (not the 1688 x 780 the desktop's ceilings would give)
 });
 
-test("a desktop's stage held still (reduced motion, no GPU) is as sharp as one that moves", () => {
+test("a desktop's stage held still (reduced motion, no GPU) is drawn for the screen's own pixels: as sharp as one that moves on a sharp screen, and no dearer on a plain one", () => {
   webgl();
-  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+  const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
   const element = tile(1598, 876);
   const live = mount({ ...onStage, moving: false, canvas: element, frame: asked({ desktop: true }) })!;
   expect([element.width, element.height]).toEqual([2765, 1516]);
   live.setMoving(true);
   expect([element.width, element.height]).toEqual([2765, 1516]);
+  dpr.mockReturnValue(1);
+  const plain = tile(1118, 628);
+  const held = mount({ ...onStage, moving: false, canvas: plain, frame: asked({ desktop: true }) })!;
+  expect([plain.width, plain.height]).toEqual([1118, 628]);
+  held.setMoving(true);
+  expect([plain.width, plain.height]).toEqual([2236, 1256]);
+  held.setMoving(false);
+  expect([plain.width, plain.height]).toEqual([1118, 628]);
 });
 
 test("on a desktop's plain screen a creature is drawn at twice its pixels, and the stage's are the governor's to take back", () => {
