@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { TIERS } from "./quality";
 import { StageFrame } from "./stage-frame";
 
 /* Where WebGL is missing, refused or taken away, the host says so (creaturesDrawable, onCreaturesChange) instead of
@@ -312,6 +313,11 @@ test("a still face is brought down to its own box's pixels by exact halvings, ag
   const stop = host.drawFace(element, "t1", "neutral", undefined, { now: true });
   const whole = element.width; // (its render, until the page lays it out)
   expect(whole).toBeGreaterThan(3 * 41);
+  // Under an emulated screen Chromium says css pixels where it should say the screen's: the pixel ratio is believed.
+  const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+  tell(element, 41, 41);
+  expect(element.width).toBe(82);
+  dpr.mockReturnValue(1);
   // A list's 41 css px on a plain screen: to eight times that at most, then each pixel the mean of four, down to its own.
   steps.length = 0;
   tell(element, 41, 41);
@@ -323,8 +329,10 @@ test("a still face is brought down to its own box's pixels by exact halvings, ag
   steps.length = 0;
   tell(element, 41, 41);
   expect(steps).toEqual([]);
-  tell(element, 41, 82);
+  dpr.mockReturnValue(2);
+  tell(element, 40.75, 82);
   expect([element.width, element.height]).toEqual([82, 82]);
+  dpr.mockReturnValue(3);
   tell(element, 400, 1200);
   expect([element.width, element.height]).toEqual([whole, whole]);
   // Out of the page's layout it keeps what it has.
@@ -417,16 +425,29 @@ test("a phone on its side (the framing asks phone: false, the device is no deskt
   expect([side.width, side.height]).toEqual([1394, 644]); // (not the 1688 x 780 the desktop's ceilings would give)
 });
 
-test("a held-still stage (reduced motion, no GPU) is drawn once at the phone's pixels, and at the desktop's when it moves", () => {
+test("a desktop's stage held still (reduced motion, no GPU) is as sharp as one that moves", () => {
   webgl();
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
   const element = tile(1598, 876);
   const live = mount({ ...onStage, moving: false, canvas: element, frame: asked({ desktop: true }) })!;
-  expect([element.width, element.height]).toEqual([1281, 702]);
+  expect([element.width, element.height]).toEqual([2765, 1516]);
   live.setMoving(true);
   expect([element.width, element.height]).toEqual([2765, 1516]);
-  live.setMoving(false);
-  expect([element.width, element.height]).toEqual([1281, 702]);
+});
+
+test("on a desktop's plain screen a creature is drawn at twice its pixels, and the stage's are the governor's to take back", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const desk = tile(1118, 628);
+  const live = mount({ ...onStage, moving: true, canvas: desk, frame: asked({ desktop: true }) })!;
+  expect([desk.width, desk.height]).toEqual([2236, 1256]);
+  host.creatureQuality.pin(TIERS.length - 1);
+  live.tick(0);
+  expect([desk.width, desk.height]).toEqual([634, 356]); // (a sharp screen's floor, and a phone's)
+  host.creatureQuality.pin(0);
+  const card = tile(100, 100);
+  mount({ seed: "t2", canvas: card, framing: "face", sharp: true });
+  expect([card.width, card.height]).toEqual([200, 200]);
 });
 
 test("the scene's ceilings follow what the stage asks, as it asks", () => {
@@ -646,7 +667,7 @@ test("a desktop's scene canvas is only as wide as the creature reaches, at the s
   expect((stageFor("scene") as unknown as { camera: { aspect: number } }).camera.aspect).toBeCloseTo(1598 / 876, 2); // the tile's camera
 });
 
-test("the scene canvas is the whole tile where the creature is not measured, reaches most of it, is a phone's, or holds still", () => {
+test("the scene canvas is the whole tile where the creature is not measured, reaches most of it, or is a phone's", () => {
   webgl();
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
   const unmeasured = cropped(1598, 876).element;
@@ -660,9 +681,6 @@ test("the scene canvas is the whole tile where the creature is not measured, rea
   const phone = cropped(1598, 876).element;
   mount({ ...onStage, moving: true, canvas: phone, frame: asked({ phone: true }) });
   expect(phone.style.getPropertyValue("--crop")).toBe("");
-  const held = cropped(1598, 876).element;
-  mount({ ...onStage, moving: false, canvas: held, frame: asked({ desktop: true }) });
-  expect(held.style.getPropertyValue("--crop")).toBe("");
   expect(rig.views).not.toContain("clear");
 });
 

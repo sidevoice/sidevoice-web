@@ -449,7 +449,7 @@ export class LiveCreature {
     this.slot = slotOf(opts);
     const face = opts.framing === "face";
     this.item = stage.add(rigSpec(opts.choice ?? creatureFromSeed(opts.seed)), opts.canvas, face ? { ...(opts.sharp && opts.whole ? WHOLE_FACE : FACE), off: 0 } : { turn: 0, off: 0 });
-    this.moving = opts.moving ?? true; // (before the first fit: a held creature is sized at a phone's pixels)
+    this.moving = opts.moving ?? true;
     // A canvas reused for another creature keeps nothing the last one wrote on it (the stage builds one again on its canvas whenever
     // another conversation comes on it, or creatures can be drawn again after a lost context: CharacterAvatar). It is not measured
     // until this one is, nor easing (e2e and tests wait on both), nor laid out at the last one's crop: this creature starts at the
@@ -502,9 +502,14 @@ export class LiveCreature {
   }
 
   /** Whether this scene is drawn at a desktop's ceilings: its stage's framing says the device is a desktop (a fine pointer or the
-   *  desktop app, never a handset in any orientation: FrameAsk.desktop) and it is drawn moving. A scene with no framing, not asked
-   *  yet, held still (reduced motion, a renderer with no GPU: one draw, at the floor's size) or a handset's keeps the phone's. */
-  private desktop(): boolean { return this.moving && this.opts.frame?.request?.desktop === true; }
+   *  desktop app, never a handset in any orientation: FrameAsk.desktop). Held still too (reduced motion, a renderer with no GPU): it is
+   *  one draw a change, and as sharp. A scene with no framing, not asked yet, or a handset's keeps the phone's. */
+  private desktop(): boolean { return this.opts.frame?.request?.desktop === true; }
+
+  /** The pixels to a css px it is drawn for: the screen's, and on a desktop (its stage, the floating card) never under 2. On a plain screen
+   *  each pixel is then brought down from four, so a line one pixel thin is as clean there as on a sharp one. The stage's are the
+   *  governor's to take back where its frames do not hold, as a sharp screen's are (quality.ts). */
+  private pixelRatio(): number { const dpr = globalThis.devicePixelRatio || 1; return this.opts.sharp || this.desktop() ? Math.max(2, dpr) : dpr; }
 
   /** The canvas takes its box's shape, so nothing is stretched, and as many pixels as the box shows (quality.ts sceneSize, at
    *  the governor's scale), up to the creator's 960 px tall. `measure`: the box is read again (a layout), else it is as last read. */
@@ -516,11 +521,11 @@ export class LiveCreature {
     const { w, h } = this.css;
     let W: number, H: number;
     if (this.opts.framing === "face") {
-      // A sharp one: its box's device pixels (a box not laid out yet: the still face's size, until it is and the observer asks again)
-      W = H = this.opts.sharp && (w > 0 || h > 0) ? Math.min(CARD_MAX_PX, Math.max(CARD_MIN_PX, Math.ceil(Math.max(w, h) * (globalThis.devicePixelRatio || 1)))) : FACE_PX;
+      // A sharp one: its box's pixels (pixelRatio; a box not laid out yet: the still face's size, until it is and the observer asks again)
+      W = H = this.opts.sharp && (w > 0 || h > 0) ? Math.min(CARD_MAX_PX, Math.max(CARD_MIN_PX, Math.ceil(Math.max(w, h) * this.pixelRatio()))) : FACE_PX;
     } else {
       this.scaled = governor.scale;
-      ({ width: W, height: H } = sceneSize(w, h, globalThis.devicePixelRatio || 1, this.scaled, this.desktop()));
+      ({ width: W, height: H } = sceneSize(w, h, this.pixelRatio(), this.scaled, this.desktop()));
     }
     const key = W + "x" + H;
     if (key === this.sized) return false;
@@ -745,7 +750,7 @@ export class LiveCreature {
     // The floating card's creature (a sharp live face) is drawn at its box's pixels whatever the rung: its fill is constant.
     if (this.slot === "card") return this.opts.canvas.width * this.opts.canvas.height;
     if (this.slot !== "scene") return 0;
-    const { width, height } = sceneSize(this.css.w, this.css.h, globalThis.devicePixelRatio || 1, scale, this.desktop());
+    const { width, height } = sceneSize(this.css.w, this.css.h, this.pixelRatio(), scale, this.desktop());
     return width * height;
   }
 
@@ -1037,7 +1042,8 @@ function followPixels(canvas: HTMLCanvasElement, paint: (w: number, h: number) =
   const box = new ResizeObserver((entries) => {
     const entry = entries[entries.length - 1], exact = entry.devicePixelContentBoxSize?.[0];
     css = entry.contentRect;
-    if (exact) tell(exact.inlineSize, exact.blockSize); else scaled();
+    // (its box to the pixel; under an emulated screen Chromium says css pixels there, which would be drawn soft)
+    if (exact && Math.abs(exact.inlineSize - css.width * (globalThis.devicePixelRatio || 1)) <= 1) tell(exact.inlineSize, exact.blockSize); else scaled();
   });
   // (a browser that does not say a box's device pixels does not say either that their ratio changed)
   try { box.observe(canvas, { box: "device-pixel-content-box" }); } catch { box.observe(canvas); unwatch = watchPixelRatio(scaled); }
