@@ -154,19 +154,19 @@
 /* Pressed, what floats comes closer — its shadow tightens to the contact one — rather than sinking into the page as a raised
  * secondary does. */
 .ui-button.ui-icon-button--elevated:not(:disabled, [aria-disabled="true"]):active { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-xs); }
-/* On (IconButton `on`): a toggle that is on, or a control whose panel is open, in the call dock's colours (operator, 2026-12-04:
- * a call control that is on never takes a button's role) — the accent's soft fill and its ink, as the dock's ⋮ and transcript
- * while open; with tone danger (a microphone muted), the danger's soft fill and the muted red, as the dock's muted microphone. The
- * hover keeps it, a shade deeper, and the press sinks it. A toggle whose icon already says it (the
- * dock's captions: struck through when off) needs none. */
-.ui-button.ui-icon-button--on { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); --b-ring: color-mix(in srgb, var(--sv-accent) 24%, transparent); }
-.ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-state-muted); --b-ring: color-mix(in srgb, var(--sv-state-muted) 28%, transparent); }
+/* On (IconButton `on`): a toggle that is on, or a control whose panel is open. It takes no button's role (operator, 2026-12-04:
+ * a call control that is on never does), so it has a look of its own: the selected fill inside a violet ring (1.5px, 3:1 and
+ * more: what tells it from a tonal button), as the dock's ⋮ and transcript while open; with tone danger (a microphone
+ * muted), the danger's soft fill, ink and ring. The hover keeps it, a shade deeper, and the press sinks it. A toggle whose
+ * icon already says it (the dock's captions: struck through when off) needs none. */
+.ui-button.ui-icon-button--on { --b-bg: var(--sv-selected); --b-fg: var(--sv-accent-text); --b-ring: var(--sv-accent); --b-shadow: inset 0 0 0 .5px var(--sv-accent); }
+.ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-danger); --b-ring: var(--sv-danger); --b-shadow: inset 0 0 0 .5px var(--sv-danger); }
 @media (hover: hover) {
-  .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); --b-fg: var(--sv-accent-text); }
-  .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); --b-fg: var(--sv-state-muted); }
+  .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-accent) 8%, var(--sv-selected)); --b-fg: var(--sv-accent-text); }
+  .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); --b-fg: var(--sv-danger); }
 }
-.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); --b-shadow: var(--sv-shadow-sunken); }
-.ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); }
+.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); --b-shadow: inset 0 0 0 .5px var(--sv-accent), var(--sv-shadow-sunken); }
+.ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); --b-shadow: inset 0 0 0 .5px var(--sv-danger), var(--sv-shadow-sunken); }
 @media (hover: hover) {
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
   .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }

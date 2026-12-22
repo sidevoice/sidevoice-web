@@ -71,7 +71,7 @@ test("the dock: one raised tray, flat buttons on it, the microphone's pair in a 
   assert.equal(one(`${ROOM} #call-controls .call-button:not(:disabled):hover`, "(hover: hover)").body, "background: var(--sv-hover);");
   assert.equal(one(`${ROOM} #call-controls .call-button:not(:disabled):active`).body, "background: var(--sv-pressed);");
   assert.equal(one(`${ROOM} #call-controls .call-button:disabled, ${ROOM} #mic-control #mute:disabled`).body, "background: transparent;");
-  assert.equal(one(`${ROOM} #call-menu[open] > summary.call-button`).body, "background: var(--sv-accent-soft); color: var(--sv-accent-text);");
+  assert.equal(one(`${ROOM} #call-menu[open] > summary.call-button`).body, "background: var(--sv-selected); color: var(--sv-accent-text);");
   // The well never covers a muted pair (today's red, by the attribute's own rule).
   assert.equal(one(`${ROOM} #call-controls .mic-control:not([data-muted="true"])`).body, "background: var(--sv-bg-subtle); box-shadow: inset 0 0 0 1px var(--sv-hairline);");
   assert.match(css, /#mic-control\[data-muted="true"\] #mute \{ background: var\(--sv-danger-soft\); color: var\(--sv-danger\); \}/);
@@ -135,17 +135,20 @@ test("the dot's pop: opacity and scale only, at once under reduced motion and on
   assert.equal(one(':root[data-motion="still"] .mic-silent-mark').body, "animation: none;");
 });
 
-test("a call control that is on never turns the tonal's violet (decided, operator 2026-12-04): pressed, open or held, the dock's colours", () => {
+test("a call control that is on never takes a button's role (decided, operator 2026-12-04): pressed, open or held, the dock's colours", () => {
   // The dock's states: captions on keeps the bar's colours (its icon says it), muted the danger's soft pair, ⋮ and the transcript open
-  // the accent's soft fill, held to talk listening's green. None reads the tonal's or the voice's mustard, nor needs-you's amber (the
-  // silent microphone's dot is a mark on the rim, not a state of the button).
-  const MUSTARD = /--sv-button-tonal|--sv-voice|--sv-button-primary|ui-button--tonal/;
+  // the selected fill, held to talk listening's green. None wears the tonal's soft fill or the primary's ink, nor the voice's mustard
+  // (the silent microphone's dot is a mark on the rim, not a state of the button).
+  const ROLE = /--sv-accent-soft|--sv-on-accent|--sv-voice|ui-button--(tonal|primary)/;
   const toggled = rules.filter((rule) => /aria-pressed|aria-expanded|\[open\]|\.holding|data-muted/.test(rule.selector));
   assert.ok(toggled.length >= 5, "the dock's toggled states are found");
-  for (const rule of toggled) assert.doesNotMatch(rule.body, MUSTARD, rule.selector);
+  for (const rule of toggled) assert.doesNotMatch(rule.body, ROLE, rule.selector);
+  // And IconButton's own "on" (the floating card's controls, a panel's toggle) is no tonal button: the selected fill in a violet ring.
+  const ui = read("ui/styles/components.css");
+  assert.match(ui, /\.ui-button\.ui-icon-button--on \{ --b-bg: var\(--sv-selected\); --b-fg: var\(--sv-accent-text\); --b-ring: var\(--sv-accent\);/);
   // Captions on has no colour of its own on the dock.
   assert.equal(rules.filter((rule) => /#captions-toggle\[aria-pressed/.test(rule.selector)).length, 0);
-  // The floating card's controls near the creature say "on" with IconButton's own look (the accent's soft fill, muted's soft red),
-  // never the tonal (call-controls/AvatarControls.tsx).
+  // The floating card's controls near the creature say "on" with that look (muted's in the danger's colours), never the tonal
+  // (call-controls/AvatarControls.tsx).
   assert.doesNotMatch(raw("src/call-controls/AvatarControls.tsx"), /["'`]tonal["'`]/);
 });

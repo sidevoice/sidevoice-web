@@ -17,8 +17,8 @@ export type IconButtonProps = Omit<ButtonProps, "variant" | "size" | "block" | "
   shape?: "square" | "circle";
   /** Floats over content (a jump to the latest line): a menu's shadow and a hairline. */
   elevated?: boolean;
-  /** On: a toggle that is on, or a control whose panel is open — the call dock's colours, the accent's soft fill (with tone
-   *  danger, a muted microphone's soft red), never the tonal's. Say the state as well (aria-pressed, aria-expanded). */
+  /** On: a toggle that is on, or a control whose panel is open — the selected fill inside a violet ring (with tone danger, a
+   *  muted microphone's soft red, ink and ring), never a button's role. Say the state as well (aria-pressed, aria-expanded). */
   on?: boolean;
   /** Leave the tooltip out where the label already shows beside it. */
   tooltip?: boolean;

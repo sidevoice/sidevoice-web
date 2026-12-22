@@ -164,7 +164,7 @@ const ROLES: Record<string, Steps> = {
   tonal: { rest: ".ui-button--tonal", hover: `.ui-button--tonal${NOT}:hover`, pressed: `.ui-button--tonal${NOT}:active` },
   secondary: { rest: ".ui-button--secondary", hover: `.ui-button--secondary${NOT}:hover`, pressed: `.ui-button--secondary${NOT}:active` },
   danger: { rest: ".ui-button--danger", hover: `.ui-button--danger${NOT}:hover`, pressed: `.ui-button--danger${NOT}:active` },
-  // An icon button that is on (a call control, a toggle): the accent's soft fill and its ink.
+  // An icon button that is on (a call control, a toggle): the selected fill and the accent's ink, inside a violet ring.
   on: { rest: ".ui-button.ui-icon-button--on", hover: `.ui-button.ui-icon-button--on${NOT}:hover`, pressed: `.ui-button.ui-icon-button--on${NOT}:active` },
 };
 /** The secondary's and the ghost's danger words, on the secondary's fill, on the danger's soft one and pressed. */

@@ -154,7 +154,7 @@
 :is(#call-controls, .call-bar-end) .call-button:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 :is(#call-controls, .call-bar-end) .call-button:disabled { background: var(--sv-bg-sunken); color: var(--sv-disabled-text); cursor: not-allowed; }
 :is(#call-controls, .call-bar-end) .call-button:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.call-bar-end #transcript-toggle[aria-expanded="true"], #call-menu[open] > summary { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+.call-bar-end #transcript-toggle[aria-expanded="true"], #call-menu[open] > summary { background: var(--sv-selected); color: var(--sv-accent-text); box-shadow: inset 0 0 0 1.5px var(--sv-accent); }
 
 /* The microphone: one pill — the devices' button at its left showing the level, then the microphone (as Meet, and the
  * room's v0.6.0). The runtime writes the level as `--mic-level` (0 to 1) on #mic-control on every reading
@@ -238,12 +238,12 @@
 .call-bar:not(.card-call-bar) #call-controls .call-button { background: transparent; }
 @media (hover: hover) {
   .call-bar:not(.card-call-bar) #call-controls .call-button:not(:disabled):hover { background: var(--sv-hover); }
-  .call-bar:not(.card-call-bar) #call-menu[open] > summary.call-button:hover { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+  .call-bar:not(.card-call-bar) #call-menu[open] > summary.call-button:hover { background: var(--sv-selected); color: var(--sv-accent-text); }
 }
 .call-bar:not(.card-call-bar) #call-controls .call-button:not(:disabled):active { background: var(--sv-pressed); }
 .call-bar:not(.card-call-bar) #call-controls .call-button:disabled,
 .call-bar:not(.card-call-bar) #mic-control #mute:disabled { background: transparent; }
-.call-bar:not(.card-call-bar) #call-menu[open] > summary.call-button { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+.call-bar:not(.card-call-bar) #call-menu[open] > summary.call-button { background: var(--sv-selected); color: var(--sv-accent-text); }
 /* The microphone's pair: a quiet well; muted, the red above; its colour crossfades. */
 .call-bar:not(.card-call-bar) #call-controls .mic-control { transition: background-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .call-bar:not(.card-call-bar) #call-controls .mic-control:not([data-muted="true"]) { background: var(--sv-bg-subtle); box-shadow: inset 0 0 0 1px var(--sv-hairline); }
@@ -280,7 +280,7 @@
 .transcript-entry { position: absolute; z-index: 3; right: var(--stage-inset); bottom: var(--stage-inset); width: 44px; height: 44px; padding: 0; border-radius: 50%; box-shadow: var(--sv-shadow-xs); }
 .stage-tile > #transcript-toggle.transcript-entry { width: var(--entry); height: var(--entry); }
 .stage-tile > #transcript-toggle.transcript-entry svg { width: calc(var(--entry) * .4545); height: calc(var(--entry) * .4545); }
-.transcript-entry[aria-expanded="true"] { background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+.transcript-entry[aria-expanded="true"] { background: var(--sv-selected); color: var(--sv-accent-text); }
 .stage-tile:has(.transcript-entry) .stage-tags { max-width: calc(100% - 2 * (var(--stage-inset) + var(--entry) + calc(8 * var(--u)))); }
 
 .stage-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
