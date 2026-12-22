@@ -21,6 +21,8 @@ const TIER_FILES = Object.keys(moduleFiles).filter((path) => /^\.\.\/ui\/(primit
 const NOT_IN_THE_CATALOGUE: Record<string, string> = {
   TooltipProvider: "a context: the catalogue's preview wraps every story in it",
   MenuItemBody: "the inside of every menu item (DropdownMenuItem, ContextMenuItem, the submenus' items): drawn by every Menus story",
+  MenuRows: "the box a menu's rows scroll in (DropdownMenu, ContextMenu and their submenus): drawn by every Menus story",
+  PopoverBody: "what a popover holds, drawn by Popover and PopoverSurface (and by a panel that builds its own Radix popover): every Primitives/Popover story",
   QrTile: "the tile a QR symbol is drawn on, inside QrCode and the editor's QrCodeLab: drawn by every Primitives/QrCode story",
   AlertFrame: "the Alert's look inside the module (alert-frame.tsx): drawn by every Primitives/Alert story, and by Field's error with Details (Primitives/Field)",
 };

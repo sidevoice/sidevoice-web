@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "./Button";
-import { Popover, PopoverClose } from "./Popover";
+import { Popover, PopoverClose, PopoverSurface } from "./Popover";
+import { ListOption } from "./Select";
 
 /* A small panel anchored to what opened it: a few lines and an action, not a dialog. Its title, its body (muted), and, when
  * the only action is the next step, Got it: primary, small, at the end edge (operator, 2026-12-01). Its surface is the plain raised
- * one; the product's own popovers in it: Product/Popovers › In the product. */
+ * one, 6px from what opened it, on its start or end edge; words are inset 16px, a list of rows sits in 6px (`layout`). The
+ * product's own popovers in it: Product/Popovers › In the product. */
 const meta = {
   title: "Primitives/Popover",
   component: Popover,
@@ -18,7 +20,7 @@ const meta = {
       <div style={{ display: "flex", justifyContent: "flex-end" }}><PopoverClose asChild><Button variant="primary" size="sm">Got it</Button></PopoverClose></div>
     </>,
   },
-  argTypes: { side: { control: "inline-radio", options: ["top", "right", "bottom", "left"] }, align: { control: "inline-radio", options: ["start", "center", "end"] } },
+  argTypes: { side: { control: "inline-radio", options: ["top", "right", "bottom", "left"] }, align: { control: "inline-radio", options: ["start", "end"] }, layout: { control: "inline-radio", options: ["text", "rows"] } },
   parameters: { layout: "centered" },
 } satisfies Meta<typeof Popover>;
 export default meta;
@@ -26,3 +28,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const HeldOpen: Story = { args: { open: true, onOpenChange: () => {} } };
+
+/** A list of rows in the surface's own 6px, drawn still. Too long for its room, it scrolls and ends in a fade. */
+export const Rows: Story = {
+  render: () => <PopoverSurface label="Voice" layout="rows" className="catalogue-popover-rows">
+    {["Automatic", "Rachel", "Adam", "Bella", "Antoni", "Elli", "Josh"].map((name, index) => <ListOption key={name} label={name} checked={index === 1} />)}
+  </PopoverSurface>,
+};

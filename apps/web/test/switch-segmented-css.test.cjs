@@ -66,10 +66,14 @@ test("Switch under reduced motion: no squash, and only the colour fades (the thu
   assert.match(reduced[1], /animation: none !important; transition: background-color var\(--sv-dur-fast\) linear !important;/);
 });
 
-test("Segmented: the indicator draws from the well's four properties — decided, the raised white with no edge of its own, lifted by its shadow", () => {
+test("Segmented: the indicator draws from the well's four properties — a flat track, the raised white with no edge of its own, lifted by its shadow", () => {
   const well = rule(css, ".ui-segmented");
   assert.match(well, /--seg-ind-bg: var\(--sv-surface\); --seg-ind-edge: transparent; --seg-on-ink: var\(--sv-text\);/);
-  assert.match(well, /--seg-ind-depth: 0 0 0 \.5px rgb\(32 16 54 \/ 10%\), 0 1px 2px rgb\(32 16 54 \/ 10%\), 0 2px 6px -2px rgb\(32 16 54 \/ 12%\);/);
+  assert.match(well, /--seg-ind-depth: 0 0 0 \.5px rgb\(32 16 54 \/ 9%\), 0 1px 2px rgb\(32 16 54 \/ 9%\);/);
+  // A flat track (premium redesign, 2026-12-22): no ring round it, no shade inside, no hairline between its segments.
+  assert.match(well, /border-radius: var\(--sv-radius-md\); background: var\(--sv-bg-sunken\);/);
+  assert.doesNotMatch(well, /box-shadow/);
+  assert.doesNotMatch(css, /\.ui-segment[^{]*::before/);
   assert.match(rule(css, ".ui-segmented-indicator"), /background: var\(--seg-ind-bg\); box-shadow: inset 0 0 0 1px var\(--seg-ind-edge\), var\(--seg-ind-depth\);/);
   assert.match(rule(css, '.ui-segment[aria-checked="true"]'), /color: var\(--seg-on-ink\);/);
   // The chosen words in the full ink, the others muted: what marks the choice besides the shadow.

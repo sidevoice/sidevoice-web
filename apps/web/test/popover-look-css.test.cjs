@@ -13,10 +13,16 @@ const rule = (selector) => ui.find((entry) => entry.selector === selector).body;
 const light = () => tokens.find((entry) => entry.selector === ':root, [data-theme="light"]').body;
 const dark = () => tokens.find((entry) => entry.selector === '[data-theme="dark"]' && /color-scheme: dark/.test(entry.body)).body;
 
-test("every popover and every tooltip is its plain fill: no image over it, no wash token, no scope or switch", () => {
-  assert.match(rule(".ui-popover"), /background: var\(--sv-surface-raised\); color: var\(--sv-text\);/);
+/** The one surface of everything that opens: the popover, the menus and the select's list. */
+const SURFACE = ".ui-popover, .ui-menu, .ui-select-content";
+
+test("every popover, menu, list and tooltip is its plain fill: no image over it, no wash token, no scope or switch", () => {
+  assert.match(rule(SURFACE), /border: 0; border-radius: var\(--sv-radius-lg\); background: var\(--sv-surface-raised\); color: var\(--sv-text\);/);
+  assert.match(rule(SURFACE), /box-shadow: 0 0 0 1px var\(--sv-hairline\), var\(--sv-shadow-md\);/);
   assert.match(rule(".ui-tooltip"), /background: var\(--sv-tooltip-bg\); color: var\(--sv-tooltip-text\);/);
-  for (const selector of [".ui-popover", ".ui-tooltip"]) assert.doesNotMatch(rule(selector), /background-image/, selector);
+  for (const selector of [SURFACE, ".ui-popover", ".ui-menu", ".ui-select-content", ".ui-tooltip"]) assert.doesNotMatch(rule(selector), /background-image/, selector);
+  // Each of them takes its fill and edge from the shared rule alone.
+  for (const selector of [".ui-popover", ".ui-menu", ".ui-select-content"]) assert.doesNotMatch(rule(selector), /(^|;) ?(background|box-shadow|border-radius):/, selector);
   assert.doesNotMatch(read("ui/styles/components.css") + read("ui/styles/tokens.css"), /brand-wash|data-sv-popover|--sv-popover-(edge|tint)/);
 });
 

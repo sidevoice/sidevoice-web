@@ -70,6 +70,8 @@
   --sv-radius-pill: 999px;
 
   /* Sizes. */
+  /* One row for everything that opens (menus, lists, popovers) and for a section's entry in a nav. */
+  --sv-row: 36px;
   --sv-control-sm: 32px;
   --sv-control-md: 40px;
   --sv-control-lg: 48px;
@@ -130,7 +132,7 @@
 :root:lang(ja) { --sv-font-cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei"; }
 :root:lang(zh) { --sv-font-cjk: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", "Meiryo"; }
 :root:lang(ko) { --sv-font-cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei"; }
-@media (pointer: coarse) { :root { --sv-control-sm: 36px; --sv-control-md: 44px; --sv-call-button: 56px; } }
+@media (pointer: coarse) { :root { --sv-row: 44px; --sv-control-sm: 36px; --sv-control-md: 44px; --sv-call-button: 56px; } }
 @media (max-width: 767px) { :root { --sv-header-height: 56px; } }
 /* A phone (a touch screen that is narrow, or short in landscape) reads at arm's length: the body is iOS's own 17px, the
  * hints 15px and the small print 13px, in px as drawn; the titles keep their step over the body (a card's or a dialog's 17px,
@@ -208,6 +210,9 @@
   /* Hairlines: semi-transparent in the brand's hue, so they read on any ground; drawn as a ring (box-shadow 0 0 0 1px) where
    * they stack with elevation. A boundary that identifies a control keeps 3:1 (--sv-border-strong) instead. */
   --sv-hairline: rgb(32 24 69 / 9%); --sv-hairline-strong: rgb(32 24 69 / 15%);
+  /* The row the pointer or the keys are on; the one segment or section in use; a field's fine edge, and hovered. */
+  --sv-highlight: #f2f0f9; --sv-selected: #e7e3f4;
+  --sv-field-edge: rgb(32 24 69 / 15%); --sv-field-edge-hover: rgb(32 24 69 / 28%);
   /* Elevation: layered shadows whose offsets roughly double, one light from above, tinted in the ink's violet (32 16 54), never black. */
   --sv-shadow-sunken: 0 0 0 0 transparent;
   --sv-shadow-control: 0 1px 1.5px rgb(32 16 54 / 5%);
@@ -258,6 +263,8 @@
   --sv-stage-bg: radial-gradient(ellipse at 12% 0%, rgb(185 168 245 / 14%) 0, transparent 50%), linear-gradient(145deg, #161518, #111113);
   /* Grafito lifts with lighter surfaces, a white hairline and a 1px top highlight; shadows only for what floats. */
   --sv-hairline: rgb(255 255 255 / 10%); --sv-hairline-strong: rgb(255 255 255 / 16%);
+  --sv-highlight: #2c2a36; --sv-selected: #373153;
+  --sv-field-edge: rgb(255 255 255 / 16%); --sv-field-edge-hover: rgb(255 255 255 / 28%);
   --sv-shadow-sunken: inset 0 1px 2px rgb(0 0 0 / 40%); --sv-shadow-control: 0 1px 2px rgb(0 0 0 / 50%);
   --sv-highlight-top: inset 0 1px 0 rgb(255 255 255 / 6%);
   --sv-shadow-xs: 0 1px 2px rgb(0 0 0 / 60%); --sv-shadow-sm: none; --sv-shadow-md: 0 16px 34px rgb(0 0 0 / 55%); --sv-shadow-lg: 0 30px 80px rgb(0 0 0 / 70%);

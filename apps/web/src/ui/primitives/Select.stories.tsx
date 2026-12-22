@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { Field } from "./Field";
-import { MachinesIcon, ProviderLogo } from "../icons/Icons";
-import { Select, SelectButton, type SelectItems, type SelectOption } from "./Select";
+import { MachinesIcon, MicrophoneIcon, ProviderLogo, SpeakerIcon } from "../icons/Icons";
+import { PopoverSurface } from "./Popover";
+import { ListOption, Select, SelectButton, type SelectItems, type SelectOption } from "./Select";
 
 const IDLE: SelectItems = [
   { value: "5", label: "After 5 minutes" },
@@ -218,5 +219,29 @@ export const AsAButton: Story = {
       <SelectButton aria-haspopup="dialog" open>Rachel</SelectButton>
       <SelectButton aria-haspopup="dialog" size="sm">Rachel</SelectButton>
     </div>
+  ),
+};
+
+/** Rows that each show what is in use (`caption`), as the call's microphone and speaker: the list opens beside its row, or
+ *  under it where there is no room. SelectButton draws the same row for what opens elsewhere. */
+export const Rows: Story = {
+  render: () => (
+    <PopoverSurface label="Microphone and speaker" layout="rows">
+      <Select aria-label="Microphone" caption="Microphone" leading={<MicrophoneIcon />} defaultValue="built-in"
+        options={[{ value: "", label: "System default" }, { value: "built-in", label: "MacBook Pro Microphone" }, { value: "usb", label: "Studio Display Microphone" }]} />
+      <SelectButton caption="Speaker" icon={<SpeakerIcon />} aria-haspopup="dialog">AirPods Pro</SelectButton>
+    </PopoverSurface>
+  ),
+};
+
+/** The rows of a list that is not a Select (ListOption), as the voice picker's: the chosen one has the check. */
+export const ListOptions: Story = {
+  name: "List options",
+  render: () => (
+    <PopoverSurface label="Voice" layout="rows">
+      <ListOption label="Automatic" />
+      <ListOption label="Rachel" checked description="English, Spanish" />
+      <ListOption label="Adam" badge={<Badge tone="accent">Recommended</Badge>} />
+    </PopoverSurface>
   ),
 };

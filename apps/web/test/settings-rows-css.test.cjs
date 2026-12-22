@@ -66,8 +66,8 @@ test("the nav's mark (decided: A, 70%, 4px inside): a capsule rounded at both en
   assert.match(mark, /border-radius: var\(--sv-radius-pill\);/);
   assert.match(mark, /inset-inline-start: 4px;/);
   assert.doesNotMatch(mark, /height: \d+px/);
-  // The pill is the accent's soft fill; the comparison's other shapes and knobs are gone.
-  assert.match(rule(css, ".ui-nav-indicator"), /background: var\(--sv-accent-soft\);/);
+  // The pill is the selected fill; the comparison's other shapes and knobs are gone.
+  assert.match(rule(css, ".ui-nav-indicator"), /background: var\(--sv-selected\);/);
   assert.doesNotMatch(css + read("features/highlights/highlights.css"), /data-nav-indicator|--ui-nav-mark/);
 });
 

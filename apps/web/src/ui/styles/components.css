@@ -290,21 +290,27 @@
   grid-column: 1 / -1; --disclosure-before: var(--sv-space-1-5); --disclosure-pad: var(--sv-space-2) var(--sv-space-3); --disclosure-radius: var(--sv-radius-md);
 }
 
-/* ----- Input, Select, Textarea: one box (ds-polish/input.md). A 3:1 boundary (--sv-border-strong, WCAG 1.4.11), a hair of
- * sunk inside; focus is one 2px ring over the border (offset -1px: the field's own shape, never border-gap-ring) and a soft
- * halo outside, which is decoration only. Radius a quarter of the height: 8/10/12. */
+/* ----- Input, Select, Textarea: one box. White, a fine edge (--sv-field-edge) that darkens under the pointer; focused or
+ * open, one violet ring over the edge (2px, offset -1px: the field's own shape, never border-gap-ring) and a soft halo
+ * outside; disabled, flat grey with no edge. The fine edge is decoration (1.4:1) and is not what identifies a control
+ * (WCAG 1.4.11): a select is known by what it shows and its chevron, and where text goes in (an input, a textarea) the
+ * edge's foot keeps 3:1 (--sv-border-strong), so an empty box is still found. Radius 8/10/12. */
 .ui-input, .ui-select, .ui-textarea {
   display: block; width: 100%; min-width: 0; margin: 0;
-  border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-md); background-color: var(--sv-input-bg); color: var(--sv-text);
+  border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-md); background-color: var(--sv-input-bg); color: var(--sv-text);
   font: var(--sv-weight-regular) var(--sv-font-md) / 1.5 var(--sv-font-sans);
-  box-shadow: inset 0 1px 2px rgb(32 16 54 / 6%); color-scheme: inherit;
+  color-scheme: inherit;
   transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease);
 }
-[data-theme="dark"] :is(.ui-input, .ui-select, .ui-textarea) { box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%); color-scheme: dark; }
+.ui-input, .ui-textarea { border-bottom-color: var(--sv-border-strong); }
+[data-theme="dark"] :is(.ui-input, .ui-select, .ui-textarea) { color-scheme: dark; }
 .ui-input, .ui-select { min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); }
 .ui-textarea { padding: 10px var(--sv-space-3); resize: none; overflow-y: hidden; }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--sv-text-subtle); opacity: 1; }
-@media (hover: hover) { :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-disabled], [data-state="open"], :where([data-search]:has(.ui-select-input:focus-visible))) { border-color: var(--sv-text-muted); } }
+@media (hover: hover) {
+  :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-disabled], [data-state="open"], :where([data-search]:has(.ui-select-input:focus-visible))) { border-color: var(--sv-field-edge-hover); }
+  :is(.ui-input, .ui-textarea):hover:not(:focus-visible, :disabled) { border-bottom-color: var(--sv-text-muted); }
+}
 :is(.ui-input, .ui-textarea):focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select):focus-visible:where(:not(:root[data-input="pointer"] *)), .ui-select[data-state="open"],
 .ui-select[data-search]:has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *)) {
   outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus);
@@ -313,8 +319,9 @@
 .ui-input[aria-invalid="true"], .ui-select:is([aria-invalid="true"], [data-invalid]), .ui-textarea[aria-invalid="true"] { border-color: var(--sv-danger); }
 :is(.ui-input, .ui-textarea)[aria-invalid="true"]:focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select)[aria-invalid="true"]:focus-visible:where(:not(:root[data-input="pointer"] *)),
 .ui-select[data-search][data-invalid]:is([data-state="open"], :has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *))) { border-color: var(--sv-danger); outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
-.ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-border); }
-.ui-input:disabled, .ui-select:is(:disabled, [data-disabled]), .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: var(--sv-border); color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
+/* Read only: nothing is typed there, so no foot. */
+.ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-field-edge); }
+.ui-input:disabled, .ui-select:is(:disabled, [data-disabled]), .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: transparent; color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
 /* The browser's autofill keeps the box's own colours, not its yellow. */
 .ui-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--sv-input-bg) inset; -webkit-text-fill-color: var(--sv-text); }
 /* The select's box: what is chosen (its icon, its label cut short), then the chevron, which turns while the list is open. */
@@ -332,6 +339,21 @@
 .ui-select-chevron { display: flex; flex: none; color: var(--sv-text-muted); transition: rotate var(--ui-chevron-out); }
 .ui-select[data-state="open"] .ui-select-chevron { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
 .ui-select:is(:disabled, [data-disabled]) :is(.ui-select-chevron, .ui-select-placeholder) { color: var(--sv-disabled-text); }
+/* A row of its own rather than a field (`caption`): what the setting is, small, over what is in use, and a chevron to the
+ * side its list opens on. No edge: the light highlight under the pointer and while its list is open; the ring from the
+ * keys. */
+.ui-select.ui-select--row { min-height: var(--sv-row); gap: 10px; padding: var(--sv-space-1-5) var(--sv-space-2); border: 0; border-radius: var(--sv-radius-sm); background-color: transparent; }
+@media (hover: hover) { .ui-select.ui-select--row:hover:not(:disabled, [data-disabled]) { background-color: var(--sv-highlight); } }
+.ui-select.ui-select--row[data-state="open"] { background-color: var(--sv-highlight); outline: none; box-shadow: none; }
+.ui-select.ui-select--row:focus-visible:where(:not(:root[data-input="pointer"] *)) { outline: var(--sv-focus-ring); outline-offset: -2px; box-shadow: none; }
+.ui-select.ui-select--row:is(:disabled, [data-disabled]) { background-color: transparent; }
+.ui-select.ui-select--row > .ui-select-row-icon { display: flex; flex: none; color: var(--sv-text-muted); }
+.ui-select-row-icon > svg { width: 16px; height: 16px; }
+.ui-select-row-copy { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-width: 0; line-height: calc(1.25rem * var(--sv-line-k, 1)); text-align: start; }
+.ui-select-caption { overflow: hidden; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-overflow: ellipsis; white-space: nowrap; }
+.ui-select.ui-select--row .ui-select-chevron { rotate: -90deg; }
+.ui-select.ui-select--row[data-side="bottom"] .ui-select-chevron { rotate: 0deg; }
+.ui-select.ui-select--row[data-side="bottom"][data-state="open"] .ui-select-chevron { rotate: 180deg; }
 /* With search the box is a field (Select.tsx SearchSelect): the face shows what is chosen, and the field lies over it,
  * unseen while closed (it holds the chosen name for a screen reader). Open, the field is seen, empty, its caret on the
  * chosen label, dimmed; once something is typed, the label gives way and the icon stays, the typing starting where the
@@ -406,18 +428,18 @@
 :root[data-motion="still"] .ui-card-check { transition: none !important; }
 /* Compact: a 40px radio row in a popover's list — a 16px ring with an 8px dot, the label, a count at the end. Flat. The ring and
  * its dot are a Radio's too (RadioGroup.tsx). */
-.ui-choice--compact { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 var(--sv-space-3); border-radius: var(--sv-radius-md); box-shadow: none;
-  font: var(--sv-weight-medium) var(--sv-font-md) / 1.2 var(--sv-font-sans); }
+.ui-choice--compact { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-row); padding: 0 var(--sv-space-2); border-radius: var(--sv-radius-sm); box-shadow: none;
+  font: var(--sv-weight-regular) var(--sv-font-md) / 1.2 var(--sv-font-sans); }
 .ui-choice--compact::after { display: none; }
-[data-theme="dark"] .ui-choice--compact:not([data-selected]) { background: transparent; box-shadow: none; }
-@media (hover: hover) { .ui-choice--compact:not([data-selected]):hover { background: var(--sv-hover); } }
+/* The chosen one says it with its dot alone, on no fill; the pointer's row takes the highlight. */
+.ui-choice--compact, .ui-choice--compact[data-selected], [data-theme="dark"] .ui-choice--compact { background: transparent; box-shadow: none; }
+@media (hover: hover) { .ui-choice--compact:hover, .ui-choice--compact[data-selected]:hover, [data-theme="dark"] .ui-choice--compact:hover { background: var(--sv-highlight); } }
 .ui-choice-radio { position: relative; flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sv-border-strong); transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .ui-choice-radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--sv-accent); scale: 0; transition: scale var(--sv-dur-exit) var(--sv-ease-in); }
 :is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio { box-shadow: inset 0 0 0 1.5px var(--sv-accent); }
 :is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio::after { scale: 1; transition: scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 .ui-choice-label { flex: 1; min-width: 0; text-align: start; }
 .ui-choice-count { flex: none; font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
-.ui-choice--compact[data-selected] .ui-choice-count { color: var(--sv-accent-text); font-weight: var(--sv-weight-semibold); }
 @media (prefers-reduced-motion: reduce) { .ui-card-check, .ui-choice-radio::after, .ui-card--interactive::after { transition: none; } }
 .ui-section { display: grid; gap: var(--sv-space-6); min-width: 0; }
 .ui-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sv-space-4); }
@@ -551,8 +573,8 @@
 .ui-failure-details pre { margin: 0; max-height: 8rem; overflow: auto; font: var(--sv-font-xs) / calc(1rem * var(--sv-line-k, 1)) var(--sv-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
 
 /* ----- Tabs (views of one thing) and Segmented (one value of a few) (ds-polish/segmented-tabs.md). Each has one indicator
- * that slides to the selected item (indicator.ts writes --ind-x / --ind-w): a 2px bar under tabs, a raised pill in the
- * segmented control's well. Both move on the snappy spring (see "The indicators' motion" below). */
+ * that slides to the selected item (indicator.ts writes --ind-x / --ind-w): a 2px bar under tabs, a raised thumb in the
+ * segmented control's track. Both move on the snappy spring (see "The indicators' motion" below). */
 .ui-tabs { position: relative; display: flex; gap: var(--sv-space-1); min-width: 0; overflow-x: auto; box-shadow: inset 0 -1px 0 var(--sv-hairline); scrollbar-width: none; }
 .ui-tab {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2); flex: none; isolation: isolate;
@@ -569,46 +591,42 @@
 .ui-tabs-indicator { position: absolute; z-index: 1; left: 0; bottom: 0; width: var(--ind-w, 0); height: 2px; border-radius: 2px 2px 0 0; background: var(--sv-accent); translate: var(--ind-x, 0) 0; pointer-events: none; }
 .ui-tab:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-tab:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
-/* Segmented: a sunken well (a hue hairline and a hair of inner shade), pill segments inside a pill track (concentric). The
- * chosen one is marked by the indicator, whose look is four custom properties of the well: its fill (--seg-ind-bg), its
+/* Segmented: a flat track, radius 10, its segments radius 7 (10 − 3, concentric). The chosen one is marked by the
+ * indicator, whose look is four custom properties of the well: its fill (--seg-ind-bg), its
  * edge (--seg-ind-edge, an inset ring, so it never changes its size), its depth (--seg-ind-depth) and the chosen segment's
- * ink (--seg-on-ink). Decided (2026-12-03, the first of T8b's options): the raised white with no edge of its own, lifted off
- * the well by a hairline of shadow and two soft ones — 1.1:1 against the well (#f3eefa), so its shadow and the chosen words'
- * full ink (16.8:1, the others muted) are what mark it. Grafito keeps its raised surface and top highlight, about 1.2:1. */
+ * ink (--seg-on-ink). The raised white with no edge of its own, lifted off the track by a hairline of shadow and a soft
+ * one: 1.1:1 against the track, so its shadow and the chosen words' full ink (the others muted) are what mark it. Grafito
+ * keeps its raised surface and top highlight, about 1.2:1. */
 .ui-segmented { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; box-sizing: border-box; max-width: 100%; min-height: var(--sv-control-md); padding: 3px;
-  border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(32 16 54 / 6%);
+  border: 0; border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken);
   --seg-ind-bg: var(--sv-surface); --seg-ind-edge: transparent; --seg-on-ink: var(--sv-text);
-  --seg-ind-depth: 0 0 0 .5px rgb(32 16 54 / 10%), 0 1px 2px rgb(32 16 54 / 10%), 0 2px 6px -2px rgb(32 16 54 / 12%); }
-[data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  --seg-ind-depth: 0 0 0 .5px rgb(32 16 54 / 9%), 0 1px 2px rgb(32 16 54 / 9%); }
+[data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%);
   --seg-ind-bg: var(--sv-surface-raised); --seg-ind-edge: transparent; --seg-ind-depth: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
-.ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: var(--sv-radius-pill);
+.ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: calc(var(--sv-radius-md) - 3px);
   background: var(--seg-ind-bg); box-shadow: inset 0 0 0 1px var(--seg-ind-edge), var(--seg-ind-depth); pointer-events: none; }
 .ui-segment {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-1-5); flex: 1 1 auto; min-width: 0;
-  padding: 0 14px; margin: 0; border: 0; border-radius: var(--sv-radius-pill);
-  background: transparent; color: var(--sv-text-muted); font: 600 var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap; cursor: pointer;
+  padding: 0 14px; margin: 0; border: 0; border-radius: calc(var(--sv-radius-md) - 3px);
+  background: transparent; color: var(--sv-text-muted); font: var(--sv-weight-medium) var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap; cursor: pointer;
   transition: color var(--sv-dur-swap) var(--sv-ease), scale var(--sv-dur-fast) var(--sv-ease-out);
 }
 .ui-segment svg { width: 16px; height: 16px; flex: none; }
 /* A label one line, cut with an ellipsis where the well is narrower than its words (its full words stay its name); its box a
  * line and a half tall, so the cut never takes a descender (the segment's own line is 1), as Badge's label. */
 .ui-segment-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
-/* Hover (the neutral rule, S7): a wash the indicator's shape, inside the segment (the well's 3px in, as the indicator), so it
- * previews where the choice would land; the hairlines beside it go, as beside the chosen one. Pressed: a firmer wash. */
+/* Hover (the neutral rule, S7): a wash the indicator's shape, inside the segment (the track's 3px in, as the indicator), so
+ * it previews where the choice would land. Pressed: a firmer wash. */
 .ui-segment::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: transparent; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
 @media (hover: hover) {
   .ui-segment:not([aria-checked="true"]):not(:disabled):hover { color: var(--sv-text); }
   .ui-segment:not([aria-checked="true"]):not(:disabled):hover::after { background: var(--sv-hover); }
   .ui-segment:not([aria-checked="true"]):not(:disabled):hover:active::after { background: var(--sv-pressed); }
-  .ui-segment:not(:disabled):hover::before, .ui-segment:not(:disabled):hover + .ui-segment::before { opacity: 0; }
 }
 @media (pointer: coarse) { .ui-segment:not([aria-checked="true"]):not(:disabled):active::after { background: var(--sv-pressed); } }
 .ui-segment[aria-checked="true"] { color: var(--seg-on-ink); }
 @media (hover: hover) { .ui-segment:not([aria-checked="true"]):not(:disabled):hover:active { scale: .97; transition-duration: var(--sv-dur-press); } }
 @media (pointer: coarse) { .ui-segment:not([aria-checked="true"]):not(:disabled):active { scale: .97; transition-duration: var(--sv-dur-press); } }
-/* Apple's detail: a hairline between two unselected segments, none beside the selected one. */
-.ui-segment + .ui-segment::before { content: ""; position: absolute; inset-inline-start: 0; top: 25%; bottom: 25%; width: 1px; background: var(--sv-hairline-strong); transition: opacity var(--sv-dur-swap) var(--sv-ease); }
-.ui-segment[aria-checked="true"]::before, .ui-segment[aria-checked="true"] + .ui-segment::before { opacity: 0; }
 .ui-segment:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-segment:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
 .ui-segmented--sm { min-height: var(--sv-control-sm); }
@@ -617,14 +635,13 @@
 /* Its indicator can be dragged (Segmented.tsx, thumb-drag.ts): a horizontal move on it is the control's, a vertical one still
  * scrolls the page. Pressed on the chosen segment, the indicator gives a little (96%, below); dragged, it follows the pointer
  * (inline, with no transition) and the segment it is over wears the chosen words' ink, the chosen one's going back to the
- * others' while it is away; the hairlines and the pointer's wash keep out of its way. Let go, it snaps on its spring. Its words
+ * others' while it is away; the pointer's wash keeps out of its way. Let go, it snaps on its spring. Its words
  * are never selected by a drag across them, as a button's are not. */
 .ui-segmented { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
 .ui-segmented[data-dragging] { cursor: grabbing; }
 .ui-segmented[data-dragging] .ui-segment { cursor: inherit; }
 .ui-segmented[data-dragging] .ui-segment[aria-checked="true"]:not([data-under]) { color: var(--sv-text-muted); }
 .ui-segmented[data-dragging] .ui-segment[data-under] { color: var(--seg-on-ink); }
-.ui-segmented[data-dragging] .ui-segment::before { opacity: 0; }
 .ui-segmented[data-dragging] .ui-segment:not(:disabled)::after { background: transparent; }
 
 /* ----- The indicators' motion (indicator.ts): Tabs' bar, Segmented's pill and a navigation's current entry slide on the
@@ -699,37 +716,38 @@
 @media (prefers-reduced-motion: reduce) { :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; } }
 :root[data-motion="still"] :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; }
 
-/* ----- Navigation list: a page's sections beside its content. Entries on the size scale: md (40, 44 on a touch screen),
- * icons 18 in one column 12px in, label 10px after; a sub-entry 34 (40 on touch), its icon under its parent's label when
+/* ----- Navigation list: a page's sections beside its content, flat rows with no edge. Entries are rows (--sv-row: 36, 44 on
+ * a touch screen), icons 18 in one column 12px in, label 10px after; a sub-entry 34 (40 on touch), its icon under its parent's label when
  * its list is indented 28 (icon 18 + gap 10). */
 .ui-nav { position: relative; isolation: isolate; display: grid; align-content: start; gap: var(--sv-space-0-5); }
 .ui-nav-item {
-  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); margin: 0;
-  border: 0; border-radius: var(--sv-radius-md); background: transparent; color: var(--sv-text-muted);
-  font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); text-align: start; white-space: nowrap; cursor: pointer;
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-row); padding: 0 var(--sv-space-3); margin: 0;
+  border: 0; border-radius: var(--sv-radius-md); background: transparent; color: var(--sv-text);
+  font: var(--sv-weight-regular) var(--sv-font-md) / 1 var(--sv-font-sans); text-align: start; white-space: nowrap; cursor: pointer;
 }
-.ui-nav-item svg { flex: none; width: 18px; height: 18px; }
+.ui-nav-item svg { flex: none; width: 18px; height: 18px; color: var(--sv-text-subtle); }
 /* An entry never overflows: its label gives way (an ellipsis), its marks (a dot, a badge) never. */
 .ui-nav-item { min-width: 0; overflow: hidden; }
 .ui-nav-item > span:not([class]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-nav-item > .ui-badge { flex: none; }
 .ui-nav-item--sub { min-height: 34px; font-size: var(--sv-font-sm); }
 @media (pointer: coarse) { .ui-nav-item--sub { min-height: 40px; } }
-@media (hover: hover) { .ui-nav-item:hover { background: var(--sv-hover); color: var(--sv-text); } }
-.ui-nav-item[aria-current="page"] { color: var(--sv-accent-text); font-weight: var(--sv-weight-semibold); }
-/* A navigation without an indicator: the current entry fills itself, and answers the pointer a step deeper in its colour. */
-.ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"] { background: var(--sv-accent-soft); }
-@media (hover: hover) { .ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"]:hover { background: var(--sv-accent-soft-hover); } }
+@media (hover: hover) { .ui-nav-item:hover { background: var(--sv-hover); } }
+/* The current one: the selected fill, its icon violet, its words a weight up. */
+.ui-nav-item[aria-current="page"] { font-weight: var(--sv-weight-medium); }
+.ui-nav-item[aria-current="page"] svg { color: var(--sv-accent); }
+/* A navigation without an indicator: the current entry fills itself. */
+.ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"] { background: var(--sv-selected); }
 .ui-nav-item:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 /* A navigation's indicator (per-component §25: vertical tabs that stay a navigation, nav + aria-current): one shape behind
  * the current entry (indicator.ts) that slides to the next one, down the list and into an indented, shorter sub-entry,
- * resizing as it goes; the current entry keeps only its ink and weight, and the pointer's wash over it. An accent-soft
- * pill (the entry's radius) with an accent mark at its inline start: the cue beyond colour (decided 2026-12-03, "A"). The mark
+ * resizing as it goes; the current entry keeps only its ink and weight, and the pointer's wash over it. A pill in the
+ * selected fill (the entry's radius) with a violet mark at its inline start: the cue beyond colour (decided 2026-12-03, "A"). The mark
  * is a 3px capsule, rounded at both ends, centred, 70% of the pill's height (28px on an entry, 24 on a sub-entry; never the
  * row's full height), 4px in from the pill's edge — inside it, not on its edge — so its ends never meet the pill's rounded
  * corners; it is part of the pill, stretching with it as it travels. */
 .ui-nav-indicator { position: absolute; z-index: -1; top: 0; left: 0; width: var(--ind-w, 0); height: var(--ind-h, 0); translate: var(--ind-x, 0) var(--ind-y, 0);
-  border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); pointer-events: none; }
+  border-radius: var(--sv-radius-md); background: var(--sv-selected); pointer-events: none; }
 .ui-nav-indicator::before { content: ""; position: absolute; inset-inline-start: 4px; top: 50%; width: 3px; height: 70%; translate: 0 -50%;
   border-radius: var(--sv-radius-pill); background: var(--sv-accent); }
 
@@ -1279,13 +1297,32 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-dialog[data-layout] .ui-dialog-surface { scale: none !important; translate: none !important; transition-duration: var(--sv-dur-fast) !important; }
 }
 
-/* ----- Popover (level 2, ds-polish/tooltip-popover.md): radius 14, padding 16, the plain raised surface, a hairline ring and the
- * menu's shadow, nothing laid over it (test/popover-look-css.test.cjs); it scales in from its trigger's side (150ms) and fades
- * out (100ms). */
-.ui-popover { z-index: var(--sv-z-popover); display: grid; gap: var(--sv-space-3); width: min(20rem, calc(100vw - 24px)); padding: var(--sv-space-4); border: 0; border-radius: var(--sv-radius-lg);
-  background: var(--sv-surface-raised); color: var(--sv-text); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
-  transform-origin: var(--radix-popover-content-transform-origin); }
-[data-theme="dark"] .ui-popover { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+/* ----- One surface for everything that opens: the popover, the menu (a button's, the context one, a submenu) and the
+ * list of a select or a combobox. Radius 14, the plain raised surface, a fine ring and one soft shadow, nothing laid
+ * over it (test/popover-look-css.test.cjs); 6px from what opened it, on its start or end edge (the components set both).
+ * Rows lie in 6px of padding at radius 8 (14 − 6, concentric); a popover of words insets them 16px. */
+.ui-popover, .ui-menu, .ui-select-content {
+  border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text);
+  box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);
+}
+[data-theme="dark"] :is(.ui-popover, .ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+/* A list too long for its surface ends in a fade, never in half a word (lib/scroll-fade.ts marks the edges its box runs
+ * past). On the box that scrolls, inside the surface: the surface and its shadow stay whole. */
+[data-fade-start], [data-fade-end] { --fade-start: 0px; --fade-end: 0px;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
+[data-fade-start] { --fade-start: 28px; }
+[data-fade-end] { --fade-end: 28px; }
+
+/* ----- Popover: what it holds scrolls in .ui-popover-body once the room beside its trigger is too short for it. It scales
+ * in from its trigger's side (150ms) and fades out (100ms). A feature sizes it with --pop-pad, --pop-gap and --pop-max. */
+.ui-popover { z-index: var(--sv-z-popover); display: grid; grid-template-columns: minmax(0, 1fr); width: min(20rem, calc(100vw - 24px));
+  font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); transform-origin: var(--radix-popover-content-transform-origin); }
+.ui-popover-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--pop-gap, var(--sv-space-3)); min-width: 0; padding: var(--pop-pad, var(--sv-space-4));
+  max-height: min(var(--pop-max, 100vh), var(--radix-popover-content-available-height, 100vh)); overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; }
+.ui-popover-body:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
+/* A popover of rows: the surface's own 6px round them. */
+.ui-popover[data-layout="rows"] { --pop-pad: var(--sv-space-1-5); --pop-gap: var(--sv-space-0-5); }
 .ui-popover[data-state="open"] { animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out); }
 .ui-popover[data-state="closed"] { animation: ui-fade-out var(--sv-dur-exit) var(--sv-ease-in) forwards; }
 .ui-popover:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
@@ -1303,25 +1340,18 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="top"] { --pop-from: 4px; }
 :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="left"], :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="right"] { --pop-from: 0px; }
 
-/* ----- Menu (ds-polish/menu.md, per-component §15): one surface and one item recipe for the dropdown, the context menu and
- * the select's list. Radius 14, padding 6, items 36 high (44 on touch) at radius 8 (14 − 6, concentric), a hairline ring
- * and the popover's layered shadow, one highlight token for all of them. Never wider than the room beside its trigger.
- * It opens from its trigger in 140ms (scale .97, 4px toward its side) and leaves in 90ms, shrinking a little toward it
- * (.98); a context menu opens with no motion, and one opened from the keys opens and closes at once (R1 §1.5). */
-.ui-menu, .ui-select-content {
-  --sv-menu-highlight: var(--sv-accent-soft);
-  /* The highlight's 1px inner edge, so it reads as a pill rather than a flat wash (per-component §15, Interest). */
-  --sv-menu-highlight-edge: color-mix(in srgb, var(--sv-accent) 12%, transparent);
-  border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text);
-  box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);
-}
-[data-theme="dark"] :is(.ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+/* ----- Menu: the dropdown and the context menu. Never wider than the room beside its trigger, never taller (its rows
+ * scroll in .ui-menu-scroll). It opens from its trigger in 140ms (scale .97, 4px toward its side) and leaves in 90ms,
+ * shrinking a little toward it (.98); a context menu opens with no motion, and one opened from the keys opens and closes
+ * at once (R1 §1.5). */
 .ui-menu {
-  z-index: var(--sv-z-popover); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 13rem; padding: 6px;
+  z-index: var(--sv-z-popover); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 13rem;
   max-width: min(28rem, var(--radix-dropdown-menu-content-available-width, var(--radix-context-menu-content-available-width, 28rem)));
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin));
 }
-.ui-menu > * { min-width: 0; }
+.ui-menu-scroll { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: var(--sv-space-1-5); border-radius: inherit;
+  max-height: var(--radix-dropdown-menu-content-available-height, var(--radix-context-menu-content-available-height, 100vh)); overflow-y: auto; overscroll-behavior: contain; }
+.ui-menu-scroll > * { min-width: 0; }
 .ui-menu, .ui-select-content { --pop-scale: .97; }
 .ui-menu[data-state="open"] { animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out); }
 /* Leaving, it takes no pointer: nothing under it lights up on its way out. */
@@ -1334,25 +1364,28 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-menu[data-state="closed"] { animation: ui-fade-out var(--sv-dur-exit) var(--sv-ease-in) forwards; }
   .ui-menu[data-kind="context"][data-state="open"], .ui-menu[data-keyboard] { animation: none; }
 }
+
+/* ----- The row, the same in every one of them: --sv-row tall (36px, 44 on touch), radius 8, 14px, a 13px second line.
+ * The row the pointer or the keys are on takes the light highlight, with no transition: it must feel instant. The chosen
+ * one has a violet check and nothing else. What the keys reach also wears the focus ring, inside the row: the highlight
+ * alone is too faint to find. Destructive rows go last, after a separator, in red. */
 /* An item: [icon 16] label [›]. One line; a label too long for the surface is cut short with an ellipsis. */
-.ui-menu-item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: var(--sv-radius-sm); color: var(--sv-text);
+.ui-menu-item { display: flex; align-items: center; gap: 10px; min-height: var(--sv-row); padding: 0 var(--sv-space-2); border-radius: var(--sv-radius-sm); color: var(--sv-text);
   font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); white-space: nowrap;
   outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .ui-menu-item-icon { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--sv-text-muted); }
 .ui-menu-item-icon > svg { width: 16px; height: 16px; }
 .ui-menu-item-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Labels share one start column: where any item has an icon, one without keeps its slot (10 + 16 + 10). */
-.ui-menu:has(.ui-menu-item-icon) .ui-menu-item:not(:has(> .ui-menu-item-icon)) { padding-inline-start: 36px; }
-/* The highlight follows the pointer and the keys as one, with no transition: it must feel instant. An item whose submenu
- * is open keeps it. */
-.ui-menu-item:is([data-highlighted], [data-state="open"]) { background: var(--sv-menu-highlight); box-shadow: inset 0 0 0 1px var(--sv-menu-highlight-edge); }
+/* Labels share one start column: where any item has an icon, one without keeps its slot (8 + 16 + 10). */
+.ui-menu:has(.ui-menu-item-icon) .ui-menu-item:not(:has(> .ui-menu-item-icon)) { padding-inline-start: 34px; }
+/* An item whose submenu is open keeps the highlight. */
+.ui-menu-item:is([data-highlighted], [data-state="open"]) { background: var(--sv-highlight); }
 .ui-menu-item:is([data-highlighted], [data-state="open"]) .ui-menu-item-icon { color: var(--sv-text); }
-/* What the keys reach also wears the focus ring, inside the item: the soft highlight alone is too faint to find. A
- * pointer's highlight does not (the browser's :focus-visible tells them apart). */
+/* A pointer's highlight wears no ring (the browser's :focus-visible tells them apart). */
 .ui-menu-item:focus-visible { outline: var(--sv-focus-ring); outline-offset: -2px; }
 /* Destructive: the danger's ink, its icon included, and its own soft highlight. */
 .ui-menu-item[data-danger], .ui-menu-item[data-danger] .ui-menu-item-icon { color: var(--sv-danger); }
-.ui-menu-item[data-danger][data-highlighted] { background: var(--sv-danger-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-danger) 14%, transparent); }
+.ui-menu-item[data-danger][data-highlighted] { background: var(--sv-danger-soft); }
 /* A finger gets no highlight before it lets go: pressed, the item says so at once. */
 .ui-menu-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-menu-item[data-disabled] { color: var(--sv-disabled-text); cursor: default; }
@@ -1364,34 +1397,32 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-menu-item-end > svg:dir(rtl) { transform: scaleX(-1); }
 .ui-menu-item:is([data-highlighted], [data-state="open"]):dir(rtl) .ui-menu-item-end { translate: -2px 0; }
 @media (prefers-reduced-motion: reduce) { .ui-menu-item-end { transition: none; } }
-/* Between kinds of items (the ordinary ones, then the destructive ones): a hairline across the whole surface. */
-.ui-menu-separator { height: 1px; margin: 6px -6px; background: var(--sv-hairline); }
+/* Between kinds of rows (the ordinary ones, then the destructive ones): a hairline from where the words start. */
+.ui-menu-separator { height: 1px; margin: 6px var(--sv-space-2); background: var(--sv-hairline); }
 /* A group's heading: small and quiet, on the items' start edge, never chosen. */
-.ui-menu-label { padding: var(--sv-space-2) 10px var(--sv-space-1); overflow: hidden; color: var(--sv-text-subtle); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
+.ui-menu-label { padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-1); overflow: hidden; color: var(--sv-text-subtle); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
   line-height: calc(1rem * var(--sv-line-k, 1)); white-space: nowrap; text-overflow: ellipsis; user-select: none; }
 /* The macOS selection blink: off and on once before the menu closes, in the item's own highlight (a destructive one's
- * danger-soft), without the highlight's edge. The item's own fill steps aside for a layer under its label, in that
- * highlight, which blinks by its opacity (two steps, on the compositor: nothing repaints); Select's chosen row blinks
- * on the same layer, keeping whatever edge its row has. */
+ * danger-soft). The item's own fill steps aside for a layer under its label, in that highlight, which blinks by its
+ * opacity (two steps, on the compositor: nothing repaints); Select's chosen row blinks on the same layer. */
 .ui-menu-item[data-danger] { --sv-menu-blink: var(--sv-danger-soft); }
-.ui-menu .ui-menu-item[data-blink] { position: relative; isolation: isolate; background: none; box-shadow: none; }
+.ui-menu .ui-menu-item[data-blink] { position: relative; isolation: isolate; background: none; }
 .ui-menu .ui-menu-item[data-blink]::before, .ui-select-item[data-picked]::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: inherit; pointer-events: none;
-  background: var(--sv-menu-blink, var(--sv-menu-highlight)); animation: ui-menu-blink var(--sv-dur-fast) steps(1, end);
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--sv-menu-blink, var(--sv-highlight)); animation: ui-menu-blink var(--sv-dur-fast) steps(1, end);
 }
 @keyframes ui-menu-blink { 0% { opacity: 0; } 50% { opacity: 1; } }
-@media (pointer: coarse) { .ui-menu-item { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .ui-popover[data-state] { animation-name: ui-appear; animation-duration: var(--sv-dur-exit); } .ui-popover[data-state="closed"] { animation: none; } }
 
-/* ----- Select's list: dropped from its box, at least as wide (wider for what its options say), up to 24rem tall and
- * never past the screen's edge; it goes up when there is no room below. Pointing at an option and moving to it with
- * the keyboard are one highlight; the chosen one has a check, every check in one column at the row's end, a badge just
- * before it; a disabled one is greyed, with why under it. Its labels start where the box's value does (13px from the
- * edge: the box's 1px border and 12px padding; 11px when small). It scales in from its box (140ms) and fades out (90ms);
- * after a pick, the chosen row blinks once (the menus' 120ms) and then the list fades. */
+/* ----- Select's list: dropped from its box and as wide as it, up to 24rem tall and never past the screen's edge; it goes
+ * up when there is no room below. Pointing at an option and moving to it with the keyboard are one highlight; every check
+ * is in one column at the row's end, a badge just before it; a disabled one is greyed, with why under it. Its labels
+ * start where the box's value does (13px from the edge: the box's 1px border and 12px padding; 11px when small). It
+ * scales in from its box (140ms) and fades out (90ms); after a pick, the chosen row blinks once (the menus' 120ms) and
+ * then the list fades. */
 .ui-select-content {
   z-index: var(--sv-z-popover); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
-  min-width: var(--radix-select-trigger-width); max-width: min(28rem, var(--radix-select-content-available-width, 28rem));
+  width: var(--radix-select-trigger-width); max-width: var(--radix-select-content-available-width, 100vw);
   max-height: min(24rem, var(--radix-select-content-available-height, 24rem));
   font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   transform-origin: var(--radix-select-content-transform-origin); animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out);
@@ -1405,20 +1436,28 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-select-content[data-state="closed"], .ui-select-content[data-state="closed"][data-picked] { animation: ui-fade-out var(--sv-dur-exit) var(--sv-ease-in) forwards; }
   .ui-select-item[data-picked]::before { animation: none; }
 }
-.ui-select-viewport { padding: var(--sv-space-1-5); }
+/* What scrolls keeps the row the keys reach clear of the fade. */
+.ui-select-viewport { padding: var(--sv-space-1-5); scroll-padding-block: 28px; }
 .ui-select-item {
-  position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-2); min-height: 36px; padding-block: 7px; padding-inline: 7px var(--sv-space-2);
+  position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-2); min-height: var(--sv-row); padding-block: 7px; padding-inline: 7px var(--sv-space-2);
   border-radius: var(--sv-radius-sm); color: var(--sv-text); outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-.ui-select-item[data-highlighted] { background: var(--sv-menu-highlight); box-shadow: inset 0 0 0 1px var(--sv-menu-highlight-edge); }
-.ui-select-item[data-highlighted]:not([data-disabled]) .ui-select-icon { color: var(--sv-text); }
+/* The highlight: Radix's and the combobox's data-highlighted, a command list's data-selected (ListOption). */
+.ui-select-item:is([data-highlighted], [data-selected="true"]) { background: var(--sv-highlight); }
+/* The ring on what the keys reach: an option with the focus, or, where the focus stays in a field, the highlighted one of
+ * a list its keys last moved (lib/keyed-list.ts). */
+.ui-select-item:focus-visible, [data-keys] .ui-select-item:is([data-highlighted], [data-selected="true"]) { outline: var(--sv-focus-ring); outline-offset: -2px; }
+/* A list opened with the pointer highlights its chosen option before anything points at it: the check alone says it, and
+ * the highlight is back while the pointer is on it. */
+:root[data-input="pointer"] .ui-select-item[data-state="checked"]:is([data-highlighted], [data-selected="true"]):not([data-keys] *) { background: none; }
+@media (hover: hover) { :root[data-input="pointer"] .ui-select-item[data-state="checked"]:is([data-highlighted], [data-selected="true"]):hover { background: var(--sv-highlight); } }
+.ui-select-item:is([data-highlighted], [data-selected="true"]):not([data-disabled]) .ui-select-icon { color: var(--sv-text); }
 .ui-select-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-/* Chosen: its highlight is the blink's layer (the menus' recipe, above), so the row's own fill steps aside. */
+/* Picked: its highlight is the blink's layer (the menus' recipe, above), so the row's own fill steps aside. */
 .ui-select-item[data-picked] { isolation: isolate; background: none; }
 .ui-select:not(:disabled, [data-disabled], [data-search][data-state="open"]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-.ui-select-item[data-state="checked"] { font-weight: var(--sv-weight-medium); }
 .ui-select-item[data-disabled] { color: var(--sv-disabled-text); cursor: not-allowed; }
-.ui-select-item-text { display: grid; flex: 1; min-width: 0; }
+.ui-select-item-text { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ui-select-item-description, .ui-select-item-reason { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-select-item[data-disabled] .ui-select-item-description { color: var(--sv-disabled-text); }
 /* Icon, badge and check sit on the label's line, however many lines follow it. */
@@ -1428,21 +1467,16 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-select-item[data-disabled] .ui-select-icon { color: var(--sv-disabled-text); }
 .ui-select-item-check { justify-content: center; width: 16px; color: var(--sv-accent-text); }
 .ui-select-label { display: block; padding-block: var(--sv-space-2) var(--sv-space-1); padding-inline: 7px var(--sv-space-2); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-subtle); }
-.ui-select-separator { height: 1px; margin: 6px -6px; background: var(--sv-hairline); }
-.ui-select-scroll { display: flex; flex: none; align-items: center; justify-content: center; height: 24px; color: var(--sv-text-muted); cursor: default; }
-.ui-select-content[data-size="sm"] { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.ui-select-content[data-size="sm"] .ui-select-item { min-height: 32px; padding-block: 6px; padding-inline-start: 5px; gap: var(--sv-space-1-5); }
+.ui-select-separator { height: 1px; margin: 6px var(--sv-space-2); background: var(--sv-hairline); }
+.ui-select-content[data-size="sm"] .ui-select-item { padding-inline-start: 5px; gap: var(--sv-space-1-5); }
 .ui-select-content[data-size="sm"] .ui-select-label { padding-inline-start: 5px; }
-.ui-select-content[data-size="sm"] :is(.ui-select-icon, .ui-select-item-badge, .ui-select-item-check) { height: 1.25rem; }
-/* A finger's size where there is no mouse. */
-@media (pointer: coarse) {
-  .ui-select-item, .ui-select-content[data-size="sm"] .ui-select-item { min-height: 44px; padding-block: 11px; }
-}
+/* A finger's size where there is no mouse (--sv-row is 44px there). */
+@media (pointer: coarse) { .ui-select-item { padding-block: 11px; } }
 /* With search (a popover): the options alone, the search being typed in the box. As wide as its box, and never narrower
  * than a search needs; while open it keeps the tallest it has been (Select.tsx), so it never leaves its side as fewer
  * options match, and never taller than the room on that side, which a phone's keyboard takes from. */
 .ui-select-popover {
-  width: max(var(--radix-popover-trigger-width), 16rem); min-width: var(--radix-popover-trigger-width); max-width: min(28rem, var(--radix-popover-content-available-width, 28rem));
+  width: max(var(--radix-popover-trigger-width), 16rem); max-width: var(--radix-popover-content-available-width, 100vw);
   height: var(--ui-select-kept, auto); max-height: min(24rem, var(--radix-popover-content-available-height, 24rem)); transform-origin: var(--radix-popover-content-transform-origin);
 }
 .ui-select-popover .ui-select-viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -1640,9 +1674,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The shortcut field (ShortcutField.tsx): the whole field is the button; the keys as caps, a ↺ and a round quiet × inside it,
    a clear margin from its right edge. */
 .ui-shortcut-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
-.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-border-strong); border-radius: 10px; background: var(--sv-surface); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
+.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-field-edge); border-bottom-color: var(--sv-border-strong); border-radius: 10px; background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
 /* Hover firms its edge as a field's does (neutral); the accent is recording's alone. */
-@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-text-muted); } }
+@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-field-edge-hover); border-bottom-color: var(--sv-text-muted); } }
 .ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-accent) 22%, transparent); }
 .ui-shortcut[data-invalid] { border-color: var(--sv-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-danger) 18%, transparent); }
 .ui-shortcut-field { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px 0 0 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
@@ -1748,8 +1782,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @media (prefers-reduced-motion: reduce) { .ui-radio { transition: none; } }
 
 /* ----- DescriptionList (DescriptionList.tsx): terms and their values. In columns, each term beside its value (the term's
- * column as wide as its longest), in the small size; stacked, each term over its value, a small heading in the muted ink.
- * An item's box is no box: its term and its value lie in the list's grid. A long value wraps anywhere rather than overflow. */
+ * column as wide as its longest), in the small size; stacked, each term over its value, a small heading in the muted ink;
+ * in both an item's box is no box: its term and its value lie in the list's grid. In details, each item is a row. A long value wraps anywhere rather than overflow. */
 .ui-dl { display: grid; margin: 0; }
 .ui-dl-item { display: contents; }
 .ui-dl-value { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--sv-text); }
@@ -1761,3 +1795,22 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-dl[data-layout="stacked"] > .ui-dl-item:first-child > .ui-dl-term { margin-top: 0; }
 .ui-dl[data-layout="stacked"] .ui-dl-value { line-height: calc(1.375rem * var(--sv-line-k, 1)); }
+/* Details (the call's details): the icon in a neutral 36px tile, the small name over the value, and the state at the end, a
+ * dot and a word. No row is boxed; a list after another is parted by a hairline from where the words start. */
+.ui-dl[data-layout="details"] { grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-0-5); font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
+.ui-dl[data-layout="details"] > .ui-dl-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); grid-template-rows: auto auto; align-content: center;
+  column-gap: var(--sv-space-3); min-height: 52px; padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-2) calc(36px + var(--sv-space-2) + var(--sv-space-3)); }
+.ui-dl[data-layout="details"] .ui-dl-term { grid-column: 1; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
+.ui-dl[data-layout="details"] .ui-dl-value { grid-column: 1; }
+.ui-dl-icon { position: absolute; top: var(--sv-space-2); inset-inline-start: var(--sv-space-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--sv-radius-md);
+  background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
+.ui-dl-icon > svg { width: 18px; height: 18px; }
+.ui-dl-state { display: flex; grid-column: 2; grid-row: 1 / span 2; align-items: center; align-self: center; justify-self: end; gap: var(--sv-space-1-5); margin: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-align: end; }
+.ui-dl-state:is([data-status="attention"], [data-status="error"]) { color: var(--sv-text); font-weight: var(--sv-weight-medium); }
+/* A state's word starts with a capital at the row's end, however a sentence elsewhere writes it. */
+.ui-dl-state-label { display: inline-block; min-width: 0; }
+.ui-dl-state-label::first-letter { text-transform: uppercase; }
+.ui-dl-extra { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-1-5); min-width: 0; margin: var(--sv-space-1-5) 0 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); overflow-wrap: anywhere; }
+.ui-dl-extra > * { justify-self: start; }
+.ui-dl-extra > [role="progressbar"] { justify-self: stretch; }
+.ui-dl[data-layout="details"] + .ui-dl[data-layout="details"]::before { content: ""; height: 1px; margin: var(--sv-space-1-5) var(--sv-space-2) var(--sv-space-1) calc(36px + var(--sv-space-2) + var(--sv-space-3)); background: var(--sv-hairline); }

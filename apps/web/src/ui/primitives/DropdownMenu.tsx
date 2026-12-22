@@ -1,7 +1,8 @@
 import { collisionPadding } from "../lib/safe-area";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
-import { MenuItemBody, SUB_OPEN_KEYS, ownEvents, useKeyboardOpen, type MenuItemLook } from "./menu-parts";
+import { SURFACE_GAP } from "../lib/surface";
+import { MenuItemBody, MenuRows, SUB_OPEN_KEYS, ownEvents, useKeyboardOpen, type MenuItemLook } from "./menu-parts";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
 
 interface DropdownMenuProps {
@@ -13,9 +14,9 @@ interface DropdownMenuProps {
   onCloseAutoFocus?: (event: Event) => void;
   /** Open when it first draws (the catalogue shows it open). */
   defaultOpen?: boolean;
-  /** Which of its trigger's edges it lines up with: its start, its centre (Radix's default) or its end. A row's ⋯ at the
-   *  row's end opens end-aligned, so the menu stays over the row (the conversation menu's closed design). */
-  align?: "start" | "center" | "end";
+  /** Which of its trigger's edges it lines up with. A row's ⋯ at the row's end opens end-aligned, so the menu stays over
+   *  the row (the conversation menu's closed design). */
+  align?: "start" | "end";
 }
 
 /** The keys that open a menu from its trigger (Radix's own). */
@@ -24,7 +25,7 @@ const OPEN_KEYS: ReadonlySet<string> = new Set(["Enter", " ", "ArrowDown"]);
 /* A button's menu (the Radix menu-button pattern). One surface and item recipe with the context menu (styles/components.css, Menu): it
  * scales in from its trigger's side in 140ms and leaves in 90ms, shrinking a little toward it. Opened from the keyboard it
  * shows and goes at once, with no motion (R1 §1.5: what the keys drive many times a day does not animate). */
-export function DropdownMenu({ label, trigger, children, onCloseAutoFocus, defaultOpen = false, align = "center" }: DropdownMenuProps) {
+export function DropdownMenu({ label, trigger, children, onCloseAutoFocus, defaultOpen = false, align = "start" }: DropdownMenuProps) {
   const provided = useOverlayPortal();
   // Its own open state, so it renders as it opens and finds where it is drawn (overlayContainer) from its trigger.
   const [open, setOpen] = useState(defaultOpen);
@@ -35,9 +36,9 @@ export function DropdownMenu({ label, trigger, children, onCloseAutoFocus, defau
       {/* Before Radix's own handlers, which open it on these. */}
       <DropdownPrimitive.Trigger asChild aria-label={label} ref={anchor} onPointerDown={opened.onPointer} onKeyDown={opened.onKey}>{trigger}</DropdownPrimitive.Trigger>
       <DropdownPrimitive.Portal container={overlayContainer(provided, anchor.current)}>
-        <DropdownPrimitive.Content className="ui-menu" align={align} sideOffset={6} collisionPadding={collisionPadding()} aria-label={label}
+        <DropdownPrimitive.Content className="ui-menu" align={align} sideOffset={SURFACE_GAP} collisionPadding={collisionPadding()} aria-label={label}
           data-keyboard={opened.keyboard || undefined} onCloseAutoFocus={onCloseAutoFocus}>
-          {children}
+          <MenuRows>{children}</MenuRows>
         </DropdownPrimitive.Content>
       </DropdownPrimitive.Portal>
     </DropdownPrimitive.Root>
@@ -88,8 +89,8 @@ export function DropdownMenuSub({ label, icon, children }: { label: ReactNode; i
         <MenuItemBody icon={icon} sub>{label}</MenuItemBody>
       </DropdownPrimitive.SubTrigger>
       <DropdownPrimitive.Portal container={overlayContainer(provided, anchor.current)}>
-        {/* Its first item level with the item that opened it (−6: the surface's padding), 2px clear of the parent's edge. */}
-        <DropdownPrimitive.SubContent className="ui-menu" sideOffset={8} alignOffset={-6} collisionPadding={collisionPadding()} data-keyboard={opened.keyboard || undefined}>{children}</DropdownPrimitive.SubContent>
+        {/* Its first item level with the item that opened it (−6: the surface's padding), 6px clear of the parent's edge. */}
+        <DropdownPrimitive.SubContent className="ui-menu" sideOffset={2 * SURFACE_GAP} alignOffset={-SURFACE_GAP} collisionPadding={collisionPadding()} data-keyboard={opened.keyboard || undefined}><MenuRows>{children}</MenuRows></DropdownPrimitive.SubContent>
       </DropdownPrimitive.Portal>
     </DropdownPrimitive.Sub>
   );

@@ -48,7 +48,7 @@ test("the menu is two sections split by a hairline, Rename on top and the remova
   render(<RoomProvider store={seeded()}><main><ConversationSidebar /></main></RoomProvider>);
   await openContext("Review the nightly backups");
   const context = screen.getByRole("menu", { name: "Options for Review the nightly backups" });
-  expect([...context.children].map((node) => node.getAttribute("role"))).toEqual(["menuitem", "separator", "menuitem"]);
+  expect([...context.querySelector(".ui-menu-scroll")!.children].map((node) => node.getAttribute("role"))).toEqual(["menuitem", "separator", "menuitem"]);
   expect(within(context).getByRole("menuitem", { name: "Rename" })).not.toHaveAttribute("data-danger");
   // Today's removal, with today's honest label: it takes the conversation off this device and deletes nothing.
   expect(within(context).getByRole("menuitem", { name: "Remove from this device" })).toHaveAttribute("data-danger");
@@ -59,7 +59,7 @@ test("the menu is two sections split by a hairline, Rename on top and the remova
   more.focus();
   await act(async () => { fireEvent.keyDown(more, { key: "Enter" }); });
   const dropdown = screen.getByRole("menu", { name: "Options for Review the nightly backups" });
-  expect([...dropdown.children].map((node) => node.getAttribute("role"))).toEqual(["menuitem", "separator", "menuitem"]);
+  expect([...dropdown.querySelector(".ui-menu-scroll")!.children].map((node) => node.getAttribute("role"))).toEqual(["menuitem", "separator", "menuitem"]);
   await act(async () => { fireEvent.click(within(dropdown).getByRole("menuitem", { name: "Remove from this device" })); });
   expect(actions.closeParticipant).toHaveBeenCalledOnce();
   expect(actions.renameParticipant).not.toHaveBeenCalled();

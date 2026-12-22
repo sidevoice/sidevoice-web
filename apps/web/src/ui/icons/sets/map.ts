@@ -11,7 +11,7 @@
 export const ICON_KEYS = [
   // the room
   "restore", "conversations", "machines", "thisComputer", "otherMachine", "edit", "delete", "voiceDetection", "connector",
-  "chevron", "closeUp", "moreAbove", "moreBelow", "sidebarCollapse", "sidebarExpand", "more", "moreVertical", "close", "copy",
+  "chevron", "closeUp", "sidebarCollapse", "sidebarExpand", "more", "moreVertical", "close", "copy",
   "refresh", "settings",
   // the call
   "microphone", "microphoneOff", "openApp", "externalLink", "link", "unlink", "eye", "eyeOff", "stop", "back",
@@ -63,8 +63,6 @@ export const ICONS: Record<IconKey, Choice> = {
   connector: "plug",
   chevron: "chevron-down",
   closeUp: "chevron-up",
-  moreAbove: "chevron-up",
-  moreBelow: "chevron-down",
   sidebarCollapse: "layout-sidebar-left-collapse",
   sidebarExpand: "layout-sidebar-left-expand",
   more: "dots",

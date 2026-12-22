@@ -15,7 +15,7 @@ test("a separator is a separator, and a destructive item has its icon (hidden fr
     <DropdownMenuItem danger icon={<svg data-testid="unlink" />} onSelect={remove}>Remove from this device</DropdownMenuItem>
   </DropdownMenu>);
   const menu = screen.getByRole("menu", { name: "Options for Fix the bug" });
-  const parts = [...menu.children].map((node) => node.getAttribute("role"));
+  const parts = [...menu.querySelector(".ui-menu-scroll")!.children].map((node) => node.getAttribute("role"));
   expect(parts).toEqual(["menuitem", "separator", "menuitem"]);
   const item = screen.getByRole("menuitem", { name: "Remove from this device" });
   expect(item).toHaveAttribute("data-danger");

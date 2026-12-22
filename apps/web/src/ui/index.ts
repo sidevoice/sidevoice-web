@@ -21,5 +21,7 @@ export * from "./lib/bytes";
 export * from "./lib/cn";
 export * from "./lib/focus-return";
 export * from "./lib/input-modality";
+export * from "./lib/keyed-list";
 export * from "./lib/safe-area";
+export * from "./lib/scroll-fade";
 export * from "./lib/text-field";

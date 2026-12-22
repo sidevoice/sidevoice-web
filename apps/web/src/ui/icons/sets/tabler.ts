@@ -4,7 +4,7 @@
 import type { IconKey, Drawings } from "./map";
 
 /** sha-256 of this file's table (sets/map.ts tableOf): the test fails a file its table has moved away from. */
-export const TABLE_HASH = "835bba99d0248df31268148525ac09459b8e3d38ac2cb3124351bf1b60fb7c94";
+export const TABLE_HASH = "8db0026f1aa0f25b45b7ef9be85e5ab9bee8f12aecce7c5a848ba0c30695cd7b";
 
 const drawings = [
   /* rotate */ "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19.95 11a8 8 0 1 0-.5 4m.5 5v-5h-5\"/>",
@@ -92,8 +92,6 @@ const set: Drawings<IconKey> = {
     connector: drawings[8],
     chevron: drawings[9],
     closeUp: drawings[10],
-    moreAbove: drawings[10],
-    moreBelow: drawings[9],
     sidebarCollapse: drawings[11],
     sidebarExpand: drawings[12],
     more: drawings[13],

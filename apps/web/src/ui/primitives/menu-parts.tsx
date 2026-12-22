@@ -1,5 +1,11 @@
 import { useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { OpenPageIcon } from "../icons/Icons";
+import { scrollFade } from "../lib/scroll-fade";
+
+/** A menu's rows in its surface: they scroll, ending in a fade, once the room beside the trigger is too short. */
+export function MenuRows({ children }: { children: ReactNode }) {
+  return <div className="ui-menu-scroll" ref={scrollFade}>{children}</div>;
+}
 
 /** What a menu item shows: its words, and the 16px icon before them. A destructive item (`danger`) always carries its icon
  *  (Delete when it deletes something, Unlink when it breaks a connection and deletes nothing): the type asks for it. It
