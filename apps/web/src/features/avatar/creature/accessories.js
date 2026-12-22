@@ -348,6 +348,7 @@ acc('bobble-hat', 'head', 'bobble hat', (ctx, k) => {
   k.part(k.ribbon(k.hitBody, k.axisAt(y0 + 0.07), u, v, 0.04, 0.1, 0.075), ctx.mix(ctx.accent, '#ffffff', 0.22));
   const top = cap.userData.top;
   k.part(blob(rp, rp, rp), C.white).position.set(top.x, top.y + rp * 0.7, top.z);
+  ctx.overEars(ctx.group);
 });
 
 // Straw hat with a red band: low rounded crown, wide brim with a slight droop, worn pushed back.

@@ -138,7 +138,7 @@ it("a chef hat's band covers the sharp edge of a can: the head shows nowhere ove
 });
 
 /** The hats worn over the ears. */
-const OVER_EARS = ["beret", "mortarboard", "chef-hat"];
+const OVER_EARS = ["beret", "mortarboard", "chef-hat", "bobble-hat"];
 it.each(OVER_EARS.flatMap((hat) => ["bear-ears", "cat-ears", "bunny-ears", "horns"].map((part) => [hat, part])))("a %s runs whole across %s: none is drawn where the hat is", (hatName, part) => {
   interface Masked extends Drawn { material: Drawn["material"] & { stencilWrite: boolean; stencilRef: number; stencilFunc: number; stencilZPass: number } }
   const meshes = (parts: string[]) => { const all: Masked[] = []; drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body: "box", parts }).item.c.root.traverse((o) => { if ((o as unknown as Masked).isMesh) all.push(o as unknown as Masked); }); return all; };
