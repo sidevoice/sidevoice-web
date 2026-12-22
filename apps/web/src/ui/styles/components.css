@@ -1046,12 +1046,12 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 
 /* ----- Progress (ProgressBar.tsx; ds R1 §6.3, R2 §21). A head — the label at its start, the value text at its end, on one
  * baseline; the value under the label once the head is too narrow for both, and its state word over its figure if even
- * that is too narrow — over a track in the sunken surface with an inset hairline. The fill is the track's width moved in
+ * that is too narrow — over a flat track. The fill is the track's width moved in
  * from its start edge by `--p` (translate: on the compositor, nothing laid out, and its rounded leading end never
  * squashed as a scaled one would be); a figure above 0 shows at least a dot of it (ProgressBar's LEAST). It moves on the
  * standard spring, never back (a lower figure jumps: data-back). The fill's colour is its state's (status.ts): accent
  * while active, amber paused (with the warning's edge for 3:1), green done, red failed; the icon and the word say it too.
- * A soft light from above and a lighter leading edge; while active, a sheen sweeps it every 2.4 s. Unknown length: a 38%
+ * Flat; while active, a sheen sweeps it every 2.4 s. Unknown length: a 38%
  * segment sweeps the track; paused or failed, the whole track, still and fainter. Reduced motion: no sweep, no sheen, the
  * segment the whole track breathing slowly, figures jumping (the spring's duration is 0 there). Where the page holds
  * still (data-motion="still", reduced motion included): nothing that runs on — no sweep, no sheen, no breath; the
@@ -1065,7 +1065,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--sv-space-3); min-width: 0;
   min-height: calc(1.25rem * var(--sv-line-k, 1)); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-progress[data-size="sm"] .ui-progress-head { min-height: calc(1rem * var(--sv-line-k, 1)); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
-.ui-progress-label { flex: 1 1 10rem; min-width: 0; font-weight: var(--sv-weight-semibold); color: var(--sv-text); overflow-wrap: anywhere; }
+.ui-progress-label { flex: 1 1 10rem; min-width: 0; font-weight: var(--sv-weight-medium); color: var(--sv-text); overflow-wrap: anywhere; }
 .ui-progress-value { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; column-gap: var(--sv-space-1);
   min-width: 0; max-width: 100%; margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
 .ui-progress-amount { white-space: nowrap; }
@@ -1076,13 +1076,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   animation-timing-function: var(--sv-spring-bouncy); }
 @keyframes ui-progress-pop { from { opacity: 0; scale: .4; } }
 .ui-progress-track { position: relative; height: var(--pt); overflow: hidden; isolation: isolate; border-radius: var(--sv-radius-pill); }
-/* The sunken track, the Slider's too. */
-.ui-progress-track, .ui-slider-track { background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(32 16 54 / 8%); }
-[data-theme="dark"] :is(.ui-progress-track, .ui-slider-track) { background: color-mix(in srgb, var(--sv-border) 70%, var(--sv-bg-sunken)); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(0 0 0 / 35%); }
+/* The track, the Slider's too: one flat line, with no edge (an edge on a line this thin draws two). */
+.ui-progress-track, .ui-slider-track { background: var(--sv-hairline-strong); }
 .ui-progress-fill, .ui-progress-segment { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit;
   background-color: var(--pf);
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 0) 70%),
-    linear-gradient(90deg, rgb(255 255 255 / 0) calc(100% - 14px), rgb(255 255 255 / 24%));
   box-shadow: inset 0 0 0 1px var(--pf-edge); }
 .ui-progress-fill { width: 100%; translate: calc((var(--p, 0) - 1) * 100%) 0;
   transition: translate var(--sv-spring-standard-dur) var(--sv-ease), background-color var(--sv-dur-base) var(--sv-ease);
@@ -1119,8 +1116,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 
 /* ----- Slider (Slider.tsx). The native range input does the work — the keys, touch, what assistive technology hears — laid
  * unseen over what is drawn, its own thumb the drawn one's size, so a press lands where the thumb is drawn. The track is the
- * ProgressBar's (the sunken surface, an inset hairline), 4px as a small bar; the fill its accent, with the light from above;
- * the thumb the Switch's on thumb, white on its own depth. The fill runs from --o (the start, or `normal`) to the thumb,
+ * ProgressBar's, 4px as a small bar; the fill its accent; the thumb the Switch's, white, in a violet edge (so it is found
+ * where nothing is filled, at normal). The fill runs from --o (the start, or `normal`) to the thumb,
  * either way: the whole travel from there, scaled by --d (on the compositor; a negative scale runs it the other way). The
  * thumb rides a rail as long as its travel, moved by translate. A key or ↺ glides both on the standard spring; a drag
  * follows at once. Under the pointer the thumb grows a little; held, a little more, in a soft halo of the accent. The value
@@ -1152,7 +1149,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-slider-track { position: absolute; top: 50%; left: 0; right: 0; height: var(--sl-track); margin-top: calc(var(--sl-track) / -2); overflow: hidden;
   isolation: isolate; border-radius: var(--sv-radius-pill); }
 .ui-slider-fill { position: absolute; top: 0; bottom: 0; left: calc(var(--sl-thumb) / 2 + var(--o, 0) * (100% - var(--sl-thumb))); width: calc(100% - var(--sl-thumb));
-  transform-origin: 0 50%; scale: var(--d, 0) 1; background-color: var(--sl-fill); background-image: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 0) 70%);
+  transform-origin: 0 50%; scale: var(--d, 0) 1; background-color: var(--sl-fill);
   transition: scale var(--sv-spring-standard-dur) var(--sv-spring-standard); }
 /* From the start: the half thumb before the travel, filled (under the thumb while it rests at the start). */
 .ui-slider:not([data-normal]) .ui-slider-track::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--sl-thumb) / 2 + 1px); background: var(--sl-fill); }
@@ -1161,11 +1158,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-slider-rail { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% - var(--sl-thumb)); translate: calc((var(--p, 0) - 1) * 100%) 0;
   transition: translate var(--sv-spring-standard-dur) var(--sv-spring-standard); }
 .ui-slider-thumb { position: absolute; top: 50%; left: 100%; width: var(--sl-thumb); height: var(--sl-thumb); margin-top: calc(var(--sl-thumb) / -2); border-radius: 50%;
-  background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-shadow);
+  background: var(--sv-surface); box-shadow: inset 0 0 0 1.5px var(--sl-fill), var(--sv-shadow-control);
   transition: scale var(--sv-dur-fast) var(--sv-ease-out), box-shadow var(--sv-dur-fast) var(--sv-ease); }
-[data-theme="dark"] .ui-slider-thumb { background: var(--sv-text); }
 @media (hover: hover) { .ui-slider-input:not(:disabled):hover ~ .ui-slider-visual .ui-slider-thumb { scale: 1.12; } }
-.ui-slider[data-dragging]:not([data-disabled]) .ui-slider-thumb { scale: 1.2; box-shadow: var(--sv-switch-thumb-shadow), 0 0 0 5px color-mix(in srgb, var(--sv-accent) 16%, transparent); }
+.ui-slider[data-dragging]:not([data-disabled]) .ui-slider-thumb { scale: 1.2; box-shadow: inset 0 0 0 1.5px var(--sl-fill), 0 0 0 5px color-mix(in srgb, var(--sv-accent) 16%, transparent); }
 /* The ring is the keyboard's (the input has the focus; its thumb shows it), never after a press. */
 .ui-slider-input:focus-visible:where(:not(:root[data-input="pointer"] *)) ~ .ui-slider-visual .ui-slider-thumb { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 .ui-slider[data-dragging] :is(.ui-slider-rail, .ui-slider-fill) { transition: none; }
@@ -1180,8 +1176,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   transition: opacity var(--sv-dur-fast) var(--sv-ease-in), filter var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in), visibility 0s linear var(--sv-dur-fast); }
 /* Disabled: the Switch's disabled colours; the value in the disabled ink. */
 .ui-slider[data-disabled] { --sl-fill: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); }
-.ui-slider[data-disabled] .ui-slider-track { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1px var(--sv-border); }
-.ui-slider[data-disabled] .ui-slider-thumb { background: var(--sv-disabled-text); box-shadow: none; }
+.ui-slider[data-disabled] .ui-slider-track { background: var(--sv-disabled-bg); }
+.ui-slider[data-disabled] .ui-slider-thumb { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1.5px var(--sl-fill); }
+.ui-slider[data-disabled] .ui-slider-notch { background: var(--sl-fill); }
 .ui-slider[data-disabled] .ui-slider-value { color: var(--sv-disabled-text); }
 @media (prefers-reduced-motion: reduce) { .ui-slider-restore:not([data-shown]) { scale: 1; } .ui-slider-thumb { transition: box-shadow var(--sv-dur-fast) var(--sv-ease); } }
 :root[data-motion="still"] :is(.ui-slider-rail, .ui-slider-fill) { transition: none; }
