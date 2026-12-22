@@ -461,7 +461,7 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
           <Text as="span" tone="muted" className="host-status-login-hint">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</Text></span>
         <Switch checked={installed} disabled={!!busy || !canSetLogin} aria-label={t("hosts.startAtSignIn")} onChange={(next) => void setLogin(next)} />
       </label>}
-      {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions">
+      {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions" data-quiet-danger>
           {buttons.map(({ action, label, variant }) => <Button key={action} size="sm" variant={variant} tone={action === "stop" ? "danger" : undefined} loading={busy === action} disabled={!!busy && busy !== action}
             aria-haspopup={action === "stop" && calls !== 0 ? "dialog" : undefined}
             onClick={() => action === "stop" && calls !== 0 ? setConfirmStop(true) : void run(action)}><ActionIcon label={label} />{t(label)}</Button>)}

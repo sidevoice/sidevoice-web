@@ -4,7 +4,8 @@ import { Button } from "./Button";
 import { Dialog, DialogInPlace, DialogSurface } from "./Dialog";
 
 /* DialogSurface is the frame (head, a body that alone scrolls, a footer in sight); Dialog puts it in a native modal, or a
- * full page below 600px (`layout="page"`). */
+ * full page below 600px (`layout="page"`). `sideHead`: a page's head stands over its side navigation (264px, sunken) from
+ * 768px. */
 const meta = {
   title: "Primitives/Dialog",
   component: DialogSurface,
@@ -44,3 +45,17 @@ function Modal({ layout }: { layout: "dialog" | "page" }) {
 }
 export const ModalDialog: Story = { render: () => <Modal layout="dialog" /> };
 export const ModalPage: Story = { render: () => <Modal layout="page" /> };
+
+/** A page whose head stands over its side navigation's plane (Settings'), from 768px wide. */
+export const PageWithSideHead: Story = {
+  parameters: { catalogue: { width: 1180 } },
+  render: () => {
+    const [open, setOpen] = useState(false);
+    return <>
+      <Button variant="primary" onClick={() => setOpen(true)}>Open page</Button>
+      <Dialog id="ds-side-head" open={open} layout="page" sideHead onClose={() => setOpen(false)} titleId="ds-side-head-title" title="Settings">
+        <p>The head is as wide as the navigation under it.</p>
+      </Dialog>
+    </>;
+  },
+};

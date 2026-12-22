@@ -225,7 +225,7 @@ export function TryTiming({ task, timings, t }: { task: Task; timings: TrialTimi
 const FIRST = { stt: "voice.try.speak", tts: "voice.try.listen" } as const;
 const AGAIN = { stt: "try.speakAgain", tts: "try.listenAgain" } as const;
 
-/** The try's button, first in its block whether or not the try can run: try it, Stop for as long as it runs (getting
+/** The try's button, in its block whether or not the try can run: try it, Stop for as long as it runs (getting
  *  ready, listening or sounding; in Settings and in the first-run setup alike, whose footer has its own Stop beside it),
  *  then again. `reason`: why it cannot run now (its model not ready), said by the text `reasonId` names — the button
  *  stays reachable and reads it. `again`: tried already, before this visit. */

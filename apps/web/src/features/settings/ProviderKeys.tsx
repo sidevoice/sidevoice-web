@@ -97,7 +97,7 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-row-copy">
         {/* Connected or not is all the row says (operator, 2026-11-30): what it is used for and what uses it now are not shown. */}
-        <Text as="strong">{name}</Text>
+        <Text as="strong" weight="medium">{name}</Text>
       </div>
       {pill}
       <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
@@ -128,7 +128,7 @@ function AvailableCard({ provider, name, catalog, onConnected }: ProviderProps &
     <RowPart className="provider-card" role="group" aria-label={name} data-provider={provider}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
       <div className="provider-card-copy">
-        <Text as="strong">{name}</Text>
+        <Text as="strong" weight="medium">{name}</Text>
         <Text as="span" className="provider-card-purpose" size="sm">{usedFor(provider, catalog, t)}</Text>
       </div>
       <Button ref={connect} id={`provider-connect-${provider}`} className="provider-card-action" variant="tonal" size="sm"
