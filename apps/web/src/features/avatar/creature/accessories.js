@@ -471,8 +471,14 @@ acc('propeller-cap', 'head', 'propeller cap', (ctx, k) => {
 // Mortarboard: skull cap, a square board seen corner-on, a gold tassel.
 acc('mortarboard', 'head', 'mortarboard', (ctx, k) => {
   const y0 = Math.min(Math.max(ctx.T - 0.3, k.et + 0.06), ctx.T - 0.1);
-  // the board tips forward: the cap stands high enough under it for its front corner to clear the rim, on a flat head too
-  const side = clamp(ctx.width * 1.5, 1.05, 1.45), tip = 0.32, lift = Math.max(0, y0 + side * Math.SQRT1_2 * Math.sin(tip) + 0.02 - (ctx.T + 0.045));
+  // the board tips forward: the cap stands high enough under it for its front corner to clear the rim, and its underside the head all the
+  // way there (a flat head is as high in front as in the middle, and the board sank into it)
+  const side = clamp(ctx.width * 1.5, 1.05, 1.45), tip = 0.32, reach = side * Math.SQRT1_2, c = k.axisAt(y0);
+  let lift = Math.max(0, y0 + reach * Math.sin(tip) + 0.06 - (ctx.T + 0.045));
+  for (let z = 0.3; z < reach; z += 0.1) {
+    const h = k.hitBody(V(c.x, 5, c.z + z), V(0, -1, 0)); if (!h || h.p.y < y0) continue;
+    lift = Math.max(lift, (h.p.y - ctx.T + z * Math.tan(tip) + 0.03) / (1 - Math.pow(Math.atan2(h.p.y - y0, z) / (Math.PI / 2), 1.6)));
+  }
   const cap = k.capGeo(y0, () => 0.045, (t) => lift * Math.pow(t, 1.6));
   k.part(cap, C.ink);
   k.part(k.rimRoll(cap, 0.045, 0.02), C.ink);
@@ -486,6 +492,7 @@ acc('mortarboard', 'head', 'mortarboard', (ctx, k) => {
   const cw = corner.clone().applyEuler(b.rotation).add(b.position);
   const hang = new X.CatmullRomCurve3([cw, cw.clone().add(V(0.02, -0.1, 0)), cw.clone().add(V(0.02, -0.25, 0))]);
   k.part(tube(hang, (t) => 0.02 + 0.035 * sstep(0.4, 0.75, t), 16, 10), C.gold, { ol: 0.014 });
+  ctx.overEars(ctx.group);
 });
 
 // ---------- helmets, crowns, halos, bands ----------
