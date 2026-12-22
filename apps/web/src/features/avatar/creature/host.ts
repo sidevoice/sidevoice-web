@@ -236,7 +236,7 @@ function dispose(item: StageItem, stage: RigStage) {
   stage.scene.remove(item.c.root);
   item.c.root.traverse((o) => {
     o.geometry?.dispose();
-    // Materials are the creature's own (the toon shader is made per mesh); textures are cached and shared: left.
+    // Materials are the creature's own (made per mesh); textures are cached and shared: left.
     for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) m.dispose();
   });
   stage.items = stage.items.filter((x) => x !== item);
@@ -1090,12 +1090,12 @@ export function faceImage(seed: string, expr: string): Promise<HTMLCanvasElement
   if (!canDrawCreatures("face")) return Promise.resolve(null);
   return new Promise((resolve) => {
     const canvas = document.createElement("canvas");
-    drawFace(canvas, seed, expr);
+    const stop = drawFace(canvas, seed, expr);
     const key = seed + "\u0000" + expr, ready = faces.get(key);
-    if (ready) { resolve(ready); return; }
+    if (ready) { stop(); resolve(ready); return; }
     const job = queue.find((x) => x.key === key);
     if (!job) { resolve(null); return; }
-    job.done.add((face) => resolve(face));
+    job.done.add((face) => { stop(); resolve(face); });
   });
 }
 

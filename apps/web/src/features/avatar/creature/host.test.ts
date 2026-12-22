@@ -8,7 +8,7 @@ import { StageFrame } from "./stage-frame";
 
 const rig = vi.hoisted(() => ({
   refuse: false,
-  made: [] as Array<{ renderer: FakeRenderer; draws: number; kind: "scene" | "face"; w: number; h: number; draw: (item: { spec: { state?: string; expr?: string } }, t: number, level: number, still: boolean) => void }>,
+  made: [] as Array<{ renderer: FakeRenderer; draws: number; kind: "scene" | "face"; w: number; h: number; leastLine: number; draw: (item: { spec: { state?: string; expr?: string } }, t: number, level: number, still: boolean) => void }>,
   /** What each draw was asked to show: its state (a pose) and its expression. */
   drawn: [] as Array<{ state?: string; expr?: string; still: boolean }>,
   /** What the framer says the creature reaches from the tile's middle (css px), null: not measured yet. */
@@ -29,6 +29,7 @@ vi.mock("./rig.js", () => {
     w = 256;
     h = 256;
     draws = 0;
+    leastLine = 1;
     items: unknown[] = [];
     scene = { remove() {} };
     camera = { aspect: 1, updateProjectionMatrix() {},
@@ -158,7 +159,7 @@ test("a sharp live face is drawn on a stage of its own, its canvas and renderer 
   expect([large.width, large.height]).toEqual([512, 512]);
   second.tick(0);
   expect(sizes.at(-1)).toEqual([512, 512]);
-  // A still face is unchanged: 144 px, on the faces' stage.
+  // A still face is drawn on the faces' stage, whatever its box.
   const still = mount({ seed: "t3", canvas: box(40), framing: "face" })!;
   expect(still.drawnBy(card as never)).toBe(false);
   expect(rig.made).toHaveLength(2);
@@ -278,6 +279,90 @@ test("a face asked for at once is rendered before drawFace returns, kept, and pa
   expect(rig.drawn).toHaveLength(1);
   expect(thirdCalls).toEqual([]);
   expect(later).not.toHaveBeenCalled();
+});
+
+/** The page's box observers, told by hand; `exact`: a browser that says a box's device pixels. */
+function boxObservers(exact: boolean) {
+  const made: Array<{ cb: ResizeObserverCallback; on: Element | null }> = [];
+  vi.stubGlobal("ResizeObserver", class {
+    private seat: (typeof made)[number];
+    constructor(cb: ResizeObserverCallback) { made.push((this.seat = { cb, on: null })); }
+    observe(element: Element, options?: ResizeObserverOptions) {
+      if (options?.box === "device-pixel-content-box" && !exact) throw new TypeError("not a box");
+      this.seat.on = element;
+    }
+    unobserve() {}
+    disconnect() { this.seat.on = null; }
+  });
+  /** `element`'s box is now `css` px wide and tall, `px` device pixels where the browser says it. */
+  const tell = (element: Element, css: number, px: number) => {
+    const entry = { contentRect: new DOMRect(0, 0, css, css), ...(exact && { devicePixelContentBoxSize: [{ inlineSize: px, blockSize: px }] }) };
+    for (const seat of made) if (seat.on === element) seat.cb([entry as never], null as never);
+  };
+  return { made, tell };
+}
+
+test("a still face is brought down to its own box's pixels by exact halvings, again when they change, and no more once it is stopped", () => {
+  webgl();
+  const { made, tell } = boxObservers(true);
+  const steps: Array<[number, number]> = [], element = canvas();
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+    return { clearRect() {}, drawImage: (from: HTMLCanvasElement) => { steps.push([from.width, this.width]); } } as never;
+  } as never);
+  const stop = host.drawFace(element, "t1", "neutral", undefined, { now: true });
+  const whole = element.width; // (its render, until the page lays it out)
+  expect(whole).toBeGreaterThan(3 * 41);
+  // A list's 41 css px on a plain screen: to eight times that at most, then each pixel the mean of four, down to its own.
+  steps.length = 0;
+  tell(element, 41, 41);
+  expect([element.width, element.height]).toEqual([41, 41]);
+  expect(steps[0][1]).toBeGreaterThanOrEqual(whole);
+  expect(steps.slice(1).every(([from, to]) => from === 2 * to)).toBe(true);
+  expect(steps.at(-1)![1]).toBe(41);
+  // Nothing is drawn again for the same pixels; a sharper screen takes more of them, never more than were rendered.
+  steps.length = 0;
+  tell(element, 41, 41);
+  expect(steps).toEqual([]);
+  tell(element, 41, 82);
+  expect([element.width, element.height]).toEqual([82, 82]);
+  tell(element, 400, 1200);
+  expect([element.width, element.height]).toEqual([whole, whole]);
+  // Out of the page's layout it keeps what it has.
+  tell(element, 0, 0);
+  expect(element.width).toBe(whole);
+  stop();
+  expect(made.every((seat) => seat.on === null)).toBe(true);
+});
+
+test("where a browser does not say a box's device pixels, a still face takes them from its css box and the page's pixel ratio, and follows both", () => {
+  webgl();
+  const { tell } = boxObservers(false), screens = mediaQueries();
+  const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const element = tile(34, 34);
+  const stop = host.drawFace(element, "t1", "neutral", undefined, { now: true });
+  tell(element, 34, 0);
+  expect(element.width).toBe(34);
+  dpr.mockReturnValue(3);
+  screens.change();
+  expect(element.width).toBe(102);
+  stop();
+  expect(screens.made.at(-1)!.listeners).toHaveLength(0);
+});
+
+test("a stage's line is never thinner than a css pixel, on any screen and at any of the governor's sizes; the card's small face, three quarters of one", () => {
+  webgl();
+  const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  mount({ ...onStage, canvas: tile(300, 300) })!.tick(0);
+  const scene = stageFor("scene");
+  expect(scene.leastLine).toBe(1);
+  dpr.mockReturnValue(2);
+  mount({ ...onStage, canvas: tile(300, 300) })!.tick(0);
+  expect(scene.leastLine).toBe(2);
+  // (a tile past the phone's 960 px holds fewer: the line is as wide on the screen)
+  mount({ ...onStage, canvas: tile(364, 655) })!.tick(0);
+  expect(scene.leastLine).toBeCloseTo(960 / 655);
+  mount({ seed: "t2", canvas: tile(100, 100), framing: "face", sharp: true })!.tick(0);
+  expect(stageFor("face").leastLine).toBe(1.5);
 });
 
 /** A stage canvas in the page whose box is `w` × `h` css px. */
