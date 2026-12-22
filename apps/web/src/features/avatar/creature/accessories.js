@@ -564,6 +564,7 @@ acc('viking-helmet', 'head', 'horned helmet', (ctx, k) => {
     const curve = new X.CatmullRomCurve3([p0, p0.clone().add(V(sx * reach * 0.6, 0.04, 0)), p0.clone().add(V(sx * reach, 0.25, 0)), p0.clone().add(V(sx * reach * 0.85, 0.48, 0))]);
     k.part(tube(curve, (t) => 0.105 - 0.068 * t, 32, 16), C.ivory);
   }
+  ctx.overEars(ctx.group);
 });
 
 // Royal crown: a gold band with five pearl-tipped points, an accent velvet dome and a gem. Perched on top.
