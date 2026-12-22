@@ -1897,12 +1897,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dl[data-layout="columns"] { grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--sv-space-1) var(--sv-space-3);
   font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-dl[data-layout="columns"] .ui-dl-term { color: var(--sv-text-muted); }
-/* One thing's facts on a line: its values with a dot between them, the terms read but not drawn, the state at the end. */
-.ui-dl[data-layout="line"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
+/* One thing's facts on a line: its values with a dot between them, the terms read but not drawn. */
+.ui-dl[data-layout="line"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) 0; margin-inline-start: calc(-1 * var(--sv-space-4)); clip-path: inset(-4px -4px -4px var(--sv-space-4)); min-width: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
 .ui-dl[data-layout="line"] .ui-dl-term { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ui-dl[data-layout="line"] .ui-dl-value { color: inherit; }
-.ui-dl[data-layout="line"] > .ui-dl-item:not([data-end]):has(~ .ui-dl-item:not([data-end])) > .ui-dl-value::after { content: "·"; margin-inline-start: var(--sv-space-2); }
-.ui-dl[data-layout="line"] > .ui-dl-item[data-end] > .ui-dl-value { margin-inline-start: auto; }
+/* The dot stands before each fact but the first, in room every fact keeps before it, and what starts a line is clipped there:
+ * a line that wraps neither ends nor begins with a dot. */
+.ui-dl[data-layout="line"] .ui-dl-value { position: relative; padding-inline-start: var(--sv-space-4); color: inherit; }
+.ui-dl[data-layout="line"] > .ui-dl-item ~ .ui-dl-item > .ui-dl-value::before { content: "·"; position: absolute; inset-inline-start: 0; width: var(--sv-space-4); text-align: center; }
 .ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
 .ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
   line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }

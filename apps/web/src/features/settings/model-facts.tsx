@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { ModelBuild } from "@sidevoice/engine";
 import type { Translate } from "../../i18n/translator";
 import { Alert, Badge, DescriptionItem, DescriptionList, RowPart, type SelectOption, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
@@ -151,12 +151,16 @@ export function ModelSheet({ build, languages, notice, installed, state, footer,
 }) {
   const sizes = sizeFacts(build, installed, t);
   return <RowPart joined={joined} className="model-prepare-sheet">
-    <DescriptionList layout="line" className="model-sheet">
-      {languages && <DescriptionItem term={t("runtime.fact.languages")}><span className="model-sheet-languages"><span>{languages}</span>{notice}</span></DescriptionItem>}
-      {hardwareLabel(build, t) && <DescriptionItem term={t("runtime.fact.runsOn")}><span className="model-sheet-runs"><HardwareChip build={build} t={t} /><BackgroundNotice build={build} t={t} /></span></DescriptionItem>}
-      {sizes && <DescriptionItem term={t("runtime.fact.size")}><span className="model-sheet-size">{sizes}</span></DescriptionItem>}
-      <DescriptionItem data-end="" term={t("runtime.fact.status")}><div className="model-sheet-state" role="status" aria-live="polite">{state}</div></DescriptionItem>
-    </DescriptionList>
+    <div className="model-sheet">
+      <DescriptionList layout="line" className="model-sheet-facts">
+        {languages && <DescriptionItem term={t("runtime.fact.languages")}><span className="model-sheet-languages"><span>{languages}</span>{notice}</span></DescriptionItem>}
+        {hardwareLabel(build, t) && <DescriptionItem term={t("runtime.fact.runsOn")}><span className="model-sheet-runs"><HardwareChip build={build} t={t} /><BackgroundNotice build={build} t={t} /></span></DescriptionItem>}
+        {sizes && <DescriptionItem term={t("runtime.fact.size")}><span className="model-sheet-size">{sizes.split(" · ").map((size, i) => <Fragment key={i}>{i > 0 && " · "}<span>{size}</span></Fragment>)}</span></DescriptionItem>}
+      </DescriptionList>
+      <DescriptionList layout="line" className="model-sheet-status">
+        <DescriptionItem term={t("runtime.fact.status")}><div className="model-sheet-state" role="status" aria-live="polite">{state}</div></DescriptionItem>
+      </DescriptionList>
+    </div>
     {footer && <div className="model-sheet-footer">{footer}</div>}
   </RowPart>;
 }
