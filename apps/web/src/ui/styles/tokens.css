@@ -40,7 +40,7 @@
    * is sized in stage units and holds three lines a page: it follows the text size only a little, 0.9-1.25, so it fits. */
   --sv-stage-text-scale: clamp(.9, var(--sv-text-scale, 1), 1.25);
   --sv-line-k: calc(var(--sv-text-scale, 1) * var(--sv-line-step));
-  /* Three weights: 400 is read, 500 names, 600 heads. The five names stay, since components choose by role. */
+  /* Three weights: 400 is read, 500 names, 600 heads. No others: components choose by role. */
   --sv-weight-regular: 400;
   --sv-weight-medium: 500;
   --sv-weight-semibold: 600;
@@ -214,7 +214,7 @@
   --sv-highlight: #f2f0f9; --sv-selected: #e7e3f4;
   --sv-field-edge: rgb(32 24 69 / 15%); --sv-field-edge-hover: rgb(32 24 69 / 28%);
   /* Elevation: layered shadows whose offsets roughly double, one light from above, tinted in the ink's violet (32 16 54), never black. */
-  --sv-shadow-sunken: 0 0 0 0 transparent;
+  --sv-shadow-sunken: inset 0 0 0 0 transparent;
   --sv-shadow-control: 0 1px 1.5px rgb(32 16 54 / 5%);
   --sv-highlight-top: inset 0 0 0 0 transparent;
   --sv-shadow-xs: 0 1px 2px rgb(32 16 54 / 4%);

@@ -117,9 +117,10 @@ export function StageVoice({ frame, turn, phone, onGround, plain = false, childr
   const [fonts, setFonts] = useState(0);
   useEffect(() => {
     if (lowerThird) return;
-    let gone = false;
-    void document.fonts?.load?.('500 16px "Inter"').then(() => { if (!gone) setFonts((n) => n + 1); }, () => {});
-    return () => { gone = true; };
+    // Whatever face the page fetches for its text, and none it does not need: a Mac draws its own and never loads Inter.
+    const loaded = () => setFonts((n) => n + 1);
+    document.fonts?.addEventListener?.("loadingdone", loaded);
+    return () => document.fonts?.removeEventListener?.("loadingdone", loaded);
   }, [lowerThird]);
   useLayoutEffect(() => {
     const node = layer.current, A = agent.current, P = pill.current, S = sent.current;

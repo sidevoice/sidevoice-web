@@ -31,7 +31,7 @@
   @keyframes vcap-fade { to { opacity: 0; } }
 }
 
-/* The card: the transcript's message card (T35), a hairline edge in the soft cards' lila (--sv-bubble-edge, #c5b9d5 in light) and
+/* The card: the transcript's message card (T35), a hairline edge in the soft cards' lila (--sv-bubble-edge) and
  * its depth (night shift T40, best-practices §4.1, §4.4): a top-lit inner edge and a bottom shade inside it (they read on a filled
  * card, the person's soft fill, and in dark), and four layers under it whose offsets roughly double, a contact line, a
  * close key, a mid and the long soft one in the brand's hue. Its fill, ink, edge and inner light are --vcap-card-* (the theme's),

@@ -137,7 +137,7 @@ function Widths({ frame }: { frame: RefObject<HTMLElement | null> }) {
   if (!seen) return null;
   const width = ([least, most]: [number, number]) => least === most ? `${least}px` : `${least}–${most}px CHANGED`;
   const steady = seen.pill[0] === seen.pill[1] && seen.dock[0] === seen.dock[1];
-  return <p className="catalogue-label" data-widths={steady ? "steady" : "changed"} style={{ margin: 0, fontVariantNumeric: "tabular-nums", color: steady ? undefined : "var(--sv-danger-text, var(--sv-danger))" }}>
+  return <p className="catalogue-label" data-widths={steady ? "steady" : "changed"} style={{ margin: 0, fontVariantNumeric: "tabular-nums", color: steady ? undefined : "var(--sv-danger)" }}>
     mic group {width(seen.pill)} · call button {seen.call}px · dock {width(seen.dock)}{steady ? " · never changed" : ""}
   </p>;
 }

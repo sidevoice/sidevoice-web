@@ -162,7 +162,7 @@
  * scale (transform) instead of changing height: a height per reading laid out and repainted the call bar about 30 times a
  * second while the person spoke, which cost the page and WebKit's GPU process about 45 % of a core (desktop#149). On hover, on
  * focus, with the bar open or muted, the bars give way to the chevron. The bars are listening's green; muted, the pill's
- * microphone turns the muted red (the state tokens, tokens.css); held to talk while muted, it turns listening's green. */
+ * microphone turns the danger red (the muted state's own is under 3:1 on the soft fill, hovered); held to talk while muted, it turns listening's green. */
 #call-controls .mic-control { display: flex; align-items: center; gap: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); isolation: isolate; }
 #call-controls #mute { border-radius: var(--sv-radius-pill); }
 /* The bars are a VoiceBars meter (voice-bars.css: 3px to 22px tall, fully rounded, every moving part a transform), in the accent.
@@ -170,7 +170,7 @@
    while the person spoke (desktop#149). */
 .mic-wave { color: var(--sv-accent); transition: opacity var(--sv-dur-fast) var(--sv-ease); }
 #mic-control[data-muted="true"] { background: var(--sv-danger-soft); }
-#mic-control[data-muted="true"] #mute { background: var(--sv-danger-soft); color: var(--sv-state-muted); }
+#mic-control[data-muted="true"] #mute { background: var(--sv-danger-soft); color: var(--sv-danger); }
 @media (hover: hover) { #mic-control[data-muted="true"] #mute:not(:disabled):hover { background: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); } }
 #mic-control[data-muted] #mute:disabled { background: var(--sv-bg-sunken); color: var(--sv-disabled-text); }
 #mic-control #mute.holding { background: color-mix(in srgb, var(--sv-state-listening) 16%, var(--sv-surface)); color: var(--sv-state-listening); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-state-listening) 25%, transparent); }
@@ -462,4 +462,4 @@
 .stage-holding { display: grid; justify-items: start; gap: .25em; justify-self: start; max-width: min(100%, 32em); margin: .3em 0 0; padding: .35em .7em; border-radius: var(--sv-radius-lg, 14px);
   background: color-mix(in srgb, var(--sv-state-attention) 16%, var(--sv-surface)); color: var(--sv-text); font-size: .6em; line-height: 1.3333em; font-weight: var(--sv-weight-semibold); text-align: start; }
 .stage-holding-line { display: inline-flex; align-items: center; gap: .4em; }
-.stage-holding-why { font-size: 1em; font-weight: var(--sv-weight-normal, 400); color: var(--sv-text-muted); overflow-wrap: anywhere; }
+.stage-holding-why { font-size: 1em; font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); overflow-wrap: anywhere; }

@@ -595,8 +595,8 @@
  * indicator, whose look is four custom properties of the well: its fill (--seg-ind-bg), its
  * edge (--seg-ind-edge, an inset ring, so it never changes its size), its depth (--seg-ind-depth) and the chosen segment's
  * ink (--seg-on-ink). The raised white with no edge of its own, lifted off the track by a hairline of shadow and a soft
- * one: 1.1:1 against the track, so its shadow and the chosen words' full ink (the others muted) are what mark it. Grafito
- * keeps its raised surface and top highlight, about 1.2:1. */
+ * one: 1.1:1 against the track (--sv-bg-sunken), so its shadow and the chosen words' full ink (16.1:1, the others muted)
+ * are what mark it. Grafito keeps its raised surface and top highlight, about 1.2:1. */
 .ui-segmented { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; box-sizing: border-box; max-width: 100%; min-height: var(--sv-control-md); padding: 3px;
   border: 0; border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken);
   --seg-ind-bg: var(--sv-surface); --seg-ind-edge: transparent; --seg-on-ink: var(--sv-text);
@@ -862,7 +862,7 @@ button.ui-chip { cursor: pointer; }
   button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
 }
 @media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
-/* Pressed, wherever the press shows: the fill steps to its active colour and the chip sinks (its lift gives way to an inner shade). */
+/* Pressed, wherever the press shows: the fill steps to its active colour and its lift goes (in Grafito an inner shade takes its place). */
 button.ui-chip:not(:disabled):active { --chip-bg: var(--sv-button-secondary-active); --chip-inner: var(--sv-shadow-sunken); --chip-lift: 0 0 0 0 transparent; }
 button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active { --chip-bg: var(--sv-accent-soft-active); }
 .ui-chip:disabled { --chip-bg: var(--sv-disabled-bg); --chip-fg: var(--sv-disabled-text); --chip-edge: transparent; --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; cursor: not-allowed; }

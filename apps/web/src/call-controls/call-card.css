@@ -87,9 +87,6 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .card-panel.conversations .person-reach > svg { display: inline-block; margin-inline-end: 3px; vertical-align: -2px; }
 .card-panel.conversations .person-machine, .card-panel.conversations .person-harness { display: inline-flex; align-items: center; gap: 3px; vertical-align: -1px; }
 .card-panel.conversations .person-harness { margin-inline-start: 4px; }
-:root[data-theme=light] {
-  .card-panel.conversations .participant-row[data-selected] { border-color: #8c7eab; --row-ground: #f3eefa; }
-}
 @media (hover: hover) { :root[data-theme=light] .call-card .card-panel.conversations .person:hover { --dot-ring: color-mix(in srgb, var(--fg) 7%, var(--row-ground)); } }
 
 .call-card .device-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 9px; font-size: 12.5px; text-align: left; }
