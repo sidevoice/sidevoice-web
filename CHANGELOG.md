@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.1](https://github.com/sidevoice/sidevoice-web/compare/v0.40.0...v0.40.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **transcript:** play a reply again from the transcript window ([#695](https://github.com/sidevoice/sidevoice-web/issues/695)) ([3e0e21c](https://github.com/sidevoice/sidevoice-web/commit/3e0e21c520722eb89705384198205e5589eb74ed))
+
 ## [0.40.0](https://github.com/sidevoice/sidevoice-web/compare/v0.39.0...v0.40.0) (2026-12-20)
 
 
