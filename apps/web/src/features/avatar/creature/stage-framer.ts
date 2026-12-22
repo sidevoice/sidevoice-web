@@ -64,8 +64,8 @@ export interface FramerHost {
   stage: Stage;
   item: StageItem;
   canvas: HTMLCanvasElement;
-  /** Draws the creature in `state`'s key pose (its acts as they are, no gaze, no startle) with the camera at `zoom` and
-   *  `lookY` (undefined: the rig's own): a trial framing, the same whenever it is drawn. */
+  /** Draws the creature in `state`'s key pose (no gaze, no startle; its acts as they are, but none at rest, "idle") with the camera
+   *  at `zoom` and `lookY` (undefined: the rig's own): a trial framing, the same whenever it is drawn. */
   render(zoom: number, lookY: number | undefined, state: string, into: HTMLCanvasElement): void;
   /** What it acts out now (the product's state). */
   mood(): string;
@@ -418,7 +418,8 @@ export class StageFramer {
       else if (m === "working") this.turnPose = "working";
       else if (!this.turnPose) this.turnPose = ask.opener ?? (m === "listening" ? "listening" : "speaking");
     } else if (!this.turnPose) this.turnPose = ask.opener ?? "speaking";
-    const pose = rest ? (this.host.mood() === "working" ? "working" : "idle") : this.turnPose!;
+    // At rest it is fitted on its resting pose whatever it is doing: starting to work changes the pose, not the place.
+    const pose = rest ? "idle" : this.turnPose!;
     const v = this.view(ask.phone), key = this.keyOf(ask, rest, pose, v);
     if (!key) return;
     const { gap } = stageBands(ask.h, ask.phone);
@@ -543,7 +544,7 @@ export class StageFramer {
   }
 
   private prefetch(ask: FrameAsk, rest: boolean, v: View) {
-    const todo: Array<[boolean, string]> = rest ? [[false, "listening"], [false, "speaking"]] : ask.phone ? [] : [[true, this.host.mood() === "working" ? "working" : "idle"]];
+    const todo: Array<[boolean, string]> = rest ? [[false, "listening"], [false, "speaking"]] : ask.phone ? [] : [[true, "idle"]];
     for (const [r, pose] of todo) {
       const a = { ...ask, rest: r }, key = this.keyOf(a, r, pose, v);
       if (key && !this.solved.has(key)) this.job(a, r, pose, v, key, undefined, true);
