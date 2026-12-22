@@ -136,7 +136,7 @@ it.each(["t1", "seed-2"])("the stage's cropped canvas holds every act as it is d
   const stage = new Stage(768, "wide", { fixed: true }) as unknown as SceneStage;
   const item = stage.add(rigSpec(creatureFromSeed(seed)), canvas, { ...SCENE, off: 0 });
   const frame = new StageFrame();
-  frame.ask({ w: TILE.w, h: TILE.h, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+  frame.ask({ w: TILE.w, h: TILE.h, dx: 0, dy: 0, desktop: true, rest: true, cards: null, opener: null });
   let done = false;
   const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => "idle", drawn: () => true, poke() {}, aspect: () => TILE.w / TILE.h, measured() { done = true; } } as unknown as ConstructorParameters<typeof StageFramer>[0], frame);
   framer.reach(TILE.w, TILE.h);

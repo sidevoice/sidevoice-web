@@ -113,7 +113,7 @@ test("a phone is framed as a desktop is, its tile the creature's alone; whoever 
   act(() => store.patch({ userLive: false, userTurn: null, pendingPhase: "", botLive: true, karaokeState: { segment: "h-2", from: 40, to: 40 } } as Partial<SessionFacts>));
   expect(asked.length).toBeGreaterThan(0);
   // (drawn as a phone draws: not a desktop's pixels)
-  for (const each of asked) expect(each).toMatchObject({ phone: false, desktop: false, rest: true, cards: null, opener: null });
+  for (const each of asked) expect(each).toMatchObject({ desktop: false, rest: true, cards: null, opener: null });
 });
 
 test("captions off, or nothing said: the row stays, so the creature is not framed again as words come and go", () => {

@@ -51,7 +51,7 @@ async function measured(seed: string, phone = false) {
   const stage = new Stage(768, "wide", { fixed: true }) as unknown as Stage & { camera: { aspect: number; position: { set(x: number, y: number, z: number): void }; lookAt(x: number, y: number, z: number): void; updateProjectionMatrix(): void; updateMatrixWorld(): void } };
   const item = stage.add(rigSpec(creatureFromSeed(seed)), canvas, { turn: 0, off: 0 });
   const frame = new StageFrame();
-  frame.ask({ w: W, h: H, dx: 0, dy: 0, phone, desktop: !phone, rest: true, cards: null, opener: null });
+  frame.ask({ w: W, h: H, dx: 0, dy: 0, desktop: !phone, rest: true, cards: null, opener: null });
   let done = false;
   const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => "idle", drawn: () => true, poke() {}, aspect: () => W / H, rows: () => ({ share: 1, top: 0 }), reframed() {}, measured() { done = true; } }, frame);
   // Not measured yet: asks for it (a shape is measured once per page: the phone's run finds the desktop's footprint).
@@ -61,7 +61,7 @@ async function measured(seed: string, phone = false) {
     expect(done).toBe(true);
   }
   const reach = framer.reach(W, H)!;
-  // the camera the stage draws the creature with at rest: a phone's view, as the framer stands it
+  // the camera the stage draws the creature with at rest
   const cam = framer.cameraForAsk();
   // and on a phone, the rows it reaches at that framing (its canvas holds only those: host.ts cropFor)
   const rows = framer.rowsReach(W, H);
@@ -76,9 +76,10 @@ it.each([["t1", false], ["sidevoice-web", false], ["t1", true], ["sidevoice-web"
   if (!phone) expect(rows).toBeNull();
   else { expect(rows!.top).toBeGreaterThan(0); expect(rows!.bottom).toBeLessThan(PH); expect(rows!.bottom - rows!.top).toBeLessThan(PH * 0.6); }
   expect(reach).toBeGreaterThan(phone ? 10 : 20);
-  expect(reach).toBeLessThan(W / 2);
-  // the camera the stage draws a desktop's creature with at rest (zoom 1.32 over its 0.65 size, no lift); a phone's, its view (the
-  // framer's own: it is made from the creature's footprint)
+  // (a phone's tile is narrow for it: its shadow may run past the side, a share of the half width: stage-framer.ts SHADOW_PAST)
+  expect(reach).toBeLessThan((W / 2) * (phone ? 1.125 : 1));
+  // the camera the stage draws a desktop's creature with at rest (zoom 1.32 over its 0.65 size, no lift); a phone's is stepped back
+  // for its narrow tile (the framer's own: from the creature's footprint)
   const zoom = 1.32 / 0.65, cam = phone ? (framed as unknown as typeof stage.camera) : stage.camera;
   if (!phone) {
     cam.aspect = W0 / H0; cam.updateProjectionMatrix();
@@ -148,7 +149,7 @@ it.each([["t1", false], ["sidevoice-web", false], ["t1", true], ["sidevoice-web"
   }
 }, 90_000);
 
-it("a phone's rows wait for the framing it stands at, then only grow: a call that goes from resting to working and back asks for no other crop", async () => {
+it("a phone's rows wait for the framing it stands at, then only grow: a call that goes from rest to a turn and back asks for no other crop", async () => {
   await measured("t1", true); // (its footprint, kept by its shape)
   const canvas = document.createElement("canvas");
   document.body.append(canvas);
@@ -158,12 +159,12 @@ it("a phone's rows wait for the framing it stands at, then only grow: a call tha
   canvas.width = w; canvas.height = h;
   const stage = new Stage(768, "wide", { fixed: true }) as unknown as Stage & { aim(cam: unknown, to: object, c: unknown): void };
   const item = stage.add(rigSpec(creatureFromSeed("t1")), canvas, { turn: 0, off: 0 });
-  // a trial framing's pixels: the rows of what stands on the floor there, taller while it works (what turns over its head)
+  // a trial framing's pixels: the rows of what stands on the floor there
   let drawn = [0, 0];
-  const render = (zoom: number, lookY: number | undefined, state: string) => {
+  const render = (zoom: number, lookY: number | undefined) => {
     const cam = stage.camera.clone(), c = item.c as unknown as { minY: number; root: { position: V3 } }, V = c.root.position.constructor;
     cam.aspect = w / h; cam.updateProjectionMatrix(); stage.aim(cam, { zoom, lookY }, item.c); cam.updateMatrixWorld();
-    drawn = [state === "working" ? 3 : 1.4, c.minY].map((y) => ((1 - new V().set(0, y, 0).project(cam).y) / 2) * h);
+    drawn = [1.4, c.minY].map((y) => ((1 - new V().set(0, y, 0).project(cam).y) / 2) * h);
   };
   const pixels = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => ({ getImageData: (_x: number, _y: number, W: number, H: number) => {
     const data = new Uint8ClampedArray(W * H * 4);
@@ -172,10 +173,11 @@ it("a phone's rows wait for the framing it stands at, then only grow: a call tha
   } })) as never);
   const frame = new StageFrame();
   const framer = new StageFramer({ stage, item, canvas, render, mood: () => mood, drawn: () => true, poke() {}, aspect: () => w / h, rows: () => ({ share: 1, top: 0 }), reframed() { asks++; }, measured() {} }, frame);
-  const ask = () => frame.ask({ w, h, dx: 0, dy: 0, phone: true, desktop: false, rest: true, cards: { below: 0, above: 0, xa: 0, xb: w }, opener: null });
+  // a turn's card under it: it steps back and rises for it
+  const ask = (turn: "listening" | "speaking" | null) => frame.ask({ w, h, dx: 0, dy: 0, desktop: false, rest: !turn, cards: turn ? { below: 430, above: 0, xa: 0, xb: w } : null, opener: turn });
   /** Every answer while it goes to its framing in `state` and stands there. */
   const through = async (state: string) => {
-    mood = state;
+    mood = state; ask(state === "listening" || state === "speaking" ? state : null);
     const seen: Array<string> = [], until = Date.now() + 20_000;
     let last = "", still = 0;
     while (still < 12 && Date.now() < until) {
@@ -187,22 +189,21 @@ it("a phone's rows wait for the framing it stands at, then only grow: a call tha
     return seen;
   };
   try {
-    ask();
     const rest = await through("idle");
     expect(rest.length).toBeLessThanOrEqual(2); // whole while it is solved, then its rows, once
     const idle = framer.rowsReach(w, h)!;
     expect(idle.bottom).toBeGreaterThan(idle.top);
     expect(asks).toBeGreaterThan(0);
-    await through("working");
+    await through("speaking");
     const both = framer.rowsReach(w, h)!;
-    expect(both).not.toEqual(idle); // it stands elsewhere to work, and the canvas holds both
+    expect(both).not.toEqual(idle); // it stands elsewhere for a turn, and the canvas holds both
     expect(both.top).toBeLessThanOrEqual(idle.top);
     expect(both.bottom).toBeGreaterThanOrEqual(idle.bottom);
-    for (const state of ["idle", "working", "listening", "speaking", "idle", "working"]) expect(await through(state)).toEqual([JSON.stringify(both)]);
+    for (const state of ["idle", "working", "speaking", "idle", "speaking"]) expect(await through(state)).toEqual([JSON.stringify(both)]);
     // another tile: whole again until it stands at its own framing there
     [w, h] = [PW + 26, PH + 30];
     expect(framer.rowsReach(w, h)).toBeNull();
-    framer.invalidate(); ask();
+    framer.invalidate();
     const other = await through("working");
     expect(other.length).toBeLessThanOrEqual(2);
     expect(other.at(-1)).not.toBe("null");
@@ -215,7 +216,7 @@ it("a creature held still while it listens is framed with room for the startle's
   const stage = new Stage(768, "wide", { fixed: true }) as unknown as Stage;
   const item = stage.add(rigSpec(creatureFromSeed("t1")), canvas, { turn: 0, off: 0 });
   const frame = new StageFrame();
-  frame.ask({ w: W0, h: H0, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+  frame.ask({ w: W0, h: H0, dx: 0, dy: 0, desktop: true, rest: true, cards: null, opener: null });
   const top = (mood: string) => {
     const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => mood, drawn: () => true, poke() {}, aspect: () => W0 / H0, rows: () => ({ share: 1, top: 0 }), reframed() {}, measured() {} }, frame);
     framer.hold(true);
@@ -236,7 +237,7 @@ it("starting to work changes the pose, not the place: at rest it is framed once,
   const stage = new Stage(768, "wide", { fixed: true }) as unknown as Stage;
   const item = stage.add(rigSpec(creatureFromSeed("t1")), canvas, { turn: 0, off: 0 });
   const frame = new StageFrame(), poses: string[] = [];
-  frame.ask({ w: W0, h: H0, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+  frame.ask({ w: W0, h: H0, dx: 0, dy: 0, desktop: true, rest: true, cards: null, opener: null });
   let mood = "idle";
   const framer = new StageFramer({ stage, item, canvas, render: (_z, _l, state) => { poses.push(state); }, mood: () => mood, drawn: () => true, poke() {}, aspect: () => W0 / H0, rows: () => ({ share: 1, top: 0 }), reframed() {}, measured() {} }, frame);
   framer.step();

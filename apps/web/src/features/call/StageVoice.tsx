@@ -148,8 +148,8 @@ export function StageVoice({ frame, turn, handset, onGround, plain = false, chil
     if (!size) return;
     // The room's stage: framed as if nothing were ever said, whoever speaks, its whole tile the creature's (nothing is laid on it, so a
     // phone's needs no more room over or under it than a desktop's).
-    if (apart) frame.ask({ w: size.w, h: size.h, dx: size.dx, dy: size.dy, phone: false, desktop, rest: true, cards: null, opener: null });
-    else frame.ask({ w: size.w, h: size.h, dx: size.dx, dy: size.dy, phone: false, desktop, rest, cards: cards && { below: cards.below, above: cards.above, xa: cards.xa, xb: cards.xb }, opener: turn });
+    if (apart) frame.ask({ w: size.w, h: size.h, dx: size.dx, dy: size.dy, desktop, rest: true, cards: null, opener: null });
+    else frame.ask({ w: size.w, h: size.h, dx: size.dx, dy: size.dy, desktop, rest, cards: cards && { below: cards.below, above: cards.above, xa: cards.xa, xb: cards.xb }, opener: turn });
   }, [frame, size, handset, fine, anyCoarse, rest, cards, turn, apart]);
 
   const { solved, pending } = useSyncExternalStore(frame.subscribe, frame.snapshot);

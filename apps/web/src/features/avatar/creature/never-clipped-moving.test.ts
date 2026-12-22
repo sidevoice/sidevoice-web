@@ -53,9 +53,9 @@ function posed(c: Item["c"], stride: number): Reach { const reaches = new Reache
  *  SHADOW_PAST, a hair for a pose between two of the measure's). */
 const SIDES = { solid: 0.925, all: 1.125 } as const;
 
-/** A stage framer on a creature (the real rig), asked for a tile `w` × `h` (`phone`: a phone's portrait rules), `held` still or
+/** A stage framer on a creature (the real rig), asked for a tile `w` × `h`, `held` still or
  *  moving, its reach measured where it measures it (resolves once it has, or at once where it does not). */
-async function framed(choice: CreatureChoice, w: number, h: number, { phone = false, held = false } = {}) {
+async function framed(choice: CreatureChoice, w: number, h: number, { held = false } = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(w * 2); canvas.height = Math.round(h * 2);
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, w, h);
@@ -65,10 +65,10 @@ async function framed(choice: CreatureChoice, w: number, h: number, { phone = fa
   let done = false;
   const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => "idle", drawn: () => true, poke() {}, aspect: () => w / h, rows: () => ({ share: 1, top: 0 }), reframed() {}, measured() { done = true; } }, frame);
   framer.hold(held);
-  frame.ask({ w, h, dx: 0, dy: 0, phone, desktop: !phone, rest: true, cards: null, opener: null });
+  frame.ask({ w, h, dx: 0, dy: 0, desktop: true, rest: true, cards: null, opener: null });
   framer.cameraForAsk(); // (asks for the reach where it is measured)
   const until = Date.now() + 120_000;
-  if ((!held || phone) && !footprintNow(item.spec)) while (!done && Date.now() < until) await new Promise((r) => setTimeout(r, 20));
+  if (!held && !footprintNow(item.spec)) while (!done && Date.now() < until) await new Promise((r) => setTimeout(r, 20));
   return { stage, item, framer };
 }
 
@@ -123,7 +123,7 @@ it.each([...MOVING.slice(0, 2), TALL])("the stage's creature keeps its margin fr
   const stage = new Stage(768, "wide", { fixed: true });
   const item = stage.add(rigSpec(choice), canvas, { turn: 0, off: 0 }) as Item;
   const frame = new StageFrame();
-  frame.ask({ w: W, h: H, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+  frame.ask({ w: W, h: H, dx: 0, dy: 0, desktop: true, rest: true, cards: null, opener: null });
   let done = false;
   const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => "idle", drawn: () => true, poke() {}, aspect: () => W / H, rows: () => ({ share: 1, top: 0 }), reframed() {}, measured() { done = true; } }, frame);
   // Before the reach is measured: the provisional reach frames it (the first frame), the canvas is the whole tile.
@@ -192,9 +192,8 @@ it("a creature held still (reduced motion, no GPU) is framed by the key pose it 
 }, 300_000);
 
 it("on a phone (portrait tiles, held still or moving) and on its side, the creature is whole, both ways, in every pose; held still it is the size it is moving", async () => {
-  const views: number[] = [];
-  for (const [w, h, phone] of [[336, 456, true], [366, 655, true], [296, 390, true], [818, 186, false]] as const) {
-    const { stage, item, framer } = await framed(REPORTED, w, h, { phone });
+  for (const [w, h] of [[336, 456], [366, 655], [296, 390], [818, 186]] as const) {
+    const { stage, item, framer } = await framed(REPORTED, w, h);
     const camera = framer.cameraForAsk()!, zoom = (camera as unknown as { position: { z: number } }).position.z;
     framer.dispose();
     const r = await reachOf(stage, item, camera, POSE_EXTREMES);
@@ -204,13 +203,9 @@ it("on a phone (portrait tiles, held still or moving) and on its side, the creat
     expect(r.top, `${w}x${h} top`).toBeLessThanOrEqual(1);
     expect(r.bottom, `${w}x${h} foot`).toBeGreaterThanOrEqual(-1);
     expect(aspect).toBeCloseTo(w / h, 1);
-    if (phone) {
-      const held = await framed(REPORTED, w, h, { phone, held: true });
-      const heldZ = (held.framer.cameraForAsk() as unknown as { position: { z: number } }).position.z;
-      held.framer.dispose();
-      expect(heldZ, `${w}x${h} held`).toBeCloseTo(zoom, 3);
-      views.push(zoom);
-    }
+    const held = await framed(REPORTED, w, h, { held: true });
+    const heldZ = (held.framer.cameraForAsk() as unknown as { position: { z: number } }).position.z;
+    held.framer.dispose();
+    expect(heldZ, `${w}x${h} held`).toBeCloseTo(zoom, 3);
   }
-  expect(views.length).toBe(3);
 }, 300_000);

@@ -70,8 +70,7 @@ export const HOP_LIFT = 9 * 1.1 * 0.012;
  *  `gaze`: what turns with the head (the pivot) is also kept turned to each corner of the pointer's widest gazes (GAZE_TURN side to
  *  side, GAZE_TIP down and up), from where the pose has it, as a host's gaze would turn it (the rest of the pose kept); `lift`: everything also kept raised by this much
  *  (the startle's hop). Both without posing it again. */
-export function visitDrawn(c: Pick<Creature3D, "root" | "minY">, keep: (p: Vec3, shadow: boolean) => void, { exact = false, stride = 2, shadows = true, gaze = false, lift = 0, drawn }: { exact?: boolean; stride?: number; shadows?: boolean; gaze?: boolean; lift?: number;
-  /** Also handed each point drawn as posed (no shadow, no turned or raised copy). */ drawn?: (p: Vec3) => void } = {}) {
+export function visitDrawn(c: Pick<Creature3D, "root" | "minY">, keep: (p: Vec3, shadow: boolean) => void, { exact = false, stride = 2, shadows = true, gaze = false, lift = 0 }: { exact?: boolean; stride?: number; shadows?: boolean; gaze?: boolean; lift?: number } = {}) {
   const root = c.root as unknown as Obj3 & { position: { constructor: new () => Vec3 } }, V = root.position.constructor, v = new V(), s = new V(), u = new V(), r = new V();
   const gone = c.minY - FALLEN;
   const shadow = (p: Vec3) => {
@@ -91,7 +90,6 @@ export function visitDrawn(c: Pick<Creature3D, "root" | "minY">, keep: (p: Vec3,
   })) : [];
   let px = 0, py = 0, pz = 0;
   const emit = (p: Vec3, cast: boolean, turned: boolean) => {
-    drawn?.(p);
     put(p, cast);
     // tipped about the pivot's side axis, then turned about its upright one (the pose's own order: rig.js pivot.rotation, XYZ)
     if (turned) for (const [cy, sy, cx, sx] of turns) {
@@ -221,9 +219,9 @@ export function aimAt(stage: Stage, aspect: number): (opts: Record<string, unkno
 // ---------- every pose it can play ----------
 
 /** What a moving creature can reach: `reach`, the points furthest out in every pose of every act it can play (ReachSet), the
- *  pointer's gaze and the startle included, with its shadow and without; `pts`, each pose's leftmost and rightmost point drawn as posed, as a camera ~14 units
- *  away sees them (the phone's framing, which the reach then holds to: StageFramer.view); `minY`, its feet; `top`, its own top at rest. */
-export interface Footprint { reach: Reach; pts: Vec3[]; minY: number; top: number }
+ *  pointer's gaze and the startle included, with its shadow and without; `minY`, its feet; `top`, its own
+ *  top at rest. */
+export interface Footprint { reach: Reach; minY: number; top: number }
 
 /** The acts as the reference's FOOT_ACTS lists them (creator.js; acts.js WORKS, PASTIMES, MOODS), each with the state it plays
  *  over (the working styles while working, the pastimes at rest, a mood over speaking, whose voice squashes it widest), and each
@@ -256,7 +254,7 @@ export function* measureReach(stage: Stage, spec: object): Generator<void, Footp
   root.visible = true; // a scratch copy: measured, never drawn
   let top = -Infinity;
   visitDrawn(c, (q) => { top = Math.max(top, q.y); });
-  const reaches = new Reaches(), pts: Vec3[] = [];
+  const reaches = new Reaches();
   try {
     for (const [layer, name, opts, state] of footActs()) {
       it.spec.state = state;
@@ -265,18 +263,12 @@ export function* measureReach(stage: Stage, spec: object): Generator<void, Footp
       for (let t = SAMPLE.from; t <= SAMPLE.to; t += SAMPLE.step) {
         it.opts = { off: 0, turn: 0 };
         stage.pose(it, t, LOUD, false);
-        let L: { k: number; p: Vec3 } | null = null, R: { k: number; p: Vec3 } | null = null;
-        visitDrawn(c, reaches.keep, { gaze: true, lift, drawn: (q) => {
-          const k = q.x / (14 - q.z);
-          if (!L || k < L.k) L = { k, p: q.clone() };
-          if (!R || k > R.k) R = { k, p: q.clone() };
-        } });
-        if (L && R) pts.push((L as { p: Vec3 }).p, (R as { p: Vec3 }).p);
+        visitDrawn(c, reaches.keep, { gaze: true, lift });
         yield;
       }
       if (name) c.setAct(layer, null);
     }
-    return { reach: reaches.reach, pts, minY: c.minY, top };
+    return { reach: reaches.reach, minY: c.minY, top };
   } finally {
     stage.scene.remove(it.c.root);
     it.c.root.traverse((o) => { o.geometry?.dispose(); });
