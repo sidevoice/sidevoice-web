@@ -1939,6 +1939,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-button:not(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; }
   .ui-card--interactive:not(.ui-choice--compact, .ui-choice--tile) { border: 1px solid ButtonText; }
   .ui-alert[data-placement="inline"] { border: 1px solid CanvasText; }
+  /* (a background, which would go) */
+  .ui-dot { forced-color-adjust: none; background-color: CanvasText; }
   .ui-group-card .ui-alert[data-placement="inline"] { border: 0; }
   .ui-switch, .ui-switch[data-drag-side="off"]:not(:disabled) { forced-color-adjust: none; background: ButtonFace; box-shadow: inset 0 0 0 1px ButtonText; }
   .ui-switch .ui-switch-thumb, .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: ButtonText !important; box-shadow: none; }
