@@ -1,5 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Text } from "@sidevoice/ui/primitives";
+import { ChevronIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
 
 /** Past this many lines a message folds to them, with "See more" (T31; six, then ten, then 25 at the operator's word: See more only when it is really needed, web#520). The one
@@ -21,7 +22,7 @@ export function lineCount(node: HTMLElement, stopAfter = FOLD_LINES + 1): number
   return tops.size;
 }
 
-/** A message's words, folded past 25 lines: the 25, then "See more" in the accent, "See less" once open. Its lines are
+/** A message's words, folded past 25 lines: the 25, fading out, then "See more" in the accent, "See less" once open. Its lines are
  *  counted where it is drawn, as it is drawn (inline, so the time can sit on its last line), each time its words or the
  *  transcript's width change; a message that fits never shows the link. Held whole (`whole`) while it is said, so the
  *  words lit as the voice goes never fall behind the fold. */
@@ -56,6 +57,6 @@ export function FoldedText({ text, whole = false, children }: { text: string; wh
     <span ref={node} className="chat-text" data-fold={folds ? (open ? "open" : "folded") : undefined} style={{ "--fold-lines": FOLD_LINES } as CSSProperties}>{children}</span>
     {/* A bare text toggle in the transcript's accent and type (T31): listed in lint/ui-exceptions.mjs until it is drawn by a catalogue
         component (a decision for the human). */}
-    {folds && <button type="button" className="see-more" aria-expanded={open} onClick={() => setOpen(!open)}><Text as="span">{t(open ? "messages.seeLess" : "messages.seeMore")}</Text></button>}
+    {folds && <button type="button" className="see-more" aria-expanded={open} onClick={() => setOpen(!open)}><Text as="span">{t(open ? "messages.seeLess" : "messages.seeMore")}</Text><ChevronIcon size={14} /></button>}
   </>;
 }

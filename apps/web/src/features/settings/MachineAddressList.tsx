@@ -164,7 +164,7 @@ function AddressRow({ url, active, removable, lastUsable, lastId, onEdit, onRemo
     <ListRow role="listitem" size="compact" className="address-row" data-address={url}
       title={<span className="address-title">
         <Text as="code" truncate className="address-text">{shown}</Text>
-        {active && <Badge appearance="outline" size="sm" status="connected">{t("addresses.active")}</Badge>}
+        {active && <Badge appearance="plain" size="sm" status="connected">{t("addresses.active")}</Badge>}
       </span>}
       sub={blocked ? <Text as="span" size="sm" tone="muted" id={lastId} className="address-note">{t("addresses.lastOne")}</Text> : undefined}
       trail={<span className="address-actions">

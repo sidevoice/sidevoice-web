@@ -156,6 +156,17 @@ test("while it downloads the card shows how far it has got, and the download can
   expect(alert.querySelector(".ui-failure-details > .ui-disclosure-panel[hidden] pre")).toHaveTextContent("download-failed");
 });
 
+// A divider is drawn between neighbouring rows and parts, so anything else between two of them (an empty notice) loses it.
+test("a model's card holds only rows and parts, with a provider's model or none chosen too, so Advanced is divided from Model", () => {
+  for (const stt of [{ catalog: "elevenlabs", model: "scribe_v2", language: null }, { catalog: "local", model: "", language: null }]) {
+    renderPane({ voiceSettings: { ...defaultVoiceSettings(), stt } });
+    const card = document.getElementById("stt-model-card")!;
+    expect(card.querySelector(":scope > .model-runtime")).not.toBeNull();
+    expect([...card.children].filter((child) => !child.matches(".ui-row, .ui-rows, .ui-row-part"))).toEqual([]);
+    cleanup();
+  }
+});
+
 test("once it is here its voices appear, and it can be tried without saving; a provider's model needs no download", async () => {
   const { actions } = renderPane();
   expect(document.getElementById("tts-model-card")).toHaveTextContent("Ready");

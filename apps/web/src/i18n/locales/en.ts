@@ -513,7 +513,7 @@ export const messages = {
   "pairing.addressPlaceholder": "192.168.1.20 or https://mac.example",
   "pairing.addressNeeded": "This code doesn't say where the machine is. Enter its address.",
   "pairing.addressUnreached": "The code's addresses didn't reach the machine. Enter its address.",
-  "pairing.addressToggle": "Enter the machine's address (optional)",
+  "pairing.addressToggle": "Enter the address (optional)",
   "pairing.addressToggleNeeded": "Enter the machine's address",
   "pairing.addressWhenAbout": "When to enter an address",
   "pairing.addressWhen": "Usually not needed: for an IP, a domain or a Tailscale address when the addresses in the code don't reach the machine. Over the internet, https is required.",

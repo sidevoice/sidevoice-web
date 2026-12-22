@@ -145,7 +145,8 @@ export function ModelPrepare({ pending, runtime, status, model, pickers, meta, l
         {status && <ModelSheet joined={!runtime || !!meta} build={build!} languages={languages} notice={notice} installed={status === "ready"} state={sheetState} footer={sheetFooter} t={t} />}
       </> : <>
         {!locked && (meta || languages) && <RowPart joined className="model-prepare-meta"><Text size="sm">{meta}{meta && languages && " · "}{languages}</Text></RowPart>}
-        {!locked && notice}
+        {/* In a part of its own, so what follows is divided from what is above; hidden while it has nothing to say. */}
+        {!locked && notice && <RowPart joined className="model-prepare-notice-part">{notice}</RowPart>}
         {runtime}
       </>}
       {!sheet && status && <RowPart joined={!runtime} className="model-prepare-status" role={status === "failed" ? undefined : "status"} aria-live="polite">

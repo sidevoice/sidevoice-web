@@ -26,7 +26,8 @@
   color: var(--sv-text); font: var(--sv-font-xs) / 1.6 var(--sv-font-mono); white-space: pre; }
 
 /* ----- the logs: the places in a row, the controls, a tall log, its foot */
-.logs-viewer, .logs-panel { display: grid; gap: var(--sv-space-3); min-width: 0; }
+/* The column is the panel's, never its lines': a line far from the view remembers the width it was drawn at (content-visibility, below). */
+.logs-viewer, .logs-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-3); min-width: 0; }
 .logs-tabs { margin-inline: calc(-1 * var(--sv-space-1)); }
 .logs-tabs .state-on-icon-dot { --dot-ring: var(--sv-bg); }
 .logs-bar { display: grid; gap: var(--sv-space-2); }
@@ -77,6 +78,7 @@
 .logs-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-1) var(--sv-space-3); font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .logs-count { font-variant-numeric: tabular-nums; }
 .logs-actions { display: flex; align-items: center; gap: var(--sv-space-1); }
+.logs-actions > :not(.logs-select) { flex: none; }
 .logs-select { flex: 0 1 11rem; min-width: 0; }
 .logs-status { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .logs-status:empty { display: none; }
@@ -84,7 +86,9 @@
 @media (max-width: 767px) {
   .logs-search { flex: 1 1 10rem; }
   .logs-foot { align-items: flex-start; }
+  /* How many lines on its own line, what to do with them on the next: no action is left alone under the other. */
   .logs-actions { flex-wrap: wrap; }
+  .logs-actions:has(> :nth-child(3)) > .logs-select { flex: 1 0 100%; }
   .logview, .logs-status-box { height: min(64vh, 480px); }
   /* A phone reads at arm's length (ui/styles/tokens.css): a smaller step for a line that is code. */
   .logview { font-size: var(--sv-font-xs); }

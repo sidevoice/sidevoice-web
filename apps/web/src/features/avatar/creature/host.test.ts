@@ -284,13 +284,13 @@ test("a face asked for at once is rendered before drawFace returns, kept, and pa
 
 /** The page's box observers, told by hand; `exact`: a browser that says a box's device pixels. */
 function boxObservers(exact: boolean) {
-  const made: Array<{ cb: ResizeObserverCallback; on: Element | null }> = [];
+  const made: Array<{ cb: ResizeObserverCallback; on: Element | null; also?: Element }> = [];
   vi.stubGlobal("ResizeObserver", class {
     private seat: (typeof made)[number];
     constructor(cb: ResizeObserverCallback) { made.push((this.seat = { cb, on: null })); }
     observe(element: Element, options?: ResizeObserverOptions) {
       if (options?.box === "device-pixel-content-box" && !exact) throw new TypeError("not a box");
-      this.seat.on = element;
+      if (this.seat.on) this.seat.also = element; else this.seat.on = element;
     }
     unobserve() {}
     disconnect() { this.seat.on = null; }
@@ -298,7 +298,7 @@ function boxObservers(exact: boolean) {
   /** `element`'s box is now `css` px wide and tall, `px` device pixels where the browser says it. */
   const tell = (element: Element, css: number, px: number) => {
     const entry = { contentRect: new DOMRect(0, 0, css, css), ...(exact && { devicePixelContentBoxSize: [{ inlineSize: px, blockSize: px }] }) };
-    for (const seat of made) if (seat.on === element) seat.cb([entry as never], null as never);
+    for (const seat of made) if (seat.on === element || seat.also === element) seat.cb([entry as never], null as never);
   };
   return { made, tell };
 }
@@ -611,21 +611,20 @@ test("the stage's canvas follows the page's pixel ratio when its css box stays t
   expect(screens.made.map((query) => query.media)).toEqual(["(resolution: 1dppx)"]);
   // To a 2x screen: the same css box, so the box observer says nothing; the canvas is refit and drawn again.
   dpr.mockReturnValue(2);
+  const before = stageFor("scene").draws;
   screens.change();
   expect([element.width, element.height]).toEqual([533, 960]);
-  expect(live.wantsFrames()).toBe(true);
-  expect(live.tick(1)).toBe(true);
+  expect(stageFor("scene").draws).toBe(before + 1); // in the same task: never shown cleared
+  expect(live.wantsFrames()).toBe(false);
   expect([stageFor("scene").w, stageFor("scene").h]).toEqual([533, 960]);
   // Armed again for the new ratio, so the next move is heard too: back to 1x.
   expect(screens.made.map((query) => query.media)).toEqual(["(resolution: 1dppx)", "(resolution: 2dppx)"]);
   dpr.mockReturnValue(1);
   screens.change();
   expect([element.width, element.height]).toEqual([364, 655]);
-  expect(live.tick(2)).toBe(true);
   // A ratio past 2 changes nothing of what the tile holds (it draws for 2 at most): nothing is redrawn.
   dpr.mockReturnValue(2);
   screens.change();
-  expect(live.tick(3)).toBe(true);
   dpr.mockReturnValue(3);
   screens.change();
   expect([element.width, element.height]).toEqual([533, 960]);
@@ -634,6 +633,59 @@ test("the stage's canvas follows the page's pixel ratio when its css box stays t
   // Let go of with the creature: the query that is armed is not listened to any more.
   live.dispose();
   expect(screens.made.at(-1)!.listeners).toHaveLength(0);
+});
+
+test("a canvas resized is drawn in the task that resized it, moving or held still, so it is never shown cleared; one not drawn yet waits for its frame", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const { tell } = boxObservers(true);
+  for (const moving of [true, false]) for (const face of [true, false]) {
+    let side = face ? 120 : 320; // (between each one's least canvas and its most)
+    const element = tile(side, side);
+    element.getBoundingClientRect = () => new DOMRect(0, 0, side, side);
+    const live = mount({ ...(face ? { seed: "t1", framing: "face" as const, sharp: true } : onStage), moving, canvas: element })!;
+    const drawn = () => rig.made.reduce((sum, stage) => sum + stage.draws, 0), none = drawn();
+    side += 20; tell(element, side, side);
+    expect(drawn()).toBe(none); // nothing on it to lose
+    live.tick(0);
+    const one = drawn();
+    side += 20; tell(element, side, side);
+    expect(drawn()).toBe(one + 1);
+    tell(element, side, side); // the same pixels: not cleared, left to the loop
+    expect(drawn()).toBe(one + 1);
+    live.dispose();
+  }
+});
+
+test("a stage follows its tile's box too: the scene is scaled to it, so the canvas's own laid-out box can stay as it was", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const { tell } = boxObservers(true), room = document.createElement("div");
+  let h = 300;
+  const element = tile(400, h);
+  element.getBoundingClientRect = () => new DOMRect(0, 0, h * 4 / 3, h);
+  mount({ ...onStage, canvas: element, gazeFrom: room });
+  h = 600; tell(room, 0, 0);
+  expect([element.width, element.height]).toEqual([800, 600]);
+});
+
+test("a small desktop stage held still (the floating card's) is drawn at twice a plain screen's pixels, as the one that moves; the room's is not", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const card = tile(400, 225), room = tile(1118, 628), phone = tile(400, 225);
+  mount({ ...onStage, canvas: card, frame: asked({ desktop: true }) });
+  mount({ ...onStage, canvas: room, frame: asked({ desktop: true }) });
+  mount({ ...onStage, canvas: phone, frame: asked({ phone: true }) });
+  expect([card.width, card.height]).toEqual([800, 450]);
+  expect([room.width, room.height]).toEqual([1118, 628]);
+  expect(phone.height).toBe(288);
+});
+
+test("a face rendered for a larger picture is that many pixels with its own line, and the stage is the list faces' again after it", async () => {
+  webgl();
+  const face = (await host.faceImageAt("t1", "neutral", 240, 3))!, stage = stageFor("face");
+  expect([face.width, face.height]).toEqual([240, 240]);
+  expect([stage.w, stage.leastLine]).toEqual([288, 5.5]);
 });
 
 test("a still face, whose pixels do not depend on the pixel ratio, does not watch it; a sharp one does", () => {

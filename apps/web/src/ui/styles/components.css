@@ -225,7 +225,7 @@
  * focused while it opens can't scroll the clip). Inside, the card — the sunken ground, a hairline inside its edge, the
  * radius of the family that holds content (alerts, menus, popovers: 14, a step in from the 18 of the card around it), the
  * scale's padding — 8px under its trigger; that gap and any space after it (--disclosure-after) grow and shut with it,
- * so nothing jumps at either end. A caller adjusts them with --disclosure-before / -after / -pad / -radius on the panel
+ * so nothing jumps at either end. Inside a group's card there is no card of its own (below). A caller adjusts them with --disclosure-before / -after / -pad / -radius on the panel
  * (read with their defaults, so no stylesheet order matters). A caller that puts the panel in a grid or flex with a gap
  * takes that gap back above it (a negative margin-top): the panel brings its own 8px. The content fades in and settles
  * 4px once the card is about 40% open; closing, it fades first. */
@@ -475,7 +475,7 @@
 .ui-section-actions { display: flex; gap: var(--sv-space-2); flex: none; }
 .ui-section-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-8); min-width: 0; }
 .ui-group { display: grid; gap: var(--sv-space-2); min-width: 0; }
-/* The title 8px above the card, inset 4px to line up with the card's inner text. */
+/* The title 8px above the card, its edge the card's. */
 .ui-group-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 .ui-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-4); min-width: 0; }
 /* One card, rows divided by hairlines: the hover wash of a row is clipped by the card's radius. */
@@ -506,14 +506,17 @@
 .ui-row--block { grid-template-columns: minmax(0, 1fr); }
 .ui-row--block .ui-row-control { display: block; width: auto; }
 /* A destructive action in a row is neutral, and turns red under the pointer or the keys. */
-.ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text { --b-fg: var(--sv-text-muted); }
-@media (hover: hover) { .ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-fg: var(--sv-danger); } }
-.ui-group-card .ui-button.ui-button--ghost.ui-button--danger-text:is(:focus-visible, :active) { --b-fg: var(--sv-danger); }
+/* So is one in a card that is not a group's, marked `data-quiet-danger`. */
+:is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text { --b-fg: var(--sv-text-muted); }
+@media (hover: hover) { :is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-fg: var(--sv-danger); } }
+:is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text:is(:focus-visible, :active) { --b-fg: var(--sv-danger); }
 @container (max-width: 519px) {
   .ui-row:not(:has(.ui-switch)) { grid-template-columns: minmax(0, 1fr); }
   .ui-row:not(:has(.ui-switch)) .ui-row-control { width: auto; justify-content: flex-start; }
   /* A slider has no width of its own: stacked, it takes the row's. */
   .ui-row:not(:has(.ui-switch)) .ui-row-control:has(> .ui-slider) { width: 100%; }
+  /* Stacked, a button alone in a row keeps inside it: its words wrap where they do not fit (a longer language, large text). */
+  .ui-row:not(:has(.ui-switch), .ui-row--inline) .ui-row-control > .ui-button { max-width: 100%; padding-block: var(--sv-space-1); line-height: calc(1.25rem * var(--sv-line-k, 1)); white-space: normal; }
 }
 /* An inline row: one line at every width, only its words wrapping. */
 .ui-row.ui-row--inline { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1113,7 +1116,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--sv-space-3); min-width: 0;
   min-height: calc(1.25rem * var(--sv-line-k, 1)); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-progress[data-size="sm"] .ui-progress-head { min-height: calc(1rem * var(--sv-line-k, 1)); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
-.ui-progress-label { flex: 1 1 10rem; min-width: 0; font-weight: var(--sv-weight-medium); color: var(--sv-text); overflow-wrap: anywhere; }
+.ui-progress-label { flex: 1 1 auto; min-width: 0; font-weight: var(--sv-weight-medium); color: var(--sv-text); overflow-wrap: anywhere; }
 .ui-progress-value { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; column-gap: var(--sv-space-1);
   min-width: 0; max-width: 100%; margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
 .ui-progress-amount { white-space: nowrap; }
@@ -1912,14 +1915,15 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* Details (the call's details): the icon in a neutral 36px tile, the small name over the value, and the state at the end, a
  * dot and a word. No row is boxed; a list after another is parted by a hairline from where the words start. */
 .ui-dl[data-layout="details"] { grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-0-5); font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.ui-dl[data-layout="details"] > .ui-dl-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); grid-template-rows: auto auto; align-content: center;
+.ui-dl[data-layout="details"] > .ui-dl-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(65%); grid-template-rows: auto auto; align-content: center;
   column-gap: var(--sv-space-3); min-height: 52px; padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-2) calc(36px + var(--sv-space-2) + var(--sv-space-3)); }
-.ui-dl[data-layout="details"] .ui-dl-term { grid-column: 1; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
+/* The term has the row's whole width and the state stands at its value's end, so neither a long term nor a long state breaks for the other. */
+.ui-dl[data-layout="details"] .ui-dl-term { grid-column: 1 / -1; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
 .ui-dl[data-layout="details"] .ui-dl-value { grid-column: 1; }
 .ui-dl-icon { position: absolute; top: var(--sv-space-2); inset-inline-start: var(--sv-space-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--sv-radius-md);
   background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
 .ui-dl-icon > svg { width: 18px; height: 18px; }
-.ui-dl-state { display: flex; grid-column: 2; grid-row: 1 / span 2; align-items: center; align-self: center; justify-self: end; gap: var(--sv-space-1-5); margin: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-align: end; }
+.ui-dl-state { display: flex; grid-column: 2; grid-row: 2; align-items: center; align-self: start; justify-self: end; gap: var(--sv-space-1-5); margin: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-align: end; }
 .ui-dl-mark { display: flex; grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; margin: 0; }
 .ui-dl-mark > span { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: var(--sv-text-muted); font-weight: var(--sv-weight-semibold); }
 .ui-dl-mark > [data-mark="done"] { background: var(--sv-positive-soft); color: var(--sv-positive); }
