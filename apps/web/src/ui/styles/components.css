@@ -935,8 +935,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dot[data-kind="error"] { --dot-color: var(--sv-status-error); }
 /* New (never a state). */
 .ui-dot[data-kind="accent"] { --dot-color: var(--sv-accent); }
-/* 10–12px: a light from above makes a bead of a flat disc. */
-.ui-dot:is([data-size="md"], [data-size="lg"]) { background-image: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 28%), transparent 60%); }
 .ui-dot[data-live="blink"] { animation: sv-dot-blink 1.2s var(--sv-ease-in-out) infinite; }
 @keyframes sv-dot-blink { 50% { opacity: .25; } }
 .ui-dot[data-live="pulse"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--dot-color, currentColor);
