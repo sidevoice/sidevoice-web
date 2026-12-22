@@ -253,7 +253,7 @@ export class Creature3D {
     const body = new THREE.Mesh(geo, this.skin); body.castShadow = true; body.receiveShadow = true;
     this.pivot.add(body); this.body = body;
     const slab = ['box', 'robot', 'onigiri'].includes(bodyKey);
-    geo.userData.sits = slab ? 0.04 : -0.02; // (its line in front only where a flat side stands before a horn's root)
+    geo.userData.sits = slab ? -0.9 : -0.02; // (behind an ear's or a horn's root; a flat side seen on edge runs the whole depth of the body, and its line with it)
     outline(body, line, 0.032);
     body.updateMatrixWorld(true);
     // markings
