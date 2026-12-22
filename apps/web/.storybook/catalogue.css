@@ -8,6 +8,11 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 .sb-show-main.sb-main-padded { padding: 0; }
 /* A native radio or checkbox in a story's own controls wears the accent, not the browser's blue. */
 .catalogue-column { accent-color: var(--sv-accent); }
+/* A Docs page on a phone: Storybook's own margins go, so a story there is drawn near the width it is made for. */
+@media (max-width: 599px) {
+  #storybook-docs .sbdocs-wrapper { padding: 24px 8px; }
+  #storybook-docs .docs-story { padding: 0; }
+}
 /* Layout helpers for stories that show several specimens at once. */
 .catalogue-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .catalogue-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 640px; }
