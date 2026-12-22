@@ -11,7 +11,7 @@ import { overlayContainer, useOverlayPortal } from "./Tooltip";
  * trigger, it is drawn beside something that is not what opens it (a menu's item opens it, or a button that changes
  * once it is used): it opens by `open`, and focus goes back where its opener puts it. With `open`, the caller holds
  * it, and a close asks `onOpenChange(false)` first, which may keep it open (while what it shows can't be left). */
-type PopoverLayout = "text" | "rows";
+type PopoverLayout = "text" | "rows" | "list";
 
 interface PopoverProps {
   /** What opens it, and what it is drawn beside. */
@@ -24,7 +24,8 @@ interface PopoverProps {
   side?: "top" | "right" | "bottom" | "left";
   /** Which of its trigger's edges it lines up with. */
   align?: "start" | "end";
-  /** "text" (the default): words and controls, inset 16px. "rows": a list of rows, in the surface's own 6px. */
+  /** "text" (the default): words and controls, inset 16px. "rows": a list of rows, in the surface's own 6px. "list": a
+   *  head that stays (a search, a filter) over a long list that scrolls, both edge to edge. */
   layout?: PopoverLayout;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;

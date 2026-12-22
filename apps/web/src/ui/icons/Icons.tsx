@@ -72,7 +72,6 @@ export const ConnectorIcon = icon("connector", 12);
 export const ChevronIcon = icon("chevron", 16);
 /** Puts away what dropped from above: a phone's conversations panel. */
 export const CloseUpIcon = icon("closeUp", 18);
-/** More of a list above, or below, what it shows: a select's long list. */
 /** The side panel, folding away and coming back. */
 export const SidebarCollapseIcon = icon("sidebarCollapse", 18);
 export const SidebarExpandIcon = icon("sidebarExpand", 18);

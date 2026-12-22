@@ -24,8 +24,9 @@ import { prefersReducedMotion } from "./menu-motion";
  * typing in it opens the list and filters it, arrows move, Enter picks, Escape takes back what was typed and then
  * closes, Tab leaves; not typing, it shows what is chosen, as without search.
  *
- * A list too long for its surface fades at its end. With `caption` it is a row of its own instead of a field, for a list
- * of settings each showing what is in use, and its list opens beside it.
+ * The list is at least as wide as its box and grows to its longest name, in line with the box's nearer edge; too long for
+ * its surface, it fades at its end. With `caption` it is a row of its own instead of a field, for a list of settings each
+ * showing what is in use, and its list opens beside it, or under it where there is no room.
  *
  * It opens from its box (140ms, scale .97); a pick blinks the chosen row once before the list fades (120 + 90ms), and
  * the box's value changes in the same 210ms, never two readable texts at once (useFaceSwap). Drawn in a portal (the open
@@ -73,8 +74,8 @@ export interface SelectProps {
   placeholder?: ReactNode;
   /** An icon in the box before its value, saying what is chosen there (a microphone) where no label above does. */
   leading?: ReactNode;
-  /** A row rather than a field: this name, small, over what is chosen, and a chevron to the side its list opens on (below
-   *  where neither side has room). Not with search. */
+  /** A row rather than a field: this name, small, over what is chosen, and a chevron pointing right. Its list opens beside
+   *  it, or under it where neither side has room (the chevron then points down while it is open). Not with search. */
   caption?: ReactNode;
   /** Typing in the box filters the list: for a long list (languages). */
   searchable?: boolean;
@@ -121,9 +122,12 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
   const [theme, setTheme] = useState<string>();
   // A row's list: beside it where either side has room for it, else under it (read as it opens).
   const [side, setSide] = useState<"right" | "bottom">("bottom");
+  // A list wider than its box grows away from the screen's nearer edge, in line with the box's edge on that side.
+  const [edge, setEdge] = useState<"start" | "end">("start");
   const changeOpen = (next: boolean) => {
     if (next) {
       setPicked(null);
+      setEdge(nearerEdge(trigger.current));
       setTheme(themeOf(trigger.current));
       if (caption) setSide(beside(trigger.current));
     }
@@ -163,7 +167,7 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
       <SelectPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
         <SelectPrimitive.Content className="ui-select-content" data-size={size} data-theme={theme} data-picked={picked !== null || undefined}
           // Beside a row, clear of the surface the row lies in (its own 6px of padding, then the gap).
-          position="popper" side={row ? side : "bottom"} align="start" sideOffset={row && side === "right" ? 2 * SURFACE_GAP : SURFACE_GAP} collisionPadding={collisionPadding()}>
+          position="popper" side={row ? side : "bottom"} align={row && side === "right" ? "start" : edge} sideOffset={row && side === "right" ? 2 * SURFACE_GAP : SURFACE_GAP} collisionPadding={collisionPadding()}>
           <SelectPrimitive.Viewport ref={scrollFade} className="ui-select-viewport">
             {options.map((item, index) => isGroup(item)
               ? <SelectPrimitive.Group key={"group-" + index} className="ui-select-group">
@@ -177,6 +181,13 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>
   );
+}
+
+/** The box's edge its list lines up with: the end's when the box stands nearer the screen's end than its start. */
+function nearerEdge(box: Element | null): "start" | "end" {
+  if (!box) return "start";
+  const { left, right } = box.getBoundingClientRect();
+  return window.innerWidth - right < left ? "end" : "start";
 }
 
 /** Where a row's list goes: beside it when one side has room for a list as wide as the row, else under it. */
