@@ -108,7 +108,7 @@ function tube(curve, rf, segs = 40, radial = 14) {
 }
 
 // Ellipsoid with the size baked into the geometry
-function blob(a, b, c, ws = 64, hs = 40) { const g = new X.SphereGeometry(1, ws, hs); g.scale(a, b, c); return g; }
+function blob(a, b, c, ws = 40, hs = 26) { const g = new X.SphereGeometry(1, ws, hs); g.scale(a, b, c); return g; }
 
 // Extruded 2D shape with a soft bevel, vertices welded so the ink hull stays closed (as the onigiri body does)
 function puffy(pts, depth, bevel, holes = []) {
@@ -268,12 +268,12 @@ function kit(ctx) {
   // A rolled edge along a cap's rim
   const rimRoll = (cap, r, out = 0) => {
     const Q = cap.userData.Q, pts = cap.userData.rim.map((p) => p.clone().add(V(p.x - Q.x, 0, p.z - Q.z).normalize().multiplyScalar(out)));
-    return sits(new X.TubeGeometry(new X.CatmullRomCurve3(pts, true), 128, r, 12, true));
+    return sits(new X.TubeGeometry(new X.CatmullRomCurve3(pts, true), 96, r, 16, true));
   };
   // Closed band around a surface (hit), in the plane spanned by u, v through c: rays toward c give the ring;
   // the cross-section is an ellipse with half-height a (across the plane) and half-thickness b, its inner face
   // `gap` off the surface
-  const ribbon = (hit, c, u, v, gap, a, b, n = 72, radial = 12) => {
+  const ribbon = (hit, c, u, v, gap, a, b, n = 72, radial = 20) => {
     const w = V().crossVectors(u, v).normalize(), P = [];
     if (hit === hitBody) hit = toward(c);
     for (let j = 0; j < n; j++) { const ph = (j / n) * TAU, d = u.clone().multiplyScalar(Math.cos(ph)).addScaledVector(v, Math.sin(ph)); const h = hit(c.clone().addScaledVector(d, 5), d.clone().negate()); P.push(h ? h.p : c.clone().addScaledVector(d, 0.4)); }
@@ -359,7 +359,11 @@ acc('wizard-hat', 'head', 'wizard hat', (ctx, k) => {
   k.part(bandRing(s, rr - 0.01, rr + 0.06, 0.05, 0.16, 0.022, rr + 0.04), C.gold, { parent: g });
   // star on the front of the cone
   const h = k.hitOn(cone)(V(s.c.x, s.y + 0.36 * H, 5), V(0, 0, -1));
-  if (h) { const st = k.part(puffy(starPts(0.12, 0.055), 0.02, 0.02), C.gold, { parent: g, ol: 0.018 }); st.position.copy(h.p).addScaledVector(h.n, 0.02); st.lookAt(h.p.clone().add(h.n)); }
+  if (h) {
+    const st = k.part(puffy(starPts(0.12, 0.055), 0.02, 0.02), C.gold, { parent: g, ol: 0 }); st.position.copy(h.p).addScaledVector(h.n, 0.02); st.lookAt(h.p.clone().add(h.n));
+    // (its line is its own outline grown: pushed out of so small a relief it came out uneven, thick at the arms)
+    st.add(new X.Mesh(new X.ShapeGeometry(new X.Shape(inflate(starPts(0.12, 0.055), 0.034).map(([x, y]) => new X.Vector2(x, y)))), new X.MeshBasicMaterial({ color: ctx.line })));
+  }
 });
 
 // Top hat: tall flared crown with an accent band, narrow brim curled up at the sides, perched at an angle.
@@ -389,17 +393,17 @@ acc('cowboy-hat', 'head', 'cowboy hat', (ctx, k) => {
   k.part(bandRing(s, rr + 0.01, rr + 0.07, 0.06, 0.16, 0.02, rr + 0.06), ctx.accent, { parent: g });
 });
 
-// Chef's toque: a straight band and a cloud of puffs on top (overlapping blobs, so the ink draws the puffs). White.
+// Chef's toque: a straight band and a cloud of puffs on top (overlapping blobs, one line round them all). White.
 acc('chef-hat', 'head', 'chef hat', (ctx, k) => {
   const s = k.seat(0.26), rr = s.rref, bh = 0.18, top = Math.min(ctx.T - s.y + 0.18, s.room - 0.36);
-  k.part(bandRing(s, rr - 0.02, rr + 0.05, 0.005, bh, 0.02), C.white); // (its foot out of the head, for its line)
+  k.part(sits(bandRing(s, rr - 0.02, rr + 0.05, 0.005, bh, 0.02), 0.075), C.white); // (its foot out of the head, for its line)
   k.part(revolve(s, profile([[0, 0], [rr - 0.02, 0], [rr - 0.02, bh + 0.06, 0.08], [0, Math.max(bh + 0.2, ctx.T - s.y + 0.06)]], 6, 0.04)), C.white, { ol: 0 });
   const pr = rr * 0.5, ry = Math.max(bh + 0.14, top * 0.6);
   for (let i = 0; i < 6; i++) {
     const ph = ((i + 0.5) / 6) * TAU, j = Math.round(((i + 0.5) / 6) * s.n) % s.n, R = (s.rho[j] - rr) * 0.8 + rr * 0.62;
-    k.part(sits(blob(pr, pr * 0.82, pr), -0.02), C.white).position.set(s.c.x + Math.sin(ph) * R, s.y + ry, s.c.z + Math.cos(ph) * R);
+    k.part(sits(blob(pr, pr * 0.82, pr), -0.3), C.white).position.set(s.c.x + Math.sin(ph) * R, s.y + ry, s.c.z + Math.cos(ph) * R);
   }
-  k.part(blob(rr * 0.6, rr * 0.46, rr * 0.6), C.white).position.set(s.c.x, Math.min(s.y + ry + rr * 0.28, TOP - 0.06 - rr * 0.46), s.c.z);
+  k.part(sits(blob(rr * 0.6, rr * 0.46, rr * 0.6), -0.3), C.white).position.set(s.c.x, Math.min(s.y + ry + rr * 0.28, TOP - 0.06 - rr * 0.46), s.c.z);
 });
 
 // Pirate tricorn: the brim turned up on three sides, a point at the front, gold trim along the edge. Black.
@@ -419,7 +423,7 @@ acc('tricorn', 'head', 'pirate hat', (ctx, k) => {
   // trim: a gold tube along the brim's edge row
   let ie = 0; prof.forEach((q, i) => { if (q[0] > prof[ie][0]) ie = i; });
   const pa = geo.attributes.position, edge = Array.from({ length: s.n }, (_, j) => V(pa.getX(ie * s.n + j), pa.getY(ie * s.n + j), pa.getZ(ie * s.n + j)));
-  k.part(new X.TubeGeometry(new X.CatmullRomCurve3(edge, true), 192, 0.032, 10, true), C.gold, { parent: g, ol: 0.016 });
+  k.part(sits(new X.TubeGeometry(new X.CatmullRomCurve3(edge, true), 160, 0.032, 10, true), -0.15), C.gold, { parent: g, ol: 0.016 }); // (its line only round the hat, none against the brim)
 });
 
 // Beret: a soft flat disc worn tilted, with a little stem. Accent colour.
@@ -653,7 +657,7 @@ acc('bow', 'head', 'bow', (ctx, k) => {
   // the loops are pillows of their outline, which never fold through themselves, a little clear of the head
   g.position.addScaledVector(h.n, 0.05);
   const pillow = (pts) => {
-    const o = smooth2D(pts).map(gather), cx = o.reduce((a, p) => a + p[0], 0) / o.length, cy = o.reduce((a, p) => a + p[1], 0) / o.length;
+    const o = smooth2D(pts, 120).map(gather), cx = o.reduce((a, p) => a + p[0], 0) / o.length, cy = o.reduce((a, p) => a + p[1], 0) / o.length;
     const polar = o.map(([x, y]) => [(Math.atan2(y - cy, x - cx) + TAU) % TAU, Math.hypot(x - cx, y - cy)]).sort((a, b) => a[0] - b[0]);
     const at = (a) => { let i = polar.findIndex((p) => p[0] > a); if (i < 0) i = 0; const p = polar[(i + polar.length - 1) % polar.length], q = polar[i], da = (q[0] - p[0] + TAU) % TAU || 1; return p[1] + (q[1] - p[1]) * (((a - p[0] + TAU) % TAU) / da); };
     return grid(25, 72, (i, j) => { const u = -Math.PI / 2 + (i / 24) * Math.PI, a = (j / 72) * TAU, r = at(a) * Math.cos(u), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; return [x, y, 0.065 * Math.sin(u) - 0.35 * x * x]; }, () => V(cx, cy, -0.35 * cx * cx));
@@ -706,7 +710,7 @@ acc('flower', 'head', 'flower', (ctx, k) => {
     const g = blob(0.075 * s, 0.115 * s, 0.035 * s, 24, 14); g.translate(0, 0.105 * s, 0); g.rotateZ((i / 5) * TAU);
     k.part(g, ctx.accent, { parent: f, ol: 0.018 });
   }
-  k.part(blob(0.062 * s, 0.062 * s, 0.045 * s), C.yellow, { parent: f, ol: 0.018 }).position.z = 0.035 * s;
+  k.part(sits(blob(0.062 * s, 0.062 * s, 0.045 * s), 0.06), C.yellow, { parent: f, ol: 0.018 }).position.z = 0.035 * s;
   k.inFront(f);
 });
 

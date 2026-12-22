@@ -1,6 +1,6 @@
 // Acts: what a creature acts out, with toon effects around it, layered over its state (Creature3D.setAct). Ported from
-// the frozen design reference (reference/2026-11-04/src/acts.js, SHA-256 a4264178…), its code, constants, curves and
-// timings unchanged, line for line:
+// the frozen design reference (reference/2026-11-04/src/acts.js, SHA-256 a4264178…), its constants, curves and
+// timings unchanged:
 //   moods      reactions, not agent states: happy, laugh, love, surprised, angry, sad, confused, dizzy, excited, shy,
 //              proud, scared. They layer over any state (the voice keeps the mouth while speaking); a host plays one by
 //              name for a duration: creature.setAct('mood', name, { dur }) (host.ts playMood).

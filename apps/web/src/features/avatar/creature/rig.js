@@ -39,6 +39,9 @@ const EXPR = {
 const KEY = { idle: [0.6, 0], listening: [0, 0.75], thinking: [0.3, 0], speaking: [0.4, 0.7], working: [0.4, 0], waiting: [0.3, 0], done: [0, 0] };
 
 // ---------- bodies ----------
+// How finely they are cut: the largest the product draws a creature is about 530 px to a unit, and there no silhouette is further than a
+// third of a pixel from its curve. A body and an eyeball are cut the finest: the white of the eye ends where the two cross, nearly level.
+const COLS = 96, ball = () => new THREE.SphereGeometry(1, COLS, 64);
 // A profile as a draughtsman's one stroke: the curve through pts, gone on over the axis (so the top of a head is round, not a tiny point)
 // and faired (its curvature jumps at each control point, which bent the edge of the shade there); it moves by a few thousandths.
 function fair(pts, axis0 = pts[0][0] === 0) {
@@ -49,22 +52,35 @@ function fair(pts, axis0 = pts[0][0] === 0) {
   for (let k = 0; k < 40; k++) p = p.map((q, i) => { const a = i ? p[i - 1] : axis0 ? out(p[1]) : q, b = i < 144 ? p[i + 1] : out(p[143]); return !i && !axis0 ? q : new THREE.Vector2((a.x + 2 * q.x + b.x) / 4, (a.y + 2 * q.y + b.y) / 4); });
   return p;
 }
-function lathe(pts) {
-  const p = (pts.length > 4 ? fair(pts) : new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(80)).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y));
+// The same curve in as few points as draw it: close together where it turns, far apart where it runs straight (never as if it turned less
+// than `least`: one bent afterwards needs points to bend).
+function sparse(p, least = 0.3) {
+  const need = [0];
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1], b = p[i], z = p[Math.max(0, i - 2)], c = p[Math.min(p.length - 1, i + 1)], ds = a.distanceTo(b);
+    const turn = Math.abs(Math.atan2((b.x - z.x) * (c.y - a.y) - (b.y - z.y) * (c.x - a.x), (b.x - z.x) * (c.x - a.x) + (b.y - z.y) * (c.y - a.y)));
+    need.push(need[i - 1] + ds * Math.sqrt(Math.max(least, turn / Math.max(ds, 1e-6))));
+  }
+  const all = need[need.length - 1], n = Math.ceil(all * 15), out = [p[0].clone()];
+  for (let k = 1, i = 1; k < n; k++) { const at = (k / n) * all; while (need[i] < at) i++; out.push(p[i - 1].clone().lerp(p[i], (at - need[i - 1]) / (need[i] - need[i - 1]))); }
+  out.push(p[p.length - 1].clone()); return out;
+}
+function lathe(pts, cols = COLS) {
+  const p = sparse(pts.length > 4 ? fair(pts) : new THREE.SplineCurve(pts.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(80)).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y));
   p[0].x = 0; p[p.length - 1].x = 0;
-  const g = new THREE.LatheGeometry(p, 96);
+  const g = new THREE.LatheGeometry(p, cols);
   g.computeVertexNormals();
   return g;
 }
 const BODY = {
-  round: () => new THREE.SphereGeometry(1, 96, 64),
+  round: () => ball(),
   pear: () => lathe([[0, -0.95], [0.78, -0.9], [1.02, -0.58], [0.96, -0.18], [0.74, 0.25], [0.6, 0.6], [0.34, 0.88], [0, 0.95]]),
   pill: () => new THREE.CapsuleGeometry(0.66, 0.72, 24, 64),
   drop: () => lathe([[0, -0.95], [0.72, -0.86], [0.98, -0.45], [0.88, 0.05], [0.52, 0.55], [0.16, 0.98], [0, 1.12]]),
   dome: () => lathe([[0, -0.95], [0.88, -0.95], [1.0, -0.78], [1.0, -0.2], [0.86, 0.45], [0.5, 0.86], [0, 0.97]]),
-  wide: () => { const g = new THREE.SphereGeometry(1, 96, 64); g.scale(1.25, 0.8, 1.05); g.computeVertexNormals(); return g; },
+  wide: () => { const g = ball(); g.scale(1.25, 0.8, 1.05); g.computeVertexNormals(); return g; },
   blob: () => {
-    const g = new THREE.SphereGeometry(1, 96, 64), p = g.attributes.position, v = new THREE.Vector3();
+    const g = ball(), p = g.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.07 * Math.sin(v.x * 3.1 + 1) * Math.cos(v.y * 2.3) + 0.05 * Math.sin(v.z * 2.7 + v.y * 1.9); v.multiplyScalar(k); if (v.y < -0.75) v.y = -0.75 - (v.y + 0.75) * 0.35; p.setXYZ(i, v.x, v.y, v.z); }
     g.computeVertexNormals(); return g;
   },
@@ -94,12 +110,12 @@ const BODY = {
     const m = mergeVertices(g, 1e-4); m.center(); m.computeVertexNormals(); return m;
   },
   // ---- character bodies: still "all head", with a few built-in parts (see Creature3D.buildFeatures)
-  bear: () => { const g = new THREE.SphereGeometry(1, 96, 64); g.scale(1.05, 0.95, 1); g.computeVertexNormals(); return g; },
+  bear: () => { const g = ball(); g.scale(1.05, 0.95, 1); g.computeVertexNormals(); return g; },
   robot: () => new RoundedBoxGeometry(1.8, 1.62, 1.45, 8, 0.24),
   cat: () => lathe([[0, -0.95], [0.78, -0.88], [1.0, -0.45], [0.98, 0.1], [0.82, 0.55], [0.45, 0.85], [0, 0.9]]),
   bunny: () => lathe([[0, -0.95], [0.72, -0.88], [0.92, -0.5], [0.9, 0.05], [0.72, 0.55], [0.38, 0.86], [0, 0.92]]),
   frog: () => {
-    const g = new THREE.SphereGeometry(1, 128, 96), pp = g.attributes.position, v = new THREE.Vector3();
+    const g = new THREE.SphereGeometry(1, 112, 80), pp = g.attributes.position, v = new THREE.Vector3();
     const bumps = [new THREE.Vector3(-0.48, 0.78, 0.42).normalize(), new THREE.Vector3(0.48, 0.78, 0.42).normalize()];
     for (let i = 0; i < pp.count; i++) {
       v.fromBufferAttribute(pp, i); const d = v.clone().normalize();
@@ -110,11 +126,12 @@ const BODY = {
   },
   mushroom: () => lathe([[0, -0.95], [0.66, -0.9], [0.8, -0.6], [0.8, -0.1], [0.7, 0.3], [0.5, 0.42], [0, 0.45]]),
   ghost: () => {
-    // the sheet's hem turns in, so it has an edge to draw and an inside to see between its folds
-    const prof = fair([[0.8, -0.5], [0.83, -0.72], [0.94, -0.82], [0.97, -0.5], [0.94, 0.1], [0.82, 0.55], [0.55, 0.88], [0.25, 1.02], [0, 1.05]], false);
+    // the sheet's hem turns in, so it has an edge to draw; its folds settle toward the sides, where the front ones would rise over the back
+    // ones and show a scrap of the inside
+    const prof = sparse(fair([[0.8, -0.5], [0.83, -0.72], [0.94, -0.82], [0.97, -0.5], [0.94, 0.1], [0.82, 0.55], [0.55, 0.88], [0.25, 1.02], [0, 1.05]], false), 3);
     prof[prof.length - 1].x = 0;
     const g = new THREE.LatheGeometry(prof, 144), pp = g.attributes.position, v = new THREE.Vector3();
-    for (let i = 0; i < pp.count; i++) { v.fromBufferAttribute(pp, i); if (v.y < -0.45) { const k = (-0.45 - v.y) / 0.37; v.y += Math.sin(Math.atan2(v.z, v.x) * 5) * 0.11 * k; v.x *= 1 + 0.04 * k; v.z *= 1 + 0.04 * k; } pp.setXYZ(i, v.x, v.y, v.z); }
+    for (let i = 0; i < pp.count; i++) { v.fromBufferAttribute(pp, i); if (v.y < -0.45) { const u = Math.min(1, (-0.45 - v.y) / 0.37), k = u * u * (3 - 2 * u), side = (v.x * v.x) / (v.x * v.x + v.z * v.z); v.y += Math.sin(Math.atan2(v.z, v.x) * 5) * 0.11 * k * (1 - side ** 2); v.x *= 1 + 0.04 * k; v.z *= 1 + 0.04 * k; } pp.setXYZ(i, v.x, v.y, v.z); }
     g.userData.open = true; g.computeVertexNormals(); return g;
   },
   hood: () => {
@@ -127,7 +144,7 @@ const BODY = {
 const EYES = { bear: [0.1, 0.36, 0.95], robot: [0.1, 0.4, 0.95, 0, 1.25], cat: [0.0, 0.37, 0.95], bunny: [0.05, 0.33, 0.9], frog: [0.66, 0.7, 0.74, 0, 1.1], mushroom: [-0.3, 0.3, 0.82, 0, 1.15], egg: [0.12, 0.33, 0.92], bean: [0.15, 0.27, 0.84, -0.12], onion: [-0.15, 0.35, 0.95], gumdrop: [-0.2, 0.37, 0.95], bell: [0.05, 0.29, 0.85], slime: [-0.3, 0.42, 0.85, 0, 1.15], mochi: [-0.05, 0.38, 0.95, 0, 1.15], peanut: [0.42, 0.3, 0.82], can: [0.0, 0.33, 0.95], onigiri: [-0.2, 0.33, 0.9], ghost: [0.3, 0.3, 0.95], hood: [-0.12, 0.31, 0.95], round: [0.08, 0.36, 1], pear: [-0.02, 0.31, 0.88], pill: [0.18, 0.3, 0.86], drop: [-0.12, 0.35, 0.95], wide: [0.0, 0.42, 1], dome: [0.05, 0.36, 1], blob: [0.06, 0.36, 0.98], box: [0.06, 0.38, 1] };
 
 // half a sphere closed underneath, its rim a little rounded
-const roundCap = (h = 1) => { const p = [new THREE.Vector2(0, 0), new THREE.Vector2(0.96, 0), new THREE.Vector2(0.985, 0.012)]; for (let i = 1; i <= 40; i++) { const a = 0.04 + (i / 40) * (Math.PI / 2 - 0.04); p.push(new THREE.Vector2(i === 40 ? 0 : Math.cos(a), Math.sin(a) * h)); } return new THREE.LatheGeometry(p, 96); };
+const roundCap = (h = 1) => { const p = [new THREE.Vector2(0, 0), new THREE.Vector2(0.96, 0), new THREE.Vector2(0.985, 0.012)]; for (let i = 1; i <= 24; i++) { const a = 0.04 + (i / 24) * (Math.PI / 2 - 0.04); p.push(new THREE.Vector2(i === 24 ? 0 : Math.cos(a), Math.sin(a) * h)); } return new THREE.LatheGeometry(p, 64); };
 // ---------- textures ----------
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -141,6 +158,7 @@ const ACCESSORY_BUILDERS = {};
 const ACTS = {};
 const OVER = 1; // the render layer of act effects drawn in front of the creature (Stage.draw, second pass)
 const _Y = new THREE.Vector3(0, 1, 0);
+const ROOTED = -0.14; // the line of a part that grows out of the head (an ear, a horn: drawn.js lineMat): none shows between the two at its root
 
 // ---------- eyes wide open (operator, 2026-11-03: "sometimes it looks stoned") ----------
 // The resting gaze sits a little high in the eye; idle looks ahead and glances aside for under a second every few
@@ -234,13 +252,14 @@ export class Creature3D {
     if (bodyKey === 'peanut') this.skin.uniforms.uUnder.value = 0.4; // (its head overhangs its waist)
     const body = new THREE.Mesh(geo, this.skin); body.castShadow = true; body.receiveShadow = true;
     this.pivot.add(body); this.body = body;
-    geo.userData.sits = 0.04; // (its line in front, where a flat side stands before a horn's root)
+    const slab = ['box', 'robot', 'onigiri'].includes(bodyKey);
+    geo.userData.sits = slab ? 0.04 : -0.02; // (its line in front only where a flat side stands before a horn's root)
     outline(body, line, 0.032);
     body.updateMatrixWorld(true);
     // markings
     if (spec.marking === 'belly') {
       // belly: a lighter flattened sphere sunk into the front of the body
-      const patch = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mat(tint(fill, 0.5)));
+      const patch = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), mat(tint(fill, 0.5)));
       const s = surface(body, new THREE.Vector3(0, -0.7, 5), new THREE.Vector3(0, 0, -1));
       if (s) { patch.position.copy(s.p).addScaledVector(s.n, -0.28); patch.scale.set(0.62, 0.34, 0.3); patch.lookAt(s.p.clone().add(s.n)); this.pivot.add(patch); }
     }
@@ -278,21 +297,21 @@ export class Creature3D {
       shape.add(ball);
       // lids share the skin; hemispheres slightly larger than the eyeball
       const lids = lidMat(this.skin, anchor, body, 1.5 * W, 1.5 * H);
-      const lidT = new THREE.Mesh(new THREE.SphereGeometry(1.07, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2), lids);
-      const lidB = new THREE.Mesh(new THREE.SphereGeometry(1.06, 64, 32, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lids);
+      const lidT = new THREE.Mesh(new THREE.SphereGeometry(1.07, 56, 12, 0, Math.PI * 2, 0, Math.PI / 2), lids);
+      const lidB = new THREE.Mesh(new THREE.SphereGeometry(1.06, 56, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lids);
       lidT.rotation.order = lidB.rotation.order = 'ZYX';
       // the eye casts no shadow on the face: under a lowered or raised lid it read as a dark patch, an eye bag
       lidT.castShadow = lidB.castShadow = false; lidT.receiveShadow = lidB.receiveShadow = true;
       // an ink stroke along the upper lid's rim: only seen where the lid crosses the eye, it makes squints and brows read
       // front half of the rim only (the back half would show as stray arcs around the eye)
       // the lower lid has none: with a rim, a raised lower lid read as an eye bag (operator, 2026-11-03)
-      const rim = new THREE.Mesh(stroke(1.06, 0.078, 0.066, Math.PI), flat(line, ['box', 'robot', 'onigiri'].includes(bodyKey) ? 0 : 0.02)); rim.rotation.x = Math.PI / 2; lidT.add(rim); lidT.userData.rim = rim;
+      const rim = new THREE.Mesh(stroke(1.06, 0.078, 0.066, Math.PI), flat(line, 0.02)); rim.rotation.x = Math.PI / 2; lidT.add(rim); lidT.userData.rim = rim;
       shape.add(lidT, lidB);
       // catchlight (fixed to the anchor, does not roll with the eyeball)
-      const glint = new THREE.Mesh(new THREE.CircleGeometry(0.052 * esz, 64), flat(0xffffff));
+      const glint = new THREE.Mesh(new THREE.CircleGeometry(0.052 * esz, 32), flat(0xffffff));
       glint.position.set(W * 0.3, H * 0.34, D * 0.82); anchor.add(glint);
       // a second, small catchlight low on the other side: two highlights read lively and wet, one reads blank
-      const g2 = new THREE.Mesh(new THREE.CircleGeometry(0.022 * esz, 48), glint.material); g2.position.set(-W * 0.26, -H * 0.2, D * 0.8); glint.add(g2); g2.position.sub(glint.position);
+      const g2 = new THREE.Mesh(new THREE.CircleGeometry(0.022 * esz, 20), glint.material); g2.position.set(-W * 0.26, -H * 0.2, D * 0.8); glint.add(g2); g2.position.sub(glint.position);
       // closed eyes (blink, joy, proud) read as a curved ink stroke, not as shut lids — as in the 2D sheets
       const closed = new THREE.Mesh(stroke(W * 0.95, 0.03, 0.03, Math.PI * 0.8, 0.3), flat(line));
       closed.rotation.z = Math.PI / 2 - Math.PI * 0.4; closed.position.set(0, -H * 0.35, D * 0.2); closed.visible = false; anchor.add(closed);
@@ -323,14 +342,14 @@ export class Creature3D {
       else { this.mouthLine.add(arc(0.09, Math.PI * 0.6, 0)); }
       if (kind === 'fang') { const f = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 8), flat(0xffffff, 0.1)); f.rotation.z = Math.PI; f.position.set(0.035, -0.02, 0.005); this.mouthLine.add(f); }
       this.mouth.add(this.mouthLine);
-      this.mouthOpen = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), flat('#3d1626', 0.09));
+      this.mouthOpen = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), flat('#3d1626', 0.09));
       this.mouthOpen.position.z = -0.01; this.mouth.add(this.mouthOpen);
       // a big open grin (st.grin): a half disc with a flat top, an ink rim and a tongue
       this.mouthGrin = new THREE.Group(); this.mouthGrin.visible = false; this.mouth.add(this.mouthGrin);
-      const half = new THREE.CircleGeometry(1, 72, Math.PI, Math.PI);
+      const half = new THREE.CircleGeometry(1, 40, Math.PI, Math.PI);
       const rimG = new THREE.Mesh(half, dark); rimG.scale.set(0.2, 0.16, 1); rimG.position.set(0, 0.045, -0.004); this.mouthGrin.add(rimG);
       const inG = new THREE.Mesh(half, flat('#3d1626', 0.09)); inG.scale.set(0.172, 0.135, 1); inG.position.set(0, 0.032, 0); this.mouthGrin.add(inG);
-      const tongue = new THREE.Mesh(new THREE.CircleGeometry(1, 48), flat('#e8607a', 0.09)); tongue.scale.set(0.085, 0.045, 1); tongue.position.set(0, -0.07, 0.002); this.mouthGrin.add(tongue);
+      const tongue = new THREE.Mesh(new THREE.CircleGeometry(1, 32), flat('#e8607a', 0.09)); tongue.scale.set(0.085, 0.045, 1); tongue.position.set(0, -0.07, 0.002); this.mouthGrin.add(tongue);
     }
     // accessory
     if (spec.accessory) this.buildAccessory(spec.accessory, fill, accent, line);
@@ -345,14 +364,14 @@ export class Creature3D {
     const add = (geo, color, pos, opts = {}) => { const m = new THREE.Mesh(geo, typeof color === 'string' ? mat(color, opts) : color); m.castShadow = m.receiveShadow = true; if (pos) m.position.set(...pos); outline(m, line, opts.ol || 0.024); P.add(m); return m; };
     const on = (x, y, z) => surface(body, new THREE.Vector3(x * 5, y * 5, z * 5), new THREE.Vector3(-x, -y, -z));
     const orient = (m, s, up = 0.45) => { const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), s.n.clone().lerp(new THREE.Vector3(0, 1, 0), up).normalize()); m.quaternion.copy(q); return q; };
-    const inner = mix(fill, '#ffd6dc', 0.55);
+    const inner = mix(fill, '#ffd6dc', 0.55), grown = (geo) => { geo.userData.sits = ROOTED; return geo; };
     if (has('bear-ears')) {
-      for (const sx of [-1, 1]) { const s = on(sx * 0.62, 0.78, 0.0); if (!s) continue; const e = add(new THREE.SphereGeometry(0.27, 40, 24), fill); e.scale.set(1, 1, 0.62); orient(e, s, 0.2); e.position.copy(s.p).addScaledVector(s.n, 0.06); const i = add(new THREE.CircleGeometry(0.15, 32), inner, null, { ol: 0 }); i.position.copy(e.position).add(new THREE.Vector3(0, 0, 0.17)); P.add(i); }
+      for (const sx of [-1, 1]) { const s = on(sx * 0.62, 0.78, 0.0); if (!s) continue; const e = add(grown(new THREE.SphereGeometry(0.27, 40, 24)), fill); e.scale.set(1, 1, 0.62); orient(e, s, 0.2); e.position.copy(s.p).addScaledVector(s.n, 0.06); const i = add(new THREE.CircleGeometry(0.15, 32), inner, null, { ol: 0 }); i.position.copy(e.position).add(new THREE.Vector3(0, 0, 0.17)); P.add(i); }
     }
     if (has('muzzle')) {
       // muzzle: a lighter oval; the mouth sits on it
       const s = surface(body, new THREE.Vector3(f.fx0, f.mouthY + 0.02, 5), new THREE.Vector3(0, 0, -1));
-      if (s) { const m = add(Object.assign(new THREE.SphereGeometry(1, 48, 32), { userData: { sits: -0.25 } }), mix(fill, '#fff3e0', 0.55), null, { ol: 0.018 }); m.position.copy(s.p).addScaledVector(s.n, -0.06); m.scale.set(0.26, 0.17, 0.14); m.lookAt(s.p.clone().add(s.n)); m.updateMatrixWorld(true); this.mouthTarget = [m, body];
+      if (s) { const m = add(Object.assign(new THREE.SphereGeometry(1, 40, 24), { userData: { sits: -0.25 } }), mix(fill, '#fff3e0', 0.55), null, { ol: 0.018 }); m.position.copy(s.p).addScaledVector(s.n, -0.06); m.scale.set(0.26, 0.17, 0.14); m.lookAt(s.p.clone().add(s.n)); m.updateMatrixWorld(true); this.mouthTarget = [m, body];
         const nose = add(new THREE.SphereGeometry(1, 24, 16), '#3a2a2e', null, { ol: 0, pull: 0.1 }); nose.scale.set(0.065, 0.045, 0.04); nose.position.copy(s.p).addScaledVector(s.n, 0.07).add(new THREE.Vector3(0, 0.07, 0)); }
     }
     if (has('robot-bits')) {
@@ -364,8 +383,8 @@ export class Creature3D {
     for (const kind of ['cat', 'bunny'].filter((k) => has(k + '-ears'))) {
       for (const sx of [-1, 1]) {
         const s = on(sx * 0.5, 0.86, 0.05); if (!s) continue;
-        const geo = kind === 'cat' ? lathe([[0, -0.24], [0.26, -0.22], [0.18, -0.02], [0.08, 0.16], [0.025, 0.23], [0, 0.245]]) : new THREE.CapsuleGeometry(0.13, 0.62, 8, 24);
-        const e = add(geo, fill); e.scale.set(1, 1, 0.55); const q = orient(e, s, kind === 'cat' ? 0.35 : 0.6);
+        const geo = kind === 'cat' ? lathe([[0, -0.24], [0.26, -0.22], [0.18, -0.02], [0.08, 0.16], [0.025, 0.23], [0, 0.245]], 40) : new THREE.CapsuleGeometry(0.13, 0.62, 8, 24);
+        const e = add(grown(geo), fill); e.scale.set(1, 1, 0.55); const q = orient(e, s, kind === 'cat' ? 0.35 : 0.6);
         const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q); e.position.copy(s.p).addScaledVector(up, kind === 'cat' ? 0.12 : 0.4);
         if (kind === 'bunny') e.rotateZ(-sx * 0.12);
         const i = new THREE.Mesh(kind === 'cat' ? new THREE.CircleGeometry(0.1, 3) : new THREE.CapsuleGeometry(0.06, 0.42, 6, 16), mat(inner)); i.scale.set(1, kind === 'cat' ? 1.5 : 1, 0.2); i.rotation.z = kind === 'cat' ? Math.PI / 2 : 0; i.position.set(0, kind === 'cat' ? -0.02 : 0.02, kind === 'bunny' ? 0.128 : 0.115); e.add(i);
@@ -378,7 +397,7 @@ export class Creature3D {
     if (has('mushroom-sprout')) {
       // a little mushroom growing from the head, like the leaf (the big cap read as stuck on)
       const top = on(0, 1, 0), T = top ? top.p.y : 0.9, m = new THREE.Group(); m.position.set(0.1, T - 0.05, 0); m.rotation.z = -0.2; m.scale.setScalar(1.5); P.add(m);
-      const stem = new THREE.Mesh(lathe([[0, 0], [0.085, 0.0], [0.07, 0.12], [0.075, 0.22], [0, 0.24]]), mat('#f3e6d0')); outline(stem, line, 0.016); stem.castShadow = true; m.add(stem);
+      const stem = new THREE.Mesh(lathe([[0, 0], [0.085, 0.0], [0.07, 0.12], [0.075, 0.22], [0, 0.24]], 28), mat('#f3e6d0')); outline(stem, line, 0.016); stem.castShadow = true; m.add(stem);
       const cg = roundCap(0.72); cg.scale(0.22, 0.22 / 0.72, 0.22); cg.translate(0, -0.03, 0);
       const cap = new THREE.Mesh(cg, mat(accent)); cap.scale.set(1, 0.72, 1); cap.position.y = 0.17; outline(cap, line, 0.018); cap.castShadow = true; m.add(cap);
       // the spots are patches of the cap itself, so they turn over its edge with it
@@ -409,7 +428,7 @@ export class Creature3D {
         for (const sx of [-1, 1]) {
           const s = onSurf(sx * 0.5, 0.86, 0.05); if (!s) continue;
           const q = new THREE.Quaternion().setFromUnitVectors(_Y, s.n.clone().lerp(_Y, 0.45).normalize());
-          const m = add(lathe([[0, -0.18], [0.09, -0.17], [0.06, 0], [0.025, 0.14], [0, 0.18]]), '#f1e6cc');
+          const geo = lathe([[0, -0.18], [0.09, -0.17], [0.06, 0], [0.025, 0.14], [0, 0.18]], 32), m = (geo.userData.sits = ROOTED, add(geo, '#f1e6cc'));
           m.quaternion.copy(q); m.position.copy(s.p).addScaledVector(_Y.clone().applyQuaternion(q), 0.17);
         }
         break;
@@ -420,7 +439,7 @@ export class Creature3D {
         // where the cap comes out of the head in front (on a wide head, above its own rim): the visor starts there
         let y = T - 0.235, z = 0.74;
         for (let i = 0; i <= 20; i++) { const q = i * 0.02, f = surface(this.body, new THREE.Vector3(0, T - 0.24 + q, 5), new THREE.Vector3(0, 0, -1)), cz = 0.74 * Math.sqrt(Math.max(0, 1 - (q / 0.5) ** 2)); y = T - 0.235 + q; z = cz; if (!f || f.p.z < cz) break; }
-        add(Object.assign(new THREE.SphereGeometry(1, 64, 32), { userData: { sits: 0.02 } }), shade(accent, 0.2), [0, y + 0.08, z - 0.3], [0.2, 0, 0], [0.5, 0.045, 0.52]);
+        add(Object.assign(new THREE.SphereGeometry(1, 56, 20), { userData: { sits: 0.02 } }), shade(accent, 0.2), [0, y + 0.08, z - 0.3], [0.2, 0, 0], [0.5, 0.045, 0.52]);
         break;
       }
       case 'party': add(new THREE.ConeGeometry(0.24, 0.6, 32), accent, [0.05, T + 0.24, 0], [0, 0, -0.15]); add(new THREE.SphereGeometry(0.07, 16, 12), '#ffd34d', [0.1, T + 0.56, 0]); break;

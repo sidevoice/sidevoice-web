@@ -44,12 +44,16 @@ export function setView(camera, light, h, least) {
 const PULL = (by) => `{ vec4 q = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${by}, 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }`;
 
 // ---------- the light's one shape ----------
-// The key light's shadow map through a tent of 7 × 7 texels (16 bilinear comparisons at fixed places): smooth, no noise.
+// The key light's shadow map through a tent of 7 × 7 texels (16 bilinear comparisons at fixed places): smooth, no noise. Most of a picture is
+// nowhere near a shadow's edge: where five comparisons over the tent's reach agree, that is the answer.
 const SHADOW = `
 float litAt(vec4 c) {
   c.xyz /= c.w; c.z += directionalLightShadows[0].shadowBias;
   if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || c.z > 1.0) return 1.0;
-  vec2 size = directionalLightShadows[0].shadowMapSize, uv = c.xy * size, b = floor(uv + 0.5), s = uv + 0.5 - b;
+  vec2 size = directionalLightShadows[0].shadowMapSize, uv = c.xy * size, b = floor(uv + 0.5), s = uv + 0.5 - b; vec4 near = vec4(2.0, 2.0, -2.0, 0.0) / size.xyxy;
+  #define AT(d) textureLod(directionalShadowMap[0], vec3(c.xy + d, c.z), 0.0)
+  float five = AT(near.ww) + AT(near.xy) + AT(near.zy) + AT(near.xz) + AT(near.zz);
+  if (five < 0.001 || five > 4.999) return five * 0.2;
   b = (b - 0.5) / size;
   vec4 wx = vec4(5.0 * s.x - 6.0, 11.0 * s.x - 28.0, -(11.0 * s.x + 17.0), -(5.0 * s.x + 1.0));
   vec4 wy = vec4(5.0 * s.y - 6.0, 11.0 * s.y - 28.0, -(11.0 * s.y + 17.0), -(5.0 * s.y + 1.0));
@@ -333,8 +337,8 @@ export function flat(color, by = 0.06) {
 }
 /** An ink stroke along an arc of radius `r` (from angle 0 to `a`, as a torus's), `w` by `h` half thick, thinning to a point over `tip` of
  *  its length at each end. */
-export function stroke(r, w, h, a, tip = 0.2, seg = 72) {
-  const g = new THREE.TorusGeometry(r, 1, 16, seg, a), p = g.attributes.position;
+export function stroke(r, w, h, a, tip = 0.2, seg = 48) {
+  const g = new THREE.TorusGeometry(r, 1, 12, seg, a), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const u = (i % (seg + 1)) / seg, d = Math.min(1, Math.min(u, 1 - u) / tip), k = Math.max(0.02, Math.pow(d * (2 - d), 0.7)), an = u * a, c = Math.cos(an), s = Math.sin(an);
     const rad = p.getX(i) * c + p.getY(i) * s - r;
