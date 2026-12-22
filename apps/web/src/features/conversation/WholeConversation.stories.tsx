@@ -54,12 +54,12 @@ const SHOWN: { value: Shown; label: string }[] = [
 
 function Page() {
   const [shown, setShown] = useState<Shown>("all");
-  return <Room moment="saying"><div className="alt-one">
-    <div className="alt-switch"><Segmented<Shown> label="What happens" value={shown} onChange={setShown} items={SHOWN} /></div>
-    <div className="alt-specimen">
+  return <Room moment="saying"><div className="whole-one">
+    <div className="whole-switch"><Segmented<Shown> label="What happens" value={shown} onChange={setShown} items={SHOWN} /></div>
+    <div className="whole-specimen">
       {shown === "all" ? <Unrolled /> : shown === "now" ? NOW.map(({ moment, name }) => <div key={moment}><p className="catalogue-label">{name}</p>
-        <SeededRoom facts={factsAt(moment, { tail: true })}><div className="transcript alt-panel"><Messages /></div></SeededRoom></div>)
-        : <SeededRoom key={shown} facts={caseFacts(shown)}><div className="transcript alt-panel"><Messages /></div></SeededRoom>}
+        <SeededRoom facts={factsAt(moment, { tail: true })}><div className="transcript whole-panel"><Messages /></div></SeededRoom></div>)
+        : <SeededRoom key={shown} facts={caseFacts(shown)}><div className="transcript whole-panel"><Messages /></div></SeededRoom>}
     </div>
   </div></Room>;
 }

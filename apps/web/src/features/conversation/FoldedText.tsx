@@ -32,6 +32,14 @@ export function FoldedText({ text, whole = false, children }: { text: string; wh
   const node = useRef<HTMLSpanElement>(null);
   const [long, setLong] = useState(false);
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
+  // Closed from its end, a message takes its lines away from above the button: the list is moved so the button, and with it the
+  // message and the focus, stays in sight instead of leaving the reader among later messages.
+  useLayoutEffect(() => {
+    if (closing.current) toggle.current?.scrollIntoView?.({ block: "nearest" });
+    closing.current = false;
+  }, [open]);
   useLayoutEffect(() => {
     const element = node.current;
     if (!element || whole || !layout) return;
@@ -57,6 +65,6 @@ export function FoldedText({ text, whole = false, children }: { text: string; wh
     <span ref={node} className="chat-text" data-fold={folds ? (open ? "open" : "folded") : undefined} style={{ "--fold-lines": FOLD_LINES } as CSSProperties}>{children}</span>
     {/* A bare text toggle in the transcript's accent and type (T31): listed in lint/ui-exceptions.mjs until it is drawn by a catalogue
         component (a decision for the human). */}
-    {folds && <button type="button" className="see-more" aria-expanded={open} onClick={() => setOpen(!open)}><Text as="span">{t(open ? "messages.seeLess" : "messages.seeMore")}</Text><ChevronIcon size={14} /></button>}
+    {folds && <button ref={toggle} type="button" className="see-more" aria-expanded={open} onClick={() => { closing.current = open; setOpen(!open); }}><Text as="span">{t(open ? "messages.seeLess" : "messages.seeMore")}</Text><ChevronIcon size={14} /></button>}
   </>;
 }

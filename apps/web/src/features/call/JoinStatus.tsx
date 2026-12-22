@@ -39,9 +39,10 @@ export function JoinNotice({ paused = false }: { paused?: boolean }) {
   const [put, setPut] = useState("");
   const note = join?.note && !join.unpaired ? join.text : "";
   if (put && put !== note) setPut("");
+  const failure = join?.failed && !join.ended;
   const footer = join?.mismatch ? <HostMismatchHelp /> : undefined;
   return (
-    <div id="join-notice" role={join?.failed && !join.ended ? "alert" : "status"} aria-live="polite">
+    <div id="join-notice" role={failure ? "alert" : "status"} aria-live={failure ? "assertive" : "polite"}>
       {paused ? null
         : join?.failed ? <Alert tone={join.ended ? "warning" : "danger"} title={join.text} details={join.details} footer={footer}
           onDismiss={() => store?.patch({ joinFailure: "", joinFailureDetails: "" })} />

@@ -122,6 +122,7 @@ test("a paired machine that answered under another name says so, with the nginx 
     // A join that went to that machine says the same, as the failure it is, with the same fix.
     act(() => store.patch({ joinFailure: "The machine answered, but for a different name: internal.lan, not core.example.com. Most likely a reverse proxy that doesn't pass on the original Host." }));
     expect(said).toHaveAttribute("role", "alert");
+    expect(said).toHaveAttribute("aria-live", "assertive");
     expect(said.querySelector("[data-tone=danger]")).toBeInTheDocument();
     expect(said.querySelector("pre code")).toHaveTextContent("proxy_set_header Host $host;");
     // A call that ended because nobody was there is no failure: a warning, read politely.

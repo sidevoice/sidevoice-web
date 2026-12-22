@@ -7,9 +7,9 @@ import type { ChatMessage } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
 import "./transcript.css";
 
-/* The transcript's messages, as bubbles in runs: the agent's words at the left with no box, its creature's face beside
+/* The transcript's messages, as bubbles in runs: the agent's at the left, each in a white bubble, its creature's face beside
  * the top of its run; the person's at the right, each in the accent's soft bubble (decided 2026-12-01, T40 B), a run tucked toward
- * them. The time is inside the person's bubble with its delivery mark, and under the agent's words with their replay. A message that
+ * them. The time is at the bubble's foot, the person's with its delivery mark, the agent's with its replay. A message that
  * arrives while the transcript is open rises into its place. These are the transcript's own runs (MessageGroup) in a column of its
  * width; the whole panel is Product/Conversation/TranscriptPanel. */
 

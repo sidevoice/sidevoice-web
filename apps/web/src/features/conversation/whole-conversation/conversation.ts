@@ -9,7 +9,7 @@ const THREAD = "fp-nuc|t-web";
 /** `daysAgo` days before today, at this hour of this device's day. */
 const at = (daysAgo: number, hour: number, minute: number) => { const day = new Date(); day.setDate(day.getDate() - daysAgo); day.setHours(hour, minute, 0, 0); return day.getTime(); };
 const row = (seq: number, role: "user" | "assistant", text: string, time: number, extra: Record<string, unknown> = {}) => ({
-  segment: `alt-${seq}`, thread: THREAD, role, text, name: role === "assistant" ? "sidevoice-web" : "", time, session: "s1", seq,
+  segment: `whole-${seq}`, thread: THREAD, role, text, name: role === "assistant" ? "sidevoice-web" : "", time, session: "s1", seq,
   ...(role === "assistant" ? { audio: "playback_finished", hearing: "heard", replayable: true } : { delivery: "read" }), ...extra,
 });
 

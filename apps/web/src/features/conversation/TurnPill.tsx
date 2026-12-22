@@ -17,9 +17,8 @@ import "./turn-pill.css";
  * with the voice as before; this replaces the still bars of 2026-12-03). Given a level of its own (`level`: a voice try, the
  * catalogue) they follow that instead.
  *
- * Its look (turn-pill.css): it wears the person's colour, their bubble's soft fill and inner light, as what it becomes once
- * sent; listening, a live accent edge (3:1) and the microphone in the accent's ink; transcribing, the bubble's calmer edge and
- * the lines in the muted ink. The surface is drawn by the place that holds it (the transcript's bubble, the stage's card),
+ * Its look (turn-pill.css) is the place's: in the transcript the person's bubble it becomes once sent, its glyph and bars in the accent's
+ * ink; in the room's captions those alone, on the page; on the floating card a dark box with a white glyph. The surface is drawn by the place that holds it (the transcript's bubble, the stage's card),
  * from the pill's --turn-* properties; its size is a step of that place's type, in `em`. */
 
 export type TurnPillProps = Omit<ComponentPropsWithRef<"div">, "children"> & {

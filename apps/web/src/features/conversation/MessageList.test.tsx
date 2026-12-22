@@ -400,6 +400,22 @@ test("a message that arrives while the transcript is shown rises into its place;
   } finally { vi.useRealTimers(); }
 });
 
+test("what the person's open turn becomes keeps its bubble: only its words come in; a draft's message, which had them, does not move", () => {
+  const first = [message({ segment: "a" })];
+  const mine = message({ segment: "u", role: "user", name: "Tú", text: "Vale", time: base + 1_000 });
+  for (const [open, how] of [[{ pendingPhase: "transcribing" }, "turn"], [{ pendingText: "Vale", pendingPhase: "listening" }, null], [{}, "true"]] as const) {
+    const { container, rerender, unmount } = render(<MessageList conversation={{ ...view(first), ...open } as ConversationView} />);
+    rerender(<MessageList conversation={view([...first, mine])} />);
+    const row = [...container.querySelectorAll(".chat-message-row")].find((one) => one.textContent!.includes("Vale"))!;
+    expect(row.getAttribute("data-arrived")).toBe(how);
+    unmount();
+  }
+  // The agent's reply that comes as the turn goes is its own: it rises.
+  const { container, rerender } = render(<MessageList conversation={{ ...view(first), pendingPhase: "listening" } as ConversationView} />);
+  rerender(<MessageList conversation={view([...first, message({ segment: "z", text: "Respuesta", time: base + 2_000 })])} />);
+  expect(container.querySelector("[data-arrived]")!.getAttribute("data-arrived")).toBe("true");
+});
+
 test("another conversation, or a history loading in a batch, draws its rows still: only one or two new messages rise", () => {
   const thread = (id: string, messages: ChatMessage[]): ConversationView => ({ ...view(messages), thread: id });
   const { container, rerender } = render(<MessageList conversation={thread("one", [message({ segment: "a" })])} />);
