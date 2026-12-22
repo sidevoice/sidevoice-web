@@ -116,6 +116,6 @@ test("drag (operator, 2026-12-03): a horizontal move on Segmented or a Switch is
   assert.match(rule(css, '.ui-switch[data-drag-side="off"]:not(:disabled)'), /background: var\(--sv-switch-track-off\);/);
   // The hover stands aside while it is dragged or held on a side, so a hovered track never says the other side.
   assert.match(css, /\.ui-switch\[aria-checked="true"\]:not\(:disabled, \[data-drag-side\]\):hover \{ background: var\(--sv-accent-hover\);/);
-  assert.match(css, /\.ui-switch:not\(:disabled, \[data-drag-side\]\):hover \{ box-shadow:/);
+  assert.match(css, /\.ui-switch:not\(:disabled, \[data-drag-side\]\):hover \{ background: var\(--sv-text-subtle\);/);
   assert.ok(css.indexOf('[data-sv-switch="grow"] .ui-switch[data-drag-side="off"] .ui-switch-thumb') > css.indexOf('[data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-thumb'), "after B's own");
 });

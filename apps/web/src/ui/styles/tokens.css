@@ -231,10 +231,10 @@
    * button's. Ratios held by styles/palette.test.ts. */
   --sv-button-secondary-bg: #ffffff; --sv-button-secondary-hover: #f8f7fb; --sv-button-secondary-active: #f0eff6;
   --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: rgb(32 24 69 / 28%);
-  /* Switch (styles/components.css): a sunken track, a white thumb with a hairline and a layered shadow. */
-  --sv-switch-track-off: var(--sv-bg-sunken); --sv-switch-track-off-depth: inset 0 1px 2px rgb(32 16 54 / 10%);
-  --sv-switch-track-on-edge: color-mix(in srgb, var(--sv-accent) 80%, black); --sv-switch-track-on-depth: inset 0 1px 2px rgb(0 0 0 / 18%);
-  --sv-switch-thumb-off: #6f6a7d; --sv-switch-thumb-on: #ffffff;
+  /* Switch (styles/components.css): a filled track and a white thumb, grey off (3.6:1 on white and for the thumb on it; hovered
+   * 5.9) and the accent on. */
+  --sv-switch-track-off: var(--sv-border-strong);
+  --sv-switch-thumb-off: #ffffff; --sv-switch-thumb-on: #ffffff;
   --sv-switch-thumb-shadow: 0 0 0 .5px rgb(32 16 54 / 18%), 0 1px 2px rgb(32 16 54 / 22%), 0 2px 4px -1px rgb(32 16 54 / 14%);
   --sv-switch-thumb-on-shadow: var(--sv-switch-thumb-shadow);
 }
@@ -276,9 +276,8 @@
    * translucent white over the surface with a fine white edge. */
   --sv-button-secondary-bg: rgb(255 255 255 / 6%); --sv-button-secondary-hover: rgb(255 255 255 / 10%);
   --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: rgb(255 255 255 / 12%); --sv-button-border-hover: rgb(255 255 255 / 18%);
-  --sv-switch-track-off: rgb(255 255 255 / 8%); --sv-switch-track-off-depth: inset 0 1px 2px rgb(0 0 0 / 40%);
-  --sv-switch-track-on-edge: rgb(0 0 0 / 25%); --sv-switch-track-on-depth: inset 0 1px 2px rgb(0 0 0 / 18%);
-  --sv-switch-thumb-off: #b8b8c0; --sv-switch-thumb-on: #1d1438;
+  --sv-switch-track-off: var(--sv-border-strong);
+  --sv-switch-thumb-off: #0f0f11; --sv-switch-thumb-on: #1d1438;
   --sv-switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 60%); --sv-switch-thumb-on-shadow: 0 1px 2px rgb(0 0 0 / 35%);
 }
 

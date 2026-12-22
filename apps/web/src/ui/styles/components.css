@@ -938,8 +938,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 :root[data-motion="still"] .ui-dot[data-live]::after { display: none; }
 :root[data-motion="still"] .ui-dot[data-live="blink"] { --dot-still: 0 0 0 calc(var(--dot-ring-width, 0px) + 2px) color-mix(in srgb, var(--dot-color, currentColor) 45%, transparent); }
 
-/* ----- Switch (ds-polish/switch.md, T8b). A thumb with its own depth on a sunken track that turns accent; the state is
- * position, size and fill, never colour alone (the off track's edge keeps 3:1). The default (A, "spring + stretch") rests
+/* ----- Switch (ds-polish/switch.md, T8b). One face in two colours: a filled track, grey off and the accent on, with
+ * the same thumb on it and no edge round either. The off track keeps 3:1 on every ground and against its thumb; the state is
+ * position, size and fill, never colour alone. The default (A, "spring + stretch") rests
  * its thumb a little smaller while off (.85, 17 of its 20px) and grows it to full size on the way on, and back: the travel
  * and the size on the thumb's own spring (260ms, 2.8% overshoot), so it grows as it moves. Pressed, it stretches toward
  * where it will go; in flight it squashes (a transform over its size, so the two compose); the track crossfades
@@ -952,13 +953,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   --sw-w: 40px; --sw-h: 24px; --sw-pad: 2px; --sw-thumb: 20px; --sw-stretch: 4px;
   --sw-travel: calc(var(--sw-w) - var(--sw-thumb) - 2 * var(--sw-pad));
   position: relative; flex: none; width: var(--sw-w); height: var(--sw-h); padding: 0; margin: 0; border: 0; border-radius: var(--sv-radius-pill);
-  background: var(--sv-switch-track-off); box-shadow: inset 0 0 0 1px var(--sv-border-strong), var(--sv-switch-track-off-depth);
+  background: var(--sv-switch-track-off);
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none;
-  transition: background-color var(--sv-dur-fast) linear, box-shadow var(--sv-dur-fast) linear;
+  transition: background-color var(--sv-dur-fast) linear;
 }
 .ui-switch--sm { --sw-w: 32px; --sw-h: 20px; --sw-thumb: 16px; --sw-stretch: 3px; }
 .ui-switch[aria-checked="true"] {
-  background: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth);
+  background: var(--sv-accent);
   transition-duration: var(--sv-dur-swap);
 }
 /* Its size is `scale` about its centre (off .85: it sits 3.5px in from the track's edge, on 1: 2px), on the compositor. */
@@ -991,21 +992,22 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @keyframes ui-switch-squash-on { 0% { transform: scale(1); } 40% { transform: scale(1.18, .92); } 100% { transform: scale(1); } }
 @keyframes ui-switch-squash-off { 0% { transform: scale(1); } 40% { transform: scale(1.18, .92); } 100% { transform: scale(1); } }
 .ui-switch:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
+  .ui-switch--sm::after { inset: -12px -6px; }
 /* Hover, except while dragged or held on a side (data-drag-side, below), where the track says the side it lands on instead. */
 @media (hover: hover) {
-  .ui-switch:not(:disabled, [data-drag-side]):hover { box-shadow: inset 0 0 0 1px var(--sv-text-muted), var(--sv-switch-track-off-depth); }
-  .ui-switch[aria-checked="true"]:not(:disabled, [data-drag-side]):hover { background: var(--sv-accent-hover); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
+  .ui-switch:not(:disabled, [data-drag-side]):hover { background: var(--sv-text-subtle); }
+  .ui-switch[aria-checked="true"]:not(:disabled, [data-drag-side]):hover { background: var(--sv-accent-hover); }
 }
-.ui-switch:disabled { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1px var(--sv-border); cursor: not-allowed; }
-.ui-switch[aria-checked="true"]:disabled { background: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); box-shadow: none; }
-.ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); box-shadow: none; }
-.ui-switch[aria-checked="true"]:disabled .ui-switch-thumb { background: var(--sv-disabled-bg); }
+/* Disabled: the same two faces, each track a third of its colour and the thumb flat on it. */
+.ui-switch:disabled { background: color-mix(in srgb, var(--sv-switch-track-off) 35%, var(--sv-disabled-bg)); cursor: not-allowed; }
+.ui-switch[aria-checked="true"]:disabled { background: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); }
+.ui-switch:disabled .ui-switch-thumb, .ui-switch[aria-checked="true"]:disabled .ui-switch-thumb { background: var(--sv-disabled-bg); box-shadow: none; }
 
 /* B, "grow" (Material 3): a small outlined-looking handle off that grows on, 22px while pressed, no squash. Off it starts at
  * .8 (16 of 20px; it was .7), so it grows less to the same end, its size on its own curve (--sv-dur-swap, easing out: no
  * overshoot), as before. Its check pops in as it grows, unless the ancestor's data-sv-switch-check is "off" (the comparison:
  * with or without). Size is scale on the 20px thumb, on the compositor. A's squash is A's: B's own "none" outweighs it. */
-[data-sv-switch="grow"] .ui-switch .ui-switch-thumb { scale: .8; background: var(--sv-border-strong); box-shadow: none; animation: none;
+[data-sv-switch="grow"] .ui-switch .ui-switch-thumb { scale: .8; box-shadow: none; animation: none;
   transition: translate var(--sv-spring-snappy-dur) var(--sv-spring-snappy), scale var(--sv-dur-swap) var(--sv-ease-out),
     width var(--sv-dur-swap) var(--sv-ease-out), left var(--sv-dur-swap) var(--sv-ease-out), background-color var(--sv-dur-swap) linear; }
 [data-sv-switch="grow"] .ui-switch[data-touched] .ui-switch-thumb { animation: none; }
@@ -1015,7 +1017,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 [data-sv-switch="grow"] .ui-switch-check { display: block; opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) linear, scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 [data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-check { opacity: 1; scale: 1; }
 [data-sv-switch-check="off"] .ui-switch-check { display: none; }
-[data-sv-switch="grow"] .ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); }
 
 /* Dragged (Switch.tsx, thumb-drag.ts): its thumb follows the pointer across the track (inline, at its rest size, with no
  * transition and no squash), and the track and the thumb take the look of the side it would land on (data-drag-side) before
@@ -1023,12 +1024,12 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * its spring. A horizontal move on it is the
  * switch's (touch-action: pan-y, above), a vertical one still scrolls. The hover stands aside meanwhile; in either look. */
 .ui-switch[data-dragging] { cursor: grabbing; }
-.ui-switch[data-drag-side="on"]:not(:disabled) { background: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
-.ui-switch[data-drag-side="off"]:not(:disabled) { background: var(--sv-switch-track-off); box-shadow: inset 0 0 0 1px var(--sv-border-strong), var(--sv-switch-track-off-depth); }
+.ui-switch[data-drag-side="on"]:not(:disabled) { background: var(--sv-accent); }
+.ui-switch[data-drag-side="off"]:not(:disabled) { background: var(--sv-switch-track-off); }
 .ui-switch[data-drag-side="on"] .ui-switch-thumb { background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-on-shadow); }
 .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: var(--sv-switch-thumb-off); box-shadow: var(--sv-switch-thumb-shadow); }
 [data-sv-switch="grow"] .ui-switch[data-drag-side="on"] .ui-switch-thumb { background: var(--sv-on-accent); box-shadow: none; }
-[data-sv-switch="grow"] .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: var(--sv-border-strong); box-shadow: none; }
+[data-sv-switch="grow"] .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: var(--sv-switch-thumb-off); box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-switch .ui-switch-thumb, [data-sv-switch] .ui-switch .ui-switch-thumb { animation: none !important; transition: background-color var(--sv-dur-fast) linear !important; }
