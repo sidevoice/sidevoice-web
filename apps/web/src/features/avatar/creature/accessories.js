@@ -188,7 +188,9 @@ function towardCaster(body, c, NA = 72, NE = 36) {
     const A = [0, 1, 2].map((k) => ang(P[t * 9 + k * 3], P[t * 9 + k * 3 + 1], P[t * 9 + k * 3 + 2]));
     let as = A.map((q) => q[0]); if (Math.max(...as) - Math.min(...as) > Math.PI) as = as.map((x) => (x < 0 ? x + TAU : x)); // across the ±π seam
     const full = A.some((q) => q[2] < 0.05) || Math.max(...as) - Math.min(...as) > Math.PI / 2; // at the poles azimuth means nothing
-    const e0 = Math.max(0, ie(Math.min(...A.map((q) => q[1]))) - 1), e1 = Math.min(NE - 1, ie(Math.max(...A.map((q) => q[1]))) + 1);
+    // (a long triangle reaches higher, or lower, than its corners: an edge bows toward the pole it passes, and one over the pole holds it)
+    const bow = full ? 0 : Math.cos((Math.max(...as) - Math.min(...as)) / 2), past = (e) => Math.atan2(Math.sin(e), Math.cos(e) * bow), lo = Math.min(...A.map((q) => q[1])), hi = Math.max(...A.map((q) => q[1]));
+    const e0 = Math.max(0, ie(lo < 0 ? past(lo) : lo) - 1), e1 = Math.min(NE - 1, ie(hi > 0 ? past(hi) : hi) + 1);
     const a0 = full ? 0 : ia(Math.min(...as)) - 1, a1 = full ? NA - 1 : ia(Math.max(...as)) + 1;
     for (let e = e0; e <= e1; e++) for (let k = a0; k <= a1; k++) bins[e * NA + (((k % NA) + NA) % NA)].push(t);
   }
@@ -393,17 +395,24 @@ acc('cowboy-hat', 'head', 'cowboy hat', (ctx, k) => {
   k.part(bandRing(s, rr + 0.01, rr + 0.07, 0.06, 0.16, 0.02, rr + 0.06), ctx.accent, { parent: g });
 });
 
-// Chef's toque: a straight band and a cloud of puffs on top (overlapping blobs, one line round them all). White.
+// Chef's toque: a straight band and a cloud of puffs on top (one line round them all). White.
 acc('chef-hat', 'head', 'chef hat', (ctx, k) => {
-  const s = k.seat(0.26), rr = s.rref, bh = 0.18, top = Math.min(ctx.T - s.y + 0.18, s.room - 0.36);
+  const s = k.seat(0.26), rr = s.rref, bh = 0.18;
   k.part(sits(bandRing(s, rr - 0.02, rr + 0.05, 0.005, bh, 0.02), 0.075), C.white); // (its foot out of the head, for its line)
   k.part(revolve(s, profile([[0, 0], [rr - 0.02, 0], [rr - 0.02, bh + 0.06, 0.08], [0, Math.max(bh + 0.2, ctx.T - s.y + 0.06)]], 6, 0.04)), C.white, { ol: 0 });
-  const pr = rr * 0.5, ry = Math.max(bh + 0.14, top * 0.6);
-  for (let i = 0; i < 6; i++) {
-    const ph = ((i + 0.5) / 6) * TAU, j = Math.round(((i + 0.5) / 6) * s.n) % s.n, R = (s.rho[j] - rr) * 0.8 + rr * 0.62;
-    k.part(sits(blob(pr, pr * 0.82, pr), -0.3), C.white).position.set(s.c.x + Math.sin(ph) * R, s.y + ry, s.c.z + Math.cos(ph) * R);
-  }
-  k.part(sits(blob(rr * 0.6, rr * 0.46, rr * 0.6), -0.3), C.white).position.set(s.c.x, Math.min(s.y + ry + rr * 0.28, TOP - 0.06 - rr * 0.46), s.c.z);
+  // the puffs, six round the crown and one over them, as [centre, half width, half height] from the middle of the cloud. They come out from
+  // inside the band and swell over it: they are never level with its edge, whose line runs whole
+  const c = V(s.c.x, s.y + bh + rr * 0.32, s.c.z), puffs = Array.from({ length: 6 }, (_, i) => {
+    const ph = ((i + 0.5) / 6) * TAU, R = (s.rho[Math.round(((i + 0.5) / 6) * s.n) % s.n] - rr) * 0.8 + rr * 0.62;
+    return [V(Math.sin(ph) * R, 0, Math.cos(ph) * R), rr * 0.5, rr * 0.41];
+  });
+  puffs.push([V(0, Math.min(rr * 0.28, TOP - 0.06 - rr * 0.46 - c.y), 0), rr * 0.6, rr * 0.46]);
+  // the cloud is the outside of them all, one shape: as far as the furthest of them reaches each way
+  const reach = (d) => Math.max(...puffs.map(([q, a, b]) => {
+    const A = (d.x * d.x + d.z * d.z) / (a * a) + (d.y * d.y) / (b * b), B = (d.x * q.x + d.z * q.z) / (a * a) + (d.y * q.y) / (b * b), D = B * B - A * ((q.x * q.x + q.z * q.z) / (a * a) + (q.y * q.y) / (b * b) - 1);
+    return D > 0 ? (B + Math.sqrt(D)) / A : 0;
+  }));
+  k.part(sits(grid(49, 120, (i, j) => { const e = (i / 48 - 0.5) * Math.PI, ph = (j / 120) * TAU, d = V(Math.cos(e) * Math.sin(ph), Math.sin(e), Math.cos(e) * Math.cos(ph)); return c.clone().addScaledVector(d, reach(d)).toArray(); }, () => c), -0.6), C.white); // (one line round the cloud, none between its puffs)
 });
 
 // Pirate tricorn: the brim turned up on three sides, a point at the front, gold trim along the edge. Black.
@@ -431,9 +440,9 @@ acc('beret', 'head', 'beret', (ctx, k) => {
   const s = k.seat(0.17, { minR: 0.3, maxR: 0.6 }), rr = s.rref;
   const bt = Math.max(0.22, ctx.T - s.y + 0.12);
   const prof = profile([[0, -0.01], [rr + 0.12, 0.0, 0.05], [rr + 0.26, 0.09, 0.08], [rr * 0.55, bt - 0.01, 0.16], [0, bt]]);
-  const g = k.tilt(V(s.c.x, s.y, s.c.z), -0.05, 0.26);
-  k.part(revolve(s, prof), ctx.accent, { parent: g });
-  k.part(revolve(roundSeat(0.04), profile([[0, 0], [0.04, 0, 0.01], [0.035, 0.09, 0.02], [0, 0.095]])), ctx.shade(ctx.accent, 0.25), { parent: g, ol: 0.016 }).position.set(s.c.x, s.y + bt - 0.02, s.c.z);
+  const g = k.tilt(V(s.c.x, s.y, s.c.z), -0.05, Math.min(0.26, (ctx.T - s.y) / rr)); // (as far as the head falls away under it: flat on a flat one)
+  ctx.overEars(k.part(sits(revolve(s, prof), 0.3), ctx.accent, { parent: g, pull: 0.32 }));
+  ctx.overEars(k.part(sits(revolve(roundSeat(0.04), profile([[0, 0], [0.04, 0, 0.01], [0.035, 0.09, 0.02], [0, 0.095]])), 0.27), ctx.shade(ctx.accent, 0.25), { parent: g, ol: 0.016, pull: 0.38 })).position.set(s.c.x, s.y + bt - 0.02, s.c.z);
 });
 
 // Propeller cap: panels in accent and yellow, a two-blade propeller on a stem.
@@ -462,11 +471,13 @@ acc('propeller-cap', 'head', 'propeller cap', (ctx, k) => {
 // Mortarboard: skull cap, a square board seen corner-on, a gold tassel.
 acc('mortarboard', 'head', 'mortarboard', (ctx, k) => {
   const y0 = Math.min(Math.max(ctx.T - 0.3, k.et + 0.06), ctx.T - 0.1);
-  const cap = k.capGeo(y0, () => 0.045);
+  // the board tips forward: the cap stands high enough under it for its front corner to clear the rim, on a flat head too
+  const side = clamp(ctx.width * 1.5, 1.05, 1.45), tip = 0.32, lift = Math.max(0, y0 + side * Math.SQRT1_2 * Math.sin(tip) + 0.02 - (ctx.T + 0.045));
+  const cap = k.capGeo(y0, () => 0.045, (t) => lift * Math.pow(t, 1.6));
   k.part(cap, C.ink);
   k.part(k.rimRoll(cap, 0.045, 0.02), C.ink);
-  const top = cap.userData.top, side = clamp(ctx.width * 1.5, 1.05, 1.45);
-  const b = new X.Group(); b.position.set(top.x, top.y + 0.03, top.z); b.rotation.set(0.32, Math.PI / 4, 0); ctx.group.add(b);
+  const top = cap.userData.top;
+  const b = new X.Group(); b.position.set(top.x, top.y + 0.03, top.z); b.rotation.set(tip, Math.PI / 4, 0); ctx.group.add(b);
   k.part(new RoundedBoxGeometry(side, 0.075, side, 3, 0.03), C.ink, { parent: b });
   k.part(blob(0.055, 0.032, 0.055), C.gold, { parent: b, ol: 0.016 }).position.y = 0.05;
   // tassel: cord to the right-hand corner, then hanging
@@ -705,12 +716,18 @@ acc('flower', 'head', 'flower', (ctx, k) => {
   if (!h) return;
   const n = h.n.clone().lerp(V(0, 0.25, 1).normalize(), 0.5).normalize();
   const f = new X.Group(); f.position.copy(h.p).addScaledVector(h.n, 0.06); f.position.y = Math.max(f.position.y, clear);
-  f.lookAt(f.position.clone().add(n)); f.rotateZ(0.3); ctx.group.add(f);
+  f.lookAt(f.position.clone().add(n)); f.rotateZ(0.3); ctx.group.add(f); f.updateMatrixWorld(true);
+  // it faces the viewer more than the head does there: out as far as its lowest petal needs to lie on the head, not in it
+  const hitN = k.near(h.p, 0.7), petal = (i, r) => V(-Math.sin((i / 5) * TAU) * r, Math.cos((i / 5) * TAU) * r, 0);
+  let out = 0;
+  for (let i = 0; i < 10; i++) { const p = f.localToWorld(petal(i / 2, 0.2 * s)), q = hitN(p.clone().addScaledVector(n, 0.6), n.clone().negate()); if (q) out = Math.max(out, q.p.sub(p).dot(n) + 0.03 * s); }
+  f.position.addScaledVector(n, out);
   for (let i = 0; i < 5; i++) {
     const g = blob(0.075 * s, 0.115 * s, 0.035 * s, 24, 14); g.translate(0, 0.105 * s, 0); g.rotateZ((i / 5) * TAU);
-    k.part(g, ctx.accent, { parent: f, ol: 0.018 });
+    // (one line round the flower: over the head it lies on, under every petal)
+    k.part(sits(g, 0.06), ctx.accent, { parent: f, ol: 0.018, pull: 0.3 });
   }
-  k.part(sits(blob(0.062 * s, 0.062 * s, 0.045 * s), 0.06), C.yellow, { parent: f, ol: 0.018 }).position.z = 0.035 * s;
+  k.part(sits(blob(0.062 * s, 0.062 * s, 0.045 * s), 0.58), C.yellow, { parent: f, ol: 0.018, pull: 0.6 }).position.z = 0.035 * s;
   k.inFront(f);
 });
 
