@@ -484,6 +484,7 @@ acc('propeller-cap', 'head', 'propeller cap', (ctx, k) => {
     const geo = blob(0.27, 0.026, 0.085); geo.translate(sx * 0.28, 0, 0); geo.rotateX(sx * 0.35); geo.rotateY(0.42);
     k.part(geo, col, { ol: 0.018 }).position.set(top.x, hub, top.z);
   }
+  ctx.overEars(ctx.group);
 });
 
 // Mortarboard: skull cap, a square board seen corner-on, a gold tassel.
