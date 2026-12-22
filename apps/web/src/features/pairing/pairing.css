@@ -94,8 +94,10 @@
 .no-machine-screen > .local-install-entry { justify-self: stretch; margin-top: var(--sv-space-4); }
 .no-machine-screen > .machine-choices { justify-self: stretch; margin-top: var(--sv-space-4); }
 .no-machine-screen > .no-machine-back { justify-self: start; }
+/* A phone on its side: closed up, so its button shows whole. */
+@media (max-height: 500px) { .no-machine-screen { padding-block: var(--sv-space-3); max-height: 100%; } }
 @media (max-width: 599px) {
-  .no-machine-screen { padding: var(--sv-space-8) var(--sv-space-4); }
+  .no-machine-screen { padding: var(--sv-space-8) 0; }
   .no-machine-actions { display: grid; justify-self: stretch; justify-content: stretch; }
 }
 /* The address's disclosure and, beside it, when it is worth using. */
