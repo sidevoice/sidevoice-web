@@ -7,7 +7,7 @@
 .connector-steps > li { position: relative; display: grid; gap: var(--sv-space-2); min-width: 0; padding-inline-start: 36px; counter-increment: connector-step; }
 .connector-steps > li::before {
   content: counter(connector-step); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 24px; height: 24px;
-  border-radius: 50%; background: var(--sv-accent-soft); color: var(--sv-accent-text); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-bold);
+  border-radius: 50%; background: var(--sv-accent-soft); color: var(--sv-accent-text); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
 }
 .connector-steps > li > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); }
 

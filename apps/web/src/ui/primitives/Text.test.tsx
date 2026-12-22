@@ -56,6 +56,6 @@ test("the stylesheet: a said tone or weight wins over the scale's own, and a cut
   const css = readFileSync(resolve(process.cwd(), "src/ui/styles/components.css"), "utf8");
   for (const [tone, ink] of [["default", "--sv-text"], ["muted", "--sv-text-muted"], ["positive", "--sv-positive"], ["warning", "--sv-warning"], ["danger", "--sv-danger"]])
     expect(css).toContain(`.ui-text[data-tone="${tone}"] { color: var(${ink}); }`);
-  for (const weight of ["regular", "medium", "semibold", "bold"]) expect(css).toContain(`.ui-text[data-weight="${weight}"] { font-weight: var(--sv-weight-${weight}); }`);
+  for (const weight of ["regular", "medium", "semibold"]) expect(css).toContain(`.ui-text[data-weight="${weight}"] { font-weight: var(--sv-weight-${weight}); }`);
   expect(css).toMatch(/\.ui-text\[data-truncate\] \{ display: block;[^}]*text-overflow: ellipsis; white-space: nowrap; \}/);
 });

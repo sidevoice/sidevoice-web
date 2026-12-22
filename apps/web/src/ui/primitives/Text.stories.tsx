@@ -14,7 +14,7 @@ const meta = {
   argTypes: {
     size: { control: "select", options: ["2xl", "xl", "lg", "md", "sm", "xs"] },
     tone: { control: "select", options: [undefined, "default", "muted", "positive", "warning", "danger"] },
-    weight: { control: "select", options: [undefined, "regular", "medium", "semibold", "bold"] },
+    weight: { control: "select", options: [undefined, "regular", "medium", "semibold"] },
     as: { control: "select", options: ["p", "span", "div", "strong", "em", "small"] },
   },
 } satisfies Meta<typeof Text>;
@@ -26,7 +26,7 @@ export const Playground: Story = {};
 
 const SIZES: TextSize[] = ["2xl", "xl", "lg", "md", "sm", "xs"];
 const TONES: TextTone[] = ["default", "muted", "positive", "warning", "danger"];
-const WEIGHTS: TextWeight[] = ["regular", "medium", "semibold", "bold"];
+const WEIGHTS: TextWeight[] = ["regular", "medium", "semibold"];
 
 /** The scale, each step with its own ink and weight (sm muted, xs subtle and semibold). */
 export const Scale: Story = {

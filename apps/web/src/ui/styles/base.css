@@ -19,9 +19,9 @@
 body { font-size: var(--sv-font-body); }
 
 /* The type scale, for text that is not inside a component. Sentence case throughout. */
-.sv-text-2xl { margin: 0; font-size: var(--sv-font-2xl); line-height: calc(2rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-heavy); letter-spacing: -.02em; }
-.sv-text-xl { margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; }
-.sv-text-lg { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; }
+.sv-text-2xl { margin: 0; font-size: var(--sv-font-2xl); line-height: calc(2rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.02em; }
+.sv-text-xl { margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.015em; }
+.sv-text-lg { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.01em; }
 .sv-text-md { margin: 0; font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
 .sv-text-sm { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .sv-text-xs { margin: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); color: var(--sv-text-subtle); }

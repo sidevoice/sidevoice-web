@@ -296,7 +296,7 @@
  * weight, one line cut with an ellipsis; the machine a small chip with its icon, under it. The same on a desktop, above
  * the tile, and on a phone, on the tile's corner. */
 :is(.stage-title, .stage-name) h2 { display: flex; align-items: center; gap: .4em; min-width: 0; margin: 0; font-size: 1em; line-height: 1.2em;
-  font-weight: var(--sv-weight-heavy); letter-spacing: -.02em; color: var(--sv-text); }
+  font-weight: var(--sv-weight-semibold); letter-spacing: -.02em; color: var(--sv-text); }
 .stage-machine { display: inline-flex; align-items: center; gap: .3333em; flex: 0 1 auto; min-width: 0; max-width: 16em; height: 1.8333em; padding: 0 .6667em;
   border: 1px solid var(--sv-border); border-radius: var(--sv-radius-pill); background: color-mix(in srgb, var(--sv-surface) 84%, transparent);
   font-size: .6em; line-height: 1.3333em; font-weight: var(--sv-weight-semibold); white-space: nowrap; color: var(--sv-text-muted); }

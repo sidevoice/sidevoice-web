@@ -421,7 +421,7 @@
 @media (prefers-reduced-motion: reduce) { .ui-card-check, .ui-choice-radio::after, .ui-card--interactive::after { transition: none; } }
 .ui-section { display: grid; gap: var(--sv-space-6); min-width: 0; }
 .ui-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sv-space-4); }
-.ui-section-title { margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; color: var(--sv-text); text-transform: none; }
+.ui-section-title { margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.015em; color: var(--sv-text); text-transform: none; }
 .ui-section-description { max-width: 60ch; margin: var(--sv-space-1) 0 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-section-actions { display: flex; gap: var(--sv-space-2); flex: none; }
 .ui-section-body { display: grid; gap: var(--sv-space-6); min-width: 0; }
@@ -1228,7 +1228,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dialog-head { display: flex; align-items: center; gap: var(--sv-space-3); flex: none; min-height: 64px; padding: var(--sv-space-5) var(--sv-space-6) var(--sv-space-3); }
 .ui-dialog-titles { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .ui-dialog-eyebrow { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.ui-dialog-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--sv-text); text-transform: none; }
+.ui-dialog-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.01em; color: var(--sv-text); text-transform: none; }
 .ui-dialog-close { flex: none; margin-inline-end: calc(-1 * var(--sv-space-2)); }
 .ui-dialog-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--sv-space-6) var(--sv-space-6); display: grid; align-content: start; gap: var(--sv-space-4); }
 .ui-dialog-body > p { margin: 0; }
@@ -1508,7 +1508,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* Above the scrim, which the window (positioned) paints round itself. */
 .ui-viewfinder > :is(.ui-viewfinder-head, .ui-viewfinder-status, .ui-viewfinder-actions) { position: relative; z-index: 1; }
 .ui-viewfinder-head { display: grid; gap: var(--sv-space-1-5); max-width: 22rem; }
-.ui-viewfinder-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--ui-viewfinder-words); }
+.ui-viewfinder-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.01em; color: var(--ui-viewfinder-words); }
 .ui-viewfinder-hint { max-width: 22rem; margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--ui-viewfinder-line); }
 .ui-viewfinder-status { max-width: 22rem; min-height: calc(1.25rem * var(--sv-line-k, 1)); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); }
 .ui-viewfinder[data-state="found"] .ui-viewfinder-status { color: var(--sv-voice-text); }
@@ -1687,7 +1687,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-text[data-weight="regular"] { font-weight: var(--sv-weight-regular); }
 .ui-text[data-weight="medium"] { font-weight: var(--sv-weight-medium); }
 .ui-text[data-weight="semibold"] { font-weight: var(--sv-weight-semibold); }
-.ui-text[data-weight="bold"] { font-weight: var(--sv-weight-bold); }
 /* One line, cut with an ellipsis (its whole words in a Tooltip while cut: Truncate). Blocked, so a span cuts too. */
 .ui-text[data-truncate] { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where(.ui-heading) { margin: 0; font-weight: var(--sv-weight-semibold); color: var(--sv-text); }

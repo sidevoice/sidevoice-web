@@ -5,7 +5,7 @@ html:not([data-shot]) body { background: var(--sv-bg-subtle); }
 .journeys-head h1 { margin: 0; font-size: var(--sv-font-2xl, 1.75rem); }
 .journeys-head p { margin: var(--sv-space-2) 0; color: var(--sv-text-muted); }
 .journeys-head nav a { color: var(--sv-accent-text); }
-.journeys-head nav a[aria-current] { font-weight: var(--sv-weight-bold); text-decoration: none; color: var(--sv-text); }
+.journeys-head nav a[aria-current] { font-weight: var(--sv-weight-semibold); text-decoration: none; color: var(--sv-text); }
 .journey { margin-top: var(--sv-space-10); }
 .journey h2 { margin: 0; font-size: var(--sv-font-xl); }
 .journey-note { margin: var(--sv-space-1) 0 var(--sv-space-4); color: var(--sv-text-muted); }
