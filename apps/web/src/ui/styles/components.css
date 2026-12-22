@@ -1113,7 +1113,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--sv-space-3); min-width: 0;
   min-height: calc(1.25rem * var(--sv-line-k, 1)); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-progress[data-size="sm"] .ui-progress-head { min-height: calc(1rem * var(--sv-line-k, 1)); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
-.ui-progress-label { flex: 1 1 10rem; min-width: 0; font-weight: var(--sv-weight-medium); color: var(--sv-text); overflow-wrap: anywhere; }
+.ui-progress-label { flex: 1 1 auto; min-width: 0; font-weight: var(--sv-weight-medium); color: var(--sv-text); overflow-wrap: anywhere; }
 .ui-progress-value { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; column-gap: var(--sv-space-1);
   min-width: 0; max-width: 100%; margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
 .ui-progress-amount { white-space: nowrap; }
