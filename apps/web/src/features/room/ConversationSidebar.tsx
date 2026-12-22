@@ -67,7 +67,7 @@ export function ConversationSidebar({ blocked = false }: { blocked?: boolean } =
   // Chosen on a phone, a conversation is in the header's row (its last slot if need be): focus goes to its avatar there,
   // not back to the chevron; on a compact desktop, to its avatar in the rail.
   const chosen = useRef<string | null>(null);
-  // A phone's list goes back up into the header when pushed up, by its title row or by the list scrolled to its end.
+  // A phone's list goes back up into the header when pushed up, by its title row, by the list scrolled to its end, or by New conversation.
   const scrim = useRef<HTMLDivElement>(null);
   useSheetDrag({ enabled: narrow && modal, sheet: panel, edge: "top", handle: ".sidebar-head", scroller: ".sidebar-body, .sidebar-new", scrim, onDismiss: close });
   useSurface({
