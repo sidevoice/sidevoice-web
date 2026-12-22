@@ -195,6 +195,7 @@
   .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .room-notices { grid-area: 1 / 2; min-height: 0; overflow-y: auto; padding-inline: 0; }
   .call-main:has(> .call-column:not([hidden]) > .call-stage:not([data-empty])) > .room-notices .ui-alert { margin-top: var(--sv-space-1); padding-block: var(--sv-space-1-5); }
   .call-stage:not([data-empty]) > .stage-band { grid-area: 2 / 2; align-items: start; min-height: 0; padding-top: var(--sv-space-1); }
+  .call-stage:not([data-empty]) > .stage-band > .transcript-entry { margin-top: 2px; }
   #error.stage-error { max-height: calc(100svh - 2 * var(--sv-header-height) - 88px); }
   .call-stage:not([data-empty]) .stage-heading { margin-block: 0; }
   .call-stage:not([data-empty]) > .stage-slot { grid-area: 1 / 1 / 4 / 2; margin-bottom: 0; }
