@@ -124,6 +124,11 @@ test("a paired machine that answered under another name says so, with the nginx 
     expect(said).toHaveAttribute("role", "alert");
     expect(said.querySelector("[data-tone=danger]")).toBeInTheDocument();
     expect(said.querySelector("pre code")).toHaveTextContent("proxy_set_header Host $host;");
+    // A call that ended because nobody was there is no failure: a warning, read politely.
+    act(() => store.patch({ joinFailure: "You left the call.", joinEnded: true }));
+    expect(said).toHaveAttribute("role", "status");
+    expect(said.querySelector("[data-tone=warning]")).toHaveTextContent("You left the call.");
+    act(() => store.patch({ joinEnded: false }));
     // Any other failure has no such fix; the machine proving itself takes all of it away.
     act(() => store.patch({ joinFailure: "The microphone is blocked for this page." }));
     expect(said.querySelector("pre")).toBeNull();

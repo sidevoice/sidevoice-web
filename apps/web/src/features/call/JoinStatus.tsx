@@ -26,7 +26,7 @@ export function JoinStatus() {
 
 /**
  * What a join, or a call that ended by itself, leaves to be read, as the room says its notices (App.tsx .room-notices): a failure as a
- * danger Alert, its raw text, when it has any, behind its Details; with no machine to talk to, before any tap, a standing
+ * danger Alert, its raw text, when it has any, behind its Details; a call left because nobody was there as a warning, since nothing failed; with no machine to talk to, before any tap, a standing
  * warning, gone the moment the machine answers. Each can be put away; a note is said again when it comes back or changes.
  * The region is in the page from the first paint, so what arrives in it is read out.
  *
@@ -41,9 +41,9 @@ export function JoinNotice({ paused = false }: { paused?: boolean }) {
   if (put && put !== note) setPut("");
   const footer = join?.mismatch ? <HostMismatchHelp /> : undefined;
   return (
-    <div id="join-notice" role={join?.failed ? "alert" : "status"} aria-live="polite">
+    <div id="join-notice" role={join?.failed && !join.ended ? "alert" : "status"} aria-live="polite">
       {paused ? null
-        : join?.failed ? <Alert tone="danger" title={join.text} details={join.details} footer={footer}
+        : join?.failed ? <Alert tone={join.ended ? "warning" : "danger"} title={join.text} details={join.details} footer={footer}
           onDismiss={() => store?.patch({ joinFailure: "", joinFailureDetails: "" })} />
         : note && put !== note ? <Alert tone="warning" title={note} footer={footer} onDismiss={() => setPut(note)} /> : null}
     </div>

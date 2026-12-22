@@ -9,8 +9,7 @@ export type DescriptionListProps = HTMLAttributes<HTMLDListElement> & {
    *  facts (a model's, an agent's, a connection's). "stacked": each term over its value, as a small muted heading — a recap
    *  of what will be sent or set, where the values are long. "details": rows of what something runs on — an icon in a neutral
    *  tile, a small name over its value, and where it stands at the end, a dot and a word. "line": the facts of one thing on
-   *  one line, a dot between them, each term read but not drawn; an item marked `data-end` goes to the line's end (its
-   *  state). */
+   *  one line, a dot between them, each term read but not drawn; where they do not fit they go on in the next line. */
   layout?: "columns" | "stacked" | "details" | "line";
 };
 

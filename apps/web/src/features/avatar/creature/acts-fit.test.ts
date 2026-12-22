@@ -126,8 +126,8 @@ it.each(["t1", "seed-2", "sidevoice-web"])("the floating card's avatar holds eve
   expect(most).toBeGreaterThan(0.8);
 }, 120_000);
 
-/** The stage's tile on a desktop (1920 x 1080's), and the camera it draws the creature with at rest (zoom 1.32 over its 0.5 size). */
-const TILE = { w: 1598, h: 876 }, SCENE = { turn: 0, zoom: 1.32 / 0.5 };
+/** The stage's tile on a desktop (1920 x 1080's), and the camera it draws the creature with at rest (zoom 1.32 over its 0.65 size). */
+const TILE = { w: 1598, h: 876 }, SCENE = { turn: 0, zoom: 1.32 / 0.65 };
 
 it.each(["t1", "seed-2"])("the stage's cropped canvas holds every act as it is drawn, tilts, shakes and hops included (%s)", async (seed) => {
   const canvas = document.createElement("canvas");

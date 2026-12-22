@@ -63,8 +63,8 @@ it.each(["t1", "sidevoice-web"])("the reach holds every pose of every act, and t
   const { stage, item, reach } = await measured(seed);
   expect(reach).toBeGreaterThan(20);
   expect(reach).toBeLessThan(W / 2);
-  // the camera the stage draws a desktop's creature with at rest (zoom 1.32 over its 0.5 size, no lift)
-  const zoom = 1.32 / 0.5, cam = stage.camera;
+  // the camera the stage draws a desktop's creature with at rest (zoom 1.32 over its 0.65 size, no lift)
+  const zoom = 1.32 / 0.65, cam = stage.camera;
   cam.aspect = W / H; cam.updateProjectionMatrix();
   cam.position.set(0, 0.6, 6.7 * zoom); cam.lookAt(0, 0.3 - (zoom - 1) * 0.55, 0); cam.updateMatrixWorld();
   const c = item.c as unknown as { root: Mesh & { rotation: { y: number }; updateMatrixWorld(force: boolean): void }; minY: number; setAct(layer: string, name: string | null, opts?: object): void; actFrame(t: number, still: boolean, st: Record<string, number>, lvl: number): void };

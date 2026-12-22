@@ -242,6 +242,8 @@
 }
 /* Inside a group's card what a disclosure opens is part of the card: no well of its own (never a box in a box). */
 .ui-group-card .ui-disclosure-panel-card { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+/* `plain`: the same anywhere (a command in it stays sunken, below). */
+.ui-disclosure-panel--plain .ui-disclosure-panel-card { padding: var(--sv-space-2) 0 0; border-radius: 0; background: none; box-shadow: none; }
 .ui-disclosure-panel-content {
   display: grid; gap: var(--sv-space-3); min-width: 0; opacity: 0; translate: 0 -4px;
   transition: opacity var(--sv-dur-fast) var(--sv-ease-in), translate var(--sv-dur-fast) var(--sv-ease-in);
@@ -1347,6 +1349,16 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-dialog[data-layout="dialog"] .ui-dialog-body { padding-bottom: var(--sv-space-4); }
   .ui-dialog[data-layout="dialog"] .ui-dialog-foot { padding-block: var(--sv-space-3); }
 }
+/* A short screen with large text (a phone on its side at 200%), or a very short one (a page zoomed that far): head and
+ * footer leave the question a line, so the whole card scrolls instead of its body alone. */
+@media (max-height: 500px) {
+  :root[data-text-large] .ui-dialog[data-layout="dialog"] .ui-dialog-surface { overflow-y: auto; overscroll-behavior: contain; }
+  :root[data-text-large] .ui-dialog[data-layout="dialog"] .ui-dialog-body { flex: none; overflow: visible; }
+}
+@media (max-height: 300px) {
+  .ui-dialog[data-layout="dialog"] .ui-dialog-surface { overflow-y: auto; overscroll-behavior: contain; }
+  .ui-dialog[data-layout="dialog"] .ui-dialog-body { flex: none; overflow: visible; }
+}
 /* Motion (ds-polish/card-dialog.md), CSS only on the native dialog: in, 220ms decelerating — the surface fades and scales
  * from .96 and 8px below, the scrim fades in 200ms linear; out, 150ms accelerating to .98 (about 70% of the way in). A
  * phone's full-screen page slides 24px and fades, with no scale. Reduced motion: opacity only, 120ms. Without
@@ -1578,6 +1590,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-snippet { display: flex; align-items: flex-start; gap: var(--sv-space-2); padding: var(--sv-space-1) var(--sv-space-1) var(--sv-space-1) var(--sv-space-3); border: 1px solid var(--sv-hairline); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); }
 /* On a disclosure's sunken ground (DisclosurePanel) or an Alert's wash it is the surface, as a field there is, not the ground. */
 .ui-snippet:where(.ui-disclosure-panel-card *, .ui-alert *) { background: var(--sv-surface); }
+/* A `plain` panel is the page itself. */
+.ui-snippet:where(.ui-disclosure-panel--plain *) { background: var(--sv-bg-sunken); }
 /* 6px above and below a 20px line: one line stands as tall as the button beside it. */
 .ui-snippet-text { flex: 1; min-width: 0; max-height: 16rem; margin: 0; padding: 6px 0; overflow: auto; font: var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text); cursor: text; user-select: all; -webkit-user-select: all; }
 /* Several lines: any part of them may be selected, as in any text (the button copies them whole). */
@@ -1883,12 +1897,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dl[data-layout="columns"] { grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--sv-space-1) var(--sv-space-3);
   font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-dl[data-layout="columns"] .ui-dl-term { color: var(--sv-text-muted); }
-/* One thing's facts on a line: its values with a dot between them, the terms read but not drawn, the state at the end. */
-.ui-dl[data-layout="line"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
+/* One thing's facts on a line: its values with a dot between them, the terms read but not drawn. */
+.ui-dl[data-layout="line"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) 0; margin-inline-start: calc(-1 * var(--sv-space-4)); clip-path: inset(-4px -4px -4px var(--sv-space-4)); min-width: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
 .ui-dl[data-layout="line"] .ui-dl-term { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ui-dl[data-layout="line"] .ui-dl-value { color: inherit; }
-.ui-dl[data-layout="line"] > .ui-dl-item:not([data-end]):has(~ .ui-dl-item:not([data-end])) > .ui-dl-value::after { content: "·"; margin-inline-start: var(--sv-space-2); }
-.ui-dl[data-layout="line"] > .ui-dl-item[data-end] > .ui-dl-value { margin-inline-start: auto; }
+/* The dot stands before each fact but the first, in room every fact keeps before it, and what starts a line is clipped there:
+ * a line that wraps neither ends nor begins with a dot. */
+.ui-dl[data-layout="line"] .ui-dl-value { position: relative; padding-inline-start: var(--sv-space-4); color: inherit; }
+.ui-dl[data-layout="line"] > .ui-dl-item ~ .ui-dl-item > .ui-dl-value::before { content: "·"; position: absolute; inset-inline-start: 0; width: var(--sv-space-4); text-align: center; }
 .ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
 .ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
   line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }

@@ -21,8 +21,9 @@ function RecapRow({ icon, label, value, detail, state = "done" }: { icon: ReactN
   const mark = state === "done" ? { kind: "done" as const, className: "wizard-recap-check" }
     : state === "missing" ? { kind: "missing" as const, className: "wizard-recap-dash" } : undefined;
   return <DescriptionItem className="wizard-recap-row" data-state={state} icon={icon} term={label} mark={mark}>
-    {/* One line always: a long model name ends in an ellipsis, said whole in a tooltip while it is cut. */}
-    <Text as="span" truncate tone={state === "missing" ? "muted" : undefined}>{value}{detail && <Text as="span" className="wizard-recap-detail" tone="muted"> · {detail}</Text>}</Text>
+    {/* One line: a long model name ends in an ellipsis, said whole in a tooltip while it is cut. What is missing wraps
+        instead: it says where to get it. */}
+    <Text as="span" truncate={state !== "missing"} tone={state === "missing" ? "muted" : undefined}>{value}{detail && <Text as="span" className="wizard-recap-detail" tone="muted"> · {detail}</Text>}</Text>
   </DescriptionItem>;
 }
 

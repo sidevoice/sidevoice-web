@@ -418,7 +418,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       {/* How to get a code, last: the quiet link (help, it changes nothing), the commands in its panel. */}
       <div className="pairing-how">
         <DisclosureLink className="pairing-how-toggle" open={how} controls={howId} onClick={() => setHow(!how)}>{t("pairing.howToggle")}</DisclosureLink>
-        <DisclosurePanel id={howId} className="pairing-how-body" open={how}><ConnectorSteps /></DisclosurePanel>
+        <DisclosurePanel id={howId} className="pairing-how-body" open={how} plain><ConnectorSteps /></DisclosurePanel>
       </div>
       {submitIn === undefined ? <div className="pairing-form-actions">{connect}</div> : submitIn && createPortal(connect, submitIn)}
     </form>

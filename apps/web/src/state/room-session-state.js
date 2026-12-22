@@ -26,7 +26,7 @@ export function initialSessionFacts() {
         userTurn: null, pendingPhase: '', pendingUserText: '', cancelledInput: false, textSending: false, micEnabled: true, speechOutput: 'on',
         // Where the call's voice is (`{listening, recognising, playback}`, as it reports it), or null outside a call.
         voiceState: null,
-        joinStep: null, joinFailure: '', joinFailureDetails: '', joinProgress: null, joinDetail: '', joinSubject: '',
+        joinStep: null, joinFailure: '', joinFailureDetails: '', joinEnded: false, joinProgress: null, joinDetail: '', joinSubject: '',
         screenLock: { state: '', note: '' }, holding: false, userQuietAt: 0,
         harness: {}, turns: {}, now: 0, karaokeState: null, bootError: null,
         // Since when each conversation has been busy without a break (busySince): the runtime keeps it, and the clock
@@ -231,7 +231,7 @@ export function joinView(s) {
     // or is the failure of a join that went to that machine.
     const mismatch = reachMismatch(s) ? { mismatch: true } : {};
     if (s.joinFailure)
-        return { step: 'failed', text: s.joinFailure, progress: null, failed: true, ...(s.joinFailureDetails ? { details: s.joinFailureDetails } : {}),
+        return { step: 'failed', text: s.joinFailure, progress: null, failed: true, ...(s.joinEnded ? { ended: true } : {}), ...(s.joinFailureDetails ? { details: s.joinFailureDetails } : {}),
             ...(s.joinFailure === reachNote(s) ? mismatch : {}) };
     // With no machine to talk to, the line where a join starts says so before anybody taps: a standing
     // note rather than a step, gone by itself the moment the machine answers.

@@ -39,6 +39,10 @@
   .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="back"] { margin-inline-start: calc(-1 * var(--sv-space-2)); padding-inline: var(--sv-space-2); }
   .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="quiet"] { flex: 0 1 auto; min-width: min-content; white-space: normal; }
   .ui-action-bar:has(> [data-bar="quiet"]) > .ui-button--primary, .ui-action-bar:has(> [data-bar="quiet"]) > [data-bar="slot"] > .ui-button { flex: 1 0 auto; }
+  /* A quiet action with long words (`data-wide`) takes the room left, the main action its own width; Back is its chevron. */
+  .ui-action-bar:has(> [data-wide]) > [data-bar="quiet"] { flex: 1 1 0; }
+  .ui-action-bar:has(> [data-wide]) > .ui-button--primary { flex: 0 0 auto; }
+  .ui-action-bar:has(> [data-wide]) [data-bar="back-label"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @container setup (max-width: 23rem) {
   .ui-action-bar:has(> [data-bar="quiet"]) { flex-wrap: wrap; row-gap: var(--sv-space-2); }
@@ -60,6 +64,8 @@
   content: counter(ui-step); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 24px; height: 24px;
   border-radius: 50%; background: var(--sv-bg-sunken); color: var(--sv-text-muted); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
 }
+/* In the dark the sunken tone is lost on the page: the disc is the surface. */
+[data-theme="dark"] .ui-numbered-steps > li::before { background: var(--sv-surface); }
 
 /* ----- a step's title (a Heading marked `data-step-title`): the headline, a step down the scale on a small screen, where
  * its 24px would wrap most titles. */
