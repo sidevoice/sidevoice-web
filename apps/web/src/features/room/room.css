@@ -105,7 +105,7 @@
    icon's middle (the avatars' column) and 10px over the icon's top, so it takes the icon's corner and both bubbles stay
    legible; a longer count grows away from the icon, never past the rail (99+ ends 6px short of its edge). Out of the rail it
    waits unseen, smaller. With the phone's text larger (an iPad's), it grows with the text only to 1.05× (the Badge's
-   --badge-scale-max; 1.25× for a count on an icon elsewhere): 99+ is then 22.6px of type in a 32.6px pill, ending 4px short of
+   --badge-scale-max; 1.25× for a count on an icon elsewhere): 99+ is then 24.6px of type in a 32.6px pill, ending 4px short of
    the rail's edge, its ring 2px; at 1.25× its ring would reach the edge. */
 .sidebar-heading .conversations-badge { position: absolute; top: calc(50% - 18px); inset-inline-start: calc(var(--sidebar-lead-in) + 3px); pointer-events: none;
   opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in); --badge-scale-max: 1.05; }

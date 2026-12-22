@@ -59,7 +59,7 @@ test("on every ground a tooltip opens on, its ring draws its edge: 1.25:1 and mo
     const soft = hex(value(body, "--sv-accent-soft"));
     // The page and the stage, a card, the conversations' column, Settings' nav, a selected row and an accent Alert.
     const grounds = { page: hex(value(body, "--sv-bg")), card: hex(value(body, "--sv-surface")), column: hex(value(body, "--sv-bg-sunken")),
-      nav: hex(value(body, "--sv-bg-subtle")), selected: soft, alert: mix(soft, hex(value(body, "--sv-surface")), 0.6) };
+      nav: hex(value(body, "--sv-bg-subtle")), selected: soft, alert: mix(soft, hex(value(body, "--sv-surface")), 0.88) };
     const hairline = value(body, "--sv-hairline");
     for (const [ground, under] of Object.entries(grounds)) {
       const tip = ratio(mix(tipHue, under, tipAlpha), under);

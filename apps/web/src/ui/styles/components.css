@@ -70,7 +70,9 @@
 .ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text { --b-fg: var(--sv-danger); }
 .ui-button--danger { --b-bg: var(--sv-danger-fill); --b-fg: var(--sv-on-danger-fill); }
 /* Link: inline accent text; underlined on hover alone, and always inside a sentence. */
-.ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; }
+.ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; white-space: normal; text-align: inherit; }
+/* Its words are the line's own: they wrap, and the underline is drawn under them. */
+.ui-button--link > .ui-button-content { display: inline; }
 :is(p, li, span, .ui-text, .ui-alert-title) > .ui-button--link { text-decoration-line: underline; }
 
 @media (hover: hover) {
@@ -298,11 +300,11 @@
   grid-column: 1 / -1; --disclosure-before: var(--sv-space-1-5); --disclosure-pad: var(--sv-space-2) var(--sv-space-3); --disclosure-radius: var(--sv-radius-md);
 }
 
-/* ----- Input, Select, Textarea: one box. White, a fine edge (--sv-field-edge) that darkens under the pointer; focused or
+/* ----- Input, Select, Textarea: one box. White, a 1px edge, the same on its four sides, that darkens under the pointer; focused or
  * open, one violet ring over the edge (2px, offset -1px: the field's own shape, never border-gap-ring) and a soft halo
- * outside; disabled, flat grey with no edge. The fine edge is decoration (1.4:1) and is not what identifies a control
- * (WCAG 1.4.11): a select is known by what it shows and its chevron, and where text goes in (an input, a textarea) the
- * edge's foot keeps 3:1 (--sv-border-strong), so an empty box is still found. Radius 8/10/12. */
+ * outside; disabled, flat grey with no edge. Where text goes in (an input, a textarea) the edge alone says there is a box,
+ * so it keeps 3:1 (--sv-border-strong, WCAG 1.4.11); a select is known by what it shows and its chevron, and its edge is the
+ * secondary button's (--sv-field-edge, 1.4:1). Radius 8/10/12. */
 .ui-input, .ui-select, .ui-textarea {
   display: block; width: 100%; min-width: 0; margin: 0;
   border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-md); background-color: var(--sv-input-bg); color: var(--sv-text);
@@ -310,14 +312,14 @@
   color-scheme: inherit;
   transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease);
 }
-.ui-input, .ui-textarea { border-bottom-color: var(--sv-border-strong); }
+.ui-input, .ui-textarea { border-color: var(--sv-border-strong); }
 [data-theme="dark"] :is(.ui-input, .ui-select, .ui-textarea) { color-scheme: dark; }
 .ui-input, .ui-select { min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); }
 .ui-textarea { padding: 10px var(--sv-space-3); resize: none; overflow-y: hidden; }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--sv-text-subtle); opacity: 1; }
 @media (hover: hover) {
   :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-disabled], [data-state="open"], :where([data-search]:has(.ui-select-input:focus-visible))) { border-color: var(--sv-field-edge-hover); }
-  :is(.ui-input, .ui-textarea):hover:not(:focus-visible, :disabled) { border-bottom-color: var(--sv-text-muted); }
+  :is(.ui-input, .ui-textarea):hover:not(:focus-visible, :disabled) { border-color: var(--sv-text-muted); }
 }
 :is(.ui-input, .ui-textarea):focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select):focus-visible:where(:not(:root[data-input="pointer"] *)), .ui-select[data-state="open"],
 .ui-select[data-search]:has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *)) {
@@ -327,7 +329,7 @@
 .ui-input[aria-invalid="true"], .ui-select:is([aria-invalid="true"], [data-invalid]), .ui-textarea[aria-invalid="true"] { border-color: var(--sv-danger); }
 :is(.ui-input, .ui-textarea)[aria-invalid="true"]:focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select)[aria-invalid="true"]:focus-visible:where(:not(:root[data-input="pointer"] *)),
 .ui-select[data-search][data-invalid]:is([data-state="open"], :has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *))) { border-color: var(--sv-danger); outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
-/* Read only: nothing is typed there, so no foot. */
+/* Read only: nothing is typed there, so the fine edge. */
 .ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-field-edge); }
 .ui-input:disabled, .ui-select:is(:disabled, [data-disabled]), .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: transparent; color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
 /* The browser's autofill keeps the box's own colours, not its yellow. */
@@ -418,9 +420,9 @@
 @media (hover: hover) { .ui-card--interactive:not([data-selected], :disabled):hover::after { opacity: 1; } }
 .ui-card--interactive:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 .ui-card--interactive:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+/* The mark keeps a place of its own beside the first words, chosen or not. */
+.ui-card-check + strong { padding-inline-end: var(--sv-space-6); }
 /* Chosen, as a list says it: the selected fill, with no edge, and the menus' plain violet check, inside the corner. */
-/* The mark keeps a place of its own beside the first words. */
-.ui-card--interactive > strong:first-child { padding-inline-end: var(--sv-space-6); }
 .ui-card[data-selected] { background: var(--sv-selected); box-shadow: none; }
 .ui-card-check { position: absolute; top: var(--sv-space-3); inset-inline-end: var(--sv-space-3); display: grid; place-items: center; width: 16px; height: 16px;
   color: var(--sv-accent-text); opacity: 0; scale: .6; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in); }
@@ -546,7 +548,7 @@
 
 /* ----- Alert (ds-polish/alert.md; R2 §13): one message, said inline (a box in the page's flow — a screen-wide notice too, at
  * the top of the content) or quiet (an icon and a sentence, no box).
- * Inline: a box (radius 14, 10 inside a dialog) in a light wash of its tone, no edge; the icon says the
+ * Inline: a box (radius 14, 10 inside a dialog) in a wash of its tone, no edge; the icon says the
  * tone, the wash repeats it. One grid and no filler: the icon, the words, then the end — the action
  * where there is one, and the × always (every alert has one, in every placement: Alert.tsx). What sits beside the words sits on their first line:
  * --a-lh is that line's height (the title's, else the body's) and --a-first the first row's (the action's where it is
@@ -559,10 +561,10 @@
   --a-lh: var(--a-body-lh); --a-first: var(--a-lh); --a-icon: 18px;
   display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; align-items: start; column-gap: var(--sv-space-3);
   padding: var(--sv-space-3) 14px; border: 0; border-radius: var(--sv-radius-lg);
-  background: color-mix(in srgb, var(--a-soft) 60%, var(--sv-surface));
+  background: color-mix(in srgb, var(--a-soft) 88%, var(--sv-surface));
 }
-/* Inside a dialog's 14px surface, an inner radius is a control's. */
-.ui-dialog-body .ui-alert[data-placement="inline"] { border-radius: var(--sv-radius-md); }
+/* Inside a dialog's 14px surface, an inner radius is a control's (a page, as Settings, keeps the box's own). */
+.ui-dialog[data-layout="dialog"] .ui-dialog-body .ui-alert[data-placement="inline"] { border-radius: var(--sv-radius-md); }
 .ui-alert[data-titled] { --a-lh: var(--a-title-lh); }
 .ui-alert[data-action] { --a-first: max(var(--a-lh), var(--sv-control-sm)); }
 /* On a group's card it is one of the card's lines, not a box in a box: its icon and its words alone. */
@@ -578,6 +580,8 @@
 .ui-alert-end { display: flex; align-items: center; gap: var(--sv-space-1); height: var(--a-first); }
 .ui-alert-action { display: flex; align-items: center; }
 .ui-alert-dismiss { margin-inline-end: -6px; }
+/* On touch its reach stops where the action's begins, the 4px between them. */
+@media (pointer: coarse) { .ui-alert[data-action] .ui-alert-dismiss::after { inset-inline-start: -4px; } }
 /* A narrow column (under 480px: a phone's notices, a full-screen dialog, a popover; T28, R2 §13): the action leaves the
  * first line for a line of its own under the words, at their start edge, so the words keep the column's width rather than
  * the sliver an action and a × beside them would leave; the × stays at the end of the first line, where every alert has it.
@@ -592,12 +596,14 @@
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-content { --a-first: var(--a-lh); grid-area: 1 / 2; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end { display: contents; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-action { grid-area: 2 / 2 / auto / span 2; justify-self: start; min-width: 0; margin-top: var(--sv-space-2); }
+  /* Words longer than the notice (a large text, a long language) take a second line in their button. */
+  .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-action > .ui-button { max-width: 100%; padding-block: var(--sv-space-1); white-space: normal; text-align: start; line-height: 1.25; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-dismiss { grid-area: 1 / 3; align-self: start; margin-block: calc((var(--a-lh) - 24px) / 2); }
 }
 .ui-alert[data-tone="danger"] { --a-tone: var(--sv-danger); --a-soft: var(--sv-danger-soft); --a-ink: var(--sv-danger); }
 .ui-alert[data-tone="warning"] { --a-tone: var(--sv-warning); --a-soft: var(--sv-warning-soft); --a-ink: var(--sv-warning); }
 .ui-alert[data-tone="positive"] { --a-tone: var(--sv-positive); --a-soft: var(--sv-positive-soft); --a-ink: var(--sv-positive); }
-.ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: color-mix(in srgb, var(--sv-text-muted) 9%, var(--sv-surface)); --a-ink: var(--sv-text-muted); }
+.ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: color-mix(in srgb, var(--sv-text-muted) 10%, var(--sv-surface)); --a-ink: var(--sv-text-muted); }
 /* Quiet: no fill, no ring — a 16px icon in the tone's ink and a sentence in the muted ink (a warning keeps its words in the
  * text's ink: a whole paragraph in orange is loud). */
 .ui-alert[data-placement="quiet"] { --a-icon: 16px; column-gap: var(--sv-space-2); padding: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -606,7 +612,7 @@
 /* Its × too, as every alert's: with no box round it, as tall as its line (20px, not the xs 24px that would hang past a chip
  * it sits in, a model's notice) and inside the line's edge rather than past it; on touch it reaches further than it shows. */
 .ui-alert[data-placement="quiet"] .ui-alert-dismiss { width: var(--a-body-lh); min-height: var(--a-body-lh); height: var(--a-body-lh); margin-inline-end: 0; }
-@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -12px; } }
+@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -12px; inset-inline-start: -4px; } }
 .ui-alert[data-placement="quiet"][data-tone="warning"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's (a Field's error's box too). */
@@ -835,15 +841,14 @@
 .ui-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 /* An icon at the start: 2px less padding on its side (optical balance). */
 .ui-badge[data-icon] { padding-inline-start: calc(var(--badge-px) - 2px); }
-.ui-badge[data-size="xs"] { --badge-h: calc(16px * max(1, var(--badge-scale))); --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(10.5px * var(--badge-scale)); }
+.ui-badge[data-size="xs"] { --badge-h: calc(16px * max(1, var(--badge-scale))); --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(12px * var(--badge-scale)); }
 .ui-badge[data-size="xs"] .ui-dot { --dot: 5px; }
 .ui-badge[data-size="sm"] { --badge-h: calc(20px * max(1, var(--badge-scale))); --badge-px: calc(7px * max(1, var(--badge-scale))); --badge-gap: 4px; --badge-icon: 12px; }
 .ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
 .ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
 /* A count: as tall as wide while it is one digit, and as it grows with the text ("99+" stays inside its pill). */
-.ui-badge[data-count] { flex: none; width: max-content; max-width: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
-.ui-badge[data-count="many"] { padding-inline: 5px; }
-.ui-badge[data-appearance="plain"] { padding: 0; background: none; color: var(--sv-text-subtle); box-shadow: none; }
+.ui-badge[data-count] { flex: none; width: max-content; max-width: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(12px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
+.ui-badge[data-count="many"] { padding-inline: 4px; }
 /* A count on an icon (`ring`) follows the text only a little: the icon it sits on keeps its size (tokens.css: only type
  * scales), so the count grows to 1.25× at most (as the stage's text, --sv-stage-text-scale), type and pill together. A
  * placement with less room around the icon says less (`--badge-scale-max`, set where the badge is placed). */
@@ -864,7 +869,7 @@
 [data-theme="dark"] .ui-badge[data-appearance="soft"] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%); }
 .ui-badge[data-appearance="outline"] { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent); }
 .ui-badge[data-appearance="solid"] { background: var(--badge-solid); color: var(--badge-on-solid); box-shadow: none; }
-.ui-badge[data-appearance="plain"], [data-theme="dark"] .ui-badge[data-appearance="plain"] { padding-inline: 0; background: none; box-shadow: none; font-weight: var(--sv-weight-regular); font-size: var(--sv-font-sm); }
+.ui-badge[data-appearance="plain"], [data-theme="dark"] .ui-badge[data-appearance="plain"] { padding-inline: 0; background: none; box-shadow: none; color: var(--sv-text-subtle); font-weight: var(--sv-weight-regular); font-size: var(--sv-font-sm); }
 .ui-badge[data-appearance="glass"] {
   background: color-mix(in srgb, var(--sv-surface) 78%, transparent); color: var(--sv-text-muted);
   -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
@@ -933,7 +938,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The count: after a hairline at 25% of its ink, tabular. */
 .ui-chip-count { padding-inline-start: 6px; border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; line-height: 1; }
-/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 32 on touch. Its own hover and press are a wash of the chip's
+/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 44 on touch. Its own hover and press are a wash of the chip's
  * own ink (14%, then 22%), so they read on any fill — the neutral rest, the accent's soft one — in light and in Grafito. */
 .ui-chip[data-removable] { gap: 4px; padding-inline-end: calc((var(--chip-h) - var(--chip-x)) / 2); }
 .ui-chip-remove { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--chip-x); height: var(--chip-x); padding: 0; margin: 0;
@@ -1769,9 +1774,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The shortcut field (ShortcutField.tsx): the whole field is the button; the keys as caps, a ↺ and a round quiet × inside it,
    a clear margin from its right edge. */
 .ui-shortcut-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
-.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-field-edge); border-bottom-color: var(--sv-border-strong); border-radius: 10px; background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
+.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-border-strong); border-radius: 10px; background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
 /* Hover firms its edge as a field's does (neutral); the accent is recording's alone. */
-@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-field-edge-hover); border-bottom-color: var(--sv-text-muted); } }
+@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-text-muted); } }
 .ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
 .ui-shortcut[data-invalid] { border-color: var(--sv-danger); }
 .ui-shortcut-field { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px 0 0 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
@@ -1834,7 +1839,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* A finger reaches 44px of a link, and of a Button that looks like one, centred on its words; its drawing stays the line's. */
 @media (pointer: coarse) {
   .ui-link { position: relative; }
-  :is(.ui-link, .ui-button--link)::after { content: ""; position: absolute; inset-block: calc((100% - 44px) / 2); inset-inline: 0; }
+  :is(.ui-link, .ui-button--link)::after { content: ""; position: absolute; inset-block: min(0px, (100% - 44px) / 2); inset-inline: 0; }
 }
 
 /* ----- Pressable (Pressable.tsx): a bare button whose look is its content — an avatar, a heading that opens something, a tile
@@ -1925,3 +1930,23 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dl-extra > * { justify-self: start; }
 .ui-dl-extra > [role="progressbar"] { justify-self: stretch; }
 .ui-dl[data-layout="details"] + .ui-dl[data-layout="details"]::before { content: ""; height: 1px; margin: var(--sv-space-1-5) var(--sv-space-2) var(--sv-space-1) calc(36px + var(--sv-space-2) + var(--sv-space-3)); background: var(--sv-hairline); }
+
+/* ----- Forced colours (Windows' contrast themes): the system drops fills and shadows, so what only they draw is drawn with
+ * its colours — a control's edge, an alert's box, and which one is chosen. */
+@media (forced-colors: active) {
+  .ui-button:not(.ui-button--ghost, .ui-button--link) { border: 1px solid ButtonText; }
+  .ui-button:not(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; }
+  .ui-card--interactive:not(.ui-choice--compact, .ui-choice--tile) { border: 1px solid ButtonText; }
+  .ui-alert[data-placement="inline"] { border: 1px solid CanvasText; }
+  .ui-group-card .ui-alert[data-placement="inline"] { border: 0; }
+  .ui-switch, .ui-switch[data-drag-side="off"]:not(:disabled) { forced-color-adjust: none; background: ButtonFace; box-shadow: inset 0 0 0 1px ButtonText; }
+  .ui-switch .ui-switch-thumb, .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: ButtonText !important; box-shadow: none; }
+  .ui-switch:is([aria-checked="true"]:not([data-drag-side="off"]), [data-drag-side="on"]):not(:disabled) { background: Highlight !important; box-shadow: inset 0 0 0 1px Highlight; }
+  .ui-switch:is([aria-checked="true"]:not([data-drag-side="off"]), [data-drag-side="on"]):not(:disabled) .ui-switch-thumb { background: HighlightText !important; color: Highlight; }
+  .ui-switch:disabled { background: ButtonFace !important; box-shadow: inset 0 0 0 1px GrayText; }
+  .ui-switch:disabled .ui-switch-thumb { background: GrayText !important; color: ButtonFace; }
+  .ui-segmented { outline: 1px solid ButtonText; outline-offset: -1px; }
+  .ui-segmented-indicator, .ui-tabs-indicator, .ui-nav-indicator, .ui-choice-radio::after { forced-color-adjust: none; background: Highlight; }
+  .ui-segment[aria-checked="true"] { forced-color-adjust: none; color: HighlightText; }
+  .ui-choice-radio { border: 1px solid ButtonText; }
+}

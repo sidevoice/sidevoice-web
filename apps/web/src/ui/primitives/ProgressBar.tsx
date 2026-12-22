@@ -67,7 +67,7 @@ function percentText(percent: number) {
 }
 
 /* How far something has got, the same everywhere (ds R1 §6.3): a head — the label at its start, the value text at its end
- * (with the state's icon and word once it is not simply moving) — over a track in the sunken surface. The value text is
+ * (with the state's icon and word once it is not simply moving) — over a flat track. The value text is
  * hidden from assistive technology, which hears it as the bar's aria-valuetext; the label names the bar. A figure
  * that goes down jumps rather than running the fill back. Motion and colours: styles/components.css. */
 export function ProgressBar({ label, value, max = 1, units = "percent", valueText, state = "active", stateText, size = "md",
