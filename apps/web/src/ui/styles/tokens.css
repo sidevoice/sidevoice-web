@@ -1,32 +1,32 @@
-/* Sidevoice's design tokens (the components module, src/ui): the landing's brand (sidevoice/landing, public/assets/site.css)
- * at an app's density. Light is the default; `data-theme="dark"` on any element turns it and everything in it dark, and
+/* Sidevoice's design tokens (the components module, src/ui), at an app's density. The landing (sidevoice/landing) copies this file.
+ * Light is the default; `data-theme="dark"` on any element turns it and everything in it dark, and
  * `data-theme="light"` back. Which one the page wears is the page's (the app's lib/theme.ts: the person's choice, else the
  * system's). Components use these tokens only — never a raw colour, radius or spacing of their own. Contrast measured for
  * WCAG AA in both themes. The brand's typeface is the page's to load (the app's styles/fonts.css): it is served from the
  * app's own base. */
 
 :root {
-  /* Type: DM Sans, as the landing; a 15px body on a desktop (17px on a phone, below), a tool's density. 12px is the floor on a desktop. */
-  --sv-font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, var(--sv-font-cjk), var(--sv-font-indic), sans-serif;
-  /* DM Sans has no Chinese, Japanese, Korean or Hindi: the system's own faces, never a webfont, in the page language's order
+  /* Type: the system's own face (San Francisco on a Mac or an iPhone), and Inter, bundled, everywhere else. A 14px body on a
+   * desktop (17px on a phone, below), a tool's density; five sizes, and 12px is the floor. */
+  --sv-font-sans: -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", Roboto, var(--sv-font-cjk), var(--sv-font-indic), sans-serif;
+  /* Inter has no Chinese, Japanese, Korean or Hindi: the system's own faces, never a webfont, in the page language's order
    * (below) so Han characters take that language's forms; after the Latin ones, which keep Latin text in them. Hangul has
    * its faces in the same list, and Devanagari (Hindi) its own. */
   --sv-font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Noto Sans CJK JP", "Microsoft YaHei", "Yu Gothic", "Meiryo", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR";
   --sv-font-indic: "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Noto Sans Devanagari", "Mangal";
   --sv-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace, var(--sv-font-cjk);
   /* Each is its base size times the phone's own text scale (--sv-text-scale, lib/text-scale.ts: 1 on a desktop, and wherever
-   * the person has not changed it). Only type scales: spacing, icons and the stage keep their size. The bases are in rem,
-   * and the root's font-size is fixed at 15px (below), so a rem is 15px everywhere: the px in the comments are what is
-   * drawn (a desktop's, which is not the 15/13/12 the names once promised). A phone's bases are the next block's. */
-  /* Text that names no size inherits the body's: 15px, and a phone's 17px, as it always was. */
-  --sv-font-body-base: 15px;
+   * the person has not changed it). Only type scales: spacing, icons and the stage keep their size. The bases are px as drawn (the
+   * root's font-size is fixed at 15px, below, for the spacing in rem). A phone's bases are the next block's. */
+  /* Text that names no size inherits the body's. */
+  --sv-font-body-base: 14px;
   --sv-font-body: calc(var(--sv-font-body-base) * var(--sv-text-scale, 1));
-  --sv-font-xs-base: .75rem;     /* 11.25 — badges, timestamps */
-  --sv-font-sm-base: .8125rem;   /* 12.2 — hints, descriptions, labels */
-  --sv-font-md-base: .9375rem;   /* 14.1 — body, controls, rows */
-  --sv-font-lg-base: 1.0625rem;  /* 15.9 — card and dialog titles */
-  --sv-font-xl-base: 1.25rem;    /* 18.8 — page and section titles */
-  --sv-font-2xl-base: 1.625rem;  /* 24.4 — onboarding headline, empty states */
+  --sv-font-xs-base: 12px; /* badges, timestamps, group names */
+  --sv-font-sm-base: 13px; /* hints, descriptions, states */
+  --sv-font-md-base: 14px; /* body, controls, rows */
+  --sv-font-lg-base: 16px; /* card and dialog titles */
+  --sv-font-xl-base: 17px; /* page and section titles */
+  --sv-font-2xl-base: 24px; /* onboarding headline, empty states */
   --sv-font-xs: calc(var(--sv-font-xs-base) * var(--sv-text-scale, 1));
   --sv-font-sm: calc(var(--sv-font-sm-base) * var(--sv-text-scale, 1));
   --sv-font-md: calc(var(--sv-font-md-base) * var(--sv-text-scale, 1));
@@ -40,11 +40,12 @@
    * is sized in stage units and holds three lines a page: it follows the text size only a little, 0.9-1.25, so it fits. */
   --sv-stage-text-scale: clamp(.9, var(--sv-text-scale, 1), 1.25);
   --sv-line-k: calc(var(--sv-text-scale, 1) * var(--sv-line-step));
+  /* Three weights: 400 is read, 500 names, 600 heads. The five names stay, since components choose by role. */
   --sv-weight-regular: 400;
-  --sv-weight-medium: 550;
-  --sv-weight-semibold: 650;
-  --sv-weight-bold: 700;
-  --sv-weight-heavy: 750;
+  --sv-weight-medium: 500;
+  --sv-weight-semibold: 600;
+  --sv-weight-bold: 600;
+  --sv-weight-heavy: 600;
 
   /* Space: these and no other. */
   --sv-space-0-5: 2px;
@@ -147,78 +148,78 @@
 
 :root, [data-theme="light"] {
   color-scheme: light;
-  --sv-bg: #ffffff;
-  --sv-bg-subtle: #f7f4fb;
-  --sv-bg-sunken: #f3eefa;
+  --sv-bg: #fcfcfe;
+  --sv-bg-subtle: #f7f6fb;
+  --sv-bg-sunken: #f3f3f8;
   --sv-surface: #ffffff;
   --sv-surface-raised: #ffffff;
   --sv-input-bg: #ffffff;
-  --sv-hover: rgb(74 47 107 / 6%);
-  --sv-pressed: rgb(74 47 107 / 10%);
-  --sv-border: #e4dcef;
-  --sv-border-strong: #8c7fa3;
-  --sv-text: #1b1d24;
-  --sv-text-muted: #545766;
-  --sv-text-subtle: #686b7a;
-  --sv-accent: #4a2f6b;
+  --sv-hover: rgb(32 24 69 / 5%);
+  --sv-pressed: rgb(32 24 69 / 9%);
+  --sv-border: #e6e4ee;
+  --sv-border-strong: #87849a;
+  --sv-text: #21202c;
+  --sv-text-muted: #5d5a6c;
+  --sv-text-subtle: #686577;
+  --sv-accent: #6446be;
   --sv-on-accent: #ffffff;
-  --sv-accent-hover: #3b2456;
-  --sv-accent-active: #2f1c46;
-  --sv-accent-soft: #ece4f7;
-  --sv-accent-soft-hover: #e2d6f2;
-  --sv-accent-text: #4a2f6b;
-  --sv-focus: #6d4f96;
+  --sv-accent-hover: #583bb0;
+  --sv-accent-active: #4c319c;
+  --sv-accent-soft: #eae7f6;
+  --sv-accent-soft-hover: #e2def3;
+  --sv-accent-text: #5b3db5;
+  --sv-focus: #765bcb;
   /* Re-declared in each theme (the root's is resolved at the root): a light block inside a dark page draws its own ring. */
   --sv-focus-ring: 2px solid var(--sv-focus);
-  --sv-positive: #1d6b45;
-  --sv-positive-soft: #e2f3e9;
-  --sv-warning: #9a4a00;
-  --sv-warning-soft: #fdeedd;
-  --sv-danger: #b3261e;
-  --sv-danger-soft: #fbe8e6;
-  --sv-danger-fill: #b3261e;
-  --sv-danger-fill-hover: #8f1d17;
+  --sv-positive: #087856;
+  --sv-positive-soft: #e6f4ef;
+  --sv-warning: #9d5000;
+  --sv-warning-soft: #fbf3ea;
+  --sv-danger: #bc2d46;
+  --sv-danger-soft: #fbebee;
+  --sv-danger-fill: #c9304a;
+  --sv-danger-fill-hover: #ae2640;
   --sv-on-danger-fill: #ffffff;
   /* The other voice: fills only, never text on white. */
   --sv-voice: #e0a82e;
   --sv-on-voice: #2a1a40;
   --sv-voice-soft: #fbf0d4;
   --sv-voice-text: #7d5300;
-  --sv-disabled-bg: #efebf4;
+  --sv-disabled-bg: #f1f0f6;
   /* 3:1 on the disabled fill, as the dark theme's: what a disabled control draws still reads as a shape. */
-  --sv-disabled-text: #85818f;
-  --sv-scrim: rgb(27 18 40 / 45%);
+  --sv-disabled-text: #807d90;
+  --sv-scrim: rgb(27 22 50 / 40%);
   /* The brand's wash (decided 2026-12-01, V5 C; the tooltip's too, 2026-12-03): the accent's soft partner at 60% at the top of a
    * floating surface, fading out by its foot — the popover's and the tooltip's (ui/styles/components.css), laid over their own
    * fill. Re-declared in Grafito, so it is mixed from the soft partner of the theme it is drawn in. */
-  --sv-brand-wash: linear-gradient(color-mix(in srgb, var(--sv-accent-soft) 60%, transparent), transparent);
+  --sv-brand-wash: none;
   /* The tooltip (decided 2026-12-01, V6 C; its wash 2026-12-03): the Popover's family — the raised white under the brand's wash, a
    * ring and the menu's shadow, the body's text; and the keycaps a tooltip shows. 14.9:1 at the wash's top (#f4effa), 16.8:1 at
    * its foot (keycaps 15.5 on their own cap); the shortcut hint's 80% text 7:1 and more. Its ring is the secondary's hovered one
    * (32%, 1.8:1 on any ground): over the lila grounds (the room's column, a selected row, an accent Alert, Settings' nav) the
    * wash's top is the ground's own colour (1.0–1.1:1), so the ring and the shadow are what draw its edge. */
-  --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #1b1d24; --sv-tooltip-border: rgb(74 47 107 / 32%);
-  --sv-tooltip-shadow: 0 2px 6px rgb(42 26 64 / 10%), 0 16px 34px rgb(42 26 64 / 14%);
-  --sv-tooltip-key-bg: #f7f4fb; --sv-tooltip-key-text: #1b1d24; --sv-tooltip-key-edge: rgb(74 47 107 / 24%);
+  --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #21202c; --sv-tooltip-border: rgb(32 24 69 / 12%);
+  --sv-tooltip-shadow: 0 2px 6px rgb(32 16 54 / 6%), 0 16px 34px -8px rgb(32 16 54 / 16%);
+  --sv-tooltip-key-bg: #f3f3f8; --sv-tooltip-key-text: #21202c; --sv-tooltip-key-edge: rgb(32 24 69 / 16%);
   /* The chat's bubbles: the agent's a white card (the transcript's own), the person's messages and their sent card on the
    * stage the person's bubble (--sv-person-bubble-*, below). Soft cards (decided 2026-10-14), on the stage and in the
    * transcript alike: an edge in a touch of the brand's lila. */
-  --sv-bubble-edge: #c5b9d5;
+  --sv-bubble-edge: #d9d5e6;
   /* A phrase to say to an agent, on one line (the landing's message for the agent, its How it works step 3): an edge in
    * the brand's lila, a soft lila ring round it and a low violet shadow, as a command palette's line sits. */
-  --sv-quote-edge: #c9b6ec; --sv-quote-ring: #f1ebf9; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(74 47 107 / 45%);
-  --sv-stage-bg: radial-gradient(ellipse at 12% 0%, #eee4fa 0, transparent 50%), linear-gradient(145deg, #faf8fd, #f7f2e9);
+  --sv-quote-edge: #cdc4ec; --sv-quote-ring: #f2f0f9; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(74 47 107 / 45%);
+  --sv-stage-bg: #fcfcfe;
   /* Hairlines: semi-transparent in the brand's hue, so they read on any ground; drawn as a ring (box-shadow 0 0 0 1px) where
    * they stack with elevation. A boundary that identifies a control keeps 3:1 (--sv-border-strong) instead. */
-  --sv-hairline: rgb(74 47 107 / 14%); --sv-hairline-strong: rgb(74 47 107 / 24%);
+  --sv-hairline: rgb(32 24 69 / 9%); --sv-hairline-strong: rgb(32 24 69 / 15%);
   /* Elevation: layered shadows whose offsets roughly double, one light from above, tinted in the berenjena hue, never black. */
-  --sv-shadow-sunken: inset 0 1px 2px rgb(42 26 64 / 6%);
-  --sv-shadow-control: 0 1px 1px rgb(42 26 64 / 6%), 0 2px 4px -1px rgb(42 26 64 / 10%);
+  --sv-shadow-sunken: 0 0 0 0 transparent;
+  --sv-shadow-control: 0 1px 1.5px rgb(32 16 54 / 5%);
   --sv-highlight-top: inset 0 0 0 0 transparent;
-  --sv-shadow-xs: 0 1px 2px rgb(42 26 64 / 8%);
-  --sv-shadow-sm: 0 1px 2px rgb(42 26 64 / 5%), 0 8px 20px -14px rgb(42 26 64 / 22%);
-  --sv-shadow-md: 0 2px 6px rgb(42 26 64 / 6%), 0 16px 34px rgb(42 26 64 / 14%);
-  --sv-shadow-lg: 0 8px 24px rgb(42 26 64 / 10%), 0 30px 70px -30px rgb(42 26 64 / 50%);
+  --sv-shadow-xs: 0 1px 2px rgb(32 16 54 / 4%);
+  --sv-shadow-sm: 0 1px 2px rgb(32 16 54 / 4%);
+  --sv-shadow-md: 0 2px 4px -1px rgb(32 16 54 / 6%), 0 18px 40px -12px rgb(32 16 54 / 20%);
+  --sv-shadow-lg: 0 2px 6px rgb(32 16 54 / 5%), 0 28px 64px -20px rgb(32 16 54 / 26%);
   /* Buttons (styles/components.css). The primary is the brand's mustard (--sv-voice; decided 2026-12-01: the palette changes its
    * primary only, every other brand token stays berenjena) — a 1px inner highlight and bottom shade, a 1px edge and one tight
    * shadow, no coloured glow — with the body's ink on it: 7.9:1 (hover 7.0, pressed 6.1). Its edge, a darker ochre, is
