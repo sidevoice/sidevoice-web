@@ -879,7 +879,7 @@ export class LiveCreature {
     if (this.faceMeasuring) return;
     this.faceMeasuring = true;
     this.off.push(footprintOf(this.stage, this.item.spec, (F) => {
-      this.reachZoom = fittedFace(this.stage, this.item, this.faceFraming!, F.reach);
+      this.reachZoom = fittedFace(this.stage, this.item, this.faceFraming!, F.reach.all);
       this.opts.canvas.dataset.reach = "measured";
       if (this.moving) this.poke();
     }, () => { this.faceMeasuring = false; }));
@@ -896,7 +896,7 @@ export class LiveCreature {
         const { spec } = this.item, was = { state: spec.state, expr: spec.expr, extra: this.item.opts.extra };
         spec.state = "idle"; spec.expr = undefined; this.item.opts.extra = undefined;
         this.stage.pose(this.item, 0, 0, true);
-        this.provisionalZoom = fittedFace(this.stage, this.item, framing, provisionalReach(this.item.c));
+        this.provisionalZoom = fittedFace(this.stage, this.item, framing, provisionalReach(this.item.c).all);
         spec.state = was.state; spec.expr = was.expr; this.item.opts.extra = was.extra;
       }
       return this.provisionalZoom;

@@ -115,9 +115,9 @@ it("a creature held still while it listens is framed with room for the startle's
   const top = (mood: string) => {
     const framer = new StageFramer({ stage, item, canvas, render() {}, mood: () => mood, drawn: () => true, poke() {}, aspect: () => W / H, measured() {} }, frame);
     framer.hold(true);
-    const { points } = (framer as unknown as { heldReach(): { points: Array<{ y: number }> } }).heldReach();
+    const { reach } = (framer as unknown as { heldReach(): { reach: { all: Array<{ y: number }> } } }).heldReach();
     framer.dispose();
-    return Math.max(...points.map((p) => p.y));
+    return Math.max(...reach.all.map((p) => p.y));
   };
   // listening's key pose is the idle one's lifted by the hop: the same rig pose, plus HOP_LIFT
   expect(top("listening") - top("idle")).toBeGreaterThanOrEqual(HOP_LIFT * 0.9);

@@ -66,21 +66,21 @@ export const HOP_LIFT = 9 * 1.1 * 0.012;
 
 /** Visits what a creature draws as it stands now: every drawn mesh's vertices (`exact`: one in `stride`; else its outline points,
  *  outlineOf), and, for what casts a shadow, where those points fall on the floor along the key light. The bursts meant to run off
- *  the frame (noFit) and the lines (outline: the same shapes, INK_PAD covers them) are left out.
+ *  the frame (noFit) and the lines (outline: the same shapes, INK_PAD covers them) are left out. `keep` is told which points are a shadow's.
  *  `gaze`: what turns with the head (the pivot) is also kept turned to each corner of the pointer's widest gazes (GAZE_TURN side to
  *  side, GAZE_TIP down and up), from where the pose has it, as a host's gaze would turn it (the rest of the pose kept); `lift`: everything also kept raised by this much
  *  (the startle's hop). Both without posing it again. */
-export function visitDrawn(c: Pick<Creature3D, "root" | "minY">, keep: (p: Vec3) => void, { exact = false, stride = 2, shadows = true, gaze = false, lift = 0, drawn }: { exact?: boolean; stride?: number; shadows?: boolean; gaze?: boolean; lift?: number;
+export function visitDrawn(c: Pick<Creature3D, "root" | "minY">, keep: (p: Vec3, shadow: boolean) => void, { exact = false, stride = 2, shadows = true, gaze = false, lift = 0, drawn }: { exact?: boolean; stride?: number; shadows?: boolean; gaze?: boolean; lift?: number;
   /** Also handed each point drawn as posed (no shadow, no turned or raised copy). */ drawn?: (p: Vec3) => void } = {}) {
   const root = c.root as unknown as Obj3 & { position: { constructor: new () => Vec3 } }, V = root.position.constructor, v = new V(), s = new V(), u = new V(), r = new V();
   const gone = c.minY - FALLEN;
   const shadow = (p: Vec3) => {
     const k = Math.max(0, p.y - c.minY) / KEY_LIGHT[1];
-    keep(s.set(p.x - KEY_LIGHT[0] * k, c.minY, p.z - KEY_LIGHT[2] * k));
+    keep(s.set(p.x - KEY_LIGHT[0] * k, c.minY, p.z - KEY_LIGHT[2] * k), true);
   };
   const put = (p: Vec3, cast: boolean) => {
-    keep(p); if (shadows && cast) shadow(p);
-    if (lift) { u.set(p.x, p.y + lift, p.z); keep(u); if (shadows && cast) shadow(u); }
+    keep(p, false); if (shadows && cast) shadow(p);
+    if (lift) { u.set(p.x, p.y + lift, p.z); keep(u, false); if (shadows && cast) shadow(u); }
   };
   // the head's pivot, where it stands in the world, and the turns from its pose to the gaze's widest each way
   const pivot = gaze ? (c as unknown as { pivot?: Obj3 & { rotation: { y: number }; matrixWorld: { elements: number[] } } }).pivot : undefined;
@@ -142,6 +142,15 @@ export class ReachSet {
     }
   };
   get points(): Vec3[] { return this.kept.filter((p): p is Vec3 => !!p); }
+}
+
+/** How far poses reach, as world points: `all`, everything drawn and the shadows it throws on the floor; `solid`, without the shadows. */
+export interface Reach { all: Vec3[]; solid: Vec3[] }
+/** Both of a reach's sets, filled by one visit (visitDrawn's `keep`). */
+export class Reaches {
+  private sets = { all: new ReachSet(), solid: new ReachSet() };
+  keep = (p: Vec3, shadow: boolean) => { this.sets.all.keep(p); if (!shadow) this.sets.solid.keep(p); };
+  get reach(): Reach { return { all: this.sets.all.points, solid: this.sets.solid.points }; }
 }
 
 /** Every few vertices of what the creature draws as it stands now, and its shadow (`shadows`: drawn, as on every stage but the
@@ -211,10 +220,10 @@ export function aimAt(stage: Stage, aspect: number): (opts: Record<string, unkno
 
 // ---------- every pose it can play ----------
 
-/** What a moving creature can reach: `reach`, the points furthest out in every pose of every act it can play (ReachSet), its shadow,
- *  the pointer's gaze and the startle included; `pts`, each pose's leftmost and rightmost point drawn as posed, as a camera ~14 units
+/** What a moving creature can reach: `reach`, the points furthest out in every pose of every act it can play (ReachSet), the
+ *  pointer's gaze and the startle included, with its shadow and without; `pts`, each pose's leftmost and rightmost point drawn as posed, as a camera ~14 units
  *  away sees them (the phone's framing, which the reach then holds to: StageFramer.view); `minY`, its feet; `top`, its own top at rest. */
-export interface Footprint { reach: Vec3[]; pts: Vec3[]; minY: number; top: number }
+export interface Footprint { reach: Reach; pts: Vec3[]; minY: number; top: number }
 
 /** The acts as the reference's FOOT_ACTS lists them (creator.js; acts.js WORKS, PASTIMES, MOODS), each with the state it plays
  *  over (the working styles while working, the pastimes at rest, a mood over speaking, whose voice squashes it widest), and each
@@ -247,7 +256,7 @@ export function* measureReach(stage: Stage, spec: object): Generator<void, Footp
   root.visible = true; // a scratch copy: measured, never drawn
   let top = -Infinity;
   visitDrawn(c, (q) => { top = Math.max(top, q.y); });
-  const set = new ReachSet(), pts: Vec3[] = [];
+  const reaches = new Reaches(), pts: Vec3[] = [];
   try {
     for (const [layer, name, opts, state] of footActs()) {
       it.spec.state = state;
@@ -257,7 +266,7 @@ export function* measureReach(stage: Stage, spec: object): Generator<void, Footp
         it.opts = { off: 0, turn: 0 };
         stage.pose(it, t, LOUD, false);
         let L: { k: number; p: Vec3 } | null = null, R: { k: number; p: Vec3 } | null = null;
-        visitDrawn(c, set.keep, { gaze: true, lift, drawn: (q) => {
+        visitDrawn(c, reaches.keep, { gaze: true, lift, drawn: (q) => {
           const k = q.x / (14 - q.z);
           if (!L || k < L.k) L = { k, p: q.clone() };
           if (!R || k > R.k) R = { k, p: q.clone() };
@@ -267,7 +276,7 @@ export function* measureReach(stage: Stage, spec: object): Generator<void, Footp
       }
       if (name) c.setAct(layer, null);
     }
-    return { reach: set.points, pts, minY: c.minY, top };
+    return { reach: reaches.reach, pts, minY: c.minY, top };
   } finally {
     stage.scene.remove(it.c.root);
     it.c.root.traverse((o) => { o.geometry?.dispose(); });
@@ -276,22 +285,24 @@ export function* measureReach(stage: Stage, spec: object): Generator<void, Footp
 }
 
 /** How far, past the pose a creature rests in (its own vertices), what it acts out can reach, world units, each way: its props beside
- *  it, what flies over it, the shadows they throw (to the right and back: the key light is to the left and in front). The most
- *  measureReach found over the catalogue's bodies in their widest parts, a fifth on top (never-clipped-moving.test.ts holds them
- *  to it). What frames a creature before its own reach is measured: never cut, if a little small for a moment. */
-export const ACTS_ENVELOPE = { left: 1.2, right: 1.9, up: 1.1, down: 0.6, front: 1.2, back: 2.7 } as const;
+ *  it, what flies over it; and the shadows they throw (`SHADOWS_ENVELOPE`: to the right and back, the key light is to the left and in
+ *  front). The most measureReach found over the catalogue's bodies in their widest parts, a fifth on top (never-clipped-moving.test.ts
+ *  holds them to it). What frames a creature before its own reach is measured: never cut, if a little small for a moment. */
+export const ACTS_ENVELOPE = { left: 1.2, right: 1.4, up: 1.1, down: 0.6, front: 1.2, back: 0 } as const;
+export const SHADOWS_ENVELOPE = { ...ACTS_ENVELOPE, right: 1.9, back: 2.7 } as const;
 
-/** A creature's reach until it is measured: the box round the pose it stands in now (posed by the caller) and ACTS_ENVELOPE round
- *  that, as world points (its corners). */
-export function provisionalReach(c: Pick<Creature3D, "root" | "minY">): Vec3[] {
+/** A creature's reach until it is measured: the box round the pose it stands in now (posed by the caller) and the envelopes round
+ *  that, as world points (their corners). */
+export function provisionalReach(c: Pick<Creature3D, "root" | "minY">): Reach {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   let any: Vec3 | null = null;
   visitDrawn(c, (p) => { any ??= p.clone(); lo[0] = Math.min(lo[0], p.x); lo[1] = Math.min(lo[1], p.y); lo[2] = Math.min(lo[2], p.z); hi[0] = Math.max(hi[0], p.x); hi[1] = Math.max(hi[1], p.y); hi[2] = Math.max(hi[2], p.z); }, { exact: true, stride: 3, shadows: false });
-  if (!any || !lo.concat(hi).every(Number.isFinite)) return [];
-  const E = ACTS_ENVELOPE, x = [lo[0] - E.left, hi[0] + E.right], y = [lo[1] - E.down, hi[1] + E.up], z = [lo[2] - E.back, hi[2] + E.front];
-  const out: Vec3[] = [];
-  for (let i = 0; i < 8; i++) out.push((any as Vec3).clone().set(x[i & 1], y[(i >> 1) & 1], z[(i >> 2) & 1]));
-  return out;
+  if (!any || !lo.concat(hi).every(Number.isFinite)) return { all: [], solid: [] };
+  const box = (E: Record<keyof typeof ACTS_ENVELOPE, number>) => {
+    const x = [lo[0] - E.left, hi[0] + E.right], y = [lo[1] - E.down, hi[1] + E.up], z = [lo[2] - E.back, hi[2] + E.front];
+    return Array.from({ length: 8 }, (_, i) => (any as Vec3).clone().set(x[i & 1], y[(i >> 1) & 1], z[(i >> 2) & 1]));
+  };
+  return { all: box(SHADOWS_ENVELOPE), solid: box(ACTS_ENVELOPE) };
 }
 
 /** Runs a generator to its end at once. */

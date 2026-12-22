@@ -1,5 +1,5 @@
 import type { RigCamera, Stage, StageItem } from "./rig.js";
-import { footprintNow, footprintOf, heightReach, HOP_LIFT, provisionalReach, ReachSet, shapeKey, visitDrawn, widthReach, type Footprint, type Vec3 } from "./extent";
+import { footprintNow, footprintOf, heightReach, HOP_LIFT, provisionalReach, Reaches, shapeKey, visitDrawn, widthReach, type Footprint, type Reach, type Vec3 } from "./extent";
 import { capCentre, capCentreSteps, FRAME_EASE, OPTIC, stageBands, type FrameAsk, type FrameMotion, type FrameProbe, type FrameSolved, type Framing, type FrameTarget, type Rows,
   type StageFrame } from "./stage-frame";
 
@@ -10,7 +10,7 @@ import { capCentre, capCentreSteps, FRAME_EASE, OPTIC, stageBands, type FrameAsk
  * The camera is the reference's (creator.js viewCam): its distance the view's zoom times the step back (`zk`), aimed at
  * the view's look height less the lift. A desktop's view is the reference's desktop stage (zoom 1.32, its look height
  * worked out from the zoom), stepped back where the tile is too narrow for everything the creature can act out to fit
- * between its sides (floorZk: a tall window's tile is sized by its height, and the creature with it); a phone's is framed
+ * between its sides, its shadow on the floor aside (floorZk: a tall window's tile is sized by its height, and the creature with it); a phone's is framed
  * per creature from the widest act it can play (phoneFit, the camera as close as keeps all of it inside the tile's sides with
  * a 5% margin, the creature centred). Both from the creature's footprint (extent.ts measureReach: every working style,
  * pastime and mood posed on a scratch copy as a frame poses it, at the pointer's widest gaze, and measured in 3D), measured
@@ -144,13 +144,13 @@ export class StageFramer {
     const key = shapeKey(item.spec) + "|" + aspect.toFixed(4) + "|" + this.reachTag();
     if (this.phone && this.phoneKey === key) return this.phone;
     const fit = phoneFit(stage, item, aspect, F, this.phone?.zoom ?? null);
-    // ...then whatever its acts throw past what they draw (a shadow, the head turned to the finger) is held inside the tile's sides too:
-    // stepped back where it would not be (the creature's own size kept where it is)
-    const pts = this.reachPoints(), room = 1 - SIDE_ROOM;
-    for (let n = 0; n < 12 && pts.length; n++) {
-      const r = widthReach(this.cameraAt(aspect, fit, { lift: 0, zk: 1 }), pts);
-      if (!(r > room)) break;
-      fit.zoom *= (r / room) * 1.002;
+    // ...then what its acts reach past the pose they are drawn in (the head turned to the finger, a shadow) is held to the tile's sides
+    // too: stepped back where it would not be (the creature's own size kept where it is)
+    const reach = this.reachPoints();
+    for (let n = 0; n < 12 && reach.all.length; n++) {
+      const r = sideReach(this.cameraAt(aspect, fit, { lift: 0, zk: 1 }), reach);
+      if (!(r > 1)) break;
+      fit.zoom *= r * 1.002;
     }
     if (Number.isFinite(fit.zoom) && fit.zoom > 0 && Number.isFinite(fit.lookY ?? 0)) { this.phone = fit; this.phoneKey = key; }
     return this.phone ?? { zoom: PHONE.zoom };
@@ -242,7 +242,7 @@ export class StageFramer {
    *  reach), css px of the tile from its top, its ink included. */
   private reachRows(v: View, f: Framing): { top: number; bottom: number } {
     const { h, dy } = this.box();
-    const [top, bottom] = heightReach(this.projector(v, f), this.reachPoints());
+    const [top, bottom] = heightReach(this.projector(v, f), this.reachPoints().all);
     return { top: ((1 - top) / 2) * h + dy, bottom: ((1 - bottom) / 2) * h + dy };
   }
 
@@ -255,7 +255,7 @@ export class StageFramer {
     if (!ask || ask.phone || !(w > 0 && h > 0)) return null;
     if (!this.footprint()) return null;
     const at = shapeKey(this.host.item.spec) + "|" + w.toFixed(1) + "|" + h.toFixed(1);
-    if (this.reached?.at !== at) this.reached = { at, px: (widthReach(this.cameraFor(w, h, this.restFraming(w, h)), this.reachPoints()) * w) / 2 };
+    if (this.reached?.at !== at) this.reached = { at, px: (widthReach(this.cameraFor(w, h, this.restFraming(w, h)), this.reachPoints().all) * w) / 2 };
     return Number.isFinite(this.reached.px) && this.reached.px >= 0 ? this.reached.px : null;
   }
   private reached: { at: string; px: number } | null = null;
@@ -273,26 +273,26 @@ export class StageFramer {
    *  pose, the cogs), its head turned to the pointer's widest gazes (it still follows the pointer), raised by the startle's hop while
    *  it listens (a held creature still plays it on coming into listening), its ink and shadow; worked out on
    *  the rig as the stage poses it still, again when what it shows changes. */
-  private heldReach(): { key: string; points: Vec3[] } {
+  private heldReach(): { key: string; reach: Reach } {
     const { stage, item } = this.host, c = item.c, state = RIG_STATE[this.host.mood()] ?? "idle";
     const key = state + "|" + Object.entries(c.layers).map(([layer, L]) => layer + ":" + L.name).sort().join(",");
     if (this.held0?.key === key) return this.held0;
-    const was = { state: item.spec.state, expr: item.spec.expr, opts: item.opts }, set = new ReachSet();
-    try { item.spec.state = state; item.spec.expr = undefined; item.opts = { ...item.opts, extra: undefined }; stage.pose(item, 0, 0, true); visitDrawn(c, set.keep, { exact: true, stride: 3, gaze: true, lift: state === "listening" ? HOP_LIFT : 0 }); }
+    const was = { state: item.spec.state, expr: item.spec.expr, opts: item.opts }, reaches = new Reaches();
+    try { item.spec.state = state; item.spec.expr = undefined; item.opts = { ...item.opts, extra: undefined }; stage.pose(item, 0, 0, true); visitDrawn(c, reaches.keep, { exact: true, stride: 3, gaze: true, lift: state === "listening" ? HOP_LIFT : 0 }); }
     finally { item.spec.state = was.state; item.spec.expr = was.expr; item.opts = was.opts; }
-    return (this.held0 = { key, points: set.points });
+    return (this.held0 = { key, reach: reaches.reach });
   }
-  private held0: { key: string; points: Vec3[] } | null = null;
+  private held0: { key: string; reach: Reach } | null = null;
 
   /** Which reach frames the creature now, for what is kept by it: its footprint, its held pose's, or its provisional one. */
   private reachTag(): string { return this.measured() ? "m" : this.held ? "h:" + this.heldReach().key : "p"; }
 
   /** What the creature can reach, as world points: its footprint, or until it is measured its provisional reach (extent.ts: the
    *  box round its pose at rest and every act's envelope round that), worked out once from the rig at rest. */
-  private reachPoints(): Vec3[] {
+  private reachPoints(): Reach {
     const F = this.footprint();
     if (F) return F.reach;
-    if (this.held) return this.heldReach().points;
+    if (this.held) return this.heldReach().reach;
     if (!this.provisional) {
       const { stage, item } = this.host, was = { state: item.spec.state, expr: item.spec.expr, opts: item.opts };
       try { item.spec.state = "idle"; item.spec.expr = undefined; item.opts = { ...item.opts, extra: undefined }; stage.pose(item, 0, 0, true); this.provisional = provisionalReach(item.c); }
@@ -300,7 +300,7 @@ export class StageFramer {
     }
     return this.provisional;
   }
-  private provisional: Vec3[] | null = null;
+  private provisional: Reach | null = null;
 
   /** The framing a desktop tile `w` × `h` rests at: its floor (floorZk), the creature's middle at rest (feet to the top of its head
    *  and what it wears) at the optical centre, as capCentre stands it. */
@@ -319,24 +319,25 @@ export class StageFramer {
     return Number.isFinite(lift) ? lift : 0;
   }
 
-  /** The least step back at which everything the creature can act out (its footprint, or its provisional reach; ink and shadow
-   *  included) fits a desktop tile, its middle at rest at the optical centre: between its sides with SIDE_ROOM to spare and
-   *  between its top and its foot with UPRIGHT_ROOM. 1 where the tile has the room (a landscape tile mostly does); more on a tall,
+  /** The least step back at which everything the creature can act out (its footprint, or its provisional reach; ink included) fits a
+   *  desktop tile, its middle at rest at the optical centre: between its sides with SIDE_ROOM to spare, its shadow on the floor as far
+   *  as SHADOW_PAST them, and all of it between its top and its foot with UPRIGHT_ROOM. 1 where the tile has the room (a landscape tile mostly does); more on a tall,
    *  narrow one, whose height alone would size the creature past its sides, or a short one its acts would leave. Always finite,
    *  from 1 to ZK_CAP. */
   floorZk(w: number, h: number): number {
     if (!(w > 0 && h > 0)) return 1;
-    const pts = this.reachPoints();
-    if (!pts.length) return 1;
+    const reach = this.reachPoints();
+    if (!reach.all.length) return 1;
     const key = shapeKey(this.host.item.spec) + "|" + (w / h).toFixed(4) + "|" + this.reachTag();
     const kept = this.floors.get(key);
     if (kept != null) return kept;
     const fits = (zk: number) => {
-      const cam = this.cameraFor(w, h, { lift: this.opticLift(w, h, zk), zk }), [top, bottom] = heightReach(cam, pts);
-      return widthReach(cam, pts) <= 1 - SIDE_ROOM && top <= 1 - 2 * UPRIGHT_ROOM && bottom >= -1 + 2 * UPRIGHT_ROOM;
+      const cam = this.cameraFor(w, h, { lift: this.opticLift(w, h, zk), zk }), [top, bottom] = heightReach(cam, reach.all);
+      return sideReach(cam, reach) <= 1 && top <= 1 - 2 * UPRIGHT_ROOM && bottom >= -1 + 2 * UPRIGHT_ROOM;
     };
-    let zk = 1;
-    for (let n = 0; n < 60 && zk < ZK_CAP && !fits(zk); n++) zk = Math.min(ZK_CAP, zk * 1.03);
+    let zk = 1, short = 1;
+    for (let n = 0; n < 60 && zk < ZK_CAP && !fits(zk); n++) { short = zk; zk = Math.min(ZK_CAP, zk * 1.03); }
+    for (let n = 0; n < 5 && zk > short; n++) { const mid = (short + zk) / 2; if (fits(mid)) zk = mid; else short = mid; } // (no smaller than it has to be)
     if (!Number.isFinite(zk) || zk < 1) zk = 1;
     if (this.floors.size > 16) this.floors.clear();
     this.floors.set(key, zk);
@@ -612,9 +613,14 @@ export class StageFramer {
 
 /** The rig's state a product's state is drawn in (host.ts MODES). */
 const RIG_STATE: Record<string, string> = { idle: "idle", present: "idle", listening: "listening", speaking: "speaking", working: "working" };
-/** The room kept between what the creature can reach and a desktop tile's sides, a share of the tile's half width, and between it and
- *  the tile's top and foot, a share of its height (floorZk). */
-const SIDE_ROOM = 0.04, UPRIGHT_ROOM = 0.015;
+/** The room kept between what the creature can reach and a tile's sides, a share of the tile's half width (16 px on a phone), and between
+ *  it and a desktop tile's top and foot, a share of its height (floorZk). */
+const SIDE_ROOM = 0.08, UPRIGHT_ROOM = 0.015;
+/** How far past a tile's sides its shadow on the floor may fall, a share of the half width: it is faint, and running off the tile it is
+ *  not a creature cut short, while holding it in too drew the creature a sixth smaller on a phone (operator, 2026-12-22). */
+const SHADOW_PAST = 0.12;
+/** How a reach stands to a tile's sides through a camera: 1, as far as it may; over it, by how much too far. */
+const sideReach = (cam: RigCamera, { all, solid }: Reach) => Math.max(widthReach(cam, solid) / (1 - SIDE_ROOM), widthReach(cam, all) / (1 + SHADOW_PAST));
 /** The furthest a floor steps the creature back (a tile far too small for it: it is drawn small rather than cut). */
 const ZK_CAP = 4;
 /** How long after a measure failed it is tried again (ms). */
