@@ -9,8 +9,8 @@ test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch
 
 const conversation = { thread_id: "t1", title: "sidevoice-web", available: true, reach: { state: "listening" }, harness: "claude-code" };
 
-async function openList(page) {
-  await installHarness(page, { participants: { first: [conversation] } });
+async function openList(page, people = [conversation]) {
+  await installHarness(page, { participants: { first: people } });
   await page.goto("/voice/");
   await page.getByRole("button", { name: /Choose a conversation/ }).first().tap();
   await expect(page.locator("#conversations[data-open]")).toBeVisible();
@@ -25,6 +25,31 @@ test("a tap on a row's ⋯ opens its menu over the list, which stays open", asyn
   await expect(menu).toBeVisible();
   await expect(menu).toBeInViewport();
   await expect(page.locator("#conversations")).toHaveAttribute("data-open", "true");
+});
+
+test("with a row's menu open, a tap outside closes the menu alone; the next one, the list", async ({ page }) => {
+  await openList(page);
+  await page.locator("#conversations .participant-more").tap();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.touchscreen.tap(195, 800);
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.locator("#conversations")).toHaveAttribute("data-open", "true");
+  await page.touchscreen.tap(195, 800);
+  await expect(page.locator("#conversations")).not.toHaveAttribute("data-open");
+});
+
+test("removing a conversation leaves the focus on the next row, not on the page", async ({ page }) => {
+  const people = [conversation, { ...conversation, thread_id: "t2", title: "release" }];
+  await openList(page, people);
+  // The machine takes the removal: its next list is without it (the harness alone would go on listing it).
+  await page.route("**/api/presentation/remove", (route) => {
+    people.splice(people.findIndex((person) => person.thread_id === route.request().postDataJSON().thread_id), 1);
+    return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+  await page.locator("#conversations .participant-more").first().tap();
+  await page.getByRole("menuitem", { name: "Remove from this device" }).tap();
+  await expect(page.locator("#conversations .participant-row")).toHaveCount(1);
+  await expect(page.locator("#conversations .person")).toBeFocused();
 });
 
 test("a tap on the dimmed call still puts the list away", async ({ page }) => {

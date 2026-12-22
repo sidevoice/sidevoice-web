@@ -36,8 +36,8 @@ function ConversationMenuItems({ menu, onRename, onRemove }: { menu: keyof typeo
   );
 }
 
-/* The conversations, by machine: the room's list (its sidebar's body), each machine's name and state over its conversations' row
- * cards — the creature's face with its state dot and unread mark, the title, the state line with the harness's mark —, the one on
+/* The conversations, by machine: the room's list (its sidebar's body), each machine's name and state over its conversations' rows
+ * — the creature's face with its state dot and unread mark, the title, the state line with the harness's mark —, the one on
  * the stage selected. On the room's store, wherever it is drawn: the room's sidebar, and the desktop floating card's list beside its
  * avatar (call-controls/CallCard.tsx, on the card's own store), which draws it without tooltips (none on the card: decided
  * 2026-12-03) and without the remove menus (the room's actions are not the card's), and only lets the call go to a conversation that
@@ -63,7 +63,25 @@ export function ConversationList({ rows, onSelect, disabled, rail = false, toolt
   const fromMenu = useRef(false);
   const keepFocus = (event: Event) => { if (fromMenu.current) { fromMenu.current = false; event.preventDefault(); } };
   const rename = (row: ParticipantView) => { fromMenu.current = true; if (rail) expand?.(); setRenaming(row.threadId); };
-  const remove = (row: ParticipantView) => void window.sidevoiceActions?.closeParticipant(row.threadId);
+  // Removed, its row takes the focus with it: it goes to the row after (or before), or to New conversation.
+  const removed = useRef<{ thread: string; next: string | undefined } | null>(null);
+  const remove = (row: ParticipantView) => {
+    const threads = [...document.querySelectorAll<HTMLElement>(".participant-row")].map((node) => node.dataset.thread);
+    const at = threads.indexOf(row.threadId);
+    removed.current = { thread: row.threadId, next: threads[at + 1] ?? threads[at - 1] };
+    void window.sidevoiceActions?.closeParticipant(row.threadId);
+  };
+  useEffect(() => {
+    const was = removed.current;
+    if (!was || participants.some((row) => row.threadId === was.thread)) return;
+    removed.current = null;
+    // A frame later: the menu it was removed from has let go of the focus by then.
+    requestAnimationFrame(() => {
+      if (document.activeElement && document.activeElement !== document.body) return;
+      const row = [...document.querySelectorAll<HTMLElement>(".participant-row")].find((node) => node.dataset.thread === was.next);
+      (row?.querySelector<HTMLElement>(".person") ?? document.querySelector<HTMLElement>("#conversations .new-conversation"))?.focus();
+    });
+  }, [participants]);
   const endRename = (end: RenameEnd) => { fromMenu.current = false; if (end === "key") refocus.current = renaming; setRenaming(null); };
   // The conversation went (closed, removed) while its name was being edited.
   useEffect(() => { if (renaming && !participants.some((row) => row.threadId === renaming)) setRenaming(null); }, [renaming, participants]);

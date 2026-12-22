@@ -13,7 +13,7 @@
  },
  "features/conversation/transcript-alternatives/transcript-alternatives.css": {
   "uiSelectors": 0,
-  "paint": 40
+  "paint": 44
  },
  "features/conversation/transcript.css": {
   "uiSelectors": 6,

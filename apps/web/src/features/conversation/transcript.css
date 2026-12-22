@@ -149,11 +149,17 @@
 
 /* A long message (T31): 25 lines (FOLD_LINES, via --fold-lines), then "See more" in the accent; "See less" once open. */
 .chat-text[data-fold] { display: block; }
-.chat-text[data-fold="folded"] { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: var(--fold-lines, 25); -webkit-box-orient: vertical; overflow: hidden; }
+.chat-text[data-fold="folded"] { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: var(--fold-lines, 25); -webkit-box-orient: vertical; overflow: hidden;
+  /* Its last lines fade away: the message goes on. */
+  -webkit-mask-image: linear-gradient(to top, transparent, var(--sv-text) calc(4 * 21px * var(--sv-line-k, 1))); mask-image: linear-gradient(to top, transparent, var(--sv-text) calc(4 * 21px * var(--sv-line-k, 1))); }
+@media (forced-colors: active) { .chat-text[data-fold="folded"] { -webkit-mask-image: none; mask-image: none; } }
 .see-more {
-  appearance: none; display: inline-block; margin: 5px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
+  appearance: none; display: inline-flex; align-items: center; gap: var(--sv-space-1); margin: 5px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-accent-text);
 }
+.see-more > svg { flex: none; transition: rotate var(--sv-dur-base) var(--sv-ease); }
+.see-more[aria-expanded="true"] > svg { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .see-more > svg { transition: none; } }
 .see-more:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; border-radius: 4px; }
 
 /* ----- the agent's reply while it is said: lit as it goes, the rest a quiet grey that still reads (production's KaraokeText) */

@@ -8,7 +8,7 @@ import { RailButton } from "./conversations-toggle";
 import "./new-conversation.css";
 
 /* A new conversation, from the foot of the conversations: a button (its "+" on the avatars' column, the words after it,
- * which go in the rail and leave the "+" where it stood, its frame gone as the cards' go), or, in a phone's header, a slot
+ * which go in the rail and leave the "+" where it stood, its frame gone), or, in a phone's header, a slot
  * of its row after the avatars — an empty avatar's dashed circle, never the chevron's "+3". The page cannot start one
  * yet — an agent joins the room when asked to in its own session — so it says that, and what to tell the agent, in a panel
  * wider than a popover, so the phrase to copy has room. It closes as a popover does (Escape, a press outside) and by its own
