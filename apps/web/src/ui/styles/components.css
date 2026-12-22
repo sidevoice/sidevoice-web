@@ -1912,14 +1912,15 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* Details (the call's details): the icon in a neutral 36px tile, the small name over the value, and the state at the end, a
  * dot and a word. No row is boxed; a list after another is parted by a hairline from where the words start. */
 .ui-dl[data-layout="details"] { grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-0-5); font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.ui-dl[data-layout="details"] > .ui-dl-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); grid-template-rows: auto auto; align-content: center;
+.ui-dl[data-layout="details"] > .ui-dl-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(65%); grid-template-rows: auto auto; align-content: center;
   column-gap: var(--sv-space-3); min-height: 52px; padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-2) calc(36px + var(--sv-space-2) + var(--sv-space-3)); }
-.ui-dl[data-layout="details"] .ui-dl-term { grid-column: 1; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
+/* The term has the row's whole width and the state stands at its value's end, so neither a long term nor a long state breaks for the other. */
+.ui-dl[data-layout="details"] .ui-dl-term { grid-column: 1 / -1; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
 .ui-dl[data-layout="details"] .ui-dl-value { grid-column: 1; }
 .ui-dl-icon { position: absolute; top: var(--sv-space-2); inset-inline-start: var(--sv-space-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--sv-radius-md);
   background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
 .ui-dl-icon > svg { width: 18px; height: 18px; }
-.ui-dl-state { display: flex; grid-column: 2; grid-row: 1 / span 2; align-items: center; align-self: center; justify-self: end; gap: var(--sv-space-1-5); margin: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-align: end; }
+.ui-dl-state { display: flex; grid-column: 2; grid-row: 2; align-items: center; align-self: start; justify-self: end; gap: var(--sv-space-1-5); margin: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-align: end; }
 .ui-dl-mark { display: flex; grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; margin: 0; }
 .ui-dl-mark > span { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: var(--sv-text-muted); font-weight: var(--sv-weight-semibold); }
 .ui-dl-mark > [data-mark="done"] { background: var(--sv-positive-soft); color: var(--sv-positive); }
