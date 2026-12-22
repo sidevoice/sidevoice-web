@@ -936,7 +936,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The count: after a hairline at 25% of its ink, tabular. */
 .ui-chip-count { padding-inline-start: 6px; border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
   font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; line-height: 1; }
-/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 32 on touch. Its own hover and press are a wash of the chip's
+/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 44 on touch. Its own hover and press are a wash of the chip's
  * own ink (14%, then 22%), so they read on any fill — the neutral rest, the accent's soft one — in light and in Grafito. */
 .ui-chip[data-removable] { gap: 4px; padding-inline-end: calc((var(--chip-h) - var(--chip-x)) / 2); }
 .ui-chip-remove { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--chip-x); height: var(--chip-x); padding: 0; margin: 0;
