@@ -111,3 +111,9 @@ test("with Details, a provider's words after the sentence (Connect a provider) d
   rerender(keyField({ error: providerError("You exceeded your current quota.") }));
   expect(input).toHaveAccessibleDescription("OpenAI didn't accept this key. You exceeded your current quota. Kept in this browser.");
 });
+
+test("a control's own `invalid` stands without the field's error, and a field with nothing wrong leaves it alone", () => {
+  render(<><Field label="Bad"><Input invalid /></Field><Field label="Good"><Input /></Field></>);
+  expect(screen.getByLabelText("Bad")).toHaveAttribute("aria-invalid", "true");
+  expect(screen.getByLabelText("Good")).not.toHaveAttribute("aria-invalid");
+});
