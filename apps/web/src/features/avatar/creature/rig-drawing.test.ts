@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 /* The drawing's measures (drawn.js): its line keeps one weight whatever the size of the part or of the picture, with a floor for
- * small pictures, and crosses no ear's root; and the light's one shape is cut from a shadow map as fine on every stage. The real Stage runs here, with
+ * small pictures, and crosses no ear's root; a hat lies over the head it hugs, and whole over the ears; and the light's one shape is cut from a shadow map as fine on every stage. The real Stage runs here, with
  * a renderer that draws nothing (the test's DOM has no WebGL). */
 
 vi.mock("three", async (importOriginal) => {
@@ -17,12 +17,17 @@ vi.mock("three", async (importOriginal) => {
   return { ...three, WebGLRenderer };
 });
 
+/** A 2D context that draws nothing (a hat's texture is painted with one): every method answers with another such thing. */
+const blank = (): unknown => new Proxy(function () {}, { get: (_t, key) => (key === "data" ? new Uint8ClampedArray(4) : key === "width" ? 0 : key === Symbol.toPrimitive ? () => 0 : blank()), set: () => true, apply: () => blank() });
+vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => blank()) as never);
+
 import { Stage } from "./rig.js";
 import { creatureFromSeed, rigSpec } from "./catalogue";
 import { KEY_LIGHT } from "./extent";
 import "./accessories.js";
 import "./acts.js";
 
+const three = await vi.importActual("three"); // (the project has no types for it)
 interface Part { isMesh?: boolean; userData: { outline?: boolean }; geometry: { index: { array: ArrayLike<number> } }; material: { type: string; color: { getHSL(o: object): { h: number; s: number; l: number }; r: number; g: number; b: number }; onBeforeCompile(shader: object): void; customProgramCacheKey(): string } }
 interface Drawn { isMesh?: boolean; renderOrder: number; userData: { outline?: boolean }; material: { depthWrite: boolean } }
 interface Uniforms { uLinePx: { value: number }; uLineH: { value: number }; uLineW: { value: number } }
@@ -65,6 +70,38 @@ it.each(["bear-ears", "cat-ears", "bunny-ears", "horns"])("no line crosses the r
   expect(edge.material.depthWrite).toBe(false);
   expect(eared.length).toBeGreaterThan(bare.length);
   expect(eared.filter((m) => m.renderOrder > edge.renderOrder)).toHaveLength(eared.length - bare.length);
+});
+
+it.each(["onigiri", "box", "robot", "round"])("a hat that hugs the head lies over it all the way round and on top: %s", (body) => {
+  interface Vec { clone(): Vec; negate(): Vec; addScaledVector(v: Vec, by: number): Vec }
+  interface Mesh { isMesh?: boolean; geometry: { userData: { Q?: Vec } } }
+  const { Raycaster, Vector3 } = three as unknown as { Raycaster: new () => { set(from: Vec, to: Vec): void; intersectObject(o: unknown, deep: boolean): { distance: number }[] }; Vector3: new (x: number, y: number, z: number) => Vec };
+  const ray = new Raycaster();
+  for (const hat of ["viking-helmet", "bobble-hat", "mortarboard", "pilot-helmet"]) {
+    const { c } = drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body, parts: [hat] }).item as unknown as { c: { body: unknown; root: { traverse(each: (o: Mesh) => void): void } } };
+    const caps: Mesh[] = []; c.root.traverse((o) => { if (o.isMesh && o.geometry.userData.Q) caps.push(o); }); // (Q: the point of the head's axis it is cast round)
+    expect(caps, hat).not.toHaveLength(0);
+    const Q = caps[0].geometry.userData.Q!; let least = Infinity;
+    for (let up = 8; up <= 88; up += 10) for (let round = 0; round < 360; round += 15) {
+      const a = (up * Math.PI) / 180, b = (round * Math.PI) / 180, way = new Vector3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b));
+      const out = (o: unknown) => { ray.set(Q.clone().addScaledVector(way, 5), way.clone().negate()); const hit = ray.intersectObject(o, false)[0]; return hit ? 5 - hit.distance : NaN; };
+      const over = Math.max(...caps.map(out).filter((d) => !Number.isNaN(d))) - out(c.body);
+      if (!Number.isNaN(over)) least = Math.min(least, over);
+    }
+    expect(least, hat).toBeGreaterThan(0);
+  }
+}, 30_000);
+
+it.each(["bear-ears", "cat-ears", "bunny-ears", "horns"])("a beret runs whole across %s: none is drawn where the hat is", (part) => {
+  interface Masked extends Drawn { material: Drawn["material"] & { stencilWrite: boolean; stencilRef: number; stencilFunc: number; stencilZPass: number } }
+  const meshes: Masked[] = []; drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body: "box", parts: [part, "beret"] }).item.c.root.traverse((o) => { if ((o as unknown as Masked).isMesh) meshes.push(o as unknown as Masked); });
+  const { NotEqualStencilFunc, ReplaceStencilOp } = three as unknown as Record<string, number>, marked = meshes.filter((m) => m.material.stencilWrite);
+  const hat = marked.filter((m) => m.material.stencilZPass === ReplaceStencilOp), ears = marked.filter((m) => m.material.stencilFunc === NotEqualStencilFunc);
+  expect(hat).toHaveLength(4); // (the beret and its stalk, each with its line)
+  expect(ears.length).toBeGreaterThanOrEqual(4);
+  expect(hat.length + ears.length).toBe(marked.length); // (nothing else: the head hides a hat's underside by depth)
+  expect(new Set(marked.map((m) => m.material.stencilRef)).size).toBe(1);
+  expect(Math.min(...ears.map((m) => m.renderOrder))).toBeGreaterThan(Math.max(...hat.map((m) => m.renderOrder)));
 });
 
 it("the shadow map is as fine on every stage, and a shadow is measured along the light it is drawn with", () => {
