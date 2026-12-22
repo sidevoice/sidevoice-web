@@ -9,13 +9,13 @@ export function Card({ className, padded = true, ...props }: HTMLAttributes<HTML
   return <div className={cn("ui-card", padded && "ui-card--padded", className)} {...props} />;
 }
 
-/* A whole card that is one choice of a few (inside a RadioGroup, or a `role="radiogroup"`): selected, a 1.5px accent ring on the
- * accent's tint and a check badge that scales in at its corner, so the choice never rests on colour alone. `compact`: a 40px
+/* A whole card that is one choice of a few (inside a RadioGroup, or a `role="radiogroup"`): chosen, the selected
+ * fill of a list's row and a menu's violet check inside its corner, so the choice never rests on colour alone. `compact`: a 40px
  * radio row for a popover's list (a radio dot at its start, a `count` at its end). It is chosen by its own `selected` and
  * `onSelect`, or, given a `value` instead, by the RadioGroup it is in (its `value` and `onValueChange`; a `value` outside a group
  * chooses nothing). A disabled group disables it either way. */
-/** `check`: where the selected mark sits — "float" (default) overhangs the corner, raised on its own shadow like the creature
- *  beside a transcript bubble; "inset" is the earlier mark inside the corner (kept as an option, operator 2026-11-30). */
+/** `check`: how the mark arrives, inside the corner either way — "float" (default) pops up into its place; "inset" only grows
+ *  in it. */
 type Chosen = { selected: boolean; onSelect: () => void; value?: never } | { value: string; selected?: never; onSelect?: never };
 export type ChoiceCardProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onSelect" | "value"> & Chosen & { compact?: boolean; count?: number; check?: "float" | "inset" };
 export function ChoiceCard({ selected, onSelect, value, compact = false, count, check = "float", disabled, className, children, ...props }: ChoiceCardProps) {

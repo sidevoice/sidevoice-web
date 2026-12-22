@@ -402,32 +402,32 @@
 
 /* ----- Card, ChoiceCard, Section, Group, Row (ds-polish/card-dialog.md, row.md). A card is a hue hairline ring and the
  * lightest shadow; in Grafito a lighter surface, a white hairline and a top highlight instead of a shadow. */
-.ui-card { position: relative; min-width: 0; border: 0; border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); color: var(--sv-text); }
+.ui-card { position: relative; min-width: 0; border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); color: var(--sv-text); }
 [data-theme="dark"] .ui-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
 .ui-card--padded { padding: var(--sv-space-5); }
 /* Interactive: it rises a step on hover — the bigger shadow is held by a pseudo-element and faded in (a layered shadow is
  * never animated: it repaints). Pressed, the pressed wash. */
-.ui-card--interactive { cursor: pointer; text-align: start; font: inherit; isolation: isolate; transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
+.ui-card--interactive { cursor: pointer; text-align: start; align-content: start; font: inherit; isolation: isolate; transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .ui-card--interactive::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-md); opacity: 0; transition: opacity var(--sv-dur-swap) var(--sv-ease); pointer-events: none; }
-@media (hover: hover) { .ui-card--interactive:not([data-selected]):hover::after { opacity: 1; } }
+@media (hover: hover) { .ui-card--interactive:not([data-selected], :disabled):hover::after { opacity: 1; } }
 .ui-card--interactive:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.ui-card--interactive:active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-/* Selected: one 1.5px accent ring on the accent's tint, and the check badge scaling in at the corner. */
-.ui-card[data-selected] { background: var(--sv-accent-soft); box-shadow: inset 0 0 0 1.5px var(--sv-accent); }
-.ui-card-check { position: absolute; top: var(--sv-space-3); inset-inline-end: var(--sv-space-3); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--sv-accent); color: var(--sv-on-accent); opacity: 0; scale: .6; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in); }
-.ui-card-check svg { width: 12px; height: 12px; }
+.ui-card--interactive:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+/* Chosen, as a list says it: the selected fill, with no edge, and the menus' plain violet check, inside the corner. */
+.ui-card[data-selected] { background: var(--sv-selected); box-shadow: none; }
+.ui-card-check { position: absolute; top: var(--sv-space-3); inset-inline-end: var(--sv-space-3); display: grid; place-items: center; width: 16px; height: 16px;
+  color: var(--sv-accent-text); opacity: 0; scale: .6; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in); }
+.ui-card-check svg { width: 16px; height: 16px; }
 /* It arrives on the snappy spring (a 2.8% swell as it lands) as it fades in over the swap's time; it leaves at once. */
 .ui-card[data-selected] .ui-card-check { opacity: 1; scale: 1; transition: opacity var(--sv-dur-swap) var(--sv-ease-out), scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
-/* Float: the mark overhangs the corner (no ring around it), lifted by its own layered shadow and an inner top
- * highlight; it pops in on the bouncy spring from a little lower and smaller, so the eye sees it arrive. */
-.ui-card[data-check="float"] .ui-card-check { top: -9px; inset-inline-end: -9px; width: 24px; height: 24px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--sv-accent) 82%, white), var(--sv-accent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 2px 4px rgb(32 16 54 / 22%), 0 6px 14px -4px rgb(32 16 54 / 35%);
+/* Float: the same mark in the same place, popping in on the bouncy spring from a little lower and smaller, so the eye sees
+ * it arrive. */
+.ui-card[data-check="float"] .ui-card-check {
   translate: 0 4px; scale: .5; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in), translate var(--sv-dur-exit) var(--sv-ease-in); }
-.ui-card[data-check="float"] .ui-card-check svg { width: 14px; height: 14px; }
 .ui-card[data-selected][data-check="float"] .ui-card-check { opacity: 1; scale: 1; translate: 0 0;
   transition: opacity var(--sv-dur-fast) var(--sv-ease-out), scale var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy), translate var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy); }
+/* Disabled: its words in the disabled ink, its mark too, and nothing under the pointer. */
+.ui-choice:disabled, .ui-choice:disabled .ui-card-check { color: var(--sv-disabled-text); }
+.ui-choice:disabled { cursor: not-allowed; }
 :root[data-motion="still"] .ui-card-check { transition: none !important; }
 /* Compact: a 40px radio row in a popover's list — a 16px ring with an 8px dot, the label, a count at the end. Flat. The ring and
  * its dot are a Radio's too (RadioGroup.tsx). */
@@ -436,7 +436,7 @@
 .ui-choice--compact::after { display: none; }
 /* The chosen one says it with its dot alone, on no fill; the pointer's row takes the highlight. */
 .ui-choice--compact, .ui-choice--compact[data-selected], [data-theme="dark"] .ui-choice--compact { background: transparent; box-shadow: none; }
-@media (hover: hover) { .ui-choice--compact:hover, .ui-choice--compact[data-selected]:hover, [data-theme="dark"] .ui-choice--compact:hover { background: var(--sv-highlight); } }
+@media (hover: hover) { .ui-choice--compact:not(:disabled):hover, .ui-choice--compact[data-selected]:not(:disabled):hover, [data-theme="dark"] .ui-choice--compact:not(:disabled):hover { background: var(--sv-highlight); } }
 .ui-choice-radio { position: relative; flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sv-border-strong); transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .ui-choice-radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--sv-accent); scale: 0; transition: scale var(--sv-dur-exit) var(--sv-ease-in); }
 :is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio { box-shadow: inset 0 0 0 1.5px var(--sv-accent); }
