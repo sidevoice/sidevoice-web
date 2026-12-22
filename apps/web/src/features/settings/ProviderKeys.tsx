@@ -95,11 +95,13 @@ function ConnectedRow({ provider, name, catalog, inUse, onDisconnected }: Provid
   return (
     <RowPart ref={row} className="provider-row" role="group" aria-label={name} data-provider={provider} data-state={state} tabIndex={-1}>
       <span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={22} /></span>
-      <div className="provider-row-copy">
-        {/* Connected or not is all the row says (operator, 2026-11-30): what it is used for and what uses it now are not shown. */}
-        <Text as="strong" weight="medium">{name}</Text>
+      <div className="provider-row-who">
+        <div className="provider-row-copy">
+          {/* Connected or not is all the row says (operator, 2026-11-30): what it is used for and what uses it now are not shown. */}
+          <Text as="strong" weight="medium">{name}</Text>
+        </div>
+        {pill}
       </div>
-      {pill}
       <Button className="provider-row-action" variant="ghost" tone="danger" size="sm" aria-label={t("keys.disconnectNamed", { provider: name })} aria-haspopup="dialog"
         onClick={(event) => show("disconnect", event.currentTarget)}><UnlinkIcon />{t("keys.disconnect")}</Button>
       {/* What is wrong with its key: the inline Alert every other place uses, under the whole row, its action with its icon. */}

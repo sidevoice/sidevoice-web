@@ -84,7 +84,7 @@
    with its icon, then In use) and, when unused, how long ago it was used; its size, right-aligned; Delete as an IconButton sm (an
    empty slot where the model is in use), its column as wide as the button on every pointer. Remove all unused: a quiet action under
    the list, at its end. On a phone the tags wrap under the name (below). */
-.downloaded-models { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); margin-top: var(--sv-space-2); }
+.downloaded-models { container: downloaded-models / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); margin-top: var(--sv-space-2); }
 .downloaded-models:focus { outline: none; }
 .downloaded-models .downloaded-model + .downloaded-model { padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-hairline); }
 .downloaded-model { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); }
@@ -114,6 +114,8 @@
 .providers .provider-mark { width: 36px; height: 36px; border-radius: var(--sv-radius-md); }
 .provider-row, .provider-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-3); --row-divider-start: calc(var(--sv-space-5) + 36px + var(--sv-space-3)); }
 .provider-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
+/* Its name, and how its key stands at the end of it. */
+.provider-row-who { display: flex; flex: 1; align-items: center; gap: var(--sv-space-3); min-width: 0; }
 .provider-row-copy, .provider-card-copy { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* What is wrong with its key: an inline Alert under the whole row (its mark, name and Disconnect stay centred on one line),
  * in the warning's or the danger's tone, its action at the end. */
@@ -131,13 +133,11 @@
 .provider-disconnect-in-use svg { flex: none; margin-top: 3px; color: var(--sv-warning); }
 @media (max-width: 599px) {
   .provider-search { width: 100%; }
-  /* Too narrow for the name, its state and its button on one line: the state goes under the name, the button keeps the row's end. */
-  .provider-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 2px; }
-  .provider-row > .provider-mark, .provider-row > .provider-row-action { grid-row: 1 / span 2; }
-  .provider-row > .provider-row-action { grid-column: 3; }
-  .provider-row > .provider-row-state { grid-column: 2; grid-row: 2; justify-self: start; }
-  .provider-row > :is(.provider-row-problem, .provider-row-why) { grid-column: 1 / -1; margin-top: var(--sv-space-2); }
-  .provider-card-copy { flex: 1 1 8rem; }
+  /* Too narrow for the name, its state and its button on one line: the state goes under the name; the button keeps the row's end,
+     on a line of its own where the name would be left no room (a long language, a large text). */
+  .provider-row-who { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .provider-row-who > .provider-row-copy { flex: none; }
+  .provider-row-who, .provider-card-copy { flex: 1 1 calc(8rem * var(--sv-text-scale, 1)); }
   .provider-row-action, .provider-card-action { margin-inline-start: auto; }
 }
 
@@ -240,12 +240,20 @@
 .data-reset-result p { margin: 0 0 var(--sv-space-2); }
 .data-reset-result ul { margin: 0 0 var(--sv-space-2); padding-inline-start: 1.25em; }
 .data-reset-dismiss { float: right; margin-inline-start: var(--sv-space-2); }
-/* A phone has no room for the name and its tags on one line: the tags go under it, the name never cut to nothing. */
-@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
+/* A phone, or a narrow window beside the sections, has no room for the name and its tags on one line: the tags go under it, the
+ * name never cut to nothing. */
+@container downloaded-models (max-width: 520px) {
   .downloaded-model-title { flex-wrap: wrap; }
   .downloaded-model-title > .downloaded-model-name { flex: 1 0 100%; max-width: calc(100% - 22px); }
   /* and a tag too long for a narrow phone ends in an ellipsis inside the row, never past it. */
   .downloaded-model-title > :not(.downloaded-model-name):not(.ui-infotip) { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* Narrower still (a 320 or 360px phone): the name takes the whole line, its size and its button the next. */
+@container downloaded-models (max-width: 300px) {
+  .downloaded-model-copy { grid-template-columns: minmax(0, 1fr) auto var(--sv-control-sm); }
+  .downloaded-model-title { grid-column: 1 / -1; }
+  .downloaded-model-size { grid-column: 2; }
+  .downloaded-model-action { grid-column: 3; }
 }
 /* A tooltip that says its shortcut: the label, then its key caps, on the tooltip's own ground. The caps are the Shortcuts
    screen's, adapted to the lavender tooltip. The mic's has a second, lighter line: what holding a key does. */
@@ -280,14 +288,15 @@
 .fcp-bar > .fcp-dot { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--sv-text) 25%, transparent); }
 .fcp-bar > .fcp-dot:last-child { width: 13px; border-radius: 5px; background: var(--sv-danger, #dc362e); }
 .fcp-avatar { position: absolute; top: 10px; right: 26px; width: 48px; height: 48px; }
-.floating-card-corners { display: grid; grid-template-columns: repeat(2, 28px); grid-template-rows: repeat(2, 18px); gap: 4px 34px; padding: 6px 8px;
+.floating-card-corners { display: grid; grid-template-columns: repeat(2, 28px); grid-template-rows: repeat(2, 18px); gap: 6px 34px; padding: 6px 8px;
   border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); }
-.floating-card-corner { width: 28px; height: 18px; padding: 0; border: 1.5px solid var(--sv-border-strong, var(--sv-border)); border-radius: 4px; background: none; cursor: pointer; }
+.floating-card-corner { position: relative; width: 28px; height: 18px; padding: 0; border: 1.5px solid var(--sv-border-strong, var(--sv-border)); border-radius: 4px; background: none; cursor: pointer; }
+/* Each reaches 24px, further than it shows. */
+.floating-card-corner::after { content: ""; position: absolute; inset: -4.5px; }
 /* On touch each reaches 44px, further than it shows, and they stand that far apart. */
 @media (pointer: coarse) {
   .floating-card-corners { row-gap: 26px; padding-block: 14px; }
-  .floating-card-corner { position: relative; }
-  .floating-card-corner::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+  .floating-card-corner::after { inset: auto; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
 }
 .floating-card-corner[aria-checked="true"] { border-color: var(--sv-accent); background: color-mix(in srgb, var(--sv-accent) 35%, transparent); }
 .floating-card-corner:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
