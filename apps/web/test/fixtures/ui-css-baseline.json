@@ -21,7 +21,7 @@
  },
  "features/diagnostics/diagnostics.css": {
   "uiSelectors": 4,
-  "paint": 35
+  "paint": 29
  },
  "features/highlights/highlights.css": {
   "uiSelectors": 2,
