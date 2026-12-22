@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Group, IconSwap, Row, Text, TextSwap, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { Button, Group, IconSwap, Row, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { AllowIcon, MicrophoneIcon, MicrophoneOffIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { MicrophoneHero } from "../avatar/MicrophoneHero";
 import type { MicState } from "../avatar/creature/mic-hero-spec";
@@ -44,7 +44,8 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
               onFocus={() => { hadFocus.current = true; }} onBlur={() => { hadFocus.current = false; }}
               onClick={() => { hadFocus.current = true; onRequest(); }}>
               <IconSwap show={again ? "again" : "allow"} faces={{ allow: <AllowIcon />, again: <RefreshIcon /> }} />
-              <TextSwap show={again ? "again" : "allow"} faces={{ allow: t("wizard.mic.allow"), again: t("wizard.mic.checkAgain") }} /></Button>}
+              {/* Plain words, not a TextSwap: it would keep the longer ones' room, a hole beside these for as long as they stand. */}
+              {t(again ? "wizard.mic.checkAgain" : "wizard.mic.allow")}</Button>}
       </span>
     </Row>
     <MicrophoneHowTo view={view} openSettings={openSettings} t={t} id={helpId} />
