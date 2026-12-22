@@ -146,7 +146,11 @@ test("a message past 25 lines folds to 25 with See more, and See less once open;
   fireEvent.click(screen.getByRole("button", { name: "See more" }));
   expect(second).toHaveAttribute("data-fold", "open");
   expect(screen.getByRole("button", { name: "See less" })).toHaveAttribute("aria-expanded", "true");
+  // Closed from its end, the button is brought back into sight (its lines went from above it); opening moves nothing.
+  const seen = vi.fn();
+  Object.defineProperty(screen.getByRole("button", { name: "See less" }), "scrollIntoView", { value: seen, configurable: true });
   fireEvent.click(screen.getByRole("button", { name: "See less" }));
+  expect(seen).toHaveBeenCalledExactlyOnceWith({ block: "nearest" });
   expect(second).toHaveAttribute("data-fold", "folded");
   // The time sits after the link, at the message's foot.
   expect(second.parentElement!.querySelector(".see-more + .chat-meta")).not.toBeNull();

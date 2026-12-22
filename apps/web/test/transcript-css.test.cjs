@@ -71,7 +71,7 @@ test("a message's time sits at its bubble's foot (T47): one line of the words hi
   assert.match(rule(".chat-meta + .chat-audio-note"), /padding-top: 9px/);
   // The agent's sits where the person's does: no rule of its own. "See more" is level with both.
   assert.ok(!css.includes('.message-group[data-role="assistant"] .chat-meta'));
-  assert.match(rule(".see-more"), /align-items: flex-end;.*top: 3px; height: var\(--bubble-line/);
+  assert.match(rule(".see-more"), /align-items: flex-end;.*top: 3px; min-height: var\(--bubble-line[^;]*;.*text-align: start;/);
   // An opened reply that never played keeps its own foot line.
   assert.match(rule(".unheard[data-open] .chat-meta"), /float: none; position: static; display: flex; justify-content: flex-end; height: auto;/);
   assert.match(rule(".unheard[data-open] .chat-meta .listen-again"), /margin-block: 0/);
@@ -99,4 +99,15 @@ test("the transcript's inks hold AA on its panel and on a never-played reply's t
       assert.ok(r >= 4.5, `${theme}: ${ink} ${r.toFixed(2)}:1`);
     }
   }
+});
+
+test("in forced colours the words not said yet, or never heard, still keep apart, and the pill's bars are drawn", () => {
+  assert.match(css, /@media \(forced-colors: active\) \{ \.karaoke-text, \.cut-text \{ --sv-text-subtle: GrayText; --sv-text-muted: GrayText; \} \}/);
+  assert.match(fs.readFileSync(__dirname + "/../src/features/conversation/voice-bars.css", "utf8"), /@media \(forced-colors: active\) \{ \.turn-bars i \{ forced-color-adjust: none; background: CanvasText; \} \}/);
+});
+
+test("See more's press area ends above the replay's when the time stands under it (its line's margin, 5px, and the replay's own reach)", () => {
+  const [up, side, down] = /inset: -(\d+)px -(\d+)px -(\d+)px;/.exec(rule(".see-more::after")).slice(1).map(Number);
+  assert.ok(up + down + 21 >= 36 && side >= 8, "easy to press");
+  assert.ok(down <= 3, "and no lower than that");
 });

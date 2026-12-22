@@ -3,8 +3,8 @@
  * is which); its runs of messages, and the text box always under them.
  *
  * Its look is the quiet one of the premium redesign (DESIGN-D): the side plane the conversations' column stands on, a
- * hairline on its inner edge, the 64px band every top has, the agent's words straight on that ground beside its creature,
- * the person's in their soft bubble, and no box inside another. It keeps the decided behaviour of the transcript before it:
+ * hairline on its inner edge, the 64px band every top has, the agent's words in a white bubble beside its creature,
+ * the person's in their soft one, and no box inside another. It keeps the decided behaviour of the transcript before it:
  * every message's time (T42), an interrupted reply's rest quiet with its tag (T48), a reply never played folded (T57),
  * "Working…" in place of the dots (T52). Every colour is the theme's (ui/styles/tokens.css), so both themes follow.
  * The shared components' rules load after this file, so a rule here that reshapes one of them names it as well. */
@@ -97,11 +97,13 @@
 /* A message that arrives while the transcript is open (MessageGroup data-arrived: never the ones already there when it opens)
  * rises into its place from its speaker's corner, a few px and a fade, short (several a minute: best-practices §1.5); under
  * reduced motion only the fade. */
-.chat-message-row[data-arrived] > .chat-bubble { transform-origin: 0 100%; animation: tr-arrive var(--sv-dur-enter) var(--sv-ease-out) both; }
-.message-group[data-role="user"] .chat-message-row[data-arrived] > .chat-bubble { transform-origin: 100% 100%; }
+.chat-message-row[data-arrived="true"] > .chat-bubble { transform-origin: 0 100%; animation: tr-arrive var(--sv-dur-enter) var(--sv-ease-out) both; }
+.message-group[data-role="user"] .chat-message-row[data-arrived="true"] > .chat-bubble { transform-origin: 100% 100%; }
+/* What the person's open turn becomes: its bubble was there already and stays as it is; the words come into it. */
+.chat-message-row[data-arrived="turn"] > .chat-bubble > * { animation: tr-arrive-fade var(--sv-dur-fast) var(--sv-ease-out) both; }
 @keyframes tr-arrive { from { opacity: 0; translate: 0 6px; scale: .97; } }
 @keyframes tr-arrive-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .chat-message-row[data-arrived] > .chat-bubble { animation: tr-arrive-fade var(--sv-dur-fast) var(--sv-ease-out) both !important; } }
+@media (prefers-reduced-motion: reduce) { .chat-message-row[data-arrived="true"] > .chat-bubble { animation: tr-arrive-fade var(--sv-dur-fast) var(--sv-ease-out) both !important; } }
 
 /* The person's bubble (decided 2026-12-01, T40 B; ui/styles/tokens.css --sv-person-bubble-*): their sent messages wear the
  * accent's soft fill, as the stage's sent card does (stage-voice.css), with no edge on the panel. Not the pill, not a draft.
@@ -155,11 +157,12 @@
   -webkit-mask-image: linear-gradient(to top, transparent, var(--sv-text) calc(4 * 21px * var(--sv-line-k, 1))); mask-image: linear-gradient(to top, transparent, var(--sv-text) calc(4 * 21px * var(--sv-line-k, 1))); }
 @media (forced-colors: active) { .chat-text[data-fold="folded"] { -webkit-mask-image: none; mask-image: none; } }
 .see-more {
-  appearance: none; display: inline-flex; align-items: flex-end; gap: var(--sv-space-1); position: relative; top: 3px; height: var(--bubble-line, calc(21px * var(--sv-line-k, 1))); margin: 5px 0 0; padding: 0; vertical-align: bottom; border: 0; background: none; cursor: pointer;
+  appearance: none; display: inline-flex; align-items: flex-end; gap: var(--sv-space-1); position: relative; top: 3px; min-height: var(--bubble-line, calc(21px * var(--sv-line-k, 1))); margin: 5px 0 0; padding: 0; vertical-align: bottom; text-align: start; border: 0; background: none; cursor: pointer;
   font: inherit; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); line-height: 1; color: var(--sv-accent-text);
 }
-/* Level with the time and its mark at the other end of the line; easy to press for a finger, out of the way of theirs. */
-.see-more::after { content: ""; position: absolute; inset: -8px -12px; }
+/* Level with the time and its mark at the other end of the line; easy to press for a finger, its area reaching up over the words
+ * rather than down: where the time has no room beside it, the replay's is right under. */
+.see-more::after { content: ""; position: absolute; inset: -13px -12px -3px; }
 .see-more > svg { flex: none; transition: rotate var(--sv-dur-base) var(--sv-ease); }
 .see-more[aria-expanded="true"] > svg { rotate: 180deg; }
 @media (prefers-reduced-motion: reduce) { .see-more > svg { transition: none; } }
@@ -171,12 +174,15 @@
 
 /* ----- a reply the person cut ('tag', T44–T48): what was said, the rest quiet and gaining on hover, a 2px accent mark at
  * the cut on hover, and the "Interrupted" tag. Where it was cut is production's (UnheardReply hearingOf). */
-.cut-point { display: inline-block; width: 2px; height: 1.05em; margin: 0 1px 0 3px; vertical-align: -3px; border-radius: 1px; background: var(--sv-accent-text); opacity: 0; transition: opacity var(--sv-dur-base) var(--sv-ease); }
+/* (out of the line: as a box in it, it let the line break before the space, which then indented the rest) */
+.cut-point { position: absolute; width: 2px; height: 1.05em; margin: 2px 0 0 1px; border-radius: 1px; background: var(--sv-accent-text); opacity: 0; transition: opacity var(--sv-dur-base) var(--sv-ease); }
 .cut-rest { color: var(--sv-text-subtle); transition: color var(--sv-dur-base) var(--sv-ease); }
 @media (hover: hover) {
   .chat-bubble:hover .cut-point { opacity: 1; }
   .chat-bubble:hover .cut-rest { color: var(--sv-text-muted); }
 }
+/* Forced colours take every ink for one: what is not said yet, or never was, keeps apart in the system's grey. */
+@media (forced-colors: active) { .karaoke-text, .cut-text { --sv-text-subtle: GrayText; --sv-text-muted: GrayText; } }
 /* "Interrupted": a neutral Badge's own soft fill is the panel's ground, so here it takes the pressed tint, which shows on
  * any ground, in both themes. */
 .cut-tag { --badge-bg: var(--sv-pressed); margin-left: 6px; vertical-align: 1px; }
@@ -236,7 +242,8 @@
   --turn-fill: var(--sv-person-bubble-bg); --turn-edge: transparent; --turn-inner: none; --turn-ink: var(--sv-accent-text); --turn-bars: var(--sv-accent-text);
   --pill-pad: 9px 14px; min-height: calc(21px * var(--sv-line-k, 1) + 21px);
 }
-.transcript .chat-bubble.turn-pill[data-action] { --pill-pad: 9px 9px 9px 14px; }
+/* (its × is a 24px circle, taller than a line: a px less above and below, or the pill is 2px taller than the message it becomes) */
+.transcript .chat-bubble.turn-pill[data-action] { --pill-pad: 8px 9px 8px 14px; }
 .chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad);
   --chat-bubble-fs: var(--pill-fs); --bubble-line: 1; --bubble-fill: var(--turn-fill); --bubble-ink: var(--turn-ink); --bubble-edge: var(--turn-edge); --bubble-inner: var(--turn-inner); }
 

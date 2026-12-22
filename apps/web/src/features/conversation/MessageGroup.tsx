@@ -22,16 +22,18 @@ function RunFace({ thread }: { thread: string }) {
 }
 
 /** Whether a row drawn now has just arrived, as MessageList says for each drawing: it rises into its place (transcript.css
- *  data-arrived). A ref, read as a row mounts, so it draws nothing when it changes. */
-export const TranscriptShown = createContext<{ readonly current: boolean }>({ current: false });
+ *  data-arrived). `after`: what of the person's stood at the foot until this drawing and is now their message: their open turn, whose
+ *  bubble the message goes on in, so only its words come in; or their draft, whose words it already had, so nothing does.
+ *  A ref, read as a row mounts, so it draws nothing when it changes. */
+export const TranscriptShown = createContext<{ readonly current: boolean; readonly after?: "turn" | "draft" | null }>({ current: false });
 
 /** How long a row that arrived keeps saying so: past its rise (transcript.css tr-arrive, 220ms). */
 export const ARRIVED_MS = 400;
 
 /** One message's row in the run: marked as arrived for its rise when it came while the transcript was shown. */
-function MessageRow({ children }: { children: ReactNode }) {
+function MessageRow({ mine = false, children }: { mine?: boolean; children: ReactNode }) {
   const shown = useContext(TranscriptShown);
-  const [arrived, setArrived] = useState(() => shown.current);
+  const [arrived, setArrived] = useState<boolean | "turn">(() => mine && shown.after ? shown.current && shown.after === "turn" && "turn" : shown.current);
   useEffect(() => {
     if (!arrived) return;
     const timer = setTimeout(() => setArrived(false), ARRIVED_MS);
@@ -57,7 +59,7 @@ export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; 
   return (
     <section className="message-group" data-role={run.role} aria-label={t("messages.group", { name: speakerName(run, t) })}>
       {run.messages.map((message, index) => (
-        <MessageRow key={message.segment || `${message.time}-${index}`}>
+        <MessageRow key={message.segment || `${message.time}-${index}`} mine={message.role === "user"}>
           {hearingOf(message).kind === "never" ? <UnheardMark message={message} position={position(index)} /> : <MessageBubble message={message} position={position(index)} />}
         </MessageRow>
       ))}

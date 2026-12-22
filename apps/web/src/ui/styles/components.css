@@ -1906,7 +1906,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The dot stands before each fact but the first, in room every fact keeps before it, and what starts a line is clipped there:
  * a line that wraps neither ends nor begins with a dot. */
 .ui-dl[data-layout="line"] .ui-dl-value { position: relative; padding-inline-start: var(--sv-space-4); color: inherit; }
-.ui-dl[data-layout="line"] > .ui-dl-item ~ .ui-dl-item > .ui-dl-value::before { content: "·"; position: absolute; inset-inline-start: 0; width: var(--sv-space-4); text-align: center; }
+.ui-dl[data-layout="line"] > .ui-dl-item ~ .ui-dl-item > .ui-dl-value::before { content: "·"; content: "·" / ""; position: absolute; inset-inline-start: 0; width: var(--sv-space-4); text-align: center; }
 .ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
 .ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
   line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
@@ -1943,6 +1943,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-button:not(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; }
   .ui-card--interactive:not(.ui-choice--compact, .ui-choice--tile) { border: 1px solid ButtonText; }
   .ui-alert[data-placement="inline"] { border: 1px solid CanvasText; }
+  /* (a background, which would go) */
+  .ui-dot { forced-color-adjust: none; background-color: CanvasText; }
   .ui-group-card .ui-alert[data-placement="inline"] { border: 0; }
   .ui-switch, .ui-switch[data-drag-side="off"]:not(:disabled) { forced-color-adjust: none; background: ButtonFace; box-shadow: inset 0 0 0 1px ButtonText; }
   .ui-switch .ui-switch-thumb, .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: ButtonText !important; box-shadow: none; }

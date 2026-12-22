@@ -15,7 +15,7 @@ export function Messages() {
 /** The panel at its real width with its whole conversation unrolled. */
 export function Unrolled() {
   const t = translator();
-  return <section className="transcript alt-panel" aria-label={t("transcript.title")}>
+  return <section className="transcript whole-panel" aria-label={t("transcript.title")}>
     <header className="transcript-head"><Heading level={2} className="transcript-heading"><Text as="span" className="transcript-title">{t("transcript.title")}</Text></Heading></header>
     <Messages />
     <Composer narrow={false} />
