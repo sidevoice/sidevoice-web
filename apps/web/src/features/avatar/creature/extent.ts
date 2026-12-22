@@ -10,12 +10,12 @@ import { ACTS, type Creature3D, type RigCamera, type Stage, type StageItem } fro
  * `measureReach`, every pose of every act it can play over the state it plays in, at the pointer's widest gaze and the voice
  * at its loudest (a creature that moves). This file draws nothing. */
 
-/** Where the stage's key light stands (rig.js Stage: its default, and the cast-shadow variants' higher, more lateral one): a shadow
- *  falls from a point to the floor along the direction from the light, so a point at height y lands y / light.y of the way back along it. */
-export const KEY_LIGHTS: ReadonlyArray<readonly [number, number, number]> = [[-2.2, 4.2, 5], [-2.5, 4.4, 4.6]];
+/** Where the stage's key light stands (rig.js KEY_LIGHT): a shadow falls from a point to the floor along the direction from the light, so a
+ *  point at height y lands y / light.y of the way back along it. */
+export const KEY_LIGHT = [-2.5, 4.4, 4.6] as const;
 
-/** World units round every point measured: the ink (the inverted hull, `v1` paint: 0.028 × 1.9 out along the normals, rig.js
- *  addOutline) and the shadow map's soft edge (its filter's reach on the floor), with a little to spare. */
+/** World units round every point measured: the line (drawn.js: 0.0245 of a unit, and in a small picture up to a pixel or two of it) and the
+ *  shadow's edge, with a little to spare. */
 export const INK_PAD = 0.08;
 /** How far through the floor a thing falls before it has left the scene: the proud's confetti falls away out of view, as the
  *  reference's does (a pose that ends there is not one cut short). Nothing else a creature draws goes a third of this deep. */
@@ -66,7 +66,7 @@ export const HOP_LIFT = 9 * 1.1 * 0.012;
 
 /** Visits what a creature draws as it stands now: every drawn mesh's vertices (`exact`: one in `stride`; else its outline points,
  *  outlineOf), and, for what casts a shadow, where those points fall on the floor along the key light. The bursts meant to run off
- *  the frame (noFit) and the ink hulls (outline: the same geometry, INK_PAD covers them) are left out.
+ *  the frame (noFit) and the lines (outline: the same shapes, INK_PAD covers them) are left out.
  *  `gaze`: what turns with the head (the pivot) is also kept turned to each corner of the pointer's widest gazes (GAZE_TURN side to
  *  side, GAZE_TIP down and up), from where the pose has it, as a host's gaze would turn it (the rest of the pose kept); `lift`: everything also kept raised by this much
  *  (the startle's hop). Both without posing it again. */
@@ -74,11 +74,9 @@ export function visitDrawn(c: Pick<Creature3D, "root" | "minY">, keep: (p: Vec3)
   /** Also handed each point drawn as posed (no shadow, no turned or raised copy). */ drawn?: (p: Vec3) => void } = {}) {
   const root = c.root as unknown as Obj3 & { position: { constructor: new () => Vec3 } }, V = root.position.constructor, v = new V(), s = new V(), u = new V(), r = new V();
   const gone = c.minY - FALLEN;
-  // the key light the stage turns for this creature (rig.js Stage.draw: the cast-shadow variants' for a paint that casts)
-  const light = (c as { P?: { cast?: boolean } }).P?.cast ? KEY_LIGHTS[1] : KEY_LIGHTS[0];
   const shadow = (p: Vec3) => {
-    const k = Math.max(0, p.y - c.minY) / light[1];
-    keep(s.set(p.x - light[0] * k, c.minY, p.z - light[2] * k));
+    const k = Math.max(0, p.y - c.minY) / KEY_LIGHT[1];
+    keep(s.set(p.x - KEY_LIGHT[0] * k, c.minY, p.z - KEY_LIGHT[2] * k));
   };
   const put = (p: Vec3, cast: boolean) => {
     keep(p); if (shadows && cast) shadow(p);
@@ -203,12 +201,12 @@ export function fitZoom(aim: (zoom: number) => RigCamera, points: Vec3[], from: 
   return hi;
 }
 
-/** A camera like the stage's, `aspect` wide, placed as the stage draws `c` with these item options (rig.js Stage.aim). */
-export function aimAt(stage: Stage, c: Creature3D, aspect: number): (opts: Record<string, unknown>) => RigCamera {
+/** A camera like the stage's, `aspect` wide, placed as the stage draws with these item options (rig.js Stage.aim). */
+export function aimAt(stage: Stage, aspect: number): (opts: Record<string, unknown>) => RigCamera {
   const cam = stage.camera.clone();
   cam.clearViewOffset();
   cam.aspect = aspect; cam.updateProjectionMatrix();
-  return (opts) => { stage.aim(cam, opts, c); cam.updateMatrixWorld(); return cam; };
+  return (opts) => { stage.aim(cam, opts); cam.updateMatrixWorld(); return cam; };
 }
 
 // ---------- every pose it can play ----------

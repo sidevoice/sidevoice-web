@@ -1,5 +1,5 @@
-/* What TypeScript reads of rig.js: the port is plain JavaScript, kept diffable line by line against the design reference,
- * so its surface is declared here, as far as the app uses it. */
+/* What TypeScript reads of rig.js: the port is plain JavaScript, as the design reference is, so its surface is declared here,
+ * as far as the app uses it. */
 
 export interface RigObject {
   visible: boolean;
@@ -44,7 +44,7 @@ export interface ActLayer {
 
 /** A creature: its meshes under `root`, its acts in `layers` (base, mood, cogs…). */
 export class Creature3D {
-  constructor(spec: object, look: string);
+  constructor(spec: object);
   root: RigObject;
   minY: number;
   /** The body's mesh: its geometry's bounding box is the body alone, without ears, hats or acts. */
@@ -77,14 +77,12 @@ export interface RigRenderer {
 
 /** One renderer, many creatures blitted into 2D canvases. */
 export class Stage {
-  /** `fixed`: the host sizes the renderer (setRenderSize) to the canvas it shows. */
-  constructor(look: "paint", px?: number, mode?: "" | "wide", opts?: { fixed?: boolean });
+  /** `fixed`: the host sizes the renderer (setRenderSize) to the canvas it shows. `leastLine`: see the property. */
+  constructor(px?: number, mode?: "" | "wide", opts?: { fixed?: boolean; leastLine?: number });
   /** The renderer takes this size (no style set). */
   setRenderSize(w: number, h: number): void;
-  /** The shadow map's side (px), its filter radius in proportion; whether it changed. */
-  setShadowPx(px: number): boolean;
-  /** The shadow map's side now (px). */
-  shadowPx: number;
+  /** The least a full line is drawn at, in pixels of the render (a small picture's own would be a hair). */
+  leastLine: number;
   renderer: RigRenderer;
   /** The renderer's size: the stage's px tall, as wide as its shape. */
   w: number;
@@ -96,8 +94,8 @@ export class Stage {
   draw(item: StageItem, t: number, lvl: number, isStatic: boolean): void;
   /** The pose a draw shows (the state's motion, the acts, the item's overrides), drawing nothing. */
   pose(item: StageItem, t: number, lvl: number, isStatic: boolean): void;
-  /** Places `camera` where draw puts the stage's for these item options (zoom, lookY, fit) and this creature. */
-  aim(camera: RigCamera, opts: Record<string, unknown>, c: Creature3D): void;
+  /** Places `camera` where draw puts the stage's for these item options (zoom, lookY, fit). */
+  aim(camera: RigCamera, opts: Record<string, unknown>): void;
 }
 
 export const ACTS: Record<string, { kind: string; label: string; dur: number | null; key: number }>;
@@ -106,7 +104,6 @@ export const EYE_STYLES: Record<string, { label: string; reaction?: boolean }>;
 export const EXPR: Record<string, unknown>;
 export const KEY: Record<string, [number, number]>;
 export const STATES3D: Record<string, (t: number, lvl?: number) => Record<string, unknown>>;
-export const PAINT_LEVELS: Record<string, { name: string }>;
 export const TEMPER_NAMES: string[];
 export function mix(a: string, b: string, t: number): string;
 export function tint(c: string, t: number): string;

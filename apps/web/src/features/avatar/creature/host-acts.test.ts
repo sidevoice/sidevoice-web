@@ -161,26 +161,16 @@ test("frameAt draws a fixed moment of everything it acts out: moving at t, or it
   expect(rig.draws.at(-1)).toMatchObject({ t: 0, still: true });
 });
 
-test("the first acts a renderer draws are drawn first at the reference's first two frames of them, so act outlines compile in its order", () => {
+test("a frame asked for is drawn once, an act's first one included, whatever moment of the act it is", () => {
   // a creature drawn mid-way through a working style: its first frame is 7.3 s in, the cogs' puff showing
   const since = Date.now() - 7_300;
   make({ mood: "working", step: { work: "hammer", since, until: since + 12_000 } });
   live.frameAt(7.3);
-  // k = 0 and a frame later for every act (as the creator's first frames, where the props show before the puff), then the
-  // frame asked for: the three drawn in one task, the last one kept
-  expect(rig.draws.map((d) => d.k)).toEqual([{ cogs: 0, base: 0 }, { cogs: 0.033333, base: 0.033333 }, { cogs: 7.3, base: 7.3 }]);
+  expect(rig.draws.map((d) => d.k)).toEqual([{ cogs: 7.3, base: 7.3 }]);
   expect(rig.layers.base.t0).toBe(0);
-  // once per renderer: the next style is drawn straight away
   live.setStep({ work: "think", since: Date.now(), until: Date.now() + 9_000 });
   live.frameAt(1.5);
-  expect(rig.draws.slice(3).map((d) => d.k)).toEqual([{ cogs: 1.5, base: 1.5 }]);
-});
-
-test("a renderer whose first acts are drawn still (reduced motion) compiles them in the key pose, as the reference's does", () => {
-  make({ mood: "working", step: { work: "crank", since: Date.now() } });
-  live.frameAt(0.5, true);
-  live.frameAt(2);
-  expect(rig.draws.map((d) => d.still)).toEqual([true, false]);
+  expect(rig.draws.slice(1).map((d) => d.k)).toEqual([{ cogs: 1.5, base: 1.5 }]);
 });
 
 /** performance.now (the host's clock: frames, the startle) held where the test puts it. */

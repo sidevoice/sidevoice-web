@@ -197,7 +197,7 @@ export class StageFramer {
   private cameraAt(aspect: number, v: View, f: Framing): RigCamera {
     const { stage, item } = this.host, cam = stage.camera.clone();
     cam.clearViewOffset(); cam.aspect = aspect; cam.updateProjectionMatrix();
-    stage.aim(cam, this.camera(v, f), item.c); cam.updateMatrixWorld();
+    stage.aim(cam, this.camera(v, f)); cam.updateMatrixWorld();
     return cam;
   }
   /** The camera the stage's framing stands at for what it is asked now, at rest and before a card: a phone's view (lift 0: centred),

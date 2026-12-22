@@ -158,7 +158,7 @@ test("the floating card's creature (liveFace) is a live, sharp face on the card 
   await settle();
   expect(live.moods.at(-1)).toBe("speaking");
   expect(host.lives).toHaveLength(1);
-  // Held still (reduced motion, no GPU): still the host's creature, in its key pose, not a 144 px face.
+  // Held still (reduced motion, no GPU): still the host's creature, in its key pose, not a still face.
   motion("still");
   await settle();
   expect(live.moving.at(-1)).toBe(false);

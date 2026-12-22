@@ -18,7 +18,7 @@ vi.mock("./rig.js", () => {
     items: unknown[] = [];
     scene = { remove() {} };
     record: { px: number; mode?: string; released: boolean };
-    constructor(_look: string, px: number, mode?: string) {
+    constructor(px: number, mode?: string) {
       if (rig.refuse) throw new Error("THREE.WebGLRenderer: Error creating WebGL context.");
       const record: { px: number; mode?: string; released: boolean } = (this.record = { px, mode, released: false });
       this.renderer = { domElement: document.createElement("canvas"), getContext: () => ({ isContextLost: () => false }), forceContextLoss() { record.released = true; }, dispose() {} };
@@ -56,7 +56,7 @@ test("the hero is the reference's: round, headphones, mostaza body, berenjena he
   const c = canvas();
   mod.mountMicHero({ canvas: c, state: "prompt", moving: false });
   expect(rig.stages).toEqual([{ px: 384, mode: undefined, released: false }]);
-  expect(rig.specs[0]).toMatchObject({ body: "round", parts: ["headphones"], color: "#e0a82e", accent: "#4a2f6b", iris: "#5a3a8a", level: "v1", eyeScale: 1.35, opts: { off: 0, zoom: 1.16 } });
+  expect(rig.specs[0]).toMatchObject({ body: "round", parts: ["headphones"], color: "#e0a82e", accent: "#4a2f6b", iris: "#5a3a8a", eyeScale: 1.35, opts: { off: 0, zoom: 1.16 } });
   expect([c.width, c.height]).toEqual([224, 224]);
   // it acts the state out, a neutral face held still in the act's key pose
   expect(rig.acts[0]).toEqual(["base", "mic", { state: "prompt" }]);

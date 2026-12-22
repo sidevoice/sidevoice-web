@@ -52,7 +52,7 @@ async function framed(choice: CreatureChoice, w: number, h: number, { phone = fa
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(w * 2); canvas.height = Math.round(h * 2);
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, w, h);
-  const stage = new Stage("paint", 768, "wide", { fixed: true });
+  const stage = new Stage(768, "wide", { fixed: true });
   const item = stage.add(rigSpec(choice), canvas, { turn: 0, off: 0 }) as Item;
   const frame = new StageFrame();
   let done = false;
@@ -94,11 +94,11 @@ async function everyPose(stage: Stage, item: Item, extremes: ReadonlyArray<Recor
 }
 
 it.each(MOVING.slice(0, 3))("the floating card's creature holds every act it plays inside its square, framed whole or as the title card's face (%s)", async (_name, choice) => {
-  const stage = new Stage("paint", 256);
+  const stage = new Stage(256);
   const item = stage.add({ ...rigSpec(choice), state: "idle" }, document.createElement("canvas"), { ...WHOLE_FACE, off: 0 }) as Item;
   // as host.ts fits a sharp face: from its framing, to everything its footprint reaches
   const reach = run(measureReach(stage, item.spec)).reach;
-  const cameras = [WHOLE_FACE, FACE].map((framing) => aimAt(stage, item.c, 1)({ ...framing, zoom: fittedFace(stage, item, framing, reach) }));
+  const cameras = [WHOLE_FACE, FACE].map((framing) => aimAt(stage, 1)({ ...framing, zoom: fittedFace(stage, item, framing, reach) }));
   const cut: string[] = [];
   // a card's creature has no pointer gaze: every act as it plays, and the startle
   await everyPose(stage, item, [undefined], (points, what) => { cameras.forEach((camera, i) => { if (!holds(camera, points)) cut.push(`${i ? "title" : "whole"}: ${what}`); }); });
@@ -113,7 +113,7 @@ it.each([...MOVING.slice(0, 2), TALL])("the stage's creature stays inside its ca
   const [W, H] = TILES[0];
   const canvas = document.createElement("canvas");
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, W, H);
-  const stage = new Stage("paint", 768, "wide", { fixed: true });
+  const stage = new Stage(768, "wide", { fixed: true });
   const item = stage.add(rigSpec(choice), canvas, { turn: 0, off: 0 }) as Item;
   const frame = new StageFrame();
   frame.ask({ w: W, h: H, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
@@ -149,7 +149,7 @@ it.each([...MOVING.slice(0, 2), TALL])("the stage's creature stays inside its ca
 }, 300_000);
 
 it.each(MOVING)("what a creature acts out stays inside the envelope round its pose at rest that frames it before it is measured (%s)", (_name, choice) => {
-  const stage = new Stage("paint", 256);
+  const stage = new Stage(256);
   const item = stage.add({ ...rigSpec(choice), state: "idle" }, document.createElement("canvas"), { off: 0, turn: 0 }) as Item;
   item.c.root.visible = true;
   stage.pose(item, 0, 0, true);
