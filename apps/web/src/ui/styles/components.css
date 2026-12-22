@@ -546,7 +546,7 @@
 
 /* ----- Alert (ds-polish/alert.md; R2 §13): one message, said inline (a box in the page's flow — a screen-wide notice too, at
  * the top of the content) or quiet (an icon and a sentence, no box).
- * Inline: a box (radius 14, 10 inside a dialog) in a light wash of its tone, no edge; the icon says the
+ * Inline: a box (radius 14, 10 inside a dialog) in a wash of its tone, no edge; the icon says the
  * tone, the wash repeats it. One grid and no filler: the icon, the words, then the end — the action
  * where there is one, and the × always (every alert has one, in every placement: Alert.tsx). What sits beside the words sits on their first line:
  * --a-lh is that line's height (the title's, else the body's) and --a-first the first row's (the action's where it is
@@ -559,10 +559,10 @@
   --a-lh: var(--a-body-lh); --a-first: var(--a-lh); --a-icon: 18px;
   display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; align-items: start; column-gap: var(--sv-space-3);
   padding: var(--sv-space-3) 14px; border: 0; border-radius: var(--sv-radius-lg);
-  background: color-mix(in srgb, var(--a-soft) 60%, var(--sv-surface));
+  background: color-mix(in srgb, var(--a-soft) 88%, var(--sv-surface));
 }
-/* Inside a dialog's 14px surface, an inner radius is a control's. */
-.ui-dialog-body .ui-alert[data-placement="inline"] { border-radius: var(--sv-radius-md); }
+/* Inside a dialog's 14px surface, an inner radius is a control's (a page, as Settings, keeps the box's own). */
+.ui-dialog[data-layout="dialog"] .ui-dialog-body .ui-alert[data-placement="inline"] { border-radius: var(--sv-radius-md); }
 .ui-alert[data-titled] { --a-lh: var(--a-title-lh); }
 .ui-alert[data-action] { --a-first: max(var(--a-lh), var(--sv-control-sm)); }
 /* On a group's card it is one of the card's lines, not a box in a box: its icon and its words alone. */
@@ -578,6 +578,8 @@
 .ui-alert-end { display: flex; align-items: center; gap: var(--sv-space-1); height: var(--a-first); }
 .ui-alert-action { display: flex; align-items: center; }
 .ui-alert-dismiss { margin-inline-end: -6px; }
+/* On touch its reach stops where the action's begins, the 4px between them. */
+@media (pointer: coarse) { .ui-alert[data-action] .ui-alert-dismiss::after { inset-inline-start: -4px; } }
 /* A narrow column (under 480px: a phone's notices, a full-screen dialog, a popover; T28, R2 §13): the action leaves the
  * first line for a line of its own under the words, at their start edge, so the words keep the column's width rather than
  * the sliver an action and a × beside them would leave; the × stays at the end of the first line, where every alert has it.
@@ -592,12 +594,14 @@
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-content { --a-first: var(--a-lh); grid-area: 1 / 2; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end { display: contents; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-action { grid-area: 2 / 2 / auto / span 2; justify-self: start; min-width: 0; margin-top: var(--sv-space-2); }
+  /* Words longer than the notice (a large text, a long language) take a second line in their button. */
+  .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-action > .ui-button { max-width: 100%; padding-block: var(--sv-space-1); white-space: normal; text-align: start; line-height: 1.25; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-dismiss { grid-area: 1 / 3; align-self: start; margin-block: calc((var(--a-lh) - 24px) / 2); }
 }
 .ui-alert[data-tone="danger"] { --a-tone: var(--sv-danger); --a-soft: var(--sv-danger-soft); --a-ink: var(--sv-danger); }
 .ui-alert[data-tone="warning"] { --a-tone: var(--sv-warning); --a-soft: var(--sv-warning-soft); --a-ink: var(--sv-warning); }
 .ui-alert[data-tone="positive"] { --a-tone: var(--sv-positive); --a-soft: var(--sv-positive-soft); --a-ink: var(--sv-positive); }
-.ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: color-mix(in srgb, var(--sv-text-muted) 9%, var(--sv-surface)); --a-ink: var(--sv-text-muted); }
+.ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: color-mix(in srgb, var(--sv-text-muted) 10%, var(--sv-surface)); --a-ink: var(--sv-text-muted); }
 /* Quiet: no fill, no ring — a 16px icon in the tone's ink and a sentence in the muted ink (a warning keeps its words in the
  * text's ink: a whole paragraph in orange is loud). */
 .ui-alert[data-placement="quiet"] { --a-icon: 16px; column-gap: var(--sv-space-2); padding: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -606,7 +610,7 @@
 /* Its × too, as every alert's: with no box round it, as tall as its line (20px, not the xs 24px that would hang past a chip
  * it sits in, a model's notice) and inside the line's edge rather than past it; on touch it reaches further than it shows. */
 .ui-alert[data-placement="quiet"] .ui-alert-dismiss { width: var(--a-body-lh); min-height: var(--a-body-lh); height: var(--a-body-lh); margin-inline-end: 0; }
-@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -12px; } }
+@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -12px; inset-inline-start: -4px; } }
 .ui-alert[data-placement="quiet"][data-tone="warning"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's (a Field's error's box too). */
