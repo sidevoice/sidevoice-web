@@ -68,7 +68,7 @@
 .pairing-form-actions { display: flex; justify-content: flex-end; }
 /* The form's Connect, sent to a footer from the form: laid out there as if it were the footer's own. */
 .pairing-submit { display: contents; }
-@media (max-width: 599px) { .ui-dialog-foot > .pairing-submit > .ui-button { flex: 1 1 0; } }
+@media (max-width: 599px) { .ui-dialog-foot > .pairing-submit > .ui-button { flex: 1 1 auto; } }
 
 /* On touch, every target here is at least 44px: the small buttons grow, the (i) and the copy buttons reach further
  * than they show. */

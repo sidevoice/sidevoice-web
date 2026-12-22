@@ -1272,7 +1272,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-dialog-body { padding: 0 max(var(--sv-space-4), env(safe-area-inset-right)) var(--sv-space-4) max(var(--sv-space-4), env(safe-area-inset-left)); }
   .ui-dialog-body--flush { padding: 0; }
   .ui-dialog-foot { flex-wrap: wrap; padding: var(--sv-space-3) max(var(--sv-space-4), env(safe-area-inset-right)) calc(var(--sv-space-3) + env(safe-area-inset-bottom)) max(var(--sv-space-4), env(safe-area-inset-left)); }
-  .ui-dialog-foot > .ui-button { flex: 1 1 0; }
+  /* Side by side while their words fit on one line, each then a line of its own, whole width; a label longer than that wraps.
+   * Never cut, never one over the other, whatever the language. */
+  .ui-dialog-foot > .ui-button { flex: 1 1 auto; padding-block: var(--sv-space-2); line-height: calc(1.25rem * var(--sv-line-k, 1)); white-space: normal; }
   .ui-dialog-reason { flex: 1 0 100%; }
 }
 /* Motion (ds-polish/card-dialog.md), CSS only on the native dialog: in, 220ms decelerating — the surface fades and scales
