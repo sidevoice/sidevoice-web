@@ -62,7 +62,7 @@ export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; 
   const total = run.messages.length + run.live.length;
   const position = (index: number): BubblePosition => total === 1 ? "only" : index === 0 ? "first" : index === total - 1 ? "last" : "middle";
   return (
-    <section className="message-group" data-role={run.role} aria-label={t("messages.group", { name: speakerName(run, t) })}>
+    <section className="message-group" data-role={run.role} data-joined={run.joined || undefined} aria-label={t("messages.group", { name: speakerName(run, t) })}>
       {run.messages.map((message, index) => (
         <MessageRow key={message.segment || `${message.time}-${index}`} mine={message.role === "user"}>
           {hearingOf(message).kind === "never" ? <UnheardMark message={message} position={position(index)} /> : <MessageBubble message={message} position={position(index)} />}

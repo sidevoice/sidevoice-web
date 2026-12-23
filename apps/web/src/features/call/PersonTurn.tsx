@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ConversationView } from "../../state/room-types";
 import { CancelTurn } from "../conversation/MessageBubble";
 import { PAGE_MS } from "./PagedText";
 import { SENT_LEAVING_MS, useSentTurns, type SentTurn } from "./speech-reading";
 import { TurnAnnouncer } from "./TurnAnnouncer";
 import { TurnPill } from "../conversation/TurnPill";
+import { dropTurns } from "../conversation/turn-handover";
 import { SentCaption, type CaptionsLook } from "./StageCaptions";
 
 /* The person's turn among the stage's cards (the room's in its captions' row; the desktop card's under the creature).
@@ -53,6 +54,8 @@ export function PersonTurn({ conversation, cut: over = false, captions = "card",
   const pending = !!conversation.pendingText || !!conversation.pendingPhase;
   const { turns, done } = useSentTurns(conversation);
   const taken = useTakenBack(pending);
+  // Its copy is its conversation's (turn-handover.ts).
+  useLayoutEffect(() => dropTurns, [conversation.thread]);
   if (!pending && !turns.length && !taken.leaving) return null;
   const transcribing = conversation.pendingPhase === "transcribing";
   return <>

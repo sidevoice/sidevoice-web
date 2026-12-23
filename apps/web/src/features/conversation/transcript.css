@@ -69,6 +69,7 @@
 .message-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
 .message-group[data-role="assistant"] { position: relative; }
 .message-group[data-role="user"] { justify-items: end; }
+.message-group[data-joined] { margin-top: calc(5px - var(--sv-space-4)); }
 .chat-message-row { display: flex; align-items: flex-end; width: 100%; min-width: 0; }
 .message-group[data-role="assistant"] .chat-message-row { padding-left: var(--sv-space-10); }
 .message-group[data-role="user"] .chat-message-row { justify-content: flex-end; }

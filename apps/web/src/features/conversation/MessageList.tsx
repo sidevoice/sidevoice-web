@@ -7,6 +7,7 @@ import { translator, uiLanguage } from "../../i18n/translator";
 import { TextLayoutContext } from "./FoldedText";
 import { MessageGroup, TranscriptShown } from "./MessageGroup";
 import { transcriptBlocks } from "./transcript-blocks";
+import { dropTurns } from "./turn-handover";
 
 export { dayLabel } from "./transcript-blocks";
 
@@ -62,6 +63,8 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
   const before = last.current;
   arrival.current.current = visible && !!before && before.thread === conversation.thread && ids.filter((id) => !before.ids.has(id)).length <= 2;
   arrival.current.after = !open && before ? before.open : null;
+  // A turn's copy is its conversation's.
+  useLayoutEffect(() => dropTurns, [conversation.thread]);
   useEffect(() => { last.current = { thread: conversation.thread, ids: new Set(ids), open }; });
 
   const following = () => atFoot.current || performance.now() < pinnedUntil.current;

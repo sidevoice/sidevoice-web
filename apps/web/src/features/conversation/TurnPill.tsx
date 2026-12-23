@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode, ty
 import { cn } from "@sidevoice/ui";
 import { Bubble } from "./Bubble";
 import { TurnMark } from "./TurnMark";
-import { leaveTurn } from "./turn-handover";
+import { dropTurns, leaveTurn } from "./turn-handover";
 import "./turn-pill.css";
 
 /* The person's open turn as a pill, one component wherever it shows: under the creature on the stage (PersonTurn), in the
@@ -39,7 +39,13 @@ export type TurnPillProps = Omit<ComponentPropsWithRef<"div">, "children" | "ref
 export function TurnPill({ phase, size = "inline", bare = false, level, frozen = false, action, children, className, ref, ...rest }: TurnPillProps) {
   const pill = useRef<HTMLDivElement | null>(null);
   // As it goes (its message came, or nothing was heard), it leaves its place and its lines to what comes there.
-  useLayoutEffect(() => { const node = pill.current; return frozen || !node ? undefined : () => leaveTurn(node); }, [frozen]);
+  // Open, it is the only one: no copy of the one before is left.
+  useLayoutEffect(() => {
+    const node = pill.current;
+    if (frozen || !node) return;
+    dropTurns();
+    return () => leaveTurn(node);
+  }, [frozen]);
   const own = { ...rest, ref: (node: HTMLDivElement | null) => { pill.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; },
     className: cn("turn-pill", className), "data-size": size, "data-phase": phase, "data-action": action === undefined ? undefined : "", translate: "no" as const };
   const inside = <>

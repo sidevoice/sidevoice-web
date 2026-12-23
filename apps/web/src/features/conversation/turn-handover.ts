@@ -105,6 +105,12 @@ export function leaveTurn(pill: HTMLElement) {
   });
 }
 
+/** The copies still waiting are gone at once: another turn is open, or another conversation is in their place. */
+export function dropTurns() {
+  for (const { ghost } of waiting.values()) ghost.remove();
+  waiting.clear();
+}
+
 /** A rounded box that grows from one place to another: its corners slide, two bands between them scale. */
 function growingBox(bubble: HTMLElement, first: DOMRect, to: DOMRect, fill: string, origin: { left: number; top: number }, timing: KeyframeAnimationOptions): HTMLElement {
   const skin = document.createElement("span");
