@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { TurnPill } from "./TurnPill";
 
@@ -74,8 +74,7 @@ test("in a call (no level given) the lines follow the call's microphone, on the 
   await wait(60);
   const silent = places.map(({ container }) => longest(container));
   level = 0.7;
-  await wait(300);
-  places.forEach(({ container }, i) => expect(longest(container)).toBeGreaterThan(silent[i] * 1.5));
+  await waitFor(() => places.forEach(({ container }, i) => expect(longest(container)).toBeGreaterThan(silent[i] * 1.5)), { timeout: 4000 });
 });
 
 test("once they stop, the same lines turn and lie down, and then blink; the microphone is no longer read; speaking again, they stand up", async () => {

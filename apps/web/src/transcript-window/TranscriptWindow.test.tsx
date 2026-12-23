@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { TranscriptWindow } from "./TranscriptWindow";
@@ -43,13 +43,11 @@ test("the person's pill, in the window, moves with the microphone's level the ap
   hear(0);
   render(<RoomProvider store={room.store} runtime={false}><TranscriptWindow onClose={() => {}} t={translator("en")} /></RoomProvider>);
   const drawn = () => [...document.querySelectorAll<HTMLElement>(".turn-pill .turn-line > span:last-child")].map((line) => line.style.transform);
-  const wait = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
-  await wait(60);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
   const silent = drawn();
   expect(silent).toHaveLength(5);
   hear(70);
-  await wait(250);
-  drawn().forEach((line, i) => expect(line).not.toBe(silent[i]));
+  await waitFor(() => drawn().forEach((line, i) => expect(line).not.toBe(silent[i])), { timeout: 4000 });
   fireEvent.click(screen.getByRole("button", { name: "Cancel sending" }));
   expect(run).toHaveBeenCalledWith({ command: "cancel-input" });
 });

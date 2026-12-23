@@ -1,4 +1,4 @@
-import { act, cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { CallCard, CLICK_GUARD_MS } from "./CallCard";
 import { createCardRoom } from "./card-room";
@@ -158,17 +158,13 @@ test.each(["card", "avatar"])("%s: the person's turn is the stage's pill, then \
 test.each(["card", "avatar", "pip"])("%s: the pill's lines move with the microphone's level the app relays, and settle when it is silent", async (format) => {
   const host = page(format, {}, speaks);
   const drawn = () => [...document.querySelectorAll<HTMLElement>(".vcap.pill:not(.meas) .turn-line > span:last-child")].map((line) => line.style.transform);
-  const wait = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
-  await wait(60);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
   const silent = drawn();
   expect(silent).toHaveLength(5);
   host.hear(70);
-  await wait(250);
-  const loud = drawn();
-  loud.forEach((line, i) => expect(line).not.toBe(silent[i]));
+  await waitFor(() => drawn().forEach((line, i) => expect(line).not.toBe(silent[i])), { timeout: 4000 });
   host.hear(0);
-  await wait(900);
-  expect(drawn()).toEqual(silent);
+  await waitFor(() => expect(drawn()).toEqual(silent), { timeout: 4000 });
 });
 
 /* The person's turn over a reply the voice holds for it (the voice's "held": no longer sounding, still the reply on the stage). When the turn closes

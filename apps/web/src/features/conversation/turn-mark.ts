@@ -65,6 +65,11 @@ export const stillVoice = (i: number) => SHARES[i] * 0.5;
 const SILENT_POLL_MS = 50;
 /** Under this the voice draws nothing that shows. */
 const SETTLED = 0.004;
+/** A voice is drawn 30 times a second, each time where it is then: the next frame is asked for this long after one. The turn to text and
+ *  back, a larger move, on every frame. */
+const VOICE_WAIT_MS = 1000 / 30 - 7;
+/** A line that would grow or shrink by less than this share of its reach stays as it is drawn. */
+const FINEST = 1 / 340;
 
 export interface TurnMotion { set(phase: "listening" | "transcribing"): void; stop(): void }
 
@@ -112,7 +117,7 @@ export function moveTurn(root: HTMLElement, lines: readonly (readonly HTMLElemen
     let age = 0, kept = 0;
     while (kept < past.length && age <= longest) age += past[kept++].dt;
     past = past.slice(0, kept + 1);
-    for (let i = 0; i < count; i += 1) heard[i] = ago(lateness(i)) * SHARES[i];
+    for (let i = 0; i < count; i += 1) heard[i] = Math.round(ago(lateness(i)) * SHARES[i] / FINEST) * FINEST;
   };
   const tick = (at: number) => {
     frame = 0;
@@ -123,7 +128,8 @@ export function moveTurn(root: HTMLElement, lines: readonly (readonly HTMLElemen
     if (lying !== (u === 1)) { lying = u === 1; turned(lying); }
     if (phase === "transcribing") { if (u < 1) frame = requestAnimationFrame(tick); return; }
     if (u === 0 && near < SETTLED && heard.every((one) => one < SETTLED)) { past = []; heard.fill(0); paint(); timer = window.setTimeout(listen, SILENT_POLL_MS); return; }
-    frame = requestAnimationFrame(tick);
+    if (u > 0) frame = requestAnimationFrame(tick);
+    else timer = window.setTimeout(() => { timer = 0; frame = requestAnimationFrame(tick); }, VOICE_WAIT_MS);
   };
   const listen = () => { timer = 0; if (loudness(read()) >= SETTLED) go(); else timer = window.setTimeout(listen, SILENT_POLL_MS); };
   const go = () => { last = 0; frame = requestAnimationFrame(tick); };
