@@ -116,7 +116,8 @@ export function moveTurn(root: HTMLElement, lines: readonly (readonly HTMLElemen
   };
   const tick = (at: number) => {
     frame = 0;
-    step(Math.min(0.05, Math.max(0, at - last) / 1000));
+    // The first frame after a rest has no frame before it: a frame's own time, never none (it would hear nothing and rest again).
+    step(last ? Math.min(0.05, Math.max(0, at - last) / 1000) : 1 / 60);
     last = at;
     paint();
     if (lying !== (u === 1)) { lying = u === 1; turned(lying); }
@@ -125,7 +126,7 @@ export function moveTurn(root: HTMLElement, lines: readonly (readonly HTMLElemen
     frame = requestAnimationFrame(tick);
   };
   const listen = () => { timer = 0; if (loudness(read()) >= SETTLED) go(); else timer = window.setTimeout(listen, SILENT_POLL_MS); };
-  const go = () => { last = performance.now(); frame = requestAnimationFrame(tick); };
+  const go = () => { last = 0; frame = requestAnimationFrame(tick); };
 
   let shown = typeof IntersectionObserver === "undefined";
   const start = () => { if (!frame && !timer && shown && !document.hidden && !(phase === "transcribing" && u === 1)) go(); };

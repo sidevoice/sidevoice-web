@@ -3,8 +3,8 @@
  * Their open turn (TurnPill) and their message (the transcript's bubble, the stage's sent caption) are two elements, one gone as the
  * other comes. The pill, going, leaves a still copy of itself in its place (`leaveTurn`); the message, coming to the same place,
  * takes it (`takeTurn`): its box starts as the pill's and grows to its own, the pill's lines go with its edge and fade, and its
- * words come in where they were. Nobody takes it (the turn was cancelled, nothing was heard): the copy fades where it is, and what
- * stood over it settles into the room it leaves.
+ * words come in where they were. Nobody takes it (the turn was cancelled, nothing was heard): the copy waits a moment and fades where it is,
+ * and what stood over it settles into the room it leaves.
  *
  * A place is whatever holds both, marked `data-turn-place` (`foot` where it grows upward from its foot, a list): the pill is kept by
  * where it stood from the place's middle, for a place as wide as what it holds is laid out again as that changes. Once each, by transform and opacity alone; a box grows as four corners
@@ -18,7 +18,9 @@ const WAIT_MS = 120, FADE_MS = 180;
 /** What stood over the pill settles in this long. */
 const SETTLE_MS = 260;
 
-interface Left { /** Where it stood, and its parts, from the place's own point (`pointOf`). */ ghost: HTMLElement; box: DOMRect; fill: string; parts: { node: HTMLElement; box: DOMRect }[]; above: { node: Element; top: number } | null }
+interface Left { /** Where it stood, and its parts, from the place's own point (`pointOf`). */ ghost: HTMLElement; box: DOMRect; fill: string; parts: { node: HTMLElement; box: DOMRect }[]; above: { node: Element; top: number } | null;
+  /** What stood over it, on its way into the room it leaves: undone if a message takes that room after all. */
+  settling: Animation[] }
 const waiting = new Map<Element, Left>();
 
 const reduced = () => !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -51,12 +53,12 @@ function rowsOver(list: Element, but?: Element): HTMLElement[] {
   }
   return rows;
 }
-/** What stood over the pill, moved at once by what came or went, comes from where it was. */
-function settle(list: Element, above: Left["above"], ms: number, easing: string, but?: Element) {
-  if (!above?.node.isConnected) return;
+/** What stood over the pill, moved at once by what came or went, comes from where it was (where it is held for `delay`). */
+function settle(list: Element, above: Left["above"], timing: KeyframeAnimationOptions, but?: Element): Animation[] {
+  if (!above?.node.isConnected) return [];
   const moved = above.top - above.node.getBoundingClientRect().top;
-  if (Math.abs(moved) < 1) return;
-  for (const row of rowsOver(list, but)) row.animate([{ translate: `0 ${moved}px` }, { translate: "0 0" }], { duration: ms, easing });
+  if (Math.abs(moved) < 1) return [];
+  return rowsOver(list, but).map((row) => row.animate([{ translate: `0 ${moved}px` }, { translate: "0 0" }], { easing: GROW, fill: "backwards", ...timing }));
 }
 
 /** The pill is going: a still copy of it stays in its place until something takes it. Called as React lets go of it, while it is
@@ -79,7 +81,8 @@ export function leaveTurn(pill: HTMLElement) {
   const parts = [".turn-mark", ".turn-cancel"].flatMap((name) => {
     const was = pill.querySelector<HTMLElement>(name), node = ghost.querySelector<HTMLElement>(name);
     if (!was || !node) return [];
-    Object.assign(node.style, { color: getComputedStyle(was).color, fontSize: look.fontSize });
+    const { color, fontSize } = getComputedStyle(was);
+    Object.assign(node.style, { color, fontSize });
     return [{ node, box: from(was.getBoundingClientRect(), point) }];
   });
   // Each line as bright as its blink had it.
@@ -88,14 +91,14 @@ export function leaveTurn(pill: HTMLElement) {
   // Whatever stood right over it, to see how far it moves.
   const row = pill.closest(".chat-message-row");
   const over = row && rowsOver(holder, row)[0];
-  const left: Left = { ghost, box: stood, fill: look.backgroundColor, parts, above: over ? { node: over, top: over.getBoundingClientRect().top } : null };
+  const left: Left = { ghost, box: stood, fill: look.backgroundColor, parts, above: over ? { node: over, top: over.getBoundingClientRect().top } : null, settling: [] };
   waiting.get(holder)?.ghost.remove();
   waiting.set(holder, left);
   holder.append(ghost);
   // Once this drawing is done: still there, it waits a moment, and then goes.
   queueMicrotask(() => {
     if (waiting.get(holder) !== left) return;
-    settle(holder, left.above, SETTLE_MS, GROW);
+    left.settling = settle(holder, left.above, { delay: WAIT_MS, duration: SETTLE_MS });
     const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { delay: WAIT_MS, duration: FADE_MS, fill: "both", easing: "ease-out" });
     fade.onfinish = () => { ghost.remove(); if (waiting.get(holder) === left) waiting.delete(holder); };
   });
@@ -154,6 +157,7 @@ export function takeTurn(bubble: HTMLElement): boolean {
   if (!holder || !left) return false;
   waiting.delete(holder);
   left.ghost.remove();
+  for (const one of left.settling) one.cancel();
   const own = getComputedStyle(bubble), fill = own.backgroundColor;
   const edge = { border: own.border, boxShadow: own.boxShadow, borderRadius: own.borderRadius };
   // From here it does not come in as other messages do (voice-bars.css): measured where it stands, its own box out of sight.
@@ -228,7 +232,7 @@ export function takeTurn(bubble: HTMLElement): boolean {
     lines.forEach((line, i) => play(line, [{ opacity: Number(line.style.opacity || 1) * 0.9 }, { opacity: 0 }], { delay: (boxed ? 0 : 40) + i / lines.length * 80, duration: wait + 30, easing: "ease-in-out" }));
   }
   const row = bubble.closest(".chat-message-row");
-  if (row) settle(holder, left.above, GROW_MS, GROW, row);
+  if (row) settle(holder, left.above, { duration: GROW_MS }, row);
   void Promise.allSettled(running.map((one) => one.finished)).then(() => {
     for (const node of added) node.remove();
     for (const one of running) one.cancel();
