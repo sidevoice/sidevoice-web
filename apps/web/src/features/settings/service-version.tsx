@@ -107,10 +107,10 @@ export function ServiceBadge({ kind, t }: { kind: Exclude<ServiceKind, "unknown"
 
 /** The top of the service card, shared by This device's and a remote machine's: its title (focusable: where focus lands when a
  *  card's action or notice goes), with the running state at the right (`end`); under it two columns, the version with its badge and the port; the progress bar while it updates; the
- *  notice where there is one. A version nothing says the standing of (no `version()`) has no badge. `offline`: a machine that
+ *  notice where there is one (`notice`: This device's; a remote machine's opens its page instead). A version nothing says the standing of (no `version()`) has no badge. `offline`: a machine that
  *  does not answer, which has what was last known — its version without a badge, its port — and nothing else. */
-export function ServiceCardTop({ who, titleId, info, progress = null, port, end, machine, command, offline = false, guidance, t }: {
-  who: string; titleId: string; info: ServiceInfo; progress?: number | null; port: number | null; end: ReactNode; machine?: string; command?: string;
+export function ServiceCardTop({ titleId, info, progress = null, port, end, notice = false, offline = false, guidance, t }: {
+  titleId: string; info: ServiceInfo; progress?: number | null; port: number | null; end: ReactNode; notice?: boolean;
   offline?: boolean; guidance?: string | null; t: Translate;
 }) {
   const kind = !offline && info.kind !== "unknown" ? info.kind : null;
@@ -130,7 +130,7 @@ export function ServiceCardTop({ who, titleId, info, progress = null, port, end,
     {kind === "updating" && <ProgressBar value={progress} label={t(BADGE.updating)} hideLabel announce={false} className="svc-bar" />}
     {guidance && <Text className="host-update-guidance" tone="muted" announce="polite">{guidance}</Text>}
     {/* Closing a notice leaves focus on the card's title. */}
-    {kind && <ServiceNotice who={who} info={info} machine={machine} command={command} onClosed={() => document.getElementById(titleId)?.focus()} t={t} />}
+    {notice && kind && <ServiceNotice who="local" info={info} onClosed={() => document.getElementById(titleId)?.focus()} t={t} />}
   </>;
 }
 

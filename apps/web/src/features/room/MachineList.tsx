@@ -16,7 +16,7 @@ import { PairDeviceDialog } from "../pairing/PairDeviceDialog";
 import { useThisComputerSection } from "../../state/this-computer";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { LocalMachineRow, RemoteMachineRow } from "../settings/MachineRows";
-import { AppRow, OfflineState, RunningState, ServiceCardTop, useLocalService, useRemoteService } from "../settings/service-version";
+import { AppRow, OfflineState, RunningState, ServiceCardTop, ServiceNotice, useLocalService, useRemoteService } from "../settings/service-version";
 import { HostAgentsPanel } from "../settings/HostAgentsPanel";
 import { MachineAddresses } from "../settings/MachineAddresses";
 import { NewOnIcon, useHighlights } from "../highlights/highlights";
@@ -287,6 +287,7 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
   const state = machineStatus(machine, status, own, t);
   return (
     <section className="host-detail" aria-label={name}>
+      {!machine.local && <RemoteServiceNotice machine={machine} name={name} nameId={"host-name-" + machine.id} />}
       <header className={untitled ? "host-detail-header" : "host-detail-header host-detail-header--named"}>
         <span className="machine-icon" aria-hidden="true">{machine.local ? <ThisComputerIcon size={20} /> : <OtherMachineIcon size={20} />}</span>
         <div className="host-detail-copy">
@@ -298,7 +299,7 @@ function HostDetail({ machine, name, untitled = false, onForget }: { machine: Ma
                 <Button size="sm" variant="primary" onClick={saveAlias}><SaveIcon />{t("hosts.devices.renameSave")}</Button>
               </span>
             </div>
-            : <Heading level={2} size="xl" className="host-name">{name}
+            : <Heading level={2} size="xl" className="host-name" id={"host-name-" + machine.id} focusTarget>{name}
               {machine.pairingId && <IconButton size="sm" className="host-rename-open" label={t("hosts.rename", { machine: name })}
                 onClick={() => setNaming(name)}><EditIcon size={14} /></IconButton>}
             </Heading>}
@@ -353,9 +354,18 @@ function ForgetMachine({ machine, name, onForget }: { machine: MachineView; name
   );
 }
 
+/** A remote machine's service out of date or newer than supported: its notice, first on its page, above its name. Not
+ *  answering, none: what was last known of it is not where it stands now. Closed, focus goes to the machine's name. */
+function RemoteServiceNotice({ machine, name, nameId }: { machine: MachineView; name: string; nameId: string }) {
+  const service = useRemoteService(machine);
+  if (service.offline) return null;
+  return <ServiceNotice who={machine.pairingId ?? machine.id} info={service} machine={name} command={service.command}
+    onClosed={() => document.getElementById(nameId)?.focus()} t={translator()} />;
+}
+
 /** Another machine's Sidevoice service, to read: the same card as this computer's, without its controls — its running state
- *  at the right, its version with where it stands against the minor this app works with, its port, and under them the
- *  notice where it is out of date or newer than supported. Not answering, "Offline" and what was last known of it (its
+ *  at the right, its version with where it stands against the minor this app works with, and its port; what to do about it
+ *  is the page's notice (RemoteServiceNotice). Not answering, "Offline" and what was last known of it (its
  *  version, its port), nothing else. Titled as this computer's card ("Sidevoice service"): its page names the machine
  *  already. How this device reaches it is its page's header's; no controls: it is run there. */
 function RemoteHostCard({ machine, name, titleId }: { machine: MachineView; name: string; titleId: string }) {
@@ -365,8 +375,7 @@ function RemoteHostCard({ machine, name, titleId }: { machine: MachineView; name
   useEffect(() => { if (machine.pairingId && machine.state === "connected") void window.sidevoiceActions?.loadMachineInfo?.(machine.pairingId); }, [machine.pairingId, machine.state]);
   return (
     <div className="host-status-card" data-remote data-tone={offline ? undefined : statusTone("connected")}>
-      <ServiceCardTop who={machine.pairingId ?? machine.id} titleId={titleId} info={service} port={service.port}
-        machine={name} command={service.command} offline={offline} end={offline ? <OfflineState t={t} /> : <RunningState t={t} />} t={t} />
+      <ServiceCardTop titleId={titleId} info={service} port={service.port} offline={offline} end={offline ? <OfflineState t={t} /> : <RunningState t={t} />} t={t} />
     </div>
   );
 }
@@ -435,7 +444,7 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
       {/* "Sidevoice service": the page is this computer's already, so its name is not said again. The service's version — the
           Sidevoice the person installed, never the core's or the connector's, nor the app's, which has its own row — and
           where it stands: up to date, updating itself, waiting for a call to end, newer than the app supports; then its port. */}
-      <ServiceCardTop who="local" titleId={titleId} info={service} progress={service.progress} port={service.port} t={t}
+      <ServiceCardTop notice titleId={titleId} info={service} progress={service.progress} port={service.port} t={t}
         guidance={service.incompatible ? t(service.api == null ? "hosts.update.incompatibleUnknown" : "hosts.update.incompatible", { api: service.api ?? 0 }) : null}
         end={<span className="host-status-state" role="status">{hasDot(state.status) && <StatusDot kind={state.status} size="md" className="host-status-dot" />}{state.short}</span>} />
       {/* What the state means where it says more than its word. */}
