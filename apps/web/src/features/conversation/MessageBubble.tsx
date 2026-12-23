@@ -15,7 +15,7 @@ import { speakerName } from "./group-messages";
  *  it while it goes (T20: the stage drew its own). */
 export function CancelTurn({ onCancel, disabled }: { onCancel?: () => void; disabled?: boolean } = {}) {
   const t = translator();
-  return <IconButton size="xs" shape="circle" variant="ghost" className="turn-cancel" label={t("messages.cancel")} disabled={disabled}
+  return <IconButton size="inline" shape="circle" className="turn-cancel" label={t("messages.cancel")} disabled={disabled}
     onClick={() => { onCancel?.(); void window.sidevoiceActions?.cancelInput(); }}><TurnCancelIcon /></IconButton>;
 }
 

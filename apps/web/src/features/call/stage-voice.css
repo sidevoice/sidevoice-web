@@ -65,11 +65,14 @@
 .vcap-said { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--vcap-lines, 3); line-clamp: var(--vcap-lines, 3); overflow: hidden; }
 .vcap.sent.chat-bubble:has(> .chat-meta) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 
+/* The person's pill, at its own type (turn-pill.css). */
+.vcap.pill { font-size: var(--pill-fs); line-height: 1; }
+
 /* The turn's spoken announcement (TurnAnnouncer): text for a screen reader only. Its own rule, because the floating card's page does
  * not load the room's `.sr-only`. */
 [data-turn-announcer] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Taking the turn back (T27): the turn's × (CancelTurn, an IconButton xs circle; turn-pill.css places it). The stage's layer lets
+/* Taking the turn back (T27): the turn's × (CancelTurn; the pill places it). The stage's layer lets
  * clicks through to the tile; the × takes its own, until its pill is leaving. */
 .vcap .turn-cancel { pointer-events: auto; }
 .vcap[data-leaving] .turn-cancel { pointer-events: none; }

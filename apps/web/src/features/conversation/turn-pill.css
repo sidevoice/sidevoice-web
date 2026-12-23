@@ -4,19 +4,12 @@
  * dark), starting where the words will. Its drawing (TurnMark) is voice-bars.css's. */
 .turn-pill[data-size] {
   --pill-fs: calc(13px * var(--sv-text-scale, 1)); --pill-pad: 8px 14px; --turn-bars: var(--sv-accent-text);
-  display: inline-flex; align-items: center; gap: .6em; font-size: var(--pill-fs); line-height: 1;
+  display: inline-flex; align-items: center; gap: .6em;
 }
 .turn-pill.chat-bubble[data-size] { --bubble-fs: var(--pill-fs); --bubble-line: 1; white-space: nowrap; max-width: 100%; min-height: calc(21px * var(--sv-line-k, 1) + 21px); padding: var(--pill-pad); }
 .turn-pill[data-size="stage"] { --pill-fs: calc(var(--fs, 16px) * .8); }
 .turn-pill[data-action] { --pill-pad: 8px 9px 8px 14px; }
-/* The × that takes the turn back (CancelTurn), at the pill's end on every place the pill shows: a round-ended cross as thick as the
- * voice's lines and in their ink, quieter, in the pill's own size; its disc shows only under a pointer. A finger gets 44px. A pill
+/* The × that takes the turn back (CancelTurn, an IconButton of the inline size), at the pill's end on every place the pill shows. A pill
  * whose turn cannot be taken back keeps its room with an empty box, so nothing moves as it comes and goes; so does a copy that is only
  * measured. */
-.turn-pill .turn-cancel.ui-button, .turn-cancel-space { flex: none; width: 1.7em; min-height: 1.7em; height: 1.7em; }
-.turn-cancel.ui-button { --b-fg: color-mix(in srgb, var(--turn-bars, var(--sv-accent-text)) 66%, transparent); }
-.turn-pill .turn-cancel.ui-button svg { width: 1.08em; height: 1.08em; stroke-width: 2.9; }
-.turn-cancel.ui-button:not(:disabled):active { --b-bg: color-mix(in srgb, var(--turn-bars, var(--sv-accent-text)) 16%, transparent); --b-fg: var(--turn-bars, var(--sv-accent-text)); }
-@media (hover: hover) { .turn-cancel.ui-button:not(:disabled):hover { --b-bg: color-mix(in srgb, var(--turn-bars, var(--sv-accent-text)) 12%, transparent); --b-fg: var(--turn-bars, var(--sv-accent-text)); } }
-.turn-cancel.ui-button::after { content: ""; position: absolute; inset: -6px; }
-@media (pointer: coarse) { .turn-cancel.ui-button::after { inset: calc(50% - 22px); } }
+.turn-cancel-space { flex: none; width: calc(1.7 * var(--sv-font-sm)); height: calc(1.7 * var(--sv-font-sm)); }

@@ -162,6 +162,14 @@
 .ui-button.ui-icon-button--lg { width: var(--sv-control-lg); min-height: var(--sv-control-lg); border-radius: var(--sv-radius-control-lg); }
 .ui-button.ui-icon-button--lg svg { width: 20px; height: 20px; }
 .ui-button.ui-icon-button--circle { border-radius: var(--sv-radius-pill); }
+/* Inline: among what is said, at the end of its line (a turn's ×). A drawing as heavy as a voice's lines, in the accent's text ink, quieter
+ * until a pointer is on it, and then its disc shows; it grows with the text. A finger gets 44px. */
+.ui-button.ui-icon-button--inline { --b-fg: color-mix(in srgb, var(--sv-accent-text) 66%, transparent); width: 1.7em; min-height: 1.7em; height: 1.7em; }
+.ui-button.ui-icon-button--inline svg { width: 1.08em; height: 1.08em; stroke-width: 2.9; }
+.ui-button.ui-icon-button--inline::after { content: ""; position: absolute; inset: -6px; }
+@media (pointer: coarse) { .ui-button.ui-icon-button--inline::after { inset: calc(50% - 22px); } }
+@media (hover: hover) { .ui-button.ui-icon-button--inline:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-accent-text) 12%, transparent); --b-fg: var(--sv-accent-text); } }
+.ui-button.ui-icon-button--inline:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-accent-text) 16%, transparent); --b-fg: var(--sv-accent-text); }
 .ui-button.ui-icon-button--elevated { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-md); --b-ring: var(--sv-hairline); }
 /* Pressed, what floats comes closer — its shadow tightens to the contact one — rather than sinking into the page as a raised
  * secondary does. */
@@ -180,12 +188,12 @@
 .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); --b-shadow: var(--sv-shadow-sunken); }
 .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); --b-shadow: var(--sv-shadow-sunken); }
 @media (hover: hover) {
-  .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
+  .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm, .ui-icon-button--inline):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
   .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }
 }
 @media (pointer: coarse) {
   .ui-button.ui-icon-button--xs::after { content: ""; position: absolute; inset: -10px; }
-  .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):active { transform: scale(.92); }
+  .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm, .ui-icon-button--inline):not(:disabled, [aria-disabled="true"]):active { transform: scale(.92); }
   .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):active { transform: scale(.95); }
 }
 /* ----- A disclosure: DisclosureButton, and what it opens, DisclosurePanel (per-component §20). One motion for both, open
