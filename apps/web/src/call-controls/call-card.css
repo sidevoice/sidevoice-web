@@ -375,7 +375,7 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
  * as before; only the box, wider, slides against an edge. The card's own small shadow stays (.docked-voice > .vcap.card, above: a
  * transparent window). */
 .avatar-voice.stage-voice { position: relative; inset: auto; z-index: auto; pointer-events: auto; }
-.avatar-voice.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: min(var(--avatar-col), var(--voice-max, var(--avatar-col))); }
+.avatar-voice.stage-voice[data-look="lower-third"] > .vcap.card.agent { width: min(var(--avatar-col), var(--voice-max, var(--avatar-col))); }
 
 /* ---------- What the ring opens, beside the creature (operator, 2026-12-04, decided; CallCard sideFor) ----------
  * The card's own panel (PanelCard: the conversations' list as today, its rows, its detail and its scroll), as wide as

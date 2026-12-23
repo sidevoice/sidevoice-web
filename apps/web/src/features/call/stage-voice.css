@@ -129,11 +129,11 @@
 .vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-person-bubble-danger); }
 
 /* ===== The desktop card's avatar: the lower third (decided 2026-12-03; 2026-12-04 for the card). The bubbles above, docked under the
- * creature as subtitles are: one width for both speakers, two lines a page (StageCaptions says how many and the cards carry it), no tail,
- * no names. Only its measures are its own: its paint is the cards'. */
+ * creature as subtitles are: one width for the agent's, two lines a page (StageCaptions says how many and the cards carry it), no tail,
+ * no names; the person's message hugs its words, as in the transcript. Only its measures are its own: its paint is the cards'. */
 .stage-voice[data-look="lower-third"] > .vcap { transform-origin: 50% 100%; }
 /* (After every card rule above: it wins their ties.) */
-.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: min(88%, calc(620 * var(--vu, 1px) + 30px)); }
+.stage-voice[data-look="lower-third"] > .vcap.card.agent { width: min(88%, calc(620 * var(--vu, 1px) + 30px)); }
 /* The reply's window as many lines tall as it pages (PagedText's --paged-lines), no line peeking over it. */
 .stage-voice[data-look="lower-third"] > .vcap.card.agent { --vcap-pad-y: calc(var(--lh) * .22 + 4px); }
 .stage-voice[data-look="lower-third"] > .vcap.agent .paged-text { --paged-peek: 0px; height: calc(var(--paged-lines, 2) * var(--lh)); }
