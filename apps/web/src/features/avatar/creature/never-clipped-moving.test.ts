@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
  * Here the real rig and the real acts are posed as a frame poses them, and every pose is checked by its vertices (not the points
  * the fit kept), its ink and its shadow on the floor included, against the camera the product draws it with. On the stage the creature
  * itself keeps a margin from the tile's sides, and its shadow, which is faint, may run a little past them (operator, 2026-12-22: a
- * larger creature on a phone, "nothing close to the edges"). The renderer draws nothing (the test's DOM has no WebGL). */
+ * larger creature on a phone). The renderer draws nothing (the test's DOM has no WebGL). */
 
 vi.mock("three", async (importOriginal) => {
   const three = await importOriginal<Record<string, unknown>>();

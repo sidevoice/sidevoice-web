@@ -1,7 +1,6 @@
 /* The floating call card (CallCard.tsx): its three formats. Its window is transparent and exactly the card's size plus a
  * margin for the shadow. It wears the room's theme (data-theme on the root, the room's tokens), as this device chose it.
  * The title card keeps today's card's look; the picture and the avatar are the room's own components on these few rules. */
-:root { color-scheme: light dark; }
 html, body { margin: 0; background: transparent; overflow: hidden; }
 *, *::before, *::after { box-sizing: border-box; }
 /* The room's face and its fallbacks for Chinese, Japanese, Korean and Hindi (ui/styles/tokens.css --sv-font-sans, in the card language's order). */
@@ -17,7 +16,7 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
   background: var(--card-ground); border: 1px solid var(--line); box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
   -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
 }
-/* Light (DESIGN-D): the room's inks and tints on an opaque white, so it reads the same over any desktop (a transparent window
+/* Light: the room's inks and tints on an opaque white, so it reads the same over any desktop (a transparent window
  * cannot blur what is behind it, and the quiet ink must hold 4.5:1 over a black one). A firmer hairline than a surface on the
  * page needs: the desktop behind may be as white as the card. A chosen row is the selected tint alone, no edge. */
 :root[data-theme=light] {
