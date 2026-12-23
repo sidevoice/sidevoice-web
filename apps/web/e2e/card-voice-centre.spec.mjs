@@ -12,7 +12,7 @@ const told = (page, room) => page.evaluate((room) => window.__cardListener({ ...
 const boxes = (page) => page.evaluate(async () => {
   await Promise.all(document.getAnimations().filter((animation) => animation.effect?.target?.matches?.(".vcap")).map((animation) => animation.finished.catch(() => {})));
   const rect = (node) => { const r = node.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, centre: r.left + r.width / 2 }; };
-  return { figure: rect(document.querySelector(".avatar-figure")), voice: rect(document.querySelector(".avatar-voice .vcap.card:not([data-leaving])")),
+  return { figure: rect(document.querySelector(".avatar-figure")), voice: rect(document.querySelector(".avatar-voice .vcap:not([data-leaving])")),
     column: rect(document.querySelector(".avatar-voice")) };
 });
 
@@ -22,7 +22,7 @@ for (const [state, name] of [["transcribing", "the person's pill"], ["agent-spea
       const page = await openCard(context, { state, format: "avatar", size: "m" });
       if (state === "agent-speaking") await holdReply(page);
       await told(page, { left: 600, right: 600 });
-      await page.locator(".avatar-voice .vcap.card").waitFor();
+      await page.locator(".avatar-voice .vcap").waitFor();
       const { figure, voice } = await boxes(page);
       expect(Math.abs(voice.centre - figure.centre)).toBeLessThanOrEqual(1);
     });
@@ -31,7 +31,7 @@ for (const [state, name] of [["transcribing", "the person's pill"], ["agent-spea
       const page = await openCard(context, { state, format: "avatar", size: "m" });
       if (state === "agent-speaking") await holdReply(page);
       await told(page, { left: 0, right: 600 });
-      await page.locator(".avatar-voice .vcap.card").waitFor();
+      await page.locator(".avatar-voice .vcap").waitFor();
       const { figure, voice } = await boxes(page);
       // Never past the work area's left edge (the creature's own left, with no room there), whatever its width.
       await expect.poll(async () => (await boxes(page)).voice.left).toBeGreaterThanOrEqual(figure.left - 0.5);
@@ -42,7 +42,7 @@ for (const [state, name] of [["transcribing", "the person's pill"], ["agent-spea
       const page = await openCard(context, { state, format: "avatar", size: "m" });
       if (state === "agent-speaking") await holdReply(page);
       await told(page, { left: 600, right: 0 });
-      await page.locator(".avatar-voice .vcap.card").waitFor();
+      await page.locator(".avatar-voice .vcap").waitFor();
       const { figure, voice } = await boxes(page);
       await expect.poll(async () => (await boxes(page)).voice.right).toBeLessThanOrEqual(figure.right + 0.5);
       if (voice.width > figure.width + 1) expect(voice.centre).toBeLessThan(figure.centre);
@@ -82,7 +82,7 @@ for (const [state, name] of [["transcribing", "the person's pill"], ["agent-spea
           const page = await openCard(context, { state, format: "avatar", size: "m", expanded });
           if (state === "agent-speaking") await holdReply(page);
           await told(page, room);
-          await page.locator(".avatar-voice .vcap.card").waitFor();
+          await page.locator(".avatar-voice .vcap").waitFor();
           if (expanded) await page.locator(".floating-card[data-expanded] .avatar-controls .avatar-control").first().waitFor();
           await boxes(page);
           await expect.poll(() => reach(page)).not.toBeNull();
