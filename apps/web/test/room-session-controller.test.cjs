@@ -1494,6 +1494,22 @@ test('A refused removal is not retried, and the next answer that still lists the
  assert.equal(s.run('readRemovals().length'),0,'and the removal is let go of');
 });
 
+// "Asked after the removal" must hold where both fall in one reading of the clock: a fast machine, or a browser that rounds it.
+test('A conversation its machine still lists stays shown where the clock reads the same for its removal and every answer (web#375)',async()=>{
+ const node=await fakeNode();node.tokens.add('tok-1');node.people=[{thread_id:'old',title:'Old conversation',available:true}];
+ const s=setup({paired:false,stored:{pairings:[pairingOf(node,{})]}});s.context.__fp=node.fp;
+ s.run("const link=linkOf(__fp);link.base='http://127.0.0.1:8768';link.reach='ok';publishLinks()");
+ const net=network({at:{'http://127.0.0.1:8768':node}});
+ s.context.fetch=(url,init)=>url.endsWith('/api/presentation/remove')?Promise.resolve({ok:false,status:409,json:async()=>({detail:'No se encuentra'})}):net.get(url,init);
+ const at=Date.now();s.context.Date=class extends Date{static now(){return at}};
+ const listed=()=>plain(s.run('roomStore.getState().participants.map(p=>p.threadId)'));
+ await s.run('refreshPeople(__fp)');
+ await s.run('window.sidevoiceActions.closeParticipant')(node.fp+'|old');
+ assert.deepEqual(listed(),[node.fp+'|old'],'the answer after the refusal shows it again');
+ await s.run('refreshPeople(__fp)');
+ assert.deepEqual(listed(),[node.fp+'|old'],'and the next one keeps it');
+});
+
 test('Olvidar forgets the machine here at once, and asks it to revoke this device only where it proves itself',async()=>{
  const mac=await fakeNode('macbook'),pc=await fakeNode('linux'),squatter=await fakeNode('squatter');
  const s=setup({stored:{pairings:[pairingOf(mac),pairingOf(pc,{token:'tok-pc',device_id:'dev-pc',urls:['http://10.0.0.9:8768']})]}});
