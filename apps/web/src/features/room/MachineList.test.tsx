@@ -1064,10 +1064,15 @@ test("a remote machine's card is the same card, to read: Running at the right, i
   expect(document.querySelector(".svc-app-row")).toBeNull();
 });
 
+/** The machine's page the card is on. */
+const pageOf = (card: HTMLElement) => card.closest<HTMLElement>(".host-detail")!;
+
 test("a remote machine out of date: the notice, in the permissions notice's alert, says what to do with the command to copy inside; its × puts it away for the page, kept nowhere", async () => {
   const { card } = await remotePage("0.22.2");
   expect(cardFacts(card.parentElement!)[0]).toEqual(["Version", "0.22.2", "Out of date"]);
-  const alert = card.querySelector<HTMLElement>(".ui-alert")!;
+  const alert = pageOf(card).querySelector<HTMLElement>(".ui-alert")!;
+  // First on the page, above the machine's name.
+  expect(pageOf(card).firstElementChild).toBe(alert);
   expect(alert).toHaveAttribute("data-tone", "warning");
   expect(alert).toHaveTextContent("Sidevoice 0.22.2 is out of date");
   expect(alert).toHaveTextContent("This app works with 0.23.x. Update it on NUC:");
@@ -1077,15 +1082,15 @@ test("a remote machine out of date: the notice, in the permissions notice's aler
   const close = within(alert).getByRole("button", { name: "Close Sidevoice 0.22.2 is out of date" });
   close.focus();
   await act(async () => { fireEvent.click(close); });
-  expect(card.querySelector(".ui-alert")).toBeNull();
-  expect(document.activeElement).toBe(card.querySelector("h4"));
+  expect(pageOf(card).querySelector(".ui-alert")).toBeNull();
+  expect(document.activeElement).toBe(pageOf(card).querySelector("h2"));
   expect(localStorage.getItem("sidevoice.service-notice-dismissed")).toBeNull();
 });
 
 test("a remote machine newer than the app supports: the notice says it may misbehave and can be closed, kept closed for that machine and version; the badge stays", async () => {
   onTestFinished(() => localStorage.removeItem("sidevoice.service-notice-dismissed"));
   const { card, store } = await remotePage("0.24.0");
-  const alert = card.querySelector<HTMLElement>(".ui-alert")!;
+  const alert = pageOf(card).querySelector<HTMLElement>(".ui-alert")!;
   expect(cardFacts(card.parentElement!)[0]).toEqual(["Version", "0.24.0", "Newer"]);
   expect(alert).toHaveTextContent("Sidevoice 0.24.0 is newer than this app supports");
   expect(alert).toHaveTextContent("It may misbehave. Update this app, or install 0.23.x on NUC.");
@@ -1093,13 +1098,13 @@ test("a remote machine newer than the app supports: the notice says it may misbe
   const close = within(alert).getByRole("button", { name: "Close Sidevoice 0.24.0 is newer than this app supports" });
   close.focus();
   await act(async () => { fireEvent.click(close); });
-  expect(card.querySelector(".ui-alert")).toBeNull();
-  expect(document.activeElement).toBe(card.querySelector("h4"));
+  expect(pageOf(card).querySelector(".ui-alert")).toBeNull();
+  expect(document.activeElement).toBe(pageOf(card).querySelector("h2"));
   expect(cardFacts(card.parentElement!)[0]).toEqual(["Version", "0.24.0", "Newer"]);
   expect(JSON.parse(localStorage.getItem("sidevoice.service-notice-dismissed")!)).toEqual(["fp-nuc:0.24.0"]);
   // Another version of it, or another machine: not closed.
   act(() => { store.patch({ remoteHostStatus: { "fp-nuc": { state: "connected", checkedAt: 2, version: "0.25.0" } } } as never); });
-  await waitFor(() => expect(card.querySelector(".ui-alert")).toHaveTextContent("Sidevoice 0.25.0 is newer"));
+  await waitFor(() => expect(pageOf(card).querySelector(".ui-alert")).toHaveTextContent("Sidevoice 0.25.0 is newer"));
 });
 
 test("a remote machine that does not answer: the same card, Offline at the right, what was last seen of it — its version, its port — and nothing else", async () => {
@@ -1113,7 +1118,7 @@ test("a remote machine that does not answer: the same card, Offline at the right
   expect(card.querySelector(".host-status-head .host-status-state")).toHaveTextContent("Offline");
   // The version it was last seen at, with no badge: nothing is known of where it stands now; no notice, to nobody's use.
   expect(cardFacts(card.parentElement!)).toEqual([["Version", "0.22.9", null], ["Port", "9000", null]]);
-  expect(card.querySelector(".ui-alert")).toBeNull();
+  expect(pageOf(card).querySelector(".ui-alert")).toBeNull();
   expect(card).not.toHaveAttribute("data-tone", "positive");
   // A machine never seen: its port alone.
   cleanup();
@@ -1128,7 +1133,7 @@ test("a remote machine that does not answer: the same card, Offline at the right
 test("a machine not yet heard from (its version unknown) says its port alone: no badge, no notice; it is asked for its version once connected", async () => {
   const { card } = await remotePage(undefined);
   expect(cardFacts(card.parentElement!)).toEqual([["Port", "9000", null]]);
-  expect(card.querySelector(".ui-alert")).toBeNull();
+  expect(pageOf(card).querySelector(".ui-alert")).toBeNull();
   expect(window.sidevoiceActions!.loadMachineInfo).toHaveBeenCalledWith("fp-nuc");
 });
 
@@ -1138,7 +1143,7 @@ test("a connected machine that says no version shows the last one seen, with its
     localStorage.setItem("sidevoice.service-last-seen", JSON.stringify({ "fp-nuc": seen }));
     const { card, store } = await remotePage(undefined);
     expect(cardFacts(card.parentElement!)).toEqual([["Version", seen, badge], ["Port", "9000", null]]);
-    expect(card.querySelector(".ui-alert") !== null).toBe(alert);
+    expect(pageOf(card).querySelector(".ui-alert") !== null).toBe(alert);
     act(() => { store.patch({ machinesView: { machine: null } }); });
     expect(overviewRows()).toEqual([["NUC", "Version " + seen, badge]]);
     cleanup();

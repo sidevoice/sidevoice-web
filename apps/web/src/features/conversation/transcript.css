@@ -254,10 +254,10 @@
  * end, waiting for something to send. The runtime owns its value and its disabled state (Composer). */
 .text-composer { flex: none; min-width: 0; padding: var(--sv-space-1-5) var(--sv-space-5) var(--sv-space-5); }
 .composer-field {
-  display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; padding: 5px 5px 5px 14px; border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-lg);
+  display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; padding: 5px 5px 5px 14px; border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-lg);
   background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease);
 }
-@media (hover: hover) { .composer-field:hover { border-color: var(--sv-text-muted); } }
+@media (hover: hover) { .composer-field:hover { border-color: var(--sv-field-edge-hover); } }
 /* In use, as every field: the violet edge and its halo. */
 .composer-field:has(textarea:focus-visible) { outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
 /* A box that cannot take text (no call, a machine out of reach): a flat grey fill, no edge. The fields' own disabled fill

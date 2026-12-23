@@ -12,7 +12,7 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   boxClassName?: string;
 };
 
-/* One box for every field (ds-polish/input.md): 32/40/48 high, a 3:1 boundary, a hair of sunk inside; focus is one 2px ring
+/* One box for every field (ds-polish/input.md): 32/40/48 high, a fine edge, the same as a select, a hair of sunk inside; focus is one 2px ring
  * on the border with a soft halo outside. Slots put an icon or an action inside it, the text making room for them. */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ className, size = "md", invalid, leading, trailing, boxClassName, ...props }, ref) {
   const input = <input ref={ref} className={cn("ui-input", size === "sm" && "ui-control--sm", size === "lg" && "ui-control--lg", className)} aria-invalid={invalid || undefined} {...props} />;

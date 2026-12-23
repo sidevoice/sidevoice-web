@@ -310,9 +310,8 @@
 
 /* ----- Input, Select, Textarea: one box. White, a 1px edge, the same on its four sides, that darkens under the pointer; focused or
  * open, one violet ring over the edge (2px, offset -1px: the field's own shape, never border-gap-ring) and a soft halo
- * outside; disabled, flat grey with no edge. Where text goes in (an input, a textarea) the edge alone says there is a box,
- * so it keeps 3:1 (--sv-border-strong, WCAG 1.4.11); a select is known by what it shows and its chevron, and its edge is the
- * secondary button's (--sv-field-edge, 1.4:1). Radius 8/10/12. */
+ * outside; disabled, flat grey with no edge. The edge is one for all of them, the secondary button's (--sv-field-edge, 1.4:1):
+ * a field and a select in one group read as one set. Radius 8/10/12. */
 .ui-input, .ui-select, .ui-textarea {
   display: block; width: 100%; min-width: 0; margin: 0;
   border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-md); background-color: var(--sv-input-bg); color: var(--sv-text);
@@ -320,14 +319,12 @@
   color-scheme: inherit;
   transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease);
 }
-.ui-input, .ui-textarea { border-color: var(--sv-border-strong); }
 [data-theme="dark"] :is(.ui-input, .ui-select, .ui-textarea) { color-scheme: dark; }
 .ui-input, .ui-select { min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); }
 .ui-textarea { padding: 10px var(--sv-space-3); resize: none; overflow-y: hidden; }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--sv-text-subtle); opacity: 1; }
 @media (hover: hover) {
   :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-disabled], [data-state="open"], :where([data-search]:has(.ui-select-input:focus-visible))) { border-color: var(--sv-field-edge-hover); }
-  :is(.ui-input, .ui-textarea):hover:not(:focus-visible, :disabled) { border-color: var(--sv-text-muted); }
 }
 :is(.ui-input, .ui-textarea):focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select):focus-visible:where(:not(:root[data-input="pointer"] *)), .ui-select[data-state="open"],
 .ui-select[data-search]:has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *)) {
@@ -337,8 +334,8 @@
 .ui-input[aria-invalid="true"], .ui-select:is([aria-invalid="true"], [data-invalid]), .ui-textarea[aria-invalid="true"] { border-color: var(--sv-danger); }
 :is(.ui-input, .ui-textarea)[aria-invalid="true"]:focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select)[aria-invalid="true"]:focus-visible:where(:not(:root[data-input="pointer"] *)),
 .ui-select[data-search][data-invalid]:is([data-state="open"], :has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *))) { border-color: var(--sv-danger); outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
-/* Read only: nothing is typed there, so the fine edge. */
-.ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-field-edge); }
+/* Read only: nothing is typed there, so a grey ground. */
+.ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); }
 .ui-input:disabled, .ui-select:is(:disabled, [data-disabled]), .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: transparent; color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
 /* The browser's autofill keeps the box's own colours, not its yellow. */
 .ui-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--sv-input-bg) inset; -webkit-text-fill-color: var(--sv-text); }
@@ -1820,9 +1817,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The shortcut field (ShortcutField.tsx): the whole field is the button; the keys as caps, a ↺ and a round quiet × inside it,
    a clear margin from its right edge. */
 .ui-shortcut-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
-.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-border-strong); border-radius: 10px; background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
+.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-field-edge); border-radius: 10px; background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
 /* Hover firms its edge as a field's does (neutral); the accent is recording's alone. */
-@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-text-muted); } }
+@media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-field-edge-hover); } }
 .ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
 .ui-shortcut[data-invalid] { border-color: var(--sv-danger); }
 .ui-shortcut-field { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px 0 0 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
