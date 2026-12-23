@@ -16,8 +16,8 @@ const listening = (messages: ChatMessage[] = []): ConversationView =>
   ({ messages, pendingText: "", pendingCancellable: true, pendingPhase: "listening" });
 const settled = (messages: ChatMessage[]): ConversationView => ({ messages, pendingText: "", pendingCancellable: false, pendingPhase: "" });
 
-/* The person's turn on the stage (the design reference's T36 without streamed words, T27): the icon pill where the words will
- * come, "Transcribing" in it while it is, the × to take the turn back on it; then what was sent pops out of it, a card cut to its
+/* The person's turn on the stage (the design reference's T36 without streamed words, T27): the pill where the words will
+ * come, their voice in it, and the text's lines while it is transcribed, the × to take the turn back on it; then what was sent pops out of it, a card cut to its
  * lines, for PAGE_MS, and lifts away. */
 function cardTurn(text = LONG, view: ConversationView = listening()) {
   const shown = render(<PersonTurn conversation={view} />);
@@ -30,9 +30,9 @@ function turn(text = LONG) {
   shown.sent();
   return { ...shown, first: [said("u-1", text)] };
 }
-const pill = () => document.querySelector<HTMLElement>(".vcap.card.person.pill");
-const sentCard = () => document.querySelector<HTMLElement>(".vcap.card.person.sent");
-const sentCards = () => [...document.querySelectorAll<HTMLElement>(".vcap.card.person.sent")];
+const pill = () => document.querySelector<HTMLElement>(".vcap.person.pill");
+const sentCard = () => document.querySelector<HTMLElement>(".vcap.person.sent");
+const sentCards = () => [...document.querySelectorAll<HTMLElement>(".vcap.person.sent")];
 /** The sent card showing `text`. */
 const saying = (text: string) => sentCards().find((card) => card.querySelector(".vcap-said")!.textContent === text) ?? null;
 const words = () => document.querySelector<HTMLElement>(".vcap-said")!;
@@ -175,13 +175,12 @@ test("sent while the one before still leaves: the new one shows at once on its o
 
 /* The pill. */
 
-test("while they speak, the icon pill (the microphone, the voice's bars) and the × to take it back", () => {
+test("while they speak, the pill (their voice's lines) and the × to take it back", () => {
   cardTurn();
   expect(pill()).toHaveAttribute("data-phase", "listening");
-  expect(pill()!.querySelector("svg")).not.toBeNull();
-  expect(pill()!.querySelector(".turn-bars")).not.toBeNull();
-  // The microphone: five bars of the voice mark are transcribing's, not listening's.
-  expect(pill()!.querySelector('.turn-pill-lead [data-shown] > svg[data-icon-key="turnMic"]')).not.toBeNull();
+  expect(pill()!.querySelector(".turn-mark")).not.toBeNull();
+  // In a box it is the bubble their message will be.
+  expect(pill()).toHaveClass("chat-bubble");
   expect(pill()).not.toHaveTextContent(LONG.slice(0, 10));
   const cancel = pill()!.querySelector("button.turn-cancel")!;
   expect(cancel).toHaveAccessibleName("Cancel sending");
@@ -189,21 +188,21 @@ test("while they speak, the icon pill (the microphone, the voice's bars) and the
   expect(document.querySelector(".balloon-tail")).toBeNull();
 });
 
-test("transcribing keeps the pill's bars, pulsing and wordless, announced once, the × still on it", () => {
+test("transcribing keeps the pill's drawing, wordless, announced once, the × still on it", () => {
   const { to } = cardTurn();
   to(listening());
-  const bars = pill()!.querySelector(".turn-bars")!;
+  const bars = pill()!.querySelector(".turn-mark")!;
   // The announcer is there, empty, while they speak: it is the same node whose text then changes (a live region announces that).
   const before = pill()!.querySelector("[role=status]")!;
   expect(before).toHaveTextContent("");
   to({ ...listening(), pendingPhase: "transcribing" });
   expect(pill()!.querySelector("[role=status]")).toBe(before);
   expect(pill()).toHaveAttribute("data-phase", "transcribing");
-  // The same waveform, not a new one: it keeps the turn's last frame.
-  expect(pill()!.querySelector(".turn-bars")).toBe(bars);
+  // The same drawing, not a new one: its lines turn into the text's.
+  expect(pill()!.querySelector(".turn-mark")).toBe(bars);
   expect(bars).toHaveAttribute("data-phase", "transcribing");
   expect(pill()!.querySelector(".tlabel, .ell")).toBeNull();
-  // No visible word: the only text is the announcer's, hidden, and it is the one live region (the bars are labelled, not live).
+  // No visible word: the only text is the announcer's, hidden, and it is the one live region (the drawing is labelled, not live).
   const announcer = pill()!.querySelector("[role=status]")!;
   expect(pill()!.querySelectorAll("[role=status]")).toHaveLength(1);
   expect(announcer).toHaveAttribute("data-turn-announcer");
@@ -211,9 +210,6 @@ test("transcribing keeps the pill's bars, pulsing and wordless, announced once, 
   expect(pill()!.textContent).toBe(announcer.textContent);
   expect(bars).toHaveAttribute("role", "img");
   expect(bars).toHaveAccessibleName("Transcribing what you said");
-  // The microphone has turned into the transcript's lines, in the same place (one glyph, two faces).
-  expect(pill()!.querySelector(".turn-pill-lead [data-shown] > svg")).toHaveAttribute("data-icon-key", "transcriptLines");
-  expect(pill()!.querySelector('.turn-pill-lead svg[data-icon-key="turnMic"]')!.closest("[data-face]")).toHaveAttribute("aria-hidden", "true");
   expect(pill()!.querySelector("button.turn-cancel")).toHaveAccessibleName("Cancel sending");
 });
 
@@ -240,9 +236,9 @@ test("what was sent pops out where the pill was, cut to three lines, PAGE_MS, th
   sent();
   expect(pill()).toBeNull();
   expect(sentCard()).toHaveTextContent(LONG);
-  expect(sentCard()!.querySelector(".vcap-said > span")).not.toBeNull();
+  expect(sentCard()!.querySelector(".vcap-said")).not.toBeNull();
   // No delivery known yet: no mark.
-  expect(sentCard()!.querySelector(".vcap-receipt")).toBeNull();
+  expect(sentCard()!.querySelector(".chat-receipt")).toBeNull();
   staysThenGoes(PAGE_MS, sentCard);
 });
 
@@ -265,7 +261,7 @@ const withDelivery = (delivery?: string): ChatMessage => ({ ...said("u-1", LONG)
 test.each(["delivered", "read", "not_sent"])("a %s message wears the transcript's delivery mark (operator, 2026-11-05)", (state) => {
   const { to } = cardTurn();
   to(settled([withDelivery(state)]));
-  const mark = sentCard()!.querySelector<HTMLElement>(".vcap-receipt");
+  const mark = sentCard()!.querySelector<HTMLElement>(".chat-receipt");
   expect(mark).not.toBeNull();
   expect(mark).toHaveAttribute("data-state", state);
   expect(mark!.getAttribute("aria-label")).toBeTruthy();

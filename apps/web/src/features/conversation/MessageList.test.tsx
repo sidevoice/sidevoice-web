@@ -165,13 +165,11 @@ test("keeps the active transcribed draft cancellable after listening text disapp
   expect(cancelInput).toHaveBeenCalledOnce();
 });
 
-test("the open turn, without streaming, is a pill: the microphone, its bars and the round × that takes it back", () => {
+test("the open turn, without streaming, is a pill: their voice's lines and the round × that takes it back", () => {
   const { container } = render(<MessageList conversation={{ messages: [], pendingText: "", pendingCancellable: true, pendingPhase: "listening" }} />);
   const pill = container.querySelector(".message-group[data-role=user] .chat-bubble.turn-pill[data-phase=listening]");
-  expect(pill?.querySelectorAll(".turn-bars i")).toHaveLength(5);
-  // Its glyph is the microphone (TurnPill's, the face shown of its two), in the colour of listening.
-  expect(pill?.querySelector(".turn-pill-lead [data-shown] > svg")).toHaveClass("turn-mic");
-  // The bars are labelled, not live: the turn is announced once, by the stage (TurnAnnouncer).
+  expect(pill?.querySelectorAll(".turn-mark .turn-line")).toHaveLength(5);
+  // The lines are labelled, not live: the turn is announced once, by the stage (TurnAnnouncer).
   expect(screen.getByRole("img", { name: "Listening" })).toBeInTheDocument();
   expect(screen.queryByRole("status")).toBeNull();
   const cancel = screen.getByRole("button", { name: "Cancel sending" });
@@ -181,16 +179,13 @@ test("the open turn, without streaming, is a pill: the microphone, its bars and 
   expect(container.querySelector(".messages-empty")).toBeNull();
 });
 
-test("transcribing keeps one pill: the bars pulse, no word, announced once", () => {
+test("transcribing keeps one pill: the lines of the text, no word, announced once", () => {
   const { container } = render(<MessageList conversation={{ messages: [], pendingText: "", pendingCancellable: true, pendingPhase: "transcribing" }} />);
   expect(container.querySelectorAll(".turn-pill")).toHaveLength(1);
   expect(container.querySelector(".turn-pill")?.getAttribute("data-phase")).toBe("transcribing");
-  // The bars stay (marked transcribing, which pulses them); the microphone turns into the transcript's lines, in its place; no word.
-  expect(container.querySelector(".turn-bars")).toHaveAttribute("data-phase", "transcribing");
-  expect(container.querySelector(".turn-pill-lead [data-shown] > svg")).toHaveAttribute("data-icon-key", "transcriptLines");
-  expect(container.querySelector(".turn-pill-lead [data-face=listening]")).toHaveAttribute("aria-hidden", "true");
+  expect(container.querySelector(".turn-mark")).toHaveAttribute("data-phase", "transcribing");
   expect(screen.queryByRole("status")).toBeNull();
-  expect(screen.getByRole("img", { name: "Transcribing what you said" })).toBe(container.querySelector(".turn-bars"));
+  expect(screen.getByRole("img", { name: "Transcribing what you said" })).toBe(container.querySelector(".turn-mark"));
   expect(container.querySelector(".turn-pill")).not.toHaveTextContent(/\S/);
 });
 

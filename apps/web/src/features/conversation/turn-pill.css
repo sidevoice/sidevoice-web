@@ -1,31 +1,15 @@
-/* TurnPill (TurnPill.tsx): the person's open turn, the same at every place that shows it. Sized in `em` of --pill-fs (the
- * transcript's 13px, or a share of the stage's person type), which the place holding it sets as its type, so the stage's and
- * the transcript's differ by a size step and nothing else. Laid out here; painted by the place that holds it (the
- * transcript's bubble, transcript.css; the stage's card, stage-voice.css) from the --turn-* properties below, which say how
- * it looks. The transcript gives its own (the person's bubble), and so do the room's captions (bare); by default:
- *  - the lower third's dark box (stage-voice.css): 84% ink, a white hairline and inner light, the glyph white (listening) or
- *    at 75% (transcribing), the bars in the person's lila (#cdbbf0, 9:1 and more on the box);
- *  - the change crossfades: the glyph (IconSwap) and its ink over --sv-dur-swap.
- * Its ink is the glyph's alone (the bars and the × draw in their own colours). */
+/* TurnPill (TurnPill.tsx): the person's open turn, the same at every place that shows it. Its box is the person's bubble (bubble.css) and it
+ * is as tall as one line of it: already the message it becomes. Sized in `em` of --pill-fs (the transcript's 13px, or a share of the
+ * captions' type), so the places differ by a size step and nothing else. Its lines and its × in the accent's text ink (6.2:1 on the fill, 8.2 in
+ * dark), starting where the words will. Its drawing (TurnMark) is voice-bars.css's. */
 .turn-pill[data-size] {
-  --pill-fs: calc(13px * var(--sv-text-scale, 1));
-  --pill-pad: .45em .95em;
-  --turn-fill: rgb(22 16 32 / 84%); --turn-inner: inset 0 1px 0 rgb(255 255 255 / 8%);
-  --turn-edge: rgb(255 255 255 / 12%); --turn-ink: rgb(255 255 255 / 75%); --turn-bars: #cdbbf0;
-  display: inline-flex; align-items: center; gap: .5em; box-sizing: border-box; max-width: 100%; padding: var(--pill-pad); white-space: nowrap;
-  transition: border-color var(--sv-dur-swap) var(--sv-ease), color var(--sv-dur-swap) var(--sv-ease);
+  --pill-fs: calc(13px * var(--sv-text-scale, 1)); --pill-pad: 8px 14px; --turn-bars: var(--sv-accent-text);
+  display: inline-flex; align-items: center; gap: .6em;
 }
-.turn-pill[data-size="stage"] { --pill-fs: calc(var(--fs, 16px) * .78); }
-.turn-pill[data-action] { --pill-pad: .45em .4em .45em .95em; }
-.turn-pill[data-phase="listening"] { --turn-ink: #fff; }
-.turn-pill-lead { display: inline-flex; align-items: center; gap: .5em; }
-/* The glyph's two faces, one place (IconSwap: the larger face's size, so the pill keeps its width). */
-.turn-pill .turn-mic { width: 1.3em; height: 1.3em; flex: none; }
-/* The lines a little smaller: a wide drawing beside a narrow one, so the two read the same weight. */
-.turn-pill .turn-lines { width: 1.2em; height: 1.2em; flex: none; }
-/* The × that takes the turn back (CancelTurn, an IconButton xs circle secondary), at the pill's end on every place the pill shows, and on
- * a draft (transcript.css floats it there): 9px from what it follows, reaching 36px for a pointer. A copy that is only measured keeps
- * its room with an empty box of its size. */
-.turn-cancel { margin-left: 9px; }
-.turn-cancel::after { content: ""; position: absolute; inset: -6px; }
-.turn-cancel-space { display: inline-block; flex: none; width: 24px; height: 24px; margin-left: 9px; }
+.turn-pill.chat-bubble[data-size] { --bubble-fs: var(--pill-fs); --bubble-line: 1; white-space: nowrap; max-width: 100%; min-height: calc(21px * var(--sv-line-k, 1) + 21px); padding: var(--pill-pad); }
+.turn-pill[data-size="stage"] { --pill-fs: calc(var(--fs, 16px) * .8); }
+.turn-pill[data-action] { --pill-pad: 8px 9px 8px 14px; }
+/* The × that takes the turn back (CancelTurn, an IconButton of the inline size), at the pill's end on every place the pill shows. A pill
+ * whose turn cannot be taken back keeps its room with an empty box, so nothing moves as it comes and goes; so does a copy that is only
+ * measured. */
+.turn-cancel-space { flex: none; width: calc(1.7 * var(--sv-font-sm)); height: calc(1.7 * var(--sv-font-sm)); }

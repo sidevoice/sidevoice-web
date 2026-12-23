@@ -146,8 +146,7 @@ const setting = (selector: string, token: string, what: string) => {
   return found[0].declarations;
 };
 const DARK = setting('[data-theme="dark"]', "color-scheme", "the dark block");
-const PERSON = setting(":root, [data-theme]", "--sv-person-bubble-bg", "the person's bubble");
-const PERSON_DARK = setting('[data-theme="dark"]', "--sv-person-bubble-inner", "the person's bubble in dark");
+const BUBBLES = setting(":root, [data-theme]", "--sv-person-bubble-bg", "the bubbles");
 
 /* The raised roles' fills and texts as ui/styles/components.css writes them, at rest, hovered and pressed: read from its rules, so this
  * cannot drift from the buttons it stands for. A step that names no text of its own keeps the rest's. */
@@ -186,8 +185,8 @@ function look(steps: Steps, base?: Steps): Record<keyof Steps, [string, string]>
 
 /** One element in each theme: the light block, then (dark) the dark block over it, each later one winning. */
 const SCOPES: Record<"light" | "dark", Declarations> = {
-  light: { ...LIGHT, ...PERSON },
-  dark: { ...LIGHT, ...DARK, ...PERSON, ...PERSON_DARK },
+  light: { ...LIGHT, ...BUBBLES },
+  dark: { ...LIGHT, ...DARK, ...BUBBLES },
 };
 const at = (declared: Declarations, name: string) => colour(resolveVar(declared, name));
 const WHITE: Rgba = [255, 255, 255, 1];
@@ -311,8 +310,14 @@ test("the raised roles are flat: no gradient, bevel, highlight or shade, and the
   for (const role of ["primary", "danger"]) expect(declaredBy(ROLES[role].rest)["--b-ring"], role).toBeUndefined();
   // The secondary: white, a fine neutral edge (the field's 15%, 28% hovered) and the control shadow.
   expect(SCOPES.light["--sv-button-secondary-bg"]).toBe("#ffffff");
-  expect(SCOPES.light["--sv-button-border"]).toBe("var(--sv-hairline-strong)");
   expect(declaredBy(ROLES.secondary.rest)["--b-shadow"]).toBe("var(--sv-shadow-control)");
+});
+
+test.each(["light", "dark"] as const)("%s: controls side by side have one edge, and so has every surface: each token of a role reads the same base", (mode) => {
+  const scope = SCOPES[mode];
+  for (const edge of ["--sv-field-edge", "--sv-button-border"]) expect(scope[edge], edge).toBe("var(--sv-hairline-strong)");
+  expect(scope["--sv-button-border-hover"]).toBe("var(--sv-field-edge-hover)");
+  expect(scope["--sv-border"]).toBe("var(--sv-hairline)");
 });
 
 test("mustard is the brand's and the state's, never a button's", () => {

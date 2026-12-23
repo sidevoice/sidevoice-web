@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ConversationView } from "../../state/room-types";
 import { CancelTurn } from "../conversation/MessageBubble";
 import { PAGE_MS } from "./PagedText";
 import { SENT_LEAVING_MS, useSentTurns, type SentTurn } from "./speech-reading";
 import { TurnAnnouncer } from "./TurnAnnouncer";
 import { TurnPill } from "../conversation/TurnPill";
+import { dropTurns } from "../conversation/turn-handover";
 import { SentCaption, type CaptionsLook } from "./StageCaptions";
 
 /* The person's turn among the stage's cards (the room's in its captions' row; the desktop card's under the creature).
@@ -53,6 +54,8 @@ export function PersonTurn({ conversation, cut: over = false, captions = "card",
   const pending = !!conversation.pendingText || !!conversation.pendingPhase;
   const { turns, done } = useSentTurns(conversation);
   const taken = useTakenBack(pending);
+  // Its copy is its conversation's (turn-handover.ts).
+  useLayoutEffect(() => dropTurns, [conversation.thread]);
   if (!pending && !turns.length && !taken.leaving) return null;
   const transcribing = conversation.pendingPhase === "transcribing";
   return <>
@@ -62,7 +65,7 @@ export function PersonTurn({ conversation, cut: over = false, captions = "card",
     {!unseen && (pending || taken.leaving) && (
       // The one TurnPill (the transcript's is the same): five bars following the voice, and blinking while transcribed; the announcer
       // beside them says "Transcribing" to a screen reader, once. No visible word.
-      <TurnPill key={"live-" + taken.round} className="vcap card person pill" size="stage" phase={transcribing ? "transcribing" : "listening"} frozen={frozen} data-leaving={taken.leaving || undefined}
+      <TurnPill key={"live-" + taken.round} className="vcap person pill" size="stage" bare={captions === "page"} phase={transcribing ? "transcribing" : "listening"} frozen={frozen} data-leaving={taken.leaving || undefined}
         action={(conversation.pendingCancellable || taken.leaving) && <CancelTurn disabled={taken.leaving} onCancel={taken.take} />}>
         <TurnAnnouncer phase={conversation.pendingPhase} />
       </TurnPill>

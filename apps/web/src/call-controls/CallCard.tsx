@@ -94,7 +94,7 @@ function FloatingCard({ host, state, format, size, t }: { host: CallControlsHost
       {body}
       {shell.panel && format === "card" && <PanelCard state={state} shell={shell} t={t} />}
       {shell.panel && format === "pip" && (!custom || open === "up") && <PanelCard state={state} shell={shell} t={t} />}
-      {format === "card" && captions && <div className="docked-voice card-voice"><DockedVoice /></div>}
+      {format === "card" && captions && <div className="docked-voice card-voice" data-turn-place><DockedVoice /></div>}
     </div>
   );
 }
@@ -478,7 +478,7 @@ function AvatarCard({ state, shell, panel, side, size, t }: { state: CallControl
         <AvatarControls size={size} state={state} shell={shell} t={t} />
       </div>
       {/* The captions: the lower third — its voice layer's own look (stage-voice.css) on the docked column, the room's cards in it. */}
-      {captions && <div ref={voice} className="stage-voice docked-voice avatar-voice" data-look="lower-third" style={captionsType} onPointerOver={(event) => zone.aim(zoneAt(event, "none"))}>
+      {captions && <div ref={voice} className="stage-voice docked-voice avatar-voice" data-turn-place data-look="lower-third" style={captionsType} onPointerOver={(event) => zone.aim(zoneAt(event, "none"))}>
         <DockedVoice look="lower-third" />
       </div>}
       {/* The list beside the creature, in the window's flow while it is open (call-card.css "beside the creature"). */}

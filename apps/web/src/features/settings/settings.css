@@ -230,7 +230,7 @@
 .data-reset-result { position: fixed; z-index: var(--sv-z-notification); inset-block-start: calc(var(--sv-space-4) + var(--sv-inset-top)); inset-inline: max(var(--sv-space-4), var(--sv-inset-left)) auto;
   width: min(34rem, calc(100vw - 2 * var(--sv-space-4))); max-height: min(70vh, 32rem); overflow: auto;
   padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg);
-  background: var(--sv-surface); box-shadow: var(--sv-shadow-lg); color: var(--sv-text); }
+  background: var(--sv-surface); box-shadow: var(--sv-shadow-md); color: var(--sv-text); }
 .data-reset-result[role="alert"] { border-color: var(--sv-danger); }
 .wizard-dialog > .data-reset-result {
   position: static; order: -1; flex: none; box-sizing: border-box; width: auto;

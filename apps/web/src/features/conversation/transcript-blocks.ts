@@ -25,6 +25,8 @@ export type LiveRow =
 export interface RunView extends MessageGroupView {
   thread: string | null;
   live: LiveRow[];
+  /** Set as the foot of the run over it, whose side it is. */
+  joined?: boolean;
 }
 
 /** The transcript's blocks, top to bottom: a day's name where a day starts, and its runs. `sig` is what a run draws, in
@@ -33,7 +35,7 @@ export type TranscriptBlock = { kind: "day"; key: string; label: string } | { ki
 
 const messageSig = (m: ChatMessage) => [m.segment, m.role, m.name, m.thread, m.time, m.text, m.draft, m.cancellable, m.interrupted, m.globally_heard,
   m.replayable, m.delivery, m.hearing, m.heard_chars, m.playback, m.karaoke ? `${m.karaoke.from}-${m.karaoke.to}` : "", m.audioNote, m.deliveryNote].join("\u0001");
-const runSig = (run: RunView, language: string) => [language, run.role, run.name, run.thread ?? "", ...run.messages.map(messageSig), JSON.stringify(run.live)].join("\u0002");
+const runSig = (run: RunView, language: string) => [language, run.role, run.name, run.thread ?? "", run.joined, ...run.messages.map(messageSig), JSON.stringify(run.live)].join("\u0002");
 
 /** Whether something happening now joins the foot of `run` (its side's): as a message said now would (groupMessages). */
 function joinsNow(run: RunView, now: number) {
@@ -43,7 +45,8 @@ function joinsNow(run: RunView, now: number) {
 }
 
 /** The conversation as the transcript draws it: its runs (groupMessages), each day's first headed by the day; then what
- *  is happening now, at the foot of its side's last run when it would join it, else in a run of its own. */
+ *  is happening now, at the foot of its side's last run when it would join it, else in a run of its own. What the person is saying is
+ *  always in the one block, set as that foot (`joined`): it is the same element where a reply comes in over it meanwhile. */
 export function transcriptBlocks(conversation: ConversationView, messages: ChatMessage[], t: Translate, language: string, now = Date.now()): TranscriptBlock[] {
   const blocks: TranscriptBlock[] = [];
   const runs: RunView[] = [];
@@ -63,13 +66,14 @@ export function transcriptBlocks(conversation: ConversationView, messages: ChatM
   if (conversation.working) live.push(["assistant", { kind: "working" }]);
   for (const [role, row] of live) {
     const last = runs.at(-1);
-    if (last && last.role === role && joinsNow(last, now)) { last.live.push(row); continue; }
+    const joined = !!last && last.role === role && joinsNow(last, now);
+    if (joined && role === "assistant") { last.live.push(row); continue; }
     const today = new Date(now).toDateString();
-    if (lastDay !== today) blocks.push({ kind: "day", key: "day-" + today, label: dayLabel(now, t, now) });
+    if (!joined && lastDay !== today) blocks.push({ kind: "day", key: "day-" + today, label: dayLabel(now, t, now) });
     lastDay = today;
     // The working row wears the face of the agent who last spoke here, like any run's foot.
     const agent = role === "assistant" ? [...messages].reverse().find((message) => message.role === "assistant") : undefined;
-    const run: RunView = { id: "live-" + role, role, name: agent?.name ?? "", messages: [], thread: agent?.thread ?? messages.at(-1)?.thread ?? conversation.thread ?? null, live: [row] };
+    const run: RunView = { id: "live-" + role, role, name: agent?.name ?? "", messages: [], thread: agent?.thread ?? messages.at(-1)?.thread ?? conversation.thread ?? null, live: [row], joined };
     runs.push(run);
     blocks.push({ kind: "run", key: run.id, run, sig: "" });
   }

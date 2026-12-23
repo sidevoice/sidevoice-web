@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { StageFrame, desktopDevice, voiceType, type FrameCards } from "../avatar/creature/stage-frame";
 import { useMedia } from "../../state/call-layout";
+import { Bubble } from "../conversation/Bubble";
 import { TurnPill } from "../conversation/TurnPill";
 import { CAPTIONS_SIZE_SCALE, useCaptionsOptions } from "../../state/captions";
 import "./stage-voice.css";
@@ -13,7 +14,7 @@ import "./stage-voice.css";
  * whatever it holds. Its type follows the stage's size by the stylesheet alone (container units), scaled by the person's size
  * (state/captions.ts: small, medium, large).
  *
- * The desktop card's picture of the stage (StageVoice `plain`) keeps today's white cards at the tile's own size, laid under the creature
+ * The desktop card's picture of the stage (StageVoice `plain`) keeps the bubbles at the tile's own size, laid under the creature
  * as the design reference lays them (T21–T24, T28, T33, T36, T43), never over it: each card measured at its largest, the stage's framing
  * (creature/stage-frame.ts) asked for room for them, which the creature host solves on what it draws, and the cards placed where
  * that framing says, a gap under its lowest drawn row. */
@@ -47,7 +48,10 @@ const FILL = Array.from({ length: 90 }, () => "mmmm").join(" ");
  *  not anything is (stage-voice.css .stage-captions). What else it is given (the agent's harness and model) shows while nothing is. */
 export function PageCaptions({ children }: { children: ReactNode }) {
   const { size } = useCaptionsOptions();
-  return <div className="stage-captions" data-look="page" style={{ "--captions-scale": CAPTIONS_SIZE_SCALE[size] } as CSSProperties}>{children}</div>;
+  // Their face, both its files (a letter of each), fetched once the stage is painted: there for the first words, and nothing the page
+  // waits on.
+  useEffect(() => { void document.fonts?.load?.('500 1em "DM Sans"', "aż"); }, []);
+  return <div className="stage-captions" data-look="page" data-turn-place style={{ "--captions-scale": CAPTIONS_SIZE_SCALE[size] } as CSSProperties}>{children}</div>;
 }
 
 /** The tile's layer: it asks the creature for its framing and, on the desktop card's picture (`plain`), lays the cards under it.
@@ -212,11 +216,11 @@ export function StageVoice({ frame, turn, handset, onGround, plain = false, chil
     "--voice-top": top == null ? undefined : `${top}px`, "--voice-top-sent": topAny == null ? undefined : `${topAny}px`,
   } : {}) as CSSProperties;
   return (
-    <div ref={layer} className="stage-voice" data-framed={solved && !pending ? "" : undefined} style={style}>
+    <div ref={layer} className="stage-voice" data-turn-place data-framed={solved && !pending ? "" : undefined} style={style}>
       {!apart && <>
-        <div ref={agent} className="vcap card agent meas" aria-hidden="true"><span className="paged-text"><span className="paged-text-run">{FILL}</span></span></div>
-        <TurnPill ref={pill} className="vcap card person pill meas" size="stage" phase="listening" frozen aria-hidden="true" action={<span className="turn-cancel-space" />} />
-        <div ref={sent} className="vcap card person sent meas" aria-hidden="true"><span className="vcap-said"><span>{FILL}</span></span></div>
+        <Bubble ref={agent} speaker="agent" className="vcap agent meas" aria-hidden="true"><span className="paged-text"><span className="paged-text-run">{FILL}</span></span></Bubble>
+        <TurnPill ref={pill} className="vcap person pill meas" size="stage" phase="listening" frozen aria-hidden="true" action={<span className="turn-cancel-space" />} />
+        <Bubble ref={sent} speaker="person" className="vcap person sent meas" aria-hidden="true"><span className="vcap-said">{FILL}</span></Bubble>
       </>}
       {children}
     </div>

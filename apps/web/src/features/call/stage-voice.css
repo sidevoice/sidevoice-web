@@ -1,18 +1,16 @@
-/* What is said on the stage (StageVoice.tsx), as the design reference draws it (reference/2026-11-04/src/creator.js,
- * `.vcap`, T24, T26, T27, T35, T36): white cards under the creature, never over it. The agent's reply in a card three
- * lines tall, a page at a time, lit as the voice says it; the person's turn as an icon pill where their words will come
- * (the microphone and the voice's bars, or "Transcribing" while it is), the × to take it back on it, and what was sent
- * popping out of it, cut to three lines. Sized by the tile (StageVoice sets --vu: min(w/900, h/600), and the agent's and
- * the person's type, lines on whole pixels); placed by the stage's framing (--voice-top, a gap under the creature's
- * lowest drawn row, the creature/stage-frame.ts solver's). These cards are the desktop app's floating card's (its picture of the
- * stage, its docked title card); its avatar repaints them as the lower third, and the room's stage as ink on the page (both at the end
- * of this sheet). */
+/* What is said, as captions (StageCaptions.tsx, TurnPill): where they stand, how they come and go, and their type. On the desktop app's
+ * floating card (its picture of the stage, its docked title card, its avatar) they are the transcript's bubbles (conversation/bubble.css):
+ * nothing here paints one. The agent's reply shows a page at a time, lit as the voice says it; the person's turn is the pill where their
+ * words will come, and what was sent grows out of it, cut to as many lines. In the picture they stand under the creature, never over it,
+ * sized by the tile (StageVoice sets --vu: min(w/900, h/600), and the agent's and
+ * the person's type, lines on whole pixels) and placed by the stage's framing (--voice-top, a gap under the creature's
+ * lowest drawn row, the creature/stage-frame.ts solver's). The room's stage writes them as ink on the page (at the end of this sheet). */
 
 .stage-voice { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 
-.vcap { --fs: var(--fsA, 18px); --lh: var(--lhA, 25px); --vcap-card-fill: #fff; --vcap-fill: var(--vcap-card-fill);
+.vcap { --fs: var(--fsA, 18px); --lh: var(--lhA, 25px);
   position: absolute; top: var(--voice-top, 0px); left: 50%; z-index: 3; pointer-events: none;
-  font-family: var(--sv-font-sans); font-weight: 500; letter-spacing: -.01em; text-wrap: pretty; font-size: var(--fs); line-height: var(--lh);
+  font: var(--sv-weight-regular) var(--fs) / var(--lh) var(--sv-font-sans); text-wrap: pretty;
   transform: translateX(-50%); transform-origin: 50% 0;
   animation: vcap-show 160ms var(--sv-ease-out) both, vcap-rise 300ms cubic-bezier(.2, 1.3, .4, 1) both; }
 .vcap.person { --fs: var(--fsP, 16px); --lh: var(--lhP, 23px); }
@@ -32,71 +30,51 @@
   @keyframes vcap-fade { to { opacity: 0; } }
 }
 
-/* The card: the transcript's message card (T35), a hairline edge in the soft cards' lila (--sv-bubble-edge) and
- * its depth (night shift T40, best-practices §4.1, §4.4): a top-lit inner edge and a bottom shade inside it (they read on a filled
- * card, the person's soft fill, and in dark), and four layers under it whose offsets roughly double, a contact line, a
- * close key, a mid and the long soft one in the brand's hue. Its fill, ink, edge and inner light are --vcap-card-* (the theme's),
- * which the person's sent card trades for the person's bubble's (below). */
-.vcap.card { --vcap-card-edge: var(--sv-bubble-edge); --vcap-card-ink: #1b1d24; --vcap-card-inner: inset 0 1px 0 rgb(255 255 255 / 90%), inset 0 -1px 0 rgb(32 16 54 / 4%);
-  --vcap-edge: var(--vcap-card-edge); --vcap-ink: var(--vcap-card-ink); --vcap-inner: var(--vcap-card-inner);
-  --vcap-shadow: 0 .5px 1px rgb(32 16 54 / 12%), 0 2px 5px -1px rgb(32 16 54 / 10%), 0 10px 22px -8px rgb(32 16 54 / 16%),
-    0 26px 48px -18px rgb(32 16 54 / 50%);
-  isolation: isolate; width: min(90%, calc(640 * var(--vu, 1px) + 30px)); padding: calc(var(--lh) * .55 + 2px) 15px 9px; border: 1px solid var(--vcap-edge); border-radius: 18px;
-  background: var(--vcap-fill); color: var(--vcap-ink); box-shadow: var(--vcap-inner), var(--vcap-shadow); }
-.vcap.card.person { width: max-content; max-width: min(90%, calc(640 * var(--vu, 1px) + 30px)); }
-/* The dark theme's card: black, as the transcript's dark bubble (T24e). */
-[data-theme="dark"] .vcap.card { --vcap-card-fill: #212125; --vcap-card-ink: #fafafa; --vcap-card-edge: #4b4756; --vcap-card-inner: inset 0 1px 0 rgb(255 255 255 / 6%);
-  --vcap-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 12px 32px rgb(0 0 0 / 60%); }
+/* A bubble at the captions' type, as wide as the tile lets it be: the reply always that wide, the person's as wide as its words. Over
+ * the picture's stage it has a depth of its own (T40, best-practices §4.4; the docked ones the card's: call-card.css), for the stage is as white as the agent's bubble: a contact
+ * line all round it, then three layers under it whose offsets roughly double, a close key, a mid and the long soft one in the brand's hue. */
+.vcap.chat-bubble { --bubble-fs: var(--fs); --bubble-line: var(--lh); --vcap-w: min(90%, calc(640 * var(--vu, 1px) + 30px)); white-space: normal; }
+.vcap:where(.chat-bubble) { box-shadow: 0 0 2px rgb(32 16 54 / 20%), 0 2px 5px -1px rgb(32 16 54 / 10%), 0 10px 22px -8px rgb(32 16 54 / 16%), 0 26px 48px -18px rgb(32 16 54 / 50%); }
+:where([data-theme="dark"]) .vcap:where(.chat-bubble) { box-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 12px 32px rgb(0 0 0 / 60%); }
+.vcap.agent.chat-bubble { width: var(--vcap-w); }
+.vcap.person.chat-bubble { width: max-content; max-width: var(--vcap-w); }
 
 /* The agent's tail (BalloonTail "card"): a soft drop out of the card's top edge, up toward the creature, inside the gap the framing
  * keeps over the card (max(14px, 3.5% of the tile): creature/stage-frame.ts; the tail is at most 12 units of a 28 wide box, under
- * 15px at the widest). It stands on the edge's line (its ink's foot on the hairline's middle) over the card's own edge and under
- * its words (z-index -1 in the card's stacking context), and the reply pops out of its tip (its size and that origin: .vcap.card.agent,
- * with the page's padding below). The person's card has none: theirs is the transcript's tucked corner at its foot on their side. */
+ * 15px at the widest). It stands on the edge's line (its ink's foot on the hairline's middle) over the bubble's own edge and under
+ * its words (z-index -1 in its stacking context), and the reply pops out of its tip. The person's has none. */
+.vcap:has(> .balloon-tail) { --vtail-w: clamp(22px, calc(28 * var(--vu, 1px)), 34px); --vtail-h: calc(var(--vtail-w) * 12 / 28); isolation: isolate; transform-origin: 50% calc(-1 * var(--vtail-h)); }
 .vcap .balloon-tail[data-tail="card"] { position: absolute; z-index: -1; top: calc(-.5px - var(--vtail-h)); left: calc(50% - var(--vtail-w) / 2); width: var(--vtail-w); height: var(--vtail-h);
   overflow: visible; pointer-events: none; transform: none; }
-.vcap .balloon-tail[data-tail="card"] .tail-fill { fill: var(--vcap-fill); }
-.vcap .balloon-tail[data-tail="card"] .tail-ink { fill: none; stroke: var(--vcap-edge); stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.vcap.card.person.sent { border-bottom-right-radius: 6px; }
+.vcap .balloon-tail[data-tail="card"] .tail-fill { fill: var(--bubble-fill); }
+.vcap .balloon-tail[data-tail="card"] .tail-ink { fill: none; stroke: var(--bubble-edge, var(--sv-bubble-edge)); stroke-width: 1px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
-/* The person's bubble (decided 2026-12-01, T40 B; ui/styles/tokens.css --sv-person-bubble-*): the sent card wears it, as the
- * transcript's person messages do (transcript.css); its delivery mark reads its inks (.vcap-receipt, below). */
-.vcap.card.person.sent { --vcap-fill: var(--sv-person-bubble-bg); --vcap-ink: var(--sv-person-bubble-fg);
-  --vcap-edge: var(--sv-person-bubble-edge); --vcap-inner: var(--sv-person-bubble-inner); }
-
-/* The page: a window three lines tall, the line before peeking faded above (PagedText), the run sliding a page up.
- * The reply's three lines are centred in the card, the first message and each page after it: the card's top and bottom
- * padding are one length (--vcap-pad-y), and the window runs up to the card's edge over the top one (--paged-peek, the
- * same length), so the line before shows half cut by the edge and the lines sit where the first message's do. Its sum is
- * what the card was tall before (.55 lines and 11px, split evenly), so the framing's room for it does not change. */
-.vcap.card.agent { --vcap-pad-y: calc(var(--lh) * .275 + 5.5px); padding-block: var(--vcap-pad-y);
-  --vtail-w: clamp(22px, calc(28 * var(--vu, 1px)), 34px); --vtail-h: calc(var(--vtail-w) * 12 / 28); transform-origin: 50% calc(-1 * var(--vtail-h)); }
-.vcap .paged-text { --paged-peek: var(--vcap-pad-y); transition: none; }
-.vcap.agent .paged-text { height: calc(3 * var(--lh) + var(--peek)); }
+/* The page: a window as many lines tall as it pages (PagedText's --paged-lines), three in the picture, where the line before peeks faded
+ * above, in the bubble's top padding. */
+.vcap .paged-text { --paged-peek: 9px; height: calc(var(--paged-lines, 3) * var(--lh) + var(--peek)); transition: none; }
 .vcap .paged-text-run { transition: transform 600ms cubic-bezier(.3, .7, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .vcap .paged-text-run { transition: none; } }
-/* The words not said yet, quiet; the said ones in the card's ink, over the card's own fill (LitText's lit copy covers the
- * quiet one where it shows, so a said word is drawn once). */
-.vcap .lit-base { opacity: .38; }
-.vcap .lit-words { background: var(--vcap-fill); }
+/* The words not said yet, in the transcript's quiet ink (KaraokeText); the said ones in the bubble's, over its own fill (LitText's lit
+ * copy covers the quiet one where it shows, so a said word is drawn once). */
+.vcap .lit-base { color: var(--sv-text-subtle); }
+.vcap .lit-words { background: var(--bubble-fill, var(--sv-bg)); }
 
 /* What was sent: under the lowest pose the creature may take while it shows (the agent resting or working by then); its
- * first three lines, an ellipsis where it is cut. */
+ * first lines, an ellipsis where it is cut, and beside the last its mark, the bubble's foot. */
 .vcap.sent { top: var(--voice-top-sent, var(--voice-top, 0px)); }
-.vcap.sent .vcap-said { display: block; padding-top: calc(var(--lh) * .55); margin-top: calc(var(--lh) * -.55); }
-.vcap.sent .vcap-said > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.vcap-said { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--vcap-lines, 3); line-clamp: var(--vcap-lines, 3); overflow: hidden; }
+/* (both cut what reaches past them, and a letter or the ellipsis may, a little past its line's end) */
+.vcap :is(.paged-text, .vcap-said) { padding-inline: .4em; margin-inline: -.4em; }
+.vcap.sent.chat-bubble:has(> .chat-meta) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 
-/* The person's pill (TurnPill, the one the transcript and the card share): its padding and inside are its own
- * (conversation/turn-pill.css); the card draws it as the pill says (--turn-*: its fill, edge, inner light and
- * its glyph's ink) at the pill's type (--pill-fs, a share of the person's), without the card's padding. */
-.vcap.card.pill { padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); font-size: var(--pill-fs); line-height: 1;
-  --vcap-fill: var(--turn-fill); --vcap-ink: var(--turn-ink); --vcap-edge: var(--turn-edge); --vcap-inner: var(--turn-inner); }
+/* The person's pill, at its own type (turn-pill.css). */
+.vcap.pill { font-size: var(--pill-fs); line-height: 1; }
 
 /* The turn's spoken announcement (TurnAnnouncer): text for a screen reader only. Its own rule, because the floating card's page does
  * not load the room's `.sr-only`. */
 [data-turn-announcer] { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Taking the turn back (T27): the turn's × (CancelTurn, an IconButton xs circle; turn-pill.css places it). The stage's layer lets
+/* Taking the turn back (T27): the turn's × (CancelTurn; the pill places it). The stage's layer lets
  * clicks through to the tile; the × takes its own, until its pill is leaving. */
 .vcap .turn-cancel { pointer-events: auto; }
 .vcap[data-leaving] .turn-cancel { pointer-events: none; }
@@ -120,73 +98,34 @@
  * one track is the column's: a card's own width never widens it). The type stays at the stage's floor (18 and 16px: a tile
  * this small is always at it), and the pop and the lift go by a small tile's unit. */
 /* A card keeps its own height, at the cell's top (call-card.css: its bottom where the column opens up), never the tallest one's: the person's
- * pill, stretched to the three lines of a reply leaving beside it, was a circle (border-radius 999px). */
+ * pill is not stretched to the three lines of a reply leaving beside it. */
 .docked-voice { --vu: .6px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; justify-items: end; pointer-events: auto; }
 .docked-voice:empty { display: none; }
-.docked-voice > .vcap { position: static; grid-area: 1 / 1; max-width: 100%; transform: none; transform-origin: 50% 0; }
-.docked-voice > .vcap.card, .docked-voice > .vcap.card.person { width: auto; max-width: 100%; }
-.docked-voice > .vcap.card.person { width: max-content; }
+.docked-voice > .vcap { --vcap-w: 100%; position: relative; inset: auto; grid-area: 1 / 1; transform: none; transform-origin: 50% 0; }
 
-/* The sent turn's delivery mark, as the transcript draws it (T42), at the card's foot-right after the words. */
-.vcap.card.sent:has(.vcap-receipt) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 8px; }
-.vcap-receipt { display: inline-flex; padding-bottom: 2px; color: var(--sv-person-bubble-subtle); transition: color var(--sv-dur-swap) var(--sv-ease); }
-.vcap-receipt[data-state="read"] { color: var(--sv-person-bubble-mark); }
-.vcap-receipt[data-state="unconfirmed"] { color: var(--sv-person-bubble-quiet); }
-.vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--sv-person-bubble-danger); }
-
-/* ===== The desktop card's avatar: the lower third (decided 2026-12-03; 2026-12-04 for the card). It stands over whatever is on the
- * person's screen, so its words keep a ground. Classic subtitles: one dark box docked under the creature for both speakers, its words
- * centred, two lines a page (StageCaptions says how many and the cards carry it), no tail, no names; the person's pill the same box in
- * the same place, its bars in lila. 84% ink over whatever is behind, so the words are 9:1 and more over the brightest thing behind them,
- * the words not yet said 4.9:1. What the person sent keeps apart from the reply by their lila (their pill's bars' hue: 5:1 and more)
- * and a lila hairline round its box. The delivery marks light: the read one lila, a mark that could not be told the white at 55%, the
- * warnings a light red (3:1 and more). */
+/* ===== The desktop card's avatar: the lower third (decided 2026-12-03; 2026-12-04 for the card). The same bubbles, docked under the
+ * creature as subtitles are: the reply at one width, two lines a page and no line peeking over it, no tail; the person's message hugs its words, as in the
+ * transcript. */
 .stage-voice[data-look="lower-third"] > .vcap { transform-origin: 50% 100%; }
-/* (After every card rule above: it wins their ties, the person's soft fill included.) */
-.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { --vcap-fill: rgb(22 16 32 / 84%); --vcap-ink: #fff; --vcap-edge: rgb(255 255 255 / 12%);
-  --vcap-inner: inset 0 1px 0 rgb(255 255 255 / 8%); --vcap-shadow: 0 10px 28px -12px rgb(0 0 0 / 55%); text-align: center; }
-.stage-voice[data-look="lower-third"] > .vcap.card:not(.pill) { width: min(88%, calc(620 * var(--vu, 1px) + 30px)); border-radius: 12px; }
-/* The reply's window as many lines tall as it pages (PagedText's --paged-lines), no line peeking over it. */
-.stage-voice[data-look="lower-third"] > .vcap.card.agent { --vcap-pad-y: calc(var(--lh) * .22 + 4px); }
-.stage-voice[data-look="lower-third"] > .vcap.agent .paged-text { --paged-peek: 0px; height: calc(var(--paged-lines, 2) * var(--lh)); }
-.stage-voice[data-look="lower-third"] > .vcap .lit-base { opacity: .64; }
-.stage-voice[data-look="lower-third"] > .vcap .lit-words { background: none; }
-/* What the person sent: their lila, cut at as many lines (--vcap-lines). */
-.stage-voice[data-look="lower-third"] > .vcap.card.sent { --vcap-ink: #d9cbf5; --vcap-edge: rgb(217 203 245 / 45%); padding: calc(var(--lh) * .22 + 4px) 15px; }
-.stage-voice[data-look="lower-third"] > .vcap.sent .vcap-said { padding-top: 0; margin-top: 0; }
-.stage-voice[data-look="lower-third"] > .vcap.sent .vcap-said > span { -webkit-line-clamp: var(--vcap-lines, 2); line-clamp: var(--vcap-lines, 2); }
-/* Its delivery mark at the foot's end, an empty column as wide at the start, so its words stay centred in the box. */
-.stage-voice[data-look="lower-third"] > .vcap.card.sent:has(.vcap-receipt) { grid-template-columns: 16px minmax(0, 1fr) 16px; }
-.stage-voice[data-look="lower-third"] > .vcap.card.sent:has(.vcap-receipt) .vcap-said { grid-column: 2; }
-.stage-voice[data-look="lower-third"] > .vcap.sent .vcap-receipt { grid-column: 3; justify-content: flex-end; }
-.stage-voice[data-look="lower-third"] .vcap .turn-bars { color: #cdbbf0; }
-.stage-voice[data-look="lower-third"] .vcap-receipt { color: rgb(255 255 255 / 75%); }
-.stage-voice[data-look="lower-third"] .vcap-receipt[data-state="read"] { color: #d9cbf5; }
-.stage-voice[data-look="lower-third"] .vcap-receipt[data-state="unconfirmed"] { color: rgb(255 255 255 / 55%); }
-.stage-voice[data-look="lower-third"] .vcap-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: #ffb4a8; }
+.stage-voice[data-look="lower-third"] > .vcap .paged-text { --paged-peek: 0px; }
 
 /* ===== The room's stage: ink on the page (decided 2026-12-22). A row of its own under the creature's tile (PageCaptions), two lines tall
  * at the person's size whatever it holds, so nothing said moves the creature or reaches its face. Large ink on the page itself: no box,
  * edge, shadow, tail or names. What is said is the text's ink; the words to come the quiet one, by their colour and not by fading (over
  * 4.5:1 in both themes: test/captions-css.test.cjs); the person's words, their pill and their mark, the accent's text ink (their violet).
  * Never wider than the row, a word too long for a line broken. They come and go as every card does.
- * The type is one size for both speakers, from the stage's own (container units of .call-stage: about 30px on a laptop, 22px on a
- * phone, never over 34px) times the person's size, its lines on whole pixels. */
-.stage-captions { --fsA: calc(clamp(22px, 25.6 * min(100cqw / 680, 100cqh / 660), 34px) * var(--captions-scale, 1)); --lhA: round(var(--fsA) * 1.34, 1px); --fsP: var(--fsA); --lhP: var(--lhA);
+ * The type is the display face, the agent's words at 500 and the person's at 700, one size for both from the stage's own (container units of
+ * .call-stage and the tokens' --sv-call-words: 30px on a 1280 by 800 page, 25px on a phone, 61px on a 2560 by 1440 one) times the person's size, its lines on whole pixels. */
+.stage-captions { --fsA: calc(clamp(var(--sv-call-words-min), var(--sv-call-words) * min(100cqw / 680, 100cqh / 660), var(--sv-call-words-max)) * var(--captions-scale, 1)); --lhA: round(var(--fsA) * var(--sv-call-words-line), 1px); --fsP: var(--fsA); --lhP: var(--lhA);
   position: relative; z-index: 1; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start;
   height: calc(2 * var(--lhA)); margin-block: var(--sv-space-1) max(var(--sv-space-3), 9cqh); pointer-events: none; }
 .stage-captions { font-size: var(--fsA); line-height: var(--lhA); }
-.stage-captions > .vcap.card { --vcap-fill: none; --vcap-ink: var(--sv-text); position: static; grid-area: 1 / 1; width: min(24.3em, 100%); max-width: 100%; padding: 0; border: 0; border-radius: 0; box-shadow: none;
-  background: none; text-align: center; overflow-wrap: anywhere; transform: none; }
-.stage-captions > .vcap.agent .paged-text { --paged-peek: 0px; height: calc(var(--paged-lines, 2) * var(--lh)); -webkit-mask-image: none; mask-image: none; }
-.stage-captions > .vcap .lit-base { opacity: 1; color: var(--sv-text-subtle); }
-.stage-captions > .vcap .lit-words { background: var(--sv-bg); }
+.stage-captions > .vcap { position: static; grid-area: 1 / 1; width: min(24.3em, 100%); color: var(--sv-text); font-family: var(--sv-font-display); font-weight: var(--sv-weight-medium); letter-spacing: -.01em; text-align: center; overflow-wrap: anywhere; transform: none; }
+.stage-captions > .vcap .paged-text { --paged-peek: 0px; -webkit-mask-image: none; mask-image: none; }
 /* The person's: what they sent, cut at as many lines, its delivery mark under them, where it takes no width from them; and their pill, bare. */
-.stage-captions > .vcap.card.person { --vcap-ink: var(--sv-accent-text); width: fit-content; max-width: min(24.3em, 100%); }
-.stage-captions > .vcap.card.sent { display: block; position: relative; inset: auto; }
-.stage-captions > .vcap.sent .vcap-receipt { position: absolute; top: calc(100% + 2px); left: 50%; padding: 0; transform: translateX(-50%); }
-.stage-captions > .vcap.sent .vcap-said { padding-top: 0; margin-top: 0; }
-.stage-captions > .vcap.sent .vcap-said > span { -webkit-line-clamp: var(--vcap-lines, 2); line-clamp: var(--vcap-lines, 2); }
-.stage-captions > .vcap.card.pill { --turn-fill: transparent; --turn-edge: transparent; --turn-inner: none; --turn-ink: var(--sv-accent-text); --turn-bars: var(--sv-accent-text); --pill-fs: var(--fs); height: var(--lh); padding: 0; }
+.stage-captions > .vcap.person { --bubble-subtle: var(--sv-text-muted); width: fit-content; max-width: min(24.3em, 100%); color: var(--sv-accent-text); font-weight: var(--sv-weight-display-strong); }
+.stage-captions > .vcap.sent { position: relative; inset: auto; }
+.stage-captions > .vcap.sent > .chat-meta { position: absolute; float: none; top: calc(100% + 2px); left: 50%; height: auto; margin: 0; transform: translateX(-50%); }
+.stage-captions > .vcap.pill { --pill-fs: calc(var(--fs) * 13 / 15); height: var(--lh); }
 /* Both speakers' words stand in one place with no ground of their own: what is leaving is gone at once as another comes in. */
 .stage-captions:has(> .vcap:not([data-leaving])) > .vcap[data-leaving] { visibility: hidden; }

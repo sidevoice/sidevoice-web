@@ -123,7 +123,9 @@ const sampleTransition = (page, facts, ms) => page.evaluate(([facts, ms]) => new
       const x0 = Math.max(0, Math.floor((er.left - vr.left) * k)), x1 = Math.min(W, Math.ceil((er.right - vr.left) * k)), y0 = Math.max(0, Math.floor((er.top - vr.top) * k)), y1 = Math.min(H, Math.ceil((er.bottom - vr.top) * k));
       let over = 0, low = -1;
       for (let y = 0; y < y1; y++) for (let x = x0; x < x1; x++) if (d[(y * W + x) * 4 + 3] > 16) { if (y >= y0) over++; else if (y > low) low = y; }
-      out.push({ t: Math.round(t), drawn, over, gap: low < 0 ? null : (y0 - low) / k, inside: er.top >= inner.top - 0.5 && er.bottom <= inner.bottom + 0.5 });
+      // A card rises a few px into its place as it fades in: it is where it goes that has to be inside, whatever moment of it a frame falls on.
+      const rise = parseFloat(style.translate.split(" ")[1]) || 0;
+      out.push({ t: Math.round(t), drawn, over, gap: low < 0 ? null : (y0 - low) / k, inside: er.top >= inner.top - 0.5 && er.bottom - rise <= inner.bottom + 0.5 });
       if (first === null) first = t;
     }
   };

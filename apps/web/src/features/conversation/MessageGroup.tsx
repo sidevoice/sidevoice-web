@@ -1,13 +1,16 @@
-import { createContext, memo, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, memo, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { avatarFor } from "../avatar/avatar-spec";
 import { stillAvatar } from "../avatar/avatar-state";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { translator } from "../../i18n/translator";
 import { speakerName } from "./group-messages";
 import { DraftBubble, OpenTurn, WorkingRow } from "./LiveRows";
-import { MessageBubble, type BubblePosition } from "./MessageBubble";
+import type { BubblePosition } from "./Bubble";
+import { MessageBubble } from "./MessageBubble";
 import { UnheardMark } from "./UnheardMark";
 import { hearingOf } from "./UnheardReply";
+import { FOLD_LINES, lineCount } from "./FoldedText";
+import { dropTurns, takeTurn } from "./turn-handover";
 import type { LiveRow, RunView } from "./transcript-blocks";
 
 /** The agent's face in the transcript ('overflow', T37, T41): its whole creature, 44px, no frame, a soft drop shadow,
@@ -34,12 +37,20 @@ export const ARRIVED_MS = 400;
 function MessageRow({ mine = false, children }: { mine?: boolean; children: ReactNode }) {
   const shown = useContext(TranscriptShown);
   const [arrived, setArrived] = useState<boolean | "turn">(() => mine && shown.after ? shown.current && shown.after === "turn" && "turn" : shown.current);
+  // What their open turn becomes grows out of its pill; not one that folds (FoldedText), which has not yet: it takes the pill's place at once.
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bubble = arrived === "turn" && row.current?.querySelector<HTMLElement>(":scope > .chat-bubble");
+    if (!bubble) return;
+    const text = bubble.querySelector<HTMLElement>(".chat-text");
+    if (text && lineCount(text) > FOLD_LINES) dropTurns(); else takeTurn(bubble);
+  }, []);
   useEffect(() => {
     if (!arrived) return;
     const timer = setTimeout(() => setArrived(false), ARRIVED_MS);
     return () => clearTimeout(timer);
   }, [arrived]);
-  return <div className="chat-message-row" data-arrived={arrived || undefined}>{children}</div>;
+  return <div ref={row} className="chat-message-row" data-arrived={arrived || undefined}>{children}</div>;
 }
 
 function LiveRowView({ row, position }: { row: LiveRow; position: BubblePosition }) {
@@ -57,7 +68,7 @@ export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; 
   const total = run.messages.length + run.live.length;
   const position = (index: number): BubblePosition => total === 1 ? "only" : index === 0 ? "first" : index === total - 1 ? "last" : "middle";
   return (
-    <section className="message-group" data-role={run.role} aria-label={t("messages.group", { name: speakerName(run, t) })}>
+    <section className="message-group" data-role={run.role} data-joined={run.joined || undefined} aria-label={t("messages.group", { name: speakerName(run, t) })}>
       {run.messages.map((message, index) => (
         <MessageRow key={message.segment || `${message.time}-${index}`} mine={message.role === "user"}>
           {hearingOf(message).kind === "never" ? <UnheardMark message={message} position={position(index)} /> : <MessageBubble message={message} position={position(index)} />}

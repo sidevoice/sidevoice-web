@@ -39,7 +39,7 @@ export function createCardRoom(run: (command: CallCommand) => void): CardRoom {
   window.sidevoiceActions = new Proxy(actions, {
     get: (target, name) => (typeof name === "string" && name in target ? target[name] : undefined),
   }) as unknown as typeof window.sidevoiceActions;
-  // The person's voice's bars (VoiceBars wave and mark) read the microphone's level here, as in the room.
+  // The person's voice in their pill (TurnMark) and a wave (VoiceBars) read the microphone's level here, as in the room.
   (window as unknown as { sidevoiceAudio?: unknown }).sidevoiceAudio = { level: () => level / 100, readWaveform: () => null };
 
   return {

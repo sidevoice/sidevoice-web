@@ -236,12 +236,14 @@ test("what is happening now joins its side's last run when a message said now wo
   const t = translator("en");
   const said = [message({ segment: "u", role: "user", name: "", text: "Perfect.", time: base })];
   const runOf = (blocks: ReturnType<typeof transcriptBlocks>) => blocks.filter((block) => block.kind === "run");
-  // A minute later: the open turn is the foot of the person's run.
+  // A minute later: the open turn is set as the foot of the person's run, in the block it has wherever it stands.
   const joined = runOf(transcriptBlocks(view(said, { pendingPhase: "listening", pendingCancellable: true }), said, t, "en", base + 60_000));
-  expect(joined).toHaveLength(1);
-  expect(joined[0].kind === "run" && joined[0].run.live).toEqual([{ kind: "turn", phase: "listening", cancellable: true }]);
-  // An hour later: a run of its own.
-  expect(runOf(transcriptBlocks(view(said, { pendingPhase: "listening" }), said, t, "en", base + 3_600_000))).toHaveLength(2);
+  expect(joined).toHaveLength(2);
+  expect(joined[1]).toMatchObject({ key: "live-user", run: { joined: true, live: [{ kind: "turn", phase: "listening", cancellable: true }] } });
+  // An hour later, or after a reply that came meanwhile: a run of its own, the same block.
+  expect(runOf(transcriptBlocks(view(said, { pendingPhase: "listening" }), said, t, "en", base + 3_600_000)).at(-1)).toMatchObject({ key: "live-user", run: { joined: false } });
+  const answered = [...said, message({ segment: "r", text: "Done.", time: base + 1_000 })];
+  expect(runOf(transcriptBlocks(view(answered, { pendingPhase: "listening" }), answered, t, "en", base + 60_000)).at(-1)).toMatchObject({ key: "live-user", run: { joined: false } });
   // Working starts the agent's run after the person's, wearing the face of the agent who last spoke.
   const talk = [message({ segment: "a", text: "Hi", time: base - 1_000 }), ...said];
   const working = runOf(transcriptBlocks(view(talk, { working: true }), talk, t, "en", base + 60_000));

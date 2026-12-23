@@ -11,9 +11,13 @@
   "uiSelectors": 0,
   "paint": 21
  },
+ "features/conversation/bubble.css": {
+  "uiSelectors": 0,
+  "paint": 16
+ },
  "features/conversation/transcript.css": {
   "uiSelectors": 6,
-  "paint": 87
+  "paint": 70
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 5,
@@ -41,7 +45,7 @@
  },
  "features/room/machines.css": {
   "uiSelectors": 0,
-  "paint": 47
+  "paint": 46
  },
  "features/room/room.css": {
   "uiSelectors": 2,

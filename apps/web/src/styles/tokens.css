@@ -2,5 +2,5 @@
  * --sv-muted). Every token the module also defines was deleted here, so no page can read a stale radius or
  * colour. The state and status colours are the module's (StatusDot's), in its tokens. */
 :root {
-  --sv-muted: #a1acb9;
+  --sv-muted: var(--sv-text-muted);
 }

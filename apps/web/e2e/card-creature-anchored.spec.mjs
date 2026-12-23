@@ -88,10 +88,10 @@ for (const [format, creature] of FORMATS) {
         await expect(page.locator(".docked-voice .vcap")).toHaveCount(0);
         const before = await onScreen(page, spot, creature);
         await replying(page, call);
-        await page.locator(".vcap.card").filter({ visible: true }).first().waitFor();
+        await page.locator(".vcap").filter({ visible: true }).first().waitFor();
         const during = await onScreen(page, spot, creature);
         await quiet(page);
-        await expect(page.locator(".docked-voice .vcap.card")).toHaveCount(0);
+        await expect(page.locator(".docked-voice .vcap")).toHaveCount(0);
         const after = await onScreen(page, spot, creature);
         const off = (a, b) => ({ dx: +(b.x - a.x).toFixed(3), dy: +(b.y - a.y).toFixed(3) });
         const asked = JSON.stringify({ before: before.layout, with: during.layout });

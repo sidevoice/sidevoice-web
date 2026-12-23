@@ -9,6 +9,9 @@
   /* Type: the system's own face (San Francisco on a Mac or an iPhone), and Inter, bundled, everywhere else. A 14px body on a
    * desktop (17px on a phone, below), a tool's density; five sizes, and 12px is the floor. */
   --sv-font-sans: -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", Roboto, var(--sv-font-cjk), var(--sv-font-indic), sans-serif;
+  /* The display face, for words that are the page itself and not its controls: what is said in a call (stage-voice.css .stage-captions),
+   * as on the landing's cover. DM Sans, bundled; a script it has no letters for takes the faces above. */
+  --sv-font-display: "DM Sans", var(--sv-font-sans);
   /* Inter has no Chinese, Japanese, Korean or Hindi: the system's own faces, never a webfont, in the page language's order
    * (below) so Han characters take that language's forms; after the Latin ones, which keep Latin text in them. Hangul has
    * its faces in the same list, and Devanagari (Hindi) its own. */
@@ -40,10 +43,18 @@
    * is sized in stage units and holds three lines a page: it follows the text size only a little, 0.9-1.25, so it fits. */
   --sv-stage-text-scale: clamp(.9, var(--sv-text-scale, 1), 1.25);
   --sv-line-k: calc(var(--sv-text-scale, 1) * var(--sv-line-step));
-  /* Three weights: 400 is read, 500 names, 600 heads. No others: components choose by role. */
+  /* The call's words: one size for both speakers that follows the stage. These many px on a stage 680 by 660, growing and shrinking with
+   * whichever of its two sides is shorter for that, between the least and the most; times the person's captions size. Two lines, this far apart. */
+  --sv-call-words: 32;
+  --sv-call-words-min: 24.6px;
+  --sv-call-words-max: 64px;
+  --sv-call-words-line: 1.24;
+  /* Three weights: 400 is read, 500 names, 600 heads. No others: components choose by role. The display face has its own strong one, for the
+   * person's words beside the agent's (500). */
   --sv-weight-regular: 400;
   --sv-weight-medium: 500;
   --sv-weight-semibold: 600;
+  --sv-weight-display-strong: 700;
 
   /* Space: these and no other. */
   --sv-space-0-5: 2px;
@@ -157,7 +168,7 @@
   --sv-input-bg: #ffffff;
   --sv-hover: rgb(32 24 69 / 5%);
   --sv-pressed: rgb(32 24 69 / 9%);
-  --sv-border: #e6e4ee;
+  --sv-border: var(--sv-hairline); /* a surface's edge, a divider: the hairline, whichever way it is drawn (border or ring) */
   --sv-border-strong: #87849a;
   --sv-text: #21202c;
   --sv-text-muted: #5d5a6c;
@@ -201,10 +212,6 @@
   --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #21202c; --sv-tooltip-border: rgb(32 24 69 / 12%);
   --sv-tooltip-shadow: 0 2px 6px rgb(32 16 54 / 6%), 0 16px 34px -8px rgb(32 16 54 / 16%);
   --sv-tooltip-key-bg: #f3f3f8; --sv-tooltip-key-text: #21202c; --sv-tooltip-key-edge: rgb(32 24 69 / 16%);
-  /* The chat's bubbles: the agent's a white card (the transcript's own), the person's messages and their sent card on the
-   * stage the person's bubble (--sv-person-bubble-*, below). Soft cards (decided 2026-10-14), on the stage and in the
-   * transcript alike: an edge in a touch of the accent's hue. */
-  --sv-bubble-edge: #d9d5e6;
   /* A phrase to say to an agent, on one line (the landing's message for the agent, its How it works step 3): an edge in
    * the accent's hue, a soft violet ring round it and a low violet shadow, as a command palette's line sits. */
   --sv-quote-edge: #cdc4ec; --sv-quote-ring: #f2f0f9; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(32 16 54 / 45%);
@@ -212,9 +219,10 @@
   /* Hairlines: semi-transparent in the brand's hue, so they read on any ground; drawn as a ring (box-shadow 0 0 0 1px) where
    * they stack with elevation. A boundary that identifies a control keeps 3:1 (--sv-border-strong) instead. */
   --sv-hairline: rgb(32 24 69 / 9%); --sv-hairline-strong: rgb(32 24 69 / 15%);
-  /* The row the pointer or the keys are on; the one segment or section in use; a field's fine edge, and hovered. */
+  /* The row the pointer or the keys are on; the one segment or section in use; a field's fine edge, and hovered (a secondary
+   * button's too: --sv-button-border reads the same base, so a control beside another has its edge). */
   --sv-highlight: #f2f0f9; --sv-selected: #e7e3f4;
-  --sv-field-edge: rgb(32 24 69 / 15%); --sv-field-edge-hover: rgb(32 24 69 / 28%);
+  --sv-field-edge: var(--sv-hairline-strong); --sv-field-edge-hover: rgb(32 24 69 / 28%);
   /* Elevation: layered shadows whose offsets roughly double, one light from above, tinted in the ink's violet (32 16 54), never black. */
   --sv-shadow-sunken: inset 0 0 0 0 transparent;
   --sv-shadow-control: 0 1px 1.5px rgb(32 16 54 / 5%);
@@ -230,7 +238,7 @@
    * steps; its text is the body's, 14.9:1 and more. Mustard (--sv-voice) is the brand's and "needs attention"'s colour, never a
    * button's. Ratios held by styles/palette.test.ts. */
   --sv-button-secondary-bg: #ffffff; --sv-button-secondary-hover: #f8f7fb; --sv-button-secondary-active: #f0eff6;
-  --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: rgb(32 24 69 / 28%);
+  --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: var(--sv-field-edge-hover);
   /* Switch (styles/components.css): a filled track and a white thumb, grey off (3.6:1 on white and for the thumb on it; hovered
    * 5.9) and the accent on. */
   --sv-switch-track-off: var(--sv-border-strong);
@@ -244,7 +252,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --sv-bg: #0f0f11; --sv-bg-subtle: #141416; --sv-bg-sunken: #0a0a0b; --sv-surface: #18181b; --sv-surface-raised: #212125; --sv-input-bg: #131315;
-  --sv-hover: rgb(255 255 255 / 6%); --sv-pressed: rgb(255 255 255 / 10%); --sv-border: #2b2b30; --sv-border-strong: #77777f;
+  --sv-hover: rgb(255 255 255 / 6%); --sv-pressed: rgb(255 255 255 / 10%); --sv-border: var(--sv-hairline); --sv-border-strong: #77777f;
   --sv-text: #fafafa; --sv-text-muted: #b8b8c0; --sv-text-subtle: #93939c;
   /* The accent: the light theme's violet lightened to read on the greys (9.1:1 on the page; its ink on it 8.3:1, hovered 9.6,
    * pressed 11.2); its soft fill 6.8:1 for the accent and 8.2 for its text, the pressed step 5.6. */
@@ -259,15 +267,13 @@
   /* The tooltip on the raised grey: 15.4:1 for its text (keycaps 12.1); its ring 22%, 1.9–2.0:1 on any ground. */
   --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 22%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
   --sv-tooltip-key-bg: rgb(255 255 255 / 8%); --sv-tooltip-key-text: #fafafa; --sv-tooltip-key-edge: rgb(255 255 255 / 20%);
-  /* 15.4 and 5.3 on the agent's fill; 13.7 and 7.3 on the person's (a failure 8.4, an unconfirmed mark 3.1). */
-  --sv-bubble-edge: #4b4756;
   /* The phrase's line on Grafito: the violet edge and ring dimmed to sit on the raised surface, the shadow a dark one. */
   --sv-quote-edge: #5a4e8c; --sv-quote-ring: #28243d; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(0 0 0 / 70%);
   --sv-stage-bg: radial-gradient(ellipse at 12% 0%, rgb(185 168 245 / 14%) 0, transparent 50%), linear-gradient(145deg, #161518, #111113);
   /* Grafito lifts with lighter surfaces, a white hairline and a 1px top highlight; shadows only for what floats. */
   --sv-hairline: rgb(255 255 255 / 10%); --sv-hairline-strong: rgb(255 255 255 / 16%);
   --sv-highlight: #2c2a36; --sv-selected: #373153;
-  --sv-field-edge: rgb(255 255 255 / 16%); --sv-field-edge-hover: rgb(255 255 255 / 28%);
+  --sv-field-edge: var(--sv-hairline-strong); --sv-field-edge-hover: rgb(255 255 255 / 28%);
   --sv-shadow-sunken: inset 0 1px 2px rgb(0 0 0 / 40%); --sv-shadow-control: 0 1px 2px rgb(0 0 0 / 50%);
   --sv-highlight-top: inset 0 1px 0 rgb(255 255 255 / 6%);
   --sv-shadow-xs: 0 1px 2px rgb(0 0 0 / 60%); --sv-shadow-sm: none; --sv-shadow-md: 0 16px 34px rgb(0 0 0 / 55%); --sv-shadow-lg: 0 30px 80px rgb(0 0 0 / 70%);
@@ -275,7 +281,7 @@
    * soft fill with its text (8.2, 7.1, 5.6 pressed), the danger its flat fill (white on it 4.9, hovered 6.2); the secondary a
    * translucent white over the surface with a fine white edge. */
   --sv-button-secondary-bg: rgb(255 255 255 / 6%); --sv-button-secondary-hover: rgb(255 255 255 / 10%);
-  --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: rgb(255 255 255 / 12%); --sv-button-border-hover: rgb(255 255 255 / 18%);
+  --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: var(--sv-field-edge-hover);
   --sv-switch-track-off: var(--sv-border-strong);
   --sv-switch-thumb-off: #0f0f11; --sv-switch-thumb-on: #1d1438;
   --sv-switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 60%); --sv-switch-thumb-on-shadow: 0 1px 2px rgb(0 0 0 / 35%);
@@ -320,18 +326,19 @@
   --sv-status-error: var(--sv-danger);
 }
 
-/* The person's bubble — their messages in the transcript and their sent card on the stage (decided 2026-12-01, T40 B): the
- * accent's soft fill with the body's ink, an edge a quarter of the way to the accent, a top-lit inner edge; its time and marks
- * in the muted text, a read mark in the accent's text, an unconfirmed one quieter, a failure in the danger's ink. transcript.css
- * and stage-voice.css read these. Ratios on the soft fill: the body ink 13.2:1, the muted text 5.5, a read mark 6.2, a failure 4.8,
- * an unconfirmed mark 3.3 (dark 13.7, 7.3, 8.2, 8.4, 3.1). Declared again wherever a theme is set, so a light block inside a
- * dark page (or the other way) resolves its own. */
+/* The chat's bubbles: one look for what is said wherever it stands in a box — the transcript (transcript.css), and the captions and
+ * the person's pill on the floating card (stage-voice.css, turn-pill.css), which read these and nothing of their own. Both speakers'
+ * share one shape: no visible edge, round corners, the one at the foot on the speaker's side tucked. Every fill is opaque: the card
+ * floats over whatever is on the screen. Declared again wherever a theme is set, so a light block inside a dark page (or the other way)
+ * resolves its own. */
 :root, [data-theme] {
+  --sv-bubble-edge: transparent; --sv-bubble-radius: 16px; --sv-bubble-tuck: 6px;
+  /* The agent's: the page's white with the body's ink. */
+  --sv-agent-bubble-bg: var(--sv-bg); --sv-agent-bubble-fg: var(--sv-text);
+  /* The person's (decided 2026-12-01, T40 B): the accent's soft fill with the body's ink; its time and marks in the muted text, a read
+   * mark in the accent's text, an unconfirmed one quieter, a failure in the danger's ink. Ratios on the soft fill: the body ink 13.2:1,
+   * the muted text 5.5, a read mark 6.2, a failure 4.8, an unconfirmed mark 3.3 (dark 13.7, 7.3, 8.2, 8.4, 3.1). */
   --sv-person-bubble-bg: var(--sv-accent-soft); --sv-person-bubble-fg: var(--sv-text);
-  --sv-person-bubble-edge: color-mix(in srgb, var(--sv-accent) 26%, var(--sv-accent-soft));
-  --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 -1px 0 rgb(32 16 54 / 5%);
   --sv-person-bubble-subtle: var(--sv-text-muted); --sv-person-bubble-mark: var(--sv-accent-text); --sv-person-bubble-quiet: var(--sv-disabled-text);
   --sv-person-bubble-danger: var(--sv-danger);
 }
-/* On Grafito the soft fill is dark: its top-lit edge is the faint one dark surfaces have. */
-[data-theme="dark"] { --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 6%); }

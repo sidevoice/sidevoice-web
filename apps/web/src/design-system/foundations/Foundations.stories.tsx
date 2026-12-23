@@ -96,7 +96,8 @@ const SAMPLE = "Talk to your agents while you work";
 function TypeScale() {
   const sizes = useBySize(useTokens(/^--sv-font-(xs|sm|md|lg|xl|2xl|body)$/));
   const weights = useTokens(/^--sv-weight-/);
-  const families = useTokens(/^--sv-font-(sans|mono|cjk|indic)$/);
+  const families = useTokens(/^--sv-font-(sans|display|mono|cjk|indic)$/);
+  const words = useTokens(/^--sv-call-words/);
   return (
     <>
       <section className="fd-group"><h3>Sizes (scaled by the text-size setting)</h3><div className="fd-rows">
@@ -107,6 +108,12 @@ function TypeScale() {
       </div></section>
       <section className="fd-group"><h3>Families</h3><div className="fd-rows">
         {families.map((token) => <Measured key={token} token={token}>{() => <p className="fd-type-sample" style={{ fontFamily: `var(${token})` }}>{SAMPLE} · 0123456789</p>}</Measured>)}
+      </div></section>
+      <section className="fd-group"><h3>The call's words (a size on a 680 by 660 stage, following it between the least and the most; Conversation/Call captions)</h3><div className="fd-rows">
+        {words.map((token) => <Measured key={token} token={token}>{(value) => {
+          const px = Number.parseFloat(value);
+          return px > 4 && <p className="fd-type-sample" style={{ fontFamily: "var(--sv-font-display)", fontSize: px, fontWeight: "var(--sv-weight-medium)", lineHeight: "var(--sv-call-words-line)" }}>{SAMPLE}</p>;
+        }}</Measured>)}
       </div></section>
     </>
   );

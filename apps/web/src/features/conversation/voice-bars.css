@@ -1,5 +1,5 @@
 /* VoiceBars (VoiceBars.tsx): the voice drawn as bars, every variant's drawing in one place. Where they sit, how big a wave is and
- * what colour they take (they draw in currentColor) are the caller's. */
+ * what colour they take (they draw in currentColor) are the caller's. The person's turn (TurnMark) is here too. */
 
 /* ----- wave: the voice so far */
 .voice-wave { position: relative; display: block; width: min(13rem, 44vw); height: 2.15rem; }
@@ -23,24 +23,37 @@
   .voice-wave[data-phase="transcribing"] .voice-wave-bars { animation: none; opacity: .8; }
 }
 
-/* ----- mark: five bars in the brand mark's shape (the person's pill, TurnPill), sized in the em of what holds them */
-.turn-bars { display: inline-flex; align-items: center; gap: .13em; height: 1.2em; color: var(--turn-bars, var(--sv-accent)); }
-.turn-bars i { display: block; width: .22em; height: 100%; border-radius: .11em; background: currentColor; transform: scaleY(var(--s)); }
-/* Listening: the mark writes each bar's transform at the level (no transition: one restarted on every reading is what the motion guard forbids).
- * Transcribing: they blink, a wave from the first bar to the last: down to under a third of their height and to .4 of their strength,
- * and back. Transform and opacity only. */
-.turn-bars[data-phase="transcribing"] i { animation: turn-bar-blink 1.1s ease-in-out infinite; animation-delay: calc(var(--k) * -.14s); }
-@keyframes turn-bar-blink {
-  0%, 100% { transform: scaleY(var(--s)); opacity: 1; }
-  50% { transform: scaleY(calc(var(--s) * .3)); opacity: .4; }
-}
+/* ----- the turn's lines (TurnMark): the person's voice in their pill, and the text it becomes. In the em of the pill's type; a unit is a
+ * thirteenth of it (turn-mark.ts), the lines measured from the drawing's left edge and its middle row. */
+.turn-mark { --u: calc(1em / 13); position: relative; display: inline-block; flex: none; width: calc(var(--mark-w) * var(--u)); height: 1.6em; color: var(--turn-bars, var(--sv-accent)); }
+.turn-lines, .turn-line { position: absolute; inset: 0; }
+.turn-mark > .ui-swap { position: absolute; inset: 0; display: block; }
+.turn-mark > .ui-swap > .ui-swap-face { position: absolute; inset: 0; display: block; }
+/* A line: two round ends and the middle between them, moved by the transforms TurnMark writes; as one, it blinks. */
+.turn-line > span { position: absolute; left: 0; top: 50%; width: round(var(--line) * var(--u), 1px); height: round(var(--line) * var(--u), 1px); border-radius: 50%; background: currentColor; }
+.turn-line > span:last-child { width: calc(var(--span) * var(--u)); border-radius: 0; }
+/* While it is written: each fades to a third and back, one after the other, from the moment they have lain down. */
+.turn-mark[data-lying] .turn-line { animation: turn-line-blink 449ms cubic-bezier(.37, 0, .63, 1) var(--blink) infinite alternate; }
+@keyframes turn-line-blink { to { opacity: .32; } }
 /* (a background, which forced colours take away) */
-@media (forced-colors: active) { .turn-bars i { forced-color-adjust: none; background: CanvasText; } }
-/* A device that asks for less motion: still, at the shape, dimmer. */
-.turn-bars[data-still] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
-@media (prefers-reduced-motion: reduce) {
-  .turn-bars[data-phase] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
-}
+@media (forced-colors: active) { .turn-line > span { forced-color-adjust: none; background: CanvasText; } }
+@media (prefers-reduced-motion: reduce) { .turn-mark .turn-line { animation: none; } }
+
+/* ----- the pill's last moment (turn-handover.ts): its copy, left in its place, and the message that grows out of it. */
+:where([data-turn-place]) { position: relative; }
+.turn-ghost, .turn-ghost-part { pointer-events: none; }
+.turn-ghost .turn-line, .turn-ghost-part .turn-line { animation: none !important; }
+/* A message that took a pill's place does not come in as others do; while it grows its box is the growing one's (.turn-skin). */
+[data-handed]:not([data-leaving]), [data-handed] > * { animation: none !important; }
+[data-handed="growing"] { isolation: isolate; border-color: transparent !important; background: none !important; box-shadow: none !important; }
+:where(.chat-bubble[data-handed="growing"]) { position: relative; }
+/* (its words start as far down as the pill stood: outside its row they would make the list taller, and it follows its foot) */
+.chat-message-row:has(> [data-handed="growing"]) { overflow: clip; }
+.turn-skin, .turn-skin > span { position: absolute; left: 0; top: 0; }
+.turn-skin, .turn-rim { z-index: -1; box-sizing: border-box; }
+.turn-words { position: absolute; inset: 0; pointer-events: none; }
+.turn-words > .chat-meta { visibility: hidden; }
+.turn-skin > span { transform-origin: 0 0; }
 
 /* ----- meter: five fully rounded bars, `--vm-max` px at the tallest (set by the component): a middle that scales and two round ends
  * that slide with it, so every moving part is a transform. Each bar's height (`--h`, px) is a reading the component wrote, or,

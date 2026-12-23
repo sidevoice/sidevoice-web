@@ -11,7 +11,8 @@ Earlier experiments reference MLX Audio, Pocket TTS and FluidAudio.
 
 The web, and so the desktop app's call controls card, bundles the Inter typeface
 (`apps/web/public/fonts/`), under the SIL Open Font License 1.1, with its
-licence beside it (`OFL.txt`).
+licence beside it (`OFL.txt`). The words of a call are set in the DM Sans typeface,
+from the same folder and under the same licence (`DMSans-OFL.txt`).
 
 The web's agent creatures (`apps/web/src/features/avatar/creature/`) are drawn with
 three.js, which the web bundles (MIT, notice below). The creatures' eye language — big

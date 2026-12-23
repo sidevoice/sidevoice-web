@@ -7,6 +7,7 @@ import { translator, uiLanguage } from "../../i18n/translator";
 import { TextLayoutContext } from "./FoldedText";
 import { MessageGroup, TranscriptShown } from "./MessageGroup";
 import { transcriptBlocks } from "./transcript-blocks";
+import { dropTurns } from "./turn-handover";
 
 export { dayLabel } from "./transcript-blocks";
 
@@ -62,6 +63,8 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
   const before = last.current;
   arrival.current.current = visible && !!before && before.thread === conversation.thread && ids.filter((id) => !before.ids.has(id)).length <= 2;
   arrival.current.after = !open && before ? before.open : null;
+  // A turn's copy is its conversation's.
+  useLayoutEffect(() => dropTurns, [conversation.thread]);
   useEffect(() => { last.current = { thread: conversation.thread, ids: new Set(ids), open }; });
 
   const following = () => atFoot.current || performance.now() < pinnedUntil.current;
@@ -147,7 +150,7 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
       <div id="messages" ref={viewport} role="log" aria-live="polite" onScroll={readScroll}>
         <TranscriptShown.Provider value={arrival.current}>
         <TextLayoutContext.Provider value={width ? width + fonts / 1000 : 0}>
-          <div className="messages-content" ref={content}>
+          <div className="messages-content" data-turn-place="foot" ref={content}>
             {empty && <div className="messages-empty"><TranscriptLinesIcon size={28} /><Text>{t("messages.empty")}</Text></div>}
             {blocks.map((block) => block.kind === "day"
               ? <div className="message-day" key={block.key}><Text as="span" size="xs" tone="muted" weight="medium">{block.label}</Text></div>

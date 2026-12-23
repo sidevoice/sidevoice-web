@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { VoiceBars, type WaveformPhase } from "./VoiceBars";
-import { TurnPill } from "./TurnPill";
 import { TryTake } from "../settings/TryTake";
 import { takeColumns } from "../settings/take-audio";
 import { translator } from "../../i18n/translator";
@@ -11,13 +10,13 @@ import "../call/stage-voice.css";
 import "../settings/model-prepare.css";
 import "../settings/turn-try.css";
 
-/* The voice drawn as bars: one component, four variants. Was five copies (T20): the live waveform (VoiceWaveform), the pill's
- * five bars (TurnPill's own), the call bar's five bars (MicWave), the floating card's five bars (its YourWave, a copy of
+/* The voice drawn as bars: one component, three variants. Was five copies (T20): the live waveform (VoiceWaveform), the
+ * pill's five bars (now a drawing of its own, TurnMark: Product/Conversation/TurnPill), the call bar's five bars (MicWave), the floating card's five bars (its YourWave, a copy of
  * MicWave's CSS at another size) and a try's take (TryTake's own SVG, which re-declared the waveform's pitch). Each variant keeps
- * the render path its place needs (the wave and the mark move by transforms only, the meter reads a level the runtime writes with
- * no render: desktop#149); the pitch, the mark's shape, the rounded bar, reduced motion and the labels are written once. A
- * synthetic voice stands in for the microphone. Under prefers-reduced-motion the wave is five still bars and the mark holds its
- * shape: emulate the media query in the browser's devtools to see them. */
+ * the render path its place needs (the wave moves by transforms only, the meter reads a level the runtime writes with no
+ * render: desktop#149); the pitch, the rounded bar, reduced motion and the labels are written once. A synthetic voice stands in for
+ * the microphone. Under prefers-reduced-motion the wave is five still bars: emulate the media query in the browser's devtools to
+ * see them. */
 
 /** A voice-like level, 0 to 1, with pauses: two slow sines and a gate. */
 const speech = () => {
@@ -59,7 +58,7 @@ function Label({ children }: { children: ReactNode }) {
   return <p className="catalogue-label">{children}</p>;
 }
 
-/** Listening for a while, then transcribing: what a turn does (the shape freezes, then breathes or blinks), over and over. */
+/** Listening for a while, then transcribing: what a turn does (the shape freezes, then breathes), over and over. */
 function useTurnPhase() {
   const [phase, setPhase] = useState<WaveformPhase>("listening");
   useEffect(() => {
@@ -69,10 +68,9 @@ function useTurnPhase() {
   return phase;
 }
 
-function Turn({ variant }: { variant: "wave" | "mark" }) {
+function Turn() {
   const phase = useTurnPhase();
-  return <div><Label>{`Turn: ${phase}`}</Label>{variant === "wave" ? <VoiceBars variant="wave" phase={phase} level={speech} />
-    : <span style={{ fontSize: 26 }}><VoiceBars variant="mark" phase={phase} level={speech} /></span>}</div>;
+  return <div><Label>{`Turn: ${phase}`}</Label><VoiceBars variant="wave" phase={phase} level={speech} /></div>;
 }
 
 const meta = {
@@ -85,12 +83,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The four variants side by side, each fed the same synthetic voice. */
+/** The three variants side by side, each fed the same synthetic voice. */
 export const Variants: Story = {
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(160px, max-content) minmax(0, 1fr)", gap: "22px 28px", alignItems: "center" }}>
       <Label>wave · what was said, scrolling</Label><VoiceBars variant="wave" phase="listening" level={speech} />
-      <Label>mark · the person's turn</Label><span style={{ fontSize: 26 }}><VoiceBars variant="mark" phase="listening" level={speech} /></span>
       <Label>meter · from --mic-level (call bar, 22px)</Label><MicLevel><VoiceBars variant="meter" /></MicLevel>
       <Label>meter · from readings (floating card, 16px)</Label><CardMeter />
       <Label>take · a recording, drawn once</Label><div style={{ width: 320, height: 40, color: "var(--sv-accent)" }}><VoiceBars variant="take" columns={takeColumns(TAKE, 64)} /></div>
@@ -103,7 +100,7 @@ export const Variants: Story = {
 export const Wave: Story = {
   render: () => (
     <div className="catalogue-stack">
-      <Turn variant="wave" />
+      <Turn />
       <div><Label>Transcribing from the start (nothing heard yet: the floor line)</Label><VoiceBars variant="wave" phase="transcribing" level={speech} /></div>
       <div><Label>Listening to silence</Label><VoiceBars variant="wave" phase="listening" level={() => 0} /></div>
     </div>
@@ -120,18 +117,6 @@ export const WaveSizes: Story = {
         <div className="model-try"><span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={speech} /></span></div></div>
       <div><Label>Settings · end-of-turn try (.turn-try .model-try-wave)</Label>
         <div className="turn-try"><span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={speech} /></span></div></div>
-    </div>
-  ),
-};
-
-/** The mark: five bars in the brand mark's shape, following the voice, blinking while it is transcribed; in its pill on the
- *  transcript and on the stage (TurnPill). */
-export const Mark: Story = {
-  render: () => (
-    <div className="catalogue-stack">
-      <Turn variant="mark" />
-      <div><Label>TurnPill · inline (the transcript)</Label><div className="transcript"><TurnPill className="chat-bubble" data-role="user" phase="listening" level={speech} /></div></div>
-      <div><Label>TurnPill · stage</Label><div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap card person pill" size="stage" phase="listening" level={speech} /></div></div>
     </div>
   ),
 };
