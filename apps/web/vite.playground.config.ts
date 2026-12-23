@@ -33,7 +33,7 @@ const config: UserConfig = {
   ...app,
   base: "/",
   plugins: [...flat(app.plugins).filter((plugin) => !named(plugin, "sidevoice-build-id")), playgroundFiles],
-  build: { outDir, emptyOutDir: true, rollupOptions: { input: { playground: "playground.html", pill: "pill.html" } } },
+  build: { outDir, emptyOutDir: true, rollupOptions: { input: { playground: "playground.html" } } },
 };
 
 export default config;
