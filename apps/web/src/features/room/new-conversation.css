@@ -1,12 +1,10 @@
 /* The New conversation panel (NewConversation.tsx): wider than a popover's 20rem, so the phrase to say has room (on a desktop
  * a short one stays on one line, a long one balances over two); a phone's, the screen's width less its margins. */
-.connect-popover { width: min(30rem, calc(100vw - 24px)); --pop-pad: var(--sv-space-5); }
+.connect-popover { position: relative; width: min(30rem, calc(100vw - 24px)); --pop-pad: var(--sv-space-5); }
 @media (max-width: 559px), (max-width: 899px) and (pointer: coarse) { .connect-popover { --pop-pad: var(--sv-space-4); } }
-/* The heading line and the × share the first row. The × comes last in the page, so it is placed here; it is taller than the
- * line, and its margins give that back, so the row is the line's own height and the × sits level with it, near the corner. */
-.connect-popover :is(.connect-popover-title, .connect-popover-close) { grid-area: 1 / 1; }
-.connect-popover .connect-popover-title { padding-inline-end: var(--sv-space-8); }
-.connect-popover .connect-popover-close { align-self: start; justify-self: end; margin-block: calc(-1 * var(--sv-space-1-5)); margin-inline-end: calc(-1 * var(--sv-space-2)); }
+/* The × (last in the page) sits over the title's first line, level with it, near the corner; the title is kept clear of it. */
+.connect-popover .connect-popover-title { display: block; padding-inline-end: var(--sv-space-8); }
+.connect-popover .connect-popover-close { position: absolute; top: calc(var(--pop-pad) - var(--sv-space-1-5)); inset-inline-end: calc(var(--pop-pad) - var(--sv-space-2)); }
 /* A phone on its side: the room above or below the button can be some 160px, wherever in the list the button is. Tighter, so
  * all of it is in sight without scrolling. */
 @media (max-height: 500px) { .connect-popover { --pop-pad: var(--sv-space-3); --pop-gap: var(--sv-space-2); } }

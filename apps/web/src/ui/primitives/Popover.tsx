@@ -76,7 +76,7 @@ function reachable(box: HTMLDivElement | null) {
 
 /** The popover's surface drawn where it is put, open and still, with no trigger: the catalogue's specimens and side-by-side
  *  comparisons (an open popover floats over the page, and closes when another takes the focus). It wears what an open one
- *  wears; `className` is the product panel's own (its width, its padding). */
-export function PopoverSurface({ label, className, layout = "text", children }: { label: string; className?: string; layout?: PopoverLayout; children: ReactNode }) {
-  return <div role="group" aria-label={label} className={cn("ui-popover", "ui-popover--still", className)} data-layout={layout}><PopoverBody>{children}</PopoverBody></div>;
+ *  wears, its `title` too; `className` is the product panel's own (its width, its padding). */
+export function PopoverSurface({ label, title, className, layout = "text", children }: { label: string; title?: ReactNode; className?: string; layout?: PopoverLayout; children: ReactNode }) {
+  return <div role="group" aria-label={label} className={cn("ui-popover", "ui-popover--still", className)} data-layout={layout}><PopoverBody>{title && <p className="ui-popover-title">{title}</p>}{children}</PopoverBody></div>;
 }

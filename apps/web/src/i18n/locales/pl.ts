@@ -57,7 +57,7 @@ export const messages: Messages = {
   "sidebar.newCopy": "Kopiuj wiadomość dla agenta",
   "connect.body": "W sesji swojego agenta powiedz:",
   "connect.phrase": "Połącz tę rozmowę z Sidevoice.",
-  "connect.notYet": "Nie możesz jeszcze rozpocząć rozmowy z tego miejsca.",
+  "connect.notYet": "Nie możesz jeszcze rozpocząć stąd rozmowy.",
 
   "state.inCall": "W połączeniu",
   "state.working": "Pracuje",

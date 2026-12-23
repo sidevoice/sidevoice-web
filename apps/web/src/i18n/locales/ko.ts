@@ -52,7 +52,7 @@ export const messages: Messages = {
   "sidebar.new": "새 대화",
   "sidebar.newTitle": "에이전트를 연결해서 말을 걸어 보세요",
   "sidebar.newCopy": "에이전트에게 보낼 메시지 복사",
-  "connect.body": "에이전트 세션에서 이렇게 말해 주세요.",
+  "connect.body": "에이전트 세션에서 이렇게 말해 주세요:",
   "connect.phrase": "이 대화를 Sidevoice에 연결해 줘.",
   "connect.notYet": "아직은 여기서 대화를 시작할 수 없어요.",
   "state.inCall": "통화 중",

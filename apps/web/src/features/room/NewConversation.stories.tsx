@@ -34,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 /** The panel, open: the popover's frame (raised surface, its border and shadow, 30rem) around what to tell the agent, the
  *  × at its top corner (here it closes nothing: the panel is drawn in the page). */
 export const Panel: Story = {
-  render: () => <PopoverSurface label={translator()("sidebar.new")} className="connect-popover"><NewConversationPanel onClose={() => {}} /></PopoverSurface>,
+  render: () => <PopoverSurface label={translator()("sidebar.new")} title={translator()("connect.body")} className="connect-popover"><NewConversationPanel onClose={() => {}} /></PopoverSurface>,
 };
 
 /** The sidebar's button (secondary, the column's width): it opens the panel above it (in the rail, to the right of its
