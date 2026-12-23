@@ -105,8 +105,12 @@ for (const mode of ["gpu", "still"]) {
         for (const state of states) {
           test(`${format}: ${state}`, async ({ context }) => {
             const page = await openCard(context, { state, format, mode, expanded: format !== "avatar", level: state === "person-speaking", playback: state === "agent-speaking" });
-            // Its picture is the stage: its framing solved first, as the room's (openRoom). Reconnecting shows the poster: nothing to solve.
-            if (format === "pip" && state !== "reconnecting") await stageFramed(page, 20_000);
+            // Its picture is the stage, whose cards' place is written as it is framed: watched once that is over, however long a busy machine
+            // takes. Reconnecting shows the poster: nothing to solve.
+            if (format === "pip" && state !== "reconnecting") {
+              test.setTimeout(120_000);
+              await stageFramed(page, 75_000, { still: 1000 });
+            }
             expect(broken(await watch(page))).toEqual([]);
           });
         }

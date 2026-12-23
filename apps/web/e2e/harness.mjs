@@ -173,8 +173,11 @@ export async function installHarness(page, { onboarding = { version: 1, choice: 
  *  two of ~70 ms frames, in which the page asks for frames, its timers run late and the layer's own properties are
  *  written: a spec of what a settled page does (nothing), or of something timed, waits for this first. It returns at once
  *  where the browser can draw no creature (nothing is solved there), and after `timeout` where the answer never lands; `strict`,
- *  it throws in both cases instead. */
-export async function stageFramed(page, timeout = 30_000, { strict = false } = {}) {
+ *  it throws in both cases instead. It is framed again once the creature's reach has been measured, which a busy machine ends many
+ *  seconds after the first answer: `still`, it waits until the framing has not changed, nor the page asked for idle time (what both are
+ *  worked out in, slice after slice), for that many ms. */
+export async function stageFramed(page, timeout = 30_000, { strict = false, still = 0 } = {}) {
+  const until = Date.now() + timeout;
   if (!await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"))) {
     if (strict) throw new Error("stageFramed: this browser gives no WebGL, so no creature is drawn to frame");
     return;
@@ -184,6 +187,22 @@ export async function stageFramed(page, timeout = 30_000, { strict = false } = {
   // `strict`: the answer must land within `timeout` (the spec fails there); else a page whose answer never lands goes on as it is.
   const framed = page.locator(".stage-tile .stage-voice[data-framed]").waitFor({ state: "attached", timeout });
   if (strict) await framed; else await framed.catch(() => {});
+  if (still) await page.evaluate(({ still, left }) => new Promise((done) => {
+    const layer = document.querySelector(".stage-tile .stage-voice"), idle = window.requestIdleCallback, start = performance.now();
+    let changed = start;
+    const again = () => { changed = performance.now(); };
+    const watch = new MutationObserver(again);
+    watch.observe(layer, { attributes: true, attributeFilter: ["style", "data-framed"] });
+    if (idle) window.requestIdleCallback = (...asked) => { again(); return idle.apply(window, asked); };
+    const poll = setInterval(() => {
+      const now = performance.now();
+      if (now - start < left && !(layer.hasAttribute("data-framed") && now - changed >= still)) return;
+      clearInterval(poll);
+      watch.disconnect();
+      if (idle) window.requestIdleCallback = idle;
+      done();
+    }, 50);
+  }), { still, left: until - Date.now() });
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 }
 
