@@ -67,7 +67,7 @@
 .model-runtime-options { display: grid; gap: var(--sv-space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
 .model-runtime-option { display: flex; align-items: flex-start; gap: var(--sv-space-3); margin-inline: calc(-1 * var(--sv-space-2)); padding: var(--sv-space-2); border-radius: var(--sv-radius-sm); cursor: pointer; }
 @media (hover: hover) { .model-runtime-option:not([data-disabled]):hover { background: var(--sv-highlight); } }
-.model-runtime-option[data-checked] { background: var(--sv-accent-soft); }
+.model-runtime-option[data-checked] { background: var(--sv-selected); }
 .model-runtime-option[data-disabled] { cursor: not-allowed; opacity: 1; }
 .model-runtime-option:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .model-runtime-option[data-disabled] .model-runtime-title, .model-runtime-option[data-disabled] .model-runtime-detail { color: var(--sv-disabled-text); }

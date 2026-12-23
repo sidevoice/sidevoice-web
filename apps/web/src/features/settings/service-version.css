@@ -10,7 +10,7 @@
 .svc-number { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; }
 /* The app's row: its icon, its name, its version. */
 .ui-group-card > .svc-app-row { display: flex; align-items: center; gap: var(--sv-space-4); }
-.svc-app-icon { display: block; flex: none; width: 40px; height: 40px; border-radius: 10px; box-shadow: var(--sv-shadow-sm); }
+.svc-app-icon { display: block; flex: none; width: 40px; height: 40px; border-radius: var(--sv-radius-md); box-shadow: var(--sv-shadow-sm); }
 
 /* A machine as a row that opens its page (Settings › Updates, Remote machines): a ListRow — its icon, its name over its
  * version, its badge, a chevron. The name and a tag beside it (This device) wrap onto lines of their own where the row is
@@ -19,4 +19,4 @@
 .svc-link-name { overflow-wrap: anywhere; }
 .svc-link-row .ui-list-row-title > .ui-badge { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .svc-link-row .ui-list-row-trail { flex-shrink: 0; max-width: 55%; }
-.svc-machine-icon { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+.svc-machine-icon { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); color: var(--sv-accent-text); }
