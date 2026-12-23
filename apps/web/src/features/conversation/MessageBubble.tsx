@@ -51,7 +51,7 @@ export function MessageTime({ time }: { time: number }) {
  *  it while it goes (T20: the stage drew its own). */
 export function CancelTurn({ onCancel, disabled }: { onCancel?: () => void; disabled?: boolean } = {}) {
   const t = translator();
-  return <IconButton size="xs" shape="circle" variant="secondary" className="turn-cancel" label={t("messages.cancel")} disabled={disabled}
+  return <IconButton size="xs" shape="circle" variant="ghost" className="turn-cancel" label={t("messages.cancel")} disabled={disabled}
     onClick={() => { onCancel?.(); void window.sidevoiceActions?.cancelInput(); }}><TurnCancelIcon /></IconButton>;
 }
 

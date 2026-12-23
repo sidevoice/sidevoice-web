@@ -1,6 +1,7 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { receiptView } from "../../state/room-session-state.js";
 import { TranscriptReceipt } from "../conversation/MessageBubble";
+import { takeTurn } from "../conversation/turn-handover";
 import { BalloonTail } from "./BalloonTail";
 import { LitText } from "./LitText";
 import { PagedText } from "./PagedText";
@@ -45,8 +46,11 @@ export function AgentCaption({ text, spoken, leaving = false, tail = true, look 
 export function SentCaption({ text, delivery, leaving = false, look = "card" }: { text: string; delivery?: string; leaving?: boolean;
   look?: CaptionsLook }) {
   const receipt = delivery && receiptView(delivery).label ? delivery : null;
+  // It grows out of the pill it was, where there was one.
+  const card = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (card.current && !leaving) takeTurn(card.current); }, []);
   return (
-    <div className="vcap card person sent" data-leaving={leaving || undefined} translate="no"
+    <div ref={card} className="vcap card person sent" data-leaving={leaving || undefined} translate="no"
       style={look === "card" ? undefined : { "--vcap-lines": replyLines(look) } as CSSProperties}>
       <span className="vcap-said"><span>{text}</span></span>
       {receipt && <TranscriptReceipt state={receipt} className="chat-receipt vcap-receipt" />}

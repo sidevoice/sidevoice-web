@@ -147,7 +147,7 @@ export function MessageList({ conversation: view, visible = true, inCall = true 
       <div id="messages" ref={viewport} role="log" aria-live="polite" onScroll={readScroll}>
         <TranscriptShown.Provider value={arrival.current}>
         <TextLayoutContext.Provider value={width ? width + fonts / 1000 : 0}>
-          <div className="messages-content" ref={content}>
+          <div className="messages-content" data-turn-place="foot" ref={content}>
             {empty && <div className="messages-empty"><TranscriptLinesIcon size={28} /><Text>{t("messages.empty")}</Text></div>}
             {blocks.map((block) => block.kind === "day"
               ? <div className="message-day" key={block.key}><Text as="span" size="xs" tone="muted" weight="medium">{block.label}</Text></div>

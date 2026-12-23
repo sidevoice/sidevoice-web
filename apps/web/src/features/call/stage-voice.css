@@ -87,9 +87,9 @@
 .vcap.sent .vcap-said > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
 /* The person's pill (TurnPill, the one the transcript and the card share): its padding and inside are its own
- * (conversation/turn-pill.css); the card draws it as the pill says (--turn-*: its fill, edge, inner light and
- * its glyph's ink) at the pill's type (--pill-fs, a share of the person's), without the card's padding. */
-.vcap.card.pill { padding: var(--pill-pad); border-radius: var(--sv-radius-pill, 999px); font-size: var(--pill-fs); line-height: 1;
+ * (conversation/turn-pill.css); the card draws it as the pill says (--turn-*: its fill, edge and inner
+ * light) at the pill's type (--pill-fs, a share of the person's), without the card's padding, in the shape of what it becomes (.sent). */
+.vcap.card.pill { padding: var(--pill-pad); border-bottom-right-radius: 6px; font-size: var(--pill-fs); line-height: 1;
   --vcap-fill: var(--turn-fill); --vcap-ink: var(--turn-ink); --vcap-edge: var(--turn-edge); --vcap-inner: var(--turn-inner); }
 
 /* The turn's spoken announcement (TurnAnnouncer): text for a screen reader only. Its own rule, because the floating card's page does
@@ -159,7 +159,7 @@
 .stage-voice[data-look="lower-third"] > .vcap.card.sent:has(.vcap-receipt) { grid-template-columns: 16px minmax(0, 1fr) 16px; }
 .stage-voice[data-look="lower-third"] > .vcap.card.sent:has(.vcap-receipt) .vcap-said { grid-column: 2; }
 .stage-voice[data-look="lower-third"] > .vcap.sent .vcap-receipt { grid-column: 3; justify-content: flex-end; }
-.stage-voice[data-look="lower-third"] .vcap .turn-bars { color: #cdbbf0; }
+.stage-voice[data-look="lower-third"] > .vcap.card.pill { border-radius: 12px; }
 .stage-voice[data-look="lower-third"] .vcap-receipt { color: rgb(255 255 255 / 75%); }
 .stage-voice[data-look="lower-third"] .vcap-receipt[data-state="read"] { color: #d9cbf5; }
 .stage-voice[data-look="lower-third"] .vcap-receipt[data-state="unconfirmed"] { color: rgb(255 255 255 / 55%); }
@@ -187,6 +187,6 @@
 .stage-captions > .vcap.sent .vcap-receipt { position: absolute; top: calc(100% + 2px); left: 50%; padding: 0; transform: translateX(-50%); }
 .stage-captions > .vcap.sent .vcap-said { padding-top: 0; margin-top: 0; }
 .stage-captions > .vcap.sent .vcap-said > span { -webkit-line-clamp: var(--vcap-lines, 2); line-clamp: var(--vcap-lines, 2); }
-.stage-captions > .vcap.card.pill { --turn-fill: transparent; --turn-edge: transparent; --turn-inner: none; --turn-ink: var(--sv-accent-text); --turn-bars: var(--sv-accent-text); --pill-fs: var(--fs); height: var(--lh); padding: 0; }
+.stage-captions > .vcap.card.pill { --turn-fill: transparent; --turn-edge: transparent; --turn-inner: none; --turn-ink: var(--sv-accent-text); --turn-bars: var(--sv-accent-text); --pill-fs: calc(var(--fs) * 13 / 15); height: var(--lh); padding: 0; }
 /* Both speakers' words stand in one place with no ground of their own: what is leaving is gone at once as another comes in. */
 .stage-captions:has(> .vcap:not([data-leaving])) > .vcap[data-leaving] { visibility: hidden; }

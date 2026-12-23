@@ -99,7 +99,8 @@
  * reduced motion only the fade. */
 .chat-message-row[data-arrived="true"] > .chat-bubble { transform-origin: 0 100%; animation: tr-arrive var(--sv-dur-enter) var(--sv-ease-out) both; }
 .message-group[data-role="user"] .chat-message-row[data-arrived="true"] > .chat-bubble { transform-origin: 100% 100%; }
-/* What the person's open turn becomes: its bubble was there already and stays as it is; the words come into it. */
+/* What the person's open turn becomes: it grows out of the pill (turn-handover.ts); where it cannot (less motion asked for), its bubble
+ * was there already and stays as it is, and the words come into it. */
 .chat-message-row[data-arrived="turn"] > .chat-bubble > * { animation: tr-arrive-fade var(--sv-dur-fast) var(--sv-ease-out) both; }
 @keyframes tr-arrive { from { opacity: 0; translate: 0 6px; scale: .97; } }
 @keyframes tr-arrive-fade { from { opacity: 0; } }
@@ -233,17 +234,16 @@
 .working-label { display: inline-flex; align-items: center; gap: 7px; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 /* The working dot is the conversations' own (a StatusDot: its colour, its blink, its halo under reduced motion), in the row's flow. */
 
-/* ----- the person's open turn, without STT streaming (today): a pill with the microphone and its bars, then the
- * transcript's lines and the same five bars blinking while it is transcribed (TurnPill), and the round × that takes it back,
- * until it is sent. Here it is already the bubble it becomes: its fill, its shape and its height, the bars in the accent. It is
+/* ----- the person's open turn, without STT streaming (today): the pill (TurnPill), its lines following their voice and lying as text
+ * while it is transcribed, and the × that takes it back, until it is sent. Here it is already the bubble it becomes: its fill, its
+ * shape and its height, its lines in the accent, starting where the words will. It is
  * drawn at the pill's type (--pill-fs, line-height 1); inline-flex and the padding are the pill's own: this rule ties
  * its (equal weight), whichever sheet loads first. */
 .transcript .chat-bubble.turn-pill[data-size] {
   --turn-fill: var(--sv-person-bubble-bg); --turn-edge: transparent; --turn-inner: none; --turn-ink: var(--sv-accent-text); --turn-bars: var(--sv-accent-text);
   --pill-pad: 9px 14px; min-height: calc(21px * var(--sv-line-k, 1) + 21px);
 }
-/* (its × is a 24px circle, taller than a line: a px less above and below, or the pill is 2px taller than the message it becomes) */
-.transcript .chat-bubble.turn-pill[data-action] { --pill-pad: 8px 9px 8px 14px; }
+.transcript .chat-bubble.turn-pill[data-action] { --pill-pad: 9px 9px 9px 14px; }
 .chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad);
   --chat-bubble-fs: var(--pill-fs); --bubble-line: 1; --bubble-fill: var(--turn-fill); --bubble-ink: var(--turn-ink); --bubble-edge: var(--turn-edge); --bubble-inner: var(--turn-inner); }
 

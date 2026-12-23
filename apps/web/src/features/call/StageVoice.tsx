@@ -47,7 +47,7 @@ const FILL = Array.from({ length: 90 }, () => "mmmm").join(" ");
  *  not anything is (stage-voice.css .stage-captions). What else it is given (the agent's harness and model) shows while nothing is. */
 export function PageCaptions({ children }: { children: ReactNode }) {
   const { size } = useCaptionsOptions();
-  return <div className="stage-captions" data-look="page" style={{ "--captions-scale": CAPTIONS_SIZE_SCALE[size] } as CSSProperties}>{children}</div>;
+  return <div className="stage-captions" data-look="page" data-turn-place style={{ "--captions-scale": CAPTIONS_SIZE_SCALE[size] } as CSSProperties}>{children}</div>;
 }
 
 /** The tile's layer: it asks the creature for its framing and, on the desktop card's picture (`plain`), lays the cards under it.
@@ -212,7 +212,7 @@ export function StageVoice({ frame, turn, handset, onGround, plain = false, chil
     "--voice-top": top == null ? undefined : `${top}px`, "--voice-top-sent": topAny == null ? undefined : `${topAny}px`,
   } : {}) as CSSProperties;
   return (
-    <div ref={layer} className="stage-voice" data-framed={solved && !pending ? "" : undefined} style={style}>
+    <div ref={layer} className="stage-voice" data-turn-place data-framed={solved && !pending ? "" : undefined} style={style}>
       {!apart && <>
         <div ref={agent} className="vcap card agent meas" aria-hidden="true"><span className="paged-text"><span className="paged-text-run">{FILL}</span></span></div>
         <TurnPill ref={pill} className="vcap card person pill meas" size="stage" phase="listening" frozen aria-hidden="true" action={<span className="turn-cancel-space" />} />

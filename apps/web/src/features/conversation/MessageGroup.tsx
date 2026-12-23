@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, memo, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { avatarFor } from "../avatar/avatar-spec";
 import { stillAvatar } from "../avatar/avatar-state";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
@@ -8,6 +8,7 @@ import { DraftBubble, OpenTurn, WorkingRow } from "./LiveRows";
 import { MessageBubble, type BubblePosition } from "./MessageBubble";
 import { UnheardMark } from "./UnheardMark";
 import { hearingOf } from "./UnheardReply";
+import { takeTurn } from "./turn-handover";
 import type { LiveRow, RunView } from "./transcript-blocks";
 
 /** The agent's face in the transcript ('overflow', T37, T41): its whole creature, 44px, no frame, a soft drop shadow,
@@ -34,12 +35,15 @@ export const ARRIVED_MS = 400;
 function MessageRow({ mine = false, children }: { mine?: boolean; children: ReactNode }) {
   const shown = useContext(TranscriptShown);
   const [arrived, setArrived] = useState<boolean | "turn">(() => mine && shown.after ? shown.current && shown.after === "turn" && "turn" : shown.current);
+  // What their open turn becomes grows out of its pill.
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const bubble = arrived === "turn" && row.current?.querySelector<HTMLElement>(":scope > .chat-bubble"); if (bubble) takeTurn(bubble); }, []);
   useEffect(() => {
     if (!arrived) return;
     const timer = setTimeout(() => setArrived(false), ARRIVED_MS);
     return () => clearTimeout(timer);
   }, [arrived]);
-  return <div className="chat-message-row" data-arrived={arrived || undefined}>{children}</div>;
+  return <div ref={row} className="chat-message-row" data-arrived={arrived || undefined}>{children}</div>;
 }
 
 function LiveRowView({ row, position }: { row: LiveRow; position: BubblePosition }) {

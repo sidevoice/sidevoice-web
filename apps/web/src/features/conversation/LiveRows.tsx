@@ -15,10 +15,10 @@ export function WorkingRow({ position }: { position: BubblePosition }) {
   </div>;
 }
 
-/** The person's open turn without STT streaming, as today (T36: the icon sits where the words will come): a pill with the
- *  microphone and its bars while they speak, the same bars, pulsing, and no word while it is transcribed (a screen reader hears
- *  "Transcribing" once, from the stage's announcer: these bars are labelled, not live), and the round × that takes it back while that can be done. The words
- *  come as the message, once sent. */
+/** The person's open turn without STT streaming, as today (T36: it sits where the words will come): the pill, its lines following
+ *  their voice while they speak and lying as text while it is transcribed (a screen reader hears "Transcribing" once, from the stage's
+ *  announcer: these are labelled, not live), and the × that takes it back while that can be done. The words come as the message, once
+ *  sent, which grows out of it. */
 export function OpenTurn({ phase, cancellable }: { phase: "listening" | "transcribing"; cancellable: boolean }) {
   return <TurnPill className="chat-bubble" data-role="user" phase={phase} action={cancellable && <CancelTurn />} />;
 }

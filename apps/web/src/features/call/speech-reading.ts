@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState, useCallback, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, useCallback, type RefObject } from "react";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
 import { readingMoves, readingPosition, readOn, type Reading } from "./speech-chunks";
 
@@ -51,7 +51,8 @@ export function useSentTurns(conversation: ConversationView): { turns: SentTurn[
   const own = useRef({ thread: conversation.thread, seen: lastKey, spoke: false });
   if (own.current.thread !== conversation.thread) own.current = { thread: conversation.thread, seen: lastKey, spoke: false };
   if (pending) own.current.spoke = true;
-  useEffect(() => {
+  // Before the drawing that let go of the pill is painted: what was sent grows out of it.
+  useLayoutEffect(() => {
     if (lastKey === own.current.seen) return;
     own.current.seen = lastKey;
     if (!own.current.spoke || !lastUser?.text.trim()) return;
