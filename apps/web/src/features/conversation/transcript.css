@@ -316,5 +316,5 @@
 
 /* Nothing said yet: the panel says so instead of standing empty. */
 .messages-content:has(> .messages-empty) { flex: 1; }
-.messages-empty { display: grid; justify-items: center; align-content: center; gap: var(--sv-space-3); margin: auto 0; padding: var(--sv-space-8) var(--sv-space-6); text-align: center; color: var(--sv-text-subtle); }
+.messages-empty { display: grid; justify-items: center; align-content: center; gap: var(--sv-space-3); margin: auto 0; padding: var(--sv-space-8) var(--sv-space-6); text-align: center; color: var(--sv-text-muted); }
 .messages-empty p { max-width: 28ch; margin: 0; font-size: var(--sv-font-sm); line-height: calc(20px * var(--sv-line-k, 1)); }

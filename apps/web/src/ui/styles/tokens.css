@@ -157,7 +157,7 @@
   --sv-input-bg: #ffffff;
   --sv-hover: rgb(32 24 69 / 5%);
   --sv-pressed: rgb(32 24 69 / 9%);
-  --sv-border: #e6e4ee;
+  --sv-border: var(--sv-hairline); /* a surface's edge, a divider: the hairline, whichever way it is drawn (border or ring) */
   --sv-border-strong: #87849a;
   --sv-text: #21202c;
   --sv-text-muted: #5d5a6c;
@@ -208,9 +208,10 @@
   /* Hairlines: semi-transparent in the brand's hue, so they read on any ground; drawn as a ring (box-shadow 0 0 0 1px) where
    * they stack with elevation. A boundary that identifies a control keeps 3:1 (--sv-border-strong) instead. */
   --sv-hairline: rgb(32 24 69 / 9%); --sv-hairline-strong: rgb(32 24 69 / 15%);
-  /* The row the pointer or the keys are on; the one segment or section in use; a field's fine edge, and hovered. */
+  /* The row the pointer or the keys are on; the one segment or section in use; a field's fine edge, and hovered (a secondary
+   * button's too: --sv-button-border reads the same base, so a control beside another has its edge). */
   --sv-highlight: #f2f0f9; --sv-selected: #e7e3f4;
-  --sv-field-edge: rgb(32 24 69 / 15%); --sv-field-edge-hover: rgb(32 24 69 / 28%);
+  --sv-field-edge: var(--sv-hairline-strong); --sv-field-edge-hover: rgb(32 24 69 / 28%);
   /* Elevation: layered shadows whose offsets roughly double, one light from above, tinted in the ink's violet (32 16 54), never black. */
   --sv-shadow-sunken: inset 0 0 0 0 transparent;
   --sv-shadow-control: 0 1px 1.5px rgb(32 16 54 / 5%);
@@ -226,7 +227,7 @@
    * steps; its text is the body's, 14.9:1 and more. Mustard (--sv-voice) is the brand's and "needs attention"'s colour, never a
    * button's. Ratios held by styles/palette.test.ts. */
   --sv-button-secondary-bg: #ffffff; --sv-button-secondary-hover: #f8f7fb; --sv-button-secondary-active: #f0eff6;
-  --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: rgb(32 24 69 / 28%);
+  --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: var(--sv-field-edge-hover);
   /* Switch (styles/components.css): a filled track and a white thumb, grey off (3.6:1 on white and for the thumb on it; hovered
    * 5.9) and the accent on. */
   --sv-switch-track-off: var(--sv-border-strong);
@@ -240,7 +241,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --sv-bg: #0f0f11; --sv-bg-subtle: #141416; --sv-bg-sunken: #0a0a0b; --sv-surface: #18181b; --sv-surface-raised: #212125; --sv-input-bg: #131315;
-  --sv-hover: rgb(255 255 255 / 6%); --sv-pressed: rgb(255 255 255 / 10%); --sv-border: #2b2b30; --sv-border-strong: #77777f;
+  --sv-hover: rgb(255 255 255 / 6%); --sv-pressed: rgb(255 255 255 / 10%); --sv-border: var(--sv-hairline); --sv-border-strong: #77777f;
   --sv-text: #fafafa; --sv-text-muted: #b8b8c0; --sv-text-subtle: #93939c;
   /* The accent: the light theme's violet lightened to read on the greys (9.1:1 on the page; its ink on it 8.3:1, hovered 9.6,
    * pressed 11.2); its soft fill 6.8:1 for the accent and 8.2 for its text, the pressed step 5.6. */
@@ -261,7 +262,7 @@
   /* Grafito lifts with lighter surfaces, a white hairline and a 1px top highlight; shadows only for what floats. */
   --sv-hairline: rgb(255 255 255 / 10%); --sv-hairline-strong: rgb(255 255 255 / 16%);
   --sv-highlight: #2c2a36; --sv-selected: #373153;
-  --sv-field-edge: rgb(255 255 255 / 16%); --sv-field-edge-hover: rgb(255 255 255 / 28%);
+  --sv-field-edge: var(--sv-hairline-strong); --sv-field-edge-hover: rgb(255 255 255 / 28%);
   --sv-shadow-sunken: inset 0 1px 2px rgb(0 0 0 / 40%); --sv-shadow-control: 0 1px 2px rgb(0 0 0 / 50%);
   --sv-highlight-top: inset 0 1px 0 rgb(255 255 255 / 6%);
   --sv-shadow-xs: 0 1px 2px rgb(0 0 0 / 60%); --sv-shadow-sm: none; --sv-shadow-md: 0 16px 34px rgb(0 0 0 / 55%); --sv-shadow-lg: 0 30px 80px rgb(0 0 0 / 70%);
@@ -269,7 +270,7 @@
    * soft fill with its text (8.2, 7.1, 5.6 pressed), the danger its flat fill (white on it 4.9, hovered 6.2); the secondary a
    * translucent white over the surface with a fine white edge. */
   --sv-button-secondary-bg: rgb(255 255 255 / 6%); --sv-button-secondary-hover: rgb(255 255 255 / 10%);
-  --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: rgb(255 255 255 / 12%); --sv-button-border-hover: rgb(255 255 255 / 18%);
+  --sv-button-secondary-active: rgb(255 255 255 / 14%); --sv-button-border: var(--sv-hairline-strong); --sv-button-border-hover: var(--sv-field-edge-hover);
   --sv-switch-track-off: var(--sv-border-strong);
   --sv-switch-thumb-off: #0f0f11; --sv-switch-thumb-on: #1d1438;
   --sv-switch-thumb-shadow: 0 1px 2px rgb(0 0 0 / 60%); --sv-switch-thumb-on-shadow: 0 1px 2px rgb(0 0 0 / 35%);

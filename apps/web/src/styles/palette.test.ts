@@ -310,8 +310,14 @@ test("the raised roles are flat: no gradient, bevel, highlight or shade, and the
   for (const role of ["primary", "danger"]) expect(declaredBy(ROLES[role].rest)["--b-ring"], role).toBeUndefined();
   // The secondary: white, a fine neutral edge (the field's 15%, 28% hovered) and the control shadow.
   expect(SCOPES.light["--sv-button-secondary-bg"]).toBe("#ffffff");
-  expect(SCOPES.light["--sv-button-border"]).toBe("var(--sv-hairline-strong)");
   expect(declaredBy(ROLES.secondary.rest)["--b-shadow"]).toBe("var(--sv-shadow-control)");
+});
+
+test.each(["light", "dark"] as const)("%s: controls side by side have one edge, and so has every surface: each token of a role reads the same base", (mode) => {
+  const scope = SCOPES[mode];
+  for (const edge of ["--sv-field-edge", "--sv-button-border"]) expect(scope[edge], edge).toBe("var(--sv-hairline-strong)");
+  expect(scope["--sv-button-border-hover"]).toBe("var(--sv-field-edge-hover)");
+  expect(scope["--sv-border"]).toBe("var(--sv-hairline)");
 });
 
 test("mustard is the brand's and the state's, never a button's", () => {

@@ -416,7 +416,7 @@
 /* ----- Card, ChoiceCard, Section, Group, Row (ds-polish/card-dialog.md, row.md). A card is a hue hairline ring and the
  * lightest shadow; in Grafito a lighter surface, a white hairline and a top highlight instead of a shadow. */
 .ui-card { position: relative; min-width: 0; border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); color: var(--sv-text); }
-[data-theme="dark"] .ui-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
+[data-theme="dark"] .ui-card { box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-highlight-top); }
 .ui-card--padded { padding: var(--sv-space-5); }
 /* Interactive: it rises a step on hover — the bigger shadow is held by a pseudo-element and faded in (a layered shadow is
  * never animated: it repaints). Pressed, the pressed wash. */
@@ -485,7 +485,7 @@
 .ui-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-4); min-width: 0; }
 /* One card, rows divided by hairlines: the hover wash of a row is clipped by the card's radius. */
 .ui-group-card { container-type: inline-size; min-width: 0; overflow: clip; border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); }
-[data-theme="dark"] .ui-group-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
+[data-theme="dark"] .ui-group-card { box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-highlight-top); }
 /* Rows: setting (56, 64 with a line), list (60), compact (44), nav (40). Dividers are 1px hue hairlines, inset to where the
  * text starts (the iOS grouped list), drawn by the row below. */
 .ui-row, .ui-list-row { --row-pad-inline: var(--sv-space-5); position: relative; }
@@ -897,7 +897,7 @@
 .ui-badge[data-tone="warning"] { --badge-soft: var(--sv-warning-soft); --badge-ink: var(--sv-warning); }
 .ui-badge[data-tone="danger"] { --badge-soft: var(--sv-danger-soft); --badge-ink: var(--sv-danger); --badge-solid: var(--sv-danger-fill); --badge-on-solid: var(--sv-on-danger-fill); }
 .ui-badge[data-tone="voice"] { --badge-soft: var(--sv-voice-soft); --badge-ink: var(--sv-voice-text); --badge-solid: var(--sv-voice); --badge-on-solid: var(--sv-on-voice); }
-[data-theme="dark"] .ui-badge { --badge-soft: rgb(255 255 255 / 8%); --badge-ink: #b8b8c0; }
+[data-theme="dark"] .ui-badge { --badge-soft: rgb(255 255 255 / 8%); --badge-ink: var(--sv-text-muted); }
 [data-theme="dark"] .ui-badge:is([data-tone="accent"], [data-tone="positive"], [data-tone="warning"], [data-tone="danger"], [data-tone="voice"]) { --badge-soft: unset; --badge-ink: unset; }
 [data-theme="dark"] .ui-badge[data-tone="accent"] { --badge-soft: var(--sv-accent-soft); --badge-ink: var(--sv-accent-text); }
 [data-theme="dark"] .ui-badge[data-tone="positive"] { --badge-soft: var(--sv-positive-soft); --badge-ink: var(--sv-positive); }
@@ -1332,7 +1332,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dialog[data-size="lg"] { --ui-dialog-width: 640px; }
 .ui-dialog-surface { display: flex; flex-direction: column; width: 100%; min-height: 0; overflow: hidden; background: var(--sv-surface); color: var(--sv-text); }
 [data-theme="dark"] .ui-dialog-surface { background: var(--sv-surface-raised); }
-[data-theme="dark"] .ui-dialog[data-layout="dialog"] .ui-dialog-surface { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-lg); }
+[data-theme="dark"] .ui-dialog[data-layout="dialog"] .ui-dialog-surface { box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-highlight-top), var(--sv-shadow-lg); }
 /* The card is as tall as what it holds, up to its cap, which it carries itself: never a percentage of the dialog
  * around it. A dialog's own height is the browser's fit-content, and WebKit up to Safari 26 (the macOS app's
  * WKWebView) resolves a child's `max-height: 100%` against it as 0: the card drew as a 2px line. It stays
@@ -1369,7 +1369,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The same question drawn in place (ConfirmSurface, the catalogue's specimens): the card a small dialog is. */
 .ui-confirm-surface { width: min(440px, 100%); }
 .ui-confirm-surface > .ui-dialog-surface { border-radius: var(--sv-radius-lg); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); }
-[data-theme="dark"] .ui-confirm-surface > .ui-dialog-surface { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-lg); }
+[data-theme="dark"] .ui-confirm-surface > .ui-dialog-surface { box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-highlight-top), var(--sv-shadow-lg); }
 @media (max-width: 599px) {
   /* The whole screen: stretched between the screen's edges (`inset: 0`, `width: auto`), its head, body and footer a gutter in
    * from each side (never less than the notch's or the rounded corners' inset when the screen is turned). */
@@ -1432,7 +1432,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text);
   box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);
 }
-[data-theme="dark"] :is(.ui-popover, .ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+[data-theme="dark"] :is(.ui-popover, .ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-highlight-top), var(--sv-shadow-md); }
 /* A list too long for its surface ends in a fade, never in half a word (lib/scroll-fade.ts marks the edges its box runs
  * past). On the box that scrolls, inside the surface: the surface and its shadow stay whole. */
 [data-fade-start], [data-fade-end] { --fade-start: 0px; --fade-end: 0px;
@@ -1817,13 +1817,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* The shortcut field (ShortcutField.tsx): the whole field is the button; the keys as caps, a ↺ and a round quiet × inside it,
    a clear margin from its right edge. */
 .ui-shortcut-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
-.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-field-edge); border-radius: 10px; background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
+.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: var(--sv-control-sm); border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-sm); background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
 /* Hover firms its edge as a field's does (neutral); the accent is recording's alone. */
 @media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-field-edge-hover); } }
-.ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
+.ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
 .ui-shortcut[data-invalid] { border-color: var(--sv-danger); }
-.ui-shortcut-field { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px 0 0 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
-.ui-shortcut-field:only-child, .ui-shortcut-field:last-child { border-radius: 10px; }
+.ui-shortcut-field { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: var(--sv-radius-sm) 0 0 var(--sv-radius-sm); background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.ui-shortcut-field:only-child, .ui-shortcut-field:last-child { border-radius: var(--sv-radius-sm); }
 .ui-shortcut-field:focus-visible, .ui-shortcut-clear:focus-visible, .ui-shortcut-restore:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-shortcut .shortcut-key { min-height: 22px; min-width: 22px; padding: 0 6px; font-size: calc(12px * var(--sv-text-scale, 1)); }
 .shortcut-how { margin-left: 2px; font: var(--sv-weight-regular) var(--sv-font-xs) / 1 var(--sv-font-sans); color: var(--sv-text-muted); }

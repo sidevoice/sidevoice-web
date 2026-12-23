@@ -285,7 +285,7 @@
 .stage-heading-name > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .stage-heading-chevron { flex: none; width: .7em; height: .7em; color: var(--sv-text-muted); transition: transform var(--sv-dur-fast) var(--sv-ease); }
 .stage-heading[aria-expanded="true"] .stage-heading-chevron { transform: rotate(180deg); }
-.stage-attention { flex: none; width: .42em; height: .42em; border-radius: 50%; background: var(--sv-state-attention); box-shadow: 0 0 0 2px var(--sv-bg); }
+.stage-attention { flex: none; width: .42em; height: .42em; border-radius: 50%; background: var(--sv-status-attention); box-shadow: inset 0 0 0 1px var(--sv-status-attention-edge), 0 0 0 2px var(--sv-bg); }
 @media (prefers-reduced-motion: reduce) { .stage-heading, .stage-heading-chevron { transition: none; } }
 
 /* What the call runs on (CallDetails): one list of rows (DescriptionList, details) in a popover under the title. */

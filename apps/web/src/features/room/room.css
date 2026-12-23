@@ -320,7 +320,7 @@
 @media (min-width: 560px) and (max-width: 899px) and (pointer: fine) {
   .conversation-sidebar { transition: width var(--sidebar-move) var(--sv-ease), margin var(--sidebar-move) var(--sv-ease); }
   .conversation-sidebar[data-open] { position: relative; z-index: 31; margin-inline-end: calc(var(--sidebar-rail) - var(--sidebar-w));
-    --side-shadow: var(--sv-shadow-lg); }
+    --side-shadow: var(--sv-shadow-md); }
   .conversations-scrim { z-index: 30; display: block; }
 }
 

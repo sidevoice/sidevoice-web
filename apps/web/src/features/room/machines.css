@@ -78,8 +78,7 @@
 /* This computer's service as a status card (LocalHostStatusPanel): its title and state (a dot and a word) first, its
    facts compact, Start at sign-in as a switch, its actions at the foot. Another machine's card has its title and its
    version alone: its state is its page's header's. */
-.host-status-card { display: grid; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-4) var(--sv-space-5); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-sm); }
-[data-theme="dark"] .host-status-card { background: var(--sv-surface-raised); }
+.host-status-card { display: grid; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-4) var(--sv-space-5); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: var(--sv-shadow-sm); }
 .host-status-card p { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .host-status-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-3); }
 .host-status-head h4 { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
