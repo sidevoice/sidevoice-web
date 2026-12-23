@@ -21,8 +21,8 @@ import "./call-view.css";
  *     keeps its height: the creature never moves or shrinks for what is said.
  *   - chosen in Settings › Call › Captions: on or off, whose words show (both, the agent, you) and their size; the call bar's
  *     captions button only turns them on and off.
- * The desktop app's floating card's avatar keeps the lower third's dark box under its creature (Product/Call/Floating card · avatar);
- * its title card and picture keep their own white cards. */
+ * The desktop app's floating card's avatar keeps the lower third under its creature (Product/Call/Floating card · avatar), its title card
+ * and picture their cards, all in the transcript's bubbles. */
 
 const THREAD = "fp-nuc|t-web";
 const BASE_HISTORY = BASE_FACTS.history as Record<string, unknown>[];

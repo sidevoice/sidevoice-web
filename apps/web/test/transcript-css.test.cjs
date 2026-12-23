@@ -44,7 +44,7 @@ test("on a phone the transcript is a sheet over a scrim; on a desktop a docked p
 
 test("the head is the 64px band, and the agent's words are a bubble as the person's, in the page's white, tucked toward its creature", () => {
   assert.match(rule(".transcript-head"), /min-height: var\(--sv-header-height\)/);
-  assert.match(rule('.message-group[data-role="assistant"] .chat-bubble'), /--bubble-fill: var\(--sv-bg\); max-width: 92%; border-bottom-left-radius: 6px;/);
+  assert.match(rule('.message-group[data-role="assistant"] .chat-bubble'), /--bubble-fill: var\(--sv-agent-bubble-bg\); max-width: 92%; border-bottom-left-radius: var\(--sv-bubble-tuck\);/);
 });
 
 test("the transcript paints with the theme's tokens alone: no colour of its own but its faces' drop shadow", () => {

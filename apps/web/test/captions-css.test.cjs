@@ -1,10 +1,10 @@
 const fs = require("node:fs"), test = require("node:test"), assert = require("node:assert/strict");
 
 /* The captions' two plain looks (stage-voice.css). The room's stage writes on the page (decided 2026-12-22: `.stage-captions`): no box, its
- * words AA on the page in both themes, the ones to come included. The desktop card's avatar stands over whatever is on the screen and
- * keeps the lower third (decided 2026-12-03, 2026-12-04 for the card: `.stage-voice[data-look="lower-third"]`): words and marks AA over
- * the brightest thing behind its box. The title card and the picture keep today's white cards; no other look is left. The dock's captions
- * button stands alone (no caret beside it). */
+ * words AA on the page in both themes, the ones to come included. The desktop card stands over whatever is on the screen, so its words
+ * are in the transcript's bubbles, painted once for its three formats; its avatar lays them as the lower third (decided 2026-12-03,
+ * 2026-12-04 for the card: `.stage-voice[data-look="lower-third"]`). No other look is left. The dock's captions button stands alone (no
+ * caret beside it). */
 
 const raw = fs.readFileSync(__dirname + "/../src/features/call/stage-voice.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const css = raw.replace(/\s+/g, " ");
@@ -36,7 +36,7 @@ const LT = '.stage-voice[data-look="lower-third"]';
 const declared = (selector, property) => lower.find((rule) => rule.selector === selector && !rule.media)?.body.match(new RegExp(`(?:^|[\\s;])${property}: ([^;]+)`))?.[1].trim();
 
 test("the lower third is the only look the voice layer names, and every rule of it is that layer's", () => {
-  assert.ok(lower.length > 10);
+  assert.ok(lower.length > 5);
   for (const rule of lower) for (const part of rule.selector.split(/,(?![^(]*\))/)) {
     assert.ok(part.trim().startsWith(LT), `${part}: not the lower third on the stage's voice layer`);
   }
@@ -47,7 +47,7 @@ test("the lower third is the only look the voice layer names, and every rule of 
 
 test("the lower third's rules come after every card rule they tie with, two lines a page", () => {
   const paint = css.indexOf(`${LT} > .vcap.card:not(.pill) {`);
-  for (const earlier of [".vcap.card.person.sent {", ".vcap.card.pill {", '[data-theme="dark"] .vcap.card {']) assert.ok(css.indexOf(earlier) < paint, `${earlier} after the lower third's paint`);
+  for (const earlier of [".vcap.card.person {", ".vcap.card.pill {", '[data-theme="dark"] .vcap.card {']) assert.ok(css.indexOf(earlier) < paint, `${earlier} after the lower third's measures`);
   // Two lines a page and as many for what was sent, read off the cards (StageCaptions says how many).
   assert.match(declared(`${LT} > .vcap.agent .paged-text`, "height"), /var\(--paged-lines, 2\)/);
   assert.match(declared(`${LT} > .vcap.sent .vcap-said > span`, "-webkit-line-clamp"), /var\(--vcap-lines, 2\)/);
@@ -72,28 +72,21 @@ const hex = (h) => [1, 3, 5].map((at) => parseInt(h.slice(at, at + 2), 16));
 const over = (top, alpha, under) => top.map((c, k) => c * alpha + under[k] * (1 - alpha));
 const lum = (rgb) => { const [r, g, b] = rgb.map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-const rgba = (text) => { const m = /rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)/.exec(text); return { rgb: [+m[1], +m[2], +m[3]], alpha: +m[4] / 100 }; };
-const WHITE = [255, 255, 255];
-const box = rgba(declared(`${LT} > .vcap.card:not(.pill)`, "--vcap-fill"));
-const boxOnWhite = over(box.rgb, box.alpha, WHITE);
+/** A theme's colour in tokens.css, as [r, g, b]. */
+const tokens = fs.readFileSync(__dirname + "/../src/ui/styles/tokens.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const darkAt = tokens.indexOf('[data-theme="dark"] {');
+const THEMES = { light: tokens.slice(tokens.indexOf(':root, [data-theme="light"] {'), darkAt), dark: tokens.slice(darkAt) };
+const colour = (theme, name) => hex(THEMES[theme].match(new RegExp(`${name}: (#[0-9a-f]{6})\\b`))[1]);
 
-test("words are AA over the brightest scene: the reply white, its words not said yet, what the person sent in their lila", () => {
-  assert.equal(declared(`${LT} > .vcap.card:not(.pill)`, "--vcap-ink"), "#fff");
-  assert.ok(ratio(WHITE, boxOnWhite) >= 7, "the reply's words");
-  const quiet = Number(declared(`${LT} > .vcap .lit-base`, "opacity"));
-  assert.ok(ratio(over(WHITE, quiet, boxOnWhite), boxOnWhite) >= 4.5, "not said yet");
-  const lila = declared(`${LT} > .vcap.card.sent`, "--vcap-ink");
-  assert.notEqual(lila.toLowerCase(), "#fff", "the person's words keep apart from the reply's");
-  assert.ok(ratio(hex(lila), boxOnWhite) >= 4.5, "the person's words");
-  // their box's hairline in their lila too
-  assert.match(declared(`${LT} > .vcap.card.sent`, "--vcap-edge"), /rgb\(217 203 245 \/ \d+%\)/);
+test("in a box, what is said is the transcript's bubble (chat-colors-css), painted once: no look repaints it, and no colour here but its shadow's", () => {
+  const painters = all.filter((rule) => /--vcap-(fill|ink|edge):/.test(rule.body)).map((rule) => rule.selector);
+  assert.deepEqual(painters, [".vcap.card", ".vcap.card.person", ".vcap.card.pill", ".stage-captions > .vcap.card", ".stage-captions > .vcap.card.person"]);
+  for (const rule of all) assert.doesNotMatch(rule.body.replace(/--vcap-shadow:[^;]+;/, ""), /#[0-9a-f]{3,8}\b|rgba?\(/i, rule.selector);
 });
 
-test("marks are 3:1 on the box: the pill's bars, every delivery state", () => {
-  assert.ok(ratio(hex(declared(`${LT} .vcap .turn-bars`, "color")), boxOnWhite) >= 3, "pill bars");
-  const mark = (state) => `${LT} .vcap-receipt${state}`;
-  for (const state of ['[data-state="read"]', ':is([data-state="uncertain"], [data-state="not_sent"])']) assert.ok(ratio(hex(declared(mark(state), "color")), boxOnWhite) >= 3, state);
-  for (const state of ["", '[data-state="unconfirmed"]']) { const c = rgba(declared(mark(state), "color")); assert.ok(ratio(over(c.rgb, c.alpha, boxOnWhite), boxOnWhite) >= 3, state || "base"); }
+test("the words not said yet are AA on the agent's bubble, in both themes (the said ones and the person's: styles/palette.test.ts)", () => {
+  const quiet = Number(declared(`${LT} > .vcap .lit-base`, "opacity"));
+  for (const theme of ["light", "dark"]) assert.ok(ratio(over(colour(theme, "--sv-text"), quiet, colour(theme, "--sv-bg")), colour(theme, "--sv-bg")) >= 4.5, theme);
 });
 
 test("the desktop card's avatar wears the lower third as it is: its column is the stage's layer, sized to what it holds", () => {
@@ -125,15 +118,13 @@ test("on the page every word is AA in both themes: said, still to come, the pers
   assert.equal(onPage(".stage-captions > .vcap .lit-base", "opacity"), "1", "the words to come are quiet by their ink, never faded");
   assert.equal(onPage(".stage-captions > .vcap .lit-base", "color"), "var(--sv-text-subtle)");
   assert.equal(onPage(".stage-captions > .vcap.card.person", "--vcap-ink"), "var(--sv-accent-text)");
-  const tokens = fs.readFileSync(__dirname + "/../src/ui/styles/tokens.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  const at = tokens.indexOf('[data-theme="dark"] {');
-  for (const [theme, text] of [["light", tokens.slice(tokens.indexOf(':root, [data-theme="light"] {'), at)], ["dark", tokens.slice(at)]]) {
-    const colour = (name) => hex(text.match(new RegExp(`${name}: (#[0-9a-f]{6})\\b`))[1]);
-    for (const ink of ["--sv-text", "--sv-text-subtle", "--sv-accent-text"]) assert.ok(ratio(colour(ink), colour("--sv-bg")) >= 4.5, `${theme}: ${ink} on the page`);
+  for (const theme of ["light", "dark"]) {
+    const on = (ink, ground) => ratio(colour(theme, ink), colour(theme, ground));
+    for (const ink of ["--sv-text", "--sv-text-subtle", "--sv-accent-text"]) assert.ok(on(ink, "--sv-bg") >= 4.5, `${theme}: ${ink} on the page`);
     // Hanging up: its icon on its red, and the red on the dock, 3:1.
-    assert.ok(ratio(colour("--sv-on-hang-up"), colour("--sv-hang-up")) >= 3, `${theme}: hang up's icon`);
-    assert.ok(ratio(colour("--sv-on-hang-up"), colour("--sv-hang-up-hover")) >= 3, `${theme}: hang up's icon, hovered`);
-    assert.ok(ratio(colour("--sv-hang-up"), colour("--sv-surface-raised")) >= 3, `${theme}: hang up on the dock`);
-    assert.ok(ratio(colour("--sv-accent-text"), colour("--sv-accent-soft")) >= 4.5, `${theme}: captions on`);
+    assert.ok(on("--sv-on-hang-up", "--sv-hang-up") >= 3, `${theme}: hang up's icon`);
+    assert.ok(on("--sv-on-hang-up", "--sv-hang-up-hover") >= 3, `${theme}: hang up's icon, hovered`);
+    assert.ok(on("--sv-hang-up", "--sv-surface-raised") >= 3, `${theme}: hang up on the dock`);
+    assert.ok(on("--sv-accent-text", "--sv-accent-soft") >= 4.5, `${theme}: captions on`);
   }
 });

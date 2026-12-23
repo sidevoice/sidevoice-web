@@ -201,10 +201,6 @@
   --sv-tooltip-bg: #ffffff; --sv-tooltip-text: #21202c; --sv-tooltip-border: rgb(32 24 69 / 12%);
   --sv-tooltip-shadow: 0 2px 6px rgb(32 16 54 / 6%), 0 16px 34px -8px rgb(32 16 54 / 16%);
   --sv-tooltip-key-bg: #f3f3f8; --sv-tooltip-key-text: #21202c; --sv-tooltip-key-edge: rgb(32 24 69 / 16%);
-  /* The chat's bubbles: the agent's a white card (the transcript's own), the person's messages and their sent card on the
-   * stage the person's bubble (--sv-person-bubble-*, below). Soft cards (decided 2026-10-14), on the stage and in the
-   * transcript alike: an edge in a touch of the accent's hue. */
-  --sv-bubble-edge: #d9d5e6;
   /* A phrase to say to an agent, on one line (the landing's message for the agent, its How it works step 3): an edge in
    * the accent's hue, a soft violet ring round it and a low violet shadow, as a command palette's line sits. */
   --sv-quote-edge: #cdc4ec; --sv-quote-ring: #f2f0f9; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(32 16 54 / 45%);
@@ -259,8 +255,6 @@
   /* The tooltip on the raised grey: 15.4:1 for its text (keycaps 12.1); its ring 22%, 1.9–2.0:1 on any ground. */
   --sv-tooltip-bg: #212125; --sv-tooltip-text: #fafafa; --sv-tooltip-border: rgb(255 255 255 / 22%); --sv-tooltip-shadow: 0 12px 32px rgb(0 0 0 / 60%);
   --sv-tooltip-key-bg: rgb(255 255 255 / 8%); --sv-tooltip-key-text: #fafafa; --sv-tooltip-key-edge: rgb(255 255 255 / 20%);
-  /* 15.4 and 5.3 on the agent's fill; 13.7 and 7.3 on the person's (a failure 8.4, an unconfirmed mark 3.1). */
-  --sv-bubble-edge: #4b4756;
   /* The phrase's line on Grafito: the violet edge and ring dimmed to sit on the raised surface, the shadow a dark one. */
   --sv-quote-edge: #5a4e8c; --sv-quote-ring: #28243d; --sv-quote-shadow: 0 0 0 5px var(--sv-quote-ring), 0 18px 40px -24px rgb(0 0 0 / 70%);
   --sv-stage-bg: radial-gradient(ellipse at 12% 0%, rgb(185 168 245 / 14%) 0, transparent 50%), linear-gradient(145deg, #161518, #111113);
@@ -320,18 +314,19 @@
   --sv-status-error: var(--sv-danger);
 }
 
-/* The person's bubble — their messages in the transcript and their sent card on the stage (decided 2026-12-01, T40 B): the
- * accent's soft fill with the body's ink, an edge a quarter of the way to the accent, a top-lit inner edge; its time and marks
- * in the muted text, a read mark in the accent's text, an unconfirmed one quieter, a failure in the danger's ink. transcript.css
- * and stage-voice.css read these. Ratios on the soft fill: the body ink 13.2:1, the muted text 5.5, a read mark 6.2, a failure 4.8,
- * an unconfirmed mark 3.3 (dark 13.7, 7.3, 8.2, 8.4, 3.1). Declared again wherever a theme is set, so a light block inside a
- * dark page (or the other way) resolves its own. */
+/* The chat's bubbles: one look for what is said wherever it stands in a box — the transcript (transcript.css), and the captions and
+ * the person's pill on the floating card (stage-voice.css, turn-pill.css), which read these and nothing of their own. Both speakers'
+ * share one shape: no visible edge, round corners, the one at the foot on the speaker's side tucked. Every fill is opaque: the card
+ * floats over whatever is on the screen. Declared again wherever a theme is set, so a light block inside a dark page (or the other way)
+ * resolves its own. */
 :root, [data-theme] {
+  --sv-bubble-edge: transparent; --sv-bubble-radius: 16px; --sv-bubble-tuck: 6px;
+  /* The agent's: the page's white with the body's ink. */
+  --sv-agent-bubble-bg: var(--sv-bg); --sv-agent-bubble-fg: var(--sv-text);
+  /* The person's (decided 2026-12-01, T40 B): the accent's soft fill with the body's ink; its time and marks in the muted text, a read
+   * mark in the accent's text, an unconfirmed one quieter, a failure in the danger's ink. Ratios on the soft fill: the body ink 13.2:1,
+   * the muted text 5.5, a read mark 6.2, a failure 4.8, an unconfirmed mark 3.3 (dark 13.7, 7.3, 8.2, 8.4, 3.1). */
   --sv-person-bubble-bg: var(--sv-accent-soft); --sv-person-bubble-fg: var(--sv-text);
-  --sv-person-bubble-edge: color-mix(in srgb, var(--sv-accent) 26%, var(--sv-accent-soft));
-  --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 -1px 0 rgb(32 16 54 / 5%);
   --sv-person-bubble-subtle: var(--sv-text-muted); --sv-person-bubble-mark: var(--sv-accent-text); --sv-person-bubble-quiet: var(--sv-disabled-text);
   --sv-person-bubble-danger: var(--sv-danger);
 }
-/* On Grafito the soft fill is dark: its top-lit edge is the faint one dark surfaces have. */
-[data-theme="dark"] { --sv-person-bubble-inner: inset 0 1px 0 rgb(255 255 255 / 6%); }

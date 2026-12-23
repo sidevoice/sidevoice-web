@@ -236,7 +236,7 @@ test("the title card: a press on its voice text drags the card, as a press anywh
   expect(host.drag).toHaveBeenCalledWith("start");
 });
 
-test.each(["card", "avatar"])("%s: transcribing is the pill's bars, pulsing, without a word, and what was sent pops out of it as a white card for 3s, then leaves", (format) => {
+test.each(["card", "avatar"])("%s: transcribing is the pill's bars, pulsing, without a word, and what was sent pops out of it as a card for 3s, then leaves", (format) => {
   vi.useFakeTimers();
   const host = page(format, {}, { botLive: false, karaokeState: null, history: [] });
   host.say(speaks);

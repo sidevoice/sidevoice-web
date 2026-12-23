@@ -13,7 +13,7 @@ import "./stage-voice.css";
  * whatever it holds. Its type follows the stage's size by the stylesheet alone (container units), scaled by the person's size
  * (state/captions.ts: small, medium, large).
  *
- * The desktop card's picture of the stage (StageVoice `plain`) keeps today's white cards at the tile's own size, laid under the creature
+ * The desktop card's picture of the stage (StageVoice `plain`) keeps the bubbles at the tile's own size, laid under the creature
  * as the design reference lays them (T21–T24, T28, T33, T36, T43), never over it: each card measured at its largest, the stage's framing
  * (creature/stage-frame.ts) asked for room for them, which the creature host solves on what it draws, and the cards placed where
  * that framing says, a gap under its lowest drawn row. */

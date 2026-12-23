@@ -13,10 +13,11 @@ import "./stage-voice.css";
  *
  * `look`: what they wear (stage-voice.css). The room's stage, `page` (decided 2026-12-22): large ink straight on the page for both
  * speakers, two lines a page, no box, no names (the person's words keep apart by their violet). The desktop app's floating card
- * stands over whatever is on the screen, so its words keep a surface: its avatar the `lower-third`, one dark box for both, two
- * lines; its title card and its picture of the stage `card`, today's white cards, the reply's tail up to the creature, three. */
+ * stands over whatever is on the screen, so its words keep a surface, the transcript's bubbles (the same tokens): its avatar as the
+ * `lower-third`, one width for both, two lines; its title card and its picture of the stage `card`, the reply's tail up to the
+ * creature, three. */
 
-/** What the captions wear: ink on the page (the room's stage), the dark box (the card's avatar), or the white cards (the default
+/** What the captions wear: ink on the page (the room's stage), the lower third (the card's avatar), or the cards (the default
  *  here). The layer that holds them says it too (`data-look`), which stage-voice.css reads. */
 export type CaptionsLook = "card" | "lower-third" | "page";
 
