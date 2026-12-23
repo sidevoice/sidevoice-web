@@ -26,12 +26,11 @@
 /* ----- the turn's lines (TurnMark): the person's voice in their pill, and the text it becomes. In the em of the pill's type; a unit is a
  * thirteenth of it (turn-mark.ts), the lines measured from the drawing's left edge and its middle row. */
 .turn-mark { --u: calc(1em / 13); position: relative; display: inline-block; flex: none; width: calc(var(--mark-w) * var(--u)); height: 1.6em; color: var(--turn-bars, var(--sv-accent)); }
-.turn-lines { position: absolute; left: 0; top: 50%; }
+.turn-lines, .turn-line { position: absolute; inset: 0; }
 .turn-mark > .ui-swap { position: absolute; inset: 0; display: block; }
 .turn-mark > .ui-swap > .ui-swap-face { position: absolute; inset: 0; display: block; }
 /* A line: two round ends and the middle between them, moved by the transforms TurnMark writes; as one, it blinks. */
-.turn-line { position: absolute; left: 0; top: 0; }
-.turn-line > span { position: absolute; left: 0; top: 0; width: round(var(--line) * var(--u), 1px); height: round(var(--line) * var(--u), 1px); border-radius: 50%; background: currentColor; }
+.turn-line > span { position: absolute; left: 0; top: 50%; width: round(var(--line) * var(--u), 1px); height: round(var(--line) * var(--u), 1px); border-radius: 50%; background: currentColor; }
 .turn-line > span:last-child { width: calc(var(--span) * var(--u)); border-radius: 0; }
 /* While it is written: each fades to a third and back, one after the other, from the moment they have lain down. */
 .turn-mark[data-lying] .turn-line { animation: turn-line-blink 449ms cubic-bezier(.37, 0, .63, 1) var(--blink) infinite alternate; }
