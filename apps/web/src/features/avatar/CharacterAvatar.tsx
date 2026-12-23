@@ -166,12 +166,15 @@ function CreatureAvatar({ spec, seed, state, size, mouth = "voice", mouthLevel, 
   const step = useMemo<CreatureStep>(() => ({ work: state.work, idle, since: state.since, until: state.until, entered: state.enteredAt }), [state.work, idle, state.since, state.until, state.enteredAt]);
   // A face asked for at once (immediate): painted yet? Until it is, its fallback stands in, so it is never an empty box.
   const [painted, setPainted] = useState(false);
-  // Where a popping face's creature stands in its render, once painted (the face's own extent).
-  const [extent, setExtent] = useState<FaceBox | null>(null);
+  // Where a popping face's creature stands in its render, once painted (the face's own extent): undefined until then, null
+  // when what was painted has none (a blank render).
+  const [extent, setExtent] = useState<FaceBox | null | undefined>(undefined);
   const waiting = immediate && !drawn && !painted;
   // Nothing to draw it with: the fallback stands in. While the host is loading for the first time, nothing does yet,
   // but for a face asked for at once.
-  const fallback = host ? !canDraw || waiting : failed || waiting;
+  // A popping face painted blank (no extent) shows the fallback too, never an empty square.
+  const blank = pop && !drawn && extent === null;
+  const fallback = host ? !canDraw || waiting || blank : failed || waiting;
   // What it shows when its host has loaded, whatever changed in the meantime.
   const now = useRef({ mood, moving, step });
   now.current = { mood, moving, step };

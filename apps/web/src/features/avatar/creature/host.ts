@@ -176,6 +176,13 @@ function backUp(slot: Slot) {
   seat.giveUp = undefined;
   setDown(slot, false);
   for (const live of lives) if (live.drawnBy(seat.stage)) live.redraw();
+  if (slot === "face") {
+    // What was rendered before is not trusted: a face rendered as the context went is blank, and a browser that restarts
+    // its GPU can take 2D canvases' pixels with it (the kept faces' and the page's). Every face shown is rendered again.
+    faces.clear();
+    boxes = new WeakMap();
+    for (const again of [...shownFaces]) again();
+  }
   if (slot === "face" && queue.length && !queued) queued = requestAnimationFrame(drain);
 }
 
@@ -1015,8 +1022,18 @@ export function mountCreature(opts: LiveOptions): LiveCreature | null {
 const FACES = 48;
 const faces = new Map<string, HTMLCanvasElement>();
 const built = new Map<string, Item>();
-const queue: Array<{ key: string; seed: string; expr: string; choice?: CreatureChoice; done: Set<(face: HTMLCanvasElement | null) => void> }> = [];
+interface FaceJob { key: string; seed: string; expr: string; choice?: CreatureChoice; done: Set<(face: HTMLCanvasElement | null) => void> }
+const queue: FaceJob[] = [];
 let queued = 0;
+/** Each still face drawn into a canvas and not stopped yet: what asks for it again when the face stage is back (backUp). */
+const shownFaces = new Set<() => void>();
+
+/** Whether the face stage's context is lost, told or not yet: the browser tells the page (an event) a while after it is
+ *  gone, and what is rendered meanwhile is blank. */
+function faceLost(): boolean {
+  if (seats.face.lost) return true;
+  try { return seats.face.stage?.renderer.getContext().isContextLost() ?? false; } catch { return false; }
+}
 
 /** The faces waiting are not rendered (the face stage cannot draw): each is told so, with null. */
 function dropFaces() {
@@ -1056,7 +1073,8 @@ function faceOf(key: string, seed: string, expr: string, choice?: CreatureChoice
   const kept = faces.get(key);
   if (kept) return kept;
   const face = renderFace(seed, expr, choice);
-  if (!face) return null;
+  // (rendered on a lost context it is blank: never kept, and rendered again when the context is back)
+  if (!face || faceLost()) return null;
   if (faces.size >= FACES) faces.delete(faces.keys().next().value!);
   faces.set(key, face);
   return face;
@@ -1065,11 +1083,13 @@ function faceOf(key: string, seed: string, expr: string, choice?: CreatureChoice
 function drain() {
   queued = 0;
   // A lost context renders blank: the faces wait for it to be back (or are dropped if it is not, setDown).
-  if (seats.face.lost) return;
+  if (faceLost()) return;
   const until = performance.now() + 12;
   while (queue.length && performance.now() < until) {
     const job = queue.shift()!;
     const face = faceOf(job.key, job.seed, job.expr, job.choice);
+    // (lost as it rendered: it waits for the context to be back, whose backUp drains the queue again)
+    if (!face && faceLost()) { queue.unshift(job); return; }
     if (!face) { for (const done of job.done) done(null); dropFaces(); return; }
     for (const done of job.done) done(face);
   }
@@ -1088,7 +1108,7 @@ export interface FaceDrawing { now?: boolean; drawn?: (face: HTMLCanvasElement) 
 export interface FaceBox { t: number; b: number; l: number; r: number; w: number; h: number }
 /** The alpha above which a pixel is the creature and not its shadow (its ink outline is opaque). */
 const SOLID = 140;
-const boxes = new WeakMap<HTMLCanvasElement, FaceBox | null>();
+let boxes = new WeakMap<HTMLCanvasElement, FaceBox | null>();
 export function faceBox(face: HTMLCanvasElement): FaceBox | null {
   if (boxes.has(face)) return boxes.get(face)!;
   let box: FaceBox | null = null;
@@ -1141,9 +1161,10 @@ function followPixels(canvas: HTMLCanvasElement, paint: (w: number, h: number) =
  *  out, and at most). Returns what stops it. `choice`: a creature picked by hand, keyed by `seed`. */
 export function drawFace(canvas: HTMLCanvasElement, seed: string, expr: string, choice?: CreatureChoice, { now = false, drawn }: FaceDrawing = {}): () => void {
   const key = seed + "\u0000" + expr;
-  let unfollow = () => {};
+  let unfollow = () => {}, job: FaceJob | undefined;
   const put = (face: HTMLCanvasElement | null) => {
     if (!face) return;
+    unfollow();
     paintFace(canvas, face, FACE_PX, FACE_PX);
     unfollow = followPixels(canvas, (w, h) => {
       const k = Math.min(1, FACE_PX / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
@@ -1151,21 +1172,24 @@ export function drawFace(canvas: HTMLCanvasElement, seed: string, expr: string, 
     });
     drawn?.(face);
   };
-  const stop = () => unfollow();
+  /** Queued: rendered with the others a few a frame, or once a lost context is back. */
+  const wait = () => {
+    job = queue.find((x) => x.key === key);
+    if (!job) queue.push((job = { key, seed, expr, choice, done: new Set() }));
+    job.done.add(put);
+    if (!queued) queued = requestAnimationFrame(drain);
+  };
   const ready = faces.get(key);
-  if (ready) { put(ready); return stop; }
-  if (!canDrawCreatures("face")) return stop;
-  // Asked for at once: rendered here, unless its stage's context is lost (it renders blank then: the face waits with the
-  // queued ones for the context to be back).
-  if (now && !seats.face.lost) {
-    const face = faceOf(key, seed, expr, choice);
-    if (face) { put(face); return stop; }
+  if (ready) put(ready);
+  else if (canDrawCreatures("face")) {
+    // Asked for at once: rendered here, unless its stage's context is lost (it renders blank then: the face waits with the
+    // queued ones for the context to be back).
+    const face = now && !faceLost() ? faceOf(key, seed, expr, choice) : null;
+    if (face) put(face); else wait();
   }
-  let job = queue.find((x) => x.key === key);
-  if (!job) queue.push((job = { key, seed, expr, choice, done: new Set() }));
-  job.done.add(put);
-  if (!queued) queued = requestAnimationFrame(drain);
-  return () => { job.done.delete(put); unfollow(); };
+  // Rendered and painted again each time the face stage is back (backUp): a lost context, or one that could not be had.
+  shownFaces.add(wait);
+  return () => { shownFaces.delete(wait); job?.done.delete(put); unfollow(); };
 }
 
 /** The creature `seed` rolls, and what its rig is built from (for a page that shows it: the lab, the tests). */
@@ -1195,7 +1219,7 @@ export function faceImage(seed: string, expr: string): Promise<HTMLCanvasElement
  *  face, where the list's line would be a heavy one. Null where faceImage is. */
 export async function faceImageAt(seed: string, expr: string, px: number, line: number): Promise<HTMLCanvasElement | null> {
   const face = await faceImage(seed, expr); // (waits its turn, and for a lost context to be back)
-  return face && !seats.face.lost ? renderFace(seed, expr, undefined, px, line) ?? face : face;
+  return face && !faceLost() ? renderFace(seed, expr, undefined, px, line) ?? face : face;
 }
 
 // ---------- the offline poster's portrait ----------
