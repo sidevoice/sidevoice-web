@@ -6,25 +6,17 @@ import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { AgentMessage } from "./AgentMessage";
 import "./connect-agent.css";
 
-/* What to tell an agent so it joins the room: a conversation starts in the agent's own session, never from the page, so
- * this says so and gives the phrase to say, in the interface's language, ready to copy (AgentMessage, the landing's
- * message for the agent). Centred: its title, a creature waiting, the line that says where to say it, the phrase and, where
- * the person asked the page to start one (`why`), that it cannot yet. The New conversation panel and the setup's last step
- * both show it (operator, 2026-11-08, sidevoice-web#463). `compact` (the setup's last step, which has a recap above it to
- * fit unscrolled): the creature beside the title and the line instead of between them. */
-export function ConnectYourAgent({ why = false, titleAs = "p", compact = false }: { why?: boolean; titleAs?: "p" | "h3"; compact?: boolean }) {
+/* What to tell an agent so it joins the room, as the setup's last step shows it: a creature waiting beside a title and the
+ * line that says where to say it, and under them the phrase to say, in the interface's language, ready to copy
+ * (AgentMessage). The New conversation panel says the same without the title and the creature (NewConversation.tsx). */
+export function ConnectYourAgent() {
   const t = translator();
   return (
-    <div className="connect-agent" data-compact={compact || undefined}>
-      {/* Its title at the scale's lg step in the text's ink (a popover's paragraphs are muted): a heading where it heads a part of
-          the page (the setup's last step), a line where it heads only the panel. */}
-      {titleAs === "h3" ? <Heading level={3} size="lg" className="connect-agent-title">{t("sidebar.newTitle")}</Heading>
-        : <Text size="lg" tone="default" className="connect-agent-title">{t("sidebar.newTitle")}</Text>}
+    <div className="connect-agent">
+      <Heading level={3} size="lg" className="connect-agent-title">{t("sidebar.newTitle")}</Heading>
       <WaitingCreature />
       <Text tone="muted" className="connect-agent-body">{t("connect.body")}</Text>
       <AgentMessage text={t("connect.phrase")} label={t("sidebar.newCopy")} />
-      {/* What the page cannot do yet, said last and quietly: the phrase is what the panel is for. */}
-      {why && <Text size="xs" weight="regular" className="connect-agent-note">{t("connect.notYet")}</Text>}
     </div>
   );
 }

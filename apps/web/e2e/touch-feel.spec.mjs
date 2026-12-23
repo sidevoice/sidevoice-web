@@ -66,3 +66,16 @@ test("a pressed control shows it at once, and a small icon button takes a finger
   expect(reach.width).toBeLessThan(44);
   expect(reach.edges).toEqual([true, true, true, true]);
 });
+
+test("New conversation opened with the keyboard: its × closes it on the first click, no tooltip over it", async ({ page }) => {
+  await joined(page);
+  const panel = page.locator(".connect-popover");
+  await page.locator(".room-header .header-new").focus();
+  await page.keyboard.press("Enter");
+  await expect(panel.locator(".agent-message button")).toBeFocused();
+  // Once the panel is still: its place measured, and a tooltip, were there one, open over the ×.
+  await expect.poll(() => panel.evaluate((node) => node.getAnimations().length)).toBe(0);
+  const box = await panel.locator(".connect-popover-close").boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(panel).toHaveCount(0);
+});

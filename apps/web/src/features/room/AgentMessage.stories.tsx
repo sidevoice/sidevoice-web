@@ -8,7 +8,7 @@ import { translator } from "../../i18n/translator";
  * does not. The copy button is quiet (no fill, its icon in the strong border colour) until the pointer is over the line
  * or the keyboard is on the button — point at it to see — and always in its own look on a touch screen. It copies with
  * the CopyButton: the ✓ (and its Copied) and the failure are pinned with `feedback` (Playground), since pressing it here writes
- * to the clipboard. Shown by ConnectYourAgent: the New conversation panel and the setup's last step. */
+ * to the clipboard. Shown by the New conversation panel and by the setup's last step (ConnectYourAgent). */
 
 type Args = { text: string; label: string; feedback?: "copied" | "failed" };
 
@@ -16,7 +16,7 @@ const meta = {
   title: "Product/Room/AgentMessage",
   args: { text: "", label: "", feedback: undefined },
   argTypes: {
-    text: { control: "text", description: "Empty: the interface's phrase (connect.phrase), as ConnectYourAgent gives it." },
+    text: { control: "text", description: "Empty: the interface's phrase (connect.phrase), as both give it." },
     label: { control: "text", description: "The copy button's name. Empty: the interface's (sidebar.newCopy)." },
     feedback: { control: "inline-radio", options: [undefined, "copied", "failed"], description: "Pins the copy button in a feedback state." },
   },

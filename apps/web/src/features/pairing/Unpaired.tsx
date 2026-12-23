@@ -51,7 +51,7 @@ function useHasBox(element: { current: HTMLElement | null }): boolean {
 
 /** The stage as the state. The figure is a creature exactly as the room draws an agent's (CharacterAvatar, a still face drawn
  *  sharp at its box's size): the room's agent's when it lists a conversation (useRoomAgent), else the agent to come
- *  (AGENT_TO_COME, the same one the New conversation panel waits with); the tile takes its colour, as the stage takes its
+ *  (AGENT_TO_COME, the same one the setup's last step waits with); the tile takes its colour, as the stage takes its
  *  agent's; drawn only while it is shown (useHasBox). `ref`: the room's stage, for the desktop's floating card to stay away
  *  while it shows. `action`: its Pair
  *  button (none on the desktop floating card's picture of the stage, which draws this tile with no conversation: pairing is the room's). */

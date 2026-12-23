@@ -1,7 +1,7 @@
 import { collisionPadding } from "../lib/safe-area";
 import { keyboardFocus } from "../lib/input-modality";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { cloneElement, createContext, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent,
+import { cloneElement, createContext, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent,
   type PropsWithChildren, type ReactElement, type ReactNode, type Ref } from "react";
 
 const OverlayPortalContext = createContext<HTMLElement | null>(null);
@@ -33,6 +33,13 @@ export function useOverlayPortal() {
  *  as the overlay opens (it renders then), so the trigger is in the page. */
 export function overlayContainer(provided: HTMLElement | null, trigger: Element | null): HTMLElement | undefined {
   return provided ?? (trigger?.closest("dialog[open]") as HTMLElement | null) ?? undefined;
+}
+
+/** Whether this focus is a popover's own, put on its first control as it opens (it comes from outside the popover; one closes when
+ *  focus leaves it, so only opening brings it in): nobody asked about that control, and its tooltip would cover the panel. */
+function popoverOpening({ currentTarget, relatedTarget }: FocusEvent<Element>) {
+  const popover = currentTarget.closest(".ui-popover[role=dialog]");
+  return !!popover && !!relatedTarget && !popover.contains(relatedTarget as Node);
 }
 
 interface TooltipProps {
@@ -67,7 +74,7 @@ interface TooltipProps {
 
 /* A few words more about what it points at. On a desktop: on hover, and on keyboard focus — the focus a ring shows for
  * (lib/input-modality.ts `keyboardFocus`), never focus a script put there (a dialog or a notice closing, a sheet closed with
- * a tap giving focus back to what opened it, which Safari would ring); a click keeps it open (Radix's own
+ * a tap giving focus back to what opened it, which Safari would ring), nor a popover's as it opens; a click keeps it open (Radix's own
  * closes it on a click, which is just what an (i) gets). On touch: a tap toggles it, a tap outside or Escape closes it.
  * Content on hover or focus as WCAG 1.4.13 asks: it can be hovered (the pointer moves from the trigger onto the bubble and
  * it stays), it stays while either is hovered or the trigger focused, with no timer of its own, and Escape puts it away
@@ -152,7 +159,7 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
         // Off, Radix's hover never starts (its own handler skips a move whose default is prevented).
         onPointerMove={(event) => { if (!on) event.preventDefault(); else if (event.pointerType !== "touch") hovered.current = true; }}
         // Before Radix's own, which opens it on any focus: only on the keyboard's, and only while it is on.
-        onFocus={(event) => { if (!on || !keyboardFocus(event.currentTarget)) event.preventDefault(); else hovered.current = false; }}
+        onFocus={(event) => { if (!on || !keyboardFocus(event.currentTarget) || popoverOpening(event)) event.preventDefault(); else hovered.current = false; }}
         onClick={press}>{boundClick ? <NativePress>{children as ReactElement<Props>}</NativePress> : children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal container={container}>
         {/* The arrow keeps 8px off the bubble's ends, so a bubble pushed along by the screen's edge never puts it on a
