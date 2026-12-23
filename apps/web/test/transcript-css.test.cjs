@@ -1,11 +1,12 @@
 const fs = require("node:fs"), test = require("node:test"), assert = require("node:assert/strict");
 
-// The transcript's stylesheet, one space per run of whitespace, so a rule reads the same however it is wrapped.
-const css = fs.readFileSync(__dirname + "/../src/features/conversation/transcript.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-const rule = (selector) => {
-  const at = css.indexOf(selector + " {");
+// The transcript's stylesheet and its bubble's, one space per run of whitespace, so a rule reads the same however it is wrapped.
+const read = (file) => fs.readFileSync(__dirname + "/../src/features/conversation/" + file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+const css = read("transcript.css"), bubbleCss = read("bubble.css");
+const rule = (selector, text = css) => {
+  const at = ` ${text}`.search(new RegExp(`[ ,}]${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`));
   assert.notEqual(at, -1, `${selector} has a rule`);
-  return css.slice(at, css.indexOf("}", at));
+  return text.slice(at, text.indexOf("}", at));
 };
 
 test("the messages keep the panel's width: one column that can shrink, no sideways scroll, long words break", () => {
@@ -15,10 +16,11 @@ test("the messages keep the panel's width: one column that can shrink, no sidewa
   assert.match(rule(".messages-content"), /min-width: 0; margin-top: auto/);
   assert.match(rule(".message-group"), /grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(rule(".chat-message-row"), /min-width: 0/);
-  const bubble = rule(".chat-bubble");
+  const bubble = rule(".chat-bubble", bubbleCss);
   assert.match(bubble, /min-width: 0/);
-  assert.match(bubble, /max-width: 82%/);
   assert.match(bubble, /overflow-wrap: anywhere/);
+  assert.match(rule('.message-group[data-role="user"] .chat-bubble'), /max-width: 82%/);
+  assert.match(rule('.message-group[data-role="assistant"] .chat-bubble'), /max-width: 92%/);
   assert.match(rule(".karaoke-text"), /overflow-wrap: anywhere/);
 });
 
@@ -42,9 +44,8 @@ test("on a phone the transcript is a sheet over a scrim; on a desktop a docked p
   assert.match(phone, /height: 76dvh; margin: 0; border-width: 1px 0 0; border-radius: var\(--sv-radius-2xl\) var\(--sv-radius-2xl\) 0 0;/);
 });
 
-test("the head is the 64px band, and the agent's words are a bubble as the person's, in the page's white, tucked toward its creature", () => {
+test("the head is the 64px band", () => {
   assert.match(rule(".transcript-head"), /min-height: var\(--sv-header-height\)/);
-  assert.match(rule('.message-group[data-role="assistant"] .chat-bubble'), /--bubble-fill: var\(--sv-agent-bubble-bg\); max-width: 92%; border-bottom-left-radius: var\(--sv-bubble-tuck\);/);
 });
 
 test("the transcript paints with the theme's tokens alone: no colour of its own but its faces' drop shadow", () => {
@@ -54,11 +55,12 @@ test("the transcript paints with the theme's tokens alone: no colour of its own 
 
 test("a message's time sits at its bubble's foot (T47): one line of the words high, floated to the end, its marks at that line's foot and lowered into the padding", () => {
   // The words' line and the time's line are one value.
-  assert.match(rule(".chat-bubble"), /--bubble-line: calc\(21px \* var\(--sv-line-k, 1\)\)/);
+  const bubble = rule(".chat-bubble", bubbleCss);
+  assert.match(bubble, /--bubble-line: calc\(21px \* var\(--sv-line-k, 1\)\)/);
   // A message's words are the body size, a size declared on the bubble itself (the open turn's pill sets its own: turn-pill-css.test.cjs).
-  assert.match(rule(".chat-bubble"), /--chat-bubble-fs: var\(--sv-font-md\);/);
-  assert.match(rule(".chat-bubble"), /font: 400 var\(--chat-bubble-fs\) \/ var\(--bubble-line\)/);
-  const meta = rule(".chat-meta");
+  assert.match(bubble, /--bubble-fs: var\(--sv-font-md\);/);
+  assert.match(bubble, /font: 400 var\(--bubble-fs\) \/ var\(--bubble-line\)/);
+  const meta = rule(".chat-meta", bubbleCss);
   assert.match(meta, /float: right; position: relative; top: 3px;/);
   assert.match(meta, /align-items: center; align-content: end;/);
   assert.match(meta, /height: var\(--bubble-line, calc\(21px \* var\(--sv-line-k, 1\)\)\); margin: 0 -5px 0 12px;/);
@@ -70,7 +72,7 @@ test("a message's time sits at its bubble's foot (T47): one line of the words hi
   // A note under the time clears what of it hangs into the padding.
   assert.match(rule(".chat-meta + .chat-audio-note"), /padding-top: 9px/);
   // The agent's sits where the person's does: no rule of its own. "See more" is level with both.
-  assert.ok(!css.includes('.message-group[data-role="assistant"] .chat-meta'));
+  assert.ok(!(css + bubbleCss).includes('[data-role="assistant"] .chat-meta'));
   assert.match(rule(".see-more"), /align-items: flex-end;.*top: 3px; min-height: var\(--bubble-line[^;]*;.*text-align: start;/);
   // An opened reply that never played keeps its own foot line.
   assert.match(rule(".unheard[data-open] .chat-meta"), /float: none; position: static; display: flex; justify-content: flex-end; height: auto;/);
@@ -101,9 +103,9 @@ test("the transcript's inks hold AA on its panel and on a never-played reply's t
   }
 });
 
-test("in forced colours the words not said yet, or never heard, still keep apart, and the pill's bars are drawn", () => {
+test("in forced colours the words not said yet, or never heard, still keep apart, and the pill's lines are drawn", () => {
   assert.match(css, /@media \(forced-colors: active\) \{ \.karaoke-text, \.cut-text \{ --sv-text-subtle: GrayText; --sv-text-muted: GrayText; \} \}/);
-  assert.match(fs.readFileSync(__dirname + "/../src/features/conversation/voice-bars.css", "utf8"), /@media \(forced-colors: active\) \{ \.turn-bars i \{ forced-color-adjust: none; background: CanvasText; \} \}/);
+  assert.match(fs.readFileSync(__dirname + "/../src/features/conversation/voice-bars.css", "utf8"), /@media \(forced-colors: active\) \{ \.turn-line > span \{ forced-color-adjust: none; background: CanvasText; \} \}/);
 });
 
 test("See more's press area ends above the replay's when the time stands under it (its line's margin, 5px, and the replay's own reach)", () => {

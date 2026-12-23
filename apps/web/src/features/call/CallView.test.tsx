@@ -89,7 +89,8 @@ test("the stage plays what the agent says as a karaoke bubble, the whole reply i
   expect(stageAgent()).toHaveAttribute("data-mood", "speaking");
   expect(document.querySelector(".stage-tile")).toHaveAttribute("data-mood", "speaking");
   const bubble = document.querySelector(".stage-captions .vcap.agent:not(.meas)")!;
-  expect(bubble).toHaveClass("card");
+  // Ink on the page: no bubble round it.
+  expect(bubble).not.toHaveClass("chat-bubble");
   expect(bubble).not.toHaveAttribute("data-leaving");
   // The whole reply, lit as far as it was heard, in a window of three lines (PagedText): no chunk, nothing dim above.
   expect(bubble.querySelector(".paged-text > .paged-text-run > .lit-text")).not.toBeNull();
@@ -156,7 +157,7 @@ test("the person has no picture on the stage, only a bubble of their own while t
   patch(store, { userLive: true, userTurn: { id: "u1", segment: "turn:u1", thread: "fp-1|t-login" }, pendingPhase: "listening", pendingUserText: "Split it into two commits." });
   // What they say is not on the stage while they say it: only the voice's bars (the transcript has the words).
   expect(document.querySelector(".stage-captions .vcap.person:not(.meas)")).not.toHaveTextContent("Split it into two commits.");
-  expect(document.querySelector(".stage-captions .vcap.pill:not(.meas) .turn-bars")).toHaveAttribute("data-phase", "listening");
+  expect(document.querySelector(".stage-captions .vcap.pill:not(.meas) .turn-mark")).toHaveAttribute("data-phase", "listening");
   // The agent listens to the person meanwhile, and goes on listening while it is transcribed.
   expect(stageAgent()).toHaveAttribute("data-avatar-state", "listening");
   expect(stageAgent()).toHaveAttribute("data-mood", "listening");
@@ -178,7 +179,7 @@ const tick = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 test("while the person speaks and while it is transcribed, their bubble holds only the voice's bars", () => {
   const store = room();
   patch(store, { userLive: true, userTurn: { id: "u1", segment: "turn:u1", thread: "fp-1|t-login" }, pendingPhase: "listening", pendingUserText: "Split it" });
-  expect(personBubble()!.querySelector(".turn-bars")).toHaveAttribute("data-phase", "listening");
+  expect(personBubble()!.querySelector(".turn-mark")).toHaveAttribute("data-phase", "listening");
   expect(personBubble()).not.toHaveTextContent("Split it");
   expect(personBubble()).not.toHaveClass("sent");
   patch(store, { userLive: false, pendingPhase: "transcribing" });
@@ -189,7 +190,7 @@ test("while the person speaks and while it is transcribed, their bubble holds on
   expect(announcers).toHaveLength(1);
   expect(announcers[0]).toHaveAttribute("role", "status");
   expect(announcers[0]).toHaveTextContent("Transcribing what you said");
-  const bars = [...document.querySelectorAll("[data-phase=transcribing]:is(.voice-wave, .voice-bars, .turn-bars)")];
+  const bars = [...document.querySelectorAll("[data-phase=transcribing]:is(.voice-wave, .voice-bars, .turn-mark)")];
   expect(bars.length).toBeGreaterThan(0);
   for (const bar of bars) expect(bar).toHaveAttribute("role", "img");
   expect(personBubble()!.textContent).toBe("Transcribing what you said");
@@ -204,7 +205,7 @@ test("what a spoken turn sent stays a moment, then leaves, then is gone", () => 
   patch(store, { pendingPhase: "", userTurn: null, history: [...store.getState().facts.history, said("u-1", "Split it into two commits.", 2)] } as Partial<SessionFacts>);
   expect(personBubble()).toHaveClass("sent");
   expect(personBubble()).toHaveTextContent("Split it into two commits.");
-  expect(personBubble()!.querySelector(".turn-bars")).toBeNull();
+  expect(personBubble()!.querySelector(".turn-mark")).toBeNull();
   expect(personBubble()).not.toHaveAttribute("data-leaving");
   tick(PAGE_MS - 1);
   expect(personBubble()).not.toHaveAttribute("data-leaving");
@@ -237,11 +238,11 @@ test("the person's balloon belongs to the conversation they spoke to: another on
   vi.useFakeTimers();
   // While they speak.
   spokenTo(store, "u-1", "", 2, "speaking");
-  expect(personBubble()!.querySelector(".turn-bars")).not.toBeNull();
+  expect(personBubble()!.querySelector(".turn-mark")).not.toBeNull();
   patch(store, { viewedThread: "fp-2|t-backup" });
   expect(personBubble()).toBeNull();
   patch(store, { viewedThread: "fp-1|t-login" });
-  expect(personBubble()!.querySelector(".turn-bars")).not.toBeNull();
+  expect(personBubble()!.querySelector(".turn-mark")).not.toBeNull();
   // Once sent: its moment is its own, whichever conversation is on the stage.
   spokenTo(store, "u-1", "Split it into two commits.", 2, "sent");
   expect(personBubble()).toHaveTextContent("Split it into two commits.");
@@ -294,7 +295,7 @@ test("a second spoken turn arriving while the first leaves starts over cleanly, 
   // its moment.
   patch(store, { userLive: true, userTurn: { id: "u-2", segment: "turn:u-2", thread: "fp-1|t-login" }, pendingPhase: "listening" });
   const live = () => document.querySelector<HTMLElement>(".stage-captions .vcap.pill:not(.meas)");
-  expect(live()!.querySelector(".turn-bars")).not.toBeNull();
+  expect(live()!.querySelector(".turn-mark")).not.toBeNull();
   expect(live()).not.toHaveAttribute("data-leaving");
   expect(document.querySelector(".stage-captions .vcap.sent:not(.meas)")).toHaveAttribute("data-leaving");
   tick(SENT_LEAVING_MS);

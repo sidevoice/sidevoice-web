@@ -44,7 +44,9 @@ function page(format: string, extra: Partial<CallControlsState> = {}, roomExtra:
     act(() => room.patch(next));
     state = { ...state, call: { ...room.getState().callCard, version: 2, since: 1 } };
     act(() => push?.(state));
-  } });
+  },
+  /** The microphone's level the app relays, 0 to 100. */
+  hear(level: number) { state = { ...state, level }; act(() => push?.(state)); } });
 }
 
 afterEach(() => { localStorage.removeItem(FLOATING_CARD_KEY); vi.useRealTimers(); });
@@ -73,7 +75,7 @@ test("just the avatar: its voice text is the lower third, docked under it in the
   expect(column).toHaveAttribute("data-look", "lower-third");
   expect(column.style.getPropertyValue("--fsA")).toBe("18px");
   expect(column.style.getPropertyValue("--fsP")).toBe("16px");
-  const card = column.querySelector(":scope > .vcap.card.agent")!;
+  const card = column.querySelector(":scope > .vcap.agent")!;
   expect(card).not.toBeNull();
   expect(card.querySelector<HTMLElement>(".paged-text")!.style.getPropertyValue("--paged-lines")).toBe("2");
   expect(litPart(card as HTMLElement).played).toBe("Okay. I'll start with");
@@ -84,7 +86,7 @@ test("just the avatar: its voice text is the lower third, docked under it in the
   cleanup();
   page("avatar", { place: { vertical: "lower", horizontal: "left" } });
   expect(document.querySelector(".floating-card")).toHaveAttribute("data-open", "up");
-  expect(document.querySelector(".avatar-voice .vcap.card.agent")).not.toBeNull();
+  expect(document.querySelector(".avatar-voice .vcap.agent")).not.toBeNull();
 });
 
 test("the title card: its captions are the stage's voice text, docked after it: the reply lit as it is heard, never plain lines", () => {
@@ -93,7 +95,7 @@ test("the title card: its captions are the stage's voice text, docked after it: 
   const column = document.querySelector(".floating-card > .docked-voice.card-voice")!;
   expect(column).not.toBeNull();
   expect(column.previousElementSibling).toHaveClass("title-card");
-  const card = column.querySelector<HTMLElement>(":scope > .vcap.card.agent")!;
+  const card = column.querySelector<HTMLElement>(":scope > .vcap.agent")!;
   expect(litPart(card).played).toBe("Okay. I'll start with");
   // The stage's reading: three lines a page, the words said in the ink and the rest quiet.
   expect(card.querySelector(".paged-text[data-turn=page] .lit-text")).not.toBeNull();
@@ -134,22 +136,39 @@ test.each(["card", "avatar"])("%s: the person's turn is the stage's pill, then \
   vi.useFakeTimers();
   const host = page(format);
   const column = () => document.querySelector(".docked-voice")!;
-  const reply = () => column().querySelector(".vcap.card.agent")!;
+  const reply = () => column().querySelector(".vcap.agent")!;
   expect(reply()).not.toHaveAttribute("data-leaving");
-  // They speak: the pill (the microphone and the voice's bars) in the reply's place, which lifts away.
+  // They speak: the pill (their voice's lines) in the reply's place, which lifts away.
   host.say(speaks);
-  const pill = column().querySelector(".vcap.card.person.pill")!;
+  const pill = column().querySelector(".vcap.person.pill")!;
   expect(pill).toHaveAttribute("data-phase", "listening");
-  expect(pill.querySelector(".turn-bars")).not.toBeNull();
+  expect(pill.querySelector(".turn-mark")).not.toBeNull();
   expect(reply()).toHaveAttribute("data-leaving");
   // Lifted away, it is gone: faded in the column's one cell, it would keep the room of its three lines and its width, and the pill beside it
   // would be as tall as it (a circle) and as wide.
   act(() => { vi.advanceTimersByTime(SENT_LEAVING_MS); });
-  expect(column().querySelector(".vcap.card.agent")).toBeNull();
+  expect(column().querySelector(".vcap.agent")).toBeNull();
   expect(column().children).toHaveLength(1);
   // Cancel sending: the card's command, from the pill's ×.
   fireEvent.click(screen.getByRole("button", { name: "Cancel sending" }));
   expect(host.run).toHaveBeenCalledWith({ command: "cancel-input" });
+});
+
+/* The microphone is the room's: the card has none, and draws the voice from the level the app relays with each state. */
+test.each(["card", "avatar", "pip"])("%s: the pill's lines move with the microphone's level the app relays, and settle when it is silent", async (format) => {
+  const host = page(format, {}, speaks);
+  const drawn = () => [...document.querySelectorAll<HTMLElement>(".vcap.pill:not(.meas) .turn-line > span:last-child")].map((line) => line.style.transform);
+  const wait = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+  await wait(60);
+  const silent = drawn();
+  expect(silent).toHaveLength(5);
+  host.hear(70);
+  await wait(250);
+  const loud = drawn();
+  loud.forEach((line, i) => expect(line).not.toBe(silent[i]));
+  host.hear(0);
+  await wait(900);
+  expect(drawn()).toEqual(silent);
 });
 
 /* The person's turn over a reply the voice holds for it (the voice's "held": no longer sounding, still the reply on the stage). When the turn closes
@@ -166,7 +185,7 @@ const withdrawn = { karaokeState: null, botLive: false, history: [{ ...REPLY_MES
 test.each(["card", "avatar"])("%s: a reply the person's turn cut in on stays gone after a turn with words, even when its withdrawal comes later", (format) => {
   vi.useFakeTimers();
   const host = page(format);
-  const reply = () => document.querySelector(".docked-voice .vcap.card.agent");
+  const reply = () => document.querySelector(".docked-voice .vcap.agent");
   expect(reply()).not.toBeNull();
   host.say(speaksOver);
   expect(reply()).toHaveAttribute("data-leaving");
@@ -185,7 +204,7 @@ test.each(["card", "avatar"])("%s: a reply the person's turn cut in on stays gon
 test.each(["card", "avatar"])("%s: the withdrawal landing while the cut reply still lifts away does not bring it back", (format) => {
   vi.useFakeTimers();
   const host = page(format);
-  const reply = () => document.querySelector(".docked-voice .vcap.card.agent");
+  const reply = () => document.querySelector(".docked-voice .vcap.agent");
   host.say(speaksOver);
   act(() => { vi.advanceTimersByTime(200); });
   host.say(closesWithWords);
@@ -201,7 +220,7 @@ test.each(["card", "avatar"])("%s: the withdrawal landing while the cut reply st
 test.each(["card", "avatar"])("%s: a reply the person's turn cut in on comes back, popping in, when the voice takes it up again", (format) => {
   vi.useFakeTimers();
   const host = page(format);
-  const reply = () => document.querySelector(".docked-voice .vcap.card.agent");
+  const reply = () => document.querySelector(".docked-voice .vcap.agent");
   host.say(speaksOver);
   act(() => { vi.advanceTimersByTime(SENT_LEAVING_MS); });
   expect(reply()).toBeNull();
@@ -241,17 +260,17 @@ test.each(["card", "avatar"])("%s: transcribing is the pill's bars, pulsing, wit
   const host = page(format, {}, { botLive: false, karaokeState: null, history: [] });
   host.say(speaks);
   host.say(transcribes);
-  const pill = document.querySelector(".docked-voice .vcap.card.person.pill")!;
+  const pill = document.querySelector(".docked-voice .vcap.person.pill")!;
   expect(pill).toHaveAttribute("data-phase", "transcribing");
-  expect(pill.querySelector(".turn-bars")).toHaveAttribute("data-phase", "transcribing");
+  expect(pill.querySelector(".turn-mark")).toHaveAttribute("data-phase", "transcribing");
   // One announcer, a live region with the text; the bars are labelled and not live.
   expect(pill.querySelectorAll("[role=status]")).toHaveLength(1);
   expect(pill.querySelector("[role=status]")).toHaveTextContent("Transcribing what you said");
-  expect(pill.querySelector(".turn-bars")).toHaveAttribute("role", "img");
+  expect(pill.querySelector(".turn-mark")).toHaveAttribute("role", "img");
   expect(pill.textContent).toBe("Transcribing what you said");
   host.say(sends);
   expect(document.querySelector(".docked-voice .vcap.pill")).toBeNull();
-  const sent = document.querySelector<HTMLElement>(".docked-voice .vcap.card.person.sent")!;
+  const sent = document.querySelector<HTMLElement>(".docked-voice .vcap.person.sent")!;
   expect(sent).toHaveTextContent("Run the tests and tell me what fails.");
   act(() => { vi.advanceTimersByTime(PAGE_MS - 1); });
   expect(sent).not.toHaveAttribute("data-leaving");

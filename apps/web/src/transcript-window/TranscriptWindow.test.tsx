@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { TranscriptWindow } from "./TranscriptWindow";
@@ -31,6 +31,27 @@ test("the window draws the room's messages under the transcript's head; its × a
   expect(screen.getByRole("log")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Close transcript" }));
   expect(close).toHaveBeenCalledOnce();
+});
+
+/* The microphone is the room's: the window has none, and draws the voice from the level the app relays with each state. */
+test("the person's pill, in the window, moves with the microphone's level the app relays, and its × asks the app to take the turn back", async () => {
+  const run = vi.fn(), room = createCardRoom(run);
+  const facts = { ws: {}, sessionId: "s1", roomBinding: { thread_id: "t-web", title: "sidevoice-web", binding_id: "b1" }, history: [],
+    userLive: true, userTurn: { id: "u", segment: "u", thread: "fp-1|t-web" }, pendingPhase: "listening",
+    callNode: "fp-1", people: [{ thread_id: "t-web", title: "sidevoice-web", available: true, node: "fp-1" }] };
+  const hear = (level: number) => act(() => room.apply({ call: { facts }, level } as never));
+  hear(0);
+  render(<RoomProvider store={room.store} runtime={false}><TranscriptWindow onClose={() => {}} t={translator("en")} /></RoomProvider>);
+  const drawn = () => [...document.querySelectorAll<HTMLElement>(".turn-pill .turn-line > span:last-child")].map((line) => line.style.transform);
+  const wait = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+  await wait(60);
+  const silent = drawn();
+  expect(silent).toHaveLength(5);
+  hear(70);
+  await wait(250);
+  drawn().forEach((line, i) => expect(line).not.toBe(silent[i]));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel sending" }));
+  expect(run).toHaveBeenCalledWith({ command: "cancel-input" });
 });
 
 test("a message's listen again, in the window, asks the app to have the room say that reply again", () => {

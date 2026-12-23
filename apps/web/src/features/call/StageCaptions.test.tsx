@@ -7,7 +7,7 @@ import { AgentCaption, SentCaption } from "./StageCaptions";
 
 test("the agent's card pages and lights its words, carries its tail, and says when it leaves", () => {
   const view = render(<AgentCaption text="Done. The suite passes." spoken={5} />);
-  const card = view.container.querySelector<HTMLElement>(".vcap.card.agent")!;
+  const card = view.container.querySelector<HTMLElement>(".vcap.agent")!;
   expect(card).toHaveAttribute("aria-hidden", "true");
   expect(card.querySelector(".paged-text .lit-text")).not.toBeNull();
   const tail = card.querySelector("svg.balloon-tail")!;
@@ -26,13 +26,13 @@ test("the agent's card pages and lights its words, carries its tail, and says wh
 
 test("what was sent shows its words and the delivery mark it has words for, and none for a status it does not know", () => {
   const view = render(<SentCaption text="Run the tests." delivery="read" />);
-  const card = view.container.querySelector<HTMLElement>(".vcap.card.person.sent")!;
+  const card = view.container.querySelector<HTMLElement>(".vcap.person.sent")!;
   expect(card.querySelector(".vcap-said")!.textContent).toBe("Run the tests.");
-  expect(card.querySelector(".vcap-receipt")).toHaveAttribute("data-state", "read");
+  expect(card.querySelector(".chat-receipt")).toHaveAttribute("data-state", "read");
   expect(card.querySelector("svg.balloon-tail")).toBeNull();
   view.rerender(<SentCaption text="Run the tests." delivery="from-a-newer-core" />);
-  expect(card.querySelector(".vcap-receipt")).toBeNull();
+  expect(card.querySelector(".chat-receipt")).toBeNull();
   view.rerender(<SentCaption text="Run the tests." delivery="not_sent" leaving />);
-  expect(card.querySelector(".vcap-receipt")).toHaveAttribute("data-state", "not_sent");
+  expect(card.querySelector(".chat-receipt")).toHaveAttribute("data-state", "not_sent");
   expect(card).toHaveAttribute("data-leaving");
 });

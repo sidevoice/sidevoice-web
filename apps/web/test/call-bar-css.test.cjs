@@ -44,10 +44,8 @@ test("no switch is left: the call bar's options, the mark's options, their scope
   for (const file of fs.readdirSync(path.join(src, "i18n/locales"))) assert.doesNotMatch(raw(`src/i18n/locales/${file}`), /toolbar\.label\./, file);
 });
 
-test("the turn pill has the shape of the bubble it becomes, on the floating card and in the transcript; nothing in the call bar's sheet draws it", () => {
-  assert.match(read("features/call/stage-voice.css"), /\.vcap\.card\.pill \{ padding: var\(--pill-pad\); font-size: var\(--pill-fs\);/);
-  assert.match(read("features/conversation/transcript.css"), /\.chat-bubble\.turn-pill \{ display: inline-flex; padding: var\(--pill-pad\);\s/);
-  assert.ok(!rules.some((rule) => /turn-pill|\.vcap\.card\.pill/.test(rule.selector)), "no pill rule in call-view.css");
+test("nothing in the call bar's sheet draws the turn pill (turn-pill-css.test.cjs)", () => {
+  assert.ok(!rules.some((rule) => /turn-pill|\.vcap\.pill/.test(rule.selector)), "no pill rule in call-view.css");
 });
 
 test("the floating card keeps its own bar: the tray of sunken round buttons, its call's fill, its icons at once and its warning ring", () => {
