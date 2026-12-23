@@ -84,6 +84,9 @@ export function leaveTurn(pill: HTMLElement) {
     if (!was || !node) return [];
     const { color, fontSize } = getComputedStyle(was);
     Object.assign(node.style, { color, fontSize });
+    // (the message takes them out of the copy: each is nobody's to read or press on its own)
+    node.setAttribute("aria-hidden", "true");
+    node.inert = true;
     return [{ node, box: from(was.getBoundingClientRect(), point) }];
   });
   // Each line as bright as its blink had it.
@@ -189,6 +192,7 @@ export function takeTurn(bubble: HTMLElement): boolean {
     const copy = document.createElement("span");
     copy.className = "turn-words";
     copy.setAttribute("aria-hidden", "true");
+    copy.inert = true;
     copy.style.padding = getComputedStyle(bubble).padding;
     copy.append(...held.map((child) => child.cloneNode(true)));
     bubble.append(copy);
