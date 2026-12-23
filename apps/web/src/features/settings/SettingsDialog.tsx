@@ -120,7 +120,6 @@ function CallSettings({ t, microphone }: { t: Translate; microphone: MicrophoneS
     { value: "off", label: "settings.call.presence.off" }, { value: "hidden", label: "settings.call.presence.hidden" }, { value: "always", label: "settings.call.presence.always" },
   ];
   return <Section id="call" title={t("settings.section.call")} description={t("settings.call.description")}>
-    <RestartNote t={t} />
     {/* The microphone not allowed: a call can't hear you. The way to allow it is in Permissions. */}
     {microphone && (microphone.state === "prompt" || microphone.state === "requesting" || microphone.state === "denied" || microphone.state === "missing") &&
       <Alert tone="warning" title={t("settings.call.micNotAllowed")} action={<Button type="button" variant="secondary" size="sm" onClick={() => store?.patch({ settingsSection: "permissions", settingsLevel: "page" })}>{t("settings.call.openPermissions")}</Button>} />}
@@ -147,13 +146,6 @@ function CallSettings({ t, microphone }: { t: Translate; microphone: MicrophoneS
       </Row>}
     </Group>
   </Section>;
-}
-
-/** What switching between Smart and Silence does during a call: the voice restarts for a moment (a source or a model
- *  changes without a cut — the new one takes over once it is ready). Said only while a call is on, in Call. */
-function RestartNote({ t }: { t: Translate }) {
-  const inCall = useRoomStore((state) => !!(state.facts.ws || state.facts.reconnecting));
-  return inCall ? <Alert tone="warning" title={t("settings.restart.title")}>{t("voice.restartNote")}</Alert> : null;
 }
 
 /** For diagnosis and the engine's internals: models' memory, this device's settings, the build. */
