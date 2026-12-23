@@ -4,13 +4,10 @@ import { translator } from "../../i18n/translator";
 import { cn } from "@sidevoice/ui";
 import "./voice-bars.css";
 
-/* The voice drawn as bars: one component, four ways of drawing it (T20: there were five copies, each with its own sizes and
- * constants). Each variant keeps the render path its place needs; what they share (the column pitch, the brand mark's shape,
- * the fully rounded bar, reduced motion, the labels) is here, once.
+/* The voice drawn as bars: one component, three ways of drawing it (T20: there were five copies, each with its own sizes and
+ * constants). Each variant keeps the render path its place needs; what they share (the column pitch, the fully rounded bar, reduced
+ * motion, the labels) is here, once. The person's open turn in a call is a drawing of its own: TurnMark, in their pill.
  *   wave   the voice so far, scrolling right to left as it is spoken: a settings try (was VoiceWaveform).
- *   mark   five bars in the brand mark's shape that follow a voice where they are live, blinking while it is transcribed: the
- *          person's pill (TurnPill), wherever it shows: the stage, the transcript, the floating card and the transcript's window
- *          (was TurnPill's own bars).
  *   meter  five bars of the microphone's level now: the floating card's devices button, from `--mic-level` that the runtime writes
  *          on the page with no render (was MicWave; the room's bar shows a meter of its own instead), or the card's own, from the
  *          last readings (was the card's own).
@@ -34,8 +31,7 @@ const SILENCE = 0.04;
 export const VOICE_PITCH = { cell: 5, bar: 3, floor: 2 } as const;
 const CELL: number = VOICE_PITCH.cell, BAR: number = VOICE_PITCH.bar, FLOOR: number = VOICE_PITCH.floor;
 
-/** A wave in the call's layout draws the soft cards' wider bars; a settings try the fine ones its row is sized for.
- *  (The person's pill, wherever it shows, is the mark's five bars.) */
+/** A wave in the call's layout draws the soft cards' wider bars; a settings try the fine ones its row is sized for. */
 export function waveformBrush(node: HTMLElement): { pitch: number; width: number } {
   return node.closest(".call-layout") ? { pitch: 8, width: 5 } : { pitch: CELL, width: BAR };
 }
@@ -220,99 +216,6 @@ function Wave({ phase, level, announce = true }: WaveProps) {
   return <Tooltip content={label.title}><span className="voice-wave" data-phase={phase} role={role} aria-label={label.aria}><span ref={bars} className="voice-wave-bars" aria-hidden="true" /></span></Tooltip>;
 }
 
-/* ----- mark: five bars always, in the brand mark's shape at rest (6 : 12 : 21 : 12 : 6 on a 24 grid, SidevoiceMark). While the
- * person speaks they follow the microphone where they are live, each bar its own reading, scrolling right to left as the wave does; while it is
- * transcribed they blink, a gentle wave across the five (no word: a screen reader is told by the one TurnAnnouncer, and the bars
- * are an image). A device that asks for less motion sees them still, at the shape, dimmer. They move only by transform and
- * opacity. */
-
-/** The bars' heights as a share of the tallest: the brand mark's. */
-export const VOICE_MARK_SHAPE = [6, 12, 21, 12, 6].map((height) => height / 21);
-/** How much of its shape a bar keeps where there is no reading to show (before the voice, and through silence): near the mark's. */
-const REST = 0.45;
-/** The least a bar shows for a reading: the same for every bar, so the pill never collapses and quiet speech is not the mark. */
-const READING_FLOOR = 0.15;
-/** One column of history per tick, as the wave (~55 ms): the bars scroll with time, newest at the right. */
-const TICK_MS = 55;
-
-/** The five bars' vertical scales for the readings so far (`columns`, oldest first), as the wave draws them: each bar is its own
- *  reading, the newest at the right, the others the ones before it, so a voice scrolls through the five. A bar with no reading
- *  yet rests at `REST` of its place in the mark's shape; a reading is the bar's height, 0 to 1. */
-export function markBarScales(columns: readonly number[]): number[] {
-  const shown = columns.slice(-VOICE_MARK_SHAPE.length);
-  const first = VOICE_MARK_SHAPE.length - shown.length;
-  return VOICE_MARK_SHAPE.map((shape, bar) => {
-    const reading = shown[bar - first];
-    // No reading yet (or not a number): the bar rests near its place in the mark's shape. A reading drives its bar from one small
-    // floor, the same for all, never from the bar's shape: quiet speech must not draw the mark again.
-    if (reading === undefined || !Number.isFinite(reading)) return Math.round(shape * REST * 100) / 100;
-    return Math.round(Math.max(READING_FLOOR, Math.min(1, reading)) * 100) / 100;
-  });
-}
-
-type MarkProps = {
-  phase: WaveformPhase;
-  /** The microphone's level now, 0 to 1 (a voice try, say); by default the call's own. */
-  level?: () => number;
-  /** Whether they read the microphone (only while listening, in sight, with motion allowed); false for a copy that is only measured,
-   *  where they hold the mark's shape. */
-  live?: boolean;
-};
-
-function Mark({ phase, level, live = true }: MarkProps) {
-  const root = useRef<HTMLSpanElement>(null);
-  const ownLevel = useRef(level);
-  ownLevel.current = level;
-  const reduced = usePrefersReducedMotion();
-  const t = translator();
-
-  useEffect(() => {
-    const node = root.current;
-    if (!node || !live || reduced || phase !== "listening") return;
-    const bars = [...node.children] as HTMLElement[];
-    const columns: number[] = [];
-    const drawn: number[] = [];
-    let timer = 0;
-    const paint = () => markBarScales(columns).forEach((scale, bar) => {
-      if (scale === drawn[bar]) return;
-      drawn[bar] = scale;
-      bars[bar].style.setProperty("transform", `scaleY(${scale})`);
-    });
-    const tick = () => {
-      timer = 0;
-      const own = ownLevel.current ?? window.sidevoiceAudio?.level?.bind(window.sidevoiceAudio);
-      const samples = own ? null : window.sidevoiceAudio?.readWaveform() ?? null;
-      const read = own ? Math.max(0, Math.min(1, own() || 0)) : samples ? waveColumn(samples) : 0;
-      // Silence adds no column: what was said holds its shape through the pauses (as the wave's does).
-      if (read >= SILENCE) { columns.push(read); if (columns.length > VOICE_MARK_SHAPE.length) columns.shift(); paint(); }
-      timer = window.setTimeout(tick, TICK_MS);
-    };
-    // Only while it can be seen: bars mounted out of sight (a hidden tab) read and schedule nothing (desktop#149).
-    let shown = typeof IntersectionObserver === "undefined";
-    const start = () => { if (!timer && shown && !document.hidden) tick(); };
-    const stop = () => { if (timer) { clearTimeout(timer); timer = 0; } };
-    const visibility = () => { if (document.hidden) stop(); else start(); };
-    document.addEventListener("visibilitychange", visibility);
-    const sight = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((entries) => {
-      shown = entries[entries.length - 1].isIntersecting;
-      if (shown) start(); else stop();
-    });
-    sight?.observe(node);
-    start();
-    return () => {
-      stop(); sight?.disconnect(); document.removeEventListener("visibilitychange", visibility);
-      // What the loop wrote must not outlive it: the blink (CSS) and the still shape start from the mark's own.
-      bars.forEach((bar) => bar.style.removeProperty("transform"));
-    };
-  }, [phase, live, reduced]);
-
-  return (
-    <span ref={root} className="turn-bars" data-phase={phase} data-still={reduced || undefined} role="img" aria-label={t(LABELS[phase].aria)}>
-      {VOICE_MARK_SHAPE.map((shape, bar) => <i key={bar} style={{ "--s": shape, "--k": bar } as CSSProperties} />)}
-    </span>
-  );
-}
-
 /* ----- meter: five fully rounded bars (a middle that scales and two round ends that slide with it: every moving part is a
  * transform), `size` px at the tallest. Without `levels` each bar's height comes from `--mic-level` (0 to 1), which the runtime
  * writes on an ancestor on every reading, so no render happens per reading; the five then keep a shape (voice-bars.css). With
@@ -358,16 +261,14 @@ const Take = memo(function Take({ columns, height = 40, className }: TakeProps) 
 
 export type VoiceBarsProps =
   | ({ variant: "wave" } & WaveProps)
-  | ({ variant: "mark" } & MarkProps)
   | ({ variant: "meter" } & MeterProps)
   | ({ variant: "take" } & TakeProps);
 
-/** The voice as bars: `wave` (what was said, scrolling), `mark` (the person's turn, five bars in the brand mark's shape), `meter`
- *  (the microphone's level now, five bars) or `take` (a recording, drawn once). */
+/** The voice as bars: `wave` (what was said, scrolling), `meter` (the microphone's level now, five bars) or `take` (a
+ *  recording, drawn once). */
 export function VoiceBars(props: VoiceBarsProps) {
   switch (props.variant) {
     case "wave": { const { variant: _, ...rest } = props; return <Wave {...rest} />; }
-    case "mark": { const { variant: _, ...rest } = props; return <Mark {...rest} />; }
     case "meter": { const { variant: _, ...rest } = props; return <Meter {...rest} />; }
     case "take": { const { variant: _, ...rest } = props; return <Take {...rest} />; }
   }

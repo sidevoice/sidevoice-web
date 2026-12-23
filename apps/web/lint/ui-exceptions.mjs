@@ -31,7 +31,7 @@ export const UI_EXCEPTIONS = [
   { file: "src/features/avatar/MicrophoneHero.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/call/BalloonTail.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
   { file: "src/features/conversation/VoiceBars.tsx", rule: "ui/no-raw-control", max: 1, reason: ART },
-  { file: "src/features/conversation/VoiceBars.tsx", rule: "ui/no-raw-text", max: 8, reason: "Product art: the voice's bars are drawn as elements (a bar an <i>, the meter's moving middle a <b>), not words; the bars' sheets and their e2e read them so." },
+  { file: "src/features/conversation/VoiceBars.tsx", rule: "ui/no-raw-text", max: 7, reason: "Product art: the voice's bars are drawn as elements (a bar an <i>, the meter's moving middle a <b>), not words; the bars' sheets and their e2e read them so." },
   { file: "src/features/settings/ModelLanguages.tsx", rule: "ui/no-raw-control", max: 1, reason: LANGUAGES_MORE },
   { file: "src/features/settings/ModelLanguages.tsx", rule: "ui/no-raw-text", max: 1, reason: LANGUAGES_MORE },
   { file: "src/features/settings/ModelRuntime.tsx", rule: "ui/no-raw-control", max: 1, reason: "A model's build is chosen in an option card of its own around the system's radio (in the accent); RadioGroup's Radio rows and ChoiceCards draw another radio and another card. Decision for the human: which of them, or these (sweep W2)." },

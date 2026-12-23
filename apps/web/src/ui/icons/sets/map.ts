@@ -29,7 +29,7 @@ export const ICON_KEYS = [
   // a state, said beside its words
   "check", "warning", "add", "info",
   // the transcript's own
-  "transcriptLines", "transcriptClose", "replay", "readTicks", "sentTick", "notPlayed", "unfold", "toLatestArrow", "turnMic",
+  "transcriptLines", "transcriptClose", "replay", "readTicks", "sentTick", "notPlayed", "unfold", "toLatestArrow",
   "turnCancel",
 ] as const;
 export type IconKey = (typeof ICON_KEYS)[number];
@@ -142,7 +142,6 @@ export const ICONS: Record<IconKey, Choice> = {
   notPlayed: "circle-off",
   unfold: "chevron-right",
   toLatestArrow: "arrow-down",
-  turnMic: "microphone",
   turnCancel: "x",
 };
 

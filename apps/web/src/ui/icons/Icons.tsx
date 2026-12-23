@@ -230,8 +230,7 @@ export const NotPlayedIcon = icon("notPlayed", 15);
 export const UnfoldIcon = icon("unfold", 15);
 /** Back to the latest message (T38). */
 export const ToLatestArrowIcon = icon("toLatestArrow", 16);
-/** The person's open turn: the microphone, and the × that takes the turn back. */
-export const TurnMicIcon = icon("turnMic", 13);
+/** The × that takes the person's turn back. */
 export const TurnCancelIcon = icon("turnCancel", 11);
 
 /** The cartoon burst with its "!" that says a conversation needs the person (the state-colours demo's `BANG`): a yellow burst in a dark ink
