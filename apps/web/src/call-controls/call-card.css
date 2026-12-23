@@ -27,8 +27,6 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
   }
   .picture-card { --picture-edge: var(--sv-hairline-strong); }
 }
-/* Words still to be said stay legible (4.5:1 and more) over the card's own box, in both themes: as the avatar's. */
-.floating-card .vcap .lit-base { opacity: .64; }
 
 .call-card button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center; }
 .call-card button:disabled { opacity: .35; cursor: default; }
@@ -188,12 +186,11 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
  * is the whole column wide, as the design reference has it; the person's is as wide as its words, toward the card's side. */
 .card-voice { width: var(--card-w); }
 .floating-card[data-side=left] .card-voice { justify-items: start; }
-.docked-voice.card-voice > .vcap.agent { width: 100%; }
 
 /* What is said docks with a shadow that fits the window's margin, the card's own (the stage's reaches 50px: cut by the window's edge
  * into a hard line, sidevoice-desktop#159; card-shadow.test.ts). */
-.docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
-:root[data-theme=dark] .docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(0 0 0 / 50%); }
+.docked-voice > .vcap { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
+:root[data-theme=dark] .docked-voice > .vcap { box-shadow: 0 2px 8px rgb(0 0 0 / 50%); }
 /* Opening up, the cards grow away from the card: their pop and their lift come from its side. */
 .floating-card[data-open=up] .docked-voice > .vcap { transform-origin: 50% 100%; }
 .floating-card[data-open=up] .docked-voice { align-items: end; }
@@ -368,14 +365,14 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .avatar-wanted canvas { display: block; width: 100%; height: 100%; }
 /* ---------- The avatar's captions: the lower third (operator, 2026-12-04, decided) ----------
  * The docked column is the stage's voice layer in its lower-third look (class stage-voice, data-look="lower-third": stage-voice.css
- * paints the bubbles, their type, their two lines and the person's pill); here it only stands
+ * lays the bubbles, their type and their two lines); here it only stands
  * in the avatar's column, and its box is the column's widest, so its two lines read
  * as subtitles under the creature. The column itself stays as wide as what it holds (.avatar-voice, max-content): the person's pill
  * alone is a column of its own width, centred on the creature and slid in only by what would not fit (voice-centre.ts avatarColumn),
- * as before; only the box, wider, slides against an edge. The card's own small shadow stays (.docked-voice > .vcap.card, above: a
+ * as before; only the box, wider, slides against an edge. The card's own small shadow stays (.docked-voice > .vcap, above: a
  * transparent window). */
 .avatar-voice.stage-voice { position: relative; inset: auto; z-index: auto; pointer-events: auto; }
-.avatar-voice.stage-voice[data-look="lower-third"] > .vcap.card.agent { width: min(var(--avatar-col), var(--voice-max, var(--avatar-col))); }
+.avatar-voice.stage-voice[data-look="lower-third"] > .vcap.agent { width: min(var(--avatar-col), var(--voice-max, var(--avatar-col))); }
 
 /* ---------- What the ring opens, beside the creature (operator, 2026-12-04, decided; CallCard sideFor) ----------
  * The card's own panel (PanelCard: the conversations' list as today, its rows, its detail and its scroll), as wide as

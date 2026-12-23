@@ -162,7 +162,7 @@ function LiveDock() {
                 <div className="stage-slot">
                   <div className="stage-tile stage-empty" />
                 </div>
-                <PageCaptions>{voice.open && <TurnPill className="vcap card person pill" size="stage" phase="listening" />}</PageCaptions>
+                <PageCaptions>{voice.open && <TurnPill className="vcap person pill" size="stage" bare phase="listening" />}</PageCaptions>
               </section>
               <CallToolbar />
             </div>

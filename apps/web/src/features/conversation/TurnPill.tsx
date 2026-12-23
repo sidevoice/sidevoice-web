@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode, type Ref } from "react";
+import { cn } from "@sidevoice/ui";
+import { Bubble } from "./Bubble";
 import { TurnMark } from "./TurnMark";
 import { leaveTurn } from "./turn-handover";
 import "./turn-pill.css";
@@ -12,9 +14,8 @@ import "./turn-pill.css";
  * it (turn-handover.ts), and what they said grows out of the pill. Given a level of its own (`level`: a voice try, the catalogue)
  * the lines follow that instead of the call's microphone.
  *
- * Its look (turn-pill.css) is the person's bubble it becomes once sent, in the transcript and on the floating card alike, its drawing in
- * the accent's ink; in the room's captions that drawing alone, on the page. The surface is drawn by the place that holds it (the
- * transcript's bubble, the stage's card), from the pill's --turn-* properties; its size is a step of that place's type. */
+ * It is the person's bubble (Bubble) their message will be, its drawing in the accent's ink; in the room's captions, which stand on the
+ * page, that drawing alone (`bare`). Its size is a step of the place's type (turn-pill.css). */
 
 export type TurnPillProps = Omit<ComponentPropsWithRef<"div">, "children" | "ref"> & {
   phase: "listening" | "transcribing";
@@ -24,6 +25,8 @@ export type TurnPillProps = Omit<ComponentPropsWithRef<"div">, "children" | "ref
   frozen?: boolean;
   /** A type step: the stage's (a share of the stage's person type), or the transcript's (13px). */
   size?: "inline" | "stage";
+  /** With no box round it: what is said there stands on the page. */
+  bare?: boolean;
   /** The × that takes the turn back (CancelTurn, the one on every place); `false` while it cannot be, which keeps its room, so
    *  nothing moves as it comes and goes. Not given: a pill with no × at all. */
   action?: ReactNode;
@@ -33,16 +36,16 @@ export type TurnPillProps = Omit<ComponentPropsWithRef<"div">, "children" | "ref
   "data-leaving"?: boolean;
 };
 
-export function TurnPill({ phase, size = "inline", level, frozen = false, action, children, className, ref, ...rest }: TurnPillProps) {
+export function TurnPill({ phase, size = "inline", bare = false, level, frozen = false, action, children, className, ref, ...rest }: TurnPillProps) {
   const pill = useRef<HTMLDivElement | null>(null);
   // As it goes (its message came, or nothing was heard), it leaves its place and its lines to what comes there.
   useLayoutEffect(() => { const node = pill.current; return frozen || !node ? undefined : () => leaveTurn(node); }, [frozen]);
-  return (
-    <div {...rest} ref={(node) => { pill.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
-      className={className ? `turn-pill ${className}` : "turn-pill"} data-size={size} data-phase={phase} data-action={action === undefined ? undefined : ""} translate="no">
-      <TurnMark phase={phase} level={level} frozen={frozen} quiet={!!rest["data-leaving"]} />
-      {children}
-      {action === undefined ? null : action || <span className="turn-cancel-space" />}
-    </div>
-  );
+  const own = { ...rest, ref: (node: HTMLDivElement | null) => { pill.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; },
+    className: cn("turn-pill", className), "data-size": size, "data-phase": phase, "data-action": action === undefined ? undefined : "", translate: "no" as const };
+  const inside = <>
+    <TurnMark phase={phase} level={level} frozen={frozen} quiet={!!rest["data-leaving"]} />
+    {children}
+    {action === undefined ? null : action || <span className="turn-cancel-space" />}
+  </>;
+  return bare ? <div {...own}>{inside}</div> : <Bubble {...own} speaker="person">{inside}</Bubble>;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { StageFrame, desktopDevice, voiceType, type FrameCards } from "../avatar/creature/stage-frame";
 import { useMedia } from "../../state/call-layout";
+import { Bubble } from "../conversation/Bubble";
 import { TurnPill } from "../conversation/TurnPill";
 import { CAPTIONS_SIZE_SCALE, useCaptionsOptions } from "../../state/captions";
 import "./stage-voice.css";
@@ -214,9 +215,9 @@ export function StageVoice({ frame, turn, handset, onGround, plain = false, chil
   return (
     <div ref={layer} className="stage-voice" data-turn-place data-framed={solved && !pending ? "" : undefined} style={style}>
       {!apart && <>
-        <div ref={agent} className="vcap card agent meas" aria-hidden="true"><span className="paged-text"><span className="paged-text-run">{FILL}</span></span></div>
-        <TurnPill ref={pill} className="vcap card person pill meas" size="stage" phase="listening" frozen aria-hidden="true" action={<span className="turn-cancel-space" />} />
-        <div ref={sent} className="vcap card person sent meas" aria-hidden="true"><span className="vcap-said"><span>{FILL}</span></span></div>
+        <Bubble ref={agent} speaker="agent" className="vcap agent meas" aria-hidden="true"><span className="paged-text"><span className="paged-text-run">{FILL}</span></span></Bubble>
+        <TurnPill ref={pill} className="vcap person pill meas" size="stage" phase="listening" frozen aria-hidden="true" action={<span className="turn-cancel-space" />} />
+        <Bubble ref={sent} speaker="person" className="vcap person sent meas" aria-hidden="true"><span className="vcap-said">{FILL}</span></Bubble>
       </>}
       {children}
     </div>

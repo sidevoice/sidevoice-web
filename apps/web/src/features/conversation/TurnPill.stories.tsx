@@ -42,7 +42,7 @@ function Stage({ phase, cancellable = true, person }: { phase: "listening" | "tr
 /** The transcript's pill: a run of the person's with the open turn at its foot (MessageGroup), in the transcript's colours. */
 function Transcript({ phase, cancellable = true }: { phase: "listening" | "transcribing"; cancellable?: boolean }) {
   return <div className="transcript" style={{ width: 320 }}>
-    <TurnPill className="chat-bubble" data-role="user" phase={phase} frozen action={cancellable ? <CancelTurn /> : undefined} />
+    <TurnPill phase={phase} frozen action={cancellable ? <CancelTurn /> : undefined} />
   </div>;
 }
 
@@ -87,7 +87,7 @@ export const Playground: Story = {
   argTypes: { cancellable: { control: "boolean", description: "Catalogue only: whether the × (CancelTurn) is given as `action`." } } as never,
   render: ({ cancellable, ...args }: Parameters<typeof TurnPill>[0] & { cancellable?: boolean }) => (
     <div className="transcript" style={{ width: 320, display: "grid", justifyItems: "end" }}>
-      <TurnPill {...args} className="chat-bubble" data-role="user" level={speech} action={cancellable ? <CancelTurn /> : undefined} />
+      <TurnPill {...args} level={speech} action={cancellable ? <CancelTurn /> : undefined} />
     </div>
   ),
 };
@@ -129,11 +129,11 @@ export const WithLevel: Story = {
   render: () => (
     <div className="catalogue-stack">
       <div><Label>Stage size, the stage card&apos;s surface</Label>
-        <div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap card person pill" size="stage" phase="listening" level={speech} /></div></div>
+        <div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap person pill" size="stage" phase="listening" level={speech} /></div></div>
       <div><Label>Inline size, the transcript&apos;s surface</Label>
-        <div className="transcript"><TurnPill className="chat-bubble" data-role="user" phase="listening" level={speech} /></div></div>
+        <div className="transcript"><TurnPill phase="listening" level={speech} /></div></div>
       <div><Label>Frozen (the stage&apos;s measuring copy)</Label>
-        <div className="transcript"><TurnPill className="chat-bubble" data-role="user" phase="listening" frozen level={speech} /></div></div>
+        <div className="transcript"><TurnPill phase="listening" frozen level={speech} /></div></div>
     </div>
   ),
 };
@@ -160,8 +160,8 @@ export const PhaseChange: Story = {
     const phase = useAlternating(Boolean((args as { hold?: boolean }).hold));
     return (
       <div className="catalogue-stack">
-        <div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap card person pill" size="stage" phase={phase} level={speech} action={<CancelTurn />} /></div>
-        <div className="transcript" style={{ width: 320, display: "grid", justifyItems: "end" }}><TurnPill className="chat-bubble" data-role="user" phase={phase} level={speech} action={<CancelTurn />} /></div>
+        <div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap person pill" size="stage" phase={phase} level={speech} action={<CancelTurn />} /></div>
+        <div className="transcript" style={{ width: 320, display: "grid", justifyItems: "end" }}><TurnPill phase={phase} level={speech} action={<CancelTurn />} /></div>
       </div>
     );
   },

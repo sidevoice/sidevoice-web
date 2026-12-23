@@ -130,8 +130,8 @@ export const Mark: Story = {
   render: () => (
     <div className="catalogue-stack">
       <Turn variant="mark" />
-      <div><Label>TurnPill · inline (the transcript)</Label><div className="transcript"><TurnPill className="chat-bubble" data-role="user" phase="listening" level={speech} /></div></div>
-      <div><Label>TurnPill · stage</Label><div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap card person pill" size="stage" phase="listening" level={speech} /></div></div>
+      <div><Label>TurnPill · inline (the transcript)</Label><div className="transcript"><TurnPill phase="listening" level={speech} /></div></div>
+      <div><Label>TurnPill · stage</Label><div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap person pill" size="stage" phase="listening" level={speech} /></div></div>
     </div>
   ),
 };

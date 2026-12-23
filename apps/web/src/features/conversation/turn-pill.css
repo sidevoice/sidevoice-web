@@ -1,16 +1,12 @@
-/* TurnPill (TurnPill.tsx): the person's open turn, the same at every place that shows it. Sized in `em` of --pill-fs (the
- * transcript's 13px, or a share of the stage's person type), which the place holding it sets as its type, so the stage's and
- * the transcript's differ by a size step and nothing else. Laid out here; painted by the place that holds it (the
- * transcript's bubble, transcript.css; the floating card's, stage-voice.css) from the --turn-* properties below. They are the person's
- * bubble it becomes once sent (ui/styles/tokens.css), the same in both places: its fill, edge and height, its lines in the accent's text
- * ink (6.2:1 on the fill, 8.2 in dark), starting where the words will. Only the room's captions, which stand on the page, draw it bare.
- * Its drawing (TurnMark) is voice-bars.css's. */
+/* TurnPill (TurnPill.tsx): the person's open turn, the same at every place that shows it. Its box is the person's bubble (bubble.css) and it
+ * is as tall as one line of it: already the message it becomes. Sized in `em` of --pill-fs (the transcript's 13px, or a share of the
+ * captions' type), so the places differ by a size step and nothing else. Its lines and its × in the accent's text ink (6.2:1 on the fill, 8.2 in
+ * dark), starting where the words will. Its drawing (TurnMark) is voice-bars.css's. */
 .turn-pill[data-size] {
-  --pill-fs: calc(13px * var(--sv-text-scale, 1));
-  --pill-pad: 8px 14px;
-  --turn-fill: var(--sv-person-bubble-bg); --turn-edge: var(--sv-bubble-edge); --turn-ink: var(--sv-accent-text); --turn-bars: var(--sv-accent-text);
-  display: inline-flex; align-items: center; gap: .6em; box-sizing: border-box; max-width: 100%; min-height: calc(21px * var(--sv-line-k, 1) + 21px); padding: var(--pill-pad); white-space: nowrap;
+  --pill-fs: calc(13px * var(--sv-text-scale, 1)); --pill-pad: 8px 14px; --turn-bars: var(--sv-accent-text);
+  display: inline-flex; align-items: center; gap: .6em; font-size: var(--pill-fs); line-height: 1;
 }
+.turn-pill.chat-bubble[data-size] { --bubble-fs: var(--pill-fs); --bubble-line: 1; white-space: nowrap; max-width: 100%; min-height: calc(21px * var(--sv-line-k, 1) + 21px); padding: var(--pill-pad); }
 .turn-pill[data-size="stage"] { --pill-fs: calc(var(--fs, 16px) * .8); }
 .turn-pill[data-action] { --pill-pad: 8px 9px 8px 14px; }
 /* The × that takes the turn back (CancelTurn), at the pill's end on every place the pill shows: a round-ended cross as thick as the

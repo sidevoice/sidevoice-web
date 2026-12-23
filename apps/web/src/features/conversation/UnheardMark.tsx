@@ -5,7 +5,7 @@ import { translator } from "../../i18n/translator";
 import type { ChatMessage } from "../../state/room-types";
 import { speakerName } from "./group-messages";
 import { ListenAgain } from "./ListenAgain";
-import { MessageTime, type BubblePosition } from "./MessageBubble";
+import { Bubble, BubbleFoot, MessageTime, type BubblePosition } from "./Bubble";
 
 /** A reply that never played ('bubble-badge', T49–T57). Folded, one quiet tinted row with the struck circle and its first line,
  *  and nothing else; on hover or focus the circle turns into the arrow (production's morph). A click opens the row, "Not played" over its words and its time and replay at its foot, and no subtitle under them (why it
@@ -17,7 +17,7 @@ export function UnheardMark({ message, position }: { message: ChatMessage; posit
   const label = t("messages.audio.notPlayed");
   const action = t(open ? "messages.unheard.hide" : "messages.unheard.show");
   const replay = message.replayable && message.playback !== "playing" && message.playback !== "pending";
-  return <article className="chat-bubble unheard" data-role="assistant" data-position={position} data-open={open || undefined} data-segment={message.segment || undefined}
+  return <Bubble as="article" speaker="agent" position={position} className="unheard" data-open={open || undefined} data-segment={message.segment || undefined}
     aria-label={t("messages.message", { name: speakerName(message, t), text: message.text })}>
     <div className="unheard-mark" onClick={() => setOpen(!open)}>
       <Tooltip action content={`${label} · ${action}`}>
@@ -28,7 +28,7 @@ export function UnheardMark({ message, position }: { message: ChatMessage; posit
       {open && <Badge size="sm" className="unheard-badge" aria-hidden="true">{label}</Badge>}
       <span className="unheard-snippet">{message.text}</span>
     </div>
-    {open && <span className="chat-meta"><MessageTime time={message.time} />{replay && <ListenAgain message={message} />}</span>}
+    {open && <BubbleFoot><MessageTime time={message.time} />{replay && <ListenAgain message={message} />}</BubbleFoot>}
     {open && message.deliveryNote && <span className="chat-audio-note">{message.deliveryNote}</span>}
-  </article>;
+  </Bubble>;
 }

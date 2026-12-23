@@ -1,0 +1,40 @@
+/* The chat's bubble (Bubble.tsx), one drawing for the transcript, the person's open turn and the floating card's captions. Its fills,
+ * inks, edge and corners are the bubbles' tokens (ui/styles/tokens.css), so both themes follow. What holds it says how wide it may be and
+ * where it stands; one that shows it at another size sets --bubble-fs and --bubble-line on it. */
+.chat-bubble {
+  /* One line of its words: their line-height, and the height of the line its foot takes (.chat-meta). */
+  --bubble-line: calc(21px * var(--sv-line-k, 1));
+  /* Its words' size, declared on the bubble itself so nothing around it leaks in. */
+  --bubble-fs: var(--sv-font-md);
+  min-width: 0; padding: 9px 14px 10px; border: 1px solid var(--bubble-edge, var(--sv-bubble-edge));
+  border-radius: var(--sv-bubble-radius);
+  background: var(--bubble-fill, transparent); color: var(--bubble-ink, var(--sv-agent-bubble-fg));
+  font: 400 var(--bubble-fs) / var(--bubble-line) var(--sv-font-sans); text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* The agent's: tucked at its left foot, and at its top too inside a run. */
+.chat-bubble[data-role="assistant"] { --bubble-fill: var(--sv-agent-bubble-bg); border-bottom-left-radius: var(--sv-bubble-tuck); }
+.chat-bubble[data-role="assistant"]:is([data-position="middle"], [data-position="last"]) { border-top-left-radius: var(--sv-bubble-tuck); }
+/* The person's: tucked on their side, in the accent's soft fill (decided 2026-12-01, T40 B), their time and marks in its inks. */
+.chat-bubble[data-role="user"] { border-bottom-right-radius: var(--sv-bubble-tuck); }
+.chat-bubble[data-role="user"]:is([data-position="middle"], [data-position="last"]) { border-top-right-radius: var(--sv-bubble-tuck); }
+.chat-bubble[data-role="user"]:not([data-draft]) {
+  --bubble-fill: var(--sv-person-bubble-bg); --bubble-ink: var(--sv-person-bubble-fg);
+  --bubble-subtle: var(--sv-person-bubble-subtle); --bubble-mark: var(--sv-person-bubble-mark); --bubble-quiet: var(--sv-person-bubble-quiet); --bubble-danger: var(--sv-person-bubble-danger);
+}
+/* Not sent yet: what is being said, still open, has a dashed edge and quieter text. */
+.chat-bubble[data-draft] { --bubble-edge: var(--sv-field-edge-hover); --bubble-ink: var(--sv-text-muted); border-style: dashed; }
+
+/* Its foot, small and quiet, at the same place in both bubbles, "See more" at the other end of its line. It is inside the bubble, right after the words (T42): floated to the end
+ * and one line of the words high, it takes the end of their last line where it fits there and a line of its own under them
+ * where it does not; what it holds sits at that line's foot and goes 3px down into the bubble's padding (moved, not laid
+ * out: the bubble keeps its size). */
+.chat-meta {
+  float: right; position: relative; top: 3px; display: grid; grid-auto-flow: column; align-items: center; align-content: end; gap: 5px;
+  height: var(--bubble-line, calc(21px * var(--sv-line-k, 1))); margin: 0 -5px 0 12px;
+  font-size: var(--sv-font-xs); line-height: 1; color: var(--bubble-subtle, var(--sv-text-subtle)); white-space: nowrap;
+}
+/* The delivery mark. Its colour turns with its mark (IconSwap fade: the tick that stays takes the accent as the second comes in). */
+.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--sv-text-subtle)); transition: color var(--sv-dur-swap) var(--sv-ease); }
+.chat-receipt[data-state="read"] { color: var(--bubble-mark, var(--sv-accent-text)); }
+.chat-receipt[data-state="unconfirmed"] { color: var(--bubble-quiet, var(--sv-disabled-text)); }
+.chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--bubble-danger, var(--sv-danger)); }

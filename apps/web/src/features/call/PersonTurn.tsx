@@ -62,7 +62,7 @@ export function PersonTurn({ conversation, cut: over = false, captions = "card",
     {!unseen && (pending || taken.leaving) && (
       // The one TurnPill (the transcript's is the same): five bars following the voice, and blinking while transcribed; the announcer
       // beside them says "Transcribing" to a screen reader, once. No visible word.
-      <TurnPill key={"live-" + taken.round} className="vcap card person pill" size="stage" phase={transcribing ? "transcribing" : "listening"} frozen={frozen} data-leaving={taken.leaving || undefined}
+      <TurnPill key={"live-" + taken.round} className="vcap person pill" size="stage" bare={captions === "page"} phase={transcribing ? "transcribing" : "listening"} frozen={frozen} data-leaving={taken.leaving || undefined}
         action={(conversation.pendingCancellable || taken.leaving) && <CancelTurn disabled={taken.leaving} onCancel={taken.take} />}>
         <TurnAnnouncer phase={conversation.pendingPhase} />
       </TurnPill>

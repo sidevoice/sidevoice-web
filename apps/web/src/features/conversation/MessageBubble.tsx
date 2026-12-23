@@ -1,50 +1,14 @@
-import { IconButton, IconSwap, Tooltip } from "@sidevoice/ui/primitives";
-import { PendingIcon, ReadTicksIcon, SentTickIcon, TurnCancelIcon, UncertainIcon } from "@sidevoice/ui/icons";
+import { IconButton } from "@sidevoice/ui/primitives";
+import { TurnCancelIcon } from "@sidevoice/ui/icons";
 import type { ChatMessage } from "../../state/room-types";
 import { receiptView } from "../../state/room-session-state.js";
 import { translator } from "../../i18n/translator";
+import { Bubble, BubbleFoot, DeliveryMark, MessageTime, type BubblePosition } from "./Bubble";
 import { FoldedText } from "./FoldedText";
 import { KaraokeText } from "./KaraokeText";
 import { ListenAgain } from "./ListenAgain";
 import { CutText, hearingOf } from "./UnheardReply";
 import { speakerName } from "./group-messages";
-import { uiLocale } from "../../i18n/locale";
-
-export type BubblePosition = "only" | "first" | "middle" | "last";
-
-/** Which mark a delivery status wears: on its way, sent, read, or in doubt (failed); none for a status this version does
- *  not know (sidevoice-core#112). */
-function receiptMark(state: string) {
-  return state === "read" ? "read" : state === "delivered" || state === "unconfirmed" ? "sent"
-    : state === "pending" || state === "sending" ? "pending" : state === "uncertain" || state === "not_sent" ? "doubt" : null;
-}
-
-/** The transcript's delivery mark (T42): read, the two ticks in the accent; delivered, one in the time's grey; on its
- *  way, the clock; failed or in doubt, the warning. A status this version does not know (sidevoice-core#112) has none.
- *  The sent turn's card on the stage and on the floating card wears the same (operator, 2026-11-05). One mark turns into
- *  the next as the message goes (IconSwap fade: the tick and the two are one drawing, so the second tick comes in beside
- *  the first, which holds still; the clock fades into the tick), never a swap; its place is the widest mark's, so the
- *  time beside it never moves. */
-export function TranscriptReceipt({ state, className = "chat-receipt delivery" }: { state: string; className?: string }) {
-  const { label } = receiptView(state);
-  const mark = receiptMark(state);
-  if (!mark) return null;
-  // Its state in words in a tooltip, on hover (no Tab stop on every message: its name says it to a screen reader); set up
-  // only once hovered, for there is one on every message.
-  return <Tooltip lazy content={label}><span className={className} data-state={state} aria-label={label}>
-    <IconSwap motion="fade" show={mark} faces={{ pending: <PendingIcon size={12} />, sent: <SentTickIcon />, read: <ReadTicksIcon />, doubt: <UncertainIcon size={12} /> }} />
-  </span></Tooltip>;
-}
-
-/** A message's time, as the interface's language writes it. */
-export function MessageTime({ time }: { time: number }) {
-  // The whole date and time in a tooltip, on hover (set up only once hovered, for there is one on every message), and as
-  // its description, for a screen reader.
-  const whole = new Date(time).toLocaleString(uiLocale());
-  return <Tooltip lazy content={whole}>
-    <time dateTime={new Date(time).toISOString()} aria-description={whole}>{new Date(time).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" })}</time>
-  </Tooltip>;
-}
 
 /** The person's round × that takes their turn back, named for assistive tech and in its tooltip (T27): the one on every turn, in the
  *  transcript (its pill, a draft) and on the stage's pill (PersonTurn), where `onCancel` lifts the pill away first and `disabled` holds
@@ -67,18 +31,18 @@ export function MessageBubble({ message, position }: { message: ChatMessage; pos
   const hearing = hearingOf(message);
   const label = t(message.interrupted && !message.globally_heard ? "messages.interrupted" : "messages.message", { name: speakerName(message, t), text: message.text });
   return (
-    <article className="chat-bubble" data-role={message.role} data-position={position} data-draft={message.draft || undefined}
+    <Bubble as="article" speaker={message.role === "user" ? "person" : "agent"} position={position} data-draft={message.draft || undefined}
       data-interrupted={message.interrupted && !message.globally_heard || undefined} data-saying={saying || undefined} aria-label={label}>
       {hearing.kind === "cut" ? <CutText heard={hearing.heard} rest={hearing.rest} />
         : <FoldedText text={message.text} whole={saying}><KaraokeText text={message.text} range={message.karaoke} playback={message.playback} /></FoldedText>}
       {message.cancellable && <CancelTurn />}
-      {!message.draft && !saying && <span className="chat-meta">
+      {!message.draft && !saying && <BubbleFoot>
         <MessageTime time={message.time} />
         {replay && <ListenAgain message={message} />}
-        {delivery && <TranscriptReceipt state={delivery} />}
-      </span>}
+        {delivery && <DeliveryMark state={delivery} />}
+      </BubbleFoot>}
       {message.deliveryNote && <span className="chat-audio-note">{message.deliveryNote}</span>}
       {message.audioNote && <span className="chat-audio-note">{message.audioNote}</span>}
-    </article>
+    </Bubble>
   );
 }

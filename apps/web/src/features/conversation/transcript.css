@@ -78,23 +78,9 @@
 .chat-face > .sv-avatar { display: block; position: sticky; top: 0; width: 44px; height: 44px; background: none; }
 .chat-face > .sv-avatar > :is(canvas, .creature-fallback) { filter: drop-shadow(0 2px 2px rgb(32 16 54 / 22%)); }
 
-/* ----- a message: the person's is a soft bubble tucked toward them (a run reads as one column of speech); the
- * agent's the same shape in the page's white, tucked toward its creature (operator, 2026-12-22). Fills, inks, edge and corners are the
- * bubbles' tokens (ui/styles/tokens.css), which the floating card's captions read too. */
-.chat-bubble {
-  /* One line of its words: their line-height, and the height of the line its time takes (.chat-meta). */
-  --bubble-line: calc(21px * var(--sv-line-k, 1));
-  /* Its words' size, declared on the bubble itself so nothing around it leaks in (the open turn's pill sets its own). */
-  --chat-bubble-fs: var(--sv-font-md);
-  min-width: 0; max-width: 82%; padding: 9px 14px 10px; border: 1px solid var(--bubble-edge, var(--sv-bubble-edge));
-  border-radius: var(--sv-bubble-radius);
-  background: var(--bubble-fill, transparent); color: var(--bubble-ink, var(--sv-agent-bubble-fg));
-  font: 400 var(--chat-bubble-fs) / var(--bubble-line) var(--sv-font-sans); text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere;
-}
-.message-group[data-role="assistant"] .chat-bubble { --bubble-fill: var(--sv-agent-bubble-bg); max-width: 92%; border-bottom-left-radius: var(--sv-bubble-tuck); }
-.message-group[data-role="assistant"] .chat-bubble:is([data-position="middle"], [data-position="last"]) { border-top-left-radius: var(--sv-bubble-tuck); }
-.message-group[data-role="user"] .chat-bubble { border-bottom-right-radius: var(--sv-bubble-tuck); }
-.message-group[data-role="user"] .chat-bubble:is([data-position="middle"], [data-position="last"]) { border-top-right-radius: var(--sv-bubble-tuck); }
+/* ----- a message: a bubble (bubble.css), the agent's and the person's each as wide as its side lets it be. */
+.message-group[data-role="user"] .chat-bubble { max-width: 82%; }
+.message-group[data-role="assistant"] .chat-bubble { max-width: 92%; }
 /* A message that arrives while the transcript is open (MessageGroup data-arrived: never the ones already there when it opens)
  * rises into its place from its speaker's corner, a few px and a fade, short (several a minute: best-practices §1.5); under
  * reduced motion only the fade. */
@@ -107,35 +93,11 @@
 @keyframes tr-arrive-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .chat-message-row[data-arrived="true"] > .chat-bubble { animation: tr-arrive-fade var(--sv-dur-fast) var(--sv-ease-out) both !important; } }
 
-/* The person's bubble (decided 2026-12-01, T40 B; ui/styles/tokens.css --sv-person-bubble-*): their sent messages wear the
- * accent's soft fill, as the floating card's captions do (stage-voice.css). Not the pill, not a draft.
- * Its time and marks read its inks. */
-.message-group[data-role="user"] .chat-bubble:not(.turn-pill, [data-draft]) {
-  --bubble-fill: var(--sv-person-bubble-bg); --bubble-ink: var(--sv-person-bubble-fg);
-  --bubble-subtle: var(--sv-person-bubble-subtle); --bubble-mark: var(--sv-person-bubble-mark); --bubble-quiet: var(--sv-person-bubble-quiet); --bubble-danger: var(--sv-person-bubble-danger);
-}
-/* Not sent yet: what is being said, still open, has a dashed edge and quieter text. */
-.chat-bubble[data-draft] { --bubble-edge: var(--sv-field-edge-hover); --bubble-ink: var(--sv-text-muted); border-style: dashed; }
-
-/* Its time, small and quiet, at the same place in both bubbles, "See more" at the other end of its line. It is inside the bubble, at its foot right after the words (T42): floated to the end
- * and one line of the words high, it takes the end of their last line where it fits there and a line of its own under them
- * where it does not; what it holds sits at that line's foot and goes 3px down into the bubble's padding (moved, not laid
- * out: the bubble keeps its size). */
-.chat-meta {
-  float: right; position: relative; top: 3px; display: grid; grid-auto-flow: column; align-items: center; align-content: end; gap: 5px;
-  height: var(--bubble-line, calc(21px * var(--sv-line-k, 1))); margin: 0 -5px 0 12px;
-  font-size: var(--sv-font-xs); line-height: 1; color: var(--bubble-subtle, var(--sv-text-subtle)); white-space: nowrap;
-}
 .chat-meta .listen-again { margin-block: -5px; }
 /* After "See more", whose line is 5px taller (its margin), it comes down as much, so it hangs as far as everywhere else. */
 .see-more + .chat-meta { margin-top: 5px; }
 /* The replay's drawing ends where the ticks do, not its round face. */
 .chat-meta:has(.listen-again) { margin-right: -8px; }
-/* Its colour turns with its mark (IconSwap fade: the tick that stays takes the accent as the second comes in). */
-.chat-receipt { display: inline-flex; color: var(--bubble-subtle, var(--sv-text-subtle)); transition: color var(--sv-dur-swap) var(--sv-ease); }
-.chat-receipt[data-state="read"] { color: var(--bubble-mark, var(--sv-accent-text)); }
-.chat-receipt[data-state="unconfirmed"] { color: var(--bubble-quiet, var(--sv-disabled-text)); }
-.chat-receipt:is([data-state="uncertain"], [data-state="not_sent"]) { color: var(--bubble-danger, var(--sv-danger)); }
 /* Replay: an IconButton xs, circle (ui/styles/components.css); small to the eye, not to a finger: its tap area reaches past what it draws. */
 .listen-again::after { content: ""; position: absolute; inset: -10px; }
 /* Pressed, its arrow winds back a little (it plays again) and springs home on release, as a toggle's icon winds before
@@ -234,14 +196,6 @@
 .chat-bubble.working { display: flex; align-items: center; gap: 8px; }
 .working-label { display: inline-flex; align-items: center; gap: 7px; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 /* The working dot is the conversations' own (a StatusDot: its colour, its blink, its halo under reduced motion), in the row's flow. */
-
-/* ----- the person's open turn, without STT streaming (today): the pill (TurnPill), its lines following their voice and lying as text
- * while it is transcribed, and the × that takes it back, until it is sent. It is already the bubble it becomes: its fill, its shape and
- * its height (turn-pill.css), the same on the floating card, its lines starting where the words will. Drawn at the pill's type
- * (--pill-fs, line-height 1); inline-flex and the padding are the pill's own: this rule ties its (equal weight), whichever sheet loads
- * first. */
-.chat-bubble.turn-pill { display: inline-flex; padding: var(--pill-pad);
-  --chat-bubble-fs: var(--pill-fs); --bubble-line: 1; --bubble-fill: var(--turn-fill); --bubble-ink: var(--turn-ink); --bubble-edge: var(--turn-edge); }
 
 /* ----- back to the latest (T38): the JumpToLatest composite (ui/styles/components.css), over the messages' foot; its new-lines dot ringed in the panel */
 .message-viewport-wrap > .ui-jump-latest { --dot-ring: var(--sv-bg-sunken); }

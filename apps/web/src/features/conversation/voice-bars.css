@@ -47,7 +47,7 @@
 /* A message that took a pill's place does not come in as others do; while it grows its box is the growing one's (.turn-skin). */
 [data-handed]:not([data-leaving]), [data-handed] > * { animation: none !important; }
 [data-handed="growing"] { isolation: isolate; border-color: transparent !important; background: none !important; box-shadow: none !important; }
-.chat-bubble[data-handed="growing"] { position: relative; }
+:where(.chat-bubble[data-handed="growing"]) { position: relative; }
 .turn-skin, .turn-skin > span { position: absolute; left: 0; top: 0; }
 .turn-skin, .turn-rim { z-index: -1; box-sizing: border-box; }
 .turn-words { position: absolute; inset: 0; pointer-events: none; }
