@@ -1816,6 +1816,32 @@ test('A call joins the room while a provider\'s catalogue never answers',async()
  assert.equal(c.voice.calls[0][0],'start');
 });
 
+// The catalogue read twice at once (the stage as it first shows, Settings as it opens), each answered when the test says.
+function overlappingReads(){
+ const s=setup();const asked=[];
+ withVoice(s,fakeVoice(),{...fakeEngine([]),catalogs:()=>new Promise((resolve,reject)=>asked.push({answer:id=>resolve([{id,name:null,status:{stale:false},models:[]}]),fail:()=>reject(Error('late'))}))});
+ const load=()=>{let done=false;const reading=s.run('loadVoiceCatalogue')();reading.then(()=>{done=true});return {done:()=>done}};
+ const catalogue=()=>plain(s.run('state.voiceCatalogue'));
+ return {asked,load,seen:()=>[catalogue().state,catalogue().catalogs.map(c=>c.id)]};
+}
+test('The catalogue is ready once the latest read lands: an older one that lands first neither says so nor ends the wait',async()=>{
+ const c=overlappingReads();
+ const first=c.load();await settleSoon();const second=c.load();await settleSoon();
+ c.asked[0].answer('older');await settleSoon();
+ assert.deepEqual(c.seen(),['loading',[]]);assert.equal(first.done(),false,'whoever asked first waits for the latest');
+ c.asked[1].answer('newer');await settleSoon();
+ assert.deepEqual(c.seen(),['ready',['newer']]);assert.ok(first.done()&&second.done());
+});
+test('An older catalogue read that lands or fails late never replaces the latest one\'s answer',async()=>{
+ for(const late of ['answer','fail']){
+  const c=overlappingReads();
+  c.load();await settleSoon();c.load();await settleSoon();
+  c.asked[1].answer('newer');await settleSoon();
+  c.asked[0][late]('older');await settleSoon();
+  assert.deepEqual(c.seen(),['ready',['newer']],late);
+ }
+});
+
 test('A call starts its voice with the halves of the settings, and only then joins the room with the hello the room takes',async()=>{
  const c=await callOnRoom();const {voice,firstHello}=c;
  assert.deepEqual(voice.calls.map(([name])=>name).slice(0,3),['start','mute','mute']);
