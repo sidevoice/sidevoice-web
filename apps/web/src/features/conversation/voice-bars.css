@@ -47,6 +47,8 @@
 [data-handed]:not([data-leaving]), [data-handed] > * { animation: none !important; }
 [data-handed="growing"] { isolation: isolate; border-color: transparent !important; background: none !important; box-shadow: none !important; }
 :where(.chat-bubble[data-handed="growing"]) { position: relative; }
+/* (its words start as far down as the pill stood: outside its row they would make the list taller, and it follows its foot) */
+.chat-message-row:has(> [data-handed="growing"]) { overflow: clip; }
 .turn-skin, .turn-skin > span { position: absolute; left: 0; top: 0; }
 .turn-skin, .turn-rim { z-index: -1; box-sizing: border-box; }
 .turn-words { position: absolute; inset: 0; pointer-events: none; }

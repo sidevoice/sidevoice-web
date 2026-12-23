@@ -53,11 +53,12 @@ function rowsOver(list: Element, but?: Element): HTMLElement[] {
   }
   return rows;
 }
-/** What stood over the pill, moved at once by what came or went, comes from where it was (where it is held for `delay`). */
+/** What stood over the pill, moved at once by what came or went, comes from where it was (where it is held for `delay`). With no message
+ *  in the pill's place (`but`) it only comes down into the room left: moved up, something else came, and it starts where it is. */
 function settle(list: Element, above: Left["above"], timing: KeyframeAnimationOptions, but?: Element): Animation[] {
   if (!above?.node.isConnected) return [];
   const moved = above.top - above.node.getBoundingClientRect().top;
-  if (Math.abs(moved) < 1) return [];
+  if (Math.abs(moved) < 1 || (!but && moved > 0)) return [];
   return rowsOver(list, but).map((row) => row.animate([{ translate: `0 ${moved}px` }, { translate: "0 0" }], { easing: GROW, fill: "backwards", ...timing }));
 }
 
