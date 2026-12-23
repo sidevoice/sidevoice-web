@@ -157,8 +157,8 @@ export function probe() {
   } catch { /* WebKit: no long tasks */ }
 }
 
-/** Reads the animations running on the page right now, with what they animate, where, and whether anybody can see it. Runs
- *  in the page. */
+/** Reads the animations running on the page right now, with what they animate, where, and whether anybody can see it. `writes`:
+ *  the sites of script writes to read besides (their keys in the probe), or "all" of those written so far. Runs in the page. */
 export function inspect({ compositable, writes = [] }) {
   const allowed = new Set(compositable);
   // Keys of a keyframe that are not a property.
@@ -263,7 +263,7 @@ export function inspect({ compositable, writes = [] }) {
     return styled.length || !onSvg || /^(data|aria)-/.test(entry.what) ? styled : [entry.what];
   };
   const written = [];
-  for (const key of writes) {
+  for (const key of writes === "all" ? window.__motion.writes.keys() : writes) {
     const entry = window.__motion.writes.get(key);
     const nodes = (entry?.refs ?? []).map((ref) => ref.deref()).filter((node) => node?.isConnected);
     if (!nodes.length) continue;
@@ -272,7 +272,7 @@ export function inspect({ compositable, writes = [] }) {
     const reasons = nodes.map((node) => hiddenReason(node, props.includes("opacity")));
     const hidden = reasons.every(Boolean) ? reasons[0] : null;
     written.push({
-      kind: "ScriptWrite", name: entry.what + (entry.details.size ? ":" + [...entry.details].join("+") : ""), target: where(nodes[0]), pseudo: null,
+      kind: "ScriptWrite", key, name: entry.what + (entry.details.size ? ":" + [...entry.details].join("+") : ""), target: where(nodes[0]), pseudo: null,
       svg: nodes[0].ownerSVGElement ? "inside" : nodes[0] instanceof SVGElement ? "root" : null, playState: "running", props,
       nonCompositable: props.filter((p) => !allowed.has(p)), infinite: true, iterations: "infinite", duration: null, easing: null, direction: null,
       hidden, visible: hidden === null,
@@ -312,13 +312,21 @@ const identity = (a) => [a.kind, a.name, a.target, a.pseudo ?? "", a.svg ?? "", 
  * what the page schedules and writes (`counted`, see probe) and reads its animations `samples` times, merging them: each
  * distinct running animation once, with how many elements it is on (`elements`) and in how many of the readings it was
  * running (`seen`: a transition restarted on every reading shows in all of them).
+ *
+ * A loop of writes runs unseen when nobody can see it at the window's end nor at the last reading before it. One reading is an
+ * instant, and what is seen can be out of its box for an instant: a caption's page turns as the first word of its next line is
+ * lit, and until the turn's first frame that line is still under the window.
  */
 export async function observe(page, { settle = 1500, duration = 3000, samples = 4 } = {}) {
   await page.waitForTimeout(settle);
   await page.evaluate(() => window.__motion.start());
   const found = new Map();
+  // The sites of writes that somebody could see at the last reading before the window's end.
+  const inView = new Set();
   for (let i = 0; i < samples; i += 1) {
-    const now = (await page.evaluate(inspect, { compositable: [...COMPOSITABLE] })).filter((a) => a.kind !== "ScriptWrite");
+    const all = await page.evaluate(inspect, { compositable: [...COMPOSITABLE], writes: i === samples - 1 ? "all" : [] });
+    for (const a of all) if (a.kind === "ScriptWrite" && a.visible) inView.add(a.key);
+    const now = all.filter((a) => a.kind !== "ScriptWrite");
     const here = new Map();
     for (const a of now) {
       if (a.playState !== "running" && a.playState !== "pending") continue;
@@ -334,7 +342,7 @@ export async function observe(page, { settle = 1500, duration = 3000, samples = 
   const writes = counted.written.filter((w) => loops(w, counted.windowSeconds)).map((w) => w.key);
   if (writes.length) {
     for (const a of await page.evaluate(inspect, { compositable: [...COMPOSITABLE], writes })) {
-      if (a.kind === "ScriptWrite") found.set(identity(a), { ...a, seen: samples, elements: 1 });
+      if (a.kind === "ScriptWrite") found.set(identity(a), { ...a, visible: a.visible || inView.has(a.key), seen: samples, elements: 1 });
     }
   }
   return { animations: [...found.values()], samples, counted };
