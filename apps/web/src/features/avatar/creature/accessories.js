@@ -229,6 +229,9 @@ function kit(ctx) {
     const f = hitBody(V(cx, y, 5), V(0, 0, -1)), b = hitBody(V(cx, y, -5), V(0, 0, 1)), cz = f && b ? (f.p.z + b.p.z) / 2 : 0;
     return V(cx + 1.3e-4, y, cz + 0.9e-4); // nudged: rays aimed here never pass exactly through a pole vertex
   };
+  // How far the head reaches from its axis along d (level), `down` from its top; and whether its top has a sharp edge all round (a can)
+  const reach = (down, d) => { const q = axisAt(ctx.T - down); return hitBody(q.clone().addScaledVector(d, 5), d.clone().negate())?.p.distanceTo(q) ?? 0; };
+  const sharpTop = () => reach(0.06, V(0, 0, 1)) > 0.94 * reach(0.3, V(0, 0, 1));
   // Seat of a hat: `depth` below the head top but never onto the eyes; the head's section there, as radii per
   // azimuth. `maxR` makes a perched hat: it moves up until the head fits (flat tops stop just under the top) and
   // never gets wider than maxR.
@@ -240,9 +243,18 @@ function kit(ctx) {
   const seat = (depth, { gap = 0.07, minR = 0.22, maxR = 9, n = 64, y: yForce } = {}) => {
     let y = yForce ?? Math.min(Math.max(ctx.T - depth, et + gap), ctx.T - 0.05);
     if (maxR < 9) {
-      // widest point of the section, from the body's vertices in a thin slab (cheaper than casting rays)
+      // widest point of the section, from the body's vertices in a thin slab and the edges that cross it (cheaper than casting rays; a
+      // straight wall has no vertex there)
       const P = bodyTris(ctx.body), c0 = axisAt(ctx.T - 0.1);
-      const rmaxAt = (yy) => { let r = 0; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - yy) < 0.025) r = Math.max(r, Math.hypot(P[i] - c0.x, P[i + 2] - c0.z)); return r; };
+      const rmaxAt = (yy) => {
+        let r = 0; const out = (x, z) => { r = Math.max(r, Math.hypot(x - c0.x, z - c0.z)); };
+        for (let i = 0; i < P.length; i += 3) {
+          if (Math.abs(P[i + 1] - yy) < 0.025) out(P[i], P[i + 2]);
+          const j = i % 9 === 6 ? i - 6 : i + 3, a = P[i + 1] - yy, b = P[j + 1] - yy; // (the triangle's edge from this corner)
+          if (a * b < 0) out(P[i] + ((P[j] - P[i]) * a) / (a - b), P[i + 2] + ((P[j + 2] - P[i + 2]) * a) / (a - b));
+        }
+        return r;
+      };
       for (let i = 0; i < 20 && y < ctx.T - 0.03 && rmaxAt(y) > maxR; i++) y = Math.min(ctx.T - 0.03, y + 0.025);
     }
     const c = axisAt(y), rho = section(y, c, n).map((r) => clamp(r, minR, maxR));
@@ -317,7 +329,7 @@ function kit(ctx) {
     const h = new X.Group(); h.position.copy(pivot); h.rotation.set(rx, ry, rz); ctx.group.add(h);
     const inner = new X.Group(); inner.position.copy(pivot).negate(); h.add(inner); return inner;
   };
-  return { hitOn, hitBody, near, et, axisAt, seat, capGeo, rimRoll, ribbon, flat, crown, inFront, part, tilt };
+  return { hitOn, hitBody, near, et, axisAt, reach, sharpTop, seat, capGeo, rimRoll, ribbon, flat, crown, inFront, part, tilt };
 }
 
 function acc(name, slot, label, build) {
@@ -336,6 +348,7 @@ acc('bobble-hat', 'head', 'bobble hat', (ctx, k) => {
   k.part(k.ribbon(k.hitBody, k.axisAt(y0 + 0.07), u, v, 0.04, 0.1, 0.075), ctx.mix(ctx.accent, '#ffffff', 0.22));
   const top = cap.userData.top;
   k.part(blob(rp, rp, rp), C.white).position.set(top.x, top.y + rp * 0.7, top.z);
+  ctx.overEars(ctx.group);
 });
 
 // Straw hat with a red band: low rounded crown, wide brim with a slight droop, worn pushed back.
@@ -397,7 +410,7 @@ acc('cowboy-hat', 'head', 'cowboy hat', (ctx, k) => {
 
 // Chef's toque: a straight band and a cloud of puffs on top (one line round them all). White.
 acc('chef-hat', 'head', 'chef hat', (ctx, k) => {
-  const s = k.seat(0.26), rr = s.rref, bh = 0.18;
+  const bh = 0.18, s = k.seat(k.sharpTop() ? bh - 0.01 : 0.26), rr = s.rref; // (its band covers a sharp edge: a rounded top is narrower than the band by there)
   k.part(sits(bandRing(s, rr - 0.02, rr + 0.05, 0.005, bh, 0.02), 0.075), C.white); // (its foot out of the head, for its line)
   k.part(revolve(s, profile([[0, 0], [rr - 0.02, 0], [rr - 0.02, bh + 0.06, 0.08], [0, Math.max(bh + 0.2, ctx.T - s.y + 0.06)]], 6, 0.04)), C.white, { ol: 0 });
   // the puffs, six round the crown and one over them, as [centre, half width, half height] from the middle of the cloud. They come out from
@@ -413,6 +426,7 @@ acc('chef-hat', 'head', 'chef hat', (ctx, k) => {
     return D > 0 ? (B + Math.sqrt(D)) / A : 0;
   }));
   k.part(sits(grid(49, 120, (i, j) => { const e = (i / 48 - 0.5) * Math.PI, ph = (j / 120) * TAU, d = V(Math.cos(e) * Math.sin(ph), Math.sin(e), Math.cos(e) * Math.cos(ph)); return c.clone().addScaledVector(d, reach(d)).toArray(); }, () => c), -0.6), C.white); // (one line round the cloud, none between its puffs)
+  ctx.overEars(ctx.group);
 });
 
 // Pirate tricorn: the brim turned up on three sides, a point at the front, gold trim along the edge. Black.
@@ -437,12 +451,16 @@ acc('tricorn', 'head', 'pirate hat', (ctx, k) => {
 
 // Beret: a soft flat disc worn tilted, with a little stem. Accent colour.
 acc('beret', 'head', 'beret', (ctx, k) => {
-  const s = k.seat(0.17, { minR: 0.3, maxR: 0.6 }), rr = s.rref;
-  const bt = Math.max(0.22, ctx.T - s.y + 0.12);
-  const prof = profile([[0, -0.01], [rr + 0.12, 0.0, 0.05], [rr + 0.26, 0.09, 0.08], [rr * 0.55, bt - 0.01, 0.16], [0, bt]]);
-  const g = k.tilt(V(s.c.x, s.y, s.c.z), -0.05, Math.min(0.26, (ctx.T - s.y) / rr)); // (as far as the head falls away under it: flat on a flat one)
-  ctx.overEars(k.part(sits(revolve(s, prof), 0.3), ctx.accent, { parent: g, pull: 0.32 }));
-  ctx.overEars(k.part(sits(revolve(roundSeat(0.04), profile([[0, 0], [0.04, 0, 0.01], [0.035, 0.09, 0.02], [0, 0.095]])), 0.27), ctx.shade(ctx.accent, 0.25), { parent: g, ol: 0.016, pull: 0.38 })).position.set(s.c.x, s.y + bt - 0.02, s.c.z);
+  // a head whose front is a wall (one much deeper than wide, or with a sharp edge round its top) does not fall away under the rim: there the
+  // beret comes down over it, its rim outside and lower than where the two meet
+  const wall = k.sharpTop() || k.reach(0.17, V(0, 0, 1)) > 1.5 * k.reach(0.17, V(1, 0, 0));
+  const s = k.seat(0.17, { minR: 0.3, maxR: wall ? 0.72 : 0.6 }), rr = s.rref, bt = Math.max(0.22, ctx.T - s.y + 0.12);
+  const prof = profile(wall
+    ? [[0, -0.01], [rr + 0.03, -0.01], [rr + 0.16, -0.08, 0.04], [rr + 0.25, 0.02, 0.1], [rr * 0.75, bt - 0.02, 0.2], [0, bt]]
+    : [[0, -0.01], [rr + 0.12, 0.0, 0.05], [rr + 0.26, 0.09, 0.08], [rr * 0.55, bt - 0.01, 0.16], [0, bt]]);
+  const g = k.tilt(V(s.c.x, s.y, s.c.z), -0.05, Math.min(wall ? 0.16 : 0.26, (ctx.T - s.y) / rr)), near = wall ? 0.05 : 0.32; // (tilted as far as the head falls away under it: flat on a flat one)
+  ctx.overEars(k.part(sits(revolve(s, prof), near - 0.02), ctx.accent, { parent: g, pull: near }));
+  ctx.overEars(k.part(sits(revolve(roundSeat(0.04), profile([[0, 0], [0.04, 0, 0.01], [0.035, 0.09, 0.02], [0, 0.095]])), near - 0.05), ctx.shade(ctx.accent, 0.25), { parent: g, ol: 0.016, pull: near + 0.06 })).position.set(s.c.x, s.y + bt - 0.02, s.c.z);
 });
 
 // Propeller cap: panels in accent and yellow, a two-blade propeller on a stem.
@@ -466,13 +484,20 @@ acc('propeller-cap', 'head', 'propeller cap', (ctx, k) => {
     const geo = blob(0.27, 0.026, 0.085); geo.translate(sx * 0.28, 0, 0); geo.rotateX(sx * 0.35); geo.rotateY(0.42);
     k.part(geo, col, { ol: 0.018 }).position.set(top.x, hub, top.z);
   }
+  ctx.overEars(ctx.group);
 });
 
 // Mortarboard: skull cap, a square board seen corner-on, a gold tassel.
 acc('mortarboard', 'head', 'mortarboard', (ctx, k) => {
   const y0 = Math.min(Math.max(ctx.T - 0.3, k.et + 0.06), ctx.T - 0.1);
-  // the board tips forward: the cap stands high enough under it for its front corner to clear the rim, on a flat head too
-  const side = clamp(ctx.width * 1.5, 1.05, 1.45), tip = 0.32, lift = Math.max(0, y0 + side * Math.SQRT1_2 * Math.sin(tip) + 0.02 - (ctx.T + 0.045));
+  // the board tips forward: the cap stands high enough under it for its front corner to clear the rim, and its underside the head all the
+  // way there (a flat head is as high in front as in the middle, and the board sank into it)
+  const side = clamp(ctx.width * 1.5, 1.05, 1.45), tip = 0.32, reach = side * Math.SQRT1_2, c = k.axisAt(y0);
+  let lift = Math.max(0, y0 + reach * Math.sin(tip) + 0.06 - (ctx.T + 0.045));
+  for (let z = 0.3; z < reach; z += 0.1) {
+    const h = k.hitBody(V(c.x, 5, c.z + z), V(0, -1, 0)); if (!h || h.p.y < y0) continue;
+    lift = Math.max(lift, (h.p.y - ctx.T + z * Math.tan(tip) + 0.03) / (1 - Math.pow(Math.atan2(h.p.y - y0, z) / (Math.PI / 2), 1.6)));
+  }
   const cap = k.capGeo(y0, () => 0.045, (t) => lift * Math.pow(t, 1.6));
   k.part(cap, C.ink);
   k.part(k.rimRoll(cap, 0.045, 0.02), C.ink);
@@ -486,6 +511,7 @@ acc('mortarboard', 'head', 'mortarboard', (ctx, k) => {
   const cw = corner.clone().applyEuler(b.rotation).add(b.position);
   const hang = new X.CatmullRomCurve3([cw, cw.clone().add(V(0.02, -0.1, 0)), cw.clone().add(V(0.02, -0.25, 0))]);
   k.part(tube(hang, (t) => 0.02 + 0.035 * sstep(0.4, 0.75, t), 16, 10), C.gold, { ol: 0.014 });
+  ctx.overEars(ctx.group);
 });
 
 // ---------- helmets, crowns, halos, bands ----------
@@ -539,6 +565,7 @@ acc('viking-helmet', 'head', 'horned helmet', (ctx, k) => {
     const curve = new X.CatmullRomCurve3([p0, p0.clone().add(V(sx * reach * 0.6, 0.04, 0)), p0.clone().add(V(sx * reach, 0.25, 0)), p0.clone().add(V(sx * reach * 0.85, 0.48, 0))]);
     k.part(tube(curve, (t) => 0.105 - 0.068 * t, 32, 16), C.ivory);
   }
+  ctx.overEars(ctx.group);
 });
 
 // Royal crown: a gold band with five pearl-tipped points, an accent velvet dome and a gem. Perched on top.

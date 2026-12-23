@@ -3728,10 +3728,15 @@ test('A call with Smart and its model not on disk runs with silence, downloading
  assert.deepEqual(installs(engine),[['install','smart-turn-v3']]);
  assert.deepEqual(endsGiven(voice),['silence','smart-turn']);
  assert.equal(voice.calls.filter(([name])=>name==='start').length,1,'the call was not started again');
+ // Switching between Silence and Smart in the call is a change of it too: never stopped nor started again.
+ s.run("window.sidevoiceActions.editVoice({end_of_turn:'silence'})");await s.run('applying');await settleSoon();
+ s.run("window.sidevoiceActions.editVoice({end_of_turn:'smart-turn'})");await s.run('applying');await settleSoon();
+ assert.deepEqual(endsGiven(voice),['silence','smart-turn','silence','smart-turn']);
+ assert.deepEqual(voice.calls.filter(([name])=>name==='start'||name==='stop').map(([name])=>name),['start'],'the call was neither stopped nor started again');
  await hangUp();
  // The next call, with the model on disk, starts with Smart.
  await (await call(3))();
- assert.deepEqual(endsGiven(voice),['silence','smart-turn','smart-turn']);
+ assert.deepEqual(endsGiven(voice),['silence','smart-turn','silence','smart-turn','smart-turn']);
 });
 test('Outside a call, Smart without its model on disk is not given to the voice either: the end of turn\'s try does not start, and a change gives the voice nothing',async()=>{
  const s=setup({strictDOM:true});const engine=installingEngine(withSmartTurn(false));

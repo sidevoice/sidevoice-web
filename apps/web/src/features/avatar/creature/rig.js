@@ -164,7 +164,7 @@ const ROOTED = -0.14; // the line of a part that grows out of the head (an ear, 
 const rooted = (m) => m.traverse((o) => { o.renderOrder = 2; Object.assign(o.material, { stencilWrite: true, stencilRef: WORN, stencilFunc: THREE.NotEqualStencilFunc }); });
 /** A hat worn over the ears: none is drawn where it is, so its edge and its line run whole across them. By depth an ear and a hat's edge cut
  *  each other, and the cut wanders as the head turns. */
-const WORN = 1, overEars = (m) => { m.traverse((o) => Object.assign(o.material, { stencilWrite: true, stencilRef: WORN, stencilZPass: THREE.ReplaceStencilOp })); return m; };
+const WORN = 1, overEars = (m) => { m.traverse((o) => o.material && Object.assign(o.material, { stencilWrite: true, stencilRef: WORN, stencilZPass: THREE.ReplaceStencilOp })); return m; };
 
 // ---------- eyes wide open (operator, 2026-11-03: "sometimes it looks stoned") ----------
 // The resting gaze sits a little high in the eye; idle looks ahead and glances aside for under a second every few

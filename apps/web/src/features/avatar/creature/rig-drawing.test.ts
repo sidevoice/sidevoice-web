@@ -92,12 +92,59 @@ it.each(["onigiri", "box", "robot", "round"])("a hat that hugs the head lies ove
   }
 }, 30_000);
 
-it.each(["bear-ears", "cat-ears", "bunny-ears", "horns"])("a beret runs whole across %s: none is drawn where the hat is", (part) => {
+it.each(["onigiri", "box", "can", "robot", "round", "slime"])("a mortarboard's board lies clear of the head all over: %s", (body) => {
+  interface Vec { x: number; y: number; z: number; applyMatrix4(m: unknown): Vec }
+  interface Mesh { isMesh?: boolean; userData: { outline?: boolean }; matrixWorld: unknown; geometry: { type: string; attributes: { position: { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } } } }
+  const { Raycaster, Vector3 } = three as unknown as { Raycaster: new () => { set(from: Vec, to: Vec): void; intersectObject(o: unknown, deep: boolean): { point: Vec }[] }; Vector3: new (x: number, y: number, z: number) => Vec };
+  const { c } = drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body, parts: ["mortarboard"] }).item as unknown as { c: { body: unknown; root: { traverse(each: (o: Mesh) => void): void } } };
+  const boards: Mesh[] = []; c.root.traverse((o) => { if (o.isMesh && o !== c.body && !o.userData.outline && o.geometry.type === "RoundedBoxGeometry") boards.push(o); });
+  expect(boards).toHaveLength(1);
+  const ray = new Raycaster(), p = boards[0].geometry.attributes.position; let over = 0;
+  for (let i = 0; i < p.count; i += 5) for (const t of [0.4, 0.7, 1]) { // (its corners and edges, and the way in from them)
+    const v = new Vector3(p.getX(i) * t, p.getY(i), p.getZ(i) * t).applyMatrix4(boards[0].matrixWorld);
+    ray.set(new Vector3(v.x, 5, v.z), new Vector3(0, -1, 0));
+    const head = ray.intersectObject(c.body, false)[0]; if (!head) continue;
+    over++; expect(v.y).toBeGreaterThan(head.point.y);
+  }
+  expect(over).toBeGreaterThan(50);
+}, 30_000);
+
+/** A hat's points on a body, with the top of the head under it and how far out the head's front is at a height. */
+function worn(body: string, hat: string) {
+  interface Vec { x: number; y: number; z: number; applyMatrix4(m: unknown): Vec }
+  interface Mesh { isMesh?: boolean; userData: { outline?: boolean }; matrixWorld: unknown; geometry: { attributes: { position: { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } } } }
+  const { Raycaster, Vector3 } = three as unknown as { Raycaster: new () => { set(from: Vec, to: Vec): void; intersectObject(o: unknown, deep: boolean): { point: Vec }[] }; Vector3: new (x: number, y: number, z: number) => Vec };
+  const of = (parts: string[]) => { const all: Mesh[] = [], { c } = drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body, parts }).item as unknown as { c: { body: unknown; root: { traverse(each: (o: Mesh) => void): void } } }; c.root.traverse((o) => { if (o.isMesh && !o.userData.outline) all.push(o); }); return { c, all }; };
+  const bare = of([]).all, { c, all } = of([hat]), ray = new Raycaster(), points: Vec[] = [], size = (o?: Mesh) => o?.geometry.attributes.position.count;
+  const first = all.findIndex((o, i) => size(o) !== size(bare[i])); // (the hat's parts come together, where the two creatures part)
+  for (const { geometry: { attributes: { position: p } }, matrixWorld } of all.slice(first, first + all.length - bare.length)) for (let i = 0; i < p.count; i++) points.push(new Vector3(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(matrixWorld));
+  const hit = (from: Vec, to: Vec) => { ray.set(from, to); return ray.intersectObject(c.body, false)[0]?.point; };
+  return { points, top: hit(new Vector3(1e-3, 5, 1e-3), new Vector3(0, -1, 0)).y, front: (y: number) => hit(new Vector3(1e-3, y, 5), new Vector3(0, 0, -1))?.z ?? 0 };
+}
+
+it.each(["top-hat", "royal-crown"])("a %s stands on a can's flat top, not in it", (hat) => {
+  const { points, top } = worn("can", hat);
+  expect(Math.min(...points.map((p) => p.y))).toBeGreaterThan(top - 0.15);
+});
+
+it.each(["can", "onigiri"])("a beret comes down over a head whose front is a wall, its rim outside it: %s", (body) => {
+  const { points, front } = worn(body, "beret"), rim = points.filter((p) => p.z > 0 && Math.abs(p.x) < 0.12).reduce((low, p) => (p.y < low.y ? p : low));
+  expect(rim.z).toBeGreaterThan(front(rim.y) + 0.03);
+});
+
+it("a chef hat's band covers the sharp edge of a can: the head shows nowhere over it", () => {
+  const { points, top, front } = worn("can", "chef-hat"), before = points.filter((p) => p.z > 0 && Math.abs(p.x) < 0.12);
+  for (let down = 0.02; down < 0.15; down += 0.02) expect(Math.max(...before.filter((p) => Math.abs(p.y - top + down) < 0.03).map((p) => p.z)), String(down)).toBeGreaterThan(front(top - down));
+});
+
+/** The hats worn over the ears. */
+const OVER_EARS = ["beret", "mortarboard", "chef-hat", "bobble-hat", "viking-helmet", "propeller-cap"];
+it.each(OVER_EARS.flatMap((hat) => ["bear-ears", "cat-ears", "bunny-ears", "horns"].map((part) => [hat, part])))("a %s runs whole across %s: none is drawn where the hat is", (hatName, part) => {
   interface Masked extends Drawn { material: Drawn["material"] & { stencilWrite: boolean; stencilRef: number; stencilFunc: number; stencilZPass: number } }
-  const meshes: Masked[] = []; drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body: "box", parts: [part, "beret"] }).item.c.root.traverse((o) => { if ((o as unknown as Masked).isMesh) meshes.push(o as unknown as Masked); });
-  const { NotEqualStencilFunc, ReplaceStencilOp } = three as unknown as Record<string, number>, marked = meshes.filter((m) => m.material.stencilWrite);
+  const meshes = (parts: string[]) => { const all: Masked[] = []; drawn(256, 1, { ...rigSpec(creatureFromSeed("t1")), body: "box", parts }).item.c.root.traverse((o) => { if ((o as unknown as Masked).isMesh) all.push(o as unknown as Masked); }); return all; };
+  const { NotEqualStencilFunc, ReplaceStencilOp } = three as unknown as Record<string, number>, marked = meshes([part, hatName]).filter((m) => m.material.stencilWrite);
   const hat = marked.filter((m) => m.material.stencilZPass === ReplaceStencilOp), ears = marked.filter((m) => m.material.stencilFunc === NotEqualStencilFunc);
-  expect(hat).toHaveLength(4); // (the beret and its stalk, each with its line)
+  expect(hat).toHaveLength(meshes([hatName]).length - meshes([]).length); // (every part of it, with its line)
   expect(ears.length).toBeGreaterThanOrEqual(4);
   expect(hat.length + ears.length).toBe(marked.length); // (nothing else: the head hides a hat's underside by depth)
   expect(new Set(marked.map((m) => m.material.stencilRef)).size).toBe(1);
