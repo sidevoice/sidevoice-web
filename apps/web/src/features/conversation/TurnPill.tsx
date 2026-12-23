@@ -12,9 +12,9 @@ import "./turn-pill.css";
  * it (turn-handover.ts), and what they said grows out of the pill. Given a level of its own (`level`: a voice try, the catalogue)
  * the lines follow that instead of the call's microphone.
  *
- * Its look (turn-pill.css) is the place's: in the transcript the person's bubble it becomes once sent, its drawing in the accent's
- * ink; in the room's captions that alone, on the page; on the floating card a dark box. The surface is drawn by the place that holds
- * it (the transcript's bubble, the stage's card), from the pill's --turn-* properties; its size is a step of that place's type. */
+ * Its look (turn-pill.css) is the person's bubble it becomes once sent, in the transcript and on the floating card alike, its drawing in
+ * the accent's ink; in the room's captions that drawing alone, on the page. The surface is drawn by the place that holds it (the
+ * transcript's bubble, the stage's card), from the pill's --turn-* properties; its size is a step of that place's type. */
 
 export type TurnPillProps = Omit<ComponentPropsWithRef<"div">, "children" | "ref"> & {
   phase: "listening" | "transcribing";

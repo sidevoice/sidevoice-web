@@ -43,7 +43,7 @@ import "./call-view.css";
  * while the room cannot reach it. */
 
 /* What is said, by who draws it (StageCaptions): the room's stage in large ink straight on the page; the desktop card's picture
- * of the stage in today's white card under the creature, never over it (StageVoice places it), three lines tall. Where the stage
+ * of the stage in the transcript's bubble under the creature, never over it (StageVoice places it), three lines tall. Where the stage
  * is not a tile (the desktop card's title card and avatar) the same cards dock over or under the card (DockedVoice). */
 
 /** `on`, once it has held for `ms`; off as soon as it lets go. */
@@ -267,8 +267,8 @@ export function StageTile({ card = false }: { card?: boolean }) {
 /** The call's conversation's voice text, apart from a tile: the stage's own cards (the agent's reply, the person's pill and
  *  what was sent) docked in a column over or under the desktop card's title card and avatar, as the design reference docks
  *  them (T23), where the stage lays them under a creature by its framing. Nothing is measured or placed here: the caller's
- *  column is their place (call-card.css). `look`: what they wear — today's white cards (the title card), or the lower third
- *  (the avatar, operator 2026-12-04, decided: it stands over whatever is on the screen, so its words keep a dark box; stage-voice.css). */
+ *  column is their place (call-card.css). `look`: how they are laid — cards three lines tall (the title card), or the lower third
+ *  (the avatar, operator 2026-12-04, decided: subtitles, two lines); both in the transcript's bubbles (stage-voice.css). */
 export function DockedVoice({ look = "card" }: { look?: CaptionsLook }) {
   const stage = useStageConversation();
   const avatars = useConversationAvatars();

@@ -106,8 +106,12 @@ function useSpeed(speed: number) {
   }, [speed]);
 }
 
+/** The desktop's wallpaper: what is said has to read over any. */
+type Wall = "light" | "dark" | "busy";
+const wallAsked = new URLSearchParams(location.search).get("wall");
+
 /** A computer's screen with the floating card on it, its creature resting in one place and its window grown round it, as the app does. */
-function OnADesktop({ cancel }: { cancel(): void }) {
+function OnADesktop({ wall, cancel }: { wall: Wall; cancel(): void }) {
   const screen = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -135,7 +139,7 @@ function OnADesktop({ cancel }: { cancel(): void }) {
   }), []);
   const left = Math.min(Math.max(0, rest.x - win.x), Math.max(0, size.w - win.width)), top = Math.max(0, rest.y - win.y);
   return (
-    <div ref={screen} className="pill-frame pill-desktop">
+    <div ref={screen} className="pill-frame pill-desktop" data-wall={wall}>
       <div className="pill-window" aria-hidden="true">{[34, 78, 70, 82, 58, 74, 40].map((width, i) => <span key={i} style={{ width: `${width}%` }} />)}</div>
       <div className="pill-taskbar" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <span key={i} />)}</div>
       {size.w > 0 && <div style={{ position: "absolute", left, top, width: win.width || undefined, height: win.height || undefined }}><CardWindow><CallCard host={host} t={translator()} /></CardWindow></div>}
@@ -143,14 +147,15 @@ function OnADesktop({ cancel }: { cancel(): void }) {
   );
 }
 
-function Place({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="pill-place" aria-label={title}><Text size="sm" tone="muted">{title}</Text>{children}</section>;
+function Place({ title, control, children }: { title: string; control?: ReactNode; children: ReactNode }) {
+  return <section className="pill-place" aria-label={title}><header><Text size="sm" tone="muted">{title}</Text>{control}</header>{children}</section>;
 }
 
 function PillPage() {
   const [look, setLook] = useState<TurnLook>("a");
   const [slow, setSlow] = useState(false);
   const speed = slow ? SLOW : 1;
+  const [wall, setWall] = useState<Wall>(wallAsked === "dark" || wallAsked === "busy" ? wallAsked : "light");
   const [byHand, setByHand] = useState(false);
   const loop = usePillLoop(byHand, speed);
   const voice = useVoice(loop.beat === "listening", speed);
@@ -187,7 +192,7 @@ function PillPage() {
         <div className="pill-places">
           <Place title="En la llamada"><div className="pill-frame"><div className="call-column"><CallStage /></div></div></Place>
           <Place title="En el transcript"><div className="pill-frame"><TranscriptWindow onClose={() => {}} t={t} /></div></Place>
-          <Place title="En la tarjeta flotante"><OnADesktop cancel={() => cancel.current()} /></Place>
+          <Place title="En la tarjeta flotante" control={<Segmented<Wall> label="Fondo" size="sm" value={wall} onChange={setWall} items={[{ value: "light", label: "Claro" }, { value: "dark", label: "Oscuro" }, { value: "busy", label: "Recargado" }]} />}><OnADesktop wall={wall} cancel={() => cancel.current()} /></Place>
         </div>
       </main>
     </RoomProvider>

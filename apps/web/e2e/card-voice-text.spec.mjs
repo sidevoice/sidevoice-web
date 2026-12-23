@@ -5,17 +5,27 @@ import { holdReply, openCard } from "./motion-states.mjs";
 // case of a worker, cold, has run past the 30 s default). The checks themselves wait on what they read.
 test.describe.configure({ timeout: 90_000 });
 
-/* The floating card's voice text is the stage's: the white voice card (the design reference's `.vcap.card`), docked over or
+/* The floating card's voice text is the transcript's: its bubbles (the bubbles' tokens, ui/styles/tokens.css), docked over or
  * under the title card and the avatar, in a real browser where the layout is laid out. Its look is read off the page as
- * computed (fill, ink, border, radius, Inter 500, the dark theme's black card); where it docks is measured against the
+ * computed (fill, ink, border, corners, Inter, in both themes); where it docks is measured against the
  * card or the creature, toward the screen's middle (`place`); and what the window can show of it (its shadow) stays inside the
  * margin the window leaves round the card. Timing, paging and the person's turn are the stage's own components, covered where
  * they live (PagedText, PersonTurn, formats.test.tsx). */
 
-const LOOK = {
-  light: { fill: "rgb(255, 255, 255)", ink: "rgb(27, 29, 36)", border: "rgb(217, 213, 230)" },
-  dark: { fill: "rgb(33, 33, 37)", ink: "rgb(250, 250, 250)", border: "rgb(75, 71, 86)" },
+/** The transcript's bubbles, as computed: opaque fills, no visible edge, 16px corners and the one at the foot on the speaker's side 6px. */
+const EDGE = "rgba(0, 0, 0, 0)";
+const AGENT = {
+  light: { fill: "rgb(252, 252, 254)", ink: "rgb(33, 32, 44)", border: EDGE, corners: "16px 16px 16px 6px" },
+  dark: { fill: "rgb(15, 15, 17)", ink: "rgb(250, 250, 250)", border: EDGE, corners: "16px 16px 16px 6px" },
 };
+const PERSON = {
+  light: { fill: "rgb(234, 231, 246)", ink: "rgb(91, 61, 181)", border: EDGE, corners: "16px 16px 6px 16px" },
+  dark: { fill: "rgb(43, 38, 69)", ink: "rgb(201, 188, 247)", border: EDGE, corners: "16px 16px 6px 16px" },
+};
+const paint = (locator) => locator.evaluate((node) => {
+  const style = getComputedStyle(node);
+  return { fill: style.backgroundColor, ink: style.color, border: style.borderTopColor, corners: style.borderRadius };
+});
 /** The window's margin round the card, for its shadow (card-shell.tsx CARD_MARGIN). */
 const MARGIN = 12;
 
@@ -34,22 +44,21 @@ const boxes = (page) => page.evaluate(async () => {
 
 for (const format of ["card"]) {
   for (const name of ["light", "dark"]) {
-    test(`${format}, ${name}: the reply is the stage's white voice card, not a balloon nor plain lines`, async ({ context }) => {
+    test(`${format}, ${name}: the reply is the transcript's bubble, not a balloon nor plain lines`, async ({ context }) => {
       const page = await openCard(context, { state: "agent-speaking", format, size: "m" });
       await theme(page, name);
       const card = page.locator(".docked-voice .vcap.card.agent");
       await expect(card).toBeVisible();
-      await page.evaluate(() => document.fonts.load('500 18px "Inter"'));
+      await page.evaluate(() => document.fonts.load('400 18px "Inter"'));
       // No old voice text left on the card.
       await expect(page.locator(".caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
       const look = await card.evaluate((node) => {
         const style = getComputedStyle(node), words = node.querySelector(".lit-base");
-        return { fill: style.backgroundColor, ink: style.color, border: style.borderTopColor, width: style.borderTopWidth, radius: style.borderTopLeftRadius,
-          family: style.fontFamily, weight: style.fontWeight, size: style.fontSize, line: style.lineHeight, position: style.position,
-          quiet: getComputedStyle(words).opacity, inter: document.fonts.check('500 18px "Inter"'), shadow: style.boxShadow };
+        return { family: style.fontFamily, weight: style.fontWeight, size: style.fontSize, line: style.lineHeight, position: style.position,
+          quiet: getComputedStyle(words).opacity, inter: document.fonts.check('400 18px "Inter"'), shadow: style.boxShadow };
       });
-      expect(look).toMatchObject({ fill: LOOK[name].fill, ink: LOOK[name].ink, border: LOOK[name].border, width: "1px", radius: "18px", weight: "500",
-        size: "18px", line: "25px", position: "static", quiet: "0.64", inter: true });
+      expect(await paint(card)).toEqual(AGENT[name]);
+      expect(look).toMatchObject({ weight: "400", size: "18px", line: "25px", position: "static", quiet: "0.64", inter: true });
       expect(look.family).toContain("Inter");
       // Its shadow ends inside the window's margin, or the window's edge cuts it into a line (desktop#159).
       const [, , offset, blur] = look.shadow.match(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/) ?? [];
@@ -59,21 +68,22 @@ for (const format of ["card"]) {
   }
 }
 
-// The avatar wears the room's lower third (decided 2026-12-04): its box, type and colours, as the stage paints them, in either theme.
+// The avatar wears the lower third (decided 2026-12-04): two lines in the same bubble, in either theme.
 for (const name of ["light", "dark"]) {
-  test(`avatar, ${name}: the reply is the room's lower third — the dark box, white words, two lines, no balloon`, async ({ context }) => {
+  test(`avatar, ${name}: the reply is the lower third — the transcript's bubble, two lines, no balloon`, async ({ context }) => {
     const page = await openCard(context, { state: "agent-speaking", format: "avatar", size: "m" });
     await theme(page, name);
     const card = page.locator(".avatar-voice.stage-voice[data-look=lower-third] > .vcap.card.agent");
     await expect(card).toBeVisible();
-    await page.evaluate(() => document.fonts.load('500 18px "Inter"'));
+    await page.evaluate(() => document.fonts.load('400 18px "Inter"'));
     await expect(page.locator(".caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
     const look = await card.evaluate((node) => {
       const style = getComputedStyle(node), words = node.querySelector(".lit-base");
-      return { fill: style.backgroundColor, ink: style.color, radius: style.borderTopLeftRadius, weight: style.fontWeight, size: style.fontSize, align: style.textAlign,
+      return { weight: style.fontWeight, size: style.fontSize,
         quiet: getComputedStyle(words).opacity, lines: node.querySelector(".paged-text")?.style.getPropertyValue("--paged-lines"), shadow: style.boxShadow };
     });
-    expect(look).toMatchObject({ fill: "rgba(22, 16, 32, 0.84)", ink: "rgb(255, 255, 255)", radius: "12px", weight: "500", size: "18px", align: "center", quiet: "0.64", lines: "2" });
+    expect(await paint(card)).toEqual(AGENT[name]);
+    expect(look).toMatchObject({ weight: "400", size: "18px", quiet: "0.64", lines: "2" });
     const [, , offset, blur] = look.shadow.match(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/) ?? [];
     expect(Number(offset) + Number(blur)).toBeLessThanOrEqual(MARGIN);
   });
@@ -123,7 +133,11 @@ for (const format of ["card", "avatar"]) {
     await expect(pill).toBeVisible();
     await expect(pill).toHaveAttribute("data-phase", "listening");
     await expect(pill.getByRole("button", { name: "Cancel sending" })).toBeVisible();
-    expect(await pill.evaluate((node) => getComputedStyle(node).borderTopLeftRadius)).toBe("999px");
+    for (const name of ["light", "dark"]) {
+      await theme(speaking, name);
+      // Its ink crossfades (--sv-dur-swap): polled until it is the theme's.
+      await expect.poll(() => paint(pill)).toEqual(PERSON[name]);
+    }
     // Transcribing: the bars are marked and announced once, there is no visible word, and the × stays.
     const transcribing = await openCard(context, { state: "transcribing", format, size: "m" });
     const turn = transcribing.locator(".docked-voice .vcap.card.person.pill");
@@ -150,7 +164,7 @@ for (const format of ["card", "avatar"]) {
   });
 }
 
-/* The docked cards share one cell of their column, so a card's height must be its own: the person's pill (border-radius 999px) stretched to
+/* The docked cards share one cell of their column, so a card's height must be its own: the person's pill (round, then) stretched to
  * the three lines of the reply it cut in on, which is still there lifting away, was a circle (seen in the desktop app, 2026-11-12). Read
  * with a card three lines tall beside the pill, in the cell's one place, and then at the end of the real turn: the reply it cut in on is
  * gone, and the column is the pill's own size, so the pill sits where the creature or the card puts it, not in the reply's width. */

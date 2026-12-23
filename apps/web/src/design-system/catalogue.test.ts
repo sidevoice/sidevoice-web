@@ -149,7 +149,7 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/avatar/WantedPoster": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
   // A conversation's creature, whole (the card's avatar, the stage's figure) or as a face (the rows).
   "features/avatar/CharacterAvatar": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
-  // The stage's captions (StageCaptions): the room's on the page, and the desktop card's title card and picture (their white cards, the
+  // The stage's captions (StageCaptions): the room's on the page, and the desktop card's title card and picture (their bubbles, the
   // picture's with its tail), all drawn by the stage (CallStage).
   "features/call/StageCaptions": { holder: "features/call/CallStage", story: "Product/Call/Captions/Desktop" },
   "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/Desktop" },
