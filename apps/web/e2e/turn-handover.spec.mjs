@@ -68,6 +68,33 @@ test("a message of several lines grows out of the pill: the list's foot stays wh
   for (const { height, top } of at) expect({ height, top }).toEqual({ height: after.height, top: after.top });
 });
 
+test("a message long enough to fold takes the pill's place at once, whole and in sight: nothing of it is drawn anywhere else", async ({ page }) => {
+  await inTheTranscript(page, "transcribing");
+  // Every frame from the one it is first drawn on, for longer than a growth takes.
+  await page.evaluate(() => {
+    const list = document.getElementById("messages");
+    window.__drawn = new Promise((resolve) => {
+      const seen = [];
+      const look = () => {
+        const more = list.querySelector(".see-more"), bubble = more?.closest(".chat-bubble");
+        if (bubble) {
+          const own = bubble.getBoundingClientRect(), pieces = [...bubble.querySelectorAll(".turn-skin > span, .see-more")].map((node) => node.getBoundingClientRect());
+          seen.push({ at: performance.now(), outside: Math.round(Math.max(0, ...pieces.map((piece) => Math.max(piece.bottom - own.bottom, own.top - piece.top)))),
+            foot: Math.round(list.scrollHeight - list.scrollTop - list.clientHeight), height: list.scrollHeight });
+        }
+        if (seen.length > 3 && seen.at(-1).at - seen[0].at > 700) resolve(seen); else requestAnimationFrame(look);
+      };
+      look();
+    });
+  });
+  await room(page, { said: [["user", Array(8).fill(LONG).join(" ")]], turn: null });
+  const drawn = await page.evaluate(() => window.__drawn);
+  expect(Math.max(...drawn.map((frame) => frame.outside))).toBe(0);
+  expect(Math.max(...drawn.map((frame) => frame.foot))).toBeLessThanOrEqual(1);
+  expect(new Set(drawn.map((frame) => frame.height)).size).toBe(1);
+  await expect(page.locator(COPIES)).toHaveCount(0);
+});
+
 test("a reply that comes while the person speaks again goes in over their pill, which stays the same one", async ({ page }) => {
   await inTheTranscript(page, null);
   await room(page, { said: [["user", "And this too."]], turn: "listening" });

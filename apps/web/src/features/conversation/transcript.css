@@ -87,7 +87,7 @@
  * reduced motion only the fade. */
 .chat-message-row[data-arrived="true"] > .chat-bubble { transform-origin: 0 100%; animation: tr-arrive var(--sv-dur-enter) var(--sv-ease-out) both; }
 .message-group[data-role="user"] .chat-message-row[data-arrived="true"] > .chat-bubble { transform-origin: 100% 100%; }
-/* What the person's open turn becomes: it grows out of the pill (turn-handover.ts); where it cannot (less motion asked for), its bubble
+/* What the person's open turn becomes: it grows out of the pill (turn-handover.ts); where it cannot (less motion asked for, or it folds), its bubble
  * was there already and stays as it is, and the words come into it. */
 .chat-message-row[data-arrived="turn"] > .chat-bubble > * { animation: tr-arrive-fade var(--sv-dur-fast) var(--sv-ease-out) both; }
 @keyframes tr-arrive { from { opacity: 0; translate: 0 6px; scale: .97; } }

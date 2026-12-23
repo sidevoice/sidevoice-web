@@ -9,7 +9,8 @@ import type { BubblePosition } from "./Bubble";
 import { MessageBubble } from "./MessageBubble";
 import { UnheardMark } from "./UnheardMark";
 import { hearingOf } from "./UnheardReply";
-import { takeTurn } from "./turn-handover";
+import { FOLD_LINES, lineCount } from "./FoldedText";
+import { dropTurns, takeTurn } from "./turn-handover";
 import type { LiveRow, RunView } from "./transcript-blocks";
 
 /** The agent's face in the transcript ('overflow', T37, T41): its whole creature, 44px, no frame, a soft drop shadow,
@@ -36,9 +37,14 @@ export const ARRIVED_MS = 400;
 function MessageRow({ mine = false, children }: { mine?: boolean; children: ReactNode }) {
   const shown = useContext(TranscriptShown);
   const [arrived, setArrived] = useState<boolean | "turn">(() => mine && shown.after ? shown.current && shown.after === "turn" && "turn" : shown.current);
-  // What their open turn becomes grows out of its pill.
+  // What their open turn becomes grows out of its pill; not one that folds (FoldedText), which has not yet: it takes the pill's place at once.
   const row = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { const bubble = arrived === "turn" && row.current?.querySelector<HTMLElement>(":scope > .chat-bubble"); if (bubble) takeTurn(bubble); }, []);
+  useLayoutEffect(() => {
+    const bubble = arrived === "turn" && row.current?.querySelector<HTMLElement>(":scope > .chat-bubble");
+    if (!bubble) return;
+    const text = bubble.querySelector<HTMLElement>(".chat-text");
+    if (text && lineCount(text) > FOLD_LINES) dropTurns(); else takeTurn(bubble);
+  }, []);
   useEffect(() => {
     if (!arrived) return;
     const timer = setTimeout(() => setArrived(false), ARRIVED_MS);

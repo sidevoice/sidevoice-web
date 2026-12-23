@@ -108,9 +108,10 @@ export function leaveTurn(pill: HTMLElement) {
   });
 }
 
-/** The copies still waiting are gone at once: another turn is open, or another conversation is in their place. */
+/** The copies still waiting are gone at once, their room taken: another turn is open, a message too long to grow came, or another conversation
+ *  is in their place. */
 export function dropTurns() {
-  for (const { ghost } of waiting.values()) ghost.remove();
+  for (const { ghost, settling } of waiting.values()) { ghost.remove(); for (const one of settling) one.cancel(); }
   waiting.clear();
 }
 
