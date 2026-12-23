@@ -63,6 +63,8 @@
  * first lines, an ellipsis where it is cut, and beside the last its mark, the bubble's foot. */
 .vcap.sent { top: var(--voice-top-sent, var(--voice-top, 0px)); }
 .vcap-said { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--vcap-lines, 3); line-clamp: var(--vcap-lines, 3); overflow: hidden; }
+/* (both cut what reaches past them, and a letter or the ellipsis may, a little past its line's end) */
+.vcap :is(.paged-text, .vcap-said) { padding-inline: .4em; margin-inline: -.4em; }
 .vcap.sent.chat-bubble:has(> .chat-meta) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 
 /* The person's pill, at its own type (turn-pill.css). */
