@@ -3046,16 +3046,25 @@ function planRepoll(pending,quiet){
  if(again){repollTimer=setTimeout(()=>{repollTimer=null;void loadVoiceCatalogue({quiet:true})},repollDelay);repollDelay=Math.min(repollDelay*2,REPOLL_MAX_MS)}
  return again;
 }
-async function loadVoiceCatalogue({quiet=false}={}){
+// Reads overlap (the stage asks for one as it first shows, Settings as it opens, a download as it ends): only the latest one's
+// answer is kept (`catalogueAsked`), so the catalogue is ready once that one has landed and an older one never replaces it.
+// Whoever asked for an older one waits for the latest (`catalogueReading`). A quiet read gives way to one already on its way.
+let catalogueAsked=0,catalogueReading=null;
+function loadVoiceCatalogue({quiet=false}={}){
+ if(quiet&&catalogueReading&&state.voiceCatalogue.state==='loading')return catalogueReading;
  if(!quiet)roomStore.patch({voiceCatalogue:{...state.voiceCatalogue,state:'loading',error:''}});
+ return catalogueReading=readVoiceCatalogue(++catalogueAsked,quiet);
+}
+async function readVoiceCatalogue(asked,quiet){
  try{const models=await modelCatalogs();const catalogs=await models.catalogs();const providerKeys=await keptProviderKeys(models,catalogs);
+  if(asked!==catalogueAsked)return catalogueReading;
   const checking=planRepoll(listingPending(catalogs,providerKeys),quiet);
   roomStore.patch({voiceCatalogue:{state:'ready',catalogs,error:'',checking},modelsRemovable:typeof models.uninstall==='function',providerKeys});
   // A model chosen while it was not here yet is put in use once it is; Smart's too, kept from before (`handed`).
   void applyVoiceSettings();
   void recommendModels(models);
   void deleteUnusedModels(models,catalogs)}
- catch(error){if(quiet)return;stopRepoll();const words=voiceError(error,'models');roomStore.patch({voiceCatalogue:{state:'failed',catalogs:[],error:errorLine(words),details:words.details||''}})}
+ catch(error){if(asked!==catalogueAsked)return catalogueReading;if(quiet)return;stopRepoll();const words=voiceError(error,'models');roomStore.patch({voiceCatalogue:{state:'failed',catalogs:[],error:errorLine(words),details:words.details||''}})}
 }
 // What the engine recommends here, for the language in use (sidevoice-engine#124): said with «Recomendado» where a model
 // is chosen. A device that keeps no voice settings yet starts on it, once a session: preselected in the draft, never
