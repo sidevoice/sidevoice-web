@@ -2001,6 +2001,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-segmented-indicator, .ui-tabs-indicator, .ui-nav-indicator, .ui-choice-radio::after { forced-color-adjust: none; background: Highlight; }
   .ui-segment[aria-checked="true"] { forced-color-adjust: none; color: HighlightText; }
   .ui-choice-radio { border: 1px solid ButtonText; }
-  /* What a tint alone marks (the conversation the call is in, captions on) is a frame here. */
-  :is(button, a):is([aria-pressed="true"], [aria-current="true"]):not(:focus-visible, .ui-nav-item) { outline: 2px solid Highlight; outline-offset: -2px; }
+  /* What a tint alone marks (the conversation the call is in, captions on) is a frame here; no weight of its own, so focus wins. */
+  :where(button, a):where([aria-pressed="true"], [aria-current="true"]):where(:not(.ui-nav-item)) { outline: 2px solid Highlight; outline-offset: -2px; }
 }
