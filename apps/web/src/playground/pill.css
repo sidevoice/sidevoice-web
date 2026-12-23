@@ -1,0 +1,26 @@
+/* The pill's page (pill.tsx): a bar of controls and the three places, side by side where they fit, one under the other on a phone. */
+#root:has(> .pill-page) { overflow: auto; display: block; }
+.pill-page { display: flex; flex-direction: column; min-height: 100%; background: var(--sv-bg-sunken); }
+.pill-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 20px; background: var(--sv-bg); border-bottom: 1px solid var(--sv-hairline); }
+.pill-bar > p { flex: 1 1 200px; margin: 0; }
+.pill-places { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) minmax(0, 1.2fr); gap: 16px; padding: 16px 20px 20px; }
+.pill-place { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; margin: 0; }
+.pill-frame { position: relative; flex: 1; min-height: 560px; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--sv-bg); box-shadow: 0 0 0 1px var(--sv-hairline); }
+.pill-frame > .call-column { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+@media (max-width: 1180px) { .pill-places { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pill-place:last-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  .pill-places { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .pill-bar { padding: 10px 12px; }
+  .pill-bar > p { display: none; }
+  .pill-frame { min-height: 460px; }
+  .pill-frame.pill-desktop { min-height: 540px; }
+}
+
+/* A computer's screen: a plain wallpaper, a window, a bar at its foot. Drawn here, nobody's. */
+.pill-desktop { background: linear-gradient(160deg, #a9c4dc 0%, #8aa9c9 45%, #6f8fb4 100%); }
+.pill-window { position: absolute; left: 6%; top: 6%; width: 74%; height: 42%; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgb(20 30 50 / 14%), 0 18px 44px rgb(20 30 50 / 28%); overflow: hidden; }
+.pill-window::before { content: ""; display: block; height: 34px; background: radial-gradient(circle 5px at 18px 17px, #c9ced6 96%, transparent), radial-gradient(circle 5px at 35px 17px, #c9ced6 96%, transparent), radial-gradient(circle 5px at 52px 17px, #c9ced6 96%, transparent), #f1f3f6; border-bottom: 1px solid #e0e4ea; }
+.pill-window > span { display: block; height: 9px; margin: 16px 0 0 22px; border-radius: 5px; background: #e6e9ee; }
+.pill-window > span:first-child { height: 15px; margin-top: 22px; background: #d5dae2; }
+.pill-taskbar { position: absolute; inset: auto 0 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgb(24 34 52 / 62%); }
+.pill-taskbar > span { width: 22px; height: 22px; border-radius: 6px; background: rgb(255 255 255 / 26%); }
