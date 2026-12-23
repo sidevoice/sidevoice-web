@@ -10,7 +10,7 @@ import "./pill.css";
 import { createRoot } from "react-dom/client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { startInputModality } from "@sidevoice/ui";
-import { Button, Heading, Segmented, Switch, Text } from "@sidevoice/ui/primitives";
+import { Button, Heading, Segmented, Text } from "@sidevoice/ui/primitives";
 import { setUiLanguage, translator } from "../i18n/translator";
 import { setThemePreference, startPageTheme } from "../lib/theme";
 import { startMotion } from "../lib/motion";
@@ -27,15 +27,13 @@ import { setCaptions } from "../state/captions";
 import { createRoomStore } from "../state/room-store";
 import { createCallLayoutStore } from "../state/call-layout";
 import { speechLevels, standInForAudio, startVoice, type MicrophoneAnswer, type VoiceDriver } from "../journeys/simulated-voice";
-import { setTurnLook, setTurnSpeed, type TurnLook } from "../features/conversation/turn-look";
 import { AGENT, LISTENING_MS, THREAD, usePillLoop } from "./pill-loop";
 
-/* TEMPORARY (pill.html): the person's pill in its two looks (features/conversation/turn-look.ts), in the three places it lives, as
+/* TEMPORARY (pill.html): the person's turn in the three places it lives, as
  * the app draws them: the room's stage, the transcript and the desktop's floating card, on one room played by one clock
  * (pill-loop.ts). The voice is a simulated one, or this device's microphone, which only moves the lines: nothing is recorded or
- * sent. It goes, with the look that loses, once one is picked. */
+ * sent. It goes once the pill is done. */
 
-const SLOW = 0.3;
 const card = new URLSearchParams(location.search).get("card");
 const FORMAT: CardFormat = (CARD_FORMATS as readonly string[]).includes(card ?? "") ? card as CardFormat : "avatar";
 
@@ -57,11 +55,11 @@ function endingInWords(speech: (time: number) => number, ms: number): number[] {
   return at.length ? at : [0];
 }
 
-/** The level the lines follow: a simulated voice while the person speaks (at the page's speed), or the microphone's. */
-function useVoice(speaking: boolean, speed: number) {
+/** The level the lines follow: a simulated voice while the person speaks, or the microphone's. */
+function useVoice(speaking: boolean) {
   const [mic, setMic] = useState<MicrophoneAnswer | null>(null);
-  const now = useRef({ speaking, speed, mic: false });
-  now.current = { speaking, speed, mic: mic === "listening" };
+  const now = useRef({ speaking, mic: false });
+  now.current = { speaking, mic: mic === "listening" };
   const driver = useRef<VoiceDriver | null>(null);
   useEffect(() => {
     const speech = speechLevels(11);
@@ -69,8 +67,8 @@ function useVoice(speaking: boolean, speed: number) {
     let clock = 0, turns = 0, talked = false, last = performance.now();
     const voice = driver.current = startVoice({ moment: "quiet", onLevel: () => {}, onTurn: () => {} });
     const giveBack = standInForAudio(() => {
-      const at = performance.now(), { speaking: talking, speed: rate, mic: own } = now.current;
-      if (talking && !talked) clock = starts[(turns++ * 3) % starts.length]; else if (talking) clock += Math.min(100, at - last) * rate;
+      const at = performance.now(), { speaking: talking, mic: own } = now.current;
+      if (talking && !talked) clock = starts[(turns++ * 3) % starts.length]; else if (talking) clock += Math.min(100, at - last);
       talked = talking;
       last = at;
       return own ? voice.level() : talking ? speech(clock) : 0;
@@ -87,23 +85,6 @@ function useVoice(speaking: boolean, speed: number) {
       if (answer !== "listening") driver.current?.set("quiet");
     },
   };
-}
-
-/** What moves by itself in the three places goes at the page's speed: every animation of the pill and of what it becomes. */
-function useSpeed(speed: number) {
-  useEffect(() => {
-    setTurnSpeed(speed);
-    let frame = 0;
-    const apply = () => {
-      for (const one of document.getAnimations()) {
-        const target = (one.effect as KeyframeEffect | null)?.target;
-        if (target?.closest(".turn-mark, .turn-pill, [data-handed], .turn-ghost, .vcap, .chat-message-row") && one.playbackRate !== speed) one.playbackRate = speed;
-      }
-      if (speed !== 1) frame = requestAnimationFrame(apply);
-    };
-    apply();
-    return () => cancelAnimationFrame(frame);
-  }, [speed]);
 }
 
 /** The desktop's wallpaper: what is said has to read over any. */
@@ -152,17 +133,13 @@ function Place({ title, control, children }: { title: string; control?: ReactNod
 }
 
 function PillPage() {
-  const [look, setLook] = useState<TurnLook>("a");
-  const [slow, setSlow] = useState(false);
-  const speed = slow ? SLOW : 1;
   const [wall, setWall] = useState<Wall>(wallAsked === "dark" || wallAsked === "busy" ? wallAsked : "light");
   const [byHand, setByHand] = useState(false);
-  const loop = usePillLoop(byHand, speed);
-  const voice = useVoice(loop.beat === "listening", speed);
+  const loop = usePillLoop(byHand);
+  const voice = useVoice(loop.beat === "listening");
   const [store] = useState(() => { const made = createRoomStore(); made.patch({ ...ROOM, ...loop.facts } as never); return made; });
   const [layout] = useState(() => createCallLayoutStore(null));
   useLayoutEffect(() => { store.patch(loop.facts as never); }, [store, loop.facts]);
-  useSpeed(speed);
   const cancel = useRef(loop.cancel);
   cancel.current = loop.cancel;
   useLayoutEffect(() => { window.sidevoiceActions = { cancelInput: async () => cancel.current() } as unknown as typeof window.sidevoiceActions; }, []);
@@ -171,22 +148,20 @@ function PillPage() {
     if (!loop.cancels) return;
     const timer = setTimeout(() => {
       const button = document.querySelector<HTMLButtonElement>(".stage-captions .turn-cancel");
-      button?.animate([{ transform: "none" }, { transform: "scale(.8)" }, { transform: "none" }], { duration: 260 / speed });
-      setTimeout(() => button?.click(), 200 / speed);
-    }, 1900 / speed);
+      button?.animate([{ transform: "none" }, { transform: "scale(.8)" }, { transform: "none" }], { duration: 260 });
+      setTimeout(() => button?.click(), 200);
+    }, 1900);
     return () => clearTimeout(timer);
-  }, [loop.cancels, speed]);
+  }, [loop.cancels]);
   const t = translator();
   return (
     <RoomProvider store={store} layout={layout} runtime={false}>
       <main className="pill-page">
         <header className="pill-bar">
           <Heading level={1} size="md">Tu voz y su texto</Heading>
-          <Segmented<TurnLook> label="Opción" value={look} onChange={(next) => { setLook(next); setTurnLook(next); }} items={[{ value: "a", label: "A · Cinco rayas" }, { value: "b", label: "B · Micrófono y onda" }]} />
           <Segmented<"loop" | "mic"> label="Voz" value={byHand ? "mic" : "loop"} onChange={(next) => { const own = next === "mic"; setByHand(own); void voice.own(own); if (own && loop.beat !== "listening") loop.restart(); }}
             items={[{ value: "loop", label: "Automático" }, { value: "mic", label: "Con mi micrófono" }]} />
           {byHand && <Button size="sm" variant="primary" disabled={loop.beat !== "listening"} onClick={loop.send}>Enviar</Button>}
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><Switch checked={slow} onChange={setSlow} aria-label="Cámara lenta" /><Text as="span" size="sm">Cámara lenta</Text></label>
           <Text size="sm" tone="muted">{voice.mic && voice.mic !== "listening" ? "No se ha podido abrir el micrófono: sigue la voz simulada." : byHand ? "Habla y pulsa Enviar. Tu voz solo mueve las rayas: no se graba ni se envía." : ""}</Text>
         </header>
         <div className="pill-places">

@@ -60,8 +60,8 @@ function factsAt({ round, beat }: Moment, delivered: string, lost: ReadonlySet<n
   }
 }
 
-/** The conversation, played: `byHand` the person speaks for themselves and sends; `speed` slows it all. */
-export function usePillLoop(byHand: boolean, speed: number) {
+/** The conversation, played: `byHand` the person speaks for themselves and sends. */
+export function usePillLoop(byHand: boolean) {
   const [moment, setMoment] = useState<Moment>({ round: 0, beat: "listening" });
   const [delivered, setDelivered] = useState("pending");
   const lost = useRef(new Set<number>());
@@ -78,16 +78,16 @@ export function usePillLoop(byHand: boolean, speed: number) {
       else if (beat === "sent") to("speaking");
       else if (beat === "speaking") to("after");
       else nextRound();
-    }, ms / speed);
+    }, ms);
     return () => clearTimeout(timer);
-  }, [moment, byHand, speed]);
+  }, [moment, byHand]);
 
   // The ticks: on its way, delivered, read.
   useEffect(() => {
     if (beat !== "sent") { setDelivered("pending"); return; }
-    const timers = [setTimeout(() => setDelivered("delivered"), 900 / speed), setTimeout(() => setDelivered("read"), 1700 / speed)];
+    const timers = [setTimeout(() => setDelivered("delivered"), 900), setTimeout(() => setDelivered("read"), 1700)];
     return () => timers.forEach(clearTimeout);
-  }, [beat, round, speed]);
+  }, [beat, round]);
 
   const facts = useMemo(() => factsAt(moment, delivered, lost.current), [moment, delivered]);
   return {

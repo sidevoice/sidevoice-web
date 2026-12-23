@@ -226,7 +226,6 @@ export function takeTurn(bubble: HTMLElement): boolean {
     }
     const lines = [...node.querySelectorAll<HTMLElement>(".turn-line")];
     lines.forEach((line, i) => play(line, [{ opacity: Number(line.style.opacity || 1) * 0.9 }, { opacity: 0 }], { delay: (boxed ? 0 : 40) + i / lines.length * 80, duration: wait + 30, easing: "ease-in-out" }));
-    node.querySelectorAll(".turn-mark-mic").forEach((mic) => mic.remove());
   }
   const row = bubble.closest(".chat-message-row");
   if (row) settle(holder, left.above, GROW_MS, GROW, row);

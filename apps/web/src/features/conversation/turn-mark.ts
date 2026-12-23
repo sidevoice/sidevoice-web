@@ -1,6 +1,3 @@
-import type { TurnLook } from "./turn-look";
-import { turnSpeed } from "./turn-look";
-
 /* The pill's drawing (TurnMark): lines that stand and follow the voice while the person speaks, and lie down as lines of text
  * when they stop. Here is where each line is at any moment, and the loop that moves them; TurnMark draws them.
  *
@@ -9,74 +6,41 @@ import { turnSpeed } from "./turn-look";
 
 /** A line's place: its middle, its angle (degrees; 90 stands) and its length. */
 export interface LinePose { x: number; y: number; angle: number; len: number }
-interface Line { /** Where it stands. */ x: number; /** Where it lies: its start, its row and its length. */ lx: number; ly: number; len: number }
-interface Drawing {
-  /** The room it takes, and its lines' thickness. */
-  width: number; thick: number; lines: readonly Line[];
-  /** How long ago line `i` hears the voice (seconds), and its share of it: what makes one level a shape that moves. */
-  delay(i: number): number; share(i: number): number;
-  /** A line's length in silence, and how much the loudest voice adds. */
-  rest: number; reach: number;
-  /** Where line `i` is as it turns, `u` 0 (standing, `tall` long) to 1 (lying). */
-  pose(i: number, u: number, tall: number): LinePose;
-  /** When its blink starts, in radians of it. */
-  phase(i: number): number;
-}
 
 export const UNIT = 13;
+/** The room the drawing takes, how many lines and how thick. */
+export const WIDTH = 27, LINES = 5, THICK = 3;
 /** A line's middle part before it is scaled: about the longest a line gets. */
 export const SPAN = 24;
 /** The turn from voice to text, and back, in seconds. */
 export const TURN_S = 0.75;
-/** The blink's pace, radians a second. */
-export const BLINK = 7;
+/** The blink's pace, and how far each line's is behind the one before, in radians. */
+const BLINK = 7, BLINK_STEP = 1.1;
+export const blinkDelayMs = (i: number) => Math.round(i * BLINK_STEP / BLINK * 1000);
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const mix = (from: number, to: number, share: number) => from + (to - from) * share;
 /** In and out, cubic: the whole change's easing. */
-export const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
-/** Five bars, each as far from the middle one as it is late: the voice opens to both sides. They turn a quarter as one, drawing
- *  a little together, and then slide and grow to the left edge: five lines of text. */
-const A: Drawing = (() => {
-  const lines = [24, 18, 24, 21, 13].map((len, i) => ({ x: 1.5 + i * 6, lx: 1.5, ly: (i - 2) * 4.5, len }));
-  const middle = lines[2].x, shares = [0.72, 0.9, 1, 0.86, 0.66];
-  return {
-    width: 27, thick: 3, lines, rest: 5, reach: 17,
-    delay: (i) => Math.abs(i - 2) * 0.055, share: (i) => shares[i],
-    pose(i, u, tall) {
-      const { x, lx, ly, len } = lines[i];
-      const turned = ease(clamp(u / 0.68)), laid = ease(clamp((u - 0.45 - i * 0.03) / 0.43));
-      const off = (x - middle) * mix(1, 0.75, turned), angle = turned * Math.PI / 2;
-      return { x: mix(middle + off * Math.cos(angle), lx + len / 2, laid), y: mix(off * Math.sin(angle), ly, laid), angle: 90 + turned * 90, len: mix(tall, len, laid) };
-    },
-    phase: (i) => i * 1.1,
-  };
-})();
+/** Standing: how far apart, a line's length in silence, and how much the loudest voice adds. */
+const APART = 6, REST = 5, REACH = 17;
+/** Lying: the lines of text, their lengths and how far apart. */
+const TEXT = [24, 18, 24, 21, 13], ROW = 4.5;
+const EDGE = THICK / 2, MIDDLE = (LINES - 1) / 2;
+/** What makes one level a shape that moves: each line hears the voice as much later as it is far from the middle one (seconds), so the
+ *  voice opens to both sides, and its own share of it. */
+const lateness = (i: number) => Math.abs(i - MIDDLE) * 0.055;
+const SHARES = [0.72, 0.9, 1, 0.86, 0.66];
 
-/** A fine wave after the microphone, the voice going through it from right to left. Each line then turns and goes to the word
- *  nearest its column, so none crosses the pill: three rows of words. */
-const B: Drawing = (() => {
-  const count = 16, rows = [[13, 9, 16, 11, 14], [10, 17, 8, 15, 12], [15, 9, 18, 10, 6]];
-  const words = rows.flatMap((row, r) => {
-    let x = 1;
-    return row.map((length) => { const word = { lx: x, ly: (r - 1) * 7, len: length * 0.92 }; x += word.len + 3.4; return word; });
-  });
-  const lying = Array.from({ length: count }, (_, i) => words[i % words.length]).sort((one, other) => one.lx - other.lx);
-  const lines = lying.map((word, i) => ({ x: 21 + i * 3.75, ...word }));
-  return {
-    width: 78.25, thick: 2, lines, rest: 1, reach: 21,
-    delay: (i) => (count - 1 - i) * 0.042, share: (i) => 0.8 + 0.2 * Math.sin(i * 2.4),
-    pose(i, u, tall) {
-      const { x, lx, ly, len } = lines[i];
-      const q = ease(clamp((u - i / count * 0.3) / 0.7));
-      return { x: mix(x, lx + len / 2, q), y: mix(0, ly, q), angle: mix(90, 0, q), len: mix(tall, len, q) };
-    },
-    phase: (i) => (lines[i].lx + 13) / 12 + (19.5 + lines[i].ly) / 9,
-  };
-})();
-
-export const DRAWINGS: Record<TurnLook, Drawing> = { a: A, b: B };
+/** Where line `i` is when it hears `heard` (0 to 1) and has turned `u` of the way, 0 (standing) to 1 (lying). The five turn a
+ *  quarter as one, drawing a little together, and then slide and grow to the left edge: five lines of text. */
+export function linePose(i: number, u: number, heard: number): LinePose {
+  const turned = ease(clamp(u / 0.68)), laid = ease(clamp((u - 0.45 - i * 0.03) / 0.43));
+  const off = (i - MIDDLE) * APART * mix(1, 0.75, turned), angle = turned * Math.PI / 2;
+  return { x: mix(EDGE + MIDDLE * APART + off * Math.cos(angle), EDGE + TEXT[i] / 2, laid), y: mix(off * Math.sin(angle), (i - MIDDLE) * ROW, laid),
+    angle: 90 + turned * 90, len: mix(REST + REACH * heard, TEXT[i], laid) };
+}
 
 const round = (value: number, by = 1000) => Math.round(value * by) / by;
 const em = (units: number) => round(units / UNIT, 1e4) + "em";
@@ -94,7 +58,7 @@ export function lineTransforms({ x, y, angle, len }: LinePose): [string, string,
 export const loudness = (level: number) => clamp((level - 0.0667) / 0.733) ** 1.25;
 
 /** The lines as they stand for a voice nobody hears move: still, in the voice's shape (reduced motion). */
-export const stillVoice = (look: TurnLook, i: number) => look === "a" ? DRAWINGS.a.share(i) * 0.5 : (0.25 + 0.45 * Math.sin(i * 1.15) ** 2) * DRAWINGS.b.share(i);
+export const stillVoice = (i: number) => SHARES[i] * 0.5;
 
 /** In silence, once the lines have settled, nothing is drawn: the level is only read this often, on a timer, and a frame is asked
  *  for when there is a voice again (a page asked for frames to draw nothing keeps rendering: desktop#149). */
@@ -107,12 +71,12 @@ export interface TurnMotion { set(phase: "listening" | "transcribing"): void; st
 /** Moves a drawing's `lines` (each its two ends and its middle) with the voice `read` hears, and through the turn when the
  *  phase changes. Frames are asked for only while something moves, and nothing at all runs out of sight. `turned`: told when the
  *  lines have come to lie as text (they blink from then, in CSS) and when they no longer do. */
-export function moveTurn(root: HTMLElement, lines: readonly (readonly HTMLElement[])[], look: TurnLook, first: "listening" | "transcribing", read: () => number,
+export function moveTurn(root: HTMLElement, lines: readonly (readonly HTMLElement[])[], first: "listening" | "transcribing", read: () => number,
   turned: (lying: boolean) => void): TurnMotion {
-  const drawing = DRAWINGS[look], count = lines.length;
+  const count = lines.length;
   const heard = Array.from({ length: count }, () => 0);
   const drawn: string[] = [];
-  const longest = Math.max(...heard.map((_, i) => drawing.delay(i)));
+  const longest = Math.max(...heard.map((_, i) => lateness(i)));
   let phase = first, u = first === "transcribing" ? 1 : 0, lying = u === 1;
   // The level twice eased (the second takes out the steps of a level that comes only a dozen times a second), and how it was.
   let near = 0, level = 0, past: { level: number; dt: number }[] = [];
@@ -120,7 +84,7 @@ export function moveTurn(root: HTMLElement, lines: readonly (readonly HTMLElemen
 
   const paint = () => {
     for (let i = 0; i < count; i += 1) {
-      const moves = lineTransforms(drawing.pose(i, u, drawing.rest + drawing.reach * heard[i]));
+      const moves = lineTransforms(linePose(i, u, heard[i]));
       if (moves.join() === drawn[i]) continue;
       drawn[i] = moves.join();
       moves.forEach((move, part) => lines[i][part].style.setProperty("transform", move));
@@ -148,11 +112,11 @@ export function moveTurn(root: HTMLElement, lines: readonly (readonly HTMLElemen
     let age = 0, kept = 0;
     while (kept < past.length && age <= longest) age += past[kept++].dt;
     past = past.slice(0, kept + 1);
-    for (let i = 0; i < count; i += 1) heard[i] = ago(drawing.delay(i)) * drawing.share(i);
+    for (let i = 0; i < count; i += 1) heard[i] = ago(lateness(i)) * SHARES[i];
   };
   const tick = (at: number) => {
     frame = 0;
-    step(Math.min(0.05, Math.max(0, at - last) / 1000) * turnSpeed());
+    step(Math.min(0.05, Math.max(0, at - last) / 1000));
     last = at;
     paint();
     if (lying !== (u === 1)) { lying = u === 1; turned(lying); }

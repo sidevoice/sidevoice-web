@@ -36,13 +36,9 @@
 /* While it is written: each fades to a third and back, one after the other, from the moment they have lain down. */
 .turn-mark[data-lying] .turn-line { animation: turn-line-blink 449ms cubic-bezier(.37, 0, .63, 1) var(--blink) infinite alternate; }
 @keyframes turn-line-blink { to { opacity: .32; } }
-/* The microphone (the look with one): there while they speak, stepping back as the lines turn. */
-.turn-mark-mic { position: absolute; left: calc(-2 * var(--u)); top: 50%; width: calc(16.8 * var(--u)); height: calc(16.8 * var(--u)); margin-top: calc(-8.4 * var(--u)); stroke-width: 2.4;
-  transition: opacity 280ms linear, transform 280ms linear; }
-.turn-mark[data-phase="transcribing"] .turn-mark-mic { opacity: 0; transform: translate(calc(-3 * var(--u)), calc(4 * var(--u))) scale(.8); }
 /* (a background, which forced colours take away) */
 @media (forced-colors: active) { .turn-line > span { forced-color-adjust: none; background: CanvasText; } }
-@media (prefers-reduced-motion: reduce) { .turn-mark .turn-line { animation: none; } .turn-mark[data-phase="transcribing"] .turn-mark-mic { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .turn-mark .turn-line { animation: none; } }
 
 /* ----- the pill's last moment (turn-handover.ts): its copy, left in its place, and the message that grows out of it. */
 :where([data-turn-place]) { position: relative; }

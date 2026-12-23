@@ -1,13 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { IconSwap } from "@sidevoice/ui/primitives";
-import { TurnMicIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
-import { BLINK, DRAWINGS, lineTransforms, moveTurn, SPAN, stillVoice, type TurnMotion } from "./turn-mark";
-import { useTurnLook, type TurnLook } from "./turn-look";
+import { blinkDelayMs, LINES, linePose, lineTransforms, moveTurn, SPAN, stillVoice, THICK, WIDTH, type TurnMotion } from "./turn-mark";
 import { usePrefersReducedMotion } from "./VoiceBars";
 import "./voice-bars.css";
 
-/* The person's voice in their pill (TurnPill), the same wherever the pill shows: lines that follow their voice, and that, once they
+/* The person's voice in their pill (TurnPill), the same wherever the pill shows: five lines that follow their voice, and that, once they
  * stop, turn and lie down as the lines of the text being written, blinking while it is. One drawing moves from one to the other
  * (turn-mark.ts); it takes the same room in both, so the pill never changes width. Where the message comes, the lines go into its
  * words (turn-handover.ts).
@@ -28,22 +26,21 @@ type TurnMarkProps = {
 const callLevel = () => window.sidevoiceAudio?.level?.() ?? 0;
 
 /** The drawing at rest in either phase; `moving`, what moves it writes over it. */
-function Lines({ look, phase, still = false }: { look: TurnLook; phase: TurnMarkProps["phase"]; still?: boolean }) {
-  const drawing = DRAWINGS[look];
+function Lines({ phase, still = false }: { phase: TurnMarkProps["phase"]; still?: boolean }) {
   return <span className="turn-lines" aria-hidden="true">
-    {drawing.lines.map((_, i) => {
-      const tall = drawing.rest + (still ? drawing.reach * stillVoice(look, i) : 0);
-      const [start, end, middle] = lineTransforms(drawing.pose(i, phase === "transcribing" ? 1 : 0, tall));
-      return <span key={i} className="turn-line" style={{ "--blink": `${Math.round(drawing.phase(i) / BLINK * 1000)}ms` } as CSSProperties}>
+    {Array.from({ length: LINES }, (_, i) => {
+      const [start, end, middle] = lineTransforms(linePose(i, phase === "transcribing" ? 1 : 0, still ? stillVoice(i) : 0));
+      return <span key={i} className="turn-line" style={{ "--blink": `${blinkDelayMs(i)}ms` } as CSSProperties}>
         <span style={{ transform: start }} /><span style={{ transform: end }} /><span style={{ transform: middle }} />
       </span>;
     })}
   </span>;
 }
 
+const SIZES = { "--mark-w": WIDTH, "--line": THICK, "--span": SPAN } as CSSProperties;
+
 export function TurnMark({ phase, level, frozen = false, quiet = false }: TurnMarkProps) {
   const t = translator();
-  const look = useTurnLook();
   const reduced = usePrefersReducedMotion();
   const root = useRef<HTMLSpanElement>(null);
   const motion = useRef<TurnMotion | null>(null);
@@ -56,19 +53,16 @@ export function TurnMark({ phase, level, frozen = false, quiet = false }: TurnMa
     const node = root.current;
     if (!node || reduced || frozen) return;
     const lines = [...node.querySelectorAll(".turn-line")].map((line) => [...line.children] as HTMLElement[]);
-    motion.current = moveTurn(node, lines, look, phase, () => Math.max(0, Math.min(1, heard.current() || 0)), (lying) => node.toggleAttribute("data-lying", lying));
+    motion.current = moveTurn(node, lines, phase, () => Math.max(0, Math.min(1, heard.current() || 0)), (lying) => node.toggleAttribute("data-lying", lying));
     return () => { motion.current?.stop(); motion.current = null; };
-  }, [look, reduced, frozen]);
+  }, [reduced, frozen]);
   useEffect(() => { motion.current?.set(phase); }, [phase]);
 
-  const drawing = DRAWINGS[look];
-  const style = { "--mark-w": drawing.width, "--line": drawing.thick, "--span": SPAN } as CSSProperties;
   return (
-    <span ref={root} className="turn-mark" data-look={look} data-phase={phase} data-still={reduced || undefined} role="img" style={style}
+    <span ref={root} className="turn-mark" data-phase={phase} data-still={reduced || undefined} role="img" style={SIZES}
       aria-label={t(phase === "listening" ? "wave.listening" : "wave.transcribing")}>
-      {look === "b" && <TurnMicIcon className="turn-mark-mic" />}
-      {reduced ? <IconSwap motion="fade" show={phase} faces={{ listening: <Lines look={look} phase="listening" still />, transcribing: <Lines look={look} phase="transcribing" still /> }} />
-        : <Lines key={look} look={look} phase={first.current} />}
+      {reduced ? <IconSwap motion="fade" show={phase} faces={{ listening: <Lines phase="listening" still />, transcribing: <Lines phase="transcribing" still /> }} />
+        : <Lines phase={first.current} />}
     </span>
   );
 }
