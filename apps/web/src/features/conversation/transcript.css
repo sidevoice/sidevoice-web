@@ -121,8 +121,9 @@
   /* Its last lines fade away: the message goes on. */
   -webkit-mask-image: linear-gradient(to top, transparent, var(--sv-text) calc(4 * 21px * var(--sv-line-k, 1))); mask-image: linear-gradient(to top, transparent, var(--sv-text) calc(4 * 21px * var(--sv-line-k, 1))); }
 @media (forced-colors: active) { .chat-text[data-fold="folded"] { -webkit-mask-image: none; mask-image: none; } }
+/* Floated, as the time at the other end is: in a line of text, Safari drew the time one line lower for the first frame. */
 .see-more {
-  appearance: none; display: inline-flex; align-items: flex-end; gap: var(--sv-space-1); position: relative; top: 3px; min-height: var(--bubble-line, calc(21px * var(--sv-line-k, 1))); margin: 5px 0 0; padding: 0; vertical-align: bottom; text-align: start; border: 0; background: none; cursor: pointer;
+  appearance: none; float: left; display: flex; align-items: flex-end; gap: var(--sv-space-1); position: relative; top: 3px; min-height: var(--bubble-line, calc(21px * var(--sv-line-k, 1))); margin: 5px 0 0; padding: 0; text-align: start; border: 0; background: none; cursor: pointer;
   font: inherit; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); line-height: 1; color: var(--sv-accent-text);
 }
 /* Level with the time and its mark at the other end of the line; easy to press for a finger, its area reaching up over the words
