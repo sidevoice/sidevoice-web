@@ -55,7 +55,7 @@ export const messages: Messages = {
   "sidebar.new": "新しい会話",
   "sidebar.newTitle": "エージェントを接続して話しかけましょう",
   "sidebar.newCopy": "エージェントへのメッセージをコピー",
-  "connect.body": "エージェントのセッションで次のように伝えてください：",
+  "connect.body": "エージェントのセッションでこう伝えてください：",
   "connect.phrase": "この会話を Sidevoice に接続して。",
   "connect.notYet": "ここから会話を始めることはまだできません。",
   "state.inCall": "通話中",

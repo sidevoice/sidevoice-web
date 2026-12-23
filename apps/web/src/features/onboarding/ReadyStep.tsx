@@ -84,6 +84,6 @@ export function ReadyStep({ path, machineName, title, t, live, microphoneNone = 
       </DescriptionList>
       <Text size="sm" className="wizard-recap-note">{t("wizard.recap.note")}</Text>
     </div>
-    <div className="wizard-ready-connect"><ConnectYourAgent titleAs="h3" compact /></div>
+    <div className="wizard-ready-connect"><ConnectYourAgent /></div>
   </section>;
 }

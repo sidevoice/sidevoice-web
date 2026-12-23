@@ -59,7 +59,7 @@ export function CallCard({ host, t }: { host: CallControlsHost; t: Translate }) 
 }
 
 /** Who the card shows: the call's conversation's agent; else the first listed; else the agent to come (AGENT_TO_COME), as the unpaired
- *  stage and the New conversation panel draw it. */
+ *  stage and the setup's last step draw it. */
 function useCardAgent(state: CallControlsState): { threadId: string | null; spec: AvatarSpec } {
   const threadId = state.call.conversation ?? state.call.participants[0]?.threadId ?? null;
   return { threadId, spec: threadId ? avatarFor(threadId) : AGENT_TO_COME };

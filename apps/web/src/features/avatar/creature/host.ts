@@ -145,7 +145,7 @@ function release(renderer: Stage["renderer"]) {
 
 /** The stage in `slot` let go of, its renderer and context with it, its seat as if never made: the next creature drawn on it
  *  makes a new one. For the sharp faces' stage once its last creature goes (a page that shows one only now and then — the
- *  room's New conversation panel, the setup's last step — does not keep a WebGL context for the rest of its life beside the
+ *  setup's last step — does not keep a WebGL context for the rest of its life beside the
  *  stage's); the stage and the still faces keep theirs. Only `stage` itself: a creature of a stage already let go of (one
  *  disposed late, after a new stage was made for a creature mounted since) never takes the new one with it. */
 function vacate(slot: Slot, stage: RigStage) {
