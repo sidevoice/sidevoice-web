@@ -8,14 +8,14 @@ import type { ConversationView } from "../../state/room-types";
 import { voiceType } from "../avatar/creature/stage-frame";
 import { CancelTurn } from "./MessageBubble";
 
-/* The person's open turn, one component (TurnPill) at every place that shows it. The stage's copy is drawn by PersonTurn
- * (the stage's card look), the transcript's by MessageGroup's live row (OpenTurn): both rendered here as the app renders
- * them, so the two can be compared side by side. Neither reads a level in the catalogue (there is no call), so their bars
- * rest at the brand mark's shape; "With a level" feeds TurnPill one, as a voice try does.
+/* The person's open turn, one component (TurnPill) at every place that shows it. The floating card's copy is
+ * drawn by PersonTurn, the transcript's by MessageGroup's live row (OpenTurn): both rendered here as the app renders them, so the two
+ * can be compared side by side. Neither reads a level in the catalogue (there is no call), so their lines stand short, as in silence;
+ * "With a level" feeds TurnPill one, as a voice try does.
  *
- * It was built on a primitive, Pill, that had no other user; T8b folded it in here (Product), so its capsule, its slots and
- * its em sizes are TurnPill's own. The microphone turns into the transcript's lines as it is transcribed (IconSwap): "Phase change"
- * plays it. */
+ * It is the person's bubble (Product/Conversation/Bubbles, "One bubble"), as tall as one line of it, with their voice in it: five
+ * lines that follow it and that, once they stop speaking, turn and lie down as lines of text, blinking while it is written ("Phase
+ * change" plays it). On the room's stage, where what is said stands on the page, it is that drawing with no box (`bare`). */
 
 const THREAD = "fp-nuc|t-web";
 
@@ -52,7 +52,7 @@ function LiveTranscript({ live }: { live: LiveRow[] }) {
   return <div className="transcript" style={{ width: 320 }}><MessageGroup run={run} sig={JSON.stringify(live)} /></div>;
 }
 
-/** listening and transcribing in turn, every 1.6s, unless held (reduced motion: the faces only fade). */
+/** listening and transcribing in turn, every 1.6s, unless held (reduced motion: one drawing fades into the other). */
 function useAlternating(hold: boolean) {
   const [phase, setPhase] = useState<"listening" | "transcribing">("listening");
   useEffect(() => {
@@ -80,7 +80,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** TurnPill as the transcript draws it (OpenTurn: its class, and the × that takes the turn back), fed a level so its bars
+/** TurnPill as the transcript draws it (OpenTurn: its class, and the × that takes the turn back), fed a level so its lines
  *  follow it. The transcript's column is 320px wide, and the pill keeps to its content inside it. */
 export const Playground: Story = {
   args: { cancellable: true } as never,
@@ -92,12 +92,12 @@ export const Playground: Story = {
   ),
 };
 
-/** The two copies the audit flagged (DUPLICATES §1), now one component: the stage's pill and the transcript's, in each phase,
+/** The two copies the audit flagged (DUPLICATES §1), now one component: the floating card's pill and the transcript's, in each phase,
  *  with the × that takes the turn back and without it. */
 export const StageAndTranscript: Story = {
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "max-content max-content", gap: "20px 40px", alignItems: "center" }}>
-      <Label>Stage pill (PersonTurn, look card)</Label><Label>Transcript pill (MessageGroup, OpenTurn)</Label>
+      <Label>Floating card (PersonTurn)</Label><Label>Transcript pill (MessageGroup, OpenTurn)</Label>
       <Stage phase="listening" /><Transcript phase="listening" />
       <Stage phase="transcribing" /><Transcript phase="transcribing" />
       <Stage phase="listening" cancellable={false} /><Transcript phase="listening" cancellable={false} />
@@ -123,7 +123,7 @@ export const StageSizes: Story = {
   },
 };
 
-/** The bars following a level (a voice try passes one; in a call none is given, and they follow the call's microphone). Still under
+/** The lines following a level (a voice try passes one; in a call none is given, and they follow the call's microphone). Still under
  *  reduced motion. */
 export const WithLevel: Story = {
   render: () => (
@@ -150,8 +150,8 @@ export const TranscriptLiveRows: Story = {
   ),
 };
 
-/** The change, played: listening and transcribing in turn every 1.6s (Hold stops it). The glyph crossfades in one place, so the pill
- *  keeps its width. Reduced motion: the faces only fade; a still page: no blur. */
+/** The change, played: listening and transcribing in turn every 1.6s (Hold stops it). The lines turn and lie down
+ *  in the room they stood in, so the pill keeps its width. Reduced motion: one drawing fades into the other. */
 export const PhaseChange: Story = {
   name: "Phase change",
   args: { hold: false } as never,
@@ -162,6 +162,7 @@ export const PhaseChange: Story = {
       <div className="catalogue-stack">
         <div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap person pill" size="stage" phase={phase} level={speech} action={<CancelTurn />} /></div>
         <div className="transcript" style={{ width: 320, display: "grid", justifyItems: "end" }}><TurnPill phase={phase} level={speech} action={<CancelTurn />} /></div>
+        <div className="stage-captions" style={{ width: 320 }}><TurnPill className="vcap person pill" size="stage" bare phase={phase} level={speech} action={<CancelTurn />} /></div>
       </div>
     );
   },

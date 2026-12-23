@@ -1,13 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MessageGroup, TranscriptShown } from "./MessageGroup";
-import { MessageBubble } from "./MessageBubble";
+import { CancelTurn, MessageBubble } from "./MessageBubble";
+import { Bubble, BubbleFoot, DeliveryMark, MessageTime } from "./Bubble";
+import { TurnPill } from "./TurnPill";
+import { AgentCaption, SentCaption } from "../call/StageCaptions";
 import type { RunView } from "./transcript-blocks";
 import type { ChatMessage } from "../../state/room-types";
 import { translator } from "../../i18n/translator";
 import "./transcript.css";
 
-/* The transcript's messages, as bubbles in runs: the agent's at the left, each in a white bubble, its creature's face beside
+/* The chat's one bubble (Bubble; "One bubble"): the transcript's messages, the person's open turn (TurnPill) and the floating card's
+ * captions (StageCaptions) are that element with their words in it, so a change to it is a change in the three.
+ *
+ * The transcript's messages, as bubbles in runs: the agent's at the left, each in a white bubble, its creature's face beside
  * the top of its run; the person's at the right, each in the accent's soft bubble (decided 2026-12-01, T40 B), a run tucked toward
  * them. The time is at the bubble's foot, the person's with its delivery mark, the agent's with its replay. A message that
  * arrives while the transcript is open rises into its place. These are the transcript's own runs (MessageGroup) in a column of its
@@ -51,6 +57,28 @@ const meta = {
 } satisfies Meta<typeof MessageBubble>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+/** The bubble by itself, by who speaks and where it is in its run, with the foot that closes it; and what is drawn in it: a message, the
+ *  person's open turn, and the floating card's captions, which only give it their own size, three lines a page and a shadow. */
+export const OneBubble: Story = {
+  render: () => {
+    const row = { display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-start" } as const;
+    return (
+      <div className="catalogue-stack transcript" style={{ background: "var(--sv-bg-sunken)", padding: 16 }}>
+        {(["agent", "person"] as const).map((speaker) => <div key={speaker}><p className="catalogue-label">{`Bubble · ${speaker}`}</p><div style={row}>
+          {(["only", "first", "middle", "last"] as const).map((position) => <Bubble key={position} speaker={speaker} position={position}>{position}
+            <BubbleFoot><MessageTime time={T0} />{speaker === "person" && <DeliveryMark state="read" />}</BubbleFoot></Bubble>)}
+        </div></div>)}
+        <div><p className="catalogue-label">TurnPill · the person&apos;s open turn</p>
+          <div style={row}><TurnPill phase="listening" action={<CancelTurn />} /><TurnPill phase="transcribing" action={<CancelTurn />} /></div></div>
+        <div><p className="catalogue-label">StageCaptions · the floating card&apos;s</p><div style={{ display: "grid", gap: 12, width: 300 }}>
+          <div className="docked-voice" data-look="card"><AgentCaption text={LONG} spoken={60} tail={false} /></div>
+          <div className="docked-voice" data-look="card"><SentCaption text="Can you look at why the settings dialog takes a second to open on my phone?" delivery="read" /></div>
+        </div></div>
+      </div>
+    );
+  },
+};
 
 /** The agent's and the person's: the person's at the right with its delivery mark, the agent's at the left with its replay, its
  *  face beside the top of its run. */
@@ -146,8 +174,7 @@ function Arriving() {
 export const ArrivingMessages: Story = { render: () => <Arriving /> };
 
 /** The person's bubble (decided: the accent's soft fill) with its delivery marks, beside the agent's unboxed words: the body ink and
- *  the muted time hold AA on the soft fill (ui/styles/tokens.css --sv-person-bubble-*). The stage's sent card wears it too
- *  (Product/Call/Captions). */
+ *  the muted time hold AA on the soft fill (ui/styles/tokens.css --sv-person-bubble-*). */
 export const PersonBubble: Story = {
   render: () => <Column><Runs runs={[
     run("user", [said(1, "user", "Morning.", 0, { delivery: "delivered" }), said(2, "user", "What did you find about the settings dialog?", 0)]),

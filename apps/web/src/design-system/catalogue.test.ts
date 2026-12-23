@@ -149,9 +149,7 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/avatar/WantedPoster": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
   // A conversation's creature, whole (the card's avatar, the stage's figure) or as a face (the rows).
   "features/avatar/CharacterAvatar": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
-  // The stage's captions (StageCaptions): the room's on the page, and the desktop card's title card and picture (their bubbles, the
-  // picture's with its tail), all drawn by the stage (CallStage).
-  "features/call/StageCaptions": { holder: "features/call/CallStage", story: "Product/Call/Captions/Desktop" },
+  // The words of the captions, and the tail of the picture's bubble (StageCaptions).
   "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/Desktop" },
   "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/Desktop" },
   "features/call/BalloonTail": { holder: "features/call/StageCaptions", story: "Product/Call/CallCard/AvatarFormat" },
@@ -165,6 +163,7 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/conversation/LiveRows": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/LiveRows" },
   "features/conversation/KaraokeText": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/KaraokePlaying" },
   "features/conversation/FoldedText": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/Long" },
+  "features/conversation/TurnMark": { holder: "features/conversation/TurnPill", story: "Product/Conversation/TurnPill/PhaseChange" },
   "features/conversation/UnheardMark": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/Unheard" },
   "features/conversation/UnheardReply": { holder: "features/conversation/MessageGroup", story: "Product/Conversation/Bubbles/Unheard" },
   // The conversations' column (Product/Room/ConversationSidebar).
