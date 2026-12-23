@@ -14,7 +14,9 @@ const host = vi.hoisted(() => {
   const faces: { seed: string; expr: string; cancelled: boolean; drawing?: { now?: boolean; drawn?: (face: HTMLCanvasElement) => void } }[] = [];
   // How the mocked host paints a face asked for at once: rendered there and then ("now"), or later, by the test ("later").
   const paint = { mode: "now" as "now" | "later" };
-  return { lives, faces, paint };
+  // The extent the mocked host measures on a painted face (null: a blank render).
+  const extent = { box: { l: 40, r: 100, t: 20, b: 119, w: 144, h: 144 } as object | null };
+  return { lives, faces, paint, extent };
 });
 vi.mock("./creature/host", () => {
   return {
@@ -28,7 +30,7 @@ vi.mock("./creature/host", () => {
         setMoving: (m: boolean) => live.moving.push(m), dispose: () => { live.disposed = true; },
       };
     },
-    faceBox: () => ({ l: 40, r: 100, t: 20, b: 119, w: 144, h: 144 }),
+    faceBox: () => host.extent.box,
     drawFace: (_canvas: HTMLCanvasElement, seed: string, expr: string, _choice?: unknown, drawing?: { now?: boolean; drawn?: (face: HTMLCanvasElement) => void }) => {
       const face = { seed, expr, cancelled: false, drawing };
       host.faces.push(face);
@@ -42,7 +44,7 @@ const { CharacterAvatar } = await import("./CharacterAvatar");
 const motion = (how: "gpu" | "still") => { localStorage.setItem(MOTION_KEY, how); act(() => startMotion()); };
 /** The host is loaded on first use (a dynamic import): lets it land. */
 const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-beforeEach(() => { host.lives.length = 0; host.faces.length = 0; host.paint.mode = "now"; motion("gpu"); });
+beforeEach(() => { host.lives.length = 0; host.faces.length = 0; host.paint.mode = "now"; host.extent.box = { l: 40, r: 100, t: 20, b: 119, w: 144, h: 144 }; motion("gpu"); });
 afterEach(() => { motion("still"); localStorage.clear(); });
 
 const spec = avatarFor("t-login");
@@ -250,4 +252,21 @@ test("a face that pops out of its square is fitted from the extent of what is dr
   expect(parseFloat(canvas.style.height)).toBeCloseTo(144 * 1.2 / 100 * 100, 1);
   expect(canvas.style.left).not.toBe("");
   expect(canvas.style.bottom).not.toBe("");
+});
+
+test("a popping face painted blank (no extent) shows the fallback, not an empty square, until it is painted with one", async () => {
+  const view = render(<CharacterAvatar spec={spec} state={state("idle")} size="small" mouth="still" pop />);
+  await settle();
+  const avatar = view.container.querySelector(".sv-avatar") as HTMLElement;
+  expect(avatar).not.toHaveAttribute("data-fallback");
+  host.extent.box = null;
+  act(() => host.faces[0].drawing!.drawn!(document.createElement("canvas")));
+  expect(avatar).toHaveAttribute("data-pop", "fitting");
+  expect(avatar).toHaveAttribute("data-fallback");
+  expect(avatar.querySelector(".creature-fallback")).not.toBeNull();
+  // Painted again (its context back): fitted, and the fallback goes.
+  host.extent.box = { l: 40, r: 100, t: 20, b: 119, w: 144, h: 144 };
+  act(() => host.faces[0].drawing!.drawn!(document.createElement("canvas")));
+  expect(avatar).toHaveAttribute("data-pop", "fitted");
+  expect(avatar).not.toHaveAttribute("data-fallback");
 });

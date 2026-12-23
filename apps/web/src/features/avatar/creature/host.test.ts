@@ -296,6 +296,53 @@ test("a face asked for at once is rendered before drawFace returns, kept, and pa
   expect(later).not.toHaveBeenCalled();
 });
 
+/** `element`'s 2D context, recording each time a face is painted into it. */
+const paintedInto = (element: HTMLCanvasElement) => { const calls: string[] = []; element.getContext = (() => ({ clearRect() {}, drawImage() { calls.push("drawn"); } })) as never; return calls; };
+/** The next frame, after the ones already asked for. */
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+test("a still face painted before its stage's context is lost is rendered and painted again when it is back, not put from the render kept", async () => {
+  webgl();
+  expect(host.canDrawCreatures("face")).toBe(true);
+  const element = canvas(), calls = paintedInto(element), drawn = vi.fn();
+  host.drawFace(element, "t1", "neutral", undefined, { now: true, drawn });
+  expect(calls).toEqual(["drawn"]);
+  // A GPU restart (WebKit) takes the context, and can take the 2D canvases' pixels with it: every face shown is drawn again.
+  const face = stageFor("face");
+  lose(face);
+  giveBack(face);
+  await nextFrame();
+  expect(rig.drawn).toHaveLength(2);
+  expect(calls).toEqual(["drawn", "drawn"]);
+  expect(drawn).toHaveBeenCalledTimes(2);
+  expect(drawn.mock.calls[1][0]).not.toBe(drawn.mock.calls[0][0]);
+  // and the next face of it is put from the new render
+  const other = canvas(); paintedInto(other);
+  host.drawFace(other, "t1", "neutral", undefined, { drawn });
+  expect(drawn.mock.calls[2][0]).toBe(drawn.mock.calls[1][0]);
+});
+
+test("a face rendered on a context lost before the page is told is neither kept nor painted, and is drawn when the context is back", async () => {
+  webgl();
+  expect(host.canDrawCreatures("face")).toBe(true);
+  const face = stageFor("face");
+  face.renderer.getContext = () => ({ isContextLost: () => true }); // (gone; the event not dispatched yet)
+  const element = canvas(), calls = paintedInto(element), drawn = vi.fn();
+  host.drawFace(element, "t1", "neutral", undefined, { now: true, drawn });
+  const queued = canvas(), queuedCalls = paintedInto(queued);
+  host.drawFace(queued, "t2", "neutral", undefined, { drawn });
+  await nextFrame();
+  expect(calls).toEqual([]);
+  expect(queuedCalls).toEqual([]);
+  expect(drawn).not.toHaveBeenCalled();
+  lose(face);
+  giveBack(face); // (a new renderer, its context whole)
+  await nextFrame();
+  expect(calls).toEqual(["drawn"]);
+  expect(queuedCalls).toEqual(["drawn"]);
+  expect(drawn).toHaveBeenCalledTimes(2);
+});
+
 /** The page's box observers, told by hand; `exact`: a browser that says a box's device pixels. */
 function boxObservers(exact: boolean) {
   const made: Array<{ cb: ResizeObserverCallback; on: Element | null; also?: Element }> = [];
