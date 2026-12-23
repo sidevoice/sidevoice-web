@@ -7,13 +7,13 @@ test.describe.configure({ timeout: 90_000 });
 
 /* The floating card's voice text is the stage's: the white voice card (the design reference's `.vcap.card`), docked over or
  * under the title card and the avatar, in a real browser where the layout is laid out. Its look is read off the page as
- * computed (fill, ink, border, radius, DM Sans 450, the dark theme's black card); where it docks is measured against the
+ * computed (fill, ink, border, radius, Inter 500, the dark theme's black card); where it docks is measured against the
  * card or the creature, toward the screen's middle (`place`); and what the window can show of it (its shadow) stays inside the
  * margin the window leaves round the card. Timing, paging and the person's turn are the stage's own components, covered where
  * they live (PagedText, PersonTurn, formats.test.tsx). */
 
 const LOOK = {
-  light: { fill: "rgb(255, 255, 255)", ink: "rgb(27, 29, 36)", border: "rgb(197, 185, 213)" },
+  light: { fill: "rgb(255, 255, 255)", ink: "rgb(27, 29, 36)", border: "rgb(217, 213, 230)" },
   dark: { fill: "rgb(33, 33, 37)", ink: "rgb(250, 250, 250)", border: "rgb(75, 71, 86)" },
 };
 /** The window's margin round the card, for its shadow (card-shell.tsx CARD_MARGIN). */
@@ -39,18 +39,18 @@ for (const format of ["card"]) {
       await theme(page, name);
       const card = page.locator(".docked-voice .vcap.card.agent");
       await expect(card).toBeVisible();
-      await page.evaluate(() => document.fonts.load('450 18px "DM Sans"'));
+      await page.evaluate(() => document.fonts.load('500 18px "Inter"'));
       // No old voice text left on the card.
       await expect(page.locator(".caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
       const look = await card.evaluate((node) => {
         const style = getComputedStyle(node), words = node.querySelector(".lit-base");
         return { fill: style.backgroundColor, ink: style.color, border: style.borderTopColor, width: style.borderTopWidth, radius: style.borderTopLeftRadius,
           family: style.fontFamily, weight: style.fontWeight, size: style.fontSize, line: style.lineHeight, position: style.position,
-          quiet: getComputedStyle(words).opacity, dm: document.fonts.check('450 18px "DM Sans"'), shadow: style.boxShadow };
+          quiet: getComputedStyle(words).opacity, inter: document.fonts.check('500 18px "Inter"'), shadow: style.boxShadow };
       });
-      expect(look).toMatchObject({ fill: LOOK[name].fill, ink: LOOK[name].ink, border: LOOK[name].border, width: "1px", radius: "18px", weight: "450",
-        size: "18px", line: "25px", position: "static", quiet: "0.38", dm: true });
-      expect(look.family).toContain("DM Sans");
+      expect(look).toMatchObject({ fill: LOOK[name].fill, ink: LOOK[name].ink, border: LOOK[name].border, width: "1px", radius: "18px", weight: "500",
+        size: "18px", line: "25px", position: "static", quiet: "0.64", inter: true });
+      expect(look.family).toContain("Inter");
       // Its shadow ends inside the window's margin, or the window's edge cuts it into a line (desktop#159).
       const [, , offset, blur] = look.shadow.match(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/) ?? [];
       expect(Number(offset) + Number(blur)).toBeLessThanOrEqual(MARGIN);
@@ -66,14 +66,14 @@ for (const name of ["light", "dark"]) {
     await theme(page, name);
     const card = page.locator(".avatar-voice.stage-voice[data-look=lower-third] > .vcap.card.agent");
     await expect(card).toBeVisible();
-    await page.evaluate(() => document.fonts.load('450 18px "DM Sans"'));
+    await page.evaluate(() => document.fonts.load('500 18px "Inter"'));
     await expect(page.locator(".caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
     const look = await card.evaluate((node) => {
       const style = getComputedStyle(node), words = node.querySelector(".lit-base");
       return { fill: style.backgroundColor, ink: style.color, radius: style.borderTopLeftRadius, weight: style.fontWeight, size: style.fontSize, align: style.textAlign,
         quiet: getComputedStyle(words).opacity, lines: node.querySelector(".paged-text")?.style.getPropertyValue("--paged-lines"), shadow: style.boxShadow };
     });
-    expect(look).toMatchObject({ fill: "rgba(22, 16, 32, 0.84)", ink: "rgb(255, 255, 255)", radius: "12px", weight: "450", size: "18px", align: "center", quiet: "0.64", lines: "2" });
+    expect(look).toMatchObject({ fill: "rgba(22, 16, 32, 0.84)", ink: "rgb(255, 255, 255)", radius: "12px", weight: "500", size: "18px", align: "center", quiet: "0.64", lines: "2" });
     const [, , offset, blur] = look.shadow.match(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/) ?? [];
     expect(Number(offset) + Number(blur)).toBeLessThanOrEqual(MARGIN);
   });

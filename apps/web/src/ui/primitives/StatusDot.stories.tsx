@@ -64,7 +64,7 @@ export const InTheProduct: Story = {
       <span style={{ position: "relative", display: "inline-block", width: 40, height: 40, borderRadius: radius, background: ground, ["--dot-ring" as string]: "var(--sv-surface)" }}>{dot}</span>
     );
     return (
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(180px, max-content) 1fr", gap: "16px 24px", alignItems: "center" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(120px, max-content) minmax(0, 1fr)", gap: "16px 24px", alignItems: "center" }}>
         <p className="catalogue-label" style={{ margin: 0 }}>Conversation avatar · sm, ringed</p>
         <div className="catalogue-row">{(["listening", "working", "attention", "idle", "offline"] as const).map((kind) =>
           <span key={kind}>{avatar("var(--sv-accent-soft)", <StatusDot kind={kind} size="sm" ring live={kind === "working" ? "blink" : false} style={{ position: "absolute", right: 1, bottom: 1 }} />)}</span>)}</div>

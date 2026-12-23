@@ -4,10 +4,10 @@
 .ap { display: grid; gap: 40px; }
 .ap-case { display: grid; gap: 16px; }
 .ap-case > header { display: grid; gap: 2px; max-width: 1100px; }
-.ap-case > header h3 { margin: 0; font: var(--sv-weight-bold) var(--sv-font-lg) / 1.3 var(--sv-font-sans); }
+.ap-case > header h3 { margin: 0; font: var(--sv-weight-semibold) var(--sv-font-lg) / 1.3 var(--sv-font-sans); }
 .ap-case > header p { margin: 0; font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .ap-row { display: grid; grid-template-columns: max-content; justify-content: start; gap: 8px 28px; }
-.ap-row > h4 { grid-column: 1 / -1; margin: 0; font: 700 calc(11px * var(--sv-text-scale, 1)) / 1.3 var(--sv-font-mono); color: var(--sv-text-muted); }
+.ap-row > h4 { grid-column: 1 / -1; margin: 0; font: var(--sv-weight-semibold) calc(11px * var(--sv-text-scale, 1)) / 1.3 var(--sv-font-mono); color: var(--sv-text-muted); }
 .ap-col { display: grid; align-content: start; gap: 6px; }
 .ap-col > strong { font-size: var(--sv-font-sm); }
 
@@ -24,10 +24,10 @@
 .ap-gear { display: grid; place-items: center; width: 36px; height: 36px; margin-inline-start: auto; color: var(--sv-text-muted); }
 
 .ap-body { display: flex; flex: 1; min-height: 0; }
-.ap-sidebar { display: flex; flex-direction: column; gap: var(--sv-space-4); flex: none; width: 288px; padding: var(--sv-space-3); border-right: 1px solid var(--sv-border);
+.ap-sidebar { display: flex; flex-direction: column; gap: var(--sv-space-4); flex: none; width: 264px; padding: var(--sv-space-3); border-right: 1px solid var(--sv-border);
   background: var(--sv-bg-subtle); }
 .ap-brand { display: flex; align-items: center; gap: var(--sv-space-2); min-height: 40px; padding-inline-start: var(--sv-space-2); font-size: var(--sv-font-lg);
-  font-weight: var(--sv-weight-bold); letter-spacing: -.01em; }
+  font-weight: var(--sv-weight-semibold); letter-spacing: -.01em; }
 .ap-brand svg { color: var(--sv-accent-text); }
 .ap-list { display: grid; gap: var(--sv-space-1); }
 .ap-conv { display: flex; align-items: center; gap: var(--sv-space-3); padding: var(--sv-space-2); border-radius: var(--sv-radius-md); }

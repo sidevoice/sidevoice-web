@@ -13,8 +13,8 @@ import type { VoiceModelRow } from "./call/VoiceModels";
 import { NewConversationPanel } from "./room/NewConversation";
 import "./call/call-view.css";
 
-/* The popover as the product draws it (decided 2026-12-01, V5 C: a wash of the accent's soft partner at its top, fading out by its
- * foot; ui/styles/components.css .ui-popover): the primitive with its one action (Got it, primary, small), then the product's own
+/* The popover as the product draws it (the plain raised surface, a hairline ring and the menu's shadow; ui/styles/components.css
+ * .ui-popover): the primitive with its one action (Got it, primary, small), then the product's own
  * popovers as the app fills them — the microphone and the speaker with a device gone, New conversation, and the call's details
  * with a voice model that needs its key — each drawn in the page on the popover's surface (PopoverSurface), not floating over
  * it, so all of them show at once, in the toolbar's theme. The captions are the catalogue's, not the product's: they are not in
@@ -64,7 +64,7 @@ function Board() {
           <p>Ask it to connect to Sidevoice.</p>
           <div className="popover-product-actions"><Button variant="primary" size="sm">Got it</Button></div>
         </PopoverSurface>)}
-        {specimen("Microphone and speaker · a device gone", <PopoverSurface label={t("devices.toggle")} className="audio-devices"><DeviceChoices /></PopoverSurface>)}
+        {specimen("Microphone and speaker · a device gone", <PopoverSurface label={t("devices.toggle")} layout="rows" className="audio-devices"><DeviceChoices /></PopoverSurface>)}
         {specimen("New conversation", <PopoverSurface label={t("sidebar.new")} className="connect-popover"><NewConversationPanel onClose={() => {}} /></PopoverSurface>)}
         {specimen("Call details · a model needs its key", <PopoverSurface label={t("titleDetail.open")} className="call-details-popover"><CallDetails stage={STAGE} rows={voiceRows()} t={t} /></PopoverSurface>)}
       </div>

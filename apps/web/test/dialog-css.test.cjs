@@ -4,7 +4,7 @@ const fs = require("node:fs"), test = require("node:test"), assert = require("no
 // What a phone's media query holds is read apart.
 const css = fs.readFileSync(__dirname + "/../src/ui/styles/components.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const rules = (text) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
-const at = css.indexOf("@media (max-width: 599px) {");
+const at = css.indexOf('@media (max-width: 599px) { .ui-dialog[data-layout="dialog"] {');
 const end = css.indexOf("} }", at) + 3;
 const phone = rules(css.slice(at, end).replace(/^@media[^{]+\{/, ""));
 const outside = rules(css.slice(0, at) + css.slice(end));

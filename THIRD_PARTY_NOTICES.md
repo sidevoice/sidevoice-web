@@ -9,7 +9,7 @@ its ONNX conversion, eSpeak NG, the OpenTelemetry SDKs for Python and the browse
 (Apache-2.0), and the MCP TypeScript SDK in the Claude draft.
 Earlier experiments reference MLX Audio, Pocket TTS and FluidAudio.
 
-The desktop app's call controls card bundles the DM Sans typeface
+The web, and so the desktop app's call controls card, bundles the Inter typeface
 (`apps/web/public/fonts/`), under the SIL Open Font License 1.1, with its
 licence beside it (`OFL.txt`).
 

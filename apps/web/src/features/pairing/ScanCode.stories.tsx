@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState, type ReactNode } from "react";
-import { Button, DialogSurface, Viewfinder, type ViewfinderState } from "@sidevoice/ui/primitives";
+import { Button, DialogInPlace, DialogSurface, Viewfinder, type ViewfinderState } from "@sidevoice/ui/primitives";
 import { PairMachine } from "./PairMachine";
 import { PairingDialog } from "./PairingDialog";
 import { StandInCamera, previewScanner, sampleScanCode, type StandInOptions } from "./preview-scanner";
@@ -32,15 +32,15 @@ function WithCamera({ camera = {}, children }: { camera?: StandInOptions; childr
 }
 
 /** The pairing screen as its dialog draws it, at a phone's width: Cancel (secondary) and Connect in its footer. */
-function PairSurface({ id, width = 360 }: { id: string; width?: number }) {
+function PairSurface({ id, width = 414 }: { id: string; width?: number }) {
   const t = translator();
   const [actions, setActions] = useState<HTMLElement | null>(null);
   return (
-    <div className="catalogue-dialog-preview" style={{ width, padding: 12 }}>
-      <DialogSurface titleId={`${id}-title`} title={t("noMachine.connect")}
+    <div className="catalogue-dialog-preview" style={{ width, maxWidth: "100%", boxSizing: "border-box", padding: 12 }}>
+      <DialogInPlace><DialogSurface titleId={`${id}-title`} title={t("noMachine.connect")}
         footer={<><Button variant="secondary">{t("hosts.cancel")}</Button><span ref={setActions} className="pairing-submit" /></>}>
         <PairMachine idPrefix={id} rows={2} submitIn={actions} />
-      </DialogSurface>
+      </DialogSurface></DialogInPlace>
     </div>
   );
 }

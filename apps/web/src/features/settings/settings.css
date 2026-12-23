@@ -4,12 +4,13 @@
  * at the content's head on a desktop, the whole width on a phone, whichever level shows. */
 
 .settings-page .ui-dialog-body--flush { display: flex; min-height: 0; }
-.settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); flex: 1; min-width: 0; min-height: 0; margin: 0; }
-.settings-nav { grid-column: 1; grid-row: 1 / -1; min-height: 0; padding: var(--sv-space-3); overflow: auto; overscroll-behavior: contain; border-inline-end: 1px solid var(--sv-border); background: var(--sv-bg-subtle); }
+.settings-layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); flex: 1; min-width: 0; min-height: 0; margin: 0; }
+.settings-nav { grid-column: 1; grid-row: 1 / -1; min-height: 0; padding: var(--sv-space-3); overflow: auto; overscroll-behavior: contain; border-inline-end: 1px solid var(--sv-hairline); background: var(--sv-bg-sunken); }
 /* Its scrollbar's room kept (a classic scrollbar, not an overlay one): a section switched for a shorter one never widens
  * the page under the reader, nor at the end of the crossfade, when the page left goes. */
 .settings-content { grid-column: 2; grid-row: 2; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.settings-column { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 760px; padding: var(--sv-space-8) var(--sv-space-10) var(--sv-space-12); }
+/* A centred column of 680px, 24px of gutter round it. */
+.settings-column { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; width: 100%; max-width: calc(680px + 2 * var(--sv-space-6)); margin-inline: auto; padding: var(--sv-space-2) var(--sv-space-6) var(--sv-space-12); }
 .settings-pane { grid-area: 1 / 1; min-width: 0; }
 /* A section's page switched on a desktop (switchPane, SettingsDialog.tsx): a short crossfade in that one grid cell, so the
  * height never jumps. The one left fades out in 100ms where it stood (--pane-shift: the scroll it had; the content is at its
@@ -39,19 +40,17 @@
 .provider-mark:empty { display: none; }
 /* A voice slot's provider without its key (ProviderConnect.tsx): the badge, then Connect. */
 .provider-key-needed .ui-row-control { gap: var(--sv-space-3); flex-wrap: wrap; }
-
-/* A voice slot: the model's block under its row, its try in it (model-prepare.css). */
-.ui-row--block .model-prepare { margin-top: var(--sv-space-3); }
+.voice-slot-setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-5); }
 /* How quick a try was: one plain line, the slow hint after it, each phase in its (i). */
 .voice-try-timing { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); }
 /* The thinking sound's try (ThinkingSoundRows.tsx): Try, then while it plays the seconds left in a bar beside it, which comes
  * in from the button (a fade and 4px from its side) and fades out as the try ends (--try-leave, set by the component). The
  * fade out is a transition, so Try pressed again while it fades turns it back from where it is. Reduced motion, or a page
  * that holds still: it only fades. */
-.thinking-sound-try { display: flex; align-items: center; gap: var(--sv-space-3); width: 100%; min-width: 0; }
-.thinking-sound-try-time { --try-from: -4px; flex: 1; min-width: 0; animation: thinking-sound-try-in var(--sv-dur-base) var(--sv-ease-out) backwards;
+.thinking-sound-try { display: flex; align-items: center; justify-content: flex-end; gap: var(--sv-space-3); width: 100%; min-width: 0; }
+.thinking-sound-try-time { --try-from: 4px; flex: 1; min-width: 0; animation: thinking-sound-try-in var(--sv-dur-base) var(--sv-ease-out) backwards;
   transition: opacity var(--try-leave, 160ms) var(--sv-ease-in); }
-.thinking-sound-try-time:dir(rtl) { --try-from: 4px; }
+.thinking-sound-try-time:dir(rtl) { --try-from: -4px; }
 .thinking-sound-try-time[data-leaving] { opacity: 0; }
 @keyframes thinking-sound-try-in { from { opacity: 0; translate: var(--try-from) 0; } }
 @media (prefers-reduced-motion: reduce) { .thinking-sound-try-time, .thinking-sound-try-time:dir(rtl) { --try-from: 0px; } }
@@ -73,7 +72,7 @@
 /* This device's entry: a machine's (MachineEntryCopy), "This device" in the other sections' size, its state under it
    only where it is said in words (Not working); else one line, as any section. A
    phone's menu says it on its row's line (settings-levels.tsx). */
-.ui-nav-item.this-device-entry { height: auto; min-height: var(--sv-control-md); padding-block: 6px; }
+.ui-nav-item.this-device-entry { height: auto; min-height: var(--sv-row); padding-block: 6px; }
 .ui-nav-item.this-device-entry:has(.machine-state) { min-height: 52px; }
 /* Its words are a machine's entry's own box (MachineEntryCopy), which takes the entry's room itself: NavItem's label box lays
  * out nothing around it. */
@@ -85,7 +84,7 @@
    with its icon, then In use) and, when unused, how long ago it was used; its size, right-aligned; Delete as an IconButton sm (an
    empty slot where the model is in use), its column as wide as the button on every pointer. Remove all unused: a quiet action under
    the list, at its end. On a phone the tags wrap under the name (below). */
-.downloaded-models { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); margin-top: var(--sv-space-2); }
+.downloaded-models { container: downloaded-models / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); margin-top: var(--sv-space-2); }
 .downloaded-models:focus { outline: none; }
 .downloaded-models .downloaded-model + .downloaded-model { padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-hairline); }
 .downloaded-model { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); }
@@ -98,43 +97,31 @@
 /* The (i) right by the model's name: no room of its own either side, it reads as part of the name. */
 .downloaded-model-title > .ui-infotip { width: 18px; margin-inline: -6px -4px; }
 .downloaded-model-used { font-size: var(--sv-font-xs); }
+/* When it was last used gives way first, ending in an ellipsis. */
+.downloaded-model-title > .downloaded-model-used { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .downloaded-model-size { font-size: var(--sv-font-sm); text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .downloaded-model-action { display: inline-grid; place-items: center; flex: none; width: var(--sv-control-sm); min-height: var(--sv-control-sm); }
 .downloaded-remove-all { display: grid; gap: var(--sv-space-2); justify-items: end; margin-top: var(--sv-space-2); }
 /* Why a model (or the unused ones) was not deleted: an Alert across the row, wherever Remove all sits. */
 .downloaded-model-error { justify-self: stretch; }
 
-/* Settings › Providers, as a catalogue of connections: where keys are kept in one line, then "Your providers" — a row
- * each: mark, name with how its key stands right after it, what it is for, and Disconnect at the end — and "Add a
- * provider": a search at its head and the rest as cards in a grid, three across, each its own height, one across on a
- * phone. Connect and Disconnect weigh the same. */
-.providers { display: grid; gap: var(--sv-space-5); }
+/* Settings › Providers: where keys are kept in one line, then "Your providers" and "Add a provider", each a group of rows:
+ * mark, name (over what it offers), how its key stands and what to do, at the end. */
+.providers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-8); }
+.providers > p { margin-bottom: calc(-1 * var(--sv-space-4)); }
 .provider-keys-where { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); }
 .provider-keys-where svg { flex: none; margin-top: 3px; color: var(--sv-warning); }
-.providers-card { display: grid; gap: var(--sv-space-4); padding: var(--sv-space-5); }
-.providers-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sv-space-4); min-height: 32px; }
-.providers-card > .providers-card-note { font-size: var(--sv-font-sm); }
-.provider-row .provider-mark, .provider-card .provider-mark { width: 40px; height: 40px; border-radius: var(--sv-radius-md); }
-/* Your providers: one group of rows divided by hue hairlines inset to the text (ds-polish/row.md), not a bordered box each.
-   Nested in the providers' card (radius 18, padded 20): the inner radius is --sv-radius-md. */
-.provider-rows { display: grid; overflow: clip; border-radius: var(--sv-radius-md); box-shadow: 0 0 0 1px var(--sv-hairline); }
-.provider-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); }
-.provider-row + .provider-row::before { content: ""; position: absolute; top: 0; inset-inline: calc(var(--sv-space-4) + 40px + var(--sv-space-3)) 0; height: 1px; background: var(--sv-hairline); }
+.providers .provider-mark { width: 36px; height: 36px; border-radius: var(--sv-radius-md); }
+.provider-row, .provider-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-3); --row-divider-start: calc(var(--sv-space-5) + 36px + var(--sv-space-3)); }
 .provider-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
-.provider-row-copy { display: grid; gap: 2px; flex: 1; min-width: 0; min-height: 40px; align-content: center; }
-/* Its pills are outline Badges (ui/styles/components.css), as an agent's row says where it stands. */
-.provider-row-title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); }
+/* Its name, and how its key stands at the end of it. */
+.provider-row-who { display: flex; flex: 1; align-items: center; gap: var(--sv-space-3); min-width: 0; }
+.provider-row-copy, .provider-card-copy { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* What is wrong with its key: an inline Alert under the whole row (its mark, name and Disconnect stay centred on one line),
  * in the warning's or the danger's tone, its action at the end. */
 .provider-row-problem { flex: 1 0 100%; }
 .provider-key-detail { color: var(--sv-text-muted); }
-.provider-row-action { flex: none; }
-/* As many across as fit with the name and Connect on one line (three where the column is wide), one on a phone. */
-.provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--sv-space-3); }
-/* A provider is one line, as a row of Your providers is: its mark, its name over what it offers, Connect at the end. */
-.provider-card { display: flex; align-items: center; gap: var(--sv-space-3); min-width: 0; padding: var(--sv-space-3) var(--sv-space-4); border-radius: var(--sv-radius-md); box-shadow: 0 0 0 1px var(--sv-hairline); }
-.provider-card-copy { display: grid; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.provider-card-action { flex: none; }
+.provider-row-action, .provider-card-action { flex: none; }
 .provider-search { position: relative; display: flex; align-items: center; flex: none; width: 14rem; }
 .provider-search .ui-input-box { flex: 1; }
 .provider-search .ui-input::-webkit-search-cancel-button { appearance: none; }
@@ -145,18 +132,18 @@
 .provider-disconnect-in-use { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); }
 .provider-disconnect-in-use svg { flex: none; margin-top: 3px; color: var(--sv-warning); }
 @media (max-width: 599px) {
-  .providers-card { padding: var(--sv-space-4); }
-  .providers-card-head { flex-direction: column; align-items: stretch; }
   .provider-search { width: 100%; }
-  /* Too narrow for the name and its button side by side: the button goes under the name, at its start. */
-  .provider-row, .provider-card { flex-wrap: wrap; }
-  .provider-row-copy, .provider-card-copy { flex: 1 1 9rem; }
-  .provider-row-action, .provider-card-action { margin-inline-start: calc(40px + var(--sv-space-3)); }
+  /* Too narrow for the name, its state and its button on one line: the state goes under the name; the button keeps the row's end,
+     on a line of its own where the name would be left no room (a long language, a large text). */
+  .provider-row-who { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .provider-row-who > .provider-row-copy { flex: none; }
+  .provider-row-who, .provider-card-copy { flex: 1 1 calc(8rem * var(--sv-text-scale, 1)); }
+  .provider-row-action, .provider-card-action { margin-inline-start: auto; }
 }
 
 /* "Saved", beside the title for a moment; the error (an Alert) at the content's head, inset as the column is. */
 .settings-saved { display: inline-flex; align-items: center; gap: var(--sv-space-1); margin-inline-start: var(--sv-space-3); font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); vertical-align: middle; }
-.settings-layout > .settings-error { grid-column: 2; grid-row: 1; margin: var(--sv-space-3) var(--sv-space-10) 0; }
+.settings-layout > .settings-error { grid-column: 2; grid-row: 1; box-sizing: border-box; width: calc(100% - 2 * var(--sv-space-6)); max-width: 680px; margin: 0 auto var(--sv-space-3); }
 .settings-saved svg { color: var(--sv-positive); }
 
 /* A control pointed at (what's new's Set up): its row lit for a moment. */
@@ -169,8 +156,8 @@
 @media (max-width: 767px) {
   .ui-dialog.settings-page[data-layout] .ui-dialog-head { gap: var(--sv-space-2); min-height: var(--sv-header-height);
     padding: calc(var(--sv-space-3) + env(safe-area-inset-top)) max(var(--sv-space-4), env(safe-area-inset-right)) var(--sv-space-3) max(var(--sv-space-4), env(safe-area-inset-left)); }
-  /* One line, cut short when long (a machine's name: whole on its page). Focus goes to it, never by Tab. */
-  .settings-page .ui-dialog-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  /* It wraps when long (a longer language, large text, a machine's name), never cut. Focus goes to it, never by Tab. */
+  .settings-page .ui-dialog-title { overflow-wrap: anywhere; }
   .settings-page .ui-dialog-title:focus { outline: none; }
   .settings-back { flex: none; width: 44px; height: 44px; margin-inline-start: calc(-1 * var(--sv-space-2)); }
   .settings-back svg:dir(rtl) { transform: scaleX(-1); }
@@ -190,8 +177,7 @@
   /* A menu: one card of rows, a hairline between them from the label on. A row: its icon (with the "new" dot), its
      label over its line, its badge or its state's dot, and the chevron of a page of its own. The label never gives
      way; the line does first. */
-  .settings-menu { margin: 0; padding: 0; list-style: none; overflow: clip; border: 0; border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); }
-  [data-theme="dark"] .settings-menu { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
+  .settings-menu { margin: 0; padding: 0; list-style: none; }
   .settings-menu > li { position: relative; }
   .settings-menu > li + li::before { content: ""; position: absolute; z-index: 1; top: 0; inset-inline: calc(var(--sv-space-4) + 20px + var(--sv-space-3)) 0; border-top: 1px solid var(--sv-hairline); pointer-events: none; }
   /* A ListRow: a 20px icon for its lead, 56px tall (64 with its line). */
@@ -254,12 +240,20 @@
 .data-reset-result p { margin: 0 0 var(--sv-space-2); }
 .data-reset-result ul { margin: 0 0 var(--sv-space-2); padding-inline-start: 1.25em; }
 .data-reset-dismiss { float: right; margin-inline-start: var(--sv-space-2); }
-/* A phone has no room for the name and its tags on one line: the tags go under it, the name never cut to nothing. */
-@media (max-width: 559px), (max-width: 899px) and (pointer: coarse) {
+/* A phone, or a narrow window beside the sections, has no room for the name and its tags on one line: the tags go under it, the
+ * name never cut to nothing. */
+@container downloaded-models (max-width: 520px) {
   .downloaded-model-title { flex-wrap: wrap; }
   .downloaded-model-title > .downloaded-model-name { flex: 1 0 100%; max-width: calc(100% - 22px); }
   /* and a tag too long for a narrow phone ends in an ellipsis inside the row, never past it. */
   .downloaded-model-title > :not(.downloaded-model-name):not(.ui-infotip) { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* Narrower still (a 320 or 360px phone): the name takes the whole line, its size and its button the next. */
+@container downloaded-models (max-width: 300px) {
+  .downloaded-model-copy { grid-template-columns: minmax(0, 1fr) auto var(--sv-control-sm); }
+  .downloaded-model-title { grid-column: 1 / -1; }
+  .downloaded-model-size { grid-column: 2; }
+  .downloaded-model-action { grid-column: 3; }
 }
 /* A tooltip that says its shortcut: the label, then its key caps, on the tooltip's own ground. The caps are the Shortcuts
    screen's, adapted to the lavender tooltip. The mic's has a second, lighter line: what holding a key does. */
@@ -273,10 +267,7 @@
  * a corner of a screen in the page's theme; the four corners a card first appears in. */
 .floating-card-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sv-space-3); width: 100%; }
 @media (max-width: 559px) { .floating-card-choices { grid-template-columns: 1fr; } }
-.floating-card-choice { position: relative; display: grid; gap: 4px; justify-items: start; align-content: start; text-align: start; font: inherit; color: inherit; }
-.floating-card-choice[data-selected] { border-color: var(--sv-accent); box-shadow: 0 0 0 1px var(--sv-accent); }
-.floating-card-choice[data-selected] strong { color: var(--sv-accent-text); }
-.floating-card-preview { position: relative; display: block; width: 100%; height: 104px; margin-bottom: 6px; overflow: hidden; border-radius: var(--sv-radius-md);
+.floating-card-preview { position: relative; display: block; width: 100%; height: 104px; overflow: hidden;
   background: radial-gradient(130% 120% at 85% 0%, #3b3f78 0%, #262a4d 45%, #1a1d33 100%); }
 [data-theme="light"] .floating-card-preview { background: radial-gradient(130% 120% at 85% 0%, #dfe3f3 0%, #cfd5ea 45%, #c3cae2 100%); }
 .floating-card-preview .sv-avatar { display: block; width: 100%; height: 100%; }
@@ -297,28 +288,27 @@
 .fcp-bar > .fcp-dot { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--sv-text) 25%, transparent); }
 .fcp-bar > .fcp-dot:last-child { width: 13px; border-radius: 5px; background: var(--sv-danger, #dc362e); }
 .fcp-avatar { position: absolute; top: 10px; right: 26px; width: 48px; height: 48px; }
-.floating-card-corners { display: grid; grid-template-columns: repeat(2, 28px); grid-template-rows: repeat(2, 18px); gap: 4px 34px; padding: 6px 8px;
+.floating-card-corners { display: grid; grid-template-columns: repeat(2, 28px); grid-template-rows: repeat(2, 18px); gap: 6px 34px; padding: 6px 8px;
   border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); }
-.floating-card-corner { width: 28px; height: 18px; padding: 0; border: 1.5px solid var(--sv-border-strong, var(--sv-border)); border-radius: 4px; background: none; cursor: pointer; }
+.floating-card-corner { position: relative; width: 28px; height: 18px; padding: 0; border: 1.5px solid var(--sv-border-strong, var(--sv-border)); border-radius: 4px; background: none; cursor: pointer; }
+/* Each reaches 24px, further than it shows. */
+.floating-card-corner::after { content: ""; position: absolute; inset: -4.5px; }
+/* On touch each reaches 44px, further than it shows, and they stand that far apart. */
+@media (pointer: coarse) {
+  .floating-card-corners { row-gap: 26px; padding-block: 14px; }
+  .floating-card-corner::after { inset: auto; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+}
 .floating-card-corner[aria-checked="true"] { border-color: var(--sv-accent); background: color-mix(in srgb, var(--sv-accent) 35%, transparent); }
 .floating-card-corner:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 
 /* The floating card switched off: the section's other controls stay in view, faded, their words in the disabled ink and out of
  * the Tab order (the app's pattern for a control that cannot act now; decided 2026-10-20). */
-.floating-card-choice:disabled, .floating-card-corner:disabled { opacity: .45; cursor: not-allowed; }
-.floating-card-choice:disabled { color: var(--sv-disabled-text); }
-.floating-card-choice:disabled strong, .floating-card-choice:disabled small { color: var(--sv-disabled-text); }
-.floating-card-choice[data-selected]:disabled { box-shadow: none; border-color: var(--sv-border); }
+.floating-card-corner:disabled { opacity: .45; cursor: not-allowed; }
 .floating-card-corner:disabled { pointer-events: none; }
 
 /* The previews hold still (decided 2026-10-19, briefs/UX-DECISIONS-2026-10-19.md: "Simplified static previews"): nothing in a
  * tile moves — no creature, no idle step, no transition on the tile itself. */
-.floating-card-choice { transition: none; }
 .floating-card-preview, .floating-card-preview *, .floating-card-preview *::before, .floating-card-preview *::after { animation: none !important; transition: none !important; }
-/* The chosen tile's check lies over its preview (which comes later in the tile and would paint over it): on a small chip of the
- * tile's own surface, above the preview. */
-.floating-card-choice .ui-card-check { z-index: 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-accent); }
-
 /* "Always show the call controls" on: each preview draws its format with its controls out, still like the rest. */
 .fcp-card { flex-wrap: wrap; }
 .fcp-card-controls, .fcp-actions { display: flex; gap: 3px; }

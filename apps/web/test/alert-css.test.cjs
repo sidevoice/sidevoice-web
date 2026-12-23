@@ -56,3 +56,26 @@ test("decided (operator, 2026-12-03): the × stays on the first line, at its end
   const stories = read("src/ui/primitives/Alert.stories.tsx");
   assert.doesNotMatch(stories, /alert-option-under|NarrowColumnOptions/);
 });
+
+test("no edge round an alert in either theme, and on a group's card no box at all", () => {
+  assert.match(rule(css, ".ui-alert"), /border: 0;/);
+  assert.doesNotMatch(rule(css, ".ui-alert"), /box-shadow/);
+  assert.doesNotMatch(css, /\[data-theme="dark"\] \.ui-alert \{/);
+  assert.match(rule(css, '.ui-group-card .ui-alert[data-placement="inline"]'), /padding: 0; border-radius: 0; background: none;/);
+});
+
+test("on touch the × stops at its action, whose words wrap in a narrow notice; the smaller corner is a dialog card's, not a page's", () => {
+  assert.match(css, /\.ui-alert\[data-action\] \.ui-alert-dismiss::after \{ inset-inline-start: -4px; \}/);
+  assert.match(rule(css, '.ui-alert[data-placement="quiet"] .ui-alert-dismiss::after'), /inset: -12px; inset-inline-start: -4px;/);
+  assert.match(css, /> \.ui-alert-action > \.ui-button \{ max-width: 100%;[^}]*white-space: normal;/);
+  assert.match(rule(css, '.ui-dialog[data-layout="dialog"] .ui-dialog-body .ui-alert[data-placement="inline"]'), /border-radius: var\(--sv-radius-md\);/);
+});
+
+test("forced colours keep an alert's box, a button's edge, the switch's sides and the chosen segment", () => {
+  const at = css.lastIndexOf("@media (forced-colors: active)");
+  const forced = css.slice(at);
+  assert.match(forced, /\.ui-alert\[data-placement="inline"\] \{ border: 1px solid CanvasText; \}/);
+  assert.match(forced, /\.ui-button:not\(\.ui-button--ghost, \.ui-button--link\) \{ border: 1px solid ButtonText; \}/);
+  assert.match(forced, /\.ui-switch:disabled \.ui-switch-thumb \{ background: GrayText/);
+  assert.match(forced, /\.ui-segmented-indicator[^{]*\{ forced-color-adjust: none; background: Highlight; \}/);
+});

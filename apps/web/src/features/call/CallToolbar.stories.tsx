@@ -3,7 +3,6 @@ import { useState } from "react";
 import { CallToolbar } from "./CallToolbar";
 import { createRoomStore, RoomStoreContext } from "../../state/room-store";
 import { CallLayoutContext, createCallLayoutStore } from "../../state/call-layout";
-import { translator } from "../../i18n/translator";
 import "./call-view.css";
 
 /* The room's call bar, the dock (Product/Call/Call bar): the join's line over one raised tray with the microphone (the
@@ -63,8 +62,5 @@ export const MicSilent = moment(() => ({ ...IN_CALL, voiceState: { microphone: "
 export const NoConversation = moment(() => ({ ...IN_CALL, roomBinding: null }));
 /** Getting the call back after a drop: the call button breathes. */
 export const Reconnecting = moment(() => ({ ...IN_CALL, reconnecting: true, reconnectShown: true }));
-/** A join that failed: the line in the danger colour with its warning mark, and the raw text behind Details. */
-export const JoinFailed = moment(() => ({ ...PAIRED, joinFailure: translator()("session.reach.offlineNamed", { host: "NUC" }),
-  joinFailureDetails: "connect ECONNREFUSED 192.168.1.20:45781" }));
-/** Not paired with any machine: the standing note where a join starts, before any tap. */
+/** Not paired with any machine: the bar before any tap; the stage says it (Product/Room/Unpaired). */
 export const NoMachine = moment(() => ({ machinesReady: true }));

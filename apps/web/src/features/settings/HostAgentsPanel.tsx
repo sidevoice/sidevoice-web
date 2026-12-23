@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, Heading, IconButton, InfoTip, Snippet, type Status, Text, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
+import { Alert, Badge, Button, DisclosureButton, DisclosureLink, DisclosurePanel, Group, Heading, IconButton, InfoTip, Snippet, type Status, Text, Tooltip, Truncate, useDisclosure } from "@sidevoice/ui/primitives";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { cn } from "@sidevoice/ui";
 import { AgentLogo, ConnectorIcon, LinkIcon, RefreshIcon, UnlinkIcon, UpdateIcon } from "@sidevoice/ui/icons";
@@ -185,7 +185,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
         <span className="host-agent-copy">
           <span className="host-agent-title">
             <span className="host-agent-name"><Text as="strong">{agent.label}</Text>{agent.version && <span className="muted"> {agent.version}</span>}</span>
-            <Badge appearance="outline" size="sm" className="host-agent-state" status={state.status} role="status">{state.text}</Badge>
+            <Badge appearance="plain" size="sm" className="host-agent-state" status={state.status} role="status">{state.text}</Badge>
             <NewMark id={`agent:${fp}:${agent.id}`} />
           </span>
           {(detail || agent.readiness) && <span className="host-agent-status-line">
@@ -201,7 +201,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
             every width (host-agents.css never reorders them). */}
         <span className="host-agent-actions">
           {connected ? can.disconnect !== false && <Tooltip content={t("agents.hint.disconnect", { agent: agent.label })}>
-              <Button ref={action} variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
+              <Button ref={action} className="host-agent-quiet" variant="ghost" tone="danger" size="sm" loading={busy === "disconnect"} disabled={busy === "connect"} aria-label={t("agents.disconnectNamed", { agent: agent.label })}
                 aria-haspopup="dialog" onClick={() => setConfirming(true)}><UnlinkIcon />{t("agents.disconnect")}</Button>
             </Tooltip>
             // An entry an older Sidevoice made reads Update, as its (i) says; the connector's connect rewrites it. A fix to
@@ -211,7 +211,7 @@ export function HostAgentRow({ fp, agent }: { fp: string; agent: DetectedAgent }
                 onClick={() => run("connect")}>{outdated ? <><UpdateIcon />{t("agents.update")}</> : <><LinkIcon />{t("agents.connect")}</>}</Button>
             </Tooltip>}
           {hasManualInstructions && <Tooltip content={handHint}>
-            <DisclosureButton disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>
+            <DisclosureButton className="host-agent-quiet" disabled={!!busy} open={open} controls={panelId} onClick={() => setOpen((value) => !value)}>
               {t(agent.registration === "foreign" ? "agents.foreign.manual.toggle" : "agents.manual.toggle")}
             </DisclosureButton>
           </Tooltip>}
@@ -314,9 +314,9 @@ export function HostAgentsPanel({ fp }: { fp: string | null }) {
       </div>
       {/* The first search failed (the connector sends no agents): nothing was ever found, so no "last scan" to show. */}
       {scanFailed(value) && <Text className="host-agents-stale" tone="muted" announce="polite">{t(firstScanFailed ? "agents.scanFailedFirst" : "agents.staleScan")}</Text>}
-      {rows.length === 0 ? (firstScanFailed ? null : <Text tone="muted">{t("agents.none")}</Text>) : <ul className="host-agent-rows">
+      {rows.length === 0 ? (firstScanFailed ? null : <Text tone="muted">{t("agents.none")}</Text>) : <Group><ul className="host-agent-rows">
         {rows.map((agent) => <HostAgentRow key={agent.id} fp={fp} agent={agent} />)}
-      </ul>}
+      </ul></Group>}
       <OtherAgentSection custom={value?.custom} />
     </section>
   );

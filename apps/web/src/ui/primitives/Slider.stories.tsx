@@ -12,7 +12,7 @@ import { Group, Row } from "./Card";
  * in beside the value as it leaves normal (faded in, from smaller and blurred; its room always kept) and puts the focus
  * back on the slider when pressed. A key or ↺ glides the thumb on the standard spring; a drag follows the pointer at once.
  * Under the pointer the thumb grows a little; held, more, in a soft halo of the accent. The ring is the keyboard's only.
- * Reduced motion: the thumb jumps, ↺ only fades. In a Row it takes the field's column (280px), as a Select does. */
+ * Reduced motion: the thumb jumps, ↺ only fades. In a Row it takes the field's column (336px at most), as a Select does. */
 
 const db = (value: number) => (value > 0 ? `+${value} dB` : value < 0 ? `−${-value} dB` : "0 dB");
 const speed = (value: number) => `${value.toFixed(2)}×`;
@@ -93,7 +93,7 @@ export const Disabled: Story = {
   </div>,
 };
 
-/** In settings rows: the field's column (280px), lined up with a Select's; under 560px the row stacks and the slider takes
+/** In settings rows: the field's column (336px at most), lined up with a Select's; under 520px the row stacks and the slider takes
  *  the whole width. Right to left, it runs from the right. */
 export const InRows: Story = {
   name: "In rows, narrow, right to left",
@@ -107,7 +107,7 @@ export const InRows: Story = {
       </Row>
     </Group>
     <Labelled label="360px: the rows stacked">
-      <div style={{ width: 360 }}>
+      <div style={{ maxWidth: 360 }}>
         <Group>
           <Row label="Volume" description="More or less than normal." htmlFor="slider-narrow-volume">
             <Held id="slider-narrow-volume" min={-20} max={10} initial={3} format={db} normal={0} restoreLabel="Restore default: 0 dB" />

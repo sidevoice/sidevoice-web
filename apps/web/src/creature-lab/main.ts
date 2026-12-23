@@ -4,7 +4,7 @@ import { ATTENTION_EXPR, drawFace, mountCreature, STILL_EXPR, type Framing, type
 import { MOODS as ACT_MOODS, PASTIMES, WORKS, fishing } from "../features/avatar/creature/schedule";
 import { avatarFor, type AvatarMood } from "../features/avatar/avatar-spec";
 import { createAvatarStates, type AvatarState } from "../features/avatar/avatar-state";
-import { disposeScene, micLab, sceneLab } from "./scene";
+import { disposeMic, micLab } from "./mic";
 
 /* The creature lab (creature-lab.html, served by the dev server only): one conversation's creature as the product draws
  * it (features/avatar/creature/host.ts), on its own, for review and for the pixel comparison against the design
@@ -26,7 +26,7 @@ import { disposeScene, micLab, sceneLab } from "./scene";
  *   w= h=                            the tile's size in CSS px (default 900 × 600, the desktop's 3:2)
  *   zoom= lookY=                     an exact camera (the creator's item.opts); default: the stage's scene framing
  *
- *   backdrop= dark= feet= mic=       the scene behind it, the offline poster, the microphone hero (scene.ts)
+ *   mic=                             the microphone hero (mic.ts)
  *
  * Under the tile: the still faces (the transcript's, the sidebar's) in every state. A developer page, not the product:
  * its few words are not translated. */
@@ -42,7 +42,7 @@ function readHash(): Record<string, string> {
 const root = document.getElementById("lab")!;
 const css = document.createElement("style");
 css.textContent = `
-  body { margin: 0; background: #f4f1ec; font: 13px/1.4 "DM Sans", system-ui, sans-serif; color: #1b1d24; }
+  body { margin: 0; background: #f4f1ec; font: 13px/1.4 system-ui, sans-serif; color: #1b1d24; }
   #lab { display: grid; gap: 14px; padding: 14px; justify-items: start; }
   .tile { position: relative; background: #fbf9f6; overflow: hidden; touch-action: none; }
   .tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -58,7 +58,7 @@ let stopAuto: (() => void) | null = null;
 function render() {
   live?.dispose(); live = null;
   stopAuto?.(); stopAuto = null;
-  disposeScene();
+  disposeMic();
   root.textContent = "";
   const h = readHash();
   const seed = h.seed ?? "creature-lab";
@@ -75,7 +75,6 @@ function render() {
   const tile = document.createElement("div");
   tile.className = "tile stage-tile";
   tile.style.width = w + "px"; tile.style.height = ht + "px";
-  const scene = sceneLab(tile, { h, choice, seed, byHand, mood });
   const canvas = document.createElement("canvas");
   tile.appendChild(canvas);
   root.appendChild(tile);
@@ -114,12 +113,12 @@ function render() {
   root.appendChild(faces);
   const about = document.createElement("pre");
   const link = "#" + CHOICE_KEYS.map((k) => `${k}=${encodeURIComponent(choice[k])}`).join("&") + `&mode=${mood}`;
-  about.textContent = `${byHand ? "by hand" : `seed ${seed}`}\n${JSON.stringify(choice)}\ncreator hash: ${link}${scene.about}`;
+  about.textContent = `${byHand ? "by hand" : `seed ${seed}`}\n${JSON.stringify(choice)}\ncreator hash: ${link}`;
   root.appendChild(about);
   const it = live;
   if (it && fixed != null) it.frameAt(fixed, h.at != null);
   (window as unknown as { __lab: unknown }).__lab = {
-    canvas, live, choice, mood, log, ready: true, ...scene.lab,
+    canvas, live, choice, mood, log, ready: true,
     /** The frame `t` seconds into everything it acts out (still: its key pose, the acts at `t`). */
     frameAt: (t: number, still = false) => it?.frameAt(t, still),
     /** An exact camera from now on (the reference's, which makes room for the act playing). */

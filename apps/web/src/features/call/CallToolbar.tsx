@@ -1,11 +1,9 @@
 import { useRef, type SyntheticEvent } from "react";
-import { Button, Tooltip } from "@sidevoice/ui/primitives";
+import { Button, PopoverSurface, Tooltip } from "@sidevoice/ui/primitives";
 import { JoinStatus } from "./JoinStatus";
 import { AudioDevices } from "./AudioDevices";
 import { CallButton, CaptionsButton, MicControl, MuteButton, SkipButton } from "./CallIndicators";
 import { MoreVerticalIcon } from "@sidevoice/ui/icons";
-import { NARROW_QUERY, useMedia } from "../../state/call-layout";
-import { TranscriptEntry } from "./TranscriptEntry";
 import { translator } from "../../i18n/translator";
 
 /* The call's secondary actions, behind ⋮ beside the call's own, opening upwards. Its id and class are the runtime's:
@@ -27,19 +25,21 @@ function CallMenu() {
         <summary className="call-button" aria-label={t("header.menu")}><MoreVerticalIcon size={22} /></summary>
       </Tooltip>
       <div className="call-menu-panel" onClick={() => { if (menu.current) menu.current.open = false; }}>
-        <Button id="stats-open" variant="ghost" tone="neutral" size="sm">{t("header.stats")}</Button>
+        {/* The surface and the row every menu has, drawn in place: the details opens it, not a trigger of the module. */}
+        <PopoverSurface label={t("header.menu")} layout="rows" className="call-menu-surface">
+          <Button id="stats-open" variant="ghost" tone="neutral">{t("header.stats")}</Button>
+        </PopoverSurface>
       </div>
     </details>
   );
 }
 
 /* The room's call bar, the dock: the call's controls in the middle — the microphone's group (the devices' caret, the level's meter
- * and the microphone), captions, skip, the call, and ⋮ — in one raised tray under the join's line, and the transcript's button at
- * the right edge. The tray's hairlines part the call from what tunes it and ⋮ from the call (call-view.css "the room's call bar:
+ * and the microphone), captions, skip, the call, and ⋮ — in one raised tray under the join's line. It is the
+ * one thing that floats on the page. The tray's hairlines part the call from what tunes it and ⋮ from the call (call-view.css "the room's call bar:
  * the dock" and "the microphone's group on the room's bar"). */
 export function CallToolbar() {
   const t = translator();
-  const narrow = useMedia(NARROW_QUERY);
   return (
     <footer className="call-bar">
       <div className="controls" id="call-controls">
@@ -61,8 +61,6 @@ export function CallToolbar() {
           <CallMenu />
         </div>
       </div>
-      {/* On a desktop, the transcript's button at the bar's right end, a round button as the bar's, level with them. */}
-      {!narrow && <div className="call-bar-end"><TranscriptEntry /></div>}
     </footer>
   );
 }

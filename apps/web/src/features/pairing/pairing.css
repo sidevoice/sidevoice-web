@@ -2,15 +2,6 @@
  * its dialog, this computer's preparation (its offer and its progress), and the screen with no machine yet. Shared
  * by the first-run setup, the room and Settings → Machines, wherever these components are used. */
 
-/* ----- the commands to run on the other machine, as numbered steps */
-.connector-steps { display: grid; gap: var(--sv-space-4); margin: 0; padding: 0; list-style: none; counter-reset: connector-step; }
-.connector-steps > li { position: relative; display: grid; gap: var(--sv-space-2); min-width: 0; padding-inline-start: 36px; counter-increment: connector-step; }
-.connector-steps > li::before {
-  content: counter(connector-step); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; width: 24px; height: 24px;
-  border-radius: 50%; background: var(--sv-accent-soft); color: var(--sv-accent-text); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-bold);
-}
-.connector-steps > li > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); }
-
 /* ----- scanning the pairing code (the mobile app's camera: PairMachine's Scan, ScanOverlay). Placement only: the viewfinder is
  * the module's (ViewfinderDialog), Scan a ghost Button in the code field's label row (decided: D), a camera not to be used an
  * Alert. The ghost Scan keeps the label row its height. */
@@ -18,8 +9,6 @@
 
 /* ----- the install command to run on this computer, where the app does not install Sidevoice itself */
 .install-here { display: grid; gap: var(--sv-space-2); min-width: 0; }
-.install-here > p { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); }
-.install-here > .install-here-agent { font-size: var(--sv-font-sm); }
 
 /* ----- preparing this computer, two ways one under the other (PrepareThisComputer): the app's Prepare, then "I'll do it
  * myself" opening the command and the wait, as an agent's manual option opens its steps: in the disclosure's panel (which
@@ -29,12 +18,11 @@
 .prepare-here > .prepare-here-toggle { margin-inline-start: calc(-1 * var(--sv-space-3)); }
 .prepare-here-manual { display: grid; gap: var(--sv-space-3); justify-self: stretch; min-width: 0; }
 .prepare-here > .prepare-here-panel { justify-self: stretch; margin-top: calc(-1 * var(--sv-space-3)); }
-.prepare-here-wait { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; font-size: var(--sv-font-sm); }
+.prepare-here-wait { display: flex; align-items: center; gap: var(--sv-space-2); margin: 0; }
 
 /* ----- "Connect to your machine" (PairMachine): the form */
 .pair-machine { display: grid; gap: var(--sv-space-5); min-width: 0; }
 .pairing-form { position: relative; display: grid; gap: var(--sv-space-4); min-width: 0; }
-.pairing-intro { margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); }
 .ui-textarea.pairing-code { font-family: var(--sv-font-mono); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); word-break: break-all; }
 .pairing-recognised { display: inline-flex; align-items: center; gap: var(--sv-space-1-5); font-variant-numeric: tabular-nums; }
 .pairing-recognised svg { flex: none; }
@@ -68,7 +56,7 @@
 .pairing-form-actions { display: flex; justify-content: flex-end; }
 /* The form's Connect, sent to a footer from the form: laid out there as if it were the footer's own. */
 .pairing-submit { display: contents; }
-@media (max-width: 599px) { .ui-dialog-foot > .pairing-submit > .ui-button { flex: 1 1 0; } }
+@media (max-width: 599px) { .ui-dialog-foot > .pairing-submit > .ui-button { flex: 1 1 auto; } }
 
 /* On touch, every target here is at least 44px: the small buttons grow, the (i) and the copy buttons reach further
  * than they show. */
@@ -80,36 +68,36 @@
 /* ----- this computer's preparation: the offer, then its progress */
 .local-install-entry { min-width: 0; }
 .local-install-cta { display: grid; justify-items: start; gap: var(--sv-space-1-5); }
-.local-install-panel { display: grid; gap: var(--sv-space-2); min-width: 0; padding: var(--sv-space-4); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-bg-subtle); text-align: start; }
+.local-install-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-2); min-width: 0; text-align: start; }
 .local-install-head { display: flex; align-items: center; gap: var(--sv-space-2); }
-.local-install-panel p { margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 /* Its step and how far it is (ProgressBar), under what it is doing. */
 .local-install-progress { margin-top: var(--sv-space-1); }
 .local-install-panel .local-install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sv-space-2); margin-top: var(--sv-space-2); }
 /* ----- where the agents run: two choice cards, each with a line on what it means (MachineChoices) */
 .machine-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--sv-space-3); }
 .machine-choices .machine-choice { display: grid; align-content: start; justify-items: start; gap: var(--sv-space-2); }
-.machine-choices .machine-choice > svg { color: var(--sv-accent-text); }
-.machine-choices .machine-choice-title { padding-inline-end: var(--sv-space-6); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
+.machine-choices .machine-choice-title { padding-inline-end: var(--sv-space-6); }
 .machine-choice-note { padding-inline-end: var(--sv-space-2); text-align: start; }
 
-/* ----- the screen with no machine yet: an empty state on the stage's ground */
+/* ----- the screen with no machine yet: an empty state on the canvas, no frame round its cards */
 .no-machine-screen {
   display: grid; justify-items: center; align-content: start; gap: var(--sv-space-2); width: min(40rem, calc(100% - 2 * var(--sv-space-4))); max-height: calc(100% - 2 * var(--sv-space-4));
-  margin: auto; padding: var(--sv-space-10) var(--sv-space-6); overflow: auto; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl); background: var(--sv-stage-bg); text-align: center;
+  margin: auto; padding: var(--sv-space-10) var(--sv-space-6); overflow: auto; text-align: center;
 }
-.no-machine-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--sv-radius-xl); background: var(--sv-accent-soft); color: var(--sv-accent-text); }
+.no-machine-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--sv-radius-xl); background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
 .no-machine-screen h1 { margin: var(--sv-space-2) 0 0; }
-.no-machine-screen > p { max-width: 42ch; margin: 0; line-height: calc(1.5rem * var(--sv-line-k, 1)); }
+.no-machine-screen > p { max-width: 42ch; margin: 0; }
 .no-machine-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sv-space-2); margin-top: var(--sv-space-3); }
-.no-machine-screen > .no-machine-hint { max-width: 46ch; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
+.no-machine-screen > .no-machine-hint { max-width: 46ch; }
 .no-machine-screen > .prepare-here { justify-self: stretch; justify-items: center; margin-top: var(--sv-space-2); }
 .no-machine-screen > .prepare-here .prepare-here-manual { text-align: start; }
 .no-machine-screen > .local-install-entry { justify-self: stretch; margin-top: var(--sv-space-4); }
 .no-machine-screen > .machine-choices { justify-self: stretch; margin-top: var(--sv-space-4); }
 .no-machine-screen > .no-machine-back { justify-self: start; }
+/* A phone on its side: closed up, so its button shows whole. */
+@media (max-height: 500px) { .no-machine-screen { padding-block: var(--sv-space-3); max-height: 100%; } }
 @media (max-width: 599px) {
-  .no-machine-screen { padding: var(--sv-space-8) var(--sv-space-4); }
+  .no-machine-screen { padding: var(--sv-space-8) 0; }
   .no-machine-actions { display: grid; justify-self: stretch; justify-content: stretch; }
 }
 /* The address's disclosure and, beside it, when it is worth using. */

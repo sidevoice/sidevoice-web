@@ -1,11 +1,6 @@
 /* The older layer under the design tokens (src/ui/styles/tokens.css): only what those do not define (the floating card's
- * --sv-muted/--sv-primary*). Every token the module also defines was deleted here, so no page can read a stale radius or
+ * --sv-muted). Every token the module also defines was deleted here, so no page can read a stale radius or
  * colour. The state and status colours are the module's (StatusDot's), in its tokens. */
 :root {
   --sv-muted: #a1acb9;
-  /* The brand accent (from the Sidevoice brand kit): lila on dark, noche on lila, and mustard for the
-     mark's fourth bar. The rest are the same hue, stepped for text, fills and selection. */
-  --sv-primary: #c9b6ec;
-  --sv-selected: #2a2438;
-  --sv-selected-border: #8a76b3;
 }

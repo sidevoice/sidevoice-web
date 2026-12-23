@@ -39,11 +39,13 @@ const measure = (footer) => footer.evaluate((node) => {
   return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, footer: box(node), buttons };
 });
 
-/** The rows the buttons fall in (tops within 2px of each other are one row). */
+/** The rows the buttons fall in: middles within 2px of each other are one row (the bar centres them, and the quiet action may
+ *  take a second line in its row while the step is still checking, which makes it taller, not another row). */
+const middle = (button) => button.top + button.height / 2;
 const rowsOf = (buttons) => {
   const rows = [];
   for (const button of buttons) {
-    const row = rows.find((candidate) => Math.abs(candidate[0].top - button.top) <= 2);
+    const row = rows.find((candidate) => Math.abs(middle(candidate[0]) - middle(button)) <= 2);
     if (row) row.push(button); else rows.push([button]);
   }
   return rows.sort((a, b) => a[0].top - b[0].top);

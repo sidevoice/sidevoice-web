@@ -1,4 +1,4 @@
-import { useId, useRef, type HTMLAttributes } from "react";
+import { useId, useLayoutEffect, useRef, type HTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 import { useRoving, type Item } from "./choice-row";
 import { useIndicator } from "./indicator";
@@ -11,6 +11,14 @@ export function Tabs<Value extends string>({ items, value, onChange, label, idPr
   const row = useRef<HTMLDivElement>(null);
   const index = items.findIndex((item) => item.value === value);
   useIndicator(row, () => refs.current[index], index);
+  // A row narrower than its tabs scrolls: the chosen one is brought into it (the row alone moves, never the page).
+  useLayoutEffect(() => {
+    const strip = row.current, tab = refs.current[index];
+    if (!strip || !tab) return;
+    const start = tab.offsetLeft, end = start + tab.offsetWidth;
+    if (start < strip.scrollLeft) strip.scrollLeft = start;
+    else if (end > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = end - strip.clientWidth;
+  }, [index, refs]);
   return (
     <div ref={row} className={cn("ui-tabs", className)} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
       <span className="ui-tabs-indicator" aria-hidden />

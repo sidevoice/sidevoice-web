@@ -29,7 +29,7 @@ HTMLCanvasElement.prototype.getContext = (() => context()) as never;
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 
 it("a fixed stage is sized by the host from the canvas it shows, and a trial canvas of any shape draws without resizing it", () => {
-  const stage = new Stage("paint", 768, "wide", { fixed: true }); // as the scene host makes it
+  const stage = new Stage(768, "wide", { fixed: true }); // as the scene host makes it
   const shown = canvas(3196, 1752), item = stage.add({ body: "blob", state: "idle" }, shown, { turn: 0, off: 0 });
   stage.camera.aspect = 3196 / 1752;
   sizes.length = 0;

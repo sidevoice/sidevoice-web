@@ -23,8 +23,8 @@ export function ConnectionStatsDialog() {
       </>}>
       <Text size="sm" id="stats-status" className="stats-status" announce="polite">{t("stats.collecting")}</Text>
       <div className="stats-metrics">
-        <div className="stats-metric"><Text as="span" tone="muted">{t("stats.recognition")}</Text><Text as="strong" size="2xl" weight="bold" tone="default" id="stats-recognition">—</Text><Text as="small">{t("stats.recognitionNote")}</Text></div>
-        <div className="stats-metric"><Text as="span" tone="muted">{t("stats.response")}</Text><Text as="strong" size="2xl" weight="bold" tone="default" id="stats-response">—</Text><Text as="small">{t("stats.responseNote")}</Text></div>
+        <div className="stats-metric"><Text as="span" tone="muted">{t("stats.recognition")}</Text><Text as="strong" size="2xl" weight="semibold" tone="default" id="stats-recognition">—</Text><Text as="small">{t("stats.recognitionNote")}</Text></div>
+        <div className="stats-metric"><Text as="span" tone="muted">{t("stats.response")}</Text><Text as="strong" size="2xl" weight="semibold" tone="default" id="stats-response">—</Text><Text as="small">{t("stats.responseNote")}</Text></div>
       </div>
       <section className="stats-section" aria-labelledby="stats-connection-title">
         <Heading level={3} size="md" id="stats-connection-title">{t("stats.connection")}</Heading>

@@ -58,7 +58,8 @@ function setRoomError(message){const value=message||null;if(window.sidevoiceUI)w
 function joinStatus(step,{detail='',progress=null,subject=''}={}){roomStore.patch({joinStep:step,joinFailure:'',joinFailureDetails:'',joinDetail:detail?String(detail).slice(0,80):'',joinProgress:progress==null?null:Number(progress),joinSubject:subject})}
 function clearJoinStatus(){roomStore.patch({joinStep:null,joinFailure:'',joinFailureDetails:'',joinDetail:'',joinProgress:null,joinSubject:''})}
 // A join that failed, in words (`ErrorMessage`): its sentence on the join line, what was raw about it behind Details.
-function failJoin(message){roomStore.patch({joinStep:null,joinFailure:message?errorLine(message):'',joinFailureDetails:message?.details||'',joinDetail:'',joinProgress:null,joinSubject:''})}
+// `ended`: the call ended by itself, as it should (nobody there): said as a notice, not as a failure.
+function failJoin(message,{ended=false}={}){roomStore.patch({joinStep:null,joinEnded:ended,joinFailure:message?errorLine(message):'',joinFailureDetails:message?.details||'',joinDetail:'',joinProgress:null,joinSubject:''})}
 // Why a call ended without the person ending it, for the desktop card's exit notice (FLOATING-CARD-SPEC FC7): idle,
 // its machine gone (`detail`: the conversation's title) or refused (`detail`: the sentence the join line shows). Said
 // before the call ends, so the snapshot that says the call is over already says why; cleared as a call starts; a hang-up
@@ -154,6 +155,10 @@ const syncRemovals=()=>{pendingRemovals=readRemovals()};
  * its conversation, which a live tab leaves within a beat of hearing of it (the event, else its next answer) and a reload
  * takes back only within its resume ticket's minute, so the oldest of 512 removals is long past needing it. */
 const REMOVED_HERE_KEY='sidevoice.removed-here.v1',REMOVED_HERE_LOCK='sidevoice.removed-here',MAX_REMOVED_HERE=512;
+// What orders a removal against an answer asked before or after it: the wall clock, which the tabs share and a reload keeps,
+// never read the same twice on this tab, as both can fall within one of its milliseconds (web#375).
+let lastStamp=0;
+const orderStamp=()=>lastStamp=Math.max(Date.now(),lastStamp+1);
 function storedRemovedHere(){
  try{const rows=JSON.parse(pageStorage()?.getItem(REMOVED_HERE_KEY)||'{}');return rows&&typeof rows==='object'&&!Array.isArray(rows)?rows:{}}
  catch{return {}}
@@ -173,7 +178,7 @@ function changeRemovedHere(fp,add,drop,before=Infinity){
  if(!add.length&&!drop.length)return Promise.resolve('stored');
  return pageHost().exclusive(REMOVED_HERE_LOCK,()=>{
   const store=pageStorage();if(!store)return 'failed';
-  const rows=storedRemovedHere(),next=removedHereOf(fp),now=Date.now();
+  const rows=storedRemovedHere(),next=removedHereOf(fp),now=orderStamp();
   for(const thread of drop)if(next.get(thread)<before)next.delete(thread);
   for(const thread of add)next.set(thread,now);
   newestRemoved(next);
@@ -210,7 +215,7 @@ function hideRemoved(fp,thread){
  // Its texts that never left this device never will, under this conversation or a later one: they stay as not sent.
  failTexts(entry=>entry.node===fp&&entry.payload.data.thread===thread);
  const link=links.get(fp);
- if(link){link.closed=new Set([...(link.closed||[]),thread]);link.removed.set(thread,Date.now());newestRemoved(link.removed);link.peopleAsked++;link.people=link.people.filter(person=>person.thread_id!==thread);mergePeople()}
+ if(link){link.closed=new Set([...(link.closed||[]),thread]);link.removed.set(thread,orderStamp());newestRemoved(link.removed);link.peopleAsked++;link.people=link.people.filter(person=>person.thread_id!==thread);mergePeople()}
  void changeRemovedHere(fp,[thread],[]);
  return disposeConversation(key).catch(()=>{});
 }
@@ -513,7 +518,7 @@ const links=new Map();
 // settled ones (`removedHereOf`), so a call taken back after a reload, in any tab, never lands on one.
 function linkOf(fp){let link=links.get(fp);if(!link){
  const removed=removedHereOf(fp);
- for(const row of pendingRemovals)if(row.node===fp&&!removed.has(row.thread_id))removed.set(row.thread_id,Date.now());
+ for(const row of pendingRemovals)if(row.node===fp&&!removed.has(row.thread_id))removed.set(row.thread_id,orderStamp());
  link={fp,base:null,reach:'checking',via:'',asked:0,applied:0,doubted:null,removed,closed:new Set(removed.keys()),
  people:rememberedCards.filter(row=>row.node===fp&&!removing(fp,row.thread_id)).map(row=>({...row,available:false,reach:{state:'offline'}})),peopleAnswered:false};links.set(fp,link)}return link}
 function linkBase(fp){return fp!=null&&links.has(fp)?links.get(fp).base:null}
@@ -1483,7 +1488,7 @@ async function selectOnlyListeningConversation(){
 // superseded this one).
 async function refreshPeople(fp=state.callNode){
  const link=links.get(fp),base=link?.base;if(base==null)return;
- const asked=link.peopleAsked=(link.peopleAsked||0)+1,session=state.sessionId,askedAt=Date.now();
+ const asked=link.peopleAsked=(link.peopleAsked||0)+1,session=state.sessionId,askedAt=orderStamp();
  let applied=false;
  // The removals the machine had acknowledged when this was asked: only an answer to a request issued after the
  // acknowledgement says anything of it, so only these can be settled by this answer.
@@ -1531,7 +1536,7 @@ async function refreshPeople(fp=state.callNode){
   // taken out (`changeRemovedHere`: not one made again since it was asked).
   const removed=link.removed,dropped=[];
   for(const [thread,at] of stored)if(!(removed.get(thread)>=at))removed.set(thread,at);
-  for(const thread of removedHere)if(!removed.has(thread))removed.set(thread,Date.now());
+  for(const thread of removedHere)if(!removed.has(thread))removed.set(thread,orderStamp());
   for(const [thread,at] of [...removed])if(revived.has(thread)||!removedHere.has(thread)&&at<askedAt&&(reported.has(thread)||listedNow.has(thread))){removed.delete(thread);dropped.push(thread)}
   newestRemoved(removed);
   void changeRemovedHere(fp,[...removedHere].filter(thread=>removed.has(thread)&&!stored.has(thread)),dropped,askedAt);
@@ -3600,7 +3605,7 @@ function checkIdle(){
  const quiet=Date.now()-lastPersonSignal;
  if(quiet>=IDLE_MS){
   idleWarned=false;callEndedBy('idle','');disconnect('idle');
-  failJoin(bundled('room.failure.idle',{minutes:Math.round(IDLE_MS/60000)}));
+  failJoin(bundled('room.failure.idle',{minutes:Math.round(IDLE_MS/60000)}),{ended:true});
   return;
  }
  if(!idleWarned&&quiet>=IDLE_MS-IDLE_WARN_MS){

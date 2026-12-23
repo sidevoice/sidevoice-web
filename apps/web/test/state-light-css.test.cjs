@@ -23,7 +23,7 @@ test("a conversation's light is the fixed colour of its state, from the tokens i
     assert.match(find(dots, `.ui-dot[data-kind="${kind}"]`).body, new RegExp(`--dot-color: var\\(--sv-state-${kind}\\)`), kind);
   assert.match(find(dots, '.ui-dot[data-kind="attention"]').body, /--dot-color: var\(--sv-status-attention\)/);
   assert.match(tokens, /--sv-status-attention: var\(--sv-state-attention\);/);
-  assert.match(avatar, /kind === "holding" \? "attention" : kind/, "can't receive is attention on the light that is not a card's");
+  assert.match(avatar, /kind === "holding" \? "attention" : kind/, "can't receive is attention on the light that is not a popping creature's");
   // The room spells no colour for it: it only places it.
   for (const rule of outside.filter((rule) => rule.selector.includes(".state-dot"))) assert.doesNotMatch(rule.body, /background|animation|--dot-color/, rule.selector);
   // The dark theme lightens the chromatic ones, in the same file; the greys stay.
@@ -44,7 +44,7 @@ test("working blinks; where motion is reduced it holds still, with a halo that s
   assert.match(still, /\.ui-dot\[data-live="blink"\] \{ --dot-still: 0 0 0 calc\(var\(--dot-ring-width, 0px\) \+ 2px\) color-mix\(in srgb, var\(--dot-color, currentColor\) 45%, transparent\); \}/);
 });
 
-test("a card's creature stands out of its square; the card is ringed in amber when it needs the person", () => {
+test("a row's creature stands out of its square; the row is ringed in amber when it needs the person", () => {
   assert.match(find(outside, ".conversation-avatar[data-pop]").body, /width: 34px; height: 34px; margin-top: 7px; overflow: visible/);
   // The square is a layer of its own under the creature (T41: the rail fades it): the creature's box's ::before, where its
   // colour is (--av-color is set on .sv-avatar by CharacterAvatar, so a layer on .conversation-avatar would never see it),
@@ -56,7 +56,7 @@ test("a card's creature stands out of its square; the card is ringed in amber wh
   assert.match(box, /isolation: isolate/);
   assert.doesNotMatch(box, /background|border-radius/);
   assert.match(fs.readFileSync(__dirname + "/../src/features/avatar/CharacterAvatar.tsx", "utf8"), /style=\{avatarTone\(/, "--av-color is set on the creature's box");
-  // The round avatar's tint (a phone's header) is the other avatars' alone: none is under a card's creature.
+  // The round avatar's tint (a phone's header) is the other avatars' alone: none is under a row's creature.
   assert.doesNotMatch(find(outside, ".conversation-avatar .sv-avatar").body, /background/);
   assert.match(find(outside, ".conversation-avatar:not([data-pop]) .sv-avatar").body, /background: color-mix\(in srgb, var\(--av-color\) 22%, var\(--sv-surface\)\)/);
   assert.match(find(outside, '[data-theme="dark"] .conversation-avatar:not([data-pop]) .sv-avatar').body, /background: var\(--av-bg\)/);
@@ -66,7 +66,7 @@ test("a card's creature stands out of its square; the card is ringed in amber wh
   assert.match(ring, /box-shadow: 0 0 0 3px color-mix\(in srgb, var\(--sv-status-attention\) 24%, transparent\)/);
 });
 
-test("a card's dot is the connected green, blinks in the working colour, and the state's words stay uncoloured", () => {
+test("a row's dot is the connected green, blinks in the working colour, and the state's words stay uncoloured", () => {
   // Connected is the status rule's one green (ui/primitives/status.ts), not the listening state's.
   assert.match(avatar, /if \(kind === "working"\) return "working";\s*if \(pop\) return "connected";/);
   assert.match(find(dots, '.ui-dot[data-kind="connected"]').body, /--dot-color: var\(--sv-status-connected\)/);
@@ -75,11 +75,12 @@ test("a card's dot is the connected green, blinks in the working colour, and the
     assert.doesNotMatch(rule.body, /(^|[; ])color: var\(--sv-state-/, rule.selector);
 });
 
-test("a working card has no light along its foot, and its type is the Live Activity cards': bold tight title, medium grey state", () => {
+test("a working row has no light along its foot; its title names, the chosen one's heads, and the state is read in grey", () => {
   assert.doesNotMatch(css, /row-strip|sidebar-working-strip/);
-  assert.match(find(outside, ".sidebar-rows .person-name").body, /font-weight: 700; letter-spacing: -\.01em/);
-  assert.match(find(outside, ".sidebar-rows .person-sub").body, /font-weight: 500; color: var\(--sv-text-muted\)/);
-  assert.ok(outside.some((rule) => rule.selector === ".sidebar-rows .person" && /font-family: var\(--sv-font-sans\)/.test(rule.body)), "DM Sans on the card's button");
+  assert.match(find(outside, ".sidebar-rows .person-name").body, /font-weight: var\(--sv-weight-medium\);/);
+  assert.match(find(outside, ".sidebar-rows .participant-row[data-selected] .person-name").body, /font-weight: var\(--sv-weight-semibold\)/);
+  assert.match(find(outside, ".sidebar-rows .person-sub").body, /font-weight: var\(--sv-weight-regular\); color: var\(--sv-text-muted\)/);
+  assert.ok(outside.some((rule) => rule.selector === ".sidebar-rows .person" && /font-family: var\(--sv-font-sans\)/.test(rule.body)), "the page's face on the row's button");
 });
 
 test("the transcript's Working row is led by the conversations' own working dot, from one place, and has no animated dots", () => {
@@ -109,22 +110,28 @@ test("the floating card's conversation picker wears the same dot, placed by the 
   // (The title card's and the picture's picker, .card-panel.conversations: the avatar's list beside it is the room's own, room.css.)
   assert.match(bodies(".card-panel.conversations .conversation-avatar"), /position: relative; flex: none; width: 30px; height: 30px;/);
   assert.match(bodies(".card-panel.conversations .participant-row"), /--row-ground: var\(--card-ground\);.*--dot-ring: var\(--row-ground\)/);
-  assert.match(bodies(".card-panel.conversations .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\); background: var\(--row-ground\)/);
+  assert.match(bodies(".card-panel.conversations .participant-row[data-selected]"), /--row-ground: var\(--row-chosen, var\(--sv-accent-soft\)\); background: var\(--row-ground\)/);
+  // Light: the chosen row is the selected tint, no edge, and the dot is ringed in it.
+  assert.match(bodies(".call-card"), /--row-edge: transparent; --row-chosen: var\(--sv-selected\)/);
   assert.match(bodies(".call-card"), /--card-ground: rgb\(22 25 31 \/ 92%\);.*background: var\(--card-ground\)/);
 });
 
-// T41 (operator's screenshot of the rail): a card in the rail is just its creature, and the count is a badge on the heading's
+// T41 (operator's screenshot of the rail): a row in the rail is just its creature, and the count is a badge on the heading's
 // icon. The rail's rules are the desktop's (the rail media query); a phone has no rail.
-test("in the rail a card is just its creature (its square fades), and the count is a badge on the heading's icon", () => {
+test("in the rail a row is just its creature (its square fades), and the count is a badge on the heading's icon", () => {
   const at = css.indexOf("@media (min-width: 900px), (min-width: 560px) and (pointer: fine) { .conversation-sidebar[data-collapsed] { width: var(--sidebar-rail); }");
   assert.notEqual(at, -1, "the rail's media block");
   const rail = rules(css.slice(at, css.indexOf("@media (max-width: 559px)", at)));
-  // The square fades with the card's frame (only the chosen row keeps a shape: its pill), on the card's own curve.
+  // The square fades in the rail (only the chosen row keeps a shape: its fill), on its own curve.
   assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before").body, /^ ?opacity: 0; ?$/);
   assert.match(find(outside, ".conversation-avatar[data-pop] .sv-avatar::before").body, /transition: opacity var\(--sv-dur-fast\) var\(--sv-ease\)/);
-  // What is not chosen stands on the rail's ground: its dot is ringed in that, not in the card's white. The column's ground
-  // is --side-bg (sunk a hair below the room's canvas: styles/app.css "The room's composition").
-  assert.match(find(rail, ".conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected])").body, /--dot-ring: var\(--side-bg\)/);
+  // A row has no frame or ground of its own, open or in the rail: its dot is ringed in the column's (--side-bg, sunk a hair
+  // below the room's canvas: styles/app.css "The room's composition"), the chosen one's in its fill.
+  const row = find(outside, ".sidebar-rows .participant-row").body;
+  assert.match(row, /--dot-ring: var\(--side-bg, var\(--sv-surface\)\)/);
+  assert.match(row, /border: 1px solid transparent;/);
+  assert.doesNotMatch(row, /background:|box-shadow: var/);
+  assert.match(find(outside, ".sidebar-rows .participant-row[data-selected]").body, /--dot-ring: var\(--sv-selected\); background: var\(--sv-selected\)/);
   assert.match(find(outside, ".conversation-sidebar").body, /--side-bg: var\(--sv-bg-sunken\);/);
   // The badge waits unseen out of the rail, at the icon's corner (its start edge on the avatars' column); in the rail it is
   // shown, once the words have gone, popping on the snappy spring after its cubic fallback.

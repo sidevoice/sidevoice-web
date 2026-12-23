@@ -12,7 +12,7 @@ import { CallLayoutContext } from "../../state/call-layout";
 import { conversationKey } from "../../state/room-session-state.js";
 import { standInForAudio, startVoice, writeLevel, type MicrophoneAnswer, type VoiceDriver, type VoiceMoment } from "../../journeys/simulated-voice";
 import "./call-view.css";
-import "./stage-voice.css";
+import { PageCaptions } from "./StageVoice";
 
 /* The room's call bar, the dock, LIVE: exactly as the product draws it (CallToolbar: the microphone's group — the devices' caret, the
  * level's meter, the microphone — captions, skip, the call, ⋮; the caret's panel), and over it the person's turn bubble as the stage
@@ -137,7 +137,7 @@ function Widths({ frame }: { frame: RefObject<HTMLElement | null> }) {
   if (!seen) return null;
   const width = ([least, most]: [number, number]) => least === most ? `${least}px` : `${least}–${most}px CHANGED`;
   const steady = seen.pill[0] === seen.pill[1] && seen.dock[0] === seen.dock[1];
-  return <p className="catalogue-label" data-widths={steady ? "steady" : "changed"} style={{ margin: 0, fontVariantNumeric: "tabular-nums", color: steady ? undefined : "var(--sv-danger-text, var(--sv-danger))" }}>
+  return <p className="catalogue-label" data-widths={steady ? "steady" : "changed"} style={{ margin: 0, fontVariantNumeric: "tabular-nums", color: steady ? undefined : "var(--sv-danger)" }}>
     mic group {width(seen.pill)} · call button {seen.call}px · dock {width(seen.dock)}{steady ? " · never changed" : ""}
   </p>;
 }
@@ -160,12 +160,9 @@ function LiveDock() {
             <div className="call-column" style={{ height: 250, borderRadius: 4, outline: "1px solid var(--sv-border)" }}>
               <section className="call-stage">
                 <div className="stage-slot">
-                  <div className="stage-tile stage-empty">
-                    {voice.open && <div className="stage-voice" style={{ "--voice-top": "40px" } as CSSProperties}>
-                      <TurnPill className="vcap card person pill" size="stage" phase="listening" />
-                    </div>}
-                  </div>
+                  <div className="stage-tile stage-empty" />
                 </div>
+                <PageCaptions>{voice.open && <TurnPill className="vcap card person pill" size="stage" phase="listening" />}</PageCaptions>
               </section>
               <CallToolbar />
             </div>

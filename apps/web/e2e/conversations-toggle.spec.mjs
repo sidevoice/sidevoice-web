@@ -4,16 +4,24 @@ import { test, expect } from "@playwright/test";
 // list open and collapsed, at a desktop's width and a compact window's (journeys page, dev server).
 const JOURNEYS = "http://127.0.0.1:4174/voice/journeys.html";
 
+/** The shot, in the state it names, at rest. The journeys page draws the app first and reaches the state by clicking the
+ *  control a moment later (shots.ts), and the list then moves: measured before, it is the other state; during, neither. */
+async function shot(page, state) {
+  await page.goto(`${JOURNEYS}?shot=conversations-${state}&theme=light`);
+  const list = page.locator("#conversations");
+  if (state === "rail") await expect(list).toHaveAttribute("data-collapsed", /.*/);
+  else await expect(list).not.toHaveAttribute("data-collapsed", /.*/);
+  // The rail fades its words out as it collapses (room.css --sidebar-fade).
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation instanceof CSSTransition).map((animation) => animation.finished.catch(() => {}))));
+}
+
 for (const width of [1280, 720]) {
   for (const state of ["open", "rail"]) {
     test(`at ${width}px, list ${state}: the control is hit where it is drawn`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto(`${JOURNEYS}?shot=conversations-${state}&theme=light`);
+      await shot(page, state);
       const toggle = page.locator("[data-conversations-toggle]");
       await expect(toggle).toHaveCount(1);
-      // Measured once the list has settled: the rail fades its words out as it collapses (room.css --sidebar-fade), and a
-      // slow runner could measure and hit-test it mid-way.
-      await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation instanceof CSSTransition).map((animation) => animation.finished.catch(() => {}))));
       const box = await toggle.boundingBox();
       expect(box).not.toBeNull();
       // Whatever stands at the control's centre is the control (nothing, a list or a scrim, covers it), and at least
@@ -41,8 +49,7 @@ for (const width of [1280, 720]) {
 test("every row of the rail stands where it stands in the open list", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const rows = async (state) => {
-    await page.goto(`${JOURNEYS}?shot=conversations-${state}&theme=light`);
-    await page.waitForTimeout(400); // the width's transition
+    await shot(page, state);
     return page.evaluate(() => {
       const pick = (selector) => [...document.querySelectorAll(selector)].map((el) => { const r = el.getBoundingClientRect(); return [r.top, r.height]; });
       return {

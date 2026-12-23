@@ -37,8 +37,8 @@ export type SliderProps = {
 };
 
 /* A value on a range, dragged or stepped with the keys (M1 §4 Slider). A native range input does the work — the keys, touch,
- * what assistive technology hears — laid unseen over the drawn slider: a track in the sunken surface with its hairline (the
- * ProgressBar's), the accent fill, and a white thumb with its own depth (the Switch's). The value's words at its end, muted,
+ * what assistive technology hears — laid unseen over the drawn slider: a flat track (the
+ * ProgressBar's), the accent fill, and a white thumb in a violet edge. The value's words at its end, muted,
  * holding the room of the widest they can be, so the track never resizes as it moves. With `normal`, the fill runs from
  * there and a notch marks it; with `restoreLabel` too, ↺ (an IconButton) comes in beside the value once it leaves normal,
  * and puts the focus back on the slider when pressed. A key or ↺ glides the thumb on the standard spring; a drag follows

@@ -1,7 +1,7 @@
 {
  "call-controls/call-card.css": {
   "uiSelectors": 1,
-  "paint": 122
+  "paint": 114
  },
  "features/AlertsPlacement.css": {
   "uiSelectors": 0,
@@ -12,32 +12,28 @@
   "paint": 21
  },
  "features/conversation/transcript.css": {
-  "uiSelectors": 8,
-  "paint": 103
+  "uiSelectors": 6,
+  "paint": 87
  },
  "features/crash-reports/crash-reports.css": {
   "uiSelectors": 5,
-  "paint": 48
+  "paint": 44
  },
  "features/diagnostics/diagnostics.css": {
   "uiSelectors": 4,
-  "paint": 35
+  "paint": 29
  },
  "features/highlights/highlights.css": {
   "uiSelectors": 2,
   "paint": 0
  },
  "features/onboarding/onboarding.css": {
-  "uiSelectors": 16,
-  "paint": 62
+  "uiSelectors": 0,
+  "paint": 11
  },
  "features/pairing/pairing.css": {
   "uiSelectors": 14,
-  "paint": 31
- },
- "features/permissions/permissions.css": {
-  "uiSelectors": 4,
-  "paint": 5
+  "paint": 8
  },
  "features/room/agent-message.css": {
   "uiSelectors": 2,
@@ -49,15 +45,15 @@
  },
  "features/room/machines.css": {
   "uiSelectors": 0,
-  "paint": 53
+  "paint": 47
  },
  "features/room/room.css": {
   "uiSelectors": 2,
-  "paint": 82
+  "paint": 71
  },
  "features/settings/host-agents.css": {
   "uiSelectors": 3,
-  "paint": 24
+  "paint": 20
  },
  "features/settings/machine-state.css": {
   "uiSelectors": 0,
@@ -65,15 +61,15 @@
  },
  "features/settings/model-prepare.css": {
   "uiSelectors": 7,
-  "paint": 79
+  "paint": 53
  },
  "features/settings/service-version.css": {
   "uiSelectors": 4,
   "paint": 10
  },
  "features/settings/settings.css": {
-  "uiSelectors": 39,
-  "paint": 114
+  "uiSelectors": 37,
+  "paint": 90
  },
  "features/settings/try-take.css": {
   "uiSelectors": 0,
@@ -81,22 +77,26 @@
  },
  "features/settings/turn-try.css": {
   "uiSelectors": 0,
-  "paint": 6
+  "paint": 2
  },
  "features/settings/updates-settings.css": {
   "uiSelectors": 0,
   "paint": 3
  },
  "features/settings/voice-picker.css": {
-  "uiSelectors": 1,
-  "paint": 24
+  "uiSelectors": 0,
+  "paint": 4
  },
  "features/updates/updates.css": {
   "uiSelectors": 1,
-  "paint": 9
+  "paint": 8
  },
  "styles/app.css": {
   "uiSelectors": 10,
   "paint": 8
+ },
+ "features/conversation/whole-conversation/whole-conversation.css": {
+  "uiSelectors": 0,
+  "paint": 4
  }
 }

@@ -34,6 +34,8 @@
   0%, 100% { transform: scaleY(var(--s)); opacity: 1; }
   50% { transform: scaleY(calc(var(--s) * .3)); opacity: .4; }
 }
+/* (a background, which forced colours take away) */
+@media (forced-colors: active) { .turn-bars i { forced-color-adjust: none; background: CanvasText; } }
 /* A device that asks for less motion: still, at the shape, dimmer. */
 .turn-bars[data-still] i { animation: none; transform: scaleY(var(--s)); opacity: .55; }
 @media (prefers-reduced-motion: reduce) {

@@ -5,7 +5,7 @@ import { Card } from "./Card";
 
 /* A text as a QR code, for a phone's camera, with the text under it to copy (its Snippet), so it is usable without scanning.
  * One look, the operator's (closed 2026-12-02, T54), nothing to choose: error correction Q, the modules rounded, the eyes a
- * squircle frame (a pill until 2026-12-03) round a sound pupil, all of it berenjena on a white tile in every theme; the
+ * squircle frame (a pill until 2026-12-03) round a sound pupil, all of it violet on a white tile in every theme; the
  * brand's tile in the centre as large as Q affords, in a smooth white ring two modules wide nested round its corners; six
  * modules of quiet zone, the tile's corners nested round what sits in each. Every other way to draw it is the catalogue's
  * Editor, and the eyes' shapes side by side in Eye shapes (src/design-system/QrCodeEditor.stories.tsx); none of it is in the
@@ -79,7 +79,7 @@ export const Final: Story = {
         <Figure caption={`${CODE.length} characters, 256`}><QrCode value={CODE} size={256} showValue={false} /></Figure>
       </div>
     </Section>
-    <Section title="Dark theme" note="The tile stays white and the symbol berenjena on a dark page: a camera reads dark on light. Light and dark side by side.">
+    <Section title="Dark theme" note="The tile stays white and the symbol violet on a dark page: a camera reads dark on light. Light and dark side by side.">
       <div className="catalogue-row" style={{ alignItems: "stretch", gap: 0, flexWrap: "nowrap" }}>
         {(["light", "dark"] as const).map((theme) => <div key={theme} className="catalogue-column" data-theme={theme} style={{ minHeight: 0, width: 440 }}>
           <QrCode value={CODE} copyLabel="Copy code" />

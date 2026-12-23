@@ -17,7 +17,7 @@ import { Alert } from "./Alert";
 function OwnText({ feedback }: { feedback?: CopyFeedback }) {
   const target = useRef<HTMLSpanElement>(null);
   const text = "Connect this conversation to Sidevoice.";
-  return <div className="catalogue-row" style={{ position: "relative" }}><span ref={target}>{text}</span><CopyButton text={text} label={"Copy the message for your agent"} feedback={feedback} target={target} /></div>;
+  return <div className="catalogue-row" style={{ position: "relative", width: "fit-content" }}><span ref={target}>{text}</span><CopyButton text={text} label={"Copy the message for your agent"} feedback={feedback} target={target} /></div>;
 }
 
 const meta = {
@@ -58,9 +58,9 @@ export const InAPopover: Story = {
 export const Labelled: Story = {
   render: () => {
     const details = JSON.stringify({ state: "service-failed", service: "launchd", attempts: 2, limit: 3 }, null, 2);
-    const row = (title: string, feedback?: CopyFeedback) => <div style={{ display: "grid", gap: 8 }}>
+    const row = (title: string, feedback?: CopyFeedback) => <div style={{ display: "grid", gap: feedback ? 44 : 8 }}>
       <p className="catalogue-label" style={{ margin: 0 }}>{title}</p>
-      <div className="catalogue-row" style={{ alignItems: "center", columnGap: 28 }}>
+      <div className="catalogue-row" style={{ alignItems: "center", gap: feedback ? "48px 44px" : "12px 28px" }}>
         <CopyButton labelled variant="ghost" size="sm" label={"Copy details"} text={details} feedback={feedback} />
         <CopyButton labelled variant="ghost" tone="neutral" size="sm" text={details} feedback={feedback} />
         <CopyButton labelled variant="secondary" size="sm" label={"Copy command"} text={"npx sidevoice@latest pair-device"} feedback={feedback} />
@@ -68,7 +68,7 @@ export const Labelled: Story = {
         <CopyButton labelled variant="tonal" size="sm" label={"Copy code"} text={"SV1.example"} feedback={feedback} />
       </div>
     </div>;
-    return <div className="catalogue-stack" style={{ gap: 56 }}>
+    return <div className="catalogue-stack" style={{ gap: 40 }}>
       {row("At rest — press to copy: ghost (accent), ghost neutral, secondary sm and md, tonal")}
       {row("Copied (pinned)", "copied")}
       {row("Refused (pinned), nothing on screen to select", "failed")}

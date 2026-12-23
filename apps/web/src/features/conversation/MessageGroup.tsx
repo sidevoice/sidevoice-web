@@ -11,7 +11,7 @@ import { hearingOf } from "./UnheardReply";
 import type { LiveRow, RunView } from "./transcript-blocks";
 
 /** The agent's face in the transcript ('overflow', T37, T41): its whole creature, 44px, no frame, a soft drop shadow,
- *  floating over the foot left corner of its run's last message and taking no room. Drawn from its own render (the rig's
+ *  standing in the gutter beside the top of its run. Drawn from its own render (the rig's
  *  still face, creature/host.ts drawFace), never cropped from the stage, and never blank (T40): asked for at once, its
  *  outline standing in until it is painted (CharacterAvatar immediate). A run from no known conversation has no face:
  *  the face takes no room, so its messages keep the same edge as every other run of the agent. */
@@ -22,16 +22,18 @@ function RunFace({ thread }: { thread: string }) {
 }
 
 /** Whether a row drawn now has just arrived, as MessageList says for each drawing: it rises into its place (transcript.css
- *  data-arrived). A ref, read as a row mounts, so it draws nothing when it changes. */
-export const TranscriptShown = createContext<{ readonly current: boolean }>({ current: false });
+ *  data-arrived). `after`: what of the person's stood at the foot until this drawing and is now their message: their open turn, whose
+ *  bubble the message goes on in, so only its words come in; or their draft, whose words it already had, so nothing does.
+ *  A ref, read as a row mounts, so it draws nothing when it changes. */
+export const TranscriptShown = createContext<{ readonly current: boolean; readonly after?: "turn" | "draft" | null }>({ current: false });
 
 /** How long a row that arrived keeps saying so: past its rise (transcript.css tr-arrive, 220ms). */
 export const ARRIVED_MS = 400;
 
 /** One message's row in the run: marked as arrived for its rise when it came while the transcript was shown. */
-function MessageRow({ children }: { children: ReactNode }) {
+function MessageRow({ mine = false, children }: { mine?: boolean; children: ReactNode }) {
   const shown = useContext(TranscriptShown);
-  const [arrived, setArrived] = useState(() => shown.current);
+  const [arrived, setArrived] = useState<boolean | "turn">(() => mine && shown.after ? shown.current && shown.after === "turn" && "turn" : shown.current);
   useEffect(() => {
     if (!arrived) return;
     const timer = setTimeout(() => setArrived(false), ARRIVED_MS);
@@ -47,8 +49,7 @@ function LiveRowView({ row, position }: { row: LiveRow; position: BubblePosition
 }
 
 /* A run of one side's messages, as a chat app draws it (2026-10-11): the agent's at the left, every message of the run at
- * one edge and its face once, over the run's foot; the person's at the right. The run's last message is tucked toward
- * its speaker, whatever it is (a reply never played, the working row). Drawn again only when what it shows changed
+ * one edge and its face once, beside its top; the person's at the right, their bubbles tucked toward them. Drawn again only when what it shows changed
  * (`sig`, transcript-blocks.ts): the live turn moving on never draws the runs above it again, and the face stays put as
  * its run grows. */
 export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; sig: string }) {
@@ -58,7 +59,7 @@ export const MessageGroup = memo(function MessageGroup({ run }: { run: RunView; 
   return (
     <section className="message-group" data-role={run.role} aria-label={t("messages.group", { name: speakerName(run, t) })}>
       {run.messages.map((message, index) => (
-        <MessageRow key={message.segment || `${message.time}-${index}`}>
+        <MessageRow key={message.segment || `${message.time}-${index}`} mine={message.role === "user"}>
           {hearingOf(message).kind === "never" ? <UnheardMark message={message} position={position(index)} /> : <MessageBubble message={message} position={position(index)} />}
         </MessageRow>
       ))}

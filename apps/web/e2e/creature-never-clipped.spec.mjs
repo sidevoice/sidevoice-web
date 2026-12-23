@@ -12,7 +12,8 @@ test.describe.configure({ timeout: 150_000 });
  * and on phones (touch), with the drawings moving (`sidevoice.motion`: as on a GPU, so the stage's canvas is cropped to the
  * creature), and what is drawn is read back from the pixels once the creature's reach is measured (its canvas's `data-reach`):
  * the stage's creature is there, on a canvas with a box inside its tile that nothing it sits in cuts (overflow, a clip-path, paint
- * containment), and nothing it draws touches that canvas's edges, either way; every conversation's face in the list, the rail or
+ * containment), and nothing it draws touches that canvas's edges, either way, but for its shadow on the floor: faint, it may run off a
+ * tile's sides (operator, 2026-12-22), from which the creature itself keeps a margin; every conversation's face in the list, the rail or
  * the header is painted, and none touches the edges of its own square.
  *
  * Nothing it draws means every state that draws something besides the creature: listening (the startle's hop) and speaking (the
@@ -30,13 +31,21 @@ const PASTIMES = ["stretch", "water", "juggle", "soup", "fish", "bubbles", "musi
 const STATES = [{ mood: "listening" }, { mood: "speaking" }, ...WORKS.map((work) => ({ mood: "working", work })), ...PASTIMES.map((idle) => ({ mood: "idle", idle }))];
 const named = (s) => s.work ?? s.idle ?? s.mood;
 
-/** In the page: what `canvas` draws, from its pixels (its alpha), and where it is. */
+/** In the page: what `canvas` draws, from its pixels (its alpha), and where it is; `sl` and `sr`, its sides without the shadow on the
+ *  floor (creature/drawn.js floorMat: #3b2f63, at most 0.3 opaque). */
 function drawn(canvas) {
   const box = canvas.getBoundingClientRect(), { width: W, height: H } = canvas;
-  const out = { box: { x: box.x, y: box.y, w: box.width, h: box.height }, W, H, count: 0, l: W, r: -1, t: H, b: -1 };
+  const out = { box: { x: box.x, y: box.y, w: box.width, h: box.height }, W, H, count: 0, l: W, r: -1, t: H, b: -1, sl: W, sr: -1 };
   if (!W || !H) return out;
   const d = canvas.getContext("2d").getImageData(0, 0, W, H).data;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 8) { out.count++; if (x < out.l) out.l = x; if (x > out.r) out.r = x; if (y < out.t) out.t = y; if (y > out.b) out.b = y; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, a = d[i + 3];
+    if (a <= 8) continue;
+    out.count++; if (x < out.l) out.l = x; if (x > out.r) out.r = x; if (y < out.t) out.t = y; if (y > out.b) out.b = y;
+    const near = 4 + 255 / a; // (a colour read back from a faint pixel is only so exact)
+    if (a < 90 && Math.abs(d[i] - 59) < near && Math.abs(d[i + 1] - 47) < near && Math.abs(d[i + 2] - 99) < near) continue;
+    if (x < out.sl) out.sl = x; if (x > out.sr) out.sr = x;
+  }
   return out;
 }
 
@@ -114,9 +123,12 @@ async function settled(page, stage) {
 /** How long a read of the stage waits for its creature to be drawn: a resize's redraw is a frame or two, at a software GL's pace,
  *  with room to spare. A creature that is genuinely not drawn does not come back, so this only bounds how long it takes to say so. */
 const DRAWN_WITHIN = 10_000;
+/** The least the creature keeps from its tile's sides, a share of half its width (creature/stage-framer.ts keeps 0.08, its line aside). */
+const SIDE_ROOM = 0.06;
 
 /** The stage's creature as drawn now: there (at least `least` px of it: a turn on a phone on its side steps it far back, to make
- *  room for its card), inside its tile, cut by nothing it sits in, and clear of its canvas's edges.
+ *  room for its card), inside its tile, cut by nothing it sits in, clear of its canvas's edges and, itself, a margin from its tile's
+ *  sides (SIDE_ROOM). A canvas as wide as its tile is where its shadow may run off them.
  *
  *  Whether it is drawn is read until it is: the stage's canvas is resized when the window or the framing changes, and a resize
  *  clears it until the next frame draws it again, so a single read can land on the blank between the two (the reach and the
@@ -142,8 +154,12 @@ async function stageWhole(page, stage, what, least = 500) {
   expect(s.box.y, `${what}: inside its tile`).toBeGreaterThanOrEqual(tile.y - 0.5);
   expect(s.box.y + s.box.h, `${what}: inside its tile`).toBeLessThanOrEqual(tile.y + tile.height + 0.5);
   expect(cuts, `${what}: nothing it sits in cuts it`).toEqual([]);
-  expect({ left: s.l > 0, top: s.t > 0, right: s.r < s.W - 1, bottom: s.b < s.H - 1 }, `${what}: clear of the canvas's edges (${s.W} × ${s.H} px, drawn ${s.l}..${s.r} × ${s.t}..${s.b})`)
+  const whole = s.box.w > tile.width - 2, l = whole ? s.sl : s.l, r = whole ? s.sr : s.r;
+  expect({ left: l > 0, top: s.t > 0, right: r < s.W - 1, bottom: s.b < s.H - 1 }, `${what}: clear of the canvas's edges (${s.W} × ${s.H} px, drawn ${s.l}..${s.r}, ${s.sl}..${s.sr} without its shadow, × ${s.t}..${s.b})`)
     .toEqual({ left: true, top: true, right: true, bottom: true });
+  if (s.sr < 0) return;
+  const k = s.box.w / s.W, room = Math.min(s.box.x + s.sl * k - tile.x, tile.x + tile.width - (s.box.x + (s.sr + 1) * k));
+  expect(room, `${what}: a margin from its tile's sides (${Math.round(tile.width)} px wide)`).toBeGreaterThanOrEqual((SIDE_ROOM * tile.width) / 2);
 }
 
 /** The conversations' faces: every one shown is painted, and none touches its square's edges. */

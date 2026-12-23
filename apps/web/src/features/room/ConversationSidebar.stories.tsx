@@ -9,9 +9,9 @@ import { CallLayoutContext, createCallLayoutStore, type CallLayoutState } from "
 /* The room's conversations on a desktop: at the column's head the brand (a 28px mark and the wordmark) with the control
  * that collapses the list into its rail at the logo row's end (sidevoice-web#645); then the heading (its icon, its title
  * and how many there are), and the list grouped by machine (its connected mark on the machine's icon), each conversation
- * a card with its agent popping out of a square, its harness, its state in words. The rail mirrors the list row by row:
+ * a row with its agent popping out of a square, its harness, its state in words. The rail mirrors the list row by row:
  * the control comes to the logo's slot, the heading keeps its icon and its count (a badge on the icon's corner there, T41),
- * a machine keeps its icon, a card its creature (without its square), New conversation its "+" and the foot its gear; only
+ * a machine keeps its icon, a row its creature (without its square), New conversation its "+" and the foot its gear; only
  * the width changes, and the words go. Seeded with a room
  * in a call on the NUC: the call's own conversation, one working, one that can't receive, one with a reply not seen yet,
  * and one on a machine that is away. Drawn inside the room's shell (`.room-shell`), where a desktop shows the brand; the
@@ -83,7 +83,7 @@ const meta = {
       "**Before / after (T41, 2026-12-01).**",
       "",
       "- **Before:** in the rail the count floated to the right of the conversations icon, a loose number. A short, wide creature (whose width cap keeps its head inside its square) showed the top half of its square above it: a lighter rounded box, read as a clipped hover.",
-      "- **After:** in the rail the count is a count Badge (xs, ringed in the rail's ground) on the icon's top-right corner, as a notification count: its start edge on the avatars' column, growing away from the icon, \"99+\" past 99, none at 0, solid in the accent; the heading's words and count fade and stay its name (\"Conversations 5\"). It comes in once the words have gone (fading, popping from .6 on the snappy spring) and leaves first as the list opens. Open, the count is part of the title as before. In the rail a card is just its creature: its square fades with the card's frame, so only the chosen row has a shape behind it (and a hovered one, the whole pill).",
+      "- **After:** in the rail the count is a count Badge (xs, ringed in the rail's ground) on the icon's top-right corner, as a notification count: its start edge on the avatars' column, growing away from the icon, \"99+\" past 99, none at 0, solid in the accent; the heading's words and count fade and stay its name (\"Conversations 5\"). It comes in once the words have gone (fading, popping from .6 on the snappy spring) and leaves first as the list opens. Open, the count is part of the title as before. In the rail a row is just its creature: its square fades, so only the chosen row has a shape behind it (and a hovered one, its wash).",
       "",
       "The `Transition` story plays the fold, slowed down if you like, with the avatars' column and the rows' tops drawn as guides.",
     ].join("\n") } },
@@ -205,7 +205,7 @@ export const Many: Story = {
 const UNREAD = { ...ROOM, history: ["t-web", "t-release", "t-notes", "t-review"].map((thread, seq) => ({ segment: `u-${seq}`, thread: `fp-nuc|${thread}`, role: "assistant",
   text: "Done: the suite passes.", name: thread, time: Date.UTC(2026, 10, 7, 10, seq), session: "s1", seq: seq + 1 })), harness: {}, workingSince: {} };
 
-/** Replies not seen yet on several conversations: each card is ringed amber (the status rule's "needs you") and its
+/** Replies not seen yet on several conversations: each row is ringed amber (the status rule's "needs you") and its
  *  creature wears the burst; the call's own, which has one too, never does (its replies are heard in the call). In the
  *  rail, the burst alone. */
 export const Unread: Story = {
@@ -227,7 +227,7 @@ export const NotInCall: Story = {
 };
 
 /** A phone (no column, no rail): the header's row of avatars, and the whole list dropped from it as a sheet over the
- *  dimmed call, with the same cards and heading; choosing one, the chevron, a tap outside or Escape puts it away. */
+ *  dimmed call, with the same rows and heading; choosing one, the chevron, a tap outside or Escape puts it away. */
 export const Phone: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
   parameters: { layout: "fullscreen", catalogue: { width: 0 } },

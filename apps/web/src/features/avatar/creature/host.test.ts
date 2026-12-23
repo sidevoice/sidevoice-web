@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { TIERS } from "./quality";
 import { StageFrame } from "./stage-frame";
 
 /* Where WebGL is missing, refused or taken away, the host says so (creaturesDrawable, onCreaturesChange) instead of
@@ -8,7 +9,7 @@ import { StageFrame } from "./stage-frame";
 
 const rig = vi.hoisted(() => ({
   refuse: false,
-  made: [] as Array<{ renderer: FakeRenderer; draws: number; kind: "scene" | "face"; w: number; h: number; draw: (item: { spec: { state?: string; expr?: string } }, t: number, level: number, still: boolean) => void }>,
+  made: [] as Array<{ renderer: FakeRenderer; draws: number; kind: "scene" | "face"; w: number; h: number; leastLine: number; draw: (item: { spec: { state?: string; expr?: string } }, t: number, level: number, still: boolean) => void }>,
   /** What each draw was asked to show: its state (a pose) and its expression. */
   drawn: [] as Array<{ state?: string; expr?: string; still: boolean }>,
   /** What the framer says the creature reaches from the tile's middle (css px), null: not measured yet. */
@@ -38,6 +39,7 @@ vi.mock("./rig.js", () => {
     w = 256;
     h = 256;
     draws = 0;
+    leastLine = 1;
     items: unknown[] = [];
     scene = { remove() {} };
     camera = { aspect: 1, updateProjectionMatrix() {},
@@ -45,7 +47,7 @@ vi.mock("./rig.js", () => {
       clearViewOffset: () => { rig.views.push("clear"); } };
     /** As the real stage's: the renderer takes the size (and says so). */
     setRenderSize(w: number, h: number) { if (this.w === w && this.h === h) return; this.w = w; this.h = h; this.renderer.setSize(w, h); }
-    constructor(_look: string, _px: number, mode?: string, _opts?: object) {
+    constructor(_px: number, mode?: string, _opts?: object) {
       if (rig.refuse) throw new Error("THREE.WebGLRenderer: Error creating WebGL context.");
       this.kind = mode === "wide" ? "scene" : "face";
       this.renderer = renderer();
@@ -172,7 +174,7 @@ test("a sharp live face is drawn on a stage of its own, its canvas and renderer 
   expect([large.width, large.height]).toEqual([512, 512]);
   second.tick(0);
   expect(sizes.at(-1)).toEqual([512, 512]);
-  // A still face is unchanged: 144 px, on the faces' stage.
+  // A still face is drawn on the faces' stage, whatever its box.
   const still = mount({ seed: "t3", canvas: box(40), framing: "face" })!;
   expect(still.drawnBy(card as never)).toBe(false);
   expect(rig.made).toHaveLength(2);
@@ -294,6 +296,97 @@ test("a face asked for at once is rendered before drawFace returns, kept, and pa
   expect(later).not.toHaveBeenCalled();
 });
 
+/** The page's box observers, told by hand; `exact`: a browser that says a box's device pixels. */
+function boxObservers(exact: boolean) {
+  const made: Array<{ cb: ResizeObserverCallback; on: Element | null; also?: Element }> = [];
+  vi.stubGlobal("ResizeObserver", class {
+    private seat: (typeof made)[number];
+    constructor(cb: ResizeObserverCallback) { made.push((this.seat = { cb, on: null })); }
+    observe(element: Element, options?: ResizeObserverOptions) {
+      if (options?.box === "device-pixel-content-box" && !exact) throw new TypeError("not a box");
+      if (this.seat.on) this.seat.also = element; else this.seat.on = element;
+    }
+    unobserve() {}
+    disconnect() { this.seat.on = null; }
+  });
+  /** `element`'s box is now `css` px wide and tall, `px` device pixels where the browser says it. */
+  const tell = (element: Element, css: number, px: number) => {
+    const entry = { contentRect: new DOMRect(0, 0, css, css), ...(exact && { devicePixelContentBoxSize: [{ inlineSize: px, blockSize: px }] }) };
+    for (const seat of made) if (seat.on === element || seat.also === element) seat.cb([entry as never], null as never);
+  };
+  return { made, tell };
+}
+
+test("a still face is brought down to its own box's pixels by exact halvings, again when they change, and no more once it is stopped", () => {
+  webgl();
+  const { made, tell } = boxObservers(true);
+  const steps: Array<[number, number]> = [], element = canvas();
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+    return { clearRect() {}, drawImage: (from: HTMLCanvasElement) => { steps.push([from.width, this.width]); } } as never;
+  } as never);
+  const stop = host.drawFace(element, "t1", "neutral", undefined, { now: true });
+  const whole = element.width; // (its render, until the page lays it out)
+  expect(whole).toBeGreaterThan(3 * 41);
+  // Under an emulated screen Chromium says css pixels where it should say the screen's: the pixel ratio is believed.
+  const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+  tell(element, 41, 41);
+  expect(element.width).toBe(82);
+  dpr.mockReturnValue(1);
+  // A list's 41 css px on a plain screen: to eight times that at most, then each pixel the mean of four, down to its own.
+  steps.length = 0;
+  tell(element, 41, 41);
+  expect([element.width, element.height]).toEqual([41, 41]);
+  expect(steps[0][1]).toBeGreaterThanOrEqual(whole);
+  expect(steps.slice(1).every(([from, to]) => from === 2 * to)).toBe(true);
+  expect(steps.at(-1)![1]).toBe(41);
+  // Nothing is drawn again for the same pixels; a sharper screen takes more of them, never more than were rendered.
+  steps.length = 0;
+  tell(element, 41, 41);
+  expect(steps).toEqual([]);
+  dpr.mockReturnValue(2);
+  tell(element, 40.75, 82);
+  expect([element.width, element.height]).toEqual([82, 82]);
+  dpr.mockReturnValue(3);
+  tell(element, 400, 1200);
+  expect([element.width, element.height]).toEqual([whole, whole]);
+  // Out of the page's layout it keeps what it has.
+  tell(element, 0, 0);
+  expect(element.width).toBe(whole);
+  stop();
+  expect(made.every((seat) => seat.on === null)).toBe(true);
+});
+
+test("where a browser does not say a box's device pixels, a still face takes them from its css box and the page's pixel ratio, and follows both", () => {
+  webgl();
+  const { tell } = boxObservers(false), screens = mediaQueries();
+  const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const element = tile(34, 34);
+  const stop = host.drawFace(element, "t1", "neutral", undefined, { now: true });
+  tell(element, 34, 0);
+  expect(element.width).toBe(34);
+  dpr.mockReturnValue(3);
+  screens.change();
+  expect(element.width).toBe(102);
+  stop();
+  expect(screens.made.at(-1)!.listeners).toHaveLength(0);
+});
+
+test("a stage's line is never thinner than a css pixel, on any screen and at any of the governor's sizes; the card's small face, three quarters of one", () => {
+  webgl();
+  const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  mount({ ...onStage, canvas: tile(300, 300) })!.tick(0);
+  const scene = stageFor("scene");
+  expect(scene.leastLine).toBe(1);
+  dpr.mockReturnValue(2);
+  mount({ ...onStage, canvas: tile(300, 300) })!.tick(0);
+  expect(scene.leastLine).toBe(2);
+  // (a tile past the phone's 900 k holds fewer: the line is as wide on the screen)
+  mount({ ...onStage, canvas: tile(364, 655) })!.tick(0);
+  expect(scene.leastLine).toBeCloseTo(1272 / 655);
+  mount({ seed: "t2", canvas: tile(100, 100), framing: "face", sharp: true })!.tick(0);
+  expect(stageFor("face").leastLine).toBe(1.5);
+});
+
 /** A stage canvas in the page whose box is `w` × `h` css px. */
 function tile(w: number, h: number) {
   const element = canvas();
@@ -321,7 +414,7 @@ test("the stage's canvas holds the pixels its tile shows (a phone's pixel ratio 
 });
 
 /** A framing that has been asked, as the stage asks it. */
-const asked = (ask: Partial<{ phone: boolean; desktop: boolean }>) => { const frame = new StageFrame(); frame.ask({ w: 1598, h: 876, dx: 0, dy: 0, phone: false, desktop: false, rest: true, cards: null, opener: null, ...ask }); return frame; };
+const asked = (ask: Partial<{ desktop: boolean }>) => { const frame = new StageFrame(); frame.ask({ w: 1598, h: 876, dx: 0, dy: 0, desktop: false, rest: true, cards: null, opener: null, ...ask }); return frame; };
 
 test("a moving stage whose framing says it is a desktop's is drawn at the screen's pixels past the phone's 900 k; a phone's, or none, keeps it", () => {
   webgl();
@@ -330,32 +423,53 @@ test("a moving stage whose framing says it is a desktop's is drawn at the screen
   mount({ ...onStage, moving: true, canvas: desk, frame: asked({ desktop: true }) });
   expect([desk.width, desk.height]).toEqual([2765, 1516]); // 2 device px to a css px
   const phone = tile(1598, 876);
-  mount({ ...onStage, moving: true, canvas: phone, frame: asked({ phone: true }) });
+  mount({ ...onStage, moving: true, canvas: phone, frame: asked({}) });
   expect([phone.width, phone.height]).toEqual([1281, 702]);
   const none = tile(1598, 876);
   mount({ ...onStage, moving: true, canvas: none });
   expect([none.width, none.height]).toEqual([1281, 702]);
 });
 
-test("a phone on its side (the framing asks phone: false, the device is no desktop) keeps the phone's 900 k at any pixel ratio", () => {
+test("a phone on its side (the device is no desktop) keeps the phone's 900 k at any pixel ratio", () => {
   webgl();
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
   const side = tile(844, 390);
-  mount({ ...onStage, moving: true, canvas: side, frame: asked({ phone: false, desktop: false }) });
+  mount({ ...onStage, moving: true, canvas: side, frame: asked({}) });
   expect(side.width * side.height).toBeLessThanOrEqual(900_000);
   expect([side.width, side.height]).toEqual([1394, 644]); // (not the 1688 x 780 the desktop's ceilings would give)
 });
 
-test("a held-still stage (reduced motion, no GPU) is drawn once at the phone's pixels, and at the desktop's when it moves", () => {
+test("a desktop's stage held still (reduced motion, no GPU) is drawn for the screen's own pixels: as sharp as one that moves on a sharp screen, and no dearer on a plain one", () => {
   webgl();
-  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
+  const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
   const element = tile(1598, 876);
   const live = mount({ ...onStage, moving: false, canvas: element, frame: asked({ desktop: true }) })!;
-  expect([element.width, element.height]).toEqual([1281, 702]);
+  expect([element.width, element.height]).toEqual([2765, 1516]);
   live.setMoving(true);
   expect([element.width, element.height]).toEqual([2765, 1516]);
-  live.setMoving(false);
-  expect([element.width, element.height]).toEqual([1281, 702]);
+  dpr.mockReturnValue(1);
+  const plain = tile(1118, 628);
+  const held = mount({ ...onStage, moving: false, canvas: plain, frame: asked({ desktop: true }) })!;
+  expect([plain.width, plain.height]).toEqual([1118, 628]);
+  held.setMoving(true);
+  expect([plain.width, plain.height]).toEqual([2236, 1256]);
+  held.setMoving(false);
+  expect([plain.width, plain.height]).toEqual([1118, 628]);
+});
+
+test("on a desktop's plain screen a creature is drawn at twice its pixels, and the stage's are the governor's to take back", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const desk = tile(1118, 628);
+  const live = mount({ ...onStage, moving: true, canvas: desk, frame: asked({ desktop: true }) })!;
+  expect([desk.width, desk.height]).toEqual([2236, 1256]);
+  host.creatureQuality.pin(TIERS.length - 1);
+  live.tick(0);
+  expect([desk.width, desk.height]).toEqual([634, 356]); // (a sharp screen's floor, and a phone's)
+  host.creatureQuality.pin(0);
+  const card = tile(100, 100);
+  mount({ seed: "t2", canvas: card, framing: "face", sharp: true });
+  expect([card.width, card.height]).toEqual([200, 200]);
 });
 
 test("the scene's ceilings follow what the stage asks, as it asks", () => {
@@ -369,14 +483,14 @@ test("the scene's ceilings follow what the stage asks, as it asks", () => {
     scene.draw = (...args: Parameters<typeof draw>) => { seen.push([element.width, element.height]); draw(...args); };
     expect([element.width, element.height]).toEqual([1281, 702]); // not asked yet: the phone's ceilings
     // each ask taken by the frame that draws it (never a canvas resized, so cleared, before that frame)
-    frame.ask({ w: 1598, h: 876, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+    frame.ask({ w: 1598, h: 876, dx: 0, dy: 0, desktop: true, rest: true, cards: null, opener: null });
     expect([element.width, element.height]).toEqual([1281, 702]);
     expect(live.tick(0)).toBe(true);
     expect(seen.at(-1)).toEqual([2765, 1516]);
-    frame.ask({ w: 1598, h: 876, dx: 0, dy: 0, phone: false, desktop: false, rest: true, cards: null, opener: null }); // turned on its side
+    frame.ask({ w: 1598, h: 876, dx: 0, dy: 0, desktop: false, rest: true, cards: null, opener: null }); // turned on its side
     live.tick(1);
     expect(seen.at(-1)).toEqual([1281, 702]);
-    frame.ask({ w: 1598, h: 876, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+    frame.ask({ w: 1598, h: 876, dx: 0, dy: 0, desktop: true, rest: true, cards: null, opener: null });
     live.tick(2);
     expect(seen.at(-1)).toEqual([2765, 1516]);
   }
@@ -518,21 +632,20 @@ test("the stage's canvas follows the page's pixel ratio when its css box stays t
   expect(screens.made.map((query) => query.media)).toEqual(["(resolution: 1dppx)"]);
   // To a 2x screen: the same css box, so the box observer says nothing; the canvas is refit and drawn again.
   dpr.mockReturnValue(2);
+  const before = stageFor("scene").draws;
   screens.change();
   expect([element.width, element.height]).toEqual([707, 1272]);
-  expect(live.wantsFrames()).toBe(true);
-  expect(live.tick(1)).toBe(true);
+  expect(stageFor("scene").draws).toBe(before + 1); // in the same task: never shown cleared
+  expect(live.wantsFrames()).toBe(false);
   expect([stageFor("scene").w, stageFor("scene").h]).toEqual([707, 1272]);
   // Armed again for the new ratio, so the next move is heard too: back to 1x.
   expect(screens.made.map((query) => query.media)).toEqual(["(resolution: 1dppx)", "(resolution: 2dppx)"]);
   dpr.mockReturnValue(1);
   screens.change();
   expect([element.width, element.height]).toEqual([364, 655]);
-  expect(live.tick(2)).toBe(true);
   // A ratio past 2 changes nothing of what this tile holds (its 900 k already bind at 2): nothing is redrawn.
   dpr.mockReturnValue(2);
   screens.change();
-  expect(live.tick(3)).toBe(true);
   dpr.mockReturnValue(3);
   screens.change();
   expect([element.width, element.height]).toEqual([707, 1272]);
@@ -541,6 +654,59 @@ test("the stage's canvas follows the page's pixel ratio when its css box stays t
   // Let go of with the creature: the query that is armed is not listened to any more.
   live.dispose();
   expect(screens.made.at(-1)!.listeners).toHaveLength(0);
+});
+
+test("a canvas resized is drawn in the task that resized it, moving or held still, so it is never shown cleared; one not drawn yet waits for its frame", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const { tell } = boxObservers(true);
+  for (const moving of [true, false]) for (const face of [true, false]) {
+    let side = face ? 120 : 320; // (between each one's least canvas and its most)
+    const element = tile(side, side);
+    element.getBoundingClientRect = () => new DOMRect(0, 0, side, side);
+    const live = mount({ ...(face ? { seed: "t1", framing: "face" as const, sharp: true } : onStage), moving, canvas: element })!;
+    const drawn = () => rig.made.reduce((sum, stage) => sum + stage.draws, 0), none = drawn();
+    side += 20; tell(element, side, side);
+    expect(drawn()).toBe(none); // nothing on it to lose
+    live.tick(0);
+    const one = drawn();
+    side += 20; tell(element, side, side);
+    expect(drawn()).toBe(one + 1);
+    tell(element, side, side); // the same pixels: not cleared, left to the loop
+    expect(drawn()).toBe(one + 1);
+    live.dispose();
+  }
+});
+
+test("a stage follows its tile's box too: the scene is scaled to it, so the canvas's own laid-out box can stay as it was", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const { tell } = boxObservers(true), room = document.createElement("div");
+  let h = 300;
+  const element = tile(400, h);
+  element.getBoundingClientRect = () => new DOMRect(0, 0, h * 4 / 3, h);
+  mount({ ...onStage, canvas: element, gazeFrom: room });
+  h = 600; tell(room, 0, 0);
+  expect([element.width, element.height]).toEqual([800, 600]);
+});
+
+test("a small desktop stage held still (the floating card's) is drawn at twice a plain screen's pixels, as the one that moves; the room's is not", () => {
+  webgl();
+  vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+  const card = tile(400, 225), room = tile(1118, 628), phone = tile(400, 225);
+  mount({ ...onStage, canvas: card, frame: asked({ desktop: true }) });
+  mount({ ...onStage, canvas: room, frame: asked({ desktop: true }) });
+  mount({ ...onStage, canvas: phone, frame: asked({}) });
+  expect([card.width, card.height]).toEqual([800, 450]);
+  expect([room.width, room.height]).toEqual([1118, 628]);
+  expect(phone.height).toBe(288);
+});
+
+test("a face rendered for a larger picture is that many pixels with its own line, and the stage is the list faces' again after it", async () => {
+  webgl();
+  const face = (await host.faceImageAt("t1", "neutral", 240, 3))!, stage = stageFor("face");
+  expect([face.width, face.height]).toEqual([240, 240]);
+  expect([stage.w, stage.leastLine]).toEqual([288, 5.5]);
 });
 
 test("a still face, whose pixels do not depend on the pixel ratio, does not watch it; a sharp one does", () => {
@@ -604,7 +770,7 @@ test("a phone's scene canvas is only as wide as the creature reaches too, at the
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(3);
   rig.reach = 110; rig.rows = { top: 10, bottom: 675 }; // css px from the middle: an iPhone's tile is 376 wide; most of its height
   const { element } = cropped(376, 683);
-  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({ phone: true }) })!;
+  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({}) })!;
   const share = Number(element.style.getPropertyValue("--crop"));
   expect(share).toBeCloseTo((2 * (110 * 1.1 + 14)) / 376, 1);
   expect(share).toBeLessThan(0.8);
@@ -627,7 +793,7 @@ test("a phone's scene canvas holds only the rows the creature reaches: 1:1 with 
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(3);
   rig.reach = 125; rig.rows = { top: 230, bottom: 460 }; // an iPhone's tile, 376 x 683: the creature's rows a third of it
   const { element } = cropped(376, 683);
-  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({ phone: true }) })!;
+  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({}) })!;
   const x = Number(element.style.getPropertyValue("--crop")), y = Number(element.style.getPropertyValue("--crop-y")), top = Number(element.style.getPropertyValue("--crop-top"));
   expect(host.cropRows(230, 460, 683)).toEqual({ y, top });
   expect(top * 683).toBeLessThan(230 - 14);
@@ -664,7 +830,7 @@ test("a phone's scene canvas is whole until the creature stands at its framing, 
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(3);
   rig.reach = 125; // measured, its framing not solved yet
   const { element } = cropped(376, 683);
-  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({ phone: true }) })!;
+  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({}) })!;
   for (const name of ["--crop", "--crop-y", "--crop-top"]) expect(element.style.getPropertyValue(name)).toBe("");
   rig.rows = { top: 230, bottom: 460 };
   rig.framer!.reframed();
@@ -682,7 +848,7 @@ test("a crop, and a step of the governor, are not a new tile: the framing solved
   element.getContext = (() => null) as never;
   let resized: null | (() => void) = null;
   vi.stubGlobal("ResizeObserver", class { constructor(told: () => void) { resized = told; } observe() {} disconnect() {} });
-  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({ phone: true }) })!;
+  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({}) })!;
   vi.unstubAllGlobals();
   live.tick(0); rig.framer!.reframed(); live.tick(0);
   const solved = rig.invalidated, rows = [{ top: 200, bottom: 460 }, { top: 170, bottom: 470 }, { top: 131, bottom: 502 }];
@@ -707,7 +873,7 @@ test("a framing moved in the very step of a frame (a pose solved there) is drawn
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(3);
   rig.reach = 125; rig.rows = { top: 230, bottom: 460 };
   const { element } = cropped(376, 683);
-  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({ phone: true }) })!;
+  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({}) })!;
   const scene = stageFor("scene"), seen: Array<{ h: number; top: string; view: string }> = [], draw = scene.draw.bind(scene);
   scene.draw = (...args: Parameters<typeof draw>) => { seen.push({ h: element.height, top: element.style.getPropertyValue("--crop-top"), view: rig.views.at(-1)! }); draw(...args); };
   live.tick(0);
@@ -727,7 +893,7 @@ test("a stage's new ask that changes a phone's rows is taken by the frame that d
   webgl();
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(3);
   rig.reach = 125; rig.rows = { top: 230, bottom: 460 };
-  const { element } = cropped(376, 683), frame = asked({ phone: true });
+  const { element } = cropped(376, 683), frame = asked({});
   const live = mount({ ...onStage, moving: true, canvas: element, frame })!;
   live.tick(0);
   const was = { h: element.height, top: element.style.getPropertyValue("--crop-top") };
@@ -735,22 +901,25 @@ test("a stage's new ask that changes a phone's rows is taken by the frame that d
   scene.draw = (...args: Parameters<typeof draw>) => { seen.push({ h: element.height, top: element.style.getPropertyValue("--crop-top") }); draw(...args); };
   // the same size of rows, lower down the scene (its top moves, its pixels do not): nothing changes until the frame that draws it
   rig.rows = { top: 330, bottom: 560 };
-  frame.ask({ w: 376, h: 683, dx: 0, dy: 0, phone: true, desktop: false, rest: false, cards: { below: 0, above: 0, xa: 0, xb: 376 }, opener: null });
+  frame.ask({ w: 376, h: 683, dx: 0, dy: 0, desktop: false, rest: false, cards: { below: 0, above: 0, xa: 0, xb: 376 }, opener: null });
   expect({ h: element.height, top: element.style.getPropertyValue("--crop-top") }).toEqual(was);
   live.tick(1);
   expect(seen.at(-1)!.top).not.toBe(was.top);
   expect(seen.at(-1)!.h).toBe(was.h);
 });
 
-test("a stage that is neither a phone's nor a desktop's (a narrow window of the app) is drawn over its whole tile, whatever the creature reaches", () => {
+test("a phone on its side is cropped both ways too: framed as every stage is, its rows are where its pixels go", () => {
   webgl();
   vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(2);
-  rig.reach = 60; rig.rows = { top: 230, bottom: 460 };
-  const { element } = cropped(334, 616);
-  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({ phone: false, desktop: false }) })!;
+  rig.reach = 160; rig.rows = { top: 60, bottom: 240 };
+  const { element } = cropped(818, 330);
+  const live = mount({ ...onStage, moving: true, canvas: element, frame: asked({}) })!;
   live.tick(0);
-  for (const prop of ["--crop", "--crop-y", "--crop-top"]) expect(element.style.getPropertyValue(prop)).toBe("");
-  expect(rig.views).toEqual([]);
+  const x = Number(element.style.getPropertyValue("--crop")), y = Number(element.style.getPropertyValue("--crop-y"));
+  expect(x).toBeLessThan(0.6);
+  expect(host.cropRows(60, 240, 330)).toEqual({ y, top: Number(element.style.getPropertyValue("--crop-top")) });
+  expect(y).toBeLessThan(0.8);
+  expect(element.height).toBe(Math.round(330 * y * 2)); // every device pixel of what it shows
 });
 
 test("a refit that gives the canvas a new tile draws its frame with the framing solved for that tile, not the one stepped before it", () => {
@@ -769,7 +938,7 @@ test("a refit that gives the canvas a new tile draws its frame with the framing 
   const solved = rig.invalidated;
   // the window narrows and the stage asks again: the frame that takes it is drawn with the framing of the narrower tile
   w = 900;
-  frame.ask({ w: 900, h: 876, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: null, opener: null });
+  frame.ask({ w: 900, h: 876, dx: 0, dy: 0, desktop: true, rest: true, cards: null, opener: null });
   live.tick(1);
   expect(rig.invalidated).toBe(solved + 1);
   expect(rig.zooms.at(-1)).toBe(1 + rig.invalidated);

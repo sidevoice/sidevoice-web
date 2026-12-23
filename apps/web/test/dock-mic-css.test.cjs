@@ -37,19 +37,19 @@ test("no switch is left of the dock's devices trigger or of where the level show
   assert.match(raw("src/main.tsx"), /forgetVariant\("level-display"\);/);
 });
 
-test("the caret: 24px wide (28px coarse) at the bar's height, at the pill's round start, a hairline at its end, its chevron alone", () => {
+test("the caret: 24px wide (28px coarse) at the bar's height, at the group's start, a hairline at its end, its chevron alone", () => {
   assert.equal(one(PILL).body, "--dock-caret: 24px; --dock-mic: calc(var(--sv-call-button) - 6px); --dock-meter-at: 8px; position: relative;");
   assert.equal(one(PILL, "(pointer: coarse)").body, "--dock-caret: 28px;");
   const caret = one(`${PILL} .audio-devices-toggle`).body;
   assert.match(caret, /width: var\(--dock-caret\);/);
   assert.doesNotMatch(caret, /height/, "the bar's height, as today's button");
-  assert.match(caret, /border-start-start-radius: var\(--sv-radius-pill\); border-end-start-radius: var\(--sv-radius-pill\);/);
+  assert.match(caret, /border-start-start-radius: var\(--dock-corner\); border-end-start-radius: var\(--dock-corner\);/);
   assert.match(one(`${PILL} .audio-devices-toggle::after`).body, /inset-block: 14px; inset-inline-end: 0; width: 1px; background: var\(--sv-hairline-strong\);/);
   assert.equal(one(`${PILL} .audio-devices-toggle .mic-wave`).body, "display: none;");
   assert.equal(one(`${PILL} .audio-devices-toggle .audio-chevron`).body, "width: 14px; height: 14px; opacity: 1;");
 });
 
-test("the microphone: the pill's round end, the bar's height, 6px narrower than the bar's buttons, its icon right after the meter", () => {
+test("the microphone: the group's end, the bar's height, 6px narrower than the bar's buttons, its icon right after the meter", () => {
   const mic = one(`${PILL} #mute`).body;
   assert.match(mic, /width: var\(--dock-mic\); padding-inline-start: calc\(var\(--dock-meter-at\) \+ 4px\); place-items: center start;/);
   assert.match(mic, /border-start-start-radius: 0; border-end-start-radius: 0;/);

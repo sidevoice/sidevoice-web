@@ -20,11 +20,10 @@ function creature({ tall = 300, mid0 = 330, slope0 = 400, shadow = 0 } = {}) {
 const near = (a: number, b: number, tol = 1.01) => expect(Math.abs(a - b)).toBeLessThanOrEqual(tol);
 
 describe("the tile's bands", () => {
-  test("a gap of max(14px, 3.5% of the tile's height) to the creature, always; a phone keeps room for its name and badge", () => {
-    expect(stageBands(300, false).gap).toBe(14);
-    expect(stageBands(628, false).gap).toBeCloseTo(21.98, 2);
-    expect(stageBands(628, false)).toMatchObject({ floor: 618, ceil: 10 });
-    expect(stageBands(655, true)).toMatchObject({ floor: 597, ceil: 70 });
+  test("a gap of max(14px, 3.5% of the tile's height) to the creature, always", () => {
+    expect(stageBands(300).gap).toBe(14);
+    expect(stageBands(628).gap).toBeCloseTo(21.98, 2);
+    expect(stageBands(628)).toMatchObject({ floor: 618, ceil: 10 });
   });
 
   test("the voice text's type follows the tile: u = min(w/900, h/600), the agent's clamp(25.6u, 18, 34), the person's clamp(22.4u, 16, 28), lines on whole px", () => {
@@ -40,7 +39,7 @@ describe("the tile's bands", () => {
 });
 
 describe("capCentre", () => {
-  const vh = 628, { floor, ceil, gap } = stageBands(vh, false);
+  const vh = 628, { floor, ceil, gap } = stageBands(vh);
 
   test("room enough: the creature's drawn middle at the optical centre, 46% from the top, at the nearest step", () => {
     const { probe } = creature();
@@ -87,8 +86,29 @@ describe("capCentre", () => {
     expect(cardTop + card).toBeLessThanOrEqual(floor + 1.01);
   });
 
+  test("off the centre it keeps the size the height left over the card allows, not the furthest step", () => {
+    const short = 200, b = stageBands(short), card = 89;
+    const room = b.floor - card - b.gap - b.ceil;
+    const f = capCentre(creature({ tall: 200, mid0: 100 }).probe, 0, card, short, b.ceil, b.floor, b.gap, 0, 1);
+    expect(f.zk).toBeLessThan(3.4 - 0.08);
+    expect(f.low - f.top).toBeLessThanOrEqual(room);
+    // one step nearer is taller than the room
+    expect(200 / (f.zk - 0.08)).toBeGreaterThan(room);
+    expect(f.top).toBeGreaterThanOrEqual(b.ceil - 1.01);
+    near(f.low, b.floor - card - b.gap);
+  });
+
+  test("what it acts out over its head counts in that room: it is not pushed down onto the card", () => {
+    const short = 200, b = stageBands(short), card = 89;
+    const { probe } = creature({ tall: 170, mid0: 100 });
+    const reachRows = (lift: number, zk: number) => { const r = probe.rows(lift, zk, 0, 1); return { top: r.top - (r.low - r.top) / 2, bottom: r.low }; };
+    const f = capCentre({ ...probe, reachRows }, 0, card, short, b.ceil, b.floor, b.gap, 0, 1);
+    expect(reachRows(f.lift, f.zk).top).toBeGreaterThanOrEqual(0);
+    near(f.low, b.floor - card - b.gap);
+  });
+
   test("a tile too short for the card and the creature both: it never rises out of the tile, its top kept on it", () => {
-    const vh2 = 95, b = stageBands(vh2, false), f = capCentre(creature({ tall: 300, mid0: 60 }).probe, 0, 102, vh2, b.ceil, b.floor, b.gap, 0, 1);
+    const vh2 = 95, b = stageBands(vh2), f = capCentre(creature({ tall: 300, mid0: 60 }).probe, 0, 102, vh2, b.ceil, b.floor, b.gap, 0, 1);
     expect(f.top).toBeGreaterThanOrEqual(-1.01);
     expect(f.low).toBeLessThanOrEqual(vh2);
   });
@@ -97,7 +117,7 @@ describe("capCentre", () => {
     for (const card of [0, 60, 120, 180, 240, 300, 360]) for (const shadow of [0, 12]) {
       const f = capCentre(creature({ shadow }).probe, 0, card, vh, ceil, floor, gap, 0, 1118);
       const top = f.low + gap;
-      expect(top - f.low).toBeGreaterThanOrEqual(stageBands(vh, false).gap - 1e-9);
+      expect(top - f.low).toBeGreaterThanOrEqual(stageBands(vh).gap - 1e-9);
       expect(top + card).toBeLessThanOrEqual(floor + 1.01);
     }
   });
@@ -135,7 +155,7 @@ describe("easing", () => {
 });
 
 describe("the channel", () => {
-  const ask = { w: 1118, h: 628, dx: 0, dy: 0, phone: false, desktop: true, rest: true, cards: { below: 144, above: 0, xa: 209, xb: 909 }, opener: null };
+  const ask = { w: 1118, h: 628, dx: 0, dy: 0, desktop: true, rest: true, cards: { below: 144, above: 0, xa: 209, xb: 909 }, opener: null };
 
   test("an ask the same as the last is not passed on; a changed one is", () => {
     const frame = new StageFrame(), heard = vi.fn();
@@ -184,11 +204,13 @@ describe("capCentre finds the reference's step with fewer trial renders", () => 
   }
   test.each([[300, 0], [300, 200], [420, 144], [520, 260], [600, 420], [360, 0], [520, 0], [900, 0]])("a creature %d px tall, a card %d px", (tall, card) => {
     for (const vh of [538, 628, 655]) {
-      const { floor, ceil, gap } = stageBands(vh, vh === 655);
+      const { floor, ceil, gap } = stageBands(vh);
       const a = creature({ tall, mid0: vh * 0.55 }), b = creature({ tall, mid0: vh * 0.55 });
       const fast = capCentre(a.probe, 0, card, vh, ceil, floor, gap, 0, 1), ref = scan(b.probe, 0, card, vh, ceil, floor, gap);
+      // (where nothing fits at the centre, the step is chosen from the room over the card instead of the reference's furthest)
+      if (!ref.fits) continue;
       expect(fast.zk).toBeCloseTo(ref.zk, 9);
-      if (ref.fits) expect(fast.lift).toBeCloseTo(ref.lift, 6);
+      expect(fast.lift).toBeCloseTo(ref.lift, 6);
       expect(a.calls.length).toBeLessThanOrEqual(b.calls.length);
     }
   });

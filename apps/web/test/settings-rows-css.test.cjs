@@ -45,7 +45,7 @@ test("an agent's row in a narrow list: the list's width decides (a container), t
   assert.doesNotMatch(css, /data-host-agent-actions|host-agent-primary-action/);
   // The status line's words leave their (i) its room; the readiness chip goes under them, whole, when it does not fit.
   assert.match(rule(narrow, ".host-agent-status-line"), /flex-wrap: wrap;/);
-  assert.match(rule(narrow, ".host-agent-status:not(:last-child)"), /max-width: calc\(100% - 28px\);/);
+  assert.match(rule(narrow, ".host-agent-status:not(:last-child)"), /max-width: calc\(100% - var\(--sv-control-sm\) - var\(--sv-space-1\)\);/);
   // The name and the line under it wrap between words, never cut; the badge keeps its own rule (one line, T4).
   assert.match(rule(narrow, ".host-agent-name"), /white-space: normal;/);
   assert.match(rule(narrow, ".host-agent-status"), /white-space: normal;/);
@@ -66,8 +66,8 @@ test("the nav's mark (decided: A, 70%, 4px inside): a capsule rounded at both en
   assert.match(mark, /border-radius: var\(--sv-radius-pill\);/);
   assert.match(mark, /inset-inline-start: 4px;/);
   assert.doesNotMatch(mark, /height: \d+px/);
-  // The pill is the accent's soft fill; the comparison's other shapes and knobs are gone.
-  assert.match(rule(css, ".ui-nav-indicator"), /background: var\(--sv-accent-soft\);/);
+  // The pill is the selected fill; the comparison's other shapes and knobs are gone.
+  assert.match(rule(css, ".ui-nav-indicator"), /background: var\(--sv-selected\);/);
   assert.doesNotMatch(css + read("features/highlights/highlights.css"), /data-nav-indicator|--ui-nav-mark/);
 });
 

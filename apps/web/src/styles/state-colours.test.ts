@@ -36,8 +36,7 @@ test("no other stylesheet spells a state's hex: they ask the token", () => {
   const hexes = [...tokens.matchAll(/--sv-state-[a-z]+: (#[0-9a-f]{6});/g)].map((match) => match[1]);
   expect(hexes).toHaveLength(12);
   // The one that is also the brand's: needs-you's mustard is the brand's other voice (`--sv-voice`, ui/styles/tokens.css), which names it itself.
-  // And the transcript's own violet, the design reference's ink for a read receipt, which is not a state.
-  const brand = /--sv-voice: #e0a82e;|var\(--sv-voice, #e0a82e\)|--tr-accent: #6b4fd8;/g;
+  const brand = /--sv-voice: #e0a82e;|var\(--sv-voice, #e0a82e\)/g;
   for (const [file, css] of others) for (const hex of hexes) expect(css.toLowerCase().replace(brand, ""), file + " " + hex).not.toContain(hex);
 });
 
@@ -47,10 +46,10 @@ function rules(css: string, selector: string): string[] {
 }
 
 test("the words of a state are never tinted: only its dot or icon wears the colour", () => {
-  const card = sheet("call-card.css"), view = sheet("call-view.css"), room = sheet("room.css");
+  const card = sheet("call-card.css"), view = sheet("call-view.css"), room = sheet("room.css"), module = sheet("ui/styles/components.css");
   const tinted = /(^|[;\s])color:\s*var\(--sv-(state|warning|danger|positive|voice)/;
   // The floating card's state line and the stage's can't-receive chip say it in the ink; the dot, the icon and a wash carry the colour.
-  for (const declarations of [...rules(card, ".card-state"), ...rules(view, ".stage-holding"), ...rules(view, ".call-details-holding")]) expect(declarations).not.toMatch(tinted);
+  for (const declarations of [...rules(card, ".card-state"), ...rules(view, ".stage-holding"), ...rules(module, ".ui-dl-state")]) expect(declarations).not.toMatch(tinted);
   // The conversation list's lines, as the sidebar's own comment says.
   for (const declarations of [...rules(room, ".person-sub"), ...rules(room, ".sidebar-state-text"), ...rules(room, ".person-name")]) expect(declarations).not.toMatch(tinted);
 });

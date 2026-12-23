@@ -1,21 +1,16 @@
 .voice-picker-trigger { justify-content: space-between; }
-.voice-picker { width: min(390px, calc(100vw - 24px)); padding: 0; gap: 0; overflow: hidden; }
-.voice-picker-command { min-width: 0; }
-.voice-picker-tools { padding: 10px; border-bottom: 1px solid var(--sv-border); }
-.voice-picker-search { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 4px 5px 4px 11px; border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-md); color: var(--sv-text-muted); background: var(--sv-input-bg); }
-.voice-picker-search:focus-within { outline: 2px solid var(--sv-focus); outline-offset: 1px; }
-.voice-picker-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--sv-text); font: inherit; }
-@media (any-pointer: coarse) { .voice-picker-search input { font-size: max(16px, var(--sv-font-md)); } }
-.voice-picker-search input::placeholder { color: var(--sv-text-subtle); }
-/* The language filter beside the search: as wide as its value, up to 150px. */
-.voice-picker-search .ui-select { flex: none; width: auto; max-width: 150px; background-color: var(--sv-surface-raised); }
-.voice-picker-list { max-height: min(320px, 48vh); overflow: auto; overscroll-behavior: contain; padding: 6px; }
-.voice-picker-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 6px 10px; border-radius: var(--sv-radius-sm); cursor: pointer; outline: 0; }
-.voice-picker-item[data-current] { color: var(--sv-accent-text); }
-.voice-picker-item[data-current] > svg { flex: none; }
-.voice-picker-item[data-current="true"] { background: var(--sv-accent-soft); }
-.voice-picker-item[aria-selected="true"] { background: var(--sv-hover); }
-.voice-picker-item-main { display: flex; flex: 1; align-items: baseline; gap: 10px; min-width: 0; }
-.voice-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--sv-text); }
-.voice-picker-meta { flex: none; max-width: 48%; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
+.voice-picker { width: min(440px, calc(100vw - 24px)); overflow: hidden; }
+/* The tools and the list keep their own padding; on a short screen the list gives way, not the search over it. */
+.voice-picker-command { display: flex; flex-direction: column; min-width: 0; }
+.voice-picker-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1-5); padding: var(--sv-space-1-5); border-bottom: 1px solid var(--sv-hairline); }
+/* The search comes first: it takes what the filter leaves, which is room for "all languages" in any of them. Under a
+   finger both are bigger, and the panel is wider for it; on a phone held upright each takes its own line, the search
+   first. */
+.voice-picker-search { flex: 1 1 12rem; }
+.voice-picker-tools > .voice-picker-language { flex: 0 0 13rem; width: auto; }
+@media (pointer: coarse) { .voice-picker { width: min(32rem, calc(100vw - 24px)); } .voice-picker-tools > .voice-picker-language { flex-basis: 15rem; } }
+@media (max-width: 599px) { .voice-picker-search, .voice-picker-tools > .voice-picker-language { flex-basis: 100%; } }
+.voice-picker-list { min-height: var(--sv-row); max-height: min(320px, 48vh); overflow: auto; overscroll-behavior: contain; padding: var(--sv-space-1-5); scroll-padding-block: 28px; }
+.voice-picker-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-picker-meta { max-width: 9rem; overflow: hidden; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-overflow: ellipsis; white-space: nowrap; }
 .voice-picker-empty { padding: 18px 12px; text-align: center; color: var(--sv-text-muted); }

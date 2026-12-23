@@ -4,7 +4,7 @@
 .host-agents-heading, .host-agent-main { display: flex; align-items: center; gap: var(--sv-space-3); min-width: 0; }
 .host-agents-heading { gap: var(--sv-space-2); }
 .host-agents-scanned { flex: 1; min-width: 0; overflow: hidden; font-size: var(--sv-font-xs); color: var(--sv-text-subtle); white-space: nowrap; text-overflow: ellipsis; }
-.host-agent-rows { --host-agent-mark: 36px; display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-sm); overflow: hidden; }
+.host-agent-rows { --host-agent-mark: 36px; display: grid; margin: 0; padding: 0; list-style: none; }
 .host-agent-row { min-width: 0; }
 .host-agent-row + .host-agent-row { border-top: 1px solid var(--sv-hairline); }
 .host-agent-main { padding: 14px var(--sv-space-5); }
@@ -76,9 +76,11 @@
   .host-agent-name { flex-wrap: wrap; overflow: visible; white-space: normal; }
   .host-agent-status { white-space: normal; }
   .host-agent-status-line { flex-wrap: wrap; row-gap: var(--sv-space-1); }
-  /* The words never take the (i)'s room (24px and its gap), so it is never sent to a line of its own. */
-  .host-agent-status:not(:last-child) { max-width: calc(100% - 28px); }
-  .host-agent-actions { grid-column: 2; flex-wrap: wrap; justify-content: flex-start; gap: var(--sv-space-2); }
+  /* The words never take the (i)'s room, so it is never sent to a line of its own. */
+  .host-agent-status:not(:last-child) { max-width: calc(100% - var(--sv-control-sm) - var(--sv-space-1)); }
+  /* A quiet button's words start where the name does (its padding hangs out); beside another it stands as far as before. */
+  .host-agent-actions { grid-column: 2; flex-wrap: wrap; justify-content: flex-start; gap: var(--sv-space-2) var(--sv-space-5); }
+  .host-agent-quiet { margin-inline-start: calc(-1 * var(--sv-space-3)); }
   .host-agent-actions:empty { display: none; }
   .host-agent-failure, .host-agent-panel { margin-inline: var(--sv-space-4); }
 }

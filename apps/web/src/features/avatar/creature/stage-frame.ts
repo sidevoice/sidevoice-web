@@ -6,8 +6,8 @@
  * It steps back (smaller: the camera's distance times `zk`) only when the largest card of either turn would not fit under
  * or over it; where even the furthest step leaves no room there, it rises off the optical centre rather than let a card
  * touch it. A card keeps a gap to it, always: max(14px, 3.5% of the tile's height). The creature is as large at rest (idle,
- * working, present: nothing said) as during a turn, whenever no card needs it to step back; a phone keeps one framing for
- * all. Framing changes ease at FRAME_EASE a frame.
+ * working, present: nothing said) as during a turn, whenever no card needs it to step back. Framing changes ease at
+ * FRAME_EASE a frame.
  *
  * What is drawn is measured on the pixels (`FrameProbe`, the creature host renders a trial framing and reads its rows):
  * seen from above, a body's front bulge, its ink and its shadow come lower than its centre's foot, and a hat higher than
@@ -48,9 +48,9 @@ export interface FrameTarget extends Framing { low: number; top: number; head: n
   reach?: number }
 
 /** The tile's bands for a tile `vh` tall: what the cards may use (from `ceil` down to `floor`) and the gap kept to the
- *  creature. A phone keeps room for the name over the tile's top and the badge and the transcript's button at its foot. */
-export function stageBands(vh: number, phone: boolean): { floor: number; ceil: number; gap: number } {
-  return { floor: vh - (phone ? 58 : 10), ceil: phone ? 70 : 10, gap: Math.max(14, vh * 0.035) };
+ *  creature. */
+export function stageBands(vh: number): { floor: number; ceil: number; gap: number } {
+  return { floor: vh - 10, ceil: 10, gap: Math.max(14, vh * 0.035) };
 }
 
 /** The voice text's unit and type, sized by the tile (the product's stage text, call-view.css, as the reference sizes
@@ -115,10 +115,21 @@ export function* capCentreSteps(probe: FrameProbe, hTop: number, hBot: number, v
   if (!r.fits) {
     // ... but never out of the tile: its top stays on it (a tile too short for a card and the creature both, as a phone on
     // its side: the card then waits, unseen, rather than cover it: StageVoice)
-    const zk = best.zk, wantLow = Math.max(floor - hBot - gap - swayRoom(best.low, best.top), best.low - best.top);
-    yield;
-    let lift = best.lift, m = probe.rows(lift, zk, xa, xb);
-    for (let n = 0; n < 7 && Math.abs(m.low - wantLow) > 1; n++) { lift += (m.low - wantLow) / probe.slope(zk); yield; m = probe.rows(lift, zk, xa, xb); }
+    // Off the centre it is as large as the height left over the card allows, with what it acts out; where even the furthest
+    // step is taller than that, it keeps the furthest.
+    const cardTop = floor - hBot - gap, room = cardTop - ceil, far = r.f;
+    const up = probe.reachRows && room > 0 ? far.low - probe.reachRows(far.lift, far.zk).top : 0;
+    const scale = room > 0 ? Math.max(((far.low - far.top) * (1 + sway)) / room, up / cardTop) : Infinity;
+    let zk = far.zk, lift = far.lift, m: Rows;
+    for (let j = Math.max(0, Math.min(last, Math.ceil((far.zk * scale - zk0) / ZK_STEP - 1e-6))); ; j++) {
+      best = (yield* at(j)).f;
+      zk = best.zk; lift = best.lift;
+      const wantLow = Math.max(cardTop - swayRoom(best.low, best.top), best.low - best.top);
+      yield;
+      m = probe.rows(lift, zk, xa, xb);
+      for (let n = 0; n < 7 && Math.abs(m.low - wantLow) > 1; n++) { lift += (m.low - wantLow) / probe.slope(zk); yield; m = probe.rows(lift, zk, xa, xb); }
+      if (j >= last || (m.top >= ceil - 1 && !(probe.reachRows && probe.reachRows(lift, zk).top < 0))) break;
+    }
     best = { lift, zk, low: m.low, top: m.top, head: (m.low - m.top) / 3 };
     // What it acts out stays on the tile too, both ends (the card then waits, unseen): where it is taller than the tile, stepped back
     // until it is not; then its lift kept between what keeps its top on the tile and what keeps its foot on it, as near the cards'
@@ -156,11 +167,11 @@ export interface FrameCards { below: number; above: number; xa: number; xb: numb
 
 /** What the stage asks of the framing: the tile's inner size, where the creature's canvas sits in it (`dx`, `dy`: its
  *  top left corner, css px from the tile's inner top left: the scene it is drawn in may overhang the tile's border),
- *  whether it is a phone, whether nothing is said (a desktop then needs no cards measured), and the cards measured (none yet:
+ *  what the device is, whether nothing is said (no cards need measuring then), and the cards measured (none yet:
  *  the turn's framing waits for them). Everything the stage reads back is in the tile's inner px too. */
-export interface FrameAsk { w: number; h: number; dx: number; dy: number; phone: boolean;
-  /** Whether the device is a desktop's (a fine pointer, or the desktop app's window), not a handset: a phone on its side asks
-   *  `phone: false` (its framing has no landscape) but is not a desktop, and keeps a phone's fill. */
+export interface FrameAsk { w: number; h: number; dx: number; dy: number;
+  /** Whether the device is a desktop's (a fine pointer, or the desktop app's window), not a handset (either way up): a phone's stage is
+   *  framed as a desktop's is, and keeps a phone's fill. */
   desktop: boolean; rest: boolean; cards: FrameCards | null;
   /** Whose turn the agent's state says it is (the pose a turn opened by it is fitted on); null: none (a card up while it works). */
   opener: "listening" | "speaking" | null }
@@ -204,7 +215,7 @@ export class StageFrame {
   /** The stage's ask, from the DOM side; the host is told when it changed. */
   ask(next: FrameAsk) {
     const was = this.asked;
-    if (was && was.w === next.w && was.h === next.h && was.dx === next.dx && was.dy === next.dy && was.phone === next.phone && was.desktop === next.desktop && was.rest === next.rest
+    if (was && was.w === next.w && was.h === next.h && was.dx === next.dx && was.dy === next.dy && was.desktop === next.desktop && was.rest === next.rest
       && was.opener === next.opener && sameCards(was.cards, next.cards)) return;
     this.asked = next;
     for (const fn of this.onAsk) fn();

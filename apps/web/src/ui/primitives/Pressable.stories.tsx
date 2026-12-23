@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 /** A heading that opens its details: hover it, press it, Tab to it. */
 export const OpensItsDetails: Story = {
   render: (args) => <Pressable {...args} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 8px" }}>
-    <span style={{ fontWeight: 650 }}>Claude</span><span style={{ color: "var(--sv-text-muted)" }}>in this conversation</span><ChevronIcon size={14} />
+    <span style={{ fontWeight: "var(--sv-weight-semibold)" }}>Claude</span><span style={{ color: "var(--sv-text-muted)" }}>in this conversation</span><ChevronIcon size={14} />
   </Pressable>,
 };
 
@@ -27,7 +27,7 @@ export const OpensItsDetails: Story = {
 export const Avatar: Story = {
   args: { shape: "circle" },
   render: (args) => <Pressable {...args} aria-label="Your account" style={{ display: "grid", placeItems: "center", width: 40, height: 40 }}>
-    <span aria-hidden style={{ display: "grid", placeItems: "center", width: 32, height: 32, borderRadius: "50%", background: "var(--sv-accent-soft)", color: "var(--sv-accent-text)", fontWeight: 650 }}>R</span>
+    <span aria-hidden style={{ display: "grid", placeItems: "center", width: 32, height: 32, borderRadius: "50%", background: "var(--sv-accent-soft)", color: "var(--sv-accent-text)", fontWeight: "var(--sv-weight-semibold)" }}>R</span>
   </Pressable>,
 };
 

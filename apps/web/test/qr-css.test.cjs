@@ -1,7 +1,7 @@
 const fs = require("node:fs"), test = require("node:test"), assert = require("node:assert/strict");
 
 /* The QR code's tile (ui/primitives/QrCode.tsx) is what a camera reads: white, its symbol dark on it in one colour, the
- * brand's berenjena (the operator's look, T54), fixed in every theme, palette and contrast mode; its corners the nested
+ * violet's deep step (the premium redesign, 2026-12-22; before it the brand's berenjena, T54), fixed in every theme, palette and contrast mode; its corners the nested
  * radii QrCode sets, else never past the quiet zone; it shrinks with a narrow container; the mark (the brand's tile) drawn
  * as it is. jsdom reads no stylesheet, so these are held here. The catalogue's QR editor (QrCodeLab) colours its own paths,
  * never through this sheet. */
@@ -13,7 +13,7 @@ const rule = (selector) => {
   return found[2];
 };
 /** The brand's palette (brand-resources, color/palette.json): the colours a module may be, and the two too light for one. */
-const BRAND = { berenjena: "#4a2f6b", noche: "#2a1a40", lila: "#c9b6ec", mostaza: "#e0a82e" };
+const BRAND = { berenjena: "#4a2f6b", violet: "#4c319c", noche: "#2a1a40", lila: "#c9b6ec", mostaza: "#e0a82e" };
 /** The tile's custom properties, each resolved down to a colour. */
 function colours() {
   const vars = Object.fromEntries([...rule(".ui-qr-tile").matchAll(/(--[\w-]+): ([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
@@ -41,10 +41,10 @@ test("the tile is white, its ink fixed, never a theme's or a palette's", () => {
   for (const sheet of ["ui/styles/tokens.css", "ui/styles/base.css"]) assert.ok(!read(sheet).includes("ui-qr"), sheet);
 });
 
-test("the symbol is the brand's berenjena, far past 4.5:1 on the white", () => {
+test("the symbol is the violet's deep step, far past 4.5:1 on the white (a camera reads dark on light)", () => {
   const ink = colours()["--ui-qr-ink"];
-  assert.equal(ink, BRAND.berenjena);
-  assert.ok(onWhite(ink) >= 4.5, `${ink}: ${onWhite(ink).toFixed(2)}`);
+  assert.equal(ink, BRAND.violet);
+  assert.ok(onWhite(ink) >= 9, `${ink}: ${onWhite(ink).toFixed(2)}`);
 });
 
 test("the lila and the mostaza, too light for a module, are never one: only the mark wears them", () => {

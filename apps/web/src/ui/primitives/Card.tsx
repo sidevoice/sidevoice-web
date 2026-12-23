@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { CheckIcon, OpenPageIcon } from "../icons/Icons";
 import { useRadioGroupDisabled, useRadioItem } from "./radio-item";
@@ -9,23 +9,26 @@ export function Card({ className, padded = true, ...props }: HTMLAttributes<HTML
   return <div className={cn("ui-card", padded && "ui-card--padded", className)} {...props} />;
 }
 
-/* A whole card that is one choice of a few (inside a RadioGroup, or a `role="radiogroup"`): selected, a 1.5px accent ring on the
- * accent's tint and a check badge that scales in at its corner, so the choice never rests on colour alone. `compact`: a 40px
+/* A whole card that is one choice of a few (inside a RadioGroup, or a `role="radiogroup"`): chosen, the selected
+ * fill of a list's row and a menu's violet check inside its corner, so the choice never rests on colour alone. `compact`: a 40px
  * radio row for a popover's list (a radio dot at its start, a `count` at its end). It is chosen by its own `selected` and
  * `onSelect`, or, given a `value` instead, by the RadioGroup it is in (its `value` and `onValueChange`; a `value` outside a group
  * chooses nothing). A disabled group disables it either way. */
-/** `check`: where the selected mark sits — "float" (default) overhangs the corner, raised on its own shadow like the creature
- *  beside a transcript bubble; "inset" is the earlier mark inside the corner (kept as an option, operator 2026-11-30). */
+/** `picture`: what the choice looks like, drawn over its words. With it the card is a tile: no box of its own (it stands on
+ *  a group's card, and a box never holds another), its selected ring round the picture. */
+/** `check`: how the mark arrives, inside the corner either way — "float" (default) pops up into its place; "inset" only grows
+ *  in it. */
 type Chosen = { selected: boolean; onSelect: () => void; value?: never } | { value: string; selected?: never; onSelect?: never };
-export type ChoiceCardProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onSelect" | "value"> & Chosen & { compact?: boolean; count?: number; check?: "float" | "inset" };
-export function ChoiceCard({ selected, onSelect, value, compact = false, count, check = "float", disabled, className, children, ...props }: ChoiceCardProps) {
+export type ChoiceCardProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onSelect" | "value"> & Chosen & { compact?: boolean; count?: number; check?: "float" | "inset"; picture?: ReactNode };
+export function ChoiceCard({ selected, onSelect, value, compact = false, count, check = "float", picture, disabled, className, children, ...props }: ChoiceCardProps) {
   const item = useRadioItem(value);
   const groupDisabled = useRadioGroupDisabled();
   const chosen = item ? item.checked : !!selected;
   return (
-    <button type="button" role="radio" aria-checked={chosen} className={cn("ui-card ui-card--interactive ui-choice", compact ? "ui-choice--compact" : "ui-card--padded", className)} data-selected={chosen || undefined} data-check={compact ? undefined : check}
+    <button type="button" role="radio" aria-checked={chosen} className={cn("ui-card ui-card--interactive ui-choice", compact ? "ui-choice--compact" : picture ? "ui-choice--tile" : "ui-card--padded", className)} data-selected={chosen || undefined} data-check={compact ? undefined : check}
       disabled={disabled || groupDisabled || undefined} onClick={item ? () => { if (!item.checked) item.select(); } : onSelect} {...props}>
       {compact ? <span className="ui-choice-radio" aria-hidden /> : <span className="ui-card-check" aria-hidden><CheckIcon /></span>}
+      {picture && <span className="ui-choice-picture">{picture}</span>}
       {compact ? <span className="ui-choice-label">{children}</span> : children}
       {compact && count !== undefined && <span className="ui-choice-count">{count}</span>}
     </button>
@@ -50,12 +53,14 @@ export function Section({ title, description, actions, id, className, children }
   );
 }
 
-/* A group of rows on one card, with an optional title above it, and under the title a `note` (an Alert) that says
- * something about the whole group. */
-export function Group({ title, note, className, children }: { title?: ReactNode; note?: ReactNode; className?: string; children: ReactNode }) {
+/* A group of rows on one card, with an optional title above it (`actions` at the title's end: a search over the group's
+ * list), and under the title a `note` (an Alert) that says something about the whole group. A `titleId` names the group
+ * as a region. */
+export function Group({ title, titleId, actions, note, className, children }: { title?: ReactNode; titleId?: string; actions?: ReactNode; note?: ReactNode; className?: string; children: ReactNode }) {
+  const heading = title && <h3 className="ui-group-title" id={titleId}>{title}</h3>;
   return (
-    <div className={cn("ui-group", className)}>
-      {title && <h3 className="ui-group-title">{title}</h3>}
+    <div className={cn("ui-group", className)} role={titleId ? "region" : undefined} aria-labelledby={titleId}>
+      {actions ? <header className="ui-group-head">{heading}{actions}</header> : heading}
       {note}
       <div className="ui-group-card">{children}</div>
     </div>
@@ -63,15 +68,16 @@ export function Group({ title, note, className, children }: { title?: ReactNode;
 }
 
 /* One row of a group: what it sets (and a line about it) beside its control; stacked when the group is narrow. A
- * `block` row puts a whole block (a model's preparation, a list) under its label. A `disabled` row is one that cannot act
+ * `block` row puts a whole block (a list, a try) under its label. A `disabled` row is one that cannot act
  * now (another setting turns it off): its words in the disabled ink, its control disabled by its owner. A `wide` row gives
- * its control the field's column (280px), which a Select, an Input and a Slider take by themselves: for a control whose
+ * its control the field's column (336px, narrower in a narrower card), which a Select, an Input and a Slider take by themselves. An `inline` row keeps its
+ * control beside its words at every width (a small action or a badge). The column is for a control whose
  * width changes (a button and the bar that comes beside it), so the row's words never move. `lead`: something before its words
  * (an app's icon), laid out by the row's caller. `more`: what follows its words in their column (a note, the trigger of a
  * disclosure); `panel`: what such a trigger opens, under the whole row (a DisclosurePanel, placed by its caller). */
-export function Row({ label, description, htmlFor, block = false, wide = false, disabled = false, lead, more, panel, children, className }: { label: ReactNode; description?: ReactNode; htmlFor?: string; block?: boolean; wide?: boolean; disabled?: boolean; lead?: ReactNode; more?: ReactNode; panel?: ReactNode; children?: ReactNode; className?: string }) {
+export function Row({ label, description, htmlFor, block = false, wide = false, inline = false, disabled = false, lead, more, panel, children, className }: { label: ReactNode; description?: ReactNode; htmlFor?: string; block?: boolean; wide?: boolean; inline?: boolean; disabled?: boolean; lead?: ReactNode; more?: ReactNode; panel?: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <div className={cn("ui-row", block && "ui-row--block", wide && "ui-row--wide", className)} data-disabled={disabled || undefined}>
+    <div className={cn("ui-row", block && "ui-row--block", wide && "ui-row--wide", inline && "ui-row--inline", className)} data-disabled={disabled || undefined}>
       {lead}
       <div className="ui-row-text">
         {htmlFor ? <label className="ui-row-label" htmlFor={htmlFor}>{label}</label> : <span className="ui-row-label">{label}</span>}
@@ -83,6 +89,20 @@ export function Row({ label, description, htmlFor, block = false, wide = false, 
     </div>
   );
 }
+
+/* Parts of a group's card that are rows of it, or belong to its rows: a `RowStack` keeps several together as one (a
+ * model's preparation: its pickers, facts and actions), divided from what comes before it as a row is, its rows and parts
+ * divided among themselves. */
+export const RowStack = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function RowStack({ className, ...props }, ref) {
+  return <div ref={ref} {...props} className={cn("ui-rows", className)} />;
+});
+
+/** A part that is not a setting beside a control (a line of facts, a provider with its mark and actions, a disclosure):
+ *  the row's inset, its content laid out by the caller. `joined`: it says more about the row above it, so no line and no
+ *  room of its own between them. */
+export const RowPart = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & { joined?: boolean }>(function RowPart({ joined = false, className, ...props }, ref) {
+  return <div ref={ref} {...props} className={cn("ui-row-part", className)} data-joined={joined || undefined} />;
+});
 
 type ListRowOwn = {
   /** A 40px tile (a logo), a 32px avatar, or a 24px icon when compact. */

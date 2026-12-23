@@ -9,7 +9,7 @@ import "./settings.css";
 
 /* Settings › Call, under "While the agent works": which thinking sound, how loud, how often, and a try of it — four Rows of
  * the group, the parent's own "Play a sound" row above them (not shown). Drawn as every settings row is (T21): the label and
- * its line, the control in the field's column (280px) — the Select; the volume and the frequency on the Slider; then Try.
+ * its line, the control in the field's column (336px at most) — the Select; the volume and the frequency on the Slider; then Try.
  *
  * The volume is an offset in dB from the sound's own level, read with its sign, and the frequency a factor on the sound's
  * own gaps between plays, read as the gaps it makes ("every 7–10 s"). Normal is the sound's own level and cadence: at it
@@ -133,7 +133,7 @@ function Phones() {
   </div>;
 }
 
-/** On a phone: under 560px each Row stacks, its control under its words at the full width — the Select, the sliders (their
+/** On a phone: under 520px each Row stacks, its control under its words at the full width — the Select, the sliders (their
  *  tracks still ending at one place, the thumb 44px to touch), and Try with the seconds left beside it. At 320, 360 and
  *  390px, in a phone's type and controls, or a desktop's (the desktop app's narrow window). */
 export const OnAPhone: Story = {

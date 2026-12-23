@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("a reply cut off is a balloon like a complete one, the rest quiet after the cut and its Interrupted tag, in both themes", async ({ page }) => {
+test("a reply cut off is drawn like a complete one, the rest quiet after the cut and its Interrupted tag, in both themes", async ({ page }) => {
   await page.goto("/voice/");
   await page.evaluate(() => {
     const host = document.createElement("div");
@@ -15,14 +15,33 @@ test("a reply cut off is a balloon like a complete one, the rest quiet after the
     const paints = await page.evaluate((theme) => {
       document.documentElement.dataset.theme = theme;
       const [complete, interrupted] = document.querySelectorAll(".call-layout .chat-bubble");
-      const tag = getComputedStyle(interrupted.querySelector(".cut-tag")), rest = getComputedStyle(interrupted.querySelector(".cut-rest"));
-      return { complete: getComputedStyle(complete).boxShadow, interrupted: getComputedStyle(interrupted).boxShadow, fill: tag.backgroundColor, rest: rest.opacity, mark: getComputedStyle(interrupted.querySelector(".cut-point")).opacity };
+      // How far an element's fill is from what is under it, both painted on a canvas (any colour syntax, any alpha).
+      const shows = (node) => {
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const paint = (colour) => { context.fillStyle = colour; context.fillRect(0, 0, 1, 1); return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+        const under = [];
+        for (let up = node.parentElement; up; up = up.parentElement) under.unshift(getComputedStyle(up).backgroundColor);
+        paint("#fff");
+        const ground = under.map(paint).at(-1), filled = paint(getComputedStyle(node).backgroundColor);
+        return Math.max(...ground.map((value, i) => Math.abs(value - filled[i])));
+      };
+      const rest = getComputedStyle(interrupted.querySelector(".cut-rest"));
+      const box = (node) => { const style = getComputedStyle(node); return [style.backgroundColor, style.borderTopColor, style.boxShadow]; };
+      const page = document.createElement("i");
+      page.style.background = "var(--sv-bg)";
+      document.body.append(page);
+      const white = getComputedStyle(page).backgroundColor;
+      page.remove();
+      return { white, bubble: shows(complete), complete: box(complete), interrupted: box(interrupted), fill: shows(interrupted.querySelector(".cut-tag")), rest: rest.color === getComputedStyle(interrupted).color, mark: getComputedStyle(interrupted.querySelector(".cut-point")).opacity };
     }, theme);
-    expect(paints.complete, theme).not.toBe("none");
-    // The balloon is the same as a complete one: the cut is its words', the rest quiet, and the tag (a Badge, as UnheardReply draws it) with its own fill.
-    expect(paints.interrupted, theme).toBe(paints.complete);
-    expect(paints.fill, theme).not.toBe("rgba(0, 0, 0, 0)");
-    expect(paints.rest, theme).toBe("0.38");
+    // The agent's words are a bubble in the page's own tone, standing out from the transcript's sunken ground (2026-12-22).
+    expect(paints.complete[0], theme).toBe(paints.white);
+    expect(paints.bubble, theme).toBeGreaterThan(3);
+    // An interrupted reply wears the same bubble: the cut is its words', the rest quiet, and the tag (a Badge, as UnheardReply draws it) with its own fill.
+    expect(paints.interrupted, theme).toEqual(paints.complete);
+    expect(paints.fill, theme).toBeGreaterThan(8);
+    // The rest is in a quieter ink than what was heard.
+    expect(paints.rest, theme).toBe(false);
     // The mark at the cut shows on hover only.
     expect(paints.mark, theme).toBe("0");
   }

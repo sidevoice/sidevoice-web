@@ -6,13 +6,19 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 .catalogue-column { min-height: 100%; padding: 16px; background: var(--sv-bg); color: var(--sv-text); font-family: var(--sv-font-sans); }
 .catalogue-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 100vh; }
 .sb-show-main.sb-main-padded { padding: 0; }
+/* A native radio or checkbox in a story's own controls wears the accent, not the browser's blue. */
+.catalogue-column { accent-color: var(--sv-accent); }
+/* A Docs page on a phone: Storybook's own margins go, so a story there is drawn near the width it is made for. */
+@media (max-width: 599px) {
+  #storybook-docs .sbdocs-wrapper { padding: 24px 8px; }
+  #storybook-docs .docs-story { padding: 0; }
+}
 /* Layout helpers for stories that show several specimens at once. */
 .catalogue-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.catalogue-stack { display: grid; gap: 16px; max-width: 640px; }
-.catalogue-label { margin: 0 0 6px; font: 600 var(--sv-font-xs)/1.3 var(--sv-font-mono); color: var(--sv-text-subtle); text-transform: none; }
-/* A dialog's frame shown in the page, over the scrim, as a modal would draw it. */
+.catalogue-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 640px; }
+.catalogue-label { margin: 0 0 6px; font: var(--sv-weight-medium) var(--sv-font-xs)/1.35 var(--sv-font-sans); color: var(--sv-text-subtle); text-transform: none; }
+/* The scrim behind a dialog's frame shown in the page. The frame's own look is the app's: it stands in .ui-confirm-surface. */
 .catalogue-dialog-preview { display: grid; max-width: 560px; padding: 24px; border-radius: var(--sv-radius-xl); background: var(--sv-scrim); }
-.catalogue-dialog-preview .ui-dialog-surface { border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl); background: var(--sv-surface); box-shadow: var(--sv-shadow-lg); }
 /* The logs' box is 540px tall in the app; a story that shows several states of it shortens it. */
 .catalogue-log-short .logview, .catalogue-log-short .logs-status-box { height: 400px; }
 
@@ -28,9 +34,9 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
  * queries read the window, not the column). */
 .catalogue-columns:has(.catalogue-screen) { grid-template-columns: minmax(0, 1fr); }
 
-/* Primitives/Tooltip › Brand wash, on its grounds: its own portal, so its open tooltips are drawn in the theme column around
- * them; each ground a strip of the colour it stands for, with room above its specimen for the bubble. The lila grounds are the
- * ones the wash's top melts into: the conversations column (--sv-bg-sunken), a selected row (--sv-accent-soft), an accent Alert
+/* Primitives/Tooltip › On its grounds: its own portal, so its open tooltips are drawn in the theme column around
+ * them; each ground a strip of the colour it stands for, with room above its specimen for the bubble. The soft violet grounds are the
+ * ones the white bubble is hardly lighter than: the conversations column (--sv-bg-sunken), a selected row (--sv-accent-soft), an accent Alert
  * (as ui/styles/components.css .ui-alert mixes it) and Settings' nav (--sv-bg-subtle). */
 .tooltip-board-wrap { display: grid; gap: 16px; padding: 16px; }
 .tooltip-board { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); }
@@ -42,7 +48,7 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 .tooltip-ground--stage { background: var(--sv-stage-bg); }
 .tooltip-ground--column { background: var(--sv-bg-sunken); padding-top: 24px; padding-bottom: 24px; }
 .tooltip-ground--selected { background: var(--sv-accent-soft); }
-.tooltip-ground--alert { background: color-mix(in srgb, var(--sv-accent-soft) 88%, var(--sv-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 22%, transparent); padding: 12px 12px 64px; }
+.tooltip-ground--alert { background: color-mix(in srgb, var(--sv-accent-soft) 60%, var(--sv-surface)); padding: 12px 12px 64px; }
 .tooltip-ground--nav { background: var(--sv-bg-subtle); }
 .tooltip-ground--tall { padding-top: 132px; }
 
@@ -50,7 +56,7 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
  * conversation's 30rem is the widest). */
 .popover-product { display: grid; grid-template-columns: repeat(2, minmax(31rem, 1fr)); gap: 24px 16px; padding: 16px; }
 .popover-product-specimen { display: grid; align-content: start; justify-items: start; gap: 8px; }
-.popover-product-title { font-size: var(--sv-font-md); font-weight: 650; }
+.popover-product-title { font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); }
 .popover-product-actions { display: flex; justify-content: flex-end; }
 
 
@@ -60,7 +66,7 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
    side. Catalogue only. */
 @media (max-width: 599px) {
   .ui-dialog.confirm-option-card[data-layout="dialog"] { position: fixed; inset: 0; width: auto; height: fit-content; max-width: none; margin: auto max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left)); }
-  .ui-dialog.confirm-option-card[data-layout="dialog"] .ui-dialog-surface { height: auto; max-height: calc(100dvh - 32px); border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
+  .ui-dialog.confirm-option-card[data-layout="dialog"] .ui-dialog-surface { height: auto; max-height: calc(100dvh - 32px); border-radius: var(--sv-radius-lg); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); }
   .ui-dialog.confirm-option-card .ui-dialog-head { min-height: 56px; padding: var(--sv-space-4) var(--sv-space-4) var(--sv-space-2); }
   .ui-dialog.confirm-option-card .ui-dialog-body { padding: 0 var(--sv-space-4) var(--sv-space-4); }
   .ui-dialog.confirm-option-card .ui-dialog-foot { padding: var(--sv-space-3) var(--sv-space-4); }
@@ -71,4 +77,4 @@ body { margin: 0; -webkit-user-select: text; user-select: text; }
 /* Product/Disclosures › Triggers: the rule — every place a disclosure is, its trigger and why, as a plain table. */
 .catalogue-table { width: 100%; border-collapse: collapse; font: var(--sv-font-sm) / 1.4 var(--sv-font-sans); color: var(--sv-text); }
 .catalogue-table th, .catalogue-table td { padding: 8px 10px; border-bottom: 1px solid var(--sv-hairline); text-align: start; vertical-align: top; }
-.catalogue-table th { font-weight: 650; color: var(--sv-text-muted); }
+.catalogue-table th { font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); }

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Command } from "cmdk";
-import { CheckIcon, SearchIcon } from "@sidevoice/ui/icons";
-import { Popover, SelectButton } from "@sidevoice/ui/primitives";
+import { useKeyedList, scrollFade } from "@sidevoice/ui";
+import { SearchIcon } from "@sidevoice/ui/icons";
+import { Input, ListOption, Popover, SelectButton } from "@sidevoice/ui/primitives";
 import { LanguagePicker } from "@sidevoice/ui/composites";
 import { translator } from "../../i18n/translator";
 import "./voice-picker.css";
@@ -34,31 +35,30 @@ export function VoicePicker({ id, value, automatic, voices, onValueChange }: Pro
     (!normalized || [voice.name, voice.id].some((part) => part?.toLocaleLowerCase().includes(normalized))));
   const automaticShown = !language && (!normalized || automatic.toLocaleLowerCase().includes(normalized));
   const chosen = voices.find((voice) => voice.id === value);
+  const keyed = useKeyedList();
   const select = (next: string) => { onValueChange(next); setOpen(false); };
-  const changeOpen = (next: boolean) => { setOpen(next); if (!next) { setQuery(""); setLanguage(""); } };
+  const changeOpen = (next: boolean) => { setOpen(next); keyed.set(false); if (!next) { setQuery(""); setLanguage(""); } };
 
-  return <Popover label={t("voice.voice")} side="bottom" align="start" open={open} onOpenChange={changeOpen} className="voice-picker"
+  return <Popover label={t("voice.voice")} side="bottom" align="start" layout="list" open={open} onOpenChange={changeOpen} className="voice-picker"
     trigger={<SelectButton id={id} open={open} className="voice-picker-trigger" aria-haspopup="dialog" aria-expanded={open} data-value={value}>
       {(chosen?.name ?? chosen?.id ?? value) || automatic}
     </SelectButton>}>
-    <Command className="voice-picker-command" shouldFilter={false} loop label={t("voice.picker.search")}>
+    <Command className="voice-picker-command" shouldFilter={false} loop label={t("voice.picker.search")} onKeyDown={keyed.onKeyDown}>
       <div className="voice-picker-tools">
-        <div className="voice-picker-search"><SearchIcon size={17} />
-          <Command.Input autoFocus value={query} onValueChange={setQuery} aria-label={t("voice.picker.search")} placeholder={t("voice.picker.search")} />
-          {languages.length > 0 && <LanguagePicker id="voice-picker-language" size="sm" value={language} onValueChange={setLanguage} aria-label={t("voice.picker.language")}
-            options={[{ value: "", label: t("voice.picker.allLanguages") }, ...languages.map((tag) => ({ value: tag, label: languageName(tag) }))]} />}
-        </div>
+        <Command.Input asChild autoFocus value={query} onValueChange={(next) => { setQuery(next); keyed.set(true); }} aria-label={t("voice.picker.search")} placeholder={t("voice.picker.search")}>
+          <Input boxClassName="voice-picker-search" leading={<SearchIcon size={16} />} />
+        </Command.Input>
+        {languages.length > 0 && <LanguagePicker id="voice-picker-language" className="voice-picker-language" value={language} onValueChange={setLanguage} aria-label={t("voice.picker.language")}
+          options={[{ value: "", label: t("voice.picker.allLanguages") }, ...languages.map((tag) => ({ value: tag, label: languageName(tag) }))]} />}
       </div>
-      <Command.List className="voice-picker-list">
-        {automaticShown && <Command.Item value={AUTOMATIC_VALUE} onSelect={() => select("")} className="voice-picker-item" data-current={value === "" || undefined}>
-          <span className="voice-picker-item-main"><span className="voice-picker-name">{automatic}</span></span>
-          {value === "" && <CheckIcon size={16} />}
+      {/* The rows every list has (ListOption), the chosen one checked. */}
+      <Command.List ref={scrollFade} className="voice-picker-list" data-keys={keyed.keys} onPointerMove={keyed.onPointerMove}>
+        {automaticShown && <Command.Item asChild value={AUTOMATIC_VALUE} onSelect={() => select("")}>
+          <ListOption className="voice-picker-item" checked={value === ""} label={<span className="voice-picker-name">{automatic}</span>} />
         </Command.Item>}
-        {shown.map((voice) => <Command.Item key={voice.id} value={voice.id} onSelect={() => select(voice.id)} className="voice-picker-item" data-current={value === voice.id || undefined}>
-          <span className="voice-picker-item-main"><span className="voice-picker-name">{voice.name ?? voice.id}</span>
-            {voice.languages.length > 0 && <span className="voice-picker-meta">{voice.languages.map(languageName).join(", ")}</span>}
-          </span>
-          {value === voice.id && <CheckIcon size={16} />}
+        {shown.map((voice) => <Command.Item key={voice.id} asChild value={voice.id} onSelect={() => select(voice.id)}>
+          <ListOption className="voice-picker-item" checked={value === voice.id} label={<span className="voice-picker-name">{voice.name ?? voice.id}</span>}
+            badge={voice.languages.length > 0 && <span className="voice-picker-meta">{voice.languages.map(languageName).join(", ")}</span>} />
         </Command.Item>)}
         {!automaticShown && shown.length === 0 && <Command.Empty className="voice-picker-empty">{t("voice.picker.noResults")}</Command.Empty>}
       </Command.List>

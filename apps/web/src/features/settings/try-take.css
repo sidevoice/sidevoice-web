@@ -8,14 +8,13 @@
 @keyframes try-take-in { from { opacity: 0; transform: scale(.97); } }
 @keyframes try-take-fade { from { opacity: 0; } }
 /* The player (T29): one raised capsule, as a voice note — one object, not three loose parts. A raised neutral surface, as a
-   control is (the secondary Button's: a hue hairline, its whisper of depth — a bottom shade in light, a top highlight in
-   Grafito — and the control shadow), on the try's subtle ground. Play is the IconButton sm as it is (a circle), 4px in, so
+   control is (the secondary Button's: a hue hairline and the control shadow), on the try's subtle ground. Play is the IconButton sm as it is (a circle), 4px in, so
    its round end is concentric with the capsule's (16 + 4 = 20, half of 40). While it plays, the edge takes the accent. */
 .try-take-player { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; padding: 4px var(--sv-space-3) 4px 4px;
   border-radius: var(--sv-radius-pill); background: var(--sv-surface-raised);
-  box-shadow: inset 0 0 0 1px var(--sv-hairline-strong), var(--sv-button-secondary-depth), var(--sv-shadow-control);
+  box-shadow: inset 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-control);
   transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
-.try-take[data-playing] .try-take-player { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 40%, transparent), var(--sv-button-secondary-depth), var(--sv-shadow-control); }
+.try-take[data-playing] .try-take-player { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-accent) 40%, transparent), var(--sv-shadow-control); }
 .try-take-wave { position: relative; flex: 1; min-width: 0; height: 24px; border-radius: var(--sv-radius-xs); color: color-mix(in srgb, var(--sv-text-subtle) 75%, transparent); cursor: pointer; touch-action: none; }
 .try-take-wave:focus-visible { outline: var(--sv-focus-ring); outline-offset: 3px; }
 /* The take's bars (VoiceBars take: its fill and size are its own), laid over the whole waveform box. */

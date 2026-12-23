@@ -65,7 +65,7 @@ function Field({ initial, error, disabled }: { initial: Binding | null; error?: 
 /** Set, set to another shortcut (with its restore), empty, refused, and disabled. */
 export const States: Story = {
   render: () => (
-    <div className="catalogue-stack" style={{ maxWidth: 320 }}>
+    <div className="catalogue-stack" style={{ maxWidth: 240 }}>
       <Field initial={MUTE} />
       <Field initial={{ key: "K", meta: true }} />
       <Field initial={null} />

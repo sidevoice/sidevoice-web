@@ -457,11 +457,11 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
           runs now. Where the app can only set it by installing or removing the service (which starts or stops it too),
           it is shown, and says why it cannot change here. The row is the switch's label: a press on its words toggles it. */}
       {loginAction && <label className="host-status-login">
-        <span><Text as="span" className="host-status-login-label">{t("hosts.startAtSignIn")}</Text>
-          <Text as="span" tone="muted" className="host-status-login-hint">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</Text></span>
+        <span><Text as="span" size="md" weight="medium">{t("hosts.startAtSignIn")}</Text>
+          <Text as="span" size="sm" tone="muted" className="host-status-login-hint">{t(canSetLogin ? "hosts.startAtSignInHint" : "hosts.startAtSignInUnavailable")}</Text></span>
         <Switch checked={installed} disabled={!!busy || !canSetLogin} aria-label={t("hosts.startAtSignIn")} onChange={(next) => void setLogin(next)} />
       </label>}
-      {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions">
+      {(buttons.length > 0 || failed) && <div className="host-action-list host-status-actions" data-quiet-danger>
           {buttons.map(({ action, label, variant }) => <Button key={action} size="sm" variant={variant} tone={action === "stop" ? "danger" : undefined} loading={busy === action} disabled={!!busy && busy !== action}
             aria-haspopup={action === "stop" && calls !== 0 ? "dialog" : undefined}
             onClick={() => action === "stop" && calls !== 0 ? setConfirmStop(true) : void run(action)}><ActionIcon label={label} />{t(label)}</Button>)}
@@ -581,7 +581,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
       {usable && error && !loading && <Alert tone="danger" live title={t("hosts.devices.loadFailed")} action={retry} remains={retry} />}
       {usable && deviceNote && <Text tone="muted" announce="polite">{deviceNote}</Text>}
       {usable && !loading && !error && visibleDevices.length === 0 && <Text tone="muted">{t(local ? "hosts.devices.emptyOthers" : "hosts.devices.empty")}</Text>}
-      <ul className="host-device-list">
+      {visibleDevices.length > 0 && <Group><ul className="host-device-list">
         {visibleDevices.map((device) => (
           <li className="host-device-row" key={device.device_id}>
             <div className="host-device-copy">
@@ -598,7 +598,7 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
               onClick={() => setConfirmId(device.device_id)}><UnlinkIcon />{t("hosts.devices.revoke", { device: device.name || device.device_id })}</Button>}
           </li>
         ))}
-      </ul>
+      </ul></Group>}
       {/* Codes made on the machine itself: the command to run there (or to have an agent there run). */}
       {!canPair && <Group><Row label={t("hosts.devices.pairAnother")} description={t("hosts.devices.pairOnMachine", { machine: name })} block>
         <Snippet text={CONNECTOR_PAIR_DEVICE} label={t("noMachine.copyPairCommand")} />

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import { Button } from "@sidevoice/ui/primitives";
 import { LinkIcon } from "@sidevoice/ui/icons";
 import { translator } from "../../i18n/translator";
@@ -53,20 +53,19 @@ function useHasBox(element: { current: HTMLElement | null }): boolean {
  *  sharp at its box's size): the room's agent's when it lists a conversation (useRoomAgent), else the agent to come
  *  (AGENT_TO_COME, the same one the New conversation panel waits with); the tile takes its colour, as the stage takes its
  *  agent's; drawn only while it is shown (useHasBox). `ref`: the room's stage, for the desktop's floating card to stay away
- *  while it shows. `children`: what else the room lays on its tile (a phone's transcript button, in its corner). `action`: its Pair
+ *  while it shows. `action`: its Pair
  *  button (none on the desktop floating card's picture of the stage, which draws this tile with no conversation: pairing is the room's). */
-export function UnpairedStage({ text, ref, action = true, children }: { text: string; ref?: Ref<HTMLDivElement>; action?: boolean; children?: ReactNode }) {
+export function UnpairedStage({ text, ref, action = true }: { text: string; ref?: Ref<HTMLDivElement>; action?: boolean }) {
   const t = translator();
   const agent = useRoomAgent();
   const spec = agent ? avatarFor(agent) : AGENT_TO_COME;
   const figure = useRef<HTMLSpanElement>(null);
   const shown = useHasBox(figure);
-  return <div ref={ref} className="stage-tile stage-unpaired" style={avatarTone(avatarColor(spec)) as CSSProperties}>
+  return <div ref={ref} className="stage-tile stage-unpaired" data-card={!action || undefined} style={avatarTone(avatarColor(spec)) as CSSProperties}>
     <span ref={figure} className="stage-unpaired-figure" aria-hidden="true">
       {shown && <CharacterAvatar spec={spec} state={RESTING} size="small" mouth="still" liveFace />}
     </span>
     <div className="stage-unpaired-words">{text}</div>
     {action && <Button variant="primary" onClick={pair}><LinkIcon />{t("call.pairMachine")}</Button>}
-    {children}
   </div>;
 }

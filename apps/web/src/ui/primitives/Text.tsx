@@ -6,7 +6,7 @@ import { Truncate } from "./Truncate";
 /** The type scale's steps (base.css `.sv-text-*`): 2xl 26px, xl 20, lg 17, md 15 (the body), sm 13, xs 12, each with its line. */
 export type TextSize = "2xl" | "xl" | "lg" | "md" | "sm" | "xs";
 export type TextTone = "default" | "muted" | "positive" | "warning" | "danger";
-export type TextWeight = "regular" | "medium" | "semibold" | "bold";
+export type TextWeight = "regular" | "medium" | "semibold";
 
 export type TextProps = HTMLAttributes<HTMLElement> & {
   /** The element: a paragraph (default), a span inside a line or a control, a div around more than words; strong, em and small

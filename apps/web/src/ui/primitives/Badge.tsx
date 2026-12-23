@@ -7,17 +7,18 @@ import { hasDot, statusTone, type Status } from "./status";
 
 /** A fact's colour (a model's hardware, "Recommended", "New", the voice's): never a live state's, which is `status`. */
 export type BadgeTone = "neutral" | "accent" | "voice";
-export type BadgeAppearance = "soft" | "outline" | "solid" | "glass";
+export type BadgeAppearance = "soft" | "outline" | "solid" | "glass" | "plain";
 export type BadgeSize = "xs" | "sm" | "md" | "stage";
 
 /** A fact names its tone; a live state names its meaning (ui/primitives/status.ts), which decides its colour and its
- *  dot: one or the other, never both. A state is soft or outline only: solid is a count's, glass the stage's, and neither
+ *  dot: one or the other, never both. A state is soft or outline only: solid is a count's, glass and plain the stage's, and none
  *  says a state's colour.
  *  - appearance soft: a tinted fill (default); outline: a hairline in its own colour and a 6% wash (a row's status beside
- *    its name); solid: the tone's fill (a count on an icon); glass: the call stage's translucent label. */
+ *    its name); solid: the tone's fill (a count on an icon); glass: a translucent label over the
+ *    creature (the desktop card's picture of the stage); plain: its icon and words alone, on the page (the stage's). */
 type BadgeColour =
   | { tone?: BadgeTone; status?: never; appearance?: BadgeAppearance }
-  | { status: Status; tone?: never; appearance?: "soft" | "outline" };
+  | { status: Status; tone?: never; appearance?: "soft" | "outline" | "plain" };
 
 export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
   /** 16 / 20 / 24 px at the default text size, growing with a larger one (the phone's text scale), or em-based on the

@@ -87,13 +87,12 @@ test("a browser starts by pairing another machine, shown how to prepare it, and 
   expect(title()).toHaveTextContent("Set up transcription");
 });
 
-test("the basics come first: appearance and the interface's language, Automatic by default; the language spoken is the model's", async () => {
+test("the basics come first: the interface's language, Automatic by default; the language spoken is the model's", async () => {
   localStorage.removeItem(ONBOARDING_STORAGE_KEY);
   actions.interfaceLanguage = vi.fn(() => "");
   actions.setInterfaceLanguage = vi.fn();
   room();
   expect(title()).toHaveTextContent("The basics");
-  expect(screen.getByRole("radio", { name: "System" })).toHaveAttribute("aria-checked", "true");
   expect(selectedValue("wizard-ui-language")).toBe("");
   expect(document.getElementById("wizard-ui-language")).toHaveValue("Automatic");
   expect(document.getElementById("wizard-speech-language")).toBeNull();

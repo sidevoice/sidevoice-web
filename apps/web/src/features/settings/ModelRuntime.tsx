@@ -1,4 +1,4 @@
-import { Badge, DisclosureButton, DisclosurePanel, Text, useDisclosure } from "@sidevoice/ui/primitives";
+import { Badge, DisclosureButton, DisclosurePanel, RowPart, Text, useDisclosure } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import type { ModelBuild } from "@sidevoice/engine";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
@@ -42,7 +42,7 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
         <span className="model-runtime-copy">
           <span className="model-runtime-title">{title}{/* Recommended is a fact (accent); on this device, ready (ui/primitives/status.ts). Small (20px), the
               title's line height, so the radio sits on the first line with badges or without (T20). */}
-            {badges.map((badge) => badge.ready ? <Badge key={badge.text} size="sm" status="connected">{badge.text}</Badge> : <Badge key={badge.text} size="sm" tone="accent">{badge.text}</Badge>)}</span>
+            {badges.map((badge) => badge.ready ? <Badge key={badge.text} appearance="plain" size="sm" status="connected">{badge.text}</Badge> : <Badge key={badge.text} size="sm" tone="accent">{badge.text}</Badge>)}</span>
           <span className="model-runtime-detail">{detail}</span>
           {why && <span className="model-runtime-why">{why}</span>}
         </span>
@@ -56,7 +56,7 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
   });
   const auto = builds.find((build) => build.id === recommended);
   return (
-    <div className="model-runtime">
+    <RowPart className="model-runtime">
       <div className="model-runtime-head">
         <DisclosureButton className="model-runtime-toggle" {...buttonProps}>{t("runtime.advanced")}</DisclosureButton>
         {/* Its line, closed or open: engine and precision; the spec sheet says its hardware and sizes. */}
@@ -76,6 +76,6 @@ export function ModelRuntime({ task, state, locked }: { task: "stt" | "tts"; sta
         </fieldset>}
         {locked && <Text className="model-runtime-device" size="sm">{t("voice.prepare.lockedHint")}</Text>}
       </div></DisclosurePanel>
-    </div>
+    </RowPart>
   );
 }

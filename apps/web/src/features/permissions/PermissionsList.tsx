@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Group, IconSwap, Row, Text, TextSwap, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { Button, Group, IconSwap, Row, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { AllowIcon, MicrophoneIcon, MicrophoneOffIcon, RefreshIcon } from "@sidevoice/ui/icons";
 import { MicrophoneHero } from "../avatar/MicrophoneHero";
 import type { MicState } from "../avatar/creature/mic-hero-spec";
@@ -34,7 +34,7 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
     hadFocus.current = false;
   }, [allowed]);
   return <>
-    <Row className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><span className="perm-plain-icon" aria-hidden><IconSwap motion="fade" show={view.blocked ? "blocked" : "open"} faces={{ open: <MicrophoneIcon size={18} />, blocked: <MicrophoneOffIcon size={18} /> }} /></span>{t("wizard.mic.label")}</Text>}
+    <Row inline className="perm-settings-row perm-step-row" label={<Text as="span" className="perm-label"><Text as="span" tone="muted" className="perm-plain-icon" aria-hidden><IconSwap motion="fade" show={view.blocked ? "blocked" : "open"} faces={{ open: <MicrophoneIcon size={18} />, blocked: <MicrophoneOffIcon size={18} /> }} /></Text>{t("wizard.mic.label")}</Text>}
       description={t("perm.mic.why")}>
       <span className="perm-settings-control">
         {allowed
@@ -44,7 +44,8 @@ function MicrophoneRow({ microphone, view, onRequest, openSettings, t, actionId,
               onFocus={() => { hadFocus.current = true; }} onBlur={() => { hadFocus.current = false; }}
               onClick={() => { hadFocus.current = true; onRequest(); }}>
               <IconSwap show={again ? "again" : "allow"} faces={{ allow: <AllowIcon />, again: <RefreshIcon /> }} />
-              <TextSwap show={again ? "again" : "allow"} faces={{ allow: t("wizard.mic.allow"), again: t("wizard.mic.checkAgain") }} /></Button>}
+              {/* Plain words, not a TextSwap: it would keep the longer ones' room, a hole beside these for as long as they stand. */}
+              {t(again ? "wizard.mic.checkAgain" : "wizard.mic.allow")}</Button>}
       </span>
     </Row>
     <MicrophoneHowTo view={view} openSettings={openSettings} t={t} id={helpId} />

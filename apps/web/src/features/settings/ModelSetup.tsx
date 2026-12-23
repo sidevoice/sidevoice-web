@@ -225,17 +225,17 @@ export function TryTiming({ task, timings, t }: { task: Task; timings: TrialTimi
 const FIRST = { stt: "voice.try.speak", tts: "voice.try.listen" } as const;
 const AGAIN = { stt: "try.speakAgain", tts: "try.listenAgain" } as const;
 
-/** The try's button, first in its block whether or not the try can run: try it, Stop for as long as it runs (getting
+/** The try's button, in its block whether or not the try can run: try it, Stop for as long as it runs (getting
  *  ready, listening or sounding; in Settings and in the first-run setup alike, whose footer has its own Stop beside it),
  *  then again. `reason`: why it cannot run now (its model not ready), said by the text `reasonId` names — the button
  *  stays reachable and reads it. `again`: tried already, before this visit. */
-export function TryButton({ task, handle, id, again = false, reason = "", reasonId, t }: {
-  task: Task; handle: VoiceTry; id: string; again?: boolean; reason?: string; reasonId?: string; t: Translate;
+export function TryButton({ task, handle, id, again = false, variant = "tonal", reason = "", reasonId, t }: {
+  task: Task; handle: VoiceTry; id: string; again?: boolean; variant?: "primary" | "tonal"; reason?: string; reasonId?: string; t: Translate;
 }) {
   const running = handle.trial.phase === "running";
   const label = t(again || handle.trial.phase !== "idle" ? AGAIN[task] : FIRST[task]);
   const blocked = !running && !!reason;
-  return <Button variant="tonal" size="sm" id={id} disabled={blocked} blockedBy={blocked ? reasonId : undefined} onClick={running ? handle.finish : handle.start}>
+  return <Button variant={variant} size="sm" id={id} disabled={blocked} blockedBy={blocked ? reasonId : undefined} onClick={running ? handle.finish : handle.start}>
     <IconSwap motion="rotate" show={running ? "stop" : "try"} faces={{ try: <TryIcon />, stop: <StopIcon /> }} />
     <TextSwap show={running ? "stop" : "try"} faces={{ try: label, stop: t("try.stop") }} />
   </Button>;
@@ -330,11 +330,11 @@ function SttTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
   const listening = taking && !trial.transcribing;
   return <div className="model-try stt-try" id="stt-try-panel" data-phase={trial.phase}>
     <div className="stt-try-head">
-      {button}
       {/* Once the try is over, its take takes the level's place: Play and the recording's waveform, on the same row. */}
       {!running && trial.take
         ? <TryTake key={trial.attempt} take={trial.take} id="stt-take" turns={false} inline t={t} />
         : <span className="model-try-wave" aria-hidden><VoiceBars variant="wave" phase="listening" level={() => listening ? handle.level.current() / 100 : 0} /></span>}
+      {button}
     </div>
     <div className="stt-try-area" aria-live="polite">
       {trial.phase === "idle" && hint && <Text className="model-try-hint" tone="muted">{hint}</Text>}
@@ -369,7 +369,6 @@ function TtsTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
   const lit = running || (trial.phase === "done" && trial.said === text.trim());
   return <div className="model-try tts-try" id="tts-try-panel" data-phase={trial.phase}>
     <div className="stt-try-head">
-      {button}
       {/* The sentence in the level's place: what it will say, editable while it is silent, lit as it is heard. */}
       <div className="tts-try-sentence">
         {editing && !running
@@ -385,6 +384,7 @@ function TtsTry({ handle, hint, button, t }: { handle: VoiceTry; hint?: string; 
         {editing && !running && <IconButton size="sm" label={t("voiceTry.done")}
           onMouseDown={(event) => event.preventDefault()} onClick={() => setEditing(false)}><CheckIcon /></IconButton>}
       </div>
+      {button}
     </div>
     <div className="stt-try-area tts-try-area">
       <div className="model-try-live" aria-live="polite">

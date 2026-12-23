@@ -58,19 +58,18 @@ const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)))
 const hint = (provider: string, last4: string) => localStorage.setItem("sidevoice.provider-key-hint." + provider, JSON.stringify({ last4, addedAt: 1 }));
 
 
-test("connected providers are rows in Your providers — the name with Connected right after it and nothing else said, Disconnect; the rest are cards to Connect in Add a provider", () => {
+test("connected providers are rows in Your providers — the name, Connected at the end and nothing else said, Disconnect; the rest are rows to Connect in Add a provider", () => {
   hint("elevenlabs", "9xyz");
   renderKeys();
   const eleven = row("elevenlabs")!;
   expect(yours()).toContainElement(eleven);
-  expect(within(eleven).getByText("Connected").closest(".provider-row-title")).toHaveTextContent(/^ElevenLabs\s*Connected/);
-  // An outline Badge, the look an agent's row shares (HostAgentsPanel): connected, green with its green dot (the status rule).
+  expect(within(eleven).getByText("Connected").closest(".provider-row")).toHaveTextContent(/^ElevenLabs\s*Connected\s*Disconnect$/);
+  // A plain Badge (a dot and a word): connected, green with its green dot (the status rule).
   const connected = within(eleven).getByText("Connected").closest(".ui-badge");
-  expect(connected).toHaveAttribute("data-appearance", "outline");
+  expect(connected).toHaveAttribute("data-appearance", "plain");
   expect(connected).toHaveAttribute("data-tone", "positive");
   expect(connected!.querySelector(".ui-badge-dot")).toHaveAttribute("data-kind", "connected");
   expect(eleven.querySelector(".provider-row-line")).toBeNull();
-  expect(eleven.querySelector(".provider-row-title")).toHaveTextContent(/^ElevenLabs\s*Connected$/);
   expect(card("openai")!.querySelector(".provider-card-purpose")).toHaveTextContent(/^Transcription · Voice$/);
   expect(within(eleven).getByRole("button", { name: "Disconnect ElevenLabs" })).toHaveAttribute("aria-haspopup", "dialog");
   expect(row("openai")).toBeNull();
@@ -255,7 +254,7 @@ test("a key's state is coloured by what it means: refused or limited amber, not 
   const { store } = renderKeys();
   const look = () => {
     const eleven = row("elevenlabs")!;
-    const badge = eleven.querySelector(".provider-row-title .ui-badge")!;
+    const badge = eleven.querySelector(".ui-badge")!;
     return [badge.textContent, badge.getAttribute("data-tone"), badge.querySelector(".ui-badge-dot")?.getAttribute("data-kind"),
       eleven.querySelector(".provider-row-problem")?.getAttribute("data-tone") ?? null];
   };

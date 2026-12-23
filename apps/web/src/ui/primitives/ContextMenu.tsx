@@ -2,7 +2,8 @@ import { collisionPadding } from "../lib/safe-area";
 import * as ContextPrimitive from "@radix-ui/react-context-menu";
 import { useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 import { prefersReducedMotion } from "./menu-motion";
-import { MenuItemBody, SUB_OPEN_KEYS, ownEvents, useKeyboardOpen, type MenuItemLook } from "./menu-parts";
+import { SURFACE_GAP } from "../lib/surface";
+import { MenuItemBody, MenuRows, SUB_OPEN_KEYS, ownEvents, useKeyboardOpen, type MenuItemLook } from "./menu-parts";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
 
 /* The same options as a row's ⋯ menu, opened with the secondary click (or a long press on touch) where the row is: the
@@ -18,7 +19,7 @@ export function ContextMenu({ label, children, items, onCloseAutoFocus }: { labe
     <ContextPrimitive.Root>
       <ContextPrimitive.Trigger asChild>{children}</ContextPrimitive.Trigger>
       <ContextPrimitive.Portal container={overlayContainer(provided, null)}>
-        <ContextPrimitive.Content className="ui-menu" data-kind="context" collisionPadding={collisionPadding()} aria-label={label} onCloseAutoFocus={onCloseAutoFocus}>{items}</ContextPrimitive.Content>
+        <ContextPrimitive.Content className="ui-menu" data-kind="context" collisionPadding={collisionPadding()} aria-label={label} onCloseAutoFocus={onCloseAutoFocus}><MenuRows>{items}</MenuRows></ContextPrimitive.Content>
       </ContextPrimitive.Portal>
     </ContextPrimitive.Root>
   );
@@ -80,9 +81,9 @@ export function ContextMenuSub({ label, icon, children }: { label: ReactNode; ic
         <MenuItemBody icon={icon} sub>{label}</MenuItemBody>
       </ContextPrimitive.SubTrigger>
       <ContextPrimitive.Portal container={overlayContainer(provided, anchor.current)}>
-        {/* Its first item level with the item that opened it (−6: the surface's padding), 2px clear of the parent's edge. */}
-        <ContextPrimitive.SubContent className="ui-menu" data-kind="context" sideOffset={8} alignOffset={-6} collisionPadding={collisionPadding()}
-          data-keyboard={opened.keyboard || undefined}>{children}</ContextPrimitive.SubContent>
+        {/* Its first item level with the item that opened it (−6: the surface's padding), 6px clear of the parent's edge. */}
+        <ContextPrimitive.SubContent className="ui-menu" data-kind="context" sideOffset={2 * SURFACE_GAP} alignOffset={-SURFACE_GAP} collisionPadding={collisionPadding()}
+          data-keyboard={opened.keyboard || undefined}><MenuRows>{children}</MenuRows></ContextPrimitive.SubContent>
       </ContextPrimitive.Portal>
     </ContextPrimitive.Sub>
   );

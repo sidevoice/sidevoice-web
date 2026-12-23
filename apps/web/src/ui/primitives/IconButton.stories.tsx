@@ -37,9 +37,9 @@ export const SizesAndLooks: Story = {
   ),
 };
 
-/** On (`on`): a toggle that is on, or a control whose panel is open, in the call dock's colours — the accent's soft fill and ink (the
- *  dock's ⋮ and transcript while open), with tone danger a muted microphone's soft red (the dock's muted pair) — never the tonal's
- *  ochre (operator, 2026-12-04: a call control that is on never turns mustard). A toggle whose icon says it needs none: captions
+/** On (`on`): a toggle that is on, or a control whose panel is open — the selected fill inside a violet ring (the dock's ⋮ and
+ *  transcript while open), with tone danger a muted microphone's soft red, ink and ring — never a button's role (operator,
+ *  2026-12-04: a call control that is on never takes one, nor mustard). A toggle whose icon says it needs none: captions
  *  off is struck through, as on the dock. Off, then on, on the floating card's raised circles and as ghosts. */
 export const On: Story = {
   render: () => (

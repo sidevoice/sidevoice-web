@@ -5,21 +5,21 @@ import { moodText } from "./conversation-state";
 import { avatarFor, avatarTone, type AvatarMood } from "../avatar/avatar-spec";
 import { stillAvatar, type MouthLevel } from "../avatar/avatar-state";
 import { avatarColor } from "../avatar/bicho-draw";
-import { useSceneScale, type PosterWords } from "../avatar/StageScene";
+import { useSceneScale } from "../avatar/StageScene";
+import type { PosterWords } from "../avatar/WantedPoster";
 import { translator, uiLanguage } from "../../i18n/translator";
 import "./call-view.css";
 
-/* The agent on the call's stage: the conversation's creature on the scene it rolls, framed by the tile — its edge and the low
- * shadow it sits on, the speaking ring, and the light its state casts (a glow rising behind it from where its feet stand and a
+/* The agent on the call's stage: the conversation's creature on the plain page, and the light its state casts (a glow rising behind it from where its feet stand and a
  * pool of it on the ground: speaking's blue, listening's green, working's violet, the creature's own colour at rest; offline the
  * wanted poster hangs in its place and there is none). The creature itself — its drawing, its parts, what it acts out — is its own
  * (features/avatar/creature/); these are the states the stage already gives it, drawn by the stage's own StageFigure in a 16:9 tile,
- * without the name, the badge or the captions (Product/Call/CallStage has the whole stage; Product/Call/Lower third captions the captions).
+ * without the name, the badge or the captions (Product/Call/CallStage has the whole stage; Product/Call/Captions the captions).
  * The creature moves where the GPU moves it (the Motion switch holds it still), and is drawn where WebGL is available; elsewhere
  * its fallback stands in. */
 
 const THREAD = "fp-nuc|t-web";
-/** Other conversations, for other creatures on other scenes. */
+/** Other conversations, for other creatures. */
 const OTHERS = ["fp-nuc|t-release", "fp-nuc|t-docs", "fp-laptop|t-landing"];
 
 /** A voice for its mouth, or the one it hears: a level that rises and falls as speech does. */
@@ -57,19 +57,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** At rest, between turns: the creature in its quiet pose, a soft light of its own colour behind it. */
+/** At rest, between turns: the creature in its quiet pose, in a soft light of its own colour. */
 export const AtRest: Story = { render: () => <Tile mood="idle" /> };
 
 /** Listening while you speak: it startles into listening and follows your voice; the light turns listening's green. */
 export const Listening: Story = { render: () => <Tile mood="listening" /> };
 
-/** Speaking: its mouth follows its voice; speaking's blue rings the tile and lights it from behind. */
+/** Speaking: its mouth follows its voice; speaking's blue lights it. */
 export const Speaking: Story = { render: () => <Tile mood="speaking" /> };
 
 /** Working on your turn: what it does while it works, the light working's violet. */
 export const Working: Story = { render: () => <Tile mood="working" /> };
 
-/** The room can't reach the agent: the wanted poster hangs in its place, in the interface's language, and no light. */
+/** The room can't reach the agent: the wanted poster stands in its place, in the interface's language, and no light. */
 export const Unreachable: Story = { render: () => <Tile mood="offline" /> };
 
 const STATES: AvatarMood[] = ["idle", "listening", "speaking", "working", "offline"];
@@ -85,7 +85,7 @@ export const AllStates: Story = {
   </div>,
 };
 
-/** Other conversations: each its own creature on the scene it rolls, the light in its own colour at rest. */
+/** Other conversations: each its own creature, the light in its own colour at rest. */
 export const OtherCreatures: Story = {
   parameters: { catalogue: { width: 760 } },
   render: () => <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 360px)", gap: 16 }}>

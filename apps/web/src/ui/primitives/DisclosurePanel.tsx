@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, use
 import { cn } from "../lib/cn";
 import { prefersReducedMotion } from "./menu-motion";
 
-/* What a disclosure opens (per-component §20): a sunken card attached under its trigger — a DisclosureButton where what it
+/* What a disclosure opens (per-component §20): a sunken card attached under its trigger (none of its own inside a group's card) — a DisclosureButton where what it
  * opens changes something (a field, a choice, advanced options, the steps to do a step by hand), a DisclosureLink where it is
  * help that changes nothing (how, why, what is sent, a failure's Details) — holding text, steps, a field or a snippet. It is the same everywhere, so nothing a
  * disclosure opens is left loose on the page: the ground a step darker, a hairline inside its edge, the scale's padding,
@@ -29,6 +29,8 @@ export type DisclosurePanelProps = Omit<HTMLAttributes<HTMLDivElement>, "id" | "
   /** What it holds stays in the page while shut (hidden with the panel): a form's field, whose value and refs are read
    *  whether or not it shows. Otherwise it is drawn only while open or closing. */
   keepMounted?: boolean;
+  /** No ground of its own: what it holds has boxes already (numbered steps and their commands), and is never a box in a box. */
+  plain?: boolean;
   children?: ReactNode;
 };
 
@@ -62,7 +64,7 @@ function reveal(node: HTMLElement) {
 }
 
 export const DisclosurePanel = forwardRef<HTMLDivElement, DisclosurePanelProps>(function DisclosurePanel(
-  { id, open, label, keepMounted = false, className, children, ...props }, ref) {
+  { id, open, label, keepMounted = false, plain = false, className, children, ...props }, ref) {
   const panel = useRef<HTMLDivElement | null>(null);
   // Opening: growing, clipped; open: grown, what it holds free to reach past its edge (a copy's note, a focus ring);
   // closing: shutting, inert; closed: hidden.
@@ -115,7 +117,7 @@ export const DisclosurePanel = forwardRef<HTMLDivElement, DisclosurePanelProps>(
   const shown = open || phase !== "closed";
   const expanded = open && (phase === "opening" || phase === "open");
   return (
-    <div ref={setRef} {...props} id={id} className={cn("ui-disclosure-panel", className)} data-state={expanded ? "open" : "closed"}
+    <div ref={setRef} {...props} id={id} className={cn("ui-disclosure-panel", plain && "ui-disclosure-panel--plain", className)} data-state={expanded ? "open" : "closed"}
       data-settled={(open && phase === "open") || undefined} hidden={!shown} inert={(!open && phase === "closing") || undefined}
       role={label ? "region" : undefined} aria-label={label}>
       <div className="ui-disclosure-panel-clip">

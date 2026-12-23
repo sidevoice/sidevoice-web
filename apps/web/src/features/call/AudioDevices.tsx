@@ -3,7 +3,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
 import { host, onHostMember } from "../../host";
 import type { AudioRouteBridge } from "../../host/types";
-import { Alert, Button, Group, overlayContainer, Row, Select, Text, useOverlayPortal } from "@sidevoice/ui/primitives";
+import { Alert, Button, Group, overlayContainer, PopoverBody, Row, Select, SelectButton, Text, useOverlayPortal } from "@sidevoice/ui/primitives";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
 import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
@@ -13,7 +13,8 @@ import { errorMessage, failureParts, type ErrorMessage } from "../settings/error
 import { useSectionShown } from "../settings/settings-levels";
 
 /* The microphone and the speaker, as Meet has them: the chevron joined to the microphone's button opens a small panel
- * right above it, clear of the call's tray (below only where there is no room above) with a Microphone select and a Speaker select. The voice
+ * right above it, clear of the call's tray (below only where there is no room above) with a Microphone row and a Speaker
+ * row, each its name over what is in use and opening its list. The voice
  * says what there is and what is chosen (audioDevices, the same on the web and in the desktop app) and follows a device
  * plugged in or out by itself; opening the panel reads the list again. A choice applies at once — the desktop moves the
  * speaker after what is playing — and is this device's from then on. A speaker this platform cannot choose is shown,
@@ -73,14 +74,14 @@ export function AudioDevices() {
         </button>
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
-        <PopoverPrimitive.Content id="audio-devices" className="ui-popover audio-devices" side="top" align="start" sideOffset={16}
+        <PopoverPrimitive.Content id="audio-devices" className="ui-popover audio-devices" data-layout="rows" side="top" align="start" sideOffset={16}
           collisionPadding={collisionPadding()} aria-label={t("devices.toggle")}
           onPointerEnter={(event) => { if (event.pointerType === "mouse") wait(); }} onPointerLeave={pointerLeave}
           onPointerDown={hold} onFocus={hold}
           // Opened by the pointer, it takes no focus, and gives none back when the pointer takes it away.
           onOpenAutoFocus={(event) => { if (mode === "hover") event.preventDefault(); }}
           onCloseAutoFocus={(event) => { if (mode === "hover") event.preventDefault(); }}>
-          <DeviceChoices />
+          <PopoverBody><DeviceChoices /></PopoverBody>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>
@@ -125,18 +126,23 @@ function useRouteName(route: AudioRouteBridge) {
   return name;
 }
 
-/** The speaker where the system chooses it and the app can show its picker: our own button, the system's sheet. */
-function OutputRouteButton({ route, onError }: { route: AudioRouteBridge; onError: (error: ErrorMessage | null) => void }) {
+/** The speaker where the system chooses it and the app can show its picker: our own button, the system's sheet. In the
+ *  call's panel it is a row, as the microphone's. */
+function OutputRouteButton({ route, onError, row = false }: { route: AudioRouteBridge; onError: (error: ErrorMessage | null) => void; row?: boolean }) {
   const t = translator();
   const [opening, setOpening] = useState(false);
   const name = useRouteName(route);
   const open = async () => {
+    if (opening) return;
     setOpening(true); onError(null);
     try { await route.open(); }
     catch (failure) { onError(devicesError(failure, t)); }
     finally { setOpening(false); }
   };
-  return <Button id="audio-output-route" variant="secondary" size="md" block loading={opening} aria-haspopup="dialog" aria-label={name ? `${t("devices.speaker")}: ${name}` : undefined} onClick={() => void open()}>
+  const label = name ? `${t("devices.speaker")}: ${name}` : undefined;
+  if (row) return <SelectButton id="audio-output-route" caption={t("devices.speaker")} icon={<SpeakerIcon />} aria-haspopup="dialog" aria-expanded={undefined} aria-busy={opening || undefined}
+    aria-label={`${t("devices.speaker")}: ${name ?? t("devices.default")}`} onClick={() => void open()}>{name ?? t("devices.default")}</SelectButton>;
+  return <Button id="audio-output-route" variant="secondary" size="md" block loading={opening} aria-haspopup="dialog" aria-label={label} onClick={() => void open()}>
     <SpeakerIcon />{name ?? t("devices.speaker")}
   </Button>;
 }
@@ -202,14 +208,13 @@ export function DeviceChoices() {
   const dismissLost = () => store?.patch({ audioLost: null });
   return <>
     {!devices ? <Text className="audio-devices-note" announce="polite">{t("devices.loading")}</Text> : <>
-      {/* Each box says what it holds by its icon, before the device chosen; its name is for screen readers. */}
       <div className="audio-devices-choice">
-        <Select id="audio-input" aria-label={t("devices.mic")} leading={<MicrophoneIcon />} value={devices.input ?? ""} disabled={busy} onValueChange={(input) => void choose({ input: input || null })}
+        <Select id="audio-input" aria-label={t("devices.mic")} caption={t("devices.mic")} leading={<MicrophoneIcon />} value={devices.input ?? ""} disabled={busy} onValueChange={(input) => void choose({ input: input || null })}
           options={inputs} />
       </div>
       <div className="audio-devices-choice">
-        {pickable ? <OutputRouteButton route={route} onError={setError} /> : <>
-        <Select id="audio-output" aria-label={t("devices.speaker")} aria-describedby={devices.outputSelectable ? undefined : "audio-output-hint"} leading={<SpeakerIcon />} value={devices.outputSelectable ? devices.output ?? "" : ""} disabled={busy || !devices.outputSelectable} onValueChange={(output) => void choose({ output: output || null })}
+        {pickable ? <OutputRouteButton route={route} onError={setError} row /> : <>
+        <Select id="audio-output" aria-label={t("devices.speaker")} caption={t("devices.speaker")} aria-describedby={devices.outputSelectable ? undefined : "audio-output-hint"} leading={<SpeakerIcon />} value={devices.outputSelectable ? devices.output ?? "" : ""} disabled={busy || !devices.outputSelectable} onValueChange={(output) => void choose({ output: output || null })}
           options={outputs} />
         {!devices.outputSelectable && <Text size="sm" id="audio-output-hint">{t("devices.speakerFixed")}</Text>}
         </>}

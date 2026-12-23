@@ -15,7 +15,7 @@ for (const hint of ["denied", "unsupported"]) {
     await page.goto("/voice/");
     await page.locator("#settings-open").click();
     await page.locator("#settings-permissions").click();
-    // Its words are a TextSwap (both faces drawn, the hidden one aria-hidden): what it says is its accessible name.
+    // What it says is its accessible name.
     await expect(page.locator("#permissions-mic-action")).toHaveAccessibleName("Allow microphone");
     await page.locator("#permissions-mic-action").click();
     await expect(page.locator("#permissions .perm-badge")).toHaveText("Allowed");

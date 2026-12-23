@@ -2,12 +2,15 @@ import { collisionPadding } from "../lib/safe-area";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import {
-  forwardRef, useEffect, useId, useLayoutEffect, useRef, useState,
-  type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject,
+  forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState,
+  type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref, type RefObject,
 } from "react";
 import { uiText } from "../text";
 import { cn } from "../lib/cn";
-import { CheckIcon, ChevronIcon, MoreAboveIcon, MoreBelowIcon } from "../icons/Icons";
+import { CheckIcon, ChevronIcon } from "../icons/Icons";
+import { useKeyedList } from "../lib/keyed-list";
+import { scrollFade, watchScroll } from "../lib/scroll-fade";
+import { SURFACE_GAP } from "../lib/surface";
 import { overlayContainer, useOverlayPortal } from "./Tooltip";
 import { prefersReducedMotion } from "./menu-motion";
 
@@ -20,6 +23,10 @@ import { prefersReducedMotion } from "./menu-motion";
  * opens and picks on a phone (Radix's select-only combobox). With search the box is a field (an editable combobox):
  * typing in it opens the list and filters it, arrows move, Enter picks, Escape takes back what was typed and then
  * closes, Tab leaves; not typing, it shows what is chosen, as without search.
+ *
+ * The list is at least as wide as its box and grows to its longest name, in line with the box's nearer edge; too long for
+ * its surface, it fades at its end. With `caption` it is a row of its own instead of a field, for a list of settings each
+ * showing what is in use, and its list opens beside it, or under it where there is no room.
  *
  * It opens from its box (140ms, scale .97); a pick blinks the chosen row once before the list fades (120 + 90ms), and
  * the box's value changes in the same 210ms, never two readable texts at once (useFaceSwap). Drawn in a portal (the open
@@ -67,6 +74,9 @@ export interface SelectProps {
   placeholder?: ReactNode;
   /** An icon in the box before its value, saying what is chosen there (a microphone) where no label above does. */
   leading?: ReactNode;
+  /** A row rather than a field: this name, small, over what is chosen, and a chevron pointing right. Its list opens beside
+   *  it, or under it where neither side has room (the chevron then points down while it is open). Not with search. */
+  caption?: ReactNode;
   /** Typing in the box filters the list: for a long list (languages). */
   searchable?: boolean;
   /** With search: what the list says, and what is said aloud, when nothing matches `query`. */
@@ -91,7 +101,7 @@ const isGroup = (item: SelectOption | SelectGroup): item is SelectGroup => "opti
 const flatten = (items: SelectItems) => items.flatMap((item) => isGroup(item) ? item.options : [item]);
 
 /** The list of a box without search: Radix's select. */
-function ListSelect({ id, value, defaultValue, onValueChange, options, size = "md", disabled, invalid, placeholder, leading, className, style, ...rest }: SelectProps) {
+function ListSelect({ id, value, defaultValue, onValueChange, options, size = "md", disabled, invalid, placeholder, leading, caption, className, style, ...rest }: SelectProps) {
   const provided = useOverlayPortal();
   // Its own open state, so it renders as it opens and finds where it is drawn (overlayContainer) from its trigger.
   const [open, setOpen] = useState(false);
@@ -110,10 +120,16 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
   // The list is drawn outside its trigger's box: it wears that box's theme (the design system shows both at once), read as it
   // opens and kept while it fades out.
   const [theme, setTheme] = useState<string>();
+  // A row's list: beside it where either side has room for it, else under it (read as it opens).
+  const [side, setSide] = useState<"right" | "bottom">("bottom");
+  // A list wider than its box grows away from the screen's nearer edge, in line with the box's edge on that side.
+  const [edge, setEdge] = useState<"start" | "end">("start");
   const changeOpen = (next: boolean) => {
     if (next) {
       setPicked(null);
+      setEdge(nearerEdge(trigger.current));
       setTheme(themeOf(trigger.current));
+      if (caption) setSide(beside(trigger.current));
     }
     setOpen(next);
   };
@@ -133,23 +149,26 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
     setOwn(external);
     onValueChange?.(external);
   };
-  const face = <Face chosen={chosen} leading={leading} placeholder={placeholder} />;
+  const row = caption !== undefined;
+  const face = <Face chosen={chosen} leading={row ? undefined : leading} placeholder={placeholder} />;
+  const chosenFace = <SelectPrimitive.Value placeholder={face}>{face}</SelectPrimitive.Value>;
   return (
     <SelectPrimitive.Root value={inner(current)} onValueChange={choose} open={open} onOpenChange={changeOpen} disabled={disabled}>
-      <SelectPrimitive.Trigger ref={trigger} id={id} className={cn("ui-select", size === "sm" && "ui-control--sm", className)} style={style}
+      <SelectPrimitive.Trigger ref={trigger} id={id} className={cn("ui-select", row && "ui-select--row", size === "sm" && "ui-control--sm", className)} style={style}
+        data-side={row ? side : undefined}
         onKeyDown={() => { typing.current = true; queueMicrotask(() => { typing.current = false; }); }}
         aria-label={rest["aria-label"]} aria-labelledby={rest["aria-labelledby"]} aria-describedby={rest["aria-describedby"]}
         aria-invalid={invalid || rest["aria-invalid"] || undefined}
         // Its value as data, for whatever reads the page rather than looks at it: a test, the runtime.
         data-value={current}>
-        <SelectPrimitive.Value placeholder={face}>{face}</SelectPrimitive.Value>
+        {row ? <RowBody icon={leading} caption={caption}>{chosenFace}</RowBody> : chosenFace}
         <SelectPrimitive.Icon className="ui-select-chevron"><ChevronIcon size={size === "sm" ? 14 : 16} /></SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
         <SelectPrimitive.Content className="ui-select-content" data-size={size} data-theme={theme} data-picked={picked !== null || undefined}
-          position="popper" side="bottom" align="start" sideOffset={4} collisionPadding={collisionPadding()}>
-          <SelectPrimitive.ScrollUpButton className="ui-select-scroll"><MoreAboveIcon /></SelectPrimitive.ScrollUpButton>
-          <SelectPrimitive.Viewport className="ui-select-viewport">
+          // Beside a row, clear of the surface the row lies in (its own 6px of padding, then the gap).
+          position="popper" side={row ? side : "bottom"} align={row && side === "right" ? "start" : edge} sideOffset={row && side === "right" ? 2 * SURFACE_GAP : SURFACE_GAP} collisionPadding={collisionPadding()}>
+          <SelectPrimitive.Viewport ref={scrollFade} className="ui-select-viewport">
             {options.map((item, index) => isGroup(item)
               ? <SelectPrimitive.Group key={"group-" + index} className="ui-select-group">
                 {index > 0 && <SelectPrimitive.Separator className="ui-select-separator" />}
@@ -158,11 +177,35 @@ function ListSelect({ id, value, defaultValue, onValueChange, options, size = "m
               </SelectPrimitive.Group>
               : <ListItem key={item.value} option={item} value={inner(item.value)} picked={picked === item.value} />)}
           </SelectPrimitive.Viewport>
-          <SelectPrimitive.ScrollDownButton className="ui-select-scroll"><MoreBelowIcon /></SelectPrimitive.ScrollDownButton>
         </SelectPrimitive.Content>
       </SelectPrimitive.Portal>
     </SelectPrimitive.Root>
   );
+}
+
+/** The box's edge its list lines up with: the end's when the box stands nearer the screen's end than its start. */
+function nearerEdge(box: Element | null): "start" | "end" {
+  if (!box) return "start";
+  const { left, right } = box.getBoundingClientRect();
+  return window.innerWidth - right < left ? "end" : "start";
+}
+
+/** Where a row's list goes: beside it when one side has room for a list as wide as the row, else under it. */
+function beside(row: Element | null): "right" | "bottom" {
+  if (!row) return "bottom";
+  const { left, right, width } = row.getBoundingClientRect();
+  return Math.max(window.innerWidth - right, left) >= width + 3 * SURFACE_GAP ? "right" : "bottom";
+}
+
+/** A row's inside (a Select's or a SelectButton's with `caption`): its icon, then the caption over the value. */
+function RowBody({ icon, caption, children }: { icon?: ReactNode; caption: ReactNode; children: ReactNode }) {
+  return <>
+    {icon && <span className="ui-select-row-icon" aria-hidden>{icon}</span>}
+    <span className="ui-select-row-copy">
+      <span className="ui-select-caption">{caption}</span>
+      {children}
+    </span>
+  </>;
 }
 
 /** The theme the box is drawn in, which its list (drawn elsewhere) wears too. */
@@ -381,6 +424,10 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   const [content, setContent] = useState<HTMLDivElement | null>(null);
   // The tallest the list has been in this opening: it never shrinks while open (below).
   const tallest = useRef(0);
+  // The highlight the keys last moved (or a search) wears the focus ring; one the pointer moves does not.
+  const keyed = useKeyedList();
+  // The list's box: scrolled to the highlight, and fading at the edges it runs past.
+  const viewport = useCallback((node: HTMLDivElement | null) => { list.current = node; return node ? watchScroll(node) : undefined; }, []);
   // What was typed into the closed box, searched for once the list has been measured with all its options.
   const seed = useRef("");
   // The highlight moved by the keys, a search or the opening: brought into view. One the pointer moves is already in view,
@@ -482,8 +529,9 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
     if (!reveal.current || !scroller) return;
     reveal.current = false;
     if (!item) return;
-    const top = item.offsetTop - 6;
-    const bottom = item.offsetTop + item.offsetHeight + 6;
+    // Clear of the fade at either edge (the browser stops at the list's ends).
+    const top = item.offsetTop - 28;
+    const bottom = item.offsetTop + item.offsetHeight + 28;
     if (top < scroller.scrollTop) scroller.scrollTop = top;
     else if (bottom > scroller.scrollTop + scroller.clientHeight) scroller.scrollTop = bottom - scroller.clientHeight;
   });
@@ -513,6 +561,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
       if (key === "ArrowDown" || key === "ArrowUp" || key === "Enter" || (bare && (key === " " || key === "Backspace" || key === "Delete"))) {
         event.preventDefault();
         event.stopPropagation();
+        keyed.set(true);
         changeOpen(true);
       }
       // Nothing to move through in a closed box: its name stays selected whole, for typing to replace.
@@ -525,11 +574,13 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
     if (key === "Tab") { changeOpen(false); return; }
     // The keys typed in it are its own: a list it is drawn inside of does not move, pick or jump with them.
     event.stopPropagation();
+    keyed.onKeyDown(event);
     if (key === "ArrowDown") { event.preventDefault(); move(1); }
     else if (key === "ArrowUp") { event.preventDefault(); if (event.altKey) changeOpen(false); else move(-1); }
     else if (key === "Enter") { event.preventDefault(); if (activeOption) choose(activeOption); }
   };
   const typed = (text: string, composing: boolean) => {
+    keyed.set(true);
     if (open) { search(text); return; }
     // Typed into the closed box: what was typed starts the search. Its name was selected whole, so the field now holds only
     // what was typed; typed after the name (nothing selected), it is what follows the name. It goes in once the list has
@@ -546,7 +597,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
   const icon = chosen?.icon ?? leading;
   const renderOption = (option: SelectOption) => <SearchItem key={option.value} option={option} id={optionId(option)}
     checked={option.value === current} active={option === activeOption} picked={picked === option.value}
-    onPoint={() => { if (!option.disabled) setActive(option.value); }} onPick={() => choose(option)} />;
+    onPoint={() => { keyed.onPointerMove(); if (!option.disabled) setActive(option.value); }} onPick={() => choose(option)} />;
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={changeOpen}>
       <PopoverPrimitive.Anchor asChild>
@@ -561,6 +612,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
           }}
           onClick={(event) => {
             if (disabled) return;
+            keyed.set(false);
             if (event.target === field.current) { if (!open) changeOpen(true); return; }
             changeOpen(!open);
             if (open) letGo();
@@ -599,7 +651,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
       <PopoverPrimitive.Portal container={overlayContainer(provided, box.current)}>
         {/* The list is the popup (aria-controls names it), not a dialog around it: Radix's role is taken away. */}
         <PopoverPrimitive.Content ref={setContent} role={undefined} className="ui-select-content ui-select-popover" data-size={size} data-theme={theme}
-          data-picked={picked !== null || undefined} side="bottom" align="start" sideOffset={4} collisionPadding={collisionPadding()}
+          data-picked={picked !== null || undefined} side="bottom" align="start" sideOffset={SURFACE_GAP} collisionPadding={collisionPadding()}
           // A phone's keyboard: where the list may go is the visible viewport, which the keyboard shrinks, and it is placed
           // again as that changes (Floating UI, under Radix, follows the visual viewport), above its box when there is more
           // room there; its max-height is the room left on its side.
@@ -619,7 +671,7 @@ function SearchSelect({ id, value, defaultValue, onValueChange, options, size = 
             event.preventDefault();
             search("");
           }}>
-          <div ref={list} className="ui-select-viewport" role="listbox" id={listId} aria-label={fieldName || t("ui.select.options")} hidden={!shownFlat.length}>
+          <div ref={viewport} className="ui-select-viewport" role="listbox" id={listId} aria-label={fieldName || t("ui.select.options")} hidden={!shownFlat.length} data-keys={keyed.keys}>
             {shown.map((item, index) => isGroup(item)
               ? <SearchGroup key={"group-" + index} label={item.label} separated={index > 0}>{item.options.map(renderOption)}</SearchGroup>
               : renderOption(item))}
@@ -662,13 +714,32 @@ function SearchItem({ option, id, checked, active, picked, onPoint, onPick }: {
   );
 }
 
-/* The select's box for a list that is not a Select (a searchable picker in a Popover): the same box, value cut short,
- * and the chevron that turns while it is open (ds-polish/input.md). */
-export const SelectButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { open?: boolean; size?: "sm" | "md" }>(function SelectButton(
-  { open = false, size = "md", className, children, ...props }, ref) {
+/** One row of a list that is not a Select (a command list in a Popover): an option's row, the same as theirs. What it is
+ *  given reaches the row, so the list that owns it can draw it as its item (`asChild`); the chosen one has the check. */
+export function ListOption({ checked = false, label, badge, description, className, ...props }: Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  checked?: boolean; label: ReactNode; badge?: ReactNode; description?: ReactNode; ref?: Ref<HTMLDivElement>;
+}) {
+  const id = useId();
+  // A command list says data-disabled="false" of a row that is not: here, as in a Select, the attribute alone says it is.
+  const disabled = (props as { "data-disabled"?: unknown })["data-disabled"];
+  const off = disabled !== undefined && String(disabled) !== "false";
   return (
-    <button ref={ref} type="button" className={cn("ui-select", size === "sm" && "ui-control--sm", className)} aria-haspopup="listbox" aria-expanded={open} data-state={open ? "open" : "closed"} {...props}>
-      <span className="ui-select-value-text">{children}</span>
+    <div {...props} className={cn("ui-select-item", className)} data-state={checked ? "checked" : "unchecked"} data-disabled={off ? "" : undefined}>
+      <ItemParts option={{ value: "", label, badge, description }} id={id} label={<span>{label}</span>} check={checked && <CheckIcon size={16} />} />
+    </div>
+  );
+}
+
+/* The select's box for a list that is not a Select (a searchable picker in a Popover): the same box, value cut short,
+ * and the chevron that turns while it is open (ds-polish/input.md). With `caption`, the select's row: what it opens
+ * (the system's own picker) is not this module's. */
+export const SelectButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { open?: boolean; size?: "sm" | "md"; caption?: ReactNode; icon?: ReactNode }>(function SelectButton(
+  { open = false, size = "md", caption, icon, className, children, ...props }, ref) {
+  const row = caption !== undefined;
+  const value = <span className="ui-select-value-text">{children}</span>;
+  return (
+    <button ref={ref} type="button" className={cn("ui-select", row && "ui-select--row", size === "sm" && "ui-control--sm", className)} aria-haspopup="listbox" aria-expanded={open} data-state={open ? "open" : "closed"} {...props}>
+      {row ? <RowBody icon={icon} caption={caption}>{value}</RowBody> : value}
       <span className="ui-select-chevron" aria-hidden><ChevronIcon size={size === "sm" ? 14 : 16} /></span>
     </button>
   );

@@ -80,8 +80,8 @@ export function AppUpdateSettings() {
   const installed = host().identity.build?.version || null;
   return <>
     {can.mode && mode && <div className="app-update-setting">
-      <span className="app-update-setting-copy"><Text as="span" className="host-status-login-label">{t("updates.mode")}</Text>
-        <Text as="span" tone="muted" className="app-update-mode-hint">{t(mode === "manual" ? "updates.mode.manualHint" : "updates.mode.automaticHint")}</Text>
+      <span className="app-update-setting-copy"><Text as="span" size="md" weight="medium">{t("updates.mode")}</Text>
+        <Text as="span" size="sm" tone="muted" className="app-update-mode-hint">{t(mode === "manual" ? "updates.mode.manualHint" : "updates.mode.automaticHint")}</Text>
         {modeFailed && <Text as="span" tone="danger" announce="assertive" className="host-status-error">{t("updates.modeFailed")}</Text>}</span>
       <Segmented size="sm" label={t("updates.mode")} value={mode} onChange={change}
         items={[{ value: "automatic", label: t("updates.mode.automatic") }, { value: "manual", label: t("updates.mode.manual") }]} />

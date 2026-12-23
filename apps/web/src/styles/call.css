@@ -72,17 +72,19 @@
 
 /* ---------- the stage scene (features/avatar/StageScene.tsx) ---------- */
 /* The stage is laid out on a tile 440px tall: the scene keeps that frame — 440px tall, as wide as the tile at that height,
-   pinned to the tile's bottom centre — and scales it to the tile by --k (the tile's height over 440, kept by
-   useSceneScale), so the agent stands on the scene's ground line wherever the tile is. */
-.stage-scene { position:absolute;left:50%;bottom:0;width:calc(100% / var(--k, 1));height:440px;transform:translateX(-50%) scale(var(--k, 1));transform-origin:50% 100%;container-type:size;
+   pinned to the tile's foot — and scales it to the tile by --k (the tile's height over 440, kept by
+   useSceneScale), so the agent stands on the scene's ground line wherever the tile is. It is scaled from its left foot, where
+   it and the tile meet: WebKit takes a percentage in a transform from the box's width in whole pixels, and centred by one
+   (left 50%, back by half) the scene stood up to a pixel to one side, past the tile's edge. */
+.stage-scene { position:absolute;left:0;bottom:0;width:calc(100% / var(--k, 1));height:440px;transform:scale(var(--k, 1));transform-origin:0 100%;container-type:size;
   /* The agent at a video call's size: a share of the tile's shorter side (--stage-avatar-share), up to a most on large
      screens (--stage-avatar-max, on screen). The scene is drawn 440px tall and scaled to the tile (--k), so both are
      taken back into its own units. */
   --fig:min(calc(var(--stage-avatar-share, .56) * min(100cqw, 440px)), calc(var(--stage-avatar-max, 420px) / var(--k, 1))) }
-/* The backdrop, and offline the wanted poster on it, on one canvas over the whole tile (StageScene.tsx StageBackdrop: the
-   design reference's, drawn 960px tall at the tile's shape), at full strength in every state, as the reference shows it. */
-.stage-backdrop { position:absolute;inset:0 }
-.stage-backdrop > canvas { position:absolute;inset:0;width:100%;height:100%;display:block }
+/* Offline, the wanted poster in the creature's place, on the plain page (WantedPoster fits it in its box): the creature's own
+   height and a little more round it, centred where the creature is. */
+.stage-wanted { position:absolute;inset:7% 5% 12% }
+.stage-wanted > canvas { display:block;width:100%;height:100% }
 /* The agent stands on the ground (its feet, y 106 of its 120 box, on y 357 of the frame), 300px tall as in the lab
    unless the tile is too narrow for it. The agent is its creature (features/avatar/creature/): the camera stands it in
    this box (its feet on the box's, the top of its head at the box's crown: CharacterAvatar), and its canvas is the scene, or the part of
@@ -103,7 +105,7 @@
 /* Where it stands and how large is the stage's framing (creature/stage-frame.ts: the optical centre, the same size at rest and in a
    turn, stepping back only for a card that needs it), eased by its camera: the box itself never scales or moves (the reference has
    no idle scale; scaled, the box also skewed the area its eyes follow the pointer over). */
-/* The creatures and their scene stay still (web#272): WebKit repaints a moving SVG on the CPU every frame, so an idle
+/* The creatures stay still (web#272): WebKit repaints a moving SVG on the CPU every frame, so an idle
    room with a few conversations kept the app's GPU process and page busy and the fans on (desktop#149). The state
    reads from the still drawing (its pose, what it holds, the desk while it works), the dot beside it and the words.
    What moves carries state: the mouth while it speaks, the "!" popping when something new arrives (twice, as on the

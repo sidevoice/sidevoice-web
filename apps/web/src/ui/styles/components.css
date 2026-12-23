@@ -13,32 +13,30 @@
 :root[data-input="pointer"] :focus:not(:read-write) { outline: none !important; }
 
 /* ----- Button: a hierarchy, not a default (ds-polish/button.md). Every call site names its role:
- *   primary      the region's most likely next step, one per region: solid accent, an inner highlight, an edge a step
- *                darker than the fill and a hue-tinted shadow;
- *   tonal        an affirmative action repeated per row or inside a dense card: the soft fill of its hue, a hairline in its
- *                ink and the secondary's resting depth (operator, 2026-12-01: "the tonal lacks an edge"), sinking when pressed;
- *   secondary    a supporting action beside a primary, and an Alert's action: neutral surface, hue ring, control shadow;
+ *   primary      the region's most likely next step, one per region: the solid accent with its ink on it;
+ *   tonal        an affirmative action repeated per row or inside a dense card: the accent's soft fill and its text, with a
+ *                hairline of the accent (operator, 2026-12-01: "the tonal lacks an edge"), so it is never taken for the primary;
+ *   secondary    a supporting action beside a primary, and an Alert's action: the raised white, a fine neutral edge, the control shadow;
  *   ghost        tertiary: text only, its ink its tone (neutral for Cancel/Close/Back, accent for inline actions), and on
  *                hover the theme's neutral wash whatever the tone — never an accent fill (operator, 2026-12-01: hover is
  *                subtle and on the control alone);
  *   danger       only the confirming step of a destructive action. The entry that opens that step is ghost or
  *                secondary with tone="danger": danger text, no fill;
  *   link         inline text in a sentence.
- * Every raised role (primary, tonal, secondary, danger) wears the finish (decided 2026-12-03): a top-lit gradient over its fill —
- * white at the top, clear by the middle, a shade of its hue at the foot — its own per theme (--sv-button-<role>-gloss,
- * ui/styles/tokens.css), at rest and hovered; pressed or unavailable it goes, as the button sinks.
+ * Flat (the premium redesign, 2026-12-22): a fill and an ink, no gradient, no bevel and no highlight; only the secondary has an
+ * edge, a fine neutral one, and the control shadow. A press steps the fill and sinks the button (the scale below).
  * The look is a handful of custom properties each variant sets (--b-*), so states only swap values. Hover only where
  * there is a pointer; the press scales .97 in 60ms and releases in 120ms on an ease-out (an asymmetric press reads as
  * physical), gated on :hover:active where a pointer hovers (@media (hover: hover), so no :hover is left to stick after a
  * tap) and on a finger's own :active under (pointer: coarse), so it never sticks while a finger scrolls. Radius is a
  * quarter of the height, its padding --b-pad (the size's). */
 .ui-button {
-  --b-bg: transparent; --b-fg: var(--sv-text); --b-ring: transparent; --b-shadow: 0 0 0 0 transparent; --b-gloss: linear-gradient(transparent, transparent);
+  --b-bg: transparent; --b-fg: var(--sv-text); --b-ring: transparent; --b-shadow: 0 0 0 0 transparent;
   --b-pad: var(--sv-space-4);
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2);
   min-width: 0; min-height: var(--sv-control-md); padding: 0 var(--b-pad); margin: 0;
   border: 0; border-radius: var(--sv-radius-md);
-  background: var(--b-gloss), var(--b-bg); color: var(--b-fg); box-shadow: var(--b-shadow), 0 0 0 1px var(--b-ring);
+  background: var(--b-bg); color: var(--b-fg); box-shadow: var(--b-shadow), 0 0 0 1px var(--b-ring);
   font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); letter-spacing: -.005em; white-space: nowrap; text-align: center; text-decoration: none;
   cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
@@ -54,45 +52,38 @@
 .ui-button:not(.ui-button--icon, .ui-button--link):has(> .ui-button-content > :is(svg, .ui-swap--icon):last-child:not(:first-child)),
 .ui-button[data-icon-end]:not(.ui-button--icon, .ui-button--link):has(> .ui-button-content > :is(svg, .ui-swap--icon):last-child) { padding-inline-end: calc(var(--b-pad) - 2px); }
 
-/* Primary. Its fill and ink are tokens of their own (ui/styles/tokens.css: the brand's mustard with the body's ink in light, the
- * lila accent in Grafito), not the accent's. */
-.ui-button--primary {
-  --b-bg: var(--sv-button-primary-bg); --b-fg: var(--sv-button-primary-fg);
-  --b-gloss: var(--sv-button-primary-gloss);
-  --b-ring: var(--sv-button-primary-edge);
-  --b-shadow: inset 0 1px 0 var(--sv-button-highlight), inset 0 -1px 0 var(--sv-button-shade), var(--sv-button-primary-raise);
+/* On a phone a label longer than the room its button has (a long language, a large text) takes a second line inside it; it is
+ * never cut at its edges nor carried past the screen's. */
+@media (max-width: 599px) {
+  .ui-button:not(.ui-button--icon, .ui-icon-button, .ui-button--link) { max-width: 100%; padding-block: var(--sv-space-1); line-height: 1.2; white-space: normal; }
 }
-/* Tonal: the light theme's primary brings a tonal of its own (--sv-button-tonal-*, ui/styles/tokens.css: deep ochre on cream, 7.3:1,
- * an edge of that ochre); unset (Grafito), the accent's soft fill and its text (8.0:1) with an edge of the accent at 24%, resolved
- * where the button is. The edge is a ring (a shadow, so the size never changes), 1.6–1.7:1 on the page: as clear as the
- * secondary's. Its depth is the secondary's — a bevel of its own (ui/styles/tokens.css) over the control shadow — and it sinks
- * as the secondary does when pressed. */
+
+/* Primary: the accent and its ink, in both themes (ui/styles/tokens.css), no edge and no shadow. */
+.ui-button--primary { --b-bg: var(--sv-accent); --b-fg: var(--sv-on-accent); }
+/* Tonal, one definition for both themes: the accent's soft fill and its text (6.2:1 light, 8.2 dark) with an edge of the accent at 24%.
+ * The edge is a ring (a shadow, so the size never changes), as clear on the page as the secondary's; it has no shadow of its own. */
 .ui-button--tonal {
-  --b-bg: var(--sv-button-tonal-bg, var(--sv-accent-soft)); --b-fg: var(--sv-button-tonal-fg, var(--sv-accent-text)); --b-gloss: var(--sv-button-tonal-gloss);
-  --b-ring: var(--sv-button-tonal-edge, color-mix(in srgb, var(--sv-accent) 24%, transparent));
-  --b-shadow: var(--sv-button-tonal-depth), var(--sv-shadow-control);
+  --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text);
+  --b-ring: color-mix(in srgb, var(--sv-accent) 24%, transparent);
 }
-/* Secondary: neutral surface, a hue ring, the control shadow and a whisper of bottom shade (Grafito: a top highlight). */
+/* Secondary: the raised surface, a fine neutral edge and the control shadow. */
 .ui-button--secondary {
-  --b-bg: var(--sv-button-secondary-bg); --b-fg: var(--sv-text); --b-ring: var(--sv-button-border); --b-gloss: var(--sv-button-secondary-gloss);
-  --b-shadow: var(--sv-button-secondary-depth), var(--sv-shadow-control);
+  --b-bg: var(--sv-button-secondary-bg); --b-fg: var(--sv-text); --b-ring: var(--sv-button-border);
+  --b-shadow: var(--sv-shadow-control);
 }
 .ui-button--ghost { --b-fg: var(--sv-accent-text); }
 .ui-button--ghost.ui-button--neutral { --b-fg: var(--sv-text-muted); }
 .ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text { --b-fg: var(--sv-danger); }
-.ui-button--danger {
-  --b-bg: var(--sv-danger-fill); --b-fg: var(--sv-on-danger-fill);
-  --b-gloss: var(--sv-button-danger-gloss);
-  --b-ring: color-mix(in srgb, var(--sv-danger-fill) 80%, black);
-  --b-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 1px 2px rgb(100 20 15 / 22%);
-}
+.ui-button--danger { --b-bg: var(--sv-danger-fill); --b-fg: var(--sv-on-danger-fill); }
 /* Link: inline accent text; underlined on hover alone, and always inside a sentence. */
-.ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; }
-:is(p, li, span) > .ui-button--link { text-decoration-line: underline; }
+.ui-button--link { --b-fg: var(--sv-accent-text); min-height: 0; min-width: 0; padding: 0; border-radius: var(--sv-radius-xs); font-size: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; vertical-align: baseline; display: inline; white-space: normal; text-align: inherit; }
+/* Its words are the line's own: they wrap, and the underline is drawn under them. */
+.ui-button--link > .ui-button-content { display: inline; }
+:is(p, li, span, .ui-text, .ui-alert-title) > .ui-button--link { text-decoration-line: underline; }
 
 @media (hover: hover) {
-  .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-primary-hover); }
-  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-tonal-hover, var(--sv-accent-soft-hover)); --b-ring: var(--sv-button-tonal-edge-hover, color-mix(in srgb, var(--sv-accent) 32%, transparent)); }
+  .ui-button--primary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-hover); }
+  .ui-button--tonal:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); --b-ring: color-mix(in srgb, var(--sv-accent) 32%, transparent); }
   .ui-button--secondary:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-button-secondary-hover); --b-ring: var(--sv-button-border-hover); }
   .ui-button--ghost:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); }
   .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-hover); --b-fg: var(--sv-text); }
@@ -100,8 +91,8 @@
   .ui-button--danger:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-danger-fill-hover); }
   .ui-button--link:not(:disabled, [aria-disabled="true"]):hover { text-decoration-line: underline; }
 }
-/* Press: in 60ms, out in 120ms. Fills step to their active colour, a step past their hover's; the finish and the highlight go
- * and an inner shade comes; what is raised sinks (secondary, tonal) and what floats comes closer (IconButton elevated, below). */
+/* Press: in 60ms, out in 120ms. Fills step to their active colour, a step past their hover's; the secondary sinks (its lift gives
+ * way to the sunken shadow) and what floats comes closer (IconButton elevated, below). */
 @media (hover: hover) {
   .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
   .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.98); }
@@ -110,14 +101,16 @@
   .ui-button:not(:disabled, [aria-disabled="true"], .ui-button--link):active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
   .ui-button:is(.ui-button--lg, .ui-button--block):not(:disabled, [aria-disabled="true"]):active { transform: scale(.98); }
 }
-.ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-primary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 22%); }
-.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-tonal-active, color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%)); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: var(--sv-shadow-sunken); }
-.ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: var(--sv-shadow-sunken); }
+.ui-button--primary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-active); }
+.ui-button--tonal:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); }
+.ui-button--secondary:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-button-secondary-active); --b-shadow: var(--sv-shadow-sunken); }
 .ui-button--ghost:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); }
 .ui-button--ghost.ui-button--neutral:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-pressed); --b-fg: var(--sv-text); }
-.ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-soft) 80%, var(--sv-danger) 12%); }
-.ui-button--danger:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-fill-hover) 88%, black); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: inset 0 1px 2px rgb(0 0 0 / 25%); }
+.ui-button:is(.ui-button--ghost, .ui-button--secondary).ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-soft) 93%, var(--sv-danger)); }
+.ui-button--danger:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger-fill-hover) 88%, black); }
 @media (prefers-reduced-motion: reduce) { .ui-button:active { transform: none !important; } }
+/* A primary that waits (Button `waiting`): its own colour, faded. */
+.ui-button.ui-button--primary[data-waiting]:is(:disabled, [aria-disabled="true"]):not([data-loading]) { background: var(--sv-accent); border-color: var(--sv-accent); color: var(--sv-on-accent); opacity: .45; }
 
 /* ----- States: one hover, one press, one focus for every control (operator, 2026-11-07: "every button changes colour a
  * little on hover"). Button's fills step to their own tokens (above: --sv-accent-hover, --sv-button-secondary-hover…);
@@ -141,7 +134,7 @@
 /* Disabled says so in its colours, never by fading: no hover, no press, no raise. The same look whether it is `disabled` (a
  * fieldset that is off) or blocked by a reason (aria-disabled, still focusable, blockedBy); a busy one (aria-busy, then its
  * spinner) is unavailable too but keeps its own colours: it is doing what was asked, not refusing. */
-.ui-button:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: var(--sv-disabled-bg); --b-fg: var(--sv-disabled-text); --b-gloss: linear-gradient(transparent, transparent); --b-shadow: 0 0 0 0 transparent; --b-ring: transparent; cursor: not-allowed; }
+.ui-button:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: var(--sv-disabled-bg); --b-fg: var(--sv-disabled-text); --b-shadow: 0 0 0 0 transparent; --b-ring: transparent; cursor: not-allowed; }
 .ui-button:is(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]):not([aria-busy="true"], [data-loading]) { --b-bg: transparent; }
 /* Busy: its words fade out as the spinner fades in over them (--sv-dur-fast, below), and back after on an ease-out, so the
  * spinner's going leaves no blank frame. Faded, not hidden, so the button keeps its name for assistive tech and its width. */
@@ -149,10 +142,12 @@
 .ui-button[data-loading] .ui-button-content { opacity: 0; }
 /* Sizes: 32/40/48 high, 12/16/20 padding (--b-pad), icons 16/18/20 with a 6/8/8 gap, radius 8/10/12, and a minimum width at
  * md and lg so "OK" never reads as an icon button (sm keeps its words' width). */
-.ui-button--md:not(.ui-button--icon) { min-width: 80px; }
+.ui-button--md:not(.ui-button--icon, .ui-button--link) { min-width: 80px; }
 .ui-button--sm { --b-pad: var(--sv-space-3); min-height: var(--sv-control-sm); gap: var(--sv-space-1-5); border-radius: var(--sv-radius-sm); font-size: var(--sv-font-sm); letter-spacing: .01em; }
 .ui-button--sm svg { width: 16px; height: 16px; }
-.ui-button--lg { --b-pad: var(--sv-space-5); min-height: var(--sv-control-lg); min-width: 96px; border-radius: var(--sv-radius-control-lg); font-size: calc(1rem * var(--sv-text-scale, 1)); font-weight: 600; }
+.ui-button--lg { --b-pad: var(--sv-space-5); min-height: var(--sv-control-lg); min-width: 96px; border-radius: var(--sv-radius-control-lg);
+  /* Never smaller than a medium one: on touch that one's words are 17px. */
+  font-size: max(calc(1rem * var(--sv-text-scale, 1)), var(--sv-font-md)); }
 .ui-button--lg svg { width: 20px; height: 20px; }
 .ui-button--icon { width: var(--sv-control-md); min-width: 0; padding: 0; }
 .ui-button--icon.ui-button--sm { width: var(--sv-control-sm); }
@@ -171,20 +166,19 @@
 /* Pressed, what floats comes closer — its shadow tightens to the contact one — rather than sinking into the page as a raised
  * secondary does. */
 .ui-button.ui-icon-button--elevated:not(:disabled, [aria-disabled="true"]):active { --b-shadow: var(--sv-highlight-top), var(--sv-shadow-xs); }
-/* On (IconButton `on`): a toggle that is on, or a control whose panel is open, in the call dock's colours (operator, 2026-12-04:
- * a call control that is on never turns the tonal's ochre) — the accent's soft fill and its ink, as the dock's ⋮ and transcript
- * while open; with tone danger (a microphone muted), the danger's soft fill and the muted red, as the dock's muted microphone. Flat
- * (no finish) whatever its role; the hover keeps it, a shade deeper, and the press sinks it. A toggle whose icon already says it (the
- * dock's captions: struck through when off) needs none. */
-.ui-button.ui-icon-button--on { --b-bg: var(--sv-accent-soft); --b-fg: var(--sv-accent-text); --b-ring: color-mix(in srgb, var(--sv-accent) 24%, transparent);
-  --b-gloss: linear-gradient(transparent, transparent); }
-.ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-state-muted); --b-ring: color-mix(in srgb, var(--sv-state-muted) 28%, transparent); }
+/* On (IconButton `on`): a toggle that is on, or a control whose panel is open. It takes no button's role (operator, 2026-12-04:
+ * a call control that is on never does), so it has a look of its own: the selected fill inside a violet ring (1px, 3:1 and
+ * more: what tells it from a tonal button), as the dock's ⋮ and transcript while open; with tone danger (a microphone
+ * muted), the danger's soft fill, ink and ring. The hover keeps it, a shade deeper, and the press sinks it. A toggle whose
+ * icon already says it (the dock's captions: struck through when off) needs none. */
+.ui-button.ui-icon-button--on { --b-bg: var(--sv-selected); --b-fg: var(--sv-accent-text); --b-ring: var(--sv-accent); --b-shadow: 0 0 0 0 transparent; }
+.ui-button.ui-icon-button--on.ui-button--danger-text { --b-bg: var(--sv-danger-soft); --b-fg: var(--sv-danger); --b-ring: var(--sv-danger); --b-shadow: 0 0 0 0 transparent; }
 @media (hover: hover) {
-  .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):hover { --b-bg: var(--sv-accent-soft-hover); --b-fg: var(--sv-accent-text); }
-  .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); --b-fg: var(--sv-state-muted); }
+  .ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-accent) 8%, var(--sv-selected)); --b-fg: var(--sv-accent-text); }
+  .ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-bg: color-mix(in srgb, var(--sv-danger) 14%, var(--sv-danger-soft)); --b-fg: var(--sv-danger); }
 }
-.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); --b-shadow: var(--sv-shadow-sunken); }
-.ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); }
+.ui-button.ui-icon-button--on:not(:disabled, [aria-disabled="true"]):active { --b-bg: var(--sv-accent-soft-active); --b-shadow: var(--sv-shadow-sunken); }
+.ui-button.ui-icon-button--on.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):active { --b-bg: color-mix(in srgb, var(--sv-danger) 22%, var(--sv-danger-soft)); --b-shadow: var(--sv-shadow-sunken); }
 @media (hover: hover) {
   .ui-button.ui-icon-button:is(.ui-icon-button--xs, .ui-icon-button--sm):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.92); }
   .ui-button.ui-icon-button:is(.ui-icon-button--md, .ui-icon-button--lg):not(:disabled, [aria-disabled="true"]):hover:active { transform: scale(.95); }
@@ -203,6 +197,8 @@
   --ui-chevron-in: var(--sv-spring-snappy-dur) var(--sv-spring-snappy); --ui-chevron-out: var(--ui-disclosure-out); }
 @media (prefers-reduced-motion: reduce) { :root { --ui-disclosure-in: 0s; --ui-disclosure-out: 0s; --ui-chevron-in: 0s; --ui-chevron-out: 0s; } }
 :root[data-motion="still"] { --ui-disclosure-in: 0s; --ui-disclosure-out: 0s; --ui-chevron-in: 0s; --ui-chevron-out: 0s; }
+/* Its label is a phrase: where it does not fit on one line it wraps, and never widens what holds it past the screen. */
+.ui-button.ui-disclosure { max-width: 100%; padding-block: var(--sv-space-1); line-height: calc(1.25rem * var(--sv-line-k, 1)); text-align: start; white-space: normal; }
 /* The chevron points down while shut and turns to point up while what it opens shows: every chevron that turns with what
  * it opens (a disclosure, a Select, a quiet link, the phone header's list) on --ui-chevron-in / -out. Opening, it turns
  * on the snappy spring in the panel's own time (260ms), landing with the spring's 2.8% (5° on a half turn: felt, not
@@ -237,7 +233,7 @@
  * focused while it opens can't scroll the clip). Inside, the card — the sunken ground, a hairline inside its edge, the
  * radius of the family that holds content (alerts, menus, popovers: 14, a step in from the 18 of the card around it), the
  * scale's padding — 8px under its trigger; that gap and any space after it (--disclosure-after) grow and shut with it,
- * so nothing jumps at either end. A caller adjusts them with --disclosure-before / -after / -pad / -radius on the panel
+ * so nothing jumps at either end. Inside a group's card there is no card of its own (below). A caller adjusts them with --disclosure-before / -after / -pad / -radius on the panel
  * (read with their defaults, so no stylesheet order matters). A caller that puts the panel in a grid or flex with a gap
  * takes that gap back above it (a negative margin-top): the panel brings its own 8px. The content fades in and settles
  * 4px once the card is about 40% open; closing, it fades first. */
@@ -252,6 +248,10 @@
   border-radius: var(--disclosure-radius, var(--sv-radius-lg));
   background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sunken); color: var(--sv-text); text-align: start;
 }
+/* Inside a group's card what a disclosure opens is part of the card: no well of its own (never a box in a box). */
+.ui-group-card .ui-disclosure-panel-card { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+/* `plain`: the same anywhere (a command in it stays sunken, below). */
+.ui-disclosure-panel--plain .ui-disclosure-panel-card { padding: var(--sv-space-2) 0 0; border-radius: 0; background: none; box-shadow: none; }
 .ui-disclosure-panel-content {
   display: grid; gap: var(--sv-space-3); min-width: 0; opacity: 0; translate: 0 -4px;
   transition: opacity var(--sv-dur-fast) var(--sv-ease-in), translate var(--sv-dur-fast) var(--sv-ease-in);
@@ -280,7 +280,7 @@
 /* ----- Field: label, control, error, hint. */
 .ui-field { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
 .ui-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sv-space-2); min-width: 0; }
-.ui-field-label { font-size: var(--sv-font-sm); font-weight: 600; line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
+.ui-field-label { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-medium); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 .ui-field-aside { font-size: var(--sv-font-sm); color: var(--sv-text-muted); }
 .ui-field-control { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
 .ui-field-hint, .ui-field-error { display: flex; align-items: flex-start; gap: var(--sv-space-1-5); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
@@ -308,21 +308,27 @@
   grid-column: 1 / -1; --disclosure-before: var(--sv-space-1-5); --disclosure-pad: var(--sv-space-2) var(--sv-space-3); --disclosure-radius: var(--sv-radius-md);
 }
 
-/* ----- Input, Select, Textarea: one box (ds-polish/input.md). A 3:1 boundary (--sv-border-strong, WCAG 1.4.11), a hair of
- * sunk inside; focus is one 2px ring over the border (offset -1px: the field's own shape, never border-gap-ring) and a soft
- * halo outside, which is decoration only. Radius a quarter of the height: 8/10/12. */
+/* ----- Input, Select, Textarea: one box. White, a 1px edge, the same on its four sides, that darkens under the pointer; focused or
+ * open, one violet ring over the edge (2px, offset -1px: the field's own shape, never border-gap-ring) and a soft halo
+ * outside; disabled, flat grey with no edge. Where text goes in (an input, a textarea) the edge alone says there is a box,
+ * so it keeps 3:1 (--sv-border-strong, WCAG 1.4.11); a select is known by what it shows and its chevron, and its edge is the
+ * secondary button's (--sv-field-edge, 1.4:1). Radius 8/10/12. */
 .ui-input, .ui-select, .ui-textarea {
   display: block; width: 100%; min-width: 0; margin: 0;
-  border: 1px solid var(--sv-border-strong); border-radius: var(--sv-radius-md); background-color: var(--sv-input-bg); color: var(--sv-text);
+  border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-md); background-color: var(--sv-input-bg); color: var(--sv-text);
   font: var(--sv-weight-regular) var(--sv-font-md) / 1.5 var(--sv-font-sans);
-  box-shadow: inset 0 1px 2px rgb(42 26 64 / 6%); color-scheme: inherit;
+  color-scheme: inherit;
   transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease);
 }
-[data-theme="dark"] :is(.ui-input, .ui-select, .ui-textarea) { box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%); color-scheme: dark; }
+.ui-input, .ui-textarea { border-color: var(--sv-border-strong); }
+[data-theme="dark"] :is(.ui-input, .ui-select, .ui-textarea) { color-scheme: dark; }
 .ui-input, .ui-select { min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); }
 .ui-textarea { padding: 10px var(--sv-space-3); resize: none; overflow-y: hidden; }
 .ui-input::placeholder, .ui-textarea::placeholder { color: var(--sv-text-subtle); opacity: 1; }
-@media (hover: hover) { :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-disabled], [data-state="open"], :where([data-search]:has(.ui-select-input:focus-visible))) { border-color: var(--sv-text-muted); } }
+@media (hover: hover) {
+  :is(.ui-input, .ui-select, .ui-textarea):hover:not(:focus-visible, :disabled, [data-disabled], [data-state="open"], :where([data-search]:has(.ui-select-input:focus-visible))) { border-color: var(--sv-field-edge-hover); }
+  :is(.ui-input, .ui-textarea):hover:not(:focus-visible, :disabled) { border-color: var(--sv-text-muted); }
+}
 :is(.ui-input, .ui-textarea):focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select):focus-visible:where(:not(:root[data-input="pointer"] *)), .ui-select[data-state="open"],
 .ui-select[data-search]:has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *)) {
   outline: 2px solid var(--sv-focus); outline-offset: -1px; border-color: var(--sv-focus);
@@ -331,8 +337,9 @@
 .ui-input[aria-invalid="true"], .ui-select:is([aria-invalid="true"], [data-invalid]), .ui-textarea[aria-invalid="true"] { border-color: var(--sv-danger); }
 :is(.ui-input, .ui-textarea)[aria-invalid="true"]:focus-visible:where(:read-write), :is(.ui-input, .ui-textarea, .ui-select)[aria-invalid="true"]:focus-visible:where(:not(:root[data-input="pointer"] *)),
 .ui-select[data-search][data-invalid]:is([data-state="open"], :has(.ui-select-input:focus-visible):where(:not(:root[data-input="pointer"] *))) { border-color: var(--sv-danger); outline-color: var(--sv-danger); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sv-danger) 16%, transparent); }
-.ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-border); }
-.ui-input:disabled, .ui-select:is(:disabled, [data-disabled]), .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: var(--sv-border); color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
+/* Read only: nothing is typed there, so the fine edge. */
+.ui-input:read-only:not(:disabled) { background-color: var(--sv-bg-subtle); border-color: var(--sv-field-edge); }
+.ui-input:disabled, .ui-select:is(:disabled, [data-disabled]), .ui-textarea:disabled { background-color: var(--sv-disabled-bg); border-color: transparent; color: var(--sv-disabled-text); box-shadow: none; cursor: not-allowed; }
 /* The browser's autofill keeps the box's own colours, not its yellow. */
 .ui-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--sv-input-bg) inset; -webkit-text-fill-color: var(--sv-text); }
 /* The select's box: what is chosen (its icon, its label cut short), then the chevron, which turns while the list is open. */
@@ -350,6 +357,20 @@
 .ui-select-chevron { display: flex; flex: none; color: var(--sv-text-muted); transition: rotate var(--ui-chevron-out); }
 .ui-select[data-state="open"] .ui-select-chevron { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
 .ui-select:is(:disabled, [data-disabled]) :is(.ui-select-chevron, .ui-select-placeholder) { color: var(--sv-disabled-text); }
+/* A row of its own rather than a field (`caption`): what the setting is, small, over what is in use, and a chevron that leads
+ * on, to the right (down while its list is open under it, where there is no room beside). No edge: the light highlight under the pointer and while its list is open; the ring from the
+ * keys. */
+.ui-select.ui-select--row { min-height: var(--sv-row); gap: 10px; padding: var(--sv-space-1-5) var(--sv-space-2); border: 0; border-radius: var(--sv-radius-sm); background-color: transparent; }
+@media (hover: hover) { .ui-select.ui-select--row:hover:not(:disabled, [data-disabled]) { background-color: var(--sv-highlight); } }
+.ui-select.ui-select--row[data-state="open"] { background-color: var(--sv-highlight); outline: none; box-shadow: none; }
+.ui-select.ui-select--row:focus-visible:where(:not(:root[data-input="pointer"] *)) { outline: var(--sv-focus-ring); outline-offset: -2px; box-shadow: none; }
+.ui-select.ui-select--row:is(:disabled, [data-disabled]) { background-color: transparent; }
+.ui-select.ui-select--row > .ui-select-row-icon { display: flex; flex: none; color: var(--sv-text-muted); }
+.ui-select-row-icon > svg { width: 16px; height: 16px; }
+.ui-select-row-copy { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-width: 0; line-height: calc(1.25rem * var(--sv-line-k, 1)); text-align: start; }
+.ui-select-caption { overflow: hidden; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-overflow: ellipsis; white-space: nowrap; }
+.ui-select.ui-select--row .ui-select-chevron { rotate: -90deg; }
+.ui-select.ui-select--row[data-side="bottom"][data-state="open"] .ui-select-chevron { rotate: 0deg; }
 /* With search the box is a field (Select.tsx SearchSelect): the face shows what is chosen, and the field lies over it,
  * unseen while closed (it holds the chosen name for a screen reader). Open, the field is seen, empty, its caret on the
  * chosen label, dimmed; once something is typed, the label gives way and the icon stays, the typing starting where the
@@ -392,83 +413,130 @@
 /* 16px is the floor of an input on a touch screen (below it iOS zooms the page on focus), and the body's size where that is
  * more: a phone's 17px, times the text scale. */
 @media (any-pointer: coarse) { .ui-input, .ui-select, .ui-textarea { font-size: max(16px, var(--sv-font-md)); } }
+/* A small field is 44px to a finger: a field cannot reach further than it shows. */
+@media (pointer: coarse) { :is(.ui-input, .ui-select).ui-control--sm { min-height: 44px; } }
 
 /* ----- Card, ChoiceCard, Section, Group, Row (ds-polish/card-dialog.md, row.md). A card is a hue hairline ring and the
  * lightest shadow; in Grafito a lighter surface, a white hairline and a top highlight instead of a shadow. */
-.ui-card { position: relative; min-width: 0; border: 0; border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); color: var(--sv-text); }
+.ui-card { position: relative; min-width: 0; border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); color: var(--sv-text); }
 [data-theme="dark"] .ui-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
 .ui-card--padded { padding: var(--sv-space-5); }
 /* Interactive: it rises a step on hover — the bigger shadow is held by a pseudo-element and faded in (a layered shadow is
  * never animated: it repaints). Pressed, the pressed wash. */
-.ui-card--interactive { cursor: pointer; text-align: start; font: inherit; isolation: isolate; transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
+.ui-card--interactive { display: grid; align-content: start; justify-items: start; gap: 2px; cursor: pointer; text-align: start; font: inherit; isolation: isolate; transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .ui-card--interactive::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-md); opacity: 0; transition: opacity var(--sv-dur-swap) var(--sv-ease); pointer-events: none; }
-@media (hover: hover) { .ui-card--interactive:not([data-selected]):hover::after { opacity: 1; } }
+@media (hover: hover) { .ui-card--interactive:not([data-selected], :disabled):hover::after { opacity: 1; } }
 .ui-card--interactive:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.ui-card--interactive:active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-/* Selected: one 1.5px accent ring on the accent's tint, and the check badge scaling in at the corner. */
-.ui-card[data-selected] { background: var(--sv-accent-soft); box-shadow: inset 0 0 0 1.5px var(--sv-accent); }
-.ui-card-check { position: absolute; top: var(--sv-space-3); inset-inline-end: var(--sv-space-3); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--sv-accent); color: var(--sv-on-accent); opacity: 0; scale: .6; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in); }
-.ui-card-check svg { width: 12px; height: 12px; }
+.ui-card--interactive:not(:disabled):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
+/* The mark keeps a place of its own beside the first words, chosen or not. */
+.ui-card-check + strong { padding-inline-end: var(--sv-space-6); }
+/* Chosen, as a list says it: the selected fill, with no edge, and the menus' plain violet check, inside the corner. */
+.ui-card[data-selected] { background: var(--sv-selected); box-shadow: none; }
+.ui-card-check { position: absolute; top: var(--sv-space-3); inset-inline-end: var(--sv-space-3); display: grid; place-items: center; width: 16px; height: 16px;
+  color: var(--sv-accent-text); opacity: 0; scale: .6; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in); }
+.ui-card-check svg { width: 16px; height: 16px; }
 /* It arrives on the snappy spring (a 2.8% swell as it lands) as it fades in over the swap's time; it leaves at once. */
 .ui-card[data-selected] .ui-card-check { opacity: 1; scale: 1; transition: opacity var(--sv-dur-swap) var(--sv-ease-out), scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
-/* Float: the mark overhangs the corner (no ring around it), lifted by its own layered shadow and an inner top
- * highlight; it pops in on the bouncy spring from a little lower and smaller, so the eye sees it arrive. */
-.ui-card[data-check="float"] .ui-card-check { top: -9px; inset-inline-end: -9px; width: 24px; height: 24px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--sv-accent) 82%, white), var(--sv-accent));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 2px 4px rgb(42 26 64 / 22%), 0 6px 14px -4px rgb(42 26 64 / 35%);
+/* Float: the same mark in the same place, popping in on the bouncy spring from a little lower and smaller, so the eye sees
+ * it arrive. */
+.ui-card[data-check="float"] .ui-card-check {
   translate: 0 4px; scale: .5; transition: opacity var(--sv-dur-exit) var(--sv-ease-in), scale var(--sv-dur-exit) var(--sv-ease-in), translate var(--sv-dur-exit) var(--sv-ease-in); }
-.ui-card[data-check="float"] .ui-card-check svg { width: 14px; height: 14px; }
 .ui-card[data-selected][data-check="float"] .ui-card-check { opacity: 1; scale: 1; translate: 0 0;
   transition: opacity var(--sv-dur-fast) var(--sv-ease-out), scale var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy), translate var(--sv-spring-bouncy-dur) var(--sv-spring-bouncy); }
+/* Disabled: its words in the disabled ink, its mark too, and nothing under the pointer. */
+.ui-choice:disabled, .ui-choice:disabled .ui-card-check { color: var(--sv-disabled-text); }
+.ui-choice:disabled { cursor: not-allowed; }
 :root[data-motion="still"] .ui-card-check { transition: none !important; }
 /* Compact: a 40px radio row in a popover's list — a 16px ring with an 8px dot, the label, a count at the end. Flat. The ring and
  * its dot are a Radio's too (RadioGroup.tsx). */
-.ui-choice--compact { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 var(--sv-space-3); border-radius: var(--sv-radius-md); box-shadow: none;
-  font: var(--sv-weight-medium) var(--sv-font-md) / 1.2 var(--sv-font-sans); }
+.ui-choice--compact { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-row); padding: 0 var(--sv-space-2); border-radius: var(--sv-radius-sm); box-shadow: none;
+  font: var(--sv-weight-regular) var(--sv-font-md) / 1.2 var(--sv-font-sans); }
 .ui-choice--compact::after { display: none; }
-[data-theme="dark"] .ui-choice--compact:not([data-selected]) { background: transparent; box-shadow: none; }
-@media (hover: hover) { .ui-choice--compact:not([data-selected]):hover { background: var(--sv-hover); } }
+/* The chosen one says it with its dot alone, on no fill; the pointer's row takes the highlight. */
+.ui-choice--compact, .ui-choice--compact[data-selected], [data-theme="dark"] .ui-choice--compact { background: transparent; box-shadow: none; }
+@media (hover: hover) { .ui-choice--compact:not(:disabled):hover, .ui-choice--compact[data-selected]:not(:disabled):hover, [data-theme="dark"] .ui-choice--compact:not(:disabled):hover { background: var(--sv-highlight); } }
 .ui-choice-radio { position: relative; flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sv-border-strong); transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
 .ui-choice-radio::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--sv-accent); scale: 0; transition: scale var(--sv-dur-exit) var(--sv-ease-in); }
 :is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio { box-shadow: inset 0 0 0 1.5px var(--sv-accent); }
 :is(.ui-choice--compact, .ui-radio)[data-selected] .ui-choice-radio::after { scale: 1; transition: scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 .ui-choice-label { flex: 1; min-width: 0; text-align: start; }
 .ui-choice-count { flex: none; font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
-.ui-choice--compact[data-selected] .ui-choice-count { color: var(--sv-accent-text); font-weight: 650; }
-@media (prefers-reduced-motion: reduce) { .ui-card-check, .ui-choice-radio::after, .ui-card--interactive::after { transition: none; } }
+/* A tile: a choice shown by a picture of it, on a group's card. No box of its own; its ring goes round the picture, its
+ * check on a chip over it. */
+.ui-choice--tile { display: grid; align-content: start; justify-items: start; gap: var(--sv-space-1); padding: 0; border-radius: var(--sv-radius-md); background: none; box-shadow: none; }
+.ui-choice--tile::after { display: none; }
+.ui-choice--tile[data-selected], [data-theme="dark"] .ui-choice--tile { background: none; box-shadow: none; }
+.ui-choice-picture { display: block; width: 100%; margin-bottom: var(--sv-space-1); overflow: hidden; border-radius: var(--sv-radius-md); box-shadow: 0 0 0 1px var(--sv-hairline); transition: box-shadow var(--sv-dur-fast) var(--sv-ease); }
+@media (hover: hover) { .ui-choice--tile:not(:disabled, [data-selected]):hover .ui-choice-picture { box-shadow: 0 0 0 1px var(--sv-hairline-strong), var(--sv-shadow-md); } }
+.ui-choice--tile[data-selected] .ui-choice-picture { box-shadow: 0 0 0 2px var(--sv-accent); }
+.ui-choice--tile[data-selected] strong { color: var(--sv-accent-text); }
+/* Over a picture the mark needs a ground of its own. */
+.ui-choice--tile .ui-card-check { z-index: 2; top: var(--sv-space-2); inset-inline-end: var(--sv-space-2); width: 24px; height: 24px; border-radius: 50%; background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline); }
+.ui-choice--tile:disabled { cursor: not-allowed; }
+.ui-choice--tile:disabled .ui-choice-picture { opacity: .45; box-shadow: 0 0 0 1px var(--sv-hairline); }
+.ui-choice--tile:disabled, .ui-choice--tile:disabled :is(strong, small) { color: var(--sv-disabled-text); }
+@media (prefers-reduced-motion: reduce) { .ui-card-check, .ui-choice-radio::after, .ui-card--interactive::after, .ui-choice-picture { transition: none; } }
 .ui-section { display: grid; gap: var(--sv-space-6); min-width: 0; }
 .ui-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sv-space-4); }
-.ui-section-title { margin: 0; font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.015em; color: var(--sv-text); text-transform: none; }
-.ui-section-description { max-width: 60ch; margin: var(--sv-space-1) 0 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.ui-section-title { margin: 0; font-size: var(--sv-font-2xl); line-height: calc(2rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.022em; color: var(--sv-text); text-transform: none; }
+.ui-section-description { max-width: 68ch; margin: var(--sv-space-1) 0 0; font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-section-actions { display: flex; gap: var(--sv-space-2); flex: none; }
-.ui-section-body { display: grid; gap: var(--sv-space-6); min-width: 0; }
+.ui-section-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-8); min-width: 0; }
 .ui-group { display: grid; gap: var(--sv-space-2); min-width: 0; }
-/* The title 8px above the card, inset 4px to line up with the card's inner text. */
-.ui-group-title { margin: 0; padding-inline-start: 4px; font-size: var(--sv-font-sm); font-weight: 650; color: var(--sv-text-muted); }
+/* The title 8px above the card, its edge the card's. */
+.ui-group-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text); }
+.ui-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sv-space-2) var(--sv-space-4); min-width: 0; }
 /* One card, rows divided by hairlines: the hover wash of a row is clipped by the card's radius. */
-.ui-group-card { container-type: inline-size; min-width: 0; overflow: clip; border: 0; border-radius: var(--sv-radius-xl); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); }
+.ui-group-card { container-type: inline-size; min-width: 0; overflow: clip; border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm); }
 [data-theme="dark"] .ui-group-card { box-shadow: 0 0 0 1px rgb(255 255 255 / 8%), var(--sv-highlight-top); }
 /* Rows: setting (56, 64 with a line), list (60), compact (44), nav (40). Dividers are 1px hue hairlines, inset to where the
  * text starts (the iOS grouped list), drawn by the row below. */
 .ui-row, .ui-list-row { --row-pad-inline: var(--sv-space-5); position: relative; }
 .ui-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--sv-space-6); row-gap: var(--sv-space-2); min-height: 56px; padding: 14px var(--row-pad-inline); }
 .ui-row:has(.ui-row-description) { min-height: 64px; }
-:is(.ui-row, .ui-list-row) + :is(.ui-row, .ui-list-row)::before { content: ""; position: absolute; top: 0; inset-inline: var(--row-divider-start, var(--row-pad-inline)) 0; height: 1px; background: var(--sv-hairline); pointer-events: none; }
+/* A stack of rows (RowStack) and a part that is not a setting (RowPart) are divided as rows are; one joined to the row
+ * above it is not, and keeps no room of its own from it. */
+.ui-rows, .ui-row-part { --row-pad-inline: var(--sv-space-5); position: relative; min-width: 0; }
+.ui-row-part { padding: 14px var(--sv-space-5); }
+.ui-row-part[data-joined] { padding-top: 0; }
+:is(.ui-row, .ui-list-row, .ui-rows, .ui-row-part) + :is(.ui-row, .ui-list-row, .ui-rows, .ui-row-part:not([data-joined]))::before { content: ""; position: absolute; top: 0; inset-inline: var(--row-divider-start, var(--row-pad-inline)) 0; height: 1px; background: var(--sv-hairline); pointer-events: none; }
 .ui-row-text { min-width: 0; }
-.ui-row-label { display: block; font-size: var(--sv-font-md); font-weight: 600; line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
+.ui-row-label { display: block; font-size: var(--sv-font-md); font-weight: var(--sv-weight-medium); line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 .ui-row-description { margin: 2px 0 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-row-control { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
 /* A row another setting turns off: its words in the disabled ink (its control is disabled by its owner); no hover. */
 .ui-row[data-disabled] { cursor: default; }
 .ui-row[data-disabled] :is(.ui-row-label, .ui-row-description) { color: var(--sv-disabled-text); }
-.ui-row-control:has(> .ui-select, > .ui-input, > .ui-slider), .ui-row--wide > .ui-row-control { width: 280px; }
+/* Pickers, inputs and sliders: one width (336px in a settings column, narrower with a narrower card), all ending on the
+ * row's right edge. */
+.ui-row-control:has(> .ui-select, > .ui-input, > .ui-slider), .ui-row--wide > .ui-row-control { width: clamp(220px, 50cqi, 336px); }
 .ui-row-control > .ui-select, .ui-row-control > .ui-input { width: 100%; }
 .ui-row--block { grid-template-columns: minmax(0, 1fr); }
 .ui-row--block .ui-row-control { display: block; width: auto; }
-@container (max-width: 560px) {
+/* A destructive action in a row is neutral, and turns red under the pointer or the keys. */
+/* So is one in a card that is not a group's, marked `data-quiet-danger`. */
+:is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text { --b-fg: var(--sv-text-muted); }
+@media (hover: hover) { :is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text:not(:disabled, [aria-disabled="true"]):hover { --b-fg: var(--sv-danger); } }
+:is(.ui-group-card, [data-quiet-danger]) .ui-button.ui-button--ghost.ui-button--danger-text:is(:focus-visible, :active) { --b-fg: var(--sv-danger); }
+@container (max-width: 519px) {
   .ui-row:not(:has(.ui-switch)) { grid-template-columns: minmax(0, 1fr); }
   .ui-row:not(:has(.ui-switch)) .ui-row-control { width: auto; justify-content: flex-start; }
+  /* A slider has no width of its own: stacked, it takes the row's. */
+  .ui-row:not(:has(.ui-switch)) .ui-row-control:has(> .ui-slider) { width: 100%; }
+  /* Stacked, a button alone in a row keeps inside it: its words wrap where they do not fit (a longer language, large text). */
+  .ui-row:not(:has(.ui-switch), .ui-row--inline) .ui-row-control > .ui-button { max-width: 100%; padding-block: var(--sv-space-1); line-height: calc(1.25rem * var(--sv-line-k, 1)); white-space: normal; }
+}
+/* An inline row: one line at every width, only its words wrapping. */
+.ui-row.ui-row--inline { grid-template-columns: minmax(0, 1fr) auto; }
+.ui-row.ui-row--inline .ui-row-control { width: auto; justify-content: flex-end; }
+/* Save where a button beside them would leave its words a column of single ones: the narrowest phones, and a large text on any. */
+@container (max-width: 340px) {
+  .ui-row.ui-row--inline:has(.ui-row-control .ui-button) { grid-template-columns: minmax(0, 1fr); }
+  .ui-row.ui-row--inline:has(.ui-row-control .ui-button) .ui-row-control { justify-content: flex-start; }
+}
+@container (max-width: 519px) {
+  :root[data-text-large] .ui-row.ui-row--inline:has(.ui-row-control .ui-button) { grid-template-columns: minmax(0, 1fr); }
+  :root[data-text-large] .ui-row.ui-row--inline:has(.ui-row-control .ui-button) .ui-row-control { justify-content: flex-start; }
 }
 /* ListRow: a lead (a 40px tile or 32px avatar, a 24px icon when compact), a title over a line, a trailing part. */
 .ui-list-row { --row-pad-inline: var(--sv-space-4); --lead: 40px; --row-gap: 12px; display: flex; align-items: center; gap: var(--row-gap); width: 100%; min-height: 60px; box-sizing: border-box;
@@ -477,11 +545,25 @@
 .ui-list-row[data-size="compact"] { --lead: 24px; --row-gap: 10px; min-height: 44px; padding-block: 8px; }
 .ui-list-row-lead { display: grid; place-items: center; flex: none; min-width: var(--lead); }
 .ui-list-row-text { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.ui-list-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; font-size: var(--sv-font-md); font-weight: 600; line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
+.ui-list-row-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) var(--sv-space-2); min-width: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-medium); line-height: calc(1.375rem * var(--sv-line-k, 1)); color: var(--sv-text); }
 .ui-list-row-sub { min-width: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-list-row[data-size="compact"] .ui-list-row-title { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-medium); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-list-row[data-size="compact"] .ui-list-row-sub { font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
-.ui-list-row-trail { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-2) var(--sv-space-3); flex: 0 1 auto; min-width: 0; }
+.ui-list-row-trail { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sv-space-2) var(--sv-space-3); flex: none; max-width: 60%; min-width: 0; }
+/* Where a state beside it would break the name inside its words (the narrowest phones, a large text on any), the state goes
+ * under the name, at its start. */
+@container (max-width: 300px) {
+  .ui-list-row:has(> .ui-list-row-trail > .ui-badge) { flex-wrap: wrap; row-gap: 2px; }
+  .ui-list-row:has(> .ui-list-row-trail > .ui-badge) > .ui-list-row-text { flex-basis: calc(100% - var(--lead) - var(--row-gap)); }
+  .ui-list-row[data-lead] > .ui-list-row-trail:has(> .ui-badge) { margin-inline-start: calc(var(--lead) + var(--row-gap)); }
+  .ui-list-row > .ui-list-row-trail:has(> .ui-badge) { flex: 1 1 0; max-width: none; justify-content: flex-start; }
+}
+@container (max-width: 519px) {
+  :root[data-text-large] .ui-list-row:has(> .ui-list-row-trail > .ui-badge) { flex-wrap: wrap; row-gap: 2px; }
+  :root[data-text-large] .ui-list-row:has(> .ui-list-row-trail > .ui-badge) > .ui-list-row-text { flex-basis: calc(100% - var(--lead) - var(--row-gap)); }
+  :root[data-text-large] .ui-list-row[data-lead] > .ui-list-row-trail:has(> .ui-badge) { margin-inline-start: calc(var(--lead) + var(--row-gap)); }
+  :root[data-text-large] .ui-list-row > .ui-list-row-trail:has(> .ui-badge) { flex: 1 1 0; max-width: none; justify-content: flex-start; }
+}
 .ui-list-row-chevron { display: grid; place-items: center; flex: none; color: var(--sv-text-subtle); transition: translate var(--sv-dur-fast) var(--sv-ease-out); }
 .ui-list-row-chevron svg { width: 16px; height: 16px; }
 .ui-list-row-chevron svg:dir(rtl) { transform: scaleX(-1); }
@@ -500,8 +582,8 @@
 
 /* ----- Alert (ds-polish/alert.md; R2 §13): one message, said inline (a box in the page's flow — a screen-wide notice too, at
  * the top of the content) or quiet (an icon and a sentence, no box).
- * Inline: a card-like box (radius 14) on its tone's tint mixed into the surface, a hue ring a touch lighter
- * than a border; the icon and the ring carry the tone. One grid and no filler: the icon, the words, then the end — the action
+ * Inline: a box (radius 14, 10 inside a dialog) in a wash of its tone, no edge; the icon says the
+ * tone, the wash repeats it. One grid and no filler: the icon, the words, then the end — the action
  * where there is one, and the × always (every alert has one, in every placement: Alert.tsx). What sits beside the words sits on their first line:
  * --a-lh is that line's height (the title's, else the body's) and --a-first the first row's (the action's where it is
  * taller); the icon and the words go down by half their difference, so a one-line alert is centred on its button and a
@@ -514,11 +596,13 @@
   display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; align-items: start; column-gap: var(--sv-space-3);
   padding: var(--sv-space-3) 14px; border: 0; border-radius: var(--sv-radius-lg);
   background: color-mix(in srgb, var(--a-soft) 88%, var(--sv-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-tone) 22%, transparent);
 }
+/* Inside a dialog's 14px surface, an inner radius is a control's (a page, as Settings, keeps the box's own). */
+.ui-dialog[data-layout="dialog"] .ui-dialog-body .ui-alert[data-placement="inline"] { border-radius: var(--sv-radius-md); }
 .ui-alert[data-titled] { --a-lh: var(--a-title-lh); }
 .ui-alert[data-action] { --a-first: max(var(--a-lh), var(--sv-control-sm)); }
-[data-theme="dark"] .ui-alert { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a-tone) 28%, transparent), var(--sv-highlight-top); }
+/* On a group's card it is one of the card's lines, not a box in a box: its icon and its words alone. */
+.ui-group-card .ui-alert[data-placement="inline"] { padding: 0; border-radius: 0; background: none; }
 .ui-alert-icon { display: grid; place-items: center; height: var(--a-lh); margin-top: calc((var(--a-first) - var(--a-lh)) / 2); color: var(--a-ink); }
 .ui-alert-icon > svg { flex: none; width: var(--a-icon); height: var(--a-icon); }
 .ui-alert-content { min-width: 0; padding-top: calc((var(--a-first) - var(--a-lh)) / 2); }
@@ -530,6 +614,8 @@
 .ui-alert-end { display: flex; align-items: center; gap: var(--sv-space-1); height: var(--a-first); }
 .ui-alert-action { display: flex; align-items: center; }
 .ui-alert-dismiss { margin-inline-end: -6px; }
+/* On touch its reach stops where the action's begins, the 4px between them. */
+@media (pointer: coarse) { .ui-alert[data-action] .ui-alert-dismiss::after { inset-inline-start: -4px; } }
 /* A narrow column (under 480px: a phone's notices, a full-screen dialog, a popover; T28, R2 §13): the action leaves the
  * first line for a line of its own under the words, at their start edge, so the words keep the column's width rather than
  * the sliver an action and a × beside them would leave; the × stays at the end of the first line, where every alert has it.
@@ -544,12 +630,14 @@
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-content { --a-first: var(--a-lh); grid-area: 1 / 2; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end { display: contents; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-action { grid-area: 2 / 2 / auto / span 2; justify-self: start; min-width: 0; margin-top: var(--sv-space-2); }
+  /* Words longer than the notice (a large text, a long language) take a second line in their button. */
+  .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-action > .ui-button { max-width: 100%; padding-block: var(--sv-space-1); white-space: normal; text-align: start; line-height: 1.25; }
   .ui-alert[data-placement="inline"][data-action] > .ui-alert-end > .ui-alert-dismiss { grid-area: 1 / 3; align-self: start; margin-block: calc((var(--a-lh) - 24px) / 2); }
 }
 .ui-alert[data-tone="danger"] { --a-tone: var(--sv-danger); --a-soft: var(--sv-danger-soft); --a-ink: var(--sv-danger); }
 .ui-alert[data-tone="warning"] { --a-tone: var(--sv-warning); --a-soft: var(--sv-warning-soft); --a-ink: var(--sv-warning); }
 .ui-alert[data-tone="positive"] { --a-tone: var(--sv-positive); --a-soft: var(--sv-positive-soft); --a-ink: var(--sv-positive); }
-.ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: var(--sv-bg-subtle); --a-ink: var(--sv-text-muted); }
+.ui-alert[data-tone="neutral"] { --a-tone: var(--sv-text-muted); --a-soft: color-mix(in srgb, var(--sv-text-muted) 10%, var(--sv-surface)); --a-ink: var(--sv-text-muted); }
 /* Quiet: no fill, no ring — a 16px icon in the tone's ink and a sentence in the muted ink (a warning keeps its words in the
  * text's ink: a whole paragraph in orange is loud). */
 .ui-alert[data-placement="quiet"] { --a-icon: 16px; column-gap: var(--sv-space-2); padding: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -558,7 +646,9 @@
 /* Its × too, as every alert's: with no box round it, as tall as its line (20px, not the xs 24px that would hang past a chip
  * it sits in, a model's notice) and inside the line's edge rather than past it; on touch it reaches further than it shows. */
 .ui-alert[data-placement="quiet"] .ui-alert-dismiss { width: var(--a-body-lh); min-height: var(--a-body-lh); height: var(--a-body-lh); margin-inline-end: 0; }
-@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -6px; } }
+@media (pointer: coarse) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -12px; inset-inline-start: -4px; } }
+/* A mouse has 24px to press, two past the line on each side. */
+@media (pointer: fine) { .ui-alert[data-placement="quiet"] .ui-alert-dismiss::after { content: ""; position: absolute; inset: -3px; } }
 .ui-alert[data-placement="quiet"][data-tone="warning"] > .ui-alert-content > .ui-alert-body { color: var(--sv-text); }
 
 /* ----- What was raw about a failure, closed behind "Details" (Alert.tsx FailureDetails): an Alert's (a Field's error's box too). */
@@ -569,13 +659,13 @@
 .ui-failure-details pre { margin: 0; max-height: 8rem; overflow: auto; font: var(--sv-font-xs) / calc(1rem * var(--sv-line-k, 1)) var(--sv-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text-muted); }
 
 /* ----- Tabs (views of one thing) and Segmented (one value of a few) (ds-polish/segmented-tabs.md). Each has one indicator
- * that slides to the selected item (indicator.ts writes --ind-x / --ind-w): a 2px bar under tabs, a raised pill in the
- * segmented control's well. Both move on the snappy spring (see "The indicators' motion" below). */
+ * that slides to the selected item (indicator.ts writes --ind-x / --ind-w): a 2px bar under tabs, a raised thumb in the
+ * segmented control's track. Both move on the snappy spring (see "The indicators' motion" below). */
 .ui-tabs { position: relative; display: flex; gap: var(--sv-space-1); min-width: 0; overflow-x: auto; box-shadow: inset 0 -1px 0 var(--sv-hairline); scrollbar-width: none; }
 .ui-tab {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-2); flex: none; isolation: isolate;
   min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); margin: 0; border: 0; border-radius: 0;
-  background: transparent; color: var(--sv-text-muted); font: 600 var(--sv-font-md) / 1 var(--sv-font-sans); cursor: pointer; white-space: nowrap;
+  background: transparent; color: var(--sv-text-muted); font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); cursor: pointer; white-space: nowrap;
   transition: color var(--sv-dur-swap) var(--sv-ease);
 }
 .ui-tab svg { width: 16px; height: 16px; }
@@ -587,62 +677,73 @@
 .ui-tabs-indicator { position: absolute; z-index: 1; left: 0; bottom: 0; width: var(--ind-w, 0); height: 2px; border-radius: 2px 2px 0 0; background: var(--sv-accent); translate: var(--ind-x, 0) 0; pointer-events: none; }
 .ui-tab:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-tab:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
-/* Segmented: a sunken well (a hue hairline and a hair of inner shade), pill segments inside a pill track (concentric). The
- * chosen one is marked by the indicator, whose look is four custom properties of the well: its fill (--seg-ind-bg), its
+/* Segmented: a flat track, radius 10, its segments radius 7 (10 − 3, concentric). The chosen one is marked by the
+ * indicator, whose look is four custom properties of the well: its fill (--seg-ind-bg), its
  * edge (--seg-ind-edge, an inset ring, so it never changes its size), its depth (--seg-ind-depth) and the chosen segment's
- * ink (--seg-on-ink). Decided (2026-12-03, the first of T8b's options): the raised white with no edge of its own, lifted off
- * the well by a hairline of shadow and two soft ones — 1.1:1 against the well (#f3eefa), so its shadow and the chosen words'
- * full ink (16.8:1, the others muted) are what mark it. Grafito keeps its raised surface and top highlight, about 1.2:1. */
+ * ink (--seg-on-ink). The raised white with no edge of its own, lifted off the track by a hairline of shadow and a soft
+ * one: 1.1:1 against the track (--sv-bg-sunken), so its shadow and the chosen words' full ink (16.1:1, the others muted)
+ * are what mark it. Grafito keeps its raised surface and top highlight, about 1.2:1. */
 .ui-segmented { position: relative; isolation: isolate; display: inline-flex; align-items: stretch; box-sizing: border-box; max-width: 100%; min-height: var(--sv-control-md); padding: 3px;
-  border: 0; border-radius: var(--sv-radius-pill); background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 6%);
+  border: 0; border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken);
   --seg-ind-bg: var(--sv-surface); --seg-ind-edge: transparent; --seg-on-ink: var(--sv-text);
-  --seg-ind-depth: 0 0 0 .5px rgb(42 26 64 / 10%), 0 1px 2px rgb(42 26 64 / 10%), 0 2px 6px -2px rgb(42 26 64 / 12%); }
-[data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  --seg-ind-depth: 0 0 0 .5px rgb(32 16 54 / 9%), 0 1px 2px rgb(32 16 54 / 9%); }
+[data-theme="dark"] .ui-segmented { background: rgb(0 0 0 / 30%);
   --seg-ind-bg: var(--sv-surface-raised); --seg-ind-edge: transparent; --seg-ind-depth: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 50%); }
-.ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: var(--sv-radius-pill);
+.ui-segmented-indicator { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; width: var(--ind-w, 0); translate: var(--ind-x, 0) 0; border-radius: calc(var(--sv-radius-md) - 3px);
   background: var(--seg-ind-bg); box-shadow: inset 0 0 0 1px var(--seg-ind-edge), var(--seg-ind-depth); pointer-events: none; }
 .ui-segment {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--sv-space-1-5); flex: 1 1 auto; min-width: 0;
-  padding: 0 14px; margin: 0; border: 0; border-radius: var(--sv-radius-pill);
-  background: transparent; color: var(--sv-text-muted); font: 600 var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap; cursor: pointer;
+  padding: 0 14px; margin: 0; border: 0; border-radius: calc(var(--sv-radius-md) - 3px);
+  background: transparent; color: var(--sv-text-muted); font: var(--sv-weight-medium) var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap; cursor: pointer;
   transition: color var(--sv-dur-swap) var(--sv-ease), scale var(--sv-dur-fast) var(--sv-ease-out);
 }
 .ui-segment svg { width: 16px; height: 16px; flex: none; }
-/* A label one line, cut with an ellipsis where the well is narrower than its words (its full words stay its name); its box a
+/* A label one line; on a phone, where the well is narrower than its words, two (the media query below); a word longer than its
+ * segment is cut with an ellipsis (its full words stay its name). Its box is a
  * line and a half tall, so the cut never takes a descender (the segment's own line is 1), as Badge's label. */
 .ui-segment-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
-/* Hover (the neutral rule, S7): a wash the indicator's shape, inside the segment (the well's 3px in, as the indicator), so it
- * previews where the choice would land; the hairlines beside it go, as beside the chosen one. Pressed: a firmer wash. */
+@media (max-width: 599px) {
+  /* None narrower than its longest word, so the room goes to the one that needs it. */
+  .ui-segment { min-width: min-content; }
+  .ui-segment-label { min-width: min-content; line-height: 1.3; white-space: normal; }
+}
+/* Hover (the neutral rule, S7): a wash the indicator's shape, inside the segment (the track's 3px in, as the indicator), so
+ * it previews where the choice would land. Pressed: a firmer wash. */
 .ui-segment::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: transparent; transition: background-color var(--sv-dur-fast) var(--sv-ease); }
 @media (hover: hover) {
   .ui-segment:not([aria-checked="true"]):not(:disabled):hover { color: var(--sv-text); }
   .ui-segment:not([aria-checked="true"]):not(:disabled):hover::after { background: var(--sv-hover); }
   .ui-segment:not([aria-checked="true"]):not(:disabled):hover:active::after { background: var(--sv-pressed); }
-  .ui-segment:not(:disabled):hover::before, .ui-segment:not(:disabled):hover + .ui-segment::before { opacity: 0; }
 }
 @media (pointer: coarse) { .ui-segment:not([aria-checked="true"]):not(:disabled):active::after { background: var(--sv-pressed); } }
 .ui-segment[aria-checked="true"] { color: var(--seg-on-ink); }
 @media (hover: hover) { .ui-segment:not([aria-checked="true"]):not(:disabled):hover:active { scale: .97; transition-duration: var(--sv-dur-press); } }
 @media (pointer: coarse) { .ui-segment:not([aria-checked="true"]):not(:disabled):active { scale: .97; transition-duration: var(--sv-dur-press); } }
-/* Apple's detail: a hairline between two unselected segments, none beside the selected one. */
-.ui-segment + .ui-segment::before { content: ""; position: absolute; inset-inline-start: 0; top: 25%; bottom: 25%; width: 1px; background: var(--sv-hairline-strong); transition: opacity var(--sv-dur-swap) var(--sv-ease); }
-.ui-segment[aria-checked="true"]::before, .ui-segment[aria-checked="true"] + .ui-segment::before { opacity: 0; }
 .ui-segment:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-segment:disabled { color: var(--sv-disabled-text); cursor: not-allowed; }
-.ui-segmented--sm { min-height: var(--sv-control-sm); }
+.ui-segmented--sm { min-height: var(--sv-control-sm); border-radius: var(--sv-radius-sm); }
+.ui-segmented--sm > :is(.ui-segmented-indicator, .ui-segment) { border-radius: calc(var(--sv-radius-sm) - 3px); }
+/* 44px to touch: a segment reaches past the well's 3px (and past a small well), its wash and its ring staying where they show. */
+@media (pointer: coarse) {
+  .ui-segment { margin-block: -3px; }
+  .ui-segment::after { inset-block: 3px; }
+  .ui-segment:focus-visible { outline-offset: -5px; }
+  .ui-segmented--sm > .ui-segment { margin-block: -7px; }
+  .ui-segmented--sm > .ui-segment::after { inset-block: 7px; }
+  .ui-segmented--sm > .ui-segment:focus-visible { outline-offset: -9px; }
+}
 .ui-segmented--sm .ui-segment { padding: 0 var(--sv-space-3); font-size: var(--sv-font-xs); }
 .ui-segmented--sm .ui-segment svg { width: 14px; height: 14px; }
 /* Its indicator can be dragged (Segmented.tsx, thumb-drag.ts): a horizontal move on it is the control's, a vertical one still
  * scrolls the page. Pressed on the chosen segment, the indicator gives a little (96%, below); dragged, it follows the pointer
  * (inline, with no transition) and the segment it is over wears the chosen words' ink, the chosen one's going back to the
- * others' while it is away; the hairlines and the pointer's wash keep out of its way. Let go, it snaps on its spring. Its words
+ * others' while it is away; the pointer's wash keeps out of its way. Let go, it snaps on its spring. Its words
  * are never selected by a drag across them, as a button's are not. */
 .ui-segmented { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
 .ui-segmented[data-dragging] { cursor: grabbing; }
 .ui-segmented[data-dragging] .ui-segment { cursor: inherit; }
 .ui-segmented[data-dragging] .ui-segment[aria-checked="true"]:not([data-under]) { color: var(--sv-text-muted); }
 .ui-segmented[data-dragging] .ui-segment[data-under] { color: var(--seg-on-ink); }
-.ui-segmented[data-dragging] .ui-segment::before { opacity: 0; }
 .ui-segmented[data-dragging] .ui-segment:not(:disabled)::after { background: transparent; }
 
 /* ----- The indicators' motion (indicator.ts): Tabs' bar, Segmented's pill and a navigation's current entry slide on the
@@ -717,43 +818,45 @@
 @media (prefers-reduced-motion: reduce) { :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; } }
 :root[data-motion="still"] :is(.ui-tabs-indicator, .ui-segmented-indicator, .ui-nav-indicator) { transition: none !important; }
 
-/* ----- Navigation list: a page's sections beside its content. Entries on the size scale: md (40, 44 on a touch screen),
- * icons 18 in one column 12px in, label 10px after; a sub-entry 34 (40 on touch), its icon under its parent's label when
+/* ----- Navigation list: a page's sections beside its content, flat rows with no edge. Entries are rows (--sv-row: 36, 44 on
+ * a touch screen), icons 18 in one column 12px in, label 10px after; a sub-entry 34 (44 on touch), its icon under its parent's label when
  * its list is indented 28 (icon 18 + gap 10). */
 .ui-nav { position: relative; isolation: isolate; display: grid; align-content: start; gap: var(--sv-space-0-5); }
 .ui-nav-item {
-  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-control-md); padding: 0 var(--sv-space-3); margin: 0;
-  border: 0; border-radius: var(--sv-radius-md); background: transparent; color: var(--sv-text-muted);
-  font: var(--sv-weight-medium) var(--sv-font-md) / 1 var(--sv-font-sans); text-align: start; white-space: nowrap; cursor: pointer;
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--sv-row); padding: 0 var(--sv-space-3); margin: 0;
+  border: 0; border-radius: var(--sv-radius-md); background: transparent; color: var(--sv-text);
+  font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans); text-align: start; white-space: nowrap; cursor: pointer;
 }
-.ui-nav-item svg { flex: none; width: 18px; height: 18px; }
-/* An entry never overflows: its label gives way (an ellipsis), its marks (a dot, a badge) never. */
+.ui-nav-item svg { flex: none; width: 18px; height: 18px; color: var(--sv-text-subtle); }
+/* An entry never overflows: its label gives way (an ellipsis), its marks (a dot, a badge) never. The box that cuts is a
+ * line box of 20px, not of the letters' size, so a g or a p keeps its tail. */
 .ui-nav-item { min-width: 0; overflow: hidden; }
 .ui-nav-item > span:not([class]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-nav-item > .ui-badge { flex: none; }
 .ui-nav-item--sub { min-height: 34px; font-size: var(--sv-font-sm); }
-@media (pointer: coarse) { .ui-nav-item--sub { min-height: 40px; } }
-@media (hover: hover) { .ui-nav-item:hover { background: var(--sv-hover); color: var(--sv-text); } }
-.ui-nav-item[aria-current="page"] { color: var(--sv-accent-text); font-weight: var(--sv-weight-semibold); }
-/* A navigation without an indicator: the current entry fills itself, and answers the pointer a step deeper in its colour. */
-.ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"] { background: var(--sv-accent-soft); }
-@media (hover: hover) { .ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"]:hover { background: var(--sv-accent-soft-hover); } }
+@media (pointer: coarse) { .ui-nav-item--sub { min-height: 44px; } }
+@media (hover: hover) { .ui-nav-item:hover { background: var(--sv-hover); } }
+/* The current one: the selected fill, its icon violet, its words a weight up. */
+.ui-nav-item[aria-current="page"] { font-weight: var(--sv-weight-medium); }
+.ui-nav-item[aria-current="page"] svg { color: var(--sv-accent); }
+/* A navigation without an indicator: the current entry fills itself. */
+.ui-nav:not(:has(> .ui-nav-indicator)) .ui-nav-item[aria-current="page"] { background: var(--sv-selected); }
 .ui-nav-item:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 /* A navigation's indicator (per-component §25: vertical tabs that stay a navigation, nav + aria-current): one shape behind
  * the current entry (indicator.ts) that slides to the next one, down the list and into an indented, shorter sub-entry,
- * resizing as it goes; the current entry keeps only its ink and weight, and the pointer's wash over it. An accent-soft
- * pill (the entry's radius) with an accent mark at its inline start: the cue beyond colour (decided 2026-12-03, "A"). The mark
+ * resizing as it goes; the current entry keeps only its ink and weight, and the pointer's wash over it. A pill in the
+ * selected fill (the entry's radius) with a violet mark at its inline start: the cue beyond colour (decided 2026-12-03, "A"). The mark
  * is a 3px capsule, rounded at both ends, centred, 70% of the pill's height (28px on an entry, 24 on a sub-entry; never the
  * row's full height), 4px in from the pill's edge — inside it, not on its edge — so its ends never meet the pill's rounded
  * corners; it is part of the pill, stretching with it as it travels. */
 .ui-nav-indicator { position: absolute; z-index: -1; top: 0; left: 0; width: var(--ind-w, 0); height: var(--ind-h, 0); translate: var(--ind-x, 0) var(--ind-y, 0);
-  border-radius: var(--sv-radius-md); background: var(--sv-accent-soft); pointer-events: none; }
+  border-radius: var(--sv-radius-md); background: var(--sv-selected); pointer-events: none; }
 .ui-nav-indicator::before { content: ""; position: absolute; inset-inline-start: 4px; top: 50%; width: 3px; height: 70%; translate: 0 -50%;
   border-radius: var(--sv-radius-pill); background: var(--sv-accent); }
 
 /* ----- Badge (ds-polish/badge.md): a word or a count that says a status; the word carries the meaning, the colour repeats
  * it. One label for what were a dozen hand-made ones. Soft (a tinted fill), outline (a hairline in its own colour), solid
- * (a count on an icon), glass (the stage). Fill and ink shift together per tone, so every tone keeps the same contrast.
+ * (a count on an icon), glass (over the creature), plain (the stage's page). Fill and ink shift together per tone, so every tone keeps the same contrast.
  * One line, always: never wider than its row (`--badge-max`, 100% by default) and, in a row that does not wrap, giving
  * way as the row runs out of room (a row that wants its name to give way first says `flex: none`); its label is cut
  * short with an ellipsis (the whole label in a Tooltip, Badge.tsx), its dot or icon never. A group of badges wraps as a
@@ -768,7 +871,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: var(--badge-gap); flex: 0 1 auto; box-sizing: border-box;
   min-width: 0; max-width: var(--badge-max, 100%);
   height: var(--badge-h); padding: 0 var(--badge-px); border: 0; border-radius: var(--sv-radius-pill);
-  font: var(--sv-weight-semibold) var(--sv-font-xs) / 1 var(--sv-font-sans); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums;
+  font: var(--sv-weight-medium) var(--sv-font-xs) / 1 var(--sv-font-sans); letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums;
   background: var(--badge-bg, var(--badge-soft)); color: var(--badge-ink);
   --badge-soft: var(--sv-bg-sunken); --badge-ink: var(--sv-text-muted); --badge-solid: var(--sv-text); --badge-on-solid: var(--sv-bg);
 }
@@ -780,14 +883,14 @@
 .ui-badge:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
 /* An icon at the start: 2px less padding on its side (optical balance). */
 .ui-badge[data-icon] { padding-inline-start: calc(var(--badge-px) - 2px); }
-.ui-badge[data-size="xs"] { --badge-h: calc(16px * max(1, var(--badge-scale))); --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(10.5px * var(--badge-scale)); }
+.ui-badge[data-size="xs"] { --badge-h: calc(16px * max(1, var(--badge-scale))); --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(12px * var(--badge-scale)); }
 .ui-badge[data-size="xs"] .ui-dot { --dot: 5px; }
-.ui-badge[data-size="sm"] { --badge-h: calc(20px * max(1, var(--badge-scale))); --badge-px: 7px; --badge-gap: 4px; --badge-icon: 12px; }
+.ui-badge[data-size="sm"] { --badge-h: calc(20px * max(1, var(--badge-scale))); --badge-px: calc(7px * max(1, var(--badge-scale))); --badge-gap: 4px; --badge-icon: 12px; }
 .ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
 .ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
 /* A count: as tall as wide while it is one digit, and as it grows with the text ("99+" stays inside its pill). */
-.ui-badge[data-count] { flex: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(11px * var(--badge-scale)); font-weight: 650; letter-spacing: 0; }
-.ui-badge[data-count="many"] { padding-inline: 5px; }
+.ui-badge[data-count] { flex: none; width: max-content; max-width: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(12px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
+.ui-badge[data-count="many"] { padding-inline: 4px; }
 /* A count on an icon (`ring`) follows the text only a little: the icon it sits on keeps its size (tokens.css: only type
  * scales), so the count grows to 1.25× at most (as the stage's text, --sv-stage-text-scale), type and pill together. A
  * placement with less room around the icon says less (`--badge-scale-max`, set where the badge is placed). */
@@ -806,8 +909,9 @@
 [data-theme="dark"] .ui-badge[data-tone="voice"] { --badge-soft: var(--sv-voice-soft); --badge-ink: var(--sv-voice-text); }
 /* Soft has no edge in light; in Grafito a 6% ring keeps it from dissolving into the surface. */
 [data-theme="dark"] .ui-badge[data-appearance="soft"] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%); }
-.ui-badge[data-appearance="outline"] { background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent); }
+.ui-badge[data-appearance="outline"] { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent); }
 .ui-badge[data-appearance="solid"] { background: var(--badge-solid); color: var(--badge-on-solid); box-shadow: none; }
+.ui-badge[data-appearance="plain"], [data-theme="dark"] .ui-badge[data-appearance="plain"] { padding-inline: 0; background: none; box-shadow: none; color: var(--sv-text-subtle); font-weight: var(--sv-weight-regular); font-size: var(--sv-font-sm); }
 .ui-badge[data-appearance="glass"] {
   background: color-mix(in srgb, var(--sv-surface) 78%, transparent); color: var(--sv-text-muted);
   -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
@@ -821,27 +925,24 @@
 @keyframes ui-badge-in { from { opacity: 0; scale: .9; } }
 @media (prefers-reduced-motion: reduce) { .ui-badge[data-count], .ui-badge[data-animate] { animation: none; } }
 
-/* ----- Chip (ds-polish/chip.md; T30 "less flat, more crafted"): a pressable pill — a filter on or off, or one applied that
+/* ----- Chip (ds-polish/chip.md): a pressable pill — a filter on or off, or one applied that
  * comes off. Its look is a handful of custom properties each state swaps (as the Button's --b-*):
- *   rest      raised as the secondary Button is, one recipe for a neutral control: its surface, a hue hairline (a chip is
- *             named by its words: no 3:1 boundary needed), its whisper of depth — a bottom shade in light, a top highlight in
- *             Grafito — and the control shadow; and down it a whisper of the brand's hue, clear at the top to 4% of the accent
- *             at the foot (decided 2026-12-03, "B"), an image over its fill, so hover and press still show through;
+ *   rest      flat as the secondary Button is, one recipe for a neutral control: its surface, a fine neutral edge (a chip is
+ *             named by its words: no 3:1 boundary needed) and the control shadow, with no depth and no wash;
  *   hover     (a pointer that hovers) the secondary's hover surface, its firmer hairline, the text's full ink;
  *   pressed   it sinks: the active surface, an inner shade instead of its lift, .97 in 60ms and out in 120ms;
- *   on        flat in its hue: the accent's soft fill, an inset accent edge, no lift, no whisper; a check pops in on the snappy spring
+ *   on        flat in its hue: the accent's soft fill, an inset accent edge, no lift; a check pops in on the snappy spring
  *             (per-component §7), so it never rests on colour alone; hovered, a step deeper; pressed, deeper still and sunk;
- *   disabled  its own colours, no edge, no depth, no whisper.
+ *   disabled  its own colours, no edge, no depth.
  * The shadow list keeps one shape in every state (ring, inner, lift), so a change of state fades rather than jumps. */
 .ui-chip {
   --chip-h: 32px; --chip-px: 12px; --chip-icon: 16px; --chip-x: 24px;
   --chip-bg: var(--sv-button-secondary-bg); --chip-fg: var(--sv-text-muted); --chip-edge: var(--sv-button-border);
-  --chip-inner: var(--sv-button-secondary-depth); --chip-lift: var(--sv-shadow-control);
-  --chip-wash: linear-gradient(180deg, transparent, color-mix(in srgb, var(--sv-accent) 4%, transparent));
+  --chip-inner: inset 0 0 0 0 transparent; --chip-lift: var(--sv-shadow-control);
   position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; box-sizing: border-box;
   height: var(--chip-h); padding: 0 var(--chip-px); margin: 0; border: 0; border-radius: var(--sv-radius-pill);
   font: var(--sv-weight-medium) var(--sv-font-sm) / 1 var(--sv-font-sans); white-space: nowrap;
-  background: var(--chip-bg); background-image: var(--chip-wash); color: var(--chip-fg);
+  background: var(--chip-bg); color: var(--chip-fg);
   box-shadow: inset 0 0 0 1px var(--chip-edge), var(--chip-inner), var(--chip-lift);
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease),
     box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out), padding var(--sv-dur-fast) var(--sv-ease-out);
@@ -853,22 +954,21 @@ button.ui-chip { cursor: pointer; }
 .ui-chip > svg, .ui-chip-check svg { flex: none; width: var(--chip-icon); height: var(--chip-icon); }
 .ui-chip[data-icon] { padding-inline-start: calc(var(--chip-px) - 2px); }
 .ui-chip:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
-/* On (a toggle pressed, or an applied filter): flat in its hue. Grafito's edge a little quieter (its soft fill is darker). */
+/* On (a toggle pressed, or an applied filter): flat in its hue, with the tonal Button's edge. */
 .ui-chip:is([aria-pressed="true"], [data-selected]) {
-  --chip-bg: var(--sv-accent-soft); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 45%, transparent);
-  --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; --chip-wash: none;
+  --chip-bg: var(--sv-accent-soft); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 24%, transparent);
+  --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent;
 }
-[data-theme="dark"] .ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled) { --chip-edge: color-mix(in srgb, var(--sv-accent) 40%, transparent); }
 @media (hover: hover) {
   button.ui-chip:not(:disabled):hover { --chip-bg: var(--sv-button-secondary-hover); --chip-fg: var(--sv-text); --chip-edge: var(--sv-button-border-hover); }
-  button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):hover { --chip-bg: var(--sv-accent-soft-hover); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 60%, transparent); }
+  button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):hover { --chip-bg: var(--sv-accent-soft-hover); --chip-fg: var(--sv-accent-text); --chip-edge: color-mix(in srgb, var(--sv-accent) 32%, transparent); }
   button.ui-chip:not(:disabled):hover:active { transform: scale(.97); transition-duration: var(--sv-dur-press); }
 }
 @media (pointer: coarse) { button.ui-chip:not(:disabled):active { transform: scale(.97); transition-duration: var(--sv-dur-press); } }
-/* Pressed, wherever the press shows: the fill steps to its active colour and the chip sinks (its lift gives way to an inner shade). */
+/* Pressed, wherever the press shows: the fill steps to its active colour and its lift goes (in Grafito an inner shade takes its place). */
 button.ui-chip:not(:disabled):active { --chip-bg: var(--sv-button-secondary-active); --chip-inner: var(--sv-shadow-sunken); --chip-lift: 0 0 0 0 transparent; }
-button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active { --chip-bg: color-mix(in srgb, var(--sv-accent-soft-hover) 80%, var(--sv-accent) 20%); }
-.ui-chip:disabled { --chip-bg: var(--sv-disabled-bg); --chip-fg: var(--sv-disabled-text); --chip-edge: transparent; --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; --chip-wash: none; cursor: not-allowed; }
+button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active { --chip-bg: var(--sv-accent-soft-active); }
+.ui-chip:disabled { --chip-bg: var(--sv-disabled-bg); --chip-fg: var(--sv-disabled-text); --chip-edge: transparent; --chip-inner: inset 0 0 0 0 transparent; --chip-lift: 0 0 0 0 transparent; cursor: not-allowed; }
 /* The check: its slot grows from nothing as the chip turns on (--sv-dur-swap, easing out) while the check pops in from .6
  * on the snappy spring, and both go faster (--sv-dur-exit, easing in) as it turns off. */
 .ui-chip-check { display: inline-grid; place-items: center; flex: none; width: 0; margin-inline-end: -6px; overflow: hidden; opacity: 0; scale: .6;
@@ -879,15 +979,16 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* The count: after a hairline at 25% of its ink, tabular. */
 .ui-chip-count { padding-inline-start: 6px; border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1; }
-.ui-chip[aria-pressed="true"] .ui-chip-count { font-weight: 650; }
-/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 32 on touch. Its own hover and press are a wash of the chip's
+  font-size: var(--sv-font-xs); font-variant-numeric: tabular-nums; line-height: 1; }
+/* The ×: a 20/24 circle in the IconButton xs recipe, reaching 44 on touch. Its own hover and press are a wash of the chip's
  * own ink (14%, then 22%), so they read on any fill — the neutral rest, the accent's soft one — in light and in Grafito. */
 .ui-chip[data-removable] { gap: 4px; padding-inline-end: calc((var(--chip-h) - var(--chip-x)) / 2); }
 .ui-chip-remove { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--chip-x); height: var(--chip-x); padding: 0; margin: 0;
   border: 0; border-radius: 50%; background: transparent; color: color-mix(in srgb, currentColor 70%, transparent); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--sv-dur-fast) var(--sv-ease), color var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out); }
+/* 24px to press, further than it shows. */
+.ui-chip-remove::after { content: ""; position: absolute; inset: min(0px, calc((var(--chip-x) - 24px) / 2)); }
 .ui-chip-remove svg { width: calc(var(--chip-x) * .58); height: calc(var(--chip-x) * .58); }
 @media (hover: hover) {
   .ui-chip-remove:hover { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
@@ -895,7 +996,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 }
 .ui-chip-remove:focus-visible { outline: var(--sv-focus-ring); outline-offset: 1px; color: inherit; }
 @media (pointer: coarse) {
-  .ui-chip-remove::after { content: ""; position: absolute; inset: -6px; }
+  .ui-chip-remove::after { content: ""; position: absolute; inset: calc((var(--chip-x) - 44px) / 2) -6px; inset-inline-start: calc(var(--chip-x) - 38px); }
+  /* 44px to touch, further than it shows. */
+  button.ui-chip::after { content: ""; position: absolute; inset: calc((var(--chip-h) - 44px) / 2) 0; }
   .ui-chip-remove:active { transform: scale(.92); transition-duration: var(--sv-dur-press); background: color-mix(in srgb, currentColor 22%, transparent); }
 }
 /* Reduced motion: nothing scales or grows (the press, the check's pop and its slot jump), colours still fade, the check too. */
@@ -924,8 +1027,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dot[data-kind="error"] { --dot-color: var(--sv-status-error); }
 /* New (never a state). */
 .ui-dot[data-kind="accent"] { --dot-color: var(--sv-accent); }
-/* 10–12px: a light from above makes a bead of a flat disc. */
-.ui-dot:is([data-size="md"], [data-size="lg"]) { background-image: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 28%), transparent 60%); }
 .ui-dot[data-live="blink"] { animation: sv-dot-blink 1.2s var(--sv-ease-in-out) infinite; }
 @keyframes sv-dot-blink { 50% { opacity: .25; } }
 .ui-dot[data-live="pulse"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--dot-color, currentColor);
@@ -938,8 +1039,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 :root[data-motion="still"] .ui-dot[data-live]::after { display: none; }
 :root[data-motion="still"] .ui-dot[data-live="blink"] { --dot-still: 0 0 0 calc(var(--dot-ring-width, 0px) + 2px) color-mix(in srgb, var(--dot-color, currentColor) 45%, transparent); }
 
-/* ----- Switch (ds-polish/switch.md, T8b). A thumb with its own depth on a sunken track that turns accent; the state is
- * position, size and fill, never colour alone (the off track's edge keeps 3:1). The default (A, "spring + stretch") rests
+/* ----- Switch (ds-polish/switch.md, T8b). One face in two colours: a filled track, grey off and the accent on, with
+ * the same thumb on it and no edge round either. The off track keeps 3:1 on every ground and against its thumb; the state is
+ * position, size and fill, never colour alone. The default (A, "spring + stretch") rests
  * its thumb a little smaller while off (.85, 17 of its 20px) and grows it to full size on the way on, and back: the travel
  * and the size on the thumb's own spring (260ms, 2.8% overshoot), so it grows as it moves. Pressed, it stretches toward
  * where it will go; in flight it squashes (a transform over its size, so the two compose); the track crossfades
@@ -952,13 +1054,13 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   --sw-w: 40px; --sw-h: 24px; --sw-pad: 2px; --sw-thumb: 20px; --sw-stretch: 4px;
   --sw-travel: calc(var(--sw-w) - var(--sw-thumb) - 2 * var(--sw-pad));
   position: relative; flex: none; width: var(--sw-w); height: var(--sw-h); padding: 0; margin: 0; border: 0; border-radius: var(--sv-radius-pill);
-  background: var(--sv-switch-track-off); box-shadow: inset 0 0 0 1px var(--sv-border-strong), var(--sv-switch-track-off-depth);
+  background: var(--sv-switch-track-off);
   cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none;
-  transition: background-color var(--sv-dur-fast) linear, box-shadow var(--sv-dur-fast) linear;
+  transition: background-color var(--sv-dur-fast) linear;
 }
 .ui-switch--sm { --sw-w: 32px; --sw-h: 20px; --sw-thumb: 16px; --sw-stretch: 3px; }
 .ui-switch[aria-checked="true"] {
-  background: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth);
+  background: var(--sv-accent);
   transition-duration: var(--sv-dur-swap);
 }
 /* Its size is `scale` about its centre (off .85: it sits 3.5px in from the track's edge, on 1: 2px), on the compositor. */
@@ -982,6 +1084,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-switch[aria-checked="true"]:not(:disabled):active .ui-switch-thumb { left: calc(var(--sw-pad) - var(--sw-stretch)); }
   /* 44px to touch: the row's label is clickable too. */
   .ui-switch::after { content: ""; position: absolute; inset: -10px -2px; }
+  .ui-switch--sm::after { inset: -12px -6px; }
 }
 /* In flight: 18% wider and 8% shorter at 40% of the travel, as a transform, so it multiplies the thumb's size (`scale`) and
  * never fights its growth. One keyframe under two names, so each change restarts it; data-touched (Switch.tsx, on the first
@@ -993,19 +1096,19 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-switch:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 /* Hover, except while dragged or held on a side (data-drag-side, below), where the track says the side it lands on instead. */
 @media (hover: hover) {
-  .ui-switch:not(:disabled, [data-drag-side]):hover { box-shadow: inset 0 0 0 1px var(--sv-text-muted), var(--sv-switch-track-off-depth); }
-  .ui-switch[aria-checked="true"]:not(:disabled, [data-drag-side]):hover { background: var(--sv-accent-hover); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
+  .ui-switch:not(:disabled, [data-drag-side]):hover { background: var(--sv-text-subtle); }
+  .ui-switch[aria-checked="true"]:not(:disabled, [data-drag-side]):hover { background: var(--sv-accent-hover); }
 }
-.ui-switch:disabled { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1px var(--sv-border); cursor: not-allowed; }
-.ui-switch[aria-checked="true"]:disabled { background: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); box-shadow: none; }
-.ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); box-shadow: none; }
-.ui-switch[aria-checked="true"]:disabled .ui-switch-thumb { background: var(--sv-disabled-bg); }
+/* Disabled: the same two faces, each track a third of its colour and the thumb flat on it. */
+.ui-switch:disabled { background: color-mix(in srgb, var(--sv-switch-track-off) 35%, var(--sv-disabled-bg)); cursor: not-allowed; }
+.ui-switch[aria-checked="true"]:disabled { background: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); }
+.ui-switch:disabled .ui-switch-thumb, .ui-switch[aria-checked="true"]:disabled .ui-switch-thumb { background: var(--sv-disabled-bg); box-shadow: none; }
 
 /* B, "grow" (Material 3): a small outlined-looking handle off that grows on, 22px while pressed, no squash. Off it starts at
  * .8 (16 of 20px; it was .7), so it grows less to the same end, its size on its own curve (--sv-dur-swap, easing out: no
  * overshoot), as before. Its check pops in as it grows, unless the ancestor's data-sv-switch-check is "off" (the comparison:
  * with or without). Size is scale on the 20px thumb, on the compositor. A's squash is A's: B's own "none" outweighs it. */
-[data-sv-switch="grow"] .ui-switch .ui-switch-thumb { scale: .8; background: var(--sv-border-strong); box-shadow: none; animation: none;
+[data-sv-switch="grow"] .ui-switch .ui-switch-thumb { scale: .8; box-shadow: none; animation: none;
   transition: translate var(--sv-spring-snappy-dur) var(--sv-spring-snappy), scale var(--sv-dur-swap) var(--sv-ease-out),
     width var(--sv-dur-swap) var(--sv-ease-out), left var(--sv-dur-swap) var(--sv-ease-out), background-color var(--sv-dur-swap) linear; }
 [data-sv-switch="grow"] .ui-switch[data-touched] .ui-switch-thumb { animation: none; }
@@ -1015,7 +1118,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 [data-sv-switch="grow"] .ui-switch-check { display: block; opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) linear, scale var(--sv-spring-snappy-dur) var(--sv-spring-snappy); }
 [data-sv-switch="grow"] .ui-switch[aria-checked="true"] .ui-switch-check { opacity: 1; scale: 1; }
 [data-sv-switch-check="off"] .ui-switch-check { display: none; }
-[data-sv-switch="grow"] .ui-switch:disabled .ui-switch-thumb { background: var(--sv-disabled-text); }
 
 /* Dragged (Switch.tsx, thumb-drag.ts): its thumb follows the pointer across the track (inline, at its rest size, with no
  * transition and no squash), and the track and the thumb take the look of the side it would land on (data-drag-side) before
@@ -1023,12 +1125,12 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * its spring. A horizontal move on it is the
  * switch's (touch-action: pan-y, above), a vertical one still scrolls. The hover stands aside meanwhile; in either look. */
 .ui-switch[data-dragging] { cursor: grabbing; }
-.ui-switch[data-drag-side="on"]:not(:disabled) { background: var(--sv-accent); box-shadow: inset 0 0 0 1px var(--sv-switch-track-on-edge), var(--sv-switch-track-on-depth); }
-.ui-switch[data-drag-side="off"]:not(:disabled) { background: var(--sv-switch-track-off); box-shadow: inset 0 0 0 1px var(--sv-border-strong), var(--sv-switch-track-off-depth); }
+.ui-switch[data-drag-side="on"]:not(:disabled) { background: var(--sv-accent); }
+.ui-switch[data-drag-side="off"]:not(:disabled) { background: var(--sv-switch-track-off); }
 .ui-switch[data-drag-side="on"] .ui-switch-thumb { background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-on-shadow); }
 .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: var(--sv-switch-thumb-off); box-shadow: var(--sv-switch-thumb-shadow); }
 [data-sv-switch="grow"] .ui-switch[data-drag-side="on"] .ui-switch-thumb { background: var(--sv-on-accent); box-shadow: none; }
-[data-sv-switch="grow"] .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: var(--sv-border-strong); box-shadow: none; }
+[data-sv-switch="grow"] .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: var(--sv-switch-thumb-off); box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-switch .ui-switch-thumb, [data-sv-switch] .ui-switch .ui-switch-thumb { animation: none !important; transition: background-color var(--sv-dur-fast) linear !important; }
@@ -1036,12 +1138,12 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 
 /* ----- Progress (ProgressBar.tsx; ds R1 §6.3, R2 §21). A head — the label at its start, the value text at its end, on one
  * baseline; the value under the label once the head is too narrow for both, and its state word over its figure if even
- * that is too narrow — over a track in the sunken surface with an inset hairline. The fill is the track's width moved in
+ * that is too narrow — over a flat track. The fill is the track's width moved in
  * from its start edge by `--p` (translate: on the compositor, nothing laid out, and its rounded leading end never
  * squashed as a scaled one would be); a figure above 0 shows at least a dot of it (ProgressBar's LEAST). It moves on the
  * standard spring, never back (a lower figure jumps: data-back). The fill's colour is its state's (status.ts): accent
  * while active, amber paused (with the warning's edge for 3:1), green done, red failed; the icon and the word say it too.
- * A soft light from above and a lighter leading edge; while active, a sheen sweeps it every 2.4 s. Unknown length: a 38%
+ * Flat; while active, a sheen sweeps it every 2.4 s. Unknown length: a 38%
  * segment sweeps the track; paused or failed, the whole track, still and fainter. Reduced motion: no sweep, no sheen, the
  * segment the whole track breathing slowly, figures jumping (the spring's duration is 0 there). Where the page holds
  * still (data-motion="still", reduced motion included): nothing that runs on — no sweep, no sheen, no breath; the
@@ -1055,7 +1157,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--sv-space-3); min-width: 0;
   min-height: calc(1.25rem * var(--sv-line-k, 1)); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-progress[data-size="sm"] .ui-progress-head { min-height: calc(1rem * var(--sv-line-k, 1)); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); }
-.ui-progress-label { flex: 1 1 10rem; min-width: 0; font-weight: var(--sv-weight-semibold); color: var(--sv-text); overflow-wrap: anywhere; }
+.ui-progress-label { flex: 1 1 auto; min-width: 0; font-weight: var(--sv-weight-medium); color: var(--sv-text); overflow-wrap: anywhere; }
 .ui-progress-value { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; column-gap: var(--sv-space-1);
   min-width: 0; max-width: 100%; margin-inline-start: auto; text-align: end; font-variant-numeric: tabular-nums; color: var(--sv-text-muted); }
 .ui-progress-amount { white-space: nowrap; }
@@ -1066,13 +1168,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   animation-timing-function: var(--sv-spring-bouncy); }
 @keyframes ui-progress-pop { from { opacity: 0; scale: .4; } }
 .ui-progress-track { position: relative; height: var(--pt); overflow: hidden; isolation: isolate; border-radius: var(--sv-radius-pill); }
-/* The sunken track, the Slider's too. */
-.ui-progress-track, .ui-slider-track { background: var(--sv-bg-sunken); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(42 26 64 / 8%); }
-[data-theme="dark"] :is(.ui-progress-track, .ui-slider-track) { background: color-mix(in srgb, var(--sv-border) 70%, var(--sv-bg-sunken)); box-shadow: inset 0 0 0 1px var(--sv-hairline), inset 0 1px 2px rgb(0 0 0 / 35%); }
+/* The track, the Slider's too: one flat line, with no edge (an edge on a line this thin draws two). */
+.ui-progress-track, .ui-slider-track { background: var(--sv-hairline-strong); }
 .ui-progress-fill, .ui-progress-segment { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit;
   background-color: var(--pf);
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 0) 70%),
-    linear-gradient(90deg, rgb(255 255 255 / 0) calc(100% - 14px), rgb(255 255 255 / 24%));
   box-shadow: inset 0 0 0 1px var(--pf-edge); }
 .ui-progress-fill { width: 100%; translate: calc((var(--p, 0) - 1) * 100%) 0;
   transition: translate var(--sv-spring-standard-dur) var(--sv-ease), background-color var(--sv-dur-base) var(--sv-ease);
@@ -1109,8 +1208,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 
 /* ----- Slider (Slider.tsx). The native range input does the work — the keys, touch, what assistive technology hears — laid
  * unseen over what is drawn, its own thumb the drawn one's size, so a press lands where the thumb is drawn. The track is the
- * ProgressBar's (the sunken surface, an inset hairline), 4px as a small bar; the fill its accent, with the light from above;
- * the thumb the Switch's on thumb, white on its own depth. The fill runs from --o (the start, or `normal`) to the thumb,
+ * ProgressBar's, 4px as a small bar; the fill its accent; the thumb the Switch's, white, in a violet edge (so it is found
+ * where nothing is filled, at normal). The fill runs from --o (the start, or `normal`) to the thumb,
  * either way: the whole travel from there, scaled by --d (on the compositor; a negative scale runs it the other way). The
  * thumb rides a rail as long as its travel, moved by translate. A key or ↺ glides both on the standard spring; a drag
  * follows at once. Under the pointer the thumb grows a little; held, a little more, in a soft halo of the accent. The value
@@ -1142,7 +1241,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-slider-track { position: absolute; top: 50%; left: 0; right: 0; height: var(--sl-track); margin-top: calc(var(--sl-track) / -2); overflow: hidden;
   isolation: isolate; border-radius: var(--sv-radius-pill); }
 .ui-slider-fill { position: absolute; top: 0; bottom: 0; left: calc(var(--sl-thumb) / 2 + var(--o, 0) * (100% - var(--sl-thumb))); width: calc(100% - var(--sl-thumb));
-  transform-origin: 0 50%; scale: var(--d, 0) 1; background-color: var(--sl-fill); background-image: linear-gradient(180deg, rgb(255 255 255 / 20%), rgb(255 255 255 / 0) 70%);
+  transform-origin: 0 50%; scale: var(--d, 0) 1; background-color: var(--sl-fill);
   transition: scale var(--sv-spring-standard-dur) var(--sv-spring-standard); }
 /* From the start: the half thumb before the travel, filled (under the thumb while it rests at the start). */
 .ui-slider:not([data-normal]) .ui-slider-track::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--sl-thumb) / 2 + 1px); background: var(--sl-fill); }
@@ -1151,11 +1250,10 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-slider-rail { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% - var(--sl-thumb)); translate: calc((var(--p, 0) - 1) * 100%) 0;
   transition: translate var(--sv-spring-standard-dur) var(--sv-spring-standard); }
 .ui-slider-thumb { position: absolute; top: 50%; left: 100%; width: var(--sl-thumb); height: var(--sl-thumb); margin-top: calc(var(--sl-thumb) / -2); border-radius: 50%;
-  background: var(--sv-switch-thumb-on); box-shadow: var(--sv-switch-thumb-shadow);
+  background: var(--sv-surface); box-shadow: inset 0 0 0 1.5px var(--sl-fill), var(--sv-shadow-control);
   transition: scale var(--sv-dur-fast) var(--sv-ease-out), box-shadow var(--sv-dur-fast) var(--sv-ease); }
-[data-theme="dark"] .ui-slider-thumb { background: var(--sv-text); }
 @media (hover: hover) { .ui-slider-input:not(:disabled):hover ~ .ui-slider-visual .ui-slider-thumb { scale: 1.12; } }
-.ui-slider[data-dragging]:not([data-disabled]) .ui-slider-thumb { scale: 1.2; box-shadow: var(--sv-switch-thumb-shadow), 0 0 0 5px color-mix(in srgb, var(--sv-accent) 16%, transparent); }
+.ui-slider[data-dragging]:not([data-disabled]) .ui-slider-thumb { scale: 1.2; box-shadow: inset 0 0 0 1.5px var(--sl-fill), 0 0 0 5px color-mix(in srgb, var(--sv-accent) 16%, transparent); }
 /* The ring is the keyboard's (the input has the focus; its thumb shows it), never after a press. */
 .ui-slider-input:focus-visible:where(:not(:root[data-input="pointer"] *)) ~ .ui-slider-visual .ui-slider-thumb { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 .ui-slider[data-dragging] :is(.ui-slider-rail, .ui-slider-fill) { transition: none; }
@@ -1170,8 +1268,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   transition: opacity var(--sv-dur-fast) var(--sv-ease-in), filter var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in), visibility 0s linear var(--sv-dur-fast); }
 /* Disabled: the Switch's disabled colours; the value in the disabled ink. */
 .ui-slider[data-disabled] { --sl-fill: color-mix(in srgb, var(--sv-accent) 35%, var(--sv-disabled-bg)); }
-.ui-slider[data-disabled] .ui-slider-track { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1px var(--sv-border); }
-.ui-slider[data-disabled] .ui-slider-thumb { background: var(--sv-disabled-text); box-shadow: none; }
+.ui-slider[data-disabled] .ui-slider-track { background: var(--sv-disabled-bg); }
+.ui-slider[data-disabled] .ui-slider-thumb { background: var(--sv-disabled-bg); box-shadow: inset 0 0 0 1.5px var(--sl-fill); }
+.ui-slider[data-disabled] .ui-slider-notch { background: var(--sl-fill); }
 .ui-slider[data-disabled] .ui-slider-value { color: var(--sv-disabled-text); }
 @media (prefers-reduced-motion: reduce) { .ui-slider-restore:not([data-shown]) { scale: 1; } .ui-slider-thumb { transition: box-shadow var(--sv-dur-fast) var(--sv-ease); } }
 :root[data-motion="still"] :is(.ui-slider-rail, .ui-slider-fill) { transition: none; }
@@ -1204,6 +1303,8 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-swap-face:not(:where([data-shown])) { transition: opacity var(--sv-dur-fast) var(--sv-ease-out), filter var(--sv-dur-fast) var(--sv-ease-out), transform var(--sv-dur-fast) var(--sv-ease-in); }
 /* Words start at the icon's side: the shorter one does not float in the longer one's room. */
 .ui-swap--text { justify-items: start; }
+/* Before an icon (Set up →) the shorter word keeps to the icon, not to the button's start: no hole between them. */
+.ui-button-content > .ui-swap--text:has(+ svg:last-child) { justify-items: end; }
 .ui-swap--text > .ui-swap-face:not([data-shown]) { filter: blur(2px); transform: translateY(4px); }
 /* Rotate: a face before the one shown has turned past (+90°), one after it is still to come (-90°). */
 .ui-swap--rotate > .ui-swap-face[data-side="before"] { --ui-swap-turn: 90deg; }
@@ -1240,16 +1341,19 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * WKWebView) resolves a child's `max-height: 100%` against it as 0: the card drew as a 2px line. It stays
  * the card's first rule, and the phone layout below the file's first phone block: test/dialog-css.test.cjs reads them so. */
 .ui-dialog[data-layout="dialog"] .ui-dialog-surface { max-height: min(85dvh, 760px); }
-.ui-dialog[data-layout="dialog"] .ui-dialog-surface { border: 0; border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
+.ui-dialog[data-layout="dialog"] .ui-dialog-surface { border: 0; border-radius: var(--sv-radius-lg); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); }
 .ui-dialog[data-layout="page"] { position: fixed; inset: 0; width: auto; max-width: none; height: 100dvh; margin: 0; }
 .ui-dialog[data-layout="page"] .ui-dialog-surface { height: 100%; background: var(--sv-bg); }
 .ui-dialog[data-layout="page"] .ui-dialog-head { min-height: var(--sv-header-height); padding-block: var(--sv-space-3); border-bottom: 1px solid var(--sv-border); }
 .ui-dialog[data-layout="page"] .ui-dialog-title { font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); }
 .ui-dialog[data-layout="page"] .ui-dialog-foot { background: var(--sv-surface); }
+/* A page with a plane at its start side (`sideHead`): the head is that plane's top, the page beside it starts at the top.
+ * The plane is as wide as the sidebar's. */
+@media (min-width: 768px) { .ui-dialog[data-layout="page"][data-side-head] .ui-dialog-head { box-sizing: border-box; width: var(--ui-side-plane, 264px); border-bottom: 0; border-inline-end: 1px solid var(--sv-hairline); background: var(--sv-bg-sunken); } }
 .ui-dialog-head { display: flex; align-items: center; gap: var(--sv-space-3); flex: none; min-height: 64px; padding: var(--sv-space-5) var(--sv-space-6) var(--sv-space-3); }
 .ui-dialog-titles { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .ui-dialog-eyebrow { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
-.ui-dialog-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--sv-text); text-transform: none; }
+.ui-dialog-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.012em; color: var(--sv-text); text-transform: none; }
 .ui-dialog-close { flex: none; margin-inline-end: calc(-1 * var(--sv-space-2)); }
 .ui-dialog-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 var(--sv-space-6) var(--sv-space-6); display: grid; align-content: start; gap: var(--sv-space-4); }
 .ui-dialog-body > p { margin: 0; }
@@ -1260,11 +1364,14 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * blocks; a muted line for what it leaves alone. */
 .ui-confirm-body { display: grid; gap: var(--sv-space-2); }
 .ui-confirm-body > p { margin: 0; }
+/* Its two answers go to two lines, and a long one wraps, before either is cut: an action is named as long as it needs. */
+.ui-confirm .ui-dialog-foot { flex-wrap: wrap; }
+.ui-confirm .ui-dialog-foot > .ui-button { max-width: 100%; padding-block: var(--sv-space-2); line-height: calc(1.25rem * var(--sv-line-k, 1)); white-space: normal; }
 /* Its status line, empty while nothing is under way, takes no room (a phone's footer would give it a row). */
 .ui-confirm .ui-dialog-reason:empty, .ui-dialog-status:empty { flex: 0 0 0; }
 /* The same question drawn in place (ConfirmSurface, the catalogue's specimens): the card a small dialog is. */
 .ui-confirm-surface { width: min(440px, 100%); }
-.ui-confirm-surface > .ui-dialog-surface { border-radius: var(--sv-radius-2xl); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-lg); }
+.ui-confirm-surface > .ui-dialog-surface { border-radius: var(--sv-radius-lg); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); }
 [data-theme="dark"] .ui-confirm-surface > .ui-dialog-surface { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-lg); }
 @media (max-width: 599px) {
   /* The whole screen: stretched between the screen's edges (`inset: 0`, `width: auto`), its head, body and footer a gutter in
@@ -1275,8 +1382,28 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-dialog-body { padding: 0 max(var(--sv-space-4), env(safe-area-inset-right)) var(--sv-space-4) max(var(--sv-space-4), env(safe-area-inset-left)); }
   .ui-dialog-body--flush { padding: 0; }
   .ui-dialog-foot { flex-wrap: wrap; padding: var(--sv-space-3) max(var(--sv-space-4), env(safe-area-inset-right)) calc(var(--sv-space-3) + env(safe-area-inset-bottom)) max(var(--sv-space-4), env(safe-area-inset-left)); }
-  .ui-dialog-foot > .ui-button { flex: 1 1 0; }
+  /* Side by side while their words fit on one line, each then a line of its own, whole width; a label longer than that wraps.
+   * Never cut, never one over the other, whatever the language. */
+  .ui-dialog-foot > .ui-button { flex: 1 1 auto; padding-block: var(--sv-space-2); line-height: calc(1.25rem * var(--sv-line-k, 1)); white-space: normal; }
   .ui-dialog-reason { flex: 1 0 100%; }
+}
+/* A short window that is not a phone's (a phone on its side): the card takes nearly all the height there is, its head and
+ * footer closer, so what it says keeps the room. Settings and the setup, pages, are as they were. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .ui-dialog[data-layout="dialog"] .ui-dialog-surface { max-height: calc(100dvh - var(--sv-space-6)); }
+  .ui-dialog[data-layout="dialog"] .ui-dialog-head { min-height: 0; padding-block: var(--sv-space-3) var(--sv-space-2); }
+  .ui-dialog[data-layout="dialog"] .ui-dialog-body { padding-bottom: var(--sv-space-4); }
+  .ui-dialog[data-layout="dialog"] .ui-dialog-foot { padding-block: var(--sv-space-3); }
+}
+/* A short screen with large text (a phone on its side at 200%), or a very short one (a page zoomed that far): head and
+ * footer leave the question a line, so the whole card scrolls instead of its body alone. */
+@media (max-height: 500px) {
+  :root[data-text-large] .ui-dialog[data-layout="dialog"] .ui-dialog-surface { overflow-y: auto; overscroll-behavior: contain; }
+  :root[data-text-large] .ui-dialog[data-layout="dialog"] .ui-dialog-body { flex: none; overflow: visible; }
+}
+@media (max-height: 300px) {
+  .ui-dialog[data-layout="dialog"] .ui-dialog-surface { overflow-y: auto; overscroll-behavior: contain; }
+  .ui-dialog[data-layout="dialog"] .ui-dialog-body { flex: none; overflow: visible; }
 }
 /* Motion (ds-polish/card-dialog.md), CSS only on the native dialog: in, 220ms decelerating — the surface fades and scales
  * from .96 and 8px below, the scrim fades in 200ms linear; out, 150ms accelerating to .98 (about 70% of the way in). A
@@ -1300,20 +1427,47 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-dialog[data-layout] .ui-dialog-surface { scale: none !important; translate: none !important; transition-duration: var(--sv-dur-fast) !important; }
 }
 
-/* ----- Popover (level 2, ds-polish/tooltip-popover.md): radius 14, padding 16, the raised surface, a hairline ring and the
- * menu's shadow; it scales in from its trigger's side (150ms) and fades out (100ms). Its branding (decided 2026-12-01, V5 C): a
- * wash of the accent's soft partner at its top, fading out by its foot — 60% of --sv-accent-soft over the surface at the top
- * (#f4effa; Grafito #292536), where it is strongest: body 14.9:1, muted 6.3, subtle 4.7 (dark 14.3, 7.6, 4.9;
- * test/popover-look-css.test.cjs). The wash is an image over the surface colour, so a panel that draws its own background image
- * keeps its own (the model's languages, whose scroll shadows are painted in the surface colour) and shows plain. */
-.ui-popover { z-index: var(--sv-z-popover); display: grid; gap: var(--sv-space-3); width: min(20rem, calc(100vw - 24px)); padding: var(--sv-space-4); border: 0; border-radius: var(--sv-radius-lg);
-  background: var(--sv-surface-raised); background-image: var(--sv-brand-wash); color: var(--sv-text); box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1));
-  transform-origin: var(--radix-popover-content-transform-origin); }
-[data-theme="dark"] .ui-popover { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+/* ----- One surface for everything that opens: the popover, the menu (a button's, the context one, a submenu) and the
+ * list of a select or a combobox. Radius 14, the plain raised surface, a fine ring and one soft shadow, nothing laid
+ * over it (test/popover-look-css.test.cjs); 6px from what opened it, on its start or end edge (the components set both).
+ * Rows lie in 6px of padding at radius 8 (14 − 6, concentric); a popover of words insets them 16px. */
+.ui-popover, .ui-menu, .ui-select-content {
+  border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text);
+  box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);
+}
+[data-theme="dark"] :is(.ui-popover, .ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+/* A list too long for its surface ends in a fade, never in half a word (lib/scroll-fade.ts marks the edges its box runs
+ * past). On the box that scrolls, inside the surface: the surface and its shadow stay whole. */
+[data-fade-start], [data-fade-end] { --fade-start: 0px; --fade-end: 0px;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent); }
+[data-fade-start] { --fade-start: 28px; }
+[data-fade-end] { --fade-end: 28px; }
+
+/* ----- Popover: what it holds scrolls in .ui-popover-body once the room beside its trigger is too short for it. It scales
+ * in from its trigger's side (150ms) and fades out (100ms). A feature sizes it with --pop-pad, --pop-gap and --pop-max. */
+.ui-popover { z-index: var(--sv-z-popover); display: grid; grid-template-columns: minmax(0, 1fr); width: min(20rem, calc(100vw - 24px));
+  font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); transform-origin: var(--radix-popover-content-transform-origin); }
+.ui-popover-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--pop-gap, var(--sv-space-3)); min-width: 0; padding: var(--pop-pad, var(--sv-space-4));
+  max-height: min(var(--pop-max, 100vh), var(--radix-popover-content-available-height, 100vh)); overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; }
+.ui-popover-body:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
+/* A popover of rows: the surface's own 6px round them. */
+.ui-popover[data-layout="rows"] { --pop-pad: var(--sv-space-1-5); --pop-gap: var(--sv-space-0-5); }
+/* A head that stays over a list, edge to edge: what it holds is a column that gives way to the room there is, so that
+ * the list alone scrolls. */
+.ui-popover[data-layout="list"] { --pop-pad: 0px; --pop-gap: 0px; }
+.ui-popover[data-layout="list"] > .ui-popover-body { display: flex; flex-direction: column; }
+.ui-popover[data-layout="list"] > .ui-popover-body > * { min-height: 0; }
+/* A button that is itself a row of the surface (an action listed in a popover): the row every menu has. */
+.ui-popover[data-layout="rows"] > .ui-popover-body > .ui-button--ghost:not(.ui-button--icon) {
+  --b-fg: var(--sv-text); justify-content: flex-start; min-height: var(--sv-row); padding-inline: var(--sv-space-2); border-radius: var(--sv-radius-sm); font-weight: var(--sv-weight-regular);
+}
+@media (hover: hover) { .ui-popover[data-layout="rows"] > .ui-popover-body > .ui-button--ghost:not(.ui-button--icon, :disabled):hover { --b-bg: var(--sv-highlight); --b-fg: var(--sv-text); } }
+.ui-popover[data-layout="rows"] > .ui-popover-body > .ui-button--ghost:not(.ui-button--icon):focus-visible { --b-bg: var(--sv-highlight); outline-offset: -2px; }
 .ui-popover[data-state="open"] { animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out); }
 .ui-popover[data-state="closed"] { animation: ui-fade-out var(--sv-dur-exit) var(--sv-ease-in) forwards; }
 .ui-popover:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
-.ui-popover-title { margin: 0; font-size: var(--sv-font-md); font-weight: 650; line-height: calc(1.375rem * var(--sv-line-k, 1)); }
+.ui-popover-title { margin: 0; font-size: var(--sv-font-md); font-weight: var(--sv-weight-semibold); line-height: calc(1.375rem * var(--sv-line-k, 1)); }
 .ui-popover p { margin: 0; color: var(--sv-text-muted); }
 /* The title in the text colour, over the muted paragraphs above (a title is a <p> too). */
 .ui-popover .ui-popover-title { color: var(--sv-text); }
@@ -1327,25 +1481,18 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="top"] { --pop-from: 4px; }
 :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="left"], :is(.ui-popover, .ui-menu, .ui-select-content)[data-side="right"] { --pop-from: 0px; }
 
-/* ----- Menu (ds-polish/menu.md, per-component §15): one surface and one item recipe for the dropdown, the context menu and
- * the select's list. Radius 14, padding 6, items 36 high (44 on touch) at radius 8 (14 − 6, concentric), a hairline ring
- * and the popover's layered shadow, one highlight token for all of them. Never wider than the room beside its trigger.
- * It opens from its trigger in 140ms (scale .97, 4px toward its side) and leaves in 90ms, shrinking a little toward it
- * (.98); a context menu opens with no motion, and one opened from the keys opens and closes at once (R1 §1.5). */
-.ui-menu, .ui-select-content {
-  --sv-menu-highlight: var(--sv-accent-soft);
-  /* The highlight's 1px inner edge, so it reads as a pill rather than a flat wash (per-component §15, Interest). */
-  --sv-menu-highlight-edge: color-mix(in srgb, var(--sv-accent) 12%, transparent);
-  border: 0; border-radius: var(--sv-radius-lg); background: var(--sv-surface-raised); color: var(--sv-text);
-  box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-md);
-}
-[data-theme="dark"] :is(.ui-menu, .ui-select-content) { box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), var(--sv-highlight-top), var(--sv-shadow-md); }
+/* ----- Menu: the dropdown and the context menu. Never wider than the room beside its trigger, never taller (its rows
+ * scroll in .ui-menu-scroll). It opens from its trigger in 140ms (scale .97, 4px toward its side) and leaves in 90ms,
+ * shrinking a little toward it (.98); a context menu opens with no motion, and one opened from the keys opens and closes
+ * at once (R1 §1.5). */
 .ui-menu {
-  z-index: var(--sv-z-popover); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 13rem; padding: 6px;
+  z-index: var(--sv-z-popover); display: grid; grid-template-columns: minmax(0, 1fr); min-width: 13rem;
   max-width: min(28rem, var(--radix-dropdown-menu-content-available-width, var(--radix-context-menu-content-available-width, 28rem)));
   transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin));
 }
-.ui-menu > * { min-width: 0; }
+.ui-menu-scroll { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: var(--sv-space-1-5); border-radius: inherit; scroll-padding-block: 28px;
+  max-height: var(--radix-dropdown-menu-content-available-height, var(--radix-context-menu-content-available-height, 100vh)); overflow-y: auto; overscroll-behavior: contain; }
+.ui-menu-scroll > * { min-width: 0; }
 .ui-menu, .ui-select-content { --pop-scale: .97; }
 .ui-menu[data-state="open"] { animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out); }
 /* Leaving, it takes no pointer: nothing under it lights up on its way out. */
@@ -1358,25 +1505,28 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-menu[data-state="closed"] { animation: ui-fade-out var(--sv-dur-exit) var(--sv-ease-in) forwards; }
   .ui-menu[data-kind="context"][data-state="open"], .ui-menu[data-keyboard] { animation: none; }
 }
+
+/* ----- The row, the same in every one of them: --sv-row tall (36px, 44 on touch), radius 8, 14px, a 13px second line.
+ * The row the pointer or the keys are on takes the light highlight, with no transition: it must feel instant. The chosen
+ * one has a violet check and nothing else. What the keys reach also wears the focus ring, inside the row: the highlight
+ * alone is too faint to find. Destructive rows go last, after a separator, in red. */
 /* An item: [icon 16] label [›]. One line; a label too long for the surface is cut short with an ellipsis. */
-.ui-menu-item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: var(--sv-radius-sm); color: var(--sv-text);
+.ui-menu-item { display: flex; align-items: center; gap: 10px; min-height: var(--sv-row); padding: 0 var(--sv-space-2); border-radius: var(--sv-radius-sm); color: var(--sv-text);
   font-size: var(--sv-font-md); line-height: calc(1.375rem * var(--sv-line-k, 1)); white-space: nowrap;
   outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .ui-menu-item-icon { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--sv-text-muted); }
 .ui-menu-item-icon > svg { width: 16px; height: 16px; }
 .ui-menu-item-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* Labels share one start column: where any item has an icon, one without keeps its slot (10 + 16 + 10). */
-.ui-menu:has(.ui-menu-item-icon) .ui-menu-item:not(:has(> .ui-menu-item-icon)) { padding-inline-start: 36px; }
-/* The highlight follows the pointer and the keys as one, with no transition: it must feel instant. An item whose submenu
- * is open keeps it. */
-.ui-menu-item:is([data-highlighted], [data-state="open"]) { background: var(--sv-menu-highlight); box-shadow: inset 0 0 0 1px var(--sv-menu-highlight-edge); }
+/* Labels share one start column: where any item has an icon, one without keeps its slot (8 + 16 + 10). */
+.ui-menu:has(.ui-menu-item-icon) .ui-menu-item:not(:has(> .ui-menu-item-icon)) { padding-inline-start: 34px; }
+/* An item whose submenu is open keeps the highlight. */
+.ui-menu-item:is([data-highlighted], [data-state="open"]) { background: var(--sv-highlight); }
 .ui-menu-item:is([data-highlighted], [data-state="open"]) .ui-menu-item-icon { color: var(--sv-text); }
-/* What the keys reach also wears the focus ring, inside the item: the soft highlight alone is too faint to find. A
- * pointer's highlight does not (the browser's :focus-visible tells them apart). */
+/* A pointer's highlight wears no ring (the browser's :focus-visible tells them apart). */
 .ui-menu-item:focus-visible { outline: var(--sv-focus-ring); outline-offset: -2px; }
 /* Destructive: the danger's ink, its icon included, and its own soft highlight. */
 .ui-menu-item[data-danger], .ui-menu-item[data-danger] .ui-menu-item-icon { color: var(--sv-danger); }
-.ui-menu-item[data-danger][data-highlighted] { background: var(--sv-danger-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sv-danger) 14%, transparent); }
+.ui-menu-item[data-danger][data-highlighted] { background: var(--sv-danger-soft); }
 /* A finger gets no highlight before it lets go: pressed, the item says so at once. */
 .ui-menu-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
 .ui-menu-item[data-disabled] { color: var(--sv-disabled-text); cursor: default; }
@@ -1388,34 +1538,33 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-menu-item-end > svg:dir(rtl) { transform: scaleX(-1); }
 .ui-menu-item:is([data-highlighted], [data-state="open"]):dir(rtl) .ui-menu-item-end { translate: -2px 0; }
 @media (prefers-reduced-motion: reduce) { .ui-menu-item-end { transition: none; } }
-/* Between kinds of items (the ordinary ones, then the destructive ones): a hairline across the whole surface. */
-.ui-menu-separator { height: 1px; margin: 6px -6px; background: var(--sv-hairline); }
+/* Between kinds of rows (the ordinary ones, then the destructive ones): a hairline from where the words start. */
+.ui-menu-separator { height: 1px; margin: 6px var(--sv-space-2); background: var(--sv-hairline); }
 /* A group's heading: small and quiet, on the items' start edge, never chosen. */
-.ui-menu-label { padding: var(--sv-space-2) 10px var(--sv-space-1); overflow: hidden; color: var(--sv-text-subtle); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
+.ui-menu-label { padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-1); overflow: hidden; color: var(--sv-text-subtle); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
   line-height: calc(1rem * var(--sv-line-k, 1)); white-space: nowrap; text-overflow: ellipsis; user-select: none; }
 /* The macOS selection blink: off and on once before the menu closes, in the item's own highlight (a destructive one's
- * danger-soft), without the highlight's edge. The item's own fill steps aside for a layer under its label, in that
- * highlight, which blinks by its opacity (two steps, on the compositor: nothing repaints); Select's chosen row blinks
- * on the same layer, keeping whatever edge its row has. */
+ * danger-soft). The item's own fill steps aside for a layer under its label, in that highlight, which blinks by its
+ * opacity (two steps, on the compositor: nothing repaints); Select's chosen row blinks on the same layer. */
 .ui-menu-item[data-danger] { --sv-menu-blink: var(--sv-danger-soft); }
-.ui-menu .ui-menu-item[data-blink] { position: relative; isolation: isolate; background: none; box-shadow: none; }
+.ui-menu .ui-menu-item[data-blink] { position: relative; isolation: isolate; background: none; }
 .ui-menu .ui-menu-item[data-blink]::before, .ui-select-item[data-picked]::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: inherit; pointer-events: none;
-  background: var(--sv-menu-blink, var(--sv-menu-highlight)); animation: ui-menu-blink var(--sv-dur-fast) steps(1, end);
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--sv-menu-blink, var(--sv-highlight)); animation: ui-menu-blink var(--sv-dur-fast) steps(1, end);
 }
 @keyframes ui-menu-blink { 0% { opacity: 0; } 50% { opacity: 1; } }
-@media (pointer: coarse) { .ui-menu-item { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .ui-popover[data-state] { animation-name: ui-appear; animation-duration: var(--sv-dur-exit); } .ui-popover[data-state="closed"] { animation: none; } }
 
-/* ----- Select's list: dropped from its box, at least as wide (wider for what its options say), up to 24rem tall and
- * never past the screen's edge; it goes up when there is no room below. Pointing at an option and moving to it with
- * the keyboard are one highlight; the chosen one has a check, every check in one column at the row's end, a badge just
- * before it; a disabled one is greyed, with why under it. Its labels start where the box's value does (13px from the
- * edge: the box's 1px border and 12px padding; 11px when small). It scales in from its box (140ms) and fades out (90ms);
- * after a pick, the chosen row blinks once (the menus' 120ms) and then the list fades. */
+/* ----- Select's list: dropped from its box, never narrower than it and as wide as its longest name up to the room there is
+ * (a name is not cut or broken while there is room), in line with the box's edge; up to 24rem tall and never past the
+ * screen's edge; it goes up when there is no room below. Pointing at an option and moving to it with the keyboard are one highlight; every check
+ * is in one column at the row's end, a badge just before it; a disabled one is greyed, with why under it. Its labels
+ * start where the box's value does (13px from the edge: the box's 1px border and 12px padding; 11px when small). It
+ * scales in from its box (140ms) and fades out (90ms); after a pick, the chosen row blinks once (the menus' 120ms) and
+ * then the list fades. */
 .ui-select-content {
   z-index: var(--sv-z-popover); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
-  min-width: var(--radix-select-trigger-width); max-width: min(28rem, var(--radix-select-content-available-width, 28rem));
+  width: max-content; min-width: var(--radix-select-trigger-width); max-width: var(--radix-select-content-available-width, 100vw);
   max-height: min(24rem, var(--radix-select-content-available-height, 24rem));
   font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   transform-origin: var(--radix-select-content-transform-origin); animation: ui-pop-in var(--sv-dur-swap) var(--sv-ease-out);
@@ -1429,21 +1578,31 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
   .ui-select-content[data-state="closed"], .ui-select-content[data-state="closed"][data-picked] { animation: ui-fade-out var(--sv-dur-exit) var(--sv-ease-in) forwards; }
   .ui-select-item[data-picked]::before { animation: none; }
 }
-.ui-select-viewport { padding: var(--sv-space-1-5); }
+/* What scrolls keeps the row the keys reach clear of the fade. */
+.ui-select-viewport { padding: var(--sv-space-1-5); scroll-padding-block: 28px; }
 .ui-select-item {
-  position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-2); min-height: 36px; padding-block: 7px; padding-inline: 7px var(--sv-space-2);
+  position: relative; display: flex; align-items: flex-start; gap: var(--sv-space-2); min-height: var(--sv-row); padding-block: 7px; padding-inline: 7px var(--sv-space-2);
   border-radius: var(--sv-radius-sm); color: var(--sv-text); outline: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  font: var(--sv-weight-regular) var(--sv-font-md) / calc(1.375rem * var(--sv-line-k, 1)) var(--sv-font-sans);
 }
-.ui-select-item[data-highlighted] { background: var(--sv-menu-highlight); box-shadow: inset 0 0 0 1px var(--sv-menu-highlight-edge); }
-.ui-select-item[data-highlighted]:not([data-disabled]) .ui-select-icon { color: var(--sv-text); }
+/* The highlight: Radix's and the combobox's data-highlighted, a command list's data-selected (ListOption). */
+.ui-select-item:is([data-highlighted], [data-selected="true"]) { background: var(--sv-highlight); }
+/* The ring on what the keys reach: an option with the focus, or, where the focus stays in a field, the highlighted one of
+ * a list its keys last moved (lib/keyed-list.ts). */
+.ui-select-item:focus-visible, [data-keys] .ui-select-item:is([data-highlighted], [data-selected="true"]) { outline: var(--sv-focus-ring); outline-offset: -2px; }
+/* A list opened with the pointer highlights its chosen option before anything points at it: the check alone says it, and
+ * the highlight is back while the pointer is on it. */
+:root[data-input="pointer"] .ui-select-item[data-state="checked"]:is([data-highlighted], [data-selected="true"]):not([data-keys] *) { background: none; }
+@media (hover: hover) { :root[data-input="pointer"] .ui-select-item[data-state="checked"]:is([data-highlighted], [data-selected="true"]):hover { background: var(--sv-highlight); } }
+.ui-select-item:is([data-highlighted], [data-selected="true"]):not([data-disabled]) .ui-select-icon { color: var(--sv-text); }
 .ui-select-item:not([data-disabled]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-/* Chosen: its highlight is the blink's layer (the menus' recipe, above), so the row's own fill steps aside. */
+/* Picked: its highlight is the blink's layer (the menus' recipe, above), so the row's own fill steps aside. */
 .ui-select-item[data-picked] { isolation: isolate; background: none; }
 .ui-select:not(:disabled, [data-disabled], [data-search][data-state="open"]):active { background-image: linear-gradient(var(--sv-pressed), var(--sv-pressed)); }
-.ui-select-item[data-state="checked"] { font-weight: var(--sv-weight-medium); }
 .ui-select-item[data-disabled] { color: var(--sv-disabled-text); cursor: not-allowed; }
-.ui-select-item-text { display: grid; flex: 1; min-width: 0; }
-.ui-select-item-description, .ui-select-item-reason { font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
+.ui-select-item-text { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* What is said under a name wraps at a readable measure instead of widening the list to hold it on one line. */
+.ui-select-item-description, .ui-select-item-reason { max-inline-size: 18rem; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-regular); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-select-item[data-disabled] .ui-select-item-description { color: var(--sv-disabled-text); }
 /* Icon, badge and check sit on the label's line, however many lines follow it. */
 .ui-select-icon, .ui-select-item-badge, .ui-select-item-check { display: flex; flex: none; align-items: center; height: 1.375rem; }
@@ -1451,22 +1610,17 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-select-icon > svg { width: 16px; height: 16px; }
 .ui-select-item[data-disabled] .ui-select-icon { color: var(--sv-disabled-text); }
 .ui-select-item-check { justify-content: center; width: 16px; color: var(--sv-accent-text); }
-.ui-select-label { display: block; padding-block: var(--sv-space-2) var(--sv-space-1); padding-inline: 7px var(--sv-space-2); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-subtle); }
-.ui-select-separator { height: 1px; margin: 6px -6px; background: var(--sv-hairline); }
-.ui-select-scroll { display: flex; flex: none; align-items: center; justify-content: center; height: 24px; color: var(--sv-text-muted); cursor: default; }
-.ui-select-content[data-size="sm"] { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
-.ui-select-content[data-size="sm"] .ui-select-item { min-height: 32px; padding-block: 6px; padding-inline-start: 5px; gap: var(--sv-space-1-5); }
+.ui-select-label { display: block; padding-block: var(--sv-space-2) var(--sv-space-1); padding-inline: 7px var(--sv-space-2); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium); line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-subtle); }
+.ui-select-separator { height: 1px; margin: 6px var(--sv-space-2); background: var(--sv-hairline); }
+.ui-select-content[data-size="sm"] .ui-select-item { padding-inline-start: 5px; gap: var(--sv-space-1-5); }
 .ui-select-content[data-size="sm"] .ui-select-label { padding-inline-start: 5px; }
-.ui-select-content[data-size="sm"] :is(.ui-select-icon, .ui-select-item-badge, .ui-select-item-check) { height: 1.25rem; }
-/* A finger's size where there is no mouse. */
-@media (pointer: coarse) {
-  .ui-select-item, .ui-select-content[data-size="sm"] .ui-select-item { min-height: 44px; padding-block: 11px; }
-}
+/* A finger's size where there is no mouse (--sv-row is 44px there). */
+@media (pointer: coarse) { .ui-select-item { padding-block: 11px; } }
 /* With search (a popover): the options alone, the search being typed in the box. As wide as its box, and never narrower
  * than a search needs; while open it keeps the tallest it has been (Select.tsx), so it never leaves its side as fewer
  * options match, and never taller than the room on that side, which a phone's keyboard takes from. */
 .ui-select-popover {
-  width: max(var(--radix-popover-trigger-width), 16rem); min-width: var(--radix-popover-trigger-width); max-width: min(28rem, var(--radix-popover-content-available-width, 28rem));
+  width: max(var(--radix-popover-trigger-width), 16rem); max-width: var(--radix-popover-content-available-width, 100vw);
   height: var(--ui-select-kept, auto); max-height: min(24rem, var(--radix-popover-content-available-height, 24rem)); transform-origin: var(--radix-popover-content-transform-origin);
 }
 .ui-select-popover .ui-select-viewport { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -1479,9 +1633,11 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * One line is selected whole on a tap or a click. Its copy button stays at the top right however many lines it has
  * (flex-start: it never centres on a block). */
 .ui-copy { position: relative; min-width: 0; }
-.ui-snippet { display: flex; align-items: flex-start; gap: var(--sv-space-2); padding: var(--sv-space-1) var(--sv-space-1) var(--sv-space-1) var(--sv-space-3); border: 1px solid var(--sv-border); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); }
-/* On a disclosure's sunken ground (DisclosurePanel) it keeps its edge: the surface, as a field there has, not the ground. */
-.ui-snippet:where(.ui-disclosure-panel-card *) { background: var(--sv-surface); }
+.ui-snippet { display: flex; align-items: flex-start; gap: var(--sv-space-2); padding: var(--sv-space-1) var(--sv-space-1) var(--sv-space-1) var(--sv-space-3); border: 1px solid var(--sv-hairline); border-radius: var(--sv-radius-md); background: var(--sv-bg-sunken); }
+/* On a disclosure's sunken ground (DisclosurePanel) or an Alert's wash it is the surface, as a field there is, not the ground. */
+.ui-snippet:where(.ui-disclosure-panel-card *, .ui-alert *) { background: var(--sv-surface); }
+/* A `plain` panel is the page itself. */
+.ui-snippet:where(.ui-disclosure-panel--plain *) { background: var(--sv-bg-sunken); }
 /* 6px above and below a 20px line: one line stands as tall as the button beside it. */
 .ui-snippet-text { flex: 1; min-width: 0; max-height: 16rem; margin: 0; padding: 6px 0; overflow: auto; font: var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sv-text); cursor: text; user-select: all; -webkit-user-select: all; }
 /* Several lines: any part of them may be selected, as in any text (the button copies them whole). */
@@ -1489,7 +1645,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-snippet-text code { font: inherit; }
 
 /* ----- QrCode (QrCode.tsx): a text as a QR code on a white tile, the text to copy under it (a Snippet). The symbol is one
- * colour, the tile's ink: berenjena, the brand's (11:1 on the white), its modules and its eyes alike, inherited from the
+ * colour, the tile's ink: the violet's deep step (the primary's pressed one, 9.4:1 on the white), its modules and its eyes alike, inherited from the
  * tile's SVG (the operator's look, T54). It is fixed, the tile's own, in every theme and palette (a camera reads dark on
  * light), and a forced-colours mode leaves it alone: it would make the tile its canvas colour, black in a dark contrast
  * theme. The brand's lila and mostaza, too light for a module, are only in the mark: the brand's tile, drawn as it is, its
@@ -1500,7 +1656,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * ink. */
 .ui-qr { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sv-space-3); min-width: 0; }
 .ui-qr > .ui-snippet { justify-self: stretch; }
-.ui-qr-tile { --ui-qr-ink: #4a2f6b;
+.ui-qr-tile { --ui-qr-ink: #4c319c;
   position: relative; width: var(--ui-qr-size, 192px); max-width: 100%; aspect-ratio: 1;
   border-radius: var(--ui-qr-radius, min(var(--sv-radius-xl), var(--ui-qr-zone, 0px))); background: #ffffff; box-shadow: 0 0 0 1px var(--sv-hairline), var(--sv-shadow-sm);
   forced-color-adjust: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -1513,7 +1669,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* ----- Viewfinder (Viewfinder.tsx): what goes over a camera that scans a QR code, the camera drawn behind the page, on the whole
  * screen. Its own palette in every theme (Grafito's tokens: it is `data-theme="dark"`), since a camera is behind it, not the
  * page; its fixed colours are named once, here: round the window the brand's berenjena ink as a scrim (78%: white words keep
- * 9:1 and the line 6.8:1 over a white scene), the corners the brand's lila (the accent), found's the mustard (the voice's colour,
+ * 9:1 and the line 6.8:1 over a white scene), the corners the accent's violet, found's the mustard (the voice's colour,
  * spent here only), error's the danger's ink. The window's outline is a squircle (Viewfinder.tsx SQUIRCLE, the QR eyes'
  * family): the scrim is cut to it and its corners drawn on that edge, a dash centred on each corner (pathLength 100: the corners
  * at 12.5 + 25n, the dash 12 of each quarter's 25). Only the frame's HTML layer moves (never inside the SVG): scanning it
@@ -1532,7 +1688,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* Above the scrim, which the window (positioned) paints round itself. */
 .ui-viewfinder > :is(.ui-viewfinder-head, .ui-viewfinder-status, .ui-viewfinder-actions) { position: relative; z-index: 1; }
 .ui-viewfinder-head { display: grid; gap: var(--sv-space-1-5); max-width: 22rem; }
-.ui-viewfinder-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-bold); letter-spacing: -.01em; color: var(--ui-viewfinder-words); }
+.ui-viewfinder-title { margin: 0; font-size: var(--sv-font-lg); line-height: calc(1.5rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); letter-spacing: -.01em; color: var(--ui-viewfinder-words); }
 .ui-viewfinder-hint { max-width: 22rem; margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--ui-viewfinder-line); }
 .ui-viewfinder-status { max-width: 22rem; min-height: calc(1.25rem * var(--sv-line-k, 1)); margin: 0; font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); }
 .ui-viewfinder[data-state="found"] .ui-viewfinder-status { color: var(--sv-voice-text); }
@@ -1611,19 +1767,18 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* Faint until the pointer is over the snippet or the keyboard is in it. */
 @media (hover: hover) { :is(.ui-copy:not(:hover, :has(:focus-visible)), :where(:root[data-input="pointer"]) .ui-copy:not(:hover)) .ui-button.ui-copy-button:not([data-state]) { background: transparent; color: var(--sv-text-subtle); } }
 /* What the button says to a screen reader, out of sight. */
-.ui-copy-failed { position: absolute; z-index: 1; inset-block-start: calc(100% + 4px); inset-inline-end: 0; padding: 2px var(--sv-space-2); border-radius: var(--sv-radius-sm); background: var(--sv-danger-soft); color: var(--sv-danger); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold); white-space: nowrap; pointer-events: none; }
+.ui-copy-failed { position: absolute; z-index: 1; inset-block-start: calc(100% + 4px); inset-inline-end: 0; padding: 2px var(--sv-space-2); border-radius: var(--sv-radius-sm); background: var(--sv-danger-soft); color: var(--sv-danger); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium); white-space: nowrap; pointer-events: none; }
 .ui-copy-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ----- Tooltip (ds-polish/tooltip-popover.md): a few words more about what it points at, on hover or focus; never what one
- * must know to act. Its colours are the --sv-tooltip-* tokens (ui/styles/tokens.css: the raised white, decided V6 C) under the
- * popover's brand wash (--sv-brand-wash, decided 2026-12-03), its
+ * must know to act. Its colours are the --sv-tooltip-* tokens (ui/styles/tokens.css: the plain raised white, decided V6 C), its
  * edge a ring rather than a border, so the stem joins it with no seam (the stem drops the ring on its side); 280px at most
  * (~40 characters a line). It opens after 500ms, scaling in from its trigger in 125ms; moving along a toolbar, the next
  * opens at once with no animation; it leaves in 80ms, fading. The pointer can rest on it (WCAG 1.4.13): it takes the
  * pointer like any surface, and stays open while it is hovered. */
 /* Words given as a string keep their line breaks (an agent's detail, paragraphs a caller joins with blank lines), as a
  * native title kept them; a long word with no space breaks rather than run out of the bubble. */
-.ui-tooltip { z-index: var(--sv-z-tooltip); max-width: 280px; padding: 6px 10px; border: 0; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); background-image: var(--sv-brand-wash); color: var(--sv-tooltip-text);
+.ui-tooltip { z-index: var(--sv-z-tooltip); max-width: 280px; padding: 6px 10px; border: 0; border-radius: var(--sv-radius-sm); background: var(--sv-tooltip-bg); color: var(--sv-tooltip-text);
   white-space: pre-line; overflow-wrap: break-word;
   font: var(--sv-weight-medium) var(--sv-font-sm) / calc(1.25rem * var(--sv-line-k, 1)) var(--sv-font-sans);
   box-shadow: 0 0 0 1px var(--sv-tooltip-border), var(--sv-tooltip-shadow); transform-origin: var(--radix-tooltip-content-transform-origin); }
@@ -1638,10 +1793,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-tooltip[data-note]:not([data-state="closed"]) { animation: ui-tip-in var(--sv-dur-fast) var(--sv-ease-out); }
 @media (prefers-reduced-motion: reduce) { .ui-tooltip[data-note]:not([data-state="closed"]) { animation-name: ui-appear; } }
 .ui-tooltip-arrow { fill: var(--sv-tooltip-bg); stroke: var(--sv-tooltip-border); stroke-width: 1px; paint-order: stroke; clip-path: inset(1px 0 0 0); margin-top: -1px; }
-/* The stem takes the bubble's colour where it meets it: the plain fill at the foot (opening above its trigger, the default),
- * the wash's top opening below it, and half the wash's strength at its middle, beside it. */
-.ui-tooltip[data-side="bottom"] .ui-tooltip-arrow { fill: color-mix(in srgb, var(--sv-accent-soft) 60%, var(--sv-tooltip-bg)); }
-.ui-tooltip:is([data-side="left"], [data-side="right"]) .ui-tooltip-arrow { fill: color-mix(in srgb, var(--sv-accent-soft) 30%, var(--sv-tooltip-bg)); }
 .ui-infotip { width: 24px; height: 24px; color: var(--sv-text-subtle); vertical-align: middle; }
 .ui-infotip svg { width: 16px; height: 16px; }
 
@@ -1661,28 +1812,28 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* Keys (Keys.tsx): each key its own cap, as macOS menus and keyboards draw them, a small raised tile (a thicker bottom edge),
    the system font, centred; the caps of one shortcut side by side. In a tooltip, smaller, on the tooltip's own ground. */
 .shortcut-keys { display: inline-flex; align-items: center; gap: 4px; font: inherit; }
-.shortcut-key { display: inline-grid; place-items: center; min-width: 26px; min-height: 26px; padding: 0 7px; border: 1px solid var(--sv-border-strong); border-bottom-width: 2px; border-radius: var(--sv-radius-xs); background: var(--sv-surface); font: 600 calc(12.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); color: var(--sv-text); white-space: nowrap; }
+.shortcut-key { display: inline-grid; place-items: center; min-width: 26px; min-height: 26px; padding: 0 7px; border: 1px solid var(--sv-field-edge); border-bottom-width: 2px; border-radius: var(--sv-radius-xs); background: var(--sv-surface); font: var(--sv-weight-medium) calc(12.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); color: var(--sv-text); white-space: nowrap; }
 .ui-tooltip .shortcut-keys { gap: 3px; }
 /* The keycaps take the tooltip's own (tokens.css, --sv-tooltip-key-*). */
-.ui-tooltip .shortcut-key { min-width: 20px; min-height: 20px; padding: 0 5px; border: 1px solid var(--sv-tooltip-key-edge); border-bottom-width: 2px; border-radius: var(--sv-radius-xs); background: var(--sv-tooltip-key-bg); color: var(--sv-tooltip-key-text); font: 600 calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); opacity: 1; }
+.ui-tooltip .shortcut-key { min-width: 20px; min-height: 20px; padding: 0 5px; border: 1px solid var(--sv-tooltip-key-edge); border-bottom-width: 2px; border-radius: var(--sv-radius-xs); background: var(--sv-tooltip-key-bg); color: var(--sv-tooltip-key-text); font: var(--sv-weight-medium) calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); opacity: 1; }
 
 /* The shortcut field (ShortcutField.tsx): the whole field is the button; the keys as caps, a ↺ and a round quiet × inside it,
    a clear margin from its right edge. */
 .ui-shortcut-wrap { display: grid; justify-items: end; gap: 5px; min-width: 0; }
-.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-border-strong); border-radius: 10px; background: var(--sv-surface); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
+.ui-shortcut { display: inline-flex; align-items: stretch; width: 240px; max-width: 100%; min-height: 34px; border: 1px solid var(--sv-border-strong); border-radius: 10px; background: var(--sv-input-bg); transition: border-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
 /* Hover firms its edge as a field's does (neutral); the accent is recording's alone. */
 @media (hover: hover) { .ui-shortcut:hover { border-color: var(--sv-text-muted); } }
-.ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-accent) 22%, transparent); }
-.ui-shortcut[data-invalid] { border-color: var(--sv-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-danger) 18%, transparent); }
+.ui-shortcut[data-state="recording"] { border-color: var(--sv-accent); background: var(--sv-accent-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-focus) 16%, transparent); }
+.ui-shortcut[data-invalid] { border-color: var(--sv-danger); }
 .ui-shortcut-field { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 10px 0 0 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
 .ui-shortcut-field:only-child, .ui-shortcut-field:last-child { border-radius: 10px; }
 .ui-shortcut-field:focus-visible, .ui-shortcut-clear:focus-visible, .ui-shortcut-restore:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }
 .ui-shortcut .shortcut-key { min-height: 22px; min-width: 22px; padding: 0 6px; font-size: calc(12px * var(--sv-text-scale, 1)); }
-.shortcut-how { margin-left: 2px; font: 600 calc(11.5px * var(--sv-text-scale, 1)) / 1 var(--sv-font-sans); color: var(--sv-text-muted); }
-.ui-shortcut-placeholder { font: 500 calc(13px * var(--sv-text-scale, 1)) var(--sv-font-sans); color: var(--sv-text-subtle); }
-.ui-shortcut-rec { display: inline-flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--sv-text-scale, 1)) var(--sv-font-sans); color: var(--sv-accent-text); white-space: nowrap; }
+.shortcut-how { margin-left: 2px; font: var(--sv-weight-regular) var(--sv-font-xs) / 1 var(--sv-font-sans); color: var(--sv-text-muted); }
+.ui-shortcut-placeholder { font: var(--sv-weight-regular) var(--sv-font-sm) var(--sv-font-sans); color: var(--sv-text-subtle); }
+.ui-shortcut-rec { display: inline-flex; align-items: center; gap: 6px; font: var(--sv-weight-medium) var(--sv-font-sm) var(--sv-font-sans); color: var(--sv-accent-text); white-space: nowrap; }
 .ui-shortcut-rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--sv-danger); }
-.ui-shortcut-esc { margin-left: auto; padding: 2px 5px; border: 1px solid var(--sv-border-strong); border-radius: 5px; font: 600 calc(10.5px * var(--sv-text-scale, 1)) var(--sv-font-sans); color: var(--sv-text-muted); }
+.ui-shortcut-esc { margin-left: auto; padding: 2px 5px; border: 1px solid var(--sv-field-edge); border-radius: var(--sv-radius-xs); font: var(--sv-weight-medium) var(--sv-font-xs) var(--sv-font-sans); color: var(--sv-text-muted); }
 .ui-shortcut-clear { align-self: center; display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin: 0 8px 0 4px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--sv-text) 9%, transparent); color: var(--sv-text-muted); cursor: pointer; opacity: .75; transition: opacity var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease); }
 @media (hover: hover) {
   .ui-shortcut:hover .ui-shortcut-clear { opacity: 1; }
@@ -1697,7 +1848,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * so neither reaches into the other's) and 44px high on a touch screen (only up and down, for the same reason). */
 .ui-shortcut-clear, .ui-shortcut-restore { position: relative; }
 .ui-shortcut-clear::after, .ui-shortcut-restore::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; }
-@media (pointer: coarse) { .ui-shortcut-clear::after, .ui-shortcut-restore::after { inset: -12px -2px; border-radius: 0; } }
+@media (pointer: coarse) { .ui-shortcut-clear::after, .ui-shortcut-restore::after { inset: -12px -2px; border-radius: 0; } .ui-shortcut { min-height: 44px; } }
 .ui-shortcut-error { max-width: 240px; text-align: start; }
 
 /* ----- Text and Heading (Text.tsx, Heading.tsx): the type scale of base.css (.sv-text-*) as components. A size is its
@@ -1716,7 +1867,6 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-text[data-weight="regular"] { font-weight: var(--sv-weight-regular); }
 .ui-text[data-weight="medium"] { font-weight: var(--sv-weight-medium); }
 .ui-text[data-weight="semibold"] { font-weight: var(--sv-weight-semibold); }
-.ui-text[data-weight="bold"] { font-weight: var(--sv-weight-bold); }
 /* One line, cut with an ellipsis (its whole words in a Tooltip while cut: Truncate). Blocked, so a span cuts too. */
 .ui-text[data-truncate] { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where(.ui-heading) { margin: 0; font-weight: var(--sv-weight-semibold); color: var(--sv-text); }
@@ -1732,6 +1882,11 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-link:focus-visible { outline: var(--sv-focus-ring); outline-offset: var(--sv-focus-offset); }
 .ui-link:has(> svg) { display: inline-flex; align-items: center; gap: var(--sv-space-1); }
 .ui-link > svg { flex: none; }
+/* A finger reaches 44px of a link, and of a Button that looks like one, centred on its words; its drawing stays the line's. */
+@media (pointer: coarse) {
+  .ui-link { position: relative; }
+  :is(.ui-link, .ui-button--link)::after { content: ""; position: absolute; inset-block: min(0px, (100% - 44px) / 2); inset-inline: 0; }
+}
 
 /* ----- Pressable (Pressable.tsx): a bare button whose look is its content — an avatar, a heading that opens something, a tile
  * drawn as a picture. Nothing of a button's own (no fill, edge, padding or type); it wears `ui-state` (above): the hover and
@@ -1747,7 +1902,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
  * (z-index) and when it is drawn at all (display) are its page's. Open, it fades in on the base time and takes presses;
  * closed, it fades out and lets them through. */
 .ui-scrim { position: fixed; inset: 0; background: var(--sv-scrim); opacity: 0; pointer-events: none; transition: opacity var(--sv-dur-base) var(--sv-ease); }
-.ui-scrim[data-open] { opacity: 1; pointer-events: auto; }
+/* Open it takes presses as the page does, never over it: a modal menu turns the page's pointer events off, and a scrim that
+   turned its own back on would get the click that ends the tap which opened the menu, and close the sheet under it. */
+.ui-scrim[data-open] { opacity: 1; pointer-events: inherit; }
 
 /* ----- ScrollArea (ScrollArea.tsx): a region that scrolls, reached by the keyboard so its arrows scroll it; its own scroll
  * stays in it (no chaining into the page). */
@@ -1778,16 +1935,72 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 @media (prefers-reduced-motion: reduce) { .ui-radio { transition: none; } }
 
 /* ----- DescriptionList (DescriptionList.tsx): terms and their values. In columns, each term beside its value (the term's
- * column as wide as its longest), in the small size; stacked, each term over its value, a small heading in the muted ink.
- * An item's box is no box: its term and its value lie in the list's grid. A long value wraps anywhere rather than overflow. */
+ * column as wide as its longest), in the small size; stacked, each term over its value, a small heading in the muted ink;
+ * in both an item's box is no box: its term and its value lie in the list's grid. In details, each item is a row. A long value wraps anywhere rather than overflow. */
 .ui-dl { display: grid; margin: 0; }
 .ui-dl-item { display: contents; }
 .ui-dl-value { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--sv-text); }
 .ui-dl[data-layout="columns"] { grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: var(--sv-space-1) var(--sv-space-3);
   font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
 .ui-dl[data-layout="columns"] .ui-dl-term { color: var(--sv-text-muted); }
+/* One thing's facts on a line: its values with a dot between them, the terms read but not drawn. */
+.ui-dl[data-layout="line"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sv-space-1) 0; margin-inline-start: calc(-1 * var(--sv-space-4)); clip-path: inset(-4px -4px -4px var(--sv-space-4)); min-width: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-variant-numeric: tabular-nums; }
+.ui-dl[data-layout="line"] .ui-dl-term { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The dot stands before each fact but the first, in room every fact keeps before it, and what starts a line is clipped there:
+ * a line that wraps neither ends nor begins with a dot. */
+.ui-dl[data-layout="line"] .ui-dl-value { position: relative; padding-inline-start: var(--sv-space-4); color: inherit; }
+.ui-dl[data-layout="line"] > .ui-dl-item ~ .ui-dl-item > .ui-dl-value::before { content: "·"; content: "·" / ""; position: absolute; inset-inline-start: 0; width: var(--sv-space-4); text-align: center; }
 .ui-dl[data-layout="stacked"] { grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: var(--sv-font-md); }
-.ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-semibold);
+.ui-dl[data-layout="stacked"] .ui-dl-term { margin-top: var(--sv-space-3); font-size: var(--sv-font-xs); font-weight: var(--sv-weight-medium);
   line-height: calc(1rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
 .ui-dl[data-layout="stacked"] > .ui-dl-item:first-child > .ui-dl-term { margin-top: 0; }
 .ui-dl[data-layout="stacked"] .ui-dl-value { line-height: calc(1.375rem * var(--sv-line-k, 1)); }
+/* Details (the call's details): the icon in a neutral 36px tile, the small name over the value, and the state at the end, a
+ * dot and a word. No row is boxed; a list after another is parted by a hairline from where the words start. */
+.ui-dl[data-layout="details"] { grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-0-5); font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); }
+.ui-dl[data-layout="details"] > .ui-dl-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(65%); grid-template-rows: auto auto; align-content: center;
+  column-gap: var(--sv-space-3); min-height: 52px; padding: var(--sv-space-2) var(--sv-space-2) var(--sv-space-2) calc(36px + var(--sv-space-2) + var(--sv-space-3)); }
+/* The term has the row's whole width and the state stands at its value's end, so neither a long term nor a long state breaks for the other. */
+.ui-dl[data-layout="details"] .ui-dl-term { grid-column: 1 / -1; grid-row: 1; color: var(--sv-text-muted); font-size: var(--sv-font-sm); }
+/* A mark stands at the end of both lines, so the term leaves it its column. */
+.ui-dl[data-layout="details"] > .ui-dl-item:has(> .ui-dl-mark) > .ui-dl-term { grid-column: 1; }
+.ui-dl[data-layout="details"] .ui-dl-value { grid-column: 1; grid-row: 2; }
+.ui-dl-icon { position: absolute; top: var(--sv-space-2); inset-inline-start: var(--sv-space-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--sv-radius-md);
+  background: var(--sv-bg-sunken); color: var(--sv-text-muted); }
+.ui-dl-icon > svg { width: 18px; height: 18px; }
+.ui-dl-state { display: flex; grid-column: 2; grid-row: 2; align-items: center; align-self: start; justify-self: end; gap: var(--sv-space-1-5); margin: 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); text-align: end; }
+.ui-dl-mark { display: flex; grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; margin: 0; }
+.ui-dl-mark > span { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: var(--sv-text-muted); font-weight: var(--sv-weight-semibold); }
+.ui-dl-mark > [data-mark="done"] { background: var(--sv-positive-soft); color: var(--sv-positive); }
+.ui-dl-state:is([data-status="attention"], [data-status="error"]) { color: var(--sv-text); font-weight: var(--sv-weight-medium); }
+/* A state's word starts with a capital at the row's end, however a sentence elsewhere writes it. */
+.ui-dl-state-label { display: inline-block; min-width: 0; }
+.ui-dl-state-label::first-letter { text-transform: uppercase; }
+.ui-dl-extra { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); gap: var(--sv-space-1-5); min-width: 0; margin: var(--sv-space-1-5) 0 0; color: var(--sv-text-muted); font-size: var(--sv-font-sm); overflow-wrap: anywhere; }
+.ui-dl-extra > * { justify-self: start; }
+.ui-dl-extra > [role="progressbar"] { justify-self: stretch; }
+.ui-dl[data-layout="details"] + .ui-dl[data-layout="details"]::before { content: ""; height: 1px; margin: var(--sv-space-1-5) var(--sv-space-2) var(--sv-space-1) calc(36px + var(--sv-space-2) + var(--sv-space-3)); background: var(--sv-hairline); }
+
+/* ----- Forced colours (Windows' contrast themes): the system drops fills and shadows, so what only they draw is drawn with
+ * its colours — a control's edge, an alert's box, and which one is chosen. */
+@media (forced-colors: active) {
+  .ui-button:not(.ui-button--ghost, .ui-button--link) { border: 1px solid ButtonText; }
+  .ui-button:not(.ui-button--ghost, .ui-button--link):is(:disabled, [aria-disabled="true"]) { border-color: GrayText; }
+  .ui-card--interactive:not(.ui-choice--compact, .ui-choice--tile) { border: 1px solid ButtonText; }
+  .ui-alert[data-placement="inline"] { border: 1px solid CanvasText; }
+  /* (a background, which would go) */
+  .ui-dot { forced-color-adjust: none; background-color: CanvasText; }
+  .ui-group-card .ui-alert[data-placement="inline"] { border: 0; }
+  .ui-switch, .ui-switch[data-drag-side="off"]:not(:disabled) { forced-color-adjust: none; background: ButtonFace; box-shadow: inset 0 0 0 1px ButtonText; }
+  .ui-switch .ui-switch-thumb, .ui-switch[data-drag-side="off"] .ui-switch-thumb { background: ButtonText !important; box-shadow: none; }
+  .ui-switch:is([aria-checked="true"]:not([data-drag-side="off"]), [data-drag-side="on"]):not(:disabled) { background: Highlight !important; box-shadow: inset 0 0 0 1px Highlight; }
+  .ui-switch:is([aria-checked="true"]:not([data-drag-side="off"]), [data-drag-side="on"]):not(:disabled) .ui-switch-thumb { background: HighlightText !important; color: Highlight; }
+  .ui-switch:disabled { background: ButtonFace !important; box-shadow: inset 0 0 0 1px GrayText; }
+  .ui-switch:disabled .ui-switch-thumb { background: GrayText !important; color: ButtonFace; }
+  .ui-segmented { outline: 1px solid ButtonText; outline-offset: -1px; }
+  .ui-segmented-indicator, .ui-tabs-indicator, .ui-nav-indicator, .ui-choice-radio::after { forced-color-adjust: none; background: Highlight; }
+  .ui-segment[aria-checked="true"] { forced-color-adjust: none; color: HighlightText; }
+  .ui-choice-radio { border: 1px solid ButtonText; }
+  /* What a tint alone marks (the conversation the call is in, captions on) is a frame here; no weight of its own, so focus wins. */
+  :where(button, a):where([aria-pressed="true"], [aria-current="true"]):where(:not(.ui-nav-item)) { outline: 2px solid Highlight; outline-offset: -2px; }
+}

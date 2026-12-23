@@ -54,7 +54,7 @@ export function TurnTuningDev() {
   if (!draft) return null;
   const turn = draft.turn;
   return <Group title="Turn tuning (dev)">
-    <Row label="Developer tool" description="Applies to the call in progress and is kept on this device. English only.">
+    <Row label="Developer tool" description="Applies to the call in progress and is kept on this device. English only." block>
       <div className="turn-tuning-dev-actions" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {(Object.keys(TURN_PRESETS) as (keyof typeof TURN_PRESETS)[]).map((key) =>
           <Button key={key} type="button" size="sm" variant="ghost" onClick={() => edit({ turn: TURN_PRESETS[key].turn })}>{"Preset " + TURN_PRESETS[key].name}</Button>)}
@@ -68,14 +68,14 @@ export function TurnTuningDev() {
       // `above` bounds exclude their minimum: the slider starts one step above it.
       const min = bound.above ? Math.max(control.step, bound.min + control.step) : bound.min;
       const set = (next: number) => { if (Number.isFinite(next)) edit({ turn: control.patch(next) }); };
-      return <Row key={control.id} label={control.label} htmlFor={"turn-" + control.id}
+      return <Row key={control.id} wide label={control.label} htmlFor={"turn-" + control.id}
         description={`${control.unit}, ${bound.above ? ">" : ""}${bound.min} to ${bound.max}. Default ${fallback}${value === fallback ? "" : " (changed)"}. Active ${inUse}.`}>
-        <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <span style={{ display: "flex", gap: 8, alignItems: "center", width: "100%" }}>
           <Slider aria-label={control.label + " slider"} min={min} max={bound.max} step={control.step} value={value} hideValue onValueChange={set} />
           <Input id={"turn-" + control.id} type="number" size="sm" min={min} max={bound.max} step={control.step} value={value} style={{ width: 80 }} onChange={(event) => set(event.target.valueAsNumber)} />
         </span>
       </Row>;
     })}
-    <Row label="Active turn settings" block><Text as="code" id="turn-tuning-active" style={{ whiteSpace: "pre-wrap" }}>{JSON.stringify((active ?? draft).turn)}</Text></Row>
+    <Row label="Active turn settings" block><Text as="code" id="turn-tuning-active" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify((active ?? draft).turn)}</Text></Row>
   </Group>;
 }

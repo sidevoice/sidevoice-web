@@ -21,17 +21,21 @@ test("each type token is its base times the text scale, 1 when nothing says it",
  }
 });
 
-test("the desktop's bases are the ones drawn before the scale (a rem is 15px)",()=>{
+test("the desktop's bases are the five sizes of the system, in px as drawn: 12, 13, 14, 16 (and the brand name's 17) and 24",()=>{
  const base=name=>theme.match(new RegExp(`--sv-font-${name}-base: ([^;]+);`))[1];
- assert.deepEqual(["xs","sm","md","lg","xl","2xl"].map(base),[".75rem",".8125rem",".9375rem","1.0625rem","1.25rem","1.625rem"]);
+ assert.deepEqual(["xs","sm","md","lg","xl","2xl"].map(base),["12px","13px","14px","16px","17px","24px"]);
+ assert.match(theme,/--sv-font-body-base: 14px;/);
 });
 
-test("a phone's bases are 13, 15 and 17px, and its line heights step with them",()=>{
+test("a phone's bases are 13, 15 and 17px, its titles 17 and 20px (never under the body's 17), and its line heights step with them",()=>{
  const phone=theme.match(/@media \(pointer: coarse\) and \(max-width: 767px\)[^{]*\{\s*:root \{([^}]*)\}/);
  assert.ok(phone,"the phone's block");
  assert.match(phone[1],/--sv-font-xs-base: 13px;/);
  assert.match(phone[1],/--sv-font-sm-base: 15px;/);
  assert.match(phone[1],/--sv-font-md-base: 17px;/);
+ assert.match(phone[1],/--sv-font-lg-base: 17px;/);
+ assert.match(phone[1],/--sv-font-xl-base: 20px;/);
+ assert.match(phone[1],/--sv-font-body-base: 17px;/);
  assert.match(phone[1],/--sv-line-step: 1\.12;/);
  assert.match(theme,/--sv-line-k: calc\(var\(--sv-text-scale, 1\) \* var\(--sv-line-step\)\);/);
 });
@@ -94,7 +98,7 @@ test("a touch input is 16px at least (a rem is 15px) and the body's size where t
  assert.match(components,/@media \(any-pointer: coarse\) \{ \.ui-input, \.ui-select, \.ui-textarea \{ font-size: /);
  assert.match(fs.readFileSync(path.join(src,"ui/primitives/Select.tsx"),"utf8"),/<input [^>]*className="ui-select-input"[^>]*role="combobox"/,"the searchable Select's field is its box's");
  assert.match(components,/\n\.ui-select-input \{[^}]*font: inherit;/,"and takes the box's size");
- assert.ok(floors.length>=4,"the touch overrides: "+floors.length);
+ assert.ok(floors.length>=3,"the touch overrides: "+floors.length);
  for(const [file,value] of floors)assert.match(value,/^max\(16px, var\(--sv-font-md\)\)$/,file);
  assert.doesNotMatch(fs.readFileSync(path.join(src,"features/conversation/transcript.css"),"utf8"),/max\(1rem/);
 });
@@ -116,11 +120,11 @@ test("a badge's box grows with its text, never shrinks; a count on an icon follo
  assert.match(rule('.ui-badge[data-size="sm"]'),/--badge-h: calc\(20px \* max\(1, var\(--badge-scale\)\)\);/);
  const xs=rule('.ui-badge[data-size="xs"]');
  assert.match(xs,/--badge-h: calc\(16px \* max\(1, var\(--badge-scale\)\)\);/);
- assert.match(xs,/font-size: calc\(10\.5px \* var\(--badge-scale\)\);/);
+ assert.match(xs,/font-size: calc\(12px \* var\(--badge-scale\)\);/);
  // A count's pill is as wide as tall at least, its type on the same scale: "99+" stays inside it.
  const count=rule(".ui-badge[data-count]");
  assert.match(count,/min-width: var\(--badge-h\);/);
- assert.match(count,/font-size: calc\(11px \* var\(--badge-scale\)\);/);
+ assert.match(count,/font-size: calc\(12px \* var\(--badge-scale\)\);/);
  // No px height of its own anywhere else in the Badge (the stage's is in em, its text's own frame).
  for(const [,head,body] of ui.matchAll(/([^{}]+)\{([^{}]*)\}/g))if(/\.ui-badge/.test(head)&&!/data-size="stage"/.test(head))assert.doesNotMatch(body,/--badge-h: [\d.]+px|(^|[\s;])height: [\d.]+px/,head.trim());
  // Nor does a feature pin one (a chip a size down says its --badge-h on the scale, host-agents.css).
@@ -133,8 +137,8 @@ test("a badge's box grows with its text, never shrinks; a count on an icon follo
  // A count on an icon (ring): the icon keeps its size, so the count grows to 1.25× at most, or less where it is placed.
  assert.match(rule(".ui-badge[data-count][data-ring]"),/--badge-scale: min\(var\(--sv-text-scale, 1\), var\(--badge-scale-max, 1\.25\)\);/);
  // The conversations rail (room.css): 2 × --sidebar-lead + its 1px edge wide, clipped inside that edge; the badge starts
- // 3px past the avatars' column (--sidebar-pad + --sidebar-lead-in + 3px). Its 99+ is 20.3px of type at 11px (DM Sans 650,
- // measured from the font), a 5px pad each side and a 2px ring: room to its cap before the ring comes within 2px of the edge.
+ // 3px past the avatars' column (--sidebar-pad + --sidebar-lead-in + 3px). Its 99+ is 23.5px of type at 12px (Inter 600,
+ // measured from the font, its optical size at 14), a 4px pad each side and a 2px ring: room to its cap before the ring comes within 2px of the edge.
  const room=fs.readFileSync(path.join(src,"features/room/room.css"),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
  const px=name=>Number(room.match(new RegExp(`--${name}: (\\d+)px;`))[1]);
  const lead=px("sidebar-lead"),pad=room.match(/--sidebar-pad: var\(--sv-space-3\);/)?12:NaN;
@@ -143,6 +147,6 @@ test("a badge's box grows with its text, never shrinks; a count on an icon follo
  assert.match(room,/\.sidebar-heading \.conversations-badge \{[^}]*inset-inline-start: calc\(var\(--sidebar-lead-in\) \+ 3px\);/);
  const clip=2*lead,start=pad+(lead-pad)+3;
  const cap=Number(room.match(/\.sidebar-heading \.conversations-badge \{[^}]*--badge-scale-max: ([\d.]+);/)[1]);
- assert.ok(start+20.3*cap+10+2<=clip-2,`the rail's 99+ at ${cap}x keeps 2px clear of the rail's edge`);
- assert.ok(start+20.3*1.25+10+2>clip-2,"the default cap would not: the rail needs its own");
+ assert.ok(start+23.5*cap+8+2<=clip-2,`the rail's 99+ at ${cap}x keeps 2px clear of the rail's edge`);
+ assert.ok(start+23.5*1.25+8+2>clip-2,"the default cap would not: the rail needs its own");
 });

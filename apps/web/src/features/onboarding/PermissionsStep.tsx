@@ -39,7 +39,7 @@ export function MicrophoneContinue({ microphone, onContinue, skip, t }: { microp
     {!done && skip}
     {/* Waiting, it says why on hover and focus: aria-disabled (blockedBy), so it stays focusable and its tooltip shows. */}
     <Tooltip content={done ? null : t("wizard.mic.continueWaiting")}>
-      <Button type="button" variant="primary" id="wizard-mic-continue" className={done ? undefined : "wizard-continue-waiting"}
+      <Button type="button" variant="primary" id="wizard-mic-continue" waiting={!done}
         disabled={!done} blockedBy={done ? undefined : "wizard-mic-continue-why"} onClick={onContinue}>{t("wizard.continue")}<ArrowRightIcon /></Button>
     </Tooltip>
     {!done && <VisuallyHidden id="wizard-mic-continue-why">{t("wizard.mic.continueWaiting")}</VisuallyHidden>}

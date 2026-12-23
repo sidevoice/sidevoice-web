@@ -65,6 +65,12 @@ export function DialogSurface({ titleId, title, eyebrow, description, leading, f
   );
 }
 
+/** A surface drawn in place rather than in a modal (the catalogue's specimens), with the card a small dialog is: its
+ *  width, corner and shadow. */
+export function DialogInPlace({ children }: { children: ReactNode }) {
+  return <div className="ui-confirm-surface">{children}</div>;
+}
+
 interface DialogBase extends SurfaceProps {
   id?: string;
   /** Its name when its title is not (a page whose title says the level it shows rather than the page): read in place of the
@@ -72,6 +78,9 @@ interface DialogBase extends SurfaceProps {
   label?: string;
   /** `dialog`: a card over the page; `page`: the whole screen. Below 640px both are the whole screen. */
   layout?: "dialog" | "page";
+  /** A page with a plane at its start side (Settings' sections): from 768px its head stands over that plane alone, in its
+   *  colour, and the page beside it starts at the top. */
+  sideHead?: boolean;
   size?: "sm" | "md" | "lg";
   className?: string;
   /** `alertdialog`: a question that interrupts what the person was doing (a destructive action's confirmation), read out
@@ -117,19 +126,19 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
 });
 
 /** Opened and closed outside React (`open="external"`): its frame always drawn, the browser's own close requests left alone. */
-const ExternalDialog = forwardRef<HTMLDialogElement, DialogBase & External>(function ExternalDialog({ open: _external, initialFocus: _focus, closeOnScrim: _scrim, id, layout = "dialog", size = "md", className, label, onClose, role, descriptionId, ...surface }, ref) {
+const ExternalDialog = forwardRef<HTMLDialogElement, DialogBase & External>(function ExternalDialog({ open: _external, initialFocus: _focus, closeOnScrim: _scrim, id, layout = "dialog", sideHead, size = "md", className, label, onClose, role, descriptionId, ...surface }, ref) {
   const [node, setNode] = useBothRefs(ref);
   // Closed, or gone while open: focus back on what opened it (focus-return.ts).
   useDialogFocusReturn(node);
   return (
-    <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-size={size} aria-labelledby={label ? undefined : surface.titleId} aria-label={label}
+    <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-side-head={sideHead || undefined} data-size={size} aria-labelledby={label ? undefined : surface.titleId} aria-label={label}
       role={role === "alertdialog" ? role : undefined} aria-describedby={descriptionId ?? (surface.description ? descriptionOf(surface.titleId) : undefined)}>
       <OverlayPortalProvider container={node}><DialogSurface {...surface} onClose={onClose} /></OverlayPortalProvider>
     </dialog>
   );
 });
 
-const ControlledDialog = forwardRef<HTMLDialogElement, DialogBase & Controlled>(function ControlledDialog({ id, open, layout = "dialog", size = "md", className, label, onClose, initialFocus, role, descriptionId, closeOnScrim = false, ...surface }, ref) {
+const ControlledDialog = forwardRef<HTMLDialogElement, DialogBase & Controlled>(function ControlledDialog({ id, open, layout = "dialog", sideHead, size = "md", className, label, onClose, initialFocus, role, descriptionId, closeOnScrim = false, ...surface }, ref) {
   const [node, setNode] = useBothRefs(ref);
   // Drawn while open, and as it closes for as long as its way out lasts (styles/components.css: the card fades and shrinks as the scrim
   // fades), with what it said last: what it was about may be gone already (the device revoked). Where nothing moves (no
@@ -164,7 +173,7 @@ const ControlledDialog = forwardRef<HTMLDialogElement, DialogBase & Controlled>(
     }
   }, [node, open]);
   return (
-    <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-size={size} aria-labelledby={label ? undefined : surface.titleId} aria-label={label}
+    <dialog ref={setNode} id={id} className={cn("ui-dialog", className)} data-layout={layout} data-side-head={sideHead || undefined} data-size={size} aria-labelledby={label ? undefined : surface.titleId} aria-label={label}
       role={role === "alertdialog" ? role : undefined} aria-describedby={descriptionId ?? (surface.description ? descriptionOf(surface.titleId) : undefined)}
       // Closing, it is drawn a moment more but no longer pressed: its footer is the one it had, a second press on it a
       // second confirm.

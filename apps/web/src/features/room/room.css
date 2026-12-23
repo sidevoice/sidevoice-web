@@ -10,7 +10,7 @@
 .conversation-avatar .sv-avatar { width: 100%; height: 100%; border-radius: 50%; }
 .conversation-avatar:not([data-pop]) .sv-avatar { background: color-mix(in srgb, var(--av-color) 22%, var(--sv-surface)); }
 [data-theme="dark"] .conversation-avatar:not([data-pop]) .sv-avatar { background: var(--av-bg); }
-/* The creature and its halo are a picture on a card, not text: choosing a conversation, a double click or a drag across
+/* The creature and its halo are a picture, not text: choosing a conversation, a double click or a drag across
    the list never selects or highlights them, and they cannot be dragged or copied away; nor does a long press on iOS
    bring up its image menu. The drawing is a canvas (an SVG while it loads), so there is no img to mark draggable. */
 .conversation-avatar, .conversation-avatar * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
@@ -18,15 +18,15 @@
    (styles/tokens.css --sv-state-*, fixed in light and dark): listening, speaking, working (blinking; held still, a halo of its colour),
    can't receive (the mustard of "needs you"), resting or just present (the one idle colour), or unreachable. */
 
-/* A conversation's card in the sidebar and its rail (ConversationAvatar `pop`): the creature stands in a rounded square
+/* A conversation's row in the sidebar and its rail (ConversationAvatar `pop`): the creature stands in a rounded square
    and comes out of it, feet on its foot, head and hat over its edge (features/avatar/fit-pop.ts sets the canvas). The
    square's own tint is the creature's colour over the soft accent. Only two things sit on it: the dot at its foot-right (the
    connected green of the status rule, --sv-status-connected, while the agent is reachable, blinking in the working colour while it works, none while it is offline: an
    agent that cannot receive is still connected, its slashed tray is in its state line)
    and, when the agent needs the person, the burst with its "!" at its top-right. */
-/* Compact (operator, 2026-11-05): a 34px square, so the creature (120% of it, fit-pop.ts) stays smaller than the card's title and
-   never reaches the card's edges; the margin above is what its head stands out by. The square is a layer of its own under the
-   creature, so the rail can fade it with the card's frame (T41): the creature's box's ::before (where its colour, --av-color,
+/* Compact (operator, 2026-11-05): a 34px square, so the creature (120% of it, fit-pop.ts) stays smaller than the row's title and
+   never reaches the row's edges; the margin above is what its head stands out by. The square is a layer of its own under the
+   creature, so the rail can fade it (T41): the creature's box's ::before (where its colour, --av-color,
    is set: CharacterAvatar), below the drawing in the box's own stacking context (isolation). */
 .conversation-avatar[data-pop] { width: 34px; height: 34px; margin-top: 7px; overflow: visible; }
 .conversation-avatar[data-pop] .sv-avatar { position: absolute; inset: 0; width: auto; height: auto; overflow: visible; isolation: isolate; }
@@ -37,11 +37,11 @@
 .conversation-avatar[data-pop] .sv-avatar[data-pop="fitting"] canvas { visibility: hidden; }
 .conversation-avatar[data-pop] .creature-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
 .attention-burst { position: absolute; z-index: 3; right: -10px; top: -12px; width: 22px; height: 22px; overflow: visible; pointer-events: none;
-  transform: rotate(12deg); filter: drop-shadow(0 2px 0 rgb(42 26 64 / 25%)); }
+  transform: rotate(12deg); filter: drop-shadow(0 2px 0 rgb(32 16 54 / 25%)); }
 
 /* ----- the room's ground: the canvas round the stage (styles/app.css "The room's composition"), the ground the call bar and
  * the call's waiting screens sit on, the conversations' sunk column beside it. */
-.room-shell { background: var(--sv-bg-subtle); }
+.room-shell { background: var(--sv-bg); }
 
 /* ----- the header: the mark, and Settings at its end. Only a phone has one (a desktop's room starts with the conversations'
  * column, below): sunk as a desktop's side column is, behind a hairline, over the room's canvas. */
@@ -62,7 +62,7 @@
  * middle and nothing that leads a row moves as the list folds into it: only the width changes, and the words go. A thing
  * of size S on that column starts S/2 before it, --sidebar-lead-in (28px) from the column's content edge. */
 .conversation-sidebar, .sidebar-group, .sidebar-rows {
-  --sidebar-w: 288px; --sidebar-lead: 40px; --sidebar-pad: var(--sv-space-3);
+  --sidebar-w: 264px; --sidebar-lead: 40px; --sidebar-pad: var(--sv-space-3);
   --sidebar-rail: calc(2 * var(--sidebar-lead) + 1px);
   --sidebar-lead-in: calc(var(--sidebar-lead) - var(--sidebar-pad));
   /* A row's width in the rail: the rail less its padding, centred on the avatars' column (56px). */
@@ -79,7 +79,9 @@
      back, so the rail measures the same. */
   --side-bg: var(--sv-bg-sunken); --side-edge: var(--sv-hairline); --side-edge-w: 1px;
   --side-radius: 0px; --side-shadow: none;
-  --dot-ring: var(--side-bg); display: flex; flex-direction: column; gap: var(--sv-space-4); flex: none; width: var(--sidebar-w); min-height: 0;
+  /* The column's width inside its padding: what its rows and New conversation take, both. */
+  --sidebar-col: calc(var(--sidebar-w) - 2 * var(--sidebar-pad) - 1px);
+  --dot-ring: var(--side-bg); display: flex; flex-direction: column; gap: var(--sv-space-3); flex: none; width: var(--sidebar-w); min-height: 0;
   padding: var(--sidebar-pad); padding-inline-end: calc(var(--sidebar-pad) + 1px - var(--side-edge-w));
   overflow: hidden; overflow: clip; border-inline-end: var(--side-edge-w) solid var(--side-edge); border-radius: var(--side-radius);
   background: var(--side-bg); box-shadow: var(--side-shadow);
@@ -103,41 +105,42 @@
 .conversations-count { flex: none; font-size: var(--sv-font-sm); font-weight: var(--sv-weight-semibold); color: var(--sv-text-muted); font-variant-numeric: tabular-nums; }
 /* The rail's count (T41): a count Badge on the icon's top-right corner, as a notification count. Its start edge 3px past the
    icon's middle (the avatars' column) and 10px over the icon's top, so it takes the icon's corner and both bubbles stay
-   legible; a longer count grows away from the icon, never past the rail (99+ ends 7px short of its edge). Out of the rail it
-   waits unseen, smaller. With the phone's text larger (an iPad's), it grows with the text only to 1.1× (the Badge's
-   --badge-scale-max; 1.25× for a count on an icon elsewhere): 99+ is then 22px of type in a 32px pill, ending 5px short of
-   the rail's edge, its ring 3px; at 1.25× its ring would reach the edge. */
+   legible; a longer count grows away from the icon, never past the rail (99+ ends 6px short of its edge). Out of the rail it
+   waits unseen, smaller. With the phone's text larger (an iPad's), it grows with the text only to 1.05× (the Badge's
+   --badge-scale-max; 1.25× for a count on an icon elsewhere): 99+ is then 24.6px of type in a 32.6px pill, ending 4px short of
+   the rail's edge, its ring 2px; at 1.25× its ring would reach the edge. */
 .sidebar-heading .conversations-badge { position: absolute; top: calc(50% - 18px); inset-inline-start: calc(var(--sidebar-lead-in) + 3px); pointer-events: none;
-  opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in); --badge-scale-max: 1.1; }
+  opacity: 0; scale: .6; transition: opacity var(--sv-dur-fast) var(--sv-ease-in), scale var(--sv-dur-fast) var(--sv-ease-in); --badge-scale-max: 1.05; }
 .conversation-sidebar .sidebar-close { display: none; }
 
 /* The list, by machine: each machine's row (its icon on the avatars' column, its connected mark on the icon, its name),
-   then its conversations. Spacing from the scale: 12 from a machine to its first card, 6 between cards, 16 between
-   machines and before New conversation. */
-.sidebar-body { display: grid; align-content: start; gap: var(--sv-space-4); min-width: 0; }
-.sidebar-group { display: grid; gap: var(--sv-space-3); min-width: 0; }
-/* A Heading at the scale's xs step (its size, line and subtle ink), at a heading's semibold rather than the step's 600. */
+   then its conversations. Spacing from the scale: 6 from a machine to its first row, 2 between rows, 20 between
+   machines. */
+.sidebar-body { display: grid; align-content: start; gap: var(--sv-space-5); min-width: 0; }
+.sidebar-group { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
+/* A Heading at the scale's xs step (its size, line and subtle ink), as a label: the weight that names. */
 .sidebar-group-label { display: flex; align-items: center; gap: var(--sv-space-2); min-width: 0; min-height: 16px; margin: 0; padding-inline-start: calc(var(--sidebar-lead-in) - 8px);
-  font-weight: var(--sv-weight-semibold); }
+  font-weight: var(--sv-weight-medium); }
 .sidebar-group-label svg { flex: none; }
 .sidebar-group-label span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* The machine's connected mark (StateOnIcon) sits on its icon's corner, outside the icon's box: it is not cut like the name, and
    smaller, for an icon this small. */
 .sidebar-group-label .state-on-icon { overflow: visible; }
 .sidebar-group-label .ui-dot.state-on-icon-dot { --dot: 5px; box-shadow: 0 0 0 1.5px var(--dot-ring); bottom: -2px; inset-inline-end: -3px; }
-.sidebar-rows { display: grid; gap: var(--sv-space-1-5); min-width: 0; }
+.sidebar-rows { display: grid; gap: var(--sv-space-0-5); min-width: 0; }
 /* Its words a Text at the sm step (size, line, muted ink). */
-.sidebar-empty { margin: 0; padding: var(--sv-space-5); border: 1px dashed var(--sv-border-strong); border-radius: var(--sv-radius-lg); text-align: center; }
+.sidebar-empty { margin: 0; padding: var(--sv-space-3) var(--sv-space-5); text-align: center; }
 
-/* A conversation is a card, as the avatar lab draws them: its bicho on its own tint with its dot, the title, the harness
- * and the state in words, what is unread, and its options; the one on the stage edged in the accent. Its height is the
- * creature's square and the head it stands out by (34 + 7) and the card's padding, whatever its words: the rail keeps it. */
-.sidebar-rows .participant-row { --dot-ring: var(--sv-surface); position: relative; display: flex; align-items: center; min-width: 0;
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-lg); background: var(--sv-surface); box-shadow: var(--sv-shadow-xs);
+/* A conversation is a row on the column's plane, with no frame: its bicho on its own tint with its dot, the title, the
+ * harness and the state in words, and its options. The one on the stage takes the soft fill. The edge is there, unseen,
+ * for the row that needs the person to draw on. Its height is the creature's square and the head it stands out by
+ * (34 + 7) and the row's padding, whatever its words: the rail keeps it. */
+.sidebar-rows .participant-row { --dot-ring: var(--side-bg, var(--sv-surface)); position: relative; display: flex; align-items: center; min-width: 0;
+  border: 1px solid transparent; border-radius: var(--sv-radius-md);
   transition: border-color var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease); }
-/* Chosen (the one on the stage): the accent's soft fill and edge, and a bar at its start, the cue that is not a colour
-   alone (WCAG 1.4.1), growing from its middle as it is chosen. */
-.sidebar-rows .participant-row[data-selected] { --dot-ring: var(--sv-accent-soft); border-color: color-mix(in srgb, var(--sv-accent) 55%, var(--sv-border)); background: var(--sv-accent-soft); }
+/* Chosen (the one on the stage): the selected fill, its title a step heavier, and a bar at its start, cues that are not a
+   colour alone (WCAG 1.4.1), the bar growing from its middle as it is chosen. */
+.sidebar-rows .participant-row[data-selected] { --dot-ring: var(--sv-selected); background: var(--sv-selected); }
 .sidebar-rows .participant-row::before { content: ""; position: absolute; z-index: 1; inset-block: var(--sv-space-3); inset-inline-start: var(--sv-space-0-5); width: 3px;
   border-radius: var(--sv-radius-pill); background: var(--sv-accent); opacity: 0; scale: 1 0; pointer-events: none;
   transition: opacity var(--sv-dur-fast) var(--sv-ease), scale var(--sv-dur-base) var(--sv-ease-out); }
@@ -148,7 +151,7 @@
 /* Held still, the rail's count badge and a creature's square come and go at once with the rest (T41). */
 :root[data-motion="still"] .conversation-sidebar .sidebar-heading .conversations-badge,
 :root[data-motion="still"] .conversation-sidebar .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before { transition: none; }
-/* The creature's square on the avatars' column (the card's 1px edge, then half the 34px square), and room at the end for
+/* The creature's square on the avatars' column (the row's 1px edge, then half the 34px square), and room at the end for
    the ⋯ (its size and an inset each side). */
 .sidebar-rows .person { display: flex; align-items: center; gap: var(--sv-space-3); flex: 1; min-width: 0; margin: 0;
   padding-block: var(--sv-space-2); padding-inline: calc(var(--sidebar-lead-in) - 1px - 17px) calc(var(--sv-control-sm) + 2 * var(--sv-space-1));
@@ -168,23 +171,25 @@
 .sidebar-lead > .sidebar-switching { inset: auto -3px -3px auto; z-index: 3; width: 14px; height: 14px; margin: 0; color: var(--sv-accent-text);
   background: var(--dot-ring); box-shadow: 0 0 0 2px var(--dot-ring); }
 .sidebar-rows .participant-copy { display: grid; flex: 1; min-width: 0; }
-/* The Live Activity cards' type: DM Sans, the title bold and a touch tight at the rows' size (--sv-font-md), the state line
-   medium in the secondary grey at the small print's (--sv-font-xs). The state is the dot's colour alone; its words are
+/* The row's type: the page's face, the title in the weight that names at the rows' size (--sv-font-md), the state line
+   read in the secondary grey at the small print's (--sv-font-xs). The state is the dot's colour alone; its words are
    never coloured. */
 .sidebar-rows .person { font-family: var(--sv-font-sans); }
-.sidebar-rows .person-name { overflow: hidden; font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
-.sidebar-rows .person-sub { min-width: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: 500; color: var(--sv-text-muted); }
+.sidebar-rows .person-name { overflow: hidden; font-size: var(--sv-font-md); line-height: calc(1.25rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-medium); white-space: nowrap; text-overflow: ellipsis; }
+.sidebar-rows .participant-row[data-selected] .person-name { font-weight: var(--sv-weight-semibold); }
+.sidebar-rows .person-sub { min-width: 0; font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); }
 .sidebar-state { display: flex; align-items: center; gap: var(--sv-space-1-5); min-width: 0; }
 .sidebar-state svg { flex: none; }
 .sidebar-state-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* What cannot hear you steps back: its words in the subtle grey, beside its dimmed avatar. */
-.sidebar-rows .participant-row:has(.conversation-avatar[data-state="idle"]) :is(.person-name, .person-sub) { color: var(--sv-text-subtle); }
-/* It needs the person: an amber ring on the card, as the burst on its creature says it too (never the burst alone). Amber
+/* What cannot hear you steps back: its words in the subtle grey, beside its dimmed avatar. The chosen
+ * one keeps its own inks: the subtle grey does not read on its hovered ground in Grafito (4.1:1). */
+.sidebar-rows .participant-row:not([data-selected]):has(.conversation-avatar[data-state="idle"]) :is(.person-name, .person-sub) { color: var(--sv-text-subtle); }
+/* It needs the person: an amber ring on the row, as the burst on its creature says it too (never the burst alone). Amber
    per the status rule (ui/primitives/status.ts): the mustard as a halo, and the edge half way to the warning's ink, so the
-   ring holds 3:1 against the card's ground (the mustard alone is 2.1:1). */
+   ring holds 3:1 against the row's ground (the mustard alone is 2.1:1). */
 .sidebar-rows .participant-row:has(.conversation-avatar[data-attention]) { border-color: color-mix(in srgb, var(--sv-status-attention-edge) 50%, var(--sv-status-attention));
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-status-attention) 24%, transparent); }
-/* The options: an IconButton at the card's end, over the room the row keeps for it. They wait, invisible but in place and
+/* The options: an IconButton at the row's end, over the room the row keeps for it. They wait, invisible but in place and
  * focusable, until the row is pointed at, focused from the keyboard or chosen (a press leaves focus on the ⋯ it opened,
  * which is no reason to keep them); nothing hovers on a touch screen, so there they are always shown. */
 .sidebar-rows .participant-row .participant-more { position: absolute; z-index: 1; top: 50%; inset-inline-end: var(--sv-space-1); translate: 0 -50%; opacity: 0;
@@ -192,16 +197,16 @@
     color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease), transform var(--sv-dur-fast) var(--sv-ease-out); }
 .sidebar-rows .participant-row:is(:has(:focus-visible):where(:not(:root[data-input="pointer"] *)), [data-selected]) .participant-more, .sidebar-rows .participant-more[data-state="open"] { opacity: 1; }
 @media (hover: hover) { .sidebar-rows .participant-row:hover .participant-more { opacity: 1; } }
-@media (hover: hover) { .sidebar-rows .participant-row:not([data-selected], :has(.conversation-avatar[data-attention])):hover { border-color: var(--sv-border-strong); } }
-@media (hover: hover) { .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); } }
+/* Pointed at, the wash a nav's item takes; the chosen one keeps its fill. */
+@media (hover: hover) { .sidebar-rows .participant-row:not([data-selected]):hover { --dot-ring: color-mix(in srgb, var(--sv-text) 5%, var(--side-bg, var(--sv-surface))); background: var(--sv-hover); } }
 @media (hover: none), (pointer: coarse) { .sidebar-rows .participant-row .participant-more { opacity: 1; } }
 
 /* The rail mirrors the open list row by row (operator, 2026-11-30, sidevoice-web#645; T9): only the width changes. Every
    row keeps its place and its height, and whatever leads it stays where it stood: the toggle comes to the logo's slot,
-   the heading keeps its icon and its count (a badge on the icon there, T41), a machine its icon, a card its creature, New
+   the heading keeps its icon and its count (a badge on the icon there, T41), a machine its icon, a row its creature, New
    conversation its "+" and the foot its gear. The words fade out first (and come back last), cut short by the narrowing
-   row rather than ellipsized letter by letter; then they are hidden, out of a pointer's and the keyboard's way. A card
-   has no white card, no border and no square there (T41): just the creature; the chosen one has a soft lilac rounded background (and its bar), a hovered one a very faint tint; one
+   row rather than ellipsized letter by letter; then they are hidden, out of a pointer's and the keyboard's way. A row
+   has no square and no attention ring there (T41): just the creature, the chosen one on its fill (and its bar); one
    that needs the person says so by its burst alone. */
 @media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
   .conversation-sidebar[data-collapsed] { width: var(--sidebar-rail); }
@@ -209,20 +214,15 @@
      scrollbar stays the open list's (out of sight in the rail, which scrolls by wheel, touch and keyboard). Its rows
      narrow instead, on the same curve as the column. */
   .conversation-sidebar > .sidebar-body { width: calc(var(--sidebar-w) - var(--sidebar-pad) - 1px + var(--sv-space-1)); }
+  /* New conversation is not in what scrolls: in the rail it has no gutter to keep. */
+  .conversation-sidebar[data-collapsed] > .sidebar-new { overflow: visible; }
   .sidebar-rows .participant-row { width: 100%;
     transition: width var(--sidebar-move, 0s) var(--sv-ease), border-color var(--sv-dur-fast) var(--sv-ease), background-color var(--sv-dur-fast) var(--sv-ease), box-shadow var(--sv-dur-fast) var(--sv-ease); }
   .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row, .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:has(.conversation-avatar[data-attention]) {
-    width: var(--sidebar-rail-item); border-color: transparent; background: none; box-shadow: none; }
-  .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected] { background: var(--sv-accent-soft); }
-  /* Just the creature (T41): its square goes with the card's frame. Left, it showed above a short, wide creature (whose width
-     cap keeps its head inside the square, fit-pop.ts) as a lighter box behind its top half alone, read as a clipped hover.
-     What is not chosen stands on the rail's own ground, so its dot is ringed in that. */
+    width: var(--sidebar-rail-item); border-color: transparent; box-shadow: none; }
+  /* Just the creature (T41): its square goes in the rail. Left, it showed above a short, wide creature (whose width
+     cap keeps its head inside the square, fit-pop.ts) as a lighter box behind its top half alone, read as a clipped hover. */
   .conversation-sidebar[data-collapsed] .sidebar-rows .conversation-avatar[data-pop] .sv-avatar::before { opacity: 0; }
-  .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]) { --dot-ring: var(--side-bg); }
-  @media (hover: hover) {
-    .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row:not([data-selected]):hover { border-color: transparent; background: var(--sv-hover); }
-    .conversation-sidebar[data-collapsed] .sidebar-rows .participant-row[data-selected]:hover { background: var(--sv-accent-soft-hover); }
-  }
   /* The words, and what is only there beside them (the logo, the ⋯): out in the first 120ms, back in over the last. */
   .conversation-sidebar :is(.sidebar-brand-mark, .sidebar-brand-name, .sidebar-title-text, .conversations-count, .sidebar-group-name, .participant-copy, .sidebar-empty, .sidebar-label) {
     transition: opacity var(--sidebar-fade) var(--sv-ease-out) var(--sidebar-fade-in-at), visibility 0s linear var(--sidebar-fade-in-at); }
@@ -241,8 +241,8 @@
   .conversation-sidebar[data-collapsed] :is(.person-name, .sidebar-state-text, .sidebar-title-text, .sidebar-label) { text-overflow: clip; }
   /* Between two machines in the rail, a hairline the rows' width. */
   .sidebar-group { position: relative; }
-  .sidebar-group + .sidebar-group::before { content: ""; position: absolute; top: calc(-1 * var(--sv-space-2)); inset-inline-start: 0; width: var(--sidebar-rail-item); height: 1px;
-    background: var(--sv-border); opacity: 0; transition: opacity var(--sidebar-fade) var(--sv-ease); pointer-events: none; }
+  .sidebar-group + .sidebar-group::before { content: ""; position: absolute; top: -10px; inset-inline-start: 0; width: var(--sidebar-rail-item); height: 1px;
+    background: var(--sv-hairline); opacity: 0; transition: opacity var(--sidebar-fade) var(--sv-ease); pointer-events: none; }
   .conversation-sidebar[data-collapsed] .sidebar-group + .sidebar-group::before { opacity: 1; }
 }
 
@@ -265,7 +265,7 @@
   .header-avatar[aria-disabled="true"] { opacity: .6; }
   /* Pressed, the press's colour in place of the chosen one's soft circle (the wash alone would lie over it). */
   .header-avatar:not([aria-disabled="true"]):active { background: var(--sv-pressed); }
-  /* The one on the stage, marked where it is: the accent's soft circle behind it, as the column's chosen row, and a short
+  /* The one on the stage, marked where it is: the accent's soft circle behind it, and a short
      bar under it — a shape, not a colour alone. Neither is the focus ring, nor touches the state's dot. */
   .header-avatar[aria-pressed="true"] { --dot-ring: var(--sv-accent-soft); background: var(--sv-accent-soft); }
   /* The one on the stage takes no hover wash: a tap on it does nothing. */
@@ -289,11 +289,20 @@
   .conversations-toggle[aria-expanded="true"] .conversations-chevron { rotate: 180deg; transition: rotate var(--ui-chevron-in); }
 
   /* The list drops from under the header as a panel over the dimmed call. */
+  .conversation-sidebar { --sidebar-col: calc(100vw - var(--sv-inset-left) - var(--sv-inset-right) - 2 * var(--sidebar-pad) - 1px); }
   .conversation-sidebar { --dot-ring: var(--sv-surface); position: fixed; z-index: 31; top: var(--conversations-top, calc(var(--sv-header-height) + var(--sv-inset-top))); left: var(--sv-inset-left); right: var(--sv-inset-right); width: auto; max-height: min(72dvh, 36rem); gap: var(--sv-space-2);
     padding: var(--sv-space-2) var(--sv-space-3) var(--sv-space-4); --side-edge-w: 0px; --side-radius: 0 0 var(--sv-radius-2xl) var(--sv-radius-2xl);
     --side-bg: var(--sv-surface); --side-shadow: var(--sv-shadow-md);
     transform: translateY(-100%); visibility: hidden; transition: transform var(--sv-dur-base) var(--sv-ease), visibility 0s linear var(--sv-dur-base); }
   .conversation-sidebar[data-open] { transform: none; visibility: visible; transition: transform var(--sv-dur-slow) var(--sv-ease); }
+  /* A phone on its side has little height and width to spare: the panel takes what is under the header, the rows stand
+     two abreast, and the heading is left to a screen reader (its row stays, short, to push the panel back up by). */
+  @media (max-height: 500px) {
+    .conversation-sidebar { max-height: calc(100dvh - var(--conversations-top, var(--sv-header-height)) - var(--sv-space-4)); }
+    .conversation-sidebar .sidebar-head { min-height: var(--sv-space-4); margin-block-end: calc(-1 * var(--sv-space-2)); }
+    .conversation-sidebar .sidebar-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .sidebar-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sv-space-2); }
+  }
   /* Closed, the list waits off screen: what blinks in it (a working conversation's dot) does not run until it is opened (no
      animation at all: a dot that starts working while the list is closed starts nothing, where a paused one would run). */
   .conversation-sidebar:not([data-open]) * { animation: none !important; }
@@ -315,23 +324,32 @@
   .conversations-scrim { z-index: 30; display: block; }
 }
 
-/* The list scrolls above its foot. */
-.conversation-sidebar > .sidebar-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain;
-  /* Stable keeps classic scrollbars from resizing cards when the list starts overflowing. Overlay scrollbars do
-     not reserve a gutter: leave padding for their thumb, outside the cards and their shadows, in either mode.
-     Extend into the sidebar's outer padding so the scroll control sits beside the list, away from its cards. */
-  scrollbar-gutter: stable; padding-inline: var(--sv-space-1) var(--sv-space-4);
+/* The list is as tall as its conversations, and scrolls (ending in a fade) once it is longer than its room: New
+   conversation follows the last one until then, and stays above Settings after. */
+.conversation-sidebar > .sidebar-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain;
+  /* What the keyboard focuses stops clear of the fade (28px). */
+  scroll-padding-block: var(--sv-space-8);
+  /* Room under the last row for the ring of one that needs the person. */
+  padding-block-end: 3px; }
+/* The rows and New conversation share both edges, with any scrollbar: the same box for the two, out to the column's edge,
+   its gutter kept always (so nothing is resized as the list starts overflowing) and one track of the column's width in it.
+   An overlay scrollbar takes no gutter and lies beside the track; a classic one takes its room there, and only one wider
+   than the column's padding narrows the track, in both alike. 3px are kept for the rings on either side. */
+.conversation-sidebar > :is(.sidebar-body, .sidebar-new) { display: grid; grid-template-columns: minmax(0, var(--sidebar-col));
+  scrollbar-gutter: stable; padding-inline: var(--sv-space-1) 3px;
   margin-inline: calc(-1 * var(--sv-space-1)) calc(-1 * var(--sidebar-pad)); }
+.conversation-sidebar > .sidebar-new { overflow: hidden; padding-block: 3px; margin-block: -3px; }
 @supports not (scrollbar-gutter: stable) {
   /* Older WKWebView reserves a classic scrollbar's width only with scroll, even before the list overflows. */
-  .conversation-sidebar > .sidebar-body { overflow-y: scroll; }
+  .conversation-sidebar > :is(.sidebar-body, .sidebar-new) { overflow-y: scroll; }
 }
 
-/* New conversation follows the last one, in either layout: its "+" on the avatars' column, its words after it (T9: so in
- * the rail the same button keeps its "+" where it stood, and only its words and its frame go, as a card's do). */
-.sidebar-new { display: flex; }
-#conversations .sidebar-new .new-conversation { min-width: 0; justify-content: flex-start; padding-inline-start: calc(var(--sidebar-lead-in) - 9px); }
-.sidebar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* New conversation, after the list in either layout: its "+" on the avatars' column, its words after it (T9: so in
+ * the rail the same button keeps its "+" where it stood, and only its words and its frame go). */
+.sidebar-new { flex: none; }
+#conversations .sidebar-new .new-conversation { width: 100%; min-width: 0; justify-content: flex-start; padding-inline-start: calc(var(--sidebar-lead-in) - 9px); }
+/* It cuts across only: the line is the letters' own height, and a g or a p keeps the tail that hangs below it. */
+.sidebar-label { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
 /* The content starts at the start too: in the rail it is narrower than the icon and its gap, and centred it would push
    the icon off the column by half the difference. */
 #conversations :is(.sidebar-new .new-conversation, .sidebar-settings) .ui-button-content { justify-content: flex-start; }
@@ -347,7 +365,7 @@
 
 /* The sidebar's foot: its entries stacked, each the full width (Updates over Settings), never squeezed on one line; in the
    rail the same entries, narrowed with the column, their icons on the avatars' column. */
-.sidebar-foot { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: var(--sv-space-1); padding-top: var(--sv-space-3); border-top: 1px solid var(--sv-border); }
+.sidebar-foot { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: var(--sv-space-1); margin-top: auto; padding-top: var(--sv-space-2); border-top: 1px solid var(--sv-hairline); }
 .sidebar-foot > * { width: 100%; min-width: 0; }
 
 /* Settings at a desktop's conversations' foot, the header's gear pressed from there; a phone keeps the gear at its
@@ -374,7 +392,7 @@
 
 /* ----- the collapse/expand control (sidevoice-web#645), in the brand row; a phone has none. One IconButton (md) all the
  * way: pinned near the brand row's end, it rides the column's end edge as the row narrows with it, from the row's end
- * (its end on the cards' ⋯) to the logo's slot in the rail, centred on the avatars' column; never another button, never
+ * (its end on the rows' ⋯) to the logo's slot in the rail, centred on the avatars' column; never another button, never
  * another size. (The inset is 8px both ways on a fine pointer; its transition only matters on touch, where the button is
  * 44px and the rail's centring inset 6px.) Its glyph crossfades
  * between the two panel drawings by IconSwap (fade: they differ only in the chevron, which is seen to turn round). */

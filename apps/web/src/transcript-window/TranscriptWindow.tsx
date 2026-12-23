@@ -1,5 +1,5 @@
 import { Heading, IconButton, Text } from "@sidevoice/ui/primitives";
-import { TranscriptCloseIcon, TranscriptLinesIcon } from "@sidevoice/ui/icons";
+import { TranscriptCloseIcon } from "@sidevoice/ui/icons";
 import { MessageList } from "../features/conversation/MessageList";
 import { useRoomStore } from "../state/room-store";
 import type { Translate } from "../i18n/translator";
@@ -17,7 +17,7 @@ export function TranscriptWindow({ onClose, t }: { onClose(): void; t: Translate
   return (
     <section className="transcript transcript-window" aria-label={t("transcript.title")}>
       <header className="transcript-head">
-        <Heading level={1} size="md" className="transcript-heading"><Text as="span" className="transcript-title"><span className="transcript-icon" aria-hidden="true"><TranscriptLinesIcon /></span>{t("transcript.title")}</Text></Heading>
+        <Heading level={1} size="md" className="transcript-heading"><Text as="span" className="transcript-title">{t("transcript.title")}</Text></Heading>
         <IconButton label={t("transcript.close")} tooltip={false} size="sm" shape="circle" onClick={onClose}><TranscriptCloseIcon /></IconButton>
       </header>
       <MessageList conversation={conversation} visible inCall />

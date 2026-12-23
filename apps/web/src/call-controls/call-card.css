@@ -1,35 +1,34 @@
 /* The floating call card (CallCard.tsx): its three formats. Its window is transparent and exactly the card's size plus a
  * margin for the shadow. It wears the room's theme (data-theme on the root, the room's tokens), as this device chose it.
  * The title card keeps today's card's look; the picture and the avatar are the room's own components on these few rules. */
-/* The brand's typeface, bundled with its licence (public/fonts/OFL.txt). */
-@font-face { font-family: "DM Sans"; src: url("/voice/fonts/DMSans-Variable-latin.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
-:root { color-scheme: light dark; }
 html, body { margin: 0; background: transparent; overflow: hidden; }
 *, *::before, *::after { box-sizing: border-box; }
-/* DM Sans has no Chinese or Japanese: the system's own faces (as ui/styles/tokens.css), in the card language's order. */
-:root { --card-font-cjk: "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Noto Sans CJK JP", "Microsoft YaHei", "Yu Gothic", "Meiryo", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR"; --card-font-indic: "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Noto Sans Devanagari", "Mangal"; }
-:root:lang(ja) { --card-font-cjk: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei"; }
-:root:lang(zh) { --card-font-cjk: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", "Meiryo"; }
-:root:lang(ko) { --card-font-cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei"; }
-body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--card-font-indic), sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; cursor: default; }
+/* The room's face and its fallbacks for Chinese, Japanese, Korean and Hindi (ui/styles/tokens.css --sv-font-sans, in the card language's order). */
+body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; cursor: default; }
 #root { padding: 12px; }
 
 .call-card {
   --fg: var(--sv-text); --mu: var(--sv-muted); --btn: rgb(255 255 255 / 9%); --btn-hover: rgb(255 255 255 / 16%);
-  --line: rgb(255 255 255 / 9%); --accent: var(--sv-primary);
-  --avatar: #4a2f6b; --end: #dc362e; --end-hover: #ef443b;
+  --line: rgb(255 255 255 / 9%); --accent: var(--sv-accent);
+  --end: #dc362e; --end-hover: #ef443b;
   --card-ground: rgb(22 25 31 / 92%);
-  box-sizing: border-box; width: 320px; padding: 10px 12px; border-radius: 16px; color: var(--fg);
+  box-sizing: border-box; width: 320px; padding: 10px 12px; border-radius: var(--sv-radius-lg); color: var(--fg);
   background: var(--card-ground); border: 1px solid var(--line); box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
   -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
 }
+/* Light: the room's inks and tints on an opaque white, so it reads the same over any desktop (a transparent window
+ * cannot blur what is behind it, and the quiet ink must hold 4.5:1 over a black one). A firmer hairline than a surface on the
+ * page needs: the desktop behind may be as white as the card. A chosen row is the selected tint alone, no edge. */
 :root[data-theme=light] {
   .call-card {
-    --fg: #1b1d24; --mu: #5d6470; --btn: rgb(27 29 36 / 7%); --btn-hover: rgb(27 29 36 / 13%); --line: rgb(42 26 64 / 12%);
-    --accent: #4a2f6b; --card-ground: rgb(255 255 255 / 92%);
-    box-shadow: 0 2px 8px rgb(42 26 64 / 28%);
+    --fg: var(--sv-text); --mu: var(--sv-text-muted); --btn: var(--sv-hover); --btn-hover: var(--sv-pressed); --line: var(--sv-hairline-strong);
+    --card-ground: var(--sv-surface); --end: #e5475d; --end-hover: #d03a51; --row-edge: transparent; --row-chosen: var(--sv-selected);
+    box-shadow: 0 2px 8px rgb(32 16 54 / 28%); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
+  .picture-card { --picture-edge: var(--sv-hairline-strong); }
 }
+/* Words still to be said stay legible (4.5:1 and more) over the card's own box, in both themes: as the avatar's. */
+.floating-card .vcap .lit-base { opacity: .64; }
 
 .call-card button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: grid; place-items: center; }
 .call-card button:disabled { opacity: .35; cursor: default; }
@@ -38,7 +37,6 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 
 /* At rest: the agent, who and where, your wave. */
 .card-row { display: flex; align-items: center; gap: 10px; }
-.card-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--avatar); display: grid; place-items: center; flex: none; }
 
 .card-who { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .call-card .card-title { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 0 4px 0 0; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: inherit; }
@@ -72,8 +70,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .card-mic[data-muted] .card-devices { border-right-color: color-mix(in srgb, var(--sv-state-muted) 30%, transparent); }
 .call-card .card-mute { width: 30px; height: 30px; border-radius: 0 15px 15px 0; }
 @media (hover: hover) { .call-card .card-mic button:hover:not(:disabled) { background: var(--btn-hover); } }
-.call-card .card-skip { width: 30px; height: 30px; border-radius: 50%; color: var(--fg); }
-@media (hover: hover) { .call-card .card-skip:hover:not(:disabled) { background: var(--btn); } }
+.call-card .card-skip, .call-card .card-captions { width: 30px; height: 30px; border-radius: 50%; color: var(--fg); }
 .call-card .card-hangup { width: 30px; height: 30px; border-radius: 50%; background: var(--end); color: #fff; }
 @media (hover: hover) { .call-card .card-hangup:hover { background: var(--end-hover); } }
 
@@ -84,31 +81,26 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .card-note { margin: 6px 8px 2px; font-size: 11.5px; color: var(--mu); }
 .card-panel.conversations .person:disabled { opacity: .5; }
 /* Each row's ground (--row-ground): the card's, or a chosen row's; its avatar's dot is ringed in it (below). */
-.card-panel.conversations .participant-row { display: flex; align-items: center; border: 1px solid transparent; border-radius: 12px; margin: 2px 0; --row-ground: var(--card-ground); }
-.card-panel.conversations .participant-row[data-selected] { border-color: var(--sv-selected-border); --row-ground: var(--sv-selected); background: var(--row-ground); }
-.call-card .card-panel.conversations .person { display: flex; gap: 8px; align-items: center; justify-content: flex-start; width: 100%; padding: 7px 8px; border-radius: 12px; text-align: left; }
-@media (hover: hover) { .call-card .card-panel.conversations .person:hover { background: var(--btn); } }
+.card-panel.conversations .participant-row { display: flex; align-items: center; border: 1px solid transparent; border-radius: var(--sv-radius-md); margin: 2px 0; --row-ground: var(--card-ground); }
+.card-panel.conversations .participant-row[data-selected] { border-color: var(--row-edge, color-mix(in srgb, var(--sv-accent) 50%, transparent)); --row-ground: var(--row-chosen, var(--sv-accent-soft)); background: var(--row-ground); }
+.call-card .card-panel.conversations .person { display: flex; gap: 8px; align-items: center; justify-content: flex-start; width: 100%; padding: 7px 8px; border-radius: var(--sv-radius-md); text-align: left; }
 .card-panel.conversations .participant-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.card-panel.conversations .person-name { font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-panel.conversations .person-name { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-panel.conversations .person-sub { font-size: 11px; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-panel.conversations .person-reach > svg { display: inline-block; margin-inline-end: 3px; vertical-align: -2px; }
 .card-panel.conversations .person-machine, .card-panel.conversations .person-harness { display: inline-flex; align-items: center; gap: 3px; vertical-align: -1px; }
 .card-panel.conversations .person-harness { margin-inline-start: 4px; }
-:root[data-theme=light] {
-  .card-panel.conversations .participant-row[data-selected] { border-color: #8c7eab; --row-ground: #f3eefa; }
-}
-@media (hover: hover) { :root[data-theme=light] .call-card .card-panel.conversations .person:hover { --dot-ring: color-mix(in srgb, var(--fg) 7%, var(--row-ground)); } }
+@media (hover: hover) { :root[data-theme=light] .call-card .card-panel.conversations .person:hover { --dot-ring: color-mix(in srgb, var(--fg) 5%, var(--row-ground)); } }
 
-.call-card .device-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 9px; font-size: 12.5px; text-align: left; }
-@media (hover: hover) { .call-card .device-row:hover { background: var(--btn); } }
+.call-card .device-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: var(--sv-radius-sm); font-size: 12.5px; text-align: left; }
 .device-row svg { color: var(--mu); flex: none; }
 .device-kind { flex: 1; }
 .device-current { color: var(--mu); font-size: 12px; max-width: 165px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .device-options { margin: 0 0 4px 25px; display: flex; flex-direction: column; }
-.call-card .device-option { display: flex; align-items: center; gap: 8px; justify-content: flex-start; padding: 5px 8px; border-radius: 8px; font-size: 12px; text-align: left; }
-@media (hover: hover) { .call-card .device-option:hover { background: var(--btn); } }
+.call-card .device-option { display: flex; align-items: center; gap: 8px; justify-content: flex-start; padding: 5px 8px; border-radius: var(--sv-radius-sm); font-size: 12px; text-align: left; }
+/* The row the pointer is on, in the list and in the devices. */
+@media (hover: hover) { .call-card .card-panel.conversations .person:hover, .call-card .device-row:hover, .call-card .device-option:hover { background: var(--btn); } }
 .device-option .check { width: 12px; color: var(--accent); }
-.device-option[aria-selected=true] { font-weight: 600; }
 
 /* ---------- the formats (sidevoice-web#88; the playground's mock, sidevoice-playground#131) ---------- */
 /* All the card shows, in the window's flow: its body, and what opens from it — below it, above it only where the screen has no
@@ -161,19 +153,19 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 @media (hover: hover) { .call-card .card-panel .person:hover { --dot-ring: color-mix(in srgb, var(--fg) 9%, var(--row-ground)); } }
 
 /* ---------- A1: the title card ---------- */
-.title-card { position: relative; width: var(--card-w); --face: 64px; }
+.title-card { position: relative; width: var(--card-w); --face: 64px; --face-in: 4px; }
 .floating-card[data-size=s] .title-card { --face: 56px; }
-.floating-card[data-size=l] .title-card { --face: 76px; }
+.floating-card[data-size=l] .title-card { --face: 76px; --face-in: 5px; }
 .title-card .card-row { gap: 12px; }
-/* The chip clips nothing it holds: its 30% rounding passes inside the corners of the creature's square (inset 7%), so an overflow clip
+/* The chip clips nothing it holds: its 30% rounding passes inside the corners of the creature's square (inset --face-in), so an overflow clip
    would cut what the creature draws there; the creature is fitted to its square instead (creature/extent.ts). */
 .card-face { position: relative; flex: none; width: var(--face); height: var(--face); border-radius: 30%;
-  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--av-color, #c9b6ec) 34%, transparent), #2f2741 72%); }
-:root[data-theme=light] .card-face { background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--av-color, #c9b6ec) 34%, transparent), #ece4f7 72%); }
-.card-face .sv-avatar { position: absolute; inset: 7%; width: 86%; height: 86%; }
+  background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--av-color, #c9b6ec) 34%, transparent), var(--sv-accent-soft) 72%); }
+/* (whole pixels: in a box of a fraction more, its canvas is resampled to the screen's and its line goes soft) */
+.card-face .sv-avatar { position: absolute; inset: var(--face-in); width: calc(var(--face) - 2 * var(--face-in)); height: calc(var(--face) - 2 * var(--face-in)); }
 .title-card .card-who { gap: 1px; padding-right: 24px; }
 /* The title is a line, not a button: the conversations control after it opens the list; nothing shades on hover. */
-.title-card .card-title { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 0; font-size: 14px; font-weight: 650; }
+.title-card .card-title { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 0; font-size: 14px; font-weight: 600; }
 @media (hover: hover) { .title-card .card-title:hover { background: none; } }
 .floating-card[data-size=l] .title-card .card-title { font-size: 15px; }
 .floating-card[data-size=l] .title-card .card-sub { font-size: 12px; }
@@ -188,8 +180,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .title-card .your-wave[data-muted]::after { left: 3px; right: 3px; height: 1.2px; transform: rotate(-14deg); opacity: .85; }
 /* ×, and near the pointer the gear and "open", in the top right corner, over what is there. */
 .card-corner { position: absolute; z-index: 2; top: 6px; right: 8px; }
-.call-card .card-captions { width: 30px; height: 30px; border-radius: 50%; color: var(--fg); }
-@media (hover: hover) { .call-card .card-captions:hover { background: var(--btn); } }
+@media (hover: hover) { .call-card .card-captions:hover, .call-card .card-skip:hover:not(:disabled) { background: var(--btn); } }
 .call-card .card-captions[aria-pressed=true] { color: var(--accent); }
 
 /* Its captions: the stage's voice text, docked (stage-voice.css .docked-voice) in a column the card's width, over or under it
@@ -201,7 +192,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 
 /* What is said docks with a shadow that fits the window's margin, the card's own (the stage's reaches 50px: cut by the window's edge
  * into a hard line, sidevoice-desktop#159; card-shadow.test.ts). */
-.docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(42 26 64 / 28%); }
+.docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
 :root[data-theme=dark] .docked-voice > .vcap.card { box-shadow: 0 2px 8px rgb(0 0 0 / 50%); }
 /* Opening up, the cards grow away from the card: their pop and their lift come from its side. */
 .floating-card[data-open=up] .docked-voice > .vcap { transform-origin: 50% 100%; }
@@ -210,9 +201,9 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 /* ---------- B1: the picture-in-picture ---------- */
 /* One box, as the room's screen: the room's title block, its stage tile at 16:9, its call bar. */
 .picture-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 8px; width: var(--card-w); padding: 10px 10px 0;
-  border: 1px solid var(--sv-border); border-radius: var(--sv-radius-2xl, 20px); background: var(--sv-bg); color: var(--sv-text);
+  border: 1px solid var(--picture-edge, var(--sv-border)); border-radius: var(--sv-radius-lg); background: var(--sv-bg); color: var(--sv-text);
   font-family: var(--sv-font-sans); box-shadow: 0 2px 8px rgb(0 0 0 / 50%); container: picture / inline-size; }
-:root[data-theme=light] .picture-card { box-shadow: 0 2px 8px rgb(42 26 64 / 28%); }
+:root[data-theme=light] .picture-card { box-shadow: 0 2px 8px rgb(32 16 54 / 28%); }
 .picture-card[data-sized] { height: var(--card-h); grid-template-rows: auto minmax(0, 1fr) auto; }
 .picture-stage { position: relative; aspect-ratio: 16 / 9; min-width: 0; min-height: 0; }
 .picture-card[data-sized] .picture-stage { aspect-ratio: auto; }
@@ -220,13 +211,13 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 /* The room's tile, at the desktop's 16:9 whatever the window's width (the room's phone rules key on the viewport); no frame of
  * its own inside the card's. */
 .floating-card .stage-tile[data-mood][data-card] { --stage-ratio: 16 / 9; --stage-ref: 600; --stage-inset: calc(16 * var(--u));
-  border: 0; box-shadow: none; border-radius: var(--sv-radius-xl, 14px); }
+  border: 0; box-shadow: none; border-radius: var(--sv-radius-md); }
 /* The room's title block: the title and the conversations control, the machine on the line under it; × at the right. */
 .card-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: start; padding: 0 0 0 4px; }
 .card-heading-name { display: flex; align-items: center; gap: 4px; min-width: 0; height: 28px; }
-.card-heading-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 650; }
-.card-heading .stage-machine { grid-column: 1; justify-self: start; margin-top: 2px; font-size: 12px; }
-.card-heading .card-state { grid-column: 1; justify-self: start; font-size: 12px; }
+.card-heading-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; font-weight: 600; }
+.card-heading .stage-machine, .card-heading .card-state { grid-column: 1; justify-self: start; font-size: 12px; }
+.card-heading .stage-machine { margin-top: 2px; }
 .card-heading .card-actions { grid-column: 2; grid-row: 1; }
 .floating-card .card-heading { --fg: var(--sv-text); --mu: var(--sv-text-muted, var(--sv-muted)); }
 @container picture (max-width: 439px) { .card-heading-title { font-size: 14px; } }
@@ -288,7 +279,7 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 /* Sized freely (the person resized the picture): the header and the bar take their room, the rest is the stage's, its 16:9
  * tile centred on the room's stage background (as the room's slot around a tile of another shape; the tile is fitted by
  * the room's useSceneScale). */
-.picture-card[data-sized] .picture-stage { background: var(--sv-stage-bg); border-radius: var(--sv-radius-xl, 14px); overflow: hidden; }
+.picture-card[data-sized] .picture-stage { background: var(--sv-stage-bg); border-radius: var(--sv-radius-md); overflow: hidden; }
 
 /* ---------- The title line (operator, 2026-10-20; briefs/UX-DECISIONS-2026-10-20.md), in every format ----------
  * One line holds three pieces. The fixed ones always keep their room: the conversations control (flex none) and, on the
@@ -339,6 +330,9 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-controls-slot { display: contents; }
 .avatar-controls { grid-area: figure; position: relative; z-index: 2; width: var(--card-w); height: var(--card-w); margin-left: var(--figure-x, auto); margin-right: auto;
   pointer-events: none; --r: calc(var(--card-w) / 2 - var(--ac-b) / 2 - 2px); }
+/* Over somebody's desktop, not a surface of the app's: Grafito's secondary, a veil of white, would leave the icons unreadable on
+ * a light one, so on the ring it is the raised grey itself. (Light's is opaque white already.) */
+:root[data-theme=dark] .avatar-controls { --sv-button-secondary-bg: var(--sv-surface-raised); --sv-button-secondary-hover: #2b2b30; --sv-button-secondary-active: #35353b; }
 .avatar-control { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: var(--ac-b); height: var(--ac-b);
   margin: calc(var(--ac-b) / -2) 0 0 calc(var(--ac-b) / -2); opacity: 0; pointer-events: none;
   transition: transform var(--sv-dur-exit) var(--sv-ease-in), opacity var(--sv-dur-exit) var(--sv-ease-in); }
@@ -372,10 +366,10 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
  * shadow's margin round the paper: the box is that much taller, 13.4% to 91.5%). So the paper is 49.6% of the box wide (25.2%–74.8%). */
 .avatar-wanted { position: absolute; inset: 13.4% 0 8.5%; }
 .avatar-wanted canvas { display: block; width: 100%; height: 100%; }
-/* ---------- The avatar's captions: the room's lower third (operator, 2026-12-04, decided) ----------
+/* ---------- The avatar's captions: the lower third (operator, 2026-12-04, decided) ----------
  * The docked column is the stage's voice layer in its lower-third look (class stage-voice, data-look="lower-third": stage-voice.css
- * paints the box, its type, its colours, its two lines, the person's lila and their pill, as on the room's stage); here it only stands
- * in the avatar's column instead of over a tile, and its box is the column's widest (the room's is the tile's), so its two lines read
+ * paints the box, its type, its colours, its two lines, the person's lila and their pill); here it only stands
+ * in the avatar's column, and its box is the column's widest, so its two lines read
  * as subtitles under the creature. The column itself stays as wide as what it holds (.avatar-voice, max-content): the person's pill
  * alone is a column of its own width, centred on the creature and slid in only by what would not fit (voice-centre.ts avatarColumn),
  * as before; only the box, wider, slides against an edge. The card's own small shadow stays (.docked-voice > .vcap.card, above: a
@@ -404,6 +398,8 @@ body { font: 13px/1.35 "DM Sans", Inter, system-ui, var(--card-font-cjk), var(--
 .avatar-side .card-panel-card { box-sizing: border-box; width: 100%; margin: 0; }
 /* The room's list in it (ConversationList, room.css: its machines' names over their row cards), scrolling past its height. */
 .card-list { display: grid; gap: var(--sv-space-3); max-height: max(260px, var(--card-w)); overflow: auto; padding: 4px 2px; }
+/* In light its rows lie on the panel, no box in a box: the chosen one the selected tint; one that needs you keeps its edge. */
+:root[data-theme=light] .card-list .participant-row:not(:has(.conversation-avatar[data-attention])) { border-color: transparent; box-shadow: none; }
 /* Until the app has grown the window toward the panel (it keeps the creature where it rests, moving the window's edge on the panel's
  * side), the card stands against the window's far side, so what does not fit yet spills toward the panel, never pushing the creature:
  * no frame shows it out of its place (it flickered there, operator 2026-12-04); held a moment past the panel's closing, while the app

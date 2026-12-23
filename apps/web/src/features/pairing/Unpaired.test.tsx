@@ -127,11 +127,10 @@ test("the one the screen shows wins over the first listed", () => {
   expect(tone(stageState()!)).toBe(avatarColor(avatarFor(OTHER_KEY)));
 }, WHOLE_APP_MS);
 
-test("only that sentence: a paired machine that is away is still the join line's note, and the stage is the room's", () => {
+test("only that sentence: a paired machine that is away is one of the room's notices, and the stage is the room's", () => {
   room({ ...IN_THE_APP_UNPAIRED, localHostAvailable: false, inApp: false, pairings: [NUC], callNode: NUC.fp, machineLinks: { [NUC.fp]: { reach: "away", via: "" } } });
-  expect(line()).toBeVisible();
-  expect(line()).toHaveTextContent(/“NUC” cannot be reached by any route/);
-  expect(line().querySelector(".sr-only")).toBeNull();
+  expect(line()).not.toBeVisible();
+  expect(document.querySelector(".room-notices")).toHaveTextContent(/“NUC” cannot be reached by any route/);
   expect(stageState()).toBeNull();
 }, WHOLE_APP_MS);
 
@@ -180,4 +179,12 @@ test("shown, its figure takes its box and the creature is drawn; hidden again, i
   act(() => { for (const tell of [...observers]) tell(); });
   await settle();
   expect(host.lives.every((live) => live.disposed)).toBe(true);
+});
+
+test("the desktop card's picture asks for the card's ground; the room's stage stands on the plain page", () => {
+  const store = createRoomStore();
+  const { container, rerender } = render(<RoomProvider store={store}><UnpairedStage text={UNPAIRED} /></RoomProvider>);
+  expect(container.querySelector(".stage-unpaired")).not.toHaveAttribute("data-card");
+  rerender(<RoomProvider store={store}><UnpairedStage text={UNPAIRED} action={false} /></RoomProvider>);
+  expect(container.querySelector(".stage-unpaired")).toHaveAttribute("data-card");
 });

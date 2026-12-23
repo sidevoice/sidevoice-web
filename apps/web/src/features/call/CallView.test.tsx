@@ -88,14 +88,14 @@ test("the stage plays what the agent says as a karaoke bubble, the whole reply i
   expect(stageAgent()).toHaveAttribute("data-avatar-state", "speaking");
   expect(stageAgent()).toHaveAttribute("data-mood", "speaking");
   expect(document.querySelector(".stage-tile")).toHaveAttribute("data-mood", "speaking");
-  const bubble = document.querySelector(".stage-voice .vcap.agent:not(.meas)")!;
+  const bubble = document.querySelector(".stage-captions .vcap.agent:not(.meas)")!;
   expect(bubble).toHaveClass("card");
   expect(bubble).not.toHaveAttribute("data-leaving");
   // The whole reply, lit as far as it was heard, in a window of three lines (PagedText): no chunk, nothing dim above.
   expect(bubble.querySelector(".paged-text > .paged-text-run > .lit-text")).not.toBeNull();
   expect(litPart(bubble).played).toBe("Okay. I'll start with the login and then look at the cart");
   expect(litPart(bubble).upcoming).toBe(" tests. I'll tell you as soon as I have something.");
-  expect(document.querySelectorAll(".stage-voice .vcap.agent:not(.meas)")).toHaveLength(1);
+  expect(document.querySelectorAll(".stage-captions .vcap.agent:not(.meas)")).toHaveLength(1);
   // Karaoke progress never makes the mouth move without a speaker level.
   expect(stageAgent()).toHaveAttribute("data-mouth", "playback");
   expect(stageAgent()).not.toHaveAttribute("data-beat");
@@ -111,10 +111,10 @@ test("the stage plays what the agent says as a karaoke bubble, the whole reply i
   vi.useFakeTimers();
   patch(store, { botLive: false, karaokeState: null, harness: { "fp-1|t-login": true }, ...lasted("fp-1|t-login"),
     history: [{ ...store.getState().facts.history[0], audio: "played" }] } as Partial<SessionFacts>);
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played).toBe(REPLY);
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas)")).not.toHaveAttribute("data-leaving");
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).played).toBe(REPLY);
+  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).not.toHaveAttribute("data-leaving");
   // The balloon is the decided look: its place is the stored one (centre by default), always three lines.
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas)")).not.toHaveAttribute("data-lines");
+  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).not.toHaveAttribute("data-lines");
   // Said to assistive tech only: no badge over the agent (the sidebar shows it).
   expect(workingLine()).toHaveClass("sr-only");
   expect(workingLine()).toHaveTextContent("Working…");
@@ -126,7 +126,7 @@ test("the stage plays what the agent says as a karaoke bubble, the whole reply i
   expect(document.querySelector(".stage-desk")).toBeNull();
   // The balloon gone, it works, a tool in hand, the cogs turning (drawn by its rig: creature/acts.js).
   tick(AGENT_LINGER_MS + SENT_LEAVING_MS);
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas)")).toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).toBeNull();
   expect(stageAgent()).toHaveAttribute("data-avatar-state", "working");
   expect(document.querySelector(".stage-tile")).toHaveAttribute("data-mood", "working");
   expect(document.querySelector(".stage-desk")).toBeNull();
@@ -152,11 +152,11 @@ test("the stage plays what the agent says as a karaoke bubble, the whole reply i
 test("the person has no picture on the stage, only a bubble of their own while they speak", async () => {
   const store = room();
   expect(document.querySelector(".stage-pip")).toBeNull();
-  expect(document.querySelector(".stage-voice .vcap.person:not(.meas)")).toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.person:not(.meas)")).toBeNull();
   patch(store, { userLive: true, userTurn: { id: "u1", segment: "turn:u1", thread: "fp-1|t-login" }, pendingPhase: "listening", pendingUserText: "Split it into two commits." });
   // What they say is not on the stage while they say it: only the voice's bars (the transcript has the words).
-  expect(document.querySelector(".stage-voice .vcap.person:not(.meas)")).not.toHaveTextContent("Split it into two commits.");
-  expect(document.querySelector(".stage-voice .vcap.pill:not(.meas) .turn-bars")).toHaveAttribute("data-phase", "listening");
+  expect(document.querySelector(".stage-captions .vcap.person:not(.meas)")).not.toHaveTextContent("Split it into two commits.");
+  expect(document.querySelector(".stage-captions .vcap.pill:not(.meas) .turn-bars")).toHaveAttribute("data-phase", "listening");
   // The agent listens to the person meanwhile, and goes on listening while it is transcribed.
   expect(stageAgent()).toHaveAttribute("data-avatar-state", "listening");
   expect(stageAgent()).toHaveAttribute("data-mood", "listening");
@@ -172,7 +172,7 @@ test("the person has no picture on the stage, only a bubble of their own while t
 
 const said = (segment: string, text: string, time: number) =>
   ({ segment, thread: "fp-1|t-login", role: "user" as const, text, name: "You", time, session: "s1" });
-const personBubble = () => document.querySelector<HTMLElement>(".stage-voice .vcap.person:not(.meas)");
+const personBubble = () => document.querySelector<HTMLElement>(".stage-captions .vcap.person:not(.meas)");
 const tick = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 
 test("while the person speaks and while it is transcribed, their bubble holds only the voice's bars", () => {
@@ -293,12 +293,12 @@ test("a second spoken turn arriving while the first leaves starts over cleanly, 
   // The next turn: the bars while spoken, below the first as it goes on leaving; then what it sent, from the start of
   // its moment.
   patch(store, { userLive: true, userTurn: { id: "u-2", segment: "turn:u-2", thread: "fp-1|t-login" }, pendingPhase: "listening" });
-  const live = () => document.querySelector<HTMLElement>(".stage-voice .vcap.pill:not(.meas)");
+  const live = () => document.querySelector<HTMLElement>(".stage-captions .vcap.pill:not(.meas)");
   expect(live()!.querySelector(".turn-bars")).not.toBeNull();
   expect(live()).not.toHaveAttribute("data-leaving");
-  expect(document.querySelector(".stage-voice .vcap.sent:not(.meas)")).toHaveAttribute("data-leaving");
+  expect(document.querySelector(".stage-captions .vcap.sent:not(.meas)")).toHaveAttribute("data-leaving");
   tick(SENT_LEAVING_MS);
-  expect(document.querySelector(".stage-voice .vcap.sent:not(.meas)")).toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.sent:not(.meas)")).toBeNull();
   patch(store, { userLive: false, pendingPhase: "" , userTurn: null, history: [...store.getState().facts.history, said("u-2", "Second thing.", 3)] } as Partial<SessionFacts>);
   expect(personBubble()).toHaveTextContent("Second thing.");
   expect(personBubble()).not.toHaveAttribute("data-leaving");
@@ -460,16 +460,13 @@ test("an offline conversation on the stage is a wanted poster, in the interface'
   expect(poster).toHaveTextContent("ONLINE OR PAUSED");
   expect(poster).toHaveTextContent("IF SEEN, PLEASE TELL ITS HUMAN.");
   expect(poster.querySelector(".w-bounty")?.textContent).toMatch(/^\d{3},000,000-$/);
-  // It is drawn on the scene's canvas (those words are its fallback content), from what the backdrop has to hang it from.
-  const scene = document.querySelector(".stage-backdrop")!;
-  expect(scene).toHaveAttribute("data-poster");
-  expect(poster.closest("canvas")).toBe(scene.querySelector("canvas"));
-  expect(["mount", "pin", "nail", "float"]).toContain(scene.getAttribute("data-hang"));
+  // It is drawn on a canvas of its own (those words are its fallback content), with nothing behind it.
+  expect(poster.closest("canvas")).toBe(document.querySelector(".stage-wanted > canvas"));
   expect(document.querySelector(".stage-desk")).toBeNull();
   // Back within reach, the poster goes.
   patch(store, { viewedThread: "fp-1|t-login" });
   expect(document.querySelector(".wanted")).toBeNull();
-  expect(document.querySelector(".stage-backdrop")).not.toHaveAttribute("data-poster");
+  expect(document.querySelector(".stage-wanted")).toBeNull();
 });
 
 test("the poster speaks Spanish on a device set to it", () => {
@@ -501,7 +498,7 @@ test("holding stands in idle's place: the notice is in the title block, the crea
   expect(notice.querySelector('.stage-holding-line svg.state-glyph-holding[data-icon-key="cantReceive"]')).not.toBeNull();
   expect(notice.querySelector(".stage-holding-line")!.textContent).toBe("Can't receive");
   // In the title block.
-  expect(notice.closest(".stage-name, .stage-title")).not.toBeNull();
+  expect(notice.closest(".stage-title")).not.toBeNull();
   expect(stageAgent()).toHaveAccessibleName("Fix the slow login · Can't receive");
 });
 
@@ -554,7 +551,7 @@ test("a phone's header avatars switch the call at a tap, and the chevron brings 
   await act(async () => { fireEvent.click(within(sidebar).getByRole("button", { name: "Close conversations" })); });
   expect(sidebar).not.toHaveAttribute("data-open");
   await act(async () => { fireEvent.click(chevron()); });
-  await act(async () => { fireEvent.click(document.querySelector(".conversations-scrim")!); });
+  await act(async () => { const scrim = document.querySelector(".conversations-scrim")!; fireEvent.pointerDown(scrim); fireEvent.click(scrim); });
   expect(sidebar).not.toHaveAttribute("data-open");
   await act(async () => { fireEvent.click(chevron()); });
   await act(async () => { fireEvent.keyDown(document, { key: "Escape" }); });
@@ -634,8 +631,8 @@ test("two machines with the same name, or none, are two groups, each with its ow
 test("the bubble lights whole words, and its tooltip speaks the interface's language", async () => {
   room({ botLive: true, karaokeState: { segment: "h-2", from: 42, to: 42 } });
   // What was heard ends inside "look": the word lights whole.
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played).toBe("Okay. I'll start with the login and then look");
-  expect(await hoverTooltipOf(document.querySelector<HTMLElement>(".stage-voice .vcap.agent:not(.meas) .lit-text")!)).toBe("Playing this reply");
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).played).toBe("Okay. I'll start with the login and then look");
+  expect(await hoverTooltipOf(document.querySelector<HTMLElement>(".stage-captions .vcap.agent:not(.meas) .lit-text")!)).toBe("Playing this reply");
 });
 
 test("a whole sentence sounding is read at a speaking pace, never past its end", () => {
@@ -643,17 +640,17 @@ test("a whole sentence sounding is read at a speaking pace, never past its end",
   // The voice's chunk is the reply's first sentence and a half: "Okay. I'll start with the login".
   room({ botLive: true, karaokeState: { segment: "h-2", from: 0, to: 31 } });
   // The sentence has just started: the whole reply is up, nothing lit yet.
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).upcoming).toBe(REPLY);
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played).toBe("");
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).upcoming).toBe(REPLY);
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).played).toBe("");
   act(() => { vi.advanceTimersByTime(1000); });
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played.length).toBeGreaterThan(0);
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).played.length).toBeGreaterThan(0);
   // Long after the voice would have got there, the bubble waits at the end of the part sounding.
   act(() => { vi.advanceTimersByTime(20000); });
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played).toBe("Okay. I'll start with the login");
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).upcoming).toBe(REPLY.slice("Okay. I'll start with the login".length));
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).played).toBe("Okay. I'll start with the login");
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).upcoming).toBe(REPLY.slice("Okay. I'll start with the login".length));
 });
 
-const stageBubbles = () => [...document.querySelectorAll<HTMLElement>(".stage-voice .vcap.agent:not(.meas)")];
+const stageBubbles = () => [...document.querySelectorAll<HTMLElement>(".stage-captions .vcap.agent:not(.meas)")];
 /** The reply `segment` as the room has it, its voice `audio` ("playing", or "played" once said). */
 const reply = (segment: string, text: string, audio: string, time: number) =>
   ({ segment, thread: "fp-1|t-login", role: "assistant" as const, text, name: "Fix the slow login", time, session: "s1", audio });
@@ -808,8 +805,8 @@ test("a compact desktop window keeps the rail, whose toggle opens the whole list
   const toggle = screen.getByRole("button", { name: "Expand conversations" });
   expect(sidebar).toHaveAttribute("data-collapsed");
   expect(sidebar).not.toHaveAttribute("role");
-  // A desktop's way into the transcript, at the bar's right end; a desktop's foot, Settings in the rail.
-  expect(document.getElementById("transcript-toggle")!.closest(".call-bar-end")).not.toBeNull();
+  // The way into the transcript, at the end of the stage's band; a desktop's foot, Settings in the rail.
+  expect(document.getElementById("transcript-toggle")!.closest(".stage-band")).not.toBeNull();
   expect(sidebar.querySelector(".sidebar-settings")).not.toBeNull();
   toggle.focus();
   await act(async () => { fireEvent.click(toggle); });
@@ -889,29 +886,24 @@ test("the header menu gives focus back to its button however it closes, unless a
   await waitFor(() => expect(document.activeElement).toBe(button));
 });
 
-test("exactly one way into the transcript: on a phone in the tile, on a desktop at the bar's right end; with or without a conversation on the stage", () => {
+test("exactly one way into the transcript, at the end of the stage's band: on a phone and on a desktop, with or without a conversation on the stage", () => {
   for (const narrow of [false, true]) for (const binding of [{ thread_id: "t-login", title: "Fix the slow login", binding_id: "b1" }, null]) {
     viewport({ narrow });
     room({ roomBinding: binding });
     const ways = document.querySelectorAll("#transcript-toggle");
     expect([narrow, !!binding, ways.length]).toEqual([narrow, !!binding, 1]);
-    if (narrow) {
-      expect(ways[0].closest(".stage-tile")).not.toBeNull();
-      expect(ways[0].closest(".call-bar")).toBeNull();
-    } else {
-      expect(ways[0].closest(".call-bar-end")).not.toBeNull();
-      expect(ways[0].closest(".call-bar-card")).toBeNull();
-      expect(ways[0].closest(".stage-tile")).toBeNull();
-    }
+    expect(ways[0].closest(".stage-band")).not.toBeNull();
+    expect(ways[0].closest(".call-bar, .stage-tile")).toBeNull();
+    expect(!!document.querySelector(".stage-band .stage-title")).toBe(!!binding);
     cleanup();
     vi.restoreAllMocks();
   }
 });
 
-test("on a desktop the bar's transcript button opens and closes the panel without a message notice", async () => {
+test("on a desktop the band's transcript button opens and closes the panel without a message notice", async () => {
   viewport({ narrow: false });
   const store = room();
-  const button = document.querySelector(".call-bar-end #transcript-toggle")!;
+  const button = document.querySelector(".stage-band #transcript-toggle")!;
   expect(button).not.toBeNull();
   patch(store, { history: [...store.getState().facts.history,
     { segment: "h-3", thread: "fp-1|t-login", role: "assistant", text: "Shall I also add a retry?", name: "Fix the slow login", time: 2, session: "s1" }] });
@@ -951,7 +943,7 @@ test("the Working… line over the agent is an sr-only status, with no visible b
   vi.useFakeTimers();
   patch(store, { harness: { "fp-1|t-login": true }, ...lasted("fp-1|t-login") });
   // While the reply's balloon is up the stage shows speaking; the sr-only status still follows the real mood.
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas)")).not.toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).not.toBeNull();
   expect(document.querySelector(".stage-tile")).toHaveAttribute("data-mood", "speaking");
   expect(stageAgent()).toHaveAttribute("data-mood", "speaking");
   expect(workingLine()).toHaveClass("sr-only");
@@ -980,7 +972,7 @@ test("the voice error lies over the stage's top as one alert, outside the tile; 
   patch(store, { bootError: { text: "Algo falló con la voz.", details: "TypeError\nFailed to fetch" } });
   expect(document.querySelectorAll("#error")).toHaveLength(1);
   expect(document.querySelector(".stage-tile #error")).toBeNull();
-  const card = document.querySelector<HTMLElement>(".call-stage > #error")!;
+  const card = document.querySelector<HTMLElement>(".stage-band > #error")!;
   expect(card).toHaveAttribute("role", "alert");
   expect(card).toHaveTextContent("Algo falló con la voz.");
   expect(card.querySelector("details, summary, button")).not.toBeNull();
@@ -1009,13 +1001,13 @@ test("captions off in the call bar takes the balloons off the stage, for this de
   const toggle = () => screen.getByRole("button", { name: /captions$/ });
   expect(toggle()).toHaveAccessibleName("Hide captions");
   expect(toggle()).toHaveAttribute("aria-pressed", "true");
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas)")).not.toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).not.toBeNull();
   act(() => { toggle().click(); });
   expect(toggle()).toHaveAccessibleName("Show captions");
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas)")).toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).toBeNull();
   expect(localStorage.getItem(CAPTIONS_KEY)).toBe("off");
   act(() => { toggle().click(); });
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas)")).not.toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).not.toBeNull();
   expect(localStorage.getItem(CAPTIONS_KEY)).toBeNull();
 });
 
@@ -1034,9 +1026,9 @@ test("the person's turn coming in lifts the agent's lingering reply away at once
   expect(stageBubbles()[0]).not.toHaveAttribute("data-leaving");
   patch(store, { userLive: true, userTurn: { id: "u1", segment: "turn:u1", thread: "fp-1|t-login" }, pendingPhase: "listening" });
   expect(stageBubbles()[0]).toHaveAttribute("data-leaving");
-  expect(document.querySelector(".stage-voice .vcap.pill:not(.meas)")).not.toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.pill:not(.meas)")).not.toBeNull();
   patch(store, { userLive: false, pendingPhase: "" , userTurn: null, history: [reply("h-2", REPLY, "played", 1), said("u-1", "Split it into two commits.", 2)] } as Partial<SessionFacts>);
-  const sent = () => document.querySelector(".stage-voice .vcap.sent:not(.meas)");
+  const sent = () => document.querySelector(".stage-captions .vcap.sent:not(.meas)");
   expect(sent()).not.toHaveAttribute("data-leaving");
   patch(store, { botLive: true, karaokeState: { segment: "h-3", from: 0, to: 0 }, history: [reply("h-2", REPLY, "played", 1), said("u-1", "Split it into two commits.", 2), reply("h-3", NEXT, "playing", 3)] } as Partial<SessionFacts>);
   expect(sent()).toHaveAttribute("data-leaving");

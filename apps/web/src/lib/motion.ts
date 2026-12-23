@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/* Whether the page's drawings may move (web#278). What moves — the creature on the stage and on the call card, the
- * stage's backdrop and desk — moves as GPU layers (features/avatar/layers.ts): transform and opacity on whole HTML
+/* Whether the page's drawings may move (web#278). What moves — the creature on the stage and on the call card — moves as GPU layers (features/avatar/layers.ts): transform and opacity on whole HTML
  * layers, which the GPU composites without painting anything again. Without hardware acceleration a layer is
  * composited on the CPU, and a moving drawing would cost what desktop#149 measured; so the drawings move only where the
  * GPU is there, and in doubt they hold still. Under reduced motion they hold still too.

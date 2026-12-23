@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-/* A conversation played on a loop for the catalogue's live captions (the room's lower third, Product/Call/Lower third captions; the
+/* A conversation played on a loop for the catalogue's live captions (the room's, Product/Call/Captions; the
  * desktop card's, Product/Call/Floating card · avatar): the person speaks (their pill), their turn is transcribed and sent,
  * the agent answers (its words lit as said), and so on. One clock for every frame on a page (useCaptionsLoop); each frame patches
  * its own room with the facts of the moment (captionsFactsAt), for its own conversation. */

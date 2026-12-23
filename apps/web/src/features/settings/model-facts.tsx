@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { ModelBuild } from "@sidevoice/engine";
 import type { Translate } from "../../i18n/translator";
-import { Alert, Badge, type SelectOption, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { Alert, Badge, DescriptionItem, DescriptionList, RowPart, type SelectOption, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { sizeText } from "./ModelSetup";
 
 /* What a model of this device takes and where it runs, from the build it runs as: its download, its memory, and the
@@ -78,7 +78,7 @@ function HardwareText({ label }: { label: { main: string; name: string } }) {
 export function HardwareChip({ build, t }: { build: ModelBuild; t: Translate }) {
   const label = hardwareLabel(build, t);
   if (!label) return null;
-  return <Badge tone="accent" className="model-hardware"><HardwareText label={label} /></Badge>;
+  return <Badge appearance="plain" className="model-hardware"><HardwareText label={label} /></Badge>;
 }
 
 /** Whether `build` stops working once the app is in the background: the engine's word (`stopsInBackground`: it runs
@@ -118,6 +118,9 @@ export function sizeFacts(build: ModelBuild, installed: boolean, t: Translate) {
   return [bytes && t("voice.prepare.onDevice", { size: bytes }), memoryText && t("runtime.memory", { memory: memoryText })].filter(Boolean).join(" · ");
 }
 
+/** Between two sizes; placed by model-prepare.css, so a line neither ends nor starts with it. */
+const DOT = "· ";
+
 type Listed = { builds?: ModelBuild[]; recommendedBuild?: string; installed?: boolean };
 
 /** The build a model of the Model list is described by: its recommended one, else its first that runs here (none is
@@ -146,18 +149,21 @@ export function listedOption(model: Listed, t: Translate): Pick<SelectOption, "b
  *  it lists some) with the notice that the language in use is not one of them right after them (its region kept), the
  *  hardware it runs on, its sizes (`installed`: what it takes here, else its download) — then where it stands
  *  (`state`, said as it changes), and at its foot what to do about it (`footer`: download, cancel, retry). */
-export function ModelSheet({ build, languages, notice, installed, state, footer, t }: {
-  build: ModelBuild; languages?: ReactNode; notice?: ReactNode; installed: boolean; state: ReactNode; footer?: ReactNode; t: Translate;
+export function ModelSheet({ build, languages, notice, installed, state, footer, joined = false, t }: {
+  build: ModelBuild; languages?: ReactNode; notice?: ReactNode; installed: boolean; state: ReactNode; footer?: ReactNode; joined?: boolean; t: Translate;
 }) {
   const sizes = sizeFacts(build, installed, t);
-  return <div className="model-prepare-sheet">
-    <dl className="model-sheet">
-      {languages && <><dt>{t("runtime.fact.languages")}</dt><dd className="model-sheet-languages"><span>{languages}</span>{notice}</dd></>}
-      {hardwareLabel(build, t) && <><dt>{t("runtime.fact.runsOn")}</dt><dd className="model-sheet-runs"><HardwareChip build={build} t={t} /><BackgroundNotice build={build} t={t} /></dd></>}
-      {sizes && <><dt>{t("runtime.fact.size")}</dt><dd className="model-sheet-size">{sizes}</dd></>}
-      <dt>{t("runtime.fact.status")}</dt>
-      <dd><div className="model-sheet-state" role="status" aria-live="polite">{state}</div></dd>
-    </dl>
+  return <RowPart joined={joined} className="model-prepare-sheet">
+    <div className="model-sheet">
+      <DescriptionList layout="line" className="model-sheet-facts">
+        {languages && <DescriptionItem term={t("runtime.fact.languages")}><span className="model-sheet-languages"><span>{languages}</span>{notice}</span></DescriptionItem>}
+        {hardwareLabel(build, t) && <DescriptionItem term={t("runtime.fact.runsOn")}><span className="model-sheet-runs"><HardwareChip build={build} t={t} /><BackgroundNotice build={build} t={t} /></span></DescriptionItem>}
+        {sizes && <DescriptionItem term={t("runtime.fact.size")}><span className="model-sheet-size">{sizes.split(" · ").map((size, i) => <Fragment key={i}>{i > 0 && " "}<span>{i > 0 && <span>{DOT}</span>}{size}</span></Fragment>)}</span></DescriptionItem>}
+      </DescriptionList>
+      <DescriptionList layout="line" className="model-sheet-status">
+        <DescriptionItem term={t("runtime.fact.status")}><div className="model-sheet-state" role="status" aria-live="polite">{state}</div></DescriptionItem>
+      </DescriptionList>
+    </div>
     {footer && <div className="model-sheet-footer">{footer}</div>}
-  </div>;
+  </RowPart>;
 }

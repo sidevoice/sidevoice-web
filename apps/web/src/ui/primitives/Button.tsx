@@ -78,6 +78,9 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & Omit<Variant
    *  that text as its description, and a press calls `onBlocked` (to take the person to what blocks it) instead. */
   blockedBy?: string;
   onBlocked?: () => void;
+  /** A primary that waits for the person (the setup's Continue until the microphone is allowed): its own colour, faded —
+   *  waiting, not broken. It shows only while the button cannot be pressed. */
+  waiting?: boolean;
 };
 
 /** The spinner shows only once a wait has lasted SPINNER_AFTER_MS, so a quick action never flashes one (R1 §2.7: a show delay
@@ -113,7 +116,7 @@ function iconAfterWords(children: ReactNode) {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant, tone, size, block, loading = false, blockedBy, onBlocked, className, type = "button", disabled, onClick, children, ...props }, ref) {
+  { variant, tone, size, block, loading = false, waiting = false, blockedBy, onBlocked, className, type = "button", disabled, onClick, children, ...props }, ref) {
   const spinning = useSpinner(loading);
   const blocked = !!disabled && !!blockedBy;
   const unavailable = loading || blocked;
@@ -127,7 +130,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button ref={ref} type={type} {...props} className={cn(buttonVariants({ variant, tone, size, block }), className)}
       disabled={disabled && !blocked} aria-disabled={unavailable || undefined}
       aria-describedby={blocked ? blockedBy : props["aria-describedby"]} aria-busy={loading || undefined} data-loading={spinning || undefined}
-      data-icon-end={iconAfterWords(children) || undefined}
+      data-icon-end={iconAfterWords(children) || undefined} data-waiting={waiting || undefined}
       onClick={onClick || unavailable ? click : undefined}>
       {/* In from the press, unseen until it shows (data-loading): an in-flow spinner (a caller's) takes its room once, at the start. */}
       {(loading || spinning) && <Spinner />}

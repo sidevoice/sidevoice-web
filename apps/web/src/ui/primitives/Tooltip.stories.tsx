@@ -29,12 +29,11 @@ export const LongContent: Story = { args: { content: "Plays while the agent work
 /** Hovered, the pointer can move onto the bubble and it stays (WCAG 1.4.13); Escape puts it away without moving focus. */
 export const Hoverable: Story = { args: { content: "Move onto me: I stay while the pointer is on me or on the button.", children: <Button variant="secondary">Hover me</Button> } };
 
-/* The tooltip as decided (V6 C, the raised white, under the popover's brand wash since 2026-12-03: ui/styles/tokens.css
- * --sv-tooltip-*, --sv-brand-wash), over the grounds it opens on — the page, a card, the call's stage, and the lila ones where
- * the wash's top is the ground's own colour (the room's conversations column, a selected row, an accent Alert, Settings' nav):
- * there its ring (32%, Grafito 22%) and its shadow draw its edge — and on what it opens from: icon buttons (one with its keys,
- * one opening below its trigger, where the stem takes the wash's top), an (i), a badge cut short, the copy button's Copied.
- * Ratios: WCAG 2, its text where the bubble is darkest, and its ring on the ground. */
+/* The tooltip as decided (V6 C, the plain raised white: ui/styles/tokens.css --sv-tooltip-*), over the grounds it opens on — the page,
+ * a card, the call's stage, and the soft violet ones where the white bubble is hardly lighter than the ground (the room's
+ * conversations column, a selected row, an accent Alert, Settings' nav): there its ring and its shadow draw its edge — and on what
+ * it opens from: icon buttons (one with its keys, one opening below its trigger), an (i), a badge cut short, the copy button's
+ * Copied. Ratios: WCAG 2, its text on the bubble, and its ring on the ground (test/popover-look-css.test.cjs). */
 
 /** A tooltip that says its keys, laid out as the room's shortcut tips are (the room's own read its shortcuts table). */
 function tip(label: ReactNode, combo: string, hint?: ReactNode): ReactNode {
@@ -52,7 +51,7 @@ function Board() {
   const copied = useRef<HTMLSpanElement>(null);
   const holdHint: ReactNode = <>Hold <Keys combo="Space" /> to speak while muted.</>;
   return <section className="tooltip-board">
-    <p className="tooltip-board-ratio">{"Text 14.9:1 at the wash's top, 16.8:1 at its foot (Grafito 14.3, 15.4) · ring 1.8:1 on any ground (Grafito 1.9–2.0) · its top on a lila ground 1.0–1.1:1"}</p>
+    <p className="tooltip-board-ratio">{"Text 16.1:1 (Grafito 15.4) · ring 1.3:1 on any ground (Grafito 1.9–2.0) · the bubble against a soft violet ground 1.0–1.3:1"}</p>
     <div ref={setPortal} />
     {portal && <OverlayPortalProvider container={portal}>
       {ground("page", "The page", <>
@@ -75,15 +74,15 @@ function Board() {
   </section>;
 }
 
-/** The decided tooltip, in context: over the page, a card, the stage and the lila grounds, beside the popover it borrows its
- *  brand wash from. */
-export const BrandWash: Story = {
-  name: "Brand wash, on its grounds",
+/** The decided tooltip, in context: over the page, a card, the stage and the soft violet grounds, beside the popover, which is the
+ *  same plain raised surface. */
+export const OnItsGrounds: Story = {
+  name: "On its grounds",
   parameters: { layout: "fullscreen", catalogue: { width: 560 } },
   render: () => <div className="tooltip-board-wrap">
     <Board />
     <section className="tooltip-board">
-      <p className="tooltip-board-ratio">{"The popover's wash, which it borrows"}</p>
+      <p className="tooltip-board-ratio">{"The popover, the same surface"}</p>
       <PopoverSurface label={"Connect your agent"}>
         <p className="ui-popover-title">{"Connect your agent"}</p>
         <p>{"Paste this into a conversation with your coding agent."}</p>

@@ -21,7 +21,7 @@ const meta = {
   component: DisclosurePanel,
   args: { id: "ds-disclosure-panel", open: false },
   argTypes: { id: { control: false }, children: { control: false } },
-  parameters: { catalogue: { width: 520 } },
+  parameters: { catalogue: { width: 0 } },
 } satisfies Meta<typeof DisclosurePanel>;
 export default meta;
 type Story = StoryObj<typeof meta>;

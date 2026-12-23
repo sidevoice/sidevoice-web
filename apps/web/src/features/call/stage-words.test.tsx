@@ -4,13 +4,14 @@ import { RoomStoreContext, createRoomStore } from "../../state/room-store";
 import type { SessionFacts } from "../../state/room-session-state.js";
 import { CAPTIONS_KEY, setCaptions } from "../../state/captions";
 import { PACE } from "./speech-chunks";
-import { StageTile } from "./CallStage";
+import { CallStage } from "./CallStage";
+import { CallLayoutContext, createCallLayoutStore } from "../../state/call-layout";
 import { litPart } from "./lit-part";
 
-/* The words go on five times a second while the voice says them (speech-reading.ts): that draws the balloon, never the
- * tile around it (its title, its badge, the creature, which hold Radix popovers and tooltips) — desktop#149. */
+/* The words go on five times a second while the voice says them (speech-reading.ts): that draws the captions, never the
+ * stage around them (its title, its badge, the creature, which hold Radix popovers and tooltips) — desktop#149. */
 
-// What draws the tile's title is counted; it still draws what it drew.
+// What draws the stage's title is counted; it still draws what it drew.
 const headings = vi.hoisted(() => ({ renders: 0 }));
 vi.mock("./CallDetails", async (original) => {
   const module = await original<typeof import("./CallDetails")>();
@@ -33,12 +34,12 @@ afterEach(() => { vi.useRealTimers(); localStorage.clear(); });
 function tile(extra: Partial<SessionFacts> = {}) {
   const store = createRoomStore();
   act(() => store.patch(facts(extra)));
-  render(<RoomStoreContext.Provider value={store}><StageTile /></RoomStoreContext.Provider>);
+  render(<RoomStoreContext.Provider value={store}><CallLayoutContext.Provider value={createCallLayoutStore(null)}><CallStage /></CallLayoutContext.Provider></RoomStoreContext.Provider>);
   return store;
 }
-const lit = () => litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played ?? "";
+const lit = () => litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).played ?? "";
 
-test("the balloon's words go on and the tile around it is not drawn again", () => {
+test("the words go on and the stage around them is not drawn again", () => {
   tile();
   const before = headings.renders;
   expect(before).toBeGreaterThan(0);
@@ -53,7 +54,7 @@ test("with captions off nothing ticks, and turned on mid-reply they find the wor
   localStorage.setItem(CAPTIONS_KEY, "off");
   tile();
   act(() => { vi.advanceTimersByTime(3000); });
-  expect(document.querySelector(".stage-voice .vcap.agent:not(.meas)")).toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).toBeNull();
   // Nothing is drawn, nothing keeps time: no interval for the words.
   expect(vi.getTimerCount()).toBe(0);
   act(() => setCaptions(true));
