@@ -29,23 +29,21 @@ test("the phrase to say is the landing's, in every language, and names no tool: 
   }
 });
 
-test("the button opens a panel: its title, a creature waiting, where to say it, the phrase with its copy button, and why", () => {
+test("the button opens a panel: where to say it, the phrase with its copy button, why, and the × last", () => {
   render(<NewConversation />);
   fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
-  const panel = document.querySelector(".ui-popover") as HTMLElement;
-  expect(panel).toHaveAttribute("role", "dialog");
+  const panel = screen.getByRole("dialog", { name: "New conversation" });
   // Wider than a popover, so the phrase has room (new-conversation.css).
   expect(panel).toHaveClass("connect-popover");
-  // Each part by its own class (a Text also wears the components module's).
-  const order = [...panel.querySelector(".connect-agent")!.children].map((child) => child.className.split(" ").filter((name) => !/^(ui-|sv-text-)/.test(name)).join(" "));
-  expect(order).toEqual(["connect-agent-title", "connect-waiting-creature", "connect-agent-body", "agent-message", "connect-agent-note"]);
-  expect(panel.querySelector(".connect-agent-title")).toHaveTextContent("Connect your agent to talk to it");
-  // The creature is a picture for the eye only.
-  expect(panel.querySelector(".connect-waiting-creature")).toHaveAttribute("aria-hidden", "true");
-  expect(panel.querySelector(".connect-agent-body")).toHaveTextContent("In your agent's session, say:");
-  expect(panel.querySelector(".agent-message blockquote")).toHaveTextContent(/^Connect this conversation to Sidevoice\.$/);
-  expect(panel.querySelector(".agent-message button[aria-label='Copy the message for your agent']")).toBeInTheDocument();
-  expect(panel.querySelector(".connect-agent-note")).toHaveTextContent("Starting a conversation from here isn't possible yet.");
+  const [heading, phrase, note, close, ...rest] = panel.querySelector(".ui-popover-body")!.children;
+  expect(heading).toHaveTextContent(/^In your agent's session, say:$/);
+  expect(phrase.querySelector("blockquote")).toHaveTextContent(/^Connect this conversation to Sidevoice\.$/);
+  expect(phrase.querySelector("button")).toHaveAccessibleName("Copy the message for your agent");
+  expect(note).toHaveTextContent(/^You can't start a conversation from here yet\.$/);
+  expect(close).toHaveAccessibleName("Close");
+  expect(rest).toEqual([]);
+  // Nothing else to press.
+  expect(panel.querySelectorAll("button")).toHaveLength(2);
   // A phrase to say, not a command for a terminal (a Snippet).
   expect(panel.querySelector(".ui-snippet")).toBeNull();
 });
@@ -125,29 +123,17 @@ test("in a phone's header it is the empty avatar's slot, named, and opens the sa
   expect(document.querySelector(".ui-popover .agent-message")).toBeInTheDocument();
 });
 
-test("the panel closes cleanly: Got it (primary, small) under what to say, or a × named Close at its top; either gives the focus back to the button", async () => {
-  for (const [way, close] of [
-    ["Got it", () => press(screen.getByRole("button", { name: "Got it" }))],
-    ["the ×", () => press(screen.getByRole("button", { name: "Close" }))],
-  ] as const) {
-    const view = render(<NewConversation />);
-    const trigger = screen.getByRole("button", { name: "New conversation" });
-    await press(trigger);
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-    const panel = document.querySelector(".ui-popover") as HTMLElement;
-    // Opened, the focus goes to the phrase's copy button, the panel's purpose, not to the × (last in the page).
-    expect(screen.getByRole("button", { name: "Copy the message for your agent" }), way).toHaveFocus();
-    const done = screen.getByRole("button", { name: "Got it" });
-    expect(done, way).toHaveClass("ui-button--primary", "ui-button--sm", "connect-popover-done");
-    // After what to say, inside the panel; the × too, for its top corner (new-conversation.css).
-    expect(panel.querySelector(".connect-agent")!.compareDocumentPosition(done) & Node.DOCUMENT_POSITION_FOLLOWING, way).toBeTruthy();
-    expect(panel.querySelector(".connect-popover-close"), way).toHaveAccessibleName("Close");
-    await close();
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-    expect(document.querySelector(".ui-popover"), way).toBeNull();
-    expect(trigger, way).toHaveFocus();
-    view.unmount();
-  }
+test("the panel opens with the focus on the phrase's copy button; its × closes it and gives the focus back to the button", async () => {
+  render(<NewConversation />);
+  const trigger = screen.getByRole("button", { name: "New conversation" });
+  await press(trigger);
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  // The panel's purpose, not the × (last in the page).
+  expect(screen.getByRole("button", { name: "Copy the message for your agent" })).toHaveFocus();
+  await press(screen.getByRole("button", { name: "Close" }));
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  expect(document.querySelector(".ui-popover")).toBeNull();
+  expect(trigger).toHaveFocus();
 });
 
 test("held open by its own state, it still closes as a popover does: Escape (after the copy button's tooltip, the layer above it, if" +
@@ -179,7 +165,7 @@ test("in a phone's header the panel closes the same way, the focus back on the h
   await press(trigger);
   expect(layout.getState().conversationsOpen).toBe(false);
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-  await press(screen.getByRole("button", { name: "Got it" }));
+  await press(screen.getByRole("button", { name: "Close" }));
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   expect(document.querySelector(".ui-popover")).toBeNull();
   expect(trigger).toHaveFocus();

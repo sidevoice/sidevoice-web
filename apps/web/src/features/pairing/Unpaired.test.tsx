@@ -144,7 +144,7 @@ test("paired, the stage is the room's again; paired with nothing again, it is th
   expect(stageState()).toHaveTextContent(UNPAIRED);
 }, WHOLE_APP_MS);
 
-test("its creature is drawn as the New conversation panel's: sharp at its box's size, held still; let go once a machine is paired", async () => {
+test("its creature is drawn as the setup's last step's: sharp at its box's size, held still; let go once a machine is paired", async () => {
   const store = room();
   await settle();
   const drawn = host.lives.filter((live) => live.opts.seed === AGENT_TO_COME.seed);

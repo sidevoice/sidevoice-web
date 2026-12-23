@@ -10,7 +10,7 @@ import { FLOATING_CARD_KEY, setFloatingCard, type CardFormat } from "../state/fl
 import { translator } from "../i18n/translator";
 
 /* The desktop app's floating card in a call with no conversation to show (none in the call, none listed): it draws the agent to
- * come (AGENT_TO_COME, the purple creature in headphones the unpaired stage and the New conversation panel wait with), exactly as
+ * come (AGENT_TO_COME, the purple creature in headphones the unpaired stage and the setup's last step wait with), exactly as
  * every agent's creature is drawn. The old mascot (the Sidevoice bars with a face) is gone (operator, 2026-12-04). The format is
  * the page's preference, one for the whole page: one format per story, put back after. */
 

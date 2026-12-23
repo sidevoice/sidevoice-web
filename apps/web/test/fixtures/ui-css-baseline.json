@@ -39,10 +39,6 @@
   "uiSelectors": 2,
   "paint": 9
  },
- "features/room/connect-agent.css": {
-  "uiSelectors": 0,
-  "paint": 1
- },
  "features/room/machines.css": {
   "uiSelectors": 0,
   "paint": 47

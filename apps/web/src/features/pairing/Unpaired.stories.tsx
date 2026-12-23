@@ -18,8 +18,8 @@ import "../call/call-view.css";
  * is gone:
  *   the room's agent — when the room still lists a conversation (the one the stage would show, else the call's, else the first),
  *     that conversation's creature, and the tile takes its colour;
- *   the agent to come — when it lists none (an unpaired device usually lists none), the purple creature in headphones the New
- *     conversation panel waits with (AGENT_TO_COME, seed "new").
+ *   the agent to come — when it lists none (an unpaired device usually lists none), the purple creature in headphones the
+ *     setup's last step waits with (AGENT_TO_COME, seed "new").
  * Each frame is the real room; the layout is the story's viewport's, so each story is one screen. */
 
 const RUNNING = { state: "running", reachable: true, installed: true, service: "launchd", core: { version: "0.4.0", api: 1 }, calls: 0 };
