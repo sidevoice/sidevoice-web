@@ -15,9 +15,10 @@ import "./call-view.css";
 
 /* The call's captions as decided (operator 2026-12-22), on the real stage (CallStage) over its call bar, on a room seeded as the
  * journeys' storyboard seeds it, playing a conversation on a loop (Pause holds it):
- *   - on the page (2026-12-22): large ink in a row of its own under the creature, no box, two lines a page, no names; the agent's
- *     words in the text's ink as they are said, the ones to come in the quiet one; what you sent in your violet; your pill in the same
- *     place, the microphone turning into the transcript's lines while your turn is transcribed (the pill never changes size). The row
+ *   - on the page (2026-12-22): large ink in a row of its own under the creature, no box, two lines a page, no names; in the
+ *     display face (Foundations/Type: the family, and the call's words), the agent's at 500 and yours at 700, one size that follows the
+ *     stage; the agent's words in the text's ink as they are said, the ones to come in the quiet one; what you sent in your violet; your
+ *     pill's lines in the same place with no box round them, lying down as lines of text while your turn is transcribed. The row
  *     keeps its height: the creature never moves or shrinks for what is said.
  *   - chosen in Settings › Call › Captions: on or off, whose words show (both, the agent, you) and their size; the call bar's
  *     captions button only turns them on and off.

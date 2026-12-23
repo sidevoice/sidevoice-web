@@ -109,16 +109,16 @@
  * edge, shadow, tail or names. What is said is the text's ink; the words to come the quiet one, by their colour and not by fading (over
  * 4.5:1 in both themes: test/captions-css.test.cjs); the person's words, their pill and their mark, the accent's text ink (their violet).
  * Never wider than the row, a word too long for a line broken. They come and go as every card does.
- * The type is one size for both speakers, from the stage's own (container units of .call-stage: about 30px on a laptop, 22px on a
- * phone, never over 34px) times the person's size, its lines on whole pixels. */
-.stage-captions { --fsA: calc(clamp(22px, 25.6 * min(100cqw / 680, 100cqh / 660), 34px) * var(--captions-scale, 1)); --lhA: round(var(--fsA) * 1.34, 1px); --fsP: var(--fsA); --lhP: var(--lhA);
+ * The type is the display face, the agent's words at 500 and the person's at 700, one size for both from the stage's own (container units of
+ * .call-stage and the tokens' --sv-call-words: 30px on a 1280 by 800 page, 25px on a phone, 61px on a 2560 by 1440 one) times the person's size, its lines on whole pixels. */
+.stage-captions { --fsA: calc(clamp(var(--sv-call-words-min), var(--sv-call-words) * min(100cqw / 680, 100cqh / 660), var(--sv-call-words-max)) * var(--captions-scale, 1)); --lhA: round(var(--fsA) * var(--sv-call-words-line), 1px); --fsP: var(--fsA); --lhP: var(--lhA);
   position: relative; z-index: 1; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start;
   height: calc(2 * var(--lhA)); margin-block: var(--sv-space-1) max(var(--sv-space-3), 9cqh); pointer-events: none; }
 .stage-captions { font-size: var(--fsA); line-height: var(--lhA); }
-.stage-captions > .vcap { position: static; grid-area: 1 / 1; width: min(24.3em, 100%); color: var(--sv-text); font-weight: var(--sv-weight-medium); letter-spacing: -.01em; text-align: center; overflow-wrap: anywhere; transform: none; }
+.stage-captions > .vcap { position: static; grid-area: 1 / 1; width: min(24.3em, 100%); color: var(--sv-text); font-family: var(--sv-font-display); font-weight: var(--sv-weight-medium); letter-spacing: -.01em; text-align: center; overflow-wrap: anywhere; transform: none; }
 .stage-captions > .vcap .paged-text { --paged-peek: 0px; -webkit-mask-image: none; mask-image: none; }
 /* The person's: what they sent, cut at as many lines, its delivery mark under them, where it takes no width from them; and their pill, bare. */
-.stage-captions > .vcap.person { --bubble-subtle: var(--sv-text-muted); width: fit-content; max-width: min(24.3em, 100%); color: var(--sv-accent-text); }
+.stage-captions > .vcap.person { --bubble-subtle: var(--sv-text-muted); width: fit-content; max-width: min(24.3em, 100%); color: var(--sv-accent-text); font-weight: var(--sv-weight-display-strong); }
 .stage-captions > .vcap.sent { position: relative; inset: auto; }
 .stage-captions > .vcap.sent > .chat-meta { position: absolute; float: none; top: calc(100% + 2px); left: 50%; height: auto; margin: 0; transform: translateX(-50%); }
 .stage-captions > .vcap.pill { --pill-fs: calc(var(--fs) * 13 / 15); height: var(--lh); }

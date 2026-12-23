@@ -9,6 +9,9 @@
   /* Type: the system's own face (San Francisco on a Mac or an iPhone), and Inter, bundled, everywhere else. A 14px body on a
    * desktop (17px on a phone, below), a tool's density; five sizes, and 12px is the floor. */
   --sv-font-sans: -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", Roboto, var(--sv-font-cjk), var(--sv-font-indic), sans-serif;
+  /* The display face, for words that are the page itself and not its controls: what is said in a call (stage-voice.css .stage-captions),
+   * as on the landing's cover. DM Sans, bundled; a script it has no letters for takes the faces above. */
+  --sv-font-display: "DM Sans", var(--sv-font-sans);
   /* Inter has no Chinese, Japanese, Korean or Hindi: the system's own faces, never a webfont, in the page language's order
    * (below) so Han characters take that language's forms; after the Latin ones, which keep Latin text in them. Hangul has
    * its faces in the same list, and Devanagari (Hindi) its own. */
@@ -40,10 +43,18 @@
    * is sized in stage units and holds three lines a page: it follows the text size only a little, 0.9-1.25, so it fits. */
   --sv-stage-text-scale: clamp(.9, var(--sv-text-scale, 1), 1.25);
   --sv-line-k: calc(var(--sv-text-scale, 1) * var(--sv-line-step));
-  /* Three weights: 400 is read, 500 names, 600 heads. No others: components choose by role. */
+  /* The call's words: one size for both speakers that follows the stage. These many px on a stage 680 by 660, growing and shrinking with
+   * whichever of its two sides is shorter for that, between the least and the most; times the person's captions size. Two lines, this far apart. */
+  --sv-call-words: 32;
+  --sv-call-words-min: 24.6px;
+  --sv-call-words-max: 64px;
+  --sv-call-words-line: 1.24;
+  /* Three weights: 400 is read, 500 names, 600 heads. No others: components choose by role. The display face has its own strong one, for the
+   * person's words beside the agent's (500). */
   --sv-weight-regular: 400;
   --sv-weight-medium: 500;
   --sv-weight-semibold: 600;
+  --sv-weight-display-strong: 700;
 
   /* Space: these and no other. */
   --sv-space-0-5: 2px;
