@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { stageFramed } from "./harness.mjs";
-import { observe, paints, violations } from "./motion-audit.mjs";
+import { observe, paints, probe, violations } from "./motion-audit.mjs";
 import { MIXED, openCard, openRoom } from "./motion-states.mjs";
 
 /* Everything that moves is a compositable animation on an HTML layer, and nothing moves where nobody sees it (desktop#149,
@@ -70,6 +70,34 @@ const broken = (seen) => violations(seen).map((finding) => finding.text);
 /** What loops, for a message: keyframe animations (a transition is a state's fade, over in a few hundred ms). */
 const running = (seen) => seen.animations.filter((a) => a.kind !== "CSSTransition").map((a) => `${a.kind} "${a.name}" on ${a.target}`);
 
+/* The guard's own reading of what script moves, on a page of one box that clips and one bar in it, written ten times a second.
+ * `under`: when the bar is under the box, where nobody sees it — all along, or only from the instant the window ends (a
+ * caption's next line as its page starts to turn). */
+test.describe("a loop of writes in a box that clips", () => {
+  const PAGE = `<!doctype html><style>.box { height: 40px; overflow: hidden } .run { height: 40px } .bar { width: 40px; height: 40px }</style>
+    <div class="box"><div class="run"><div class="bar"></div></div></div>`;
+  const read = async (page, under) => {
+    await page.addInitScript(probe);
+    await page.route("**/voice/guard-reading.html", (route) => route.fulfill({ contentType: "text/html", body: PAGE }));
+    await page.goto("/voice/guard-reading.html");
+    await page.evaluate((under) => {
+      const run = document.querySelector(".run"), bar = document.querySelector(".bar"), motion = window.__motion;
+      const away = () => { run.style.transform = "translateY(40px)"; };
+      if (under === "always") away();
+      else { const stop = motion.stop; motion.stop = () => { away(); return stop(); }; }
+      let x = 0;
+      motion.timers.setInterval(() => { x = (x + 1) % 100; bar.style.transform = `translateX(${x}px)`; }, 100);
+    }, under);
+    return broken(await watch(page));
+  };
+  test("is a finding where nobody sees it", async ({ page }) => {
+    expect(await read(page, "always")).toEqual([expect.stringMatching(/^invisible: ScriptWrite "style:transform" on .*div\.bar .*\(clipped by div\.box\)$/)]);
+  });
+  test("is none where it is seen, though out of the box at the instant of the last reading", async ({ page }) => {
+    expect(await read(page, "at the end")).toEqual([]);
+  });
+});
+
 for (const mode of ["gpu", "still"]) {
   test.describe(`drawings ${mode === "gpu" ? "move as GPU layers" : "hold still"}`, () => {
     test.describe("desktop", () => {
@@ -110,6 +138,8 @@ for (const mode of ["gpu", "still"]) {
             if (format === "pip" && state !== "reconnecting") {
               test.setTimeout(120_000);
               await stageFramed(page, 75_000, { still: 1000 });
+              // (a creature that moves is measured once and framed again for it: over before the watch, whatever the browser)
+              if (mode === "gpu") expect(await page.locator(".stage-tile .stage-agent canvas").getAttribute("data-reach"), "the creature's reach measured").toBe("measured");
             }
             expect(broken(await watch(page))).toEqual([]);
           });
