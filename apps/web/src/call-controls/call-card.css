@@ -245,6 +245,8 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .floating-card[data-expanded] .avatar-control, .avatar-controls:has(:focus-visible) .avatar-control { opacity: 1; pointer-events: auto;
   transition: transform var(--sv-spring-snappy-dur) var(--sv-spring-snappy) var(--d, 0ms), opacity var(--sv-dur-fast) var(--sv-ease-out) var(--d, 0ms); }
 .floating-card[data-dragging] .avatar-control { opacity: 0; pointer-events: none; transition: none; }
+/* Hanging up is the call's own red, as on the dock (call-view.css #connect.joined). */
+.avatar-control[data-control="hangup"] { --sv-danger-fill: var(--sv-hang-up); --sv-danger-fill-hover: var(--sv-hang-up-hover); --sv-on-danger-fill: var(--sv-on-hang-up); }
 /* A dot on a button's top end corner (an unread conversation, a silent microphone: the dock's amber), on its rim. */
 .avatar-control-dot { position: absolute; top: -1px; inset-inline-end: -1px; pointer-events: none; }
 .avatar-control-dot[data-corner=foot] { top: auto; bottom: -1px; }

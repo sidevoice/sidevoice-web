@@ -199,7 +199,7 @@ function YourWave({ level, muted, still, t }: { level: number; muted: boolean; s
   const levels = useWave(level, muted);
   // A VoiceBars meter, 16px at the tallest: each bar one of the last samples, drawn with transforms only (a height per sample laid out
   // and repainted the card 10 times a second, desktop#149); muted or reconnecting, flat.
-  return <VoiceBars variant="meter" size={16} className="your-wave" levels={muted || still ? [] : levels.map((sample) => sample / 100)}
+  return <VoiceBars variant="meter" className="your-wave" levels={muted || still ? [] : levels.map((sample) => sample / 100)}
     data-muted={muted || undefined} data-still={still || undefined} role="img" aria-label={muted ? t("card.youAreMuted") : t("card.yourMicrophone")} />;
 }
 

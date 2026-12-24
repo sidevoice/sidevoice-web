@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { TurnPill } from "./TurnPill";
 import { MessageGroup } from "./MessageGroup";
 import type { LiveRow, RunView } from "./transcript-blocks";
 import { PersonTurn } from "../call/PersonTurn";
 import type { ConversationView } from "../../state/room-types";
-import { voiceType } from "../avatar/creature/stage-frame";
 import { CancelTurn } from "./MessageBubble";
 
 /* The person's open turn, one component (TurnPill) at every place that shows it. The floating card's copy is
@@ -29,12 +28,10 @@ function Label({ children }: { children: ReactNode }) {
   return <p className="catalogue-label">{children}</p>;
 }
 
-/** The stage's pill (PersonTurn), in the floating card's docked column so it lays in the flow instead of
- *  under a creature. `person` is the stage's person type in px (StageVoice sets it from the tile, voiceType). */
-function Stage({ phase, cancellable = true, person }: { phase: "listening" | "transcribing"; cancellable?: boolean; person?: number }) {
+/** The floating card's pill (PersonTurn), in its docked column. */
+function Stage({ phase, cancellable = true }: { phase: "listening" | "transcribing"; cancellable?: boolean }) {
   const conversation: ConversationView = { thread: THREAD, messages: [], pendingText: "", pendingCancellable: cancellable, pendingPhase: phase };
-  const style = person ? ({ "--fsP": `${person}px`, "--lhP": `${Math.round(person * 1.4286)}px` } as CSSProperties) : undefined;
-  return <div className="docked-voice" style={{ ...style, justifyItems: "start" }}>
+  return <div className="docked-voice" style={{ justifyItems: "start" }}>
     <PersonTurn conversation={conversation} frozen />
   </div>;
 }
@@ -106,33 +103,17 @@ export const StageAndTranscript: Story = {
   ),
 };
 
-/** The stage's pill grows with the tile (its type is `voiceType`'s person size, 16 to 28px); the transcript's stays at 13px.
- *  At the stage's floor (the floating card's docked column) the stage pill is the smaller of the two. */
-export const StageSizes: Story = {
-  render: () => {
-    const tiles: [string, number, number][] = [["Floating card (floor)", 0, 0], ["Tile 640 × 420", 640, 420], ["Tile 900 × 600", 900, 600], ["Tile 1280 × 860", 1280, 860]];
-    return (
-      <div className="catalogue-stack">
-        {tiles.map(([name, w, h]) => {
-          const person = w ? voiceType(w, h).person : 16;
-          return <div key={name}><Label>{`${name}: person type ${Math.round(person * 10) / 10}px`}</Label><Stage phase="listening" person={person} /></div>;
-        })}
-        <div><Label>Transcript (fixed)</Label><Transcript phase="listening" /></div>
-      </div>
-    );
-  },
-};
 
 /** The lines following a level (a voice try passes one; in a call none is given, and they follow the call's microphone). Still under
  *  reduced motion. */
 export const WithLevel: Story = {
   render: () => (
     <div className="catalogue-stack">
-      <div><Label>Stage size, the stage card&apos;s surface</Label>
+      <div><Label>Stage size, the floating card&apos;s surface</Label>
         <div className="docked-voice" style={{ justifyItems: "start" }}><TurnPill className="vcap person pill" size="stage" phase="listening" level={speech} /></div></div>
       <div><Label>Inline size, the transcript&apos;s surface</Label>
         <div className="transcript"><TurnPill phase="listening" level={speech} /></div></div>
-      <div><Label>Frozen (the stage&apos;s measuring copy)</Label>
+      <div><Label>Frozen</Label>
         <div className="transcript"><TurnPill phase="listening" frozen level={speech} /></div></div>
     </div>
   ),

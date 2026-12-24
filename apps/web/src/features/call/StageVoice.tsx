@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { StageFrame, desktopDevice, voiceType } from "../avatar/creature/stage-frame";
+import { StageFrame, desktopDevice } from "../avatar/creature/stage-frame";
 import { useMedia } from "../../state/call-layout";
 import { CAPTIONS_SIZE_SCALE, useCaptionsOptions } from "../../state/captions";
 import "./stage-voice.css";
@@ -20,14 +20,11 @@ export function useStageFrame(): StageFrame {
   return frame;
 }
 
-/** The desktop floating card's captions, docked under its creature (CallCard AvatarCard): the stage's type at its floor (a card is a
- *  tile smaller than any stage: 18px the agent's, 16px the person's), scaled by the person's size as the stage's is; the custom
- *  properties the cards read. */
+/** The desktop floating card's captions, docked under its creature (CallCard AvatarCard): 18px the agent's, 16px the person's, scaled by
+ *  the person's size as the stage's are, lines on whole pixels; the custom properties the cards read. */
 export function useDockedCaptionsType(): CSSProperties {
-  const { size } = useCaptionsOptions();
-  const type = voiceType(0, 0), scale = CAPTIONS_SIZE_SCALE[size];
-  // (its lines on whole pixels)
-  return { "--fsA": `${type.agent * scale}px`, "--lhA": `${Math.round(type.agentLine * scale)}px`, "--fsP": `${type.person * scale}px`, "--lhP": `${Math.round(type.personLine * scale)}px` } as CSSProperties;
+  const scale = CAPTIONS_SIZE_SCALE[useCaptionsOptions().size];
+  return { "--fsA": `${18 * scale}px`, "--lhA": `${Math.round(25 * scale)}px`, "--fsP": `${16 * scale}px`, "--lhP": `${Math.round(23 * scale)}px` } as CSSProperties;
 }
 
 /** The stage's captions' row, under the creature's tile: what is said, ink on the page, two lines tall at the person's size whether or

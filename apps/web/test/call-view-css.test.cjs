@@ -12,7 +12,7 @@ test("the transcript's button stands in the stage's band, placed by nothing else
 });
 
 test("the creature stands on the plain page: the room's tile has no ground, edge, corner or shadow, and nothing is drawn over it", () => {
-  const tile = rules.filter((rule) => /\.stage-(tile|canvas)/.test(rule.selector) && !/\[data-card\]/.test(rule.selector));
+  const tile = rules.filter((rule) => /\.stage-(tile|canvas)/.test(rule.selector));
   assert.ok(tile.length > 3);
   for (const rule of tile) assert.doesNotMatch(rule.body, /(^|[\s;])(background|border|border-radius|box-shadow|outline|content)\s*:/, rule.selector);
 });

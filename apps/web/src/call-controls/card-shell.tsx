@@ -293,8 +293,9 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     onPointerCancel: (event) => endDrag(event),
     onClickCapture(event) {
       keyboardClick.current = event.detail === 0;
-      // The dock's buttons are the call screen's, which ask the room themselves: the click guard holds them here.
-      if (!free() && (event.target as Element).closest("#call-controls")) { event.stopPropagation(); event.preventDefault(); }
+      // The title card's dock comes out under the pointer, and its buttons are the call screen's, which ask the room themselves: the
+      // click guard holds them here. The picture's is always out: a press on it is never held.
+      if (!free() && (event.target as Element).closest(".title-card #call-controls")) { event.stopPropagation(); event.preventDefault(); }
       // After "Cancel sending" (its pill goes with it) nothing of the card keeps focus, which would hold the controls out; from the
       // keyboard, focus goes to the microphone, the call's nearest control.
       if ((event.target as Element).closest(".vcap .turn-cancel")) {

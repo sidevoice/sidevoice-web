@@ -1,6 +1,6 @@
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { CallCard, CLICK_GUARD_MS } from "./CallCard";
+import { CallCard, CLICK_GUARD_MS, SHOW_DELAY_MS } from "./CallCard";
 import { createCardRoom } from "./card-room";
 import type { CallControlsHost, CallControlsState } from "./host";
 import { RoomProvider } from "../app/RoomProvider";
@@ -45,6 +45,8 @@ function page(format: string, extra: Partial<CallControlsState> = {}, roomExtra:
     state = { ...state, call: { ...room.getState().callCard, version: 2, since: 1 } };
     act(() => push?.(state));
   },
+  /** Where the app says the pointer is: in the card's window or out of it. */
+  point(pointerInside: boolean) { state = { ...state, pointerInside }; act(() => push?.(state)); },
   /** The microphone's level the app relays, 0 to 100. */
   hear(level: number) { state = { ...state, level }; act(() => push?.(state)); } });
 }
@@ -62,6 +64,16 @@ test("the picture is the room's own stage tile and call bar, on the facts the ro
   expect(screen.getByRole("button", { name: "Hide captions" })).toBeInTheDocument();
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
   fireEvent.click(screen.getByRole("button", { name: "Skip what is playing" }));
+  expect(host.run).toHaveBeenCalledWith({ command: "skip-reply" });
+});
+
+test("the picture's call bar was already there when the pointer arrived: a press right then is meant, and lands", () => {
+  vi.useFakeTimers();
+  const host = page("pip", { pointerInside: false });
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  host.point(true);
+  act(() => { vi.advanceTimersByTime(SHOW_DELAY_MS + 10); });
+  fireEvent.click(screen.getByRole("button", { name: "Skip what is playing" }), { detail: 1 });
   expect(host.run).toHaveBeenCalledWith({ command: "skip-reply" });
 });
 
@@ -155,7 +167,7 @@ test.each(["card", "avatar"])("%s: the person's turn is the stage's pill, then \
 /* The microphone is the room's: the card has none, and draws the voice from the level the app relays with each state. */
 test.each(["card", "avatar", "pip"])("%s: the pill's lines move with the microphone's level the app relays, and settle when it is silent", async (format) => {
   const host = page(format, {}, speaks);
-  const drawn = () => [...document.querySelectorAll<HTMLElement>(".vcap.pill:not(.meas) .turn-line > span:last-child")].map((line) => line.style.transform);
+  const drawn = () => [...document.querySelectorAll<HTMLElement>(".vcap.pill .turn-line > span:last-child")].map((line) => line.style.transform);
   await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
   const silent = drawn();
   expect(silent).toHaveLength(5);

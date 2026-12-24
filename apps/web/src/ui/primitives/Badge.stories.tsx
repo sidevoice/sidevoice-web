@@ -15,8 +15,8 @@ const meta = {
   argTypes: {
     tone: { control: "inline-radio", options: TONES },
     status: { control: "inline-radio", options: [undefined, ...STATUSES] },
-    appearance: { control: "inline-radio", options: ["soft", "outline", "solid", "glass", "plain"] },
-    size: { control: "inline-radio", options: ["xs", "sm", "md", "stage"] },
+    appearance: { control: "inline-radio", options: ["soft", "outline", "solid", "plain"] },
+    size: { control: "inline-radio", options: ["xs", "sm", "md"] },
     count: { control: "number" },
     max: { control: "number" },
     ring: { control: "boolean" },
@@ -45,7 +45,7 @@ export const Tones: Story = {
   render: () => <div className="catalogue-row">{TONES.map((tone) => <Badge key={tone} tone={tone}>{tone}</Badge>)}</div>,
 };
 
-/** Outline: a row's status beside its name (a provider, an agent). Solid: a count on an icon. Glass: the call stage. */
+/** Outline: a row's status beside its name (a provider, an agent). Solid: a count on an icon. */
 export const Appearances: Story = {
   render: () => (
     <div className="catalogue-stack">
@@ -56,14 +56,8 @@ export const Appearances: Story = {
         {STATUSES.map((status) => <Badge key={status} status={status} appearance="outline" size="sm">{STATUS_WORDS[status]}</Badge>)}</div>
       <p className="catalogue-label">solid (counts)</p>
       <div className="catalogue-row"><Badge tone="accent" appearance="solid" count={3} /><Badge tone="accent" appearance="solid" count={12} /><Badge tone="voice" appearance="solid" count={7} /><Badge appearance="solid" count={42} /></div>
-      <p className="catalogue-label">plain (stage)</p>
-      <div className="catalogue-row">
-        <Badge size="stage" appearance="plain" icon={<ConversationsIcon size={12} />}>gpt-5.5 · high</Badge>
-      </div>
-      <p className="catalogue-label">glass (the desktop card's picture of the stage)</p>
-      <div className="catalogue-row" style={{ padding: 16, borderRadius: 18, background: "var(--sv-stage-bg)", ["--chip-fs" as string]: "13px" }}>
-        <Badge size="stage" appearance="glass" icon={<ConversationsIcon size={12} />}>gpt-5.5 · high</Badge>
-      </div>
+      <p className="catalogue-label">plain</p>
+      <div className="catalogue-row"><Badge appearance="plain" icon={<ConversationsIcon size={12} />}>gpt-5.5 · high</Badge></div>
     </div>
   ),
 };
@@ -212,9 +206,6 @@ export const DecisionTagForFacts: Story = {
       <span>A build on this device</span><Badge status="connected">On this device</Badge><ProposedTag>On this device</ProposedTag>
       <span>The model in use</span><Badge status="connected" size="sm">In use</Badge><ProposedTag icon={<ModelsIcon />}>In use</ProposedTag>
       <span>Recommended</span><Badge tone="accent">Recommended</Badge><ProposedTag>Recommended</ProposedTag>
-      <span>Call screen: harness · model</span>
-      <span style={{ padding: 10, borderRadius: 14, background: "var(--sv-stage-bg)", ["--chip-fs" as string]: "13px" }}><Badge size="stage" appearance="glass" icon={<AgentLogo size={12} />}>opus-4.5 · high</Badge></span>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--sv-font-xs)", color: "var(--sv-text-muted)" }}><AgentLogo size={12} />opus-4.5 · high</span>
       <span>A live state (unchanged)</span><Badge status="connected">Connected</Badge><Badge status="connected">Connected</Badge>
     </div>
   ),
@@ -224,7 +215,7 @@ export const DecisionTagForFacts: Story = {
  *  padding, type and colours (T20, and T4 before it): a model's purpose (`.model-purpose`), the conversations' count
  *  (`.conversations-chip`), the transcript's "Interrupted" and "Not played" (`.cut-tag`, `.unheard-badge`: two copies of one tag in
  *  one file), its day divider (`.message-day`, a pill of its own), the gear's count (`.settings-notice`), the logs' piece names
- *  (`.logs-piece`), the stage's harness (`.stage-badge`) and the providers' and agents' states (a copy in settings.css). Now each is
+ *  (`.logs-piece`) and the providers' and agents' states (a copy in settings.css). Now each is
  *  a Badge with the props shown; where it sits is its caller's. */
 export const InTheProduct: Story = {
   name: "In the product",

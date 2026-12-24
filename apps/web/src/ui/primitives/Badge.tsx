@@ -7,22 +7,20 @@ import { hasDot, statusTone, type Status } from "./status";
 
 /** A fact's colour (a model's hardware, "Recommended", "New", the voice's): never a live state's, which is `status`. */
 export type BadgeTone = "neutral" | "accent" | "voice";
-export type BadgeAppearance = "soft" | "outline" | "solid" | "glass" | "plain";
-export type BadgeSize = "xs" | "sm" | "md" | "stage";
+export type BadgeAppearance = "soft" | "outline" | "solid" | "plain";
+export type BadgeSize = "xs" | "sm" | "md";
 
 /** A fact names its tone; a live state names its meaning (ui/primitives/status.ts), which decides its colour and its
- *  dot: one or the other, never both. A state is soft or outline only: solid is a count's, glass and plain the stage's, and none
- *  says a state's colour.
+ *  dot: one or the other, never both. A state is never solid: that is a count's.
  *  - appearance soft: a tinted fill (default); outline: a hairline in its own colour and a 6% wash (a row's status beside
- *    its name); solid: the tone's fill (a count on an icon); glass: a translucent label over the
- *    creature (the desktop card's picture of the stage); plain: its icon and words alone, on the page (the stage's). */
+ *    its name); solid: the tone's fill (a count on an icon); plain: its icon and words alone, on the page. */
 type BadgeColour =
   | { tone?: BadgeTone; status?: never; appearance?: BadgeAppearance }
   | { status: Status; tone?: never; appearance?: "soft" | "outline" | "plain" };
 
 export type BadgeProps = ComponentPropsWithRef<"span"> & BadgeColour & {
-  /** 16 / 20 / 24 px at the default text size, growing with a larger one (the phone's text scale), or em-based on the
-   *  stage. xs only for dense lists (the logs) and a count on an icon. */
+  /** 16 / 20 / 24 px at the default text size, growing with a larger one (the phone's text scale). xs only for
+   *  dense lists (the logs) and a count on an icon. */
   size?: BadgeSize;
   /** At its start, in the dot's place (a status's icon takes it: Allowed's check). */
   icon?: ReactNode;

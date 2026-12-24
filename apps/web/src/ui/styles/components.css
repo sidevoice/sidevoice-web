@@ -861,7 +861,7 @@
 
 /* ----- Badge (ds-polish/badge.md): a word or a count that says a status; the word carries the meaning, the colour repeats
  * it. One label for what were a dozen hand-made ones. Soft (a tinted fill), outline (a hairline in its own colour), solid
- * (a count on an icon), glass (over the creature), plain (the stage's page). Fill and ink shift together per tone, so every tone keeps the same contrast.
+ * (a count on an icon), plain (its icon and words alone, on the page). Fill and ink shift together per tone, so every tone keeps the same contrast.
  * One line, always: never wider than its row (`--badge-max`, 100% by default) and, in a row that does not wrap, giving
  * way as the row runs out of room (a row that wants its name to give way first says `flex: none`); its label is cut
  * short with an ellipsis (the whole label in a Tooltip, Badge.tsx), its dot or icon never. A group of badges wraps as a
@@ -891,8 +891,6 @@
 .ui-badge[data-size="xs"] { --badge-h: calc(16px * max(1, var(--badge-scale))); --badge-px: 5px; --badge-gap: 3px; --badge-icon: 10px; font-size: calc(12px * var(--badge-scale)); }
 .ui-badge[data-size="xs"] .ui-dot { --dot: 5px; }
 .ui-badge[data-size="sm"] { --badge-h: calc(20px * max(1, var(--badge-scale))); --badge-px: calc(7px * max(1, var(--badge-scale))); --badge-gap: 4px; --badge-icon: 12px; }
-.ui-badge[data-size="stage"] { --badge-h: max(24px, 2.1667em); --badge-px: 1em; --badge-gap: .5em; --badge-icon: 1em; font-size: var(--chip-fs, inherit); }
-.ui-badge[data-size="stage"] .ui-dot { --dot: .4em; }
 /* A count: as tall as wide while it is one digit, and as it grows with the text ("99+" stays inside its pill). */
 .ui-badge[data-count] { flex: none; width: max-content; max-width: none; min-width: var(--badge-h); padding-inline: 0; font-size: calc(12px * var(--badge-scale)); font-weight: var(--sv-weight-semibold); letter-spacing: 0; }
 .ui-badge[data-count="many"] { padding-inline: 4px; }
@@ -917,11 +915,6 @@
 .ui-badge[data-appearance="outline"] { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent); }
 .ui-badge[data-appearance="solid"] { background: var(--badge-solid); color: var(--badge-on-solid); box-shadow: none; }
 .ui-badge[data-appearance="plain"], [data-theme="dark"] .ui-badge[data-appearance="plain"] { padding-inline: 0; background: none; box-shadow: none; color: var(--sv-text-subtle); font-weight: var(--sv-weight-regular); font-size: var(--sv-font-sm); }
-.ui-badge[data-appearance="glass"] {
-  background: color-mix(in srgb, var(--sv-surface) 78%, transparent); color: var(--sv-text-muted);
-  -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
-  box-shadow: inset 0 0 0 1px var(--sv-hairline), var(--sv-shadow-control);
-}
 /* A count on an icon (`ring`): a 2px ring in the ground behind it, as a ringed StatusDot's (--dot-ring), so it reads as cut
  * out of the icon it overlaps; it takes the place of the appearance's own edge (in either theme). */
 .ui-badge[data-ring], [data-theme="dark"] .ui-badge[data-ring] { box-shadow: 0 0 0 2px var(--dot-ring, var(--sv-surface)); }
