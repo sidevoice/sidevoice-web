@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.1](https://github.com/sidevoice/sidevoice-web/compare/v0.41.0...v0.41.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **avatar:** the watering can's drops fall into the pot ([#711](https://github.com/sidevoice/sidevoice-web/issues/711)) ([cd7a394](https://github.com/sidevoice/sidevoice-web/commit/cd7a394a2df296e3dc2282b1674cbf1d6678a01f))
+
 ## [0.41.0](https://github.com/sidevoice/sidevoice-web/compare/v0.40.1...v0.41.0) (2026-12-24)
 
 
