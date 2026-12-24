@@ -138,6 +138,8 @@ for (const mode of ["gpu", "still"]) {
             if (format === "pip" && state !== "reconnecting") {
               test.setTimeout(120_000);
               await stageFramed(page, 75_000, { still: 1000 });
+              // (a creature that moves is measured once and framed again for it: over before the watch, whatever the browser)
+              if (mode === "gpu") expect(await page.locator(".stage-tile .stage-agent canvas").getAttribute("data-reach"), "the creature's reach measured").toBe("measured");
             }
             expect(broken(await watch(page))).toEqual([]);
           });
